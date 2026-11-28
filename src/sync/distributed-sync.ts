@@ -45,6 +45,18 @@ import path from 'node:path';
 import { NetworkError } from '../errors.js';
 import type { LongTermMemory, TaskPatternMemory, ModelLongTermProfile, DecisionFeedback, MemoryStore } from '../memory/long-term-memory.js';
 import type { CryptoEngine } from '../security/crypto-engine.js';
+import {
+  assertValidChangeEntry,
+  assertValidSyncBatch,
+  assertSyncIdentifier,
+  canonicalSyncJson,
+  computeSyncBatchHash,
+  computeSyncPayloadHash,
+  SYNC_MAX_BATCH_BYTES,
+  SYNC_MAX_CHANGES,
+  SYNC_PROTOCOL_VERSION,
+  SyncContractError,
+} from './sync-contract.js';
 
 /**
  * 变更载荷联合类型（按 ChangeEntry.type 判别）：
@@ -59,7 +71,6 @@ export type ChangePayload =
   | ModelLongTermProfile
   | DecisionFeedback
   | MemoryStore['globalStats']
-  | { taskType: string; complexity: number; outcome: 'success' | 'failure' }
   | null;
 
 /** 同步 HTTP 响应（push/pull 端点统一结构） */
@@ -82,6 +93,8 @@ export interface SyncNodeConfig {
   authToken?: string;
   bidirectional?: boolean;
   enabled?: boolean;
+  tenantId?: string;
+  protocolVersion?: number;
 }
 
 /** 单条变更条目 */
@@ -97,6 +110,7 @@ export interface ChangeEntry {
   fingerprint: string;
   timestamp: number;
   sourceNodeId: string;
+  tenantId: string;
   payload: ChangePayload;
   logicalClock: number;
   dataHash: string;
@@ -106,6 +120,8 @@ export interface ChangeEntry {
 export interface SyncBatch {
   batchId: string;
   sourceNodeId: string;
+  tenantId: string;
+  protocolVersion: number;
   changes: ChangeEntry[];
   timestamp: number;
   logicalClock: number;
@@ -141,6 +157,9 @@ export interface SyncLogEntry {
 
 /** 同步状态（持久化结构） */
 export interface SyncState {
+  schemaVersion: 2;
+  protocolVersion: number;
+  tenantId: string;
   localClock: number;
   peerClocks: Record<string, number>;
   pendingChanges: ChangeEntry[];
@@ -332,6 +351,7 @@ const DEFAULT_AE_LOG_LIMIT = 4096;
  */
 export class DistributedSync {
   private localNodeId: string;
+  private tenantId: string;
   private memory: LongTermMemory;
   private statePath: string;
   private cryptoEngine?: CryptoEngine | null;
@@ -347,6 +367,7 @@ export class DistributedSync {
   /** 待推送队列总字节数（含每条变更近似大小缓存） */
   private pendingBytes = new Map<string, number>();
   private totalPendingBytes = 0;
+  private persistenceFailure: Error | null = null;
 
   // ── 反熵协议状态（第三轮；未使用时零介入） ──
   /** 通道定义（计数器通道状态存 crdtCounters，集合/寄存器存此处的实例） */
@@ -364,8 +385,11 @@ export class DistributedSync {
    * @param statePath 同步状态持久化路径
    * @param cryptoEngine 可选加密引擎（状态文件加密落盘）
    */
-  constructor(localNodeId: string, memory: LongTermMemory, statePath: string, cryptoEngine?: CryptoEngine | null) {
+  constructor(localNodeId: string, memory: LongTermMemory, statePath: string, cryptoEngine?: CryptoEngine | null, tenantId = 'system') {
+    assertSyncIdentifier(localNodeId);
+    assertSyncIdentifier(tenantId);
     this.localNodeId = localNodeId;
+    this.tenantId = tenantId;
     this.memory = memory;
     this.statePath = statePath;
     this.cryptoEngine = cryptoEngine ?? null;
@@ -419,17 +443,26 @@ export class DistributedSync {
    * @param payload 变更载荷
    */
   recordChange(type: ChangeEntry['type'], fingerprint: string, payload: ChangePayload): void {
+    this.ensurePersistenceHealthy();
     this.state.localClock += 1;
+    const frozenPayload = structuredClone(payload);
     const entry: ChangeEntry = {
       id: `${this.localNodeId}:${this.state.localClock}:${crypto.randomBytes(4).toString('hex')}`,
       type,
       fingerprint,
       timestamp: Date.now(),
       sourceNodeId: this.localNodeId,
-      payload,
+      tenantId: this.tenantId,
+      payload: frozenPayload,
       logicalClock: this.state.localClock,
-      dataHash: this.hashPayload(payload),
+      dataHash: computeSyncPayloadHash(frozenPayload),
     };
+    try {
+      assertValidChangeEntry(entry, this.localNodeId, this.tenantId);
+    } catch (error) {
+      this.state.localClock -= 1;
+      throw error;
+    }
     // 指纹级本地变更时间：并发冲突仲裁第二级（本地侧）真实依据
     this.lastLocalChangeAt.set(fingerprint, entry.timestamp);
     this.state.pendingChanges.push(entry);
@@ -467,6 +500,9 @@ export class DistributedSync {
    * 确认 peer 已消费到指定时钟位点（可裁剪已确认变更）
    */
   acknowledgePeer(peerId: string, clock: number): void {
+    assertSyncIdentifier(peerId);
+    if (!Number.isSafeInteger(clock) || clock < 0 || clock > this.state.localClock) throw new SyncContractError('回执时钟非法');
+    this.ensurePersistenceHealthy();
     this.state.peerClocks[peerId] = Math.max(this.state.peerClocks[peerId] ?? 0, clock);
     // 所有 peer 都已确认的变更可安全裁剪（同步回收字节计量）
     const minConfirmed = Math.min(...Object.values(this.state.peerClocks));
@@ -483,7 +519,7 @@ export class DistributedSync {
         }
       }
     }
-    this.schedulePersist();
+    this.persistState();
   }
 
   /**
@@ -495,21 +531,19 @@ export class DistributedSync {
     const errors: string[] = [];
     const conflicts: SyncConflict[] = [];
     let applied = 0;
+    this.ensurePersistenceHealthy();
 
-    // 1. 批次完整性校验
-    if (!this.verifyBatchHash(batch)) {
-      return { applied: 0, conflicts, errors: ['批次哈希校验失败：数据可能已损坏或被篡改'] };
+    try {
+      assertValidSyncBatch(batch);
+    } catch {
+      return { applied: 0, conflicts, errors: ['同步契约或批次哈希校验失败'] };
+    }
+    if (batch.tenantId !== this.tenantId) {
+      return { applied: 0, conflicts, errors: ['同步租户不匹配'] };
     }
 
-    // 2. 逐条应用
     for (const change of batch.changes) {
       try {
-        // 载荷哈希校验（先于幂等检查：篡改必须暴露，即使 id 已见过）
-        if (this.hashPayload(change.payload) !== change.dataHash) {
-          errors.push(`变更 ${change.id} 载荷哈希不匹配，已跳过`);
-          continue;
-        }
-        // 幂等：已应用过的变更跳过
         if (this.appliedIds.has(change.id)) continue;
         const conflict = this.applyChange(change);
         if (conflict) conflicts.push(conflict);
@@ -517,15 +551,14 @@ export class DistributedSync {
         this.trimAppliedIds();
         applied += 1;
       } catch (err) {
-        errors.push(`变更 ${change.id} 应用失败: ${err instanceof Error ? err.message : String(err)}`);
+        errors.push(`变更 ${change.id} 应用失败`);
       }
     }
 
-    // 3. Lamport 时钟推进：max(local, remote) + 1
-    this.state.localClock = Math.max(this.state.localClock, batch.logicalClock) + 1;
+    this.memory.flushSync();
+    this.state.localClock = Math.max(this.state.localClock, batch.logicalClock + 1);
     this.state.lastSyncAt[batch.sourceNodeId] = Date.now();
-    this.schedulePersist();
-
+    this.persistState();
     return { applied, conflicts, errors };
   }
 
@@ -533,17 +566,30 @@ export class DistributedSync {
    * 为指定 peer 创建增量批次（无新变更时返回 null）
    */
   createBatch(forPeerId: string): SyncBatch | null {
-    const changes = this.getPendingChanges(forPeerId);
-    if (changes.length === 0) return null;
+    const candidates = this.getPendingChanges(forPeerId);
+    if (candidates.length === 0) return null;
+    const changes: ChangeEntry[] = [];
+    let bytes = 512;
+    for (const candidate of candidates) {
+      const change = structuredClone(candidate);
+      const size = Buffer.byteLength(canonicalSyncJson(change), 'utf8') + 1;
+      if (changes.length > 0 && bytes + size > SYNC_MAX_BATCH_BYTES) break;
+      if (changes.length === 0 && bytes + size > SYNC_MAX_BATCH_BYTES) throw new SyncContractError('单条同步变更超出批次上限');
+      changes.push(change);
+      bytes += size;
+    }
     const batch: SyncBatch = {
       batchId: `${this.localNodeId}-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
       sourceNodeId: this.localNodeId,
+      tenantId: this.tenantId,
+      protocolVersion: SYNC_PROTOCOL_VERSION,
       changes,
       timestamp: Date.now(),
       logicalClock: this.state.localClock,
       batchHash: '',
     };
-    batch.batchHash = this.computeBatchHash(batch);
+    batch.batchHash = computeSyncBatchHash(batch);
+    assertValidSyncBatch(batch);
     return batch;
   }
 
@@ -551,11 +597,41 @@ export class DistributedSync {
    * 注册同步节点（enabled 的 http-poll 节点自动启动定时拉取）
    */
   registerNode(config: SyncNodeConfig): void {
-    this.nodes.set(config.nodeId, config);
-    if (config.enabled !== false && config.protocol === 'http-poll' && config.pollInterval && config.pollInterval > 0) {
-      this.startPolling(config);
+    assertSyncIdentifier(config.nodeId);
+    if (config.tenantId !== undefined) assertSyncIdentifier(config.tenantId);
+    if (!['http-poll', 'websocket', 'file-share'].includes(config.protocol)) throw new SyncContractError('同步协议非法');
+    if (config.protocolVersion !== undefined && (!Number.isSafeInteger(config.protocolVersion) || config.protocolVersion < 1)) {
+      throw new SyncContractError('同步协议版本非法');
+    }
+    const normalized: SyncNodeConfig = {
+      ...config,
+      tenantId: config.tenantId ?? this.tenantId,
+      protocolVersion: config.protocolVersion ?? SYNC_PROTOCOL_VERSION,
+    };
+    if (normalized.tenantId !== this.tenantId) {
+      this.nodes.set(config.nodeId, normalized);
+      this.schedulePersist();
+      return;
+    }
+    const existing = this.pollTimers.get(config.nodeId);
+    if (existing) {
+      clearInterval(existing);
+      this.pollTimers.delete(config.nodeId);
+    }
+    this.nodes.set(config.nodeId, normalized);
+    if (normalized.enabled !== false && normalized.protocol === 'http-poll' && normalized.pollInterval && normalized.pollInterval > 0) {
+      this.startPolling(normalized);
     }
     this.schedulePersist();
+  }
+
+  getPeerAvailability(peerId: string): { allowed: boolean; reason: 'UNKNOWN_PEER' | 'PEER_DISABLED' | 'PROTOCOL_MISMATCH' | 'TENANT_MISMATCH' | null } {
+    const node = this.nodes.get(peerId);
+    if (!node) return { allowed: false, reason: 'UNKNOWN_PEER' };
+    if (node.enabled === false) return { allowed: false, reason: 'PEER_DISABLED' };
+    if (node.protocolVersion !== SYNC_PROTOCOL_VERSION) return { allowed: false, reason: 'PROTOCOL_MISMATCH' };
+    if (node.tenantId !== this.tenantId) return { allowed: false, reason: 'TENANT_MISMATCH' };
+    return { allowed: true, reason: null };
   }
 
   /**
@@ -586,6 +662,8 @@ export class DistributedSync {
       },
       handlePull: (query: { peerId?: string }) => {
         const peerId = query.peerId ?? 'unknown';
+        const registered = this.nodes.get(peerId);
+        if (registered && !this.getPeerAvailability(peerId).allowed) return { ok: false, batch: null, error: 'PEER_UNAVAILABLE' };
         const batch = this.createBatch(peerId);
         // 交付语义修复：此处不再立即确认进度——批次在拉取方应用失败
         // （传输中断 / 应用异常）时，提前确认会让该批变更永久漏推；
@@ -595,14 +673,18 @@ export class DistributedSync {
       },
       handleAck: (body: { peerId?: string; clock?: number }) => {
         // 拉取方应用成功的显式回执：此刻确认「对方已消费我的时钟域到此」
-        if (!body.peerId || typeof body.clock !== 'number' || !Number.isFinite(body.clock)) {
-          return { ok: false, error: '非法回执：需要 peerId 与数字 clock' };
+        if (!body.peerId || !Number.isSafeInteger(body.clock) || (body.clock as number) < 0 || (body.clock as number) > this.state.localClock) {
+          return { ok: false, error: '非法回执：需要 peerId 与有效 clock' };
         }
-        this.acknowledgePeer(body.peerId, body.clock);
+        const registered = this.nodes.get(body.peerId);
+        if (registered && !this.getPeerAvailability(body.peerId).allowed) return { ok: false, error: 'PEER_UNAVAILABLE' };
+        this.acknowledgePeer(body.peerId, body.clock as number);
         return { ok: true };
       },
       handleStatus: () => ({
         ok: true,
+        protocolVersion: SYNC_PROTOCOL_VERSION,
+        tenantId: this.tenantId,
         nodeId: this.localNodeId,
         localClock: this.state.localClock,
         pendingChanges: this.state.pendingChanges.length,
@@ -636,6 +718,13 @@ export class DistributedSync {
     if (!node) {
       log.status = 'failed';
       log.errors.push(`未注册的节点: ${peerId}`);
+      this.appendSyncLog(log);
+      return log;
+    }
+    const availability = this.getPeerAvailability(peerId);
+    if (!availability.allowed || this.persistenceFailure) {
+      log.status = 'failed';
+      log.errors.push(`节点不可同步: ${availability.reason ?? 'STATE_PERSISTENCE_FAILED'}`);
       this.appendSyncLog(log);
       return log;
     }
@@ -679,16 +768,22 @@ export class DistributedSync {
   /** 同步状态摘要（运维可观测） */
   getStatus(): {
     localNodeId: string;
+    tenantId: string;
+    protocolVersion: number;
     localClock: number;
     registeredNodes: Array<{ nodeId: string; name: string; protocol: SyncNodeConfig['protocol']; enabled: boolean }>;
     peerClocks: Record<string, number>;
     pendingChanges: number;
+    pendingBytes: number;
+    persistenceError: 'STATE_PERSISTENCE_FAILED' | null;
     unresolvedConflicts: number;
     recentSyncs: SyncLogEntry[];
     lastSyncAt: Record<string, number>;
   } {
     return {
       localNodeId: this.localNodeId,
+      tenantId: this.tenantId,
+      protocolVersion: SYNC_PROTOCOL_VERSION,
       localClock: this.state.localClock,
       registeredNodes: [...this.nodes.values()].map((n) => ({
         nodeId: n.nodeId,
@@ -698,6 +793,8 @@ export class DistributedSync {
       })),
       peerClocks: { ...this.state.peerClocks },
       pendingChanges: this.state.pendingChanges.length,
+      pendingBytes: this.totalPendingBytes,
+      persistenceError: this.persistenceFailure ? 'STATE_PERSISTENCE_FAILED' : null,
       unresolvedConflicts: this.state.unresolvedConflicts.length,
       recentSyncs: this.state.syncLog.slice(-5),
       lastSyncAt: { ...this.state.lastSyncAt },
@@ -819,7 +916,7 @@ export class DistributedSync {
           await this.httpRequest(
             `${baseUrl}/sync/ack`,
             'POST',
-            { peerId: this.localNodeId, clock: pullResult.batch.logicalClock },
+            { peerId: this.localNodeId, clock: pullResult.batch.logicalClock, protocolVersion: SYNC_PROTOCOL_VERSION, tenantId: this.tenantId },
             node.authToken,
           ).catch(() => {
             /* 回执失败：对方保持未确认，下轮重投（幂等安全） */
@@ -838,39 +935,58 @@ export class DistributedSync {
     fs.mkdirSync(inboxDir, { recursive: true });
     fs.mkdirSync(outboxDir, { recursive: true });
 
-    // push：写批次文件到对方 inbox
+    for (const file of fs.readdirSync(outboxDir).filter((entry) => entry.endsWith('.ack.json')).sort()) {
+      const filePath = path.join(outboxDir, file);
+      try {
+        const ack = JSON.parse(fs.readFileSync(filePath, 'utf8')) as Record<string, unknown>;
+        if (ack.protocolVersion !== SYNC_PROTOCOL_VERSION || ack.tenantId !== this.tenantId
+          || ack.peerId !== node.nodeId || ack.batchId !== file.slice(0, -'.ack.json'.length)
+          || !Number.isSafeInteger(ack.clock) || (ack.clock as number) < 0 || (ack.clock as number) > this.state.localClock) {
+          log.errors.push(`回执文件非法，保留待重试: ${file}`);
+          continue;
+        }
+        this.acknowledgePeer(node.nodeId, ack.clock as number);
+        fs.rmSync(filePath);
+      } catch {
+        log.errors.push(`回执文件处理失败，保留待重试: ${file}`);
+      }
+    }
+
     const outBatch = this.createBatch(node.nodeId);
     if (outBatch) {
       const filePath = path.join(inboxDir, `${outBatch.batchId}.json`);
-      fs.writeFileSync(filePath, JSON.stringify(outBatch), 'utf-8');
+      writeSyncJsonAtomic(filePath, outBatch);
       log.changesSent = outBatch.changes.length;
-      this.acknowledgePeer(node.nodeId, outBatch.logicalClock);
     }
 
-    // pull：消费自己 inbox 中的批次文件
     if (node.bidirectional !== false && fs.existsSync(outboxDir)) {
-      for (const file of fs.readdirSync(outboxDir).filter((f) => f.endsWith('.json')).sort()) {
+      for (const file of fs.readdirSync(outboxDir).filter((entry) => entry.endsWith('.json') && !entry.endsWith('.ack.json')).sort()) {
         const filePath = path.join(outboxDir, file);
         try {
-          const batch = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as SyncBatch;
+          const batch = JSON.parse(fs.readFileSync(filePath, 'utf8')) as SyncBatch;
+          if (batch.sourceNodeId !== node.nodeId || !this.getPeerAvailability(node.nodeId).allowed) {
+            log.errors.push(`批次来源或对等体不可信，保留待重试: ${file}`);
+            continue;
+          }
           const received = await this.receiveBatch(batch);
           log.changesReceived += received.applied;
           log.conflictsDetected += received.conflicts.length;
           log.conflictsResolved += received.conflicts.filter((c) => c.resolution !== 'pending').length;
           log.errors.push(...received.errors);
-          // 同上：对方时钟域的进度不可混记进 peerClocks（我的域）。
-          // 应用干净才删文件；有错误保留待下轮重试（至少一次交付，
-          // 已应用部分由 appliedIds 幂等跳过）——原实现无条件删除，
-          // 部分应用失败即静默丢批
           if (received.errors.length === 0) {
             fs.rmSync(filePath);
+            writeSyncJsonAtomic(path.join(sharePath, batch.sourceNodeId, 'inbox', `${batch.batchId}.ack.json`), {
+              protocolVersion: SYNC_PROTOCOL_VERSION,
+              tenantId: this.tenantId,
+              peerId: this.localNodeId,
+              batchId: batch.batchId,
+              clock: batch.logicalClock,
+            });
           } else {
             log.errors.push(`批次 ${file} 部分应用失败，保留待重试`);
           }
-        } catch (err) {
-          // 解析/读取异常：保留批次文件待下轮重试——原实现无条件删除，
-          // 处理中途异常即静默丢批
-          log.errors.push(`批次文件处理失败 ${file}（保留待重试）: ${err instanceof Error ? err.message : String(err)}`);
+        } catch {
+          log.errors.push(`批次文件处理失败 ${file}（保留待重试）`);
         }
       }
     }
@@ -908,14 +1024,38 @@ export class DistributedSync {
         },
         (res) => {
           let data = '';
-          res.on('data', (c) => (data += c));
-          res.on('end', () => {
-            try {
-              resolve(JSON.parse(data || '{}'));
-            } catch {
-              resolve({ ok: false, error: `非法响应: ${data.slice(0, 100)}` });
+          let overflowed = false;
+          res.setEncoding('utf8');
+          res.on('data', (chunk: string) => {
+            data += chunk;
+            if (Buffer.byteLength(data, 'utf8') > SYNC_MAX_BATCH_BYTES) {
+              overflowed = true;
+              res.destroy();
+              reject(new NetworkError('同步响应超出大小上限'));
             }
           });
+          res.on('end', () => {
+            if (overflowed) return;
+            try {
+              const parsed = JSON.parse(data || '{}') as SyncHttpResponse;
+              if (parsed.ok && (parsed.protocolVersion !== SYNC_PROTOCOL_VERSION || parsed.tenantId !== this.tenantId)) {
+                resolve({ ok: false, error: 'INVALID_RESPONSE' });
+                return;
+              }
+              if (parsed.batch) {
+                try {
+                  assertValidSyncBatch(parsed.batch);
+                } catch {
+                  resolve({ ok: false, error: 'INVALID_RESPONSE' });
+                  return;
+                }
+              }
+              resolve(parsed);
+            } catch {
+              resolve({ ok: false, error: 'INVALID_RESPONSE' });
+            }
+          });
+          res.on('error', reject);
         },
       );
       req.on('error', reject);
@@ -926,22 +1066,6 @@ export class DistributedSync {
       if (payload) req.write(payload);
       req.end();
     });
-  }
-
-  /** 计算批次哈希（变更 id + dataHash 链式哈希） */
-  private computeBatchHash(batch: SyncBatch): string {
-    const chain = batch.changes.map((c) => `${c.id}:${c.dataHash}`).join('|');
-    return crypto.createHash('sha256').update(`${batch.sourceNodeId}:${batch.logicalClock}:${chain}`).digest('hex');
-  }
-
-  /** 校验批次哈希 */
-  private verifyBatchHash(batch: SyncBatch): boolean {
-    return this.computeBatchHash(batch) === batch.batchHash;
-  }
-
-  /** 载荷哈希 */
-  private hashPayload(payload: ChangePayload): string {
-    return crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex');
   }
 
   /** 变更条目近似字节数（载荷序列化长度 + 条目固定开销） */
@@ -972,46 +1096,52 @@ export class DistributedSync {
     this.schedulePersist();
   }
 
-  /** 加载同步状态 */
+  /** 加载同步状态；任何损坏、缺字段或跨租户状态均拒绝静默归零 */
   private loadState(): SyncState {
-    const empty: SyncState = {
-      localClock: 0,
-      peerClocks: {},
-      pendingChanges: [],
-      unresolvedConflicts: [],
-      syncLog: [],
-      lastSyncAt: {},
-    };
-    if (!fs.existsSync(this.statePath)) return empty;
+    if (!fs.existsSync(this.statePath)) {
+      return {
+        schemaVersion: 2,
+        protocolVersion: SYNC_PROTOCOL_VERSION,
+        tenantId: this.tenantId,
+        localClock: 0,
+        peerClocks: {},
+        pendingChanges: [],
+        unresolvedConflicts: [],
+        syncLog: [],
+        lastSyncAt: {},
+      };
+    }
     try {
-      let data: any;
-      if (this.cryptoEngine) {
-        data = this.cryptoEngine.readEncrypted(this.statePath).data;
-      } else {
-        data = JSON.parse(fs.readFileSync(this.statePath, 'utf-8'));
-      }
-      return { ...empty, ...data };
+      const data = this.cryptoEngine
+        ? this.cryptoEngine.readEncrypted(this.statePath).data
+        : JSON.parse(fs.readFileSync(this.statePath, 'utf8'));
+      return normalizeSyncState(data, this.localNodeId, this.tenantId);
     } catch {
-      return empty;
+      throw new NetworkError('同步状态损坏、版本不兼容或租户不匹配，拒绝静默归零恢复');
     }
   }
 
-  /** 防抖持久化调度 */
+  /** 防抖持久化调度；后台失败记录为 fail-closed 状态并由状态端点显式暴露 */
   private schedulePersist(): void {
     if (this.persistTimer) return;
     this.persistTimer = setTimeout(() => {
       this.persistTimer = null;
-      this.persistState();
+      try {
+        this.persistState();
+      } catch {
+        /* persistState 已记录持久化失败，后续确认与接收将 fail-closed */
+      }
     }, this.options.statePersistInterval);
     this.persistTimer.unref?.();
   }
 
-  /** 执行状态持久化 */
+  /** 执行状态持久化；失败必须抛出，不能返回伪成功确认 */
   private persistState(): void {
     try {
-      // 幂等集合随状态落盘（有界，FIFO 截断与内存淘汰口径一致）
+      this.state.schemaVersion = 2;
+      this.state.protocolVersion = SYNC_PROTOCOL_VERSION;
+      this.state.tenantId = this.tenantId;
       this.state.appliedIds = [...this.appliedIds].slice(-this.options.appliedSetLimit);
-      // 反熵状态落盘（向量时钟 + 中继日志 + 集合/寄存器通道；计数器复用 crdtCounters 状态）
       this.state.aeClock = { ...this.aeClock };
       this.state.aeLog = this.aeLog.slice(-DEFAULT_AE_LOG_LIMIT);
       const channels: Record<string, CrdtChannelState> = {};
@@ -1022,17 +1152,20 @@ export class DistributedSync {
       }
       this.state.aeChannels = channels;
       if (this.cryptoEngine) {
-        this.cryptoEngine.writeEncrypted(this.statePath, this.state);
-        return;
+        const result = this.cryptoEngine.writeEncrypted(this.statePath, this.state);
+        if (!result.success) throw new Error('加密同步状态写入失败');
+      } else {
+        writeSyncJsonAtomic(this.statePath, this.state);
       }
-      const dir = path.dirname(this.statePath);
-      fs.mkdirSync(dir, { recursive: true });
-      const tmp = `${this.statePath}.tmp.${process.pid}`;
-      fs.writeFileSync(tmp, JSON.stringify(this.state, null, 2), 'utf-8');
-      fs.renameSync(tmp, this.statePath);
-    } catch {
-      /* 状态持久化失败不阻塞同步流程 */
+      this.persistenceFailure = null;
+    } catch (error) {
+      this.persistenceFailure = error instanceof Error ? error : new Error('同步状态持久化失败');
+      throw this.persistenceFailure;
     }
+  }
+
+  private ensurePersistenceHealthy(): void {
+    if (this.persistenceFailure) throw new NetworkError('同步状态持久化失败，拒绝继续确认或应用');
   }
 
   // ─────────────── 47.0 CRDT 收敛通道（缺省零介入） ───────────────
@@ -1200,7 +1333,6 @@ export class DistributedSync {
       this.rememberOp(so);
       applied += 1;
     }
-    this.mergeClock(batch.clock);
     this.schedulePersist();
     return { applied, skipped, stateMerged: false };
   }
@@ -1342,6 +1474,168 @@ export class DistributedSync {
   }
 }
 
+function normalizeSyncState(value: unknown, localNodeId: string, tenantId: string): SyncState {
+  const state = asSyncRecord(value);
+  if (state.schemaVersion !== 2 || state.protocolVersion !== SYNC_PROTOCOL_VERSION || state.tenantId !== tenantId) {
+    throw new SyncContractError();
+  }
+  const localClock = asSyncInteger(state.localClock, 0);
+  const peerClocks = asSyncClockRecord(state.peerClocks, localClock);
+  if (!Array.isArray(state.pendingChanges) || state.pendingChanges.length > MAX_PENDING_CHANGES) throw new SyncContractError();
+  const pendingChanges = state.pendingChanges.map((change) => {
+    try {
+      assertValidChangeEntry(change, localNodeId, tenantId);
+    } catch {
+      throw new SyncContractError();
+    }
+    if (change.logicalClock > localClock) throw new SyncContractError();
+    return structuredClone(change);
+  });
+  const appliedIds = asSyncStringArray(state.appliedIds ?? [], DEFAULT_APPLIED_LIMIT, 512);
+  if (new Set(appliedIds).size !== appliedIds.length) throw new SyncContractError();
+  if (!Array.isArray(state.unresolvedConflicts) || state.unresolvedConflicts.length > 5000) throw new SyncContractError();
+  const unresolvedConflicts = state.unresolvedConflicts.map((raw) => {
+    const conflict = asSyncRecord(raw);
+    if (typeof conflict.changeId !== 'string' || typeof conflict.fingerprint !== 'string'
+      || !asSyncRecord(conflict.localData) || !['local-wins', 'remote-wins', 'merged', 'pending'].includes(String(conflict.resolution))
+      || !Number.isSafeInteger(conflict.localClock) || !Number.isSafeInteger(conflict.remoteClock)) throw new SyncContractError();
+    canonicalSyncJson(conflict.remoteData);
+    return structuredClone(conflict) as unknown as SyncConflict;
+  });
+  if (!Array.isArray(state.syncLog) || state.syncLog.length > DEFAULT_LOG_LIMIT) throw new SyncContractError();
+  const syncLog = state.syncLog.map((raw) => {
+    const log = asSyncRecord(raw);
+    if (!Number.isSafeInteger(log.timestamp) || !['push', 'pull'].includes(String(log.direction))
+      || typeof log.remoteNodeId !== 'string' || !Number.isSafeInteger(log.changesSent)
+      || !Number.isSafeInteger(log.changesReceived) || !Number.isSafeInteger(log.conflictsDetected)
+      || !Number.isSafeInteger(log.conflictsResolved) || !Number.isSafeInteger(log.duration)
+      || !['success', 'partial', 'failed'].includes(String(log.status))) throw new SyncContractError();
+    asSyncStringArray(log.errors, 1000, 4096);
+    return structuredClone(log) as unknown as SyncLogEntry;
+  });
+  const aeClock = asSyncClockRecord(state.aeClock ?? {});
+  const rawAeLog = state.aeLog ?? [];
+  if (!Array.isArray(rawAeLog) || rawAeLog.length > DEFAULT_AE_LOG_LIMIT) throw new SyncContractError();
+  const aeLog = rawAeLog.map((raw) => {
+    const stamped = asSyncRecord(raw);
+    assertSyncIdentifier(stamped.origin);
+    if (!Number.isSafeInteger(stamped.seq) || (stamped.seq as number) < 1) throw new SyncContractError();
+    const op = asSyncRecord(stamped.op);
+    if (!['increment', 'add', 'remove', 'set'].includes(String(op.kind))) throw new SyncContractError();
+    if (typeof op.channel !== 'string' || op.channel.length === 0 || op.channel.length > 512) throw new SyncContractError();
+    if (Buffer.byteLength(canonicalSyncJson(stamped), 'utf8') > SYNC_MAX_BATCH_BYTES) throw new SyncContractError();
+    return structuredClone(stamped) as unknown as StampedOperation;
+  });
+  const aeChannels = normalizeSyncChannels(state.aeChannels ?? {});
+  return {
+    schemaVersion: 2,
+    protocolVersion: SYNC_PROTOCOL_VERSION,
+    tenantId,
+    localClock,
+    peerClocks,
+    pendingChanges,
+    unresolvedConflicts,
+    syncLog,
+    lastSyncAt: asSyncClockRecord(state.lastSyncAt ?? {}),
+    appliedIds,
+    aeClock,
+    aeLog,
+    aeChannels,
+  };
+}
+
+function asSyncRecord(value: unknown): Record<string, unknown> {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new SyncContractError();
+  return value as Record<string, unknown>;
+}
+
+function asSyncInteger(value: unknown, min = 0): number {
+  if (!Number.isSafeInteger(value) || (value as number) < min) throw new SyncContractError();
+  return value as number;
+}
+
+function asSyncStringArray(value: unknown, max: number, maxLength: number): string[] {
+  if (!Array.isArray(value) || value.length > max || value.some((entry) => typeof entry !== 'string' || entry.length === 0 || entry.length > maxLength)) {
+    throw new SyncContractError();
+  }
+  return [...value];
+}
+
+function asSyncClockRecord(value: unknown, max = Number.MAX_SAFE_INTEGER): Record<string, number> {
+  const record = asSyncRecord(value);
+  if (Object.keys(record).length > 4096) throw new SyncContractError();
+  const normalized: Record<string, number> = Object.create(null) as Record<string, number>;
+  for (const [key, entry] of Object.entries(record)) {
+    assertSyncIdentifier(key);
+    const clock = asSyncInteger(entry);
+    if (clock > max) throw new SyncContractError();
+    normalized[key] = clock;
+  }
+  return normalized;
+}
+
+function normalizeSyncChannels(value: unknown): Record<string, CrdtChannelState> {
+  const record = asSyncRecord(value);
+  if (Object.keys(record).length > 4096) throw new SyncContractError();
+  const normalized: Record<string, CrdtChannelState> = Object.create(null) as Record<string, CrdtChannelState>;
+  for (const [channel, raw] of Object.entries(record)) {
+    if (channel.length === 0 || channel.length > 512) throw new SyncContractError();
+    const state = asSyncRecord(raw);
+    if (state.kind === 'counter') {
+      const counts = asSyncRecord(state.counts ?? {});
+      const copy: Record<string, number> = Object.create(null) as Record<string, number>;
+      for (const [node, count] of Object.entries(counts)) {
+        assertSyncIdentifier(node);
+        copy[node] = asSyncInteger(count);
+      }
+      normalized[channel] = { kind: 'counter', counts: copy };
+    } else if (state.kind === 'set') {
+      const set = asSyncRecord(state.set ?? {});
+      const added = asSyncRecord(set.added ?? {});
+      const removed = asSyncRecord(set.removed ?? {});
+      const copyAdded: Record<string, string[]> = Object.create(null) as Record<string, string[]>;
+      const copyRemoved: Record<string, string[]> = Object.create(null) as Record<string, string[]>;
+      for (const [element, tags] of Object.entries(added)) copyAdded[element] = asSyncStringArray(tags, 4096, 512);
+      for (const [element, tags] of Object.entries(removed)) copyRemoved[element] = asSyncStringArray(tags, 4096, 512);
+      normalized[channel] = { kind: 'set', set: { added: copyAdded, removed: copyRemoved } };
+    } else if (state.kind === 'register') {
+      const register = asSyncRecord(state.register ?? {});
+      if ((register.value !== null && typeof register.value !== 'string') || !Number.isSafeInteger(register.stamp)
+        || typeof register.writer !== 'string') throw new SyncContractError();
+      normalized[channel] = { kind: 'register', register: { value: register.value as string | null, stamp: register.stamp as number, writer: register.writer } };
+    } else {
+      throw new SyncContractError();
+    }
+  }
+  return normalized;
+}
+
+function writeSyncJsonAtomic(filePath: string, value: unknown): void {
+  const directory = path.dirname(filePath);
+  fs.mkdirSync(directory, { recursive: true });
+  const temporary = `${filePath}.tmp.${process.pid}.${crypto.randomBytes(4).toString('hex')}`;
+  let descriptor: number | undefined;
+  try {
+    descriptor = fs.openSync(temporary, 'w');
+    fs.writeFileSync(descriptor, JSON.stringify(value), 'utf8');
+    fs.fsyncSync(descriptor);
+    fs.closeSync(descriptor);
+    descriptor = undefined;
+    fs.renameSync(temporary, filePath);
+    if (process.platform !== 'win32') {
+      const directoryDescriptor = fs.openSync(directory, 'r');
+      try {
+        fs.fsyncSync(directoryDescriptor);
+      } finally {
+        fs.closeSync(directoryDescriptor);
+      }
+    }
+  } finally {
+    if (descriptor !== undefined) fs.closeSync(descriptor);
+    if (fs.existsSync(temporary)) fs.rmSync(temporary);
+  }
+}
+
 /** 操作流按 (origin, seq) 全序排序（确定性应用序） */
 function sortOps(ops: ReadonlyArray<StampedOperation>): StampedOperation[] {
   return [...ops].sort((a, b) => (a.origin === b.origin ? a.seq - b.seq : a.origin < b.origin ? -1 : 1));
@@ -1403,21 +1697,28 @@ export interface FederationStats {
 export function buildFederationBatch(
   sourceNodeId: string,
   changes: ReadonlyArray<ChangeEntry>,
-  options: { logicalClock?: number; timestamp?: number; batchId?: string } = {},
+  options: { logicalClock?: number; timestamp?: number; batchId?: string; tenantId?: string } = {},
 ): SyncBatch {
-  const list = [...changes];
+  const list = changes.map((change) => {
+    const copy = structuredClone(change);
+    if (copy.tenantId === undefined) copy.tenantId = options.tenantId ?? 'system';
+    return copy;
+  });
+  const tenantId = options.tenantId ?? list[0]?.tenantId ?? 'system';
+  if (list.some((change) => change.tenantId !== tenantId)) throw new SyncContractError('联邦批次租户不一致');
   const logicalClock =
     options.logicalClock ?? list.reduce((m, c) => Math.max(m, typeof c.logicalClock === 'number' ? c.logicalClock : 0), 0);
   const batch: SyncBatch = {
     batchId: options.batchId ?? `fed-${sourceNodeId}-${logicalClock}-${crypto.randomBytes(3).toString('hex')}`,
     sourceNodeId,
+    tenantId,
+    protocolVersion: SYNC_PROTOCOL_VERSION,
     changes: list,
     timestamp: options.timestamp ?? Date.now(),
     logicalClock,
     batchHash: '',
   };
-  const chain = list.map((c) => `${c.id}:${c.dataHash}`).join('|');
-  batch.batchHash = crypto.createHash('sha256').update(`${batch.sourceNodeId}:${batch.logicalClock}:${chain}`).digest('hex');
+  batch.batchHash = computeSyncBatchHash(batch);
   return batch;
 }
 

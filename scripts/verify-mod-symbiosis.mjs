@@ -21,12 +21,11 @@
  *      50、晋级 elite、额度 210）；新口径只认 5 条（有效样本 ≈5、非 elite、
  *      额度 ≈30）。老实人跨窗口积累 30 次 → 额度 ≈130 解锁；停更 90 天
  *      （3 个半衰期）→ 有效样本 30→3.75、额度 130→25（躺在功劳簿上失效）。
- *   ⑤ 否决流论证化（runtime，本轮新增）：一票否决必须携带理由结构
- *      （损失估计 + 替代方案）——完整理由否决生效且留痕；空理由（缺失
- *      justification / 负损失估计 / 空白替代方案）否决被拒、提案放行并
- *      记入 rejectedVetoes 审计。两场景对照 + 缺省零漂移（reason 字符串
- *      口径照旧）。附 sybilGuard 执行面：新账号 50 能量进化提案被冷启动
- *      额度一票拦截，跨窗积累者与无 trustView 的自定义智能体照常放行。
+ *   ⑤ 否决流论证化 + fail-closed（runtime）：一票否决必须携带理由结构
+ *      （损失估计 + 替代方案）——完整理由否决生效且留痕；缺失 justification /
+ *      负损失估计 / 空白替代方案同样拒绝执行并留稳定拒因，绝不把否决变成
+ *      许可。附 sybilGuard 执行面：新账号 50 能量进化提案被冷启动额度一票
+ *      拦截，跨窗积累者与无 trustView 的自定义智能体照常放行。
  *   ⑥ 能源桑基结构化导出（observability，本轮加分）：源×汇流量矩阵
  *      双口径对账（链接聚合 vs 节点聚合恒等——单边篡改即刻检出）+
  *      CSV / JSONL / 矩阵三种结构化导出（落盘即得可消费的能量流向表）。
@@ -132,13 +131,13 @@ section('⓪ 零漂移总检：全部新面缺省时读数缺席、既有行为�
   ok(near(rep.effectiveSamples, 50, 0.1) && rep.tier === 'elite', `旧口径 50 刷 → 有效样本 ${rep.effectiveSamples.toFixed(2)}、晋级 elite（wilson=${rep.wilsonLower.toFixed(3)}）`);
   ok(near(rep.spendAllowance, 210, 0.5), `旧口径 50 刷 → 冷启动读数额度 ≈ ${rep.spendAllowance.toFixed(1)}（纯读数，无执行面）`);
 
-  // 旧口径否决：缺省 justifiedVetoes = false → reason 字符串否决照拦
+  // 安全缺省：治理否决在提案级流程之前 fail-closed 生效
   const gate = { allowed: false, reason: 'kill-switch' };
   const rt = new SymbiosisRuntime({ openingGrant: 100 }, { checkGate: () => gate });
   rt.register(new ProbeAgent('zp', Date.now(), undefined, [{ kind: 'maintenance', bid: 2 }]));
   const zr = await rt.tick();
-  ok(zr.vetoes.length === 1 && zr.grants.length === 0, '缺省模式：无 justification 的 gate 否决照旧生效（reason 字符串口径）');
-  ok(Array.isArray(zr.rejectedVetoes) && zr.rejectedVetoes.length === 0, '缺省模式：rejectedVetoes 恒空（否决论证化零介入）');
+  ok(zr.governance?.blocked === true && zr.vetoes.length === 0 && zr.grants.length === 0, '缺省模式：无 justification 的 gate 否决 fail-closed 生效');
+  ok(Array.isArray(zr.rejectedVetoes) && zr.rejectedVetoes.length === 0, '缺省模式：合法理由否决不进拒绝审计（rejectedVetoes 空）');
   ok(zr.conservationIntact, '缺省模式：生态守恒恒成立');
 
   // 桑基导出为纯函数：缺省不改变任何账本状态
@@ -455,33 +454,33 @@ section('⑤ runtime：否决必须论证（损失估计 + 替代方案）——
   const rt1 = new SymbiosisRuntime({ justifiedVetoes: true, openingGrant: 100 }, justifiedGate);
   rt1.register(new ProbeAgent('a-justified', Date.now(), undefined, [{ kind: 'maintenance', bid: 2 }]));
   const r1 = await rt1.tick();
-  ok(r1.vetoes.length === 1 && r1.vetoes[0].justification?.lossEstimate === 80 && r1.vetoes[0].justification?.alternative === '沙盒灰度 1 轮后再放行', `场景 1 完整理由：否决生效且携带论证结构（损失估计 80 + 替代方案在案）`);
+  ok(r1.governance?.blocked === true && r1.governance?.justification?.lossEstimate === 80 && r1.governance?.justification?.alternative === '沙盒灰度 1 轮后再放行', `场景 1 完整理由：否决生效且携带论证结构（损失估计 80 + 替代方案在案）`);
   ok(r1.grants.length === 0 && r1.burnedThisTick === 0, '场景 1：提案被拦（零授权零燃烧）');
   ok(r1.rejectedVetoes.length === 0, '场景 1：rejectedVetoes 空（合法否决不进拒绝审计）');
 
-  // ── 场景 2（空理由）：否决被拒、提案放行并留痕 ──
+  // ── 场景 2（空理由）：否决仍生效并留拒绝原因，但不放行 ──
   const gateState = { allowed: false, reason: 'vibe' };
   const rt2 = new SymbiosisRuntime({ justifiedVetoes: true, openingGrant: 100 }, mkGate(gateState));
   rt2.register(new ProbeAgent('a-empty', Date.now(), undefined, [{ kind: 'maintenance', bid: 2 }]));
   const r2 = await rt2.tick();
-  ok(r2.grants.length === 1 && r2.burnedThisTick === 2, `场景 2 空理由：否决被拒、提案照常执行（授权 1、燃烧 2——「拍脑袋否决」机制上不成立）`);
-  ok(r2.vetoes.length === 0 && r2.rejectedVetoes.length === 1 && r2.rejectedVetoes[0].why === 'missing-justification', `场景 2：rejectedVetoes 留痕（why = ${r2.rejectedVetoes[0]?.why}）`);
+  ok(r2.grants.length === 0 && r2.burnedThisTick === 0, `场景 2 空理由：fail-closed 拒绝执行（授权 0、燃烧 0）`);
+  ok(r2.governance?.vetoRejectedWhy === 'missing-justification' && r2.rejectedVetoes[0]?.why === 'missing-justification', `场景 2：拒绝原因留痕（why = ${r2.governance?.vetoRejectedWhy}）`);
 
-  // 非法损失估计 / 空白替代方案 → 同样拒绝
+  // 非法损失估计 / 空白替代方案 → 同样拒绝且不放行
   const rt3 = new SymbiosisRuntime({ justifiedVetoes: true, openingGrant: 100 }, mkGate({ allowed: false, reason: 'x', justification: { lossEstimate: -1, alternative: 'y' } }));
   rt3.register(new ProbeAgent('a-neg', Date.now(), undefined, [{ kind: 'maintenance', bid: 2 }]));
   const r3 = await rt3.tick();
-  ok(r3.grants.length === 1 && r3.rejectedVetoes[0]?.why === 'invalid-loss-estimate', `负损失估计 → 拒因 ${r3.rejectedVetoes[0]?.why}（提案放行）`);
+  ok(r3.grants.length === 0 && r3.governance?.vetoRejectedWhy === 'invalid-loss-estimate', `负损失估计 → 拒因 ${r3.governance?.vetoRejectedWhy}（不放行）`);
   const rt4 = new SymbiosisRuntime({ justifiedVetoes: true, openingGrant: 100 }, mkGate({ allowed: false, reason: 'x', justification: { lossEstimate: 5, alternative: '   ' } }));
   rt4.register(new ProbeAgent('a-blank', Date.now(), undefined, [{ kind: 'maintenance', bid: 2 }]));
   const r4 = await rt4.tick();
-  ok(r4.grants.length === 1 && r4.rejectedVetoes[0]?.why === 'empty-alternative', `空白替代方案 → 拒因 ${r4.rejectedVetoes[0]?.why}（只堵不疏的否决不被接受）`);
+  ok(r4.grants.length === 0 && r4.governance?.vetoRejectedWhy === 'empty-alternative', `空白替代方案 → 拒因 ${r4.governance?.vetoRejectedWhy}（不放行）`);
 
-  // ── 零漂移对照：缺省（justifiedVetoes = false）空理由否决照拦（旧口径）──
+  // ── 缺省对照：未开论证化模式的否决同样 fail-closed ──
   const rtOld = new SymbiosisRuntime({ openingGrant: 100 }, mkGate({ allowed: false, reason: 'kill-switch' }));
   rtOld.register(new ProbeAgent('a-old', Date.now(), undefined, [{ kind: 'maintenance', bid: 2 }]));
   const rOld = await rtOld.tick();
-  ok(rOld.vetoes.length === 1 && rOld.grants.length === 0 && rOld.rejectedVetoes.length === 0, `零漂移对照：缺省模式空理由否决照旧拦截（新旧数字：场景 2 放行 1 vs 缺省拦截 1）`);
+  ok(rOld.governance?.blocked === true && rOld.grants.length === 0 && rOld.rejectedVetoes.length === 0, `缺省对照：空理由否决一律拦截（场景 2 / 缺省均为 0 授权）`);
 
   // ── sybilGuard 执行面：新账号大额行动被冷启动额度拦截 ──
   const rtS = new SymbiosisRuntime({ sybilGuard: true, openingGrant: 100 });

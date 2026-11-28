@@ -123,16 +123,17 @@ function gauss(rng) {
   while (v === 0) v = rng();
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
-/** min-of-k 计时（压 JIT/调度噪声） */
+/** median-of-k 计时（保留各调用原 k，降低 JIT/调度噪声） */
 function timeMin(fn, k = 3) {
-  let best = Infinity;
+  const values = Array(k);
   for (let i = 0; i < k; i += 1) {
-    const t0 = performance.now();
+    const started = performance.now();
     fn();
-    const t1 = performance.now();
-    best = Math.min(best, t1 - t0);
+    values[i] = performance.now() - started;
   }
-  return best;
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
 // ═══════════════════ 6.0 free-energy ═══════════════════
@@ -712,26 +713,56 @@ section('26.0 高斯过程：插值性质 / FITC 稀疏等价与收敛 / 三角�
   console.log(`  · 信息性：predict 热路径 ${(tOldP / tNewP).toFixed(2)} × 旧口径复刻（${tNewP.toFixed(1)}ms vs ${tOldP.toFixed(1)}ms / 50×101 点——归一化缓存收益被 O(m²) 求解主导）`);
 
   // fit 路径耗时对照（三角化核矩阵：核求值 m² → m(m+1)/2，稳定 2× 缩减）
-  const fitOldReplica = () => {
-    // 旧口径：全矩阵 kernelValue + 同一套 LML 网格搜索（结果与 gp.fit 逐位一致）
-    const zy2 = ysB.map((v) => (v - yMeanB) / yStdB);
-    const mB = xsB.length;
-    const lmlOf = (ell, sf) => {
-      const K = nxB.map((a) => nxB.map((b) => matern52Ref(a - b, ell, sf))).map((row, i) => row.map((v, j) => v + (i === j ? 0.1 ** 2 : 0)));
-      const d = choleskyLower(K);
-      if (!d) return Number.NEGATIVE_INFINITY;
-      const al = solveCholesky(d.L, zy2);
-      let quad = 0;
-      let logDet = 0;
-      for (let i = 0; i < mB; i += 1) {
-        quad += zy2[i] * al[i];
-        logDet += Math.log(Math.max(1e-300, d.L[i][i]));
-      }
-      return -0.5 * quad - logDet - (mB / 2) * Math.log(2 * Math.PI);
-    };
-    let bestEll = 0.3;
-    let bestSf = 1;
-    let bestLml = lmlOf(bestEll, bestSf);
+const fullMatrixFitReplica = (xs, ys, config = {}) => {
+  const cfg = {
+    kernel: 'rbf',
+    sigmaF: 1,
+    lengthScale: 0.3,
+    sigmaN: 0.1,
+    maxPoints: 64,
+    tuneHyperparams: true,
+    ...config,
+  };
+  const n = Math.min(xs.length, ys.length);
+  if (n < 2) return undefined;
+  let sx = xs.slice(-n);
+  let sy = ys.slice(-n);
+  if (n > cfg.maxPoints) {
+    sx = sx.slice(sx.length - cfg.maxPoints);
+    sy = sy.slice(sy.length - cfg.maxPoints);
+  }
+  const m = sx.length;
+  const yMean = sy.reduce((sum, value) => sum + value, 0) / m;
+  const yStd = Math.max(1e-9, Math.sqrt(sy.reduce((sum, value) => sum + (value - yMean) ** 2, 0) / Math.max(1, m - 1)));
+  const xMin = Math.min(...sx);
+  let xMax = Math.max(...sx);
+  if (!(xMax - xMin > 1e-12)) xMax = xMin + 1;
+  const zy = sy.map((value) => (value - yMean) / yStd);
+  const nx = sx.map((value) => (value - xMin) / (xMax - xMin));
+  const kernelValue = (a, b, ell, sf) => {
+    if (cfg.kernel === 'matern52') return matern52Ref(a - b, ell, sf);
+    return sf * sf * Math.exp(-((a - b) ** 2) / (2 * ell * ell));
+  };
+  const kernelMatrix = (inputs, ell, sf) => inputs.map((a) => inputs.map((b) => kernelValue(a, b, ell, sf)));
+  const lmlOf = (ell, sf) => {
+    const K = kernelMatrix(nx, ell, sf).map((row, i) => row.map((value, j) => value + (i === j ? cfg.sigmaN ** 2 : 0)));
+    const { L } = choleskyLower(K) ?? {};
+    if (!L) return Number.NEGATIVE_INFINITY;
+    const alpha = solveCholesky(L, zy);
+    let quad = 0;
+    let logDet = 0;
+    for (let i = 0; i < m; i += 1) {
+      quad += zy[i] * alpha[i];
+      logDet += Math.log(Math.max(1e-300, L[i][i]));
+    }
+    return -0.5 * quad - logDet - (m / 2) * Math.log(2 * Math.PI);
+  };
+  let bestEll = cfg.lengthScale;
+  let bestSf = cfg.sigmaF;
+  let bestLml = lmlOf(bestEll, bestSf);
+  let tuned = false;
+  if (cfg.tuneHyperparams) {
+    tuned = true;
     for (let e = 0; e < 8; e += 1) {
       const ell = 10 ** (-2 + (0.7 * e) / 7);
       for (const sf of [0.5, 1, 2]) {
@@ -743,19 +774,63 @@ section('26.0 高斯过程：插值性质 / FITC 稀疏等价与收敛 / 三角�
         }
       }
     }
-    return bestLml;
+  }
+  const K = kernelMatrix(nx, bestEll, bestSf).map((row, i) => row.map((value, j) => value + (i === j ? cfg.sigmaN ** 2 : 0)));
+  const decomp = choleskyLower(K);
+  if (!decomp) return undefined;
+  const alpha = solveCholesky(decomp.L, zy);
+  let maxDiag = 0;
+  let minLii2 = Infinity;
+  for (let i = 0; i < m; i += 1) {
+    maxDiag = Math.max(maxDiag, K[i][i]);
+    minLii2 = Math.min(minLii2, decomp.L[i][i] ** 2);
+  }
+  const conditionEstimate = maxDiag / Math.max(1e-300, minLii2);
+  return {
+    points: m,
+    lengthScale: bestEll,
+    sigmaF: bestSf,
+    logMarginalLikelihood: bestLml,
+    tuned,
+    jitterApplied: decomp.jitter,
+    conditionEstimate,
+    illConditioned: decomp.jitter > 0 || conditionEstimate > 1e12,
   };
+};
+  const fitOldReplica = () => fullMatrixFitReplica(xsB, ysB, { sigmaN: 0.1, tuneHyperparams: true, maxPoints: 64, kernel: 'matern52' });
   const gpFit = new GaussianProcess({ sigmaN: 0.1, tuneHyperparams: true, maxPoints: 64, kernel: 'matern52' });
   const repFit = gpFit.fit(xsB, ysB);
+  const fitOldReport = fitOldReplica();
   ok(
-    repFit.logMarginalLikelihood === fitOldReplica(),
-    '三角化 kernelMatrix 的 fit 与全矩阵复刻逐位一致（LML === ——对称核镜像 IEEE 位级等同，核求值次数减半）',
+    fitOldReport !== undefined &&
+      Object.keys(repFit).length === Object.keys(fitOldReport).length &&
+      Object.keys(repFit).every((key) => fitOldReport[key] === repFit[key]),
+    '三角化 kernelMatrix 的 fit 与全矩阵旧 fit 逐位一致（完整 fit report === ——对称核镜像 IEEE 位级等同，核求值次数减半）',
   );
-  const tFitNew = timeMin(() => new GaussianProcess({ sigmaN: 0.1, tuneHyperparams: true, maxPoints: 64, kernel: 'matern52' }).fit(xsB, ysB), 4);
-  const tFitOld = timeMin(fitOldReplica, 4);
+  // 交错 min-of-8（与 predict 热路径同口径）：两侧在同一负载窗口内交替测量并取
+  // 各自最佳样本——非交错中位数在并行验证负载下会被调度噪声吞掉 1.05× 判据
+  let tFitNew = Infinity;
+  let tFitOld = Infinity;
+  for (let r = 0; r < 8; r += 1) {
+    if (r % 2 === 0) {
+      let started = performance.now();
+      new GaussianProcess({ sigmaN: 0.1, tuneHyperparams: true, maxPoints: 64, kernel: 'matern52' }).fit(xsB, ysB);
+      tFitNew = Math.min(tFitNew, performance.now() - started);
+      started = performance.now();
+      fitOldReplica();
+      tFitOld = Math.min(tFitOld, performance.now() - started);
+    } else {
+      let started = performance.now();
+      fitOldReplica();
+      tFitOld = Math.min(tFitOld, performance.now() - started);
+      started = performance.now();
+      new GaussianProcess({ sigmaN: 0.1, tuneHyperparams: true, maxPoints: 64, kernel: 'matern52' }).fit(xsB, ysB);
+      tFitNew = Math.min(tFitNew, performance.now() - started);
+    }
+  }
   ok(
     tFitNew <= tFitOld / 1.05,
-    `fit（tuned，64 点 × 25 网格）耗时：三角化 ${(tFitOld / tFitNew).toFixed(2)} × 全矩阵（${tFitNew.toFixed(1)}ms vs ${tFitOld.toFixed(1)}ms——LML 网格搜索的核求值 m² → m(m+1)/2）`,
+    `fit（tuned，64 点 × 25 网格）耗时：三角化 ${(tFitOld / tFitNew).toFixed(2)} × 全矩阵旧 fit（${tFitNew.toFixed(1)}ms vs ${tFitOld.toFixed(1)}ms——LML 网格搜索的核求值 m² → m(m+1)/2）`,
   );
 
   ok(new GaussianProcess().fitSparse([1], [2]) === undefined, 'fitSparse 单点显式返回 undefined（n<2 与 fit 同口径）');

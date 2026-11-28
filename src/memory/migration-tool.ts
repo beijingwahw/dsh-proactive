@@ -36,6 +36,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { MemoryError } from '../errors.js';
+import { resolveContainedPath } from '../security/path-containment.js';
 import type {
   LongTermMemory,
   TaskPatternMemory,
@@ -67,6 +68,8 @@ export interface MigrationPackage {
     includeProceduralMemories: boolean;
     includeGlobalStats: boolean;
     tenantFilter?: string[];
+    /** 包数据所属租户（导出租户；无租户语义的实例可省略） */
+    tenantId?: string;
   };
   /** data 段 JSON 序列化后的 SHA-256（hex），导入前强制校验 */
   checksum: string;
@@ -107,9 +110,19 @@ export interface MigrationReport {
     procedural: number;
   };
   skipped: number;
+  /** 被租户过滤排除的入站记录数（越权记录永远不会进入写入阶段） */
+  excluded: number;
   conflicts: MigrationConflict[];
   errors: string[];
   duration: number;
+  /** 发生中段失败且已回滚到导入前快照（写入计数归零） */
+  rolledBack: boolean;
+  /** 本次迁移的租户授权口径（无租户语义时为 undefined） */
+  tenant?: {
+    packageTenantId?: string;
+    targetTenantId?: string;
+    crossTenant: boolean;
+  };
 }
 
 /** 导出选项 */
@@ -121,7 +134,39 @@ export interface ExportOptions {
   includeProceduralMemories?: boolean;
   includeGlobalStats?: boolean;
   tenantFilter?: string[];
+  /** 包数据所属租户（导出租户；提供后导入侧必须显式授权目标租户） */
+  tenantId?: string;
   instanceName?: string;
+}
+
+/**
+ * 迁移授权：导入前必须显式声明目标租户与被授权租户集合。
+ * 包内声明的租户与目标不一致时，仅 allowCrossTenant 且两端都在授权集合内才放行。
+ */
+export interface MigrationAuthorization {
+  targetTenantId: string;
+  allowedTenantIds: string[];
+  /** 缺省 false：禁止跨租户数据流动 */
+  allowCrossTenant?: boolean;
+}
+
+/** 版本/来源闸门与租户授权（写入前校验） */
+export interface MigrationGateOptions {
+  /** 支持的包版本（缺省 [1]） */
+  supportedVersions?: number[];
+  /** 允许的源实例白名单（提供后 source.instanceId 必须在列） */
+  allowedSourceInstances?: string[];
+  authorization?: MigrationAuthorization;
+}
+
+/** 文件迁移 I/O 选项：pathRoot 提供后所有文件路径必须真实位于根内 */
+export interface MigrationIoOptions extends MigrationGateOptions {
+  pathRoot?: string;
+}
+
+/** 导入选项（也接受 'merge' 等字符串形式的旧签名） */
+export interface ImportOptions extends MigrationIoOptions {
+  strategy?: MergeStrategy;
 }
 
 /**
@@ -176,8 +221,21 @@ export interface RoundTripReport {
 
 /** 迁移包格式版本 */
 const PACKAGE_VERSION = 1;
+/** 可接受的迁移包版本（写入前拒绝一切不支持版本） */
+const SUPPORTED_PACKAGE_VERSIONS = [PACKAGE_VERSION] as const;
 /** 插件版本（与 package.json 对齐） */
 const PLUGIN_VERSION = '0.1.0';
+
+/** 内部：聚合逐条写入错误以触发整批回滚（不对外导出） */
+class ImportRollbackSignal extends Error {
+  readonly errors: string[];
+
+  constructor(errors: string[]) {
+    super(`导入中段失败，已回滚（${errors.length} 条错误）`);
+    this.name = 'ImportRollbackSignal';
+    this.errors = errors;
+  }
+}
 
 /**
  * 记忆迁移工具
@@ -200,7 +258,8 @@ export class MigrationTool {
    * @param options 导出范围选项（缺省全量导出）
    */
   exportFromMemory(memory: LongTermMemory, options?: ExportOptions): MigrationPackage {
-    const opts: Required<Omit<ExportOptions, 'tenantFilter' | 'instanceName'>> & Pick<ExportOptions, 'tenantFilter' | 'instanceName'> = {
+    const opts: Required<Omit<ExportOptions, 'tenantFilter' | 'instanceName' | 'tenantId'>> &
+      Pick<ExportOptions, 'tenantFilter' | 'instanceName' | 'tenantId'> = {
       includePatterns: options?.includePatterns ?? true,
       includeModelProfiles: options?.includeModelProfiles ?? true,
       includeFeedback: options?.includeFeedback ?? true,
@@ -208,15 +267,28 @@ export class MigrationTool {
       includeProceduralMemories: options?.includeProceduralMemories ?? true,
       includeGlobalStats: options?.includeGlobalStats ?? true,
       tenantFilter: options?.tenantFilter,
+      tenantId: options?.tenantId,
       instanceName: options?.instanceName,
     };
 
     const data: MigrationPackage['data'] = {};
-    if (opts.includePatterns) data.taskPatterns = memory.getAllTaskPatterns();
-    if (opts.includeModelProfiles) data.modelProfiles = memory.getAllModelProfiles();
-    if (opts.includeFeedback) data.decisionFeedback = memory.getAllDecisionFeedback();
-    if (opts.includeSemanticMemories) data.semanticMemories = memory.getAllSemanticMemories();
-    if (opts.includeProceduralMemories) data.proceduralMemories = memory.getAllProceduralMemories();
+    // tenantFilter 是可执行的导出围栏（不再只记录不生效）：过滤作用于每个
+    // 记录类别与 data.tenants；导出实例声明的租户不在过滤集内时直接拒绝。
+    if (opts.tenantFilter !== undefined) {
+      if (!Array.isArray(opts.tenantFilter) || opts.tenantFilter.some((id) => typeof id !== 'string' || id.trim().length === 0)) {
+        throw new MemoryError('tenantFilter 非法：必须是非空租户 id 数组');
+      }
+      if (opts.tenantId !== undefined && !opts.tenantFilter.includes(opts.tenantId)) {
+        throw new MemoryError(`导出授权拒绝：租户 ${opts.tenantId} 不在 tenantFilter 内`);
+      }
+    }
+    const tenantSet = opts.tenantFilter ? new Set(opts.tenantFilter) : undefined;
+    const keep = <T extends object>(records: T[]): T[] => this.filterByTenant(records, tenantSet, opts.tenantId);
+    if (opts.includePatterns) data.taskPatterns = keep(memory.getAllTaskPatterns());
+    if (opts.includeModelProfiles) data.modelProfiles = keep(memory.getAllModelProfiles());
+    if (opts.includeFeedback) data.decisionFeedback = keep(memory.getAllDecisionFeedback());
+    if (opts.includeSemanticMemories) data.semanticMemories = keep(memory.getAllSemanticMemories());
+    if (opts.includeProceduralMemories) data.proceduralMemories = keep(memory.getAllProceduralMemories());
     if (opts.includeGlobalStats) data.globalStats = memory.getGlobalStats();
 
     return this.buildPackage(data, opts);
@@ -225,209 +297,121 @@ export class MigrationTool {
   /**
    * 从磁盘文件读取迁移包（含校验和验证）
    * @param filePath 迁移包文件路径
-   * @throws MemoryError 文件不存在 / JSON 非法 / 校验和不匹配
+   * @param options 路径围栏根 / 版本与来源闸门
+   * @throws MemoryError 文件不存在 / JSON 非法 / 校验和不匹配 / 版本来源不受支持
    */
-  exportFromFile(filePath: string): MigrationPackage {
-    if (!fs.existsSync(filePath)) {
-      throw new MemoryError(`迁移包文件不存在: ${filePath}`);
+  exportFromFile(filePath: string, options?: { pathRoot?: string; supportedVersions?: number[]; allowedSourceInstances?: string[] }): MigrationPackage {
+    const resolved = this.resolveIoPath(filePath, options?.pathRoot);
+    if (!fs.existsSync(resolved)) {
+      throw new MemoryError(`迁移包文件不存在: ${resolved}`);
+    }
+    if (!fs.statSync(resolved).isFile()) {
+      throw new MemoryError(`迁移包路径不是文件: ${resolved}`);
     }
     let pkg: MigrationPackage;
     try {
-      pkg = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as MigrationPackage;
+      pkg = JSON.parse(fs.readFileSync(resolved, 'utf-8')) as MigrationPackage;
     } catch (err) {
-      throw new MemoryError(`迁移包解析失败: ${filePath}`, {
+      throw new MemoryError(`迁移包解析失败: ${resolved}`, {
         cause: err instanceof Error ? err.message : String(err),
       });
     }
-    this.verifyChecksum(pkg);
+    this.verifyPackageEnvelope(pkg, options);
     return pkg;
   }
 
   /**
-   * 导出迁移包并写入文件
+   * 导出迁移包并写入文件（临时文件 + 原子重命名；失败清理临时区）
    * @param memory 源记忆库
-   * @param outputPath 输出路径
-   * @param options 导出范围选项
+   * @param outputPath 输出路径（提供 pathRoot 时必须真实位于根内）
+   * @param options 导出范围选项 + 路径围栏
    */
-  exportToFile(memory: LongTermMemory, outputPath: string, options?: ExportOptions): void {
+  exportToFile(memory: LongTermMemory, outputPath: string, options?: ExportOptions & { pathRoot?: string }): void {
     const pkg = this.exportFromMemory(memory, options);
-    const dir = path.dirname(outputPath);
-    fs.mkdirSync(dir, { recursive: true });
-    const tmp = `${outputPath}.tmp.${process.pid}`;
-    fs.writeFileSync(tmp, JSON.stringify(pkg, null, 2), 'utf-8');
-    fs.renameSync(tmp, outputPath);
+    const resolved = this.resolveIoPath(outputPath, options?.pathRoot);
+    fs.mkdirSync(path.dirname(resolved), { recursive: true });
+    // mkdir 之后复核真实路径：父目录可能在两步之间被替换为符号链接/联接
+    const verified = options?.pathRoot ? this.resolveIoPath(resolved, options.pathRoot) : resolved;
+    const tmp = `${verified}.tmp.${process.pid}.${crypto.randomBytes(4).toString('hex')}`;
+    try {
+      fs.writeFileSync(tmp, JSON.stringify(pkg, null, 2), 'utf-8');
+      fs.renameSync(tmp, verified);
+    } catch (err) {
+      try {
+        if (fs.existsSync(tmp)) fs.rmSync(tmp, { force: true });
+      } catch {
+        /* 临时区清理尽力而为，不掩盖写出失败本体 */
+      }
+      throw new MemoryError(`迁移包写出失败（主文件未切换）: ${verified}`, {
+        cause: err instanceof Error ? err.message : String(err),
+      });
+    }
   }
 
   /**
    * 将迁移包导入目标记忆库
+   *
+   * 写入前校验（顺序固定，全部在第一次写入之前）：
+   * 1. 结构 + SHA-256 校验和
+   * 2. 包版本（不支持版本直接拒绝，如 999）
+   * 3. 来源元数据（instanceId / pluginVersion / exportedAt）
+   * 4. 租户授权（目标租户显式、跨租户需显式允许、tenantFilter 生效）
+   *
+   * 写入阶段在 memory.transaction 内执行：任一条记录失败 → 整批回滚到
+   * 导入前快照，写入计数归零、不落盘；报告 success=false 且 rolledBack=true。
+   *
    * @param memory 目标记忆库
    * @param pkg 迁移包
-   * @param strategy 冲突合并策略，默认 merge
+   * @param strategyOrOptions 冲突合并策略（旧签名）或 ImportOptions
    */
-  importToMemory(memory: LongTermMemory, pkg: MigrationPackage, strategy: MergeStrategy = 'merge'): MigrationReport {
+  importToMemory(memory: LongTermMemory, pkg: MigrationPackage, strategyOrOptions: MergeStrategy | ImportOptions = 'merge'): MigrationReport {
     const startedAt = Date.now();
+    const options: ImportOptions = typeof strategyOrOptions === 'string' ? {} : strategyOrOptions;
+    const strategy: MergeStrategy = typeof strategyOrOptions === 'string' ? strategyOrOptions : (strategyOrOptions.strategy ?? 'merge');
     const report: MigrationReport = {
       success: true,
       strategy,
       imported: { patterns: 0, modelProfiles: 0, feedback: 0, semantic: 0, procedural: 0 },
       skipped: 0,
+      excluded: 0,
       conflicts: [],
       errors: [],
       duration: 0,
+      rolledBack: false,
     };
+    const targetTenantId = options.authorization?.targetTenantId;
+    if (pkg?.scope?.tenantId !== undefined || targetTenantId !== undefined) {
+      report.tenant = {
+        packageTenantId: pkg?.scope?.tenantId,
+        targetTenantId,
+        crossTenant: Boolean(pkg?.scope?.tenantId && targetTenantId && pkg.scope.tenantId !== targetTenantId),
+      };
+    }
 
     try {
-      // 1. 校验和验证（防篡改 / 防损坏）
-      this.verifyChecksum(pkg);
+      this.verifyPackageEnvelope(pkg, options);
+      const inbound = this.scopedInboundData(pkg);
+      report.excluded = inbound.excluded;
+      // 先按 tenantFilter 裁剪，再对“实际将写入的记录”做租户授权：
+      // 被排除的租户不需要（也不应要求）导入方持有其访问权。
+      this.assertTenantAuthorized(pkg, options.authorization, inbound.data);
 
-      // 2. 导入任务模式（本地键索引一次构建、写入后同步维护——upsertPattern
-      //    按指纹存储传入对象本身，Map 镜像与全量 find 结果逐位一致；
-      //    原实现每条 remote 全量扫描 + 全数组拷贝，O(n·m) 且分配抖动）
-      const localPatternById = new Map(memory.getAllTaskPatterns().map((p) => [p.fingerprint, p]));
-      for (const remote of pkg.data.taskPatterns ?? []) {
-        try {
-          const local = localPatternById.get(remote.fingerprint);
-          if (!local) {
-            memory.upsertPattern(remote);
-            localPatternById.set(remote.fingerprint, remote);
-            report.imported.patterns += 1;
-            continue;
-          }
-          // 冲突处理
-          const conflict: MigrationConflict = {
-            type: 'pattern',
-            key: remote.fingerprint,
-            localVersion: local,
-            remoteVersion: remote,
-            resolution: strategy,
-          };
-          report.conflicts.push(conflict);
-          const winner = this.resolvePatternConflict(local, remote, strategy);
-          if (winner === null) {
-            report.skipped += 1;
-          } else {
-            memory.upsertPattern(winner);
-            localPatternById.set(winner.fingerprint, winner);
-            report.imported.patterns += 1;
-          }
-        } catch (err) {
-          report.errors.push(`pattern[${remote.fingerprint}]: ${err instanceof Error ? err.message : String(err)}`);
+      memory.transaction(() => {
+        this.applyImport(memory, pkg, inbound.data, strategy, report);
+        if (report.errors.length > 0) {
+          throw new ImportRollbackSignal(report.errors.slice());
         }
-      }
-
-      // 3. 导入模型画像
-      for (const remote of pkg.data.modelProfiles ?? []) {
-        try {
-          const local = memory.getModelProfile(remote.id);
-          if (!local) {
-            memory.upsertModelProfile(remote);
-            report.imported.modelProfiles += 1;
-            continue;
-          }
-          const conflict: MigrationConflict = {
-            type: 'model-profile',
-            key: remote.id,
-            localVersion: local,
-            remoteVersion: remote,
-            resolution: strategy,
-          };
-          report.conflicts.push(conflict);
-          const winner = this.resolveProfileConflict(local, remote, strategy);
-          if (winner === null) {
-            report.skipped += 1;
-          } else {
-            memory.upsertModelProfile(winner);
-            report.imported.modelProfiles += 1;
-          }
-        } catch (err) {
-          report.errors.push(`model-profile[${remote.id}]: ${err instanceof Error ? err.message : String(err)}`);
-        }
-      }
-
-      // 4. 导入语义记忆（4.0 补全：按 id 冲突键；merge 复用记忆库证据合并语义）
-      //    第四轮：新条目直插绕过冲突门槛（bypassConflictGate）——迁移是传输
-      //    不是裁决：包内条目（含仲裁降级的历史观点）在上游已裁决，导入侧
-      //    再走 1.5 倍门槛会把历史观点当「矛盾新证据」丢弃，破坏无损迁移。
-      for (const remote of pkg.data.semanticMemories ?? []) {
-        try {
-          const local = memory.getAllSemanticMemories().find((m) => m.id === remote.id);
-          if (!local) {
-            memory.upsertSemanticMemory(remote, { bypassConflictGate: true });
-            report.imported.semantic += 1;
-            continue;
-          }
-          const conflict: MigrationConflict = {
-            type: 'semantic',
-            key: remote.id,
-            localVersion: local,
-            remoteVersion: remote,
-            resolution: strategy,
-          };
-          report.conflicts.push(conflict);
-          const winner = this.resolveSemanticConflict(local, remote, strategy);
-          if (winner === null) {
-            report.skipped += 1;
-          } else {
-            memory.upsertSemanticMemory(winner);
-            report.imported.semantic += 1;
-          }
-        } catch (err) {
-          report.errors.push(`semantic[${remote.id}]: ${err instanceof Error ? err.message : String(err)}`);
-        }
-      }
-
-      // 5. 导入程序记忆（4.0 补全：按 id 冲突键；第四轮 bypassConflictGate 同上）
-      for (const remote of pkg.data.proceduralMemories ?? []) {
-        try {
-          const local = memory.getAllProceduralMemories().find((p) => p.id === remote.id);
-          if (!local) {
-            memory.upsertProceduralMemory(remote, { bypassConflictGate: true });
-            report.imported.procedural += 1;
-            continue;
-          }
-          const conflict: MigrationConflict = {
-            type: 'procedural',
-            key: remote.id,
-            localVersion: local,
-            remoteVersion: remote,
-            resolution: strategy,
-          };
-          report.conflicts.push(conflict);
-          const winner = this.resolveProceduralConflict(local, remote, strategy);
-          if (winner === null) {
-            report.skipped += 1;
-          } else {
-            memory.upsertProceduralMemory(winner);
-            report.imported.procedural += 1;
-          }
-        } catch (err) {
-          report.errors.push(`procedural[${remote.id}]: ${err instanceof Error ? err.message : String(err)}`);
-        }
-      }
-
-      // 6. 导入决策反馈（按 id 去重，天然幂等）
-      for (const remote of pkg.data.decisionFeedback ?? []) {
-        try {
-          const written = memory.appendFeedback(remote);
-          if (written) {
-            report.imported.feedback += 1;
-          } else {
-            report.skipped += 1;
-          }
-        } catch (err) {
-          report.errors.push(`feedback[${remote.id}]: ${err instanceof Error ? err.message : String(err)}`);
-        }
-      }
-
-      // 7. 合并全局统计（仅 merge / overwrite 策略下累加）
-      if (pkg.data.globalStats && (strategy === 'merge' || strategy === 'overwrite')) {
-        memory.mergeGlobalStats(pkg.data.globalStats);
-      }
-
-      report.success = report.errors.length === 0;
+      });
+      report.success = true;
     } catch (err) {
       report.success = false;
-      report.errors.push(err instanceof Error ? err.message : String(err));
+      if (err instanceof ImportRollbackSignal) {
+        report.rolledBack = true;
+        report.errors = err.errors;
+        report.imported = { patterns: 0, modelProfiles: 0, feedback: 0, semantic: 0, procedural: 0 };
+      } else {
+        report.errors.push(err instanceof Error ? err.message : String(err));
+      }
     }
 
     report.duration = Date.now() - startedAt;
@@ -435,23 +419,26 @@ export class MigrationTool {
   }
 
   /**
-   * 从文件读取迁移包并导入
+   * 从文件读取迁移包并导入（文件路径受 pathRoot 围栏、包受版本/来源/租户闸门）
    * @param memory 目标记忆库
    * @param filePath 迁移包文件路径
-   * @param strategy 冲突合并策略，默认 merge
+   * @param strategyOrOptions 合并策略或 ImportOptions
    */
-  importFromFile(memory: LongTermMemory, filePath: string, strategy: MergeStrategy = 'merge'): MigrationReport {
-    const pkg = this.exportFromFile(filePath);
-    return this.importToMemory(memory, pkg, strategy);
+  importFromFile(memory: LongTermMemory, filePath: string, strategyOrOptions: MergeStrategy | ImportOptions = 'merge'): MigrationReport {
+    const options: ImportOptions = typeof strategyOrOptions === 'string' ? {} : strategyOrOptions;
+    const pkg = this.exportFromFile(filePath, options);
+    return this.importToMemory(memory, pkg, typeof strategyOrOptions === 'string' ? strategyOrOptions : options);
   }
 
   /**
    * 预演导入：检测冲突与统计，不产生任何写入
    * @param memory 目标记忆库
    * @param pkg 迁移包
+   * @param options 版本/来源闸门（dry-run 只读，不要求租户授权）
    */
-  dryRun(memory: LongTermMemory, pkg: MigrationPackage): { conflicts: MigrationConflict[]; summary: Record<string, number>; diff: MigrationDiffReport } {
-    this.verifyChecksum(pkg);
+  dryRun(memory: LongTermMemory, pkg: MigrationPackage, options?: MigrationGateOptions): { conflicts: MigrationConflict[]; summary: Record<string, number>; diff: MigrationDiffReport } {
+    this.verifyPackageEnvelope(pkg, options);
+    const inbound = this.scopedInboundData(pkg).data;
     const conflicts: MigrationConflict[] = [];
     let newPatterns = 0;
     let newProfiles = 0;
@@ -465,7 +452,7 @@ export class MigrationTool {
     const localSemanticById = new Map(memory.getAllSemanticMemories().map((m) => [m.id, m]));
     const localProceduralById = new Map(memory.getAllProceduralMemories().map((p) => [p.id, p]));
 
-    for (const remote of pkg.data.taskPatterns ?? []) {
+    for (const remote of inbound.taskPatterns ?? []) {
       const local = localPatterns.get(remote.fingerprint);
       if (local) {
         conflicts.push({ type: 'pattern', key: remote.fingerprint, localVersion: local, remoteVersion: remote });
@@ -473,7 +460,7 @@ export class MigrationTool {
         newPatterns += 1;
       }
     }
-    for (const remote of pkg.data.modelProfiles ?? []) {
+    for (const remote of inbound.modelProfiles ?? []) {
       const local = memory.getModelProfile(remote.id);
       if (local) {
         conflicts.push({ type: 'model-profile', key: remote.id, localVersion: local, remoteVersion: remote });
@@ -481,14 +468,14 @@ export class MigrationTool {
         newProfiles += 1;
       }
     }
-    for (const remote of pkg.data.decisionFeedback ?? []) {
+    for (const remote of inbound.decisionFeedback ?? []) {
       if (localFeedbackIds.has(remote.id)) {
         duplicates += 1;
       } else {
         newFeedback += 1;
       }
     }
-    for (const remote of pkg.data.semanticMemories ?? []) {
+    for (const remote of inbound.semanticMemories ?? []) {
       const local = localSemanticById.get(remote.id);
       if (local) {
         conflicts.push({ type: 'semantic', key: remote.id, localVersion: local, remoteVersion: remote });
@@ -496,7 +483,7 @@ export class MigrationTool {
         newSemantic += 1;
       }
     }
-    for (const remote of pkg.data.proceduralMemories ?? []) {
+    for (const remote of inbound.proceduralMemories ?? []) {
       const local = localProceduralById.get(remote.id);
       if (local) {
         conflicts.push({ type: 'procedural', key: remote.id, localVersion: local, remoteVersion: remote });
@@ -516,11 +503,11 @@ export class MigrationTool {
         conflicts: conflicts.length,
         duplicates,
         totalIncoming:
-          (pkg.data.taskPatterns?.length ?? 0) +
-          (pkg.data.modelProfiles?.length ?? 0) +
-          (pkg.data.decisionFeedback?.length ?? 0) +
-          (pkg.data.semanticMemories?.length ?? 0) +
-          (pkg.data.proceduralMemories?.length ?? 0),
+          (inbound.taskPatterns?.length ?? 0) +
+          (inbound.modelProfiles?.length ?? 0) +
+          (inbound.decisionFeedback?.length ?? 0) +
+          (inbound.semanticMemories?.length ?? 0) +
+          (inbound.proceduralMemories?.length ?? 0),
       },
       // 第三轮升级：dry-run 直接携带增/删/改差异报告（与逐条冲突明细互补的计数口径）
       diff: this.diff(memory, pkg),
@@ -536,6 +523,7 @@ export class MigrationTool {
    * （键序无关），键同内容异即 changed。
    */
   diff(memory: LongTermMemory, pkg: MigrationPackage): MigrationDiffReport {
+    const inbound = this.scopedInboundData(pkg).data;
     const samples = { added: [] as string[], removed: [] as string[], changed: [] as string[] };
     const note = (kind: 'added' | 'removed' | 'changed', label: string, key: string): void => {
       // 五类各留最多 3 个样本键（每类 9 封顶即整体安全上限）
@@ -566,11 +554,11 @@ export class MigrationTool {
       return summary;
     };
 
-    const patterns = diffSection('pattern', memory.getAllTaskPatterns(), pkg.data.taskPatterns ?? [], (p) => p.fingerprint);
-    const modelProfiles = diffSection('model-profile', memory.getAllModelProfiles(), pkg.data.modelProfiles ?? [], (p) => p.id);
-    const feedback = diffSection('feedback', memory.getAllDecisionFeedback(), pkg.data.decisionFeedback ?? [], (f) => f.id);
-    const semantic = diffSection('semantic', memory.getAllSemanticMemories(), pkg.data.semanticMemories ?? [], (m) => m.id);
-    const procedural = diffSection('procedural', memory.getAllProceduralMemories(), pkg.data.proceduralMemories ?? [], (p) => p.id);
+    const patterns = diffSection('pattern', memory.getAllTaskPatterns(), inbound.taskPatterns ?? [], (p) => p.fingerprint);
+    const modelProfiles = diffSection('model-profile', memory.getAllModelProfiles(), inbound.modelProfiles ?? [], (p) => p.id);
+    const feedback = diffSection('feedback', memory.getAllDecisionFeedback(), inbound.decisionFeedback ?? [], (f) => f.id);
+    const semantic = diffSection('semantic', memory.getAllSemanticMemories(), inbound.semanticMemories ?? [], (m) => m.id);
+    const procedural = diffSection('procedural', memory.getAllProceduralMemories(), inbound.proceduralMemories ?? [], (p) => p.id);
     const sum = (sections: DiffSummary[]): DiffSummary => ({
       added: sections.reduce((s, x) => s + x.added, 0),
       removed: sections.reduce((s, x) => s + x.removed, 0),
@@ -672,13 +660,379 @@ export class MigrationTool {
   migrateBetweenTenants(
     sourceMemory: LongTermMemory,
     targetMemory: LongTermMemory,
-    options?: ExportOptions & { strategy?: MergeStrategy },
+    options?: ExportOptions & {
+      strategy?: MergeStrategy;
+      sourceTenantId?: string;
+      targetTenantId?: string;
+      authorization?: MigrationAuthorization;
+    },
   ): MigrationReport {
-    const pkg = this.exportFromMemory(sourceMemory, options);
-    return this.importToMemory(targetMemory, pkg, options?.strategy ?? 'merge');
+    const sourceTenantId = options?.sourceTenantId ?? options?.tenantId;
+    const explicitTarget = options?.targetTenantId ?? options?.authorization?.targetTenantId;
+    const authorization =
+      options?.authorization ??
+      (sourceTenantId !== undefined && explicitTarget !== undefined
+        ? {
+            targetTenantId: explicitTarget,
+            allowedTenantIds: [...new Set([sourceTenantId, explicitTarget])],
+            allowCrossTenant: sourceTenantId !== explicitTarget,
+          }
+        : undefined);
+    const pkg = this.exportFromMemory(sourceMemory, { ...options, tenantId: sourceTenantId });
+    return this.importToMemory(targetMemory, pkg, {
+      strategy: options?.strategy ?? 'merge',
+      ...(authorization ? { authorization } : {}),
+    });
   }
 
   // ─────────────────────────── 内部实现 ───────────────────────────
+
+  /**
+   * 文件路径围栏：提供 root 时，候选路径（相对按 root 解析）必须真实位于
+   * root 内（不存在的叶子由其最近真实祖先裁定，符号链接/联接逃逸一律拒绝）。
+   */
+  private resolveIoPath(candidate: string, root?: string): string {
+    if (!root) return path.resolve(candidate);
+    const absolute = path.isAbsolute(candidate) ? path.resolve(candidate) : path.resolve(root, candidate);
+    const relative = path.relative(path.resolve(root), absolute);
+    if (relative.length === 0 || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+      throw new MemoryError(`路径越出允许的迁移根目录: ${candidate}`);
+    }
+    return resolveContainedPath(root, relative);
+  }
+
+  /** 记录租户标记（可选字段；未标记视为导出实例租户继承） */
+  private recordTenantOf(record: unknown): string | undefined {
+    if (record === null || typeof record !== 'object') return undefined;
+    const value = (record as { tenantId?: unknown }).tenantId;
+    return typeof value === 'string' ? value : undefined;
+  }
+
+  /** 按租户过滤记录（无过滤返回原数组；未标记记录仅在实例租户获授权时保留） */
+  private filterByTenant<T extends object>(records: T[], tenantSet: Set<string> | undefined, instanceTenant: string | undefined): T[] {
+    if (!tenantSet) return records;
+    return records.filter((record) => {
+      const tagged = this.recordTenantOf(record);
+      if (tagged !== undefined) return tenantSet.has(tagged);
+      return instanceTenant !== undefined && tenantSet.has(instanceTenant);
+    });
+  }
+
+  /** 包内全部记录级租户标记（用于授权校验） */
+  private collectRecordTenants(pkg: MigrationPackage): Set<string> {
+    const out = new Set<string>();
+    const categories: unknown[] = [
+      ...(pkg.data.taskPatterns ?? []),
+      ...(pkg.data.modelProfiles ?? []),
+      ...(pkg.data.decisionFeedback ?? []),
+      ...(pkg.data.semanticMemories ?? []),
+      ...(pkg.data.proceduralMemories ?? []),
+    ];
+    for (const record of categories) {
+      const tagged = this.recordTenantOf(record);
+      if (tagged !== undefined) out.add(tagged);
+    }
+    return out;
+  }
+
+  /**
+   * 导入前的包闸门：结构/校验和 → 版本 → 来源 → 作用域 → 记录形状。
+   * 任何一项失败都在第一次写入之前抛出（目标库零改动）。
+   */
+  private verifyPackageEnvelope(pkg: MigrationPackage, options?: MigrationGateOptions): void {
+    this.verifyChecksum(pkg);
+    const supported = options?.supportedVersions ?? [...SUPPORTED_PACKAGE_VERSIONS];
+    if (!Number.isInteger(pkg.version) || !supported.includes(pkg.version)) {
+      throw new MemoryError(`不支持的迁移包版本: ${String(pkg.version)}（支持: ${supported.join(', ')}）`);
+    }
+    const source = pkg.source;
+    if (
+      !source ||
+      typeof source !== 'object' ||
+      typeof source.instanceId !== 'string' ||
+      source.instanceId.trim().length === 0 ||
+      typeof source.pluginVersion !== 'string' ||
+      source.pluginVersion.trim().length === 0
+    ) {
+      throw new MemoryError('迁移包来源元数据缺失或非法（instanceId / pluginVersion 必填）');
+    }
+    if (options?.allowedSourceInstances && !options.allowedSourceInstances.includes(source.instanceId)) {
+      throw new MemoryError(`迁移包来源实例未获授权: ${source.instanceId}`);
+    }
+    if (!Number.isFinite(pkg.exportedAt) || pkg.exportedAt <= 0) {
+      throw new MemoryError('迁移包导出时间非法');
+    }
+    const scope = pkg.scope;
+    if (!scope || typeof scope !== 'object') {
+      throw new MemoryError('迁移包作用域缺失');
+    }
+    if (scope.tenantId !== undefined && (typeof scope.tenantId !== 'string' || scope.tenantId.trim().length === 0)) {
+      throw new MemoryError('迁移包租户声明非法');
+    }
+    if (scope.tenantFilter !== undefined) {
+      if (!Array.isArray(scope.tenantFilter) || scope.tenantFilter.some((id) => typeof id !== 'string' || id.trim().length === 0)) {
+        throw new MemoryError('迁移包 tenantFilter 非法');
+      }
+    }
+    const taggedTenants = this.collectRecordTenants(pkg);
+    for (const tenant of taggedTenants) {
+      if (scope.tenantId !== undefined && tenant !== scope.tenantId) {
+        throw new MemoryError(`记录租户标记与包声明不一致: ${tenant} ≠ ${scope.tenantId}`);
+      }
+    }
+    if (pkg.data.tenants !== undefined) {
+      if (!Array.isArray(pkg.data.tenants)) throw new MemoryError('迁移包 tenants 结构非法');
+      for (const tenant of pkg.data.tenants) {
+        if (!tenant || typeof tenant.id !== 'string' || tenant.id.trim().length === 0) {
+          throw new MemoryError('迁移包 tenants 条目缺少 id');
+        }
+      }
+    }
+    if (pkg.data.globalStats !== undefined) {
+      const stats = pkg.data.globalStats as Record<string, unknown>;
+      if (!stats || typeof stats !== 'object') throw new MemoryError('迁移包 globalStats 结构非法');
+      const numericFields = [
+        'totalExecutions',
+        'totalSuccesses',
+        'totalFailures',
+        'totalTokensUsed',
+        'totalCostEstimate',
+        'averageQualityScore',
+        'averageExecutionTime',
+      ];
+      for (const field of numericFields) {
+        const value = stats[field];
+        if (value !== undefined && (!Number.isFinite(value) || (value as number) < 0)) {
+          throw new MemoryError(`迁移包 globalStats.${field} 非法: ${String(value)}`);
+        }
+      }
+    }
+  }
+
+  /**
+   * 租户授权闸门：目标租户显式；跨租户需 allowCrossTenant 且源/目标都在
+   * 授权集合内。未提供授权时只接受无租户标记的旧式包（同实例直连迁移）。
+   */
+  private assertTenantAuthorized(
+    pkg: MigrationPackage,
+    authorization?: MigrationAuthorization,
+    retainedData: MigrationPackage['data'] = pkg.data,
+  ): void {
+    const packageTenant = pkg.scope.tenantId;
+    const taggedTenants = [...this.collectRecordTenants({
+      ...pkg,
+      data: retainedData,
+    } as MigrationPackage)];
+
+    if (!authorization) {
+      if (packageTenant !== undefined) {
+        throw new MemoryError(`迁移包声明租户 ${packageTenant}：导入必须显式提供 targetTenantId 授权`);
+      }
+      if (taggedTenants.length > 0) {
+        throw new MemoryError(`迁移包含租户标记记录（${taggedTenants.join(', ')}）：导入必须显式授权`);
+      }
+      return;
+    }
+    if (typeof authorization.targetTenantId !== 'string' || authorization.targetTenantId.trim().length === 0) {
+      throw new MemoryError('迁移授权缺少目标租户');
+    }
+    if (!Array.isArray(authorization.allowedTenantIds) || authorization.allowedTenantIds.some((id) => typeof id !== 'string' || id.trim().length === 0)) {
+      throw new MemoryError('迁移授权集合非法');
+    }
+    if (!authorization.allowedTenantIds.includes(authorization.targetTenantId)) {
+      throw new MemoryError(`目标租户不在授权集合内: ${authorization.targetTenantId}`);
+    }
+    const crossTenant = (sourceTenant: string): boolean => {
+      if (sourceTenant === authorization.targetTenantId) return true;
+      if (!authorization.allowCrossTenant) {
+        throw new MemoryError(`跨租户迁移未授权: ${sourceTenant} → ${authorization.targetTenantId}`);
+      }
+      if (!authorization.allowedTenantIds.includes(sourceTenant)) {
+        throw new MemoryError(`源租户不在授权集合内: ${sourceTenant}`);
+      }
+      return true;
+    };
+    if (packageTenant !== undefined) crossTenant(packageTenant);
+    for (const tenant of taggedTenants) crossTenant(tenant);
+  }
+
+  /** 按包 tenantFilter 裁剪入站数据（不修改原包；统计被排除条数） */
+  private scopedInboundData(pkg: MigrationPackage): { data: MigrationPackage['data']; excluded: number } {
+    const filter = pkg.scope.tenantFilter ? new Set(pkg.scope.tenantFilter) : undefined;
+    if (!filter) return { data: pkg.data, excluded: 0 };
+    const packageTenant = pkg.scope.tenantId;
+    let excluded = 0;
+    const keep = <T extends object>(records: T[] | undefined): T[] | undefined => {
+      if (records === undefined) return undefined;
+      const kept = this.filterByTenant(records, filter, packageTenant);
+      excluded += records.length - kept.length;
+      return kept;
+    };
+    const data: MigrationPackage['data'] = {
+      ...(pkg.data.taskPatterns !== undefined ? { taskPatterns: keep(pkg.data.taskPatterns) } : {}),
+      ...(pkg.data.modelProfiles !== undefined ? { modelProfiles: keep(pkg.data.modelProfiles) } : {}),
+      ...(pkg.data.decisionFeedback !== undefined ? { decisionFeedback: keep(pkg.data.decisionFeedback) } : {}),
+      ...(pkg.data.semanticMemories !== undefined ? { semanticMemories: keep(pkg.data.semanticMemories) } : {}),
+      ...(pkg.data.proceduralMemories !== undefined ? { proceduralMemories: keep(pkg.data.proceduralMemories) } : {}),
+      ...(pkg.data.globalStats !== undefined ? { globalStats: pkg.data.globalStats } : {}),
+      ...(pkg.data.tenants !== undefined
+        ? { tenants: pkg.data.tenants.filter((tenant) => filter.has(tenant.id)) }
+        : {}),
+    };
+    if (pkg.data.tenants !== undefined) excluded += pkg.data.tenants.length - (data.tenants?.length ?? 0);
+    return { data, excluded };
+  }
+
+  /**
+   * 写入阶段（必须在外层 memory.transaction 内调用）：
+   * 逐条错误收入 report.errors 而不立即中断，以便聚合报告；
+   * 调用方在返回后检查 errors 并抛出 ImportRollbackSignal 触发整批回滚。
+   */
+  private applyImport(
+    memory: LongTermMemory,
+    pkg: MigrationPackage,
+    data: MigrationPackage['data'],
+    strategy: MergeStrategy,
+    report: MigrationReport,
+  ): void {
+    // 1. 任务模式（本地键索引一次构建、写入后同步维护）
+    const localPatternById = new Map(memory.getAllTaskPatterns().map((p) => [p.fingerprint, p]));
+    for (const remote of data.taskPatterns ?? []) {
+      try {
+        const local = localPatternById.get(remote.fingerprint);
+        if (!local) {
+          memory.upsertPattern(remote);
+          localPatternById.set(remote.fingerprint, remote);
+          report.imported.patterns += 1;
+          continue;
+        }
+        report.conflicts.push({
+          type: 'pattern',
+          key: remote.fingerprint,
+          localVersion: local,
+          remoteVersion: remote,
+          resolution: strategy,
+        });
+        const winner = this.resolvePatternConflict(local, remote, strategy);
+        if (winner === null) {
+          report.skipped += 1;
+        } else {
+          memory.upsertPattern(winner);
+          localPatternById.set(winner.fingerprint, winner);
+          report.imported.patterns += 1;
+        }
+      } catch (err) {
+        report.errors.push(`pattern[${remote?.fingerprint}]: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+
+    // 2. 模型画像
+    for (const remote of data.modelProfiles ?? []) {
+      try {
+        const local = memory.getModelProfile(remote.id);
+        if (!local) {
+          memory.upsertModelProfile(remote);
+          report.imported.modelProfiles += 1;
+          continue;
+        }
+        report.conflicts.push({
+          type: 'model-profile',
+          key: remote.id,
+          localVersion: local,
+          remoteVersion: remote,
+          resolution: strategy,
+        });
+        const winner = this.resolveProfileConflict(local, remote, strategy);
+        if (winner === null) {
+          report.skipped += 1;
+        } else {
+          memory.upsertModelProfile(winner);
+          report.imported.modelProfiles += 1;
+        }
+      } catch (err) {
+        report.errors.push(`model-profile[${remote?.id}]: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+
+    // 3. 语义记忆（新条目直插绕过冲突门槛——迁移是传输不是裁决）
+    for (const remote of data.semanticMemories ?? []) {
+      try {
+        const local = memory.getAllSemanticMemories().find((m) => m.id === remote.id);
+        if (!local) {
+          memory.upsertSemanticMemory(remote, { bypassConflictGate: true });
+          report.imported.semantic += 1;
+          continue;
+        }
+        report.conflicts.push({
+          type: 'semantic',
+          key: remote.id,
+          localVersion: local,
+          remoteVersion: remote,
+          resolution: strategy,
+        });
+        const winner = this.resolveSemanticConflict(local, remote, strategy);
+        if (winner === null) {
+          report.skipped += 1;
+        } else {
+          memory.upsertSemanticMemory(winner);
+          report.imported.semantic += 1;
+        }
+      } catch (err) {
+        report.errors.push(`semantic[${remote?.id}]: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+
+    // 4. 程序记忆
+    for (const remote of data.proceduralMemories ?? []) {
+      try {
+        const local = memory.getAllProceduralMemories().find((p) => p.id === remote.id);
+        if (!local) {
+          memory.upsertProceduralMemory(remote, { bypassConflictGate: true });
+          report.imported.procedural += 1;
+          continue;
+        }
+        report.conflicts.push({
+          type: 'procedural',
+          key: remote.id,
+          localVersion: local,
+          remoteVersion: remote,
+          resolution: strategy,
+        });
+        const winner = this.resolveProceduralConflict(local, remote, strategy);
+        if (winner === null) {
+          report.skipped += 1;
+        } else {
+          memory.upsertProceduralMemory(winner);
+          report.imported.procedural += 1;
+        }
+      } catch (err) {
+        report.errors.push(`procedural[${remote?.id}]: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+
+    // 5. 决策反馈（按 id 去重，天然幂等）
+    for (const remote of data.decisionFeedback ?? []) {
+      try {
+        const written = memory.appendFeedback(remote);
+        if (written) {
+          report.imported.feedback += 1;
+        } else {
+          report.skipped += 1;
+        }
+      } catch (err) {
+        report.errors.push(`feedback[${remote?.id}]: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+
+    // 6. 合并全局统计（仅 merge / overwrite；失败同样触发整批回滚）
+    if (data.globalStats && (strategy === 'merge' || strategy === 'overwrite')) {
+      try {
+        memory.mergeGlobalStats(data.globalStats);
+      } catch (err) {
+        report.errors.push(`globalStats: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+  }
 
   /** 构建带校验和的迁移包 */
   private buildPackage(data: MigrationPackage['data'], opts: ExportOptions): MigrationPackage {
@@ -698,6 +1052,7 @@ export class MigrationTool {
         includeProceduralMemories: opts.includeProceduralMemories ?? true,
         includeGlobalStats: opts.includeGlobalStats ?? true,
         tenantFilter: opts.tenantFilter,
+        tenantId: opts.tenantId,
       },
       checksum: this.computeChecksum(data),
       data,

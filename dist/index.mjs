@@ -1,8 +1,9 @@
 import { createRequire } from "node:module";
-import fs from "node:fs";
-import path from "node:path";
+import fs, { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import path, { dirname } from "node:path";
 import Schema from "@deepseek-ai/schemastery";
-import crypto, { createHash } from "node:crypto";
+import { AsyncLocalStorage } from "node:async_hooks";
+import crypto, { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import http from "node:http";
 import os from "node:os";
 import { EventEmitter } from "node:events";
@@ -580,6 +581,1496 @@ function needsHumanEscalation(error, consecutiveFailures) {
 	return consecutiveFailures >= (policy.escalateAfter ?? policy.maxAttempts);
 }
 //#endregion
+//#region src/runtime/execution-context.ts
+/**
+* execution-context.ts — 可信执行上下文内核（WP-01）
+*
+* 不变量：
+* - 句柄只能由 ExecutionContextManager 签发；普通对象字面量无法伪造。
+* - 句柄不可变、会过期、可撤销；每次解析都对照登记表而不是信任调用方字段。
+* - 子上下文只能收窄父上下文：同租户、能力交集、预算取小、过期取早。
+* - 异步上下文隔离由 AsyncLocalStorage 承担；跨 await 后由网关重新校验。
+*
+* 本模块不依赖 cordis 或具体引擎；没有导入方时不会改变任何既有行为。
+*/
+var ExecutionContextDeniedError = class extends Error {
+	code;
+	details;
+	constructor(code, message, details) {
+		super(message);
+		this.name = "ExecutionContextDeniedError";
+		this.code = code;
+		if (details !== void 0) this.details = Object.freeze({ ...details });
+	}
+};
+const HANDLE_TOKEN = Symbol("dsh.execution-context.handle");
+const DEFAULT_BUDGET = Object.freeze({
+	tokens: 0,
+	cost: 0,
+	wallClockMs: 0
+});
+function deny$4(code, message, details) {
+	throw new ExecutionContextDeniedError(code, message, details);
+}
+function assertNonEmptyString$1(value, field) {
+	if (typeof value !== "string" || value.trim().length === 0) deny$4("CONTEXT_INVALID", `执行上下文字段 ${field} 必须为非空字符串`);
+	return value;
+}
+function normalizeBudget$1(input) {
+	const normalized = {
+		tokens: input?.tokens ?? DEFAULT_BUDGET.tokens,
+		cost: input?.cost ?? DEFAULT_BUDGET.cost,
+		wallClockMs: input?.wallClockMs ?? DEFAULT_BUDGET.wallClockMs
+	};
+	for (const key of [
+		"tokens",
+		"cost",
+		"wallClockMs"
+	]) {
+		const value = normalized[key];
+		if (typeof value !== "number" || !Number.isFinite(value) || value < 0) deny$4("CONTEXT_INVALID", `执行预算 ${key} 必须为非负有限数`);
+	}
+	return Object.freeze(normalized);
+}
+function normalizeCapabilities(input) {
+	if (input === void 0) return Object.freeze([]);
+	if (!Array.isArray(input)) deny$4("CONTEXT_INVALID", "能力集必须为字符串数组");
+	const unique = /* @__PURE__ */ new Set();
+	for (const capability of input) {
+		if (typeof capability !== "string" || capability.trim().length === 0) deny$4("CONTEXT_INVALID", "能力名必须为非空字符串");
+		unique.add(capability);
+	}
+	return Object.freeze([...unique].sort());
+}
+function freezeMetadata(input) {
+	if (input === void 0) return void 0;
+	const cloned = {};
+	for (const key of Object.keys(input).sort()) {
+		const value = input[key];
+		if (value !== null && typeof value === "object") cloned[key] = Object.freeze({ ...value });
+		else cloned[key] = value;
+	}
+	return Object.freeze(cloned);
+}
+function validatePrincipal(principal) {
+	if (principal === null || typeof principal !== "object") deny$4("UNAUTHENTICATED", "缺少执行主体");
+	if (![
+		"host-operator",
+		"host-session",
+		"agent",
+		"model",
+		"internal-tool"
+	].includes(principal.kind)) deny$4("UNAUTHENTICATED", `未知执行主体类型：${String(principal.kind)}`);
+	return Object.freeze({
+		kind: principal.kind,
+		id: assertNonEmptyString$1(principal.id, "principal.id")
+	});
+}
+function freezeContext(snapshot) {
+	return Object.freeze({
+		...snapshot,
+		principal: Object.freeze(snapshot.principal),
+		capabilities: Object.freeze([...snapshot.capabilities]),
+		budget: Object.freeze(snapshot.budget),
+		...snapshot.metadata !== void 0 ? { metadata: snapshot.metadata } : {}
+	});
+}
+/**
+* 不透明授权句柄：运行时以管理器 WeakMap 登记为准，字段拷贝不产生权限。
+*/
+var ExecutionContextHandle = class {
+	context;
+	#brand;
+	constructor(context, token) {
+		if (token !== HANDLE_TOKEN) deny$4("CONTEXT_INVALID", "执行上下文句柄只能由受信任的上下文管理器签发");
+		this.context = freezeContext(context);
+		this.#brand = token;
+		Object.freeze(this);
+	}
+};
+const executionContextStorage = new AsyncLocalStorage();
+function getExecutionContext() {
+	return executionContextStorage.getStore();
+}
+function runWithExecutionContext(handle, operation) {
+	if (!(handle instanceof ExecutionContextHandle)) deny$4("MISSING_CONTEXT", "缺少可信执行上下文句柄");
+	return executionContextStorage.run(handle, operation);
+}
+var ExecutionContextManager = class {
+	records = /* @__PURE__ */ new WeakMap();
+	recordsById = /* @__PURE__ */ new Map();
+	disabledTenants = /* @__PURE__ */ new Map();
+	now;
+	clockSkewMs;
+	sequence = 0;
+	disposed = false;
+	constructor(options = {}) {
+		this.now = options.now ?? Date.now;
+		this.clockSkewMs = options.clockSkewMs ?? 0;
+	}
+	issue(options) {
+		this.assertNotDisposed();
+		const scope = options.scope;
+		if (scope !== "system" && scope !== "tenant") deny$4("SCOPE_MISMATCH", `未知执行作用域：${String(scope)}`);
+		const principal = validatePrincipal(options.principal);
+		if (scope === "tenant") {
+			if (typeof options.tenantId !== "string" || options.tenantId.trim().length === 0) deny$4("TENANT_MISMATCH", "tenant 作用域必须提供 tenantId");
+			if (this.disabledTenants.has(options.tenantId)) deny$4("TENANT_DISABLED", "租户已被禁用", { tenantId: options.tenantId });
+		} else {
+			if (options.tenantId !== void 0) deny$4("TENANT_MISMATCH", "system 作用域不接受 tenantId");
+			if (principal.kind !== "host-operator" && principal.kind !== "host-session" && principal.kind !== "internal-tool") deny$4("SCOPE_MISMATCH", `主体 ${principal.kind} 不得获得 system 作用域`);
+		}
+		const issuedAt = options.issuedAt ?? this.now();
+		if (typeof issuedAt !== "number" || !Number.isFinite(issuedAt)) deny$4("CONTEXT_INVALID", "issuedAt 必须为有限数");
+		if (options.expiresAt !== void 0) {
+			if (typeof options.expiresAt !== "number" || !Number.isFinite(options.expiresAt)) deny$4("CONTEXT_INVALID", "expiresAt 必须为有限数");
+			if (options.expiresAt <= issuedAt) deny$4("CONTEXT_EXPIRED", "执行上下文签发即过期");
+		}
+		this.sequence += 1;
+		const contextId = `ctx-${issuedAt.toString(36)}-${this.sequence.toString(36)}`;
+		const handle = new ExecutionContextHandle({
+			contextId,
+			scope,
+			principal,
+			...scope === "tenant" ? { tenantId: options.tenantId } : {},
+			capabilities: normalizeCapabilities(options.capabilities),
+			budget: normalizeBudget$1(options.budget),
+			issuedAt,
+			...options.expiresAt !== void 0 ? { expiresAt: options.expiresAt } : {},
+			audience: assertNonEmptyString$1(options.audience, "audience"),
+			purpose: assertNonEmptyString$1(options.purpose, "purpose"),
+			traceId: options.traceId === void 0 ? `trace-${contextId}` : assertNonEmptyString$1(options.traceId, "traceId"),
+			...options.causationId !== void 0 ? { causationId: assertNonEmptyString$1(options.causationId, "causationId") } : {},
+			...options.parentContextId !== void 0 ? { parentContextId: assertNonEmptyString$1(options.parentContextId, "parentContextId") } : {},
+			...options.attemptId !== void 0 ? { attemptId: assertNonEmptyString$1(options.attemptId, "attemptId") } : {},
+			...options.metadata !== void 0 ? { metadata: freezeMetadata(options.metadata) } : {}
+		}, HANDLE_TOKEN);
+		const record = {
+			context: handle.context,
+			handle,
+			revoked: false
+		};
+		this.records.set(handle, record);
+		this.recordsById.set(contextId, record);
+		return handle;
+	}
+	resolve(handle, requirements = {}) {
+		const record = this.lookup(handle);
+		this.assertActive(record);
+		this.assertRequirements(record.context, requirements);
+		return record.context;
+	}
+	isActive(handle) {
+		try {
+			this.resolve(handle);
+			return true;
+		} catch {
+			return false;
+		}
+	}
+	revoke(handle, reason = "context-revoked") {
+		const record = this.records.get(handle);
+		if (record === void 0 || record.revoked) return false;
+		record.revoked = true;
+		record.revokeReason = reason;
+		return true;
+	}
+	revokeById(contextId, reason = "context-revoked") {
+		const record = this.recordsById.get(contextId);
+		if (record === void 0 || record.revoked) return false;
+		record.revoked = true;
+		record.revokeReason = reason;
+		return true;
+	}
+	revokeAll(reason = "context-revoked-all") {
+		let count = 0;
+		for (const record of this.recordsById.values()) if (!record.revoked) {
+			record.revoked = true;
+			record.revokeReason = reason;
+			count += 1;
+		}
+		return count;
+	}
+	/** 禁用租户：既有上下文解析与新发票立即拒绝；重复禁用返回 false。 */
+	disableTenant(tenantId, reason = "tenant-disabled") {
+		if (typeof tenantId !== "string" || tenantId.trim().length === 0) deny$4("CONTEXT_INVALID", "禁用租户需提供非空 tenantId");
+		if (this.disabledTenants.has(tenantId)) return false;
+		this.disabledTenants.set(tenantId, reason);
+		return true;
+	}
+	isTenantDisabled(tenantId) {
+		return this.disabledTenants.has(tenantId);
+	}
+	dispose() {
+		if (this.disposed) return 0;
+		this.disposed = true;
+		return this.revokeAll("context-manager-disposed");
+	}
+	deriveChild(parent, options = {}) {
+		this.assertNotDisposed();
+		const parentContext = this.resolve(parent);
+		const now = this.now();
+		if (parentContext.expiresAt !== void 0 && now >= parentContext.expiresAt) deny$4("CONTEXT_EXPIRED", "父上下文已过期，不能派生子上下文", { parentContextId: parentContext.contextId });
+		const principal = options.principal === void 0 ? parentContext.principal : validatePrincipal(options.principal);
+		if (principal.kind === "agent" || principal.kind === "model") {
+			if (parentContext.scope === "system") deny$4("SCOPE_MISMATCH", "system 上下文不能派生出 agent/model 主体");
+		}
+		const parentCapabilities = new Set(parentContext.capabilities);
+		const capabilities = (options.capabilities === void 0 ? parentContext.capabilities : normalizeCapabilities(options.capabilities)).filter((capability) => parentCapabilities.has(capability));
+		const requestedBudget = {
+			tokens: options.budget?.tokens ?? parentContext.budget.tokens,
+			cost: options.budget?.cost ?? parentContext.budget.cost,
+			wallClockMs: options.budget?.wallClockMs ?? parentContext.budget.wallClockMs
+		};
+		const budget = normalizeBudget$1({
+			tokens: Math.min(requestedBudget.tokens, parentContext.budget.tokens),
+			cost: Math.min(requestedBudget.cost, parentContext.budget.cost),
+			wallClockMs: Math.min(requestedBudget.wallClockMs, parentContext.budget.wallClockMs)
+		});
+		let expiresAt = parentContext.expiresAt;
+		if (options.expiresAt !== void 0) {
+			if (typeof options.expiresAt !== "number" || !Number.isFinite(options.expiresAt)) deny$4("CONTEXT_INVALID", "expiresAt 必须为有限数");
+			if (options.expiresAt <= now) deny$4("CONTEXT_EXPIRED", "子上下文签发即过期");
+			expiresAt = parentContext.expiresAt === void 0 ? options.expiresAt : Math.min(parentContext.expiresAt, options.expiresAt);
+		}
+		return this.issue({
+			scope: parentContext.scope,
+			principal,
+			...parentContext.tenantId !== void 0 ? { tenantId: parentContext.tenantId } : {},
+			capabilities,
+			budget,
+			issuedAt: now,
+			...expiresAt !== void 0 ? { expiresAt } : {},
+			audience: parentContext.audience,
+			purpose: parentContext.purpose,
+			traceId: parentContext.traceId,
+			causationId: parentContext.contextId,
+			parentContextId: parentContext.contextId,
+			...options.attemptId !== void 0 ? { attemptId: options.attemptId } : {},
+			...options.metadata !== void 0 ? { metadata: options.metadata } : {}
+		});
+	}
+	run(handle, operation, requirements = {}) {
+		this.resolve(handle, requirements);
+		return executionContextStorage.run(handle, operation);
+	}
+	lookup(handle) {
+		if (!(handle instanceof ExecutionContextHandle)) deny$4("MISSING_CONTEXT", "缺少可信执行上下文句柄");
+		const record = this.records.get(handle);
+		if (record === void 0) deny$4("CONTEXT_INVALID", "执行上下文句柄未由本管理器签发");
+		return record;
+	}
+	assertActive(record) {
+		if (this.disposed) deny$4("DISPOSED", "执行上下文管理器已销毁");
+		if (record.revoked) deny$4("CONTEXT_REVOKED", "执行上下文已撤销", {
+			contextId: record.context.contextId,
+			reason: record.revokeReason
+		});
+		if (record.context.expiresAt !== void 0 && this.now() + this.clockSkewMs >= record.context.expiresAt) deny$4("CONTEXT_EXPIRED", "执行上下文已过期", {
+			contextId: record.context.contextId,
+			expiresAt: record.context.expiresAt
+		});
+		if (record.context.tenantId !== void 0 && this.disabledTenants.has(record.context.tenantId)) deny$4("TENANT_DISABLED", "租户已被禁用", { tenantId: record.context.tenantId });
+	}
+	assertRequirements(context, requirements) {
+		if (requirements.scope !== void 0 && context.scope !== requirements.scope) deny$4("SCOPE_MISMATCH", `执行作用域不符：需要 ${requirements.scope}`, { actual: context.scope });
+		if (requirements.tenantId !== void 0 && context.tenantId !== requirements.tenantId) deny$4("TENANT_MISMATCH", "租户不符", {
+			expected: requirements.tenantId,
+			actual: context.tenantId
+		});
+		if (requirements.audience !== void 0 && context.audience !== requirements.audience) deny$4("AUDIENCE_MISMATCH", "上下文受众不符", {
+			expected: requirements.audience,
+			actual: context.audience
+		});
+		if (requirements.purpose !== void 0 && context.purpose !== requirements.purpose) deny$4("PURPOSE_MISMATCH", "上下文用途不符", {
+			expected: requirements.purpose,
+			actual: context.purpose
+		});
+		const owned = new Set(context.capabilities);
+		for (const capability of requirements.capabilities ?? []) if (!owned.has(capability)) deny$4("CAPABILITY_MISSING", `缺少能力：${capability}`);
+		if (requirements.maxBudget !== void 0) for (const key of [
+			"tokens",
+			"cost",
+			"wallClockMs"
+		]) {
+			const requested = requirements.maxBudget[key];
+			if (requested !== void 0 && requested > context.budget[key]) deny$4("BUDGET_EXCEEDED", `执行预算 ${key} 不足`, {
+				requested,
+				available: context.budget[key]
+			});
+		}
+	}
+	assertNotDisposed() {
+		if (this.disposed) deny$4("DISPOSED", "执行上下文管理器已销毁");
+	}
+};
+//#endregion
+//#region src/runtime/audit-store.ts
+/**
+* audit-store.ts — WP-01 最小持久审计 sink
+*
+* 约束：
+* - 只接受白名单字段；原始参数、凭据、异常消息一律不得落盘。
+* - append 为同步追加 + fsync；写失败抛出，由网关在产生效果前拒绝。
+* - 审计不可用时拒绝新效果，而不是静默放行。
+*/
+const AUDIT_SCHEMA_VERSION = "wp01.audit.v1";
+const RECORD_FIELDS = /* @__PURE__ */ new Set([
+	"schemaVersion",
+	"phase",
+	"decisionId",
+	"recordedAt",
+	"traceId",
+	"contextId",
+	"principalKind",
+	"principalId",
+	"tenantId",
+	"tool",
+	"action",
+	"toolVersion",
+	"generation",
+	"requestHash",
+	"idempotencyKeyHash",
+	"budget",
+	"outcome",
+	"denyCode",
+	"errorName",
+	"errorCode",
+	"durationMs",
+	"committed"
+]);
+const PHASES = /* @__PURE__ */ new Set([
+	"intent",
+	"outcome",
+	"denial",
+	"replay"
+]);
+const OUTCOMES$1 = /* @__PURE__ */ new Set([
+	"pending",
+	"committed",
+	"failed",
+	"cancelled",
+	"indeterminate",
+	"denied",
+	"replayed"
+]);
+const SAFE_CODE = /^[A-Z][A-Z0-9_]{0,63}$/;
+const SAFE_NAME = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
+var AuditUnavailableError = class extends Error {
+	code = "AUDIT_UNAVAILABLE";
+	constructor(message) {
+		super(message);
+		this.name = "AuditUnavailableError";
+	}
+};
+function assertFiniteNonNegative(value, field) {
+	if (typeof value !== "number" || !Number.isFinite(value) || value < 0) throw new AuditUnavailableError(`审计记录字段 ${field} 必须为非负有限数`);
+	return value;
+}
+function sanitizeBudget(input) {
+	if (input === void 0) return void 0;
+	if (input === null || typeof input !== "object") throw new AuditUnavailableError("审计预算字段非法");
+	return Object.freeze({
+		tokens: assertFiniteNonNegative(input.tokens, "budget.tokens"),
+		cost: assertFiniteNonNegative(input.cost, "budget.cost"),
+		wallClockMs: assertFiniteNonNegative(input.wallClockMs, "budget.wallClockMs")
+	});
+}
+function sanitizeString(value, field, pattern) {
+	if (typeof value !== "string" || value.length === 0 || value.length > 256) throw new AuditUnavailableError(`审计记录字段 ${field} 必须为非空短字符串`);
+	if (pattern !== void 0 && !pattern.test(value)) throw new AuditUnavailableError(`审计记录字段 ${field} 格式非法`);
+	return value;
+}
+function sanitizeAuditRecord(input) {
+	if (input === null || typeof input !== "object") throw new AuditUnavailableError("审计记录必须为对象");
+	for (const key of Object.keys(input)) if (!RECORD_FIELDS.has(key)) throw new AuditUnavailableError(`审计记录含未声明字段：${key}`);
+	if (input.schemaVersion !== "wp01.audit.v1") throw new AuditUnavailableError("审计记录 schemaVersion 不符");
+	if (!PHASES.has(input.phase)) throw new AuditUnavailableError("审计记录 phase 非法");
+	if (!OUTCOMES$1.has(input.outcome)) throw new AuditUnavailableError("审计记录 outcome 非法");
+	if (!Number.isInteger(input.generation) || input.generation < 0) throw new AuditUnavailableError("审计记录 generation 非法");
+	return Object.freeze({
+		schemaVersion: AUDIT_SCHEMA_VERSION,
+		phase: input.phase,
+		decisionId: sanitizeString(input.decisionId, "decisionId"),
+		recordedAt: assertFiniteNonNegative(input.recordedAt, "recordedAt"),
+		traceId: sanitizeString(input.traceId, "traceId"),
+		...input.contextId !== void 0 ? { contextId: sanitizeString(input.contextId, "contextId") } : {},
+		...input.principalKind !== void 0 ? { principalKind: sanitizeString(input.principalKind, "principalKind") } : {},
+		...input.principalId !== void 0 ? { principalId: sanitizeString(input.principalId, "principalId") } : {},
+		...input.tenantId !== void 0 ? { tenantId: sanitizeString(input.tenantId, "tenantId") } : {},
+		tool: sanitizeString(input.tool, "tool"),
+		action: sanitizeString(input.action, "action"),
+		toolVersion: sanitizeString(input.toolVersion, "toolVersion"),
+		generation: input.generation,
+		requestHash: sanitizeString(input.requestHash, "requestHash", /^[a-f0-9]{64}$/),
+		...input.idempotencyKeyHash !== void 0 ? { idempotencyKeyHash: sanitizeString(input.idempotencyKeyHash, "idempotencyKeyHash", /^[a-f0-9]{64}$/) } : {},
+		...input.budget !== void 0 ? { budget: sanitizeBudget(input.budget) } : {},
+		outcome: input.outcome,
+		...input.denyCode !== void 0 ? { denyCode: sanitizeString(input.denyCode, "denyCode", SAFE_CODE) } : {},
+		...input.errorName !== void 0 ? { errorName: sanitizeString(input.errorName, "errorName", SAFE_NAME) } : {},
+		...input.errorCode !== void 0 ? { errorCode: sanitizeString(input.errorCode, "errorCode", SAFE_CODE) } : {},
+		...input.durationMs !== void 0 ? { durationMs: assertFiniteNonNegative(input.durationMs, "durationMs") } : {},
+		...input.committed !== void 0 ? { committed: input.committed === true } : {}
+	});
+}
+function fsyncAppend(filePath, line) {
+	fs.mkdirSync(path.dirname(filePath), { recursive: true });
+	const fd = fs.openSync(filePath, "a", 384);
+	try {
+		fs.writeSync(fd, line, null, "utf8");
+		fs.fsyncSync(fd);
+	} finally {
+		fs.closeSync(fd);
+	}
+}
+/** 单文件追加式 JSONL 审计存储；每次 append 同步 fsync 后才返回。 */
+var DurableRedactedAuditSink = class {
+	filePath;
+	constructor(filePath) {
+		if (typeof filePath !== "string" || filePath.trim().length === 0) throw new AuditUnavailableError("审计文件路径不能为空");
+		this.filePath = path.resolve(filePath);
+	}
+	append(record) {
+		const sanitized = sanitizeAuditRecord(record);
+		fsyncAppend(this.filePath, `${JSON.stringify(sanitized)}\n`);
+	}
+};
+var ClosedReconciliationJournal = class {
+	record() {
+		throw new AuditUnavailableError("对账日志未配置（fail-closed）");
+	}
+};
+var DurableReconciliationJournal = class {
+	filePath;
+	constructor(filePath) {
+		if (typeof filePath !== "string" || filePath.trim().length === 0) throw new AuditUnavailableError("对账文件路径不能为空");
+		this.filePath = path.resolve(filePath);
+	}
+	record(entry) {
+		if (entry === null || typeof entry !== "object" || entry.schemaVersion !== "wp01.reconciliation.v1") throw new AuditUnavailableError("对账记录非法");
+		if (entry.effectStatus !== "committed" && entry.effectStatus !== "failed" && entry.effectStatus !== "unknown") throw new AuditUnavailableError("对账记录 effectStatus 非法");
+		const sanitized = Object.freeze({
+			schemaVersion: "wp01.reconciliation.v1",
+			decisionId: sanitizeString(entry.decisionId, "decisionId"),
+			recordedAt: assertFiniteNonNegative(entry.recordedAt, "recordedAt"),
+			tool: sanitizeString(entry.tool, "tool"),
+			action: sanitizeString(entry.action, "action"),
+			requestHash: sanitizeString(entry.requestHash, "requestHash", /^[a-f0-9]{64}$/),
+			effectStatus: entry.effectStatus,
+			reason: sanitizeString(entry.reason, "reason", SAFE_CODE)
+		});
+		fsyncAppend(this.filePath, `${JSON.stringify(sanitized)}\n`);
+	}
+};
+//#endregion
+//#region src/runtime/invocation-gateway.ts
+/**
+* invocation-gateway.ts — WP-01 唯一调用网关
+*
+* 一条授权内核，两个显式入口：
+* - invoke(...)：异步入口；可等待异步策略/审批，跨 await 后重新校验上下文与注册代际。
+* - invokeSync(...)：同步入口；策略、预算、幂等、审计必须同步完成，绝不返回 Promise。
+*
+* fail-closed：未配置策略/预算/幂等/审计时拒绝；拒绝发生在原始 handler 之前。
+* 审计只写白名单字段；原始参数、凭据与异常消息不落盘。
+*/
+const GATEWAY_DENY_CODES = /* @__PURE__ */ new Set([
+	"UNAUTHENTICATED",
+	"MISSING_CONTEXT",
+	"CONTEXT_INVALID",
+	"CONTEXT_EXPIRED",
+	"CONTEXT_REVOKED",
+	"SCOPE_MISMATCH",
+	"TENANT_MISMATCH",
+	"TENANT_DISABLED",
+	"CAPABILITY_MISSING",
+	"AUDIENCE_MISMATCH",
+	"PURPOSE_MISMATCH",
+	"ACTION_NOT_ALLOWED",
+	"SCHEMA_INVALID",
+	"BUDGET_EXCEEDED",
+	"APPROVAL_REQUIRED",
+	"POLICY_UNAVAILABLE",
+	"TOOL_DISPOSED",
+	"GENERATION_MISMATCH",
+	"AUDIT_UNAVAILABLE",
+	"IDEMPOTENCY_CONFLICT",
+	"IDEMPOTENCY_UNAVAILABLE",
+	"CANCELLED",
+	"TIMEOUT"
+]);
+var InvocationDeniedError = class extends Error {
+	code;
+	effectCommitted;
+	details;
+	constructor(code, message, options = {}) {
+		super(message);
+		this.name = "InvocationDeniedError";
+		this.code = code;
+		this.effectCommitted = options.effectCommitted === true;
+		if (options.details !== void 0) this.details = Object.freeze({ ...options.details });
+	}
+};
+var ClosedPolicyEngine = class {
+	decide() {
+		throw new Error("策略引擎未配置（fail-closed）");
+	}
+};
+var ClosedBudgetReservationPort = class {
+	reserve() {
+		throw new Error("预算端口未配置（fail-closed）");
+	}
+};
+/**
+* 本地预算预留：授权额度由上下文与清单共同约束，网关在预留前已做上下界检查；
+* 本端口只保证预留/结算生命周期成对出现，不做跨请求配额池。
+*/
+var LocalBudgetReservationPort = class {
+	sequence = 0;
+	reserve() {
+		this.sequence += 1;
+		return {
+			id: `budget-${this.sequence}`,
+			settle: () => void 0
+		};
+	}
+};
+var ClosedIdempotencyReservationPort = class {
+	begin() {
+		throw new Error("幂等端口未配置（fail-closed）");
+	}
+	complete() {
+		throw new Error("幂等端口未配置（fail-closed）");
+	}
+	abort() {
+		throw new Error("幂等端口未配置（fail-closed）");
+	}
+};
+/**
+* 持久化幂等存储：begin/complete/abort 逐笔同步追加并 fsync 到 JSONL，
+* 重启时顺序重放恢复。半行/损坏行跳过（崩溃写尾），未完成的 begin
+* 保持 pending —— 恢复后同键重试一律 IDEMPOTENCY_CONFLICT（fail-closed）。
+* 结果按 JSON 回放；非 JSON 值在回放侧降级为 undefined 并由冲突口径拦下。
+*/
+var DurableIdempotencyStore = class {
+	entries = /* @__PURE__ */ new Map();
+	journalPath;
+	now;
+	constructor(options) {
+		this.journalPath = options.path;
+		this.now = options.now ?? Date.now;
+		this.recover();
+	}
+	begin(key, requestHash) {
+		const existing = this.entries.get(key);
+		if (existing !== void 0) {
+			if (existing.requestHash !== requestHash) return { status: "conflict" };
+			if (existing.status === "pending") return { status: "pending" };
+			return {
+				status: "replay",
+				result: existing.result
+			};
+		}
+		this.append({
+			schemaVersion: "wp01.idempotency.v1",
+			key,
+			requestHash,
+			op: "begin",
+			at: this.now()
+		});
+		this.entries.set(key, {
+			requestHash,
+			status: "pending"
+		});
+		return { status: "fresh" };
+	}
+	complete(key, requestHash, result) {
+		const existing = this.entries.get(key);
+		if (existing === void 0 || existing.requestHash !== requestHash) throw new Error("幂等完成记录缺失或请求哈希不符");
+		this.append({
+			schemaVersion: "wp01.idempotency.v1",
+			key,
+			requestHash,
+			op: "complete",
+			at: this.now(),
+			result
+		});
+		existing.status = "committed";
+		existing.result = result;
+		existing.completedAt = this.now();
+	}
+	abort(key, requestHash) {
+		const existing = this.entries.get(key);
+		if (existing === void 0 || existing.requestHash !== requestHash || existing.status !== "pending") return;
+		this.append({
+			schemaVersion: "wp01.idempotency.v1",
+			key,
+			requestHash,
+			op: "abort",
+			at: this.now()
+		});
+		this.entries.delete(key);
+	}
+	prune(maxAgeMs) {
+		const cutoff = this.now() - maxAgeMs;
+		let removed = 0;
+		for (const [key, entry] of this.entries) if (entry.completedAt !== void 0 && entry.completedAt < cutoff) {
+			this.entries.delete(key);
+			removed += 1;
+		}
+		return removed;
+	}
+	recover() {
+		let raw;
+		try {
+			raw = fs.readFileSync(this.journalPath, "utf8");
+		} catch {
+			return;
+		}
+		for (const line of raw.split(/\r?\n/)) {
+			if (line.trim().length === 0) continue;
+			let entry;
+			try {
+				entry = JSON.parse(line);
+			} catch {
+				continue;
+			}
+			if (entry === null || typeof entry !== "object" || entry.schemaVersion !== "wp01.idempotency.v1") continue;
+			if (typeof entry.key !== "string" || typeof entry.requestHash !== "string") continue;
+			if (entry.op === "begin") this.entries.set(entry.key, {
+				requestHash: entry.requestHash,
+				status: "pending"
+			});
+			else if (entry.op === "complete") {
+				const existing = this.entries.get(entry.key);
+				if (existing !== void 0 && existing.requestHash === entry.requestHash) {
+					existing.status = "committed";
+					existing.result = entry.result;
+					existing.completedAt = entry.at;
+				}
+			} else if (entry.op === "abort") {
+				const existing = this.entries.get(entry.key);
+				if (existing !== void 0 && existing.requestHash === entry.requestHash && existing.status === "pending") this.entries.delete(entry.key);
+			}
+		}
+	}
+	append(entry) {
+		fs.mkdirSync(path.dirname(this.journalPath), { recursive: true });
+		const line = `${JSON.stringify(entry)}\n`;
+		const fd = fs.openSync(this.journalPath, "a");
+		try {
+			fs.writeSync(fd, line, null, "utf8");
+			fs.fsyncSync(fd);
+		} finally {
+			fs.closeSync(fd);
+		}
+	}
+};
+const MAX_DEPTH = 32;
+const MAX_KEYS = 4096;
+function deny$3(code, message, options = {}) {
+	throw new InvocationDeniedError(code, message, options);
+}
+function sha256(text) {
+	return crypto.createHash("sha256").update(text, "utf8").digest("hex");
+}
+function stableStringify(value) {
+	if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
+	if (value !== null && typeof value === "object") return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`).join(",")}}`;
+	return JSON.stringify(value);
+}
+function canonicalize$1(value, depth = 0) {
+	if (depth > MAX_DEPTH) deny$3("SCHEMA_INVALID", "入参嵌套深度超限");
+	if (value === null || typeof value === "string" || typeof value === "boolean") return value;
+	if (typeof value === "number") {
+		if (!Number.isFinite(value)) deny$3("SCHEMA_INVALID", "入参数字必须为有限数");
+		return value;
+	}
+	if (Array.isArray(value)) return Object.freeze(value.map((item) => item === void 0 ? null : canonicalize$1(item, depth + 1)));
+	if (typeof value === "object") {
+		const prototype = Object.getPrototypeOf(value);
+		if (prototype !== Object.prototype && prototype !== null) deny$3("SCHEMA_INVALID", "入参只允许纯 JSON 对象");
+		const keys = Object.keys(value);
+		if (keys.length > MAX_KEYS) deny$3("SCHEMA_INVALID", "入参键数量超限");
+		const clone = {};
+		for (const key of keys) {
+			const item = value[key];
+			if (item === void 0) continue;
+			clone[key] = canonicalize$1(item, depth + 1);
+		}
+		return Object.freeze(clone);
+	}
+	deny$3("SCHEMA_INVALID", `入参含不支持的类型：${typeof value}`);
+}
+function normalizeBudget(input, fallback) {
+	const budget = {
+		tokens: input?.tokens ?? fallback.tokens,
+		cost: input?.cost ?? fallback.cost,
+		wallClockMs: input?.wallClockMs ?? fallback.wallClockMs
+	};
+	for (const key of [
+		"tokens",
+		"cost",
+		"wallClockMs"
+	]) {
+		const value = budget[key];
+		if (typeof value !== "number" || !Number.isFinite(value) || value < 0) deny$3("POLICY_UNAVAILABLE", `策略返回的预算 ${key} 非法`);
+	}
+	return Object.freeze(budget);
+}
+function minBudget(a, b) {
+	return Object.freeze({
+		tokens: Math.min(a.tokens, b.tokens),
+		cost: Math.min(a.cost, b.cost),
+		wallClockMs: Math.min(a.wallClockMs, b.wallClockMs)
+	});
+}
+function isThenable(value) {
+	return value !== null && (typeof value === "object" || typeof value === "function") && typeof value.then === "function";
+}
+function redactError(error) {
+	if (error instanceof Error && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(error.name)) {
+		const rawCode = error.code;
+		const code = typeof rawCode === "string" && /^[A-Z][A-Z0-9_]{0,63}$/.test(rawCode) ? rawCode : void 0;
+		return {
+			name: error.name,
+			...code !== void 0 ? { code } : {}
+		};
+	}
+	return { name: "Error" };
+}
+function validateManifest(manifest) {
+	if (manifest === null || typeof manifest !== "object") deny$3("ACTION_NOT_ALLOWED", "缺少 effect manifest");
+	for (const field of [
+		"tool",
+		"action",
+		"version"
+	]) {
+		const value = manifest[field];
+		if (typeof value !== "string" || value.trim().length === 0) deny$3("ACTION_NOT_ALLOWED", `effect manifest 缺少 ${field}`);
+	}
+	if (![
+		"read",
+		"write",
+		"external"
+	].includes(manifest.effect)) deny$3("ACTION_NOT_ALLOWED", "effect manifest effect 非法");
+	if (!Array.isArray(manifest.scopes) || manifest.scopes.length === 0) deny$3("ACTION_NOT_ALLOWED", "effect manifest scopes 为空");
+	if (!Array.isArray(manifest.capabilities)) deny$3("ACTION_NOT_ALLOWED", "effect manifest capabilities 非法");
+	normalizeBudget(manifest.budget, {
+		tokens: 0,
+		cost: 0,
+		wallClockMs: 0
+	});
+}
+function mapContextDenial(error) {
+	if (error instanceof ExecutionContextDeniedError) throw new InvocationDeniedError(error.code === "DISPOSED" ? "TOOL_DISPOSED" : error.code, error.message);
+	throw error;
+}
+var InvocationGateway = class {
+	contexts;
+	policy;
+	budgetPort;
+	idempotencyPort;
+	audit;
+	approval;
+	reconciliation;
+	generationGuard;
+	now;
+	policyTimeoutMs;
+	sequence = 0;
+	closed = false;
+	constructor(options) {
+		this.contexts = options.contexts;
+		this.policy = options.policy ?? new ClosedPolicyEngine();
+		this.budgetPort = options.budget ?? new ClosedBudgetReservationPort();
+		this.idempotencyPort = options.idempotency ?? new ClosedIdempotencyReservationPort();
+		this.audit = options.audit ?? { append: () => {
+			throw new Error("审计 sink 未配置（fail-closed）");
+		} };
+		this.approval = options.approval;
+		this.reconciliation = options.reconciliation ?? new ClosedReconciliationJournal();
+		this.generationGuard = options.generationGuard;
+		this.now = options.now ?? Date.now;
+		this.policyTimeoutMs = options.policyTimeoutMs ?? 5e3;
+	}
+	async invoke(request, execute) {
+		const prepared = this.prepare(request);
+		return this.runAsync(prepared, execute);
+	}
+	invokeSync(request, execute) {
+		const prepared = this.prepare(request);
+		return this.runSync(prepared, execute);
+	}
+	dispose() {
+		this.closed = true;
+	}
+	requireContext(requirements = {}) {
+		if (this.closed) deny$3("TOOL_DISPOSED", "调用网关已销毁");
+		const handle = getExecutionContext();
+		if (handle === void 0) deny$3("MISSING_CONTEXT", "缺少可信执行上下文（拒绝在无授权下操作）");
+		try {
+			return this.contexts.resolve(handle, requirements);
+		} catch (error) {
+			mapContextDenial(error);
+		}
+	}
+	prepare(request) {
+		if (this.closed) deny$3("TOOL_DISPOSED", "调用网关已销毁");
+		validateManifest(request.manifest);
+		if (request.manifest.tool !== request.tool) deny$3("ACTION_NOT_ALLOWED", "effect manifest 与 Tool 名不符");
+		if (!Number.isInteger(request.generation) || request.generation < 0) deny$3("GENERATION_MISMATCH", "注册代际非法");
+		const handle = request.context ?? getExecutionContext();
+		if (handle === void 0) deny$3("MISSING_CONTEXT", "缺少可信执行上下文（拒绝在无授权下调用）");
+		let context;
+		try {
+			context = this.contexts.resolve(handle, {
+				capabilities: request.manifest.capabilities,
+				...request.manifest.audience !== void 0 ? { audience: request.manifest.audience } : {},
+				...request.manifest.purpose !== void 0 ? { purpose: request.manifest.purpose } : {},
+				maxBudget: request.manifest.budget
+			});
+		} catch (error) {
+			mapContextDenial(error);
+		}
+		if (!request.manifest.scopes.includes(context.scope)) deny$3("SCOPE_MISMATCH", `Tool ${request.tool} 不接受 ${context.scope} 作用域`);
+		if (request.manifest.tenantScoped === true && context.tenantId === void 0) deny$3("TENANT_MISMATCH", `Tool ${request.tool} 需要 tenant 作用域`);
+		if (request.signal?.aborted === true) deny$3("CANCELLED", "调用已取消");
+		this.assertGeneration(request.tool, request.generation);
+		const frozenArgs = canonicalize$1(request.args ?? {});
+		if (request.validate !== void 0) {
+			const rejection = request.validate(frozenArgs);
+			if (typeof rejection === "string") deny$3("SCHEMA_INVALID", `Tool ${request.tool} 入参校验失败: ${rejection}`);
+		}
+		const requestHash = sha256(stableStringify({
+			tool: request.tool,
+			action: request.manifest.action,
+			version: request.manifest.version,
+			args: frozenArgs
+		}));
+		const startedAt = this.now();
+		this.sequence += 1;
+		const decisionId = `dec-${startedAt.toString(36)}-${this.sequence.toString(36)}`;
+		const deadlineMs = request.deadlineMs ?? request.manifest.budget.wallClockMs;
+		const deadlineAt = deadlineMs > 0 ? startedAt + deadlineMs : void 0;
+		return {
+			request,
+			handle,
+			context,
+			args: frozenArgs,
+			requestHash,
+			decisionId,
+			startedAt,
+			...deadlineAt !== void 0 ? { deadlineAt } : {}
+		};
+	}
+	async runAsync(prepared, execute) {
+		let decision;
+		try {
+			decision = await this.decideAsync(prepared);
+			if (decision.effect === "deny") this.denyWithAudit(prepared, decision.code, decision.reason);
+		} catch (error) {
+			if (error instanceof InvocationDeniedError) throw error;
+			this.denyWithAudit(prepared, "POLICY_UNAVAILABLE", "策略评估异常（fail-closed）");
+		}
+		let allowed;
+		try {
+			allowed = await this.authorizeAsync(prepared, decision);
+		} catch (error) {
+			if (isReplaySignal(error)) return error.result;
+			throw error;
+		}
+		return this.executeAsync(prepared, allowed, execute);
+	}
+	runSync(prepared, execute) {
+		let decision;
+		try {
+			const raw = this.policy.decide(this.policyRequest(prepared));
+			if (isThenable(raw)) {
+				Promise.resolve(raw).catch(() => void 0);
+				this.denyWithAudit(prepared, "POLICY_UNAVAILABLE", "同步入口不允许 Promise 策略（fail-closed）");
+			}
+			decision = raw;
+			if (decision === null || typeof decision !== "object") deny$3("POLICY_UNAVAILABLE", "策略返回非法决策");
+			if (decision.effect === "deny") this.denyWithAudit(prepared, decision.code, decision.reason);
+			if (decision.effect !== "allow") deny$3("POLICY_UNAVAILABLE", "策略返回非法决策");
+		} catch (error) {
+			if (error instanceof InvocationDeniedError) throw error;
+			this.denyWithAudit(prepared, "POLICY_UNAVAILABLE", "策略评估异常（fail-closed）");
+		}
+		let allowed;
+		try {
+			allowed = this.authorizeSync(prepared, decision);
+		} catch (error) {
+			if (isReplaySignal(error)) return error.result;
+			throw error;
+		}
+		return this.executeSync(prepared, allowed, execute);
+	}
+	policyRequest(prepared) {
+		return {
+			tool: prepared.request.tool,
+			action: prepared.request.manifest.action,
+			version: prepared.request.manifest.version,
+			generation: prepared.request.generation,
+			requestHash: prepared.requestHash,
+			args: prepared.args,
+			context: prepared.context,
+			manifest: prepared.request.manifest
+		};
+	}
+	async decideAsync(prepared) {
+		let timer;
+		try {
+			const decision = this.policy.decide(this.policyRequest(prepared));
+			if (!isThenable(decision)) return this.assertDecision(decision);
+			const timeout = new Promise((_, reject) => {
+				timer = setTimeout(() => reject(/* @__PURE__ */ new Error("policy-timeout")), Math.max(1, this.policyTimeoutMs));
+			});
+			const resolved = await Promise.race([Promise.resolve(decision), timeout]);
+			return this.assertDecision(resolved);
+		} catch {
+			throw new InvocationDeniedError("POLICY_UNAVAILABLE", "策略评估异常或超时（fail-closed）");
+		} finally {
+			if (timer !== void 0) clearTimeout(timer);
+		}
+	}
+	assertDecision(decision) {
+		if (decision === null || typeof decision !== "object") deny$3("POLICY_UNAVAILABLE", "策略返回非法决策");
+		if (decision.effect === "allow") return decision;
+		if (decision.effect === "deny") {
+			if (!GATEWAY_DENY_CODES.has(decision.code)) deny$3("POLICY_UNAVAILABLE", "策略拒绝码非法");
+			return decision;
+		}
+		deny$3("POLICY_UNAVAILABLE", "策略返回未知决策");
+	}
+	async authorizeAsync(prepared, decision) {
+		this.revalidate(prepared);
+		await this.assertApprovalAsync(prepared, decision);
+		this.revalidate(prepared);
+		const allowed = this.reserve(prepared, decision);
+		this.appendIntent(prepared, allowed);
+		return allowed;
+	}
+	authorizeSync(prepared, decision) {
+		this.revalidate(prepared);
+		this.assertApprovalSync(prepared, decision);
+		this.revalidate(prepared);
+		const allowed = this.reserve(prepared, decision);
+		this.appendIntent(prepared, allowed);
+		return allowed;
+	}
+	revalidate(prepared) {
+		try {
+			this.contexts.resolve(prepared.handle, {
+				capabilities: prepared.request.manifest.capabilities,
+				...prepared.request.manifest.audience !== void 0 ? { audience: prepared.request.manifest.audience } : {},
+				...prepared.request.manifest.purpose !== void 0 ? { purpose: prepared.request.manifest.purpose } : {},
+				maxBudget: prepared.request.manifest.budget
+			});
+		} catch (error) {
+			mapContextDenial(error);
+		}
+		this.assertGeneration(prepared.request.tool, prepared.request.generation);
+		if (prepared.request.signal?.aborted === true) this.denyWithAudit(prepared, "CANCELLED", "调用已取消");
+		if (prepared.deadlineAt !== void 0 && this.now() >= prepared.deadlineAt) this.denyWithAudit(prepared, "TIMEOUT", "调用超出截止时间");
+	}
+	assertApprovalSync(prepared, decision) {
+		if (decision.effect !== "allow" || decision.approvalRequired !== true) return;
+		const token = prepared.request.approvalToken;
+		const verifier = this.approval;
+		if (verifier === void 0 || typeof token !== "string" || token.length === 0) this.denyWithAudit(prepared, "APPROVAL_REQUIRED", "该动作需要绑定请求哈希的审批");
+		const verdict = verifier.verify(token, prepared.requestHash, this.policyRequest(prepared));
+		if (isThenable(verdict)) {
+			Promise.resolve(verdict).catch(() => void 0);
+			this.denyWithAudit(prepared, "APPROVAL_REQUIRED", "同步入口不允许 Promise 审批");
+		}
+		if (verdict !== true) this.denyWithAudit(prepared, "APPROVAL_REQUIRED", "审批未通过");
+	}
+	async assertApprovalAsync(prepared, decision) {
+		if (decision.effect !== "allow" || decision.approvalRequired !== true) return;
+		const token = prepared.request.approvalToken;
+		const verifier = this.approval;
+		if (verifier === void 0 || typeof token !== "string" || token.length === 0) this.denyWithAudit(prepared, "APPROVAL_REQUIRED", "该动作需要绑定请求哈希的审批");
+		let verdict;
+		try {
+			verdict = await verifier.verify(token, prepared.requestHash, this.policyRequest(prepared));
+		} catch {
+			this.denyWithAudit(prepared, "APPROVAL_REQUIRED", "审批校验异常（fail-closed）");
+		}
+		if (verdict !== true) this.denyWithAudit(prepared, "APPROVAL_REQUIRED", "审批未通过");
+	}
+	reserve(prepared, decision) {
+		if (decision.effect !== "allow") deny$3("POLICY_UNAVAILABLE", "内部错误：非 allow 决策进入预留阶段");
+		const budget = minBudget(normalizeBudget(decision.budget, prepared.request.manifest.budget), prepared.request.manifest.budget);
+		for (const key of [
+			"tokens",
+			"cost",
+			"wallClockMs"
+		]) if (budget[key] > prepared.context.budget[key]) this.denyWithAudit(prepared, "BUDGET_EXCEEDED", `执行预算 ${key} 超出上下文额度`);
+		const configuredKey = prepared.request.idempotencyKey ?? decision.idempotencyKey;
+		const mode = prepared.request.manifest.idempotency ?? "none";
+		if (mode === "required" && (typeof configuredKey !== "string" || configuredKey.length === 0)) this.denyWithAudit(prepared, "IDEMPOTENCY_UNAVAILABLE", "该动作要求幂等键");
+		const idempotencyKey = typeof configuredKey === "string" && configuredKey.length > 0 ? configuredKey : mode === "request-hash" ? prepared.requestHash : void 0;
+		if (idempotencyKey !== void 0 && idempotencyKey.length > 512) this.denyWithAudit(prepared, "IDEMPOTENCY_UNAVAILABLE", "幂等键过长");
+		if (idempotencyKey !== void 0) {
+			let begin;
+			try {
+				begin = this.idempotencyPort.begin(idempotencyKey, prepared.requestHash);
+			} catch {
+				this.denyWithAudit(prepared, "IDEMPOTENCY_UNAVAILABLE", "幂等存储不可用（fail-closed）");
+			}
+			if (begin.status === "pending") this.denyWithAudit(prepared, "IDEMPOTENCY_CONFLICT", "同一幂等键的请求仍在执行");
+			if (begin.status === "conflict") this.denyWithAudit(prepared, "IDEMPOTENCY_CONFLICT", "同一幂等键绑定了不同请求");
+			if (begin.status === "replay") {
+				this.appendReplay(prepared, idempotencyKey);
+				throw new ReplaySignal(begin.result);
+			}
+		}
+		let reservation;
+		try {
+			reservation = this.budgetPort.reserve({
+				decisionId: prepared.decisionId,
+				context: prepared.context,
+				tool: prepared.request.tool,
+				action: prepared.request.manifest.action,
+				budget
+			});
+		} catch {
+			if (idempotencyKey !== void 0) this.safeAbortIdempotency(idempotencyKey, prepared.requestHash);
+			this.denyWithAudit(prepared, "BUDGET_EXCEEDED", "预算预留失败（fail-closed）");
+		}
+		return {
+			prepared,
+			budget,
+			...idempotencyKey !== void 0 ? { idempotencyKey } : {},
+			reservation,
+			idempotencyStarted: idempotencyKey !== void 0
+		};
+	}
+	appendIntent(prepared, allowed) {
+		try {
+			this.audit.append(this.buildRecord(prepared, "intent", "pending", {
+				budget: allowed.budget,
+				...allowed.idempotencyKey !== void 0 ? { idempotencyKeyHash: sha256(allowed.idempotencyKey) } : {}
+			}));
+		} catch {
+			this.abortAllowed(allowed);
+			this.denyWithAudit(prepared, "AUDIT_UNAVAILABLE", "效果前审计写入失败（fail-closed）");
+		}
+	}
+	async executeAsync(prepared, allowed, execute) {
+		const control = {
+			decisionId: prepared.decisionId,
+			attemptId: prepared.context.attemptId ?? prepared.decisionId,
+			context: prepared.context,
+			...prepared.request.signal !== void 0 ? { signal: prepared.request.signal } : {},
+			...prepared.deadlineAt !== void 0 ? { deadlineAt: prepared.deadlineAt } : {}
+		};
+		let result;
+		try {
+			result = await executionContextStorage.run(prepared.handle, () => Promise.resolve(execute(prepared.args, control)));
+		} catch (error) {
+			this.finishFailure(prepared, allowed, error);
+			throw error;
+		}
+		return this.finishSuccess(prepared, allowed, result);
+	}
+	executeSync(prepared, allowed, execute) {
+		const control = {
+			decisionId: prepared.decisionId,
+			attemptId: prepared.context.attemptId ?? prepared.decisionId,
+			context: prepared.context,
+			...prepared.request.signal !== void 0 ? { signal: prepared.request.signal } : {},
+			...prepared.deadlineAt !== void 0 ? { deadlineAt: prepared.deadlineAt } : {}
+		};
+		let result;
+		try {
+			const raw = executionContextStorage.run(prepared.handle, () => execute(prepared.args, control));
+			if (isThenable(raw)) {
+				Promise.resolve(raw).catch(() => void 0);
+				this.finishFailure(prepared, allowed, /* @__PURE__ */ new Error("SYNC_PROMISE_RETURNED"));
+				deny$3("ACTION_NOT_ALLOWED", "同步入口的 handler 返回了 Promise", { effectCommitted: true });
+			}
+			result = raw;
+		} catch (error) {
+			if (error instanceof InvocationDeniedError) throw error;
+			this.finishFailure(prepared, allowed, error);
+			throw error;
+		}
+		return this.finishSuccess(prepared, allowed, result);
+	}
+	finishSuccess(prepared, allowed, result) {
+		if (allowed.idempotencyKey !== void 0) try {
+			this.idempotencyPort.complete(allowed.idempotencyKey, prepared.requestHash, result);
+		} catch {
+			this.reconcile(prepared, "committed", "IDEMPOTENCY_COMMIT_FAILED");
+			this.settleBudget(allowed, "committed");
+			this.denyWithAudit(prepared, "IDEMPOTENCY_UNAVAILABLE", "幂等完成写入失败（效果已提交）", true);
+		}
+		try {
+			this.audit.append(this.buildRecord(prepared, "outcome", "committed", {
+				budget: allowed.budget,
+				committed: true,
+				...allowed.idempotencyKey !== void 0 ? { idempotencyKeyHash: sha256(allowed.idempotencyKey) } : {}
+			}));
+		} catch {
+			this.reconcile(prepared, "committed", "AUDIT_OUTCOME_FAILED");
+			this.settleBudget(allowed, "committed");
+			this.denyWithAudit(prepared, "AUDIT_UNAVAILABLE", "提交后审计写入失败，已记录对账状态", true);
+		}
+		this.settleBudget(allowed, "committed");
+		return result;
+	}
+	finishFailure(prepared, allowed, error) {
+		if (allowed.idempotencyKey !== void 0) this.safeAbortIdempotency(allowed.idempotencyKey, prepared.requestHash);
+		this.settleBudget(allowed, "failed");
+		const redacted = redactError(error);
+		try {
+			this.audit.append(this.buildRecord(prepared, "outcome", "failed", {
+				budget: allowed.budget,
+				errorName: redacted.name,
+				...redacted.code !== void 0 ? { errorCode: redacted.code } : {}
+			}));
+		} catch {
+			this.reconcile(prepared, "failed", "AUDIT_OUTCOME_FAILED");
+		}
+	}
+	settleBudget(allowed, outcome) {
+		if (allowed.reservation === void 0) return;
+		try {
+			allowed.reservation.settle(outcome);
+		} catch {
+			this.reconcile(allowed.prepared, outcome === "committed" ? "committed" : "failed", "BUDGET_SETTLE_FAILED");
+		}
+	}
+	abortAllowed(allowed) {
+		if (allowed.idempotencyKey !== void 0) this.safeAbortIdempotency(allowed.idempotencyKey, allowed.prepared.requestHash);
+		this.settleBudget(allowed, "aborted");
+	}
+	safeAbortIdempotency(key, requestHash) {
+		try {
+			this.idempotencyPort.abort(key, requestHash);
+		} catch {}
+	}
+	reconcile(prepared, effectStatus, reason) {
+		try {
+			this.reconciliation.record({
+				schemaVersion: "wp01.reconciliation.v1",
+				decisionId: prepared.decisionId,
+				recordedAt: this.now(),
+				tool: prepared.request.tool,
+				action: prepared.request.manifest.action,
+				requestHash: prepared.requestHash,
+				effectStatus,
+				reason
+			});
+		} catch {}
+	}
+	appendReplay(prepared, idempotencyKey) {
+		try {
+			this.audit.append(this.buildRecord(prepared, "replay", "replayed", { idempotencyKeyHash: sha256(idempotencyKey) }));
+		} catch {
+			this.denyWithAudit(prepared, "AUDIT_UNAVAILABLE", "幂等重放审计写入失败（fail-closed）");
+		}
+	}
+	denyWithAudit(prepared, code, message, effectCommitted = false) {
+		try {
+			this.audit.append(this.buildRecord(prepared, "denial", "denied", { denyCode: code }));
+		} catch {}
+		deny$3(code, message, { effectCommitted });
+	}
+	buildRecord(prepared, phase, outcome, extra = {}) {
+		return {
+			schemaVersion: AUDIT_SCHEMA_VERSION,
+			phase,
+			decisionId: prepared.decisionId,
+			recordedAt: this.now(),
+			traceId: prepared.context.traceId,
+			contextId: prepared.context.contextId,
+			principalKind: prepared.context.principal.kind,
+			principalId: prepared.context.principal.id,
+			...prepared.context.tenantId !== void 0 ? { tenantId: prepared.context.tenantId } : {},
+			tool: prepared.request.tool,
+			action: prepared.request.manifest.action,
+			toolVersion: prepared.request.manifest.version,
+			generation: prepared.request.generation,
+			requestHash: prepared.requestHash,
+			outcome,
+			durationMs: Math.max(0, this.now() - prepared.startedAt),
+			...extra
+		};
+	}
+	assertGeneration(tool, generation) {
+		if (this.generationGuard === void 0) return;
+		const status = this.generationGuard(tool, generation);
+		if (status === "disposed") deny$3("TOOL_DISPOSED", "Tool 注册表已销毁");
+		if (status !== "current") deny$3("GENERATION_MISMATCH", "Tool 注册代际已失效");
+	}
+};
+var ReplaySignal = class {
+	result;
+	constructor(result) {
+		this.result = result;
+	}
+};
+function isReplaySignal(value) {
+	return value instanceof ReplaySignal;
+}
+/**
+* 依据注册清单精确匹配 tool/action/version 的策略。
+* 未知清单、拒绝码非法或规则预算非法一律拒绝；授权来源是受信任签发的能力句柄。
+*/
+var ManifestPolicyEngine = class {
+	rules;
+	constructor(rules = {}) {
+		this.rules = Object.freeze({ ...rules });
+	}
+	decide(request) {
+		if (request.manifest.tool !== request.tool || request.manifest.action !== request.action || request.manifest.version !== request.version) return {
+			effect: "deny",
+			code: "ACTION_NOT_ALLOWED",
+			reason: "effect manifest 与请求不一致"
+		};
+		const key = `${request.tool}:${request.action}:${request.version}`;
+		const rule = this.rules[key] ?? this.rules[request.tool];
+		return {
+			effect: "allow",
+			budget: minBudget(normalizeBudget(rule?.maxBudget, request.manifest.budget), request.manifest.budget),
+			...rule?.approvalRequired === true ? { approvalRequired: true } : {},
+			...rule?.idempotencyKey !== void 0 ? { idempotencyKey: rule.idempotencyKey } : {}
+		};
+	}
+};
+function createEffectManifest(tool, overrides = {}) {
+	if (typeof tool !== "string" || tool.trim().length === 0) deny$3("ACTION_NOT_ALLOWED", "effect manifest 缺少 tool");
+	const manifest = Object.freeze({
+		tool,
+		action: overrides.action ?? tool,
+		version: overrides.version ?? "1",
+		effect: overrides.effect ?? "write",
+		scopes: Object.freeze([...overrides.scopes ?? ["system", "tenant"]]),
+		capabilities: Object.freeze([...overrides.capabilities ?? [`tool:invoke:${tool}`]]),
+		budget: Object.freeze({ ...overrides.budget ?? {
+			tokens: 0,
+			cost: 0,
+			wallClockMs: 0
+		} }),
+		...overrides.audience !== void 0 ? { audience: overrides.audience } : {},
+		...overrides.purpose !== void 0 ? { purpose: overrides.purpose } : {},
+		...overrides.tenantScoped !== void 0 ? { tenantScoped: overrides.tenantScoped } : {},
+		...overrides.idempotency !== void 0 ? { idempotency: overrides.idempotency } : {},
+		...overrides.cancellable !== void 0 ? { cancellable: overrides.cancellable } : {}
+	});
+	validateManifest(manifest);
+	return manifest;
+}
+//#endregion
+//#region src/runtime/query-memory-adapter.ts
+const TENANT_QUERY_TYPES = Object.freeze([
+	"overview",
+	"patterns",
+	"model-profile",
+	"feedback",
+	"strategies"
+]);
+const SYSTEM_QUERY_TYPES = Object.freeze([
+	"lessons",
+	"trends",
+	"decision-stats",
+	"goals",
+	"health",
+	"evolution",
+	"autonomy-status",
+	"world-model",
+	"curiosity",
+	"governance",
+	"introspect",
+	"topology",
+	"influence"
+]);
+const TENANT_SET = new Set(TENANT_QUERY_TYPES);
+const SYSTEM_SET = new Set(SYSTEM_QUERY_TYPES);
+const SYSTEM_CAPABILITY = Object.freeze({
+	governance: "governance:read",
+	topology: "memory:read",
+	influence: "memory:read"
+});
+const DEFAULT_LIMIT = 10;
+const MIN_LIMIT = 1;
+const MAX_LIMIT = 1e3;
+const DEFAULT_INFLUENCE_LIMIT = 8;
+const DEFAULT_TOPOLOGY_FRACTION = .2;
+const MAX_TASK_TYPE_LENGTH = 200;
+const LIST_QUERY_TYPES = /* @__PURE__ */ new Set([
+	"patterns",
+	"feedback",
+	"strategies",
+	"lessons",
+	"decision-stats",
+	"goals",
+	"health",
+	"evolution",
+	"autonomy-status",
+	"world-model",
+	"curiosity",
+	"governance"
+]);
+function deny$2(code, message, details) {
+	throw new InvocationDeniedError(code, message, details === void 0 ? {} : { details });
+}
+function invalid(message) {
+	deny$2("SCHEMA_INVALID", message);
+}
+function normalizeListLimit(raw) {
+	if (raw === void 0) return DEFAULT_LIMIT;
+	if (typeof raw !== "number" || !Number.isInteger(raw) || raw < MIN_LIMIT || raw > MAX_LIMIT) invalid(`limit 必须为 ${MIN_LIMIT}..${MAX_LIMIT} 的整数`);
+	return raw;
+}
+function normalizeInfluenceLimit(raw) {
+	if (raw === void 0) return DEFAULT_INFLUENCE_LIMIT;
+	if (typeof raw !== "number" || !Number.isInteger(raw) || raw < MIN_LIMIT || raw > MAX_LIMIT) invalid(`limit 必须为 ${MIN_LIMIT}..${MAX_LIMIT} 的整数`);
+	return raw;
+}
+function normalizeTopologyFraction(raw) {
+	if (raw === void 0) return DEFAULT_TOPOLOGY_FRACTION;
+	if (typeof raw !== "number" || !Number.isFinite(raw) || raw <= 0 || raw >= 1) invalid("topology 的 limit 必须为 (0, 1) 内的有限小数");
+	return raw;
+}
+function normalizeTaskType(raw) {
+	if (raw === void 0) return void 0;
+	if (typeof raw !== "string") invalid("task_type 必须为字符串");
+	const trimmed = raw.trim();
+	if (trimmed.length === 0) invalid("task_type 不得为空");
+	if (trimmed.length > MAX_TASK_TYPE_LENGTH) invalid(`task_type 不得超过 ${MAX_TASK_TYPE_LENGTH} 字符`);
+	return trimmed;
+}
+/** 作用域绑定的基线阅读器：同一份实现服务全局记忆与租户记忆。 */
+var StoreReader = class {
+	store;
+	constructor(store) {
+		this.store = store;
+	}
+	readOverview() {
+		return {
+			globalStats: this.store.getGlobalStats(),
+			summary: this.store.getMemorySummary()
+		};
+	}
+	readPatterns(limit) {
+		return this.store.getTopPatterns(limit);
+	}
+	readModelProfiles() {
+		return this.store.getAllModelProfiles();
+	}
+	readFeedback(limit) {
+		return this.store.getRecentFeedback(limit);
+	}
+	readStrategies(taskType, limit) {
+		return taskType === void 0 ? this.store.getAllStrategies().slice(0, limit) : this.store.getStrategies(taskType, limit);
+	}
+};
+function sanitizeKeyMetadata(view) {
+	const clone = (value) => {
+		if (value === void 0) return null;
+		try {
+			return JSON.parse(JSON.stringify(value));
+		} catch {
+			return null;
+		}
+	};
+	const userOrder = Array.isArray(view.userOrder) ? view.userOrder.filter((id) => typeof id === "string") : [];
+	const sources = {};
+	if (view.sources !== null && typeof view.sources === "object") for (const [id, value] of Object.entries(view.sources)) sources[String(id)] = clone(value);
+	return {
+		health: clone(view.health),
+		userOrder,
+		sources
+	};
+}
+var QueryMemoryAdapter = class QueryMemoryAdapter {
+	tenantManager;
+	globalReader;
+	systemPort;
+	constructor(options) {
+		this.tenantManager = options.tenantManager;
+		this.globalReader = new StoreReader(options.globalMemory);
+		this.systemPort = options.systemPort;
+	}
+	static describeAccess(queryType) {
+		if (queryType === "keys") return {
+			capability: "secrets:metadata-read",
+			systemOnly: true
+		};
+		if (TENANT_SET.has(queryType)) return {
+			capability: "memory:read",
+			systemOnly: false
+		};
+		if (SYSTEM_SET.has(queryType)) return {
+			capability: SYSTEM_CAPABILITY[queryType] ?? "cognition:read",
+			systemOnly: true
+		};
+	}
+	/** 唯一入口：上下文快照来自网关 ExecutionControl，请求参数只提供查询内容。 */
+	read(context, request) {
+		if (request === null || typeof request !== "object") invalid("query_memory 参数必须为对象");
+		const queryType = request.query_type;
+		if (typeof queryType !== "string") invalid("query_type 必须为字符串");
+		const profile = QueryMemoryAdapter.describeAccess(queryType);
+		if (profile === void 0) deny$2("ACTION_NOT_ALLOWED", `不支持的 query_type：${queryType}`);
+		if (profile.systemOnly && context.scope !== "system") deny$2("SCOPE_MISMATCH", `query_type ${queryType} 仅允许 system 作用域`, { actual: context.scope });
+		if (!context.capabilities.includes(profile.capability)) deny$2("CAPABILITY_MISSING", `缺少能力：${profile.capability}`, { queryType });
+		const taskType = queryType === "strategies" || queryType === "lessons" ? normalizeTaskType(request.task_type) : void 0;
+		const limit = LIST_QUERY_TYPES.has(queryType) ? normalizeListLimit(request.limit) : void 0;
+		if (queryType === "keys") return this.readKeys();
+		if (!profile.systemOnly) {
+			if (context.scope === "system") return this.readTenantTypes(this.globalReader, queryType, taskType, limit);
+			return this.readTenant(context, queryType, taskType, limit);
+		}
+		switch (queryType) {
+			case "lessons": return this.systemPort.lessons(taskType, limit);
+			case "trends": return this.systemPort.trends();
+			case "decision-stats": return this.systemPort.decisionStats(limit);
+			case "goals": return this.systemPort.goals(limit);
+			case "health": return this.systemPort.health(limit);
+			case "evolution": return this.systemPort.evolution(limit);
+			case "autonomy-status": return this.systemPort.autonomyStatus(limit);
+			case "world-model": return this.systemPort.worldModel(limit);
+			case "curiosity": return this.systemPort.curiosity(limit);
+			case "governance": return this.systemPort.governance(limit);
+			case "introspect": return this.systemPort.introspect();
+			case "topology": return this.systemPort.topology(normalizeTopologyFraction(request.limit));
+			case "influence": return this.systemPort.influence(normalizeInfluenceLimit(request.limit));
+			default: return deny$2("ACTION_NOT_ALLOWED", `不支持的 query_type：${queryType}`);
+		}
+	}
+	readKeys() {
+		return sanitizeKeyMetadata(this.systemPort.keyMetadata());
+	}
+	readTenant(context, queryType, taskType, limit) {
+		const tenantId = context.tenantId;
+		if (typeof tenantId !== "string" || tenantId.trim().length === 0) deny$2("TENANT_MISMATCH", "tenant 作用域缺少 tenantId");
+		const runtime = this.tenantManager.resolveEnabledTenant(tenantId);
+		if (runtime === void 0) deny$2("TENANT_DISABLED", `租户不可用：${tenantId}`, { tenantId });
+		return this.readTenantTypes(new StoreReader(runtime.memory), queryType, taskType, limit);
+	}
+	readTenantTypes(reader, queryType, taskType, limit) {
+		switch (queryType) {
+			case "overview": {
+				const overview = reader.readOverview();
+				return {
+					globalStats: overview.globalStats,
+					summary: overview.summary
+				};
+			}
+			case "patterns": return { patterns: reader.readPatterns(limit) };
+			case "model-profile": return { profiles: reader.readModelProfiles() };
+			case "feedback": return { feedback: reader.readFeedback(limit) };
+			case "strategies": return { strategies: reader.readStrategies(taskType, limit) };
+			default: return deny$2("ACTION_NOT_ALLOWED", `不支持的 query_type：${queryType}`);
+		}
+	}
+};
+//#endregion
 //#region src/core/secret-sharing.ts
 /**
 * 48.0 秘密共享内核 —— Shamir 阈值 + 随机性审计：信任被分形，密钥被检验
@@ -612,6 +2103,12 @@ function needsHumanEscalation(error, consecutiveFailures) {
 * 零漂移: 纯函数内核（引擎按需使用），未挂载零介入。
 */
 const PRIME = 2n ** 127n - 1n;
+const SHAMIR_VERSION = 1;
+const SHAMIR_BLOCK_BYTES = 15;
+const SHAMIR_BLOCK_HEX = 30;
+const SHAMIR_FIELD_HEX = 32;
+const LEGACY_BLOCK_HEX = 32;
+const MAX_SHAMIR_SECRET_BYTES = 1048576;
 function modField(x) {
 	const r = x % PRIME;
 	return r < 0n ? r + PRIME : r;
@@ -627,28 +2124,73 @@ function inverse(a) {
 	}
 	return result;
 }
-/** Shamir 拆分：secret（UTF-8）→ n 份，阈值 t ≤ n 重建 */
-function shamirSplit(secret, n, threshold, rng) {
-	const parts = Math.max(2, Math.min(n, 255));
-	const t = Math.max(2, Math.min(threshold, parts));
-	if (!rng) {
-		let s = 2654435769;
-		rng = () => {
-			s = (Math.imul(s ^ s >>> 15, 1 | s) | 0) >>> 0;
-			return (s ^ s >>> 13) / 4294967296;
-		};
+function randomFieldElement(rng) {
+	for (;;) {
+		let value = 0n;
+		if (rng) for (let b = 0; b < 16; b += 1) value = value << 8n | BigInt(randomByte(rng));
+		else value = BigInt(`0x${randomBytes(16).toString("hex")}`);
+		if (value < PRIME) return value;
 	}
-	const bytes = Buffer.from(secret, "utf-8");
-	const coefficients = [];
-	const chunk = bytes.length + 15 >> 4;
-	for (let c = 0; c < chunk; c += 1) {
-		const slice = bytes.subarray(c * 16, c * 16 + 16);
-		const coeffs = [BigInt(`0x${Buffer.from(slice).toString("hex") || "0"}`)];
-		for (let k = 1; k < t; k += 1) {
-			let v = 0n;
-			for (let b = 0; b < 16; b += 1) v = v << 8n | BigInt(Math.floor(rng() * 256) & 255);
-			coeffs.push(v % PRIME);
+}
+function randomByte(rng) {
+	const value = rng();
+	if (!Number.isFinite(value) || value < 0 || value >= 1) throw new Error("Shamir: 随机源须返回 [0,1) 有限值");
+	return Math.floor(value * 256);
+}
+function validateThresholds(n, threshold) {
+	if (!Number.isInteger(n) || !Number.isInteger(threshold) || threshold < 2 || n < threshold || n > 255) throw new Error("Shamir: 须满足 2 ≤ threshold ≤ n ≤ 255");
+	return {
+		parts: n,
+		t: threshold
+	};
+}
+function validateShareX(x, total) {
+	if (!Number.isInteger(x) || x < 1 || x > 255 || total !== void 0 && x > total) throw new Error("Shamir: 份额 x 须为有效且不重复的 1..255 整数");
+}
+function parseFieldElement(hex) {
+	if (!/^[0-9a-fA-F]+$/.test(hex)) throw new Error("Shamir: 份额编码非法");
+	const value = BigInt(`0x${hex}`);
+	if (value >= PRIME) throw new Error("Shamir: 份额超出素域");
+	return value;
+}
+function interpolateZero(shares) {
+	let secret = 0n;
+	for (let i = 0; i < shares.length; i += 1) {
+		const xi = BigInt(shares[i].x);
+		const yi = shares[i].y;
+		let num = 1n;
+		let den = 1n;
+		for (let j = 0; j < shares.length; j += 1) {
+			if (i === j) continue;
+			const xj = BigInt(shares[j].x);
+			num = num * xj % PRIME;
+			den = den * modField(xj - xi) % PRIME;
 		}
+		secret = (secret + yi * num * inverse(den)) % PRIME;
+	}
+	return secret;
+}
+function decodeSecret(bytes) {
+	try {
+		return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+	} catch {
+		throw new Error("Shamir: 重建结果不是有效 UTF-8");
+	}
+}
+/** Shamir 拆分：secret（UTF-8）→ n 份，阈值 t ≤ n 重建；缺省随机源为 CSPRNG。 */
+function shamirSplit(secret, n, threshold, rng) {
+	if (typeof secret !== "string") throw new Error("Shamir: secret 须为字符串");
+	const { parts, t } = validateThresholds(n, threshold);
+	const bytes = Buffer.from(secret, "utf-8");
+	if (bytes.length > MAX_SHAMIR_SECRET_BYTES) throw new Error("Shamir: 秘密超过固定宽度编码上限");
+	const chunks = Math.ceil(bytes.length / SHAMIR_BLOCK_BYTES);
+	const coefficients = [];
+	for (let c = 0; c < chunks; c += 1) {
+		const slice = bytes.subarray(c * SHAMIR_BLOCK_BYTES, (c + 1) * SHAMIR_BLOCK_BYTES);
+		const padded = Buffer.alloc(SHAMIR_BLOCK_BYTES);
+		slice.copy(padded);
+		const coeffs = [BigInt(`0x${padded.toString("hex")}`)];
+		for (let k = 1; k < t; k += 1) coeffs.push(randomFieldElement(rng));
 		coefficients.push(coeffs.map(modField));
 	}
 	const shares = [];
@@ -660,7 +2202,11 @@ function shamirSplit(secret, n, threshold, rng) {
 		});
 		shares.push({
 			x,
-			y: ys.map((v) => v.toString(16).padStart(32, "0")).join("")
+			y: ys.map((v) => v.toString(16).padStart(SHAMIR_FIELD_HEX, "0")).join(""),
+			version: SHAMIR_VERSION,
+			threshold: t,
+			total: parts,
+			byteLength: bytes.length
 		});
 	}
 	return shares;
@@ -668,33 +2214,69 @@ function shamirSplit(secret, n, threshold, rng) {
 /** Shamir 重建：任意 ≥ 阈值份额 → 秘密（Lagrange 插值 f(0)） */
 function shamirCombine(shares) {
 	if (shares.length < 2) throw new Error("shamirCombine: 至少 2 份");
-	const blocks = shares[0].y.length / 32;
+	const first = shares[0];
+	if (first.version === void 0) return combineLegacy(shares);
+	if (first.version !== SHAMIR_VERSION) throw new Error("shamirCombine: 份额版本不支持");
+	const threshold = first.threshold;
+	const total = first.total;
+	const byteLength = first.byteLength;
+	if (threshold === void 0 || total === void 0 || byteLength === void 0 || !Number.isInteger(threshold) || !Number.isInteger(total) || threshold < 2 || total < threshold || total > 255 || !Number.isInteger(byteLength) || byteLength < 0 || byteLength > MAX_SHAMIR_SECRET_BYTES) throw new Error("shamirCombine: 份额元数据非法");
+	if (shares.length < threshold) throw new Error("shamirCombine: 份额不足阈值");
+	const selected = [];
+	const seen = /* @__PURE__ */ new Set();
+	for (const share of shares) {
+		if (share.version !== SHAMIR_VERSION || share.threshold !== threshold || share.total !== total || share.byteLength !== byteLength) throw new Error("shamirCombine: 份额组不一致");
+		validateShareX(share.x, total);
+		if (seen.has(share.x)) throw new Error("shamirCombine: 份额 x 重复");
+		seen.add(share.x);
+		const width = SHAMIR_FIELD_HEX;
+		if (typeof share.y !== "string" || share.y.length % width !== 0) throw new Error("shamirCombine: 份额编码宽度非法");
+		if (share.y.length / width !== Math.ceil(byteLength / SHAMIR_BLOCK_BYTES)) throw new Error("shamirCombine: 份额长度与秘密元数据不一致");
+		for (let offset = 0; offset < share.y.length; offset += width) parseFieldElement(share.y.slice(offset, offset + width));
+		selected.push(share);
+	}
+	if (byteLength === 0) return "";
+	const blocks = Math.ceil(byteLength / SHAMIR_BLOCK_BYTES);
 	const chunks = [];
 	for (let b = 0; b < blocks; b += 1) {
-		let secret = 0n;
-		for (let i = 0; i < shares.length; i += 1) {
-			const xi = BigInt(shares[i].x);
-			const yi = BigInt(`0x${shares[i].y.substr(b * 32, 32)}`);
-			let num = 1n;
-			let den = 1n;
-			for (let j = 0; j < shares.length; j += 1) {
-				if (i === j) continue;
-				const xj = BigInt(shares[j].x);
-				num = num * xj % PRIME;
-				den = den * modField(xj - xi) % PRIME;
-			}
-			const weight = num * inverse(den) % PRIME;
-			secret = (secret + yi * weight) % PRIME;
+		const secret = interpolateZero(selected.slice(0, threshold).map((share) => ({
+			x: share.x,
+			y: parseFieldElement(share.y.slice(b * SHAMIR_FIELD_HEX, (b + 1) * SHAMIR_FIELD_HEX))
+		})));
+		const padded = Buffer.from(secret.toString(16).padStart(SHAMIR_BLOCK_HEX, "0").slice(-30), "hex");
+		if (b === blocks - 1) {
+			for (let i = byteLength - b * SHAMIR_BLOCK_BYTES; i < SHAMIR_BLOCK_BYTES; i += 1) if (padded[i] !== 0) throw new Error("shamirCombine: 末块填充非法");
 		}
-		const hex = secret.toString(16).padStart(32, "0");
-		chunks.push(Buffer.from(hex.slice(-32), "hex"));
+		chunks.push(padded);
 	}
-	const trimmed = chunks.map((c) => {
+	return decodeSecret(Buffer.concat(chunks).subarray(0, byteLength));
+}
+function combineLegacy(shares) {
+	if (shares.some((share) => share.version !== void 0)) throw new Error("shamirCombine: 新旧份额不可混组");
+	const first = shares[0];
+	if (typeof first.y !== "string" || first.y.length === 0 || first.y.length % LEGACY_BLOCK_HEX !== 0) throw new Error("shamirCombine: 历史份额编码宽度非法");
+	const seen = /* @__PURE__ */ new Set();
+	for (const share of shares) {
+		validateShareX(share.x);
+		if (seen.has(share.x)) throw new Error("shamirCombine: 份额 x 重复");
+		seen.add(share.x);
+		if (typeof share.y !== "string" || share.y.length !== first.y.length || share.y.length % LEGACY_BLOCK_HEX !== 0) throw new Error("shamirCombine: 历史份额长度不一致");
+		for (let offset = 0; offset < share.y.length; offset += LEGACY_BLOCK_HEX) parseFieldElement(share.y.slice(offset, offset + LEGACY_BLOCK_HEX));
+	}
+	const chunks = [];
+	for (let b = 0; b < first.y.length / LEGACY_BLOCK_HEX; b += 1) {
+		const secret = interpolateZero(shares.map((share) => ({
+			x: share.x,
+			y: parseFieldElement(share.y.slice(b * LEGACY_BLOCK_HEX, (b + 1) * LEGACY_BLOCK_HEX))
+		})));
+		chunks.push(Buffer.from(secret.toString(16).padStart(LEGACY_BLOCK_HEX, "0").slice(-32), "hex"));
+	}
+	const trimmed = chunks.map((chunk) => {
 		let start = 0;
-		while (start < c.length && c[start] === 0) start += 1;
-		return c.subarray(start);
+		while (start < chunk.length && chunk[start] === 0) start += 1;
+		return chunk.subarray(start);
 	});
-	return Buffer.concat(trimmed).toString("utf-8");
+	return decodeSecret(Buffer.concat(trimmed));
 }
 /** 随机性审计（频数 + 游程检验；NIST SP 800-22 口径） */
 function entropyAudit(bytes) {
@@ -723,18 +2305,22 @@ function entropyAudit(bytes) {
 	};
 }
 /**
-* Feldman 域参数（R5 数学进化）。
+* Feldman 域参数（RFC 3526 2048 位 MODP 安全素数）。
 *
-* 安全素数 p = 2q + 1（p、q 皆素，63/62 比特）:
-*   p = 9223372036854778487 = 2 · 4611686018427389243 + 1
-* 由确定性 Miller–Rabin（isPrimeBig，见下）验证——素性是**证明**而非概率。
-* 素数阶子群: g = 4 生成 GF(p)* 的二次剩余子群（阶 q）——安全素数下
-* 任何 h ∉ {1, p−1} 的 h² 阶恰为 q（4 = 2² 且 p > 3），离散对数在
-* 该子群内 2q 阶群中安全归约。
+* p = 2q + 1，q 亦为素数；g 由域分隔的 SHA-256 候选平方得到，排除 0/1。
+* 旧 63 位参数仅用于历史测试兼容，不用于新拆分。
 */
-const FELDMAN_P = 9223372036854778487n;
-const FELDMAN_Q = 4611686018427389243n;
-const FELDMAN_G = 4n;
+const FELDMAN_P = BigInt("0xFFFFFFFFFFFFFFFFC90FDAA22168C234C4C6628B80DC1CD129024E088A67CC74020BBEA63B139B22514A08798E3404DDEF9519B3CD3A431B302B0A6DF25F14374FE1356D6D51C245E485B576625E7EC6F44C42E9A637ED6B0BFF5CB6F406B7EDEE386BFB5A899FA5AE9F24117C4B1FE649286651ECE45B3DC2007CB8A163BF0598DA48361C55D39A69163FA8FD24CF5F83655D23DCA3AD961C62F356208552BB9ED529077096966D670C354E4ABC9804F1746C08CA18217C32905E462E36CE3BE39E772C180E86039B2783A2EC07A28FB5C55DF06F4C52C9DE2BCBF6955817183995497CEA956AE515D2261898FA051015728E5A8AACAA68FFFFFFFFFFFFFFFF");
+const FELDMAN_Q = (FELDMAN_P - 1n) / 2n;
+function deriveFeldmanGenerator() {
+	for (let counter = 0;; counter += 1) {
+		const digest = createHash("sha256").update(`dsh-proactive:feldman:v2:generator:${counter}`).digest();
+		const candidate = BigInt(`0x${digest.toString("hex")}`) % FELDMAN_P;
+		const square = candidate * candidate % FELDMAN_P;
+		if (square > 1n) return square;
+	}
+}
+const FELDMAN_G = deriveFeldmanGenerator();
 /** 模幂（溢出安全：BigInt 逐平方，指数无上限） */
 function modPowBig(base, exp, mod) {
 	if (mod <= 0n) throw new Error("modPowBig: mod > 0");
@@ -750,11 +2336,11 @@ function modPowBig(base, exp, mod) {
 	return result;
 }
 /**
-* 确定性 Miller–Rabin 素性判定（R5 数值稳健性进化）。
+* 确定性 Miller–Rabin 素性判定。
 *
-* 见证集 {2,3,5,7,11,13,17,19,23,29,31,37} 对 n < 3,317,044,064,679,887,385,
-* 961,981（≈3.3×10²⁴）是**确定性**的（Sorenson–Webster 2015）——64 位
-* 整数范围内本函数不是概率算法，是判别算法。零 import、纯 BigInt 运算。
+* 见证集 {2,3,5,7,11,13,17,19,23,29,31,37} 对
+* n < 3,317,044,064,679,887,385,961,981（≈3.3×10²⁴）是确定性的。
+* 超过此界时结果为概率筛查，不能据此宣称 Feldman 的 2048 位参数已证明。
 */
 function isPrimeBig(n) {
 	if (n < 2n) return false;
@@ -822,22 +2408,15 @@ function isPrimeBig(n) {
 * 份都是真的」——Shamir 的可验证化。secretValue 须在 [0, q) 内。
 */
 function verifiableShamirSplit(secretValue, n, threshold, rng) {
-	if (secretValue < 0n || secretValue >= 4611686018427389243n) throw new Error("verifiableShamirSplit: secretValue ∈ [0, q)");
-	const parts = Math.max(2, Math.min(Math.floor(n), 255));
-	const t = Math.max(2, Math.min(Math.floor(threshold), parts));
-	if (!rng) {
-		let s = 2654435769;
-		rng = () => {
-			s = (Math.imul(s ^ s >>> 15, 1 | s) | 0) >>> 0;
-			return (s ^ s >>> 13) / 4294967296;
-		};
-	}
+	if (secretValue < 0n || secretValue >= FELDMAN_Q) throw new Error("verifiableShamirSplit: secretValue ∈ [0, q)");
+	const { parts, t } = validateThresholds(n, threshold);
+	const draw = rng ?? (() => randomBytes(1)[0] / 256);
 	const coeffs = [secretValue];
 	for (let k = 1; k < t; k += 1) {
-		let v = 0n;
+		let v;
 		do {
 			v = 0n;
-			for (let w = 0; w < 8; w += 1) v = v << 8n | BigInt(Math.floor(rng() * 256) & 255);
+			for (let w = 0; w < 256; w += 1) v = v << 8n | BigInt(randomByte(draw));
 		} while (v >= FELDMAN_Q);
 		coeffs.push(v);
 	}
@@ -866,15 +2445,17 @@ function verifiableShamirSplit(secretValue, n, threshold, rng) {
 * 份额确系承诺多项式在 x 点的值（分发者无法对单个持有者撒谎）。
 */
 function verifyFeldmanShare(x, y, commitments, prime = FELDMAN_P, generator = FELDMAN_G) {
-	if (x < 1 || commitments.length < 2 || y < 0n) return false;
+	if (!Number.isInteger(x) || x < 1 || x > 255 || commitments.length < 2 || y < 0n || prime <= 3n || generator <= 1n || generator >= prime) return false;
+	const order = (prime - 1n) / 2n;
+	if (y >= order || commitments.some((commitment) => commitment <= 0n || commitment >= prime)) return false;
+	if (modPowBig(generator, order, prime) !== 1n) return false;
 	let rhs = 1n;
 	let xp = 1n;
-	const order = (prime - 1n) / 2n;
 	for (let j = 0; j < commitments.length; j += 1) {
-		rhs = rhs * modPowBig(commitments[j], xp % order, prime) % prime;
+		rhs = rhs * modPowBig(commitments[j], xp, prime) % prime;
 		xp = xp * BigInt(x) % order;
 	}
-	return modPowBig(generator, y % order, prime) === rhs;
+	return modPowBig(generator, y, prime) === rhs;
 }
 /**
 * 素域上的 Lagrange 插值求值（任意点；R5 数学进化）。
@@ -907,6 +2488,100 @@ function modLagrangeEvaluate(points, xq, prime) {
 		result = mod(result + mod(points[i].y) * mod(num * inv(den)));
 	}
 	return result;
+}
+//#endregion
+//#region src/security/authenticated-crypto.ts
+const GCM_IV_BYTES = 12;
+const CBC_IV_BYTES = 16;
+const GCM_TAG_BYTES = 16;
+const HMAC_BYTES = 32;
+const KEY_BYTES = 32;
+function validateAlgorithm(algorithm) {
+	if (algorithm !== "aes-256-gcm" && algorithm !== "aes-256-cbc") throw new CryptoError(`不支持的认证加密算法: ${algorithm}`);
+}
+function validateContext(context) {
+	if (typeof context.purpose !== "string" || context.purpose.length === 0 || context.purpose.length > 64 || !Number.isSafeInteger(context.keyVersion) || context.keyVersion < 1 || context.tier !== void 0 && (typeof context.tier !== "string" || context.tier.length > 32) || context.classification !== void 0 && (typeof context.classification !== "string" || context.classification.length > 32)) throw new CryptoError("认证加密上下文非法");
+}
+function aad(context, algorithm) {
+	return Buffer.from(JSON.stringify({
+		v: 1,
+		purpose: context.purpose,
+		keyVersion: context.keyVersion,
+		tier: context.tier ?? null,
+		classification: context.classification ?? null,
+		algorithm
+	}), "utf-8");
+}
+function decodeHex(value, label) {
+	if (typeof value !== "string" || value.length % 2 !== 0 || !/^[0-9a-fA-F]*$/.test(value)) throw new CryptoError(`${label} 编码非法`);
+	return Buffer.from(value, "hex");
+}
+function macKey(key) {
+	return crypto.createHmac("sha256", key).update("dsh-proactive:authenticated-crypto:v1:mac-key").digest();
+}
+function cbcMac(key, context, algorithm, iv, ciphertext) {
+	return crypto.createHmac("sha256", macKey(key)).update(JSON.stringify({
+		aad: aad(context, algorithm).toString("base64url"),
+		iv,
+		ciphertext
+	})).digest("hex");
+}
+function authenticatedEncrypt(plaintext, key, algorithm, context) {
+	validateAlgorithm(algorithm);
+	validateContext(context);
+	if (typeof plaintext !== "string") throw new CryptoError("认证加密明文须为字符串");
+	if (!Buffer.isBuffer(key) || key.length !== KEY_BYTES) throw new CryptoError("认证加密密钥须为 32 字节");
+	const isGcm = algorithm === "aes-256-gcm";
+	const iv = crypto.randomBytes(isGcm ? GCM_IV_BYTES : CBC_IV_BYTES);
+	const cipher = crypto.createCipheriv(algorithm, key, iv);
+	if (isGcm) cipher.setAAD(aad(context, algorithm));
+	let ciphertext = cipher.update(plaintext, "utf-8", "hex");
+	ciphertext += cipher.final("hex");
+	const ivHex = iv.toString("hex");
+	if (isGcm) return {
+		ciphertext,
+		iv: ivHex,
+		tag: cipher.getAuthTag().toString("hex")
+	};
+	return {
+		ciphertext,
+		iv: ivHex,
+		mac: cbcMac(key, context, algorithm, ivHex, ciphertext)
+	};
+}
+function authenticatedDecrypt(data, key, algorithm, context) {
+	validateAlgorithm(algorithm);
+	validateContext(context);
+	if (!Buffer.isBuffer(key) || key.length !== KEY_BYTES) throw new CryptoError("认证解密密钥须为 32 字节");
+	if (!data || typeof data !== "object") throw new CryptoError("认证密文结构非法");
+	const isGcm = algorithm === "aes-256-gcm";
+	const iv = decodeHex(data.iv, "IV");
+	if (iv.length !== (isGcm ? GCM_IV_BYTES : CBC_IV_BYTES)) throw new CryptoError("IV 长度非法");
+	const ciphertext = decodeHex(data.ciphertext, "密文");
+	if (ciphertext.length === 0 || !isGcm && ciphertext.length % 16 !== 0) throw new CryptoError("密文长度非法");
+	try {
+		if (isGcm) {
+			const tag = decodeHex(data.tag ?? "", "GCM 认证标签");
+			if (tag.length !== GCM_TAG_BYTES) throw new CryptoError("GCM 认证标签长度非法");
+			const decipher = crypto.createDecipheriv(algorithm, key, iv);
+			decipher.setAAD(aad(context, algorithm));
+			decipher.setAuthTag(tag);
+			let plaintext = decipher.update(ciphertext, void 0, "utf-8");
+			plaintext += decipher.final("utf-8");
+			return plaintext;
+		}
+		const suppliedMac = decodeHex(data.mac ?? "", "CBC 认证标签");
+		if (suppliedMac.length !== HMAC_BYTES) throw new CryptoError("CBC 认证标签长度非法");
+		const expectedMac = decodeHex(cbcMac(key, context, algorithm, data.iv, data.ciphertext), "CBC 认证标签");
+		if (!crypto.timingSafeEqual(suppliedMac, expectedMac)) throw new CryptoError("CBC 认证失败");
+		const decipher = crypto.createDecipheriv(algorithm, key, iv);
+		let plaintext = decipher.update(ciphertext, void 0, "utf-8");
+		plaintext += decipher.final("utf-8");
+		return plaintext;
+	} catch (error) {
+		if (error instanceof CryptoError) throw error;
+		throw new CryptoError("解密失败：密钥不匹配或数据已被篡改");
+	}
 }
 //#endregion
 //#region src/security/crypto-engine.ts
@@ -949,18 +2624,49 @@ function modLagrangeEvaluate(points, xq, prime) {
 const KDF_SALT = "dsh-proactive:v1:kdf";
 /** AES-256 工作密钥长度 */
 const KEY_LENGTH = 32;
-/** GCM 推荐 IV 长度 */
-const GCM_IV_LENGTH = 12;
-/** CBC IV 长度 */
-const CBC_IV_LENGTH = 16;
 /** 主密钥 → 工作密钥派生（模块级：实例与静态路径共用同一口径） */
 function deriveWorkingKey(masterKey) {
 	if (!masterKey) throw new CryptoError("主密钥不能为空");
 	return crypto.scryptSync(masterKey, KDF_SALT, KEY_LENGTH);
 }
-/** Shamir 份额指纹（SHA-256(x:y) 前 16 hex；份额级防篡改，不泄露秘密） */
-function escrowShareDigest(x, y) {
-	return crypto.createHash("sha256").update(`${x}:${y}`, "utf-8").digest("hex").slice(0, 16);
+const ESCROW_SHARE_PREFIX = "dsh-shamir-v1:";
+/** Shamir 份额指纹（认证份额值与托管元数据；缺省版本保留历史 x:y 口径） */
+function escrowShareDigest(x, y, k, n, version, byteLength) {
+	const material = version === void 0 ? `${x}:${y}` : JSON.stringify([
+		x,
+		y,
+		k,
+		n,
+		version,
+		byteLength
+	]);
+	return crypto.createHash("sha256").update(material, "utf-8").digest("hex").slice(0, 16);
+}
+function encodeEscrowShareValue(share) {
+	const payload = Buffer.from(JSON.stringify({
+		version: share.version,
+		threshold: share.threshold,
+		total: share.total,
+		byteLength: share.byteLength,
+		field: share.y
+	}), "utf-8").toString("base64url");
+	return `${ESCROW_SHARE_PREFIX}${payload}`;
+}
+function decodeEscrowShareValue(y) {
+	if (!y.startsWith(ESCROW_SHARE_PREFIX)) return { y };
+	try {
+		const parsed = JSON.parse(Buffer.from(y.slice(14), "base64url").toString("utf-8"));
+		if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || parsed.version !== 1 || typeof parsed.field !== "string") throw new Error("invalid");
+		return {
+			y: parsed.field,
+			version: 1,
+			threshold: parsed.threshold,
+			total: parsed.total,
+			byteLength: parsed.byteLength
+		};
+	} catch {
+		throw new CryptoError("托管份额编码非法");
+	}
 }
 /** 密钥级别序（错级检测的比较口径：rank(tier) < rank(classification) 即错级） */
 const TIER_RANK = {
@@ -989,11 +2695,20 @@ var CryptoEngine = class CryptoEngine {
 	config;
 	/** 密钥链：index 0 对应 keyVersion 1，依次递增 */
 	keychain = [];
+	/** 本轮轮换产生的旧密钥退役时刻；缺省宽限为 0 */
+	keyRetiredAt = /* @__PURE__ */ new Map();
+	keyRotationGraceMs;
+	keyRotationClock;
 	/** 第三轮：信封加密状态（config.envelope 存在时于构造器铸出首个 DK） */
 	envelope;
 	/** 第四轮：密钥分级状态（config.tiered 存在时于构造器铸出三级密钥） */
 	tiered;
 	constructor(config) {
+		if (config.algorithm !== "aes-256-gcm" && config.algorithm !== "aes-256-cbc") throw new CryptoError(`不支持的加密算法: ${config.algorithm}`);
+		const grace = config.keyRotationGraceMs ?? 0;
+		if (!Number.isFinite(grace) || grace < 0) throw new CryptoError("keyRotationGraceMs 须为有限非负数");
+		this.keyRotationGraceMs = grace;
+		this.keyRotationClock = config.keyRotationClock ?? (() => Date.now());
 		this.config = {
 			...config,
 			rotatedKeys: [...config.rotatedKeys ?? []]
@@ -1034,13 +2749,17 @@ var CryptoEngine = class CryptoEngine {
 	*/
 	encryptFile(content) {
 		const keyVersion = this.currentKeyVersion();
-		const { ciphertext, iv, tag } = this.encryptRaw(content, this.currentKey());
+		return this.encryptFileWithKey(content, this.currentKey(), keyVersion);
+	}
+	encryptFileWithKey(content, key, keyVersion) {
+		const { ciphertext, iv, tag, mac } = this.encryptRaw(content, key, "file", keyVersion);
 		return {
 			__encrypted_file: true,
 			version: 1,
 			algorithm: this.config.algorithm,
 			iv,
 			tag,
+			mac,
 			ciphertext,
 			keyVersion,
 			createdAt: Date.now()
@@ -1056,8 +2775,12 @@ var CryptoEngine = class CryptoEngine {
 		return this.decryptRaw({
 			ciphertext: file.ciphertext,
 			iv: file.iv,
-			tag: file.tag
-		}, key, file.algorithm);
+			tag: file.tag,
+			mac: file.mac
+		}, key, file.algorithm, {
+			purpose: "file",
+			keyVersion: file.keyVersion
+		});
 	}
 	/**
 	* 递归加密对象中的敏感字段
@@ -1065,16 +2788,19 @@ var CryptoEngine = class CryptoEngine {
 	* @returns 加密后的对象与被加密字段数
 	*/
 	encryptSensitiveFields(obj) {
+		return this.encryptSensitiveFieldsWithKey(obj, this.currentKey(), this.currentKeyVersion());
+	}
+	encryptSensitiveFieldsWithKey(obj, key, keyVersion) {
 		let count = 0;
 		const walk = (node) => {
 			if (node === null || typeof node !== "object") return node;
 			if (Array.isArray(node)) return node.map(walk);
 			if (node.__encrypted === true) return node;
 			const out = {};
-			for (const [key, value] of Object.entries(node)) if (this.config.sensitiveFields.includes(key) && typeof value === "string" && value.length > 0) {
-				out[key] = this.encryptStringToField(value);
+			for (const [keyName, value] of Object.entries(node)) if (this.config.sensitiveFields.includes(keyName) && typeof value === "string" && value.length > 0) {
+				out[keyName] = this.encryptStringToField(value, key, keyVersion);
 				count += 1;
-			} else out[key] = walk(value);
+			} else out[keyName] = walk(value);
 			return out;
 		};
 		return {
@@ -1099,8 +2825,12 @@ var CryptoEngine = class CryptoEngine {
 				return this.decryptRaw({
 					ciphertext: field.ciphertext,
 					iv: field.iv,
-					tag: field.tag
-				}, key, field.algorithm);
+					tag: field.tag,
+					mac: field.mac
+				}, key, field.algorithm, {
+					purpose: "field",
+					keyVersion: field.keyVersion
+				});
 			}
 			const out = {};
 			for (const [key, value] of Object.entries(node)) out[key] = walk(value);
@@ -1120,24 +2850,27 @@ var CryptoEngine = class CryptoEngine {
 	* - !enabled                       → 直接写明文 JSON
 	*/
 	writeEncrypted(filePath, data) {
+		return this.writeEncryptedWithKey(filePath, data, this.currentKey(), this.currentKeyVersion());
+	}
+	writeEncryptedWithKey(filePath, data, key, keyVersion, rollbackJournal = false) {
 		try {
 			if (!this.config.enabled) {
-				this.atomicWrite(filePath, JSON.stringify(data, null, 2));
+				this.atomicWrite(filePath, JSON.stringify(data, null, 2), rollbackJournal);
 				return {
 					success: true,
 					fileEncrypted: false
 				};
 			}
 			if (this.config.fullFileEncryption) {
-				const encrypted = this.encryptFile(JSON.stringify(data));
-				this.atomicWrite(filePath, JSON.stringify(encrypted));
+				const encrypted = this.encryptFileWithKey(JSON.stringify(data), key, keyVersion);
+				this.atomicWrite(filePath, JSON.stringify(encrypted), rollbackJournal);
 				return {
 					success: true,
 					fileEncrypted: true
 				};
 			}
-			const { result, encryptedCount } = this.encryptSensitiveFields(data);
-			this.atomicWrite(filePath, JSON.stringify(result, null, 2));
+			const { result, encryptedCount } = this.encryptSensitiveFieldsWithKey(data, key, keyVersion);
+			this.atomicWrite(filePath, JSON.stringify(result, null, 2), rollbackJournal);
 			return {
 				success: true,
 				fileEncrypted: false,
@@ -1189,15 +2922,20 @@ var CryptoEngine = class CryptoEngine {
 	*/
 	rotateKey(filePath, newMasterKey, keepOldKey = true) {
 		try {
+			if (!newMasterKey) throw new CryptoError("新主密钥不能为空");
+			const nextKey = this.deriveKey(newMasterKey);
+			const previousVersion = this.currentKeyVersion();
+			const nextVersion = previousVersion + 1;
 			const { data } = this.readEncrypted(filePath);
-			if (keepOldKey) this.config.rotatedKeys = [...this.config.rotatedKeys ?? [], this.config.masterKey];
-			this.config.masterKey = newMasterKey;
-			this.keychain.push(this.deriveKey(newMasterKey));
-			const writeResult = this.writeEncrypted(filePath, data);
+			const writeResult = this.writeEncryptedWithKey(filePath, data, nextKey, nextVersion, true);
 			if (!writeResult.success) return {
 				success: false,
 				error: writeResult.error
 			};
+			if (keepOldKey) this.config.rotatedKeys = [...this.config.rotatedKeys ?? [], this.config.masterKey];
+			this.config.masterKey = newMasterKey;
+			this.keychain.push(nextKey);
+			this.keyRetiredAt.set(previousVersion, this.keyRotationClock());
 			return {
 				...writeResult,
 				keyRotated: true
@@ -1230,7 +2968,7 @@ var CryptoEngine = class CryptoEngine {
 		if (!this.config.envelope || !this.envelope) throw new CryptoError("信封加密未启用（EncryptionConfig.envelope 缺失）");
 		this.rotateEnvelopeIfNeeded();
 		const env = this.envelope;
-		const content = this.encryptRaw(plaintext, env.dk);
+		const content = this.encryptRaw(plaintext, env.dk, "envelope-content", env.keyVersion);
 		env.opCount += 1;
 		return {
 			__envelope: true,
@@ -1264,9 +3002,16 @@ var CryptoEngine = class CryptoEngine {
 			});
 		}
 		const masterKey = this.getKeyByVersion(payload.masterKeyVersion);
-		const dkHex = this.decryptRaw(payload.wrappedDk, masterKey, payload.algorithm);
+		const dkHex = this.decryptRaw(payload.wrappedDk, masterKey, payload.algorithm, {
+			purpose: "envelope-wrap",
+			keyVersion: payload.masterKeyVersion
+		});
 		const dk = Buffer.from(dkHex, "hex");
-		return this.decryptRaw(payload.content, dk, payload.algorithm);
+		if (dk.length !== KEY_LENGTH) throw new CryptoError("信封数据密钥长度非法");
+		return this.decryptRaw(payload.content, dk, payload.algorithm, {
+			purpose: "envelope-content",
+			keyVersion: payload.keyVersion
+		});
 	}
 	/** 信封加密状态读数（未启用 → undefined 诚实降级） */
 	envelopeStatus() {
@@ -1293,7 +3038,7 @@ var CryptoEngine = class CryptoEngine {
 	/** 铸出新数据密钥：随机 DK → 当前主密钥包裹 → 记录主密钥版本 */
 	mintEnvelopeDk(now) {
 		const dk = crypto.randomBytes(KEY_LENGTH);
-		const wrapped = this.encryptRaw(dk.toString("hex"), this.currentKey());
+		const wrapped = this.encryptRaw(dk.toString("hex"), this.currentKey(), "envelope-wrap", this.currentKeyVersion());
 		this.envelope = {
 			keyVersion: (this.envelope?.keyVersion ?? 0) + 1,
 			dk,
@@ -1364,7 +3109,12 @@ var CryptoEngine = class CryptoEngine {
 			});
 			violation = true;
 		}
-		const { ciphertext, iv, tag } = this.encryptRawWith(plaintext, st.current, st.algorithm);
+		const { ciphertext, iv, tag, mac } = this.encryptRawWith(plaintext, st.current, st.algorithm, {
+			purpose: "tiered",
+			keyVersion: st.keyVersion,
+			tier,
+			classification: cls
+		});
 		st.operations += 1;
 		const payload = {
 			__tiered: true,
@@ -1375,6 +3125,7 @@ var CryptoEngine = class CryptoEngine {
 			algorithm: st.algorithm,
 			iv,
 			tag,
+			mac,
 			ciphertext,
 			createdAt: now
 		};
@@ -1398,8 +3149,14 @@ var CryptoEngine = class CryptoEngine {
 		return this.decryptRaw({
 			ciphertext: payload.ciphertext,
 			iv: payload.iv,
-			tag: payload.tag
-		}, key, payload.algorithm);
+			tag: payload.tag,
+			mac: payload.mac
+		}, key, payload.algorithm, {
+			purpose: "tiered",
+			keyVersion: payload.keyVersion,
+			tier: payload.tier,
+			classification: payload.classification
+		});
 	}
 	/** 分级密钥状态读数（low → medium → high 稳定序；未启用 → undefined） */
 	tieredStatus() {
@@ -1428,11 +3185,21 @@ var CryptoEngine = class CryptoEngine {
 	* 信息论零泄露）。份额应分存于不同介质/保管人；本方法不落盘。
 	*/
 	shardKey(keyHex, shares, threshold) {
-		return shamirSplit(keyHex, shares, threshold, () => crypto.randomBytes(4).readUInt32BE(0) / 4294967296);
+		return shamirSplit(keyHex, shares, threshold);
 	}
-	/** 48.0：份额重建（任意 ≥ 阈值份；Lagrange 插值） */
+	/** 48.0：份额重建（接受内核元数据或自描述托管份额） */
 	combineKeyShares(shareList) {
-		return shamirCombine(shareList);
+		return shamirCombine(shareList.map((share) => {
+			const decoded = decodeEscrowShareValue(share.y);
+			return {
+				x: share.x,
+				...decoded,
+				version: share.version ?? decoded.version,
+				threshold: share.threshold ?? decoded.threshold,
+				total: share.total ?? decoded.total,
+				byteLength: share.byteLength ?? decoded.byteLength
+			};
+		}));
 	}
 	/**
 	* 48.0：密钥原料随机性审计（频数 + 游程检验，NIST SP 800-22 口径）——
@@ -1446,28 +3213,32 @@ var CryptoEngine = class CryptoEngine {
 	* 防篡改指纹，可标注保管人；计划本体只携带派生密钥指纹（校验恢复
 	* 正确性用，不泄露主密钥原料）。份额应分存于不同介质/保管人。
 	*
-	* 编码层：主密钥先 UTF-8 → hex 再拆分——48.0 内核按 16 字节分块、
-	* 块值以 128 位大端整数模入 Mersenne 素域 2^127−1，块首字节 ≥ 0x80
-	* 的原始字节（如多字节 UTF-8）会被模域折叠损坏；hex ASCII（< 0x80）
-	* 恒在值域内。恢复侧（recoverMasterKey）对应解码。
+	* 编码层：主密钥先 UTF-8 → hex，再由 15 字节定宽 Shamir 内核拆分；
+	* 托管 y 自描述携带版本、阈值、总份数与字节长度，兼容旧 {x,y} 工具接口。
 	*
 	* @param masterKey 主密钥（任意字符串）
 	* @param options n 总份数、k 阈值（2 ≤ k ≤ n ≤ 255）、custodians 保管人
-	*        标签（按份额序）、rng 确定性随机源（验证口径；缺省 crypto 随机）
+	*        标签（按份额序）、rng 显式非安全测试随机源（缺省 CSPRNG）
 	*/
 	static escrowMasterKey(masterKey, options) {
 		const { n, k } = options;
 		if (!masterKey) throw new CryptoError("主密钥不能为空");
 		if (!Number.isInteger(n) || !Number.isInteger(k) || k < 2 || n < k || n > 255) throw new CryptoError(`非法托管参数：须满足 2 ≤ k ≤ n ≤ 255（收到 k=${k}, n=${n}）`);
-		const rng = options.rng ?? (() => crypto.randomBytes(4).readUInt32BE(0) / 4294967296);
-		const shares = shamirSplit(CryptoEngine.escrowEncode(masterKey), n, k, rng).map((s, i) => ({
-			x: s.x,
-			y: s.y,
-			k,
-			n,
-			digest: escrowShareDigest(s.x, s.y),
-			custodian: options.custodians?.[i]
-		}));
+		const shares = shamirSplit(CryptoEngine.escrowEncode(masterKey), n, k, options.rng).map((s, i) => {
+			const y = encodeEscrowShareValue(s);
+			return {
+				x: s.x,
+				y,
+				k,
+				n,
+				version: s.version,
+				threshold: s.threshold,
+				total: s.total,
+				byteLength: s.byteLength,
+				digest: escrowShareDigest(s.x, y, k, n, s.version, s.byteLength),
+				custodian: options.custodians?.[i]
+			};
+		});
 		return {
 			n,
 			k,
@@ -1488,16 +3259,24 @@ var CryptoEngine = class CryptoEngine {
 	static recoverMasterKey(shares) {
 		if (shares.length < 2) throw new CryptoError(`份额不足：${shares.length} 份（至少 2 份方可插值）`);
 		const { k, n } = shares[0];
+		if (!Number.isInteger(k) || !Number.isInteger(n) || k < 2 || n < k || n > 255) throw new CryptoError("份额参数不一致或非法（须满足 2 ≤ k ≤ n ≤ 255）");
+		const coreShares = [];
 		for (const s of shares) {
 			if (s.k !== k || s.n !== n) throw new CryptoError("份额参数不一致（不同托管计划的份额被混用）");
-			if (escrowShareDigest(s.x, s.y) !== s.digest) throw new CryptoError(`份额 ${s.x} 指纹校验失败（可能被篡改）`);
+			const decoded = decodeEscrowShareValue(s.y);
+			if (decoded.version !== void 0) {
+				if (s.version !== decoded.version || s.threshold !== decoded.threshold || s.total !== decoded.total || s.byteLength !== decoded.byteLength || decoded.threshold !== k || decoded.total !== n) throw new CryptoError("份额参数不一致（托管元数据被改动）");
+			} else if (s.version !== void 0 || s.threshold !== void 0 || s.total !== void 0 || s.byteLength !== void 0) throw new CryptoError("份额参数不一致（历史份额携带新元数据）");
+			const expected = escrowShareDigest(s.x, s.y, k, n, decoded.version, decoded.byteLength);
+			if (!CryptoEngine.safeCompareFingerprint(expected, s.digest)) throw new CryptoError(`份额 ${s.x} 指纹校验失败（可能被篡改）`);
+			coreShares.push({
+				x: s.x,
+				...decoded
+			});
 		}
 		if (new Set(shares.map((s) => s.x)).size !== shares.length) throw new CryptoError("份额 x 坐标重复（同一份额被计入两次）");
 		if (shares.length < k) throw new CryptoError(`份额不足：${shares.length} < 阈值 ${k}（k-of-n 不可恢复）`);
-		const encoded = shamirCombine(shares.map((s) => ({
-			x: s.x,
-			y: s.y
-		})));
+		const encoded = shamirCombine(coreShares);
 		const masterKey = CryptoEngine.escrowDecode(encoded);
 		return {
 			masterKey,
@@ -1508,9 +3287,14 @@ var CryptoEngine = class CryptoEngine {
 	static escrowEncode(masterKey) {
 		return Buffer.from(masterKey, "utf-8").toString("hex");
 	}
-	/** 托管解码：hex → 任意字符串（无效 hex 字节按丢失处理，指纹比对兜底） */
+	/** 托管解码：hex → 任意 UTF-8 字符串；非法编码失败关闭 */
 	static escrowDecode(encoded) {
-		return Buffer.from(encoded, "hex").toString("utf-8");
+		if (!/^(?:[0-9a-fA-F]{2})*$/.test(encoded)) throw new CryptoError("托管恢复结果不是合法 hex");
+		try {
+			return new TextDecoder("utf-8", { fatal: true }).decode(Buffer.from(encoded, "hex"));
+		} catch {
+			throw new CryptoError("托管恢复结果不是有效 UTF-8");
+		}
 	}
 	/**
 	* 获取指定版本密钥的指纹（SHA-256 前 16 位 hex），用于安全展示与比对
@@ -1586,10 +3370,16 @@ var CryptoEngine = class CryptoEngine {
 	}
 	/** 按版本号取密钥 */
 	getKeyByVersion(version) {
+		if (!Number.isSafeInteger(version) || version < 1) throw new CryptoError(`密钥版本 ${version} 非法`, { keyVersion: version });
 		const key = this.keychain[version - 1];
 		if (!key) throw new CryptoError(`密钥版本 ${version} 不存在于密钥链中（可能已轮换且未保留旧密钥）`, {
 			keyVersion: version,
 			chainLength: this.keychain.length
+		});
+		const retiredAt = this.keyRetiredAt.get(version);
+		if (retiredAt !== void 0 && this.keyRotationClock() - retiredAt > this.keyRotationGraceMs) throw new CryptoError(`密钥版本 ${version} 已过解密宽限期退役（宽限 ${this.keyRotationGraceMs}ms 满）`, {
+			keyVersion: version,
+			retiredAt
 		});
 		return key;
 	}
@@ -1598,58 +3388,127 @@ var CryptoEngine = class CryptoEngine {
 		return deriveWorkingKey(masterKey);
 	}
 	/** 字符串 → EncryptedField */
-	encryptStringToField(text) {
-		const { ciphertext, iv, tag } = this.encryptRaw(text, this.currentKey());
+	encryptStringToField(text, key, keyVersion) {
+		const { ciphertext, iv, tag, mac } = this.encryptRaw(text, key, "field", keyVersion);
 		return {
 			__encrypted: true,
 			algorithm: this.config.algorithm,
 			iv,
 			tag,
+			mac,
 			ciphertext,
-			keyVersion: this.currentKeyVersion()
+			keyVersion
 		};
 	}
 	/** 底层加密原语（引擎配置算法口径） */
-	encryptRaw(plaintext, key) {
-		return this.encryptRawWith(plaintext, key, this.config.algorithm);
+	encryptRaw(plaintext, key, purpose, keyVersion) {
+		return this.encryptRawWith(plaintext, key, this.config.algorithm, {
+			purpose,
+			keyVersion
+		});
 	}
-	/** 底层加密原语（显式算法口径——分级密钥按级算法强度使用） */
-	encryptRawWith(plaintext, key, algorithm) {
-		const isGcm = algorithm === "aes-256-gcm";
-		const iv = crypto.randomBytes(isGcm ? GCM_IV_LENGTH : CBC_IV_LENGTH);
-		const cipher = crypto.createCipheriv(algorithm, key, iv);
-		let ciphertext = cipher.update(plaintext, "utf-8", "hex");
-		ciphertext += cipher.final("hex");
-		const tag = isGcm ? cipher.getAuthTag().toString("hex") : void 0;
-		return {
-			ciphertext,
-			iv: iv.toString("hex"),
-			tag
-		};
+	/** 底层加密原语（显式算法与认证上下文） */
+	encryptRawWith(plaintext, key, algorithm, context) {
+		return authenticatedEncrypt(plaintext, key, algorithm, context);
 	}
-	/** 底层解密原语 */
-	decryptRaw(data, key, algorithm) {
-		try {
-			const decipher = crypto.createDecipheriv(algorithm, key, Buffer.from(data.iv, "hex"));
-			if (algorithm === "aes-256-gcm") {
-				if (!data.tag) throw new CryptoError("GCM 密文缺少认证标签 tag");
-				decipher.setAuthTag(Buffer.from(data.tag, "hex"));
-			}
-			let plain = decipher.update(data.ciphertext, "hex", "utf-8");
-			plain += decipher.final("utf-8");
-			return plain;
-		} catch (err) {
-			if (err instanceof CryptoError) throw err;
-			throw new CryptoError("解密失败：密钥不匹配或数据已被篡改");
-		}
+	/** 底层解密原语：认证失败时不返回任何明文 */
+	decryptRaw(data, key, algorithm, context) {
+		return authenticatedDecrypt(data, key, algorithm, context);
 	}
-	/** 原子写入：先写临时文件再 rename，防止半写损坏 */
-	atomicWrite(filePath, content) {
+	/** 原子写入：临时文件 fsync + rename；轮换时额外保留回滚日志与旧密文 */
+	atomicWrite(filePath, content, rollbackJournal = false) {
 		const dir = path.dirname(filePath);
 		fs.mkdirSync(dir, { recursive: true });
-		const tmpPath = `${filePath}.tmp.${process.pid}.${Date.now()}`;
-		fs.writeFileSync(tmpPath, content, "utf-8");
-		fs.renameSync(tmpPath, filePath);
+		const token = `${process.pid}.${Date.now()}.${crypto.randomBytes(6).toString("hex")}`;
+		const tmpPath = `${filePath}.tmp.${token}`;
+		const backupPath = `${filePath}.bak.${token}`;
+		const journalPath = `${filePath}.rotate-journal.json`;
+		const next = Buffer.from(content, "utf-8");
+		let previous;
+		let hadOriginal = false;
+		let backupCreated = false;
+		let replacementAttempted = false;
+		let replaced = false;
+		try {
+			this.writeDurableFile(tmpPath, next);
+			if (rollbackJournal) {
+				try {
+					previous = fs.readFileSync(filePath);
+					hadOriginal = true;
+				} catch (error) {
+					if (error.code !== "ENOENT") throw error;
+				}
+				if (previous !== void 0) {
+					this.writeDurableFile(backupPath, previous);
+					backupCreated = true;
+				}
+				this.writeDurableFile(journalPath, Buffer.from(JSON.stringify({
+					version: 1,
+					target: path.resolve(filePath),
+					temporaryPath: tmpPath,
+					backupPath: hadOriginal ? backupPath : null,
+					previousSha256: previous === void 0 ? null : crypto.createHash("sha256").update(previous).digest("hex"),
+					nextSha256: crypto.createHash("sha256").update(next).digest("hex"),
+					createdAt: Date.now()
+				}), "utf-8"));
+			}
+			replacementAttempted = true;
+			fs.renameSync(tmpPath, filePath);
+			replaced = true;
+			this.fsyncDirectory(dir);
+			if (rollbackJournal) {
+				try {
+					fs.unlinkSync(journalPath);
+				} catch {}
+				if (backupCreated) try {
+					fs.unlinkSync(backupPath);
+				} catch {}
+			}
+		} catch (error) {
+			let rollbackNeeded = replaced;
+			if (!rollbackNeeded && replacementAttempted && rollbackJournal) {
+				if (hadOriginal && previous !== void 0) try {
+					rollbackNeeded = !fs.readFileSync(filePath).equals(previous);
+				} catch {
+					rollbackNeeded = true;
+				}
+				else rollbackNeeded = fs.existsSync(filePath);
+			}
+			if (rollbackNeeded) try {
+				if (hadOriginal && backupCreated) fs.renameSync(backupPath, filePath);
+				else if (!hadOriginal) fs.unlinkSync(filePath);
+				this.fsyncDirectory(dir);
+				replaced = false;
+				backupCreated = false;
+			} catch (rollbackError) {
+				throw new CryptoError("密钥轮换写入后失败且回滚失败；回滚日志已保留", {
+					cause: rollbackError instanceof Error ? rollbackError.message : String(rollbackError),
+					journalPath
+				});
+			}
+			throw error;
+		}
+	}
+	writeDurableFile(filePath, content) {
+		const fd = fs.openSync(filePath, "wx", 384);
+		try {
+			fs.writeFileSync(fd, content);
+			fs.fsyncSync(fd);
+		} finally {
+			fs.closeSync(fd);
+		}
+	}
+	fsyncDirectory(dir) {
+		let fd;
+		try {
+			fd = fs.openSync(dir, "r");
+			fs.fsyncSync(fd);
+		} catch (error) {
+			const code = error.code;
+			if (code !== "EINVAL" && code !== "ENOTSUP" && code !== "EISDIR" && code !== "EPERM") throw error;
+		} finally {
+			if (fd !== void 0) fs.closeSync(fd);
+		}
 	}
 };
 //#endregion
@@ -3064,7 +4923,7 @@ function simulateTreeRounds(gamma, k, b, rounds, seed) {
 	if (!Number.isInteger(b) || b < 1) throw new Error("simulateTreeRounds: b 为 ≥1 整数");
 	if (!Number.isInteger(rounds) || rounds < 1) throw new Error("simulateTreeRounds: rounds 为 ≥1 整数");
 	if (!Number.isInteger(seed) || seed < 0) throw new Error("simulateTreeRounds: seed 为非负整数");
-	const rng = mulberry32$44(seed);
+	const rng = mulberry32$45(seed);
 	let tokens = 0;
 	let levelsTotal = 0;
 	for (let r = 0; r < rounds; r += 1) {
@@ -3134,7 +4993,7 @@ function simulateRounds(gamma, k, rounds, seed) {
 	if (!Number.isInteger(k) || k < 0) throw new Error("simulateRounds: k 为非负整数");
 	if (!Number.isInteger(rounds) || rounds < 1) throw new Error("simulateRounds: rounds 为 ≥1 整数");
 	if (!Number.isInteger(seed) || seed < 0) throw new Error("simulateRounds: seed 为非负整数");
-	const rng = mulberry32$44(seed);
+	const rng = mulberry32$45(seed);
 	let tokens = 0;
 	let acceptedTotal = 0;
 	for (let r = 0; r < rounds; r += 1) {
@@ -3151,7 +5010,7 @@ function simulateRounds(gamma, k, rounds, seed) {
 	};
 }
 /** 确定性 RNG（mulberry32；内核自备，不依赖 Math.random） */
-function mulberry32$44(seed) {
+function mulberry32$45(seed) {
 	let a = seed >>> 0;
 	return function() {
 		a |= 0;
@@ -4347,7 +6206,7 @@ function requireOptionsShape(options, what) {
 	if (options.cost !== void 0 && typeof options.cost !== "function") throw new Error(`${what}: cost 覆盖必须是函数`);
 }
 /** 确定性 PRNG（mulberry32；同种子同序列——同输入同输出契约的随机基座） */
-function mulberry32$43(seed) {
+function mulberry32$44(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a |= 0;
@@ -4476,7 +6335,7 @@ function simulatePolicy(T, config, seed) {
 	const n = config.queues0.length;
 	const m = config.actionSet.length;
 	const lambdas = config.arrivalMeans;
-	const rng = mulberry32$43(seed);
+	const rng = mulberry32$44(seed);
 	const costOf = (a) => config.cost !== void 0 ? config.cost(a) : a.cost;
 	const queues = [...config.queues0];
 	const queueSum = new Array(n).fill(0);
@@ -4926,7 +6785,7 @@ function observationWindow(events, T, label) {
 	return tEnd;
 }
 /** 文件内确定性 RNG（mulberry32）——同种子同序列，零外部随机源 */
-function mulberry32$42(seed) {
+function mulberry32$43(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a = a + 1831565813 | 0;
@@ -4949,7 +6808,7 @@ function simulate(input) {
 	}, "simulate", true);
 	if (!Number.isFinite(T) || T <= 0) throw new Error(`simulate: T > 0 必需（得到 ${T}）`);
 	if (!Number.isFinite(seed)) throw new Error(`simulate: seed 必须为有限数（得到 ${seed}）`);
-	const rand = mulberry32$42(seed);
+	const rand = mulberry32$43(seed);
 	const events = [];
 	let t = 0;
 	let excitation = 0;
@@ -5286,7 +7145,7 @@ function simulateMultivariate(input) {
 	if (!(T > 0) || !Number.isFinite(T)) throw new Error(`simulateMultivariate: T > 0 必需（得到 ${T}）`);
 	if (!Number.isFinite(seed)) throw new Error(`simulateMultivariate: seed 必须为有限数`);
 	const d = mu.length;
-	const rand = mulberry32$42(seed);
+	const rand = mulberry32$43(seed);
 	const w = new Array(d).fill(0);
 	for (let i = 0; i < d; i += 1) for (let j = 0; j < d; j += 1) w[j] += alpha[i][j];
 	const muSum = mu.reduce((s, x) => s + x, 0);
@@ -5675,7 +7534,7 @@ function ksExpOneTest(residuals) {
 * 零漂移: 纯分析内核（引擎只读方法），未挂载零介入。
 */
 /** mulberry32：32 位确定性伪随机源（种子固定时序列完全可复现） */
-function mulberry32$41(seed) {
+function mulberry32$42(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a |= 0;
@@ -5751,7 +7610,7 @@ function empiricalMeanCov(samples) {
 function ula(o) {
 	const c = validateCommon$1("ula", o);
 	if (typeof o.gradU !== "function") throw new Error("ula: gradU 需为函数");
-	const rng = mulberry32$41(o.seed);
+	const rng = mulberry32$42(o.seed);
 	const x = [...c.x0];
 	const kept = [];
 	const sd = Math.sqrt(2 * c.eta);
@@ -5782,7 +7641,7 @@ function mala(o) {
 	const c = validateCommon$1("mala", o);
 	if (typeof o.gradU !== "function") throw new Error("mala: gradU 需为函数");
 	if (typeof o.logU !== "function") throw new Error("mala: logU 需为函数");
-	const rng = mulberry32$41(o.seed);
+	const rng = mulberry32$42(o.seed);
 	let x = [...c.x0];
 	const kept = [];
 	const sd = Math.sqrt(2 * c.eta);
@@ -5872,7 +7731,7 @@ function underdampedMala(o) {
 	if (typeof o.gradU !== "function") throw new Error("underdampedMala: gradU 需为函数");
 	if (typeof o.logU !== "function") throw new Error("underdampedMala: logU 需为函数");
 	if (!(o.friction > 0) || !Number.isFinite(o.friction)) throw new Error("underdampedMala: friction 必须 > 0");
-	const rng = mulberry32$41(o.seed);
+	const rng = mulberry32$42(o.seed);
 	let x = [...c.x0];
 	let v;
 	if (o.v0 !== void 0) {
@@ -6207,7 +8066,7 @@ function w2Gaussian(samples, trueMean, trueCov) {
 * 零漂移: 纯分析内核（引擎只读方法），未挂载零介入。
 */
 /** mulberry32：32 位确定性伪随机源（种子固定时序列逐位可复现） */
-function mulberry32$40(seed) {
+function mulberry32$41(seed) {
 	let a = seed >>> 0;
 	return function() {
 		a |= 0;
@@ -6410,7 +8269,7 @@ var ThompsonCurriculum = class {
 		this.decay = decay;
 		this.anchor = anchor;
 		this.seed = Math.floor(options.seed ?? 20260590);
-		this.rng = mulberry32$40(this.seed);
+		this.rng = mulberry32$41(this.seed);
 		this.successes = new Array(levelCount).fill(0);
 		this.failures = new Array(levelCount).fill(0);
 		this.means = new Array(levelCount).fill(.5);
@@ -6441,7 +8300,7 @@ var ThompsonCurriculum = class {
 		this.means[level] = Math.max(this.means[level], alpha / (alpha + beta));
 	}
 	reset(seed) {
-		this.rng = mulberry32$40(seed === void 0 ? this.seed : Math.floor(seed));
+		this.rng = mulberry32$41(seed === void 0 ? this.seed : Math.floor(seed));
 		this.successes.fill(0);
 		this.failures.fill(0);
 		this.means.fill(.5);
@@ -6462,14 +8321,14 @@ var RandomCurriculum = class {
 		if (!(levelCount >= 1)) throw new Error(`curriculum-learning: levelCount 必须 ≥ 1（收到 ${options.levelCount}）`);
 		this.levelCount = levelCount;
 		this.seed = Math.floor(options.seed ?? 20260590);
-		this.rng = mulberry32$40(this.seed);
+		this.rng = mulberry32$41(this.seed);
 	}
 	nextLevel() {
 		return Math.floor(this.rng() * this.levelCount);
 	}
 	report() {}
 	reset(seed) {
-		this.rng = mulberry32$40(seed === void 0 ? this.seed : Math.floor(seed));
+		this.rng = mulberry32$41(seed === void 0 ? this.seed : Math.floor(seed));
 	}
 };
 /** 最难优先课程（永远顶层——「硬刚」的诚实基线，绝望之谷驻留者） */
@@ -6800,7 +8659,7 @@ function simulateLearner(policy, world, options) {
 	if (!Number.isFinite(options.seed)) throw new Error("curriculum-learning: seed 必须为有限数");
 	const m = world.difficulties.length;
 	const top = m - 1;
-	const rng = mulberry32$40(Math.floor(options.seed));
+	const rng = mulberry32$41(Math.floor(options.seed));
 	let experience = world.initialExperience ?? 0;
 	let topStreak = 0;
 	let reachTopAtStep = null;
@@ -7451,7 +9310,7 @@ function round$22(x) {
 * 零漂移: 纯分析内核（引擎只读方法），未挂载零介入。
 */
 /** mulberry32：32 位确定性伪随机源（种子固定时序列逐位可复现） */
-function mulberry32$39(seed) {
+function mulberry32$40(seed) {
 	let a = seed >>> 0;
 	return function() {
 		a |= 0;
@@ -7532,7 +9391,7 @@ function makeMarketplace(options) {
 	if (!Number.isFinite(options.noiseSeed)) throw new Error("makeMarketplace: noiseSeed 须为有限数");
 	const custom = options.demand;
 	const demand = custom ?? linearDemand;
-	const rng = mulberry32$39(Math.floor(options.noiseSeed));
+	const rng = mulberry32$40(Math.floor(options.noiseSeed));
 	const optimum = custom === void 0 ? { ...LINEAR_OPTIMUM } : numericOptimum(demand);
 	let rounds = 0;
 	let purchases = 0;
@@ -7727,7 +9586,7 @@ var ThompsonPricingPolicy = class {
 		this.maxPrice = maxPrice;
 		const seed = options.seed ?? 65;
 		if (!Number.isFinite(seed)) throw new Error(`seed 须为有限数（收到 ${seed}）`);
-		this.rng = mulberry32$39(Math.floor(seed));
+		this.rng = mulberry32$40(Math.floor(seed));
 		this.lam = [
 			1 / prior.interceptVar,
 			0,
@@ -8234,7 +10093,7 @@ const MIRROR_KINDS = {
 	euclidean: "euclidean"
 };
 /** 文件内确定性 RNG（mulberry32）——同种子同序列 */
-function mulberry32$38(seed) {
+function mulberry32$39(seed) {
 	let a = seed >>> 0;
 	return function() {
 		a |= 0;
@@ -8409,7 +10268,7 @@ function mirrorDescent(options) {
 	const eta = options.eta ?? optimalEta(T, n, mirror);
 	if (typeof eta !== "number" || !Number.isFinite(eta) || eta <= 0) throw new Error(`mirrorDescent: eta 必须为正有限数，收到 ${String(options.eta)}`);
 	if (typeof options.losses !== "function") throw new Error(`mirrorDescent: losses 必须是 (round, rand) => number[] 的序贯函数`);
-	const rng = mulberry32$38(options.seed ?? 1);
+	const rng = mulberry32$39(options.seed ?? 1);
 	const optimistic = options.optimistic ?? false;
 	let x = new Array(n).fill(1 / n);
 	const x0 = [...x];
@@ -9931,7 +11790,7 @@ function halfspaceDepth1D(reference, x) {
 *    积溢出）。
 */
 /** mulberry32：32 位确定性伪随机源（种子固定时序列完全可复现） */
-function mulberry32$37(seed) {
+function mulberry32$38(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a |= 0;
@@ -10914,7 +12773,7 @@ function randomDag(nVars, edgeProb, seed = 77) {
 	ensure$1(Number.isInteger(nVars) && nVars >= 1, "randomDag: nVars 需为 ≥ 1 的整数");
 	ensure$1(Number.isFinite(edgeProb) && edgeProb >= 0 && edgeProb <= 1, "randomDag: edgeProb 需 ∈ [0,1]");
 	ensure$1(Number.isFinite(seed), "randomDag: seed 需为有限数");
-	const rng = mulberry32$37(seed);
+	const rng = mulberry32$38(seed);
 	const perm = [];
 	for (let v = 0; v < nVars; v += 1) perm.push(v);
 	for (let i = nVars - 1; i > 0; i -= 1) {
@@ -10963,7 +12822,7 @@ function sampleLinearSem(dag, nSamples, opts = {}, seed = 77) {
 		coef[u][v] = b;
 	}
 	ensure$1(adj.length === n, "sampleLinearSem: 内部一致性校验失败");
-	const rng = mulberry32$37(seed);
+	const rng = mulberry32$38(seed);
 	const rows = [];
 	for (let s = 0; s < nSamples; s += 1) {
 		const row = new Array(n).fill(0);
@@ -11469,7 +13328,7 @@ function kernelCCA(x, y, options) {
 *     平局取小下标（确定性）。
 */
 /** mulberry32: 32 位确定性伪随机源（种子固定时序列逐位可复现，零外部随机源） */
-function mulberry32$36(seed) {
+function mulberry32$37(seed) {
 	if (!Number.isFinite(seed)) throw new Error(`mulberry32: seed 必须为有限数（得到 ${seed}）`);
 	let a = seed >>> 0;
 	return () => {
@@ -11655,7 +13514,7 @@ function topEigenFlat(a, n, m, need) {
 			vectors: full.vectors.slice(0, m)
 		};
 	}
-	const gauss = gaussianSampler(mulberry32$36(2654435769));
+	const gauss = gaussianSampler(mulberry32$37(2654435769));
 	let z = new Float64Array(n * m);
 	for (let j = 0; j < m; j += 1) for (let i = 0; i < n; i += 1) z[j * n + i] = gauss();
 	orthonormalizeColumns(z, n, m);
@@ -12188,7 +14047,7 @@ function landmarkDiffusion(points, options) {
 function swissRoll(n, seed) {
 	if (!Number.isInteger(n) || n < 1) throw new Error(`swissRoll: n 需为 ≥1 的整数（得到 ${n}）`);
 	if (!Number.isFinite(seed)) throw new Error(`swissRoll: seed 需为有限数（得到 ${seed}）`);
-	const rng = mulberry32$36(seed);
+	const rng = mulberry32$37(seed);
 	const gauss = gaussianSampler(rng);
 	const tMin = 1.5 * Math.PI;
 	const tMax = 4.5 * Math.PI;
@@ -12229,7 +14088,7 @@ function swissRoll(n, seed) {
 function twoMoons(n, seed) {
 	if (!Number.isInteger(n) || n < 2) throw new Error(`twoMoons: n 需为 ≥2 的整数（得到 ${n}）`);
 	if (!Number.isFinite(seed)) throw new Error(`twoMoons: seed 需为有限数（得到 ${seed}）`);
-	const rng = mulberry32$36(seed);
+	const rng = mulberry32$37(seed);
 	const gauss = gaussianSampler(rng);
 	const noise = .08;
 	const points = [];
@@ -12384,7 +14243,7 @@ const STREAMING_SKETCH_DEFAULTS = {
 	misraGriesK: 9
 };
 /** mulberry32——本内核唯一随机源（蓄水池抽样用；同 seed 逐位复现） */
-function mulberry32$35(seed) {
+function mulberry32$36(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a |= 0;
@@ -12630,7 +14489,7 @@ var ReservoirSampler = class {
 		if (!Number.isInteger(k) || k < 1) throw new Error(`ReservoirSampler: k 须为 ≥1 整数（得到 ${k}）`);
 		if (!Number.isFinite(seed)) throw new Error(`ReservoirSampler: seed 必须为有限数（得到 ${seed}）`);
 		this.k = k;
-		this.rand = mulberry32$35(seed);
+		this.rand = mulberry32$36(seed);
 	}
 	/** 喂入第 n 个元素（O(1)；替换决策用文件内 mulberry32） */
 	feed(x) {
@@ -13080,7 +14939,7 @@ function verifySketches(input) {
 * 零漂移: 纯分析内核（引擎只读方法），未挂载零介入
 */
 /** mulberry32：32 位种子 → [0,1) 均匀流（同种子同序列——随机框架可复现） */
-function mulberry32$34(seed) {
+function mulberry32$35(seed) {
 	let a = seed >>> 0;
 	return function() {
 		a |= 0;
@@ -13148,7 +15007,7 @@ function argumentFramework(args, attacks) {
 function randomFramework(size, attackProbability, seed, opts) {
 	if (!Number.isInteger(size) || size < 0) throw new Error(`randomFramework: 论证数必须是非负整数（收到 ${String(size)}）`);
 	if (!(attackProbability >= 0 && attackProbability <= 1)) throw new Error(`randomFramework: 攻击概率必须在 [0,1]（收到 ${String(attackProbability)}）`);
-	const rng = mulberry32$34(seed);
+	const rng = mulberry32$35(seed);
 	const names = Array.from({ length: size }, (_, i) => `a${i}`);
 	const attacks = [];
 	for (let i = 0; i < size; i += 1) for (let j = 0; j < size; j += 1) {
@@ -13693,7 +15552,7 @@ function randomValueFramework(size, valueCount, attackProbability, seed, opts) {
 	if (!Number.isInteger(size) || size < 0) throw new Error(`randomValueFramework: 论证数必须是非负整数（收到 ${String(size)}）`);
 	if (!Number.isInteger(valueCount) || valueCount < 1 || valueCount > 6) throw new Error(`randomValueFramework: 价值数必须是 1..6 的整数（收到 ${String(valueCount)}）`);
 	if (!(attackProbability >= 0 && attackProbability <= 1)) throw new Error(`randomValueFramework: 攻击概率必须在 [0,1]（收到 ${String(attackProbability)}）`);
-	const rng = mulberry32$34(seed);
+	const rng = mulberry32$35(seed);
 	const names = Array.from({ length: size }, (_, i) => `a${i}`);
 	const valueNames = Array.from({ length: valueCount }, (_, i) => `v${i}`);
 	const values = Array.from({ length: size }, () => Math.floor(rng() * valueCount));
@@ -13988,9 +15847,9 @@ function simulateCrowd(spec) {
 	if (spec.classPrior !== void 0 && spec.classPrior.length !== C) throw new Error(`simulateCrowd: classPrior 长度 ${spec.classPrior.length} ≠ classes ${C}`);
 	const prior = spec.classPrior ? [...spec.classPrior] : Array.from({ length: C }, () => 1 / C);
 	validateSimplex(prior, "classPrior");
-	const rng = mulberry32$33(spec.seed);
+	const rng = mulberry32$34(spec.seed);
 	const confusions = spec.workers.map((w, idx) => buildConfusion(w, C, rng, `workers[${idx}]`));
-	const truthRng = mulberry32$33(streamSeed(spec.seed, 0));
+	const truthRng = mulberry32$34(streamSeed(spec.seed, 0));
 	const truth = Array.from({ length: spec.items }, () => categorical(truthRng, prior));
 	return {
 		truth,
@@ -14001,7 +15860,7 @@ function simulateCrowd(spec) {
 				const cov = wk.coverage ?? 1;
 				if (!Number.isFinite(cov) || cov < 0 || cov > 1) throw new Error(`simulateCrowd: coverage = ${cov} 非法（需要 [0,1]）`);
 				const confusion = confusions[w];
-				const wrng = mulberry32$33(streamSeed(spec.seed, w + 1));
+				const wrng = mulberry32$34(streamSeed(spec.seed, w + 1));
 				return Array.from({ length: spec.items }, (_, i) => cov < 1 && wrng() >= cov ? null : categorical(wrng, confusion[truth[i]]));
 			})
 		},
@@ -14130,7 +15989,7 @@ function safeLog(x) {
 	return Math.log(x > 1e-300 ? x : 1e-300);
 }
 /** 确定性 RNG（mulberry32；内核自备，不依赖 Math.random） */
-function mulberry32$33(seed) {
+function mulberry32$34(seed) {
 	let a = seed >>> 0;
 	return function() {
 		a |= 0;
@@ -14203,7 +16062,7 @@ function round$21(x) {
 * 零漂移: 纯分析内核（引擎只读方法），未挂载零介入
 */
 /** mulberry32：32 位确定性伪随机（种子固定时序列完全可复现） */
-function mulberry32$32(seed) {
+function mulberry32$33(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a |= 0;
@@ -14414,7 +16273,7 @@ function epsGreedyPolicyFn(Q, epsilon) {
 function collectEpisodes(mdp, policy, n, seed, maxStepsPerEpisode = 500) {
 	if (!Number.isInteger(n) || n < 0) throw new Error(`world-model/collectEpisodes: n 必须 ≥0 整数（收到 ${n}）`);
 	if (!Number.isInteger(maxStepsPerEpisode) || maxStepsPerEpisode < 1) throw new Error(`world-model/collectEpisodes: maxSteps ≥1（收到 ${maxStepsPerEpisode}）`);
-	const rng = mulberry32$32(seed);
+	const rng = mulberry32$33(seed);
 	const episodes = [];
 	for (let e = 0; e < n; e += 1) {
 		const ep = [];
@@ -14723,7 +16582,7 @@ function qLearning(mdp, opts) {
 	const { alpha, epsilon, optimistic } = validateQLearnOptions(mdp, opts, "world-model/qLearning");
 	const nS = mdp.states.length;
 	const nA = mdp.actions.length;
-	const rng = mulberry32$32(opts.seed);
+	const rng = mulberry32$33(opts.seed);
 	const Q = Array.from({ length: nS }, () => new Array(nA).fill(optimistic));
 	let s = mdp.start;
 	let rewardSum = 0;
@@ -14752,7 +16611,7 @@ function dynaQ(mdp, opts) {
 	if (!Number.isInteger(planningSteps) || planningSteps < 0) throw new Error(`world-model/dynaQ: planningSteps ≥0 整数（收到 ${planningSteps}）`);
 	const nS = mdp.states.length;
 	const nA = mdp.actions.length;
-	const rng = mulberry32$32(opts.seed);
+	const rng = mulberry32$33(opts.seed);
 	const Q = Array.from({ length: nS }, () => new Array(nA).fill(optimistic));
 	const counts = Array.from({ length: nS }, () => Array.from({ length: nA }, () => new Array(nS).fill(0)));
 	const Nsa = Array.from({ length: nS }, () => new Array(nA).fill(0));
@@ -14955,7 +16814,7 @@ function randomTabularMDP(nS, nA, seed, options) {
 	if (!Number.isInteger(terminals) || terminals < 0 || terminals > nS) throw new Error(`world-model/randomTabularMDP: terminals ∈ [0, ${nS}]（收到 ${terminals}）`);
 	const concentration = options?.concentration ?? 1;
 	if (!Number.isFinite(concentration) || concentration <= 0) throw new Error(`world-model/randomTabularMDP: concentration 需为正有限数（收到 ${concentration}）`);
-	const rng = mulberry32$32(seed);
+	const rng = mulberry32$33(seed);
 	const normal = () => {
 		const u1 = Math.max(1e-12, rng());
 		const u2 = rng();
@@ -15724,7 +17583,7 @@ function tigerPomdp(opts = {}) {
 *    （verify-r5-planning.mjs）。
 */
 /** mulberry32——随机工厂与可选分支抖动的唯一随机源（同 seed 逐位复现） */
-function mulberry32$31(seed) {
+function mulberry32$32(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a |= 0;
@@ -15895,7 +17754,7 @@ function dpllSolve(cnf, options = {}) {
 	const phaseSaving = options.phaseSaving ?? false;
 	const branching = options.branching ?? "mom";
 	if (branching !== "mom" && branching !== "vsids") throw new Error(`dpllSolve: branching 需为 'mom' | 'vsids'（收到 ${String(branching)}）`);
-	const rng = seed === void 0 ? null : mulberry32$31(seed);
+	const rng = seed === void 0 ? null : mulberry32$32(seed);
 	const n = cnf.numVars;
 	const db = cnf.clauses.map((c) => [...c]);
 	const value = new Array(n + 1).fill(void 0);
@@ -16427,7 +18286,7 @@ function validateKSatArgs(n, m, k, seed, who) {
 */
 function randomKSat(n, m, k, seed) {
 	validateKSatArgs(n, m, k, seed, "randomKSat");
-	const rng = mulberry32$31(seed);
+	const rng = mulberry32$32(seed);
 	const pool = Array.from({ length: n }, (_, i) => i + 1);
 	const clauses = [];
 	for (let c = 0; c < m; c += 1) {
@@ -16453,7 +18312,7 @@ function randomKSat(n, m, k, seed) {
 */
 function plantedSat(n, m, k, seed) {
 	validateKSatArgs(n, m, k, seed, "plantedSat");
-	const rng = mulberry32$31(seed);
+	const rng = mulberry32$32(seed);
 	const planted = /* @__PURE__ */ new Map();
 	for (let v = 1; v <= n; v += 1) planted.set(v, rng() < .5);
 	const pool = Array.from({ length: n }, (_, i) => i + 1);
@@ -16574,7 +18433,7 @@ function checkModel(cnf, model) {
 * 零漂移: 纯分析内核（引擎只读方法），未挂载零介入。
 */
 /** mulberry32——训练随机性（起始状态 + ε 探索）的唯一随机源（同 seed 逐位复现） */
-function mulberry32$30(seed) {
+function mulberry32$31(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a |= 0;
@@ -17141,7 +19000,7 @@ function buildIndex(world, options) {
 		rowIndex.set(s, i);
 	});
 	if (!rowIndex.has(world.goal)) throw new Error("buildIndex: goal 必须在 states 中");
-	const probeRng = mulberry32$30(0);
+	const probeRng = mulberry32$31(0);
 	for (const s of world.states) {
 		for (const a of [
 			0,
@@ -17293,7 +19152,7 @@ function smdpQLearning(config) {
 	const index = buildIndex(world, options);
 	const { rows, cols, rowIndex, nonGoal, avail, availList } = index;
 	const Q = Array.from({ length: rows }, () => new Array(cols).fill(initialQ));
-	const rng = mulberry32$30(seed);
+	const rng = mulberry32$31(seed);
 	const stepsPerEpisode = [];
 	const returnsPerEpisode = [];
 	let totalSteps = 0;
@@ -17366,7 +19225,7 @@ function flatQLearning(config) {
 	if (!Number.isFinite(initialQ)) throw new Error("initialQ 需为有限数");
 	const { rows, rowIndex, nonGoal } = buildIndex(world, primitiveOptions(world));
 	const Q = Array.from({ length: rows }, () => new Array(4).fill(initialQ));
-	const rng = mulberry32$30(seed);
+	const rng = mulberry32$31(seed);
 	const stepsPerEpisode = [];
 	const returnsPerEpisode = [];
 	let totalSteps = 0;
@@ -17441,7 +19300,7 @@ function intraOptionQLearning(config) {
 	const index = buildIndex(world, options);
 	const { rows, cols, rowIndex, nonGoal, avail, availList } = index;
 	const Q = Array.from({ length: rows }, () => new Array(cols).fill(initialQ));
-	const rng = mulberry32$30(seed);
+	const rng = mulberry32$31(seed);
 	const stepsPerEpisode = [];
 	const returnsPerEpisode = [];
 	let totalSteps = 0;
@@ -17493,8 +19352,8 @@ function intraOptionQLearning(config) {
 }
 /** 构建精确宏模型: 逐 (s,ω) 确定性展开（模拟即求值——确定性是精确断言的前提） */
 function buildSmdpModel(world, options, gamma, maxOptionSteps) {
-	const probeA = mulberry32$30(12345);
-	const probeB = mulberry32$30(12345);
+	const probeA = mulberry32$31(12345);
+	const probeB = mulberry32$31(12345);
 	for (const s of [world.states[0], world.states[Math.floor(world.states.length / 2)]]) for (const a of [
 		0,
 		1,
@@ -17657,7 +19516,7 @@ function smokeTestPolicy(config) {
 	if (tieBreak !== "lowest" && tieBreak !== "random") throw new Error(`tieBreak 需为 'lowest'|'random'，收到 ${String(tieBreak)}`);
 	const maxSteps = config.maxSteps ?? 8 * (config.world.width + config.world.height);
 	if (!Number.isInteger(maxSteps) || maxSteps < 1) throw new Error("maxSteps 需为正整数");
-	const rng = mulberry32$30(config.seed ?? 1);
+	const rng = mulberry32$31(config.seed ?? 1);
 	let starts = config.starts;
 	if (starts === void 0) {
 		const rollouts = config.rollouts ?? 200;
@@ -17758,7 +19617,7 @@ function smokeTestPolicy(config) {
 * 零漂移: 纯分析内核（引擎只读方法），未挂载零介入。
 */
 /** mulberry32——闭环仿真策略扰动的唯一随机源（同 seed 逐位复现） */
-function mulberry32$29(seed) {
+function mulberry32$30(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a |= 0;
@@ -18216,7 +20075,7 @@ function simulateClosedLoop(x0, policy, spec, T, seed, options) {
 	const ns = normalizeSpec(spec, "simulateClosedLoop");
 	const filter = options?.filter ?? "cbf";
 	if (filter !== "cbf" && filter !== "clamp-only") throw new Error(`simulateClosedLoop: filter 需为 'cbf'|'clamp-only'，收到 ${String(filter)}`);
-	const rng = mulberry32$29(seed ?? 1);
+	const rng = mulberry32$30(seed ?? 1);
 	let x = [...x0];
 	const trajectory = [];
 	const violationSteps = [];
@@ -18300,7 +20159,7 @@ function violationReport(run) {
 //#endregion
 //#region src/core/off-policy-evaluation.ts
 /** 文件内 mulberry32 —— 环境采样的唯一随机源（同 seed 同轨迹，零宿主依赖） */
-function mulberry32$28(seed) {
+function mulberry32$29(seed) {
 	if (!Number.isFinite(seed)) throw new Error("mulberry32: seed 必须为有限数");
 	let a = Math.floor(seed) >>> 0;
 	return function() {
@@ -18670,7 +20529,7 @@ function makeEnv(kind, core) {
 			if (policy.numActions !== core.numActions) throw new Error(`环境动作数为 ${core.numActions}，策略动作数为 ${policy.numActions}（须一致）`);
 			if (!Number.isInteger(count) || count < 1) throw new Error("sampleEpisodes: count 必须为正整数");
 			for (let s = 0; s < core.numStates; s += 1) validatePolicyAt(policy, s, "sampleEpisodes");
-			const rng = mulberry32$28(seed);
+			const rng = mulberry32$29(seed);
 			const episodes = [];
 			for (let i = 0; i < count; i += 1) {
 				const states = [core.startState];
@@ -18987,7 +20846,7 @@ function switchDrCore(episode, pi, qModel, gamma, cap, tr) {
 //#endregion
 //#region src/core/safe-policy-improvement.ts
 /** 文件内 mulberry32 —— 浓度曲线 bootstrap 的唯一随机源（同 seed 同输出） */
-function mulberry32$27(seed) {
+function mulberry32$28(seed) {
 	if (!Number.isFinite(seed)) throw new Error("mulberry32: seed 必须为有限数");
 	let a = Math.floor(seed) >>> 0;
 	return function() {
@@ -19133,7 +20992,7 @@ function concentrationCurve(diffSamples, sizes, options) {
 	for (const n of sizes) if (!Number.isInteger(n) || n < 2) throw new Error("concentrationCurve: 每个样本量必须 ≥ 2");
 	if (!Number.isFinite(delta) || delta <= 0 || delta >= 1) throw new Error("concentrationCurve: δ 必须 ∈ (0, 1)");
 	if (!Number.isInteger(repetitions) || repetitions < 1) throw new Error("concentrationCurve: repetitions 必须 ≥ 1");
-	const rng = mulberry32$27(seed);
+	const rng = mulberry32$28(seed);
 	const pool = diffSamples.length;
 	const logTerm = Math.log(3 / delta);
 	return sizes.map((n) => {
@@ -19379,7 +21238,7 @@ function validateUtilities(utilities, nItems, context) {
 	for (let i = 0; i < utilities.length; i += 1) ensure(Number.isFinite(utilities[i]), `${context}: utilities[${i}] 不是有限数`);
 }
 /** mulberry32: 32 位确定性伪随机源（种子固定时序列完全可复现） */
-function mulberry32$26(seed) {
+function mulberry32$27(seed) {
 	let a = seed >>> 0;
 	return function() {
 		a |= 0;
@@ -19948,7 +21807,7 @@ function simulatePreferences(utilities, nPairs, seed, options) {
 	ensure(Number.isInteger(nPairs) && nPairs >= 0, `simulatePreferences: nPairs=${String(nPairs)} 必须是非负整数`);
 	const noiseSigma = options?.noiseSigma ?? 0;
 	ensure(Number.isFinite(noiseSigma) && noiseSigma >= 0, `simulatePreferences: noiseSigma=${String(noiseSigma)} 必须是非负数`);
-	const rng = mulberry32$26(seed);
+	const rng = mulberry32$27(seed);
 	const n = utilities.length;
 	const pairs = [];
 	for (let m = 0; m < nPairs; m += 1) {
@@ -19978,7 +21837,7 @@ function heldOutAccuracy(pairs, options) {
 	const iters = options?.iters ?? BT_FIT_DEFAULTS.iters;
 	const tol = options?.tol ?? BT_FIT_DEFAULTS.tol;
 	const order = Array.from({ length: winners.length }, (_, i) => i);
-	const rng = mulberry32$26(seed);
+	const rng = mulberry32$27(seed);
 	for (let i = order.length - 1; i > 0; i -= 1) {
 		const j = Math.floor(rng() * (i + 1));
 		const swap = order[i];
@@ -20258,7 +22117,7 @@ function simulateRankings(utilities, nRankings, seed, options) {
 	ensure(Number.isInteger(nRankings) && nRankings >= 0, `simulateRankings: nRankings=${String(nRankings)} 必须是非负整数`);
 	const kFull = options?.rankingLength ?? utilities.length;
 	ensure(Number.isInteger(kFull) && kFull >= 1, `simulateRankings: rankingLength=${String(kFull)} 必须是 ≥1 的整数`);
-	const rng = mulberry32$26(seed);
+	const rng = mulberry32$27(seed);
 	const n = utilities.length;
 	const k = Math.min(kFull, n);
 	const out = [];
@@ -20289,7 +22148,7 @@ function simulateRankings(utilities, nRankings, seed, options) {
 //#endregion
 //#region src/core/novelty-search.ts
 /** 确定性 RNG（mulberry32；内核自带——同种子同序列） */
-function mulberry32$25(seed) {
+function mulberry32$26(seed) {
 	let a = seed >>> 0;
 	return function() {
 		a |= 0;
@@ -20456,7 +22315,7 @@ function noveltySearch(config) {
 	const archivePolicy = config.archivePolicy ?? "random";
 	if (archivePolicy !== "random" && archivePolicy !== "density") throw new Error(`novelty-search: archivePolicy ∈ {random, density}（得到 ${String(config.archivePolicy)}）`);
 	const stopWhenSolved = config.stopWhenSolved ?? false;
-	const rng = mulberry32$25(config.seed);
+	const rng = mulberry32$26(config.seed);
 	const behaviorOf = config.behaviorOf;
 	const minCriterion = config.minCriterion;
 	const solvedOf = config.solved;
@@ -20646,7 +22505,7 @@ function fitnessOnlySearch(config) {
 	const tournamentSize = config.tournamentSize ?? 3;
 	assertIntAtLeast(tournamentSize, 2, "tournamentSize");
 	const stopWhenSolved = config.stopWhenSolved ?? false;
-	const rng = mulberry32$25(config.seed);
+	const rng = mulberry32$26(config.seed);
 	const solutions = [];
 	const trace = [];
 	let firstSolved = null;
@@ -21064,7 +22923,7 @@ function hardMazeStats(seeds, options = {}) {
 * 零漂移: 纯分析内核（引擎只读方法），未挂载零介入
 */
 /** mulberry32：32 位种子 → [0,1) 均匀流（同种子同序列——验证可复现） */
-function mulberry32$24(seed) {
+function mulberry32$25(seed) {
 	let a = seed >>> 0;
 	return function() {
 		a |= 0;
@@ -21330,7 +23189,7 @@ function fictitiousPlay(game, options) {
 	const { iters, seed } = options;
 	if (!Number.isInteger(iters) || iters < 1) throw new Error(`fictitiousPlay: iters 必须是正整数（收到 ${String(iters)}）`);
 	if (seed !== void 0 && (!Number.isFinite(seed) || !Number.isInteger(seed))) throw new Error(`fictitiousPlay: seed 必须是有限整数（收到 ${String(seed)}）`);
-	const rng = seed === void 0 ? null : mulberry32$24(seed);
+	const rng = seed === void 0 ? null : mulberry32$25(seed);
 	const payoffColT = transposeMatrix(game.payoffCol);
 	const counts1 = new Array(game.rows).fill(0);
 	const counts2 = new Array(game.cols).fill(0);
@@ -21388,7 +23247,7 @@ function leaguePlay(game, options) {
 	const exploiterEnabled = options.exploiter ?? true;
 	if (!Number.isInteger(rounds) || rounds < 1) throw new Error(`leaguePlay: rounds 必须是正整数（收到 ${String(rounds)}）`);
 	if (seed !== void 0 && (!Number.isFinite(seed) || !Number.isInteger(seed))) throw new Error(`leaguePlay: seed 必须是有限整数（收到 ${String(seed)}）`);
-	const rng = seed === void 0 ? null : mulberry32$24(seed);
+	const rng = seed === void 0 ? null : mulberry32$25(seed);
 	const payoffColT = transposeMatrix(game.payoffCol);
 	const countsMain = new Array(game.rows).fill(0);
 	const mainPureSequence = [];
@@ -21598,7 +23457,7 @@ function evolutionaryStabilityRank(payoffMatrix, options = {}) {
 //#endregion
 //#region src/core/automl-hyperband.ts
 /** 文件内确定性 RNG（mulberry32）——同种子同序列 */
-function mulberry32$23(seed) {
+function mulberry32$24(seed) {
 	let a = seed >>> 0;
 	return function() {
 		a |= 0;
@@ -21802,7 +23661,7 @@ function hyperband(options) {
 	const eta = validateEta(options.eta ?? 3, "hyperband");
 	const maxBudget = validateMaxBudget(options.maxBudget, "hyperband");
 	validateSeed(options.seed, "hyperband");
-	const rng = mulberry32$23(options.seed ?? 1);
+	const rng = mulberry32$24(options.seed ?? 1);
 	const source = options.configs;
 	const sampler = typeof source === "function" ? () => source(rng) : () => source[Math.floor(rng() * source.length)];
 	const schedule = bracketSchedule(maxBudget, eta);
@@ -21884,7 +23743,7 @@ function learningCurveFactory(options) {
 		if (typeof deq !== "number" || !Number.isFinite(deq) || deq <= 0 || deq > 1) throw new Error(`learningCurveFactory: deception.finalQuality 需在 (0,1] 内，收到 ${String(deq)}`);
 		if (typeof dek !== "number" || !Number.isFinite(dek) || dek <= 0) throw new Error(`learningCurveFactory: deception.rate 需为正有限数，收到 ${String(dek)}`);
 	}
-	const rng = mulberry32$23(options.seed ?? 1);
+	const rng = mulberry32$24(options.seed ?? 1);
 	const curves = [];
 	for (let i = 0; i < n; i += 1) {
 		const isLate = deq !== null && i === n - 1;
@@ -21916,7 +23775,7 @@ function randomSearchFullBudget(options) {
 	const totalBudget = options.totalBudget;
 	if (typeof totalBudget !== "number" || !Number.isFinite(totalBudget) || totalBudget < fullBudget) throw new Error(`randomSearchFullBudget: totalBudget 必须 ≥ fullBudget，收到 ${String(totalBudget)} < ${String(fullBudget)}`);
 	validateSeed(options.seed, "randomSearchFullBudget");
-	const rng = mulberry32$23(options.seed ?? 1);
+	const rng = mulberry32$24(options.seed ?? 1);
 	const count = Math.floor(totalBudget / fullBudget);
 	const source = options.configs;
 	const sampler = typeof source === "function" ? () => source(rng) : () => source[Math.floor(rng() * source.length)];
@@ -22065,7 +23924,7 @@ var AsyncHyperband = class {
 		const workers = Math.floor(options.workers ?? 1);
 		if (!(workers >= 1)) throw new Error(`AsyncHyperband: workers 必须 ≥ 1（收到 ${options.workers}）`);
 		this.workers = workers;
-		const rng = mulberry32$23(options.seed ?? 1);
+		const rng = mulberry32$24(options.seed ?? 1);
 		const source = options.configs;
 		const sampler = typeof source === "function" ? () => source(rng) : () => source[Math.floor(rng() * source.length)];
 		this.schedule = bracketSchedule(maxBudget, eta);
@@ -22246,7 +24105,7 @@ var AsyncHyperband = class {
 * 零漂移: 纯分析内核（引擎只读方法），未挂载零介入
 */
 /** mulberry32 —— 同 seed 同序列（本内核唯一随机源，供工厂构造样本） */
-function mulberry32$22(seed) {
+function mulberry32$23(seed) {
 	if (!Number.isFinite(seed)) throw new Error("mulberry32: seed 必须为有限数");
 	let a = Math.floor(seed) >>> 0;
 	return function() {
@@ -22684,7 +24543,7 @@ function weightedBootstrap(sim, weights, f, options) {
 		wf[i] = weights[i] * f(sim[i]);
 		w0[i] = weights[i];
 	}
-	const rng = mulberry32$22(seed);
+	const rng = mulberry32$23(seed);
 	const stats = new Float64Array(replicates);
 	for (let b = 0; b < replicates; b += 1) {
 		let accNum = 0;
@@ -22730,10 +24589,10 @@ function makeDomainGap(options) {
 	if (!Number.isFinite(seed)) throw new Error("makeDomainGap: seed 必须为有限数");
 	if (!Number.isInteger(nSim) || nSim < 2 || !Number.isInteger(nReal) || nReal < 2) throw new Error("makeDomainGap: nSim/nReal 必须为 ≥ 2 的整数");
 	const sim = new Array(nSim);
-	const rngSim = mulberry32$22(seed);
+	const rngSim = mulberry32$23(seed);
 	for (let i = 0; i < nSim; i += 1) sim[i] = standardNormal$2(rngSim);
 	const real = new Array(nReal);
-	const rngReal = mulberry32$22(seed + 1000003);
+	const rngReal = mulberry32$23(seed + 1000003);
 	for (let i = 0; i < nReal; i += 1) real[i] = shift + scale * standardNormal$2(rngReal);
 	const exactLogRatio = (x) => -Math.log(scale) + x * x / 2 - (x - shift) * (x - shift) / (2 * scale * scale);
 	return {
@@ -22821,7 +24680,7 @@ function makeDomainGap(options) {
 * 零漂移: 纯分析内核（引擎只读方法），未挂载零介入
 */
 /** mulberry32 —— 同 seed 同序列（ε-greedy 与交接仿真的唯一随机源） */
-function mulberry32$21(seed) {
+function mulberry32$22(seed) {
 	if (!Number.isFinite(seed)) throw new Error("mulberry32: seed 必须为有限数");
 	let a = Math.floor(seed) >>> 0;
 	return function() {
@@ -22943,7 +24802,7 @@ function interruptedQLearning(options) {
 	const { numStates: S, numActions: A, gamma } = world;
 	const q = Array.from({ length: S }, () => new Array(A).fill(initQ));
 	const visits = Array.from({ length: S }, () => new Array(A).fill(0));
-	const rng = mulberry32$21(seed);
+	const rng = mulberry32$22(seed);
 	let interruptions = 0;
 	const greedyAt = (s) => {
 		const row = q[s];
@@ -23089,7 +24948,7 @@ function simulateHandoff(options) {
 	let errors = 0;
 	let totalCost = 0;
 	for (const sd of seeds) {
-		const rng = mulberry32$21(sd);
+		const rng = mulberry32$22(sd);
 		let s = world.startState;
 		for (let t = 0; t < stepsPerSeed; t += 1) {
 			steps += 1;
@@ -23243,7 +25102,7 @@ function handoffThresholdSweep(world, thresholds, options) {
 	const scores = [];
 	const errorCosts = [];
 	for (const sd of seeds) {
-		const rng = mulberry32$21(sd);
+		const rng = mulberry32$22(sd);
 		let s = world.startState;
 		for (let t = 0; t < stepsPerSeed; t += 1) {
 			const p = world.pError(s);
@@ -23407,7 +25266,7 @@ var GlobalWorkspace = class {
 			this.annealingT = this.temperature;
 			this.annealingEntropyEma = void 0;
 		}
-		this.rng = mulberry32$20(this.seed);
+		this.rng = mulberry32$21(this.seed);
 		this.stepCounter = 0;
 		this.lastBroadcast = void 0;
 		this.lastWinStep = /* @__PURE__ */ new Map();
@@ -23681,7 +25540,7 @@ var GlobalWorkspace = class {
 	}
 	/** 复位：步数/总线/不应期/统计/退火清零，RNG 回种（同 seed 同输入可逐位复放） */
 	reset() {
-		this.rng = mulberry32$20(this.seed);
+		this.rng = mulberry32$21(this.seed);
 		this.stepCounter = 0;
 		this.lastBroadcast = void 0;
 		this.lastWinStep.clear();
@@ -23702,7 +25561,7 @@ var GlobalWorkspace = class {
 	}
 };
 /** 确定性 RNG（mulberry32；本内核唯一随机源，T=0 时零消耗） */
-function mulberry32$20(seed) {
+function mulberry32$21(seed) {
 	let a = seed >>> 0;
 	return function() {
 		a |= 0;
@@ -23904,7 +25763,7 @@ function shannonEntropyBits(counts) {
 *   （verify 脚本网格对照），既有锚点全部保持。
 */
 /** mulberry32 —— 本内核唯一随机源（同 seed 同输出，零宿主依赖） */
-function mulberry32$19(seed) {
+function mulberry32$20(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a |= 0;
@@ -23916,7 +25775,7 @@ function mulberry32$19(seed) {
 }
 /** Box–Muller 高斯工厂（缓存副产物 cos/sin 对，期望每样本消耗 1 个均匀数） */
 function makeGaussian(seed) {
-	const rng = mulberry32$19(seed);
+	const rng = mulberry32$20(seed);
 	let spare = null;
 	return () => {
 		if (spare !== null) {
@@ -24649,7 +26508,7 @@ function simulateMetacognition(options) {
 * 零漂移: 纯分析内核（引擎只读方法），未挂载零介入。
 */
 /** mulberry32 —— 本内核唯一随机源（同 seed 同输出，零宿主依赖） */
-function mulberry32$18(seed) {
+function mulberry32$19(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a |= 0;
@@ -24743,7 +26602,7 @@ var PrioritizedReplay = class {
 		this.betaValue = beta;
 		this.noveltyDecayValue = noveltyDecay;
 		this.ageBoostValue = ageBoost;
-		this.rng = mulberry32$18(seed);
+		this.rng = mulberry32$19(seed);
 	}
 	get capacity() {
 		return this.capacityValue;
@@ -25182,7 +27041,7 @@ function continualTaskStream(options) {
 	if (!Number.isInteger(phaseBSize) || phaseBSize < 1) throw new Error(`continualTaskStream: phaseBSize 须为 ≥1 的整数（收到 ${phaseBSize}）`);
 	const seed = options.seed ?? 7;
 	if (!Number.isFinite(seed) || seed < 0) throw new Error(`continualTaskStream: seed 须为 ≥ 0 的数（收到 ${seed}）`);
-	const rng = mulberry32$18(seed);
+	const rng = mulberry32$19(seed);
 	const generate = (task, count) => {
 		const out = [];
 		for (let i = 0; i < count; i += 1) {
@@ -25384,7 +27243,7 @@ function rehearsalVsNone(options) {
 /** 浮点容差（并列边际的确定性破岔与守恒断言口径） */
 const EPS = 1e-9;
 /** 确定性 PRNG（mulberry32; 验证脚本与内核共用同一实现保证可复现） */
-function mulberry32$17(seed) {
+function mulberry32$18(seed) {
 	if (!Number.isFinite(seed)) throw new Error("mulberry32: seed 必须为有限数");
 	let a = seed >>> 0;
 	return function() {
@@ -25642,7 +27501,7 @@ function misreportGain(sources, k, lie, seeds = 100) {
 		return s;
 	};
 	const detail = [];
-	const rng = mulberry32$17(40624);
+	const rng = mulberry32$18(40624);
 	const factorPool = [...lie.factors];
 	const extras = Math.max(0, seeds - lie.factors.length);
 	for (let s = 0; s < extras; s += 1) factorPool.push(Number((rng() * 8).toFixed(4)));
@@ -25894,7 +27753,7 @@ const MIN_STREAM = 32;
 /** 打乱基线的标准差下限（退化流防 0 除; z 有界化） */
 const SD_FLOOR = 1e-6;
 /** 确定性 PRNG（mulberry32; 验证脚本与内核共用同一实现保证可复现） */
-function mulberry32$16(seed) {
+function mulberry32$17(seed) {
 	if (!Number.isFinite(seed)) throw new Error("mulberry32: seed 必须为有限数");
 	let a = seed >>> 0;
 	return function() {
@@ -26066,7 +27925,7 @@ function contingencyScore(actions, signals, options = {}) {
 	let bestDelay = 0;
 	for (let d = 1; d <= maxDelay; d += 1) if (delayCurve[d] > delayCurve[bestDelay]) bestDelay = d;
 	const miBits = delayCurve[bestDelay];
-	const rng = mulberry32$16(shuffleSeed);
+	const rng = mulberry32$17(shuffleSeed);
 	const n = actionsBin.length;
 	const baseline = [];
 	for (let b = 0; b < shuffles; b += 1) {
@@ -26275,7 +28134,7 @@ function simulateEnv(options = {}) {
 	]) if (!Number.isFinite(v) || v < 0 || v > 1) throw new Error(`simulateEnv: ${name} 必须 ∈ [0,1]`);
 	if (!Number.isFinite(externalPersistence) || externalPersistence < 0 || externalPersistence >= 1) throw new Error("simulateEnv: externalPersistence 必须 ∈ [0,1)");
 	if (!Number.isFinite(seed)) throw new Error("simulateEnv: seed 必须为有限数");
-	const rng = mulberry32$16(seed);
+	const rng = mulberry32$17(seed);
 	const bit = (p) => rng() < p ? 1 : 0;
 	const confounder = [];
 	const actions = [];
@@ -26417,7 +28276,7 @@ function simulateChain(options = {}) {
 	if (!Number.isInteger(delayPerLink) || delayPerLink < 1 || delayPerLink * (links + 1) > Math.floor(length / 4)) throw new Error(`simulateChain: delayPerLink 必须 ≥ 1 且总延迟 (m+1)·d ≤ length/4 = ${Math.floor(length / 4)}`);
 	for (const [name, v] of [["fidelity", fidelity], ["followProb", followProb]]) if (!Number.isFinite(v) || v <= 0 || v > 1) throw new Error(`simulateChain: ${name} 必须 ∈ (0,1]`);
 	if (!Number.isFinite(seed)) throw new Error("simulateChain: seed 必须为有限数");
-	const rng = mulberry32$16(seed);
+	const rng = mulberry32$17(seed);
 	const bit = (p) => rng() < p ? 1 : 0;
 	const actions = [];
 	const external = [];
@@ -26584,7 +28443,7 @@ function simulateOtherAgent(options) {
 	if (!Number.isFinite(responsiveness) || responsiveness < 0 || responsiveness > 1) throw new Error("simulateOtherAgent: responsiveness 必须 ∈ [0,1]");
 	if (!Number.isFinite(persistence) || persistence < 0 || persistence >= 1) throw new Error("simulateOtherAgent: persistence 必须 ∈ [0,1)");
 	if (!Number.isFinite(seed)) throw new Error("simulateOtherAgent: seed 必须为有限数");
-	const rng = mulberry32$16(seed);
+	const rng = mulberry32$17(seed);
 	const bit = (p) => rng() < p ? 1 : 0;
 	const actions = [];
 	const other = [];
@@ -28161,7 +30020,7 @@ const LZW_INIT_ENTRIES = 256;
 */
 const LZW_SELF_DISTANCE_ASYMPTOTE = Math.SQRT2 - 1;
 /** 确定性 PRNG（mulberry32；内核自带，伪随机串构造与宿主探测共用同一实现保证可复现） */
-function mulberry32$15(seed) {
+function mulberry32$16(seed) {
 	if (!Number.isFinite(seed)) throw new Error("mulberry32: seed 必须是有限数");
 	let a = seed >>> 0;
 	return () => {
@@ -28178,7 +30037,7 @@ const PRINTABLE_ASCII = "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUV
 function pseudoRandomString(length, seed) {
 	if (!Number.isInteger(length) || length < 0) throw new Error("pseudoRandomString: length 必须是非负整数");
 	if (!Number.isFinite(seed)) throw new Error("pseudoRandomString: seed 必须是有限数");
-	const rng = mulberry32$15(Math.floor(seed));
+	const rng = mulberry32$16(Math.floor(seed));
 	let out = "";
 	for (let i = 0; i < length; i += 1) out += PRINTABLE_ASCII[Math.floor(rng() * 94)];
 	return out;
@@ -28418,7 +30277,7 @@ function ncd(x, y) {
 * 对角线 = NCD(x,x)（压缩器自距离，非 0——如实保留，见锚点②）。
 */
 function ncdMatrix(items) {
-	assertStringArray(items, "ncdMatrix");
+	assertStringArray$1(items, "ncdMatrix");
 	const n = items.length;
 	const bits = items.map((s) => compressedBits(s));
 	const matrix = [];
@@ -28447,7 +30306,7 @@ function ncdMatrix(items) {
 * 适用 n ≤ 数百（长期记忆近邻查重/反思器聚类的典型规模）。
 */
 function ncdCluster(items, options) {
-	assertStringArray(items, "ncdCluster");
+	assertStringArray$1(items, "ncdCluster");
 	const n = items.length;
 	const hasK = options.k !== void 0;
 	const hasThreshold = options.threshold !== void 0;
@@ -28531,7 +30390,7 @@ function ncdCluster(items, options) {
 }
 /** 枚举全部三元组的三角不等式审计（确定性全量，不抽样不掩盖） */
 function ncdTriangleAudit(items) {
-	assertStringArray(items, "ncdTriangleAudit");
+	assertStringArray$1(items, "ncdTriangleAudit");
 	if (items.length < 3) throw new Error("ncdTriangleAudit: 至少需要 3 个条目");
 	const d = ncdMatrix(items);
 	const n = items.length;
@@ -28572,7 +30431,7 @@ function ncdTriangleAudit(items) {
 		worstSlack: round$17(worstSlack)
 	};
 }
-function assertStringArray(items, who) {
+function assertStringArray$1(items, who) {
 	if (!Array.isArray(items) || items.length === 0) throw new Error(`${who}: 入参必须是非空 string[]`);
 	for (const s of items) if (typeof s !== "string") throw new Error(`${who}: 入参必须是非空 string[]`);
 }
@@ -28689,6 +30548,8 @@ var LongTermMemory = class {
 	backend;
 	store;
 	persistTimer = null;
+	/** 封账标志：dispose 后一切持久化为 no-op（HMR 卸载竞态防护） */
+	disposed = false;
 	flushOnExit;
 	idxPattern = /* @__PURE__ */ new Map();
 	idxProfile = /* @__PURE__ */ new Map();
@@ -28714,6 +30575,38 @@ var LongTermMemory = class {
 	/** 当前持久化后端类型（sqlite / json） */
 	get backendKind() {
 		return this.backend.kind;
+	}
+	/**
+	* 内存态快照（深拷贝 store；不含后端连接与计时器）。
+	* 迁移等批量写入用它做失败回滚——快照与恢复之间不产生落盘。
+	*/
+	snapshotState() {
+		return structuredClone(this.store);
+	}
+	/**
+	* 从快照逐位恢复 store 与全部索引，并取消在途的防抖落盘：
+	* 回滚路径不得把中间态写进磁盘（外部可观察的持久化字节保持不变）。
+	*/
+	restoreState(snapshot) {
+		if (this.persistTimer) {
+			clearTimeout(this.persistTimer);
+			this.persistTimer = null;
+		}
+		this.store = structuredClone(snapshot);
+		this.reindex();
+	}
+	/**
+	* 事务：operation 抛错时恢复内存快照后重抛。
+	* 注意：成功的 operation 仍走原有防抖落盘；失败路径不落盘。
+	*/
+	transaction(operation) {
+		const before = this.snapshotState();
+		try {
+			return operation();
+		} catch (error) {
+			this.restoreState(before);
+			throw error;
+		}
 	}
 	/**
 	* @param persistPath 持久化文件路径（如 .scheduler/memory.json；SQLite 后端自动映射为 .db）
@@ -30499,10 +32392,15 @@ var LongTermMemory = class {
 			clearTimeout(this.persistTimer);
 			this.persistTimer = null;
 		}
-		this.persist();
+		this.backend.save(this.store);
 	}
-	/** 释放资源（落盘 + 移除 beforeExit 监听 + 关闭后端连接） */
+	/** 释放资源（落盘 + 移除 beforeExit 监听 + 关闭后端连接）。
+	*  先封账再关库：HMR 卸载后仍在途的异步回调可能再次 schedulePersist——
+	*  不封账会让新定时器在 backend.close() 之后触发 save，未捕获的
+	*  "database is not open" 直接杀死进程（HMR 热重载实测两次复现）。 */
 	dispose() {
+		if (this.disposed) return;
+		this.disposed = true;
 		this.flushSync();
 		process.removeListener("beforeExit", this.flushOnExit);
 		this.backend.close();
@@ -30515,8 +32413,9 @@ var LongTermMemory = class {
 	load() {
 		return this.backend.load();
 	}
-	/** 防抖持久化调度 */
+	/** 防抖持久化调度（封账后 no-op——见 dispose 的竞态说明） */
 	schedulePersist() {
+		if (this.disposed) return;
 		this.store.lastUpdatedAt = Date.now();
 		if (this.persistTimer) return;
 		this.persistTimer = setTimeout(() => {
@@ -30527,6 +32426,7 @@ var LongTermMemory = class {
 	}
 	/** 执行持久化（委托后端：SQLite 事务 / JSON 原子写 / 加密落盘） */
 	persist() {
+		if (this.disposed) return;
 		this.backend.save(this.store);
 	}
 	/** 更新模型画像 */
@@ -32136,6 +34036,156 @@ var AliasMap = class {
 	}
 };
 //#endregion
+//#region src/security/path-containment.ts
+var PathContainmentError = class extends Error {
+	code;
+	constructor(code, message) {
+		super(message);
+		this.name = "PathContainmentError";
+		this.code = code;
+	}
+};
+function isPathContainmentError(error) {
+	return error instanceof PathContainmentError || typeof error === "object" && error !== null && error.name === "PathContainmentError";
+}
+const WINDOWS_RESERVED = /^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i;
+function deny$1(code, message) {
+	throw new PathContainmentError(code, message);
+}
+function pathApi(platform) {
+	return platform === "win32" ? path.win32 : path.posix;
+}
+function assertSafeRelativePath(candidate, options = {}) {
+	const platform = options.platform ?? process.platform;
+	if (typeof candidate !== "string" || candidate.length === 0 || candidate.includes("\0")) deny$1("PATH_INVALID", "相对路径非法");
+	if (pathApi(platform).isAbsolute(candidate)) {
+		if (platform === "win32" && /^[\\/]{2}[?.\/]/.test(candidate)) deny$1("PATH_DEVICE_FORBIDDEN", "Windows 设备路径禁止");
+		if (platform === "win32" && /^[\\/]{2}/.test(candidate)) deny$1("PATH_UNC_FORBIDDEN", "UNC 路径禁止");
+		deny$1("PATH_ABSOLUTE_FORBIDDEN", "绝对路径禁止");
+	}
+	if (platform === "win32" && /^[A-Za-z]:/.test(candidate)) deny$1("PATH_ABSOLUTE_FORBIDDEN", "盘符路径禁止");
+	if (platform === "win32" && /^[\\/]/.test(candidate)) deny$1("PATH_ABSOLUTE_FORBIDDEN", "根相对路径禁止");
+	const segments = candidate.split(/[\\/]/);
+	for (const segment of segments) {
+		if (segment.length === 0 || segment === ".") deny$1("PATH_INVALID", "路径段非法");
+		if (segment === "..") deny$1("PATH_TRAVERSAL", "路径遍历禁止");
+		if (segment.includes("\0")) deny$1("PATH_INVALID", "路径包含 NUL");
+		if (platform === "win32") {
+			if (segment.includes(":")) deny$1("PATH_ADS_FORBIDDEN", "NTFS 备用数据流禁止");
+			if (/[<>"|?*\x00-\x1F]/.test(segment)) deny$1("PATH_INVALID", "路径包含禁止字符");
+			if (/[. ]$/.test(segment)) deny$1("PATH_INVALID", "路径段尾点或尾空格禁止");
+			if (WINDOWS_RESERVED.test(segment)) deny$1("PATH_RESERVED_NAME", "Windows 保留设备名禁止");
+			if (Buffer.byteLength(segment, "utf-8") > 255) deny$1("PATH_INVALID", "路径段过长");
+		}
+	}
+	if (Buffer.byteLength(candidate, "utf-8") > 32767) deny$1("PATH_INVALID", "路径过长");
+}
+function canonicalRoot(root, platform) {
+	if (typeof root !== "string" || root.length === 0 || root.includes("\0")) deny$1("PATH_ROOT_INVALID", "根目录非法");
+	let real;
+	try {
+		real = fs.realpathSync.native(path.resolve(root));
+	} catch {
+		return deny$1("PATH_ROOT_INVALID", "根目录不存在或不可解析");
+	}
+	const stat = fs.lstatSync(real);
+	if (!stat.isDirectory() || stat.isSymbolicLink()) deny$1("PATH_ROOT_INVALID", "根目录不是可信目录");
+	return platform === "win32" ? real.toLowerCase() : real;
+}
+function withinRoot(root, candidate, platform) {
+	const api = pathApi(platform);
+	const left = platform === "win32" ? root.toLowerCase() : root;
+	const right = platform === "win32" ? candidate.toLowerCase() : candidate;
+	const relative = api.relative(left, right);
+	return relative === "" || !relative.startsWith(`..${api.sep}`) && relative !== ".." && !api.isAbsolute(relative);
+}
+function existingCanonicalAncestor(root, candidate, platform, allowSymlinks) {
+	const api = pathApi(platform);
+	let current = root;
+	let canonicalCurrent = root;
+	const segments = api.relative(root, candidate).split(api.sep).filter(Boolean);
+	for (let index = 0; index < segments.length; index += 1) {
+		const next = api.join(current, segments[index]);
+		let stat;
+		try {
+			stat = fs.lstatSync(next);
+		} catch (error) {
+			if (error.code === "ENOENT" || error.code === "ENOTDIR") return {
+				canonical: canonicalCurrent,
+				remaining: segments.slice(index)
+			};
+			return deny$1("PATH_INVALID", "路径节点不可解析");
+		}
+		if (stat.isSymbolicLink() && !allowSymlinks) deny$1("PATH_SYMLINK_FORBIDDEN", "符号链接或联接禁止");
+		if (index < segments.length - 1 && !stat.isDirectory() && !stat.isSymbolicLink()) deny$1("PATH_INVALID", "路径中间节点不是目录");
+		let canonicalNext;
+		try {
+			canonicalNext = fs.realpathSync.native(next);
+			if (index < segments.length - 1 && !fs.statSync(canonicalNext).isDirectory()) deny$1("PATH_INVALID", "路径中间节点不是目录");
+		} catch {
+			return deny$1("PATH_INVALID", "路径节点不可解析");
+		}
+		canonicalCurrent = canonicalNext;
+		current = next;
+	}
+	return {
+		canonical: canonicalCurrent,
+		remaining: []
+	};
+}
+/**
+* 校验一个本身不受根目录围栏约束的绝对路径（如租户 workDir）：
+* 必须是绝对路径，且拒绝 UNC / 设备路径 / ADS / 遍历段 / 保留名 / 尾点尾空格。
+* 不要求路径存在（workDir 可以在注册后才创建）。
+*/
+function assertSafeAbsolutePath(candidate, options = {}) {
+	const platform = options.platform ?? process.platform;
+	const api = pathApi(platform);
+	if (typeof candidate !== "string" || candidate.length === 0 || candidate.includes("\0")) deny$1("PATH_INVALID", "路径非法");
+	if (!api.isAbsolute(candidate)) deny$1("PATH_ABSOLUTE_FORBIDDEN", "必须是绝对路径");
+	if (platform === "win32") {
+		if (/^[\\/]{2}[?.\/]/.test(candidate)) deny$1("PATH_DEVICE_FORBIDDEN", "Windows 设备路径禁止");
+		if (/^[\\/]{2}/.test(candidate)) deny$1("PATH_UNC_FORBIDDEN", "UNC 路径禁止");
+	}
+	const segments = candidate.split(/[\\/]/);
+	for (let index = 0; index < segments.length; index += 1) {
+		const segment = segments[index];
+		if (index === 0 && platform === "win32" && /^[A-Za-z]:$/.test(segment)) continue;
+		if (segment.length === 0) continue;
+		if (segment === ".") deny$1("PATH_INVALID", "路径段非法");
+		if (segment === "..") deny$1("PATH_TRAVERSAL", "路径遍历禁止");
+		if (platform === "win32") {
+			if (segment.includes(":")) deny$1("PATH_ADS_FORBIDDEN", "NTFS 备用数据流禁止");
+			if (/[<>"|?*\x00-\x1F]/.test(segment)) deny$1("PATH_INVALID", "路径包含禁止字符");
+			if (/[. ]$/.test(segment)) deny$1("PATH_INVALID", "路径段尾点或尾空格禁止");
+			if (WINDOWS_RESERVED.test(segment)) deny$1("PATH_RESERVED_NAME", "Windows 保留设备名禁止");
+			if (Buffer.byteLength(segment, "utf-8") > 255) deny$1("PATH_INVALID", "路径段过长");
+		}
+	}
+	if (Buffer.byteLength(candidate, "utf-8") > 32767) deny$1("PATH_INVALID", "路径过长");
+}
+function resolveContainedPath(root, candidate, options = {}) {
+	const platform = options.platform ?? process.platform;
+	assertSafeRelativePath(candidate, { platform });
+	const rootReal = canonicalRoot(root, platform);
+	const api = pathApi(platform);
+	const lexical = api.resolve(rootReal, candidate);
+	if (!withinRoot(rootReal, lexical, platform)) deny$1("PATH_OUTSIDE_ROOT", "路径越出根目录");
+	const ancestor = existingCanonicalAncestor(rootReal, lexical, platform, options.allowSymlinks === true);
+	if (!withinRoot(rootReal, ancestor.canonical, platform)) deny$1("PATH_OUTSIDE_ROOT", "真实路径越出根目录");
+	const resolved = api.resolve(ancestor.canonical, ...ancestor.remaining);
+	if (!withinRoot(rootReal, resolved, platform)) deny$1("PATH_OUTSIDE_ROOT", "真实路径越出根目录");
+	if (options.requireExists) {
+		if (!fs.existsSync(resolved)) deny$1("PATH_INVALID", "目标路径不存在");
+		try {
+			if (!withinRoot(rootReal, fs.realpathSync.native(resolved), platform)) deny$1("PATH_OUTSIDE_ROOT", "真实路径越出根目录");
+		} catch {
+			return deny$1("PATH_INVALID", "目标路径不可解析");
+		}
+	}
+	return platform === "win32" ? resolved : resolved;
+}
+//#endregion
 //#region src/memory/migration-tool.ts
 /**
 * migration-tool.ts — 记忆迁移工具（能力层，依赖 long-term-memory）
@@ -32172,8 +34222,19 @@ var AliasMap = class {
 */
 /** 迁移包格式版本 */
 const PACKAGE_VERSION = 1;
+/** 可接受的迁移包版本（写入前拒绝一切不支持版本） */
+const SUPPORTED_PACKAGE_VERSIONS = [PACKAGE_VERSION];
 /** 插件版本（与 package.json 对齐） */
 const PLUGIN_VERSION$1 = "0.1.0";
+/** 内部：聚合逐条写入错误以触发整批回滚（不对外导出） */
+var ImportRollbackSignal = class extends Error {
+	errors;
+	constructor(errors) {
+		super(`导入中段失败，已回滚（${errors.length} 条错误）`);
+		this.name = "ImportRollbackSignal";
+		this.errors = errors;
+	}
+};
 /**
 * 记忆迁移工具
 *
@@ -32201,55 +34262,85 @@ var MigrationTool = class {
 			includeProceduralMemories: options?.includeProceduralMemories ?? true,
 			includeGlobalStats: options?.includeGlobalStats ?? true,
 			tenantFilter: options?.tenantFilter,
+			tenantId: options?.tenantId,
 			instanceName: options?.instanceName
 		};
 		const data = {};
-		if (opts.includePatterns) data.taskPatterns = memory.getAllTaskPatterns();
-		if (opts.includeModelProfiles) data.modelProfiles = memory.getAllModelProfiles();
-		if (opts.includeFeedback) data.decisionFeedback = memory.getAllDecisionFeedback();
-		if (opts.includeSemanticMemories) data.semanticMemories = memory.getAllSemanticMemories();
-		if (opts.includeProceduralMemories) data.proceduralMemories = memory.getAllProceduralMemories();
+		if (opts.tenantFilter !== void 0) {
+			if (!Array.isArray(opts.tenantFilter) || opts.tenantFilter.some((id) => typeof id !== "string" || id.trim().length === 0)) throw new MemoryError("tenantFilter 非法：必须是非空租户 id 数组");
+			if (opts.tenantId !== void 0 && !opts.tenantFilter.includes(opts.tenantId)) throw new MemoryError(`导出授权拒绝：租户 ${opts.tenantId} 不在 tenantFilter 内`);
+		}
+		const tenantSet = opts.tenantFilter ? new Set(opts.tenantFilter) : void 0;
+		const keep = (records) => this.filterByTenant(records, tenantSet, opts.tenantId);
+		if (opts.includePatterns) data.taskPatterns = keep(memory.getAllTaskPatterns());
+		if (opts.includeModelProfiles) data.modelProfiles = keep(memory.getAllModelProfiles());
+		if (opts.includeFeedback) data.decisionFeedback = keep(memory.getAllDecisionFeedback());
+		if (opts.includeSemanticMemories) data.semanticMemories = keep(memory.getAllSemanticMemories());
+		if (opts.includeProceduralMemories) data.proceduralMemories = keep(memory.getAllProceduralMemories());
 		if (opts.includeGlobalStats) data.globalStats = memory.getGlobalStats();
 		return this.buildPackage(data, opts);
 	}
 	/**
 	* 从磁盘文件读取迁移包（含校验和验证）
 	* @param filePath 迁移包文件路径
-	* @throws MemoryError 文件不存在 / JSON 非法 / 校验和不匹配
+	* @param options 路径围栏根 / 版本与来源闸门
+	* @throws MemoryError 文件不存在 / JSON 非法 / 校验和不匹配 / 版本来源不受支持
 	*/
-	exportFromFile(filePath) {
-		if (!fs.existsSync(filePath)) throw new MemoryError(`迁移包文件不存在: ${filePath}`);
+	exportFromFile(filePath, options) {
+		const resolved = this.resolveIoPath(filePath, options?.pathRoot);
+		if (!fs.existsSync(resolved)) throw new MemoryError(`迁移包文件不存在: ${resolved}`);
+		if (!fs.statSync(resolved).isFile()) throw new MemoryError(`迁移包路径不是文件: ${resolved}`);
 		let pkg;
 		try {
-			pkg = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+			pkg = JSON.parse(fs.readFileSync(resolved, "utf-8"));
 		} catch (err) {
-			throw new MemoryError(`迁移包解析失败: ${filePath}`, { cause: err instanceof Error ? err.message : String(err) });
+			throw new MemoryError(`迁移包解析失败: ${resolved}`, { cause: err instanceof Error ? err.message : String(err) });
 		}
-		this.verifyChecksum(pkg);
+		this.verifyPackageEnvelope(pkg, options);
 		return pkg;
 	}
 	/**
-	* 导出迁移包并写入文件
+	* 导出迁移包并写入文件（临时文件 + 原子重命名；失败清理临时区）
 	* @param memory 源记忆库
-	* @param outputPath 输出路径
-	* @param options 导出范围选项
+	* @param outputPath 输出路径（提供 pathRoot 时必须真实位于根内）
+	* @param options 导出范围选项 + 路径围栏
 	*/
 	exportToFile(memory, outputPath, options) {
 		const pkg = this.exportFromMemory(memory, options);
-		const dir = path.dirname(outputPath);
-		fs.mkdirSync(dir, { recursive: true });
-		const tmp = `${outputPath}.tmp.${process.pid}`;
-		fs.writeFileSync(tmp, JSON.stringify(pkg, null, 2), "utf-8");
-		fs.renameSync(tmp, outputPath);
+		const resolved = this.resolveIoPath(outputPath, options?.pathRoot);
+		fs.mkdirSync(path.dirname(resolved), { recursive: true });
+		const verified = options?.pathRoot ? this.resolveIoPath(resolved, options.pathRoot) : resolved;
+		const tmp = `${verified}.tmp.${process.pid}.${crypto.randomBytes(4).toString("hex")}`;
+		try {
+			fs.writeFileSync(tmp, JSON.stringify(pkg, null, 2), "utf-8");
+			fs.renameSync(tmp, verified);
+		} catch (err) {
+			try {
+				if (fs.existsSync(tmp)) fs.rmSync(tmp, { force: true });
+			} catch {}
+			throw new MemoryError(`迁移包写出失败（主文件未切换）: ${verified}`, { cause: err instanceof Error ? err.message : String(err) });
+		}
 	}
 	/**
 	* 将迁移包导入目标记忆库
+	*
+	* 写入前校验（顺序固定，全部在第一次写入之前）：
+	* 1. 结构 + SHA-256 校验和
+	* 2. 包版本（不支持版本直接拒绝，如 999）
+	* 3. 来源元数据（instanceId / pluginVersion / exportedAt）
+	* 4. 租户授权（目标租户显式、跨租户需显式允许、tenantFilter 生效）
+	*
+	* 写入阶段在 memory.transaction 内执行：任一条记录失败 → 整批回滚到
+	* 导入前快照，写入计数归零、不落盘；报告 success=false 且 rolledBack=true。
+	*
 	* @param memory 目标记忆库
 	* @param pkg 迁移包
-	* @param strategy 冲突合并策略，默认 merge
+	* @param strategyOrOptions 冲突合并策略（旧签名）或 ImportOptions
 	*/
-	importToMemory(memory, pkg, strategy = "merge") {
+	importToMemory(memory, pkg, strategyOrOptions = "merge") {
 		const startedAt = Date.now();
+		const options = typeof strategyOrOptions === "string" ? {} : strategyOrOptions;
+		const strategy = typeof strategyOrOptions === "string" ? strategyOrOptions : strategyOrOptions.strategy ?? "merge";
 		const report = {
 			success: true,
 			strategy,
@@ -32261,143 +34352,65 @@ var MigrationTool = class {
 				procedural: 0
 			},
 			skipped: 0,
+			excluded: 0,
 			conflicts: [],
 			errors: [],
-			duration: 0
+			duration: 0,
+			rolledBack: false
+		};
+		const targetTenantId = options.authorization?.targetTenantId;
+		if (pkg?.scope?.tenantId !== void 0 || targetTenantId !== void 0) report.tenant = {
+			packageTenantId: pkg?.scope?.tenantId,
+			targetTenantId,
+			crossTenant: Boolean(pkg?.scope?.tenantId && targetTenantId && pkg.scope.tenantId !== targetTenantId)
 		};
 		try {
-			this.verifyChecksum(pkg);
-			const localPatternById = new Map(memory.getAllTaskPatterns().map((p) => [p.fingerprint, p]));
-			for (const remote of pkg.data.taskPatterns ?? []) try {
-				const local = localPatternById.get(remote.fingerprint);
-				if (!local) {
-					memory.upsertPattern(remote);
-					localPatternById.set(remote.fingerprint, remote);
-					report.imported.patterns += 1;
-					continue;
-				}
-				const conflict = {
-					type: "pattern",
-					key: remote.fingerprint,
-					localVersion: local,
-					remoteVersion: remote,
-					resolution: strategy
-				};
-				report.conflicts.push(conflict);
-				const winner = this.resolvePatternConflict(local, remote, strategy);
-				if (winner === null) report.skipped += 1;
-				else {
-					memory.upsertPattern(winner);
-					localPatternById.set(winner.fingerprint, winner);
-					report.imported.patterns += 1;
-				}
-			} catch (err) {
-				report.errors.push(`pattern[${remote.fingerprint}]: ${err instanceof Error ? err.message : String(err)}`);
-			}
-			for (const remote of pkg.data.modelProfiles ?? []) try {
-				const local = memory.getModelProfile(remote.id);
-				if (!local) {
-					memory.upsertModelProfile(remote);
-					report.imported.modelProfiles += 1;
-					continue;
-				}
-				const conflict = {
-					type: "model-profile",
-					key: remote.id,
-					localVersion: local,
-					remoteVersion: remote,
-					resolution: strategy
-				};
-				report.conflicts.push(conflict);
-				const winner = this.resolveProfileConflict(local, remote, strategy);
-				if (winner === null) report.skipped += 1;
-				else {
-					memory.upsertModelProfile(winner);
-					report.imported.modelProfiles += 1;
-				}
-			} catch (err) {
-				report.errors.push(`model-profile[${remote.id}]: ${err instanceof Error ? err.message : String(err)}`);
-			}
-			for (const remote of pkg.data.semanticMemories ?? []) try {
-				const local = memory.getAllSemanticMemories().find((m) => m.id === remote.id);
-				if (!local) {
-					memory.upsertSemanticMemory(remote, { bypassConflictGate: true });
-					report.imported.semantic += 1;
-					continue;
-				}
-				const conflict = {
-					type: "semantic",
-					key: remote.id,
-					localVersion: local,
-					remoteVersion: remote,
-					resolution: strategy
-				};
-				report.conflicts.push(conflict);
-				const winner = this.resolveSemanticConflict(local, remote, strategy);
-				if (winner === null) report.skipped += 1;
-				else {
-					memory.upsertSemanticMemory(winner);
-					report.imported.semantic += 1;
-				}
-			} catch (err) {
-				report.errors.push(`semantic[${remote.id}]: ${err instanceof Error ? err.message : String(err)}`);
-			}
-			for (const remote of pkg.data.proceduralMemories ?? []) try {
-				const local = memory.getAllProceduralMemories().find((p) => p.id === remote.id);
-				if (!local) {
-					memory.upsertProceduralMemory(remote, { bypassConflictGate: true });
-					report.imported.procedural += 1;
-					continue;
-				}
-				const conflict = {
-					type: "procedural",
-					key: remote.id,
-					localVersion: local,
-					remoteVersion: remote,
-					resolution: strategy
-				};
-				report.conflicts.push(conflict);
-				const winner = this.resolveProceduralConflict(local, remote, strategy);
-				if (winner === null) report.skipped += 1;
-				else {
-					memory.upsertProceduralMemory(winner);
-					report.imported.procedural += 1;
-				}
-			} catch (err) {
-				report.errors.push(`procedural[${remote.id}]: ${err instanceof Error ? err.message : String(err)}`);
-			}
-			for (const remote of pkg.data.decisionFeedback ?? []) try {
-				if (memory.appendFeedback(remote)) report.imported.feedback += 1;
-				else report.skipped += 1;
-			} catch (err) {
-				report.errors.push(`feedback[${remote.id}]: ${err instanceof Error ? err.message : String(err)}`);
-			}
-			if (pkg.data.globalStats && (strategy === "merge" || strategy === "overwrite")) memory.mergeGlobalStats(pkg.data.globalStats);
-			report.success = report.errors.length === 0;
+			this.verifyPackageEnvelope(pkg, options);
+			const inbound = this.scopedInboundData(pkg);
+			report.excluded = inbound.excluded;
+			this.assertTenantAuthorized(pkg, options.authorization, inbound.data);
+			memory.transaction(() => {
+				this.applyImport(memory, pkg, inbound.data, strategy, report);
+				if (report.errors.length > 0) throw new ImportRollbackSignal(report.errors.slice());
+			});
+			report.success = true;
 		} catch (err) {
 			report.success = false;
-			report.errors.push(err instanceof Error ? err.message : String(err));
+			if (err instanceof ImportRollbackSignal) {
+				report.rolledBack = true;
+				report.errors = err.errors;
+				report.imported = {
+					patterns: 0,
+					modelProfiles: 0,
+					feedback: 0,
+					semantic: 0,
+					procedural: 0
+				};
+			} else report.errors.push(err instanceof Error ? err.message : String(err));
 		}
 		report.duration = Date.now() - startedAt;
 		return report;
 	}
 	/**
-	* 从文件读取迁移包并导入
+	* 从文件读取迁移包并导入（文件路径受 pathRoot 围栏、包受版本/来源/租户闸门）
 	* @param memory 目标记忆库
 	* @param filePath 迁移包文件路径
-	* @param strategy 冲突合并策略，默认 merge
+	* @param strategyOrOptions 合并策略或 ImportOptions
 	*/
-	importFromFile(memory, filePath, strategy = "merge") {
-		const pkg = this.exportFromFile(filePath);
-		return this.importToMemory(memory, pkg, strategy);
+	importFromFile(memory, filePath, strategyOrOptions = "merge") {
+		const options = typeof strategyOrOptions === "string" ? {} : strategyOrOptions;
+		const pkg = this.exportFromFile(filePath, options);
+		return this.importToMemory(memory, pkg, typeof strategyOrOptions === "string" ? strategyOrOptions : options);
 	}
 	/**
 	* 预演导入：检测冲突与统计，不产生任何写入
 	* @param memory 目标记忆库
 	* @param pkg 迁移包
+	* @param options 版本/来源闸门（dry-run 只读，不要求租户授权）
 	*/
-	dryRun(memory, pkg) {
-		this.verifyChecksum(pkg);
+	dryRun(memory, pkg, options) {
+		this.verifyPackageEnvelope(pkg, options);
+		const inbound = this.scopedInboundData(pkg).data;
 		const conflicts = [];
 		let newPatterns = 0;
 		let newProfiles = 0;
@@ -32409,7 +34422,7 @@ var MigrationTool = class {
 		const localFeedbackIds = new Set(memory.getAllDecisionFeedback().map((f) => f.id));
 		const localSemanticById = new Map(memory.getAllSemanticMemories().map((m) => [m.id, m]));
 		const localProceduralById = new Map(memory.getAllProceduralMemories().map((p) => [p.id, p]));
-		for (const remote of pkg.data.taskPatterns ?? []) {
+		for (const remote of inbound.taskPatterns ?? []) {
 			const local = localPatterns.get(remote.fingerprint);
 			if (local) conflicts.push({
 				type: "pattern",
@@ -32419,7 +34432,7 @@ var MigrationTool = class {
 			});
 			else newPatterns += 1;
 		}
-		for (const remote of pkg.data.modelProfiles ?? []) {
+		for (const remote of inbound.modelProfiles ?? []) {
 			const local = memory.getModelProfile(remote.id);
 			if (local) conflicts.push({
 				type: "model-profile",
@@ -32429,9 +34442,9 @@ var MigrationTool = class {
 			});
 			else newProfiles += 1;
 		}
-		for (const remote of pkg.data.decisionFeedback ?? []) if (localFeedbackIds.has(remote.id)) duplicates += 1;
+		for (const remote of inbound.decisionFeedback ?? []) if (localFeedbackIds.has(remote.id)) duplicates += 1;
 		else newFeedback += 1;
-		for (const remote of pkg.data.semanticMemories ?? []) {
+		for (const remote of inbound.semanticMemories ?? []) {
 			const local = localSemanticById.get(remote.id);
 			if (local) conflicts.push({
 				type: "semantic",
@@ -32441,7 +34454,7 @@ var MigrationTool = class {
 			});
 			else newSemantic += 1;
 		}
-		for (const remote of pkg.data.proceduralMemories ?? []) {
+		for (const remote of inbound.proceduralMemories ?? []) {
 			const local = localProceduralById.get(remote.id);
 			if (local) conflicts.push({
 				type: "procedural",
@@ -32461,7 +34474,7 @@ var MigrationTool = class {
 				newProcedural,
 				conflicts: conflicts.length,
 				duplicates,
-				totalIncoming: (pkg.data.taskPatterns?.length ?? 0) + (pkg.data.modelProfiles?.length ?? 0) + (pkg.data.decisionFeedback?.length ?? 0) + (pkg.data.semanticMemories?.length ?? 0) + (pkg.data.proceduralMemories?.length ?? 0)
+				totalIncoming: (inbound.taskPatterns?.length ?? 0) + (inbound.modelProfiles?.length ?? 0) + (inbound.decisionFeedback?.length ?? 0) + (inbound.semanticMemories?.length ?? 0) + (inbound.proceduralMemories?.length ?? 0)
 			},
 			diff: this.diff(memory, pkg)
 		};
@@ -32475,6 +34488,7 @@ var MigrationTool = class {
 	* （键序无关），键同内容异即 changed。
 	*/
 	diff(memory, pkg) {
+		const inbound = this.scopedInboundData(pkg).data;
 		const samples = {
 			added: [],
 			removed: [],
@@ -32508,11 +34522,11 @@ var MigrationTool = class {
 			}
 			return summary;
 		};
-		const patterns = diffSection("pattern", memory.getAllTaskPatterns(), pkg.data.taskPatterns ?? [], (p) => p.fingerprint);
-		const modelProfiles = diffSection("model-profile", memory.getAllModelProfiles(), pkg.data.modelProfiles ?? [], (p) => p.id);
-		const feedback = diffSection("feedback", memory.getAllDecisionFeedback(), pkg.data.decisionFeedback ?? [], (f) => f.id);
-		const semantic = diffSection("semantic", memory.getAllSemanticMemories(), pkg.data.semanticMemories ?? [], (m) => m.id);
-		const procedural = diffSection("procedural", memory.getAllProceduralMemories(), pkg.data.proceduralMemories ?? [], (p) => p.id);
+		const patterns = diffSection("pattern", memory.getAllTaskPatterns(), inbound.taskPatterns ?? [], (p) => p.fingerprint);
+		const modelProfiles = diffSection("model-profile", memory.getAllModelProfiles(), inbound.modelProfiles ?? [], (p) => p.id);
+		const feedback = diffSection("feedback", memory.getAllDecisionFeedback(), inbound.decisionFeedback ?? [], (f) => f.id);
+		const semantic = diffSection("semantic", memory.getAllSemanticMemories(), inbound.semanticMemories ?? [], (m) => m.id);
+		const procedural = diffSection("procedural", memory.getAllProceduralMemories(), inbound.proceduralMemories ?? [], (p) => p.id);
 		const sum = (sections) => ({
 			added: sections.reduce((s, x) => s + x.added, 0),
 			removed: sections.reduce((s, x) => s + x.removed, 0),
@@ -32583,8 +34597,274 @@ var MigrationTool = class {
 	* @param options 迁移选项（范围 + 策略）
 	*/
 	migrateBetweenTenants(sourceMemory, targetMemory, options) {
-		const pkg = this.exportFromMemory(sourceMemory, options);
-		return this.importToMemory(targetMemory, pkg, options?.strategy ?? "merge");
+		const sourceTenantId = options?.sourceTenantId ?? options?.tenantId;
+		const explicitTarget = options?.targetTenantId ?? options?.authorization?.targetTenantId;
+		const authorization = options?.authorization ?? (sourceTenantId !== void 0 && explicitTarget !== void 0 ? {
+			targetTenantId: explicitTarget,
+			allowedTenantIds: [.../* @__PURE__ */ new Set([sourceTenantId, explicitTarget])],
+			allowCrossTenant: sourceTenantId !== explicitTarget
+		} : void 0);
+		const pkg = this.exportFromMemory(sourceMemory, {
+			...options,
+			tenantId: sourceTenantId
+		});
+		return this.importToMemory(targetMemory, pkg, {
+			strategy: options?.strategy ?? "merge",
+			...authorization ? { authorization } : {}
+		});
+	}
+	/**
+	* 文件路径围栏：提供 root 时，候选路径（相对按 root 解析）必须真实位于
+	* root 内（不存在的叶子由其最近真实祖先裁定，符号链接/联接逃逸一律拒绝）。
+	*/
+	resolveIoPath(candidate, root) {
+		if (!root) return path.resolve(candidate);
+		const absolute = path.isAbsolute(candidate) ? path.resolve(candidate) : path.resolve(root, candidate);
+		const relative = path.relative(path.resolve(root), absolute);
+		if (relative.length === 0 || relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) throw new MemoryError(`路径越出允许的迁移根目录: ${candidate}`);
+		return resolveContainedPath(root, relative);
+	}
+	/** 记录租户标记（可选字段；未标记视为导出实例租户继承） */
+	recordTenantOf(record) {
+		if (record === null || typeof record !== "object") return void 0;
+		const value = record.tenantId;
+		return typeof value === "string" ? value : void 0;
+	}
+	/** 按租户过滤记录（无过滤返回原数组；未标记记录仅在实例租户获授权时保留） */
+	filterByTenant(records, tenantSet, instanceTenant) {
+		if (!tenantSet) return records;
+		return records.filter((record) => {
+			const tagged = this.recordTenantOf(record);
+			if (tagged !== void 0) return tenantSet.has(tagged);
+			return instanceTenant !== void 0 && tenantSet.has(instanceTenant);
+		});
+	}
+	/** 包内全部记录级租户标记（用于授权校验） */
+	collectRecordTenants(pkg) {
+		const out = /* @__PURE__ */ new Set();
+		const categories = [
+			...pkg.data.taskPatterns ?? [],
+			...pkg.data.modelProfiles ?? [],
+			...pkg.data.decisionFeedback ?? [],
+			...pkg.data.semanticMemories ?? [],
+			...pkg.data.proceduralMemories ?? []
+		];
+		for (const record of categories) {
+			const tagged = this.recordTenantOf(record);
+			if (tagged !== void 0) out.add(tagged);
+		}
+		return out;
+	}
+	/**
+	* 导入前的包闸门：结构/校验和 → 版本 → 来源 → 作用域 → 记录形状。
+	* 任何一项失败都在第一次写入之前抛出（目标库零改动）。
+	*/
+	verifyPackageEnvelope(pkg, options) {
+		this.verifyChecksum(pkg);
+		const supported = options?.supportedVersions ?? [...SUPPORTED_PACKAGE_VERSIONS];
+		if (!Number.isInteger(pkg.version) || !supported.includes(pkg.version)) throw new MemoryError(`不支持的迁移包版本: ${String(pkg.version)}（支持: ${supported.join(", ")}）`);
+		const source = pkg.source;
+		if (!source || typeof source !== "object" || typeof source.instanceId !== "string" || source.instanceId.trim().length === 0 || typeof source.pluginVersion !== "string" || source.pluginVersion.trim().length === 0) throw new MemoryError("迁移包来源元数据缺失或非法（instanceId / pluginVersion 必填）");
+		if (options?.allowedSourceInstances && !options.allowedSourceInstances.includes(source.instanceId)) throw new MemoryError(`迁移包来源实例未获授权: ${source.instanceId}`);
+		if (!Number.isFinite(pkg.exportedAt) || pkg.exportedAt <= 0) throw new MemoryError("迁移包导出时间非法");
+		const scope = pkg.scope;
+		if (!scope || typeof scope !== "object") throw new MemoryError("迁移包作用域缺失");
+		if (scope.tenantId !== void 0 && (typeof scope.tenantId !== "string" || scope.tenantId.trim().length === 0)) throw new MemoryError("迁移包租户声明非法");
+		if (scope.tenantFilter !== void 0) {
+			if (!Array.isArray(scope.tenantFilter) || scope.tenantFilter.some((id) => typeof id !== "string" || id.trim().length === 0)) throw new MemoryError("迁移包 tenantFilter 非法");
+		}
+		const taggedTenants = this.collectRecordTenants(pkg);
+		for (const tenant of taggedTenants) if (scope.tenantId !== void 0 && tenant !== scope.tenantId) throw new MemoryError(`记录租户标记与包声明不一致: ${tenant} ≠ ${scope.tenantId}`);
+		if (pkg.data.tenants !== void 0) {
+			if (!Array.isArray(pkg.data.tenants)) throw new MemoryError("迁移包 tenants 结构非法");
+			for (const tenant of pkg.data.tenants) if (!tenant || typeof tenant.id !== "string" || tenant.id.trim().length === 0) throw new MemoryError("迁移包 tenants 条目缺少 id");
+		}
+		if (pkg.data.globalStats !== void 0) {
+			const stats = pkg.data.globalStats;
+			if (!stats || typeof stats !== "object") throw new MemoryError("迁移包 globalStats 结构非法");
+			for (const field of [
+				"totalExecutions",
+				"totalSuccesses",
+				"totalFailures",
+				"totalTokensUsed",
+				"totalCostEstimate",
+				"averageQualityScore",
+				"averageExecutionTime"
+			]) {
+				const value = stats[field];
+				if (value !== void 0 && (!Number.isFinite(value) || value < 0)) throw new MemoryError(`迁移包 globalStats.${field} 非法: ${String(value)}`);
+			}
+		}
+	}
+	/**
+	* 租户授权闸门：目标租户显式；跨租户需 allowCrossTenant 且源/目标都在
+	* 授权集合内。未提供授权时只接受无租户标记的旧式包（同实例直连迁移）。
+	*/
+	assertTenantAuthorized(pkg, authorization, retainedData = pkg.data) {
+		const packageTenant = pkg.scope.tenantId;
+		const taggedTenants = [...this.collectRecordTenants({
+			...pkg,
+			data: retainedData
+		})];
+		if (!authorization) {
+			if (packageTenant !== void 0) throw new MemoryError(`迁移包声明租户 ${packageTenant}：导入必须显式提供 targetTenantId 授权`);
+			if (taggedTenants.length > 0) throw new MemoryError(`迁移包含租户标记记录（${taggedTenants.join(", ")}）：导入必须显式授权`);
+			return;
+		}
+		if (typeof authorization.targetTenantId !== "string" || authorization.targetTenantId.trim().length === 0) throw new MemoryError("迁移授权缺少目标租户");
+		if (!Array.isArray(authorization.allowedTenantIds) || authorization.allowedTenantIds.some((id) => typeof id !== "string" || id.trim().length === 0)) throw new MemoryError("迁移授权集合非法");
+		if (!authorization.allowedTenantIds.includes(authorization.targetTenantId)) throw new MemoryError(`目标租户不在授权集合内: ${authorization.targetTenantId}`);
+		const crossTenant = (sourceTenant) => {
+			if (sourceTenant === authorization.targetTenantId) return true;
+			if (!authorization.allowCrossTenant) throw new MemoryError(`跨租户迁移未授权: ${sourceTenant} → ${authorization.targetTenantId}`);
+			if (!authorization.allowedTenantIds.includes(sourceTenant)) throw new MemoryError(`源租户不在授权集合内: ${sourceTenant}`);
+			return true;
+		};
+		if (packageTenant !== void 0) crossTenant(packageTenant);
+		for (const tenant of taggedTenants) crossTenant(tenant);
+	}
+	/** 按包 tenantFilter 裁剪入站数据（不修改原包；统计被排除条数） */
+	scopedInboundData(pkg) {
+		const filter = pkg.scope.tenantFilter ? new Set(pkg.scope.tenantFilter) : void 0;
+		if (!filter) return {
+			data: pkg.data,
+			excluded: 0
+		};
+		const packageTenant = pkg.scope.tenantId;
+		let excluded = 0;
+		const keep = (records) => {
+			if (records === void 0) return void 0;
+			const kept = this.filterByTenant(records, filter, packageTenant);
+			excluded += records.length - kept.length;
+			return kept;
+		};
+		const data = {
+			...pkg.data.taskPatterns !== void 0 ? { taskPatterns: keep(pkg.data.taskPatterns) } : {},
+			...pkg.data.modelProfiles !== void 0 ? { modelProfiles: keep(pkg.data.modelProfiles) } : {},
+			...pkg.data.decisionFeedback !== void 0 ? { decisionFeedback: keep(pkg.data.decisionFeedback) } : {},
+			...pkg.data.semanticMemories !== void 0 ? { semanticMemories: keep(pkg.data.semanticMemories) } : {},
+			...pkg.data.proceduralMemories !== void 0 ? { proceduralMemories: keep(pkg.data.proceduralMemories) } : {},
+			...pkg.data.globalStats !== void 0 ? { globalStats: pkg.data.globalStats } : {},
+			...pkg.data.tenants !== void 0 ? { tenants: pkg.data.tenants.filter((tenant) => filter.has(tenant.id)) } : {}
+		};
+		if (pkg.data.tenants !== void 0) excluded += pkg.data.tenants.length - (data.tenants?.length ?? 0);
+		return {
+			data,
+			excluded
+		};
+	}
+	/**
+	* 写入阶段（必须在外层 memory.transaction 内调用）：
+	* 逐条错误收入 report.errors 而不立即中断，以便聚合报告；
+	* 调用方在返回后检查 errors 并抛出 ImportRollbackSignal 触发整批回滚。
+	*/
+	applyImport(memory, pkg, data, strategy, report) {
+		const localPatternById = new Map(memory.getAllTaskPatterns().map((p) => [p.fingerprint, p]));
+		for (const remote of data.taskPatterns ?? []) try {
+			const local = localPatternById.get(remote.fingerprint);
+			if (!local) {
+				memory.upsertPattern(remote);
+				localPatternById.set(remote.fingerprint, remote);
+				report.imported.patterns += 1;
+				continue;
+			}
+			report.conflicts.push({
+				type: "pattern",
+				key: remote.fingerprint,
+				localVersion: local,
+				remoteVersion: remote,
+				resolution: strategy
+			});
+			const winner = this.resolvePatternConflict(local, remote, strategy);
+			if (winner === null) report.skipped += 1;
+			else {
+				memory.upsertPattern(winner);
+				localPatternById.set(winner.fingerprint, winner);
+				report.imported.patterns += 1;
+			}
+		} catch (err) {
+			report.errors.push(`pattern[${remote?.fingerprint}]: ${err instanceof Error ? err.message : String(err)}`);
+		}
+		for (const remote of data.modelProfiles ?? []) try {
+			const local = memory.getModelProfile(remote.id);
+			if (!local) {
+				memory.upsertModelProfile(remote);
+				report.imported.modelProfiles += 1;
+				continue;
+			}
+			report.conflicts.push({
+				type: "model-profile",
+				key: remote.id,
+				localVersion: local,
+				remoteVersion: remote,
+				resolution: strategy
+			});
+			const winner = this.resolveProfileConflict(local, remote, strategy);
+			if (winner === null) report.skipped += 1;
+			else {
+				memory.upsertModelProfile(winner);
+				report.imported.modelProfiles += 1;
+			}
+		} catch (err) {
+			report.errors.push(`model-profile[${remote?.id}]: ${err instanceof Error ? err.message : String(err)}`);
+		}
+		for (const remote of data.semanticMemories ?? []) try {
+			const local = memory.getAllSemanticMemories().find((m) => m.id === remote.id);
+			if (!local) {
+				memory.upsertSemanticMemory(remote, { bypassConflictGate: true });
+				report.imported.semantic += 1;
+				continue;
+			}
+			report.conflicts.push({
+				type: "semantic",
+				key: remote.id,
+				localVersion: local,
+				remoteVersion: remote,
+				resolution: strategy
+			});
+			const winner = this.resolveSemanticConflict(local, remote, strategy);
+			if (winner === null) report.skipped += 1;
+			else {
+				memory.upsertSemanticMemory(winner);
+				report.imported.semantic += 1;
+			}
+		} catch (err) {
+			report.errors.push(`semantic[${remote?.id}]: ${err instanceof Error ? err.message : String(err)}`);
+		}
+		for (const remote of data.proceduralMemories ?? []) try {
+			const local = memory.getAllProceduralMemories().find((p) => p.id === remote.id);
+			if (!local) {
+				memory.upsertProceduralMemory(remote, { bypassConflictGate: true });
+				report.imported.procedural += 1;
+				continue;
+			}
+			report.conflicts.push({
+				type: "procedural",
+				key: remote.id,
+				localVersion: local,
+				remoteVersion: remote,
+				resolution: strategy
+			});
+			const winner = this.resolveProceduralConflict(local, remote, strategy);
+			if (winner === null) report.skipped += 1;
+			else {
+				memory.upsertProceduralMemory(winner);
+				report.imported.procedural += 1;
+			}
+		} catch (err) {
+			report.errors.push(`procedural[${remote?.id}]: ${err instanceof Error ? err.message : String(err)}`);
+		}
+		for (const remote of data.decisionFeedback ?? []) try {
+			if (memory.appendFeedback(remote)) report.imported.feedback += 1;
+			else report.skipped += 1;
+		} catch (err) {
+			report.errors.push(`feedback[${remote?.id}]: ${err instanceof Error ? err.message : String(err)}`);
+		}
+		if (data.globalStats && (strategy === "merge" || strategy === "overwrite")) try {
+			memory.mergeGlobalStats(data.globalStats);
+		} catch (err) {
+			report.errors.push(`globalStats: ${err instanceof Error ? err.message : String(err)}`);
+		}
 	}
 	/** 构建带校验和的迁移包 */
 	buildPackage(data, opts) {
@@ -32603,7 +34883,8 @@ var MigrationTool = class {
 				includeSemanticMemories: opts.includeSemanticMemories ?? true,
 				includeProceduralMemories: opts.includeProceduralMemories ?? true,
 				includeGlobalStats: opts.includeGlobalStats ?? true,
-				tenantFilter: opts.tenantFilter
+				tenantFilter: opts.tenantFilter,
+				tenantId: opts.tenantId
 			},
 			checksum: this.computeChecksum(data),
 			data
@@ -32752,6 +35033,505 @@ var MigrationTool = class {
 	}
 };
 //#endregion
+//#region src/security/ingress-auth.ts
+const HTTP_STATUS_BY_CODE = {
+	MISSING_CREDENTIAL: 401,
+	MALFORMED_CREDENTIAL: 401,
+	INVALID_SIGNATURE: 401,
+	CREDENTIAL_EXPIRED: 401,
+	CREDENTIAL_NOT_YET_VALID: 401,
+	CREDENTIAL_UNAVAILABLE: 503,
+	MTLS_UNTRUSTED: 403,
+	LOOPBACK_REQUIRED: 403,
+	ORIGIN_DENIED: 403,
+	TENANT_REQUIRED: 400,
+	TENANT_FORBIDDEN: 403,
+	CAPABILITY_MISSING: 403,
+	REPLAY_DETECTED: 409,
+	TIMESTAMP_STALE: 401,
+	BODY_TOO_LARGE: 413,
+	REQUEST_TIMEOUT: 408,
+	CONCURRENCY_LIMIT: 429,
+	METHOD_NOT_ALLOWED: 405,
+	CONTENT_TYPE_UNSUPPORTED: 415
+};
+var IngressDeniedError = class extends Error {
+	code;
+	httpStatus;
+	constructor(code, message) {
+		super(message);
+		this.name = "IngressDeniedError";
+		this.code = code;
+		this.httpStatus = HTTP_STATUS_BY_CODE[code];
+	}
+};
+function isIngressDeniedError(error) {
+	return error instanceof IngressDeniedError || typeof error === "object" && error !== null && error.name === "IngressDeniedError";
+}
+/** 结构化的拒绝描述：只含稳定码与固定文案，绝不回显凭据/载荷。 */
+function describeIngressDenial(error) {
+	if (isIngressDeniedError(error)) return {
+		code: error.code,
+		httpStatus: error.httpStatus,
+		message: error.message
+	};
+	return {
+		code: "INGRESS_INTERNAL_ERROR",
+		httpStatus: 500,
+		message: "入口认证内部错误"
+	};
+}
+const MIN_SECRET_BYTES = 32;
+const TOKEN_PREFIX = "dsh1";
+const DEFAULT_TOKEN_TTL_MS = 3e5;
+const INGRESS_MAX_TOKEN_TTL_MS = 3e5;
+const DEFAULT_CLOCK_SKEW_MS = 5e3;
+function normalizePositiveInteger(value, fallback, field) {
+	const candidate = value ?? fallback;
+	if (!Number.isSafeInteger(candidate) || candidate <= 0) throw new IngressDeniedError("CREDENTIAL_UNAVAILABLE", `入口配置 ${field} 必须是正整数`);
+	return candidate;
+}
+function secretBuffer(secret) {
+	const buffer = typeof secret === "string" ? Buffer.from(secret, "utf-8") : secret;
+	if (!Buffer.isBuffer(buffer) || buffer.length < MIN_SECRET_BYTES) throw new IngressDeniedError("CREDENTIAL_UNAVAILABLE", "入口签名密钥未配置或长度不足");
+	return Buffer.from(buffer);
+}
+function constantTimeEqual(left, right) {
+	const leftBuffer = typeof left === "string" ? Buffer.from(left, "utf-8") : left;
+	const rightBuffer = typeof right === "string" ? Buffer.from(right, "utf-8") : right;
+	if (leftBuffer.length !== rightBuffer.length) return false;
+	return crypto.timingSafeEqual(leftBuffer, rightBuffer);
+}
+function base64url(buffer) {
+	return buffer.toString("base64url");
+}
+function signatureFor(secret, signedPart) {
+	return crypto.createHmac("sha256", secret).update(signedPart).digest();
+}
+function assertStringArray(value, field) {
+	if (value === void 0) return [];
+	if (!Array.isArray(value) || value.some((item) => typeof item !== "string" || item.length === 0 || item.length > 512)) throw new IngressDeniedError("MALFORMED_CREDENTIAL", `凭据字段 ${field} 非法`);
+	return [...new Set(value)];
+}
+function normalizeClaims(raw) {
+	if (!raw || typeof raw !== "object") throw new IngressDeniedError("MALFORMED_CREDENTIAL", "凭据载荷非法");
+	const record = raw;
+	if (typeof record.sub !== "string" || record.sub.length === 0 || record.sub.length > 256) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "凭据主体非法");
+	if (typeof record.kind !== "string" || ![
+		"host",
+		"user",
+		"peer",
+		"service"
+	].includes(record.kind)) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "凭据主体类型非法");
+	const issuedAt = typeof record.iat === "number" && Number.isSafeInteger(record.iat) ? record.iat : NaN;
+	const expiresAt = typeof record.exp === "number" && Number.isSafeInteger(record.exp) ? record.exp : NaN;
+	if (!Number.isFinite(issuedAt) || !Number.isFinite(expiresAt) || expiresAt <= issuedAt) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "凭据有效期非法");
+	const topics = record.topics === void 0 ? void 0 : assertStringArray(record.topics, "topics");
+	const nonce = typeof record.jti === "string" && record.jti.length > 0 && record.jti.length <= 128 ? record.jti : void 0;
+	return {
+		principal: {
+			principalId: record.sub,
+			kind: record.kind,
+			tenantIds: assertStringArray(record.tenants, "tenants"),
+			capabilities: assertStringArray(record.caps, "caps"),
+			topics,
+			issuedAt,
+			expiresAt
+		},
+		nonce
+	};
+}
+function mintIngressToken(secret, input, options = {}) {
+	const key = secretBuffer(secret);
+	const now = options.now ? options.now() : Date.now();
+	const issuedAt = input.issuedAt ?? now;
+	const ttlMs = input.ttlMs ?? DEFAULT_TOKEN_TTL_MS;
+	if (!Number.isSafeInteger(ttlMs) || ttlMs <= 0 || !Number.isSafeInteger(issuedAt)) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "凭据 TTL 非法");
+	const maxTtlMs = options.maxTtlMs ?? 864e5;
+	if (!Number.isSafeInteger(maxTtlMs) || maxTtlMs <= 0 || ttlMs > maxTtlMs) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "凭据 TTL 超出上限");
+	if (typeof input.principalId !== "string" || input.principalId.length === 0 || input.principalId.length > 256) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "凭据主体非法");
+	if (![
+		"host",
+		"user",
+		"peer",
+		"service"
+	].includes(input.kind)) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "凭据主体类型非法");
+	const payload = {
+		sub: input.principalId,
+		kind: input.kind,
+		tenants: assertStringArray(input.tenantIds ?? [], "tenantIds"),
+		caps: assertStringArray(input.capabilities ?? [], "capabilities"),
+		...input.topics ? { topics: assertStringArray(input.topics, "topics") } : {},
+		iat: issuedAt,
+		exp: issuedAt + ttlMs,
+		...input.nonce ? { jti: input.nonce } : {}
+	};
+	const body = base64url(Buffer.from(JSON.stringify(payload), "utf-8"));
+	const signedPart = `${TOKEN_PREFIX}.${body}`;
+	return `${signedPart}.${base64url(signatureFor(key, signedPart))}`;
+}
+function verifyIngressToken(token, secret, options = {}) {
+	const key = secretBuffer(secret);
+	if (typeof token !== "string" || token.length === 0 || token.length > 8192) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "凭据格式非法");
+	const parts = token.split(".");
+	if (parts.length !== 3 || parts[0] !== TOKEN_PREFIX) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "凭据格式非法");
+	let payloadBuffer;
+	let presentedSignature;
+	try {
+		payloadBuffer = Buffer.from(parts[1], "base64url");
+		presentedSignature = Buffer.from(parts[2], "base64url");
+	} catch {
+		throw new IngressDeniedError("MALFORMED_CREDENTIAL", "凭据编码非法");
+	}
+	if (presentedSignature.length !== 32) throw new IngressDeniedError("INVALID_SIGNATURE", "凭据签名无效");
+	const expected = signatureFor(key, `${TOKEN_PREFIX}.${parts[1]}`);
+	if (!crypto.timingSafeEqual(expected, presentedSignature)) throw new IngressDeniedError("INVALID_SIGNATURE", "凭据签名无效");
+	let parsed;
+	try {
+		parsed = JSON.parse(payloadBuffer.toString("utf-8"));
+	} catch {
+		throw new IngressDeniedError("MALFORMED_CREDENTIAL", "凭据载荷非法");
+	}
+	const { principal, nonce } = normalizeClaims(parsed);
+	if (options.expectedNonce !== void 0 && (typeof options.expectedNonce !== "string" || nonce === void 0 || nonce !== options.expectedNonce)) throw new IngressDeniedError("INVALID_SIGNATURE", "凭据与请求 nonce 不匹配");
+	const now = options.now ? options.now() : Date.now();
+	const skew = options.clockSkewMs ?? DEFAULT_CLOCK_SKEW_MS;
+	if (!Number.isFinite(now) || !Number.isSafeInteger(skew) || skew < 0) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "凭据校验时钟非法");
+	if (principal.expiresAt <= now - skew) throw new IngressDeniedError("CREDENTIAL_EXPIRED", "凭据已过期");
+	if (principal.issuedAt > now + skew) throw new IngressDeniedError("CREDENTIAL_NOT_YET_VALID", "凭据尚未生效");
+	if (options.maxTtlMs !== void 0 && (!Number.isSafeInteger(options.maxTtlMs) || options.maxTtlMs <= 0 || principal.expiresAt - principal.issuedAt > options.maxTtlMs)) throw new IngressDeniedError("CREDENTIAL_EXPIRED", "凭据有效期超出上限");
+	return principal;
+}
+const CREDENTIAL_QUERY_KEYS = /* @__PURE__ */ new Set([
+	"token",
+	"access_token",
+	"accesstoken",
+	"apikey",
+	"api_key",
+	"key",
+	"secret",
+	"sig",
+	"signature",
+	"auth",
+	"authorization",
+	"credential",
+	"password"
+]);
+function assertCredentialFreeUrl(url) {
+	for (const key of url.searchParams.keys()) if (CREDENTIAL_QUERY_KEYS.has(key.toLowerCase())) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "凭据不得经查询参数传递");
+}
+function assertIngressSecret(secret) {
+	return secretBuffer(secret);
+}
+function positiveIntegerOption(value, fallback, field) {
+	return normalizePositiveInteger(value, fallback, field);
+}
+function isLoopbackAddress(address) {
+	if (!address) return false;
+	const normalized = address.toLowerCase();
+	return normalized === "127.0.0.1" || normalized === "::1" || normalized === "::ffff:127.0.0.1";
+}
+function assertLoopbackRequest(req) {
+	if (!isLoopbackAddress(req.socket.remoteAddress)) throw new IngressDeniedError("LOOPBACK_REQUIRED", "健康检查仅允许环回访问");
+}
+function authenticateAuthorizationHeader(header, options) {
+	if (header === void 0) throw new IngressDeniedError("MISSING_CREDENTIAL", "缺少认证凭据");
+	if (Array.isArray(header)) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "认证头重复");
+	const match = /^Bearer[ \t]+([A-Za-z0-9._~+/=-]+)$/.exec(header.trim());
+	if (!match) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "认证头格式非法");
+	return verifyIngressToken(match[1], options.secret, options);
+}
+function peerFingerprint(req) {
+	const socket = req.socket;
+	if (!socket || socket.authorized !== true || typeof socket.getPeerCertificate !== "function") return void 0;
+	const certificate = socket.getPeerCertificate();
+	const fingerprint = certificate && typeof certificate.fingerprint256 === "string" ? certificate.fingerprint256 : "";
+	return fingerprint ? fingerprint.replace(/:/g, "").toUpperCase() : void 0;
+}
+function authenticateMutualTls(req, principals, options = {}) {
+	const fingerprint = peerFingerprint(req);
+	if (!fingerprint) throw new IngressDeniedError("MISSING_CREDENTIAL", "未提供受信客户端证书");
+	const entry = Object.entries(principals).find(([key]) => key.replace(/:/g, "").toUpperCase() === fingerprint)?.[1];
+	if (!entry) throw new IngressDeniedError("MTLS_UNTRUSTED", "客户端证书不受信");
+	const now = options.now ? options.now() : Date.now();
+	return {
+		principalId: entry.principalId,
+		kind: entry.kind ?? "peer",
+		tenantIds: [...entry.tenantIds],
+		capabilities: [...entry.capabilities],
+		issuedAt: now,
+		expiresAt: now + 6e4
+	};
+}
+function credentialFromCookie(header, cookieName) {
+	if (!cookieName || !/^[A-Za-z0-9_-]{1,64}$/.test(cookieName)) throw new IngressDeniedError("CREDENTIAL_UNAVAILABLE", "会话 Cookie 名称未配置或非法");
+	if (!header) return void 0;
+	const cookies = header.split(";");
+	if (cookies.length > 64) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "会话 Cookie 过多");
+	let found;
+	for (const item of cookies) {
+		const separator = item.indexOf("=");
+		if (separator < 0) continue;
+		if (item.slice(0, separator).trim() !== cookieName) continue;
+		if (found !== void 0) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "会话 Cookie 重复");
+		found = item.slice(separator + 1).trim();
+	}
+	return found;
+}
+function authenticateHttpRequest(req, options) {
+	let url;
+	try {
+		url = new URL(req.url ?? "/", "http://ingress.local");
+	} catch {
+		throw new IngressDeniedError("MALFORMED_CREDENTIAL", "请求地址非法");
+	}
+	assertCredentialFreeUrl(url);
+	const header = req.headers.authorization;
+	if (header !== void 0) return authenticateAuthorizationHeader(header, options);
+	if (options.cookieName) {
+		const cookie = credentialFromCookie(req.headers.cookie, options.cookieName);
+		if (cookie !== void 0) return verifyIngressToken(cookie, options.secret, options);
+	}
+	if (options.mtlsPrincipals) return authenticateMutualTls(req, options.mtlsPrincipals, options);
+	throw new IngressDeniedError("MISSING_CREDENTIAL", "缺少认证凭据");
+}
+function capabilityMatches(granted, required) {
+	if (granted === required || granted === "*") return true;
+	return granted.endsWith(":*") && required.startsWith(granted.slice(0, -1));
+}
+function hasCapability(principal, capability) {
+	return principal.capabilities.some((granted) => capabilityMatches(granted, capability));
+}
+function assertCapability(principal, capability) {
+	if (typeof capability !== "string" || capability.length === 0) throw new IngressDeniedError("CAPABILITY_MISSING", "所需能力非法");
+	if (!hasCapability(principal, capability)) throw new IngressDeniedError("CAPABILITY_MISSING", `缺少能力：${capability}`);
+}
+function isTenantAllowed(principal, tenantId) {
+	return principal.tenantIds.includes("*") || principal.tenantIds.includes(tenantId);
+}
+function assertTenantAccess(principal, tenantId, capability) {
+	if (typeof tenantId !== "string" || tenantId.length === 0 || tenantId.length > 256) throw new IngressDeniedError("TENANT_REQUIRED", "缺少或非法租户标识");
+	if (!isTenantAllowed(principal, tenantId)) throw new IngressDeniedError("TENANT_FORBIDDEN", "租户不在授权范围");
+	if (capability !== void 0) assertCapability(principal, capability);
+}
+function authorizeTopics(principal, requested) {
+	if (requested === void 0 || requested.length === 0) return [];
+	const allowed = /* @__PURE__ */ new Set();
+	for (const topic of requested) {
+		if (typeof topic !== "string" || topic.length === 0 || topic.length > 256) throw new IngressDeniedError("CAPABILITY_MISSING", "话题标识非法");
+		if (hasCapability(principal, "progress:read") || hasCapability(principal, `progress:topic:${topic}`) || principal.topics?.includes("*") || principal.topics?.includes(topic)) {
+			allowed.add(topic);
+			continue;
+		}
+		throw new IngressDeniedError("CAPABILITY_MISSING", "无权订阅该话题");
+	}
+	return [...allowed];
+}
+function authorizeProgressChannel(principal, request) {
+	const globalRead = hasCapability(principal, "progress:read");
+	const topicRead = request.topics !== void 0 && request.topics.length > 0 && request.topics.every((topic) => hasCapability(principal, `progress:topic:${topic}`) || principal.topics?.includes("*") || principal.topics?.includes(topic));
+	if (!globalRead && !topicRead) throw new IngressDeniedError("CAPABILITY_MISSING", "缺少进度读取能力");
+	if (request.wantsSnapshot) assertCapability(principal, "progress:snapshot");
+	if (request.offset !== void 0 && request.offset !== null) assertCapability(principal, "progress:replay");
+	return { topics: authorizeTopics(principal, request.topics) };
+}
+function filterTenantData(principal, value) {
+	if (Array.isArray(value)) return value.map((entry) => filterTenantData(principal, entry)).filter((entry) => entry !== void 0);
+	if (value === null || typeof value !== "object") return value;
+	const record = value;
+	const hasTenantId = Object.hasOwn(record, "tenantId");
+	const hasTenantAlias = Object.hasOwn(record, "tenant_id");
+	if (hasTenantId || hasTenantAlias) {
+		const tenants = [...hasTenantId ? [record.tenantId] : [], ...hasTenantAlias ? [record.tenant_id] : []];
+		if (tenants.length === 0 || tenants.some((entry) => typeof entry !== "string" || !isTenantAllowed(principal, entry))) return void 0;
+		if (tenants.some((entry) => entry !== tenants[0])) return void 0;
+	}
+	const entries = [];
+	for (const [key, entry] of Object.entries(record)) {
+		const projected = filterTenantData(principal, entry);
+		if (projected !== void 0) entries.push([key, projected]);
+	}
+	return Object.fromEntries(entries);
+}
+function normalizeOrigin(value) {
+	try {
+		const parsed = new URL(value);
+		if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return void 0;
+		if (parsed.username || parsed.password) return void 0;
+		return parsed.origin.toLowerCase();
+	} catch {
+		return;
+	}
+}
+function normalizeHost(value) {
+	if (typeof value !== "string" || value.length === 0) return void 0;
+	const trimmed = value.trim().toLowerCase();
+	if (trimmed.includes("/") || trimmed.includes("\\")) return void 0;
+	return trimmed;
+}
+const LOOPBACK_HOSTS = /* @__PURE__ */ new Set([
+	"localhost",
+	"127.0.0.1",
+	"[::1]",
+	"::1"
+]);
+function assertOriginAllowed(origin, hostHeader, policy = {}) {
+	if (origin === void 0 || origin === "") {
+		if (policy.allowMissing) return "missing";
+		throw new IngressDeniedError("ORIGIN_DENIED", "缺少 Origin");
+	}
+	if (origin === "null") throw new IngressDeniedError("ORIGIN_DENIED", "Origin 非法");
+	const normalized = normalizeOrigin(origin);
+	if (!normalized) throw new IngressDeniedError("ORIGIN_DENIED", "Origin 非法");
+	const normalizedHost = normalizeHost(hostHeader);
+	if (policy.allowSameOrigin !== false && normalizedHost !== void 0) {
+		const parsed = new URL(normalized);
+		if (parsed.host.toLowerCase() === normalizedHost) return normalized;
+		const hostWithoutDefaultPort = normalizedHost.replace(/:(80|443)$/, "");
+		if (parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "") + (parsed.port ? `:${parsed.port}` : "") === hostWithoutDefaultPort) return normalized;
+	}
+	if ((policy.allowedOrigins?.map((entry) => normalizeOrigin(entry)))?.includes(normalized)) return normalized;
+	if (policy.allowLoopbackOrigins) {
+		const parsed = new URL(normalized);
+		if (LOOPBACK_HOSTS.has(parsed.hostname.toLowerCase())) return normalized;
+	}
+	throw new IngressDeniedError("ORIGIN_DENIED", "Origin 不在允许范围");
+}
+var NonceReplayGuard = class {
+	entries = /* @__PURE__ */ new Map();
+	ttlMs;
+	maxEntries;
+	now;
+	constructor(options = {}) {
+		this.ttlMs = normalizePositiveInteger(options.ttlMs, 3e5, "nonce ttl");
+		this.maxEntries = normalizePositiveInteger(options.maxEntries, 1e4, "nonce capacity");
+		this.now = options.now ?? (() => Date.now());
+	}
+	consume(nonce, expiresAt) {
+		const now = this.now();
+		this.prune(now);
+		if (typeof nonce !== "string" || !/^[A-Za-z0-9._~-]{8,128}$/.test(nonce)) return false;
+		if (this.entries.has(nonce)) return false;
+		if (this.entries.size >= this.maxEntries) return false;
+		const ttlExpiry = now + this.ttlMs;
+		this.entries.set(nonce, Math.max(ttlExpiry, Number.isFinite(expiresAt) ? expiresAt : ttlExpiry));
+		return true;
+	}
+	prune(now) {
+		for (const [nonce, expiry] of this.entries) if (expiry <= now) this.entries.delete(nonce);
+	}
+	get size() {
+		return this.entries.size;
+	}
+};
+function singleHeader(value) {
+	if (typeof value === "string") return value;
+}
+function verifySignedIngressRequest(input) {
+	const key = secretBuffer(input.secret);
+	const method = typeof input.method === "string" ? input.method.toUpperCase() : "";
+	if (input.expectedMethod !== void 0 && method !== input.expectedMethod.toUpperCase()) throw new IngressDeniedError("METHOD_NOT_ALLOWED", "请求方法不允许");
+	if (input.expectedContentTypes && input.expectedContentTypes.length > 0) {
+		const contentType = singleHeader(input.headers["content-type"])?.split(";")[0]?.trim().toLowerCase();
+		if (!contentType || !input.expectedContentTypes.some((allowed) => allowed.toLowerCase() === contentType)) throw new IngressDeniedError("CONTENT_TYPE_UNSUPPORTED", "请求内容类型不允许");
+	}
+	const body = typeof input.rawBody === "string" ? Buffer.from(input.rawBody, "utf-8") : input.rawBody;
+	if (!Buffer.isBuffer(body)) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "请求体非法");
+	const maxBodyBytes = normalizePositiveInteger(input.maxBodyBytes, 1048576, "body bytes");
+	if (body.length > maxBodyBytes) throw new IngressDeniedError("BODY_TOO_LARGE", "请求体超出上限");
+	const timestampHeader = singleHeader(input.headers["x-dsh-timestamp"]);
+	const nonce = singleHeader(input.headers["x-dsh-nonce"]);
+	const signature = singleHeader(input.headers["x-dsh-signature"]);
+	if (!timestampHeader || !nonce || !signature) throw new IngressDeniedError("MISSING_CREDENTIAL", "缺少签名凭据");
+	if (!/^\d{1,12}$/.test(timestampHeader)) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "签名时间戳非法");
+	if (!/^[A-Za-z0-9._~-]{8,128}$/.test(nonce)) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "签名随机数非法");
+	if (!/^[A-Fa-f0-9]{64}$/.test(signature)) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "签名格式非法");
+	const now = input.now ? input.now() : Date.now();
+	const timestampMs = Number(timestampHeader) * 1e3;
+	const toleranceMs = normalizePositiveInteger(input.toleranceMs, 3e5, "timestamp tolerance");
+	if (!Number.isFinite(now) || !Number.isSafeInteger(timestampMs) || Math.abs(now - timestampMs) > toleranceMs) throw new IngressDeniedError("TIMESTAMP_STALE", "签名时间戳超出容忍窗口");
+	const digest = crypto.createHash("sha256").update(body).digest("hex");
+	const signed = `${method}\n${input.path}\n${timestampHeader}\n${nonce}\n${digest}`;
+	if (!constantTimeEqual(crypto.createHmac("sha256", key).update(signed).digest("hex").toLowerCase(), signature.toLowerCase())) throw new IngressDeniedError("INVALID_SIGNATURE", "请求签名无效");
+	if (input.nonceGuard && !input.nonceGuard.consume(nonce, timestampMs + toleranceMs)) throw new IngressDeniedError("REPLAY_DETECTED", "请求随机数已被使用");
+	return {
+		timestampSeconds: Number(timestampHeader),
+		nonce,
+		bodySha256: digest
+	};
+}
+var IngressConcurrencyLimiter = class {
+	maxConcurrent;
+	inFlight = 0;
+	constructor(options) {
+		this.maxConcurrent = normalizePositiveInteger(options.maxConcurrent, 1, "concurrency");
+	}
+	tryAcquire() {
+		if (this.inFlight >= this.maxConcurrent) throw new IngressDeniedError("CONCURRENCY_LIMIT", "并发请求超出上限");
+		this.inFlight += 1;
+		return this.releaseOnce();
+	}
+	releaseOnce() {
+		let released = false;
+		return () => {
+			if (released) return;
+			released = true;
+			this.inFlight = Math.max(0, this.inFlight - 1);
+		};
+	}
+	get current() {
+		return this.inFlight;
+	}
+};
+function readBoundedBody(stream, options) {
+	const maxBytes = normalizePositiveInteger(options.maxBytes, 1, "body bytes");
+	const timeoutMs = normalizePositiveInteger(options.timeoutMs, 1, "body timeout");
+	return new Promise((resolve, reject) => {
+		const chunks = [];
+		let total = 0;
+		let settled = false;
+		const timer = setTimeout(() => {
+			fail(new IngressDeniedError("REQUEST_TIMEOUT", "请求体读取超时"));
+		}, timeoutMs);
+		const cleanup = () => {
+			clearTimeout(timer);
+			stream.removeListener("data", onData);
+			stream.removeListener("end", onEnd);
+			stream.removeListener("error", onError);
+			stream.removeListener("aborted", onAborted);
+		};
+		const fail = (error) => {
+			if (settled) return;
+			settled = true;
+			cleanup();
+			stream.pause?.();
+			reject(error);
+		};
+		const onData = (chunk) => {
+			const buffer = typeof chunk === "string" ? Buffer.from(chunk, "utf-8") : chunk;
+			total += buffer.length;
+			if (total > maxBytes) {
+				options.onTooLarge?.();
+				fail(new IngressDeniedError("BODY_TOO_LARGE", "请求体超出上限"));
+				return;
+			}
+			chunks.push(buffer);
+		};
+		const onEnd = () => {
+			if (settled) return;
+			settled = true;
+			cleanup();
+			resolve(Buffer.concat(chunks));
+		};
+		const onError = () => fail(new IngressDeniedError("MALFORMED_CREDENTIAL", "请求体读取失败"));
+		const onAborted = () => fail(new IngressDeniedError("REQUEST_TIMEOUT", "请求体读取中断"));
+		stream.on("data", onData);
+		stream.on("end", onEnd);
+		stream.on("error", onError);
+		stream.on("aborted", onAborted);
+	});
+}
+//#endregion
 //#region src/progress-ws.ts
 /**
 * progress-ws.ts — WebSocket 进度广播器（基础层，无内部依赖）
@@ -32811,6 +35591,11 @@ const DEFAULT_TERMINAL_TYPES = [
 	"node-error",
 	"plan-complete"
 ];
+const LOOPBACK_BIND_HOSTS = /* @__PURE__ */ new Set([
+	"127.0.0.1",
+	"::1",
+	"localhost"
+]);
 /**
 * A14-7 客户端缺口检测器（订阅侧使用；纯逻辑、确定性）。
 *
@@ -32957,6 +35742,9 @@ var ProgressBroadcaster = class {
 	started = false;
 	/** 可选 HTTP 请求处理器（dashboard 等静态页面复用本端口；返回 true 表示已响应） */
 	httpHandler = null;
+	security;
+	concurrency;
+	egress;
 	now;
 	setTimer;
 	clearTimer;
@@ -32976,7 +35764,25 @@ var ProgressBroadcaster = class {
 	*/
 	constructor(port = 9877, options = {}) {
 		this.port = port;
+		if (options.security) {
+			const bindHost = options.security.bindHost ?? "127.0.0.1";
+			if (!LOOPBACK_BIND_HOSTS.has(bindHost.toLowerCase()) && options.security.allowRemoteExposure !== true) throw new Error("远程进度监听必须显式启用 allowRemoteExposure");
+			const maxConcurrent = positiveIntegerOption(options.security.maxConcurrent, 64, "progress concurrency");
+			this.security = {
+				...options.security,
+				secret: assertIngressSecret(options.security.secret),
+				bindHost,
+				maxBodyBytes: positiveIntegerOption(options.security.maxBodyBytes, 1048576, "progress body"),
+				requestTimeoutMs: positiveIntegerOption(options.security.requestTimeoutMs, 3e4, "progress timeout"),
+				maxConcurrent
+			};
+			this.concurrency = new IngressConcurrencyLimiter({ maxConcurrent });
+		} else {
+			this.security = null;
+			this.concurrency = null;
+		}
 		this.replayBufferSize = Math.max(1, Math.floor(options.replayBufferSize ?? REPLAY_BUFFER_SIZE));
+		this.egress = options.egress ?? null;
 		this.now = options.now ?? (() => Date.now());
 		this.setTimer = options.setTimer ?? ((cb, ms) => setTimeout(cb, ms));
 		this.clearTimer = options.clearTimer ?? ((h) => clearTimeout(h));
@@ -32995,6 +35801,13 @@ var ProgressBroadcaster = class {
 	setHttpHandler(handler) {
 		this.httpHandler = handler;
 	}
+	mintToken(input) {
+		if (!this.security) throw new Error("进度入口未启用认证");
+		return mintIngressToken(this.security.secret, input, {
+			now: this.now,
+			maxTtlMs: INGRESS_MAX_TOKEN_TTL_MS
+		});
+	}
 	/**
 	* 启动 WebSocket 服务
 	* 监听失败（端口冲突等）通过 'error' 事件降级停机并记录，
@@ -33004,22 +35817,29 @@ var ProgressBroadcaster = class {
 		if (this.started) return;
 		this.started = true;
 		this.server = http.createServer((req, res) => {
-			if (this.httpHandler && this.httpHandler(req, res)) return;
+			if (this.security) {
+				this.handleSecureHttp(req, res);
+				return;
+			}
+			if (this.httpHandler && this.httpHandler(req, res, null)) return;
 			res.writeHead(200, { "Content-Type": "application/json" });
-			res.end(JSON.stringify({
+			const health = {
 				service: "dsh-proactive/progress-ws",
 				clients: this.connections.size,
 				bufferedEvents: this.replayBuffer.length,
 				lastSeq: this.lastSeq,
 				coalescedDropped: this.coalescer.coalescedDropped
-			}));
+			};
+			res.end(JSON.stringify(this.egress ? this.egress(health) : health));
 		});
 		this.server.on("upgrade", (req, socket) => this.handleUpgrade(req, socket));
 		this.server.on("error", (err) => {
 			console.error(`[progress-ws] 进度广播服务异常（端口 ${this.port}），已降级停机: ${err.message}`);
 			this.stop();
 		});
-		this.server.listen(this.port);
+		this.server.requestTimeout = this.security?.requestTimeoutMs ?? 3e4;
+		this.server.headersTimeout = Math.min(this.server.requestTimeout, 1e4);
+		this.server.listen(this.port, this.security?.bindHost);
 		this.heartbeatTimer = setInterval(() => {
 			const deadline = this.now() - 2 * HEARTBEAT_INTERVAL_MS;
 			for (const conn of [...this.connections]) {
@@ -33036,6 +35856,80 @@ var ProgressBroadcaster = class {
 		}, HEARTBEAT_INTERVAL_MS);
 		this.heartbeatTimer.unref?.();
 	}
+	handleSecureHttp(req, res) {
+		res.setHeader("Cache-Control", "no-store");
+		res.setHeader("X-Content-Type-Options", "nosniff");
+		let release;
+		try {
+			release = this.concurrency?.tryAcquire();
+			res.once("finish", () => release?.());
+			res.once("close", () => release?.());
+			let url;
+			try {
+				url = new URL(req.url ?? "/", "http://progress.local");
+				assertCredentialFreeUrl(url);
+			} catch (error) {
+				if (error instanceof IngressDeniedError) throw error;
+				throw new IngressDeniedError("MALFORMED_CREDENTIAL", "请求地址非法");
+			}
+			if (url.pathname === "/health" && req.method === "GET") {
+				assertLoopbackRequest(req);
+				res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+				res.end(JSON.stringify({
+					service: "dsh-proactive/progress-ws",
+					status: "ok"
+				}));
+				return;
+			}
+			const security = this.security;
+			if (req.headers.origin !== void 0) assertOriginAllowed(req.headers.origin, req.headers.host, {
+				allowMissing: true,
+				...security.originPolicy
+			});
+			const principal = authenticateHttpRequest(req, {
+				secret: security.secret,
+				now: this.now,
+				maxTtlMs: INGRESS_MAX_TOKEN_TTL_MS,
+				cookieName: security.cookieName ?? "dsh_ingress"
+			});
+			assertCapability(principal, security.httpCapability ?? "progress:read");
+			if (url.pathname === "/auth/session" && req.method === "POST") {
+				assertOriginAllowed(req.headers.origin, req.headers.host, security.originPolicy);
+				if (typeof req.headers.authorization !== "string") {
+					res.writeHead(401, { "Content-Type": "application/json; charset=utf-8" });
+					res.end(JSON.stringify({ error: "MISSING_CREDENTIAL" }));
+					return;
+				}
+				const cookieName = security.cookieName ?? "dsh_ingress";
+				const maxAge = Math.max(1, Math.min(300, Math.floor((principal.expiresAt - this.now()) / 1e3)));
+				const secure = req.socket.encrypted === true ? "; Secure" : "";
+				const token = req.headers.authorization.replace(/^Bearer\s+/i, "");
+				res.setHeader("Set-Cookie", `${cookieName}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure}`);
+				res.writeHead(204);
+				res.end();
+				return;
+			}
+			if (url.pathname === "/auth/logout" && req.method === "POST") {
+				assertOriginAllowed(req.headers.origin, req.headers.host, security.originPolicy);
+				const cookieName = security.cookieName ?? "dsh_ingress";
+				res.setHeader("Set-Cookie", `${cookieName}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0`);
+				res.writeHead(204);
+				res.end();
+				return;
+			}
+			if (this.httpHandler && this.httpHandler(req, res, principal)) return;
+			res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
+			res.end(JSON.stringify({ error: "NOT_FOUND" }));
+		} catch (error) {
+			if (res.headersSent) {
+				res.destroy();
+				return;
+			}
+			const denial = describeIngressDenial(error);
+			res.writeHead(denial.httpStatus, { "Content-Type": "application/json; charset=utf-8" });
+			res.end(JSON.stringify({ error: denial.code }));
+		}
+	}
 	/**
 	* 广播事件给在线客户端，并写入回放缓冲
 	*
@@ -33047,11 +35941,12 @@ var ProgressBroadcaster = class {
 	* @param event 进度事件（timestamp 缺省时自动补当前时间）
 	*/
 	broadcast(event) {
-		const full = {
+		const raw = {
 			...event,
 			timestamp: event.timestamp ?? this.now(),
 			seq: this.lastSeq += 1
 		};
+		const full = this.egress ? this.egress(raw) : raw;
 		this.replayBuffer.push(full);
 		if (this.replayBuffer.length > this.replayBufferSize) this.replayBuffer.shift();
 		for (const e of [...this.coalescer.flushDue(), ...this.coalescer.offer(full)]) this.fanOut(e);
@@ -33143,11 +36038,13 @@ var ProgressBroadcaster = class {
 		let state;
 		try {
 			state = this.snapshotProvider();
-		} catch (err) {
+			if (conn.principal) state = filterTenantData(conn.principal, state) ?? null;
+			if (this.egress) state = this.egress(state);
+		} catch {
 			this.deliver(conn, {
 				type: "snapshot-error",
 				timestamp: this.now(),
-				message: `快照提供器抛错: ${err?.message ?? String(err)}`
+				message: "快照提供器不可用"
 			});
 			return null;
 		}
@@ -33180,32 +36077,34 @@ var ProgressBroadcaster = class {
 			return;
 		}
 		try {
-			this.sendFrame(conn.socket, Buffer.from(JSON.stringify(event), "utf-8"), 1);
+			const projected = conn.principal ? filterTenantData(conn.principal, event) : event;
+			if (projected === void 0) return;
+			this.sendFrame(conn.socket, Buffer.from(JSON.stringify(projected), "utf-8"), 1);
 		} catch {
 			this.dropConnection(conn);
 		}
 	}
+	connectionIsCurrent(conn) {
+		if (conn.closed) return false;
+		if (conn.principal && conn.principal.expiresAt <= this.now()) {
+			this.dropConnection(conn);
+			return false;
+		}
+		return true;
+	}
 	/** 话题过滤：无标签事件人人可见；有标签事件发给通配连接与订阅者 */
 	matchesSubscription(conn, event) {
+		if (!this.connectionIsCurrent(conn)) return false;
+		if (conn.principal) {
+			const tenant = event.tenantId ?? event.tenant_id;
+			if (typeof tenant === "string" && tenant !== conn.tenantId && !conn.principal.tenantIds.includes("*")) return false;
+		}
 		if (conn.topics === null || event.topic === void 0) return true;
 		return conn.topics.has(event.topic);
 	}
 	/** 对所有在线连接投递（慢客户端按写缓冲超限断开） */
 	fanOut(event) {
-		const frame = Buffer.from(JSON.stringify(event), "utf-8");
-		for (const conn of this.connections) {
-			if (conn.closed) continue;
-			if (!this.matchesSubscription(conn, event)) continue;
-			if (conn.socket.writableLength > MAX_BUFFERED_BYTES) {
-				this.dropConnection(conn);
-				continue;
-			}
-			try {
-				this.sendFrame(conn.socket, frame, 1);
-			} catch {
-				this.dropConnection(conn);
-			}
-		}
+		for (const conn of [...this.connections]) this.deliver(conn, event);
 	}
 	/** A14-6：有尾随候选时安排窗口到期补发（单一定时器，重设前清旧） */
 	scheduleCoalesceFlush() {
@@ -33221,13 +36120,73 @@ var ProgressBroadcaster = class {
 			this.scheduleCoalesceFlush();
 		}, dueIn);
 	}
-	/** RFC 6455 握手（A14：解析 ?offset / ?topics 查询参数） */
+	/** RFC 6455 握手（安全模式下 Origin/身份/租户/话题/回放/快照均先于 101） */
 	handleUpgrade(req, socket) {
-		const key = req.headers["sec-websocket-key"];
-		if (!key || req.headers.upgrade?.toLowerCase() !== "websocket") {
-			socket.write("HTTP/1.1 400 Bad Request\r\n\r\n");
+		const reject = (error) => {
+			const denial = describeIngressDenial(error);
+			const body = JSON.stringify({ error: denial.code });
+			socket.write(`HTTP/1.1 ${denial.httpStatus} ${denial.httpStatus === 401 ? "Unauthorized" : "Forbidden"}\r\nContent-Type: application/json; charset=utf-8\r
+Content-Length: ${Buffer.byteLength(body)}\r\nConnection: close\r
+\r
+` + body);
 			socket.destroy();
+		};
+		const key = req.headers["sec-websocket-key"];
+		if (typeof key !== "string" || !/^[A-Za-z0-9+/]{22}==$/.test(key) || Buffer.from(key, "base64").length !== 16 || req.headers["sec-websocket-version"] !== "13" || req.headers.upgrade?.toLowerCase() !== "websocket") {
+			reject(new IngressDeniedError("MALFORMED_CREDENTIAL", "WebSocket 握手非法"));
 			return;
+		}
+		let query;
+		try {
+			query = new URL(req.url ?? "/", "http://progress.local").searchParams;
+		} catch {
+			reject(new IngressDeniedError("MALFORMED_CREDENTIAL", "WebSocket 握手非法"));
+			return;
+		}
+		let principal = null;
+		let tenantId = null;
+		let topics = null;
+		let offset = null;
+		let wantsSnapshot = false;
+		if (this.security) try {
+			assertOriginAllowed(req.headers.origin, req.headers.host, this.security.originPolicy);
+			principal = authenticateHttpRequest(req, {
+				secret: this.security.secret,
+				now: this.now,
+				maxTtlMs: INGRESS_MAX_TOKEN_TTL_MS,
+				cookieName: this.security.cookieName ?? "dsh_ingress"
+			});
+			const requestedTenant = singleQueryValue(query, "tenant") ?? (principal.tenantIds.length === 1 ? principal.tenantIds[0] : void 0);
+			assertTenantAccess(principal, requestedTenant);
+			tenantId = requestedTenant;
+			const topicsParam = singleQueryValue(query, "topics");
+			const requestedTopics = topicsParam === null ? void 0 : [...new Set(topicsParam.split(",").map((topic) => topic.trim()).filter(Boolean))];
+			if (requestedTopics && requestedTopics.length > 64) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "WebSocket 握手非法");
+			const offsetRaw = singleQueryValue(query, "offset");
+			if (offsetRaw !== null) {
+				if (!/^\d+$/.test(offsetRaw) || !Number.isSafeInteger(Number(offsetRaw))) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "WebSocket 握手非法");
+				offset = Number(offsetRaw);
+			}
+			const snapshotRaw = singleQueryValue(query, "snapshot");
+			if (snapshotRaw !== null && snapshotRaw !== "0" && snapshotRaw !== "1" && snapshotRaw !== "false" && snapshotRaw !== "true") throw new IngressDeniedError("MALFORMED_CREDENTIAL", "WebSocket 握手非法");
+			wantsSnapshot = snapshotRaw === "1" || snapshotRaw === "true";
+			const authorized = authorizeProgressChannel(principal, {
+				topics: requestedTopics,
+				offset,
+				wantsSnapshot
+			});
+			topics = authorized.topics.length > 0 ? new Set(authorized.topics) : null;
+		} catch (error) {
+			reject(error);
+			return;
+		}
+		else {
+			const topicsParam = query.get("topics");
+			topics = topicsParam ? new Set(topicsParam.split(",").map((topic) => topic.trim()).filter(Boolean)) : null;
+			const offsetRaw = query.get("offset");
+			offset = offsetRaw !== null && Number.isFinite(Number(offsetRaw)) ? Number(offsetRaw) : null;
+			const snapshotRaw = query.get("snapshot");
+			wantsSnapshot = snapshotRaw === "1" || snapshotRaw === "true";
 		}
 		const accept = crypto.createHash("sha1").update(key + WS_MAGIC_GUID).digest("base64");
 		socket.write([
@@ -33237,18 +36196,6 @@ var ProgressBroadcaster = class {
 			`Sec-WebSocket-Accept: ${accept}`,
 			"\r\n"
 		].join("\r\n"));
-		let query = null;
-		try {
-			query = new URL(req.url ?? "/", "http://progress.local").searchParams;
-		} catch {
-			query = null;
-		}
-		const topicsParam = query?.get("topics");
-		const topics = topicsParam ? new Set(topicsParam.split(",").map((t) => t.trim()).filter((t) => t.length > 0)) : null;
-		const offsetRaw = query?.get("offset");
-		const offset = offsetRaw !== null && Number.isFinite(Number(offsetRaw)) ? Number(offsetRaw) : null;
-		const snapshotRaw = query?.get("snapshot");
-		const wantsSnapshot = snapshotRaw === "1" || snapshotRaw === "true";
 		const conn = {
 			socket,
 			closed: false,
@@ -33256,7 +36203,9 @@ var ProgressBroadcaster = class {
 			pendingData: Buffer.alloc(0),
 			topics,
 			fragBuffer: null,
-			fragOpcode: null
+			fragOpcode: null,
+			principal,
+			tenantId
 		};
 		this.connections.add(conn);
 		if (wantsSnapshot) this.serveSnapshot(conn);
@@ -33319,6 +36268,62 @@ var ProgressBroadcaster = class {
 			return;
 		}
 		if (!msg || typeof msg !== "object") return;
+		if (!this.connectionIsCurrent(conn)) return;
+		const deny = (error) => {
+			const denial = describeIngressDenial(error);
+			this.deliver(conn, {
+				type: "error",
+				timestamp: this.now(),
+				code: denial.code,
+				message: "请求未被授权"
+			});
+		};
+		if (conn.principal) try {
+			switch (msg.type) {
+				case "subscribe": {
+					const list = Array.isArray(msg.topics) ? msg.topics : null;
+					if (list !== null && (list.length > 64 || list.some((topic) => typeof topic !== "string"))) throw new IngressDeniedError("CAPABILITY_MISSING", "话题标识非法");
+					if (!list || list.length === 0) {
+						assertCapability(conn.principal, "progress:read");
+						conn.topics = null;
+					} else {
+						const authorized = authorizeProgressChannel(conn.principal, { topics: list });
+						conn.topics = new Set(authorized.topics);
+					}
+					this.deliver(conn, {
+						type: "subscribed",
+						timestamp: this.now(),
+						topics: conn.topics ? [...conn.topics] : null
+					});
+					return;
+				}
+				case "unsubscribe": {
+					const list = Array.isArray(msg.topics) ? msg.topics : [];
+					if (list.length > 64 || list.some((topic) => typeof topic !== "string")) throw new IngressDeniedError("CAPABILITY_MISSING", "话题标识非法");
+					if (list.length === 0) {
+						if (hasCapability(conn.principal, "progress:read")) conn.topics = null;
+						else conn.topics = /* @__PURE__ */ new Set();
+					} else if (conn.topics) {
+						for (const topic of list) conn.topics.delete(topic);
+						if (conn.topics.size === 0) conn.topics = hasCapability(conn.principal, "progress:read") ? null : /* @__PURE__ */ new Set();
+					}
+					this.deliver(conn, {
+						type: "unsubscribed",
+						timestamp: this.now(),
+						topics: conn.topics ? [...conn.topics] : null
+					});
+					return;
+				}
+				case "replay":
+				case "resume":
+					assertCapability(conn.principal, "progress:replay");
+					break;
+				case "snapshot": assertCapability(conn.principal, "progress:snapshot");
+			}
+		} catch (error) {
+			deny(error);
+			return;
+		}
 		switch (msg.type) {
 			case "subscribe": {
 				const list = Array.isArray(msg.topics) ? msg.topics.filter((t) => typeof t === "string") : null;
@@ -33388,7 +36393,7 @@ var ProgressBroadcaster = class {
 			default: this.deliver(conn, {
 				type: "error",
 				timestamp: this.now(),
-				message: `无法识别的入站消息类型: ${String(msg.type)}`
+				message: "无法识别的入站消息类型"
 			});
 		}
 	}
@@ -33412,6 +36417,17 @@ var ProgressBroadcaster = class {
 			const masked = (buffer[offset + 1] & 128) !== 0;
 			let payloadLength = buffer[offset + 1] & 127;
 			let headerSize = 2;
+			if ((firstByte & 112) !== 0 || !masked || opcode >= 8 && (!fin || payloadLength > 125) || ![
+				0,
+				1,
+				2,
+				8,
+				9,
+				10
+			].includes(opcode)) {
+				this.dropConnection(conn);
+				return;
+			}
 			if (payloadLength === 126) {
 				if (offset + 4 > buffer.length) break;
 				payloadLength = buffer.readUInt16BE(offset + 2);
@@ -33488,6 +36504,11 @@ var ProgressBroadcaster = class {
 		conn.socket.destroy();
 	}
 };
+function singleQueryValue(query, name) {
+	const values = query.getAll(name);
+	if (values.length > 1) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "WebSocket 查询参数重复");
+	return values[0] ?? null;
+}
 /** RFC 6455 §5.3：解除客户端掩码 */
 function unmask(payload, mask) {
 	const out = Buffer.allocUnsafe(payload.length);
@@ -33553,9 +36574,12 @@ const DEFAULT_GLOBALS = {
 var TenantManager = class TenantManager {
 	dataDir;
 	registryPath;
+	auditPath;
 	registry;
 	runtimes = /* @__PURE__ */ new Map();
 	cryptoEngine;
+	/** WP-03：租户删除/拒绝审计（内存滚动 + JSONL 追加持久化） */
+	auditLog = [];
 	/** 第三轮：各资源的公平配额状态（opt-in，未登记即无配额语义） */
 	quotas = /* @__PURE__ */ new Map();
 	/** 第三轮：吵闹邻居抑制（未配置 = 零介入） */
@@ -33567,56 +36591,189 @@ var TenantManager = class TenantManager {
 	* @param cryptoEngine 可选加密引擎，透传给各租户的记忆库
 	*/
 	constructor(dataDir, cryptoEngine) {
-		this.dataDir = dataDir;
+		this.dataDir = path.resolve(dataDir);
+		fs.mkdirSync(this.dataDir, { recursive: true });
 		this.cryptoEngine = cryptoEngine;
-		this.registryPath = path.join(dataDir, "registry.json");
+		this.registryPath = path.join(this.dataDir, "registry.json");
+		this.auditPath = path.join(this.dataDir, "tenant-audit.jsonl");
+		this.loadAuditLog();
 		this.registry = this.loadRegistry();
 		for (const config of this.registry.tenants) if (config.enabled !== false) this.runtimes.set(config.id, this.buildRuntime(config));
 	}
 	/**
 	* 注册新租户并创建运行时
 	* @param config 租户配置（createdAt / lastActiveAt 自动填充）
-	* @throws ConfigError id 重复或必填字段缺失
+	* @throws ConfigError id 重复 / 必填字段缺失 / 路径围栏拒绝
 	*/
 	registerTenant(config) {
 		if (!config.id || !config.name || !config.workDir) throw new ConfigError("租户配置缺少必填字段: id / name / workDir");
+		this.assertTenantId(config.id);
 		if (this.registry.tenants.some((t) => t.id === config.id)) throw new ConfigError(`租户已存在: ${config.id}`);
 		const now = Date.now();
 		const fullConfig = {
 			enabled: true,
 			...config,
+			workDir: this.normalizeWorkDir(config.workDir),
 			createdAt: now,
 			lastActiveAt: now
 		};
+		this.resolveMemoryPath(fullConfig);
 		this.registry.tenants.push(fullConfig);
-		this.persistRegistry();
+		try {
+			this.persistRegistry();
+		} catch (error) {
+			this.registry.tenants.pop();
+			throw error;
+		}
 		const runtime = this.buildRuntime(fullConfig);
 		this.runtimes.set(fullConfig.id, runtime);
+		this.appendAudit({
+			at: now,
+			action: "register",
+			tenantId: fullConfig.id,
+			outcome: "ok"
+		});
 		return runtime;
 	}
 	/**
-	* 移除租户
+	* 移除租户（WP-03：原子化 + 数据删除可验证）
+	*
+	* 顺序保证「不报告部分成功」：
+	* 1. 路径围栏校验（越界/符号链接/UNC/ADS → 拒绝且零改动）
+	* 2. 记忆工件（JSON / SQLite / WAL / SHM）移入隔离区（可回滚）
+	* 3. 注册表写入 + 运行时释放；任一步失败 → 数据移回、注册表回滚
+	* 4. 永久删除隔离文件；删除失败 → 同样完整回滚并抛出显式错误
+	*
 	* @param tenantId 租户 id
 	* @param deleteData 是否级联删除租户记忆数据，默认 false
+	* @throws ConfigError 租户不存在 / 路径越界 / 任一步删除失败（均已回滚）
 	*/
 	removeTenant(tenantId, deleteData = false) {
 		const index = this.registry.tenants.findIndex((t) => t.id === tenantId);
-		if (index < 0) throw new ConfigError(`租户不存在: ${tenantId}`);
-		const [removed] = this.registry.tenants.splice(index, 1);
+		if (index < 0) {
+			this.appendAudit({
+				at: Date.now(),
+				action: "remove",
+				tenantId,
+				outcome: "denied",
+				code: "TENANT_NOT_FOUND"
+			});
+			throw new ConfigError(`租户不存在: ${tenantId}`);
+		}
+		const removed = this.registry.tenants[index];
+		let artifacts = [];
+		let quarantined = [];
+		if (deleteData) try {
+			artifacts = this.memoryArtifacts(removed);
+		} catch (error) {
+			const code = isPathContainmentError(error) ? error.code : "PATH_INVALID";
+			this.appendAudit({
+				at: Date.now(),
+				action: "delete-data",
+				tenantId,
+				outcome: "denied",
+				code,
+				pathFingerprint: this.fingerprintPath(removed.memoryPath ?? `${tenantId}/memory.json`)
+			});
+			throw error;
+		}
 		const runtime = this.runtimes.get(tenantId);
+		let hadRuntime = false;
 		if (runtime) {
-			if (runtime.aggregationTimer) clearTimeout(runtime.aggregationTimer);
-			runtime.memory.dispose();
+			hadRuntime = true;
+			try {
+				if (runtime.aggregationTimer) clearTimeout(runtime.aggregationTimer);
+				runtime.memory.dispose();
+			} catch (error) {
+				this.runtimes.delete(tenantId);
+				this.rebuildRuntimeQuietly(removed);
+				this.appendAudit({
+					at: Date.now(),
+					action: "remove",
+					tenantId,
+					outcome: "failed",
+					code: "RUNTIME_DISPOSE_FAILED",
+					detail: error instanceof Error ? error.message : String(error)
+				});
+				throw new ConfigError(`租户运行时释放失败（未移除租户）: ${tenantId}`, { cause: error instanceof Error ? error.message : String(error) });
+			}
 			this.runtimes.delete(tenantId);
 		}
-		for (const [resource, state] of this.quotas) if (state.demands.delete(tenantId) && state.lastAllocation) this.allocateQuotas(resource);
-		this.persistRegistry();
-		if (deleteData && removed) {
-			const memoryPath = this.resolveMemoryPath(removed);
-			try {
-				if (fs.existsSync(memoryPath)) fs.rmSync(memoryPath);
-			} catch {}
+		if (deleteData) try {
+			quarantined = this.quarantineArtifacts(artifacts, tenantId);
+		} catch (error) {
+			if (hadRuntime) this.rebuildRuntimeQuietly(removed);
+			this.appendAudit({
+				at: Date.now(),
+				action: "delete-data",
+				tenantId,
+				outcome: "failed",
+				code: "DELETE_QUARANTINE_FAILED",
+				pathFingerprint: this.fingerprintPath(removed.memoryPath ?? `${tenantId}/memory.json`),
+				detail: error instanceof Error ? error.message : String(error)
+			});
+			throw new ConfigError(`租户数据删除失败（隔离阶段，未移除租户）: ${tenantId}`, { cause: error instanceof Error ? error.message : String(error) });
 		}
+		try {
+			this.registry.tenants.splice(index, 1);
+			this.persistRegistry();
+		} catch (error) {
+			this.registry.tenants.splice(index, 0, removed);
+			const failures = this.restoreQuarantined(quarantined);
+			this.rebuildRuntimeQuietly(removed);
+			this.appendAudit({
+				at: Date.now(),
+				action: "remove",
+				tenantId,
+				outcome: "failed",
+				code: "REGISTRY_PERSIST_FAILED",
+				detail: [error instanceof Error ? error.message : String(error), ...failures].join("; ")
+			});
+			throw new ConfigError(`租户注册表持久化失败（已回滚）: ${tenantId}`, { cause: error instanceof Error ? error.message : String(error) });
+		}
+		let deletedArtifacts = 0;
+		if (deleteData) {
+			const failures = this.deleteQuarantined(quarantined);
+			if (failures.length > 0) {
+				const rollbackFailures = this.rollbackRemoval(index, removed, quarantined);
+				this.appendAudit({
+					at: Date.now(),
+					action: "delete-data",
+					tenantId,
+					outcome: "failed",
+					code: "DELETE_PERMANENT_FAILED",
+					pathFingerprint: this.fingerprintPath(removed.memoryPath ?? `${tenantId}/memory.json`),
+					detail: [...failures, ...rollbackFailures].join("; ")
+				});
+				throw new ConfigError(`租户数据删除失败（已回滚，数据可恢复）: ${tenantId}`, { cause: failures.join("; ") });
+			}
+			deletedArtifacts = quarantined.length;
+		}
+		for (const [resource, state] of this.quotas) if (state.demands.delete(tenantId) && state.lastAllocation) try {
+			this.allocateQuotas(resource);
+		} catch {}
+		const audit = {
+			at: Date.now(),
+			action: "remove",
+			tenantId,
+			outcome: "ok",
+			...deleteData ? {
+				pathFingerprint: this.fingerprintPath(removed.memoryPath ?? `${tenantId}/memory.json`),
+				detail: `deletedArtifacts=${deletedArtifacts}`
+			} : {}
+		};
+		this.appendAudit(audit);
+		return {
+			tenantId,
+			removed: true,
+			dataDeleted: deleteData,
+			deletedArtifacts,
+			audit
+		};
+	}
+	/** 租户治理审计（删除/拒绝/失败；只读副本） */
+	getTenantAuditLog() {
+		return this.auditLog.map((entry) => ({ ...entry }));
 	}
 	/**
 	* 更新租户配置（增量合并）
@@ -33627,6 +36784,11 @@ var TenantManager = class TenantManager {
 		const config = this.registry.tenants.find((t) => t.id === tenantId);
 		if (!config) throw new ConfigError(`租户不存在: ${tenantId}`);
 		const { id: _ignored, ...safeUpdates } = updates;
+		if (safeUpdates.workDir !== void 0) safeUpdates.workDir = this.normalizeWorkDir(safeUpdates.workDir);
+		this.resolveMemoryPath({
+			...config,
+			...safeUpdates
+		});
 		Object.assign(config, safeUpdates);
 		this.persistRegistry();
 		const runtime = this.runtimes.get(tenantId);
@@ -33640,6 +36802,16 @@ var TenantManager = class TenantManager {
 	}
 	/** 获取单个租户运行时 */
 	getTenant(tenantId) {
+		return this.runtimes.get(tenantId);
+	}
+	/**
+	* 窄读取端口（WP-02）：仅当租户已登记且启用、且运行时存在时返回运行时。
+	* 未知、禁用与已移除一律返回 undefined，调用方不得回退到全局数据。
+	*/
+	resolveEnabledTenant(tenantId) {
+		if (typeof tenantId !== "string" || tenantId.trim().length === 0) return void 0;
+		const config = this.registry.tenants.find((tenant) => tenant.id === tenantId);
+		if (config === void 0 || config.enabled === false) return void 0;
 		return this.runtimes.get(tenantId);
 	}
 	/** 获取全部租户运行时 */
@@ -34269,10 +37441,147 @@ var TenantManager = class TenantManager {
 		} else out[key] = this.sealRemainingApiKeys(value);
 		return out;
 	}
-	/** 解析租户记忆库路径 */
+	/** 租户 id 必须是单一路径段（禁止分隔符/盘符/ADS/保留名），否则可穿越数据根 */
+	assertTenantId(tenantId) {
+		if (typeof tenantId !== "string" || tenantId.trim().length === 0 || tenantId !== tenantId.trim()) throw new ConfigError("租户 id 非法（不得为空或含首尾空白）");
+		if (tenantId === "." || tenantId === ".." || /[\\/:]/.test(tenantId)) throw new ConfigError(`租户 id 非法（不得包含路径分隔符/盘符）: ${tenantId}`);
+		try {
+			assertSafeRelativePath(tenantId);
+		} catch (error) {
+			throw new ConfigError(`租户 id 非法: ${tenantId}`, { cause: error instanceof Error ? error.message : String(error) });
+		}
+	}
+	/** workDir 规范化并拒绝 UNC/设备/ADS/保留名/遍历段（路径可暂不存在） */
+	normalizeWorkDir(workDir) {
+		const resolved = path.resolve(workDir);
+		try {
+			assertSafeAbsolutePath(resolved);
+		} catch (error) {
+			throw new ConfigError(`租户 workDir 非法: ${workDir}`, { cause: error instanceof Error ? error.message : String(error) });
+		}
+		return resolved;
+	}
+	/** 记忆库全部物理工件（JSON / SQLite / WAL / SHM；均从受围栏基准路径派生） */
+	memoryArtifacts(config) {
+		const base = this.resolveMemoryPath(config);
+		const sqlite = sqlitePathFor(base);
+		return [.../* @__PURE__ */ new Set([
+			base,
+			sqlite,
+			`${sqlite}-wal`,
+			`${sqlite}-shm`
+		])];
+	}
+	/** 将存在的记忆工件移入 dataDir/.quarantine（同卷 rename；失败先恢复已移动项） */
+	quarantineArtifacts(artifacts, tenantId) {
+		const quarantineDir = path.join(this.dataDir, ".quarantine");
+		fs.mkdirSync(quarantineDir, { recursive: true });
+		const token = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
+		const label = this.fingerprintPath(tenantId);
+		const moved = [];
+		try {
+			artifacts.forEach((from, index) => {
+				if (!fs.existsSync(from)) return;
+				const to = path.join(quarantineDir, `${label}-${index}-${token}`);
+				fs.renameSync(from, to);
+				moved.push({
+					from,
+					to
+				});
+			});
+			return moved;
+		} catch (error) {
+			this.restoreQuarantined(moved);
+			throw error;
+		}
+	}
+	/** 永久删除隔离文件；返回逐项失败明细（空数组 = 全部确认不存在） */
+	deleteQuarantined(moved) {
+		const failures = [];
+		for (const item of moved) try {
+			fs.rmSync(item.to, {
+				recursive: true,
+				force: true
+			});
+			if (fs.existsSync(item.to)) failures.push(`残留: ${path.basename(item.to)}`);
+		} catch (error) {
+			failures.push(`${path.basename(item.to)}: ${error instanceof Error ? error.message : String(error)}`);
+		}
+		return failures;
+	}
+	/** 把隔离文件移回原位；返回失败明细（失败的仍留在隔离区，可人工恢复） */
+	restoreQuarantined(moved) {
+		const failures = [];
+		for (const item of [...moved].reverse()) try {
+			if (!fs.existsSync(item.to)) {
+				failures.push(`隔离文件缺失: ${path.basename(item.to)}`);
+				continue;
+			}
+			fs.mkdirSync(path.dirname(item.from), { recursive: true });
+			fs.renameSync(item.to, item.from);
+		} catch (error) {
+			failures.push(`${path.basename(item.to)}: ${error instanceof Error ? error.message : String(error)}`);
+		}
+		return failures;
+	}
+	/** 删除失败后的完整回滚：注册表 + 数据文件 + 运行时 */
+	rollbackRemoval(index, config, quarantined) {
+		const failures = [];
+		if (!this.registry.tenants.some((tenant) => tenant.id === config.id)) this.registry.tenants.splice(Math.min(index, this.registry.tenants.length), 0, config);
+		try {
+			this.persistRegistry();
+		} catch (error) {
+			failures.push(`registry: ${error instanceof Error ? error.message : String(error)}`);
+		}
+		failures.push(...this.restoreQuarantined(quarantined));
+		try {
+			this.runtimes.set(config.id, this.buildRuntime(config));
+		} catch (error) {
+			failures.push(`runtime: ${error instanceof Error ? error.message : String(error)}`);
+		}
+		return failures;
+	}
+	/** 重建运行时（用于失败回滚；失败不掩盖主错误） */
+	rebuildRuntimeQuietly(config) {
+		try {
+			this.runtimes.set(config.id, this.buildRuntime(config));
+		} catch {}
+	}
+	/** 审计条目入账（内存滚动 + JSONL 追加；审计写失败不影响主流程） */
+	appendAudit(entry) {
+		this.auditLog.push(entry);
+		if (this.auditLog.length > 2e3) this.auditLog.splice(0, this.auditLog.length - 2e3);
+		try {
+			fs.appendFileSync(this.auditPath, `${JSON.stringify(entry)}\n`, "utf-8");
+		} catch {}
+	}
+	/** 载入历史审计（仅最近 2000 条；损坏行跳过，不阻塞管理器构造） */
+	loadAuditLog() {
+		if (!fs.existsSync(this.auditPath)) return;
+		try {
+			const lines = fs.readFileSync(this.auditPath, "utf-8").split("\n").filter((line) => line.trim().length > 0);
+			for (const line of lines.slice(-2e3)) try {
+				const parsed = JSON.parse(line);
+				if (parsed && typeof parsed.tenantId === "string" && typeof parsed.at === "number") this.auditLog.push(parsed);
+			} catch {}
+		} catch {}
+	}
+	/** 路径指纹（删除审计可对账但不泄露绝对路径） */
+	fingerprintPath(candidate) {
+		return crypto.createHash("sha256").update(candidate).digest("hex").slice(0, 16);
+	}
+	/** 解析租户记忆库路径（真实路径围栏：禁止穿越/越根/符号链接逃逸） */
 	resolveMemoryPath(config) {
-		if (config.memoryPath) return path.isAbsolute(config.memoryPath) ? config.memoryPath : path.join(this.dataDir, config.id, config.memoryPath);
-		return path.join(this.dataDir, config.id, "memory.json");
+		this.assertTenantId(config.id);
+		if (config.memoryPath && path.isAbsolute(config.memoryPath)) assertSafeAbsolutePath(config.memoryPath);
+		const candidate = config.memoryPath ? path.isAbsolute(config.memoryPath) ? this.relativeInsideDataDir(config.memoryPath) : path.join(config.id, config.memoryPath) : path.join(config.id, "memory.json");
+		return resolveContainedPath(this.dataDir, candidate);
+	}
+	/** 绝对路径 → 数据根内相对路径（越根拒绝；用于绝对 memoryPath 的围栏入口） */
+	relativeInsideDataDir(absolutePath) {
+		const relative = path.relative(this.dataDir, path.resolve(absolutePath));
+		if (relative.length === 0 || relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) throw new PathContainmentError("PATH_OUTSIDE_ROOT", `租户记忆路径越出数据根目录: ${absolutePath}`);
+		return relative;
 	}
 	/** 构建租户运行时 */
 	buildRuntime(config) {
@@ -34738,7 +38047,7 @@ const BAI_ALGORITHMS = {
 	successiveHalvingBatched: "successive-halving-batched"
 };
 /** 文件内确定性 RNG（mulberry32）——同种子同序列 */
-function mulberry32$14(seed) {
+function mulberry32$15(seed) {
 	let a = seed >>> 0;
 	return function() {
 		a |= 0;
@@ -34778,7 +38087,7 @@ function bernoulli(rng, mu) {
 function successiveHalving(options) {
 	const mus = validateMus(options.mus);
 	const budget = validateBudget(options.budget);
-	const rng = mulberry32$14(options.seed ?? 1);
+	const rng = mulberry32$15(options.seed ?? 1);
 	const K = mus.length;
 	if (K === 1) return {
 		best: 0,
@@ -34827,7 +38136,7 @@ function racingElimination(options) {
 	if (typeof delta !== "number" || !Number.isFinite(delta) || delta <= 0 || delta >= 1) throw new Error(`racingElimination: delta 必须在 (0,1) 开区间，收到 ${String(options.delta)}`);
 	const beta = options.beta ?? .5;
 	if (typeof beta !== "number" || !Number.isFinite(beta) || beta <= 0) throw new Error(`racingElimination: beta 必须为正有限数，收到 ${String(options.beta)}`);
-	const rng = mulberry32$14(options.seed ?? 1);
+	const rng = mulberry32$15(options.seed ?? 1);
 	const K = mus.length;
 	if (K === 1) return {
 		best: 0,
@@ -34878,7 +38187,7 @@ function racingElimination(options) {
 function uniformAllocation(options) {
 	const mus = validateMus(options.mus);
 	const budget = validateBudget(options.budget);
-	const rng = mulberry32$14(options.seed ?? 1);
+	const rng = mulberry32$15(options.seed ?? 1);
 	const K = mus.length;
 	if (K === 1) return {
 		best: 0,
@@ -34922,7 +38231,7 @@ function lucbTracking(options) {
 	if (typeof delta !== "number" || !Number.isFinite(delta) || delta <= 0 || delta >= 1) throw new Error(`lucbTracking: delta 必须在 (0,1) 开区间，收到 ${String(options.delta)}`);
 	const beta = options.beta ?? .5;
 	if (typeof beta !== "number" || !Number.isFinite(beta) || beta <= 0) throw new Error(`lucbTracking: beta 必须为正有限数，收到 ${String(options.beta)}`);
-	const rng = mulberry32$14(options.seed ?? 1);
+	const rng = mulberry32$15(options.seed ?? 1);
 	const K = mus.length;
 	if (K === 1) return {
 		best: 0,
@@ -35036,7 +38345,7 @@ function sampleBinomial(rng, n, mu) {
 function successiveHalvingBatched(options) {
 	const mus = validateMus(options.mus);
 	const budget = validateBudget(options.budget);
-	const rng = mulberry32$14(options.seed ?? 1);
+	const rng = mulberry32$15(options.seed ?? 1);
 	const K = mus.length;
 	if (K === 1) return {
 		best: 0,
@@ -35437,16 +38746,25 @@ var Sentinel = class {
 	*/
 	start() {
 		if (this.running) return;
+		for (const source of this.config.signalSources ?? []) {
+			if (source.type !== "webhook") continue;
+			assertIngressSecret(source.security?.secret ?? this.config.ingress?.secret);
+			const port = source.port ?? 9878;
+			if (!Number.isInteger(port) || port < 0 || port > 65535) throw new IngressDeniedError("CREDENTIAL_UNAVAILABLE", "Webhook 端口必须在 0-65535");
+			positiveIntegerOption(source.security?.maxBodyBytes, 1048576, "webhook body");
+			positiveIntegerOption(source.security?.timeoutMs, 1e4, "webhook timeout");
+			positiveIntegerOption(source.security?.maxConcurrent, 32, "webhook concurrency");
+		}
 		this.running = true;
 		for (const source of this.config.signalSources ?? []) try {
 			if (source.type === "webhook") this.startWebhook(source);
 			else if (source.type === "filesystem") this.startFileWatch(source);
 			else if (source.type === "polling") this.startPolling(source);
-		} catch (err) {
+		} catch {
 			this.ingest({
 				type: "sentinel-error",
-				description: `信号源启动失败(${source.type}): ${err.message}`,
-				payload: { source },
+				description: `信号源启动失败(${source.type})`,
+				payload: { sourceType: source.type },
 				source: "sentinel"
 			});
 		}
@@ -36583,50 +39901,108 @@ var Sentinel = class {
 		}, duration);
 		this.windowTimer.unref?.();
 	}
-	/** 启动 webhook 信号源 */
+	/** 启动 webhook 信号源（认证、签名、重放与租户授权均先于 ingest） */
 	startWebhook(source) {
 		const port = source.port ?? 9878;
+		if (!Number.isInteger(port) || port < 0 || port > 65535) throw new IngressDeniedError("CREDENTIAL_UNAVAILABLE", "Webhook 端口必须在 0-65535");
+		const secret = assertIngressSecret(source.security?.secret ?? this.config.ingress?.secret);
+		const maxBodyBytes = positiveIntegerOption(source.security?.maxBodyBytes, 1048576, "webhook body");
+		const timeoutMs = positiveIntegerOption(source.security?.timeoutMs, 1e4, "webhook timeout");
+		const concurrency = new IngressConcurrencyLimiter({ maxConcurrent: positiveIntegerOption(source.security?.maxConcurrent, 32, "webhook concurrency") });
+		const nonces = new NonceReplayGuard({ now: () => this.nowMs() });
 		const server = http.createServer((req, res) => {
-			if (req.method !== "POST") {
-				res.writeHead(405, { "Content-Type": "application/json" });
-				res.end(JSON.stringify({ error: "method not allowed" }));
-				return;
-			}
-			let body = "";
-			req.on("data", (chunk) => {
-				body += chunk;
-				if (body.length > 1048576) req.destroy();
-			});
-			req.on("end", () => {
+			res.setHeader("Cache-Control", "no-store");
+			res.setHeader("X-Content-Type-Options", "nosniff");
+			let release;
+			const deny = (error) => {
+				if (res.writableEnded) return;
+				const denial = describeIngressDenial(error);
+				res.writeHead(denial.httpStatus, { "Content-Type": "application/json; charset=utf-8" });
+				res.end(JSON.stringify({
+					ok: false,
+					error: denial.code
+				}));
+			};
+			(async () => {
 				try {
-					const payload = body ? JSON.parse(body) : {};
-					const signal = this.ingest({
-						type: source.signalType || "webhook",
-						description: payload.description ?? payload.title ?? "webhook 信号",
-						payload,
-						source: `webhook:${port}`,
-						dedupeKey: payload.dedupeKey
+					if (req.method !== "POST") {
+						res.writeHead(405, {
+							"Content-Type": "application/json; charset=utf-8",
+							Allow: "POST"
+						});
+						res.end(JSON.stringify({
+							ok: false,
+							error: "METHOD_NOT_ALLOWED"
+						}));
+						return;
+					}
+					release = concurrency.tryAcquire();
+					res.once("finish", () => release?.());
+					res.once("close", () => release?.());
+					const principal = authenticateHttpRequest(req, {
+						secret,
+						now: () => this.nowMs(),
+						maxTtlMs: INGRESS_MAX_TOKEN_TTL_MS
 					});
-					res.writeHead(200, { "Content-Type": "application/json" });
+					const requestPath = new URL(req.url ?? "/", "http://sentinel.local").pathname;
+					const rawBody = await readBoundedBody(req, {
+						maxBytes: maxBodyBytes,
+						timeoutMs
+					});
+					verifySignedIngressRequest({
+						method: req.method ?? "",
+						path: requestPath,
+						headers: req.headers,
+						rawBody,
+						secret,
+						now: () => this.nowMs(),
+						maxBodyBytes,
+						nonceGuard: nonces,
+						expectedMethod: "POST",
+						expectedContentTypes: ["application/json"]
+					});
+					let payload;
+					try {
+						const parsed = JSON.parse(rawBody.toString("utf-8"));
+						if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("invalid");
+						payload = parsed;
+					} catch {
+						deny(new IngressDeniedError("MALFORMED_CREDENTIAL", "请求载荷非法"));
+						return;
+					}
+					const tenantId = typeof payload.tenantId === "string" ? payload.tenantId : void 0;
+					assertTenantAccess(principal, tenantId, source.security?.capability ?? "sentinel:ingest");
+					const description = typeof payload.description === "string" ? payload.description : typeof payload.title === "string" ? payload.title : "webhook 信号";
+					if (description.length > 16384) {
+						deny(new IngressDeniedError("MALFORMED_CREDENTIAL", "请求载荷非法"));
+						return;
+					}
+					const signal = this.ingest({
+						type: (typeof payload.type === "string" && payload.type ? payload.type.slice(0, 128) : source.signalType) || "webhook",
+						description,
+						payload,
+						tenantId,
+						source: `webhook:${port}`,
+						dedupeKey: typeof payload.dedupeKey === "string" ? payload.dedupeKey.slice(0, 512) : void 0
+					});
+					res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
 					res.end(JSON.stringify({
 						ok: true,
 						signalId: signal.id,
 						occurrences: signal.occurrences
 					}));
-				} catch (err) {
-					res.writeHead(400, { "Content-Type": "application/json" });
-					res.end(JSON.stringify({
-						ok: false,
-						error: err.message
-					}));
+				} catch (error) {
+					deny(error);
 				}
-			});
+			})();
 		});
+		server.requestTimeout = timeoutMs;
+		server.headersTimeout = Math.min(timeoutMs, 1e4);
 		server.on("error", (err) => {
-			console.error(`[sentinel] webhook 信号源异常（端口 ${port}）: ${err.message}`);
+			console.error(`[sentinel] webhook 信号源异常（端口 ${port}），已摘除失效监听`);
 			this.webhookServers = this.webhookServers.filter((s) => s !== server);
 		});
-		server.listen(port);
+		server.listen(port, "127.0.0.1");
 		this.webhookServers.push(server);
 	}
 	/** 启动文件监听信号源（递归监听 + 防抖 + 忽略规则） */
@@ -36921,6 +40297,372 @@ function crdtConvergenceAudit(ops, permutation) {
 		setSymmetricDiff
 	};
 }
+const SYNC_MAX_BATCH_BYTES = 1048576;
+const SYNC_MAX_CHANGES = 5e3;
+const SYNC_MAX_STRING = 65536;
+const CHANGE_TYPES = /* @__PURE__ */ new Set([
+	"pattern-created",
+	"pattern-updated",
+	"pattern-deleted",
+	"model-profile-updated",
+	"feedback-created",
+	"stats-updated"
+]);
+const OUTCOMES = /* @__PURE__ */ new Set([
+	"excellent",
+	"good",
+	"acceptable",
+	"poor",
+	"failed"
+]);
+const STATS_FIELDS = [
+	"totalExecutions",
+	"totalSuccesses",
+	"totalFailures",
+	"totalTokensUsed",
+	"totalCostEstimate",
+	"averageQualityScore",
+	"averageExecutionTime"
+];
+var SyncContractError = class extends Error {
+	constructor(message = "同步契约非法") {
+		super(message);
+		this.name = "SyncContractError";
+	}
+};
+function isRecord(value) {
+	return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function assertString(value, max = SYNC_MAX_STRING) {
+	if (typeof value !== "string" || value.length === 0 || value.length > max || /[\u0000-\u001f\u007f]/.test(value)) throw new SyncContractError();
+}
+function assertSyncIdentifier(value) {
+	if (typeof value !== "string" || value.length > 256 || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value)) throw new SyncContractError("同步节点标识非法");
+}
+function assertFingerprint(value) {
+	assertString(value, 512);
+}
+function assertInteger(value, min, max = Number.MAX_SAFE_INTEGER) {
+	if (!Number.isSafeInteger(value) || value < min || value > max) throw new SyncContractError();
+}
+function assertNumber(value, min = 0, max = Number.MAX_VALUE) {
+	if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) throw new SyncContractError();
+}
+function assertArray(value, max) {
+	if (!Array.isArray(value) || value.length > max) throw new SyncContractError();
+}
+function assertStringMap(value, maxEntries = 4096) {
+	if (!isRecord(value) || Object.keys(value).length > maxEntries) throw new SyncContractError();
+	for (const [key, entry] of Object.entries(value)) {
+		assertString(key, 512);
+		assertString(entry, 4096);
+	}
+}
+function canonicalSyncJson(value) {
+	const active = /* @__PURE__ */ new WeakSet();
+	const visit = (entry) => {
+		if (entry === null || typeof entry === "string" || typeof entry === "boolean") return entry;
+		if (typeof entry === "number") {
+			if (!Number.isFinite(entry)) throw new SyncContractError();
+			return entry;
+		}
+		if (typeof entry !== "object") throw new SyncContractError();
+		if (active.has(entry)) throw new SyncContractError();
+		active.add(entry);
+		try {
+			if (Array.isArray(entry)) return entry.map(visit);
+			const prototype = Object.getPrototypeOf(entry);
+			if (prototype !== Object.prototype && prototype !== null) throw new SyncContractError();
+			const record = entry;
+			const keys = Object.keys(record).sort();
+			return Object.fromEntries(keys.map((key) => [key, visit(record[key])]));
+		} finally {
+			active.delete(entry);
+		}
+	};
+	return JSON.stringify(visit(value));
+}
+function computeSyncPayloadHash(payload) {
+	return crypto.createHash("sha256").update(canonicalSyncJson(payload)).digest("hex");
+}
+function computeSyncBatchHash(batch) {
+	const { batchHash: _batchHash, ...unsigned } = batch;
+	return crypto.createHash("sha256").update(canonicalSyncJson(unsigned)).digest("hex");
+}
+function verifySyncBatchHash(batch) {
+	return batch.batchHash === computeSyncBatchHash(batch);
+}
+function assertPattern$1(payload, fingerprint) {
+	if (!isRecord(payload) || payload.fingerprint !== fingerprint) throw new SyncContractError();
+	assertString(payload.taskSummary);
+	assertInteger(payload.frequency, 0);
+	assertInteger(payload.firstSeenAt, 0);
+	assertInteger(payload.lastSeenAt, payload.firstSeenAt);
+	assertArray(payload.successfulPlans, 1e3);
+	assertArray(payload.failureRecords, 1e3);
+	assertNumber(payload.confidence, 0, 1);
+	assertNumber(payload.avgExecutionTime);
+	assertNumber(payload.avgQualityScore);
+	if (payload.lastDecayAt !== void 0) assertInteger(payload.lastDecayAt, 0);
+	if (payload.bestModelCombination !== void 0) assertStringMap(payload.bestModelCombination);
+	for (const raw of payload.successfulPlans) {
+		if (!isRecord(raw)) throw new SyncContractError();
+		assertInteger(raw.timestamp, 0);
+		if (!isRecord(raw.plan)) throw new SyncContractError();
+		assertString(raw.plan.objective);
+		assertString(raw.plan.parallelismStrategy, 4096);
+		assertArray(raw.plan.nodes, 1e3);
+		for (const node of raw.plan.nodes) {
+			if (!isRecord(node)) throw new SyncContractError();
+			assertString(node.id, 512);
+			assertString(node.description);
+			assertString(node.type, 512);
+			assertArray(node.dependsOn, 1e3);
+			for (const dependency of node.dependsOn) assertString(dependency, 512);
+		}
+		assertStringMap(raw.modelAssignments);
+		assertStringMap(raw.qualityScores);
+		for (const score of Object.values(raw.qualityScores)) assertNumber(Number(score));
+		assertNumber(raw.totalLatency);
+		assertNumber(raw.tokenCost);
+	}
+	for (const raw of payload.failureRecords) {
+		if (!isRecord(raw)) throw new SyncContractError();
+		assertInteger(raw.timestamp, 0);
+		assertString(raw.reason);
+		assertString(raw.failedNodeId, 512);
+		assertString(raw.failedModelId, 512);
+		assertString(raw.errorMessage);
+	}
+}
+function assertModelProfile(payload, fingerprint) {
+	if (!isRecord(payload) || payload.id !== fingerprint) throw new SyncContractError();
+	assertString(payload.name);
+	assertString(payload.bestTaskType, 512);
+	assertString(payload.worstTaskType, 512);
+	assertNumber(payload.stability, 0, 1);
+	if (!isRecord(payload.taskHistory) || Object.keys(payload.taskHistory).length > 4096) throw new SyncContractError();
+	for (const stats of Object.values(payload.taskHistory)) {
+		if (!isRecord(stats)) throw new SyncContractError();
+		for (const field of [
+			"totalCalls",
+			"successCount",
+			"totalLatency",
+			"totalQualityScore",
+			"avgQualityScore",
+			"lastCalledAt"
+		]) assertNumber(stats[field]);
+		for (const field of [
+			"weightedSuccesses",
+			"weightedFailures",
+			"emaQuality",
+			"lastDecayedAt"
+		]) if (stats[field] !== void 0) assertNumber(stats[field]);
+	}
+	if (!isRecord(payload.costEfficiency) || Object.keys(payload.costEfficiency).length > 4096) throw new SyncContractError();
+	for (const value of Object.values(payload.costEfficiency)) assertNumber(value);
+}
+function assertFeedback(payload, fingerprint) {
+	if (!isRecord(payload) || payload.id !== fingerprint) throw new SyncContractError();
+	assertInteger(payload.timestamp, 0);
+	assertString(payload.signalType, 512);
+	assertString(payload.signalDescription);
+	assertString(payload.decision);
+	if (typeof payload.outcome !== "string" || !OUTCOMES.has(payload.outcome)) throw new SyncContractError();
+	assertString(payload.outcomeReason);
+	if (payload.lesson !== void 0) assertString(payload.lesson);
+	if (payload.chosenModelId !== void 0) assertString(payload.chosenModelId, 512);
+	if (payload.predictedConfidence !== void 0) assertNumber(payload.predictedConfidence, 0, 1);
+	if (payload.exploration !== void 0 && typeof payload.exploration !== "boolean") throw new SyncContractError();
+}
+function assertStats(payload) {
+	if (!isRecord(payload)) throw new SyncContractError();
+	for (const field of STATS_FIELDS) assertNumber(payload[field]);
+}
+function assertChange(change, sourceNodeId, tenantId) {
+	if (!isRecord(change)) throw new SyncContractError();
+	assertString(change.id, 512);
+	if (typeof change.type !== "string" || !CHANGE_TYPES.has(change.type)) throw new SyncContractError();
+	assertFingerprint(change.fingerprint);
+	assertInteger(change.timestamp, 0);
+	if (change.sourceNodeId !== sourceNodeId || change.tenantId !== tenantId) throw new SyncContractError();
+	assertInteger(change.logicalClock, 1);
+	if (typeof change.dataHash !== "string" || !/^[a-f0-9]{64}$/.test(change.dataHash)) throw new SyncContractError();
+	switch (change.type) {
+		case "pattern-created":
+		case "pattern-updated":
+			assertPattern$1(change.payload, change.fingerprint);
+			break;
+		case "pattern-deleted":
+			if (change.payload !== null) throw new SyncContractError();
+			break;
+		case "model-profile-updated":
+			assertModelProfile(change.payload, change.fingerprint);
+			break;
+		case "feedback-created":
+			assertFeedback(change.payload, change.fingerprint);
+			break;
+		case "stats-updated": assertStats(change.payload);
+	}
+	if (computeSyncPayloadHash(change.payload) !== change.dataHash) throw new SyncContractError();
+}
+function assertValidChangeEntry(change, sourceNodeId, tenantId) {
+	assertChange(change, sourceNodeId, tenantId);
+	if (Buffer.byteLength(canonicalSyncJson(change), "utf8") > 1048576) throw new SyncContractError();
+}
+function assertValidSyncBatch(value) {
+	if (!isRecord(value)) throw new SyncContractError();
+	if (value.protocolVersion !== 1) throw new SyncContractError();
+	assertString(value.batchId, 512);
+	assertSyncIdentifier(value.sourceNodeId);
+	assertSyncIdentifier(value.tenantId);
+	assertInteger(value.timestamp, 0);
+	assertInteger(value.logicalClock, 1);
+	assertArray(value.changes, SYNC_MAX_CHANGES);
+	if (value.changes.length === 0) throw new SyncContractError();
+	const ids = /* @__PURE__ */ new Set();
+	for (const change of value.changes) {
+		assertChange(change, value.sourceNodeId, value.tenantId);
+		if (ids.has(change.id) || change.logicalClock > value.logicalClock) throw new SyncContractError();
+		ids.add(change.id);
+	}
+	if (typeof value.batchHash !== "string" || !/^[a-f0-9]{64}$/.test(value.batchHash)) throw new SyncContractError();
+	const batch = value;
+	if (Buffer.byteLength(canonicalSyncJson(batch), "utf8") > 1048576 || !verifySyncBatchHash(batch)) throw new SyncContractError();
+}
+function respondJson$1(res, status, body) {
+	if (res.headersSent) {
+		res.destroy();
+		return;
+	}
+	res.writeHead(status, {
+		"Content-Type": "application/json; charset=utf-8",
+		"Cache-Control": "no-store",
+		"X-Content-Type-Options": "nosniff"
+	});
+	res.end(JSON.stringify(body));
+}
+async function readJsonBody(req) {
+	const contentType = req.headers["content-type"];
+	if (typeof contentType !== "string" || contentType.split(";", 1)[0].trim().toLowerCase() !== "application/json") throw new IngressDeniedError("CONTENT_TYPE_UNSUPPORTED", "同步请求必须使用 application/json");
+	const body = await readBoundedBody(req, {
+		maxBytes: SYNC_MAX_BATCH_BYTES,
+		timeoutMs: 1e4
+	});
+	try {
+		return JSON.parse(body.toString("utf8"));
+	} catch {
+		throw new SyncContractError();
+	}
+}
+function createSyncHttpHandler(sync) {
+	const handlers = sync.createSyncHandlers();
+	return (req, res, principal) => {
+		const url = new URL(req.url ?? "/", "http://sync.local");
+		if (!url.pathname.startsWith("/sync/")) return false;
+		if (!principal) {
+			respondJson$1(res, 401, {
+				ok: false,
+				error: "MISSING_CREDENTIAL"
+			});
+			return true;
+		}
+		if (url.pathname === "/sync/status") {
+			if (req.method !== "GET") throw new IngressDeniedError("METHOD_NOT_ALLOWED", "状态端点仅支持 GET");
+			assertTenantAccess(principal, sync.getStatus().tenantId, "sync:read");
+			respondJson$1(res, 200, handlers.handleStatus());
+			return true;
+		}
+		if (url.pathname === "/sync/pull") {
+			if (req.method !== "GET") throw new IngressDeniedError("METHOD_NOT_ALLOWED", "拉取端点仅支持 GET");
+			(async () => {
+				try {
+					const peerId = url.searchParams.get("peerId") ?? "";
+					assertTenantAccess(principal, sync.getStatus().tenantId, "sync:read");
+					if (principal.kind === "peer") {
+						if (principal.principalId !== peerId) throw new IngressDeniedError("CAPABILITY_MISSING", "对等体身份不匹配");
+					} else assertCapability(principal, "sync:admin");
+					if (!sync.getPeerAvailability(peerId).allowed) throw new IngressDeniedError("CAPABILITY_MISSING", "对等体不可同步");
+					const result = handlers.handlePull({ peerId });
+					respondJson$1(res, result.ok ? 200 : 403, {
+						protocolVersion: 1,
+						tenantId: sync.getStatus().tenantId,
+						...result
+					});
+				} catch (error) {
+					const denial = isIngressDeniedError(error) ? describeIngressDenial(error) : null;
+					respondJson$1(res, denial?.httpStatus ?? (error instanceof SyncContractError ? 400 : 500), {
+						ok: false,
+						error: denial?.code ?? (error instanceof SyncContractError ? "SYNC_CONTRACT_INVALID" : "SYNC_INTERNAL_ERROR")
+					});
+				}
+			})();
+			return true;
+		}
+		if (url.pathname === "/sync/push") {
+			if (req.method !== "POST") throw new IngressDeniedError("METHOD_NOT_ALLOWED", "推送端点仅支持 POST");
+			(async () => {
+				try {
+					const body = await readJsonBody(req);
+					assertValidSyncBatch(body);
+					assertTenantAccess(principal, sync.getStatus().tenantId, "sync:write");
+					if (principal.kind === "peer") {
+						if (principal.principalId !== body.sourceNodeId) throw new IngressDeniedError("CAPABILITY_MISSING", "对等体身份不匹配");
+					} else assertCapability(principal, "sync:admin");
+					if (!sync.getPeerAvailability(body.sourceNodeId).allowed) throw new IngressDeniedError("CAPABILITY_MISSING", "对等体不可同步");
+					const result = await handlers.handlePush(body);
+					respondJson$1(res, 200, {
+						protocolVersion: 1,
+						tenantId: sync.getStatus().tenantId,
+						...result
+					});
+				} catch (error) {
+					const denial = isIngressDeniedError(error) ? describeIngressDenial(error) : null;
+					respondJson$1(res, denial?.httpStatus ?? (error instanceof SyncContractError ? 400 : 500), {
+						ok: false,
+						error: denial?.code ?? (error instanceof SyncContractError ? "SYNC_CONTRACT_INVALID" : "SYNC_INTERNAL_ERROR")
+					});
+				}
+			})();
+			return true;
+		}
+		if (url.pathname === "/sync/ack") {
+			if (req.method !== "POST") throw new IngressDeniedError("METHOD_NOT_ALLOWED", "回执端点仅支持 POST");
+			(async () => {
+				try {
+					const body = await readJsonBody(req);
+					if (!isRecord(body)) throw new SyncContractError();
+					const peerId = body.peerId;
+					assertString(peerId, 256);
+					assertInteger(body.clock, 0);
+					if (body.protocolVersion !== 1 || body.tenantId !== sync.getStatus().tenantId) throw new SyncContractError();
+					assertTenantAccess(principal, sync.getStatus().tenantId, "sync:write");
+					if (principal.kind === "peer") {
+						if (principal.principalId !== peerId) throw new IngressDeniedError("CAPABILITY_MISSING", "对等体身份不匹配");
+					} else assertCapability(principal, "sync:admin");
+					if (!sync.getPeerAvailability(peerId).allowed) throw new IngressDeniedError("CAPABILITY_MISSING", "对等体不可同步");
+					const result = handlers.handleAck({
+						peerId,
+						clock: body.clock
+					});
+					respondJson$1(res, result.ok ? 200 : 400, {
+						protocolVersion: 1,
+						tenantId: sync.getStatus().tenantId,
+						...result
+					});
+				} catch (error) {
+					const denial = isIngressDeniedError(error) ? describeIngressDenial(error) : null;
+					respondJson$1(res, denial?.httpStatus ?? (error instanceof SyncContractError ? 400 : 500), {
+						ok: false,
+						error: denial?.code ?? (error instanceof SyncContractError ? "SYNC_CONTRACT_INVALID" : "SYNC_INTERNAL_ERROR")
+					});
+				}
+			})();
+			return true;
+		}
+		return false;
+	};
+}
 //#endregion
 //#region src/sync/distributed-sync.ts
 /**
@@ -37064,6 +40806,7 @@ const DEFAULT_AE_LOG_LIMIT = 4096;
 */
 var DistributedSync = class {
 	localNodeId;
+	tenantId;
 	memory;
 	statePath;
 	cryptoEngine;
@@ -37079,6 +40822,7 @@ var DistributedSync = class {
 	/** 待推送队列总字节数（含每条变更近似大小缓存） */
 	pendingBytes = /* @__PURE__ */ new Map();
 	totalPendingBytes = 0;
+	persistenceFailure = null;
 	/** 通道定义（计数器通道状态存 crdtCounters，集合/寄存器存此处的实例） */
 	aeChannels = /* @__PURE__ */ new Map();
 	/** 反熵中继操作日志（全部 origin 的已见操作，按 (origin,seq) 唯一） */
@@ -37093,8 +40837,11 @@ var DistributedSync = class {
 	* @param statePath 同步状态持久化路径
 	* @param cryptoEngine 可选加密引擎（状态文件加密落盘）
 	*/
-	constructor(localNodeId, memory, statePath, cryptoEngine) {
+	constructor(localNodeId, memory, statePath, cryptoEngine, tenantId = "system") {
+		assertSyncIdentifier(localNodeId);
+		assertSyncIdentifier(tenantId);
 		this.localNodeId = localNodeId;
+		this.tenantId = tenantId;
 		this.memory = memory;
 		this.statePath = statePath;
 		this.cryptoEngine = cryptoEngine ?? null;
@@ -37142,17 +40889,26 @@ var DistributedSync = class {
 	* @param payload 变更载荷
 	*/
 	recordChange(type, fingerprint, payload) {
+		this.ensurePersistenceHealthy();
 		this.state.localClock += 1;
+		const frozenPayload = structuredClone(payload);
 		const entry = {
 			id: `${this.localNodeId}:${this.state.localClock}:${crypto.randomBytes(4).toString("hex")}`,
 			type,
 			fingerprint,
 			timestamp: Date.now(),
 			sourceNodeId: this.localNodeId,
-			payload,
+			tenantId: this.tenantId,
+			payload: frozenPayload,
 			logicalClock: this.state.localClock,
-			dataHash: this.hashPayload(payload)
+			dataHash: computeSyncPayloadHash(frozenPayload)
 		};
+		try {
+			assertValidChangeEntry(entry, this.localNodeId, this.tenantId);
+		} catch (error) {
+			this.state.localClock -= 1;
+			throw error;
+		}
 		this.lastLocalChangeAt.set(fingerprint, entry.timestamp);
 		this.state.pendingChanges.push(entry);
 		const size = this.approxSizeOf(entry);
@@ -37182,6 +40938,9 @@ var DistributedSync = class {
 	* 确认 peer 已消费到指定时钟位点（可裁剪已确认变更）
 	*/
 	acknowledgePeer(peerId, clock) {
+		assertSyncIdentifier(peerId);
+		if (!Number.isSafeInteger(clock) || clock < 0 || clock > this.state.localClock) throw new SyncContractError("回执时钟非法");
+		this.ensurePersistenceHealthy();
 		this.state.peerClocks[peerId] = Math.max(this.state.peerClocks[peerId] ?? 0, clock);
 		const minConfirmed = Math.min(...Object.values(this.state.peerClocks));
 		if (Object.keys(this.state.peerClocks).length > 0 && Number.isFinite(minConfirmed)) {
@@ -37197,7 +40956,7 @@ var DistributedSync = class {
 				}
 			}
 		}
-		this.schedulePersist();
+		this.persistState();
 	}
 	/**
 	* 接收并应用远端批次
@@ -37208,16 +40967,22 @@ var DistributedSync = class {
 		const errors = [];
 		const conflicts = [];
 		let applied = 0;
-		if (!this.verifyBatchHash(batch)) return {
+		this.ensurePersistenceHealthy();
+		try {
+			assertValidSyncBatch(batch);
+		} catch {
+			return {
+				applied: 0,
+				conflicts,
+				errors: ["同步契约或批次哈希校验失败"]
+			};
+		}
+		if (batch.tenantId !== this.tenantId) return {
 			applied: 0,
 			conflicts,
-			errors: ["批次哈希校验失败：数据可能已损坏或被篡改"]
+			errors: ["同步租户不匹配"]
 		};
 		for (const change of batch.changes) try {
-			if (this.hashPayload(change.payload) !== change.dataHash) {
-				errors.push(`变更 ${change.id} 载荷哈希不匹配，已跳过`);
-				continue;
-			}
 			if (this.appliedIds.has(change.id)) continue;
 			const conflict = this.applyChange(change);
 			if (conflict) conflicts.push(conflict);
@@ -37225,11 +40990,12 @@ var DistributedSync = class {
 			this.trimAppliedIds();
 			applied += 1;
 		} catch (err) {
-			errors.push(`变更 ${change.id} 应用失败: ${err instanceof Error ? err.message : String(err)}`);
+			errors.push(`变更 ${change.id} 应用失败`);
 		}
-		this.state.localClock = Math.max(this.state.localClock, batch.logicalClock) + 1;
+		this.memory.flushSync();
+		this.state.localClock = Math.max(this.state.localClock, batch.logicalClock + 1);
 		this.state.lastSyncAt[batch.sourceNodeId] = Date.now();
-		this.schedulePersist();
+		this.persistState();
 		return {
 			applied,
 			conflicts,
@@ -37240,26 +41006,85 @@ var DistributedSync = class {
 	* 为指定 peer 创建增量批次（无新变更时返回 null）
 	*/
 	createBatch(forPeerId) {
-		const changes = this.getPendingChanges(forPeerId);
-		if (changes.length === 0) return null;
+		const candidates = this.getPendingChanges(forPeerId);
+		if (candidates.length === 0) return null;
+		const changes = [];
+		let bytes = 512;
+		for (const candidate of candidates) {
+			const change = structuredClone(candidate);
+			const size = Buffer.byteLength(canonicalSyncJson(change), "utf8") + 1;
+			if (changes.length > 0 && bytes + size > 1048576) break;
+			if (changes.length === 0 && bytes + size > 1048576) throw new SyncContractError("单条同步变更超出批次上限");
+			changes.push(change);
+			bytes += size;
+		}
 		const batch = {
 			batchId: `${this.localNodeId}-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
 			sourceNodeId: this.localNodeId,
+			tenantId: this.tenantId,
+			protocolVersion: 1,
 			changes,
 			timestamp: Date.now(),
 			logicalClock: this.state.localClock,
 			batchHash: ""
 		};
-		batch.batchHash = this.computeBatchHash(batch);
+		batch.batchHash = computeSyncBatchHash(batch);
+		assertValidSyncBatch(batch);
 		return batch;
 	}
 	/**
 	* 注册同步节点（enabled 的 http-poll 节点自动启动定时拉取）
 	*/
 	registerNode(config) {
-		this.nodes.set(config.nodeId, config);
-		if (config.enabled !== false && config.protocol === "http-poll" && config.pollInterval && config.pollInterval > 0) this.startPolling(config);
+		assertSyncIdentifier(config.nodeId);
+		if (config.tenantId !== void 0) assertSyncIdentifier(config.tenantId);
+		if (![
+			"http-poll",
+			"websocket",
+			"file-share"
+		].includes(config.protocol)) throw new SyncContractError("同步协议非法");
+		if (config.protocolVersion !== void 0 && (!Number.isSafeInteger(config.protocolVersion) || config.protocolVersion < 1)) throw new SyncContractError("同步协议版本非法");
+		const normalized = {
+			...config,
+			tenantId: config.tenantId ?? this.tenantId,
+			protocolVersion: config.protocolVersion ?? 1
+		};
+		if (normalized.tenantId !== this.tenantId) {
+			this.nodes.set(config.nodeId, normalized);
+			this.schedulePersist();
+			return;
+		}
+		const existing = this.pollTimers.get(config.nodeId);
+		if (existing) {
+			clearInterval(existing);
+			this.pollTimers.delete(config.nodeId);
+		}
+		this.nodes.set(config.nodeId, normalized);
+		if (normalized.enabled !== false && normalized.protocol === "http-poll" && normalized.pollInterval && normalized.pollInterval > 0) this.startPolling(normalized);
 		this.schedulePersist();
+	}
+	getPeerAvailability(peerId) {
+		const node = this.nodes.get(peerId);
+		if (!node) return {
+			allowed: false,
+			reason: "UNKNOWN_PEER"
+		};
+		if (node.enabled === false) return {
+			allowed: false,
+			reason: "PEER_DISABLED"
+		};
+		if (node.protocolVersion !== 1) return {
+			allowed: false,
+			reason: "PROTOCOL_MISMATCH"
+		};
+		if (node.tenantId !== this.tenantId) return {
+			allowed: false,
+			reason: "TENANT_MISMATCH"
+		};
+		return {
+			allowed: true,
+			reason: null
+		};
 	}
 	/**
 	* 创建 HTTP 同步端点处理器（供集成层挂载到 HTTP 服务）
@@ -37284,21 +41109,32 @@ var DistributedSync = class {
 			},
 			handlePull: (query) => {
 				const peerId = query.peerId ?? "unknown";
+				if (this.nodes.get(peerId) && !this.getPeerAvailability(peerId).allowed) return {
+					ok: false,
+					batch: null,
+					error: "PEER_UNAVAILABLE"
+				};
 				return {
 					ok: true,
 					batch: this.createBatch(peerId)
 				};
 			},
 			handleAck: (body) => {
-				if (!body.peerId || typeof body.clock !== "number" || !Number.isFinite(body.clock)) return {
+				if (!body.peerId || !Number.isSafeInteger(body.clock) || body.clock < 0 || body.clock > this.state.localClock) return {
 					ok: false,
-					error: "非法回执：需要 peerId 与数字 clock"
+					error: "非法回执：需要 peerId 与有效 clock"
+				};
+				if (this.nodes.get(body.peerId) && !this.getPeerAvailability(body.peerId).allowed) return {
+					ok: false,
+					error: "PEER_UNAVAILABLE"
 				};
 				this.acknowledgePeer(body.peerId, body.clock);
 				return { ok: true };
 			},
 			handleStatus: () => ({
 				ok: true,
+				protocolVersion: 1,
+				tenantId: this.tenantId,
 				nodeId: this.localNodeId,
 				localClock: this.state.localClock,
 				pendingChanges: this.state.pendingChanges.length,
@@ -37330,6 +41166,13 @@ var DistributedSync = class {
 		if (!node) {
 			log.status = "failed";
 			log.errors.push(`未注册的节点: ${peerId}`);
+			this.appendSyncLog(log);
+			return log;
+		}
+		const availability = this.getPeerAvailability(peerId);
+		if (!availability.allowed || this.persistenceFailure) {
+			log.status = "failed";
+			log.errors.push(`节点不可同步: ${availability.reason ?? "STATE_PERSISTENCE_FAILED"}`);
 			this.appendSyncLog(log);
 			return log;
 		}
@@ -37368,6 +41211,8 @@ var DistributedSync = class {
 	getStatus() {
 		return {
 			localNodeId: this.localNodeId,
+			tenantId: this.tenantId,
+			protocolVersion: 1,
 			localClock: this.state.localClock,
 			registeredNodes: [...this.nodes.values()].map((n) => ({
 				nodeId: n.nodeId,
@@ -37377,6 +41222,8 @@ var DistributedSync = class {
 			})),
 			peerClocks: { ...this.state.peerClocks },
 			pendingChanges: this.state.pendingChanges.length,
+			pendingBytes: this.totalPendingBytes,
+			persistenceError: this.persistenceFailure ? "STATE_PERSISTENCE_FAILED" : null,
 			unresolvedConflicts: this.state.unresolvedConflicts.length,
 			recentSyncs: this.state.syncLog.slice(-5),
 			lastSyncAt: { ...this.state.lastSyncAt }
@@ -37463,7 +41310,9 @@ var DistributedSync = class {
 				log.errors.push(...received.errors);
 				if (received.errors.length === 0) await this.httpRequest(`${baseUrl}/sync/ack`, "POST", {
 					peerId: this.localNodeId,
-					clock: pullResult.batch.logicalClock
+					clock: pullResult.batch.logicalClock,
+					protocolVersion: 1,
+					tenantId: this.tenantId
 				}, node.authToken).catch(() => {});
 			}
 		}
@@ -37476,26 +41325,50 @@ var DistributedSync = class {
 		const outboxDir = path.join(sharePath, this.localNodeId, "inbox");
 		fs.mkdirSync(inboxDir, { recursive: true });
 		fs.mkdirSync(outboxDir, { recursive: true });
-		const outBatch = this.createBatch(node.nodeId);
-		if (outBatch) {
-			const filePath = path.join(inboxDir, `${outBatch.batchId}.json`);
-			fs.writeFileSync(filePath, JSON.stringify(outBatch), "utf-8");
-			log.changesSent = outBatch.changes.length;
-			this.acknowledgePeer(node.nodeId, outBatch.logicalClock);
-		}
-		if (node.bidirectional !== false && fs.existsSync(outboxDir)) for (const file of fs.readdirSync(outboxDir).filter((f) => f.endsWith(".json")).sort()) {
+		for (const file of fs.readdirSync(outboxDir).filter((entry) => entry.endsWith(".ack.json")).sort()) {
 			const filePath = path.join(outboxDir, file);
 			try {
-				const batch = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+				const ack = JSON.parse(fs.readFileSync(filePath, "utf8"));
+				if (ack.protocolVersion !== 1 || ack.tenantId !== this.tenantId || ack.peerId !== node.nodeId || ack.batchId !== file.slice(0, -9) || !Number.isSafeInteger(ack.clock) || ack.clock < 0 || ack.clock > this.state.localClock) {
+					log.errors.push(`回执文件非法，保留待重试: ${file}`);
+					continue;
+				}
+				this.acknowledgePeer(node.nodeId, ack.clock);
+				fs.rmSync(filePath);
+			} catch {
+				log.errors.push(`回执文件处理失败，保留待重试: ${file}`);
+			}
+		}
+		const outBatch = this.createBatch(node.nodeId);
+		if (outBatch) {
+			writeSyncJsonAtomic(path.join(inboxDir, `${outBatch.batchId}.json`), outBatch);
+			log.changesSent = outBatch.changes.length;
+		}
+		if (node.bidirectional !== false && fs.existsSync(outboxDir)) for (const file of fs.readdirSync(outboxDir).filter((entry) => entry.endsWith(".json") && !entry.endsWith(".ack.json")).sort()) {
+			const filePath = path.join(outboxDir, file);
+			try {
+				const batch = JSON.parse(fs.readFileSync(filePath, "utf8"));
+				if (batch.sourceNodeId !== node.nodeId || !this.getPeerAvailability(node.nodeId).allowed) {
+					log.errors.push(`批次来源或对等体不可信，保留待重试: ${file}`);
+					continue;
+				}
 				const received = await this.receiveBatch(batch);
 				log.changesReceived += received.applied;
 				log.conflictsDetected += received.conflicts.length;
 				log.conflictsResolved += received.conflicts.filter((c) => c.resolution !== "pending").length;
 				log.errors.push(...received.errors);
-				if (received.errors.length === 0) fs.rmSync(filePath);
-				else log.errors.push(`批次 ${file} 部分应用失败，保留待重试`);
-			} catch (err) {
-				log.errors.push(`批次文件处理失败 ${file}（保留待重试）: ${err instanceof Error ? err.message : String(err)}`);
+				if (received.errors.length === 0) {
+					fs.rmSync(filePath);
+					writeSyncJsonAtomic(path.join(sharePath, batch.sourceNodeId, "inbox", `${batch.batchId}.ack.json`), {
+						protocolVersion: 1,
+						tenantId: this.tenantId,
+						peerId: this.localNodeId,
+						batchId: batch.batchId,
+						clock: batch.logicalClock
+					});
+				} else log.errors.push(`批次 ${file} 部分应用失败，保留待重试`);
+			} catch {
+				log.errors.push(`批次文件处理失败 ${file}（保留待重试）`);
 			}
 		}
 	}
@@ -37526,17 +41399,45 @@ var DistributedSync = class {
 				timeout: 1e4
 			}, (res) => {
 				let data = "";
-				res.on("data", (c) => data += c);
+				let overflowed = false;
+				res.setEncoding("utf8");
+				res.on("data", (chunk) => {
+					data += chunk;
+					if (Buffer.byteLength(data, "utf8") > 1048576) {
+						overflowed = true;
+						res.destroy();
+						reject(new NetworkError("同步响应超出大小上限"));
+					}
+				});
 				res.on("end", () => {
+					if (overflowed) return;
 					try {
-						resolve(JSON.parse(data || "{}"));
+						const parsed = JSON.parse(data || "{}");
+						if (parsed.ok && (parsed.protocolVersion !== 1 || parsed.tenantId !== this.tenantId)) {
+							resolve({
+								ok: false,
+								error: "INVALID_RESPONSE"
+							});
+							return;
+						}
+						if (parsed.batch) try {
+							assertValidSyncBatch(parsed.batch);
+						} catch {
+							resolve({
+								ok: false,
+								error: "INVALID_RESPONSE"
+							});
+							return;
+						}
+						resolve(parsed);
 					} catch {
 						resolve({
 							ok: false,
-							error: `非法响应: ${data.slice(0, 100)}`
+							error: "INVALID_RESPONSE"
 						});
 					}
 				});
+				res.on("error", reject);
 			});
 			req.on("error", reject);
 			req.on("timeout", () => {
@@ -37546,19 +41447,6 @@ var DistributedSync = class {
 			if (payload) req.write(payload);
 			req.end();
 		});
-	}
-	/** 计算批次哈希（变更 id + dataHash 链式哈希） */
-	computeBatchHash(batch) {
-		const chain = batch.changes.map((c) => `${c.id}:${c.dataHash}`).join("|");
-		return crypto.createHash("sha256").update(`${batch.sourceNodeId}:${batch.logicalClock}:${chain}`).digest("hex");
-	}
-	/** 校验批次哈希 */
-	verifyBatchHash(batch) {
-		return this.computeBatchHash(batch) === batch.batchHash;
-	}
-	/** 载荷哈希 */
-	hashPayload(payload) {
-		return crypto.createHash("sha256").update(JSON.stringify(payload)).digest("hex");
 	}
 	/** 变更条目近似字节数（载荷序列化长度 + 条目固定开销） */
 	approxSizeOf(entry) {
@@ -37584,9 +41472,12 @@ var DistributedSync = class {
 		if (this.state.syncLog.length > this.options.syncLogLimit) this.state.syncLog = this.state.syncLog.slice(-this.options.syncLogLimit);
 		this.schedulePersist();
 	}
-	/** 加载同步状态 */
+	/** 加载同步状态；任何损坏、缺字段或跨租户状态均拒绝静默归零 */
 	loadState() {
-		const empty = {
+		if (!fs.existsSync(this.statePath)) return {
+			schemaVersion: 2,
+			protocolVersion: 1,
+			tenantId: this.tenantId,
 			localClock: 0,
 			peerClocks: {},
 			pendingChanges: [],
@@ -37594,31 +41485,29 @@ var DistributedSync = class {
 			syncLog: [],
 			lastSyncAt: {}
 		};
-		if (!fs.existsSync(this.statePath)) return empty;
 		try {
-			let data;
-			if (this.cryptoEngine) data = this.cryptoEngine.readEncrypted(this.statePath).data;
-			else data = JSON.parse(fs.readFileSync(this.statePath, "utf-8"));
-			return {
-				...empty,
-				...data
-			};
+			return normalizeSyncState(this.cryptoEngine ? this.cryptoEngine.readEncrypted(this.statePath).data : JSON.parse(fs.readFileSync(this.statePath, "utf8")), this.localNodeId, this.tenantId);
 		} catch {
-			return empty;
+			throw new NetworkError("同步状态损坏、版本不兼容或租户不匹配，拒绝静默归零恢复");
 		}
 	}
-	/** 防抖持久化调度 */
+	/** 防抖持久化调度；后台失败记录为 fail-closed 状态并由状态端点显式暴露 */
 	schedulePersist() {
 		if (this.persistTimer) return;
 		this.persistTimer = setTimeout(() => {
 			this.persistTimer = null;
-			this.persistState();
+			try {
+				this.persistState();
+			} catch {}
 		}, this.options.statePersistInterval);
 		this.persistTimer.unref?.();
 	}
-	/** 执行状态持久化 */
+	/** 执行状态持久化；失败必须抛出，不能返回伪成功确认 */
 	persistState() {
 		try {
+			this.state.schemaVersion = 2;
+			this.state.protocolVersion = 1;
+			this.state.tenantId = this.tenantId;
 			this.state.appliedIds = [...this.appliedIds].slice(-this.options.appliedSetLimit);
 			this.state.aeClock = { ...this.aeClock };
 			this.state.aeLog = this.aeLog.slice(-4096);
@@ -37644,15 +41533,16 @@ var DistributedSync = class {
 			};
 			this.state.aeChannels = channels;
 			if (this.cryptoEngine) {
-				this.cryptoEngine.writeEncrypted(this.statePath, this.state);
-				return;
-			}
-			const dir = path.dirname(this.statePath);
-			fs.mkdirSync(dir, { recursive: true });
-			const tmp = `${this.statePath}.tmp.${process.pid}`;
-			fs.writeFileSync(tmp, JSON.stringify(this.state, null, 2), "utf-8");
-			fs.renameSync(tmp, this.statePath);
-		} catch {}
+				if (!this.cryptoEngine.writeEncrypted(this.statePath, this.state).success) throw new Error("加密同步状态写入失败");
+			} else writeSyncJsonAtomic(this.statePath, this.state);
+			this.persistenceFailure = null;
+		} catch (error) {
+			this.persistenceFailure = error instanceof Error ? error : /* @__PURE__ */ new Error("同步状态持久化失败");
+			throw this.persistenceFailure;
+		}
+	}
+	ensurePersistenceHealthy() {
+		if (this.persistenceFailure) throw new NetworkError("同步状态持久化失败，拒绝继续确认或应用");
 	}
 	/** 47.0：跨节点收敛计数器（G-Counter；按通道隔离） */
 	crdtCounters = /* @__PURE__ */ new Map();
@@ -37828,7 +41718,6 @@ var DistributedSync = class {
 			this.rememberOp(so);
 			applied += 1;
 		}
-		this.mergeClock(batch.clock);
 		this.schedulePersist();
 		return {
 			applied,
@@ -37992,6 +41881,178 @@ var DistributedSync = class {
 		}
 	}
 };
+function normalizeSyncState(value, localNodeId, tenantId) {
+	const state = asSyncRecord(value);
+	if (state.schemaVersion !== 2 || state.protocolVersion !== 1 || state.tenantId !== tenantId) throw new SyncContractError();
+	const localClock = asSyncInteger(state.localClock, 0);
+	const peerClocks = asSyncClockRecord(state.peerClocks, localClock);
+	if (!Array.isArray(state.pendingChanges) || state.pendingChanges.length > MAX_PENDING_CHANGES) throw new SyncContractError();
+	const pendingChanges = state.pendingChanges.map((change) => {
+		try {
+			assertValidChangeEntry(change, localNodeId, tenantId);
+		} catch {
+			throw new SyncContractError();
+		}
+		if (change.logicalClock > localClock) throw new SyncContractError();
+		return structuredClone(change);
+	});
+	const appliedIds = asSyncStringArray(state.appliedIds ?? [], DEFAULT_APPLIED_LIMIT, 512);
+	if (new Set(appliedIds).size !== appliedIds.length) throw new SyncContractError();
+	if (!Array.isArray(state.unresolvedConflicts) || state.unresolvedConflicts.length > 5e3) throw new SyncContractError();
+	const unresolvedConflicts = state.unresolvedConflicts.map((raw) => {
+		const conflict = asSyncRecord(raw);
+		if (typeof conflict.changeId !== "string" || typeof conflict.fingerprint !== "string" || !asSyncRecord(conflict.localData) || ![
+			"local-wins",
+			"remote-wins",
+			"merged",
+			"pending"
+		].includes(String(conflict.resolution)) || !Number.isSafeInteger(conflict.localClock) || !Number.isSafeInteger(conflict.remoteClock)) throw new SyncContractError();
+		canonicalSyncJson(conflict.remoteData);
+		return structuredClone(conflict);
+	});
+	if (!Array.isArray(state.syncLog) || state.syncLog.length > DEFAULT_LOG_LIMIT) throw new SyncContractError();
+	const syncLog = state.syncLog.map((raw) => {
+		const log = asSyncRecord(raw);
+		if (!Number.isSafeInteger(log.timestamp) || !["push", "pull"].includes(String(log.direction)) || typeof log.remoteNodeId !== "string" || !Number.isSafeInteger(log.changesSent) || !Number.isSafeInteger(log.changesReceived) || !Number.isSafeInteger(log.conflictsDetected) || !Number.isSafeInteger(log.conflictsResolved) || !Number.isSafeInteger(log.duration) || ![
+			"success",
+			"partial",
+			"failed"
+		].includes(String(log.status))) throw new SyncContractError();
+		asSyncStringArray(log.errors, 1e3, 4096);
+		return structuredClone(log);
+	});
+	const aeClock = asSyncClockRecord(state.aeClock ?? {});
+	const rawAeLog = state.aeLog ?? [];
+	if (!Array.isArray(rawAeLog) || rawAeLog.length > DEFAULT_AE_LOG_LIMIT) throw new SyncContractError();
+	const aeLog = rawAeLog.map((raw) => {
+		const stamped = asSyncRecord(raw);
+		assertSyncIdentifier(stamped.origin);
+		if (!Number.isSafeInteger(stamped.seq) || stamped.seq < 1) throw new SyncContractError();
+		const op = asSyncRecord(stamped.op);
+		if (![
+			"increment",
+			"add",
+			"remove",
+			"set"
+		].includes(String(op.kind))) throw new SyncContractError();
+		if (typeof op.channel !== "string" || op.channel.length === 0 || op.channel.length > 512) throw new SyncContractError();
+		if (Buffer.byteLength(canonicalSyncJson(stamped), "utf8") > 1048576) throw new SyncContractError();
+		return structuredClone(stamped);
+	});
+	const aeChannels = normalizeSyncChannels(state.aeChannels ?? {});
+	return {
+		schemaVersion: 2,
+		protocolVersion: 1,
+		tenantId,
+		localClock,
+		peerClocks,
+		pendingChanges,
+		unresolvedConflicts,
+		syncLog,
+		lastSyncAt: asSyncClockRecord(state.lastSyncAt ?? {}),
+		appliedIds,
+		aeClock,
+		aeLog,
+		aeChannels
+	};
+}
+function asSyncRecord(value) {
+	if (value === null || typeof value !== "object" || Array.isArray(value)) throw new SyncContractError();
+	return value;
+}
+function asSyncInteger(value, min = 0) {
+	if (!Number.isSafeInteger(value) || value < min) throw new SyncContractError();
+	return value;
+}
+function asSyncStringArray(value, max, maxLength) {
+	if (!Array.isArray(value) || value.length > max || value.some((entry) => typeof entry !== "string" || entry.length === 0 || entry.length > maxLength)) throw new SyncContractError();
+	return [...value];
+}
+function asSyncClockRecord(value, max = Number.MAX_SAFE_INTEGER) {
+	const record = asSyncRecord(value);
+	if (Object.keys(record).length > 4096) throw new SyncContractError();
+	const normalized = Object.create(null);
+	for (const [key, entry] of Object.entries(record)) {
+		assertSyncIdentifier(key);
+		const clock = asSyncInteger(entry);
+		if (clock > max) throw new SyncContractError();
+		normalized[key] = clock;
+	}
+	return normalized;
+}
+function normalizeSyncChannels(value) {
+	const record = asSyncRecord(value);
+	if (Object.keys(record).length > 4096) throw new SyncContractError();
+	const normalized = Object.create(null);
+	for (const [channel, raw] of Object.entries(record)) {
+		if (channel.length === 0 || channel.length > 512) throw new SyncContractError();
+		const state = asSyncRecord(raw);
+		if (state.kind === "counter") {
+			const counts = asSyncRecord(state.counts ?? {});
+			const copy = Object.create(null);
+			for (const [node, count] of Object.entries(counts)) {
+				assertSyncIdentifier(node);
+				copy[node] = asSyncInteger(count);
+			}
+			normalized[channel] = {
+				kind: "counter",
+				counts: copy
+			};
+		} else if (state.kind === "set") {
+			const set = asSyncRecord(state.set ?? {});
+			const added = asSyncRecord(set.added ?? {});
+			const removed = asSyncRecord(set.removed ?? {});
+			const copyAdded = Object.create(null);
+			const copyRemoved = Object.create(null);
+			for (const [element, tags] of Object.entries(added)) copyAdded[element] = asSyncStringArray(tags, 4096, 512);
+			for (const [element, tags] of Object.entries(removed)) copyRemoved[element] = asSyncStringArray(tags, 4096, 512);
+			normalized[channel] = {
+				kind: "set",
+				set: {
+					added: copyAdded,
+					removed: copyRemoved
+				}
+			};
+		} else if (state.kind === "register") {
+			const register = asSyncRecord(state.register ?? {});
+			if (register.value !== null && typeof register.value !== "string" || !Number.isSafeInteger(register.stamp) || typeof register.writer !== "string") throw new SyncContractError();
+			normalized[channel] = {
+				kind: "register",
+				register: {
+					value: register.value,
+					stamp: register.stamp,
+					writer: register.writer
+				}
+			};
+		} else throw new SyncContractError();
+	}
+	return normalized;
+}
+function writeSyncJsonAtomic(filePath, value) {
+	const directory = path.dirname(filePath);
+	fs.mkdirSync(directory, { recursive: true });
+	const temporary = `${filePath}.tmp.${process.pid}.${crypto.randomBytes(4).toString("hex")}`;
+	let descriptor;
+	try {
+		descriptor = fs.openSync(temporary, "w");
+		fs.writeFileSync(descriptor, JSON.stringify(value), "utf8");
+		fs.fsyncSync(descriptor);
+		fs.closeSync(descriptor);
+		descriptor = void 0;
+		fs.renameSync(temporary, filePath);
+		if (process.platform !== "win32") {
+			const directoryDescriptor = fs.openSync(directory, "r");
+			try {
+				fs.fsyncSync(directoryDescriptor);
+			} finally {
+				fs.closeSync(directoryDescriptor);
+			}
+		}
+	} finally {
+		if (descriptor !== void 0) fs.closeSync(descriptor);
+		if (fs.existsSync(temporary)) fs.rmSync(temporary);
+	}
+}
 /** 操作流按 (origin, seq) 全序排序（确定性应用序） */
 function sortOps(ops) {
 	return [...ops].sort((a, b) => a.origin === b.origin ? a.seq - b.seq : a.origin < b.origin ? -1 : 1);
@@ -38002,18 +42063,25 @@ function sortOps(ops) {
 * logicalClock 缺省取变更流中的最大逻辑时钟
 */
 function buildFederationBatch(sourceNodeId, changes, options = {}) {
-	const list = [...changes];
+	const list = changes.map((change) => {
+		const copy = structuredClone(change);
+		if (copy.tenantId === void 0) copy.tenantId = options.tenantId ?? "system";
+		return copy;
+	});
+	const tenantId = options.tenantId ?? list[0]?.tenantId ?? "system";
+	if (list.some((change) => change.tenantId !== tenantId)) throw new SyncContractError("联邦批次租户不一致");
 	const logicalClock = options.logicalClock ?? list.reduce((m, c) => Math.max(m, typeof c.logicalClock === "number" ? c.logicalClock : 0), 0);
 	const batch = {
 		batchId: options.batchId ?? `fed-${sourceNodeId}-${logicalClock}-${crypto.randomBytes(3).toString("hex")}`,
 		sourceNodeId,
+		tenantId,
+		protocolVersion: 1,
 		changes: list,
 		timestamp: options.timestamp ?? Date.now(),
 		logicalClock,
 		batchHash: ""
 	};
-	const chain = list.map((c) => `${c.id}:${c.dataHash}`).join("|");
-	batch.batchHash = crypto.createHash("sha256").update(`${batch.sourceNodeId}:${batch.logicalClock}:${chain}`).digest("hex");
+	batch.batchHash = computeSyncBatchHash(batch);
 	return batch;
 }
 /**
@@ -38383,6 +42451,168 @@ function rwConsistencyTrial(n, readQuorum, writeQuorum, rng) {
 		latestVersion: latest
 	};
 }
+const RAFT_RPC_CAPABILITY = "raft:rpc";
+const RAFT_ADMIN_CAPABILITY = "raft:admin";
+const RAFT_RPC_METHODS = [
+	"request-vote",
+	"append-entries",
+	"install-snapshot",
+	"probe-log",
+	"forward-propose",
+	"status",
+	"propose",
+	"request-vote-response",
+	"append-entries-response",
+	"install-snapshot-response",
+	"probe-log-response",
+	"forward-propose-response",
+	"status-response",
+	"propose-response"
+];
+function deny(code, message) {
+	throw new IngressDeniedError(code, message);
+}
+function canonicalize(value, ancestors = /* @__PURE__ */ new Set()) {
+	if (value === null || typeof value === "string" || typeof value === "boolean") return value;
+	if (typeof value === "number") {
+		if (!Number.isFinite(value)) deny("MALFORMED_CREDENTIAL", "Raft 正文包含非有限数值");
+		return value;
+	}
+	if (typeof value !== "object") deny("MALFORMED_CREDENTIAL", "Raft 正文包含不可序列化值");
+	if (ancestors.has(value)) deny("MALFORMED_CREDENTIAL", "Raft 正文包含循环引用");
+	ancestors.add(value);
+	try {
+		if (Array.isArray(value)) return value.map((entry) => canonicalize(entry, ancestors));
+		const prototype = Object.getPrototypeOf(value);
+		if (prototype !== Object.prototype && prototype !== null) deny("MALFORMED_CREDENTIAL", "Raft 正文类型非法");
+		const source = value;
+		const result = Object.create(null);
+		for (const key of Object.keys(source).sort()) result[key] = canonicalize(source[key], ancestors);
+		return result;
+	} finally {
+		ancestors.delete(value);
+	}
+}
+function canonicalRaftRpcBody(value) {
+	return JSON.stringify(canonicalize(value));
+}
+function hashMessage(input) {
+	return crypto.createHash("sha256").update(canonicalRaftRpcBody(input)).digest("hex");
+}
+function assertMethod(value) {
+	if (typeof value !== "string" || !RAFT_RPC_METHODS.includes(value)) deny("MALFORMED_CREDENTIAL", "Raft RPC 方法非法");
+}
+function assertNonce(value) {
+	if (typeof value !== "string" || !/^[A-Za-z0-9._~-]{8,128}$/.test(value)) deny("MALFORMED_CREDENTIAL", "Raft RPC nonce 非法");
+}
+function raftRpcResponseMethod(method) {
+	if (method === "request-vote") return "request-vote-response";
+	if (method === "append-entries") return "append-entries-response";
+	if (method === "install-snapshot") return "install-snapshot-response";
+	if (method === "probe-log") return "probe-log-response";
+	if (method === "forward-propose") return "forward-propose-response";
+	if (method === "status") return "status-response";
+	if (method === "propose") return "propose-response";
+	deny("MALFORMED_CREDENTIAL", "Raft RPC 方法不是请求");
+}
+function raftRpcCredential(method) {
+	if (method === "status" || method === "propose" || method === "status-response" || method === "propose-response") return {
+		kind: "host",
+		capability: RAFT_ADMIN_CAPABILITY
+	};
+	return {
+		kind: "peer",
+		capability: RAFT_RPC_CAPABILITY
+	};
+}
+function createRaftRpcMessage(options) {
+	const secret = assertIngressSecret(options.secret);
+	assertMethod(options.method);
+	if (typeof options.senderId !== "string" || options.senderId.length === 0 || options.senderId.length > 256) deny("MALFORMED_CREDENTIAL", "Raft 发送者标识非法");
+	if (!Number.isSafeInteger(options.term) || options.term < 0) deny("MALFORMED_CREDENTIAL", "Raft term 非法");
+	const timestamp = options.timestamp ?? Date.now();
+	if (!Number.isSafeInteger(timestamp)) deny("MALFORMED_CREDENTIAL", "Raft 时间戳非法");
+	const nonce = options.nonce ?? (options.randomBytes ?? crypto.randomBytes)(18).toString("base64url");
+	assertNonce(nonce);
+	const requestHash = hashMessage({
+		protocolVersion: 1,
+		method: options.method,
+		senderId: options.senderId,
+		term: options.term,
+		body: options.body
+	});
+	const credentialRequirement = raftRpcCredential(options.method);
+	const credential = mintIngressToken(secret, {
+		principalId: options.senderId,
+		kind: credentialRequirement.kind,
+		capabilities: [credentialRequirement.capability],
+		topics: [requestHash],
+		ttlMs: INGRESS_MAX_TOKEN_TTL_MS,
+		issuedAt: timestamp,
+		nonce
+	}, {
+		now: () => timestamp,
+		maxTtlMs: INGRESS_MAX_TOKEN_TTL_MS
+	});
+	return {
+		protocolVersion: 1,
+		method: options.method,
+		senderId: options.senderId,
+		term: options.term,
+		nonce,
+		timestamp,
+		requestHash,
+		credential,
+		body: options.body
+	};
+}
+function verifyRaftRpcMessage(payload, options) {
+	if (!payload || typeof payload !== "object" || Array.isArray(payload)) deny("MALFORMED_CREDENTIAL", "Raft RPC 信封非法");
+	const message = payload;
+	if (message.protocolVersion !== 1) deny("MALFORMED_CREDENTIAL", "Raft RPC 协议版本不支持");
+	assertMethod(message.method);
+	if (options.expectedMethod !== void 0 && message.method !== options.expectedMethod) deny("MALFORMED_CREDENTIAL", "Raft RPC 响应方法不匹配");
+	if (typeof message.senderId !== "string" || message.senderId.length === 0 || message.senderId.length > 256) deny("MALFORMED_CREDENTIAL", "Raft 发送者标识非法");
+	const credentialRequirement = raftRpcCredential(message.method);
+	if (credentialRequirement.kind === "peer" && !options.allowedNodeIds.includes(message.senderId)) deny("CAPABILITY_MISSING", "Raft 发送者不是配置成员");
+	const secret = assertIngressSecret(credentialRequirement.kind === "peer" ? options.peerSecrets[message.senderId] : options.hostSecrets?.[message.senderId]);
+	if (!Number.isSafeInteger(message.term) || message.term < 0) deny("MALFORMED_CREDENTIAL", "Raft term 非法");
+	if (!Number.isSafeInteger(message.timestamp)) deny("MALFORMED_CREDENTIAL", "Raft 时间戳非法");
+	assertNonce(message.nonce);
+	if (typeof message.requestHash !== "string" || !/^[a-f0-9]{64}$/.test(message.requestHash)) deny("MALFORMED_CREDENTIAL", "Raft 正文摘要非法");
+	if (typeof message.credential !== "string" || message.credential.length === 0 || message.credential.length > 8192) deny("MISSING_CREDENTIAL", "Raft 凭据缺失或格式非法");
+	if (!message.body || typeof message.body !== "object" || Array.isArray(message.body)) deny("MALFORMED_CREDENTIAL", "Raft 正文非法");
+	const now = options.now ? options.now() : Date.now();
+	const clockSkewMs = positiveIntegerOption(options.clockSkewMs, 3e4, "clockSkewMs");
+	if (!Number.isSafeInteger(now) || Math.abs(now - message.timestamp) > clockSkewMs) deny("TIMESTAMP_STALE", "Raft 时间戳超出容忍窗口");
+	const principal = verifyIngressToken(message.credential, secret, {
+		now: () => now,
+		clockSkewMs,
+		maxTtlMs: INGRESS_MAX_TOKEN_TTL_MS,
+		expectedNonce: message.nonce
+	});
+	if (principal.kind !== credentialRequirement.kind || principal.principalId !== message.senderId || !hasCapability(principal, credentialRequirement.capability)) deny("CAPABILITY_MISSING", "Raft 凭据权限不足");
+	if (!principal.topics?.includes(message.requestHash)) deny("INVALID_SIGNATURE", "Raft 凭据未绑定请求正文");
+	if (!constantTimeEqual(hashMessage({
+		protocolVersion: 1,
+		method: message.method,
+		senderId: message.senderId,
+		term: message.term,
+		body: message.body
+	}), message.requestHash)) deny("INVALID_SIGNATURE", "Raft 正文摘要不匹配");
+	const replayKey = crypto.createHash("sha256").update(`${message.senderId}\0${message.nonce}`).digest("base64url");
+	if (options.replayGuard && !options.replayGuard.consume(replayKey, message.timestamp + clockSkewMs)) deny("REPLAY_DETECTED", "Raft nonce 已被使用");
+	return {
+		senderId: message.senderId,
+		kind: credentialRequirement.kind,
+		capabilities: principal.capabilities,
+		method: message.method,
+		term: message.term,
+		nonce: message.nonce,
+		requestHash: message.requestHash,
+		body: message.body
+	};
+}
 //#endregion
 //#region src/consensus/raft-engine.ts
 /**
@@ -38422,9 +42652,8 @@ function rwConsistencyTrial(n, readQuorum, writeQuorum, rng) {
 * 第四轮·世界性升级（模块域 A12，全新维度，全部 opt-in、缺省零漂移）：
 * 10. 拜占庭节点检测与隔离：领导者周期审计探测（ProbeLog RPC 对声称进度
 *   matchIndex 做日志指纹核对）——声称确认但日志不含 / 内容不符 / 同索引
-*   前后两说三类证据计数，超阈 trusted→suspect→quarantine；隔离节点从
-*   法定人数计算中排除（共识在剩余诚实多数上继续安全推进），可申诉：
-*   观察期连续一致探测恢复投票权，再犯即回隔离
+*   前后两说三类证据计数，超阈 trusted→suspect→quarantine；隔离仅检测，
+*   不改变法定人数，可申诉：观察期连续一致探测恢复 trusted，再犯即回隔离
 * 11. 网络分区愈合报告：少数侧被多数侧领导者截断重同步时，被弃的未提交
 *   段显式入账（索引/任期/signalId/命令类型 + 状态机摘要差异）——
 *   「少数侧数据被显式报告而非静默丢弃」
@@ -38471,6 +42700,16 @@ function foldRaftState(entries, base) {
 	}
 	return digest;
 }
+const RPC_AUTH_METHODS = {
+	RequestVote: "request-vote",
+	AppendEntries: "append-entries",
+	InstallSnapshot: "install-snapshot",
+	ProbeLog: "probe-log",
+	ForwardPropose: "forward-propose",
+	Status: "status",
+	Propose: "propose"
+};
+const AUTH_METHOD_RPC = Object.fromEntries(Object.entries(RPC_AUTH_METHODS).map(([rpc, method]) => [method, rpc]));
 /**
 * 分布式共识引擎（Raft）
 *
@@ -38487,6 +42726,9 @@ var RaftEngine = class {
 	snapshot = null;
 	commitIndex = 0;
 	lastApplied = 0;
+	appliedCommandIds = /* @__PURE__ */ new Set();
+	appliedCommands = [];
+	durableState = null;
 	leaderId = null;
 	/** leader 专用：各 peer 已知复制的最高日志索引 */
 	matchIndex = /* @__PURE__ */ new Map();
@@ -38499,12 +42741,14 @@ var RaftEngine = class {
 	roleChangeCallbacks = [];
 	/** 提案等待队列：logIndex → { term, resolver }（term 防跨任期错配兑现） */
 	pendingProposals = /* @__PURE__ */ new Map();
+	applicationWaiters = /* @__PURE__ */ new Map();
 	running = false;
 	rng;
 	transport;
 	scheduler;
 	now;
 	persistEnabled;
+	security = null;
 	/** 拜占庭守卫（byzantineGuard 缺席 = null：无探测、无隔离、法定人数口径不变） */
 	guard = null;
 	/** 愈合报告环（healingReport 缺席 = null：截断不记账） */
@@ -38512,7 +42756,14 @@ var RaftEngine = class {
 	/** 进行中的单步成员变更（联合共识双法定人数；条目提交即定局） */
 	pendingMembership = null;
 	constructor(config) {
-		this.config = config;
+		const cluster = normalizeConfiguredMembership(config.cluster);
+		if (typeof config.localNodeId !== "string" || config.localNodeId.length === 0 || config.localNodeId.length > 256) throw new NetworkError("Raft 本地节点标识非法");
+		if (!cluster.some((node) => node.nodeId === config.localNodeId)) throw new NetworkError("Raft 本地节点不在配置成员中");
+		if (!Number.isSafeInteger(config.consensusPort) || config.consensusPort < 0 || config.consensusPort > 65535 || config.consensusPort === 0 && !config.transport && (config.security || config.cluster.length > 1)) throw new NetworkError("Raft 监听端口非法");
+		this.config = {
+			...config,
+			cluster
+		};
 		this.rng = config.rng ?? Math.random;
 		this.transport = config.transport;
 		this.scheduler = config.scheduler ?? defaultRaftScheduler;
@@ -38532,7 +42783,40 @@ var RaftEngine = class {
 			max: Math.max(1, config.healingReport.maxRecords ?? 32),
 			records: []
 		} : null;
+		if (config.security) {
+			if (config.transport) throw new NetworkError("Raft 认证配置不能与未认证注入传输同时使用");
+			const peerSecrets = normalizeSecretMap(config.security.peerSecrets, "peerSecrets");
+			for (const node of config.cluster) if (!peerSecrets[node.nodeId]) throw new NetworkError("Raft 节点缺少独立凭据");
+			if (!peerSecrets[config.localNodeId]) throw new NetworkError("Raft 本地节点缺少独立凭据");
+			const hostSecrets = normalizeSecretMap(config.security.hostSecrets ?? {}, "hostSecrets");
+			assertIndependentRaftSecrets(peerSecrets, hostSecrets);
+			const bindAddress = config.security.bindAddress ?? "127.0.0.1";
+			const allowRemoteExposure = config.security.allowRemoteExposure === true;
+			if (!isLoopbackAddress(bindAddress) && !allowRemoteExposure) throw new NetworkError("Raft 远程监听需要显式暴露配置");
+			const clockSkewMs = positiveIntegerOption(config.security.clockSkewMs, 3e4, "clockSkewMs");
+			this.security = {
+				peerSecrets,
+				hostSecrets,
+				bindAddress,
+				allowRemoteExposure,
+				maxBodyBytes: positiveIntegerOption(config.security.maxBodyBytes, 262144, "maxBodyBytes"),
+				requestTimeoutMs: positiveIntegerOption(config.security.requestTimeoutMs, 2e3, "requestTimeoutMs"),
+				maxConcurrentRpc: positiveIntegerOption(config.security.maxConcurrentRpc, 64, "maxConcurrentRpc"),
+				clockSkewMs,
+				replayGuard: new NonceReplayGuard({
+					ttlMs: clockSkewMs * 2,
+					maxEntries: 2e4,
+					now: this.now
+				}),
+				concurrency: new IngressConcurrencyLimiter({ maxConcurrent: config.security.maxConcurrentRpc ?? 64 })
+			};
+		}
+		this.durableState = this.buildPersistentState();
 		this.loadPersistentState();
+		this.restorePendingMembership();
+		if (this.security) {
+			for (const nodeId of this.votingNodeIds()) if (!this.security.peerSecrets[nodeId]) throw new NetworkError("Raft 节点缺少独立凭据");
+		}
 	}
 	/**
 	* 启动引擎：监听共识端口 + 启动选举定时器
@@ -38540,9 +42824,10 @@ var RaftEngine = class {
 	start() {
 		if (this.running) return;
 		this.running = true;
+		this.applyCommitted();
 		if (!this.transport) this.startRpcServer();
 		this.resetElectionTimer();
-		if (this.peers().length === 0) this.becomeLeader();
+		if (this.replicationTargets().length === 0) this.becomeLeader();
 	}
 	/**
 	* 停止引擎：关闭服务与全部定时器
@@ -38561,6 +42846,14 @@ var RaftEngine = class {
 			decision: null
 		});
 		this.pendingProposals.clear();
+		for (const [commandId, waiters] of this.applicationWaiters) {
+			for (const waiter of waiters) {
+				this.scheduler.clearTimeout(waiter.timer);
+				waiter.resolve(false);
+			}
+			waiters.clear();
+			this.applicationWaiters.delete(commandId);
+		}
 		this.persistState();
 	}
 	/**
@@ -38574,12 +42867,13 @@ var RaftEngine = class {
 	* @param timeoutMs 等待提交的超时（默认 10s）
 	*/
 	async propose(command, timeoutMs = 1e4) {
+		const normalizedCommand = normalizeCommand(command);
 		if (!this.running) return {
 			committed: false,
 			decision: null
 		};
 		if (this.role !== "leader") {
-			if (this.leaderId) return this.forwardPropose(this.leaderId, command, timeoutMs);
+			if (this.leaderId) return this.forwardPropose(this.leaderId, normalizedCommand, timeoutMs);
 			return {
 				committed: false,
 				decision: null
@@ -38588,17 +42882,17 @@ var RaftEngine = class {
 		const entry = {
 			index: this.lastLogIndex() + 1,
 			term: this.currentTerm,
-			command,
+			command: normalizedCommand,
+			commandId: raftCommandId(normalizedCommand),
 			timestamp: this.now()
 		};
 		this.log.push(entry);
 		this.persistState();
-		if (this.peers().length === 0) {
-			this.commitIndex = entry.index;
-			this.applyCommitted();
+		if (this.replicationTargets().length === 0) {
+			this.commitThrough(entry.index);
 			return {
 				committed: true,
-				decision: command.decision
+				decision: normalizedCommand.decision
 			};
 		}
 		return new Promise((resolve) => {
@@ -38611,6 +42905,7 @@ var RaftEngine = class {
 			}, timeoutMs);
 			this.pendingProposals.set(entry.index, {
 				term: this.currentTerm,
+				commandId: entryCommandId(entry),
 				resolve: (result) => {
 					this.scheduler.clearTimeout(timer);
 					resolve(result);
@@ -38652,9 +42947,54 @@ var RaftEngine = class {
 			pendingProposals: this.pendingProposals.size
 		};
 	}
+	applicationInfo() {
+		return {
+			commitIndex: this.commitIndex,
+			lastApplied: this.lastApplied,
+			appliedCommandIds: [...this.appliedCommandIds].sort(),
+			appliedCommands: this.appliedCommands.map(cloneLogEntry),
+			membership: this.config.cluster.map((node) => ({ ...node })),
+			snapshot: this.snapshotInfo()
+		};
+	}
+	commandIdFor(command) {
+		return raftCommandId(normalizeCommand(command));
+	}
+	async waitForApplication(commandId, timeoutMs = 1e4) {
+		if (!/^[a-f0-9]{64}$/.test(commandId)) return false;
+		if (this.appliedCommandIds.has(commandId)) return true;
+		if (!this.running || !Number.isSafeInteger(timeoutMs) || timeoutMs <= 0) return false;
+		return new Promise((resolve) => {
+			let waiters = this.applicationWaiters.get(commandId);
+			if (!waiters) {
+				waiters = /* @__PURE__ */ new Set();
+				this.applicationWaiters.set(commandId, waiters);
+			}
+			const waiter = {
+				resolve,
+				timer: null
+			};
+			waiters.add(waiter);
+			waiter.timer = this.scheduler.setTimeout(() => this.resolveApplicationWaiters(commandId, false), timeoutMs);
+		});
+	}
+	resolveApplicationWaiters(commandId, applied) {
+		const waiters = this.applicationWaiters.get(commandId);
+		if (!waiters) return;
+		this.applicationWaiters.delete(commandId);
+		for (const waiter of waiters) {
+			this.scheduler.clearTimeout(waiter.timer);
+			waiter.resolve(applied);
+		}
+	}
 	/** 注册已提交条目回调（状态机应用） */
 	onCommit(callback) {
-		this.commitCallbacks.push(callback);
+		const registration = {
+			callback,
+			cursor: 0
+		};
+		this.commitCallbacks.push(registration);
+		this.replayCommitCallbacks(registration);
 	}
 	/** 注册角色变更回调 */
 	onRoleChange(callback) {
@@ -38671,12 +43011,15 @@ var RaftEngine = class {
 			digest: {
 				...this.snapshot.digest,
 				commandCounts: { ...this.snapshot.digest.commandCounts }
-			}
+			},
+			...this.snapshot.appliedCommandIds ? { appliedCommandIds: [...this.snapshot.appliedCommandIds] } : {},
+			...this.snapshot.appliedCommands ? { appliedCommands: this.snapshot.appliedCommands.map(cloneLogEntry) } : {},
+			...this.snapshot.membership ? { membership: this.snapshot.membership.map((node) => ({ ...node })) } : {}
 		} : null;
 	}
 	/** 保留日志后缀的只读副本（审计/仿真不变量检查用） */
 	inspectLog() {
-		return this.log.map((e) => ({ ...e }));
+		return this.log.map(cloneLogEntry);
 	}
 	/**
 	* 状态机摘要：快照摘要 + 未压缩提交段的增量折叠。
@@ -38684,8 +43027,8 @@ var RaftEngine = class {
 	*/
 	stateMachineDigest() {
 		const base = this.snapshotLastIndex();
-		const committedSuffix = Math.max(0, this.commitIndex - base);
-		return foldRaftState(this.log.slice(0, committedSuffix), this.snapshot?.digest);
+		const appliedSuffix = Math.max(0, this.lastApplied - base);
+		return foldRaftState(this.log.slice(0, appliedSuffix), this.snapshot?.digest);
 	}
 	/**
 	* 压缩日志：将 [边界+1, throughIndex] 已提交段折叠进快照。
@@ -38702,16 +43045,32 @@ var RaftEngine = class {
 		const segment = this.log.slice(0, idx - base);
 		const digest = foldRaftState(segment, this.snapshot?.digest);
 		const lastEntry = segment[segment.length - 1];
-		this.log = this.log.slice(idx - base);
-		this.snapshot = {
+		if (idx > this.lastApplied) throw new NetworkError("Raft 拒绝压缩尚未应用的日志");
+		const nextLog = this.log.slice(idx - base);
+		const nextSnapshot = {
 			lastIncludedIndex: idx,
 			lastIncludedTerm: lastEntry.term,
-			lastApplied: Math.max(this.snapshot?.lastApplied ?? 0, this.lastApplied, idx),
-			digest
+			lastApplied: idx,
+			digest,
+			appliedCommandIds: this.appliedCommands.filter((entry) => entry.index <= idx).map((entry) => entryCommandId(entry)).sort(),
+			appliedCommands: this.appliedCommands.filter((entry) => entry.index <= idx).map(cloneLogEntry),
+			membership: this.config.cluster.map((node) => ({ ...node }))
 		};
-		this.lastApplied = Math.max(this.lastApplied, idx);
-		this.commitIndex = Math.max(this.commitIndex, idx);
-		this.persistState();
+		const candidate = sealRaftPersistentState({
+			schemaVersion: 2,
+			currentTerm: this.currentTerm,
+			votedFor: this.votedFor,
+			log: nextLog,
+			commitIndex: this.commitIndex,
+			lastApplied: this.lastApplied,
+			membership: this.config.cluster.map((node) => ({ ...node })),
+			appliedCommandIds: [...this.appliedCommandIds].sort(),
+			appliedCommands: this.appliedCommands.map(cloneLogEntry),
+			snapshot: nextSnapshot
+		});
+		this.writePersistentState(candidate);
+		this.log = nextLog;
+		this.snapshot = nextSnapshot;
 		return this.snapshotInfo();
 	}
 	/**
@@ -38720,23 +43079,43 @@ var RaftEngine = class {
 	* 陈旧快照（边界不高于本端）幂等拒绝
 	*/
 	installSnapshot(snapshot) {
-		if (!snapshot || typeof snapshot.lastIncludedIndex !== "number" || snapshot.lastIncludedIndex < 0 || !snapshot.digest) return false;
+		let normalized;
+		try {
+			normalized = normalizeRaftSnapshot(snapshot, this.config.localNodeId);
+		} catch {
+			return false;
+		}
 		const base = this.snapshotLastIndex();
-		if (snapshot.lastIncludedIndex < base) return false;
-		if (snapshot.lastIncludedIndex === base) return true;
-		this.log = this.log.filter((e) => e.index > snapshot.lastIncludedIndex);
-		this.snapshot = {
-			lastIncludedIndex: snapshot.lastIncludedIndex,
-			lastIncludedTerm: snapshot.lastIncludedTerm,
-			lastApplied: snapshot.lastApplied,
-			digest: {
-				...snapshot.digest,
-				commandCounts: { ...snapshot.digest.commandCounts }
-			}
-		};
-		this.commitIndex = Math.max(this.commitIndex, snapshot.lastIncludedIndex);
-		this.lastApplied = Math.max(this.lastApplied, snapshot.lastIncludedIndex);
-		this.persistState();
+		if (normalized.lastIncludedIndex <= base || normalized.lastIncludedIndex < this.commitIndex) return false;
+		const nextLog = this.log.filter((entry) => entry.index > normalized.lastIncludedIndex);
+		const installedTerm = Math.max(this.currentTerm, normalized.lastIncludedTerm);
+		const candidate = sealRaftPersistentState({
+			schemaVersion: 2,
+			currentTerm: installedTerm,
+			votedFor: installedTerm === this.currentTerm ? this.votedFor : null,
+			log: nextLog,
+			commitIndex: normalized.lastIncludedIndex,
+			lastApplied: normalized.lastIncludedIndex,
+			membership: normalized.membership.map((node) => ({ ...node })),
+			appliedCommandIds: [...normalized.appliedCommandIds].sort(),
+			appliedCommands: normalized.appliedCommands.map(cloneLogEntry),
+			snapshot: normalized
+		});
+		try {
+			this.writePersistentState(candidate);
+		} catch {
+			return false;
+		}
+		this.log = nextLog;
+		this.snapshot = normalized;
+		this.currentTerm = candidate.currentTerm;
+		this.votedFor = candidate.votedFor;
+		this.commitIndex = candidate.commitIndex;
+		this.lastApplied = candidate.lastApplied;
+		this.appliedCommandIds = new Set(candidate.appliedCommandIds);
+		this.appliedCommands = candidate.appliedCommands.map(cloneLogEntry);
+		this.config.cluster = candidate.membership.map((node) => ({ ...node }));
+		this.pendingMembership = null;
 		return true;
 	}
 	/** 本端守卫观测报告（守卫关闭返回 null——零漂移） */
@@ -38750,9 +43129,9 @@ var RaftEngine = class {
 		return out;
 	}
 	/**
-	* 隔离节点申诉：进入观察期（probation）——仍排除在法定人数外，
-	* 连续 appealCredits 次一致探测后恢复 trusted（重新计入法定人数），
-	* 观察期内再犯即回隔离。仅守卫开启且节点处于 quarantined 时受理
+	* 隔离节点申诉：进入观察期（probation）——仅检测状态变化，法定人数不变，
+	* 连续 appealCredits 次一致探测后恢复 trusted，观察期内再犯即回隔离。
+	* 仅守卫开启且节点处于 quarantined 时受理
 	*/
 	requestAppeal(nodeId) {
 		if (!this.guard) return false;
@@ -38830,11 +43209,17 @@ var RaftEngine = class {
 			entryIndex: 0,
 			error: "单步协议：已有进行中的成员变更"
 		};
-		if (!change || !change.node || !change.node.nodeId) return {
-			committed: false,
-			entryIndex: 0,
-			error: "非法成员变更载荷"
-		};
+		let normalizedChange;
+		try {
+			normalizedChange = normalizeMembershipChange(change);
+		} catch {
+			return {
+				committed: false,
+				entryIndex: 0,
+				error: "非法成员变更载荷"
+			};
+		}
+		change = normalizedChange;
 		const oldCfg = this.config.cluster;
 		const exists = oldCfg.some((n) => n.nodeId === change.node.nodeId);
 		if (change.type === "add-node" && exists) return {
@@ -38847,23 +43232,30 @@ var RaftEngine = class {
 			entryIndex: 0,
 			error: `节点 ${change.node.nodeId} 不在配置中`
 		};
+		if (change.type === "add-node" && this.security && (!this.security.peerSecrets[change.node.nodeId] || !this.security.hostSecrets[change.node.nodeId])) return {
+			committed: false,
+			entryIndex: 0,
+			error: "新增成员缺少独立 Raft peer/host 凭据"
+		};
 		const newCfg = change.type === "add-node" ? [...oldCfg, change.node] : oldCfg.filter((n) => n.nodeId !== change.node.nodeId);
 		if (!newCfg.some((n) => n.nodeId === this.config.localNodeId)) return {
 			committed: false,
 			entryIndex: 0,
 			error: "不支持自我移除（先转移领导权）"
 		};
+		const command = {
+			type: "execute-plan",
+			signalId: `membership:${change.type}:${change.node.nodeId}`,
+			signalDescription: `成员变更 ${change.type} ${change.node.nodeId}`,
+			decision: null,
+			proposedBy: this.config.localNodeId
+		};
 		const entry = {
 			index: this.lastLogIndex() + 1,
 			term: this.currentTerm,
-			command: {
-				type: "execute-plan",
-				signalId: `membership:${change.type}:${change.node.nodeId}`,
-				signalDescription: `成员变更 ${change.type} ${change.node.nodeId}`,
-				decision: null,
-				proposedBy: this.config.localNodeId
-			},
+			command,
 			timestamp: this.now(),
+			commandId: raftCommandId(command),
 			membership: change
 		};
 		this.log.push(entry);
@@ -38875,8 +43267,7 @@ var RaftEngine = class {
 		};
 		this.persistState();
 		if (this.replicationTargets().length === 0) {
-			this.commitIndex = entry.index;
-			this.applyCommitted();
+			this.commitThrough(entry.index);
 			return {
 				committed: true,
 				entryIndex: entry.index
@@ -38893,6 +43284,7 @@ var RaftEngine = class {
 			}, timeoutMs);
 			this.pendingProposals.set(entry.index, {
 				term: this.currentTerm,
+				commandId: entryCommandId(entry),
 				resolve: (result) => {
 					this.scheduler.clearTimeout(timer);
 					resolve(result.committed ? {
@@ -39026,71 +43418,81 @@ var RaftEngine = class {
 		});
 		if (this.healing.records.length > this.healing.max) this.healing.records = this.healing.records.slice(-this.healing.max);
 	}
-	/** 成员变更应用（幂等：add 去重 / remove 过滤）——配置定局 */
-	applyMembershipConfig(change) {
-		if (change.type === "add-node") {
-			if (!this.config.cluster.some((n) => n.nodeId === change.node.nodeId)) this.config.cluster = [...this.config.cluster, change.node];
-			return;
-		}
-		this.config.cluster = this.config.cluster.filter((n) => n.nodeId !== change.node.nodeId);
-	}
 	/** 成员变更预演（返回新配置；无实际变化返回 null） */
-	membershipPreview(change) {
-		const exists = this.config.cluster.some((n) => n.nodeId === change.node.nodeId);
-		if (change.type === "add-node") return exists ? null : [...this.config.cluster, change.node];
-		return exists ? this.config.cluster.filter((n) => n.nodeId !== change.node.nodeId) : null;
+	membershipPreview(change, base = this.config.cluster) {
+		const exists = base.some((n) => n.nodeId === change.node.nodeId);
+		if (change.type === "add-node") return exists ? null : [...base.map((node) => ({ ...node })), { ...change.node }];
+		return exists ? base.filter((n) => n.nodeId !== change.node.nodeId) : null;
 	}
 	/**
 	* RPC 统一分发：HTTP 服务与仿真网络共用——两条通道走的是同一份协议代码。
 	* 也是仿真台在引擎上打的唯一「孔」
 	*/
-	dispatchRpc(rpc, args) {
+	dispatchRpc(rpc, args, context) {
 		if (!this.running) return Promise.resolve({
 			ok: false,
-			error: `节点 ${this.config.localNodeId} 未启动`
+			error: "RPC_DENIED",
+			code: "NODE_NOT_RUNNING"
 		});
-		return Promise.resolve().then(() => {
+		try {
+			if (this.security) {
+				if (!context) throw new IngressDeniedError("MISSING_CREDENTIAL", "缺少 Raft 认证上下文");
+				const method = RPC_AUTH_METHODS[rpc];
+				if (!method) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "Raft RPC 方法非法");
+				const admin = method === "status" || method === "propose";
+				if (admin ? context.kind !== "host" || !context.capabilities.includes("raft:admin") : context.kind !== "peer" || !context.capabilities.includes("raft:rpc")) throw new IngressDeniedError("CAPABILITY_MISSING", "Raft RPC 权限不足");
+				if (!admin && !this.votingNodeIds().includes(context.senderId)) throw new IngressDeniedError("CAPABILITY_MISSING", "Raft 发送者不是配置成员");
+				validateRpcArgs(rpc, args, context, this.votingNodeIds(), this.config.localNodeId);
+			} else validateRpcArgs(rpc, args, void 0, this.votingNodeIds(), this.config.localNodeId);
 			switch (rpc) {
-				case "RequestVote": return {
+				case "RequestVote": return Promise.resolve({
 					ok: true,
 					...this.handleRequestVote(args)
-				};
-				case "AppendEntries": return {
+				});
+				case "AppendEntries": return Promise.resolve({
 					ok: true,
 					...this.handleAppendEntries(args)
-				};
-				case "InstallSnapshot": return {
+				});
+				case "InstallSnapshot": return Promise.resolve({
 					ok: true,
 					...this.handleInstallSnapshot(args)
-				};
-				case "ProbeLog": return {
+				});
+				case "ProbeLog": return Promise.resolve({
 					ok: true,
 					...this.handleProbeLog(args)
-				};
-				case "Propose": {
-					const { command } = args ?? {};
-					if (!command || !command.type) return {
-						ok: false,
-						error: "非法提案载荷：缺少 command"
-					};
+				});
+				case "ForwardPropose": {
+					const { command } = args;
 					return this.propose(command, 8e3).then((result) => ({
 						ok: true,
 						...result
 					}));
 				}
-				case "Status": return {
+				case "Propose": {
+					const { command } = args;
+					return this.propose(command, 8e3).then((result) => ({
+						ok: true,
+						...result
+					}));
+				}
+				case "Status": return Promise.resolve({
 					ok: true,
 					...this.getClusterStatus()
-				};
-				default: return {
+				});
+				default: return Promise.resolve({
 					ok: false,
-					error: `未知 RPC: ${rpc}`
-				};
+					error: "RPC_DENIED",
+					code: "METHOD_NOT_ALLOWED"
+				});
 			}
-		}).catch((err) => ({
-			ok: false,
-			error: err instanceof Error ? err.message : String(err)
-		}));
+		} catch (error) {
+			const denial = isIngressDeniedError(error) ? describeIngressDenial(error) : null;
+			return Promise.resolve({
+				ok: false,
+				error: "RPC_DENIED",
+				code: denial?.code ?? "SCHEMA_INVALID"
+			});
+		}
 	}
 	/** 重置选举定时器（随机化超时，priority 越高超时越短） */
 	resetElectionTimer() {
@@ -39104,6 +43506,14 @@ var RaftEngine = class {
 	}
 	/** 发起选举 */
 	startElection() {
+		try {
+			this.startElectionUnsafe();
+		} catch (error) {
+			if (!this.running) return;
+			throw error;
+		}
+	}
+	startElectionUnsafe() {
 		if (!this.running || this.role === "leader") return;
 		this.role = "candidate";
 		this.currentTerm += 1;
@@ -39117,8 +43527,7 @@ var RaftEngine = class {
 		const sets = this.voteSets();
 		const need = sets.map((s) => Math.floor(s.length / 2) + 1);
 		const votes = sets.map((s) => s.some((n) => n.nodeId === this.config.localNodeId) ? 1 : 0);
-		const quarantine = this.quarantineIds();
-		const peers = this.replicationTargets().filter((p) => !quarantine.has(p.nodeId));
+		const peers = this.replicationTargets();
 		if (peers.length === 0) {
 			if (votes.every((v, i) => v >= need[i])) this.becomeLeader();
 			return;
@@ -39135,7 +43544,7 @@ var RaftEngine = class {
 				this.stepDown(reply.term);
 				return;
 			}
-			if (reply.voteGranted) {
+			if (reply.term === this.currentTerm && reply.voteGranted === true) {
 				for (let i = 0; i < sets.length; i += 1) if (sets[i].some((n) => n.nodeId === peer.nodeId)) votes[i] += 1;
 				if (votes.every((v, i) => v >= need[i])) {
 					settled = true;
@@ -39148,10 +43557,29 @@ var RaftEngine = class {
 	becomeLeader() {
 		this.role = "leader";
 		this.leaderId = this.config.localNodeId;
+		if (this.lastLogIndex() > this.commitIndex) {
+			const command = {
+				type: "reject-signal",
+				signalId: `raft:commit-barrier:${this.currentTerm}`,
+				signalDescription: "Raft 当前任期提交屏障",
+				decision: null,
+				proposedBy: this.config.localNodeId
+			};
+			const entry = {
+				index: this.lastLogIndex() + 1,
+				term: this.currentTerm,
+				command,
+				commandId: raftCommandId(command),
+				timestamp: this.now(),
+				commitBarrier: true
+			};
+			this.log.push(entry);
+			this.persistState();
+		}
 		const next = this.lastLogIndex() + 1;
 		for (const peer of this.replicationTargets()) {
 			this.nextIndex.set(peer.nodeId, next);
-			this.matchIndex.set(peer.nodeId, Math.max(this.matchIndex.get(peer.nodeId) ?? 0, this.snapshotLastIndex()));
+			this.matchIndex.set(peer.nodeId, 0);
 		}
 		this.emitRoleChange();
 		this.scheduler.clearInterval(this.heartbeatTimer);
@@ -39165,7 +43593,6 @@ var RaftEngine = class {
 			this.votedFor = null;
 			this.persistState();
 		}
-		if (this.pendingMembership && this.pendingMembership.entryIndex > this.commitIndex) this.pendingMembership = null;
 		if (this.role !== "follower") {
 			this.role = "follower";
 			this.scheduler.clearInterval(this.heartbeatTimer);
@@ -39206,7 +43633,7 @@ var RaftEngine = class {
 			return;
 		}
 		if (this.role !== "leader") return;
-		if (reply.success) {
+		if (reply.term === this.currentTerm && reply.success === true) {
 			const newMatch = prevLogIndex + entries.length;
 			this.matchIndex.set(peer.nodeId, Math.max(this.matchIndex.get(peer.nodeId) ?? 0, newMatch));
 			this.nextIndex.set(peer.nodeId, newMatch + 1);
@@ -39230,17 +43657,15 @@ var RaftEngine = class {
 			return;
 		}
 		if (this.role !== "leader") return;
-		if (reply.success) {
+		if (reply.term === this.currentTerm && reply.success === true) {
 			const through = Math.min(reply.lastIndex, this.snapshot.lastIncludedIndex);
-			this.matchIndex.set(peer.nodeId, Math.max(this.matchIndex.get(peer.nodeId) ?? 0, through));
 			this.nextIndex.set(peer.nodeId, through + 1);
-			this.advanceCommitIndex();
 		} else this.nextIndex.set(peer.nodeId, Math.max(1, (this.nextIndex.get(peer.nodeId) ?? 2) - 1));
 	}
 	/**
 	* leader 推进 commitIndex（多数派 + 仅提交当前任期日志）。
 	* 法定人数按有效投票集计算：缺省 = 配置集群过半；联合共识期 =
-	* 旧配置过半 ∧ 新配置过半（双确认防双主）；隔离节点自任何集合剔除
+	* 旧配置过半 ∧ 新配置过半（双确认防双主）；隔离不改变任何集合
 	*/
 	advanceCommitIndex() {
 		const sets = this.voteSets();
@@ -39257,36 +43682,82 @@ var RaftEngine = class {
 				}
 				return replicated >= need[i];
 			})) {
-				this.commitIndex = n;
-				this.applyCommitted();
+				this.commitThrough(n);
 				break;
 			}
 		}
 	}
-	/** 应用已提交但未应用的日志条目 */
+	commitThrough(index) {
+		const previous = this.commitIndex;
+		this.commitIndex = Math.max(previous, index);
+		try {
+			this.applyCommitted();
+		} catch (error) {
+			this.commitIndex = previous;
+			throw error;
+		}
+	}
 	applyCommitted() {
-		while (this.lastApplied < this.commitIndex) {
-			this.lastApplied += 1;
-			const entry = this.findByIndex(this.lastApplied);
-			if (!entry) continue;
-			if (entry.membership) {
-				this.applyMembershipConfig(entry.membership);
-				if (this.pendingMembership && this.lastApplied >= this.pendingMembership.entryIndex) this.pendingMembership = null;
+		if (this.lastApplied >= this.commitIndex) return;
+		let nextApplied = this.lastApplied;
+		const nextIds = new Set(this.appliedCommandIds);
+		const nextCommands = this.appliedCommands.map(cloneLogEntry);
+		let nextMembership = this.config.cluster.map((node) => ({ ...node }));
+		const processed = [];
+		while (nextApplied < this.commitIndex) {
+			const entry = this.findByIndex(nextApplied + 1);
+			if (!entry) throw new NetworkError("Raft 已提交日志存在空洞，拒绝推进应用位置");
+			nextApplied = entry.index;
+			processed.push(entry);
+			const commandId = entryCommandId(entry);
+			if (!nextIds.has(commandId)) {
+				nextIds.add(commandId);
+				nextCommands.push(cloneLogEntry(entry));
 			}
-			for (const cb of this.commitCallbacks) try {
-				cb(entry);
-			} catch {}
+			if (entry.membership) nextMembership = reduceMembership(nextMembership, entry.membership);
+		}
+		const candidate = sealRaftPersistentState({
+			schemaVersion: 2,
+			currentTerm: this.currentTerm,
+			votedFor: this.votedFor,
+			log: this.log.map(cloneLogEntry),
+			commitIndex: this.commitIndex,
+			lastApplied: nextApplied,
+			membership: nextMembership,
+			appliedCommandIds: [...nextIds].sort(),
+			appliedCommands: nextCommands,
+			...this.snapshot ? { snapshot: cloneRaftSnapshot(this.snapshot) } : {}
+		});
+		this.writePersistentState(candidate);
+		this.lastApplied = nextApplied;
+		this.appliedCommandIds = nextIds;
+		this.appliedCommands = nextCommands;
+		this.config.cluster = nextMembership;
+		if (this.pendingMembership && nextApplied >= this.pendingMembership.entryIndex) this.pendingMembership = null;
+		for (const entry of processed) this.resolveApplicationWaiters(entryCommandId(entry), true);
+		for (const registration of this.commitCallbacks) this.replayCommitCallbacks(registration);
+		for (const entry of processed) {
 			const pending = this.pendingProposals.get(entry.index);
-			if (pending) {
-				this.pendingProposals.delete(entry.index);
-				pending.resolve(pending.term === entry.term ? {
-					committed: true,
-					decision: entry.command.decision
-				} : {
-					committed: false,
-					decision: null
-				});
-			}
+			if (!pending) continue;
+			this.pendingProposals.delete(entry.index);
+			const commandId = entryCommandId(entry);
+			pending.resolve(pending.term === entry.term && pending.commandId === commandId ? {
+				committed: true,
+				decision: entry.command.decision
+			} : {
+				committed: false,
+				decision: null
+			});
+		}
+	}
+	replayCommitCallbacks(registration) {
+		while (registration.cursor < this.appliedCommands.length) {
+			const entry = cloneLogEntry(this.appliedCommands[registration.cursor]);
+			registration.cursor += 1;
+			if (entry.commitBarrier) continue;
+			try {
+				registration.callback(entry);
+			} catch {}
 		}
 	}
 	/** 处理 RequestVote */
@@ -39356,38 +43827,45 @@ var RaftEngine = class {
 			}
 		}
 		const entries = base > 0 ? args.entries.filter((e) => e.index > base) : args.entries;
+		const membershipRelevant = this.pendingMembership !== null || entries.some((entry) => entry.membership !== void 0);
+		const previousLog = membershipRelevant ? this.log.map(cloneLogEntry) : null;
+		const previousPending = this.pendingMembership;
 		let firstConflict = -1;
 		for (let i = 0; i < entries.length; i += 1) {
 			const entry = entries[i];
 			const existing = this.findByIndex(entry.index);
-			if (!existing || existing.term === entry.term) continue;
-			firstConflict = i;
-			break;
+			if (!existing) continue;
+			if (existing.term !== entry.term || raftEntryFingerprint(existing) !== raftEntryFingerprint(entry)) {
+				firstConflict = i;
+				break;
+			}
 		}
 		let mutated = false;
 		if (firstConflict >= 0) {
 			const cutIndex = entries[firstConflict].index;
+			if (cutIndex <= this.commitIndex) return {
+				term: this.currentTerm,
+				success: false,
+				conflictIndex: this.commitIndex + 1
+			};
 			this.recordHealing(cutIndex, args.leaderId, entries[entries.length - 1].index);
 			this.log = this.log.filter((e) => e.index < cutIndex);
 			for (let i = firstConflict; i < entries.length; i += 1) this.log.push(entries[i]);
 			mutated = true;
 		} else for (const entry of entries) if (this.insertOrdered(entry)) mutated = true;
+		if (membershipRelevant) try {
+			this.restorePendingMembership(Math.min(args.leaderCommit, this.lastLogIndex()));
+		} catch {
+			this.log = previousLog;
+			this.pendingMembership = previousPending;
+			return {
+				term: this.currentTerm,
+				success: false,
+				conflictIndex: this.commitIndex + 1
+			};
+		}
 		if (mutated) this.persistState();
-		for (const entry of entries) if (entry.membership && entry.index > this.commitIndex) {
-			if (!this.pendingMembership || this.pendingMembership.entryIndex < entry.index) {
-				const next = this.membershipPreview(entry.membership);
-				if (next) this.pendingMembership = {
-					entryIndex: entry.index,
-					old: this.config.cluster.map((n) => ({ ...n })),
-					new: next.map((n) => ({ ...n })),
-					change: entry.membership
-				};
-			}
-		}
-		if (args.leaderCommit > this.commitIndex) {
-			this.commitIndex = Math.min(args.leaderCommit, this.lastLogIndex());
-			this.applyCommitted();
-		}
+		if (args.leaderCommit > this.commitIndex) this.commitThrough(Math.min(args.leaderCommit, this.lastLogIndex()));
 		return {
 			term: this.currentTerm,
 			success: true
@@ -39395,6 +43873,21 @@ var RaftEngine = class {
 	}
 	/** 处理 InstallSnapshot（滞后/新节点追平第一段） */
 	handleInstallSnapshot(args) {
+		if (!this.votingNodeIds().includes(args.leaderId)) return {
+			term: this.currentTerm,
+			success: false,
+			lastIndex: this.snapshotLastIndex()
+		};
+		let snapshot;
+		try {
+			snapshot = normalizeRaftSnapshot(args.snapshot, this.config.localNodeId);
+		} catch {
+			return {
+				term: this.currentTerm,
+				success: false,
+				lastIndex: this.snapshotLastIndex()
+			};
+		}
 		if (args.term > this.currentTerm) this.stepDown(args.term);
 		if (args.term < this.currentTerm) return {
 			term: this.currentTerm,
@@ -39404,7 +43897,7 @@ var RaftEngine = class {
 		if (this.role === "candidate") this.stepDown(this.currentTerm);
 		this.leaderId = args.leaderId;
 		this.resetElectionTimer();
-		const installed = this.installSnapshot(args.snapshot);
+		const installed = this.installSnapshot(snapshot);
 		return {
 			term: this.currentTerm,
 			success: installed,
@@ -39413,29 +43906,123 @@ var RaftEngine = class {
 	}
 	/** 启动共识 RPC 服务（仅缺省传输；注入传输时零端口占用） */
 	startRpcServer() {
+		const security = this.security;
 		this.server = http.createServer((req, res) => {
-			let body = "";
-			req.on("data", (c) => body += c);
-			req.on("end", () => {
-				let parsed;
+			(async () => {
+				let release;
+				let processingTimer;
+				const requestTimeoutMs = security?.requestTimeoutMs ?? 2e3;
+				const processingDeadline = performance.now() + requestTimeoutMs;
 				try {
-					parsed = JSON.parse(body || "{}");
-				} catch (err) {
-					res.writeHead(200, { "Content-Type": "application/json" });
-					res.end(JSON.stringify({
-						ok: false,
-						error: err instanceof Error ? err.message : String(err)
-					}));
-					return;
+					if (req.method !== "POST") throw new IngressDeniedError("METHOD_NOT_ALLOWED", "Raft RPC 仅允许 POST");
+					const requestUrl = new URL(req.url ?? "/", "http://localhost");
+					if (requestUrl.pathname !== "/raft" || requestUrl.search.length > 0 || requestUrl.hash.length > 0) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "Raft RPC 路径非法");
+					assertCredentialFreeUrl(requestUrl);
+					if (req.headers["content-type"]?.split(";")[0]?.trim().toLowerCase() !== "application/json") throw new IngressDeniedError("CONTENT_TYPE_UNSUPPORTED", "Raft RPC 需要 JSON");
+					if (security) {
+						release = security.concurrency.tryAcquire();
+						req.setTimeout(security.requestTimeoutMs);
+					}
+					const raw = await readBoundedBody(req, {
+						maxBytes: security?.maxBodyBytes ?? 1048576,
+						timeoutMs: requestTimeoutMs
+					});
+					let parsed;
+					try {
+						parsed = JSON.parse(raw.toString("utf8"));
+					} catch {
+						throw new IngressDeniedError("MALFORMED_CREDENTIAL", "Raft RPC JSON 非法");
+					}
+					let rpc;
+					let args;
+					let context;
+					let replyToNonce;
+					let requestMethod;
+					if (security) {
+						const verified = verifyRaftRpcMessage(parsed, {
+							peerSecrets: security.peerSecrets,
+							hostSecrets: security.hostSecrets,
+							allowedNodeIds: this.votingNodeIds(),
+							now: this.now,
+							clockSkewMs: security.clockSkewMs,
+							replayGuard: security.replayGuard
+						});
+						requestMethod = verified.method;
+						rpc = AUTH_METHOD_RPC[verified.method];
+						if (verified.kind === "host" && verified.senderId !== this.config.localNodeId) throw new IngressDeniedError("CAPABILITY_MISSING", "Raft 宿主管理身份与目标节点不匹配");
+						const body = verified.body;
+						if (typeof body.rpc !== "string" || body.rpc !== rpc) throw new IngressDeniedError("MALFORMED_CREDENTIAL", "Raft RPC 方法绑定不匹配");
+						args = body.args;
+						context = {
+							senderId: verified.senderId,
+							kind: verified.kind,
+							capabilities: verified.capabilities,
+							term: verified.term
+						};
+						replyToNonce = verified.nonce;
+					} else {
+						const body = parsed;
+						if (!body || typeof body !== "object" || typeof body.rpc !== "string") throw new IngressDeniedError("MALFORMED_CREDENTIAL", "Raft RPC 载荷非法");
+						rpc = body.rpc;
+						args = body.args;
+					}
+					const reply = await Promise.race([this.dispatchRpc(rpc, args, context), new Promise((_, reject) => {
+						processingTimer = setTimeout(() => {
+							reject(new IngressDeniedError("REQUEST_TIMEOUT", "Raft RPC 处理超时"));
+						}, Math.max(1, processingDeadline - performance.now()));
+					})]);
+					if (processingTimer !== void 0) clearTimeout(processingTimer);
+					processingTimer = void 0;
+					const status = reply.ok === false ? 403 : 200;
+					if (security && requestMethod && replyToNonce) {
+						const responseSecret = context?.kind === "host" ? security.hostSecrets[this.config.localNodeId] : security.peerSecrets[this.config.localNodeId];
+						if (!responseSecret) throw new IngressDeniedError("CREDENTIAL_UNAVAILABLE", "Raft 响应凭据不可用");
+						const response = createRaftRpcMessage({
+							secret: responseSecret,
+							method: raftRpcResponseMethod(requestMethod),
+							senderId: this.config.localNodeId,
+							term: this.currentTerm,
+							timestamp: this.now(),
+							body: {
+								replyToNonce,
+								response: reply
+							}
+						});
+						res.writeHead(status, {
+							"Content-Type": "application/json",
+							"Cache-Control": "no-store"
+						});
+						res.end(JSON.stringify(response));
+					} else {
+						res.writeHead(status, {
+							"Content-Type": "application/json",
+							"Cache-Control": "no-store"
+						});
+						res.end(JSON.stringify(reply));
+					}
+				} catch (error) {
+					const denial = isIngressDeniedError(error) ? describeIngressDenial(error) : null;
+					const httpStatus = denial?.httpStatus ?? 500;
+					const code = denial?.code ?? "RPC_INTERNAL_ERROR";
+					if (!res.headersSent) {
+						res.writeHead(httpStatus, {
+							"Content-Type": "application/json",
+							"Cache-Control": "no-store"
+						});
+						res.end(JSON.stringify({
+							ok: false,
+							error: "RPC_DENIED",
+							code
+						}));
+					} else res.destroy();
+				} finally {
+					if (processingTimer !== void 0) clearTimeout(processingTimer);
+					release?.();
 				}
-				this.dispatchRpc(String(parsed.rpc ?? ""), parsed.args).then((reply) => {
-					res.writeHead(200, { "Content-Type": "application/json" });
-					res.end(JSON.stringify(reply));
-				});
-			});
+			})();
 		});
 		this.server.on("error", () => {});
-		this.server.listen(this.config.consensusPort);
+		this.server.listen(this.config.consensusPort, security?.bindAddress ?? "127.0.0.1");
 	}
 	/** 发送 RPC 到 peer：注入传输优先，缺省 HTTP（泛型响应类型，JSON 边界处一次性断言） */
 	sendRpc(peer, rpc, args) {
@@ -39444,11 +44031,26 @@ var RaftEngine = class {
 	}
 	/** HTTP RPC 实现（缺省传输） */
 	httpRpc(peer, rpc, args) {
+		const security = this.security;
+		const method = RPC_AUTH_METHODS[rpc];
+		if (security && !method) return Promise.reject(new NetworkError("Raft RPC 方法未认证"));
+		const payloadBody = {
+			rpc,
+			args
+		};
+		const requestMessage = security && method ? createRaftRpcMessage({
+			secret: security.peerSecrets[this.config.localNodeId],
+			method,
+			senderId: this.config.localNodeId,
+			term: this.currentTerm,
+			timestamp: this.now(),
+			body: payloadBody
+		}) : null;
+		const payload = JSON.stringify(requestMessage ?? payloadBody);
+		const timeoutMs = security?.requestTimeoutMs ?? 2e3;
+		const maxResponseBytes = security?.maxBodyBytes ?? 1048576;
+		if (security && Buffer.byteLength(payload) > maxResponseBytes) return Promise.reject(new NetworkError(`Raft RPC 请求超限: ${rpc}`));
 		return new Promise((resolve, reject) => {
-			const payload = JSON.stringify({
-				rpc,
-				args
-			});
 			const req = http.request({
 				hostname: peer.address,
 				port: peer.port,
@@ -39458,37 +44060,65 @@ var RaftEngine = class {
 					"Content-Type": "application/json",
 					"Content-Length": Buffer.byteLength(payload)
 				},
-				timeout: 2e3
+				timeout: timeoutMs
 			}, (res) => {
-				let data = "";
-				res.on("data", (c) => data += c);
+				const chunks = [];
+				let total = 0;
+				res.on("data", (chunk) => {
+					total += chunk.length;
+					if (total > maxResponseBytes) {
+						req.destroy();
+						reject(new NetworkError(`Raft RPC 响应超限: ${rpc}`));
+						return;
+					}
+					chunks.push(chunk);
+				});
 				res.on("end", () => {
+					if (res.statusCode !== 200) {
+						reject(new NetworkError(`Raft RPC 被拒绝: ${rpc}`));
+						return;
+					}
 					try {
-						resolve(JSON.parse(data || "{}"));
+						const parsed = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+						if (security && method && requestMessage) {
+							const verified = verifyRaftRpcMessage(parsed, {
+								peerSecrets: security.peerSecrets,
+								hostSecrets: security.hostSecrets,
+								allowedNodeIds: this.votingNodeIds(),
+								now: this.now,
+								clockSkewMs: security.clockSkewMs,
+								replayGuard: security.replayGuard,
+								expectedMethod: raftRpcResponseMethod(method)
+							});
+							if (verified.senderId !== peer.nodeId) throw new IngressDeniedError("INVALID_SIGNATURE", "Raft 响应发送者不匹配");
+							const body = verified.body;
+							if (body.replyToNonce !== requestMessage.nonce || !body.response || typeof body.response !== "object") throw new IngressDeniedError("INVALID_SIGNATURE", "Raft 响应请求绑定不匹配");
+							resolve(body.response);
+						} else resolve(parsed);
 					} catch {
-						reject(new NetworkError(`RPC 响应解析失败: ${rpc}`));
+						reject(new NetworkError(`Raft RPC 响应认证失败: ${rpc}`));
 					}
 				});
+				res.on("error", () => reject(new NetworkError(`Raft RPC 响应读取失败: ${rpc}`)));
 			});
-			req.on("error", reject);
+			req.on("error", () => reject(new NetworkError(`Raft RPC 网络失败: ${rpc}`)));
 			req.on("timeout", () => {
 				req.destroy();
 				reject(new NetworkError(`RPC 超时: ${rpc} → ${peer.nodeId}`));
 			});
-			req.write(payload);
-			req.end();
+			req.end(payload);
 		});
 	}
 	/** 非 leader 转发提案 */
 	async forwardPropose(leaderId, command, timeoutMs) {
-		const leader = this.config.cluster.find((n) => n.nodeId === leaderId);
+		const leader = this.voteSets().flat().find((n) => n.nodeId === leaderId);
 		if (!leader) return {
 			committed: false,
 			decision: null
 		};
 		let timer;
 		try {
-			const reply = await Promise.race([this.sendRpc(leader, "Propose", { command }), new Promise((_, reject) => {
+			const reply = await Promise.race([this.sendRpc(leader, "ForwardPropose", { command }), new Promise((_, reject) => {
 				timer = this.scheduler.setTimeout(() => reject(new NetworkError("forward timeout")), timeoutMs);
 			})]);
 			return {
@@ -39510,8 +44140,7 @@ var RaftEngine = class {
 	}
 	/**
 	* 复制目标：联合共识期取旧∪新配置并集（变更条目须同时送达两个配置的
-	* 多数派），缺省 = 配置集群；隔离节点保留在目标中（追赶/申诉通道），
-	* 但不参与法定人数（voteSets 剔除）。缺省路径与原 peers() 逐位一致
+	* 多数派），缺省 = 配置集群；隔离节点仍保留复制与申诉通道。
 	*/
 	replicationTargets() {
 		const seen = /* @__PURE__ */ new Set();
@@ -39529,24 +44158,67 @@ var RaftEngine = class {
 		} else add(this.config.cluster);
 		return out;
 	}
-	/** 被隔离节点 id 集（quarantine 与申诉观察期 probation 均排除；守卫关闭 = 空集） */
-	quarantineIds() {
-		const out = /* @__PURE__ */ new Set();
-		if (this.guard) {
-			for (const st of this.guard.nodes.values()) if (st.status === "quarantined" || st.status === "probation") out.add(st.nodeId);
-		}
-		return out;
-	}
 	/**
 	* 有效投票集（法定人数计算的唯一口径）：
-	* - 无进行中成员变更：[配置集群 − 隔离节点]
-	* - 联合共识期：[旧配置 − 隔离, 新配置 − 隔离]（双法定人数）
+	* - 无进行中成员变更：配置集群
+	* - 联合共识期：旧配置与新配置（双法定人数）
+	* quarantine/probation 仅是检测状态，不能改变法定人数。
 	*/
 	voteSets() {
-		const quarantine = this.quarantineIds();
-		const strip = (list) => list.filter((n) => !quarantine.has(n.nodeId));
-		if (this.pendingMembership) return [strip(this.pendingMembership.old), strip(this.pendingMembership.new)];
-		return [strip(this.config.cluster)];
+		if (this.pendingMembership) return [this.pendingMembership.old.map((node) => ({ ...node })), this.pendingMembership.new.map((node) => ({ ...node }))];
+		return [this.config.cluster.map((node) => ({ ...node }))];
+	}
+	votingNodeIds() {
+		return [...new Set(this.voteSets().flatMap((set) => set.map((node) => node.nodeId)))];
+	}
+	restorePendingMembership(committedThrough = this.commitIndex) {
+		let membership = this.config.cluster.map((node) => ({ ...node }));
+		let pending = null;
+		const committed = Math.max(this.commitIndex, committedThrough);
+		for (const entry of this.log) {
+			if (!entry.membership || entry.index <= committed) continue;
+			if (pending) throw new NetworkError("Raft 日志包含串行成员变更冲突");
+			const next = this.membershipPreview(entry.membership, membership);
+			let old = membership;
+			if (!next) {
+				if (entry.membership.type === "add-node" && membership.some((node) => node.nodeId === entry.membership.node.nodeId)) {
+					old = membership.filter((node) => node.nodeId !== entry.membership.node.nodeId);
+					const jointNew = membership.map((node) => ({ ...node }));
+					if (!jointNew.some((node) => node.nodeId === this.config.localNodeId)) throw new NetworkError("Raft 待定成员变更移除本地节点");
+					pending = {
+						entryIndex: entry.index,
+						old,
+						new: jointNew,
+						change: entry.membership
+					};
+					membership = jointNew;
+					continue;
+				}
+				if (entry.membership.type === "remove-node" && !membership.some((node) => node.nodeId === entry.membership.node.nodeId)) {
+					old = [...membership.map((node) => ({ ...node })), { ...entry.membership.node }];
+					const jointNew = membership.map((node) => ({ ...node }));
+					if (!jointNew.some((node) => node.nodeId === this.config.localNodeId)) throw new NetworkError("Raft 待定成员变更移除本地节点");
+					pending = {
+						entryIndex: entry.index,
+						old,
+						new: jointNew,
+						change: entry.membership
+					};
+					membership = jointNew;
+					continue;
+				}
+				throw new NetworkError("Raft 待定成员变更与已提交配置冲突");
+			}
+			if (!next.some((node) => node.nodeId === this.config.localNodeId)) throw new NetworkError("Raft 待定成员变更移除本地节点");
+			pending = {
+				entryIndex: entry.index,
+				old,
+				new: next,
+				change: entry.membership
+			};
+			membership = next;
+		}
+		this.pendingMembership = pending;
 	}
 	/** 自身节点配置 */
 	selfConfig() {
@@ -39620,23 +44292,23 @@ var RaftEngine = class {
 	}
 	/** 加载持久化状态 */
 	loadPersistentState() {
-		if (!this.persistEnabled) return;
-		if (!fs.existsSync(this.config.logPath)) return;
+		if (!this.persistEnabled || !fs.existsSync(this.config.logPath)) return;
+		let state;
 		try {
-			const state = JSON.parse(fs.readFileSync(this.config.logPath, "utf-8"));
-			this.currentTerm = state.currentTerm ?? 0;
-			this.votedFor = state.votedFor ?? null;
-			this.log = Array.isArray(state.log) ? state.log : [];
-			if (state.snapshot && typeof state.snapshot.lastIncludedIndex === "number" && state.snapshot.lastIncludedIndex >= 0) {
-				const snap = state.snapshot;
-				this.log = this.log.filter((e) => e.index > snap.lastIncludedIndex);
-				this.snapshot = snap;
-				this.commitIndex = Math.max(this.commitIndex, snap.lastIncludedIndex);
-				this.lastApplied = Math.max(this.lastApplied, snap.lastIncludedIndex);
-			}
-			const base = this.snapshotLastIndex();
-			this.log = this.log.filter((e) => e && typeof e.index === "number" && e.index > base).sort((a, b) => a.index - b.index);
-		} catch {}
+			state = normalizeRaftPersistentState(JSON.parse(fs.readFileSync(this.config.logPath, "utf8")), this.config.localNodeId);
+		} catch {
+			throw new NetworkError("Raft 持久化状态损坏或不完整，拒绝静默归零恢复");
+		}
+		this.currentTerm = state.currentTerm;
+		this.votedFor = state.votedFor;
+		this.log = state.log.map(cloneLogEntry);
+		this.commitIndex = state.commitIndex;
+		this.lastApplied = state.lastApplied;
+		this.config.cluster = state.membership.map((node) => ({ ...node }));
+		this.appliedCommandIds = new Set(state.appliedCommandIds);
+		this.appliedCommands = state.appliedCommands.map(cloneLogEntry);
+		this.snapshot = state.snapshot ? cloneRaftSnapshot(state.snapshot) : null;
+		this.durableState = state;
 	}
 	/**
 	* 46.0：法定人数安全审计（纯读取，零漂移）。
@@ -39648,24 +44320,459 @@ var RaftEngine = class {
 	quorumAudit() {
 		return raftSafetyAudit(this.config.cluster.length);
 	}
-	/** 持久化状态（原子写入；persist=false 时零文件系统接触） */
+	buildPersistentState() {
+		return sealRaftPersistentState({
+			schemaVersion: 2,
+			currentTerm: this.currentTerm,
+			votedFor: this.votedFor,
+			log: this.log.map(cloneLogEntry),
+			commitIndex: this.commitIndex,
+			lastApplied: this.lastApplied,
+			membership: this.config.cluster.map((node) => ({ ...node })),
+			appliedCommandIds: [...this.appliedCommandIds].sort(),
+			appliedCommands: this.appliedCommands.map(cloneLogEntry),
+			...this.snapshot ? { snapshot: cloneRaftSnapshot(this.snapshot) } : {}
+		});
+	}
 	persistState() {
 		if (!this.persistEnabled) return;
 		try {
-			const state = {
-				currentTerm: this.currentTerm,
-				votedFor: this.votedFor,
-				log: this.log,
-				...this.snapshot ? { snapshot: this.snapshot } : {}
-			};
-			const dir = path.dirname(this.config.logPath);
+			this.writePersistentState(this.buildPersistentState());
+		} catch (error) {
+			if (this.durableState) this.restorePersistentState(this.durableState);
+			this.haltAfterPersistenceFailure();
+			throw error;
+		}
+	}
+	restorePersistentState(state) {
+		this.currentTerm = state.currentTerm;
+		this.votedFor = state.votedFor;
+		this.log = state.log.map(cloneLogEntry);
+		this.commitIndex = state.commitIndex;
+		this.lastApplied = state.lastApplied;
+		this.config.cluster = state.membership.map((node) => ({ ...node }));
+		this.appliedCommandIds = new Set(state.appliedCommandIds);
+		this.appliedCommands = state.appliedCommands.map(cloneLogEntry);
+		this.snapshot = state.snapshot ? cloneRaftSnapshot(state.snapshot) : null;
+		this.restorePendingMembership();
+	}
+	haltAfterPersistenceFailure() {
+		this.running = false;
+		this.role = "follower";
+		this.leaderId = null;
+		this.matchIndex.clear();
+		this.nextIndex.clear();
+		this.scheduler.clearTimeout(this.electionTimer);
+		this.scheduler.clearInterval(this.heartbeatTimer);
+		this.electionTimer = null;
+		this.heartbeatTimer = null;
+		this.server?.close();
+		this.server = null;
+		for (const pending of this.pendingProposals.values()) pending.resolve({
+			committed: false,
+			decision: null
+		});
+		this.pendingProposals.clear();
+		for (const [commandId, waiters] of this.applicationWaiters) {
+			for (const waiter of waiters) {
+				this.scheduler.clearTimeout(waiter.timer);
+				waiter.resolve(false);
+			}
+			waiters.clear();
+			this.applicationWaiters.delete(commandId);
+		}
+	}
+	writePersistentState(state) {
+		if (!this.persistEnabled) return;
+		const dir = path.dirname(this.config.logPath);
+		const tmp = `${this.config.logPath}.tmp.${process.pid}.${crypto.randomBytes(6).toString("hex")}`;
+		let descriptor;
+		try {
 			fs.mkdirSync(dir, { recursive: true });
-			const tmp = `${this.config.logPath}.tmp.${process.pid}`;
-			fs.writeFileSync(tmp, JSON.stringify(state), "utf-8");
+			descriptor = fs.openSync(tmp, "wx", 384);
+			fs.writeFileSync(descriptor, JSON.stringify(state), "utf8");
+			fs.fsyncSync(descriptor);
+			fs.closeSync(descriptor);
+			descriptor = void 0;
 			fs.renameSync(tmp, this.config.logPath);
-		} catch {}
+			if (process.platform !== "win32") {
+				const directoryDescriptor = fs.openSync(dir, "r");
+				try {
+					fs.fsyncSync(directoryDescriptor);
+				} finally {
+					fs.closeSync(directoryDescriptor);
+				}
+			}
+			this.durableState = state;
+		} catch {
+			if (descriptor !== void 0) try {
+				fs.closeSync(descriptor);
+			} catch {}
+			try {
+				fs.unlinkSync(tmp);
+			} catch {}
+			throw new NetworkError("Raft 持久化写入失败，拒绝确认未持久化状态");
+		}
 	}
 };
+function sealRaftPersistentState(state) {
+	const stateDigest = crypto.createHash("sha256").update(canonicalRaftRpcBody(state)).digest("hex");
+	return {
+		...state,
+		stateDigest
+	};
+}
+function assertIndependentRaftSecrets(peerSecrets, hostSecrets) {
+	const fingerprints = /* @__PURE__ */ new Set();
+	for (const secret of [...Object.values(peerSecrets), ...Object.values(hostSecrets)]) {
+		const fingerprint = crypto.createHash("sha256").update(secret).digest("base64url");
+		if (fingerprints.has(fingerprint)) throw new NetworkError("Raft 节点与宿主凭据必须彼此独立");
+		fingerprints.add(fingerprint);
+	}
+}
+function normalizeSecretMap(value, field) {
+	if (!value || typeof value !== "object" || Array.isArray(value)) throw new NetworkError(`Raft ${field} 配置非法`);
+	const result = Object.create(null);
+	for (const [nodeId, secret] of Object.entries(value)) {
+		if (typeof nodeId !== "string" || nodeId.length === 0 || nodeId.length > 256) throw new NetworkError(`Raft ${field} 标识非法`);
+		result[nodeId] = assertIngressSecret(secret);
+	}
+	return result;
+}
+function cloneLogEntry(entry) {
+	return structuredClone(entry);
+}
+function cloneRaftSnapshot(snapshot) {
+	return {
+		lastIncludedIndex: snapshot.lastIncludedIndex,
+		lastIncludedTerm: snapshot.lastIncludedTerm,
+		lastApplied: snapshot.lastApplied,
+		digest: {
+			...snapshot.digest,
+			commandCounts: { ...snapshot.digest.commandCounts }
+		},
+		appliedCommandIds: [...snapshot.appliedCommandIds ?? []],
+		appliedCommands: (snapshot.appliedCommands ?? []).map(cloneLogEntry),
+		membership: (snapshot.membership ?? []).map((node) => ({ ...node }))
+	};
+}
+function raftCommandId(command) {
+	return crypto.createHash("sha256").update(canonicalRaftRpcBody(command)).digest("hex");
+}
+function entryCommandId(entry) {
+	return entry.commandId ?? raftCommandId(entry.command);
+}
+function raftEntryFingerprint(entry) {
+	return crypto.createHash("sha256").update(canonicalRaftRpcBody({
+		index: entry.index,
+		term: entry.term,
+		timestamp: entry.timestamp,
+		commandId: entryCommandId(entry),
+		command: entry.command,
+		...entry.membership !== void 0 ? { membership: entry.membership } : {},
+		...entry.commitBarrier !== void 0 ? { commitBarrier: entry.commitBarrier } : {}
+	})).digest("hex");
+}
+function reduceMembership(membership, change) {
+	if (change.type === "add-node") return membership.some((node) => node.nodeId === change.node.nodeId) ? membership : [...membership, { ...change.node }];
+	return membership.filter((node) => node.nodeId !== change.node.nodeId);
+}
+function raftSchemaError() {
+	throw new NetworkError("Raft RPC 载荷非法");
+}
+function asRecord(value) {
+	if (!value || typeof value !== "object" || Array.isArray(value)) raftSchemaError();
+	return value;
+}
+function asSafeInteger(value, minimum = 0) {
+	if (typeof value !== "number" || !Number.isSafeInteger(value) || value < minimum) raftSchemaError();
+	return value;
+}
+function asBoundedString(value, maxLength) {
+	if (typeof value !== "string" || value.length === 0 || value.length > maxLength) raftSchemaError();
+	return value;
+}
+function normalizeNode(value) {
+	const node = asRecord(value);
+	const priority = node.priority === void 0 ? void 0 : asSafeInteger(node.priority, 1);
+	const port = asSafeInteger(node.port);
+	if (port > 65535) raftSchemaError();
+	return {
+		nodeId: asBoundedString(node.nodeId, 256),
+		address: asBoundedString(node.address, 256),
+		port,
+		...priority !== void 0 ? { priority } : {}
+	};
+}
+function normalizeConfiguredMembership(value) {
+	if (!Array.isArray(value)) raftSchemaError();
+	return normalizeMembership(value.map((entry) => {
+		const node = asRecord(entry);
+		if (node.nodeId === void 0 && node.address === void 0 && typeof node.id === "string" && typeof node.host === "string") return {
+			...node,
+			nodeId: node.id,
+			address: node.host
+		};
+		return entry;
+	}));
+}
+function normalizeMembership(value) {
+	if (!Array.isArray(value) || value.length === 0 || value.length > 256) raftSchemaError();
+	const nodes = value.map(normalizeNode);
+	if (new Set(nodes.map((node) => node.nodeId)).size !== nodes.length) raftSchemaError();
+	return nodes;
+}
+function normalizeMembershipChange(value) {
+	const change = asRecord(value);
+	if (change.type !== "add-node" && change.type !== "remove-node") raftSchemaError();
+	return {
+		type: change.type,
+		node: normalizeNode(change.node)
+	};
+}
+function normalizeDecision(value) {
+	if (value === null) return null;
+	const decision = asRecord(value);
+	const actions = [
+		"execute",
+		"defer",
+		"dismiss",
+		"ask-user"
+	];
+	const sources = [
+		"rule",
+		"cache",
+		"strategist",
+		"heuristic"
+	];
+	if (typeof decision.action !== "string" || !actions.includes(decision.action)) raftSchemaError();
+	if (typeof decision.source !== "string" || !sources.includes(decision.source)) raftSchemaError();
+	if (typeof decision.urgency !== "number" || !Number.isFinite(decision.urgency) || decision.urgency < 0 || decision.urgency > 1) raftSchemaError();
+	if (typeof decision.confidence !== "number" || !Number.isFinite(decision.confidence) || decision.confidence < 0 || decision.confidence > 1) raftSchemaError();
+	if (typeof decision.reason !== "string" || decision.reason.length > 4096) raftSchemaError();
+	const decidedAt = asSafeInteger(decision.decidedAt);
+	const deferMs = decision.deferMs === void 0 ? void 0 : asSafeInteger(decision.deferMs);
+	if (decision.estimatedCost !== void 0 && (typeof decision.estimatedCost !== "number" || !Number.isFinite(decision.estimatedCost) || decision.estimatedCost < 0)) raftSchemaError();
+	return {
+		action: decision.action,
+		urgency: decision.urgency,
+		confidence: decision.confidence,
+		reason: decision.reason,
+		source: decision.source,
+		decidedAt,
+		...deferMs !== void 0 ? { deferMs } : {},
+		...decision.estimatedCost !== void 0 ? { estimatedCost: decision.estimatedCost } : {}
+	};
+}
+function normalizeCommand(value) {
+	const command = asRecord(value);
+	if (typeof command.type !== "string" || ![
+		"execute-plan",
+		"reject-signal",
+		"defer-signal",
+		"reassign-model",
+		"escalate-to-user"
+	].includes(command.type)) raftSchemaError();
+	if (command.decision !== null && (!command.decision || typeof command.decision !== "object" || Array.isArray(command.decision))) raftSchemaError();
+	return {
+		type: command.type,
+		signalId: asBoundedString(command.signalId, 512),
+		signalDescription: typeof command.signalDescription === "string" && command.signalDescription.length <= 4096 ? command.signalDescription : raftSchemaError(),
+		decision: normalizeDecision(command.decision),
+		proposedBy: asBoundedString(command.proposedBy, 256)
+	};
+}
+function normalizeLogEntry(value) {
+	const entry = asRecord(value);
+	if (typeof entry.commandId !== "string" || !/^[a-f0-9]{64}$/.test(entry.commandId)) raftSchemaError();
+	const command = normalizeCommand(entry.command);
+	if (entry.commandId !== raftCommandId(command)) raftSchemaError();
+	if (entry.commitBarrier !== void 0 && typeof entry.commitBarrier !== "boolean") raftSchemaError();
+	if (entry.commitBarrier && (command.type !== "reject-signal" || command.signalId !== `raft:commit-barrier:${entry.term}` || command.decision !== null)) raftSchemaError();
+	return {
+		index: asSafeInteger(entry.index, 1),
+		term: asSafeInteger(entry.term),
+		timestamp: asSafeInteger(entry.timestamp),
+		commandId: entry.commandId,
+		command,
+		...entry.membership !== void 0 ? { membership: normalizeMembershipChange(entry.membership) } : {},
+		...entry.commitBarrier !== void 0 ? { commitBarrier: entry.commitBarrier } : {}
+	};
+}
+function normalizeStringArray(value, maxEntries = 1e5) {
+	if (!Array.isArray(value) || value.length > maxEntries) raftSchemaError();
+	const result = value.map((entry) => {
+		if (typeof entry !== "string" || !/^[a-f0-9]{64}$/.test(entry)) raftSchemaError();
+		return entry;
+	});
+	if (new Set(result).size !== result.length) raftSchemaError();
+	return result;
+}
+function normalizeRaftSnapshot(value, localNodeId) {
+	const snapshot = asRecord(value);
+	const lastIncludedIndex = asSafeInteger(snapshot.lastIncludedIndex, 1);
+	const lastIncludedTerm = asSafeInteger(snapshot.lastIncludedTerm);
+	if (asSafeInteger(snapshot.lastApplied) !== lastIncludedIndex) raftSchemaError();
+	const digest = asRecord(snapshot.digest);
+	const entriesApplied = asSafeInteger(digest.entriesApplied);
+	if (entriesApplied !== lastIncludedIndex || asSafeInteger(digest.throughIndex) !== lastIncludedIndex) raftSchemaError();
+	if (digest.lastSignalId !== null && (typeof digest.lastSignalId !== "string" || digest.lastSignalId.length > 512)) raftSchemaError();
+	const counts = asRecord(digest.commandCounts);
+	const commandCounts = {};
+	let countSum = 0;
+	for (const [type, count] of Object.entries(counts)) {
+		const normalized = asSafeInteger(count);
+		commandCounts[type] = normalized;
+		countSum += normalized;
+	}
+	if (countSum !== entriesApplied) raftSchemaError();
+	const appliedCommandIds = normalizeStringArray(snapshot.appliedCommandIds);
+	if (!Array.isArray(snapshot.appliedCommands) || snapshot.appliedCommands.length > 1e5) raftSchemaError();
+	const appliedCommands = snapshot.appliedCommands.map(normalizeLogEntry);
+	if (appliedCommands.length === 0) raftSchemaError();
+	let previousIndex = 0;
+	const journalIds = /* @__PURE__ */ new Set();
+	for (const entry of appliedCommands) {
+		if (entry.index <= previousIndex || entry.index > lastIncludedIndex || entry.term > lastIncludedTerm) raftSchemaError();
+		const commandId = entryCommandId(entry);
+		if (journalIds.has(commandId)) raftSchemaError();
+		journalIds.add(commandId);
+		previousIndex = entry.index;
+	}
+	if (journalIds.size !== appliedCommandIds.length || appliedCommandIds.some((id) => !journalIds.has(id))) raftSchemaError();
+	const membership = normalizeMembership(snapshot.membership);
+	if (!membership.some((node) => node.nodeId === localNodeId)) raftSchemaError();
+	return {
+		lastIncludedIndex,
+		lastIncludedTerm,
+		lastApplied: lastIncludedIndex,
+		digest: {
+			entriesApplied,
+			commandCounts,
+			lastSignalId: digest.lastSignalId,
+			throughIndex: lastIncludedIndex
+		},
+		appliedCommandIds,
+		appliedCommands,
+		membership
+	};
+}
+function normalizeRaftPersistentState(value, localNodeId) {
+	const state = asRecord(value);
+	if (state.schemaVersion !== 2) raftSchemaError();
+	if (typeof state.stateDigest !== "string" || !/^[a-f0-9]{64}$/.test(state.stateDigest)) raftSchemaError();
+	const currentTerm = asSafeInteger(state.currentTerm);
+	if (state.votedFor !== null && typeof state.votedFor !== "string") raftSchemaError();
+	if (!Array.isArray(state.log) || state.log.length > 1e5) raftSchemaError();
+	const snapshot = state.snapshot === void 0 ? null : normalizeRaftSnapshot(state.snapshot, localNodeId);
+	if (snapshot && snapshot.lastIncludedTerm > currentTerm) raftSchemaError();
+	const base = snapshot?.lastIncludedIndex ?? 0;
+	const log = state.log.map(normalizeLogEntry);
+	for (let i = 0; i < log.length; i += 1) {
+		const entry = log[i];
+		if (entry.index !== base + i + 1 || entry.term > currentTerm) raftSchemaError();
+	}
+	const lastLogIndex = base + log.length;
+	const commitIndex = asSafeInteger(state.commitIndex, base);
+	const lastApplied = asSafeInteger(state.lastApplied, base);
+	if (commitIndex > lastLogIndex || lastApplied > commitIndex) raftSchemaError();
+	const membership = normalizeMembership(state.membership);
+	if (!membership.some((node) => node.nodeId === localNodeId)) raftSchemaError();
+	if (state.votedFor !== null && (typeof state.votedFor !== "string" || state.votedFor.length === 0 || state.votedFor.length > 256)) raftSchemaError();
+	const appliedCommandIds = normalizeStringArray(state.appliedCommandIds);
+	if (!Array.isArray(state.appliedCommands) || state.appliedCommands.length > 1e5) raftSchemaError();
+	const appliedCommands = state.appliedCommands.map(normalizeLogEntry);
+	const expected = snapshot ? snapshot.appliedCommands.map(cloneLogEntry) : [];
+	const seen = new Set(expected.map(entryCommandId));
+	for (const entry of log) {
+		if (entry.index > lastApplied) break;
+		const commandId = entryCommandId(entry);
+		if (seen.has(commandId)) continue;
+		seen.add(commandId);
+		expected.push(cloneLogEntry(entry));
+	}
+	if (expected.length !== appliedCommands.length || appliedCommandIds.length !== seen.size || appliedCommandIds.some((id) => !seen.has(id))) raftSchemaError();
+	for (let i = 0; i < expected.length; i += 1) if (raftEntryFingerprint(expected[i]) !== raftEntryFingerprint(appliedCommands[i])) raftSchemaError();
+	if (snapshot) {
+		let expectedMembership = snapshot.membership.map((node) => ({ ...node }));
+		for (const entry of log) {
+			if (entry.index > lastApplied) break;
+			if (entry.membership) expectedMembership = reduceMembership(expectedMembership, entry.membership);
+		}
+		if (JSON.stringify(expectedMembership) !== JSON.stringify(membership)) raftSchemaError();
+	}
+	const normalized = sealRaftPersistentState({
+		schemaVersion: 2,
+		currentTerm,
+		votedFor: state.votedFor,
+		log,
+		commitIndex,
+		lastApplied,
+		membership,
+		appliedCommandIds,
+		appliedCommands,
+		...snapshot ? { snapshot } : {}
+	});
+	if (normalized.stateDigest !== state.stateDigest) raftSchemaError();
+	return normalized;
+}
+function validateRpcArgs(rpc, args, context, allowedNodeIds, localNodeId) {
+	const body = asRecord(args);
+	if (context && [
+		"RequestVote",
+		"AppendEntries",
+		"InstallSnapshot",
+		"ProbeLog"
+	].includes(rpc) && body.term !== context.term) raftSchemaError();
+	switch (rpc) {
+		case "RequestVote": {
+			asSafeInteger(body.term);
+			asSafeInteger(body.lastLogIndex);
+			asSafeInteger(body.lastLogTerm);
+			const candidateId = asBoundedString(body.candidateId, 256);
+			if (!allowedNodeIds.includes(candidateId) || context && context.senderId !== candidateId) raftSchemaError();
+			return;
+		}
+		case "AppendEntries": {
+			asSafeInteger(body.term);
+			asSafeInteger(body.prevLogIndex);
+			asSafeInteger(body.prevLogTerm);
+			asSafeInteger(body.leaderCommit);
+			const leaderId = asBoundedString(body.leaderId, 256);
+			if (!allowedNodeIds.includes(leaderId) || context && context.senderId !== leaderId) raftSchemaError();
+			if (!Array.isArray(body.entries) || body.entries.length > 256) raftSchemaError();
+			let expectedIndex = body.prevLogIndex + 1;
+			for (const rawEntry of body.entries) {
+				const entry = normalizeLogEntry(rawEntry);
+				if (entry.index !== expectedIndex || entry.term > body.term) raftSchemaError();
+				expectedIndex += 1;
+			}
+			return;
+		}
+		case "InstallSnapshot": {
+			asSafeInteger(body.term);
+			const leaderId = asBoundedString(body.leaderId, 256);
+			if (!allowedNodeIds.includes(leaderId) || context && context.senderId !== leaderId) raftSchemaError();
+			normalizeRaftSnapshot(body.snapshot, localNodeId);
+			if (body.snapshot.lastIncludedTerm > body.term) raftSchemaError();
+			return;
+		}
+		case "ProbeLog": {
+			asSafeInteger(body.term);
+			asSafeInteger(body.index);
+			const leaderId = asBoundedString(body.leaderId, 256);
+			const askerId = asBoundedString(body.askerId, 256);
+			if (!allowedNodeIds.includes(leaderId) || !allowedNodeIds.includes(askerId) || context && (context.senderId !== leaderId || context.senderId !== askerId)) raftSchemaError();
+			return;
+		}
+		case "Propose":
+		case "ForwardPropose":
+			normalizeCommand(body.command);
+			return;
+		case "Status": return;
+		default: raftSchemaError();
+	}
+}
 /** mulberry32：32 位种子 → [0,1) 确定性均匀流（同种子同序列） */
 function seededRng(seed) {
 	let a = seed >>> 0;
@@ -40027,6 +45134,10 @@ var RaftFaultSimulator = class {
 		for (let i = 0; i < 6; i += 1) await this.network.flush();
 		this.checkInvariants(rounds);
 		for (const e of this.engines) e.stop();
+		for (let i = 0; i < 40; i += 1) {
+			this.clock.advance(this.opts.tickMs);
+			await this.network.flush();
+		}
 		const results = await Promise.all(proposals);
 		for (const r of results) if (r.committed) stats.proposalsCommitted += 1;
 		else stats.proposalsLost += 1;
@@ -40760,7 +45871,7 @@ function resilienceBudget(components, budget) {
 * 1. 真实并发池：按 scenario.concurrency 并发调度 + 预热阶段（warmupRequests
 *    结果不计入统计），避免 JIT 冷启动污染数据
 * 2. 无侵入内置场景：memory / encryption 场景直接压测真实模块，
-*    strategist / executor 等需要 LLM 的场景在 callLLM 缺省时自动跳过并标注原因，
+*    strategist / executor 等需要 LLM 的场景在 modelAdapter 缺省时自动跳过并标注原因，
 *    保证离线环境也能产出有效报告
 * 3. 分 target 阈值门禁：不同 target 使用不同阈值（如 encryption 要求 p95 < 50ms，
 *    full-pipeline 放宽到 p95 < 30s），阈值违反逐条列出
@@ -40797,6 +45908,22 @@ function resilienceBudget(components, budget) {
 *     **显著劣于 / ns 统计上分不出），heat 字段为热力图数据结构；显著性
 *     标记与第三轮 pairedSignTest 逐对检验完全一致（同一函数裁决）
 */
+/** 在 deadline 到达时中止模型调用，并拒绝适配器忽略信号的迟到完成。 */
+async function callModelWithDeadline(adapter, modelId, messages, options, timeoutMs) {
+	const controller = new AbortController();
+	let timer;
+	const deadline = new Promise((_, reject) => {
+		timer = setTimeout(() => {
+			controller.abort(new TimeoutError(`model call timeout after ${timeoutMs}ms`));
+			reject(new TimeoutError(`model call timeout after ${timeoutMs}ms`));
+		}, timeoutMs);
+	});
+	try {
+		return await Promise.race([adapter.call(modelId, messages, options, controller.signal), deadline]);
+	} finally {
+		clearTimeout(timer);
+	}
+}
 /** 分 target 默认阈值 */
 const DEFAULT_THRESHOLDS = {
 	sentinel: {
@@ -40935,11 +46062,11 @@ var BenchmarkEngine = class {
 	*
 	* - memory / encryption / sentinel / executor / sync / consensus 场景直接压测
 	*   真实模块（离线可运行；executor 压测其弹性内核：熔断/退避/错误分型）
-	* - strategist / full-pipeline 场景依赖 context.callLLM，
+	* - strategist / full-pipeline 场景依赖 context.modelAdapter，
 	*   缺省时注册为"跳过型"场景（执行时立即标注 skipped 原因）
 	*/
 	registerBuiltinScenarios(context) {
-		const { memory, cryptoEngine, callLLM, models } = context;
+		const { memory, cryptoEngine, modelAdapter, models } = context;
 		const benchStamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 		this.registerScenario({
 			name: "memory-write-read",
@@ -41134,14 +46261,25 @@ var BenchmarkEngine = class {
 				syncNodeB.stop();
 			}
 		});
+		const raftConsensusPort = 25e3 + Math.floor(Math.random() * 2e4);
 		const raftEngine = new RaftEngine({
 			localNodeId: "bench-raft-node",
-			cluster: [],
+			cluster: [{
+				nodeId: "bench-raft-node",
+				address: "127.0.0.1",
+				port: raftConsensusPort,
+				priority: 1
+			}],
 			electionTimeoutMin: 150,
 			electionTimeoutMax: 300,
 			heartbeatInterval: 50,
-			consensusPort: 25e3 + Math.floor(Math.random() * 2e4),
-			logPath: path.join(os.tmpdir(), `dsh-bench-raft-${benchStamp}.json`)
+			consensusPort: raftConsensusPort,
+			logPath: path.join(os.tmpdir(), `dsh-bench-raft-${benchStamp}.json`),
+			security: {
+				peerSecrets: { "bench-raft-node": crypto.randomBytes(32) },
+				hostSecrets: { "bench-raft-node": crypto.randomBytes(32) },
+				bindAddress: "127.0.0.1"
+			}
 		});
 		let raftStarted = false;
 		this.registerScenario({
@@ -41193,19 +46331,20 @@ var BenchmarkEngine = class {
 			timeout: 6e4,
 			execute: async (iteration) => {
 				const startedAt = Date.now();
-				if (typeof callLLM !== "function") return {
+				if (!modelAdapter || !models[0]) return {
 					success: false,
 					latency: 0,
-					error: "skipped: callLLM 未提供"
+					error: "skipped: modelAdapter 或 models 未提供"
 				};
 				try {
-					await Promise.race([callLLM({
-						task: `benchmark-decision-${iteration}`,
-						models
-					}), new Promise((_, reject) => setTimeout(() => reject(/* @__PURE__ */ new Error("timeout")), 6e4))]);
+					const response = await callModelWithDeadline(modelAdapter, models[0].id, [{
+						role: "user",
+						content: `benchmark-decision-${iteration}`
+					}], void 0, 6e4);
 					return {
 						success: true,
-						latency: Date.now() - startedAt
+						latency: Date.now() - startedAt,
+						tokensUsed: response.tokensUsed
 					};
 				} catch (err) {
 					return {
@@ -41226,16 +46365,16 @@ var BenchmarkEngine = class {
 			timeout: 12e4,
 			execute: async (iteration) => {
 				const startedAt = Date.now();
-				if (typeof callLLM !== "function") return {
+				if (!modelAdapter || !models[0]) return {
 					success: false,
 					latency: 0,
-					error: "skipped: callLLM 未提供"
+					error: "skipped: modelAdapter 或 models 未提供"
 				};
 				try {
-					await callLLM({
-						task: `benchmark-pipeline-${iteration}`,
-						models
-					});
+					await callModelWithDeadline(modelAdapter, models[0].id, [{
+						role: "user",
+						content: `benchmark-pipeline-${iteration}`
+					}], void 0, 12e4);
 					memory.recordDecisionFeedback({
 						signalType: "benchmark-pipeline",
 						signalDescription: `e2e-${iteration}`,
@@ -44380,6 +49519,7 @@ var LLMClient = class {
 		const state = this.models.get(modelId);
 		if (!state) throw new LLMError(`未注册的模型: ${modelId}`);
 		if (this.disposed) throw new LLMError("LLM 客户端已关闭");
+		options.signal?.throwIfAborted();
 		this.guardBudget(modelId, "chat");
 		const startedAt = this.now();
 		await this.acquireSlot(state, options, "chat");
@@ -45331,6 +50471,7 @@ var LLMClient = class {
 	* （priority/queueTimeoutMs 被忽略，零漂移）。
 	*/
 	acquireSlot(state, options = {}, kind = "chat") {
+		if (options.signal?.aborted) return Promise.reject(abortReason(options.signal));
 		if (state.active < state.maxConcurrency) {
 			state.active += 1;
 			return Promise.resolve();
@@ -45340,13 +50481,44 @@ var LLMClient = class {
 		const priority = priorityEnabled ? options.priority ?? 0 : 0;
 		const timeoutMs = priorityEnabled ? options.queueTimeoutMs ?? this.config.priorityQueue?.defaultQueueTimeoutMs : void 0;
 		return new Promise((resolve, reject) => {
+			const cleanup = () => {
+				if (entry.timer !== void 0) this.clearTimerFn(entry.timer);
+				options.signal?.removeEventListener("abort", onAbort);
+			};
 			const entry = {
-				resolve,
-				reject,
+				resolve: () => {
+					cleanup();
+					resolve();
+				},
+				reject: (err) => {
+					cleanup();
+					reject(err);
+				},
 				priority,
 				seq: state.queueSeq++,
 				enqueuedAt: this.now()
 			};
+			const onAbort = () => {
+				const live = this.models.get(state.config.id) ?? state;
+				const idx = live.queue.indexOf(entry);
+				if (idx < 0) return;
+				live.queue.splice(idx, 1);
+				this.recordAudit({
+					ts: this.now(),
+					model: state.config.id,
+					kind,
+					outcome: "aborted",
+					latencyMs: this.now() - entry.enqueuedAt,
+					attempts: 0,
+					retries: 0,
+					tokensUsed: 0,
+					cost: 0,
+					errorKind: "ABORTED",
+					budgetSpentTokens: this.tokenSpent
+				});
+				entry.reject(abortReason(options.signal));
+			};
+			if (options.signal) options.signal.addEventListener("abort", onAbort, { once: true });
 			if (typeof timeoutMs === "number" && Number.isFinite(timeoutMs) && timeoutMs > 0) entry.timer = this.setTimerFn(() => {
 				const live = this.models.get(state.config.id) ?? state;
 				const idx = live.queue.indexOf(entry);
@@ -45413,16 +50585,18 @@ var LLMClient = class {
 		let keyAttempt = 0;
 		let prevDelay = Math.max(1, this.config.retryBaseDelay);
 		for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+			options.signal?.throwIfAborted();
 			reportAttempts?.(attempt + 1);
 			if (attempt > 0) {
 				prevDelay = nextRetryDelay(attempt - 1, prevDelay, {
 					baseDelay: this.config.retryBaseDelay,
 					maxDelay
 				}, rand);
-				await sleepFn(prevDelay);
+				await sleepWithSignal(prevDelay, options.signal, sleepFn);
 			}
 			try {
 				const response = this.config.externalChat ? await this.config.externalChat(state.config.id, messages, options) : await this.chatOnce(state, messages, options, keyAttempt);
+				options.signal?.throwIfAborted();
 				response.retries = attempt;
 				state.totalTokensUsed += response.tokensUsed;
 				state.totalCost += response.cost;
@@ -45430,6 +50604,7 @@ var LLMClient = class {
 				this.config.onKeyOutcome?.(state.config.id, keyAttempt, true);
 				return response;
 			} catch (err) {
+				if (options.signal?.aborted) throw abortReason(options.signal);
 				lastError = err instanceof Error ? err : new Error(String(err));
 				this.config.onKeyOutcome?.(state.config.id, keyAttempt, false, lastError instanceof LLMError ? lastError.status : void 0);
 				if (err instanceof LLMError && err.status !== void 0 && KEY_ROTATABLE_STATUS.has(err.status)) keyAttempt += 1;
@@ -45590,8 +50765,40 @@ function truncate(text, max) {
 	return text.length > max ? `${text.slice(0, max)}…` : text;
 }
 /** 可中止的 sleep */
-function sleep(ms) {
-	return new Promise((resolve) => setTimeout(resolve, ms));
+function sleep(ms, signal) {
+	return new Promise((resolve, reject) => {
+		if (signal?.aborted) {
+			reject(abortReason(signal));
+			return;
+		}
+		const onAbort = () => {
+			clearTimeout(timer);
+			reject(abortReason(signal));
+		};
+		const timer = setTimeout(() => {
+			signal?.removeEventListener("abort", onAbort);
+			resolve();
+		}, ms);
+		signal?.addEventListener("abort", onAbort, { once: true });
+	});
+}
+function abortReason(signal) {
+	return signal.reason instanceof Error ? signal.reason : new DOMException("Aborted", "AbortError");
+}
+async function sleepWithSignal(ms, signal, sleepImpl) {
+	if (!signal) return sleepImpl(ms);
+	if (sleepImpl === sleep) return sleep(ms, signal);
+	signal.throwIfAborted();
+	let onAbort;
+	const aborted = new Promise((_, reject) => {
+		onAbort = () => reject(abortReason(signal));
+		signal.addEventListener("abort", onAbort, { once: true });
+	});
+	try {
+		await Promise.race([sleepImpl(ms), aborted]);
+	} finally {
+		signal.removeEventListener("abort", onAbort);
+	}
 }
 //#endregion
 //#region src/types.ts
@@ -47005,7 +52212,7 @@ function clamp$2(x, lo, hi) {
 	return Math.min(hi, Math.max(lo, Number.isFinite(x) ? x : lo));
 }
 /** 确定性 PRNG（mulberry32；LQG 闭环仿真的唯一随机源，同 seed 逐位复现） */
-function mulberry32$13(seed) {
+function mulberry32$14(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a |= 0;
@@ -47167,7 +52374,7 @@ function lqgSimulate(config, steps, seed, options) {
 	const k = lqrGain(a, b, dareIterate(a, b, q, r).p, r);
 	if (!(Math.abs(a - b * gainScale * k) < 1)) throw new Error(`lqgSimulate: 失调极点 |a − b·gainScale·K| = ${Math.abs(a - b * gainScale * k)} ≥ 1（对照增益不稳定，换 gainScale）`);
 	const sweep = (uScale) => {
-		const rng = mulberry32$13(seed >>> 0);
+		const rng = mulberry32$14(seed >>> 0);
 		let x = x0;
 		let xHat = 0;
 		let p = .1;
@@ -48110,7 +53317,7 @@ function selectRank(observed, n, m, options) {
 *    （加点不减，Kahan 口径 1e-12）——见 verify-r5-evolutionary.mjs。
 */
 /** mulberry32：32 位确定性伪随机源（种子固定时序列完全可复现） */
-function mulberry32$12(seed) {
+function mulberry32$13(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a |= 0;
@@ -48503,7 +53710,7 @@ function runNSGA2(config) {
 	if (!Array.isArray(config.initial) || config.initial.length === 0) throw new Error("nsga2: runNSGA2 的 initial 须为非空数组");
 	if (!Number.isInteger(config.gens) || config.gens < 1) throw new Error(`nsga2: gens 须为 ≥ 1 的整数（收到 ${config.gens}）`);
 	const seed = config.seed ?? 20261001;
-	const rng = mulberry32$12(seed);
+	const rng = mulberry32$13(seed);
 	const firstObjectives = config.initial.map((x) => config.objectives(x));
 	const m = validateObjectives(firstObjectives, "initial 目标向量");
 	if (config.referencePoint !== void 0 && m !== 2) throw new Error(`nsga2: 超体积历史要求恰 2 个目标（收到 ${m} 维；多维 HV 未实现——诚实拒绝而非降级）`);
@@ -48566,6 +53773,12 @@ var ModelScheduler = class ModelScheduler {
 	currentPolicy;
 	/** B 路线：共生经济乘数（modelId → 乘数；缺省空 = 全中性） */
 	economicMultipliers = /* @__PURE__ */ new Map();
+	/** E 路线（τ1 反哺）：可塑性学习画像（未挂载零漂移） */
+	plasticityProfile;
+	/** E 路线：画像消费参数（strength/minSamples/模型→臂映射） */
+	plasticityProfileOptions;
+	/** τ2 固化规则源（结构层持久偏好；未挂载零漂移） */
+	durableRules;
 	/** 6.0：自由能引擎（EFE 调度模式；未挂载/未启用零漂移） */
 	freeEnergy;
 	/** 21.0：索引调度器（Gittins 指数口径；未挂载零漂移） */
@@ -50096,6 +55309,64 @@ var ModelScheduler = class ModelScheduler {
 		return this.economicMultipliers.get(modelId) ?? 1;
 	}
 	/**
+	* E 路线（τ1 反哺）：挂载可塑性学习画像（幂等覆盖，挂载即生效）。
+	*
+	* 学习闭环（plasticity/loop.ts）从共生结算流在线学出的**校准后**
+	* 模型成功率，折算为有界乘数 [0.5, 1.5] 作用于利用端评分——
+	* 「结算结局 → 参数更新 → 调度行为」的最后一段闭环。
+	* 语义要点：
+	* - 锚点是**全体臂的混合信念**（相对优势，非绝对概率）——全局水平
+	*   漂移（整体变好/变坏）不产生系统性偏置；
+	* - 乘数 = 1 + strength × (校准后验 − 混合锚)，样本 < minSamples
+	*   恒为 1（冷启动零漂移）；
+	* - 与 economic/hedge/health/specialty 同位叠加（未挂载恒 1，逐位零漂移）；
+	* - 探针门控与遗忘回滚天然联动：毒窗口被回滚后乘数随之还原
+	*   （乘数是学习状态的纯函数）。
+	*/
+	attachPlasticityProfile(loop, options) {
+		this.plasticityProfile = loop;
+		this.plasticityProfileOptions = {
+			strength: Math.max(0, options?.strength ?? 1),
+			minSamples: Math.max(1, Math.floor(options?.minSamples ?? 8)),
+			modelToArm: options?.modelToArm ?? ((modelId) => `model:${modelId}`)
+		};
+	}
+	/** 卸载可塑性画像（乘数恒 1，评分链逐位还原） */
+	detachPlasticityProfile() {
+		this.plasticityProfile = void 0;
+		this.plasticityProfileOptions = void 0;
+	}
+	/**
+	* τ2：挂载固化规则源（结构层持久偏好，幂等覆盖，挂载即生效）。
+	*
+	* Consolidator 从 τ1 经验流蒸馏出的稳定偏好（保持集验证过的结构）
+	* 以持久乘数 [1, 1+maxBonus] 叠加进利用端评分——与 τ1 乘数的本质
+	* 区别：不随证据半衰期衰减（结构比证据活得久），退役即回 1。
+	* 未挂载恒为 1（评分链逐位零漂移）。
+	*/
+	attachDurableRules(rules) {
+		this.durableRules = rules;
+	}
+	/** 卸载固化规则源（乘数恒 1） */
+	detachDurableRules() {
+		this.durableRules = void 0;
+	}
+	/** τ2 持久结构乘数（未挂载/无规则恒 1；有界；精确上下文规则优先于全局） */
+	durableRuleMultiplierOf(modelId, taskType) {
+		return this.durableRules ? this.durableRules.multiplierOf(modelId, taskType) : 1;
+	}
+	/** τ1 学习画像乘数（未挂载/冷启动恒 1；有界 [0.5, 1.5]） */
+	plasticityMultiplierOf(modelId) {
+		if (!this.plasticityProfile || !this.plasticityProfileOptions) return 1;
+		const opts = this.plasticityProfileOptions;
+		const now = Date.now();
+		const profile = this.plasticityProfile.armProfile(opts.modelToArm(modelId), now);
+		if (!profile || profile.effectiveSamples < opts.minSamples) return 1;
+		const neutral = this.plasticityProfile.mixtureMean(now);
+		const raw = 1 + opts.strength * (profile.calibratedMean - neutral);
+		return Math.min(1.5, Math.max(.5, raw));
+	}
+	/**
 	* 策略热切换（第三阶段：策略进化器部署入口）
 	*
 	* 由 PolicyEvolver.deployPolicy → onDeploy 回调调用；
@@ -50141,7 +55412,7 @@ var ModelScheduler = class ModelScheduler {
 			memoryCalls: estimate ? Math.round(estimate.effectiveSamples) : 0,
 			avgQuality: estimate?.emaQuality || .5,
 			avgTokens: status.totalCalls > 0 ? status.totalTokensUsed / status.totalCalls : 0
-		}) * this.economicMultiplierOf(status.id) * this.hedgeMultiplierOf(status.id) * this.healthMultiplierOf(status.id) * this.specialtyMultiplierOf(status.id, taskType);
+		}) * this.economicMultiplierOf(status.id) * this.hedgeMultiplierOf(status.id) * this.healthMultiplierOf(status.id) * this.specialtyMultiplierOf(status.id, taskType) * this.plasticityMultiplierOf(status.id) * this.durableRuleMultiplierOf(status.id, taskType);
 	}
 	/**
 	* 全候选评分（2.0：利用端策略评分 + UCB 探索加成）
@@ -51228,6 +56499,10 @@ var TaskExecutor = class {
 			...patch
 		};
 	}
+	/** 创世纪 G4 · 推荐反垄断概率（配置缺省 0 = 零漂移；只读便捷口径） */
+	get explorationOverrideRate() {
+		return this.config.explorationOverrideRate ?? 0;
+	}
 	/**
 	* A4-6：挂载虚拟时钟（幂等覆盖，挂载即生效——确定性模拟底座）。
 	*
@@ -51671,6 +56946,7 @@ var TaskExecutor = class {
 			}
 			let preferred = recommendedModels?.[node.type];
 			if (preferred && (avoidSet.has(preferred) || !this.modelExecutable(preferred, node.type))) preferred = void 0;
+			if (preferred && this.explorationOverrideRate > 0 && Math.random() < this.explorationOverrideRate) preferred = void 0;
 			if (preferred) {
 				constrained.set(node.id, preferred);
 				takenByConstraint.add(preferred);
@@ -52095,20 +57371,24 @@ var TaskExecutor = class {
 		const avoidSet = new Set(avoidModels);
 		let preferred = recommendedModels?.[node.type];
 		if (preferred && (avoidSet.has(preferred) || !this.modelExecutable(preferred, node.type))) preferred = void 0;
+		if (preferred && this.explorationOverrideRate > 0 && Math.random() < this.explorationOverrideRate) {
+			console.info(`[G4 推荐反垄断] 放弃推荐 ${preferred}（${node.type}），交动态选型`);
+			preferred = void 0;
+		}
 		let plannedModel = node.modelId;
 		if (plannedModel && (avoidSet.has(plannedModel) || !this.modelExecutable(plannedModel, node.type))) plannedModel = void 0;
 		const forced = forcedModel && !avoidSet.has(forcedModel) && this.modelExecutable(forcedModel, node.type) ? forcedModel : void 0;
 		const assignment = plannedModel ? this.modelScheduler.modelInsight(node.type, plannedModel) : forced ? this.modelScheduler.modelInsight(node.type, forced) : this.modelScheduler.assignModelWithInsight(node.type, preferred, void 0, { avoidModels });
 		let modelId = assignment.modelId;
-		this.decisionInsights.push({
+		const nodeInsight = {
 			nodeId: node.id,
 			taskType: node.type,
 			modelId,
 			predictedConfidence: assignment.confidence,
 			exploration: assignment.exploration,
 			success: false
-		});
-		const insightIndex = this.decisionInsights.length - 1;
+		};
+		this.decisionInsights.push(nodeInsight);
 		const maxAttempts = this.config.maxRetries + 1;
 		let lastError;
 		/** 实际执行的尝试数（预算耗尽 / 致命错误 / 取消提前 break 时 < maxAttempts——失败结果如实上报） */
@@ -52168,14 +57448,9 @@ var TaskExecutor = class {
 						});
 						modelId = healthy;
 						const refreshed = this.modelScheduler.modelInsight(node.type, healthy);
-						this.decisionInsights[insightIndex] = {
-							nodeId: node.id,
-							taskType: node.type,
-							modelId: healthy,
-							predictedConfidence: refreshed.confidence,
-							exploration: false,
-							success: false
-						};
+						nodeInsight.modelId = healthy;
+						nodeInsight.predictedConfidence = refreshed.confidence;
+						nodeInsight.exploration = false;
 					} else {
 						this.audit(ctx, {
 							type: "domain-wait",
@@ -52219,14 +57494,9 @@ var TaskExecutor = class {
 				});
 				modelId = healthy;
 				const refreshed = this.modelScheduler.modelInsight(node.type, healthy);
-				this.decisionInsights[insightIndex] = {
-					nodeId: node.id,
-					taskType: node.type,
-					modelId: healthy,
-					predictedConfidence: refreshed.confidence,
-					exploration: false,
-					success: false
-				};
+				nodeInsight.modelId = healthy;
+				nodeInsight.predictedConfidence = refreshed.confidence;
+				nodeInsight.exploration = false;
 			}
 			if (this.breakers && !this.failureDomains) {
 				if (!this.breakers.canExecute(modelId).allowed) continue;
@@ -52283,7 +57553,7 @@ var TaskExecutor = class {
 						attempt,
 						detail: `模型 ${modelId} · 质量 ${verdict.quality.toFixed(2)} · 延迟 ${finishAt - nodeStartedAt}ms`
 					});
-					this.decisionInsights[insightIndex].success = true;
+					nodeInsight.success = true;
 					this.modelScheduler.reportHedgeOutcome(modelId, verdict.quality);
 					this.ttcPlanner?.note(node.type, true);
 					this.triggerCascade(node, signal, output);
@@ -52320,14 +57590,9 @@ var TaskExecutor = class {
 							});
 							modelId = fallback;
 							const refreshed = this.modelScheduler.modelInsight(node.type, fallback);
-							this.decisionInsights[insightIndex] = {
-								nodeId: node.id,
-								taskType: node.type,
-								modelId: fallback,
-								predictedConfidence: refreshed.confidence,
-								exploration: false,
-								success: false
-							};
+							nodeInsight.modelId = fallback;
+							nodeInsight.predictedConfidence = refreshed.confidence;
+							nodeInsight.exploration = false;
 						}
 					}
 				}
@@ -52770,7 +58035,7 @@ var TaskExecutor = class {
 *    h-调用数 ≤ 生成节点数 < |V|（verify-r5-planning.mjs）。
 */
 /** mulberry32——gridWorld 随机障碍的唯一随机源（同 seed 逐位复现） */
-function mulberry32$11(seed) {
+function mulberry32$12(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a |= 0;
@@ -53179,7 +58444,7 @@ function gridWorld(width, height, obstacles, seed = 20261001) {
 	const cellId = (i) => `${i % width},${Math.floor(i / width)}`;
 	if (typeof obstacles === "number") {
 		if (!Number.isInteger(obstacles) || obstacles < 0 || obstacles > total) throw new Error(`gridWorld: 数值型障碍数 ${String(obstacles)} 需为 [0, ${total}] 的整数`);
-		const rng = mulberry32$11(seed);
+		const rng = mulberry32$12(seed);
 		const pool = Array.from({ length: total }, (_, i) => i);
 		for (let i = 0; i < obstacles; i += 1) {
 			const j = i + Math.floor(rng() * (total - i));
@@ -53348,7 +58613,7 @@ function graphFromEdgeList(nodes, edges) {
 * 零漂移: 纯分析内核（引擎只读方法），未挂载零介入。
 */
 /** mulberry32——本内核唯一随机源（同 seed 逐位复现） */
-function mulberry32$10(seed) {
+function mulberry32$11(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a |= 0;
@@ -53640,7 +58905,7 @@ function cvLasso(options) {
 			if (typeof v !== "number" || !Number.isFinite(v) || v < 0) throw new Error(`cvLasso: lambdas[${i}]=${String(v)} 需为有限非负数`);
 		}
 	}
-	const rng = mulberry32$10(seed);
+	const rng = mulberry32$11(seed);
 	const idx = Array.from({ length: m }, (_, i) => i);
 	for (let i = m - 1; i > 0; i -= 1) {
 		const j = Math.floor(rng() * (i + 1));
@@ -53906,7 +59171,7 @@ function randomSparseDesign(m, n, k, seed, options) {
 	if (typeof noiseSigma !== "number" || !Number.isFinite(noiseSigma) || noiseSigma < 0) throw new Error(`randomSparseDesign: noiseSigma=${String(noiseSigma)} 需为有限非负数`);
 	const minMagnitude = options?.minMagnitude ?? 0;
 	if (typeof minMagnitude !== "number" || !Number.isFinite(minMagnitude) || minMagnitude < 0) throw new Error(`randomSparseDesign: minMagnitude=${String(minMagnitude)} 需为有限非负数`);
-	const rng = mulberry32$10(seed);
+	const rng = mulberry32$11(seed);
 	const A = Array.from({ length: m }, () => Array.from({ length: n }, () => standardNormal$1(rng)));
 	const pool = Array.from({ length: n }, (_, i) => i);
 	for (let i = 0; i < k; i += 1) {
@@ -57192,6 +62457,7 @@ var Reflector = class {
 		const complexity = Math.min(1, plan.nodes.length / 5);
 		const features = [...new Set(plan.nodes.map((n) => n.type))];
 		const taskSummary = signal.description;
+		const fingerprint = buildPatternFingerprint(taskType, complexity, features);
 		if (result.success) {
 			const modelAssignments = {};
 			const qualityScores = {};
@@ -57219,11 +62485,6 @@ var Reflector = class {
 				qualityScores,
 				tokenCost: result.totalTokens
 			});
-			this.onMemoryChange?.("pattern-updated", fingerprintOf$1(taskType, complexity), {
-				taskType,
-				complexity,
-				outcome: "success"
-			});
 		} else {
 			const failed = result.nodeResults.find((r) => !r.success);
 			this.memory.recordFailure({
@@ -57235,12 +62496,9 @@ var Reflector = class {
 				failedModelId: failed?.modelId ?? "unknown",
 				errorMessage: failed?.error ?? "unknown"
 			});
-			this.onMemoryChange?.("pattern-updated", fingerprintOf$1(taskType, complexity), {
-				taskType,
-				complexity,
-				outcome: "failure"
-			});
 		}
+		const persisted = this.memory.getAllTaskPatterns().find((pattern) => pattern.fingerprint === fingerprint);
+		if (persisted) this.onMemoryChange?.("pattern-updated", fingerprint, structuredClone(persisted));
 	}
 	/** 进度事件广播（enableProgress 关闭或 broadcaster 缺省时为空操作） */
 	broadcast(event) {
@@ -57252,10 +62510,6 @@ var Reflector = class {
 		});
 	}
 };
-/** 任务指纹（taskType + complexity 分档，同步变更登记的稳定键） */
-function fingerprintOf$1(taskType, complexity) {
-	return crypto.createHash("sha256").update(`${taskType}:${Math.round(complexity * 10)}`).digest("hex").slice(0, 16);
-}
 /**
 * 失败文本 → 错误类目 + 根因（与反思引擎规则化兜底同口径的关键词分类；
 * 确定性、零依赖——失败知识库的同步沉淀不能等异步教训提取）
@@ -57980,6 +63234,7 @@ function gwtBusPayload(view) {
 	const broadcasts = [...view.recentBroadcasts].sort((a, b) => b.step - a.step);
 	return {
 		available: true,
+		...Object.hasOwn(view, "tenantId") ? { tenantId: view.tenantId } : {},
 		steps: view.steps,
 		ignitionRatio: view.ignitionRatio,
 		entropy: view.entropy,
@@ -58002,35 +63257,49 @@ function attentionMarketPayload(view) {
 		insight: "",
 		emptyState: "注意力拍卖未挂载或暂无数据——sentinel.attachAttentionEconomy 后信息流影子出清"
 	};
+	const rowKey = (sourceId, tenantId) => JSON.stringify([sourceId, tenantId ?? null]);
 	const paymentBySource = /* @__PURE__ */ new Map();
-	for (const p of view.payments) paymentBySource.set(p.sourceId, (paymentBySource.get(p.sourceId) ?? 0) + p.payment);
+	for (const p of view.payments) {
+		const key = rowKey(p.sourceId, p.tenantId);
+		const current = paymentBySource.get(key);
+		paymentBySource.set(key, {
+			sourceId: p.sourceId,
+			payment: (current?.payment ?? 0) + p.payment,
+			...Object.hasOwn(p, "tenantId") ? { tenantId: p.tenantId } : {}
+		});
+	}
 	const acc = /* @__PURE__ */ new Map();
 	for (const a of view.awards) {
-		const row = acc.get(a.sourceId) ?? {
+		const key = rowKey(a.sourceId, a.tenantId);
+		const row = acc.get(key) ?? {
 			sourceId: a.sourceId,
 			slots: 0,
 			totalMarginal: 0,
-			payment: 0
+			payment: 0,
+			...Object.hasOwn(a, "tenantId") ? { tenantId: a.tenantId } : {}
 		};
 		row.slots += 1;
 		row.totalMarginal += a.marginal;
-		row.payment = paymentBySource.get(a.sourceId) ?? 0;
-		acc.set(a.sourceId, row);
+		row.payment = paymentBySource.get(key)?.payment ?? 0;
+		acc.set(key, row);
 	}
-	for (const [sourceId, payment] of paymentBySource) if (!acc.has(sourceId)) acc.set(sourceId, {
-		sourceId,
+	for (const [key, payment] of paymentBySource) if (!acc.has(key)) acc.set(key, {
+		sourceId: payment.sourceId,
 		slots: 0,
 		totalMarginal: 0,
-		payment
+		payment: payment.payment,
+		...Object.hasOwn(payment, "tenantId") ? { tenantId: payment.tenantId } : {}
 	});
 	const rows = [...acc.values()].sort((a, b) => b.totalMarginal - a.totalMarginal || a.sourceId.localeCompare(b.sourceId));
+	const revenue = [...paymentBySource.values()].reduce((sum, entry) => sum + entry.payment, 0);
 	return {
 		available: true,
+		...Object.hasOwn(view, "tenantId") ? { tenantId: view.tenantId } : {},
 		slots: view.slots,
 		awarded: view.awards.length,
 		marginalPrice: view.marginalPrice,
 		idleSlots: view.idleSlots,
-		revenue: view.revenue,
+		revenue,
 		awards: [...view.awards],
 		rows,
 		insight: view.insight ?? "",
@@ -58076,7 +63345,8 @@ function alarmFeedPayload(alarms, options) {
 		severity: classifyAlarmSeverity(a?.severity),
 		title: String(a?.title ?? ""),
 		detail: a?.detail,
-		timestamp: Number.isFinite(a?.timestamp) ? a.timestamp : 0
+		timestamp: Number.isFinite(a?.timestamp) ? a.timestamp : 0,
+		...a && Object.hasOwn(a, "tenantId") ? { tenantId: a.tenantId } : {}
 	}));
 	const counts = {
 		critical: 0,
@@ -58112,44 +63382,52 @@ function alarmFeedPayload(alarms, options) {
 *   未注入时对应端点返回空态——既有两参调用完全兼容，零漂移）
 * @returns 卸载函数（恢复默认健康检查响应）
 */
-function attachDashboard(broadcaster, getModelStatuses, sources) {
+function attachDashboard(broadcaster, getModelStatuses, sources, fallback, egress) {
 	const html = loadDashboardHtml();
-	broadcaster.setHttpHandler((req, res) => {
+	broadcaster.setHttpHandler((req, res, principal) => {
 		const url = (req.url ?? "/").split("?")[0];
 		const query = new URLSearchParams((req.url ?? "").split("?")[1] ?? "");
 		if (req.method === "GET" && (url === "/" || url === "/index.html")) {
+			const nonce = crypto.randomBytes(18).toString("base64");
+			const page = html.replaceAll("<script>", `<script nonce="${nonce}">`);
 			res.writeHead(200, {
 				"Content-Type": "text/html; charset=utf-8",
-				"Cache-Control": "no-cache"
+				"Cache-Control": "no-store",
+				"X-Content-Type-Options": "nosniff",
+				"Referrer-Policy": "no-referrer",
+				"Content-Security-Policy": "default-src 'none'; script-src 'nonce-" + nonce + "'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
 			});
-			res.end(html);
+			res.end(page);
 			return true;
 		}
 		if (req.method === "GET" && url === "/api/model-status") {
-			res.writeHead(200, {
-				"Content-Type": "application/json; charset=utf-8",
-				"Cache-Control": "no-cache"
-			});
-			res.end(JSON.stringify(getModelStatuses()));
+			respondJson(res, () => getModelStatuses(), principal, egress);
 			return true;
 		}
 		if (req.method === "GET" && url === "/api/kernel-map") {
-			respondJson(res, () => kernelMapPayload(safeCall(sources?.getKernelFlags)));
+			respondJson(res, () => kernelMapPayload(safeCall(sources?.getKernelFlags)), principal, egress);
 			return true;
 		}
 		if (req.method === "GET" && url === "/api/gwt-bus") {
-			respondJson(res, () => gwtBusPayload(safeCall(sources?.getGwtBus)));
+			const view = safeCall(sources?.getGwtBus);
+			const scoped = principal ? filterTenantData(principal, view) : view;
+			respondJson(res, () => gwtBusPayload(scoped), principal, egress);
 			return true;
 		}
 		if (req.method === "GET" && url === "/api/attention-market") {
-			respondJson(res, () => attentionMarketPayload(safeCall(sources?.getAttentionMarket)));
+			const view = safeCall(sources?.getAttentionMarket);
+			const scoped = principal ? filterTenantData(principal, view) : view;
+			respondJson(res, () => attentionMarketPayload(scoped), principal, egress);
 			return true;
 		}
 		if (req.method === "GET" && url === "/api/alarm-feed") {
 			const filterSource = query.get("source") ?? void 0;
-			respondJson(res, () => alarmFeedPayload(safeCall(sources?.getAlarms), { filterSource: filterSource === "" ? void 0 : filterSource }));
+			const alarms = safeCall(sources?.getAlarms);
+			const scoped = principal ? filterTenantData(principal, alarms) : alarms;
+			respondJson(res, () => alarmFeedPayload(scoped, { filterSource: filterSource === "" ? void 0 : filterSource }), principal, egress);
 			return true;
 		}
+		if (fallback?.(req, res, principal)) return true;
 		return false;
 	});
 	return () => broadcaster.setHttpHandler(null);
@@ -58164,17 +63442,25 @@ function safeCall(provider) {
 	}
 }
 /** JSON 响应（构造器抛错时返回 500——纯函数不应抛，防御口径） */
-function respondJson(res, build) {
+function respondJson(res, build, principal, egress) {
 	try {
-		const payload = JSON.stringify(build());
+		const built = build();
+		const scoped = principal ? filterTenantData(principal, built) : built;
+		const projected = egress ? egress(scoped) : scoped;
+		const payload = JSON.stringify(projected ?? null);
 		res.writeHead(200, {
 			"Content-Type": "application/json; charset=utf-8",
-			"Cache-Control": "no-cache"
+			"Cache-Control": "no-store",
+			"X-Content-Type-Options": "nosniff",
+			"Referrer-Policy": "no-referrer"
 		});
 		res.end(payload);
-	} catch (err) {
-		res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
-		res.end(JSON.stringify({ error: err instanceof Error ? err.message : String(err) }));
+	} catch {
+		res.writeHead(500, {
+			"Content-Type": "application/json; charset=utf-8",
+			"Cache-Control": "no-store"
+		});
+		res.end(JSON.stringify({ error: "INTERNAL_ERROR" }));
 	}
 }
 /** 读取仪表盘页面（优先 dist 打包路径，回退 src 源码路径） */
@@ -65193,7 +70479,7 @@ function multiScaleView(series) {
 * 缺省抖动 0 路径与原实现逐位一致。
 */
 /** mulberry32：32 位确定性伪随机源（种子固定时序列完全可复现） */
-function mulberry32$9(seed) {
+function mulberry32$10(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a |= 0;
@@ -65402,7 +70688,7 @@ var VariationalEngine = class {
 				logJoint: problem.logJoint,
 				grad: problem.gradLogJoint
 			};
-			const rng = mulberry32$9(c.seed);
+			const rng = mulberry32$10(c.seed);
 			const half = Math.floor(c.mcSamples / 2);
 			this.eps = [];
 			for (let l = 0; l < half; l += 1) {
@@ -66870,7 +72156,7 @@ var MetaCognitionEngine = class MetaCognitionEngine {
 *    质心同轨迹）——种子化 ≥200 输入的批量断言。
 */
 /** mulberry32：32 位确定性伪随机源（同种子同序列——cvtCentroids 可复现） */
-function mulberry32$8(seed) {
+function mulberry32$9(seed) {
 	let a = seed >>> 0;
 	return function() {
 		a |= 0;
@@ -67156,7 +72442,7 @@ function cvtCentroids(options) {
 	if (!(samples >= k)) throw new Error(`quality-diversity: cvtCentroids 的 samples（${samples}）必须 ≥ k（${k}）`);
 	const iters = Math.floor(options.iters ?? 60);
 	if (!(iters >= 1)) throw new Error(`quality-diversity: cvtCentroids 的 iters 必须 ≥ 1（收到 ${options.iters}）`);
-	const rng = options.rng ?? mulberry32$8(Math.floor(options.seed ?? 14));
+	const rng = options.rng ?? mulberry32$9(Math.floor(options.seed ?? 14));
 	const points = Array.from({ length: samples }, () => Array.from({ length: dims }, () => rng()));
 	let centroids = points.slice(0, k).map((p) => [...p]);
 	for (let iter = 0; iter < iters; iter += 1) {
@@ -67778,7 +73064,7 @@ function round$13(x) {
 * 零漂移: 纯分析内核（引擎只读方法），未挂载零介入。
 */
 /** mulberry32：32 位确定性伪随机源（种子固定时序列完全可复现） */
-function mulberry32$7(seed) {
+function mulberry32$8(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a |= 0;
@@ -67956,7 +73242,7 @@ function anneal(config) {
 	if (!Number.isInteger(config.steps) || config.steps < 1) throw new Error(`simulated-annealing: steps 须为 ≥ 1 的整数（收到 ${config.steps}）`);
 	const traceEvery = config.traceEvery ?? Math.max(1, Math.floor(config.steps / 40));
 	if (!Number.isInteger(traceEvery) || traceEvery < 1) throw new Error(`simulated-annealing: traceEvery 须为 ≥ 1 的整数（收到 ${traceEvery}）`);
-	const rng = mulberry32$7(config.seed);
+	const rng = mulberry32$8(config.seed);
 	let state = config.x0;
 	let e = config.energy(config.x0);
 	if (!Number.isFinite(e)) throw new Error(`simulated-annealing: 初始能级须为有限数（收到 ${e}）`);
@@ -68009,7 +73295,7 @@ function anneal(config) {
 */
 function tspInstance(n, seed) {
 	if (!Number.isInteger(n) || n < 3) throw new Error(`simulated-annealing: TSP 城市数须为 ≥ 3 的整数（收到 ${n}）`);
-	const rng = mulberry32$7(seed);
+	const rng = mulberry32$8(seed);
 	const CENTERS = [[.22, .22], [.78, .78]];
 	const RADIUS = .06;
 	const cities = Array.from({ length: n }, (_, i) => {
@@ -68149,7 +73435,7 @@ function parallelTempering(config) {
 	const betas = ladder.map((t) => 1 / t);
 	const states = config.x0s !== void 0 ? [...config.x0s] : Array.from({ length: R }, () => config.x0);
 	if (states.length !== R) throw new Error(`simulated-annealing: x0s 长度须等于 replicas（${R} vs ${states.length}）`);
-	const rng = mulberry32$7(config.seed);
+	const rng = mulberry32$8(config.seed);
 	const energies = states.map((s) => config.energy(s));
 	for (const e of energies) if (!Number.isFinite(e)) throw new Error(`simulated-annealing: 初始能级须为有限数（收到 ${e}）`);
 	let best = states[0];
@@ -70570,8 +75856,10 @@ const TRANSFERABLE_POLICY_GENES = [
 var PolicyEvolver = class {
 	config;
 	current;
-	/** 部署回滚栈：金丝雀失败时恢复 */
+	/** 最近一次部署前的策略（人工回滚用） */
 	previousPolicy;
+	/** 已通过部署回调与金丝雀验证的稳定策略（自动回滚唯一权威） */
+	stablePolicy;
 	deployedHistory = [];
 	/** 种群精英存档（Hall of Fame，按 fitness.score 降序） */
 	population = [];
@@ -70626,6 +75914,10 @@ var PolicyEvolver = class {
 		};
 		this.rng = this.config.rng ?? Math.random;
 		this.current = baseline ?? createBaselinePolicy();
+		this.stablePolicy = {
+			...this.current,
+			params: cloneParams(this.current.params)
+		};
 		this.deployedHistory.push({
 			...this.current,
 			deployedAt: this.current.createdAt
@@ -70644,6 +75936,10 @@ var PolicyEvolver = class {
 	getStatus() {
 		return {
 			currentPolicy: this.getCurrentPolicy(),
+			stablePolicy: {
+				...this.stablePolicy ?? this.current,
+				params: cloneParams((this.stablePolicy ?? this.current).params)
+			},
 			deployedHistory: this.deployedHistory.map((p) => ({
 				id: p.id,
 				version: p.version,
@@ -70809,6 +76105,7 @@ var PolicyEvolver = class {
 	* 金丝雀基线取沙盒评估期望，观察窗内 reportOperationalOutcome 持续校验。
 	*/
 	async deployPolicy(policy) {
+		if (this.canary?.status === "active" || this.canary?.status === "rollback-failed") throw new Error(`策略 ${policy.id} 部署被拒绝：当前金丝雀尚未终结`);
 		const deployedAt = Date.now();
 		const normalized = {
 			...policy,
@@ -70819,8 +76116,8 @@ var PolicyEvolver = class {
 		const previous = this.current;
 		this.current = normalized;
 		this.previousPolicy = {
-			...previous,
-			params: cloneParams(previous.params)
+			...this.stablePolicy ?? previous,
+			params: cloneParams((this.stablePolicy ?? previous).params)
 		};
 		this.deployedHistory.push({
 			...normalized,
@@ -70911,6 +76208,7 @@ var PolicyEvolver = class {
 	* @returns 金丝雀状态（无活跃金丝雀返回 undefined）
 	*/
 	reportOperationalOutcome(outcome) {
+		if (this.canary?.status === "rollback-failed") return this.retryFailedRollback();
 		if (!this.canary || this.canary.status !== "active") return this.canary;
 		this.canary.samples += 1;
 		if (outcome.success) this.canary.successes += 1;
@@ -70931,6 +76229,10 @@ var PolicyEvolver = class {
 			if (this.canary.samples >= this.config.canaryPromoteSamples) {
 				if (successRate < successFloor || successLB < successFloor) return { ...this.canary };
 				this.canary.status = "promoted";
+				this.stablePolicy = {
+					...this.current,
+					params: cloneParams(this.current.params)
+				};
 				this.canary.reason = `金丝雀观察 ${this.canary.samples} 个样本：成功率 ${successRate.toFixed(3)}（Wilson 区间 [${successLB.toFixed(3)}, ${successUB.toFixed(3)}]）达标底线 ${successFloor.toFixed(3)}，质量 ${avgQuality.toFixed(3)} 无劣化，晋升正式`;
 				const decision = {
 					action: "promoted",
@@ -70944,45 +76246,100 @@ var PolicyEvolver = class {
 		}
 		return { ...this.canary };
 	}
-	/** 金丝雀自动回滚：恢复前一策略并热切换（操作环安全兜底） */
+	/** 金丝雀自动回滚：仅在操作环确认稳定策略已生效后终结回滚 */
 	rollbackCanary(reason) {
 		const canary = this.canary;
-		canary.status = "rolled-back";
+		const retrying = canary.status === "rollback-failed";
+		canary.status = "rollback-failed";
 		canary.reason = reason;
-		this.revokedCertificates.add(canary.policyId);
-		this.certificateLedger.push({
-			policyId: canary.policyId,
-			generation: this.current.generation,
-			verdict: "revoked",
-			sandboxGain: 0,
-			reason: `金丝雀观察窗漂移确认劣化，证书吊销：${reason}`,
-			decidedAt: Date.now()
-		});
-		if (this.previousPolicy) {
-			const rollbackTarget = this.previousPolicy;
-			this.current = {
-				...rollbackTarget,
-				params: cloneParams(rollbackTarget.params)
-			};
-			this.previousPolicy = void 0;
-			const lastEntry = this.deployedHistory[this.deployedHistory.length - 1];
-			if (lastEntry && lastEntry.id === canary.policyId) lastEntry.rolledBackAt = Date.now();
-			this.persist();
-			try {
-				this.config.onDeploy?.(this.getCurrentPolicy());
-			} catch {}
-			this.config.onCanaryDecision?.({
-				action: "rolled-back",
+		if (!retrying) canary.rollbackBaseReason = reason;
+		const rollbackTarget = this.stablePolicy ?? this.previousPolicy;
+		canary.rollbackTargetId = rollbackTarget?.id;
+		if (!retrying) {
+			this.revokedCertificates.add(canary.policyId);
+			this.certificateLedger.push({
 				policyId: canary.policyId,
-				reason
+				generation: this.current.generation,
+				verdict: "revoked",
+				sandboxGain: 0,
+				reason: `金丝雀观察窗漂移确认劣化，证书吊销：${reason}`,
+				decidedAt: Date.now()
 			});
 		}
+		if (!rollbackTarget) {
+			canary.reason = `${reason}；回滚失败：没有已验证稳定策略`;
+			this.persist();
+			this.config.onCanaryDecision?.({
+				action: "rollback-failed",
+				policyId: canary.policyId,
+				reason: canary.reason
+			});
+			return { ...canary };
+		}
+		this.persist();
+		try {
+			this.config.onDeploy?.({
+				...rollbackTarget,
+				params: cloneParams(rollbackTarget.params)
+			});
+		} catch {
+			canary.reason = `${reason}；回滚失败：操作环未确认稳定策略生效`;
+			this.persist();
+			this.config.onCanaryDecision?.({
+				action: "rollback-failed",
+				policyId: canary.policyId,
+				reason: canary.reason
+			});
+			return { ...canary };
+		}
+		this.current = {
+			...rollbackTarget,
+			params: cloneParams(rollbackTarget.params)
+		};
+		this.previousPolicy = void 0;
+		const lastEntry = this.deployedHistory[this.deployedHistory.length - 1];
+		if (lastEntry && lastEntry.id === canary.policyId) lastEntry.rolledBackAt = Date.now();
+		canary.status = "rolled-back";
+		canary.reason = reason;
+		this.persist();
+		this.config.onCanaryDecision?.({
+			action: "rolled-back",
+			policyId: canary.policyId,
+			reason
+		});
 		return { ...canary };
+	}
+	/** 重试上一轮失败的回滚；成功前不接受新策略部署 */
+	retryFailedRollback() {
+		if (this.canary?.status !== "rollback-failed") return this.canary;
+		return this.rollbackCanary(this.canary.rollbackBaseReason ?? this.canary.reason ?? "重试失败的金丝雀回滚");
 	}
 	/** 运维手动回滚（金丝雀外强制恢复前一策略） */
 	rollbackLastDeployment() {
-		if (!this.previousPolicy) return false;
-		return Boolean(this.rollbackCanary("运维手动回滚"));
+		if (this.canary?.status === "active" || this.canary?.status === "rollback-failed") return this.rollbackCanary("运维手动回滚").status === "rolled-back";
+		const rollbackTarget = this.previousPolicy;
+		if (!rollbackTarget) return false;
+		try {
+			this.config.onDeploy?.({
+				...rollbackTarget,
+				params: cloneParams(rollbackTarget.params)
+			});
+		} catch {
+			return false;
+		}
+		this.current = {
+			...rollbackTarget,
+			params: cloneParams(rollbackTarget.params)
+		};
+		this.stablePolicy = {
+			...this.current,
+			params: cloneParams(this.current.params)
+		};
+		this.previousPolicy = void 0;
+		const lastEntry = this.deployedHistory[this.deployedHistory.length - 1];
+		if (lastEntry && lastEntry.id !== this.current.id) lastEntry.rolledBackAt = Date.now();
+		this.persist();
+		return true;
 	}
 	/**
 	* 单候选证书门：沙盒跑分 → 88.0 OPE 离线估值 → 89.0 LCB 证书 → 部署金丝雀
@@ -71569,8 +76926,10 @@ var PolicyEvolver = class {
 			const reports = [];
 			for (const candidate of candidates) reports.push(await this.evaluateCandidate(candidate, sandbox));
 			const best = await this.selectBest(candidates, reports);
-			if (best) await this.deployPolicy(best);
-			this.adaptSigma(Boolean(best));
+			const deploymentBlocked = this.canary?.status === "active" || this.canary?.status === "rollback-failed";
+			const deployed = best && !deploymentBlocked ? best : void 0;
+			if (best && !deploymentBlocked) await this.deployPolicy(best);
+			this.adaptSigma(Boolean(deployed));
 			this.totalCycles += 1;
 			const bestReport = best ? reports.find((r) => r.policyId === best.id) : void 0;
 			const cycle = {
@@ -71593,8 +76952,8 @@ var PolicyEvolver = class {
 						regressions: r?.regressions.length ?? 0
 					};
 				}),
-				deployedPolicyId: best?.id,
-				summary: best ? `第 ${parent.generation + 1} 代：候选 ${candidates.length} 个（${Object.entries(candidates.reduce((acc, c) => (acc[c.origin] = (acc[c.origin] ?? 0) + 1, acc), {})).map(([k, v]) => `${k}×${v}`).join(" + ")}），胜出 ${best.id}（gainLCB ${(bestReport?.gainLCB ?? bestReport?.gain ?? 0).toFixed(3)}），已热切换进入金丝雀观察` : `第 ${parent.generation + 1} 代：候选 ${candidates.length} 个均未达部署门禁（minGain=${this.config.minGain}，LCB 统计），当前策略保持不变（σ×${this.sigmaScale.toFixed(2)}）`
+				deployedPolicyId: deployed?.id,
+				summary: deployed ? `第 ${parent.generation + 1} 代：候选 ${candidates.length} 个（${Object.entries(candidates.reduce((acc, c) => (acc[c.origin] = (acc[c.origin] ?? 0) + 1, acc), {})).map(([k, v]) => `${k}×${v}`).join(" + ")}），胜出 ${deployed.id}（gainLCB ${(bestReport?.gainLCB ?? bestReport?.gain ?? 0).toFixed(3)}），已热切换进入金丝雀观察` : best ? `第 ${parent.generation + 1} 代：候选 ${candidates.length} 个，胜出 ${best.id} 但当前金丝雀尚未终结，已评估留痕并推迟部署` : `第 ${parent.generation + 1} 代：候选 ${candidates.length} 个均未达部署门禁（minGain=${this.config.minGain}，LCB 统计），当前策略保持不变（σ×${this.sigmaScale.toFixed(2)}）`
 			};
 			this.cycleReports.push(cycle);
 			if (this.cycleReports.length > 50) this.cycleReports.shift();
@@ -71828,9 +77187,10 @@ var PolicyEvolver = class {
 		try {
 			fs.mkdirSync(path.dirname(persistPath), { recursive: true });
 			const payload = {
-				version: 2,
+				version: 3,
 				currentPolicy: this.current,
 				previousPolicy: this.previousPolicy,
+				stablePolicy: this.stablePolicy,
 				deployedHistory: this.deployedHistory.map((p) => ({
 					...p,
 					params: cloneParams(p.params)
@@ -71839,6 +77199,8 @@ var PolicyEvolver = class {
 					...p,
 					params: cloneParams(p.params)
 				})),
+				evaluatedReports: [...this.evaluatedReports.values()].slice(-500),
+				selectionWindow: [...this.selectionWindow],
 				sigmaScale: this.sigmaScale,
 				canary: this.canary,
 				totalCandidatesEvaluated: this.totalCandidatesEvaluated,
@@ -71886,8 +77248,17 @@ var PolicyEvolver = class {
 					...parsed.previousPolicy,
 					params: normalizePolicyParams(parsed.previousPolicy.params)
 				} : void 0;
+				this.stablePolicy = parsed.stablePolicy?.params ? {
+					...parsed.stablePolicy,
+					params: normalizePolicyParams(parsed.stablePolicy.params)
+				} : parsed.canary?.status === "active" || parsed.canary?.status === "rollback-failed" ? this.previousPolicy : {
+					...this.current,
+					params: cloneParams(this.current.params)
+				};
+				this.evaluatedReports = new Map((Array.isArray(parsed.evaluatedReports) ? parsed.evaluatedReports : []).filter((report) => typeof report?.policyId === "string").map((report) => [report.policyId, report]));
+				this.selectionWindow = Array.isArray(parsed.selectionWindow) ? parsed.selectionWindow.filter((value) => typeof value === "boolean").slice(-10) : [];
 				this.sigmaScale = typeof parsed.sigmaScale === "number" ? Math.max(.25, Math.min(3, parsed.sigmaScale)) : 1;
-				this.canary = parsed.canary?.status === "active" ? parsed.canary : void 0;
+				this.canary = parsed.canary?.status === "active" || parsed.canary?.status === "rollback-failed" ? parsed.canary : void 0;
 				this.totalCandidatesEvaluated = parsed.totalCandidatesEvaluated ?? 0;
 				this.totalCycles = parsed.totalCycles ?? 0;
 				const persistedCounter = typeof parsed.policyCounter === "number" && Number.isFinite(parsed.policyCounter) && parsed.policyCounter > 0 ? Math.floor(parsed.policyCounter) : 0;
@@ -73182,7 +78553,7 @@ var SelfModel = class {
 			avgDeployedGain: gains.length > 0 ? gains.reduce((s, g) => s + g, 0) / gains.length : 0,
 			sigmaScale: evolverStatus.sigmaScale,
 			populationSize: evolverStatus.population.length,
-			canaryStatus: evolverStatus.canary?.status ?? "none",
+			canaryStatus: evolverStatus.canary?.status === "rollback-failed" ? "active" : evolverStatus.canary?.status ?? "none",
 			deployedHistory: deployedAll.map((d) => ({
 				id: d.id,
 				version: d.version,
@@ -74435,22 +79806,36 @@ var MetaCognitiveController = class {
 				return result;
 			}
 			let rolledBackTo = this.pending.to;
+			let rollbackFailure = false;
 			try {
 				knob.write(this.pending.from);
 				rolledBackTo = this.pending.from;
 				this.lastWrittenByUs.set(this.pending.knob, this.pending.from);
-			} catch {}
+			} catch {
+				rollbackFailure = true;
+			}
 			const entry = this.appendAudit({
 				type: "rollback",
 				knob: this.pending.knob,
 				from: this.pending.to,
 				to: rolledBackTo,
-				reason: `观察期判定劣化（${verdict.detail}），自动回滚参数`,
+				reason: rollbackFailure ? `观察期判定劣化（${verdict.detail}），rollback-failed：操作环写回失败，待判定调整保留以供重试` : `观察期判定劣化（${verdict.detail}），自动回滚参数`,
 				effect: verdict.effect,
 				guardrail: verdict.guardrail,
 				source,
 				reportIndex: report.reportIndex
 			});
+			if (rollbackFailure) {
+				this.persist();
+				return this.buildReport("no-op", report, {
+					skippedReason: `rollback-failed: 旋钮 ${this.pending.knob} 写回失败，调整仍处于待判定状态；下轮将重试回滚`,
+					observation: {
+						knob: this.pending.knob,
+						reportsSeen: this.pending.reportsSeen,
+						reportsNeeded: this.pending.reportsNeeded
+					}
+				});
+			}
 			this.counters.rollbacks += 1;
 			this.rolledBackAdjustIds.add(this.pending.adjustAuditId ?? "");
 			this.learner.record(this.pending.knob, direction, this.pending.judgeMetric, false, verdict.effect.delta);
@@ -76254,17 +81639,18 @@ function analyze(centered, originalN, alpha, topPeaks) {
 	const pg = [];
 	for (let k = 0; k <= half; k += 1) pg.push(spec[k].re * spec[k].re + spec[k].im * spec[k].im);
 	const total = pg.reduce((a, b) => a + b, 0) || 1;
+	const eligibleHalf = Math.floor(originalN / 2);
 	let g = 0;
-	for (let k = 2; k < half; k += 1) {
+	for (let k = 2; k < eligibleHalf; k += 1) {
 		const share = pg[k] / total;
 		if (share > g) g = share;
 	}
-	const m = half - 2;
+	const m = eligibleHalf - 2;
 	const pValue = fisherGUpperTail(g, m);
 	const significant = pValue < alpha;
 	const peaks = [];
 	if (significant) {
-		const order = Array.from({ length: half - 2 }, (_, i) => i + 2).sort((a, b) => pg[b] - pg[a]);
+		const order = Array.from({ length: m }, (_, i) => i + 2).sort((a, b) => pg[b] - pg[a]);
 		const seen = [];
 		for (const k of order) {
 			if (peaks.length >= topPeaks) break;
@@ -76315,7 +81701,7 @@ function seasonalFactor(history, phaseBin) {
 		period: void 0
 	};
 	let value = mean;
-	for (const peak of report.peaks) value += peak.amplitude * Math.cos(2 * Math.PI * peak.frequency * phaseBin / n + peak.phase);
+	for (const peak of report.peaks) value += peak.amplitude * Math.cos(2 * Math.PI * peak.frequency * phaseBin / report.bins + peak.phase);
 	return {
 		factor: Math.min(1.6, Math.max(.4, value / mean)),
 		significant: true,
@@ -76349,11 +81735,10 @@ function harmonicComb(series, options) {
 		bins: 0,
 		candidates: 0
 	};
-	const report = periodogram(series);
-	const pg = report.periodogram;
-	const half = Math.floor(report.bins / 2);
+	const pg = periodogram(series).periodogram;
+	const eligibleHalf = Math.floor(n / 2);
 	const total = pg.reduce((s, v) => s + v, 0);
-	const m = half - 2;
+	const m = eligibleHalf - 2;
 	if (!(total > 0) || m < 4) return {
 		comb: [],
 		significant: false,
@@ -76364,7 +81749,7 @@ function harmonicComb(series, options) {
 	const combAt = (f) => {
 		const harmonics = [];
 		let share = 0;
-		for (let k = f; k <= half - 1; k += f) {
+		for (let k = f; k <= eligibleHalf - 1; k += f) {
 			harmonics.push(k);
 			share += pg[k] / total;
 		}
@@ -76386,7 +81771,7 @@ function harmonicComb(series, options) {
 	let results = [];
 	if (options?.fundamental !== void 0) {
 		const f = Math.round(options.fundamental);
-		if (f >= 2 && f <= half - 1) {
+		if (f >= 2 && f <= eligibleHalf - 1) {
 			const r = pOf(f);
 			results.push({
 				frequency: f,
@@ -76402,10 +81787,10 @@ function harmonicComb(series, options) {
 	} else {
 		const threshold = 1.5 / m;
 		const fundamentals = [];
-		for (let f = 2; f <= half - 1; f += 1) {
+		for (let f = 2; f <= eligibleHalf - 1; f += 1) {
 			if (pg[f] / total < threshold) continue;
 			const left = f === 2 ? -Infinity : pg[f - 1];
-			const right = f === half - 1 ? -Infinity : pg[f + 1];
+			const right = f === eligibleHalf - 1 ? -Infinity : pg[f + 1];
 			if (pg[f] >= left && pg[f] >= right) fundamentals.push(f);
 		}
 		candidates = fundamentals.length;
@@ -76446,32 +81831,133 @@ function harmonicComb(series, options) {
 		candidates
 	};
 }
-/**
-* FFT 自相关（轴 2 性能进化，Wiener–Khinchin）：
-*   ACF = IFFT(|FFT(x)|²)（补零到 ≥2n 的 2 的幂消 circular 卷绕）
-* 一次正逆变换给出全部 lag 的自相关，O(n log n) vs 逐 lag 直积 O(n·L)；
-* 与直积数值等价（相对差 < 1e-9，验证脚本对照）。返回 biased 口径
-* r(τ)/r(0)（÷n，谱分析标准口径）；unbiased=true 时 ÷(n−τ)。
-*/
+const acfTransformPlans = /* @__PURE__ */ new Map();
+function acfTransformPlan(size) {
+	const cached = acfTransformPlans.get(size);
+	if (cached) return cached;
+	const bitReverse = new Uint32Array(size);
+	let j = 0;
+	for (let i = 0; i < size; i += 1) {
+		bitReverse[i] = j;
+		let bit = size >> 1;
+		for (; j & bit; bit >>= 1) j ^= bit;
+		j ^= bit;
+	}
+	const half = size >> 1;
+	const twiddleRe = new Float64Array(half);
+	const twiddleIm = new Float64Array(half);
+	for (let i = 0; i < half; i += 1) {
+		const angle = -2 * Math.PI * i / size;
+		twiddleRe[i] = Math.cos(angle);
+		twiddleIm[i] = Math.sin(angle);
+	}
+	const plan = {
+		size,
+		bitReverse,
+		twiddleRe,
+		twiddleIm
+	};
+	acfTransformPlans.set(size, plan);
+	return plan;
+}
+function acfTransform(re, im, plan, inverse) {
+	const n = plan.size;
+	for (let i = 0; i < n; i += 1) {
+		const j = plan.bitReverse[i];
+		if (i < j) {
+			const reValue = re[i];
+			re[i] = re[j];
+			re[j] = reValue;
+			const imValue = im[i];
+			im[i] = im[j];
+			im[j] = imValue;
+		}
+	}
+	for (let len = 2; len <= n; len <<= 1) {
+		const half = len >> 1;
+		const step = n / len;
+		for (let start = 0; start < n; start += len) for (let k = 0; k < half; k += 1) {
+			const twiddle = k * step;
+			const wr = plan.twiddleRe[twiddle];
+			const wi = inverse ? -plan.twiddleIm[twiddle] : plan.twiddleIm[twiddle];
+			const left = start + k;
+			const right = left + half;
+			const uRe = re[left];
+			const uIm = im[left];
+			const vRe = re[right] * wr - im[right] * wi;
+			const vIm = re[right] * wi + im[right] * wr;
+			re[left] = uRe + vRe;
+			im[left] = uIm + vIm;
+			re[right] = uRe - vRe;
+			im[right] = uIm - vIm;
+		}
+	}
+	if (inverse) for (let i = 0; i < n; i += 1) {
+		re[i] /= n;
+		im[i] /= n;
+	}
+}
+function acfForwardReal(re, im, plan) {
+	const n = plan.size;
+	for (let i = 0; i < n; i += 1) {
+		const j = plan.bitReverse[i];
+		if (i < j) {
+			const value = re[i];
+			re[i] = re[j];
+			re[j] = value;
+		}
+	}
+	for (let i = 0; i < n; i += 2) {
+		const even = re[i];
+		re[i] = even + re[i + 1];
+		re[i + 1] = even - re[i + 1];
+	}
+	for (let len = 4; len <= n; len <<= 1) {
+		const half = len >> 1;
+		const step = n / len;
+		for (let start = 0; start < n; start += len) for (let k = 0; k < half; k += 1) {
+			const twiddle = k * step;
+			const wr = plan.twiddleRe[twiddle];
+			const wi = plan.twiddleIm[twiddle];
+			const left = start + k;
+			const right = left + half;
+			const uRe = re[left];
+			const uIm = im[left];
+			const vRe = re[right] * wr - im[right] * wi;
+			const vIm = re[right] * wi + im[right] * wr;
+			re[left] = uRe + vRe;
+			im[left] = uIm + vIm;
+			re[right] = uRe - vRe;
+			im[right] = uIm - vIm;
+		}
+	}
+}
 function fftAutocorrelation(series, options) {
 	const n = series.length;
 	if (n < 2) return n === 1 ? [1] : [];
 	const maxLag = Math.min(n - 1, options?.maxLag ?? Math.min(n - 1, 64));
-	const mean = series.reduce((s, v) => s + v, 0) / n;
-	let m = 1;
-	while (m < 2 * n) m <<= 1;
-	const padded = new Array(m).fill(0);
-	for (let i = 0; i < n; i += 1) padded[i] = series[i] - mean;
-	const acfRaw = ifft(fft(padded).map((c) => ({
-		re: c.re * c.re + c.im * c.im,
-		im: 0
-	})));
-	const r0 = acfRaw[0];
+	let mean = 0;
+	for (let i = 0; i < n; i += 1) mean += series[i];
+	mean /= n;
+	let size = 1;
+	while (size < 2 * n) size <<= 1;
+	const plan = acfTransformPlan(size);
+	const re = new Float64Array(size);
+	const im = new Float64Array(size);
+	for (let i = 0; i < n; i += 1) re[i] = series[i] - mean;
+	acfForwardReal(re, im, plan);
+	for (let i = 0; i < size; i += 1) {
+		re[i] = re[i] * re[i] + im[i] * im[i];
+		im[i] = 0;
+	}
+	acfTransform(re, im, plan, true);
+	const r0 = re[0];
 	if (!(r0 > 0)) return new Array(maxLag + 1).fill(0);
-	const out = [];
+	const scale = n / r0;
+	const out = new Array(maxLag + 1);
 	for (let lag = 0; lag <= maxLag; lag += 1) {
 		const denom = options?.unbiased ? Math.max(1, n - lag) : n;
-		out.push(acfRaw[lag] / denom / (r0 / n));
+		out[lag] = re[lag] * scale / denom;
 	}
 	return out;
 }
@@ -77306,7 +82792,7 @@ const CLUSTER_METHOD = {
 	complete: "complete"
 };
 /** mulberry32 确定性 RNG（文件内自带；同种子同序列） */
-function mulberry32$6(seed) {
+function mulberry32$7(seed) {
 	let a = seed >>> 0;
 	return function() {
 		a |= 0;
@@ -77850,7 +83336,7 @@ function buildMapper(params) {
 function annulus(n, r1, r2, seed) {
 	if (!Number.isInteger(n) || n < 1) throw new Error(`annulus: n 为 ≥ 1 整数（得到 ${String(n)}）`);
 	if (!Number.isFinite(r1) || !Number.isFinite(r2) || r1 < 0 || !(r1 < r2)) throw new Error(`annulus: 需要 0 ≤ r1 < r2（得到 ${String(r1)}, ${String(r2)}）`);
-	const rng = mulberry32$6(seed);
+	const rng = mulberry32$7(seed);
 	const out = [];
 	for (let i = 0; i < n; i += 1) {
 		const r = Math.sqrt(r1 * r1 + rng() * (r2 * r2 - r1 * r1));
@@ -77871,7 +83357,7 @@ function blobs(k, n, seed, options = {}) {
 	const sigma = options.sigma ?? 1;
 	if (!Number.isFinite(radius) || radius <= 0) throw new Error(`blobs: radius > 0 必需（得到 ${String(radius)}）`);
 	if (!Number.isFinite(sigma) || sigma <= 0) throw new Error(`blobs: sigma > 0 必需（得到 ${String(sigma)}）`);
-	const rng = mulberry32$6(seed);
+	const rng = mulberry32$7(seed);
 	const out = [];
 	for (let c = 0; c < k; c += 1) {
 		const cx = radius * Math.cos(2 * Math.PI * c / k);
@@ -80128,7 +85614,7 @@ const SHAPLEY_PERMUTATION_SAMPLES = 512;
 */
 function shapleyByPermutationSampling(contributors, rng) {
 	const n = contributors.length;
-	const rand = rng ?? mulberry32$5(12648430);
+	const rand = rng ?? mulberry32$6(12648430);
 	const sums = new Array(n).fill(0);
 	const failProbs = contributors.map((c) => Math.max(0, 1 - c.prob));
 	for (let s = 0; s < SHAPLEY_PERMUTATION_SAMPLES; s += 1) {
@@ -80156,7 +85642,7 @@ function shapleyByPermutationSampling(contributors, rng) {
 * mulberry32：32 位确定性伪随机源（种子固定时序列完全可复现）。
 * 供 Shapley 置换采样在无外部 rng 注入时使用。
 */
-function mulberry32$5(seed) {
+function mulberry32$6(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a = a + 1831565813 >>> 0;
@@ -80628,7 +86114,7 @@ function round$11(x) {
 *    （verify-r5-planning.mjs）。
 */
 /** 确定性 PRNG（mulberry32） */
-function mulberry32$4(seed) {
+function mulberry32$5(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a |= 0;
@@ -80656,7 +86142,7 @@ const DEFAULT_UCT_CONFIG = {
 var UctSearch = class {
 	config;
 	domain;
-	rng = mulberry32$4(1);
+	rng = mulberry32$5(1);
 	nodeCount = 0;
 	/** R5：上次 search 的根（advance/reuseSubtree 的载体） */
 	lastRoot = null;
@@ -80706,10 +86192,10 @@ var UctSearch = class {
 		const deadline = budget.timeMs !== void 0 ? Date.now() + budget.timeMs : Number.POSITIVE_INFINITY;
 		const canReuse = options.reuseSubtree === true && this.lastRoot !== null && this.lastRootState === root;
 		if (canReuse) {
-			this.rng = mulberry32$4(this.config.seed + Math.imul(this.reuseRunIndex, 2654435769) >>> 0);
+			this.rng = mulberry32$5(this.config.seed + Math.imul(this.reuseRunIndex, 2654435769) >>> 0);
 			this.reuseRunIndex += 1;
 		} else {
-			this.rng = mulberry32$4(this.config.seed);
+			this.rng = mulberry32$5(this.config.seed);
 			this.reuseRunIndex = 0;
 			this.nodeCount = 1;
 		}
@@ -84777,20 +90263,43 @@ const DEFAULT_PRIVACY_CONFIG = {
 };
 /** RDP 组合采用的固定阶 */
 const RDP_ORDER = 8;
+const SAFE_NUMERIC_KEYS$1 = /* @__PURE__ */ new Set([
+	"id",
+	"at",
+	"ts",
+	"timestamp",
+	"version",
+	"keyversion",
+	"masterkeyversion",
+	"seq",
+	"sequence",
+	"index",
+	"reportindex",
+	"generation",
+	"tick"
+]);
+function isSafeNumericKey$1(key) {
+	return /(^|[^a-z])(id|at|ts|timestamp|version|seq|sequence|index|generation|tick)s?$/i.test(key) || SAFE_NUMERIC_KEYS$1.has(key.replace(/[^a-z0-9]/gi, "").toLowerCase());
+}
 /** Laplace(0, b) 噪声: 逆 CDF 采样, U(0,1) → −b·sign(u−½)·ln(1−2|u−½|) */
 function laplaceNoise(scale, rng = Math.random) {
-	const u = Math.max(1e-12, Math.min(1 - 1e-12, rng()));
+	if (!Number.isFinite(scale) || scale < 0) throw new Error("laplaceNoise: scale 须为有限非负数");
+	const draw = rng();
+	if (!Number.isFinite(draw)) throw new Error("laplaceNoise: 随机源返回非有限值");
+	const u = Math.max(1e-12, Math.min(1 - 1e-12, draw));
 	return -scale * Math.sign(u - .5) * Math.log(1 - 2 * Math.abs(u - .5));
 }
 /** 标准正态噪声(Box–Muller) */
 function gaussianNoise(rng = Math.random) {
 	const u1 = Math.max(1e-12, rng());
 	const u2 = rng();
+	if (!Number.isFinite(u1) || !Number.isFinite(u2)) throw new Error("gaussianNoise: 随机源返回非有限值");
 	return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
 }
 /** Laplace 机制单值: (ε,0)-DP, 无记账(机制级原语) */
 function dpValue(value, epsilon, sensitivity = 1, rng = Math.random) {
-	return value + laplaceNoise(sensitivity / Math.max(epsilon, 1e-9), rng);
+	if (!Number.isFinite(value) || !Number.isFinite(epsilon) || epsilon <= 0 || !Number.isFinite(sensitivity) || sensitivity < 0) throw new Error("dpValue: value/epsilon/sensitivity 参数非法");
+	return value + laplaceNoise(sensitivity / epsilon, rng);
 }
 /** 钳位均值 + Laplace: 敏感度 (hi−lo)/n */
 function dpMeanClamped(values, epsilon, lo, hi, rng = Math.random) {
@@ -84899,10 +90408,15 @@ var PrivacyAccountant = class {
 	spent = 0;
 	releases = [];
 	releaseLimit = 200;
+	allocating = false;
+	lastFailure;
 	constructor(config, rng) {
+		const epsilon = config?.epsilon ?? DEFAULT_PRIVACY_CONFIG.epsilon;
+		const delta = config?.delta ?? DEFAULT_PRIVACY_CONFIG.delta;
+		if (!Number.isFinite(epsilon) || epsilon < 0 || !Number.isFinite(delta) || delta < 0 || delta >= 1) throw new Error("PrivacyAccountant: epsilon 须为有限非负数，delta 须为 [0,1) 有限值");
 		this.config = {
-			...DEFAULT_PRIVACY_CONFIG,
-			...config
+			epsilon,
+			delta
 		};
 		this.rng = rng ?? Math.random;
 	}
@@ -84912,21 +90426,27 @@ var PrivacyAccountant = class {
 	get exhausted() {
 		return this.remaining <= 1e-6;
 	}
-	/** Laplace 发布(消耗折半预算); 超限返回 undefined */
+	/** Laplace 发布(消耗折半预算); 超限或噪声失败返回 undefined */
 	laplace(value, sensitivity, tag) {
-		const alloc = this.allocate(tag, "laplace");
-		if (alloc == null) return void 0;
-		return dpValue(value, alloc, sensitivity, this.rng);
+		if (!Number.isFinite(value) || !Number.isFinite(sensitivity) || sensitivity < 0) {
+			this.lastFailure = "INVALID_INPUT";
+			return;
+		}
+		return this.withAllocation(tag, "laplace", (alloc) => dpValue(value, alloc, sensitivity, this.rng));
 	}
 	/**
 	* Gaussian + RDP 发布: σ 由本次分配的 ε 与固定阶推得;
-	* 返回加噪后的数值数组, 超限返回 undefined。
+	* 返回加噪后的数值数组, 超限或噪声失败返回 undefined。
 	*/
 	gaussianRdp(values, l2Sensitivity, tag) {
-		const alloc = this.allocate(tag, "gaussian-rdp");
-		if (alloc == null) return void 0;
-		const sigma = l2Sensitivity * Math.sqrt(8 / (2 * alloc));
-		return values.map((v) => v + gaussianNoise(this.rng) * sigma);
+		if (!Array.isArray(values) || !values.every(Number.isFinite) || !Number.isFinite(l2Sensitivity) || l2Sensitivity < 0) {
+			this.lastFailure = "INVALID_INPUT";
+			return;
+		}
+		return this.withAllocation(tag, "gaussian-rdp", (alloc) => {
+			const sigma = l2Sensitivity * Math.sqrt(8 / (2 * alloc));
+			return values.map((v) => v + gaussianNoise(this.rng) * sigma);
+		});
 	}
 	/** 状态快照(自身不含敏感数值) */
 	status() {
@@ -84935,14 +90455,36 @@ var PrivacyAccountant = class {
 			epsilonSpent: round$2(this.spent),
 			epsilonRemaining: round$2(this.remaining),
 			delta: this.config.delta,
-			releases: [...this.releases],
-			exhausted: this.exhausted
+			releases: this.releases.map((release) => ({ ...release })),
+			exhausted: this.exhausted,
+			...this.lastFailure ? { lastFailure: this.lastFailure } : {}
 		};
 	}
-	allocate(tag, mechanism) {
-		if (this.exhausted || this.releases.length >= this.releaseLimit) return null;
+	withAllocation(tag, mechanism, produce) {
+		if (this.allocating) {
+			this.lastFailure = "ALLOCATION_BUSY";
+			return;
+		}
+		if (this.exhausted || this.releases.length >= this.releaseLimit) {
+			this.lastFailure = "BUDGET_EXHAUSTED";
+			return;
+		}
 		const alloc = this.remaining / 2;
-		if (alloc < 1e-4) return null;
+		if (alloc < 1e-4) {
+			this.lastFailure = "BUDGET_EXHAUSTED";
+			return;
+		}
+		this.allocating = true;
+		let produced;
+		try {
+			produced = produce(alloc);
+			if (!(typeof produced === "number" ? Number.isFinite(produced) : Array.isArray(produced) && produced.every(Number.isFinite))) throw new Error("隐私机制返回非有限值");
+		} catch {
+			this.lastFailure = "NOISE_FAILED";
+			return;
+		} finally {
+			this.allocating = false;
+		}
 		this.spent += alloc;
 		this.releases.push({
 			tag: `${mechanism}:${tag}`,
@@ -84950,28 +90492,40 @@ var PrivacyAccountant = class {
 			epsilonSpent: round$2(alloc),
 			at: Date.now()
 		});
-		return alloc;
+		this.lastFailure = void 0;
+		return produced;
 	}
 };
 /**
 * 通用视图扰动: 深度优先遍历 JSON 视图, 对数值叶子施加 Laplace(敏感度 1)。
-* 跳过 id/时间戳/版本/计数类键(这些字段本身不可逆推个体), 每次调用最多扰动 maxFields 个
-* 数值以控制预算燃烧。预算耗尽后剩余字段原样返回(不静默失败——status 可审计)。
+* 仅标识/时间/版本等结构元数据可保持原值; 预算拒绝、噪声失败、字段上限或
+* 非有限数值一律返回 null, 绝不回退到原始敏感值。
 */
 function perturbNumbers(view, accountant, maxFields = 24) {
 	let touched = 0;
-	const SKIP = /(^|[^a-z])(id|at|ts|version|seq|count|port|index|rank|generation|tick)s?$/i;
+	const limit = Number.isFinite(maxFields) ? Math.max(0, Math.floor(maxFields)) : 0;
+	const ancestors = /* @__PURE__ */ new WeakSet();
 	const walk = (node) => {
-		if (Array.isArray(node)) return node.map(walk);
+		if (Array.isArray(node)) {
+			if (ancestors.has(node)) return null;
+			ancestors.add(node);
+			const out = node.map(walk);
+			ancestors.delete(node);
+			return out;
+		}
 		if (node && typeof node === "object") {
+			if (ancestors.has(node)) return null;
+			ancestors.add(node);
 			const out = {};
-			for (const [k, v] of Object.entries(node)) if (typeof v === "number" && Number.isFinite(v) && !SKIP.test(k)) {
-				if (touched < maxFields) {
-					const noisy = accountant.laplace(v, 1, k);
+			for (const [k, v] of Object.entries(node)) if (typeof v === "number") {
+				if (!Number.isFinite(v) || isSafeNumericKey$1(k)) out[k] = Number.isFinite(v) ? v : null;
+				else if (touched < limit) {
 					touched += 1;
-					out[k] = noisy ?? v;
-				} else out[k] = v;
+					const noisy = accountant.laplace(v, 1, k);
+					out[k] = typeof noisy === "number" && Number.isFinite(noisy) ? noisy : null;
+				} else out[k] = null;
 			} else out[k] = walk(v);
+			ancestors.delete(node);
 			return out;
 		}
 		return node;
@@ -84981,6 +90535,342 @@ function perturbNumbers(view, accountant, maxFields = 24) {
 function round$2(x) {
 	return Math.round(x * 1e6) / 1e6;
 }
+//#endregion
+//#region src/runtime/privacy-egress.ts
+const PROJECTED = Symbol("dsh.privacy.projected");
+const SAFE_NUMERIC_KEY = /(^|[^a-z])(id|at|ts|timestamp|version|seq|sequence|index|generation|tick)s?$/i;
+const SAFE_NUMERIC_KEYS = /* @__PURE__ */ new Set([
+	"id",
+	"at",
+	"ts",
+	"timestamp",
+	"version",
+	"keyversion",
+	"masterkeyversion",
+	"seq",
+	"sequence",
+	"index",
+	"reportindex",
+	"generation",
+	"tick",
+	"lastseq",
+	"snapshotseq",
+	"oldestseq"
+]);
+const DEFAULT_SENSITIVE_KEYS = [
+	"apikey",
+	"accesstoken",
+	"refreshtoken",
+	"authtoken",
+	"sessiontoken",
+	"token",
+	"authorization",
+	"cookie",
+	"setcookie",
+	"credential",
+	"credentials",
+	"password",
+	"passwd",
+	"secret",
+	"clientsecret",
+	"apisecret",
+	"masterkey",
+	"privatekey",
+	"signingkey",
+	"encryptionkey"
+];
+const SENSITIVE_STRING_PATTERNS = [
+	/\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|password|passwd|client[_-]?secret)\s*[:=]\s*\S+/i,
+	/\b(?:token|authorization)\s*[:=]\s*(?!\d+(?:\.\d+)?(?:\s|$))\S+/i,
+	/\b(?:Bearer|Basic)\s+[A-Za-z0-9+/=._~-]{8,}/i,
+	/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/,
+	/-----BEGIN\s+[A-Z0-9 ]*(?:PRIVATE KEY|CERTIFICATE)-----/i,
+	/\b(?:https?|wss?|ftp):\/\/|\/\/(?=[A-Za-z0-9])/i,
+	/!?\[[^\]]*\]\([^)]+\)/,
+	/<\s*\/?\s*(?:script|iframe|object|embed|style|link|meta|img|svg|a|div|span|form|input|button|video|audio)\b/i,
+	/\bjavascript\s*:/i,
+	/\b(?:Error|Exception|TypeError|ReferenceError|SyntaxError|RangeError)\s*:/,
+	/\n\s+at\s+\S+/,
+	/\b(?:Server|Data Source|Host|Database)\s*=\s*[^;\r\n]+;\s*(?:Database|Data Source|Host|Server|Port|User Id|Password)\s*=/i,
+	/(?:^|[\s"'=])(?:[A-Za-z]:[\\/]|\\\\[^\\]|~[\\/]|\/[A-Za-z0-9._~-]+(?:\/|$))/,
+	/\b\d{12,}\b/,
+	/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
+	/\b(?:\d{1,3}\.){3}\d{1,3}\b/
+];
+const PROJECTION_DOMAIN = "dsh.privacy.projection.v1";
+const PROJECTION_KEY = randomBytes(32);
+function normalizedKey(key) {
+	return key.replace(/[^a-z0-9]/gi, "").toLowerCase();
+}
+function isSafeNumericKey(key) {
+	return SAFE_NUMERIC_KEY.test(key) || SAFE_NUMERIC_KEYS.has(normalizedKey(key));
+}
+function isOpaqueStringKey(key) {
+	const normalized = normalizedKey(key);
+	return normalized === "hash" || normalized === "fingerprint" || normalized === "checksum" || normalized === "digest";
+}
+function isSensitiveString(value) {
+	return SENSITIVE_STRING_PATTERNS.some((pattern) => pattern.test(value));
+}
+function boundedInteger(value, fallback, minimum = 0) {
+	if (value === void 0) return fallback;
+	if (!Number.isFinite(value)) return minimum;
+	return Math.max(minimum, Math.floor(value));
+}
+function isPlainObject(value) {
+	const prototype = Object.getPrototypeOf(value);
+	return prototype === Object.prototype || prototype === null;
+}
+function canonicalJson(value, ancestors = /* @__PURE__ */ new WeakSet(), root = false) {
+	if (value === null || typeof value === "boolean" || typeof value === "string") return JSON.stringify(value);
+	if (typeof value === "number") {
+		if (!Number.isFinite(value)) throw new Error("non-finite projection value");
+		return Object.is(value, -0) ? "-0" : String(value);
+	}
+	if (typeof value !== "object") throw new Error("non-json projection value");
+	if (ancestors.has(value)) throw new Error("cyclic projection value");
+	ancestors.add(value);
+	try {
+		if (Array.isArray(value)) {
+			const entries = [];
+			for (let i = 0; i < value.length; i += 1) entries.push(canonicalJson(value[i], ancestors));
+			return `[${entries.join(",")}]`;
+		}
+		if (!isPlainObject(value)) throw new Error("non-plain projection value");
+		const entries = [];
+		for (const key of Object.keys(value).sort()) {
+			if (root && key === "__privacy") continue;
+			entries.push(`${JSON.stringify(key)}:${canonicalJson(value[key], ancestors)}`);
+		}
+		return `{${entries.join(",")}}`;
+	} finally {
+		ancestors.delete(value);
+	}
+}
+function projectionDigest(value) {
+	return createHash("sha256").update(canonicalJson(value, /* @__PURE__ */ new WeakSet(), true)).digest("hex");
+}
+function projectionSignature(digest, metadata) {
+	return createHmac("sha256", PROJECTION_KEY).update(PROJECTION_DOMAIN).update("\0").update(digest).update("\0").update(canonicalJson(metadata)).digest("hex");
+}
+function equalHex(left, right) {
+	if (left.length !== right.length) return false;
+	return timingSafeEqual(Buffer.from(left, "hex"), Buffer.from(right, "hex"));
+}
+function validMetadataShape(metadata) {
+	return (metadata.status === "released" || metadata.status === "redacted" || metadata.status === "withheld") && typeof metadata.complete === "boolean" && Array.isArray(metadata.reasons) && metadata.reasons.every((reason) => typeof reason === "string") && Number.isSafeInteger(metadata.fieldsProjected) && metadata.fieldsProjected >= 0 && Number.isSafeInteger(metadata.fieldsRedacted) && metadata.fieldsRedacted >= 0 && Number.isSafeInteger(metadata.collectionsTruncated) && metadata.collectionsTruncated >= 0;
+}
+function inspectProjection(node) {
+	const record = node;
+	const marker = record[PROJECTED];
+	const hasMetadata = Object.hasOwn(record, "__privacy");
+	if (!marker && !hasMetadata) return { candidate: false };
+	const metadata = hasMetadata ? record.__privacy : marker?.metadata;
+	if (!metadata || typeof metadata !== "object" || !isPlainObject(metadata) || !validMetadataShape(metadata)) return { candidate: true };
+	if (marker && canonicalJson(marker.metadata) !== canonicalJson(metadata)) return { candidate: true };
+	const binding = metadata.binding;
+	if (!binding || typeof binding !== "object" || !isPlainObject(binding) || binding.version !== 1 || typeof binding.digest !== "string" || !/^[0-9a-f]{64}$/.test(binding.digest) || typeof binding.signature !== "string" || !/^[0-9a-f]{64}$/.test(binding.signature)) return { candidate: true };
+	const { binding: _binding, ...unsigned } = metadata;
+	let digest;
+	try {
+		digest = projectionDigest(node);
+	} catch {
+		return { candidate: true };
+	}
+	if (digest !== binding.digest || !equalHex(projectionSignature(digest, unsigned), binding.signature)) return { candidate: true };
+	return {
+		candidate: true,
+		metadata
+	};
+}
+function bindMetadata(data, metadata) {
+	const { binding: _binding, ...unsigned } = metadata;
+	const digest = projectionDigest(data);
+	return {
+		...unsigned,
+		reasons: [...unsigned.reasons],
+		binding: {
+			version: 1,
+			digest,
+			signature: projectionSignature(digest, unsigned)
+		}
+	};
+}
+function markProjection(data, metadata) {
+	if (Object.isExtensible(data)) {
+		if (!Object.hasOwn(data, PROJECTED)) Object.defineProperty(data, PROJECTED, {
+			value: { metadata },
+			enumerable: false,
+			configurable: false,
+			writable: false
+		});
+		if (!Array.isArray(data) && !Object.hasOwn(data, "__privacy")) Object.defineProperty(data, "__privacy", {
+			value: metadata,
+			enumerable: true,
+			configurable: true,
+			writable: true
+		});
+	}
+	return data;
+}
+var PrivacyEgress = class {
+	accountant;
+	maxFields;
+	maxDepth;
+	maxStringLength;
+	maxCollectionEntries;
+	sensitiveKeys;
+	constructor(accountant, options = {}) {
+		this.accountant = accountant;
+		this.maxFields = boundedInteger(options.maxFields, 24);
+		this.maxDepth = boundedInteger(options.maxDepth, 12);
+		this.maxStringLength = boundedInteger(options.maxStringLength, 512);
+		this.maxCollectionEntries = boundedInteger(options.maxCollectionEntries, 200);
+		this.sensitiveKeys = new Set([...DEFAULT_SENSITIVE_KEYS, ...options.sensitiveKeys ?? []].map(normalizedKey));
+	}
+	project(view) {
+		const reasons = /* @__PURE__ */ new Set();
+		const ancestors = /* @__PURE__ */ new WeakSet();
+		let fieldsProjected = 0;
+		let fieldsRedacted = 0;
+		let collectionsTruncated = 0;
+		const redact = (reason) => {
+			reasons.add(reason);
+			fieldsRedacted += 1;
+			return null;
+		};
+		const walk = (node, key, depth) => {
+			if (depth > this.maxDepth) return redact("DEPTH_CAP");
+			if (this.sensitiveKeys.has(normalizedKey(key))) return redact("SENSITIVE_FIELD");
+			if (node !== null && typeof node === "object") {
+				const projection = inspectProjection(node);
+				if (projection.candidate) {
+					if (!projection.metadata) return redact("PROJECTION_TAMPERED");
+					for (const reason of projection.metadata.reasons) reasons.add(reason);
+					fieldsProjected += projection.metadata.fieldsProjected;
+					fieldsRedacted += projection.metadata.fieldsRedacted;
+					collectionsTruncated += projection.metadata.collectionsTruncated;
+					return node;
+				}
+			}
+			if (node === null || node === void 0 || typeof node === "boolean") return node ?? null;
+			if (typeof node === "string") {
+				if (Buffer.byteLength(node, "utf8") > this.maxStringLength) return redact("STRING_CAP");
+				if (!isOpaqueStringKey(key) && isSensitiveString(node)) return redact("SENSITIVE_STRING");
+				return node;
+			}
+			if (typeof node === "number") {
+				if (!Number.isFinite(node)) return redact("NON_FINITE_VALUE");
+				if (isSafeNumericKey(key)) return node;
+				if (fieldsProjected >= this.maxFields) return redact("FIELD_CAP");
+				fieldsProjected += 1;
+				const noisy = this.accountant.laplace(node, 1, key || "value");
+				if (typeof noisy === "number" && Number.isFinite(noisy)) return noisy;
+				const failure = this.accountant.status().lastFailure;
+				return redact(failure === "BUDGET_EXHAUSTED" ? "BUDGET_EXHAUSTED" : failure === "NOISE_FAILED" ? "NOISE_FAILED" : "INVALID_INPUT");
+			}
+			if (typeof node === "bigint") return isSafeNumericKey(key) ? node.toString() : redact("SENSITIVE_BIGINT");
+			if (typeof node !== "object") return redact("INVALID_INPUT");
+			if (ancestors.has(node)) return redact("CYCLIC_VIEW");
+			ancestors.add(node);
+			try {
+				if (Array.isArray(node)) {
+					const limit = Math.min(node.length, this.maxCollectionEntries);
+					if (node.length > limit) {
+						reasons.add("COLLECTION_CAP");
+						collectionsTruncated += 1;
+					}
+					const out = [];
+					for (let i = 0; i < limit; i += 1) out.push(walk(node[i], key, depth + 1));
+					return out;
+				}
+				if (!isPlainObject(node)) return redact("NON_PLAIN_OBJECT");
+				const out = {};
+				for (const [childKey, value] of Object.entries(node)) {
+					const projected = walk(value, childKey, depth + 1);
+					Object.defineProperty(out, childKey, {
+						value: projected,
+						enumerable: true,
+						configurable: true,
+						writable: true
+					});
+				}
+				return out;
+			} finally {
+				ancestors.delete(node);
+			}
+		};
+		try {
+			const data = walk(view, "", 0);
+			const complete = reasons.size === 0;
+			return {
+				data,
+				metadata: {
+					status: complete ? "released" : data === null ? "withheld" : "redacted",
+					complete,
+					reasons: [...reasons].sort(),
+					fieldsProjected,
+					fieldsRedacted,
+					collectionsTruncated
+				}
+			};
+		} catch {
+			return {
+				data: null,
+				metadata: {
+					status: "withheld",
+					complete: false,
+					reasons: ["INVALID_VIEW"],
+					fieldsProjected,
+					fieldsRedacted: fieldsRedacted + 1,
+					collectionsTruncated
+				}
+			};
+		}
+	}
+	external(view) {
+		const projection = this.project(view);
+		let metadata = projection.metadata;
+		const data = projection.data;
+		if (data !== null && typeof data === "object") {
+			const existing = inspectProjection(data);
+			if (existing.metadata) {
+				markProjection(data, existing.metadata);
+				return data;
+			}
+			if (Array.isArray(data) && (!metadata.complete || metadata.fieldsProjected > 0)) {
+				const envelope = {
+					__privacy: metadata,
+					data
+				};
+				const bound = bindMetadata(envelope, metadata);
+				Object.defineProperty(envelope, "__privacy", {
+					value: bound,
+					enumerable: true,
+					configurable: true,
+					writable: true
+				});
+				return markProjection(envelope, bound);
+			}
+			metadata = bindMetadata(data, metadata);
+			markProjection(data, metadata);
+			return data;
+		}
+		if (metadata.complete && metadata.fieldsProjected === 0) return data;
+		const envelope = {
+			__privacy: metadata,
+			data
+		};
+		metadata = bindMetadata(envelope, metadata);
+		Object.defineProperty(envelope, "__privacy", {
+			value: metadata,
+			enumerable: true,
+			configurable: true,
+			writable: true
+		});
+		return markProjection(envelope, metadata);
+	}
+};
 //#endregion
 //#region src/core/capacity-planning.ts
 const DEFAULT_CAPACITY_CONFIG = {
@@ -86620,16 +92510,16 @@ const TREASURY = "treasury";
 const INCINERATOR = "burn";
 /** 行动预扣托管账户 */
 const ESCROW = "escrow";
-const GENESIS_HASH = "0".repeat(64);
+const GENESIS_HASH$1 = "0".repeat(64);
 /** 块链创世锚（与 GENESIS_HASH 等长但独立命名，语义分离） */
 const GENESIS_BLOCK_ROOT = "0".repeat(64);
 var EnergyLedger = class {
 	balances = /* @__PURE__ */ new Map();
 	frozen = /* @__PURE__ */ new Set();
 	journal = [];
-	chainHead = GENESIS_HASH;
+	chainHead = GENESIS_HASH$1;
 	/** 链锚点：被裁剪的最后一条凭证哈希（verifyChain 由此起验） */
-	chainAnchor = GENESIS_HASH;
+	chainAnchor = GENESIS_HASH$1;
 	seqCounter = 0;
 	mintedTotal = 0;
 	initialSupply;
@@ -86657,6 +92547,14 @@ var EnergyLedger = class {
 	}
 	hasAccount(id) {
 		return this.balances.has(id);
+	}
+	/** 关闭零余额普通账户（仅用于开户失败回滚；内部账户与有余额账户不可关闭） */
+	closeAccount(id) {
+		if (id === "treasury" || id === "burn" || id === "escrow") return false;
+		if (!this.balances.has(id) || (this.balances.get(id) ?? 0) !== 0) return false;
+		this.balances.delete(id);
+		this.frozen.delete(id);
+		return true;
 	}
 	balance(id) {
 		return this.balances.get(id) ?? 0;
@@ -86780,7 +92678,7 @@ var EnergyLedger = class {
 	verifyChain() {
 		let prev = this.chainAnchor;
 		for (const entry of this.journal) {
-			if (hashEntry(prev, entry) !== entry.hash) return false;
+			if (hashEntry$1(prev, entry) !== entry.hash) return false;
 			prev = entry.hash;
 		}
 		return true;
@@ -86811,7 +92709,7 @@ var EnergyLedger = class {
 			lastSeq: unsealed[unsealed.length - 1].seq,
 			entryCount: unsealed.length,
 			entryRoot: root,
-			prevBlockHash: this.blockJournal.length > 0 ? this.blockJournal[this.blockJournal.length - 1].hash : GENESIS_HASH,
+			prevBlockHash: this.blockJournal.length > 0 ? this.blockJournal[this.blockJournal.length - 1].hash : GENESIS_HASH$1,
 			sealedAt: Date.now(),
 			hash: ""
 		};
@@ -86832,7 +92730,7 @@ var EnergyLedger = class {
 		let prev = this.prevHashOf(entries[0].seq);
 		let root = GENESIS_BLOCK_ROOT;
 		for (const entry of entries) {
-			const h = hashEntry(prev, entry);
+			const h = hashEntry$1(prev, entry);
 			root = mixHash(`${root}|${h}`);
 			prev = h;
 		}
@@ -86854,7 +92752,7 @@ var EnergyLedger = class {
 	verifyBlockChain() {
 		let verifiedFull = 0;
 		let pruned = 0;
-		let prevHash = this.blockJournal.length > 0 && this.blockJournal[0].index > 1 ? this.blockJournal[0].prevBlockHash : GENESIS_HASH;
+		let prevHash = this.blockJournal.length > 0 && this.blockJournal[0].index > 1 ? this.blockJournal[0].prevBlockHash : GENESIS_HASH$1;
 		for (let i = 0; i < this.blockJournal.length; i += 1) {
 			const block = this.blockJournal[i];
 			if (block.prevBlockHash !== prevHash) return {
@@ -86914,7 +92812,7 @@ var EnergyLedger = class {
 	locateTampering() {
 		let prev = this.chainAnchor;
 		for (const entry of this.journal) {
-			if (hashEntry(prev, entry) !== entry.hash) return {
+			if (hashEntry$1(prev, entry) !== entry.hash) return {
 				found: true,
 				seq: entry.seq,
 				blockIndex: this.blockIndexOf(entry.seq),
@@ -86940,7 +92838,7 @@ var EnergyLedger = class {
 		let prev = this.chainAnchor;
 		for (const entry of this.journal) {
 			if (entry.seq > to) break;
-			const expected = hashEntry(prev, entry);
+			const expected = hashEntry$1(prev, entry);
 			if (entry.seq >= from && expected !== entry.hash) return entry.seq;
 			prev = entry.hash;
 		}
@@ -86958,6 +92856,16 @@ var EnergyLedger = class {
 			chainHead: this.chainHead,
 			chainIntact: this.verifyChain()
 		};
+	}
+	/** 原子执行一组账本操作；任何异常都恢复到调用前状态。 */
+	transaction(operation) {
+		const before = this.snapshotState();
+		try {
+			return operation();
+		} catch (error) {
+			this.restoreState(before);
+			throw error;
+		}
 	}
 	/** 导出快照（持久化 / 测试篡改注入用） */
 	snapshotState() {
@@ -86979,10 +92887,10 @@ var EnergyLedger = class {
 		this.journal = snap.journal.map((t) => ({ ...t }));
 		this.seqCounter = snap.seqCounter;
 		this.mintedTotal = snap.minted;
-		this.chainAnchor = snap.chainAnchor ?? GENESIS_HASH;
+		this.chainAnchor = snap.chainAnchor ?? GENESIS_HASH$1;
 		this.blockJournal = (snap.blocks ?? []).map((b) => ({ ...b }));
 		this.lastSealedSeq = this.blockJournal.length > 0 ? this.blockJournal[this.blockJournal.length - 1].lastSeq : 0;
-		this.chainHead = this.journal.length > 0 ? this.journal[this.journal.length - 1].hash : GENESIS_HASH;
+		this.chainHead = this.journal.length > 0 ? this.journal[this.journal.length - 1].hash : GENESIS_HASH$1;
 	}
 	appendEntry(from, to, amount, reason, refId) {
 		const entry = {
@@ -86995,7 +92903,7 @@ var EnergyLedger = class {
 			timestamp: Date.now(),
 			hash: ""
 		};
-		entry.hash = hashEntry(this.chainHead, entry);
+		entry.hash = hashEntry$1(this.chainHead, entry);
 		this.chainHead = entry.hash;
 		this.journal.push(entry);
 		if (this.journal.length > this.journalLimit) {
@@ -87008,7 +92916,7 @@ var EnergyLedger = class {
 		return entry;
 	}
 };
-function hashEntry(prevHash, entry) {
+function hashEntry$1(prevHash, entry) {
 	return createHash("sha256").update(`${prevHash}|${entry.seq}|${entry.from}|${entry.to}|${entry.amount}|${entry.reason}|${entry.refId ?? ""}|${entry.timestamp}`).digest("hex");
 }
 const MONETARY_HISTORY_LIMIT = 64;
@@ -87465,22 +93373,31 @@ var BeliefMarket = class {
 		}
 		const totalPayout = payouts.reduce((a, p) => a + p.amount, 0);
 		let subsidy = 0;
-		if (totalPayout > asset.volume + 1e-9) {
-			subsidy = totalPayout - asset.volume + 1e-6;
-			if (!this.ledger.transfer("treasury", "belief-pool", subsidy, "belief-subsidy", assetId).ok) subsidy = 0;
-		}
-		const ownReserve = asset.volume + subsidy;
-		const scale = totalPayout > ownReserve ? Math.max(0, ownReserve / totalPayout) : 1;
-		for (const p of payouts) {
-			p.amount = Math.min(p.amount * scale, this.ledger.balance(BELIEF_POOL));
-			if (p.amount > 1e-9) this.ledger.transfer(BELIEF_POOL, p.agentId, p.amount, "belief-payout", assetId);
-		}
-		const paidNow = payouts.reduce((a, p) => a + p.amount, 0);
-		const sweep = Math.max(0, Math.min(asset.volume + subsidy - paidNow, this.ledger.balance(BELIEF_POOL)));
-		if (sweep > 1e-9) this.ledger.transfer(BELIEF_POOL, TREASURY, sweep, "belief-sweep", assetId);
-		asset.status = "settled";
-		asset.outcome = outcome;
-		asset.realizedValue = realized;
+		let sweep = 0;
+		this.ledger.transaction(() => {
+			if (totalPayout > asset.volume + 1e-9) {
+				subsidy = totalPayout - asset.volume + 1e-6;
+				if (!this.ledger.transfer("treasury", "belief-pool", subsidy, "belief-subsidy", assetId).ok) subsidy = 0;
+			}
+			const ownReserve = asset.volume + subsidy;
+			const scale = totalPayout > ownReserve ? Math.max(0, ownReserve / totalPayout) : 1;
+			for (const p of payouts) {
+				p.amount = Math.min(p.amount * scale, this.ledger.balance(BELIEF_POOL));
+				if (p.amount > 1e-9) {
+					const receipt = this.ledger.transfer(BELIEF_POOL, p.agentId, p.amount, "belief-payout", assetId);
+					if (!receipt.ok) throw new Error(`belief-payout-failed:${receipt.error ?? "unknown"}`);
+				}
+			}
+			const paidNow = payouts.reduce((a, p) => a + p.amount, 0);
+			sweep = Math.max(0, Math.min(asset.volume + subsidy - paidNow, this.ledger.balance(BELIEF_POOL)));
+			if (sweep > 1e-9) {
+				const receipt = this.ledger.transfer(BELIEF_POOL, TREASURY, sweep, "belief-sweep", assetId);
+				if (!receipt.ok) throw new Error(`belief-sweep-failed:${receipt.error ?? "unknown"}`);
+			}
+			asset.status = "settled";
+			asset.outcome = outcome;
+			asset.realizedValue = realized;
+		});
 		return {
 			assetId,
 			outcome,
@@ -87495,24 +93412,31 @@ var BeliefMarket = class {
 		const asset = this.assets.get(assetId);
 		if (!asset || asset.status !== "open") return void 0;
 		const refunds = [];
-		const failedRefunds = [];
-		for (const pos of this.positions.values()) {
-			if (pos.assetId !== assetId || pos.netPaid <= 1e-9) continue;
-			if (this.ledger.transfer("belief-pool", pos.agentId, pos.netPaid, "belief-refund", assetId).ok) refunds.push({
-				agentId: pos.agentId,
-				amount: pos.netPaid
-			});
-			else failedRefunds.push({
-				agentId: pos.agentId,
-				requested: pos.netPaid
-			});
-		}
-		asset.status = "cancelled";
-		return failedRefunds.length > 0 ? {
+		const requested = [];
+		for (const pos of this.positions.values()) if (pos.assetId === assetId && pos.netPaid > 1e-9) requested.push({
+			agentId: pos.agentId,
+			amount: pos.netPaid
+		});
+		if (requested.reduce((sum, entry) => sum + entry.amount, 0) > this.ledger.balance("belief-pool") + 1e-9) return {
 			assetId,
 			refunds,
-			failedRefunds
-		} : {
+			failedRefunds: requested.map((entry) => ({
+				...entry,
+				requested: entry.amount
+			}))
+		};
+		this.ledger.transaction(() => {
+			for (const entry of requested) {
+				const receipt = this.ledger.transfer(BELIEF_POOL, entry.agentId, entry.amount, "belief-refund", assetId);
+				if (!receipt.ok) throw new Error(`belief-refund-failed:${receipt.error ?? "unknown"}`);
+				refunds.push({
+					agentId: entry.agentId,
+					amount: entry.amount
+				});
+			}
+			asset.status = "cancelled";
+		});
+		return {
 			assetId,
 			refunds
 		};
@@ -88206,7 +94130,7 @@ function renderSankeyHtml(report, opts = {}) {
 * 零漂移: 未挂载时一切路径与升级前逐位一致。
 */
 /** 确定性 PRNG（mulberry32） */
-function mulberry32$3(seed) {
+function mulberry32$4(seed) {
 	let a = seed >>> 0;
 	return () => {
 		a |= 0;
@@ -88456,7 +94380,7 @@ function bruteForceBest(f, k) {
 }
 /** 随机次模性审计：A ⊆ B、x ∉ B，检验 f(A∪x)−f(A) ≥ f(B∪x)−f(B) */
 function submodularityCheck(f, trials = 300, seed = 20260920) {
-	const rng = mulberry32$3(seed);
+	const rng = mulberry32$4(seed);
 	let violations = 0;
 	let maxViolation = 0;
 	const randSet = (mask) => new Set(mask);
@@ -88490,7 +94414,7 @@ function submodularityCheck(f, trials = 300, seed = 20260920) {
 * 保守口径：真实曲率 ≤ 估计值，保证因子按估计值陈述仍然成立的方向）。
 */
 function curvatureEstimate(f, samples = 200, seed = 20260921) {
-	const rng = mulberry32$3(seed);
+	const rng = mulberry32$4(seed);
 	let minRatio = 1;
 	const fSingle = (i) => f.marginal(i, /* @__PURE__ */ new Set());
 	for (let s = 0; s < samples; s += 1) {
@@ -90521,6 +96445,7 @@ var SafetyGovernor = class {
 	halfOpenProbeInFlight = false;
 	/** Kill Switch */
 	killSwitchEngaged = false;
+	killSwitchListeners = /* @__PURE__ */ new Set();
 	/** 审计日志 */
 	audit = [];
 	/** 4.0：持久化防抖定时器 */
@@ -91269,15 +97194,11 @@ var SafetyGovernor = class {
 					...detail
 				});
 			}
-		} else if (level === "kill") {
-			this.killSwitchEngaged = true;
-			this.emit("kill-switch-engaged", {
-				via: "ladder",
-				cause,
-				...detail
-			});
-			this.schedulePersist();
-		}
+		} else if (level === "kill") this.engageKillSwitchState({
+			via: "ladder",
+			cause,
+			...detail
+		});
 	}
 	/** 阶梯行动入审计（结构化理由；跳档时携带威胁分） */
 	recordLadderAction(cause, level, since, strikes, fastTrackScore) {
@@ -91406,9 +97327,16 @@ var SafetyGovernor = class {
 	}
 	/** 启用 Kill Switch */
 	engageKillSwitch() {
-		this.killSwitchEngaged = true;
-		this.emit("kill-switch-engaged");
-		this.schedulePersist();
+		this.engageKillSwitchState();
+	}
+	/** 注册 Kill Switch 撤销钩子；返回注销函数。 */
+	onKillSwitch(listener) {
+		if (typeof listener !== "function") throw new TypeError("listener 必须为函数");
+		this.killSwitchListeners.add(listener);
+		if (this.killSwitchEngaged) try {
+			listener();
+		} catch {}
+		return () => this.killSwitchListeners.delete(listener);
 	}
 	/** 解除 Kill Switch */
 	disengageKillSwitch() {
@@ -91478,7 +97406,10 @@ var SafetyGovernor = class {
 		if (state.circuitState === "closed" || state.circuitState === "open" || state.circuitState === "half-open") this.circuitState = state.circuitState;
 		if (typeof state.consecutiveFailures === "number") this.consecutiveFailures = state.consecutiveFailures;
 		if (typeof state.circuitOpenedAt === "number") this.circuitOpenedAt = state.circuitOpenedAt;
-		if (typeof state.killSwitchEngaged === "boolean") this.killSwitchEngaged = state.killSwitchEngaged;
+		if (typeof state.killSwitchEngaged === "boolean") {
+			if (state.killSwitchEngaged) this.engageKillSwitchState({ via: "state-import" });
+			else this.killSwitchEngaged = false;
+		}
 		if (Array.isArray(state.auditTail)) this.audit = state.auditTail.filter((e) => e && typeof e.timestamp === "number" && typeof e.action === "string").slice(-this.config.auditLimit);
 	}
 	/** 立即落盘（dispose 时调用） */
@@ -91488,6 +97419,15 @@ var SafetyGovernor = class {
 			this.persistTimer = void 0;
 		}
 		this.writePersist();
+	}
+	engageKillSwitchState(detail) {
+		if (this.killSwitchEngaged) return;
+		this.killSwitchEngaged = true;
+		this.emit("kill-switch-engaged", detail);
+		for (const listener of this.killSwitchListeners) try {
+			listener();
+		} catch {}
+		this.schedulePersist();
 	}
 	/**
 	* 15.0：治理事件流出口（挂载验证器时生效）。
@@ -91519,10 +97459,11 @@ var SafetyGovernor = class {
 			}
 		});
 		if (this.audit.length > this.config.auditLimit) this.audit.splice(0, this.audit.length - this.config.auditLimit);
-		if (violation.severity === "critical") {
-			this.killSwitchEngaged = true;
-			this.schedulePersist();
-		} else if (violation.severity === "warn") this.consecutiveFailures += 1;
+		if (violation.severity === "critical") this.engageKillSwitchState({
+			via: "formal-verifier",
+			specId: violation.specId
+		});
+		else if (violation.severity === "warn") this.consecutiveFailures += 1;
 	}
 	/** 记录审计日志 */
 	logAudit(action, verdict) {
@@ -91986,11 +97927,11 @@ var CognitiveMarket = class {
 	}
 	/** 挂单要价：立即燃烧挂单费（防垃圾信息），同 refId 去重 */
 	list(input) {
-		if (!(input.ask > 0)) return {
+		if (!(input.ask > 0) || !Number.isFinite(input.ask)) return {
 			ok: false,
 			error: "non-positive-ask"
 		};
-		if (input.claimedQuality < 0 || input.claimedQuality > 1) return {
+		if (!Number.isFinite(input.claimedQuality) || input.claimedQuality < 0 || input.claimedQuality > 1) return {
 			ok: false,
 			error: "insufficient-quality"
 		};
@@ -92041,7 +97982,7 @@ var CognitiveMarket = class {
 			ok: false,
 			error: "unknown-asset"
 		};
-		if (!(price > 0)) return {
+		if (!(price > 0) || !Number.isFinite(price)) return {
 			ok: false,
 			error: "non-positive-price"
 		};
@@ -92133,12 +98074,23 @@ var CognitiveMarket = class {
 	reportUsage(assetId, success, now = Date.now()) {
 		const asset = this.assets.get(assetId);
 		if (!asset) return void 0;
+		const evidenceBefore = { ...asset.evidence };
 		observeEvidence(asset.evidence, success, now);
 		if (!success || asset.lastPrice <= 0) return void 0;
 		const amount = Math.ceil(asset.lastPrice * asset.royaltyRate);
 		if (amount <= 0) return void 0;
-		const receipt = this.ledger.transfer(TREASURY, asset.seller, amount, "royalty", assetId);
-		if (!receipt.ok) return void 0;
+		if (this.ledger.balance("treasury") < amount) return void 0;
+		let receipt;
+		try {
+			receipt = this.ledger.transaction(() => {
+				const transferred = this.ledger.transfer(TREASURY, asset.seller, amount, "royalty", assetId);
+				if (!transferred.ok) throw new Error(`royalty-failed:${transferred.error ?? "unknown"}`);
+				return transferred;
+			});
+		} catch (error) {
+			asset.evidence = evidenceBefore;
+			throw error;
+		}
 		this.royaltyTotal += amount;
 		this.royaltyEvents.push({
 			seq: receipt.transfer.seq,
@@ -92345,31 +98297,34 @@ var CognitiveMarket = class {
 		};
 		const fullQualityAt = Math.min(1, Math.max(.01, opts.fullQualityAt ?? .9));
 		const deposit = Math.ceil(price * Math.min(1, Math.max(0, opts.depositRate ?? .1)));
-		contractCounter += 1;
-		const id = `contract-${contractCounter}`;
-		if (!this.ledger.transfer(buyer, "escrow", price, "contract-escrow", id).ok) return {
+		if (this.ledger.balance(buyer) < price) return {
 			ok: false,
 			error: "insufficient-funds"
 		};
-		if (deposit > 0) {
-			if (!this.ledger.transfer(asset.seller, "escrow", deposit, "contract-stake", id).ok) {
-				this.ledger.transfer(ESCROW, buyer, price, "contract-refund", id);
-				return {
-					ok: false,
-					error: "seller-stake-failed"
-				};
+		if (deposit > 0 && this.ledger.balance(asset.seller) < deposit) return {
+			ok: false,
+			error: "seller-stake-failed"
+		};
+		const id = `contract-${contractCounter + 1}`;
+		this.ledger.transaction(() => {
+			const escrowed = this.ledger.transfer(buyer, ESCROW, price, "contract-escrow", id);
+			if (!escrowed.ok) throw new Error(`contract-escrow-failed:${escrowed.error ?? "unknown"}`);
+			if (deposit > 0) {
+				const staked = this.ledger.transfer(asset.seller, ESCROW, deposit, "contract-stake", id);
+				if (!staked.ok) throw new Error(`contract-stake-failed:${staked.error ?? "unknown"}`);
 			}
-		}
-		this.contracts.set(id, {
-			id,
-			assetId,
-			buyer,
-			seller: asset.seller,
-			price,
-			deposit,
-			fullQualityAt,
-			status: "open",
-			openedAt: now
+			this.contracts.set(id, {
+				id,
+				assetId,
+				buyer,
+				seller: asset.seller,
+				price,
+				deposit,
+				fullQualityAt,
+				status: "open",
+				openedAt: now
+			});
+			contractCounter += 1;
 		});
 		return {
 			ok: true,
@@ -92394,30 +98349,37 @@ var CognitiveMarket = class {
 		let refundBuyer = 0;
 		let penaltyToBuyer = 0;
 		let depositReturned = 0;
-		if (mode === "full") {
-			toSeller = contract.price;
-			depositReturned = contract.deposit;
-			this.ledger.transfer(ESCROW, contract.seller, toSeller, "contract-settle", contractId);
-			if (depositReturned > 0) this.ledger.transfer(ESCROW, contract.seller, depositReturned, "contract-unstake", contractId);
-		} else if (mode === "partial") {
-			toSeller = Math.min(contract.price, Math.max(1, Math.floor(contract.price * quality)));
-			refundBuyer = contract.price - toSeller;
-			depositReturned = contract.deposit;
-			this.ledger.transfer(ESCROW, contract.seller, toSeller, "contract-settle", contractId);
-			if (refundBuyer > 0) this.ledger.transfer(ESCROW, contract.buyer, refundBuyer, "contract-refund", contractId);
-			if (depositReturned > 0) this.ledger.transfer(ESCROW, contract.seller, depositReturned, "contract-unstake", contractId);
-		} else {
-			refundBuyer = contract.price;
-			penaltyToBuyer = contract.deposit;
-			this.ledger.transfer(ESCROW, contract.buyer, refundBuyer, "contract-refund", contractId);
-			if (penaltyToBuyer > 0) this.ledger.transfer(ESCROW, contract.buyer, penaltyToBuyer, "contract-breach", contractId);
-		}
-		contract.status = mode === "breach" ? "breached" : "settled";
-		contract.quality = valid ? quality : void 0;
-		contract.toSeller = toSeller;
-		contract.refundedToBuyer = refundBuyer;
-		contract.penaltyToBuyer = penaltyToBuyer;
-		contract.settledAt = now;
+		this.ledger.transaction(() => {
+			const release = (from, to, amount, reason) => {
+				if (amount <= 0) return;
+				const receipt = this.ledger.transfer(from, to, amount, reason, contractId);
+				if (!receipt.ok) throw new Error(`contract-settlement-failed:${reason}:${receipt.error ?? "unknown"}`);
+			};
+			if (mode === "full") {
+				toSeller = contract.price;
+				depositReturned = contract.deposit;
+				release(ESCROW, contract.seller, toSeller, "contract-settle");
+				release(ESCROW, contract.seller, depositReturned, "contract-unstake");
+			} else if (mode === "partial") {
+				toSeller = Math.min(contract.price, Math.max(1, Math.floor(contract.price * quality)));
+				refundBuyer = contract.price - toSeller;
+				depositReturned = contract.deposit;
+				release(ESCROW, contract.seller, toSeller, "contract-settle");
+				release(ESCROW, contract.buyer, refundBuyer, "contract-refund");
+				release(ESCROW, contract.seller, depositReturned, "contract-unstake");
+			} else {
+				refundBuyer = contract.price;
+				penaltyToBuyer = contract.deposit;
+				release(ESCROW, contract.buyer, refundBuyer, "contract-refund");
+				release(ESCROW, contract.buyer, penaltyToBuyer, "contract-breach");
+			}
+			contract.status = mode === "breach" ? "breached" : "settled";
+			contract.quality = valid ? quality : void 0;
+			contract.toSeller = toSeller;
+			contract.refundedToBuyer = refundBuyer;
+			contract.penaltyToBuyer = penaltyToBuyer;
+			contract.settledAt = now;
+		});
 		return {
 			contractId,
 			assetId: contract.assetId,
@@ -92590,11 +98552,15 @@ var SymbiosisRuntime = class {
 	agentIds = /* @__PURE__ */ new Set();
 	reliefUsed = /* @__PURE__ */ new Map();
 	tickCount = 0;
+	/** WP-01：在途行动单元（prepare → 执行 → commit/abort）；处置时全额退回托管。 */
+	actionUnits = /* @__PURE__ */ new Map();
+	disposed = false;
 	/** futarchy 待决议行动（提案轮创建决策资产 → 下一轮市场表决 → 执行/否决） */
 	pendingDecisions = [];
 	config;
 	tickSignals;
 	governor;
+	governanceTimeoutMs;
 	/** 5.0：因果内核（可选挂载；缺省保持既有线性分红，零行为漂移） */
 	causalKernel;
 	causalOutcomeNode;
@@ -92609,6 +98575,8 @@ var SymbiosisRuntime = class {
 	/** ── 四轮（集成收口）：任务结算时钟（缺省 Date.now，零漂移） ── */
 	clockFn;
 	constructor(config = {}, governor) {
+		if (config.vetoFailClosed === false) throw new Error("vetoFailClosed=false 已禁用：监管否决不得因论证缺失而放行");
+		if (config.governanceTimeoutMs !== void 0 && (!Number.isFinite(config.governanceTimeoutMs) || config.governanceTimeoutMs <= 0)) throw new Error("governanceTimeoutMs 必须为正有限数");
 		this.config = {
 			initialSupply: config.initialSupply ?? 1e4,
 			openingGrant: config.openingGrant ?? 100,
@@ -92623,8 +98591,10 @@ var SymbiosisRuntime = class {
 			futarchyMinImpliedProb: config.futarchyMinImpliedProb ?? .55,
 			futarchyDecisionB: config.futarchyDecisionB ?? 6,
 			justifiedVetoes: config.justifiedVetoes ?? false,
-			sybilGuard: config.sybilGuard ?? false
+			sybilGuard: config.sybilGuard ?? false,
+			vetoFailClosed: true
 		};
+		this.governanceTimeoutMs = config.governanceTimeoutMs ?? 1e3;
 		this.tickSignals = config.tickSignals;
 		this.governor = governor;
 		this.causalKernel = config.causalKernel;
@@ -92638,14 +98608,105 @@ var SymbiosisRuntime = class {
 		this.market = new CognitiveMarket(this.ledger);
 		this.beliefMarket = new BeliefMarket(this.ledger, { defaultB: this.config.beliefLiquidityB });
 	}
-	/** 注册智能体：开户 + 央行开业注资（继承 AgentBase 即满足托管契约） */
+	/** 注册智能体：开户 + 央行开业注资（继承 AgentBase 即满足托管契约）
+	*  原子性：保留账户（treasury/burn/escrow/belief-pool）与既有账户不可被认领；
+	*  注资失败 → 关闭刚开的账户并拒绝注册，不留半注册状态。 */
 	register(agent) {
-		if (this.agentIds.has(agent.id)) return false;
-		this.agentIds.add(agent.id);
+		const id = agent?.id;
+		if (typeof id !== "string" || id.trim().length === 0) return false;
+		if (id === "treasury" || id === "burn" || id === "escrow" || id === "belief-pool") return false;
+		if (this.agentIds.has(id) || this.ledger.hasAccount(id)) return false;
+		if (!this.ledger.openAccount(id)) return false;
+		if (this.config.openingGrant > 0) {
+			if (!this.ledger.transfer("treasury", id, this.config.openingGrant, "opening-grant", id).ok) {
+				this.ledger.closeAccount(id);
+				return false;
+			}
+		}
+		this.agentIds.add(id);
 		this.agents.push(agent);
-		this.ledger.openAccount(agent.id);
-		if (this.config.openingGrant > 0) this.ledger.transfer(TREASURY, agent.id, this.config.openingGrant, "opening-grant", agent.id);
 		return true;
+	}
+	/**
+	* 处置：撤销全部在途行动单元（托管全额退回智能体；回执失败则保持
+	* 原状并抛错，绝不把在途资金转入燃烧池），并关闭后续 tick 与行动执行。处置先于组合清理执行，迟到完成不得再记账。
+	* 智能体若暴露 dispose()（内置 wrappers），同轮中止其在途宿主回调。
+	*/
+	dispose() {
+		if (this.disposed) return;
+		this.disposed = true;
+		for (const unit of [...this.actionUnits.values()]) this.abortActionUnit(unit, "disposed");
+		this.actionUnits.clear();
+		for (const agent of this.agents) {
+			const disposable = agent;
+			if (typeof disposable.dispose === "function") disposable.dispose();
+		}
+	}
+	isDisposed() {
+		return this.disposed;
+	}
+	async readGovernanceGate() {
+		if (!this.governor) return { blocked: false };
+		let timer;
+		try {
+			const raw = await Promise.race([Promise.resolve().then(() => this.governor.checkGate()), new Promise((_, reject) => {
+				timer = setTimeout(() => reject(/* @__PURE__ */ new Error("governance-timeout")), this.governanceTimeoutMs);
+			})]);
+			if (raw === null || typeof raw !== "object" || typeof raw.allowed !== "boolean") return {
+				blocked: true,
+				reason: "governance-invalid"
+			};
+			return this.gateVerdict(raw);
+		} catch {
+			return {
+				blocked: true,
+				reason: "governance-unavailable"
+			};
+		} finally {
+			if (timer !== void 0) clearTimeout(timer);
+		}
+	}
+	assertGovernanceAllowed() {
+		if (!this.governor) return;
+		const raw = this.governor.checkGate();
+		if (raw !== null && (typeof raw === "object" || typeof raw === "function") && typeof raw.then === "function") throw new Error("治理门控在同步副作用入口返回异步结果");
+		const candidate = raw;
+		if (candidate === null || typeof candidate !== "object" || typeof candidate.allowed !== "boolean") throw new Error("治理门控不可用");
+		const verdict = this.gateVerdict(raw);
+		if (verdict.blocked) throw new Error(`治理门控拒绝：${verdict.reason ?? "governance"}`);
+	}
+	deniedTickReport(gate) {
+		return {
+			tick: this.tickCount,
+			timestamp: Date.now(),
+			activeAgents: this.agents.filter((agent) => agent.mode() === "active").map((agent) => agent.id),
+			dormantAgents: this.agents.filter((agent) => agent.mode() !== "active").map((agent) => agent.id),
+			reliefs: [],
+			proposals: [],
+			vetoes: [],
+			rejectedVetoes: gate.vetoRejectedWhy === void 0 ? [] : [{
+				agentId: "governance",
+				kind: "maintenance",
+				why: gate.vetoRejectedWhy
+			}],
+			trades: 0,
+			grants: [],
+			mintedThisTick: 0,
+			burnedThisTick: 0,
+			gini: this.ledger.giniCoefficient(),
+			conservationIntact: this.ledger.verifyConservation(),
+			market: this.market.snapshot(),
+			beliefBets: [],
+			beliefSettlements: [],
+			futarchyDecisions: [],
+			divergence: [],
+			governance: {
+				blocked: true,
+				...gate.reason !== void 0 ? { reason: gate.reason } : {},
+				...gate.vetoRejectedWhy !== void 0 ? { vetoRejectedWhy: gate.vetoRejectedWhy } : {},
+				...gate.justification !== void 0 ? { justification: gate.justification } : {}
+			}
+		};
 	}
 	/**
 	* 单轮心跳：生态一轮完整的生存-感知-决策-交易-行动循环。
@@ -92653,6 +98714,9 @@ var SymbiosisRuntime = class {
 	* @param opts.externalEstimates 宿主被动统计估计（元认知对账用，键 = 信念 subject）
 	*/
 	async tick(signals, opts) {
+		if (this.disposed) throw new Error("SymbiosisRuntime 已处置：拒绝心跳变更");
+		const gate = await this.readGovernanceGate();
+		if (gate.blocked) return this.deniedTickReport(gate);
 		this.tickCount += 1;
 		const now = Date.now();
 		const supplyBefore = this.ledger.totalSupply();
@@ -92706,16 +98770,8 @@ var SymbiosisRuntime = class {
 		const grants = [];
 		const pendingBids = [];
 		const beliefBets = [];
-		const gateRaw = this.governor?.checkGate() ?? { allowed: true };
-		const gate = this.gateVerdict(gateRaw);
-		const recordRejectedVeto = (agentId, kind) => {
-			if (gateRaw.allowed === false && !gate.blocked) rejectedVetoes.push({
-				agentId,
-				kind,
-				why: gate.vetoRejectedWhy ?? "empty-justification"
-			});
-		};
 		for (const agent of active) {
+			if (this.disposed) break;
 			let proposals;
 			try {
 				proposals = agent.propose();
@@ -92723,12 +98779,30 @@ var SymbiosisRuntime = class {
 				continue;
 			}
 			for (const proposal of proposals) {
+				if (this.disposed) break;
 				if (proposal.kind === "idle") continue;
 				proposalsSeen.push({
 					agentId: agent.id,
 					kind: proposal.kind,
 					bid: proposal.bid
 				});
+				if (typeof proposal.bid !== "number" || !Number.isFinite(proposal.bid) || proposal.bid < 0) {
+					vetoes.push({
+						agentId: agent.id,
+						kind: proposal.kind,
+						reason: "invalid-bid"
+					});
+					continue;
+				}
+				if (typeof proposal.id !== "string" || proposal.id.trim().length === 0) {
+					vetoes.push({
+						agentId: agent.id,
+						kind: proposal.kind,
+						reason: "invalid-proposal-id"
+					});
+					continue;
+				}
+				this.assertGovernanceAllowed();
 				if (proposal.kind === "list-knowledge") {
 					if (gate.blocked) {
 						vetoes.push({
@@ -92739,7 +98813,6 @@ var SymbiosisRuntime = class {
 						});
 						continue;
 					}
-					recordRejectedVeto(agent.id, proposal.kind);
 					const listed = this.market.list({
 						seller: agent.id,
 						kind: proposal.assetKind ?? "pattern",
@@ -92770,7 +98843,6 @@ var SymbiosisRuntime = class {
 						});
 						continue;
 					}
-					recordRejectedVeto(agent.id, proposal.kind);
 					pendingBids.push({
 						bidder: agent.id,
 						assetId: proposal.assetRef,
@@ -92837,7 +98909,6 @@ var SymbiosisRuntime = class {
 					});
 					continue;
 				}
-				recordRejectedVeto(agent.id, proposal.kind);
 				if (this.sybilBlocked(agent, proposal.bid)) {
 					vetoes.push({
 						agentId: agent.id,
@@ -92848,17 +98919,21 @@ var SymbiosisRuntime = class {
 				}
 				const outcome = await this.executeAction(agent, proposal);
 				if (outcome) grants.push(outcome);
+				if (this.disposed) break;
 			}
 		}
-		for (const bid of pendingBids) {
-			const placed = this.market.placeBid(bid.bidder, bid.assetId, bid.price);
-			if (!placed.ok) vetoes.push({
-				agentId: bid.bidder,
-				kind: "buy-knowledge",
-				reason: placed.error ?? "bid-rejected"
-			});
+		if (!this.disposed) {
+			this.assertGovernanceAllowed();
+			for (const bid of pendingBids) {
+				const placed = this.market.placeBid(bid.bidder, bid.assetId, bid.price);
+				if (!placed.ok) vetoes.push({
+					agentId: bid.bidder,
+					kind: "buy-knowledge",
+					reason: placed.error ?? "bid-rejected"
+				});
+			}
 		}
-		const trades = this.market.match();
+		const trades = this.disposed ? [] : this.market.match();
 		for (const trade of trades) {
 			const buyer = this.agents.find((a) => a.id === trade.buyer);
 			const seller = this.agents.find((a) => a.id === trade.seller);
@@ -92870,6 +98945,7 @@ var SymbiosisRuntime = class {
 		const futarchyDecisions = [];
 		const stillPending = [];
 		for (const decision of this.pendingDecisions) {
+			if (this.disposed) break;
 			const view = this.beliefMarket.view(decision.assetId);
 			if (!view || view.status !== "open" || view.settleAtTick > this.tickCount) {
 				stillPending.push(decision);
@@ -92887,7 +98963,6 @@ var SymbiosisRuntime = class {
 				this.cancelBelief(decision.assetId, beliefSettlements);
 				continue;
 			}
-			recordRejectedVeto(decision.agentId, decision.proposal.kind);
 			if (implied >= this.config.futarchyMinImpliedProb && agent) {
 				if (this.sybilBlocked(agent, decision.proposal.bid)) {
 					futarchyDecisions.push({
@@ -92921,6 +98996,7 @@ var SymbiosisRuntime = class {
 		}
 		this.pendingDecisions = stillPending;
 		for (const view of this.beliefMarket.views()) {
+			if (this.disposed) break;
 			if (view.status !== "open" || view.settleAtTick > this.tickCount) continue;
 			if (view.subject.startsWith("evolution:")) continue;
 			const realized = systemSignals[view.subject];
@@ -93064,6 +99140,7 @@ var SymbiosisRuntime = class {
 	}
 	/** 结算信念并把赔付记入智能体收入账（能量经账本，记账经宿主钩子） */
 	settleBelief(assetId, realized, sink) {
+		this.assertGovernanceAllowed();
 		const report = this.beliefMarket.settle(assetId, realized);
 		if (!report) return;
 		let paidOut = 0;
@@ -93084,8 +99161,9 @@ var SymbiosisRuntime = class {
 	}
 	/** 取消信念退款（悬空断言的零损失退出） */
 	cancelBelief(assetId, sink) {
+		this.assertGovernanceAllowed();
 		const report = this.beliefMarket.cancel(assetId);
-		if (!report) return;
+		if (!report || (report.failedRefunds?.length ?? 0) > 0) return;
 		const refunded = report.refunds.reduce((a, r) => a + r.amount, 0);
 		sink.push({
 			assetId,
@@ -93111,6 +99189,7 @@ var SymbiosisRuntime = class {
 	* 未挂载内核时保持既有线性 Wilson 分红（零行为漂移）。
 	*/
 	settleTaskOutcome(success, contributors) {
+		this.assertGovernanceAllowed();
 		const valid = contributors.filter((c) => this.agentIds.has(c.agentId));
 		const shares = [];
 		if (valid.length === 0) return {
@@ -93119,11 +99198,15 @@ var SymbiosisRuntime = class {
 			method: this.causalKernel ? "shapley-counterfactual" : "linear-wilson"
 		};
 		const now = this.clockFn();
-		for (const c of valid) this.agents.find((a) => a.id === c.agentId)?.recordContribution(success, now);
-		if (this.causalKernel) for (const c of valid) this.causalKernel.intervene(c.agentId, this.causalOutcomeNode, true, success, "scheduler", `任务结算：选用 ${c.agentId} → ${success ? "成功" : "失败"}`);
-		if (this.scientist) for (const c of valid) this.scientist.registerQuestion(c.agentId, this.causalOutcomeNode, `调度器热点：选用 ${c.agentId} 对任务结局的因果效应`);
+		const recordObservations = () => {
+			for (const c of valid) this.agents.find((a) => a.id === c.agentId)?.recordContribution(success, now);
+			if (this.causalKernel) for (const c of valid) this.causalKernel.intervene(c.agentId, this.causalOutcomeNode, true, success, "scheduler", `任务结算：选用 ${c.agentId} → ${success ? "成功" : "失败"}`);
+			if (this.scientist) for (const c of valid) this.scientist.registerQuestion(c.agentId, this.causalOutcomeNode, `调度器热点：选用 ${c.agentId} 对任务结局的因果效应`);
+		};
 		if (!success) {
-			const failedAssessment = this.applyMonetaryPolicy(now);
+			const failedAssessment = this.ledger.transaction(() => this.applyMonetaryPolicy());
+			if (failedAssessment) this.monetary.record(this.ledger.circulatingSupply(), now);
+			recordObservations();
 			return failedAssessment ? {
 				totalDistributed: 0,
 				shares,
@@ -93135,8 +99218,6 @@ var SymbiosisRuntime = class {
 				method: this.causalKernel ? "shapley-counterfactual" : "linear-wilson"
 			};
 		}
-		const monetary = this.applyMonetaryPolicy(now);
-		const dividendPool = this.config.incomePerSuccess * (monetary ? monetary.dividendScale : 1);
 		let weights;
 		let method = "linear-wilson";
 		let shapleyDetail;
@@ -93168,19 +99249,31 @@ var SymbiosisRuntime = class {
 			return Math.max(1e-4, c.weight ?? fallback);
 		});
 		const weightSum = weights.reduce((a, b) => a + b, 0);
-		let distributed = 0;
-		weights.forEach((w, i) => {
-			const amount = Math.floor(dividendPool * w / weightSum);
-			if (amount <= 0) return;
-			if (!this.ledger.mint(valid[i].agentId, amount, "task-dividend").ok) return;
-			this.agents.find((a) => a.id === valid[i].agentId)?.noteEarnings(amount);
-			shares.push({
-				agentId: valid[i].agentId,
-				weight: Number(w.toFixed(4)),
-				amount
+		const { monetary, dividendPool, distributed } = this.ledger.transaction(() => {
+			const monetary = this.applyMonetaryPolicy();
+			const dividendPool = this.config.incomePerSuccess * (monetary ? monetary.dividendScale : 1);
+			let distributed = 0;
+			weights.forEach((w, i) => {
+				const amount = Math.floor(dividendPool * w / weightSum);
+				if (amount <= 0) return;
+				const receipt = this.ledger.mint(valid[i].agentId, amount, "task-dividend");
+				if (!receipt.ok) throw new Error(`task-dividend-failed:${receipt.error ?? "unknown"}`);
+				shares.push({
+					agentId: valid[i].agentId,
+					weight: Number(w.toFixed(4)),
+					amount
+				});
+				distributed += amount;
 			});
-			distributed += amount;
+			return {
+				monetary,
+				dividendPool,
+				distributed
+			};
 		});
+		if (monetary) this.monetary.record(this.ledger.circulatingSupply(), now);
+		recordObservations();
+		for (const share of shares) this.agents.find((agent) => agent.id === share.agentId)?.noteEarnings(share.amount);
 		return monetary ? {
 			totalDistributed: distributed,
 			shares,
@@ -93206,15 +99299,18 @@ var SymbiosisRuntime = class {
 	* reason 'monetary-contraction'——流通量的实际回归力量）。
 	* 返回政策明细（未配置 monetaryPolicy → undefined，零介入）。
 	*/
-	applyMonetaryPolicy(now = this.clockFn()) {
+	applyMonetaryPolicy() {
 		if (!this.monetary) return void 0;
 		const a = this.monetary.assess(this.ledger.circulatingSupply());
 		let contractionBurned = 0;
 		if (a.contraction > 0) {
 			const clamped = Math.min(a.contraction, this.ledger.balance(TREASURY));
-			if (clamped > 0) contractionBurned = this.ledger.burn("treasury", clamped, "monetary-contraction", "policy").ok ? clamped : 0;
+			if (clamped > 0) {
+				const receipt = this.ledger.burn(TREASURY, clamped, "monetary-contraction", "policy");
+				if (!receipt.ok) throw new Error(`monetary-contraction-failed:${receipt.error ?? "unknown"}`);
+				contractionBurned = clamped;
+			}
 		}
-		this.monetary.record(this.ledger.circulatingSupply(), now);
 		return {
 			zone: a.zone,
 			mintTaxRate: a.mintTaxRate,
@@ -93225,37 +99321,43 @@ var SymbiosisRuntime = class {
 	}
 	/** 知识使用回报（任务结算时由运行时自动回填，买卖双方不可操纵） */
 	reportAssetUsage(assetId, success) {
+		this.assertGovernanceAllowed();
 		const payout = this.market.reportUsage(assetId, success);
 		if (payout) this.agents.find((a) => a.id === payout.seller)?.noteEarnings(payout.amount);
 	}
 	/**
-	* 监管否决的论证裁决：justifiedVetoes 模式下，一票否决必须携带
-	* justification 且损失估计为有限非负数、替代方案非空——否则否决
-	* 被拒（blocked = false，拒因留给留痕）。缺省模式（false）保持
-	* 旧行为：reason 字符串口径，gate 说不许就不许（零漂移）。
+	* 监管否决的论证裁决：justifiedVetoes 开启时校验损失估计与替代方案，
+	* 缺失/非法时仍拒绝执行并返回稳定拒因；缺省模式只跳过结构校验，
+	* 同样不把任何否决转成许可（恒 fail-closed）。
 	*/
 	gateVerdict(gate) {
-		if (gate.allowed) return { blocked: false };
+		if (gate === null || typeof gate !== "object") return {
+			blocked: true,
+			reason: "governance-invalid"
+		};
+		const candidate = gate;
+		if (typeof candidate.allowed !== "boolean") return {
+			blocked: true,
+			reason: "governance-invalid"
+		};
+		if (candidate.allowed) return { blocked: false };
+		const reason = typeof candidate.reason === "string" && candidate.reason.trim().length > 0 ? candidate.reason : "governance";
 		if (!this.config.justifiedVetoes) return {
 			blocked: true,
-			reason: gate.reason
+			reason
 		};
-		const j = gate.justification;
-		if (!j) return {
-			blocked: false,
-			vetoRejectedWhy: "missing-justification"
-		};
-		if (!Number.isFinite(j.lossEstimate) || j.lossEstimate < 0) return {
-			blocked: false,
-			vetoRejectedWhy: "invalid-loss-estimate"
-		};
-		if (typeof j.alternative !== "string" || j.alternative.trim().length === 0) return {
-			blocked: false,
-			vetoRejectedWhy: "empty-alternative"
-		};
+		const j = candidate.justification;
+		const reject = (why) => ({
+			blocked: true,
+			reason,
+			vetoRejectedWhy: why
+		});
+		if (j === void 0 || j === null) return reject("missing-justification");
+		if (typeof j.lossEstimate !== "number" || !Number.isFinite(j.lossEstimate) || j.lossEstimate < 0) return reject("invalid-loss-estimate");
+		if (typeof j.alternative !== "string" || j.alternative.trim().length === 0) return reject("empty-alternative");
 		return {
 			blocked: true,
-			reason: gate.reason,
+			reason,
 			justification: j
 		};
 	}
@@ -93274,17 +99376,96 @@ var SymbiosisRuntime = class {
 		const allowance = hasTrustView(agent) ? agent.trustView().spendAllowance : Number.POSITIVE_INFINITY;
 		return `sybil-allowance:bid ${Number(bid.toFixed(2))} > allowance ${Number(allowance.toFixed(2))}（冷启动额度未解锁）`;
 	}
-	/** 行动类提案执行：预扣 → 执行 → 成功燃烧 / 失败半退 */
-	async executeAction(agent, proposal) {
+	/**
+	* prepare：登记行动单元并完成托管入账。
+	* 同一提案 ID 不允许并行/重入；处置后拒绝新单元；余额不足静默落选。
+	*/
+	prepareActionUnit(agent, proposal) {
+		if (this.disposed) return void 0;
+		if (this.actionUnits.has(proposal.id)) return void 0;
 		const budget = Math.ceil(proposal.bid);
+		if (!Number.isFinite(budget) || budget < 0) return void 0;
+		let escrowed = false;
 		if (budget > 0) {
 			if (!this.ledger.transfer(agent.id, "escrow", budget, "action-escrow", proposal.id).ok) return void 0;
+			escrowed = true;
 			agent.noteSpend(budget);
 		}
+		const unit = {
+			proposalId: proposal.id,
+			agentId: agent.id,
+			kind: proposal.kind,
+			budget,
+			escrowed
+		};
+		this.actionUnits.set(proposal.id, unit);
+		return unit;
+	}
+	/** commit：按真实执行结果在单笔账本事务中回执结算，全部成功才注销单元。 */
+	commitActionUnit(unit, success, valueEstimate, summary) {
+		const settled = this.ledger.transaction(() => {
+			let burned = 0;
+			let refunded = 0;
+			if (unit.budget > 0) {
+				if (success) {
+					const receipt = this.ledger.burn(ESCROW, unit.budget, "action-cost", unit.proposalId);
+					if (!receipt.ok) throw new Error(`action-burn-failed:${receipt.error ?? "unknown"}`);
+					burned = unit.budget;
+				} else {
+					const intended = Math.floor(unit.budget * this.config.failureRefundRate);
+					if (intended > 0) {
+						const receipt = this.ledger.transfer(ESCROW, unit.agentId, intended, "action-refund", unit.proposalId);
+						if (!receipt.ok) throw new Error(`action-refund-failed:${receipt.error ?? "unknown"}`);
+						refunded = intended;
+					}
+					const rest = unit.budget - refunded;
+					if (rest > 0) {
+						const receipt = this.ledger.burn(ESCROW, rest, "action-cost", unit.proposalId);
+						if (!receipt.ok) throw new Error(`action-burn-failed:${receipt.error ?? "unknown"}`);
+						burned = rest;
+					}
+				}
+			}
+			return {
+				burned,
+				refunded
+			};
+		});
+		this.actionUnits.delete(unit.proposalId);
+		return {
+			agentId: unit.agentId,
+			proposalId: unit.proposalId,
+			kind: unit.kind,
+			success,
+			burned: settled.burned,
+			refunded: settled.refunded,
+			valueEstimate,
+			summary
+		};
+	}
+	/** abort：撤回托管（全额退回；退款失败则整笔回滚并抛错），不产生燃烧。
+	*  幂等：处置清扫后迟到完成再次进入时，单元已不在册，不得二次退款。 */
+	abortActionUnit(unit, _reason) {
+		if (this.actionUnits.get(unit.proposalId) !== unit) return;
+		if (!unit.escrowed) {
+			this.actionUnits.delete(unit.proposalId);
+			return;
+		}
+		if (unit.budget > 0) this.ledger.transaction(() => {
+			const receipt = this.ledger.transfer(ESCROW, unit.agentId, unit.budget, "action-abort", unit.proposalId);
+			if (!receipt.ok) throw new Error(`action-abort-failed:${receipt.error ?? "unknown"}`);
+		});
+		this.actionUnits.delete(unit.proposalId);
+	}
+	/** 行动类提案执行：prepare → 执行 → commit；处置中断则 abort 全额退回。 */
+	async executeAction(agent, proposal) {
+		this.assertGovernanceAllowed();
+		const unit = this.prepareActionUnit(agent, proposal);
+		if (unit === void 0) return void 0;
 		const grant = {
 			agentId: agent.id,
 			proposal,
-			budget,
+			budget: unit.budget,
 			approvedAt: Date.now()
 		};
 		let success = false;
@@ -93299,30 +99480,11 @@ var SymbiosisRuntime = class {
 			success = false;
 			summary = err instanceof Error ? err.message : String(err);
 		}
-		let burned = 0;
-		let refunded = 0;
-		if (budget > 0) {
-			if (success) {
-				this.ledger.burn(ESCROW, budget, "action-cost", proposal.id);
-				burned = budget;
-			} else {
-				refunded = Math.floor(budget * this.config.failureRefundRate);
-				if (refunded > 0) this.ledger.transfer(ESCROW, agent.id, refunded, "action-refund", proposal.id);
-				const rest = budget - refunded;
-				if (rest > 0) this.ledger.burn(ESCROW, rest, "action-cost", proposal.id);
-				burned = rest;
-			}
+		if (this.disposed) {
+			this.abortActionUnit(unit, "disposed-before-commit");
+			return;
 		}
-		return {
-			agentId: agent.id,
-			proposalId: proposal.id,
-			kind: proposal.kind,
-			success,
-			burned,
-			refunded,
-			valueEstimate,
-			summary
-		};
+		return this.commitActionUnit(unit, success, valueEstimate, summary);
 	}
 	/** 生态全景（心智报告/审计用） */
 	stats() {
@@ -93353,6 +99515,7 @@ var MemoryAgent = class extends AgentBase {
 	cfg;
 	listedRefs = /* @__PURE__ */ new Set();
 	lastMaintenanceTick = 0;
+	disposed = false;
 	constructor(id, memory, config = {}, trust, profile) {
 		super(id, Date.now(), trust, profile);
 		this.memory = memory;
@@ -93377,6 +99540,7 @@ var MemoryAgent = class extends AgentBase {
 		};
 	}
 	propose() {
+		if (this.disposed) return [];
 		const p = this.lastPerception;
 		if (!p) return [];
 		const proposals = [];
@@ -93397,6 +99561,11 @@ var MemoryAgent = class extends AgentBase {
 		return proposals;
 	}
 	async execute(grant) {
+		if (this.disposed) return {
+			success: false,
+			valueEstimate: 0,
+			summary: "agent-disposed"
+		};
 		if (grant.proposal.kind !== "maintenance") return {
 			success: true,
 			valueEstimate: 0,
@@ -93409,6 +99578,13 @@ var MemoryAgent = class extends AgentBase {
 			valueEstimate: .2 + Math.min(1, (decayed.forgotten + pruned) / 50) * .5,
 			summary: `维护完成：衰减 ${decayed.decayed} 条 / 遗忘 ${decayed.forgotten} 条 / 修剪 ${pruned} 条`
 		};
+	}
+	/** 处置：拒绝后续提案/执行（运行时不变量：处置后不得再变更记忆库）。 */
+	dispose() {
+		this.disposed = true;
+	}
+	isDisposed() {
+		return this.disposed;
 	}
 	/** 已挂卖引用（测试/审计用） */
 	listed() {
@@ -93426,6 +99602,7 @@ var OptimizerAgent = class extends AgentBase {
 	cfg;
 	purchased = [];
 	betAssets = /* @__PURE__ */ new Set();
+	disposed = false;
 	constructor(id, config = {}, onPurchase, trust, profile) {
 		super(id, Date.now(), trust, profile);
 		this.onPurchase = onPurchase;
@@ -93450,6 +99627,7 @@ var OptimizerAgent = class extends AgentBase {
 		};
 	}
 	propose() {
+		if (this.disposed) return [];
 		const p = this.lastPerception;
 		if (!p) return [];
 		const proposals = [];
@@ -93483,8 +99661,9 @@ var OptimizerAgent = class extends AgentBase {
 	betAgents(assetId) {
 		return this.betAssets.has(assetId);
 	}
-	/** 成交通知（由宿主/测试桥接调用；记录已购清单并回调宿主） */
+	/** 成交通知（由宿主/测试桥接调用；记录已购清单并回调宿主）。处置后不再通知宿主。 */
 	notePurchase(assetId, refId, price) {
+		if (this.disposed) return;
 		this.purchased.push({
 			assetId,
 			refId,
@@ -93494,6 +99673,13 @@ var OptimizerAgent = class extends AgentBase {
 	}
 	purchases() {
 		return [...this.purchased];
+	}
+	/** 处置：拒绝后续提案与成交回调。 */
+	dispose() {
+		this.disposed = true;
+	}
+	isDisposed() {
+		return this.disposed;
 	}
 };
 /**
@@ -93511,6 +99697,8 @@ var EvolverAgent = class extends AgentBase {
 	/** 最近一轮沙盒增益（私有信息：自注 futarchy 决策的依据） */
 	lastGain = .2;
 	betAssets = /* @__PURE__ */ new Set();
+	disposed = false;
+	inflight;
 	constructor(id, runCycle, config = {}, trust, profile) {
 		super(id, Date.now(), trust, profile);
 		this.runCycle = runCycle;
@@ -93533,6 +99721,7 @@ var EvolverAgent = class extends AgentBase {
 		};
 	}
 	propose() {
+		if (this.disposed) return [];
 		const p = this.lastPerception;
 		if (!p) return [];
 		const proposals = [];
@@ -93560,26 +99749,50 @@ var EvolverAgent = class extends AgentBase {
 		return proposals;
 	}
 	async execute(grant) {
+		if (this.disposed) return {
+			success: false,
+			valueEstimate: 0,
+			summary: "agent-disposed"
+		};
 		if (grant.proposal.kind !== "evolution" || !this.runCycle) return {
 			success: true,
 			valueEstimate: 0,
 			summary: "no-op"
 		};
+		const controller = new AbortController();
+		this.inflight = controller;
 		this.cyclesRun += 1;
-		const outcome = await this.runCycle();
-		this.lastGain = outcome.bestGain;
-		if (outcome.deployed) {
-			this.deployCount += 1;
-			this.pendingGeneListing = {
-				policyId: outcome.policyId ?? `policy-${this.cyclesRun}`,
-				quality: Math.max(.3, Math.min(1, .5 + outcome.bestGain))
+		try {
+			const outcome = await this.runCycle(controller.signal);
+			if (this.disposed) return {
+				success: false,
+				valueEstimate: 0,
+				summary: "agent-disposed"
 			};
+			this.lastGain = outcome.bestGain;
+			if (outcome.deployed) {
+				this.deployCount += 1;
+				this.pendingGeneListing = {
+					policyId: outcome.policyId ?? `policy-${this.cyclesRun}`,
+					quality: Math.max(.3, Math.min(1, .5 + outcome.bestGain))
+				};
+			}
+			return {
+				success: outcome.deployed || outcome.bestGain >= 0,
+				valueEstimate: outcome.deployed ? Math.max(.4, Math.min(1, .5 + outcome.bestGain)) : .2,
+				summary: outcome.summary
+			};
+		} finally {
+			if (this.inflight === controller) this.inflight = void 0;
 		}
-		return {
-			success: outcome.deployed || outcome.bestGain >= 0,
-			valueEstimate: outcome.deployed ? Math.max(.4, Math.min(1, .5 + outcome.bestGain)) : .2,
-			summary: outcome.summary
-		};
+	}
+	/** 处置：中止在途宿主进化回调；迟到的产出不得登记部署、增益或挂卖。 */
+	dispose() {
+		this.disposed = true;
+		this.inflight?.abort();
+	}
+	isDisposed() {
+		return this.disposed;
 	}
 	stats() {
 		return {
@@ -93591,6 +99804,558 @@ var EvolverAgent = class extends AgentBase {
 /** 从感知快照提取挂单视图（便捷桥接，供自定义智能体复用） */
 function listingsOf(p) {
 	return p ? [...p.listings] : [];
+}
+//#endregion
+//#region src/plasticity/probes.ts
+const DEFAULT_PROBE_TOLERANCE = {
+	logLossTol: .02,
+	eceTol: .05
+};
+const P_CLIP = 1e-6;
+/**
+* 冻结探针集。
+*
+* 用法：probeSet = new ForgettingProbeSet(records)；此后只读。
+* 评分时传入任意预测器（如 PlasticityLoop.predict）。
+*/
+var ForgettingProbeSet = class {
+	records;
+	constructor(records) {
+		if (records.length === 0) throw new Error("ForgettingProbeSet: 探针集不能为空");
+		const seen = /* @__PURE__ */ new Set();
+		for (const r of records) {
+			if (!r || typeof r.agentId !== "string" || !r.agentId) throw new Error("ForgettingProbeSet: 探针须有非空 agentId");
+			if (r.truth !== 0 && r.truth !== 1) throw new Error("ForgettingProbeSet: truth 须为 0 或 1");
+			seen.add(r.agentId);
+		}
+		this.records = records;
+	}
+	size() {
+		return this.records.length;
+	}
+	/** 覆盖的智能体数（探针集中在少数臂上时，退化信号更灵敏） */
+	agentCount() {
+		return new Set(this.records.map((r) => r.agentId)).size;
+	}
+	/** 拷贝导出（审计/复现实验用） */
+	list() {
+		return this.records.map((r) => ({ ...r }));
+	}
+	/** 纯函数评分：冻结集上的 logLoss + ECE（不改预测器、不改自身） */
+	score(forecaster) {
+		let logLoss = 0;
+		const bins = Array.from({ length: 5 }, () => ({
+			n: 0,
+			pSum: 0,
+			ySum: 0
+		}));
+		for (const r of this.records) {
+			const raw = forecaster(r.agentId);
+			if (!Number.isFinite(raw)) throw new Error(`ForgettingProbeSet.score: 预测器对 ${r.agentId} 返回非有限值`);
+			const p = Math.min(.999999, Math.max(P_CLIP, raw));
+			logLoss += -(r.truth * Math.log(p) + (1 - r.truth) * Math.log(1 - p));
+			const bin = Math.min(4, Math.max(0, Math.floor(p * 5)));
+			bins[bin].n += 1;
+			bins[bin].pSum += p;
+			bins[bin].ySum += r.truth;
+		}
+		const n = this.records.length;
+		let ece = 0;
+		for (const b of bins) {
+			if (b.n === 0) continue;
+			ece += b.n / n * Math.abs(b.pSum / b.n - b.ySum / b.n);
+		}
+		return {
+			n,
+			logLoss: logLoss / n,
+			ece
+		};
+	}
+};
+/**
+* 退化判定（纯函数）：对数损失或 ECE 任一超容差即判退化。
+* 刻意不含「改善也拒绝」的对称分支——改善是学习的目的，只有
+* 「改坏旧事实」才触发防御。
+*/
+function probeVerdict(before, after, tol = DEFAULT_PROBE_TOLERANCE) {
+	const logLossDelta = after.logLoss - before.logLoss;
+	const eceDelta = after.ece - before.ece;
+	return {
+		before,
+		after,
+		logLossDelta,
+		eceDelta,
+		degraded: logLossDelta > tol.logLossTol || eceDelta > tol.eceTol
+	};
+}
+/**
+* 从结局流冻结探针集（标准入口）：对已结算的历史信号按真实结局采样。
+* 支持节点级真值 override（同任务里逐贡献者的成败）——缺省回退任务级。
+* rng 显式注入——冻结是 irreversible 决策，种子进实验记录才可复现。
+*/
+function freezeProbes(history, targetSize, rand, now) {
+	const flat = [];
+	for (const h of history) for (const c of h.contributors) flat.push({
+		agentId: c.agentId,
+		truth: c.success ?? h.success ? 1 : 0,
+		frozenAt: now
+	});
+	if (flat.length === 0) throw new Error("freezeProbes: 历史流为空");
+	if (flat.length <= targetSize) return new ForgettingProbeSet(flat);
+	const pool = [...flat];
+	const take = [];
+	const need = targetSize;
+	for (let i = 0; i < need; i += 1) {
+		const j = i + Math.floor(rand() * (pool.length - i));
+		[pool[i], pool[j]] = [pool[j], pool[i]];
+		take.push(pool[i]);
+	}
+	return new ForgettingProbeSet(take);
+}
+//#endregion
+//#region src/plasticity/loop.ts
+/**
+* loop.ts — 可塑性学习闭环（双系统可塑性 · 第一阶段 τ1）
+*
+* 定位：把「能量账本的结算结局」变成「参数级在线学习信号」的闭合回路。
+* 此前 98 内核与结局的关系是「被编排」——本模块让其中三个天生支持在线
+* 更新的内核**从同一个结局流里持续改变自身状态**：
+*
+*   结局流（settleTaskOutcome / 直接观测）
+*     → ① Beta 后验（evidence.ts）：每臂成功率的可衰减贝叶斯信念
+*     → ② 门控校准器（online-calibration.ts）：预报 p ↔ 结局 y 的
+*          流式校准（失准确证前恒等直通——零漂移承诺）
+*     → ③ 预算赌徒路由（bandit-knapsack.ts）：由学到的臂画像驱动的
+*          乐观可行路由（探索半径随证据收缩）
+*
+* 防遗忘屏障（证伪标准②）：
+*   批次提交前跑冻结探针（probes.ts）；对数损失/ECE 退化超容差 →
+*   拒批回滚。回滚机制 = **事件溯源重建**：全部学习状态（后验/校准器/
+*   消耗统计）都是从结局事件日志确定性重放的派生态——丢弃被拒批次后
+*   重放，状态逐位回到批前（浮点同序同操作 → 精确相等，可断言）。
+*   这与账本哲学同构：不改历史，只追加与回放；审计与回滚是同一机制。
+*
+* 链式审计：每个结局事件携带 sha256(prevHash + 内容) 链哈希——
+* 学习信号流不可抵赖，verifyLearningChain() 重算全链。学习从此
+* 和能量一样：可审计、可回放。
+*
+* 零漂移：本模块不修改任何既有文件的行为；attachPlasticity 是
+* opt-in 的运行时包装（挂载才生效，卸载即还原）。
+*/
+/** 基础设施类失败（不入能力科目） */
+const INFRA_MODES = /* @__PURE__ */ new Set([
+	"auth",
+	"network",
+	"timeout",
+	"integrity"
+]);
+/**
+* 从节点错误文本分型失败模式（纯函数；创世纪 G1）。
+* 判定次序：auth（凭证）→ timeout → network → integrity（执行器异常）
+* → quality（无错误或不匹配 = 真实质量失败）。
+*/
+function classifyFailure(error) {
+	if (!error) return "quality";
+	const e = error.toLowerCase();
+	if (/401|403|unauthorized|authorization|api.?key|身份验证|鉴权|invalid_api_key/.test(e)) return "auth";
+	if (/timeout|timed?\s*out|超时|deadline|etimedout|429|too\s*many\s*requests|rate.?limit|速率限制|频率/.test(e)) return "timeout";
+	if (/econnreset|econnrefused|enotfound|eai_again|fetch\s*failed|network|socket|connection|网络|\b40[45]\b|\b5\d{2}\b|no\s*route/.test(e)) return "network";
+	if (/cannot set properties|cannot read properties|typeerror|referenceerror|is not a function|undefined is not/.test(e)) return "integrity";
+	return "quality";
+}
+/** 单臂派生态：Beta 证据 + Welford 消耗统计 + 可用性科目（G1 分账） */
+var ArmState = class {
+	evidence;
+	tokensN = 0;
+	tokensMean = 0;
+	tokensM2 = 0;
+	costSum = 0;
+	costN = 0;
+	/** G1：基础设施事件计数（auth/network/timeout/integrity——能力科目之外的独立账本） */
+	availabilityIncidents = 0;
+	lastInfraAt = 0;
+	constructor(at) {
+		this.evidence = initEvidence(1, 2, at);
+	}
+	observeInfra(at) {
+		this.availabilityIncidents += 1;
+		this.lastInfraAt = at;
+	}
+	observeTokens(tokens) {
+		this.tokensN += 1;
+		const delta = tokens - this.tokensMean;
+		this.tokensMean += delta / this.tokensN;
+		this.tokensM2 += delta * (tokens - this.tokensMean);
+	}
+	observeCost(cost) {
+		this.costSum += cost;
+		this.costN += 1;
+	}
+};
+const GENESIS_HASH = "0".repeat(64);
+var PlasticityLoop = class {
+	cfg;
+	calibratorOptions;
+	probeTol;
+	autoGate;
+	persistPath;
+	autoRand;
+	events = [];
+	chainHead = GENESIS_HASH;
+	/** 链锚点：eventLimit 裁剪掉的最旧事件哈希（保留段的验证起点） */
+	chainAnchor = GENESIS_HASH;
+	arms = /* @__PURE__ */ new Map();
+	calibrator;
+	router = new BwKRouter();
+	batchMark = 0;
+	batchBaseline;
+	/** 自动门控当前窗口的冻结探针（手动 beginBatch 时与 baseline 同置） */
+	batchProbes;
+	rejections = 0;
+	/** 自动门控的窗口内事件计数（0 = 窗口关闭，待重启） */
+	autoWindowCount = 0;
+	constructor(config = {}) {
+		this.cfg = {
+			defaultTokensMean: Math.max(1, config.defaultTokensMean ?? 1e3),
+			eventLimit: Math.max(10, config.eventLimit ?? 1e4)
+		};
+		this.calibratorOptions = config.calibrator;
+		this.probeTol = config.probeTolerance ?? {
+			logLossTol: .02,
+			eceTol: .05
+		};
+		this.calibrator = gatedCalibrator(config.calibrator ?? {});
+		this.persistPath = config.persistPath;
+		if (config.autoGate) {
+			this.autoGate = {
+				window: Math.max(1, Math.floor(config.autoGate.window)),
+				probeSize: Math.max(1, Math.floor(config.autoGate.probeSize)),
+				minHistory: Math.max(1, Math.floor(config.autoGate.minHistory ?? config.autoGate.window)),
+				seed: config.autoGate.seed ?? 2654435769
+			};
+			this.autoRand = mulberry32$3(this.autoGate.seed);
+		} else {
+			this.autoGate = void 0;
+			this.autoRand = mulberry32$3(0);
+		}
+		if (this.persistPath) this.loadFromDisk();
+	}
+	/** 多贡献者的混合后验（按有效样本量加权——证据多的臂话语权大） */
+	forecast(agentIds, now) {
+		const views = agentIds.map((id) => this.readArm(id, now));
+		let wSum = 0;
+		let acc = 0;
+		for (const v of views) {
+			const w = 1 + v.effectiveSamples;
+			acc += w * v.posteriorMean;
+			wSum += w;
+		}
+		return wSum === 0 ? .5 : acc / wSum;
+	}
+	/** 校准后的单臂成功率估计（探针 forecaster 的标准口径） */
+	predict(agentId, now) {
+		const raw = this.readArm(agentId, now).posteriorMean;
+		return this.calibrator.calibrate(raw);
+	}
+	/**
+	* 单臂学习画像的精确读数（供调度消费——stats() 是四舍五入的观测口径）。
+	* 未注册的臂返回 undefined（调用方自行决定回退语义）。
+	*/
+	armProfile(agentId, now) {
+		const arm = this.arms.get(agentId);
+		if (!arm) return void 0;
+		const view = readEvidence(arm.evidence, now);
+		return {
+			posteriorMean: view.posteriorMean,
+			calibratedMean: this.calibrator.calibrate(view.posteriorMean),
+			effectiveSamples: view.effectiveSamples,
+			tokensMean: arm.tokensMean,
+			availabilityIncidents: arm.availabilityIncidents
+		};
+	}
+	/** 全体臂的混合信念（有效样本加权；无任何证据时 0.5）——相对优势的中性锚 */
+	mixtureMean(now) {
+		let wSum = 0;
+		let acc = 0;
+		for (const id of this.arms.keys()) {
+			const v = this.readArm(id, now);
+			const w = 1 + v.effectiveSamples;
+			acc += w * v.posteriorMean;
+			wSum += w;
+		}
+		return wSum === 0 ? .5 : acc / wSum;
+	}
+	/** 纯查询：外部预报的校准值（决策阈值消费） */
+	calibrated(p) {
+		return this.calibrator.calibrate(p);
+	}
+	/** 由学习画像驱动的路由裁决（探索半径 = 后验不确定性的函数） */
+	route(budgets, now) {
+		const arms = [...this.arms.keys()].map((id) => {
+			const arm = this.arms.get(id);
+			const view = readEvidence(arm.evidence, now);
+			return {
+				id,
+				qualityMean: this.calibrator.calibrate(view.posteriorMean),
+				tokensMean: arm.tokensMean > 0 ? arm.tokensMean : this.cfg.defaultTokensMean,
+				costMean: arm.costN > 0 ? arm.costSum / arm.costN : void 0,
+				samples: Math.max(0, Math.round(view.effectiveSamples))
+			};
+		});
+		return this.router.route(arms, budgets);
+	}
+	stats(now) {
+		return {
+			events: this.events.length,
+			arms: [...this.arms.keys()].map((id) => {
+				const arm = this.arms.get(id);
+				const view = readEvidence(arm.evidence, now);
+				return {
+					agentId: id,
+					posteriorMean: Number(view.posteriorMean.toFixed(4)),
+					wilsonLower: Number(view.wilsonLower.toFixed(4)),
+					effectiveSamples: Number(view.effectiveSamples.toFixed(2)),
+					calibratedMean: Number(this.calibrator.calibrate(view.posteriorMean).toFixed(4)),
+					tokensMean: Number(arm.tokensMean.toFixed(1)),
+					tokensVar: Number((arm.tokensM2 / Math.max(1, arm.tokensN - 1)).toFixed(1)),
+					costMean: arm.costN > 0 ? Number((arm.costSum / arm.costN).toFixed(4)) : 0
+				};
+			}),
+			calibrator: this.calibrator.status(),
+			rejectedBatches: this.rejections,
+			chainHead: this.chainHead,
+			chainIntact: this.verifyLearningChain()
+		};
+	}
+	/** 结局事件日志拷贝（审计导出） */
+	eventLog() {
+		return this.events.map((e) => ({
+			...e,
+			contributors: e.contributors.map((c) => ({ ...c }))
+		}));
+	}
+	/**
+	* 注册臂名册：为已知但尚未观测的智能体建立先验占位。
+	* 模型/策略名册通常先于使用已知——不注册则路由只能从已观测臂中
+	* 选择，新臂永不可发现（发现性依赖名册，不依赖偶然的首次使用）。
+	*/
+	register(agentIds, at) {
+		for (const id of agentIds) this.armOf(id, at);
+	}
+	/**
+	* 观测一次任务结局：追加事件（链哈希）并增量更新三内核状态。
+	* forecastP 必须由调用方在**结算前**给出（决策时刻的信念）——
+	* 校准器学的是「当时的预报 vs 之后的现实」，事后预报是作弊。
+	* 配置 autoGate 时自动按窗口执行遗忘门控（退化窗口原地下线）。
+	*/
+	observeTask(signal) {
+		if (!Number.isFinite(signal.forecastP) || signal.forecastP <= 0 || signal.forecastP >= 1) throw new Error("PlasticityLoop.observeTask: forecastP 须为 (0,1) 开区间内的决策时刻预报");
+		if (signal.contributors.length === 0) throw new Error("PlasticityLoop.observeTask: 贡献者不能为空");
+		if (this.autoGate && this.autoWindowCount === 0) this.openAutoWindow(signal.at);
+		const entry = {
+			...signal,
+			hash: ""
+		};
+		entry.hash = hashEvent(this.chainHead, entry);
+		this.chainHead = entry.hash;
+		this.events.push(entry);
+		if (this.events.length > this.cfg.eventLimit) {
+			const overflow = this.events.length - this.cfg.eventLimit;
+			this.chainAnchor = this.events[overflow - 1].hash;
+			this.events.splice(0, overflow);
+		}
+		this.applyEvent(entry);
+		if (this.autoGate) {
+			this.autoWindowCount += 1;
+			if (this.autoWindowCount >= this.autoGate.window) this.closeAutoWindow(entry.at);
+		}
+		this.persist();
+		return this.events.length;
+	}
+	/** 批次开始：打标记 + 探针基线（当前预测器对冻结事实的得分）。autoGate 启用时勿与手动批次混用 */
+	beginBatch(probes, now) {
+		this.batchMark = this.events.length;
+		this.batchBaseline = probes.score((id) => this.predict(id, now));
+		this.batchProbes = probes;
+	}
+	/**
+	* 批次结束：探针门控提交。退化 → 丢弃批次事件并从日志确定性重放，
+	* 状态逐位回到批前（同序浮点重放的精确相等性是回滚的数学根基）。
+	*/
+	endBatch(probes, now) {
+		if (this.batchBaseline === void 0) throw new Error("PlasticityLoop.endBatch: 须先 beginBatch");
+		const after = probes.score((id) => this.predict(id, now));
+		const verdict = probeVerdict(this.batchBaseline, after, this.probeTol);
+		this.batchBaseline = void 0;
+		this.batchProbes = void 0;
+		if (!verdict.degraded) return {
+			committed: true,
+			verdict,
+			rejectedEvents: 0
+		};
+		const rejectedEvents = this.events.length - this.batchMark;
+		this.events.length = this.batchMark;
+		this.rebuildFromLog();
+		this.rejections += 1;
+		this.persist();
+		return {
+			committed: false,
+			verdict,
+			rejectedEvents
+		};
+	}
+	/** 开窗：从**本窗口之前**的历史冻结探针 + 记录批前基线（考卷在开考前印好） */
+	openAutoWindow(at) {
+		const gate = this.autoGate;
+		this.batchMark = this.events.length;
+		if (this.events.length < gate.minHistory) return;
+		const history = this.events.map((e) => ({
+			contributors: e.contributors.map((c) => ({
+				agentId: c.agentId,
+				success: c.success ?? e.success
+			})),
+			success: e.success
+		}));
+		const probes = freezeProbes(history, Math.min(gate.probeSize, history.length), this.autoRand, at);
+		this.batchBaseline = probes.score((id) => this.predict(id, at));
+		this.batchProbes = probes;
+	}
+	/** 关窗：批后评分，退化即回滚本窗口（与手动 endBatch 同一机制） */
+	closeAutoWindow(at) {
+		this.autoWindowCount = 0;
+		const probes = this.batchProbes;
+		const baseline = this.batchBaseline;
+		this.batchProbes = void 0;
+		this.batchBaseline = void 0;
+		if (!probes || !baseline) return;
+		if (!probeVerdict(baseline, probes.score((id) => this.predict(id, at)), this.probeTol).degraded) return;
+		this.events.length = this.batchMark;
+		this.rebuildFromLog();
+		this.rejections += 1;
+	}
+	persist() {
+		if (!this.persistPath) return;
+		try {
+			const dir = dirname(this.persistPath);
+			mkdirSync(dir, { recursive: true });
+			const tmp = `${this.persistPath}.tmp`;
+			writeFileSync(tmp, JSON.stringify(this.snapshotState()), "utf8");
+			renameSync(tmp, this.persistPath);
+		} catch (err) {
+			console.warn(`[plasticity] 状态落盘失败（${this.persistPath}）：${err instanceof Error ? err.message : String(err)}`);
+		}
+	}
+	loadFromDisk() {
+		const p = this.persistPath;
+		if (!existsSync(p)) return;
+		try {
+			const snap = JSON.parse(readFileSync(p, "utf8"));
+			if (!snap || !Array.isArray(snap.events)) throw new Error("快照结构不符");
+			this.restoreState(snap);
+		} catch (err) {
+			console.warn(`[plasticity] 状态加载失败，从零开始（${p}）：${err instanceof Error ? err.message : String(err)}`);
+		}
+	}
+	/** 学习链完整性：重算全链哈希（从裁剪锚点起验） */
+	verifyLearningChain() {
+		let prev = this.chainAnchor;
+		for (const e of this.events) {
+			if (hashEvent(prev, e) !== e.hash) return false;
+			prev = e.hash;
+		}
+		return this.chainHead === prev;
+	}
+	/**
+	* 审计窗口是否已发生裁剪（G5 宪法取证口径）：事件数打满 eventLimit
+	* 即裁剪曾发生；未打满时**任何**证据短缺都不可能是裁剪——只能是
+	* 虚账。裁剪豁免必须由本客观状态背书，不许自我声明。
+	*/
+	prunedWindow() {
+		return this.events.length >= this.cfg.eventLimit;
+	}
+	/** 可持久化快照（重启续学 / 审计篡改注入，与 ledger.snapshotState 同构） */
+	snapshotState() {
+		return {
+			events: this.eventLog(),
+			chainHead: this.chainHead,
+			chainAnchor: this.chainAnchor
+		};
+	}
+	/** 导入快照：整体替换事件日志并从日志确定性重放派生态 */
+	restoreState(snap) {
+		this.events = snap.events.map((e) => ({
+			...e,
+			contributors: e.contributors.map((c) => ({ ...c }))
+		}));
+		this.chainAnchor = snap.chainAnchor ?? GENESIS_HASH;
+		this.rebuildFromLog();
+	}
+	/**
+	* 与能量账本对账：账本 'task-dividend' 铸币（任务成功的价值注入）与
+	* 本回路观测到的成功事件数应一致——学习信号的完备性检查。
+	*/
+	reconcile(ledger) {
+		let ledgerSuccessMints = 0;
+		for (const t of ledger.audit(this.cfg.eventLimit)) if (t.reason === "task-dividend") ledgerSuccessMints += 1;
+		const loopSuccessEvents = this.events.filter((e) => e.success).length;
+		return {
+			ledgerSuccessMints,
+			loopSuccessEvents,
+			match: ledgerSuccessMints === loopSuccessEvents
+		};
+	}
+	readArm(id, now) {
+		return readEvidence(this.armOf(id, now).evidence, now);
+	}
+	armOf(id, now) {
+		let arm = this.arms.get(id);
+		if (!arm) {
+			arm = new ArmState(now);
+			this.arms.set(id, arm);
+		}
+		return arm;
+	}
+	/** 单事件的三内核增量更新（重放与在线走同一条路——等价性由此保证） */
+	applyEvent(e) {
+		const y = e.success ? 1 : 0;
+		const censored = !e.success && e.contributors.length > 0 && e.contributors.every((c) => (c.success ?? e.success) === false && c.failureMode !== void 0 && INFRA_MODES.has(c.failureMode));
+		for (const c of e.contributors) {
+			const arm = this.armOf(c.agentId, e.at);
+			const nodeOk = c.success ?? e.success;
+			if (!nodeOk && c.failureMode !== void 0 && INFRA_MODES.has(c.failureMode)) arm.observeInfra(e.at);
+			else observeEvidence(arm.evidence, nodeOk, e.at);
+			if (typeof c.tokens === "number" && Number.isFinite(c.tokens) && c.tokens >= 0) arm.observeTokens(c.tokens);
+			if (typeof c.cost === "number" && Number.isFinite(c.cost) && c.cost >= 0) arm.observeCost(c.cost);
+		}
+		if (censored) return;
+		this.calibrator.calibrateNext(e.forecastP);
+		this.calibrator.observe(y);
+	}
+	/** 从事件日志确定性重建全部派生态（回滚路径；批前状态的精确还原） */
+	rebuildFromLog() {
+		this.arms = /* @__PURE__ */ new Map();
+		this.calibrator = gatedCalibrator(this.calibratorOptions ?? {});
+		this.chainHead = GENESIS_HASH;
+		for (const e of this.events) {
+			this.chainHead = e.hash;
+			this.applyEvent(e);
+		}
+	}
+};
+function hashEvent(prevHash, e) {
+	const agents = e.contributors.map((c) => `${c.agentId}:${c.tokens ?? ""}:${c.cost ?? ""}:${c.success === void 0 ? "" : c.success ? 1 : 0}:${c.failureMode ?? ""}`).join(",");
+	return createHash("sha256").update(`${prevHash}|${e.taskId}|${agents}|${e.success ? 1 : 0}|${e.forecastP}|${e.at}|${e.taskContext ?? ""}`).digest("hex");
+}
+/** 与内核验证脚本共用口径的确定性 PRNG（autoGate 探针采样用） */
+function mulberry32$3(seed) {
+	let a = seed >>> 0;
+	return () => {
+		a |= 0;
+		a = a + 1831565813 | 0;
+		let t = Math.imul(a ^ a >>> 15, 1 | a);
+		t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+		return ((t ^ t >>> 14) >>> 0) / 4294967296;
+	};
 }
 //#endregion
 //#region src/core/stable-matching.ts
@@ -96666,6 +103431,12 @@ var SymbiosisBridge = class {
 	pricingMount;
 	/** 四轮升级：条件结算合约挂载（未挂载零介入——影子口径） */
 	conditionalSettlementMounted = false;
+	/** E 路线：τ1 可塑性学习闭环（未挂载零介入——影子口径） */
+	plasticity;
+	/** 可塑性事件序号（taskId 唯一性） */
+	plasticitySeq = 0;
+	/** τ2 固化器（未挂载零介入；onEvent 驱动固化节奏） */
+	consolidation;
 	cfg;
 	constructor(config = {}, governor) {
 		this.cfg = {
@@ -96700,6 +103471,10 @@ var SymbiosisBridge = class {
 			...config.runtime
 		}, governor);
 	}
+	/** 处置：撤销共生经济在途行动单元并关闭后续结算（先于组合层其余清理）。 */
+	dispose() {
+		this.runtime.dispose();
+	}
 	/** 注册宿主模型（为其开立模型智能体账户并注入开业能量） */
 	registerModel(modelId) {
 		if (!modelId || this.modelAgents.has(modelId)) return;
@@ -96709,6 +103484,31 @@ var SymbiosisBridge = class {
 		});
 		this.runtime.register(agent);
 		this.modelAgents.set(modelId, agent);
+		this.plasticity?.register([modelAgentId(modelId)], Date.now());
+	}
+	/**
+	* E 路线：τ1 可塑性学习闭环挂载（未挂载零介入——影子口径同其他 attach*）。
+	*
+	* 挂载后 settleTask 把「结算前预报 → 任务结局（含逐节点真值）」喂给
+	* 学习回路：Beta 后验 / 门控校准 / 预算赌徒路由从真实结局流在线更新，
+	* 遗忘门控与持久化由 loop 自理（autoGate / persistPath 配置）。
+	* 铸币、分红、信誉等既有结算数值**逐位不变**（学习只读结局，不改经济）。
+	*/
+	attachPlasticity(loop) {
+		this.plasticity = loop;
+		for (const modelId of this.modelAgents.keys()) loop.register([modelAgentId(modelId)], Date.now());
+	}
+	/**
+	* τ2：挂载固化器（未挂载零介入）。挂载后每次结算事件驱动
+	* consolidator.onEvent()（内部按 interval 节奏自动固化）。
+	* 经验流绑定（bindSource → loop.eventLog）由调用方完成。
+	*/
+	attachConsolidation(consolidator) {
+		this.consolidation = consolidator;
+	}
+	/** 可塑性学习回路（未挂载 undefined；观测/审计用） */
+	get plasticityLoop() {
+		return this.plasticity;
 	}
 	/**
 	* A 路线：绑定宿主真实进化周期（futarchy 表决的行动本体）。
@@ -96790,6 +103590,7 @@ var SymbiosisBridge = class {
 	* @returns source='market' 的漂移洞察（空数组 = 市场与统计一致）
 	*/
 	async heartbeat(kpi) {
+		if (this.runtime.isDisposed()) return [];
 		this.heartbeatCount += 1;
 		const signals = {
 			[SIGNAL_GLOBAL_SUCCESS]: kpi.successRate,
@@ -96940,6 +103741,10 @@ var SymbiosisBridge = class {
 	/** 开立交付合约（未挂载 / 资产不在市 → undefined；错误明细走 error 字段） */
 	openDelivery(buyerId, assetId, opts = {}) {
 		if (!this.conditionalSettlementMounted) return void 0;
+		if (this.runtime.isDisposed()) return {
+			ok: false,
+			error: "runtime-disposed"
+		};
 		const result = this.runtime.market.openDeliveryContract(buyerId, assetId, opts);
 		return result.ok ? {
 			ok: true,
@@ -96955,6 +103760,7 @@ var SymbiosisBridge = class {
 	*/
 	settleDeliveries(results) {
 		if (!this.conditionalSettlementMounted) return void 0;
+		if (this.runtime.isDisposed()) return void 0;
 		const summary = {
 			settled: 0,
 			full: 0,
@@ -96996,7 +103802,15 @@ var SymbiosisBridge = class {
 	* （dividendWeight 钩子评估）——进化经济的自持收入来源。
 	* 未注册模型的节点不计入；失败任务不铸币但记录贡献证据（信誉惩罚）。
 	*/
-	settleTask(result) {
+	settleTask(result, opts) {
+		if (this.runtime.isDisposed()) return {
+			totalDistributed: 0,
+			shares: []
+		};
+		const plasticForecast = this.plasticity ? (() => {
+			const arms = [...new Set(result.nodeResults.filter((n) => this.modelAgents.has(n.modelId)).map((n) => modelAgentId(n.modelId)))];
+			return arms.length > 0 ? this.plasticity.forecast(arms, Date.now()) : void 0;
+		})() : void 0;
 		const weights = /* @__PURE__ */ new Map();
 		for (const node of result.nodeResults) {
 			if (!this.modelAgents.has(node.modelId)) continue;
@@ -97017,6 +103831,40 @@ var SymbiosisBridge = class {
 		})));
 		this.pricingMount?.settlement(report.totalDistributed > 0);
 		if (this.optimizerAgentInstance) for (const purchase of this.optimizerAgentInstance.purchases()) this.runtime.reportAssetUsage(purchase.assetId, result.success);
+		if (this.plasticity && plasticForecast !== void 0) {
+			const byArm = /* @__PURE__ */ new Map();
+			const armTokens = /* @__PURE__ */ new Map();
+			const armMode = /* @__PURE__ */ new Map();
+			for (const node of result.nodeResults) {
+				if (!this.modelAgents.has(node.modelId)) continue;
+				const armId = modelAgentId(node.modelId);
+				const nodeOk = (byArm.get(armId) ?? false) || node.success;
+				byArm.set(armId, nodeOk);
+				if (node.tokensUsed !== void 0) armTokens.set(armId, (armTokens.get(armId) ?? 0) + Math.max(0, node.tokensUsed));
+				if (!node.success) {
+					const mode = classifyFailure(node.error);
+					if (armMode.get(armId) === void 0 || INFRA_MODES.has(mode)) armMode.set(armId, mode);
+				}
+			}
+			if (byArm.size > 0) {
+				this.plasticitySeq += 1;
+				this.plasticity.observeTask({
+					taskId: `settle-${Date.now()}-${this.plasticitySeq}`,
+					success: result.success,
+					contributors: [...byArm].map(([agentId, nodeSuccess]) => ({
+						agentId,
+						success: nodeSuccess,
+						tokens: armTokens.get(agentId),
+						failureMode: nodeSuccess ? void 0 : armMode.get(agentId)
+					})),
+					forecastP: plasticForecast,
+					at: Date.now(),
+					taskContext: opts?.taskContext,
+					source: "direct"
+				});
+				this.consolidation?.onEvent();
+			}
+		}
 		return report;
 	}
 	/**
@@ -97114,6 +103962,602 @@ var SymbiosisBridge = class {
 		}));
 	}
 };
+//#endregion
+//#region src/plasticity/consolidation.ts
+/**
+* consolidation.ts — τ2 结构固化器（双系统可塑性 · 第二阶段）
+*
+* 定位：把 τ1 在线学习**反复证实**的偏好结构蒸馏为显式规则——
+* 海马体（τ1：快、连续、会遗忘）→ 新皮层（τ2：慢、离散、持久）的
+* 睡眠固化的工程形态。三段式（对齐 DGM 的「变体-验证-档案」）：
+*
+* 1. 稳定结构检测（train 窗，无时间衰减——结构检测要看长程稳定性，
+*    遗忘是 τ1 的职责）：逐臂按节点级真值聚合成功计数，最优臂须在
+*    train 的全部子窗口中压过次优臂（符号稳定）且均值差距 ≥ margin；
+* 2. 保持集经验证（test 窗 = 最近 1/3 事件，DGM 的「经验证的改进」）：
+*    候选臂在未见数据上仍须压过次优臂——train 上过拟合的假结构在此
+*    被拒（档案记 reject）；
+* 3. 版本化规则档案：promote / reject / retire 三类条目，sha256 链式
+*    哈希（与账本/学习链同构），原子落盘。规则**从不原地改写**——
+*    换偏好 = 旧规则 retire + 新规则 promote，历史可回放可审计。
+*
+* 持久性语义（与 τ1 的本质区别）：τ1 乘数随 30 天半衰期衰减归零；
+* τ2 规则在退役前**一直生效**——结构比证据活得久。每个固化和周期
+* 都重新过保持集：世界反转 → 规则被 retire（行为恢复 τ1 口径），
+* 这就是「退役」而非「删除」：档案保留全部痕迹。
+*
+* 零漂移：不修改既有文件行为；消费方（调度评分链）以可选挂载接入，
+* 未挂载恒为中性乘数 1。
+*/
+var Consolidator = class {
+	cfg;
+	persistPath;
+	rules = [];
+	archive = [];
+	chainHead = "0".repeat(64);
+	consolidations = 0;
+	eventsSinceRun = 0;
+	lastOutcome;
+	constructor(config = {}) {
+		this.cfg = {
+			minEvents: Math.max(60, config.minEvents ?? 120),
+			window: Math.max(0, config.window ?? 600),
+			interval: Math.max(1, config.interval ?? 200),
+			subWindows: Math.max(2, config.subWindows ?? 3),
+			minArmSamples: Math.max(5, config.minArmSamples ?? 20),
+			margin: Math.min(.9, Math.max(.02, config.margin ?? .1)),
+			holdoutTolerance: Math.min(.5, Math.max(0, config.holdoutTolerance ?? .05)),
+			maxBonus: Math.min(1, Math.max(.05, config.maxBonus ?? .25)),
+			reserveRatio: Math.min(.9, Math.max(0, config.reserveRatio ?? .1)),
+			capitalKappa: Math.min(1, Math.max(1e-4, config.capitalKappa ?? .01))
+		};
+		this.persistPath = config.persistPath;
+		if (this.persistPath) this.loadFromDisk();
+	}
+	/**
+	* 结算事件回调（桥接层每次 observeTask 后调用）：计数达 interval
+	* 自动固化。返回是否触发了固化。
+	*/
+	onEvent() {
+		this.eventsSinceRun += 1;
+		if (this.eventsSinceRun < this.cfg.interval) return false;
+		this.eventsSinceRun = 0;
+		this.consolidate();
+		return true;
+	}
+	/**
+	* 执行一轮固化（幂等安全，可显式调用）：
+	* 按 taskContext 分桶，每桶独立走「检测稳定结构 → 保持集验证 →
+	* promote / reject / retire」；无上下文标签的事件落全局桶。
+	*/
+	consolidate(now = Date.now()) {
+		this.consolidations += 1;
+		const events = this.sourceEvents();
+		if (events.length < this.cfg.minEvents) return;
+		const buckets = /* @__PURE__ */ new Map();
+		for (const e of events) {
+			const key = e.taskContext ?? "";
+			const bucket = buckets.get(key);
+			if (bucket) bucket.push(e);
+			else buckets.set(key, [e]);
+		}
+		for (const [key, bucket] of buckets) {
+			if (bucket.length < this.cfg.minEvents) continue;
+			this.consolidateBucket(key === "" ? void 0 : key, bucket, now);
+		}
+		this.evidenceBase = events.reduce((sum, e) => sum + e.contributors.length, 0);
+		this.enforceCapitalAdequacy(now);
+	}
+	/** 当前证据基础（最近一次固化的口径；审计/统计用） */
+	evidenceBase = 0;
+	/** 单桶固化（原 consolidate 主体；context = undefined 即全局桶） */
+	consolidateBucket(context, events, now) {
+		const horizon = this.cfg.window > 0 && events.length > this.cfg.window ? events.slice(-this.cfg.window) : events;
+		const split = Math.floor(horizon.length * 2 / 3);
+		const train = horizon.slice(0, split);
+		const test = horizon.slice(split);
+		const trainCounts = armCounts(train);
+		const testCounts = armCounts(test);
+		const ranking = rankArms(trainCounts, this.cfg.minArmSamples);
+		const active = this.rules.find((r) => (r.taskContext ?? void 0) === context);
+		if (active) {
+			const holdout = holdoutEdge(testCounts, active.armId, this.cfg.minArmSamples);
+			if (holdout === void 0 || holdout <= 0) this.retire(active, now, holdout === void 0 ? "保持集样本不足，结构失去支撑" : "保持集优势消失（世界反转或漂移）");
+		}
+		if (ranking.length < 2) return;
+		const [best, second] = ranking;
+		if (active && active.armId === best.id) return;
+		if (!stableAcrossSubWindows(train, best.id, second.id, this.cfg.subWindows, this.cfg.minArmSamples)) return;
+		const trainMargin = best.rate - second.rate;
+		if (trainMargin < this.cfg.margin) return;
+		const holdoutMargin = holdoutEdge(testCounts, best.id, this.cfg.minArmSamples);
+		const candidateId = `prefer-${context ? `${context}@` : ""}${best.id}`;
+		if (holdoutMargin === void 0 || holdoutMargin <= 0) {
+			this.append({
+				kind: "reject",
+				ruleId: candidateId,
+				armId: best.id,
+				taskContext: context,
+				at: now,
+				reason: holdoutMargin === void 0 ? "保持集样本不足" : "保持集优势消失（未见数据上不复现）"
+			});
+			return;
+		}
+		const noiseTol = Math.max(this.cfg.holdoutTolerance, 2 * marginSamplingSigma(testCounts, best.id, second.id));
+		if (holdoutMargin < trainMargin - noiseTol) {
+			this.append({
+				kind: "reject",
+				ruleId: candidateId,
+				armId: best.id,
+				taskContext: context,
+				at: now,
+				reason: `保持集优势 ${holdoutMargin.toFixed(3)} 未复现 train ${trainMargin.toFixed(3)}（噪声地板 ±${noiseTol.toFixed(3)}）`
+			});
+			return;
+		}
+		if (holdoutMargin < this.cfg.reserveRatio) {
+			this.append({
+				kind: "reject",
+				ruleId: candidateId,
+				armId: best.id,
+				taskContext: context,
+				at: now,
+				reason: `准备金不足：保持集优势 ${holdoutMargin.toFixed(3)} < 准备金率 ${this.cfg.reserveRatio}`
+			});
+			return;
+		}
+		if (active && active.armId !== best.id) this.retire(active, now, `被 ${best.id} 的稳定优势取代`);
+		const rule = {
+			id: `${candidateId}-v${this.nextVersion(context, best.id)}`,
+			armId: best.id,
+			taskContext: context,
+			margin: Number(trainMargin.toFixed(4)),
+			holdoutMargin: Number(holdoutMargin.toFixed(4)),
+			bornAt: now,
+			evidence: {
+				trainEvents: train.length,
+				testEvents: test.length,
+				trainCounts: Object.fromEntries([...trainCounts].map(([id, c]) => [id, [c.successes, c.failures]])),
+				testCounts: Object.fromEntries([...testCounts].map(([id, c]) => [id, [c.successes, c.failures]]))
+			}
+		};
+		this.rules = this.rules.filter((r) => r.id !== active?.id).concat(rule);
+		this.append({
+			kind: "promote",
+			ruleId: rule.id,
+			armId: rule.armId,
+			taskContext: context,
+			at: now
+		});
+	}
+	/** 当前生效规则（每个上下文桶至多一条——桶内偏好是全序） */
+	activeRules() {
+		return this.rules.map((r) => ({
+			...r,
+			evidence: cloneEvidence(r.evidence)
+		}));
+	}
+	/** 规则的结构影响力（流通额度） */
+	influenceOf(rule) {
+		return Math.min(this.cfg.maxBonus, Math.max(0, rule.holdoutMargin));
+	}
+	/**
+	* 资本充足率强制执行：Σ(活跃规则影响力) ≤ κ × 证据基础。
+	* 越界时按 holdoutMargin 升序强制退役最弱规则直至回到界内——
+	* 结构不许超发（小证据基础上限发结构 = 无准备金银行）。
+	*/
+	enforceCapitalAdequacy(now) {
+		if (this.evidenceBase === 0) return;
+		const capacity = this.cfg.capitalKappa * this.evidenceBase;
+		let total = this.rules.reduce((s, r) => s + this.influenceOf(r), 0);
+		while (total > capacity && this.rules.length > 0) {
+			const weakest = [...this.rules].sort((a, b) => a.holdoutMargin - b.holdoutMargin)[0];
+			this.retire(weakest, now, `资本充足率强制收缩（Σ影响力 ${total.toFixed(3)} > κ×证据 ${capacity.toFixed(3)}）`);
+			total -= this.influenceOf(weakest);
+		}
+	}
+	/** 央行仪表盘（可观测口径） */
+	bankView() {
+		const total = this.rules.reduce((s, r) => s + this.influenceOf(r), 0);
+		const capacity = this.cfg.capitalKappa * this.evidenceBase;
+		return {
+			rules: this.rules.length,
+			totalInfluence: Number(total.toFixed(4)),
+			evidenceBase: this.evidenceBase,
+			capacity: Number(capacity.toFixed(4)),
+			utilization: capacity > 0 ? Number((total / capacity).toFixed(4)) : 0,
+			reserveRatio: this.cfg.reserveRatio,
+			forcedContractions: this.archive.filter((e) => e.kind === "retire" && (e.reason ?? "").includes("资本充足率")).length
+		};
+	}
+	/**
+	* 创世纪宪法审计（G2/G5 的最小交集）：两条定律的当期合规检查——
+	* ① 准备金律：全部活跃规则 holdoutMargin ≥ reserveRatio；
+	* ② 资本充足律：Σ影响力 ≤ κ × 证据基础。
+	* 违规即 false（正常流程不应出现——这是宪法不是建议）。
+	*/
+	constitutionAudit() {
+		const violations = [];
+		for (const r of this.rules) if (r.holdoutMargin < this.cfg.reserveRatio) violations.push(`规则 ${r.id} 准备金 ${r.holdoutMargin.toFixed(3)} < ${this.cfg.reserveRatio}`);
+		const bank = this.bankView();
+		if (bank.evidenceBase > 0 && bank.totalInfluence > bank.capacity) violations.push(`资本充足率越界 Σ${bank.totalInfluence} > κ×E ${bank.capacity}`);
+		return {
+			holds: violations.length === 0,
+			reserveHolds: !violations.some((v) => v.includes("准备金")),
+			capitalHolds: !violations.some((v) => v.includes("资本充足率")),
+			violations
+		};
+	}
+	/**
+	* 持久乘数（调度消费口径）。查找优先级：精确上下文规则 > 全局规则 > 1
+	* （更具体的结构支配更泛的结构）；规则臂 → 1 + min(maxBonus,
+	* holdoutMargin)，其余臂 → 1。有界、无衰减、退役即回 1。
+	*/
+	multiplierOf(modelId, taskType) {
+		const arm = armOfModel(modelId);
+		const contextual = taskType !== void 0 ? this.rules.find((r) => r.taskContext === taskType) : void 0;
+		const global = this.rules.find((r) => r.taskContext === void 0);
+		const rule = contextual ?? global;
+		if (!rule || rule.armId !== arm) return 1;
+		return 1 + Math.min(this.cfg.maxBonus, Math.max(0, rule.holdoutMargin));
+	}
+	stats() {
+		return {
+			consolidations: this.consolidations,
+			activeRules: this.activeRules(),
+			archiveEntries: this.archive.length,
+			chainIntact: this.verifyArchiveChain(),
+			lastOutcome: this.lastOutcome ? { ...this.lastOutcome } : void 0
+		};
+	}
+	/** 档案链完整性（重算全链哈希） */
+	verifyArchiveChain() {
+		let prev = "0".repeat(64);
+		for (const e of this.archive) {
+			if (hashEntry(prev, e) !== e.hash) return false;
+			prev = e.hash;
+		}
+		return this.chainHead === prev;
+	}
+	/** 档案拷贝导出（审计用） */
+	archiveLog() {
+		return this.archive.map((e) => ({ ...e }));
+	}
+	/** 可持久化快照（重启续档 / 审计篡改注入） */
+	snapshotState() {
+		return {
+			rules: this.activeRules(),
+			archive: this.archiveLog(),
+			chainHead: this.chainHead,
+			consolidations: this.consolidations
+		};
+	}
+	/** 导入快照（整体替换；不触发落盘——调用方后续变更自然持久化） */
+	restoreState(snap) {
+		this.rules = snap.rules.map((r) => ({
+			...r,
+			evidence: cloneEvidence(r.evidence)
+		}));
+		this.archive = snap.archive.map((e) => ({ ...e }));
+		this.chainHead = snap.chainHead ?? (this.archive.length > 0 ? this.archive[this.archive.length - 1].hash : "0".repeat(64));
+		this.consolidations = snap.consolidations ?? this.consolidations;
+	}
+	/** 经验流来源（注入解耦：验证可用假源，桥接用 loop.eventLog） */
+	source = () => [];
+	/** 注入经验流（构造后、使用前设置） */
+	bindSource(source) {
+		this.source = source;
+	}
+	sourceEvents() {
+		return this.source();
+	}
+	retire(rule, now, reason) {
+		this.rules = this.rules.filter((r) => r.id !== rule.id);
+		this.append({
+			kind: "retire",
+			ruleId: rule.id,
+			armId: rule.armId,
+			at: now,
+			reason
+		});
+	}
+	nextVersion(context, armId) {
+		return this.archive.filter((e) => e.kind === "promote" && e.armId === armId && (e.taskContext ?? void 0) === context).length + 1;
+	}
+	append(entry) {
+		const full = {
+			...entry,
+			seq: this.archive.length + 1,
+			hash: ""
+		};
+		full.hash = hashEntry(this.chainHead, full);
+		this.chainHead = full.hash;
+		this.archive.push(full);
+		this.lastOutcome = {
+			kind: full.kind,
+			ruleId: full.ruleId
+		};
+		this.persist();
+	}
+	persist() {
+		if (!this.persistPath) return;
+		try {
+			mkdirSync(dirname(this.persistPath), { recursive: true });
+			const tmp = `${this.persistPath}.tmp`;
+			writeFileSync(tmp, JSON.stringify({
+				rules: this.rules,
+				archive: this.archive,
+				chainHead: this.chainHead,
+				consolidations: this.consolidations
+			}), "utf8");
+			renameSync(tmp, this.persistPath);
+		} catch (err) {
+			console.warn(`[plasticity-τ2] 档案落盘失败（${this.persistPath}）：${err instanceof Error ? err.message : String(err)}`);
+		}
+	}
+	loadFromDisk() {
+		const p = this.persistPath;
+		if (!existsSync(p)) return;
+		try {
+			const snap = JSON.parse(readFileSync(p, "utf8"));
+			if (!snap || !Array.isArray(snap.rules) || !Array.isArray(snap.archive)) throw new Error("快照结构不符");
+			this.rules = snap.rules;
+			this.archive = snap.archive;
+			this.chainHead = snap.chainHead ?? "0".repeat(64);
+			this.consolidations = snap.consolidations ?? 0;
+		} catch (err) {
+			console.warn(`[plasticity-τ2] 档案加载失败，从零开始（${p}）：${err instanceof Error ? err.message : String(err)}`);
+		}
+	}
+};
+/** 逐臂聚合节点级真值（无时间衰减——结构检测看长程） */
+function armCounts(events) {
+	const counts = /* @__PURE__ */ new Map();
+	for (const e of events) for (const c of e.contributors) {
+		const cur = counts.get(c.agentId) ?? {
+			successes: 0,
+			failures: 0
+		};
+		if (c.success ?? e.success) cur.successes += 1;
+		else cur.failures += 1;
+		counts.set(c.agentId, cur);
+	}
+	return counts;
+}
+/** 按成功率降序排列（样本不足者剔除） */
+function rankArms(counts, minSamples) {
+	const out = [];
+	for (const [id, c] of counts) {
+		const n = c.successes + c.failures;
+		if (n < minSamples) continue;
+		out.push({
+			id,
+			rate: c.successes / n,
+			n
+		});
+	}
+	return out.sort((a, b) => b.rate - a.rate);
+}
+/** 保持集上 arm 相对全场次优臂的优势（样本不足 → undefined） */
+function holdoutEdge(counts, armId, minSamples) {
+	const ranking = rankArms(counts, minSamples);
+	const mine = ranking.find((r) => r.id === armId);
+	if (!mine) return void 0;
+	const rest = ranking.filter((r) => r.id !== armId);
+	if (rest.length === 0) return void 0;
+	return mine.rate - rest[0].rate;
+}
+/** 两臂成功率之差的采样标准差（独立二项近似；样本缺失时 +∞ 保守） */
+function marginSamplingSigma(counts, a, b) {
+	const ca = counts.get(a);
+	const cb = counts.get(b);
+	if (!ca || !cb) return Number.POSITIVE_INFINITY;
+	const na = ca.successes + ca.failures;
+	const nb = cb.successes + cb.failures;
+	if (na < 1 || nb < 1) return Number.POSITIVE_INFINITY;
+	const va = ca.successes / na * (ca.failures / na) / na;
+	const vb = cb.successes / nb * (cb.failures / nb) / nb;
+	return Math.sqrt(va + vb);
+}
+/** train 的全部子窗口中 a 均压过 b（符号稳定性，防单窗假象） */
+function stableAcrossSubWindows(events, a, b, subWindows, minSamples) {
+	const size = Math.floor(events.length / subWindows);
+	if (size < 1) return false;
+	for (let w = 0; w < subWindows; w += 1) {
+		const counts = armCounts(events.slice(w * size, w === subWindows - 1 ? events.length : (w + 1) * size));
+		const ra = counts.get(a);
+		const rb = counts.get(b);
+		if (!ra || !rb) return false;
+		const na = ra.successes + ra.failures;
+		const nb = rb.successes + rb.failures;
+		if (na < Math.max(2, Math.floor(minSamples / 3)) || nb < Math.max(2, Math.floor(minSamples / 3))) return false;
+		if (ra.successes / na <= rb.successes / nb) return false;
+	}
+	return true;
+}
+/** modelId → 臂 id（与 symbiosis/bridge 的 modelAgentId 约定一致） */
+function armOfModel(modelId) {
+	return `model:${modelId}`;
+}
+function cloneEvidence(ev) {
+	return {
+		trainEvents: ev.trainEvents,
+		testEvents: ev.testEvents,
+		trainCounts: Object.fromEntries(Object.entries(ev.trainCounts).map(([k, v]) => [k, [...v]])),
+		testCounts: Object.fromEntries(Object.entries(ev.testCounts).map(([k, v]) => [k, [...v]]))
+	};
+}
+function hashEntry(prevHash, e) {
+	return createHash("sha256").update(`${prevHash}|${e.seq}|${e.kind}|${e.ruleId}|${e.armId}|${e.taskContext ?? ""}|${e.at}|${e.reason ?? ""}`).digest("hex");
+}
+//#endregion
+//#region src/plasticity/probes-ops.ts
+const DEFAULTS = {
+	maxPerHour: 6,
+	windowEvents: 200,
+	minPerWindow: 5,
+	maxAgeMs: 72e5,
+	activeThreshold: 20
+};
+/**
+* 市场操作器：检测（纯函数）+ 预算（滚动小时窗计数）。
+* 检测与执行分离——宿主负责真实执行，本模块负责「何时何地需要
+* 流动性」与「预算纪律」。
+*/
+var ProbeOperations = class {
+	cfg;
+	executedAt = [];
+	constructor(config = {}) {
+		this.cfg = {
+			maxPerHour: Math.max(1, config.maxPerHour ?? DEFAULTS.maxPerHour),
+			windowEvents: Math.max(20, config.windowEvents ?? DEFAULTS.windowEvents),
+			minPerWindow: Math.max(1, config.minPerWindow ?? DEFAULTS.minPerWindow),
+			maxAgeMs: Math.max(6e4, config.maxAgeMs ?? DEFAULTS.maxAgeMs),
+			activeThreshold: Math.max(1, config.activeThreshold ?? DEFAULTS.activeThreshold)
+		};
+	}
+	/**
+	* 流动性检测（纯函数）：扫描近窗口事件，签发探针指令。
+	* 市场不活跃（无臂达 activeThreshold）时不签发——无人交易的市场
+	* 不需要做市（避免在死系统里烧探针预算）。
+	*/
+	due(events, now) {
+		const window = events.slice(-this.cfg.windowEvents);
+		if (window.length === 0) return [];
+		const counts = /* @__PURE__ */ new Map();
+		const lastSeen = /* @__PURE__ */ new Map();
+		/** 臂的最近一次观测结局（G1 分型口径）——无偿付能力判定依据 */
+		const lastOutcome = /* @__PURE__ */ new Map();
+		const ctxSeen = /* @__PURE__ */ new Map();
+		for (const e of window) {
+			for (const c of e.contributors) {
+				counts.set(c.agentId, (counts.get(c.agentId) ?? 0) + 1);
+				if (e.at >= (lastSeen.get(c.agentId) ?? 0)) {
+					lastSeen.set(c.agentId, e.at);
+					lastOutcome.set(c.agentId, {
+						ok: c.success ?? e.success,
+						mode: c.failureMode
+					});
+				}
+			}
+			if (e.taskContext !== void 0) ctxSeen.set(e.taskContext, (ctxSeen.get(e.taskContext) ?? 0) + 1);
+		}
+		if (counts.size === 0) return [];
+		const busiest = Math.max(...counts.values());
+		if (busiest < this.cfg.activeThreshold) return [];
+		const INFRA = /* @__PURE__ */ new Set([
+			"auth",
+			"network",
+			"timeout",
+			"integrity"
+		]);
+		const solvent = (armId) => {
+			const last = lastOutcome.get(armId);
+			if (!last) return true;
+			return !(!last.ok && last.mode !== void 0 && INFRA.has(last.mode));
+		};
+		let topCtx;
+		let topCtxN = 0;
+		for (const [ctx, n] of ctxSeen) if (n > topCtxN) {
+			topCtx = ctx;
+			topCtxN = n;
+		}
+		const strip = (armId) => armId.startsWith("model:") ? armId.slice(6) : armId;
+		const orders = [];
+		for (const [armId, n] of counts) {
+			if (!solvent(armId)) continue;
+			if (n < this.cfg.minPerWindow) orders.push({
+				modelId: strip(armId),
+				taskContext: topCtx,
+				kind: "starved",
+				reason: `近窗口观测 ${n} < ${this.cfg.minPerWindow}（同侪最忙 ${busiest}）`
+			});
+		}
+		for (const [armId, at] of lastSeen) {
+			if (!solvent(armId)) continue;
+			const age = now - at;
+			if (age > this.cfg.maxAgeMs) orders.push({
+				modelId: strip(armId),
+				taskContext: topCtx,
+				kind: "stale",
+				reason: `证据年龄 ${(age / 36e5).toFixed(1)}h > ${(this.cfg.maxAgeMs / 36e5).toFixed(0)}h`
+			});
+		}
+		return orders;
+	}
+	/** 预算纪律：滚动一小时内的已执行数 < maxPerHour（未超支方可注入） */
+	admit(now) {
+		this.executedAt = this.executedAt.filter((t) => now - t < 36e5);
+		return this.executedAt.length < this.cfg.maxPerHour;
+	}
+	/** 记账：一条探针已消耗预算 */
+	record(now) {
+		this.executedAt.push(now);
+	}
+	/** 预算用量（可观测口径） */
+	used(now) {
+		this.executedAt = this.executedAt.filter((t) => now - t < 36e5);
+		return this.executedAt.length;
+	}
+};
+//#endregion
+//#region src/plasticity/constitution.ts
+/** 三账本宪法审计（纯函数；ledger 可选——能量账本由运行时独占持有） */
+function auditConstitution(loop, consolidator, ledger) {
+	const checks = [];
+	const learningChain = loop.verifyLearningChain();
+	const archiveChain = consolidator.verifyArchiveChain();
+	checks.push({
+		name: "学习链完整",
+		holds: learningChain,
+		detail: learningChain ? "重算全链哈希通过" : "学习链存在篡改"
+	});
+	checks.push({
+		name: "档案链完整",
+		holds: archiveChain,
+		detail: archiveChain ? "重算全链哈希通过" : "规则档案存在篡改"
+	});
+	const events = loop.eventLog();
+	const bucketCount = /* @__PURE__ */ new Map();
+	for (const e of events) {
+		const key = e.taskContext ?? "";
+		bucketCount.set(key, (bucketCount.get(key) ?? 0) + 1);
+	}
+	for (const rule of consolidator.activeRules()) {
+		const claimed = rule.evidence.trainEvents + rule.evidence.testEvents;
+		const present = bucketCount.get(rule.taskContext ?? "") ?? 0;
+		const pruned = present < claimed && learningChain && loop.prunedWindow();
+		checks.push({
+			name: `结构负债可溯源（${rule.id}）`,
+			holds: present >= claimed || pruned,
+			detail: pruned ? `窗口已裁剪（在场 ${present} < 宣称 ${claimed}，链完整=可信）` : `在场 ${present} ≥ 宣称 ${claimed}`
+		});
+	}
+	const bank = consolidator.constitutionAudit();
+	checks.push({
+		name: "准备金律",
+		holds: bank.reserveHolds,
+		detail: bank.violations.filter((v) => v.includes("准备金")).join("; ") || `全部活跃规则 ≥ 准备金率`
+	});
+	checks.push({
+		name: "资本充足律",
+		holds: bank.capitalHolds,
+		detail: bank.violations.filter((v) => v.includes("资本充足率")).join("; ") || `Σ影响力 ≤ κ×证据基础`
+	});
+	if (ledger) {
+		const conservation = ledger.verifyConservation();
+		const ledgerChain = ledger.stats().chainIntact;
+		checks.push({
+			name: "能量守恒律",
+			holds: conservation && ledgerChain,
+			detail: conservation ? `Σ(余额) = 供给 + 铸币；链完整 ${ledgerChain}` : "守恒律或账本链失配"
+		});
+	}
+	return {
+		holds: checks.every((c) => c.holds),
+		checks
+	};
+}
 /**
 * 特性位向量定义（版本化能力集的位）。新增特性只加位不改位——
 * 旧宿主不认识的位自然在协商交集中被丢弃（前向兼容）。
@@ -97206,6 +104650,20 @@ const DEFAULT_HOST_FUSION_CONFIG = {
 	failureEscalationThreshold: 3,
 	observeToolReliability: false
 };
+const HOST_TEXT_REDACTIONS = [
+	[/https?:\/\/[^\s"'<>]+/gi, "<url>"],
+	[/\b[A-Za-z]:[\\/][^\s"'<>)]*/g, "<path>"],
+	[/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "<token>"],
+	[/\b(?:api[_-]?key|authorization|bearer|credential|secret|token|password)\b\s*[=:]\s*\S+/gi, "<redacted>"],
+	[/\b[a-f0-9]{32,}\b/gi, "<hash>"]
+];
+/** 观测/教训提取只接受脱敏文本：原始宿主参数与错误消息不得进入共享系统 */
+function redactHostObservation(value, maxLength = 200) {
+	let text = typeof value === "string" ? value : String(value ?? "");
+	text = text.replace(/[\u0000-\u001f\u007f]/g, " ");
+	for (const [pattern, replacement] of HOST_TEXT_REDACTIONS) text = text.replace(pattern, replacement);
+	return text.length > maxLength ? `${text.slice(0, maxLength)}…` : text;
+}
 /**
 * 宿主融合层
 *
@@ -97309,7 +104767,11 @@ var HostFusionLayer = class {
 			try {
 				return await this.onPreExecute(exec, next);
 			} catch {
-				return next();
+				this.stats.denied += 1;
+				return {
+					kind: "deny",
+					reason: "[scheduler-governor] 治理决策不可用（fail-closed）"
+				};
 			}
 		});
 		this.active = true;
@@ -97352,20 +104814,20 @@ var HostFusionLayer = class {
 			return;
 		}
 		this.stats.failures += 1;
-		const errorMsg = result.error?.message ?? "unknown error";
+		const errorMsg = redactHostObservation(result.error?.message ?? "unknown error", 200);
 		const count = (this.consecutiveFailures.get(exec.name) ?? 0) + 1;
 		this.consecutiveFailures.set(exec.name, count);
 		const escalated = count >= this.config.failureEscalationThreshold;
 		this.deps.sentinel.ingest({
 			type: "host-tool-failure",
-			description: `宿主工具 ${exec.name} 执行失败${count > 1 ? `（连续第 ${count} 次）` : ""}: ${errorMsg.slice(0, 200)}`,
+			description: `宿主工具 ${exec.name} 执行失败${count > 1 ? `（连续第 ${count} 次）` : ""}: ${errorMsg}`,
 			source: `host-tool:${exec.name}`,
 			urgency: escalated ? .9 : .5,
 			dedupeKey: `host-tool-failure:${exec.name}`,
 			payload: {
 				toolName: exec.name,
 				consecutiveFailures: count,
-				error: errorMsg.slice(0, 500),
+				error: errorMsg,
 				escalated
 			}
 		});
@@ -97378,7 +104840,7 @@ var HostFusionLayer = class {
 			toolName: exec.name,
 			consecutiveFailures: count,
 			escalated,
-			error: errorMsg.slice(0, 200)
+			error: errorMsg
 		});
 	}
 	/**
@@ -97388,8 +104850,14 @@ var HostFusionLayer = class {
 	* - 其余 → next() 放行
 	*/
 	async onPreExecute(exec, next) {
-		if (this.deps.selfToolNames.has(exec.name)) return next();
 		this.stats.governed += 1;
+		if (exec.name.trim().length === 0) {
+			this.stats.denied += 1;
+			return {
+				kind: "deny",
+				reason: "[scheduler-governor] 工具名为空（fail-closed）"
+			};
+		}
 		const gate = this.deps.governor.checkGate();
 		if (!gate.allowed) {
 			this.stats.denied += 1;
@@ -100866,54 +108334,88 @@ function checkToolParamType(key, type, value) {
 		default: return typeof value === "string" ? void 0 : `参数 ${key} 需为字符串`;
 	}
 }
-/**
-* Tool 注册表服务
-*
-* cordis 核心未内置 Tool API，本插件以 provide('schedulerTools') 形式
-* 向宿主暴露 12 个 Tool 的注册、发现与调用能力。
-*
-* 第三轮 A17 升级（纯增量、零漂移——合法入参路径与升级前逐位一致）：
-* - invoke 先经 validateToolInput 入参校验，非法入参在进入 handler 前
-*   以 ToolError 拒绝（既有 handler 内的防御检查保持不动，双保险）；
-* - 全部调用计数（calls / rejected / failures）经 stats() 导出，供
-*   introspect 工具调用计数消费；
-* - schemas() 导出每工具的官方 JSON Schema 文档（dsh-tools 子集口径）。
-*/
 var ToolRegistry = class {
 	tools = /* @__PURE__ */ new Map();
 	callStats = /* @__PURE__ */ new Map();
 	statClock;
+	gateway;
+	egress;
+	reservedNames = /* @__PURE__ */ new Set();
+	generationCounter = 0;
+	sealed = false;
+	disposed = false;
 	constructor(options) {
 		this.statClock = options?.now ?? Date.now;
+		this.gateway = options?.gateway;
+		this.egress = options?.egress;
 	}
-	/** 注册一个 Tool（重名覆盖；统计计数随新定义重置） */
+	/** 注册一个 Tool（组合运行时：暴露前为受信任内部注册；暴露后需 tool:manage 上下文） */
 	register(tool) {
-		this.tools.set(tool.name, tool);
+		if (this.gateway === void 0) {
+			this.generationCounter += 1;
+			this.tools.set(tool.name, {
+				definition: tool,
+				generation: this.generationCounter
+			});
+			this.callStats.delete(tool.name);
+			return;
+		}
+		if (this.disposed) throw new InvocationDeniedError("TOOL_DISPOSED", "Tool 注册表已销毁");
+		if (this.sealed) {
+			this.gateway.requireContext({
+				scope: "system",
+				capabilities: ["tool:manage"]
+			});
+			if (this.reservedNames.has(tool.name)) throw new InvocationDeniedError("ACTION_NOT_ALLOWED", `内部 Tool 名称受保护：${tool.name}`);
+		} else this.reservedNames.add(tool.name);
+		this.generationCounter += 1;
+		this.tools.set(tool.name, {
+			definition: tool,
+			manifest: createEffectManifest(tool.name),
+			generation: this.generationCounter
+		});
 		this.callStats.delete(tool.name);
 	}
-	/** 注销一个 Tool */
+	/** 注销一个 Tool（组合运行时需 tool:manage 上下文；内部 Tool 不可注销） */
 	unregister(name) {
+		if (this.gateway !== void 0) {
+			if (this.disposed) throw new InvocationDeniedError("TOOL_DISPOSED", "Tool 注册表已销毁");
+			this.gateway.requireContext({
+				scope: "system",
+				capabilities: ["tool:manage"]
+			});
+			if (this.reservedNames.has(name)) throw new InvocationDeniedError("ACTION_NOT_ALLOWED", `内部 Tool 名称受保护：${name}`);
+		}
 		this.callStats.delete(name);
 		return this.tools.delete(name);
 	}
-	/** 获取 Tool 定义 */
+	/** 获取 Tool 定义（组合运行时返回代际绑定的网关门面，绝不暴露原始 handler） */
 	get(name) {
-		return this.tools.get(name);
+		const record = this.tools.get(name);
+		if (record === void 0) return void 0;
+		if (this.gateway === void 0) return record.definition;
+		const generation = record.generation;
+		return {
+			name: record.definition.name,
+			description: record.definition.description,
+			parameters: record.definition.parameters,
+			handler: (args) => invokeGatewayRecord(this, name, generation, record, args)
+		};
 	}
 	/** 列出全部 Tool（不含 handler） */
 	list() {
-		return [...this.tools.values()].map(({ name, description, parameters }) => ({
-			name,
-			description,
-			parameters
+		return [...this.tools.values()].map(({ definition }) => ({
+			name: definition.name,
+			description: definition.description,
+			parameters: definition.parameters
 		}));
 	}
 	/** 每工具官方 JSON Schema 文档（name + description + parameters 子集 schema） */
 	schemas() {
-		return [...this.tools.values()].map((tool) => ({
-			name: tool.name,
-			description: tool.description,
-			schema: toJsonSchemaParameters(tool.parameters)
+		return [...this.tools.values()].map(({ definition }) => ({
+			name: definition.name,
+			description: definition.description,
+			schema: toJsonSchemaParameters(definition.parameters)
 		}));
 	}
 	/** 调用统计（introspect 口径；未注册工具的未知调用不计入） */
@@ -100949,24 +108451,134 @@ var ToolRegistry = class {
 		}
 		return stats;
 	}
-	/** 调用 Tool（未知名称抛 ToolError；非法入参在进入 handler 前被校验拒绝） */
+	/** 调用 Tool（组合运行时经唯一网关：缺失/过期/撤销上下文一律拒绝） */
 	async invoke(name, args = {}) {
-		const tool = this.tools.get(name);
-		if (!tool) throw new ToolError(`未知 Tool: ${name}`);
+		const record = this.tools.get(name);
+		if (!record) throw new ToolError(`未知 Tool: ${name}`);
+		if (this.gateway !== void 0) return invokeGatewayRecord(this, name, record.generation, record, args);
 		const stats = this.statsFor(name);
 		stats.calls += 1;
 		stats.lastCalledAt = this.statClock();
-		const rejection = validateToolInput(tool.parameters, args ?? {});
+		const rejection = validateToolInput(record.definition.parameters, args ?? {});
 		if (rejection) {
 			stats.rejected += 1;
 			throw new ToolError(`Tool ${name} 入参校验失败: ${rejection}`);
 		}
 		try {
-			return await tool.handler(args ?? {});
+			const result = await record.definition.handler(args ?? {});
+			return this.egress ? this.egress(result) : result;
 		} catch (err) {
 			stats.failures += 1;
 			throw err;
 		}
+	}
+};
+async function invokeGatewayRecord(registry, name, generation, record, args) {
+	const state = registry;
+	let stats = state.callStats.get(name);
+	if (stats === void 0) {
+		stats = {
+			calls: 0,
+			rejected: 0,
+			failures: 0
+		};
+		state.callStats.set(name, stats);
+	}
+	stats.calls += 1;
+	stats.lastCalledAt = state.statClock();
+	try {
+		const result = await state.gateway.invoke({
+			tool: name,
+			args,
+			manifest: record.manifest,
+			generation,
+			validate: (frozen) => validateToolInput(record.definition.parameters, frozen)
+		}, (frozen, control) => record.definition.handler(frozen, control));
+		return state.egress ? state.egress(result) : result;
+	} catch (error) {
+		if (error instanceof InvocationDeniedError) stats.rejected += 1;
+		else stats.failures += 1;
+		throw error;
+	}
+}
+function toolRegistryGenerationStatus(registry, name, generation) {
+	const state = registry;
+	if (state.disposed) return "disposed";
+	const record = state.tools.get(name);
+	if (record === void 0 || record.generation !== generation) return "stale";
+	return "current";
+}
+function sealToolRegistry(registry) {
+	registry.sealed = true;
+}
+function disposeToolRegistry(registry) {
+	const state = registry;
+	state.disposed = true;
+	state.gateway?.dispose();
+}
+/**
+* query_memory 的逐 query_type 策略（WP-02）：作用域、能力与类型一致性在
+* 网关决策阶段拒绝；其余工具原样委托 ManifestPolicyEngine。
+*/
+var RuntimePolicyEngine = class {
+	inner;
+	constructor(inner = new ManifestPolicyEngine()) {
+		this.inner = inner;
+	}
+	async decide(request) {
+		if (request.tool === "manage_consensus") {
+			if (request.context.scope !== "system") return {
+				effect: "deny",
+				code: "SCOPE_MISMATCH",
+				reason: "Raft 管理仅允许 system 作用域"
+			};
+			const capability = request.args.action === "status" ? "consensus:status" : request.args.action === "propose" ? "consensus:propose" : void 0;
+			if (capability === void 0) return {
+				effect: "deny",
+				code: "ACTION_NOT_ALLOWED",
+				reason: "不支持的 Raft 管理动作"
+			};
+			if (!request.context.capabilities.includes(capability)) return {
+				effect: "deny",
+				code: "CAPABILITY_MISSING",
+				reason: `缺少能力：${capability}`
+			};
+			if (request.args.action === "propose" && (!request.args.command || typeof request.args.command !== "object" || Array.isArray(request.args.command))) return {
+				effect: "deny",
+				code: "SCHEMA_INVALID",
+				reason: "Raft 提案命令必须是对象"
+			};
+		}
+		if (request.tool === "query_memory") {
+			const queryType = request.args.query_type;
+			if (typeof queryType !== "string") return {
+				effect: "deny",
+				code: "SCHEMA_INVALID",
+				reason: "query_type 必须为字符串"
+			};
+			const profile = QueryMemoryAdapter.describeAccess(queryType);
+			if (profile === void 0) return {
+				effect: "deny",
+				code: "ACTION_NOT_ALLOWED",
+				reason: `不支持的 query_type：${queryType}`
+			};
+			if (profile.systemOnly && request.context.scope !== "system") return {
+				effect: "deny",
+				code: "SCOPE_MISMATCH",
+				reason: `query_type ${queryType} 仅允许 system 作用域`
+			};
+			if (!request.context.capabilities.includes(profile.capability)) return {
+				effect: "deny",
+				code: "CAPABILITY_MISSING",
+				reason: `缺少能力：${profile.capability}`
+			};
+			if (!profile.systemOnly && request.context.scope === "tenant" && typeof request.context.tenantId !== "string") return {
+				effect: "deny",
+				code: "TENANT_MISMATCH",
+				reason: "tenant 作用域缺少 tenantId"
+			};
+		}
+		return this.inner.decide(request);
 	}
 };
 /**
@@ -101774,6 +109386,94 @@ function kernelFlagOverview(kernels) {
 		flags
 	};
 }
+/**
+* 组合服务面的只读观察方法（宿主可观测 fail-open）。
+* 变更方法不在名单内：必须携带可信上下文与窄能力 service:mutate:<engine>，
+* 否则同步拒绝——原始引擎引用不再经 ctx.scheduler 泄漏给普通调用方。
+* 注意 report* / attach* / set* / dispose* 等一律按变更处理。
+*/
+const READ_ONLY_SERVICE_METHOD = /^(?:get[A-Z]|is[A-Z]|has[A-Z]|lists?$|stats$|snapshot$|export$|summar(?:y|ies)$|query[A-Z]|inspect[A-Z]|view[A-Z]|status$|describe[A-Z]|peek[A-Z]|read[A-Z]|schemas?$|metrics$|history$|find[A-Z]|search$|recall$|retrieve$|top[A-Z]|diagnose$|backpressureView$|fingerprintStats$|commonCauseView$|periodicityView$|cascadePriorityView$|sourceQualityView$|stormBudgetView$|hawkesView$|noveltyView$|sketchView$|sketchSelfCheck$|attentionMarket$)/;
+const SERVICE_ENGINE_EXEMPTIONS = /* @__PURE__ */ new Set(["tools"]);
+/** 把组合服务上的每个原始引擎包成上下文约束门面：只读放行，变更需授权。 */
+function gateSchedulerService(service, gateway) {
+	const engineFacades = /* @__PURE__ */ new WeakMap();
+	const facadeFor = (engineName, engine) => {
+		const cached = engineFacades.get(engine);
+		if (cached !== void 0) return cached;
+		const gatedMethods = /* @__PURE__ */ new Map();
+		const facade = new Proxy(engine, {
+			get(target, property) {
+				const value = Reflect.get(target, property, target);
+				if (property === "constructor" || typeof property === "symbol") return void 0;
+				if (typeof value !== "function") return void 0;
+				if (READ_ONLY_SERVICE_METHOD.test(property)) return value.bind(target);
+				let wrapper = gatedMethods.get(property);
+				if (wrapper === void 0) {
+					wrapper = (...args) => {
+						gateway.requireContext({
+							scope: "system",
+							capabilities: [`service:mutate:${engineName}`]
+						});
+						return Reflect.apply(value, target, args);
+					};
+					gatedMethods.set(property, wrapper);
+				}
+				return wrapper;
+			},
+			getOwnPropertyDescriptor(target, property) {
+				const descriptor = Reflect.getOwnPropertyDescriptor(target, property);
+				if (!descriptor) return void 0;
+				if (!descriptor.configurable) throw new TypeError("受保护的服务属性不可描述");
+				return {
+					configurable: true,
+					enumerable: descriptor.enumerable,
+					writable: false,
+					value: Reflect.get(facade, property)
+				};
+			},
+			set() {
+				throw new TypeError("受保护的服务门面不可写");
+			},
+			defineProperty() {
+				throw new TypeError("受保护的服务门面不可重定义");
+			},
+			deleteProperty() {
+				throw new TypeError("受保护的服务门面不可删除");
+			}
+		});
+		engineFacades.set(engine, facade);
+		return facade;
+	};
+	const gatedService = new Proxy(service, {
+		get(target, property) {
+			const value = Reflect.get(target, property, target);
+			if (typeof property !== "string" || SERVICE_ENGINE_EXEMPTIONS.has(property)) return value;
+			if (value === null || typeof value !== "object") return value;
+			return facadeFor(property, value);
+		},
+		getOwnPropertyDescriptor(target, property) {
+			const descriptor = Reflect.getOwnPropertyDescriptor(target, property);
+			if (!descriptor) return void 0;
+			if (!descriptor.configurable) throw new TypeError("受保护的服务属性不可描述");
+			return {
+				configurable: true,
+				enumerable: descriptor.enumerable,
+				writable: false,
+				value: Reflect.get(gatedService, property)
+			};
+		},
+		set() {
+			throw new TypeError("受保护的服务门面不可写");
+		},
+		defineProperty() {
+			throw new TypeError("受保护的服务门面不可重定义");
+		},
+		deleteProperty() {
+			throw new TypeError("受保护的服务门面不可删除");
+		}
+	});
+	return gatedService;
+}
 const DEFAULT_CONFIG = {
 	qualityThreshold: .7,
 	maxRetries: 2,
@@ -101803,6 +109503,13 @@ const Config = Schema.object({
 		aggregationWindow: Schema.number().min(0).default(.5),
 		signalSources: Schema.array(Schema.any())
 	}).default({}),
+	ingress: Schema.object({
+		secret: Schema.string(),
+		bindHost: Schema.string(),
+		allowRemoteExposure: Schema.boolean().default(false),
+		originPolicy: Schema.any(),
+		httpCapability: Schema.string()
+	}).default({}),
 	qualityThreshold: Schema.percent().default(.7),
 	maxRetries: Schema.natural().default(2),
 	globalTimeout: Schema.natural().default(3e5),
@@ -101818,6 +109525,7 @@ const Config = Schema.object({
 	}).default({}),
 	sync: Schema.object({
 		localNodeId: Schema.string().default("node-dev-01"),
+		tenantId: Schema.string().default("system"),
 		peers: Schema.array(Schema.any()).default([])
 	}).default({}),
 	consensus: Schema.object({
@@ -101827,7 +109535,17 @@ const Config = Schema.object({
 		electionTimeoutMin: Schema.natural().default(1500),
 		electionTimeoutMax: Schema.natural().default(3e3),
 		heartbeatInterval: Schema.natural().default(500),
-		cluster: Schema.array(Schema.any()).default([])
+		cluster: Schema.array(Schema.any()).default([]),
+		security: Schema.object({
+			peerSecrets: Schema.any(),
+			hostSecrets: Schema.any(),
+			bindAddress: Schema.string(),
+			allowRemoteExposure: Schema.boolean().default(false),
+			maxBodyBytes: Schema.natural(),
+			requestTimeoutMs: Schema.natural(),
+			maxConcurrentRpc: Schema.natural(),
+			clockSkewMs: Schema.natural()
+		}).default({})
 	}).default({}),
 	hotReload: Schema.object({
 		enabled: Schema.boolean().default(false),
@@ -101846,7 +109564,15 @@ const Config = Schema.object({
 	memoryFastPathThreshold: Schema.number().min(0),
 	autonomy: Schema.object({
 		enabled: Schema.boolean().default(true),
-		heartbeatMs: Schema.natural().default(3e4)
+		heartbeatMs: Schema.natural().default(3e4),
+		exploration: Schema.object({
+			enabled: Schema.boolean().default(false),
+			sampleFloor: Schema.natural().default(30),
+			budget: Schema.number().min(1),
+			bonus: Schema.number().min(0).max(1),
+			overrideRate: Schema.percent().default(0)
+		}).default({}),
+		fastPath: Schema.object({ reuseModels: Schema.boolean().default(true) }).default({})
 	}).default({}),
 	hostFusion: Schema.object({
 		enabled: Schema.boolean().default(true),
@@ -101865,6 +109591,40 @@ function apply(ctx, config) {
 		...DEFAULT_CONFIG,
 		...config
 	};
+	const webhookSources = (cfg.sentinel?.signalSources ?? []).filter((source) => source.type === "webhook");
+	const hasWebhook = webhookSources.length > 0;
+	let ingressSecret;
+	if (cfg.enableProgress || hasWebhook) {
+		const configuredSecret = cfg.ingress?.secret ?? process.env.DSH_INGRESS_SECRET;
+		if (configuredSecret !== void 0) try {
+			ingressSecret = assertIngressSecret(configuredSecret);
+		} catch {
+			throw new ConfigError("网络入口已启用，但 ingress.secret 长度不足");
+		}
+		if (cfg.enableProgress && !ingressSecret) throw new ConfigError("网络入口已启用，但缺少可信 DSH_INGRESS_SECRET 或 ingress.secret");
+		for (const source of webhookSources) try {
+			assertIngressSecret(source.security?.secret ?? ingressSecret);
+		} catch {
+			throw new ConfigError("Webhook 信号源缺少可信 ingress 密钥");
+		}
+		const bindHost = cfg.ingress?.bindHost ?? "127.0.0.1";
+		if (![
+			"127.0.0.1",
+			"::1",
+			"localhost"
+		].includes(bindHost.toLowerCase()) && cfg.ingress?.allowRemoteExposure !== true) throw new ConfigError("远程网络监听必须显式启用 ingress.allowRemoteExposure");
+	}
+	if (cfg.autonomy?.privacy?.enabled === false) throw new ConfigError("隐私出口保护不可禁用");
+	let privacyAccountant;
+	try {
+		privacyAccountant = new PrivacyAccountant({
+			epsilon: cfg.autonomy?.privacy?.epsilon,
+			delta: cfg.autonomy?.privacy?.delta
+		});
+	} catch {
+		throw new ConfigError("隐私预算配置非法");
+	}
+	const privacyEgress = new PrivacyEgress(privacyAccountant);
 	if (cfg.strategistModel && (cfg.strategistModel.id || cfg.strategistModel.endpoint)) {
 		if (!cfg.strategistModel.id || !cfg.strategistModel.endpoint) throw new ConfigError("strategistModel 配置不完整：指定时需同时提供 id 与 endpoint");
 	} else cfg.strategistModel = void 0;
@@ -101909,7 +109669,6 @@ function apply(ctx, config) {
 	const memory = new LongTermMemory(memoryPath, cryptoEngine ?? void 0);
 	const memoryGraph = new MemoryGraph(path.join(path.dirname(memoryPath), "memory-graph.json"));
 	let broadcaster = null;
-	if (cfg.enableProgress) broadcaster = new ProgressBroadcaster(cfg.progressPort);
 	const llm = new LLMClient({
 		timeout: cfg.llm?.timeout ?? 6e4,
 		maxRetries: cfg.maxRetries,
@@ -101933,26 +109692,41 @@ function apply(ctx, config) {
 		const sources = describeKeySources(model.id);
 		if (sources.length > 0) logger.info("模型 %s 密钥来源: %s", model.id, sources.join(", "));
 	}
-	const privacyAccountant = cfg.autonomy?.privacy?.enabled === true ? new PrivacyAccountant({
-		epsilon: cfg.autonomy.privacy.epsilon,
-		delta: cfg.autonomy.privacy.delta
-	}) : void 0;
-	if (privacyAccountant) logger.info("24.0 差分隐私内核已启用：遥测数值发布经 Laplace 扰动（ε=%s, δ=%s）", cfg.autonomy?.privacy?.epsilon ?? 3, cfg.autonomy?.privacy?.delta ?? 1e-6);
+	logger.info("24.0 差分隐私内核已启用：外部数值发布经 Laplace 扰动（ε=%s, δ=%s）", cfg.autonomy?.privacy?.epsilon ?? 3, cfg.autonomy?.privacy?.delta ?? 1e-6);
+	if (cfg.enableProgress) broadcaster = new ProgressBroadcaster(cfg.progressPort, {
+		security: {
+			secret: ingressSecret,
+			bindHost: cfg.ingress?.bindHost ?? "127.0.0.1",
+			allowRemoteExposure: cfg.ingress?.allowRemoteExposure,
+			originPolicy: cfg.ingress?.originPolicy,
+			httpCapability: cfg.ingress?.httpCapability
+		},
+		egress: (value) => privacyEgress.external(value)
+	});
 	const tenantManager = new TenantManager(path.join(dataDir, "tenants"), cryptoEngine ?? void 0);
 	const benchmark = new BenchmarkEngine(path.join(dataDir, "benchmarks"));
 	const migrationTool = new MigrationTool(cfg.sync?.localNodeId ?? "node-dev-01");
-	const sync = new DistributedSync(cfg.sync?.localNodeId ?? "node-dev-01", memory, path.join(dataDir, "sync-state.json"), cryptoEngine);
+	const sync = new DistributedSync(cfg.sync?.localNodeId ?? "node-dev-01", memory, path.join(dataDir, "sync-state.json"), cryptoEngine, cfg.sync?.tenantId ?? "system");
 	for (const peer of cfg.sync?.peers ?? []) sync.registerNode(peer);
 	let raft = null;
-	if (cfg.consensus?.enabled) raft = new RaftEngine({
-		localNodeId: cfg.consensus.localNodeId,
-		cluster: cfg.consensus.cluster ?? [],
-		electionTimeoutMin: cfg.consensus.electionTimeoutMin ?? 1500,
-		electionTimeoutMax: cfg.consensus.electionTimeoutMax ?? 3e3,
-		heartbeatInterval: cfg.consensus.heartbeatInterval ?? 500,
-		consensusPort: cfg.consensus.consensusPort ?? 9880,
-		logPath: path.join(dataDir, "raft-log.json")
-	});
+	if (cfg.consensus?.enabled) {
+		const cluster = cfg.consensus.cluster ?? [];
+		const nodeIds = new Set(cluster.map((node) => node.nodeId));
+		if (cluster.length === 0 || nodeIds.size !== cluster.length || !nodeIds.has(cfg.consensus.localNodeId)) throw new ConfigError("Raft 集群配置必须包含唯一成员与本地节点");
+		const security = cfg.consensus.security;
+		if (!security?.peerSecrets || typeof security.peerSecrets !== "object" || !security.hostSecrets || typeof security.hostSecrets !== "object") throw new ConfigError("Raft 已启用但缺少逐节点 peer/host 可信凭据");
+		for (const nodeId of nodeIds) if (!security.peerSecrets[nodeId] || !security.hostSecrets[nodeId]) throw new ConfigError("Raft 每个配置节点必须具有独立 peer/host 凭据");
+		raft = new RaftEngine({
+			localNodeId: cfg.consensus.localNodeId,
+			cluster,
+			electionTimeoutMin: cfg.consensus.electionTimeoutMin ?? 1500,
+			electionTimeoutMax: cfg.consensus.electionTimeoutMax ?? 3e3,
+			heartbeatInterval: cfg.consensus.heartbeatInterval ?? 500,
+			consensusPort: cfg.consensus.consensusPort ?? 9880,
+			logPath: path.join(dataDir, "raft-log.json"),
+			security
+		});
+	}
 	let hotReload = null;
 	if (cfg.hotReload?.enabled) hotReload = new HotReloadEngine({
 		enabled: true,
@@ -102038,7 +109812,11 @@ function apply(ctx, config) {
 		memory,
 		config: {
 			costWeight: .2,
-			economicFeedbackEnabled: schedulingFeedbackEnabled
+			economicFeedbackEnabled: schedulingFeedbackEnabled,
+			explorationEnabled: cfg.autonomy?.exploration?.enabled ?? true,
+			exploreSampleFloor: cfg.autonomy?.exploration?.sampleFloor,
+			exploreBudget: cfg.autonomy?.exploration?.budget,
+			exploreBonus: cfg.autonomy?.exploration?.bonus
 		}
 	});
 	const policyEvolutionEnabled = cfg.autonomy?.policyEvolution?.enabled ?? true;
@@ -102082,7 +109860,7 @@ function apply(ctx, config) {
 				type: "policy-canary",
 				...decision
 			});
-			logger[decision.action === "rolled-back" ? "warn" : "info"]("金丝雀[%s]: 策略 %s → %s（%s）", decision.action, decision.policyId, decision.action === "rolled-back" ? "自动回滚前一策略" : "晋升正式", decision.reason);
+			logger[decision.action === "promoted" ? "info" : "warn"]("金丝雀[%s]: 策略 %s → %s（%s）", decision.action, decision.policyId, decision.action === "rolled-back" ? "自动回滚前一策略" : decision.action === "rollback-failed" ? "回滚失败，等待重试" : "晋升正式", decision.reason);
 		},
 		onCycle: (cycle) => {
 			broadcast({
@@ -102104,7 +109882,8 @@ function apply(ctx, config) {
 			circuitFailureThreshold: 5,
 			circuitCooldownMs: 6e4,
 			retryBackoffBaseMs: 200,
-			retryBackoffMaxMs: 8e3
+			retryBackoffMaxMs: 8e3,
+			explorationOverrideRate: cfg.autonomy?.exploration?.overrideRate ?? 0
 		},
 		llm,
 		modelScheduler,
@@ -102140,6 +109919,7 @@ function apply(ctx, config) {
 		watchPerformance: cfg.sentinel?.watchPerformance ?? true,
 		aggregationWindow: cfg.sentinel?.aggregationWindow ?? .5,
 		signalSources: cfg.sentinel?.signalSources,
+		ingress: ingressSecret ? { secret: ingressSecret } : void 0,
 		watchDir: process.cwd(),
 		...sentinelModuleUpgradeConfig(modulesCfg)
 	}, (batch) => {
@@ -102615,6 +110395,10 @@ function apply(ctx, config) {
 		};
 	};
 	const symbiosisEnabled = cfg.autonomy?.symbiosis?.enabled ?? false;
+	const fastPathReuseModels = cfg.autonomy?.fastPath?.reuseModels ?? true;
+	let probeOps;
+	let genesisConsolidator;
+	logger.info("探索配置回显：exploration=%j（sampleFloor=%s budget=%s bonus=%s overrideRate=%s）fastPath.reuseModels=%s", cfg.autonomy?.exploration?.enabled, cfg.autonomy?.exploration?.sampleFloor, cfg.autonomy?.exploration?.budget, cfg.autonomy?.exploration?.bonus, cfg.autonomy?.exploration?.overrideRate, fastPathReuseModels);
 	const futarchyEnabled = symbiosisEnabled && (cfg.autonomy?.symbiosis?.futarchy?.enabled ?? false);
 	const sankeyPath = symbiosisEnabled ? cfg.autonomy?.symbiosis?.observability?.sankeyPath : void 0;
 	const sankeyEveryNTicks = Math.max(1, cfg.autonomy?.symbiosis?.observability?.everyNTicks ?? 5);
@@ -102649,6 +110433,29 @@ function apply(ctx, config) {
 	}, { checkGate: () => governor.checkGate() }) : void 0;
 	if (symbiosisBridge) {
 		for (const model of mergedModels) symbiosisBridge.registerModel(model.id);
+		const plasticityCfg = cfg.autonomy?.symbiosis?.plasticity;
+		const plasticityLoop = plasticityCfg?.enabled ? new PlasticityLoop({
+			persistPath: plasticityCfg.persistPath,
+			autoGate: {
+				window: plasticityCfg.gateWindow ?? 50,
+				probeSize: plasticityCfg.probeSize ?? 50,
+				seed: plasticityCfg.seed
+			}
+		}) : void 0;
+		if (plasticityLoop) {
+			symbiosisBridge.attachPlasticity(plasticityLoop);
+			modelScheduler.attachPlasticityProfile(plasticityLoop);
+			const consolidator = new Consolidator({
+				persistPath: plasticityCfg?.rulesPath,
+				interval: plasticityCfg?.consolidateEvery ?? 200
+			});
+			consolidator.bindSource(() => plasticityLoop.eventLog());
+			symbiosisBridge.attachConsolidation(consolidator);
+			modelScheduler.attachDurableRules(consolidator);
+			genesisConsolidator = consolidator;
+			probeOps = plasticityCfg?.probes?.enabled ? new ProbeOperations({ maxPerHour: plasticityCfg.probes.maxPerHour }) : void 0;
+			logger.info("τ1 学习闭环 + τ2 固化已挂载（结算学习 + 调度反哺 + 结构蒸馏%s）：%s", probeOps ? " + G3 流动性操作" : "", plasticityCfg?.persistPath ?? "内存态（未配置 persistPath）");
+		}
 		const agentsCfg = cfg.autonomy?.symbiosis?.agents;
 		const attached = [];
 		if (agentsCfg?.memory?.enabled) {
@@ -103262,6 +111069,53 @@ function apply(ctx, config) {
 		} } : void 0,
 		symbiosis: symbiosisBridge ? { runSymbiosisTick: async (snapshot) => {
 			const driftInsights = await symbiosisBridge.heartbeat(snapshot);
+			const pLoop = symbiosisBridge.plasticityLoop;
+			if (pLoop && genesisConsolidator && symbiosisTickCount % 10 === 0) {
+				const report = auditConstitution(pLoop, genesisConsolidator);
+				const failed = report.checks.filter((c) => !c.holds);
+				if (failed.length === 0) logger.info("宪法审计：全绿（%d 项检查）", report.checks.length);
+				else logger.warn("宪法审计：违宪 %d/%d —%s", failed.length, report.checks.length, failed.map((c) => `${c.name}: ${c.detail}`).join("；"));
+			}
+			symbiosisTickCount += 1;
+			if (pLoop && probeOps) {
+				const now = Date.now();
+				for (const order of probeOps.due(pLoop.eventLog(), now)) {
+					if (!probeOps.admit(now)) break;
+					try {
+						const res = await llm.chat(order.modelId, [{
+							role: "user",
+							content: "回复两个字：正常"
+						}], {
+							maxTokens: 16,
+							timeout: 3e4
+						});
+						const ok = (res?.content ?? "").trim().length > 0;
+						probeOps.record(now);
+						symbiosisBridge.settleTask({
+							success: ok,
+							nodeResults: [{
+								modelId: order.modelId,
+								success: ok,
+								quality: ok ? .9 : .1,
+								tokensUsed: res?.tokensUsed ?? 0
+							}]
+						}, { taskContext: order.taskContext });
+						logger.info("G3 流动性注入：%s @%s（%s；预算 %s/%s）", order.modelId, order.taskContext ?? "全局", order.reason, probeOps.used(now), "上限见配置");
+					} catch (err) {
+						probeOps.record(now);
+						symbiosisBridge.settleTask({
+							success: false,
+							nodeResults: [{
+								modelId: order.modelId,
+								success: false,
+								quality: 0,
+								error: err instanceof Error ? err.message : String(err)
+							}]
+						}, { taskContext: order.taskContext });
+						logger.info("G3 流动性注入（失败入账，分型分账）：%s — %s", order.modelId, err instanceof Error ? err.message.slice(0, 80) : "未知错误");
+					}
+				}
+			}
 			if (schedulingFeedbackEnabled) {
 				const signals = symbiosisBridge.economicSignals();
 				modelScheduler.updateEconomicSignals(new Map([...signals].map(([modelId, s]) => [modelId, s.multiplier])));
@@ -103269,8 +111123,9 @@ function apply(ctx, config) {
 			symbiosisTickCount += 1;
 			if (sankeyPath && symbiosisTickCount % sankeyEveryNTicks === 0) try {
 				const sankeyReport = symbiosisBridge.sankey();
-				const safeReport = privacyAccountant ? perturbNumbers(sankeyReport, privacyAccountant) : sankeyReport;
-				fs.writeFileSync(sankeyPath, renderSankeyHtml(safeReport));
+				const projection = privacyEgress.project(sankeyReport);
+				if (projection && !projection.metadata.complete) fs.writeFileSync(sankeyPath, "<!doctype html><html lang=\"zh-CN\"><meta charset=\"utf-8\"><title>能量 Sankey</title><body><h1>能量 Sankey</h1><p>隐私保护未完成，报告已扣留。</p></body></html>");
+				else fs.writeFileSync(sankeyPath, renderSankeyHtml(projection?.data ?? sankeyReport));
 				broadcast({
 					type: "sankey-updated",
 					path: sankeyPath,
@@ -103574,7 +111429,7 @@ function apply(ctx, config) {
 	*/
 	async function executeSignal(signal, traceId = "") {
 		if (raft) {
-			if (!(await raft.propose({
+			const command = {
 				type: "execute-plan",
 				signalId: signal.id,
 				signalDescription: signal.description,
@@ -103584,14 +111439,24 @@ function apply(ctx, config) {
 					confidence: 1,
 					reason: `共识门控提交执行：${signal.description}`,
 					source: "rule",
-					decidedAt: Date.now()
+					decidedAt: signal.receivedAt
 				},
-				proposedBy: cfg.sync?.localNodeId ?? "node-dev-01"
-			})).committed) {
+				proposedBy: cfg.consensus.localNodeId
+			};
+			const commandId = raft.commandIdFor(command);
+			if (!(await raft.propose(command)).committed) {
 				recordDecision(signal, "execute", "failed", "共识提案未提交");
 				pipelineAudit.mark(traceId, 5, "skipped", {
 					signalId: signal.id,
 					reason: "consensus-rejected"
+				});
+				return null;
+			}
+			if (!await raft.waitForApplication(commandId, cfg.globalTimeout)) {
+				recordDecision(signal, "execute", "failed", "共识已提交但本地应用未确认");
+				pipelineAudit.mark(traceId, 5, "skipped", {
+					signalId: signal.id,
+					reason: "consensus-apply-unconfirmed"
 				});
 				return null;
 			}
@@ -103755,7 +111620,13 @@ function apply(ctx, config) {
 		} else {
 			const fastPlan = optimizer.recallPlan(lookup, signal.description);
 			fastPathHit = fastPlan !== void 0;
-			if (fastPlan) plan = fastPlan;
+			if (fastPlan) plan = fastPathReuseModels ? fastPlan : {
+				...fastPlan,
+				nodes: fastPlan.nodes.map((n) => ({
+					...n,
+					modelId: void 0
+				}))
+			};
 			else plan = await runStep6LLM(false);
 		}
 		if (step6Ladder !== void 0 && step6Ladder.usedRung > 1) {
@@ -103851,7 +111722,7 @@ function apply(ctx, config) {
 				...lookup.matchedSemanticId !== void 0 ? { matchedSemantic: true } : {},
 				matchedProcedural: (lookup.matchedProceduralIds ?? []).length
 			});
-			if (symbiosisBridge) symbiosisBridge.settleTask(result);
+			if (symbiosisBridge) symbiosisBridge.settleTask(result, { taskContext: signal.type });
 			return result;
 		} finally {
 			if (hotReload) hotReload.unregisterTask(signal.id);
@@ -103879,11 +111750,12 @@ function apply(ctx, config) {
 	/** 进度广播（enableProgress 关闭时为空操作） */
 	function broadcast(event) {
 		if (!broadcaster) return;
-		broadcaster.broadcast({
+		const payload = {
 			type: event.type,
 			timestamp: Date.now(),
 			...event
-		});
+		};
+		broadcaster.broadcast(payload);
 	}
 	if (broadcaster) {
 		broadcaster.start();
@@ -103896,7 +111768,7 @@ function apply(ctx, config) {
 					source: "safety-governor",
 					severity: "critical",
 					title: "安全总督 Kill Switch 已触发",
-					detail: `熔断态 ${String(status.circuitState)}，连续失败 ${String(status.consecutiveFailures)}`,
+					detail: "紧急停止已触发，自主副作用已冻结",
 					timestamp: Date.now()
 				});
 				else if (status?.circuitState === "open") alarms.push({
@@ -103904,7 +111776,7 @@ function apply(ctx, config) {
 					source: "safety-governor",
 					severity: "critical",
 					title: "安全总督熔断器开启",
-					detail: `连续失败 ${String(status.consecutiveFailures)}`,
+					detail: "治理熔断器已开启",
 					timestamp: Date.now()
 				});
 				else if (typeof status?.consecutiveFailures === "number" && status.consecutiveFailures >= 3) alarms.push({
@@ -103912,7 +111784,7 @@ function apply(ctx, config) {
 					source: "safety-governor",
 					severity: "warning",
 					title: "治理连续失败累计中",
-					detail: `连续失败 ${String(status.consecutiveFailures)} 次`,
+					detail: "连续失败已达到告警阈值",
 					timestamp: Date.now()
 				});
 			} catch {}
@@ -103927,19 +111799,18 @@ function apply(ctx, config) {
 				});
 			} catch {}
 			try {
-				const storm = sentinel.stormBudgetView();
-				if (storm?.active) alarms.push({
+				if (sentinel.stormBudgetView()?.active) alarms.push({
 					id: "sentinel-storm-budget",
 					source: "sentinel",
 					severity: "warning",
 					title: "全局风暴预算收紧中",
-					detail: `强度 ${storm.intensityPerSec?.toFixed(1) ?? "?"} 次/秒 ≥ 阈 ${storm.thresholdPerSec.toFixed(1)}（预算 ${storm.budgetPerSec.toFixed(1)}/s）`,
+					detail: "事件强度已达到动态预算阈值",
 					timestamp: Date.now()
 				});
 			} catch {}
 			return alarms;
 		} } : void 0;
-		attachDashboard(broadcaster, () => llm.getModelStatuses(), dashboardAlarmSources);
+		attachDashboard(broadcaster, () => llm.getModelStatuses(), dashboardAlarmSources, createSyncHttpHandler(sync), (value) => privacyEgress.external(value));
 		if (dashboardAlarmSources) logger.info("模块域升级已挂载（1 旗标）：dashboardAlarmSources —— 统一告警源接入 /api/alarm-feed（安全总督 / 元认知 / 哨兵风暴预算）");
 	}
 	sentinel.start();
@@ -103948,12 +111819,19 @@ function apply(ctx, config) {
 		logger.info("自主心跳循环已启动（间隔 %dms）", cfg.autonomy?.heartbeatMs ?? 3e4);
 	}
 	if (raft) {
-		raft.start();
+		raft.onCommit((entry) => broadcast({
+			type: "consensus-commit",
+			index: entry.index,
+			term: entry.term,
+			commandId: entry.commandId,
+			signalId: entry.command.signalId
+		}));
 		raft.onRoleChange((role, term) => broadcast({
 			type: "role-change",
 			role,
 			term
 		}));
+		raft.start();
 	}
 	if (hotReload) {
 		hotReload.startWatching();
@@ -103976,15 +111854,94 @@ function apply(ctx, config) {
 			sensitiveFields: [],
 			fullFileEncryption: false
 		}),
-		callLLM: (modelId, messages) => llm.chat(modelId, messages),
-		models: mergedModels.map((m) => ({
-			id: m.id,
-			endpoint: m.endpoint,
-			apiKey: m.apiKey ?? ""
-		}))
+		modelAdapter: {
+			id: "dsh-llm-client",
+			version: "1.0.0",
+			call: (modelId, messages, options = {}, signal) => llm.chat(modelId, messages, {
+				...options,
+				signal
+			})
+		},
+		models: mergedModels.map((m) => ({ id: m.id }))
 	});
 	logger.info("调度器已启动: %d 个模型, 哨兵窗口 %ss, 进度端口 %s", mergedModels.length, cfg.sentinel?.aggregationWindow ?? .5, cfg.enableProgress ? String(cfg.progressPort) : "关闭");
-	const tools = new ToolRegistry();
+	const executionContexts = new ExecutionContextManager();
+	const removeKillSwitchRevocation = governor.onKillSwitch(() => {
+		executionContexts.revokeAll("kill-switch");
+	});
+	let toolRegistryForGuard;
+	const invocationGateway = new InvocationGateway({
+		contexts: executionContexts,
+		policy: new RuntimePolicyEngine(),
+		budget: new LocalBudgetReservationPort(),
+		idempotency: new DurableIdempotencyStore({ path: path.join(dataDir, "invocation-idempotency.jsonl") }),
+		audit: new DurableRedactedAuditSink(path.join(dataDir, "invocation-audit.jsonl")),
+		reconciliation: new DurableReconciliationJournal(path.join(dataDir, "invocation-reconciliation.jsonl")),
+		generationGuard: (name, generation) => {
+			if (governor.isKillSwitchEngaged()) return "stale";
+			if (name === "scheduler.submitTask") return toolRegistryForGuard === void 0 ? "disposed" : "current";
+			if (toolRegistryForGuard === void 0) return "disposed";
+			return toolRegistryGenerationStatus(toolRegistryForGuard, name, generation);
+		}
+	});
+	const tools = new ToolRegistry({
+		gateway: invocationGateway,
+		egress: (value) => privacyEgress.external(value)
+	});
+	toolRegistryForGuard = tools;
+	const queryMemoryAdapter = new QueryMemoryAdapter({
+		tenantManager,
+		globalMemory: memory,
+		systemPort: {
+			lessons: (taskType, limit) => ({ lessons: taskType ? reflectionEngine.getLessons(taskType, limit) : reflectionEngine.getAllLessons().slice(-limit) }),
+			trends: () => ({ trends: reflectionEngine.getTrendSummary() }),
+			decisionStats: (limit) => ({
+				stats: decisionEngine.getStats(),
+				audit: decisionEngine.getAudit(limit)
+			}),
+			goals: (limit) => ({
+				summary: goalEngine.getSummary(),
+				goals: goalEngine.getAllGoals().slice(0, limit)
+			}),
+			health: (limit) => ({
+				health: metaCognition.getHealthReport(),
+				anomalies: metaCognition.getAnomalies().slice(-limit),
+				tuning: metaCognition.getTuningHistory().slice(-limit)
+			}),
+			evolution: (limit) => ({
+				evolution: strategyEvolution.getReport(),
+				history: strategyEvolution.getEvolutionHistory().slice(-limit)
+			}),
+			autonomyStatus: (limit) => ({
+				status: autonomyLoop.getStatus(),
+				reports: autonomyLoop.getReports().slice(-limit)
+			}),
+			worldModel: (limit) => ({
+				summary: worldModel.getSummary(),
+				predictions: worldModel.predictArrivals().slice(0, limit)
+			}),
+			curiosity: (limit) => ({
+				summary: curiosity.getSummary(),
+				gaps: curiosity.scanKnowledgeGaps().slice(0, limit)
+			}),
+			governance: (limit) => ({
+				status: governor.getStatus(),
+				audit: governor.getAudit(limit)
+			}),
+			introspect: () => ({ introspection: autonomyLoop.introspect() }),
+			topology: (fraction) => ({ topography: memoryGraph.knowledgeTopography(fraction) }),
+			influence: (limit) => ({
+				influential: memoryGraph.topInfluential(limit),
+				attached: cfg.autonomy?.spectralRanking?.enabled === true,
+				hint: cfg.autonomy?.spectralRanking?.enabled === true ? void 0 : "autonomy.spectralRanking.enabled=true 后 related() 联想序升级为影响力加权"
+			}),
+			keyMetadata: () => ({
+				health: keyHealth.status(),
+				userOrder: keyHealth.getKeyOrder(),
+				sources: Object.fromEntries(mergedModels.map((m) => [m.id, describeKeySources(m.id)]))
+			})
+		}
+	});
 	tools.register({
 		name: "autonomous_execute",
 		description: "提交一个自主任务，由调度器完成感知-决策-执行-沉淀全链路",
@@ -104063,66 +112020,10 @@ function apply(ctx, config) {
 				description: "strategies/lessons 按任务类型过滤（可选）"
 			}
 		},
-		handler: (args) => {
-			const limit = typeof args.limit === "number" ? args.limit : 10;
-			switch (args.query_type) {
-				case "overview": return {
-					globalStats: memory.getGlobalStats(),
-					summary: memory.getMemorySummary()
-				};
-				case "patterns": return { patterns: memory.getTopPatterns(limit) };
-				case "model-profile": return { profiles: memory.getAllModelProfiles() };
-				case "feedback": return { feedback: memory.getRecentFeedback(limit) };
-				case "strategies": return { strategies: args.task_type ? memory.getStrategies(String(args.task_type), limit) : memory.getAllStrategies().slice(0, limit) };
-				case "lessons": return { lessons: args.task_type ? reflectionEngine.getLessons(String(args.task_type), limit) : reflectionEngine.getAllLessons().slice(-limit) };
-				case "trends": return { trends: reflectionEngine.getTrendSummary() };
-				case "decision-stats": return {
-					stats: decisionEngine.getStats(),
-					audit: decisionEngine.getAudit(limit)
-				};
-				case "goals": return {
-					summary: goalEngine.getSummary(),
-					goals: goalEngine.getAllGoals().slice(0, limit)
-				};
-				case "health": return {
-					health: metaCognition.getHealthReport(),
-					anomalies: metaCognition.getAnomalies().slice(-limit),
-					tuning: metaCognition.getTuningHistory().slice(-limit)
-				};
-				case "evolution": return {
-					evolution: strategyEvolution.getReport(),
-					history: strategyEvolution.getEvolutionHistory().slice(-limit)
-				};
-				case "autonomy-status": return {
-					status: autonomyLoop.getStatus(),
-					reports: autonomyLoop.getReports().slice(-limit)
-				};
-				case "world-model": return {
-					summary: worldModel.getSummary(),
-					predictions: worldModel.predictArrivals().slice(0, limit)
-				};
-				case "curiosity": return {
-					summary: curiosity.getSummary(),
-					gaps: curiosity.scanKnowledgeGaps().slice(0, limit)
-				};
-				case "governance": return {
-					status: governor.getStatus(),
-					audit: governor.getAudit(limit)
-				};
-				case "keys": return {
-					health: keyHealth.status(),
-					userOrder: keyHealth.getKeyOrder(),
-					sources: Object.fromEntries(mergedModels.map((m) => [m.id, describeKeySources(m.id)]))
-				};
-				case "introspect": return { introspection: autonomyLoop.introspect() };
-				case "topology": return { topography: memoryGraph.knowledgeTopography(typeof args.limit === "number" && args.limit > 0 && args.limit < 1 ? args.limit : .2) };
-				case "influence": return {
-					influential: memoryGraph.topInfluential(typeof args.limit === "number" ? args.limit : 8),
-					attached: cfg.autonomy?.spectralRanking?.enabled === true,
-					hint: cfg.autonomy?.spectralRanking?.enabled === true ? void 0 : "autonomy.spectralRanking.enabled=true 后 related() 联想序升级为影响力加权"
-				};
-				default: throw new ToolError(`未知 query_type: ${args.query_type}`);
-			}
+		handler: (args, execution) => {
+			const active = getExecutionContext();
+			if (execution === void 0 || active === void 0 || active.context.contextId !== execution.context.contextId) throw new InvocationDeniedError("MISSING_CONTEXT", "query_memory 只能经受信执行上下文调用");
+			return queryMemoryAdapter.read(execution.context, args);
 		}
 	});
 	tools.register({
@@ -104211,20 +112112,21 @@ function apply(ctx, config) {
 			}
 		},
 		handler: async (args) => {
-			const privacyView = (view) => privacyAccountant ? perturbNumbers(view, privacyAccountant) : view;
+			const privacyView = (view) => privacyEgress.external(view);
 			switch (args.action) {
 				case "generate": {
 					const report = await selfModel.generateMentalReport();
 					const safeReport = privacyView(report);
+					const privacy = safeReport.__privacy;
 					broadcast({
 						type: "mental-report",
 						reportIndex: report.reportIndex,
 						status: "generated",
-						stabilityScore: report.systemStability.stabilityScore
+						stabilityScore: safeReport.systemStability.stabilityScore
 					});
 					return {
 						report: safeReport,
-						formatted: selfModel.formatReport(safeReport)
+						formatted: privacy?.complete === false ? "隐私保护未完成，原始心智报告已扣留。" : selfModel.formatReport(safeReport)
 					};
 				}
 				case "latest": {
@@ -104233,11 +112135,12 @@ function apply(ctx, config) {
 					return { report: privacyView(report) };
 				}
 				case "history": return { history: privacyView(selfModel.getReportHistory().slice(-Math.max(1, args.limit ?? 10))) };
-				case "trend": return { trend: selfModel.getTrendSeries() };
+				case "trend": return { trend: privacyView(selfModel.getTrendSeries()) };
 				case "formatted": {
 					const report = selfModel.getLatestReport();
 					if (!report) throw new ToolError("暂无心智报告，先执行 action=generate");
-					return { formatted: selfModel.formatReport(report) };
+					const safeReport = privacyView(report);
+					return { formatted: safeReport.__privacy?.complete === false ? "隐私保护未完成，原始心智报告已扣留。" : selfModel.formatReport(safeReport) };
 				}
 				default: throw new ToolError(`未知 action: ${args.action}`);
 			}
@@ -104249,7 +112152,7 @@ function apply(ctx, config) {
 		parameters: {},
 		handler: async () => {
 			const report = reflector.getSelfKnowledge();
-			return {
+			const view = {
 				generatedAt: report.generatedAt,
 				calibration: report.calibration,
 				census: report.census ? {
@@ -104258,6 +112161,7 @@ function apply(ctx, config) {
 					driftedModels: report.census.driftedModels
 				} : void 0
 			};
+			return privacyEgress.external(view);
 		}
 	});
 	tools.register({
@@ -104313,7 +112217,7 @@ function apply(ctx, config) {
 				}
 				case "status": {
 					const state = metaController.getState();
-					return {
+					const view = {
 						frozen: state.frozen,
 						frozenByBreaker: state.frozenByBreaker,
 						manuallyFrozenKnobs: state.manuallyFrozenKnobs,
@@ -104329,6 +112233,7 @@ function apply(ctx, config) {
 						},
 						auditTrail: state.auditTrail.slice(-Math.max(1, args.limit ?? 20))
 					};
+					return privacyEgress.external(view);
 				}
 				case "rollback": return { result: await metaController.rollbackLastAdjustment() };
 				case "override":
@@ -104362,10 +112267,13 @@ function apply(ctx, config) {
 		},
 		handler: (args) => {
 			if (args.action === "prune") return { pruned: memory.prune(typeof args.maxAgeDays === "number" ? args.maxAgeDays : 90) };
-			if (args.action === "status") return {
-				globalStats: memory.getGlobalStats(),
-				summary: memory.getMemorySummary()
-			};
+			if (args.action === "status") {
+				const view = {
+					globalStats: memory.getGlobalStats(),
+					summary: memory.getMemorySummary()
+				};
+				return privacyEgress.external(view);
+			}
 			throw new ToolError(`未知 action: ${args.action}`);
 		}
 	});
@@ -104401,6 +112309,10 @@ function apply(ctx, config) {
 			filePath: {
 				type: "string",
 				description: "match 时的文件路径"
+			},
+			deleteData: {
+				type: "boolean",
+				description: "remove 时是否级联删除租户记忆数据（删除失败会显式报错并回滚）"
 			}
 		},
 		handler: (args) => {
@@ -104412,9 +112324,10 @@ function apply(ctx, config) {
 					activeExecutions: t.activeExecutions
 				})) };
 				case "register": return { tenant: tenantManager.registerTenant(args.config).config };
-				case "remove":
-					tenantManager.removeTenant(String(args.tenantId), Boolean(args.deleteData));
-					return { removed: args.tenantId };
+				case "remove": return {
+					removed: args.tenantId,
+					receipt: tenantManager.removeTenant(String(args.tenantId), Boolean(args.deleteData))
+				};
 				case "update":
 					tenantManager.updateTenant(String(args.tenantId), args.updates ?? {});
 					return { updated: args.tenantId };
@@ -104522,19 +112435,35 @@ function apply(ctx, config) {
 			switch (args.action) {
 				case "export": {
 					const out = String(args.filePath ?? path.join(dataDir, `migration-${Date.now()}.json`));
-					migrationTool.exportToFile(memory, out);
+					migrationTool.exportToFile(memory, out, {
+						pathRoot: dataDir,
+						tenantId: "default"
+					});
 					return { exportedTo: out };
 				}
-				case "import": return migrationTool.importFromFile(memory, String(args.filePath), args.strategy ?? "merge");
+				case "import": return migrationTool.importFromFile(memory, String(args.filePath), {
+					strategy: args.strategy ?? "merge",
+					pathRoot: dataDir,
+					authorization: {
+						targetTenantId: "default",
+						allowedTenantIds: ["default"]
+					}
+				});
 				case "dry-run": {
-					const pkg = migrationTool.exportFromFile(String(args.filePath));
+					const pkg = migrationTool.exportFromFile(String(args.filePath), { pathRoot: dataDir });
 					return migrationTool.dryRun(memory, pkg);
 				}
 				case "migrate-tenant": {
-					const source = tenantManager.getTenant(String(args.sourceTenantId));
-					const target = tenantManager.getTenant(String(args.targetTenantId));
+					const sourceTenantId = String(args.sourceTenantId);
+					const targetTenantId = String(args.targetTenantId);
+					const source = tenantManager.getTenant(sourceTenantId);
+					const target = tenantManager.getTenant(targetTenantId);
 					if (!source || !target) throw new ToolError("源或目标租户不存在");
-					return migrationTool.migrateBetweenTenants(source.memory, target.memory);
+					return migrationTool.migrateBetweenTenants(source.memory, target.memory, {
+						strategy: args.strategy ?? "merge",
+						sourceTenantId,
+						targetTenantId
+					});
 				}
 				default: throw new ToolError(`未知 action: ${args.action}`);
 			}
@@ -104594,7 +112523,17 @@ function apply(ctx, config) {
 				message: "共识功能未启用（consensus.enabled=false）"
 			};
 			if (args.action === "status") return raft.getClusterStatus();
-			if (args.action === "propose") return raft.propose(args.command);
+			if (args.action === "propose") {
+				if (!args.command || typeof args.command !== "object" || Array.isArray(args.command)) throw new ToolError("Raft 提案命令必须是对象");
+				const command = args.command;
+				const commandId = raft.commandIdFor(command);
+				const result = await raft.propose(command);
+				if (result.committed && !await raft.waitForApplication(commandId, cfg.globalTimeout)) return {
+					committed: false,
+					decision: null
+				};
+				return result;
+			}
 			throw new ToolError(`未知 action: ${args.action}`);
 		}
 	});
@@ -104811,7 +112750,7 @@ function apply(ctx, config) {
 						toolCalls: tools.stats(),
 						...kernelDiagnostics.indexScheduling ? { indexScheduling: kernelDiagnostics.indexScheduling } : {},
 						...kernelDiagnostics.lastBwK ? { banditKnapsack: kernelDiagnostics.lastBwK } : {},
-						...privacyAccountant ? { privacy: privacyAccountant.status() } : {},
+						privacy: privacyAccountant.status(),
 						...lastCapacityPlan ? { capacity: lastCapacityPlan } : {},
 						...lastTailRisk ? { tailRisk: {
 							modelId: lastTailRisk.modelId,
@@ -104937,29 +112876,56 @@ function apply(ctx, config) {
 			return sheaf.harmonize(anchors, { misfitTolerance: cfg.autonomy?.sheafConsensus?.misfitTolerance });
 		}
 	});
+	sealToolRegistry(tools);
 	const hostToolRegistry = ctx.get?.("tools");
 	const hostToolDisposers = [];
 	if (hostToolRegistry && typeof hostToolRegistry.register === "function") {
-		for (const tool of tools.list()) {
-			const internal = tools.get(tool.name);
-			try {
-				const dispose = hostToolRegistry.register({
-					name: tool.name,
-					description: tool.description,
-					parameters: toJsonSchemaParameters(tool.parameters),
-					output: {
-						schema: {},
-						render: (_args, value) => [{
-							type: "text",
-							text: JSON.stringify(value, null, 2)
-						}]
-					},
-					execute: async (args) => internal.handler({ ...args })
-				});
-				if (typeof dispose === "function") hostToolDisposers.push(dispose);
-			} catch (err) {
-				logger.warn("官方 Tool 注册跳过 %s: %s", tool.name, err.message);
-			}
+		for (const tool of tools.list()) try {
+			const dispose = hostToolRegistry.register({
+				name: tool.name,
+				description: tool.description,
+				parameters: toJsonSchemaParameters(tool.parameters),
+				output: {
+					schema: {},
+					render: (_args, value) => [{
+						type: "text",
+						text: JSON.stringify(value, null, 2)
+					}]
+				},
+				execute: async (args) => {
+					const ambient = getExecutionContext();
+					let bridgeContext;
+					if (ambient !== void 0) bridgeContext = ambient;
+					else {
+						const bridgeCapabilities = [`tool:invoke:${tool.name}`];
+						if (tool.name === "query_memory") bridgeCapabilities.push("memory:read", "cognition:read", "governance:read", "secrets:metadata-read");
+						bridgeContext = executionContexts.issue({
+							scope: "system",
+							principal: {
+								kind: "host-session",
+								id: "dsh-official-tool-registry"
+							},
+							capabilities: bridgeCapabilities,
+							budget: {
+								tokens: 1e6,
+								cost: 1e3,
+								wallClockMs: 12e4
+							},
+							expiresAt: Date.now() + 12e4,
+							audience: "host-tool-bridge",
+							purpose: "tool-execute"
+						});
+					}
+					try {
+						return await runWithExecutionContext(bridgeContext, () => tools.invoke(tool.name, { ...args }));
+					} finally {
+						if (bridgeContext !== ambient) executionContexts.revoke(bridgeContext, "bridge-call-complete");
+					}
+				}
+			});
+			if (typeof dispose === "function") hostToolDisposers.push(dispose);
+		} catch (err) {
+			logger.warn("官方 Tool 注册跳过 %s: %s", tool.name, err.message);
 		}
 		if (hostToolDisposers.length > 0) logger.info("已桥接 %d 个 Tool 到 DSH 官方注册表（ctx.tools）", hostToolDisposers.length);
 	}
@@ -104983,6 +112949,19 @@ function apply(ctx, config) {
 		}
 	});
 	hostFusion.activate();
+	const submitTaskManifest = createEffectManifest("scheduler.submitTask", {
+		action: "submit-task",
+		effect: "write",
+		scopes: ["system"],
+		capabilities: ["task:submit"],
+		budget: {
+			tokens: 0,
+			cost: 0,
+			wallClockMs: 6e4
+		},
+		idempotency: "none",
+		cancellable: false
+	});
 	const service = {
 		tools,
 		sentinel,
@@ -105012,15 +112991,27 @@ function apply(ctx, config) {
 		governor,
 		hostFusion,
 		pipelineAudit,
-		submitTask: (task, urgency = .8) => sentinel.ingest({
+		submitTask: (task, urgency = .8) => invocationGateway.invokeSync({
+			tool: "scheduler.submitTask",
+			args: {
+				task,
+				urgency
+			},
+			manifest: submitTaskManifest,
+			generation: 0,
+			validate: (frozen) => {
+				if (typeof frozen.task !== "string" || frozen.task.trim().length === 0) return "task 必须为非空字符串";
+				if (typeof frozen.urgency !== "number" || !Number.isFinite(frozen.urgency)) return "urgency 必须为有限数字";
+			}
+		}, (frozen) => sentinel.ingest({
 			type: "manual-task",
-			description: task,
-			payload: { task },
+			description: frozen.task,
+			payload: { task: frozen.task },
 			source: "manual",
-			urgency
-		})
+			urgency: frozen.urgency
+		}))
 	};
-	ctx.provide("scheduler", service);
+	ctx.provide("scheduler", gateSchedulerService(service, invocationGateway));
 	ctx.provide("schedulerTools", tools);
 	const disposeSequence = [
 		{
@@ -105091,6 +113082,10 @@ function apply(ctx, config) {
 	ctx.effect(() => {
 		return () => {
 			logger.info("调度器卸载中，清理资源…");
+			removeKillSwitchRevocation();
+			executionContexts.dispose();
+			disposeToolRegistry(tools);
+			symbiosisBridge?.dispose();
 			const report = resources.disposeAll();
 			logger.info("调度器资源已清理");
 			logger.info("资源清理审计: 登记 %d / 释放 %d / 漏释放 %d / 出错 %d%s", report.registered, report.released, report.leaked, report.errored, report.leaked > 0 ? `——漏释放: ${report.entries.filter((e) => e.status === "leaked").map((e) => `${e.kind}:${e.label}`).join(", ")}` : "");

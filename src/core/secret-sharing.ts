@@ -29,7 +29,15 @@
  * 零漂移: 纯函数内核（引擎按需使用），未挂载零介入。
  */
 
+import { createHash, randomBytes } from 'node:crypto';
+
 const PRIME = 2n ** 127n - 1n; // Mersenne 素数（BigInt 域，容量充分）
+const SHAMIR_VERSION = 1;
+const SHAMIR_BLOCK_BYTES = 15;
+const SHAMIR_BLOCK_HEX = SHAMIR_BLOCK_BYTES * 2;
+const SHAMIR_FIELD_HEX = 32;
+const LEGACY_BLOCK_HEX = 32;
+const MAX_SHAMIR_SECRET_BYTES = 1024 * 1024;
 
 function modField(x: bigint): bigint {
   const r = x % PRIME;
@@ -49,52 +57,119 @@ function inverse(a: bigint): bigint {
   return result;
 }
 
+function randomFieldElement(rng?: () => number): bigint {
+  for (;;) {
+    let value = 0n;
+    if (rng) {
+      for (let b = 0; b < 16; b += 1) value = (value << 8n) | BigInt(randomByte(rng));
+    } else {
+      value = BigInt(`0x${randomBytes(16).toString('hex')}`);
+    }
+    if (value < PRIME) return value;
+  }
+}
+
+function randomByte(rng: () => number): number {
+  const value = rng();
+  if (!Number.isFinite(value) || value < 0 || value >= 1) {
+    throw new Error('Shamir: 随机源须返回 [0,1) 有限值');
+  }
+  return Math.floor(value * 256);
+}
+
+function validateThresholds(n: number, threshold: number): { parts: number; t: number } {
+  if (!Number.isInteger(n) || !Number.isInteger(threshold) || threshold < 2 || n < threshold || n > 255) {
+    throw new Error('Shamir: 须满足 2 ≤ threshold ≤ n ≤ 255');
+  }
+  return { parts: n, t: threshold };
+}
+
+function validateShareX(x: number, total?: number): void {
+  if (!Number.isInteger(x) || x < 1 || x > 255 || (total !== undefined && x > total)) {
+    throw new Error('Shamir: 份额 x 须为有效且不重复的 1..255 整数');
+  }
+}
+
+function parseFieldElement(hex: string): bigint {
+  if (!/^[0-9a-fA-F]+$/.test(hex)) throw new Error('Shamir: 份额编码非法');
+  const value = BigInt(`0x${hex}`);
+  if (value >= PRIME) throw new Error('Shamir: 份额超出素域');
+  return value;
+}
+
+function interpolateZero(shares: ReadonlyArray<{ x: number; y: bigint }>): bigint {
+  let secret = 0n;
+  for (let i = 0; i < shares.length; i += 1) {
+    const xi = BigInt(shares[i]!.x);
+    const yi = shares[i]!.y;
+    let num = 1n;
+    let den = 1n;
+    for (let j = 0; j < shares.length; j += 1) {
+      if (i === j) continue;
+      const xj = BigInt(shares[j]!.x);
+      num = (num * xj) % PRIME;
+      den = (den * modField(xj - xi)) % PRIME;
+    }
+    secret = (secret + yi * num * inverse(den)) % PRIME;
+  }
+  return secret;
+}
+
+function decodeSecret(bytes: Buffer): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    throw new Error('Shamir: 重建结果不是有效 UTF-8');
+  }
+}
+
 export interface ShamirShare {
   /** 份额点 x（非 0） */
   x: number;
   /** f(x)（域元素，字符串化 BigInt） */
   y: string;
+  /** 固定宽度编码版本；缺省表示历史 16 字节分块格式 */
+  version?: 1;
+  /** 新格式阈值与总份数，用于拒绝不足或混组份额 */
+  threshold?: number;
+  total?: number;
+  /** 原始 UTF-8 字节数，保留前导零并验证末块填充 */
+  byteLength?: number;
 }
 
-/** Shamir 拆分：secret（UTF-8）→ n 份，阈值 t ≤ n 重建 */
+/** Shamir 拆分：secret（UTF-8）→ n 份，阈值 t ≤ n 重建；缺省随机源为 CSPRNG。 */
 export function shamirSplit(secret: string, n: number, threshold: number, rng?: () => number): ShamirShare[] {
-  const parts = Math.max(2, Math.min(n, 255));
-  const t = Math.max(2, Math.min(threshold, parts));
-  if (!rng) {
-    // 确定性缺省（验证口径）；生产路径应注入 crypto 随机
-    let s = 0x9e3779b9;
-    rng = () => {
-      s = (Math.imul(s ^ (s >>> 15), 1 | s) | 0) >>> 0;
-      return (s ^ (s >>> 13)) / 4294967296;
-    };
-  }
+  if (typeof secret !== 'string') throw new Error('Shamir: secret 须为字符串');
+  const { parts, t } = validateThresholds(n, threshold);
   const bytes = Buffer.from(secret, 'utf-8');
-  // 多项式系数：每 16 字节块一组独立拆分（块内 Lagrange 一致处理）
+  if (bytes.length > MAX_SHAMIR_SECRET_BYTES) throw new Error('Shamir: 秘密超过固定宽度编码上限');
+  const chunks = Math.ceil(bytes.length / SHAMIR_BLOCK_BYTES);
   const coefficients: bigint[][] = [];
-  const chunk = (bytes.length + 15) >> 4;
-  for (let c = 0; c < chunk; c += 1) {
-    const slice = bytes.subarray(c * 16, c * 16 + 16);
-    const secretValue = BigInt(`0x${Buffer.from(slice).toString('hex') || '0'}`);
-    const coeffs = [secretValue];
-    for (let k = 1; k < t; k += 1) {
-      let v = 0n;
-      for (let b = 0; b < 16; b += 1) v = (v << 8n) | BigInt(Math.floor(rng() * 256) & 0xff);
-      coeffs.push(v % PRIME);
-    }
+  for (let c = 0; c < chunks; c += 1) {
+    const slice = bytes.subarray(c * SHAMIR_BLOCK_BYTES, (c + 1) * SHAMIR_BLOCK_BYTES);
+    const padded = Buffer.alloc(SHAMIR_BLOCK_BYTES);
+    slice.copy(padded);
+    const coeffs = [BigInt(`0x${padded.toString('hex')}`)];
+    for (let k = 1; k < t; k += 1) coeffs.push(randomFieldElement(rng));
     coefficients.push(coeffs.map(modField));
   }
   const shares: ShamirShare[] = [];
   for (let x = 1; x <= parts; x += 1) {
     const ys = coefficients.map((coeffs) => {
-      // Horner 求值 f(x)
       let acc = 0n;
       for (let k = coeffs.length - 1; k >= 0; k -= 1) {
-        acc = (acc * BigInt(x) + coeffs[k]) % PRIME;
+        acc = (acc * BigInt(x) + coeffs[k]!) % PRIME;
       }
       return acc;
     });
-    // 多块拼接：块间定界（每块 32 hex 字符）
-    shares.push({ x, y: ys.map((v) => v.toString(16).padStart(32, '0')).join('') });
+    shares.push({
+      x,
+      y: ys.map(v => v.toString(16).padStart(SHAMIR_FIELD_HEX, '0')).join(''),
+      version: SHAMIR_VERSION,
+      threshold: t,
+      total: parts,
+      byteLength: bytes.length,
+    });
   }
   return shares;
 }
@@ -102,36 +177,97 @@ export function shamirSplit(secret: string, n: number, threshold: number, rng?: 
 /** Shamir 重建：任意 ≥ 阈值份额 → 秘密（Lagrange 插值 f(0)） */
 export function shamirCombine(shares: ReadonlyArray<ShamirShare>): string {
   if (shares.length < 2) throw new Error('shamirCombine: 至少 2 份');
-  const blocks = shares[0]!.y.length / 32;
+  const first = shares[0]!;
+  if (first.version === undefined) return combineLegacy(shares);
+
+  if (first.version !== SHAMIR_VERSION) throw new Error('shamirCombine: 份额版本不支持');
+  const threshold = first.threshold;
+  const total = first.total;
+  const byteLength = first.byteLength;
+  if (
+    threshold === undefined || total === undefined || byteLength === undefined
+    || !Number.isInteger(threshold) || !Number.isInteger(total)
+    || threshold < 2 || total < threshold || total > 255
+    || !Number.isInteger(byteLength) || byteLength < 0 || byteLength > MAX_SHAMIR_SECRET_BYTES
+  ) throw new Error('shamirCombine: 份额元数据非法');
+  if (shares.length < threshold) throw new Error('shamirCombine: 份额不足阈值');
+
+  const selected: ShamirShare[] = [];
+  const seen = new Set<number>();
+  for (const share of shares) {
+    if (
+      share.version !== SHAMIR_VERSION
+      || share.threshold !== threshold
+      || share.total !== total
+      || share.byteLength !== byteLength
+    ) throw new Error('shamirCombine: 份额组不一致');
+    validateShareX(share.x, total);
+    if (seen.has(share.x)) throw new Error('shamirCombine: 份额 x 重复');
+    seen.add(share.x);
+    const width = SHAMIR_FIELD_HEX;
+    if (typeof share.y !== 'string' || share.y.length % width !== 0) {
+      throw new Error('shamirCombine: 份额编码宽度非法');
+    }
+    if (share.y.length / width !== Math.ceil(byteLength / SHAMIR_BLOCK_BYTES)) {
+      throw new Error('shamirCombine: 份额长度与秘密元数据不一致');
+    }
+    for (let offset = 0; offset < share.y.length; offset += width) parseFieldElement(share.y.slice(offset, offset + width));
+    selected.push(share);
+  }
+  if (byteLength === 0) return '';
+
+  const blocks = Math.ceil(byteLength / SHAMIR_BLOCK_BYTES);
   const chunks: Buffer[] = [];
   for (let b = 0; b < blocks; b += 1) {
-    let secret = 0n;
-    for (let i = 0; i < shares.length; i += 1) {
-      const xi = BigInt(shares[i]!.x);
-      const yi = BigInt(`0x${shares[i]!.y.substr(b * 32, 32)}`);
-      // Lagrange 基在 0 点：ℓ_i(0) = Π_{j≠i} x_j/(x_j − x_i)
-      let num = 1n;
-      let den = 1n;
-      for (let j = 0; j < shares.length; j += 1) {
-        if (i === j) continue;
-        const xj = BigInt(shares[j]!.x);
-        num = (num * xj) % PRIME;
-        den = (den * modField(xj - xi)) % PRIME;
+    const subset = selected.slice(0, threshold);
+    const secret = interpolateZero(subset.map((share) => ({
+      x: share.x,
+      y: parseFieldElement(share.y.slice(b * SHAMIR_FIELD_HEX, (b + 1) * SHAMIR_FIELD_HEX)),
+    })));
+    const padded = Buffer.from(secret.toString(16).padStart(SHAMIR_BLOCK_HEX, '0').slice(-SHAMIR_BLOCK_HEX), 'hex');
+    if (b === blocks - 1) {
+      for (let i = byteLength - b * SHAMIR_BLOCK_BYTES; i < SHAMIR_BLOCK_BYTES; i += 1) {
+        if (padded[i] !== 0) throw new Error('shamirCombine: 末块填充非法');
       }
-      const weight = (num * inverse(den)) % PRIME;
-      secret = (secret + yi * weight) % PRIME;
     }
-    const hex = secret.toString(16).padStart(32, '0');
-    chunks.push(Buffer.from(hex.slice(-32), 'hex'));
+    chunks.push(padded);
   }
-  // 每块左去零（块值大端表示，短块的高位补零在块首——真实字节居尾；
-  // 限制：秘密块首的真实零字节不可表示，hex 字符串密钥不受影响）
-  const trimmed = chunks.map((c) => {
+  const bytes = Buffer.concat(chunks).subarray(0, byteLength);
+  return decodeSecret(bytes);
+}
+
+function combineLegacy(shares: ReadonlyArray<ShamirShare>): string {
+  if (shares.some((share) => share.version !== undefined)) throw new Error('shamirCombine: 新旧份额不可混组');
+  const first = shares[0]!;
+  if (typeof first.y !== 'string' || first.y.length === 0 || first.y.length % LEGACY_BLOCK_HEX !== 0) {
+    throw new Error('shamirCombine: 历史份额编码宽度非法');
+  }
+  const seen = new Set<number>();
+  for (const share of shares) {
+    validateShareX(share.x);
+    if (seen.has(share.x)) throw new Error('shamirCombine: 份额 x 重复');
+    seen.add(share.x);
+    if (typeof share.y !== 'string' || share.y.length !== first.y.length || share.y.length % LEGACY_BLOCK_HEX !== 0) {
+      throw new Error('shamirCombine: 历史份额长度不一致');
+    }
+    for (let offset = 0; offset < share.y.length; offset += LEGACY_BLOCK_HEX) {
+      parseFieldElement(share.y.slice(offset, offset + LEGACY_BLOCK_HEX));
+    }
+  }
+  const chunks: Buffer[] = [];
+  for (let b = 0; b < first.y.length / LEGACY_BLOCK_HEX; b += 1) {
+    const secret = interpolateZero(shares.map((share) => ({
+      x: share.x,
+      y: parseFieldElement(share.y.slice(b * LEGACY_BLOCK_HEX, (b + 1) * LEGACY_BLOCK_HEX)),
+    })));
+    chunks.push(Buffer.from(secret.toString(16).padStart(LEGACY_BLOCK_HEX, '0').slice(-LEGACY_BLOCK_HEX), 'hex'));
+  }
+  const trimmed = chunks.map((chunk) => {
     let start = 0;
-    while (start < c.length && c[start] === 0) start += 1;
-    return c.subarray(start);
+    while (start < chunk.length && chunk[start] === 0) start += 1;
+    return chunk.subarray(start);
   });
-  return Buffer.concat(trimmed).toString('utf-8');
+  return decodeSecret(Buffer.concat(trimmed));
 }
 
 export interface EntropyAudit {
@@ -180,18 +316,36 @@ export function entropyAudit(bytes: ReadonlyArray<number>): EntropyAudit {
 // ═══════════════════ R5 第五轮进化：可验证秘密共享（Feldman VSS） ═══════════════════
 
 /**
- * Feldman 域参数（R5 数学进化）。
+ * Feldman 域参数（RFC 3526 2048 位 MODP 安全素数）。
  *
- * 安全素数 p = 2q + 1（p、q 皆素，63/62 比特）:
- *   p = 9223372036854778487 = 2 · 4611686018427389243 + 1
- * 由确定性 Miller–Rabin（isPrimeBig，见下）验证——素性是**证明**而非概率。
- * 素数阶子群: g = 4 生成 GF(p)* 的二次剩余子群（阶 q）——安全素数下
- * 任何 h ∉ {1, p−1} 的 h² 阶恰为 q（4 = 2² 且 p > 3），离散对数在
- * 该子群内 2q 阶群中安全归约。
+ * p = 2q + 1，q 亦为素数；g 由域分隔的 SHA-256 候选平方得到，排除 0/1。
+ * 旧 63 位参数仅用于历史测试兼容，不用于新拆分。
  */
-export const FELDMAN_P = 9223372036854778487n;
-export const FELDMAN_Q = 4611686018427389243n;
-export const FELDMAN_G = 4n;
+export const FELDMAN_P = BigInt(
+  '0xFFFFFFFFFFFFFFFFC90FDAA22168C234C4C6628B80DC1CD1'
+  + '29024E088A67CC74020BBEA63B139B22514A08798E3404DD'
+  + 'EF9519B3CD3A431B302B0A6DF25F14374FE1356D6D51C245'
+  + 'E485B576625E7EC6F44C42E9A637ED6B0BFF5CB6F406B7ED'
+  + 'EE386BFB5A899FA5AE9F24117C4B1FE649286651ECE45B3D'
+  + 'C2007CB8A163BF0598DA48361C55D39A69163FA8FD24CF5F'
+  + '83655D23DCA3AD961C62F356208552BB9ED529077096966D'
+  + '670C354E4ABC9804F1746C08CA18217C32905E462E36CE3B'
+  + 'E39E772C180E86039B2783A2EC07A28FB5C55DF06F4C52C9'
+  + 'DE2BCBF6955817183995497CEA956AE515D2261898FA0510'
+  + '15728E5A8AACAA68FFFFFFFFFFFFFFFF',
+);
+export const FELDMAN_Q = (FELDMAN_P - 1n) / 2n;
+
+function deriveFeldmanGenerator(): bigint {
+  for (let counter = 0; ; counter += 1) {
+    const digest = createHash('sha256').update(`dsh-proactive:feldman:v2:generator:${counter}`).digest();
+    const candidate = BigInt(`0x${digest.toString('hex')}`) % FELDMAN_P;
+    const square = (candidate * candidate) % FELDMAN_P;
+    if (square > 1n) return square;
+  }
+}
+
+export const FELDMAN_G = deriveFeldmanGenerator();
 
 /** 模幂（溢出安全：BigInt 逐平方，指数无上限） */
 export function modPowBig(base: bigint, exp: bigint, mod: bigint): bigint {
@@ -209,11 +363,11 @@ export function modPowBig(base: bigint, exp: bigint, mod: bigint): bigint {
 }
 
 /**
- * 确定性 Miller–Rabin 素性判定（R5 数值稳健性进化）。
+ * 确定性 Miller–Rabin 素性判定。
  *
- * 见证集 {2,3,5,7,11,13,17,19,23,29,31,37} 对 n < 3,317,044,064,679,887,385,
- * 961,981（≈3.3×10²⁴）是**确定性**的（Sorenson–Webster 2015）——64 位
- * 整数范围内本函数不是概率算法，是判别算法。零 import、纯 BigInt 运算。
+ * 见证集 {2,3,5,7,11,13,17,19,23,29,31,37} 对
+ * n < 3,317,044,064,679,887,385,961,981（≈3.3×10²⁴）是确定性的。
+ * 超过此界时结果为概率筛查，不能据此宣称 Feldman 的 2048 位参数已证明。
  */
 export function isPrimeBig(n: bigint): boolean {
   if (n < 2n) return false;
@@ -280,23 +434,14 @@ export function verifiableShamirSplit(
   rng?: () => number,
 ): VerifiableSplit {
   if (secretValue < 0n || secretValue >= FELDMAN_Q) throw new Error('verifiableShamirSplit: secretValue ∈ [0, q)');
-  const parts = Math.max(2, Math.min(Math.floor(n), 255));
-  const t = Math.max(2, Math.min(Math.floor(threshold), parts));
-  if (!rng) {
-    // 确定性缺省（验证口径）；生产路径应注入 crypto 随机
-    let s = 0x9e3779b9;
-    rng = () => {
-      s = (Math.imul(s ^ (s >>> 15), 1 | s) | 0) >>> 0;
-      return (s ^ (s >>> 13)) / 4294967296;
-    };
-  }
+  const { parts, t } = validateThresholds(n, threshold);
+  const draw = rng ?? (() => randomBytes(1)[0]! / 256);
   const coeffs: bigint[] = [secretValue];
   for (let k = 1; k < t; k += 1) {
-    // 均匀 GF(q)：拒绝采样（64 位采样，v ≥ q 重采；期望 ~4 次终止）
-    let v = 0n;
+    let v: bigint;
     do {
       v = 0n;
-      for (let w = 0; w < 8; w += 1) v = (v << 8n) | BigInt(Math.floor(rng() * 256) & 0xff);
+      for (let w = 0; w < 256; w += 1) v = (v << 8n) | BigInt(randomByte(draw));
     } while (v >= FELDMAN_Q);
     coeffs.push(v);
   }
@@ -326,15 +471,21 @@ export function verifyFeldmanShare(
   prime = FELDMAN_P,
   generator = FELDMAN_G,
 ): boolean {
-  if (x < 1 || commitments.length < 2 || y < 0n) return false;
-  let rhs = 1n;
-  let xp = 1n; // x^j mod q（g 阶为 q，指数对 q 取模——溢出安全）
+  if (
+    !Number.isInteger(x) || x < 1 || x > 255
+    || commitments.length < 2 || y < 0n
+    || prime <= 3n || generator <= 1n || generator >= prime
+  ) return false;
   const order = (prime - 1n) / 2n;
+  if (y >= order || commitments.some((commitment) => commitment <= 0n || commitment >= prime)) return false;
+  if (modPowBig(generator, order, prime) !== 1n) return false;
+  let rhs = 1n;
+  let xp = 1n;
   for (let j = 0; j < commitments.length; j += 1) {
-    rhs = (rhs * modPowBig(commitments[j]!, xp % order, prime)) % prime;
+    rhs = (rhs * modPowBig(commitments[j]!, xp, prime)) % prime;
     xp = (xp * BigInt(x)) % order;
   }
-  return modPowBig(generator, y % order, prime) === rhs;
+  return modPowBig(generator, y, prime) === rhs;
 }
 
 /**

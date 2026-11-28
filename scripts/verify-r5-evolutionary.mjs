@@ -64,6 +64,7 @@
  *   node --experimental-transform-types scripts/verify-r5-evolutionary.mjs
  */
 
+import { createHash } from 'node:crypto';
 import {
   MapElitesArchive,
   cvtCentroids,
@@ -518,6 +519,13 @@ section('67.0 [轴2] 秩排序剪枝：与旧 O(N²) 算法逐位一致 + 耗时
   // 参考实现 = 旧算法（全配对 + filter/.some 帕累托前沿）
   const refParetoFront = (points) => points.filter((p) => !points.some((q) => dominates(q, p)));
   const refSort = (pop) => {
+    if (!Array.isArray(pop) || pop.length === 0) throw new Error('nonempty population required');
+    const dimensions = pop[0].length;
+    if (dimensions === 0) throw new Error('nonempty objective vector required');
+    for (const point of pop) {
+      if (!Array.isArray(point) || point.length !== dimensions) throw new Error('objective dimension mismatch');
+      for (const value of point) if (!Number.isFinite(value)) throw new Error('finite objectives required');
+    }
     const size = pop.length;
     const db = Array.from({ length: size }, () => []);
     const dc = new Array(size).fill(0);
@@ -566,19 +574,42 @@ section('67.0 [轴2] 秩排序剪枝：与旧 O(N²) 算法逐位一致 + 耗时
   ok(frontEq, 'paretoFront 2 维快速路径与 O(N²) 参考逐位一致（200 种子，含量化平局/重复点）');
   ok(sortEq, 'fastNonDominatedSort 词典序剪枝与旧算法逐位一致（200 种子，2/3 维）');
 
-  // 耗时对照 1: NDS 上三角减半
+  ok([[], [[]], [[1], [1, 2]], [[NaN]], [[Infinity]]].every((input) => throws(() => fastNonDominatedSort(input)) && throws(() => refSort(input))), 'NDS 公共输入校验与参考一致');
   const rngA = mulberry32(1);
   const big = Array.from({ length: 3000 }, () => [rngA(), rngA()]);
-  let t0 = performance.now();
-  fastNonDominatedSort(big);
-  let t1 = performance.now();
-  refSort(big);
-  let t2 = performance.now();
-  const ndsSpeedup = (t2 - t1) / (t1 - t0);
-  ok(
-    t1 - t0 <= t2 - t1,
-    `NDS 耗时: 新 ${(t1 - t0).toFixed(1)}ms ≤ 旧 ${(t2 - t1).toFixed(1)}ms（${ndsSpeedup.toFixed(2)}×——配对减半的实测口径）`,
-  );
+  const ROUNDS = 8;
+  const samples = [];
+  for (let pair = 0; pair < 15; pair += 1) {
+    const observations = [];
+    const minima = { new: Number.POSITIVE_INFINITY, old: Number.POSITIVE_INFINITY };
+    for (let roundExp = 0; roundExp < ROUNDS; roundExp += 1) {
+      const order = (pair + roundExp) % 2 === 0 ? ['new', 'old'] : ['old', 'new'];
+      for (const [orderPosition, implementation] of order.entries()) {
+        const startedAtUtc = new Date().toISOString();
+        const start = performance.now();
+        const output = implementation === 'new' ? fastNonDominatedSort(big) : refSort(big);
+        const durationMs = performance.now() - start;
+        const endedAtUtc = new Date().toISOString();
+        const outputSha256 = createHash('sha256').update(JSON.stringify(output)).digest('hex');
+        observations.push({ implementation, round: roundExp, orderPosition, durationMs, outputSha256, startedAtUtc, endedAtUtc });
+        minima[implementation] = Math.min(minima[implementation], durationMs);
+      }
+    }
+    samples.push({ pair, minima, observations });
+  }
+  for (const sample of samples) console.log(`TIMING_SAMPLE ${JSON.stringify({ metric: 'nds', ...sample })}`);
+  const median = (values) => [...values].sort((a, b) => a - b)[7];
+  const newTimes = samples.map((sample) => sample.minima.new);
+  const oldTimes = samples.map((sample) => sample.minima.old);
+  const tNew = median(newTimes);
+  const tOld = median(oldTimes);
+  const medianPairedRatio = median(oldTimes.map((time, i) => time / newTimes[i]));
+  ok(samples.every((sample) => sample.observations.every((entry) => entry.outputSha256 === sample.observations[0].outputSha256)), 'NDS 15 对计时输出逐位一致');
+  ok(tNew <= tOld && medianPairedRatio >= 1, `NDS 15 对全样本中位耗时: 新 ${tNew.toFixed(1)}ms ≤ 旧 ${tOld.toFixed(1)}ms（配对比中位数 ${medianPairedRatio.toFixed(2)}×）`);
+  console.log(`TIMING_SUMMARY ${JSON.stringify({ metric: 'nds', pairCount: samples.length, roundsPerPair: ROUNDS, candidateMedianMs: tNew, referenceMedianMs: tOld, medianPairedRatio, passed: tNew <= tOld && medianPairedRatio >= 1 })}`);
+  let t0;
+  let t1;
+  let t2;
   // 耗时对照 2: paretoFront 前沿形数据（帕累托归档的真实负载形态）
   const front = Array.from({ length: 4000 }, (_, i) => [i / 4000, 1 - i / 4000]);
   t0 = performance.now();

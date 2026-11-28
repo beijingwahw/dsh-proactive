@@ -157,6 +157,26 @@ export interface IMemoryStore {
   dispose(): void;
 }
 
+/**
+ * query_memory 租户读取端口：五种基线记忆读取的精确形状。
+ * 系统作用域绑定全局记忆，租户作用域绑定对应 TenantRuntime.memory；
+ * 身份只来自已授权执行上下文，绝不来自 args。
+ */
+export interface QueryMemoryReader {
+  readOverview(): { globalStats: ReturnType<IMemoryStore['getGlobalStats']>; summary: string };
+  readPatterns(limit: number): TaskPatternMemory[];
+  readModelProfiles(): ModelLongTermProfile[];
+  readFeedback(limit: number): DecisionFeedback[];
+  readStrategies(taskType: string | undefined, limit: number): DistilledStrategy[];
+}
+
+/** keys 查询的精确元数据视图：健康与来源标签，绝不含密钥值或授权头。 */
+export interface QueryMemoryKeyMetadataView {
+  health: unknown;
+  userOrder: string[];
+  sources: Record<string, unknown>;
+}
+
 /** 反思支柱契约：任务完成后复盘并更新记忆 */
 export interface IReflector {
   reflectOnOutcome(params: {
@@ -1281,3 +1301,40 @@ export function assertInvariants<S>(subject: S, target: InvariantRegistry<S> | r
   if (target instanceof InvariantRegistry) return target.assert(subject);
   return new InvariantRegistry<S>(`inline(${target.length})`).registerAll(target).assert(subject);
 }
+
+// ── WP-01：可信执行上下文与调用网关端口（仅类型再导出，不引入具体实现） ──
+
+export type {
+  ExecutionBudget,
+  ExecutionContextSnapshot as InvocationContext,
+  ExecutionPrincipal,
+  ExecutionScope,
+  OpaqueExecutionContext,
+} from './runtime/execution-context.js';
+
+export type {
+  ApprovalVerifier,
+  BudgetReservation,
+  BudgetReservationPort,
+  BudgetReservationRequest,
+  EffectKind,
+  EffectManifest,
+  GatewayDenyCode,
+  GenerationGuard,
+  GenerationStatus,
+  IdempotencyBegin,
+  IdempotencyReservationPort,
+  ManifestPolicyRule,
+  PolicyDecision,
+  PolicyEngine,
+  PolicyRequest,
+} from './runtime/invocation-gateway.js';
+
+export type {
+  AuditOutcome,
+  AuditPhase,
+  RedactedAuditRecord,
+  RedactedAuditSink,
+  ReconciliationEntry,
+  ReconciliationJournal,
+} from './runtime/audit-store.js';

@@ -1,30 +1,11 @@
-/**
- * dsh-work.mjs — 真实工作负载驱动器（把真活儿喂进完整管线）
- *
- * 用途：向运行中的 daemon（哨兵 webhook :9878）投递**真实任务**——
- * 任务材料取自本仓库的真实文件与真实状态，内容随信号入站（执行 LLM
- * 收到的是真实材料而非凭空想象），产出有真实价值：
- *
- *   review   —— 抽取一个源文件的关键段，审查边界条件/潜在缺陷
- *   analyze  —— 嵌入学习经济实况（plasticity 状态摘要），给健康判读
- *   summarize—— 嵌入验证脚本头部，给覆盖面总结与缺口
- *
- * 每个任务走完整管线：webhook 信号 → 哨兵窗口 → 决策引擎 → 规划 →
- * 模型执行（真实 token）→ 结算 → 学习入账。任务类型多样化（code-review /
- * analysis / summarization）同时为 τ2 结构固化供应上下文多样性——
- * 这正是 self-improvement 单一类型流量的最大缺口。
- *
- * 运行：node scripts/dsh-work.mjs [任务数（缺省 3）] [间隔秒（缺省 30）]
- */
-
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-const PORT = process.env.DSH_WORK_PORT ?? 9878;
-const COUNT = Math.max(1, Number(process.argv[2] ?? 3));
-const INTERVAL_MS = Math.max(5, Number(process.argv[3] ?? 30)) * 1000;
+const DEFAULT_PORT = 9878;
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', '::1', 'localhost', '[::1]']);
 
-/** 从文件抽取指定行段（材料真实性的来源） */
 function excerpt(file, from, to) {
   try {
     const lines = fs.readFileSync(file, 'utf8').split('\n');
@@ -34,30 +15,28 @@ function excerpt(file, from, to) {
   }
 }
 
-/** 学习经济实况摘要（analyze 任务的真材料） */
 function economyBrief() {
   try {
-    const s = JSON.parse(fs.readFileSync('.scheduler/plasticity.json', 'utf8'));
+    const state = JSON.parse(fs.readFileSync('.scheduler/plasticity.json', 'utf8'));
     const arms = {};
-    for (const e of s.events) {
-      for (const c of e.contributors) {
-        arms[c.agentId] = arms[c.agentId] ?? { n: 0, ok: 0, tok: 0 };
-        arms[c.agentId].n += 1;
-        if (c.success ?? e.success) arms[c.agentId].ok += 1;
-        arms[c.agentId].tok += c.tokens ?? 0;
+    for (const event of state.events) {
+      for (const contributor of event.contributors) {
+        arms[contributor.agentId] ??= { n: 0, ok: 0, tok: 0 };
+        arms[contributor.agentId].n += 1;
+        if (contributor.success ?? event.success) arms[contributor.agentId].ok += 1;
+        arms[contributor.agentId].tok += contributor.tokens ?? 0;
       }
     }
     const lines = Object.entries(arms)
-      .filter(([, v]) => v.n >= 2)
-      .map(([a, v]) => `${a}: 参与 ${v.n} 成功 ${v.ok} 累计token ${v.tok}`);
-    return `事件总数 ${s.events.length}；臂画像：\n${lines.join('\n')}`;
+      .filter(([, value]) => value.n >= 2)
+      .map(([agent, value]) => `${agent}: 参与 ${value.n} 成功 ${value.ok} 累计token ${value.tok}`);
+    return `事件总数 ${state.events.length}；臂画像：\n${lines.join('\n')}`;
   } catch {
     return null;
   }
 }
 
-/** 任务工厂：每次调用产出一个真实任务（材料新鲜，内容不同） */
-function* taskFactory() {
+export function* taskFactory() {
   const reviewTargets = [
     { file: 'src/plasticity/loop.ts', from: 380, to: 460, focus: 'observeTask/autoGate 的边界条件与回滚正确性' },
     { file: 'src/plasticity/consolidation.ts', from: 200, to: 280, focus: '固化门槛与准备金判定的边界情况' },
@@ -70,16 +49,19 @@ function* taskFactory() {
     { file: 'scripts/verify-genesis-bank.mjs', from: 1, to: 40 },
     { file: 'scripts/soak-plasticity.mjs', from: 1, to: 35 },
   ];
+  let reviewIndex = 0;
+  let summaryIndex = 0;
   let i = 0;
   while (true) {
     const kind = i % 3;
+    i += 1;
     if (kind === 0) {
-      const t = reviewTargets[i % reviewTargets.length];
-      const code = excerpt(t.file, t.from, t.to);
+      const target = reviewTargets[reviewIndex++ % reviewTargets.length];
+      const code = excerpt(target.file, target.from, target.to);
       if (code) {
         yield {
           type: 'code-review',
-          description: `审查以下 TypeScript 代码段（来自 ${t.file} 第 ${t.from}-${t.to} 行），聚焦 ${t.focus}。列出最多 3 个真实问题，每个一行，没有问题就明确说没有。\n\n\`\`\`typescript\n${code}\n\`\`\``,
+          description: `审查以下 TypeScript 代码段（来自 ${target.file} 第 ${target.from}-${target.to} 行），聚焦 ${target.focus}。列出最多 3 个真实问题，每个一行，没有问题就明确说没有。\n\n\`\`\`typescript\n${code}\n\`\`\``,
         };
       }
     } else if (kind === 1) {
@@ -91,8 +73,8 @@ function* taskFactory() {
         };
       }
     } else {
-      const t = summaryTargets[i % summaryTargets.length];
-      const head = excerpt(t.file, t.from, t.to);
+      const target = summaryTargets[summaryIndex++ % summaryTargets.length];
+      const head = excerpt(target.file, target.from, target.to);
       if (head) {
         yield {
           type: 'summarization',
@@ -100,37 +82,144 @@ function* taskFactory() {
         };
       }
     }
-    i += 1;
   }
+}
+
+export function createWorkloadRequest({ task, secret, token, tenantId, now = Date.now, randomBytes = crypto.randomBytes }) {
+  if (!task || typeof task.type !== 'string' || typeof task.description !== 'string') throw new Error('CONFIG_ERROR');
+  if (typeof secret !== 'string' || Buffer.byteLength(secret) < 32) throw new Error('CONFIG_ERROR');
+  if (typeof token !== 'string' || token.length === 0 || token.length > 8192) throw new Error('CONFIG_ERROR');
+  if (typeof tenantId !== 'string' || !tenantId || tenantId.length > 256) throw new Error('CONFIG_ERROR');
+  const timestampValue = now();
+  if (!Number.isFinite(timestampValue) || !Number.isSafeInteger(Math.floor(timestampValue / 1000))) throw new Error('CONFIG_ERROR');
+  const timestamp = String(Math.floor(timestampValue / 1000));
+  const nonce = randomBytes(18).toString('base64url');
+  const body = JSON.stringify({ ...task, tenantId });
+  const digest = crypto.createHash('sha256').update(body).digest('hex');
+  return { body, timestamp, nonce, digest };
+}
+
+export function signWorkloadRequest({ url, method = 'POST', body, timestamp, nonce, secret }) {
+  const parsed = new URL(url);
+  const signed = `${method.toUpperCase()}\n${parsed.pathname}\n${timestamp}\n${nonce}\n${crypto.createHash('sha256').update(body).digest('hex')}`;
+  return crypto.createHmac('sha256', secret).update(signed).digest('hex');
+}
+
+export async function readWorkloadResponse(response) {
+  const reader = response.body?.getReader?.();
+  if (!reader) return '';
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.length;
+    if (total > 65_536) {
+      await reader.cancel();
+      throw new Error('RESPONSE_TOO_LARGE');
+    }
+    chunks.push(Buffer.from(value));
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+export async function sendWorkloadTask({
+  url,
+  task,
+  secret,
+  token,
+  tenantId,
+  timeoutMs = 10_000,
+  fetchImpl = fetch,
+  now = Date.now,
+  randomBytes = crypto.randomBytes,
+}) {
+  const parsed = new URL(url);
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return { ok: false, status: 0, code: 'CONFIG_ERROR' };
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) return { ok: false, status: 0, code: 'CONFIG_ERROR' };
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs <= 0 || timeoutMs > 120_000) return { ok: false, status: 0, code: 'CONFIG_ERROR' };
+  if (!LOOPBACK_HOSTS.has(parsed.hostname.toLowerCase()) && process.env.DSH_WORK_ALLOW_REMOTE !== '1') {
+    return { ok: false, status: 0, code: 'REMOTE_DENIED' };
+  }
+  let request;
+  try {
+    request = createWorkloadRequest({ task, secret, token, tenantId, now, randomBytes });
+  } catch {
+    return { ok: false, status: 0, code: 'CONFIG_ERROR' };
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetchImpl(parsed.href, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        'X-DSH-Timestamp': request.timestamp,
+        'X-DSH-Nonce': request.nonce,
+        'X-DSH-Signature': signWorkloadRequest({ url: parsed.href, body: request.body, timestamp: request.timestamp, nonce: request.nonce, secret }),
+      },
+      body: request.body,
+      signal: controller.signal,
+      redirect: 'error',
+    });
+    const raw = await readWorkloadResponse(response);
+    let payload = {};
+    try { payload = JSON.parse(raw); } catch { /* stable diagnostics only */ }
+    const code = payload && typeof payload === 'object' && typeof payload.error === 'string' && /^[A-Z][A-Z0-9_]{1,63}$/.test(payload.error) ? payload.error : undefined;
+    const signalId = response.ok && payload && typeof payload === 'object' && typeof payload.signalId === 'string' && /^sig-[A-Za-z0-9._:-]{1,125}$/.test(payload.signalId) ? payload.signalId : undefined;
+    return { ok: response.ok, status: response.status, code: response.ok ? undefined : code ?? 'REQUEST_DENIED', signalId };
+  } catch (error) {
+    return { ok: false, status: 0, code: controller.signal.aborted ? 'REQUEST_TIMEOUT' : 'NETWORK_ERROR' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export function formatWorkloadResult(result) {
+  if (result.ok) return `ok signalId=${result.signalId ?? 'unknown'}`;
+  return `denied status=${result.status} code=${result.code ?? 'REQUEST_DENIED'}`;
 }
 
 async function main() {
-  console.log(`真实工作负载驱动：${COUNT} 个任务，间隔 ${INTERVAL_MS / 1000}s → http://127.0.0.1:${PORT}`);
+  const port = process.env.DSH_WORK_PORT ?? DEFAULT_PORT;
+  const count = Number(process.argv[2] ?? 3);
+  const intervalSeconds = Number(process.argv[3] ?? 30);
+  if (!Number.isSafeInteger(count) || count < 1 || count > 1000
+      || !Number.isFinite(intervalSeconds) || intervalSeconds < 0 || intervalSeconds > 3600) {
+    console.error('workload config error: CONFIG_ERROR');
+    process.exitCode = 1;
+    return;
+  }
+  const intervalMs = Math.max(5, intervalSeconds) * 1000;
+  const secret = process.env.DSH_WORK_SECRET;
+  const token = process.env.DSH_WORK_TOKEN;
+  const tenantId = process.env.DSH_WORK_TENANT;
+  if (!secret || !token || !tenantId) {
+    console.error('workload config error: CONFIG_ERROR');
+    process.exitCode = 1;
+    return;
+  }
+  const url = `http://127.0.0.1:${port}/`;
+  console.log(`真实工作负载驱动：${count} 个任务，间隔 ${intervalMs / 1000}s`);
   const tasks = taskFactory();
   let sent = 0;
-  for (let k = 0; k < COUNT * 2 && sent < COUNT; k += 1) {
+  for (let k = 0; k < count * 2 && sent < count; k += 1) {
     const task = tasks.next().value;
     if (!task) continue;
-    try {
-      const res = await fetch(`http://127.0.0.1:${PORT}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...task, dedupeKey: `work-${Date.now()}-${sent}` }),
-      });
-      const j = await res.json().catch(() => ({}));
-      if (res.status === 200) {
-        sent += 1;
-        console.log(`  ✓ [${task.type}] signalId=${j.signalId}（${task.description.slice(0, 48)}…）`);
-      } else {
-        console.log(`  ✗ 入站失败 HTTP ${res.status}: ${JSON.stringify(j).slice(0, 80)}`);
-      }
-    } catch (err) {
-      console.error(`  ✗ 连接失败（daemon 是否在跑？哨兵 webhook 是否启用？）: ${err.message}`);
-      process.exit(1);
-    }
-    if (sent < COUNT) await new Promise((r) => setTimeout(r, INTERVAL_MS));
+    const result = await sendWorkloadTask({ url, task, secret, token, tenantId, timeoutMs: Number(process.env.DSH_WORK_TIMEOUT_MS ?? 10_000) });
+    console.log(`  ${result.ok ? 'ok' : 'denied'} [${task.type}] ${formatWorkloadResult(result)}`);
+    if (result.ok) sent += 1;
+    else if (result.code === 'CONFIG_ERROR' || result.code === 'REMOTE_DENIED') break;
+    if (sent < count) await new Promise((resolve) => setTimeout(resolve, intervalMs));
   }
-  console.log(`完成：${sent}/${COUNT} 已入站。任务将依次经决策→规划→执行→结算入账。`);
+  console.log(`完成：${sent}/${count} 已入站`);
+  if (sent !== count) process.exitCode = 1;
 }
 
-main();
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch(() => {
+    console.error('workload internal error: INTERNAL_ERROR');
+    process.exitCode = 1;
+  });
+}

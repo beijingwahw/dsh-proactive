@@ -624,6 +624,41 @@ export class LongTermMemory implements IMemoryStore {
   }
 
   /**
+   * 内存态快照（深拷贝 store；不含后端连接与计时器）。
+   * 迁移等批量写入用它做失败回滚——快照与恢复之间不产生落盘。
+   */
+  snapshotState(): MemoryStore {
+    return structuredClone(this.store);
+  }
+
+  /**
+   * 从快照逐位恢复 store 与全部索引，并取消在途的防抖落盘：
+   * 回滚路径不得把中间态写进磁盘（外部可观察的持久化字节保持不变）。
+   */
+  restoreState(snapshot: MemoryStore): void {
+    if (this.persistTimer) {
+      clearTimeout(this.persistTimer);
+      this.persistTimer = null;
+    }
+    this.store = structuredClone(snapshot);
+    this.reindex();
+  }
+
+  /**
+   * 事务：operation 抛错时恢复内存快照后重抛。
+   * 注意：成功的 operation 仍走原有防抖落盘；失败路径不落盘。
+   */
+  transaction<T>(operation: () => T): T {
+    const before = this.snapshotState();
+    try {
+      return operation();
+    } catch (error) {
+      this.restoreState(before);
+      throw error;
+    }
+  }
+
+  /**
    * @param persistPath 持久化文件路径（如 .scheduler/memory.json；SQLite 后端自动映射为 .db）
    * @param cryptoEngine 可选加密引擎，提供后持久化自动适配加密配置（走 JSON 后端）
    */

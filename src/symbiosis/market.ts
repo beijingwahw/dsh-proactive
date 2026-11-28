@@ -355,8 +355,8 @@ export class CognitiveMarket {
     claimedQuality: number;
     royaltyRate?: number;
   }): { ok: boolean; error?: ListError; assetId?: string; listingFee?: number } {
-    if (!(input.ask > 0)) return { ok: false, error: 'non-positive-ask' };
-    if (input.claimedQuality < 0 || input.claimedQuality > 1) return { ok: false, error: 'insufficient-quality' };
+    if (!(input.ask > 0) || !Number.isFinite(input.ask)) return { ok: false, error: 'non-positive-ask' };
+    if (!Number.isFinite(input.claimedQuality) || input.claimedQuality < 0 || input.claimedQuality > 1) return { ok: false, error: 'insufficient-quality' };
     for (const asset of this.assets.values()) {
       if (asset.refId === input.refId) return { ok: false, error: 'duplicate-ref' };
     }
@@ -394,7 +394,7 @@ export class CognitiveMarket {
   placeBid(bidder: AccountId, assetId: string, price: number, now: number = Date.now()): { ok: boolean; error?: string } {
     const asset = this.assets.get(assetId);
     if (!asset) return { ok: false, error: 'unknown-asset' };
-    if (!(price > 0)) return { ok: false, error: 'non-positive-price' };
+    if (!(price > 0) || !Number.isFinite(price)) return { ok: false, error: 'non-positive-price' };
     if (this.ledger.balance(bidder) < price) return { ok: false, error: 'insufficient-funds' };
     bidCounter += 1;
     const bids = this.bidsByAsset.get(assetId) ?? [];
@@ -475,12 +475,23 @@ export class CognitiveMarket {
   reportUsage(assetId: string, success: boolean, now: number = Date.now()): RoyaltyPayout | undefined {
     const asset = this.assets.get(assetId);
     if (!asset) return undefined;
+    const evidenceBefore = { ...asset.evidence };
     observeEvidence(asset.evidence, success, now);
     if (!success || asset.lastPrice <= 0) return undefined;
     const amount = Math.ceil(asset.lastPrice * asset.royaltyRate);
     if (amount <= 0) return undefined;
-    const receipt = this.ledger.transfer(TREASURY, asset.seller, amount, 'royalty', assetId);
-    if (!receipt.ok) return undefined; // 国库不足：分成落空但不影响主链路
+    if (this.ledger.balance(TREASURY) < amount) return undefined;
+    let receipt;
+    try {
+      receipt = this.ledger.transaction(() => {
+        const transferred = this.ledger.transfer(TREASURY, asset.seller, amount, 'royalty', assetId);
+        if (!transferred.ok) throw new Error(`royalty-failed:${transferred.error ?? 'unknown'}`);
+        return transferred;
+      });
+    } catch (error) {
+      asset.evidence = evidenceBefore;
+      throw error;
+    }
     this.royaltyTotal += amount;
     this.royaltyEvents.push({ seq: receipt.transfer!.seq, amount });
     if (this.royaltyEvents.length > 4096) this.royaltyEvents.splice(0, this.royaltyEvents.length - 4096);
@@ -697,29 +708,28 @@ export class CognitiveMarket {
     if (!(price > 0) || !Number.isFinite(price)) return { ok: false, error: 'non-positive-price' };
     const fullQualityAt = Math.min(1, Math.max(0.01, opts.fullQualityAt ?? 0.9));
     const deposit = Math.ceil(price * Math.min(1, Math.max(0, opts.depositRate ?? 0.1)));
-    contractCounter += 1;
-    const id = `contract-${contractCounter}`;
-    // 买方货款托管（先付入 escrow，交付确认前双方都拿不到）
-    const escrowed = this.ledger.transfer(buyer, ESCROW, price, 'contract-escrow', id);
-    if (!escrowed.ok) return { ok: false, error: 'insufficient-funds' };
-    // 卖方保证金托管（违约的代价：保证金罚没给买方——对赌交付质量）
-    if (deposit > 0) {
-      const staked = this.ledger.transfer(asset.seller, ESCROW, deposit, 'contract-stake', id);
-      if (!staked.ok) {
-        this.ledger.transfer(ESCROW, buyer, price, 'contract-refund', id); // 原路退回，不留悬空托管
-        return { ok: false, error: 'seller-stake-failed' };
+    if (this.ledger.balance(buyer) < price) return { ok: false, error: 'insufficient-funds' };
+    if (deposit > 0 && this.ledger.balance(asset.seller) < deposit) return { ok: false, error: 'seller-stake-failed' };
+    const id = `contract-${contractCounter + 1}`;
+    this.ledger.transaction(() => {
+      const escrowed = this.ledger.transfer(buyer, ESCROW, price, 'contract-escrow', id);
+      if (!escrowed.ok) throw new Error(`contract-escrow-failed:${escrowed.error ?? 'unknown'}`);
+      if (deposit > 0) {
+        const staked = this.ledger.transfer(asset.seller, ESCROW, deposit, 'contract-stake', id);
+        if (!staked.ok) throw new Error(`contract-stake-failed:${staked.error ?? 'unknown'}`);
       }
-    }
-    this.contracts.set(id, {
-      id,
-      assetId,
-      buyer,
-      seller: asset.seller,
-      price,
-      deposit,
-      fullQualityAt,
-      status: 'open',
-      openedAt: now,
+      this.contracts.set(id, {
+        id,
+        assetId,
+        buyer,
+        seller: asset.seller,
+        price,
+        deposit,
+        fullQualityAt,
+        status: 'open',
+        openedAt: now,
+      });
+      contractCounter += 1;
     });
     return { ok: true, contractId: id };
   }
@@ -742,32 +752,39 @@ export class CognitiveMarket {
     let refundBuyer = 0;
     let penaltyToBuyer = 0;
     let depositReturned = 0;
-    if (mode === 'full') {
-      toSeller = contract.price;
-      depositReturned = contract.deposit;
-      this.ledger.transfer(ESCROW, contract.seller, toSeller, 'contract-settle', contractId);
-      if (depositReturned > 0) this.ledger.transfer(ESCROW, contract.seller, depositReturned, 'contract-unstake', contractId);
-    } else if (mode === 'partial') {
-      // 「至少 1」只作整数托底、不得越过货款：price < 1 时 max(1,·) 会反超
-      // contract.price——产生负退款并使托管池超付（托管守恒审计的破口）
-      toSeller = Math.min(contract.price, Math.max(1, Math.floor(contract.price * quality!)));
-      refundBuyer = contract.price - toSeller;
-      depositReturned = contract.deposit;
-      this.ledger.transfer(ESCROW, contract.seller, toSeller, 'contract-settle', contractId);
-      if (refundBuyer > 0) this.ledger.transfer(ESCROW, contract.buyer, refundBuyer, 'contract-refund', contractId);
-      if (depositReturned > 0) this.ledger.transfer(ESCROW, contract.seller, depositReturned, 'contract-unstake', contractId);
-    } else {
-      refundBuyer = contract.price;
-      penaltyToBuyer = contract.deposit;
-      this.ledger.transfer(ESCROW, contract.buyer, refundBuyer, 'contract-refund', contractId);
-      if (penaltyToBuyer > 0) this.ledger.transfer(ESCROW, contract.buyer, penaltyToBuyer, 'contract-breach', contractId);
-    }
-    contract.status = mode === 'breach' ? 'breached' : 'settled';
-    contract.quality = valid ? quality : undefined;
-    contract.toSeller = toSeller;
-    contract.refundedToBuyer = refundBuyer;
-    contract.penaltyToBuyer = penaltyToBuyer;
-    contract.settledAt = now;
+    this.ledger.transaction(() => {
+      const release = (from: AccountId, to: AccountId, amount: number, reason: string): void => {
+        if (amount <= 0) return;
+        const receipt = this.ledger.transfer(from, to, amount, reason, contractId);
+        if (!receipt.ok) throw new Error(`contract-settlement-failed:${reason}:${receipt.error ?? 'unknown'}`);
+      };
+      if (mode === 'full') {
+        toSeller = contract.price;
+        depositReturned = contract.deposit;
+        release(ESCROW, contract.seller, toSeller, 'contract-settle');
+        release(ESCROW, contract.seller, depositReturned, 'contract-unstake');
+      } else if (mode === 'partial') {
+        // 「至少 1」只作整数托底、不得越过货款：price < 1 时 max(1,·) 会反超
+        // contract.price——产生负退款并使托管池超付（托管守恒审计的破口）
+        toSeller = Math.min(contract.price, Math.max(1, Math.floor(contract.price * quality!)));
+        refundBuyer = contract.price - toSeller;
+        depositReturned = contract.deposit;
+        release(ESCROW, contract.seller, toSeller, 'contract-settle');
+        release(ESCROW, contract.buyer, refundBuyer, 'contract-refund');
+        release(ESCROW, contract.seller, depositReturned, 'contract-unstake');
+      } else {
+        refundBuyer = contract.price;
+        penaltyToBuyer = contract.deposit;
+        release(ESCROW, contract.buyer, refundBuyer, 'contract-refund');
+        release(ESCROW, contract.buyer, penaltyToBuyer, 'contract-breach');
+      }
+      contract.status = mode === 'breach' ? 'breached' : 'settled';
+      contract.quality = valid ? quality : undefined;
+      contract.toSeller = toSeller;
+      contract.refundedToBuyer = refundBuyer;
+      contract.penaltyToBuyer = penaltyToBuyer;
+      contract.settledAt = now;
+    });
     return { contractId, assetId: contract.assetId, mode, quality: valid ? quality : undefined, toSeller, refundBuyer, penaltyToBuyer, depositReturned };
   }
 

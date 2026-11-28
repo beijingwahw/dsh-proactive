@@ -32,9 +32,9 @@
  */
 
 import { hasTrustView, isTradeListener, type AgentProposal, type ExecutionGrant, type ManagedAgent, type MarketSnapshot, type ProposalKind } from './agent.js';
-import { BeliefMarket } from './belief.js';
+import { BELIEF_POOL, BeliefMarket } from './belief.js';
 import { CognitiveMarket } from './market.js';
-import { EnergyLedger, ESCROW, TREASURY, MonetaryGovernor, type MonetaryAssessment, type MonetaryPolicyConfig, type MonetaryZone } from './ledger.js';
+import { EnergyLedger, ESCROW, INCINERATOR, TREASURY, MonetaryGovernor, type MonetaryAssessment, type MonetaryPolicyConfig, type MonetaryZone } from './ledger.js';
 import { shapleyValues, type CausalKernel, type ContributorProb } from '../core/causal-kernel.js';
 import { FreeEnergyEngine, type EFEAction, type EFEEvaluation } from '../core/free-energy.js';
 
@@ -44,7 +44,8 @@ import { FreeEnergyEngine, type EFEAction, type EFEEvaluation } from '../core/fr
  * 一票否决不再是「reason 字符串了事」——监管否决必须携带可审计的
  * 论证结构：否决的损失估计（能量量纲，供事后对账「否决避免/误伤
  * 了多少价值」）+ 替代方案（被否决者的可行出路；只堵不疏的否决
- * 不被接受）。空理由否决在 justifiedVetoes 模式下被拒（提案放行）。
+ * 不被接受）。空理由否决仍按拒绝执行，并以稳定拒因留痕——论证缺失
+ * 永远不会把否决变成许可。
  */
 export interface VetoJustification {
   /** 否决的损失估计（能量量纲；执行该提案的预期损失上界） */
@@ -57,7 +58,7 @@ export interface VetoJustification {
 
 /** 只读监管门控（与 SafetyGovernor.checkGate 结构兼容） */
 export interface GovernanceGate {
-  checkGate(): { allowed: boolean; reason?: string; blockedBy?: string; justification?: VetoJustification };
+  checkGate(): { allowed: boolean; reason?: string; blockedBy?: string; justification?: VetoJustification } | Promise<{ allowed: boolean; reason?: string; blockedBy?: string; justification?: VetoJustification }>;
 }
 
 export interface SymbiosisConfig {
@@ -106,11 +107,11 @@ export interface SymbiosisConfig {
   /** ── 7.0：深思内核（多步行动提案按轨迹自由能排序）── */
   /** 深思内核实例（挂载后多步计划提案可按想象推演的轨迹 G 排序） */
   deliberation?: import('../core/deliberation.js').DeliberationEngine;
-  /** ── 三轮升级：否决流论证化（缺省 false——reason 字符串口径，零漂移）── */
+  /** ── 三轮升级：否决流论证化（缺省 false——仅跳过 justification 结构校验）── */
   /**
    * true 时监管否决必须携带 justification（损失估计 + 替代方案）：
-   * 空理由否决被拒（提案放行并记入 rejectedVetoes 审计）——
-   * 「只堵不疏 / 拍脑袋否决」在机制上不成立。
+   * 空理由否决仍被拒绝执行，拒因写入 rejectedVetoes / governance——
+   * 「只堵不疏 / 拍脑袋否决」可审计，但绝不放行。
    */
   justifiedVetoes?: boolean;
   /**
@@ -119,6 +120,14 @@ export interface SymbiosisConfig {
    * 即被一票拦截（veto 'sybil-allowance'）——新账号刷分后也无法大额行动。
    */
   sybilGuard?: boolean;
+  /**
+   * ── WP-01：否决 fail-closed（恒开启，安全构造器拒绝关闭）──
+   * 缺失/非法 justification 按否决处理并记录 vetoRejectedWhy，
+   * 组合式运行时的监管缺省行为不可被配置降级为放行。
+   */
+  /** 治理读取超时；超时按拒绝处理，默认 1000ms */
+  governanceTimeoutMs?: number;
+  vetoFailClosed?: boolean;
   /**
    * ── 四轮升级：通胀治理（缺省 undefined —— 零漂移）──
    * 配置后任务结算的央行铸币受流通量目标带约束：超发 → 铸币税率随带外
@@ -208,6 +217,7 @@ export interface SymbiosisTickReport {
   variationalFreeEnergy?: { total: number; driftDetected: boolean; worst?: { id: string; kl: number } };
   /** ── 四轮升级：通胀治理读数（配置 monetaryPolicy 时出现；缺省 undefined） ── */
   monetary?: MonetaryTickView;
+  governance?: { blocked: boolean; reason?: string; vetoRejectedWhy?: string; justification?: VetoJustification };
 }
 
 export interface DistributionReport {
@@ -232,6 +242,22 @@ export interface DistributionReport {
 /** 行动类提案（需预扣能量并执行）；市场类由运行时直接撮合 */
 const ACTION_KINDS: ReadonlySet<ProposalKind> = new Set(['maintenance', 'evolution', 'exploration']);
 
+/** 行动单元：prepare 阶段托管入账，commit/abort 阶段逐笔回执结算。 */
+interface ActionUnit {
+  readonly proposalId: string;
+  readonly agentId: string;
+  readonly kind: AgentProposal['kind'];
+  readonly budget: number;
+  readonly escrowed: boolean;
+}
+
+interface GateEvaluation {
+  readonly blocked: boolean;
+  readonly reason?: string;
+  readonly justification?: VetoJustification;
+  readonly vetoRejectedWhy?: string;
+}
+
 export class SymbiosisRuntime {
   readonly ledger: EnergyLedger;
   readonly market: CognitiveMarket;
@@ -240,11 +266,15 @@ export class SymbiosisRuntime {
   private agentIds = new Set<string>();
   private reliefUsed = new Map<string, number>();
   private tickCount = 0;
+  /** WP-01：在途行动单元（prepare → 执行 → commit/abort）；处置时全额退回托管。 */
+  private readonly actionUnits = new Map<string, ActionUnit>();
+  private disposed = false;
   /** futarchy 待决议行动（提案轮创建决策资产 → 下一轮市场表决 → 执行/否决） */
   private pendingDecisions: Array<{ agentId: string; proposal: AgentProposal; assetId: string }> = [];
-  private readonly config: Required<Omit<SymbiosisConfig, 'tickSignals' | 'governor' | 'causalKernel' | 'causalOutcomeNode' | 'freeEnergy' | 'scientist' | 'deliberation' | 'monetaryPolicy' | 'clock'>>;
+  private readonly config: Required<Omit<SymbiosisConfig, 'tickSignals' | 'governor' | 'causalKernel' | 'causalOutcomeNode' | 'freeEnergy' | 'scientist' | 'deliberation' | 'monetaryPolicy' | 'clock' | 'governanceTimeoutMs'>>;
   private readonly tickSignals?: () => Record<string, number>;
   private readonly governor?: GovernanceGate;
+  private readonly governanceTimeoutMs: number;
   /** 5.0：因果内核（可选挂载；缺省保持既有线性分红，零行为漂移） */
   private readonly causalKernel?: CausalKernel;
   private readonly causalOutcomeNode: string;
@@ -260,6 +290,10 @@ export class SymbiosisRuntime {
   private readonly clockFn: () => number;
 
   constructor(config: SymbiosisConfig = {}, governor?: GovernanceGate) {
+    if (config.vetoFailClosed === false) throw new Error('vetoFailClosed=false 已禁用：监管否决不得因论证缺失而放行');
+    if (config.governanceTimeoutMs !== undefined && (!Number.isFinite(config.governanceTimeoutMs) || config.governanceTimeoutMs <= 0)) {
+      throw new Error('governanceTimeoutMs 必须为正有限数');
+    }
     this.config = {
       initialSupply: config.initialSupply ?? 10_000,
       openingGrant: config.openingGrant ?? 100,
@@ -275,7 +309,9 @@ export class SymbiosisRuntime {
       futarchyDecisionB: config.futarchyDecisionB ?? 6,
       justifiedVetoes: config.justifiedVetoes ?? false,
       sybilGuard: config.sybilGuard ?? false,
+      vetoFailClosed: true,
     };
+    this.governanceTimeoutMs = config.governanceTimeoutMs ?? 1_000;
     this.tickSignals = config.tickSignals;
     this.governor = governor;
     this.causalKernel = config.causalKernel;
@@ -290,16 +326,107 @@ export class SymbiosisRuntime {
     this.beliefMarket = new BeliefMarket(this.ledger, { defaultB: this.config.beliefLiquidityB });
   }
 
-  /** 注册智能体：开户 + 央行开业注资（继承 AgentBase 即满足托管契约） */
+  /** 注册智能体：开户 + 央行开业注资（继承 AgentBase 即满足托管契约）
+   *  原子性：保留账户（treasury/burn/escrow/belief-pool）与既有账户不可被认领；
+   *  注资失败 → 关闭刚开的账户并拒绝注册，不留半注册状态。 */
   register(agent: ManagedAgent): boolean {
-    if (this.agentIds.has(agent.id)) return false;
-    this.agentIds.add(agent.id);
-    this.agents.push(agent);
-    this.ledger.openAccount(agent.id);
+    const id = agent?.id;
+    if (typeof id !== 'string' || id.trim().length === 0) return false;
+    if (id === TREASURY || id === INCINERATOR || id === ESCROW || id === BELIEF_POOL) return false;
+    if (this.agentIds.has(id) || this.ledger.hasAccount(id)) return false;
+    if (!this.ledger.openAccount(id)) return false;
     if (this.config.openingGrant > 0) {
-      this.ledger.transfer(TREASURY, agent.id, this.config.openingGrant, 'opening-grant', agent.id);
+      const receipt = this.ledger.transfer(TREASURY, id, this.config.openingGrant, 'opening-grant', id);
+      if (!receipt.ok) {
+        this.ledger.closeAccount(id);
+        return false;
+      }
     }
+    this.agentIds.add(id);
+    this.agents.push(agent);
     return true;
+  }
+
+  /**
+   * 处置：撤销全部在途行动单元（托管全额退回智能体；回执失败则保持
+   * 原状并抛错，绝不把在途资金转入燃烧池），并关闭后续 tick 与行动执行。处置先于组合清理执行，迟到完成不得再记账。
+   * 智能体若暴露 dispose()（内置 wrappers），同轮中止其在途宿主回调。
+   */
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    for (const unit of [...this.actionUnits.values()]) {
+      this.abortActionUnit(unit, 'disposed');
+    }
+    this.actionUnits.clear();
+    for (const agent of this.agents) {
+      const disposable = agent as Partial<{ dispose(): void }>;
+      if (typeof disposable.dispose === 'function') disposable.dispose();
+    }
+  }
+
+  isDisposed(): boolean {
+    return this.disposed;
+  }
+
+  private async readGovernanceGate(): Promise<GateEvaluation> {
+    if (!this.governor) return { blocked: false };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const raw = await Promise.race([
+        Promise.resolve().then(() => this.governor!.checkGate()),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error('governance-timeout')), this.governanceTimeoutMs);
+        }),
+      ]);
+      if (raw === null || typeof raw !== 'object' || typeof raw.allowed !== 'boolean') {
+        return { blocked: true, reason: 'governance-invalid' };
+      }
+      return this.gateVerdict(raw);
+    } catch {
+      return { blocked: true, reason: 'governance-unavailable' };
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+    }
+  }
+
+  private assertGovernanceAllowed(): void {
+    if (!this.governor) return;
+    const raw = this.governor.checkGate();
+    if (raw !== null && (typeof raw === 'object' || typeof raw === 'function') && typeof (raw as PromiseLike<unknown>).then === 'function') {
+      throw new Error('治理门控在同步副作用入口返回异步结果');
+    }
+    const candidate = raw as { allowed?: unknown } | null;
+    if (candidate === null || typeof candidate !== 'object' || typeof candidate.allowed !== 'boolean') {
+      throw new Error('治理门控不可用');
+    }
+    const verdict = this.gateVerdict(raw);
+    if (verdict.blocked) throw new Error(`治理门控拒绝：${verdict.reason ?? 'governance'}`);
+  }
+
+  private deniedTickReport(gate: GateEvaluation): SymbiosisTickReport {
+    return {
+      tick: this.tickCount,
+      timestamp: Date.now(),
+      activeAgents: this.agents.filter((agent) => agent.mode() === 'active').map((agent) => agent.id),
+      dormantAgents: this.agents.filter((agent) => agent.mode() !== 'active').map((agent) => agent.id),
+      reliefs: [],
+      proposals: [],
+      vetoes: [],
+      rejectedVetoes: gate.vetoRejectedWhy === undefined ? [] : [{ agentId: 'governance', kind: 'maintenance', why: gate.vetoRejectedWhy }],
+      trades: 0,
+      grants: [],
+      mintedThisTick: 0,
+      burnedThisTick: 0,
+      gini: this.ledger.giniCoefficient(),
+      conservationIntact: this.ledger.verifyConservation(),
+      market: this.market.snapshot(),
+      beliefBets: [],
+      beliefSettlements: [],
+      futarchyDecisions: [],
+      divergence: [],
+      governance: { blocked: true, ...(gate.reason !== undefined ? { reason: gate.reason } : {}), ...(gate.vetoRejectedWhy !== undefined ? { vetoRejectedWhy: gate.vetoRejectedWhy } : {}), ...(gate.justification !== undefined ? { justification: gate.justification } : {}) },
+    };
   }
 
   /**
@@ -308,6 +435,9 @@ export class SymbiosisRuntime {
    * @param opts.externalEstimates 宿主被动统计估计（元认知对账用，键 = 信念 subject）
    */
   async tick(signals?: Record<string, number>, opts?: { externalEstimates?: Record<string, number> }): Promise<SymbiosisTickReport> {
+    if (this.disposed) throw new Error('SymbiosisRuntime 已处置：拒绝心跳变更');
+    const gate = await this.readGovernanceGate();
+    if (gate.blocked) return this.deniedTickReport(gate);
     this.tickCount += 1;
     const now = Date.now();
     const supplyBefore = this.ledger.totalSupply();
@@ -367,18 +497,8 @@ export class SymbiosisRuntime {
     const pendingBids: Array<{ bidder: string; assetId: string; price: number }> = [];
     const beliefBets: SymbiosisTickReport['beliefBets'] = [];
 
-    // 三轮升级（否决流论证化）：gate 一票否决须过论证关——
-    // justifiedVetoes 模式下空理由（缺 justification / 损失估计非法 /
-    // 替代方案为空）的否决被拒，blocked = false 且留痕拒因
-    const gateRaw = this.governor?.checkGate() ?? { allowed: true };
-    const gate = this.gateVerdict(gateRaw);
-    const recordRejectedVeto = (agentId: string, kind: ProposalKind): void => {
-      if (gateRaw.allowed === false && !gate.blocked) {
-        rejectedVetoes.push({ agentId, kind, why: gate.vetoRejectedWhy ?? 'empty-justification' });
-      }
-    };
-
     for (const agent of active) {
+      if (this.disposed) break;
       let proposals: AgentProposal[];
       try {
         proposals = agent.propose();
@@ -386,8 +506,19 @@ export class SymbiosisRuntime {
         continue; // 单智能体决策异常不拖垮生态
       }
       for (const proposal of proposals) {
+        if (this.disposed) break;
         if (proposal.kind === 'idle') continue;
         proposalsSeen.push({ agentId: agent.id, kind: proposal.kind, bid: proposal.bid });
+        // WP-01：非法出价/提案标识在执行、托管或市场变更之前拒绝
+        if (typeof proposal.bid !== 'number' || !Number.isFinite(proposal.bid) || proposal.bid < 0) {
+          vetoes.push({ agentId: agent.id, kind: proposal.kind, reason: 'invalid-bid' });
+          continue;
+        }
+        if (typeof proposal.id !== 'string' || proposal.id.trim().length === 0) {
+          vetoes.push({ agentId: agent.id, kind: proposal.kind, reason: 'invalid-proposal-id' });
+          continue;
+        }
+        this.assertGovernanceAllowed();
 
         // 市场类提案：监管仅拦暂停态；否则直接进市场
         if (proposal.kind === 'list-knowledge') {
@@ -395,7 +526,6 @@ export class SymbiosisRuntime {
             vetoes.push({ agentId: agent.id, kind: proposal.kind, reason: gate.reason ?? 'governance', justification: gate.justification });
             continue;
           }
-          recordRejectedVeto(agent.id, proposal.kind);
           const listed = this.market.list({
             seller: agent.id,
             kind: (proposal.assetKind as 'pattern') ?? 'pattern',
@@ -418,7 +548,6 @@ export class SymbiosisRuntime {
             vetoes.push({ agentId: agent.id, kind: proposal.kind, reason: gate.reason ?? 'governance', justification: gate.justification });
             continue;
           }
-          recordRejectedVeto(agent.id, proposal.kind);
           pendingBids.push({ bidder: agent.id, assetId: proposal.assetRef, price: proposal.bid });
           continue;
         }
@@ -474,24 +603,27 @@ export class SymbiosisRuntime {
           vetoes.push({ agentId: agent.id, kind: proposal.kind, reason: gate.reason ?? 'governance', justification: gate.justification });
           continue;
         }
-        recordRejectedVeto(agent.id, proposal.kind);
         if (this.sybilBlocked(agent, proposal.bid)) {
           vetoes.push({ agentId: agent.id, kind: proposal.kind, reason: this.sybilReason(agent, proposal.bid) });
           continue;
         }
         const outcome = await this.executeAction(agent, proposal);
         if (outcome) grants.push(outcome);
+        if (this.disposed) break;
       }
     }
 
-    // 7. 买单进场 + 撮合
-    for (const bid of pendingBids) {
-      const placed = this.market.placeBid(bid.bidder, bid.assetId, bid.price);
-      if (!placed.ok) {
-        vetoes.push({ agentId: bid.bidder, kind: 'buy-knowledge', reason: placed.error ?? 'bid-rejected' });
+    // 7. 买单进场 + 撮合（处置后不再产生新账本变更）
+    if (!this.disposed) {
+      this.assertGovernanceAllowed();
+      for (const bid of pendingBids) {
+        const placed = this.market.placeBid(bid.bidder, bid.assetId, bid.price);
+        if (!placed.ok) {
+          vetoes.push({ agentId: bid.bidder, kind: 'buy-knowledge', reason: placed.error ?? 'bid-rejected' });
+        }
       }
     }
-    const trades = this.market.match();
+    const trades = this.disposed ? [] : this.market.match();
     for (const trade of trades) {
       const buyer = this.agents.find((a) => a.id === trade.buyer);
       const seller = this.agents.find((a) => a.id === trade.seller);
@@ -507,6 +639,7 @@ export class SymbiosisRuntime {
     const futarchyDecisions: SymbiosisTickReport['futarchyDecisions'] = [];
     const stillPending: typeof this.pendingDecisions = [];
     for (const decision of this.pendingDecisions) {
+      if (this.disposed) break;
       const view = this.beliefMarket.view(decision.assetId);
       if (!view || view.status !== 'open' || view.settleAtTick > this.tickCount) {
         stillPending.push(decision); // 未到期（含本轮新建）继续挂起
@@ -519,7 +652,6 @@ export class SymbiosisRuntime {
         this.cancelBelief(decision.assetId, beliefSettlements);
         continue;
       }
-      recordRejectedVeto(decision.agentId, decision.proposal.kind);
       if (implied >= this.config.futarchyMinImpliedProb && agent) {
         // 女巫抵抗执行面：futarchy 决议通过的资助同样受冷启动额度约束
         if (this.sybilBlocked(agent, decision.proposal.bid)) {
@@ -540,6 +672,7 @@ export class SymbiosisRuntime {
 
     // 9. 到期信念结算：subject 命中信号 → scoring 结算；宽限超时 → 取消退款
     for (const view of this.beliefMarket.views()) {
+      if (this.disposed) break;
       if (view.status !== 'open' || view.settleAtTick > this.tickCount) continue;
       if (view.subject.startsWith('evolution:')) continue; // 决策资产由 futarchy 流程处置
       const realized = systemSignals[view.subject];
@@ -702,6 +835,7 @@ export class SymbiosisRuntime {
 
   /** 结算信念并把赔付记入智能体收入账（能量经账本，记账经宿主钩子） */
   private settleBelief(assetId: string, realized: number, sink: SymbiosisTickReport['beliefSettlements']): void {
+    this.assertGovernanceAllowed();
     const report = this.beliefMarket.settle(assetId, realized);
     if (!report) return;
     let paidOut = 0;
@@ -714,8 +848,9 @@ export class SymbiosisRuntime {
 
   /** 取消信念退款（悬空断言的零损失退出） */
   private cancelBelief(assetId: string, sink: SymbiosisTickReport['beliefSettlements']): void {
+    this.assertGovernanceAllowed();
     const report = this.beliefMarket.cancel(assetId);
-    if (!report) return;
+    if (!report || (report.failedRefunds?.length ?? 0) > 0) return;
     const refunded = report.refunds.reduce((a, r) => a + r.amount, 0);
     sink.push({ assetId, mode: 'cancelled', paidOut: 0, subsidy: 0, swept: 0, refunded });
   }
@@ -738,6 +873,7 @@ export class SymbiosisRuntime {
     success: boolean,
     contributors: Array<{ agentId: string; weight?: number }>,
   ): DistributionReport {
+    this.assertGovernanceAllowed();
     const valid = contributors.filter((c) => this.agentIds.has(c.agentId));
     const shares: DistributionReport['shares'] = [];
     if (valid.length === 0) return { totalDistributed: 0, shares, method: this.causalKernel ? 'shapley-counterfactual' : 'linear-wilson' };
@@ -745,39 +881,31 @@ export class SymbiosisRuntime {
     // 四轮（集成收口）：单次结算冻结同一时刻——贡献观测与信誉读取同拍
     // （衰减因子恰为 1），分红金额不随结算耗时跨毫秒而抖动；可注入 clock。
     const now = this.clockFn();
-    // 贡献观测（无论成败都写入证据——失败的统计代价）
-    for (const c of valid) {
-      this.agents.find((a) => a.id === c.agentId)?.recordContribution(success, now);
-    }
-
-    // 5.0：调度器的刻意选型 = do-干预（黄金因果证据，成败都登记）
-    if (this.causalKernel) {
+    const recordObservations = (): void => {
       for (const c of valid) {
-        this.causalKernel.intervene(c.agentId, this.causalOutcomeNode, true, success, 'scheduler', `任务结算：选用 ${c.agentId} → ${success ? '成功' : '失败'}`);
+        this.agents.find((a) => a.id === c.agentId)?.recordContribution(success, now);
       }
-    }
 
-    // 10.0：结算边自动入科学家问题空间（幂等）——调度热点即研究热点：
-    // 被频繁选用的贡献者，其因果效应问题自动获得 EIG 实验设计资格
-    if (this.scientist) {
-      for (const c of valid) {
-        this.scientist.registerQuestion(c.agentId, this.causalOutcomeNode, `调度器热点：选用 ${c.agentId} 对任务结局的因果效应`);
+      if (this.causalKernel) {
+        for (const c of valid) {
+          this.causalKernel.intervene(c.agentId, this.causalOutcomeNode, true, success, 'scheduler', `任务结算：选用 ${c.agentId} → ${success ? '成功' : '失败'}`);
+        }
       }
-    }
+      if (this.scientist) {
+        for (const c of valid) {
+          this.scientist.registerQuestion(c.agentId, this.causalOutcomeNode, `调度器热点：选用 ${c.agentId} 对任务结局的因果效应`);
+        }
+      }
+    };
 
     if (!success) {
-      const failedAssessment = this.applyMonetaryPolicy(now);
+      const failedAssessment = this.ledger.transaction(() => this.applyMonetaryPolicy());
+      if (failedAssessment) this.monetary!.record(this.ledger.circulatingSupply(), now);
+      recordObservations();
       return failedAssessment
         ? { totalDistributed: 0, shares, method: this.causalKernel ? 'shapley-counterfactual' : 'linear-wilson', monetary: failedAssessment }
         : { totalDistributed: 0, shares, method: this.causalKernel ? 'shapley-counterfactual' : 'linear-wilson' };
     }
-
-    // ── 四轮升级：通胀治理执行面 ──
-    // 分红池 = incomePerSuccess × dividendScale（超发被税/通缩加成），
-    // 税 = 未铸部分（incomePerSuccess − 池）；超带时央行从国库收缩销毁。
-    // 未配置 monetaryPolicy → pool 即 incomePerSuccess（数值零漂移）。
-    const monetary = this.applyMonetaryPolicy(now);
-    const dividendPool = this.config.incomePerSuccess * (monetary ? monetary.dividendScale : 1);
 
     // ── 分红权重计算 ──
     let weights: number[];
@@ -816,16 +944,26 @@ export class SymbiosisRuntime {
     }
 
     const weightSum = weights.reduce((a, b) => a + b, 0);
-    let distributed = 0;
-    weights.forEach((w, i) => {
-      const amount = Math.floor((dividendPool * w) / weightSum);
-      if (amount <= 0) return;
-      const receipt = this.ledger.mint(valid[i]!.agentId, amount, 'task-dividend');
-      if (!receipt.ok) return;
-      this.agents.find((a) => a.id === valid[i]!.agentId)?.noteEarnings(amount);
-      shares.push({ agentId: valid[i]!.agentId, weight: Number(w.toFixed(4)), amount });
-      distributed += amount;
+    const settlement = this.ledger.transaction(() => {
+      const monetary = this.applyMonetaryPolicy();
+      const dividendPool = this.config.incomePerSuccess * (monetary ? monetary.dividendScale : 1);
+      let distributed = 0;
+      weights.forEach((w, i) => {
+        const amount = Math.floor((dividendPool * w) / weightSum);
+        if (amount <= 0) return;
+        const receipt = this.ledger.mint(valid[i]!.agentId, amount, 'task-dividend');
+        if (!receipt.ok) throw new Error(`task-dividend-failed:${receipt.error ?? 'unknown'}`);
+        shares.push({ agentId: valid[i]!.agentId, weight: Number(w.toFixed(4)), amount });
+        distributed += amount;
+      });
+      return { monetary, dividendPool, distributed };
     });
+    const { monetary, dividendPool, distributed } = settlement;
+    if (monetary) this.monetary!.record(this.ledger.circulatingSupply(), now);
+    recordObservations();
+    for (const share of shares) {
+      this.agents.find((agent) => agent.id === share.agentId)?.noteEarnings(share.amount);
+    }
     return monetary
       ? {
           totalDistributed: distributed,
@@ -849,7 +987,7 @@ export class SymbiosisRuntime {
    * reason 'monetary-contraction'——流通量的实际回归力量）。
    * 返回政策明细（未配置 monetaryPolicy → undefined，零介入）。
    */
-  private applyMonetaryPolicy(now: number = this.clockFn()): DistributionReport['monetary'] | undefined {
+  private applyMonetaryPolicy(): DistributionReport['monetary'] | undefined {
     if (!this.monetary) return undefined;
     const a = this.monetary.assess(this.ledger.circulatingSupply());
     let contractionBurned = 0;
@@ -857,10 +995,10 @@ export class SymbiosisRuntime {
       const clamped = Math.min(a.contraction, this.ledger.balance(TREASURY));
       if (clamped > 0) {
         const receipt = this.ledger.burn(TREASURY, clamped, 'monetary-contraction', 'policy');
-        contractionBurned = receipt.ok ? clamped : 0;
+        if (!receipt.ok) throw new Error(`monetary-contraction-failed:${receipt.error ?? 'unknown'}`);
+        contractionBurned = clamped;
       }
     }
-    this.monetary.record(this.ledger.circulatingSupply(), now);
     return {
       zone: a.zone,
       mintTaxRate: a.mintTaxRate,
@@ -872,6 +1010,7 @@ export class SymbiosisRuntime {
 
   /** 知识使用回报（任务结算时由运行时自动回填，买卖双方不可操纵） */
   reportAssetUsage(assetId: string, success: boolean): void {
+    this.assertGovernanceAllowed();
     const payout = this.market.reportUsage(assetId, success);
     if (payout) {
       this.agents.find((a) => a.id === payout.seller)?.noteEarnings(payout.amount);
@@ -881,24 +1020,23 @@ export class SymbiosisRuntime {
   // ─────────────── 三轮升级：否决论证化 + 女巫抵抗执行面 ───────────────
 
   /**
-   * 监管否决的论证裁决：justifiedVetoes 模式下，一票否决必须携带
-   * justification 且损失估计为有限非负数、替代方案非空——否则否决
-   * 被拒（blocked = false，拒因留给留痕）。缺省模式（false）保持
-   * 旧行为：reason 字符串口径，gate 说不许就不许（零漂移）。
+   * 监管否决的论证裁决：justifiedVetoes 开启时校验损失估计与替代方案，
+   * 缺失/非法时仍拒绝执行并返回稳定拒因；缺省模式只跳过结构校验，
+   * 同样不把任何否决转成许可（恒 fail-closed）。
    */
-  private gateVerdict(gate: ReturnType<GovernanceGate['checkGate']>): {
-    blocked: boolean;
-    reason?: string;
-    justification?: VetoJustification;
-    vetoRejectedWhy?: string;
-  } {
-    if (gate.allowed) return { blocked: false };
-    if (!this.config.justifiedVetoes) return { blocked: true, reason: gate.reason };
-    const j = gate.justification;
-    if (!j) return { blocked: false, vetoRejectedWhy: 'missing-justification' };
-    if (!Number.isFinite(j.lossEstimate) || j.lossEstimate < 0) return { blocked: false, vetoRejectedWhy: 'invalid-loss-estimate' };
-    if (typeof j.alternative !== 'string' || j.alternative.trim().length === 0) return { blocked: false, vetoRejectedWhy: 'empty-alternative' };
-    return { blocked: true, reason: gate.reason, justification: j };
+  private gateVerdict(gate: unknown): GateEvaluation {
+    if (gate === null || typeof gate !== 'object') return { blocked: true, reason: 'governance-invalid' };
+    const candidate = gate as { allowed?: unknown; reason?: unknown; justification?: unknown };
+    if (typeof candidate.allowed !== 'boolean') return { blocked: true, reason: 'governance-invalid' };
+    if (candidate.allowed) return { blocked: false };
+    const reason = typeof candidate.reason === 'string' && candidate.reason.trim().length > 0 ? candidate.reason : 'governance';
+    if (!this.config.justifiedVetoes) return { blocked: true, reason };
+    const j = candidate.justification as Partial<VetoJustification> | undefined;
+    const reject = (why: string): GateEvaluation => ({ blocked: true, reason, vetoRejectedWhy: why });
+    if (j === undefined || j === null) return reject('missing-justification');
+    if (typeof j.lossEstimate !== 'number' || !Number.isFinite(j.lossEstimate) || j.lossEstimate < 0) return reject('invalid-loss-estimate');
+    if (typeof j.alternative !== 'string' || j.alternative.trim().length === 0) return reject('empty-alternative');
+    return { blocked: true, reason, justification: j as VetoJustification };
   }
 
   /**
@@ -918,18 +1056,93 @@ export class SymbiosisRuntime {
     return `sybil-allowance:bid ${Number(bid.toFixed(2))} > allowance ${Number(allowance.toFixed(2))}（冷启动额度未解锁）`;
   }
 
-  /** 行动类提案执行：预扣 → 执行 → 成功燃烧 / 失败半退 */
-  private async executeAction(agent: ManagedAgent, proposal: AgentProposal): Promise<GrantOutcome | undefined> {
+  /**
+   * prepare：登记行动单元并完成托管入账。
+   * 同一提案 ID 不允许并行/重入；处置后拒绝新单元；余额不足静默落选。
+   */
+  private prepareActionUnit(agent: ManagedAgent, proposal: AgentProposal): ActionUnit | undefined {
+    if (this.disposed) return undefined;
+    if (this.actionUnits.has(proposal.id)) return undefined;
     const budget = Math.ceil(proposal.bid);
+    if (!Number.isFinite(budget) || budget < 0) return undefined;
+    let escrowed = false;
     if (budget > 0) {
-      const escrowed = this.ledger.transfer(agent.id, ESCROW, budget, 'action-escrow', proposal.id);
-      if (!escrowed.ok) return undefined; // 余额不足：静默落选（不出现在 grants）
+      const receipt = this.ledger.transfer(agent.id, ESCROW, budget, 'action-escrow', proposal.id);
+      if (!receipt.ok) return undefined; // 余额不足：静默落选（不出现在 grants）
+      escrowed = true;
       agent.noteSpend(budget);
     }
+    const unit: ActionUnit = { proposalId: proposal.id, agentId: agent.id, kind: proposal.kind, budget, escrowed };
+    this.actionUnits.set(proposal.id, unit);
+    return unit;
+  }
+
+  /** commit：按真实执行结果在单笔账本事务中回执结算，全部成功才注销单元。 */
+  private commitActionUnit(unit: ActionUnit, success: boolean, valueEstimate: number, summary: string): GrantOutcome {
+    const settled = this.ledger.transaction(() => {
+      let burned = 0;
+      let refunded = 0;
+      if (unit.budget > 0) {
+        if (success) {
+          const receipt = this.ledger.burn(ESCROW, unit.budget, 'action-cost', unit.proposalId);
+          if (!receipt.ok) throw new Error(`action-burn-failed:${receipt.error ?? 'unknown'}`);
+          burned = unit.budget;
+        } else {
+          const intended = Math.floor(unit.budget * this.config.failureRefundRate);
+          if (intended > 0) {
+            const receipt = this.ledger.transfer(ESCROW, unit.agentId, intended, 'action-refund', unit.proposalId);
+            if (!receipt.ok) throw new Error(`action-refund-failed:${receipt.error ?? 'unknown'}`);
+            refunded = intended;
+          }
+          const rest = unit.budget - refunded;
+          if (rest > 0) {
+            const receipt = this.ledger.burn(ESCROW, rest, 'action-cost', unit.proposalId);
+            if (!receipt.ok) throw new Error(`action-burn-failed:${receipt.error ?? 'unknown'}`);
+            burned = rest;
+          }
+        }
+      }
+      return { burned, refunded };
+    });
+    this.actionUnits.delete(unit.proposalId);
+    return {
+      agentId: unit.agentId,
+      proposalId: unit.proposalId,
+      kind: unit.kind,
+      success,
+      burned: settled.burned,
+      refunded: settled.refunded,
+      valueEstimate,
+      summary,
+    };
+  }
+
+  /** abort：撤回托管（全额退回；退款失败则整笔回滚并抛错），不产生燃烧。
+   *  幂等：处置清扫后迟到完成再次进入时，单元已不在册，不得二次退款。 */
+  private abortActionUnit(unit: ActionUnit, _reason: string): void {
+    if (this.actionUnits.get(unit.proposalId) !== unit) return;
+    if (!unit.escrowed) {
+      this.actionUnits.delete(unit.proposalId);
+      return;
+    }
+    if (unit.budget > 0) {
+      this.ledger.transaction(() => {
+        const receipt = this.ledger.transfer(ESCROW, unit.agentId, unit.budget, 'action-abort', unit.proposalId);
+        if (!receipt.ok) throw new Error(`action-abort-failed:${receipt.error ?? 'unknown'}`);
+      });
+    }
+    this.actionUnits.delete(unit.proposalId);
+  }
+
+  /** 行动类提案执行：prepare → 执行 → commit；处置中断则 abort 全额退回。 */
+  private async executeAction(agent: ManagedAgent, proposal: AgentProposal): Promise<GrantOutcome | undefined> {
+    this.assertGovernanceAllowed();
+    const unit = this.prepareActionUnit(agent, proposal);
+    if (unit === undefined) return undefined;
     const grant: ExecutionGrant = {
       agentId: agent.id,
       proposal,
-      budget,
+      budget: unit.budget,
       approvedAt: Date.now(),
     };
     let success = false;
@@ -944,30 +1157,11 @@ export class SymbiosisRuntime {
       success = false;
       summary = err instanceof Error ? err.message : String(err);
     }
-    let burned = 0;
-    let refunded = 0;
-    if (budget > 0) {
-      if (success) {
-        this.ledger.burn(ESCROW, budget, 'action-cost', proposal.id);
-        burned = budget;
-      } else {
-        refunded = Math.floor(budget * this.config.failureRefundRate);
-        if (refunded > 0) this.ledger.transfer(ESCROW, agent.id, refunded, 'action-refund', proposal.id);
-        const rest = budget - refunded;
-        if (rest > 0) this.ledger.burn(ESCROW, rest, 'action-cost', proposal.id);
-        burned = rest;
-      }
+    if (this.disposed) {
+      this.abortActionUnit(unit, 'disposed-before-commit');
+      return undefined;
     }
-    return {
-      agentId: agent.id,
-      proposalId: proposal.id,
-      kind: proposal.kind,
-      success,
-      burned,
-      refunded,
-      valueEstimate,
-      summary,
-    };
+    return this.commitActionUnit(unit, success, valueEstimate, summary);
   }
 
   /** 生态全景（心智报告/审计用） */

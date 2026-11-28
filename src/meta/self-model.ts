@@ -656,7 +656,7 @@ export class SelfModel {
       avgDeployedGain: gains.length > 0 ? gains.reduce((s, g) => s + g, 0) / gains.length : 0,
       sigmaScale: evolverStatus.sigmaScale,
       populationSize: evolverStatus.population.length,
-      canaryStatus: evolverStatus.canary?.status ?? 'none',
+      canaryStatus: evolverStatus.canary?.status === 'rollback-failed' ? 'active' : evolverStatus.canary?.status ?? 'none',
       deployedHistory: deployedAll.map((d) => ({
         id: d.id,
         version: d.version,

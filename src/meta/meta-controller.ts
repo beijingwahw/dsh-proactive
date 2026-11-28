@@ -693,24 +693,38 @@ export class MetaCognitiveController {
       }
       // 自动回滚：劣化超容忍或护栏违反
       let rolledBackTo = this.pending.to;
+      let rollbackFailure = false;
       try {
         knob.write(this.pending.from);
         rolledBackTo = this.pending.from;
         this.lastWrittenByUs.set(this.pending.knob, this.pending.from);
       } catch {
-        /* 写回失败保留审计记录，下轮重试判定 */
+        rollbackFailure = true;
       }
       const entry = this.appendAudit({
         type: 'rollback',
         knob: this.pending.knob,
         from: this.pending.to,
         to: rolledBackTo,
-        reason: `观察期判定劣化（${verdict.detail}），自动回滚参数`,
+        reason: rollbackFailure
+          ? `观察期判定劣化（${verdict.detail}），rollback-failed：操作环写回失败，待判定调整保留以供重试`
+          : `观察期判定劣化（${verdict.detail}），自动回滚参数`,
         effect: verdict.effect,
         guardrail: verdict.guardrail,
         source,
         reportIndex: report.reportIndex,
       });
+      if (rollbackFailure) {
+        this.persist();
+        return this.buildReport('no-op', report, {
+          skippedReason: `rollback-failed: 旋钮 ${this.pending.knob} 写回失败，调整仍处于待判定状态；下轮将重试回滚`,
+          observation: {
+            knob: this.pending.knob,
+            reportsSeen: this.pending.reportsSeen,
+            reportsNeeded: this.pending.reportsNeeded,
+          },
+        });
+      }
       this.counters.rollbacks += 1;
       this.rolledBackAdjustIds.add(this.pending.adjustAuditId ?? '');
       // 2.0：学习器记录失败 + 包络标记劣化值 + 熔断器计数推进

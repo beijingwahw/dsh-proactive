@@ -66,6 +66,19 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import {
+  INGRESS_MAX_TOKEN_TTL_MS,
+  IngressConcurrencyLimiter,
+  IngressDeniedError,
+  NonceReplayGuard,
+  assertIngressSecret,
+  assertTenantAccess,
+  authenticateHttpRequest,
+  describeIngressDenial,
+  positiveIntegerOption,
+  readBoundedBody,
+  verifySignedIngressRequest,
+} from './security/ingress-auth.js';
 // 创世纪 55.0：Hawkes 自激发爆发监视（到达相关性的数学口径）
 import { HawkesBurstMonitor, type HawkesBurstView } from './engines-frontier/genesis25.js';
 // 第二轮创世纪 76.0/80.0/99.0：新奇检测（异常 = 没见过）/ 流式概要缓冲 / 注意力经济拍卖
@@ -146,6 +159,14 @@ export interface SignalSourceConfig {
   path?: string;
   /** 该源产生的信号类型 */
   signalType: string;
+  /** webhook 认证；密钥缺省继承 SentinelConfig.ingress.secret */
+  security?: {
+    secret?: string | Buffer;
+    capability?: string;
+    maxBodyBytes?: number;
+    timeoutMs?: number;
+    maxConcurrent?: number;
+  };
 }
 
 /** 负载三态：风暴（到达强度远超基线）/ 正常 / 空闲（长时间无到达） */
@@ -475,6 +496,8 @@ export interface SentinelConfig {
   /** 聚合窗口（秒） */
   aggregationWindow: number;
   signalSources?: SignalSourceConfig[];
+  /** 网络入口共享密钥；只驻留内存，不写入状态或日志 */
+  ingress?: { secret?: string | Buffer };
   /** 文件监听根目录（watchCodeChanges 启用时） */
   watchDir?: string;
   /** 批次大小上限（达到即提前交付） */
@@ -833,6 +856,17 @@ export class Sentinel {
    */
   start(): void {
     if (this.running) return;
+    for (const source of this.config.signalSources ?? []) {
+      if (source.type !== 'webhook') continue;
+      assertIngressSecret(source.security?.secret ?? this.config.ingress?.secret);
+      const port = source.port ?? 9878;
+      if (!Number.isInteger(port) || port < 0 || port > 65_535) {
+        throw new IngressDeniedError('CREDENTIAL_UNAVAILABLE', 'Webhook 端口必须在 0-65535');
+      }
+      positiveIntegerOption(source.security?.maxBodyBytes, 1024 * 1024, 'webhook body');
+      positiveIntegerOption(source.security?.timeoutMs, 10_000, 'webhook timeout');
+      positiveIntegerOption(source.security?.maxConcurrent, 32, 'webhook concurrency');
+    }
     this.running = true;
 
     for (const source of this.config.signalSources ?? []) {
@@ -840,12 +874,12 @@ export class Sentinel {
         if (source.type === 'webhook') this.startWebhook(source);
         else if (source.type === 'filesystem') this.startFileWatch(source);
         else if (source.type === 'polling') this.startPolling(source);
-      } catch (err) {
+      } catch {
         // 单个信号源失败不拖垮整体，仅记录
         this.ingest({
           type: 'sentinel-error',
-          description: `信号源启动失败(${source.type}): ${(err as Error).message}`,
-          payload: { source },
+          description: `信号源启动失败(${source.type})`,
+          payload: { sourceType: source.type },
           source: 'sentinel',
         });
       }
@@ -2126,47 +2160,94 @@ export class Sentinel {
     this.windowTimer.unref?.();
   }
 
-  /** 启动 webhook 信号源 */
+  /** 启动 webhook 信号源（认证、签名、重放与租户授权均先于 ingest） */
   private startWebhook(source: SignalSourceConfig): void {
     const port = source.port ?? 9878;
-    const server = http.createServer((req, res) => {
-      if (req.method !== 'POST') {
-        res.writeHead(405, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'method not allowed' }));
-        return;
-      }
-      let body = '';
-      req.on('data', (chunk) => {
-        body += chunk;
-        if (body.length > 1024 * 1024) req.destroy(); // 1MB 上限
-      });
-      req.on('end', () => {
-        try {
-          const payload = body ? JSON.parse(body) : {};
-          const signal = this.ingest({
-            // 任务类型透传：body 带 type 字段时优先（真实工作负载的
-            // 上下文多样性由此进入学习分桶）；缺省回退源级配置（零漂移）
-            type: (typeof payload.type === 'string' && payload.type ? payload.type : source.signalType) || 'webhook',
-            description: payload.description ?? payload.title ?? 'webhook 信号',
-            payload,
-            source: `webhook:${port}`,
-            dedupeKey: payload.dedupeKey,
-          });
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ ok: true, signalId: signal.id, occurrences: signal.occurrences }));
-        } catch (err) {
-          res.writeHead(400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ ok: false, error: (err as Error).message }));
-        }
-      });
+    if (!Number.isInteger(port) || port < 0 || port > 65_535) {
+      throw new IngressDeniedError('CREDENTIAL_UNAVAILABLE', 'Webhook 端口必须在 0-65535');
+    }
+    const secret = assertIngressSecret(source.security?.secret ?? this.config.ingress?.secret);
+    const maxBodyBytes = positiveIntegerOption(source.security?.maxBodyBytes, 1024 * 1024, 'webhook body');
+    const timeoutMs = positiveIntegerOption(source.security?.timeoutMs, 10_000, 'webhook timeout');
+    const concurrency = new IngressConcurrencyLimiter({
+      maxConcurrent: positiveIntegerOption(source.security?.maxConcurrent, 32, 'webhook concurrency'),
     });
+    const nonces = new NonceReplayGuard({ now: () => this.nowMs() });
+    const server = http.createServer((req, res) => {
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      let release: (() => void) | undefined;
+      const deny = (error: unknown): void => {
+        if (res.writableEnded) return;
+        const denial = describeIngressDenial(error);
+        res.writeHead(denial.httpStatus, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, error: denial.code }));
+      };
+      void (async () => {
+        try {
+          if (req.method !== 'POST') {
+            res.writeHead(405, { 'Content-Type': 'application/json; charset=utf-8', Allow: 'POST' });
+            res.end(JSON.stringify({ ok: false, error: 'METHOD_NOT_ALLOWED' }));
+            return;
+          }
+          release = concurrency.tryAcquire();
+          res.once('finish', () => release?.());
+          res.once('close', () => release?.());
+          const principal = authenticateHttpRequest(req, { secret, now: () => this.nowMs(), maxTtlMs: INGRESS_MAX_TOKEN_TTL_MS });
+          const requestPath = new URL(req.url ?? '/', 'http://sentinel.local').pathname;
+          const rawBody = await readBoundedBody(req, { maxBytes: maxBodyBytes, timeoutMs });
+          verifySignedIngressRequest({
+            method: req.method ?? '',
+            path: requestPath,
+            headers: req.headers,
+            rawBody,
+            secret,
+            now: () => this.nowMs(),
+            maxBodyBytes,
+            nonceGuard: nonces,
+            expectedMethod: 'POST',
+            expectedContentTypes: ['application/json'],
+          });
+          let payload: Record<string, unknown>;
+          try {
+            const parsed: unknown = JSON.parse(rawBody.toString('utf-8'));
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid');
+            payload = parsed as Record<string, unknown>;
+          } catch {
+            deny(new IngressDeniedError('MALFORMED_CREDENTIAL', '请求载荷非法'));
+            return;
+          }
+          const tenantId = typeof payload.tenantId === 'string' ? payload.tenantId : undefined;
+          assertTenantAccess(principal, tenantId, source.security?.capability ?? 'sentinel:ingest');
+          const description = typeof payload.description === 'string' ? payload.description : typeof payload.title === 'string' ? payload.title : 'webhook 信号';
+          if (description.length > 16_384) {
+            deny(new IngressDeniedError('MALFORMED_CREDENTIAL', '请求载荷非法'));
+            return;
+          }
+          const signal = this.ingest({
+            type: (typeof payload.type === 'string' && payload.type ? payload.type.slice(0, 128) : source.signalType) || 'webhook',
+            description,
+            payload,
+            tenantId,
+            source: `webhook:${port}`,
+            dedupeKey: typeof payload.dedupeKey === 'string' ? payload.dedupeKey.slice(0, 512) : undefined,
+          });
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ ok: true, signalId: signal.id, occurrences: signal.occurrences }));
+        } catch (error) {
+          deny(error);
+        }
+      })();
+    });
+    server.requestTimeout = timeoutMs;
+    server.headersTimeout = Math.min(timeoutMs, 10_000);
     server.on('error', (err) => {
       // 'error' 监听器内 throw 会成为进程级未捕获异常，直接击穿宿主；
       // 优雅降级：记录日志、摘除失效 server，保住哨兵与其他信号源
-      console.error(`[sentinel] webhook 信号源异常（端口 ${port}）: ${err.message}`);
+      console.error(`[sentinel] webhook 信号源异常（端口 ${port}），已摘除失效监听`);
       this.webhookServers = this.webhookServers.filter((s) => s !== server);
     });
-    server.listen(port);
+    server.listen(port, '127.0.0.1');
     this.webhookServers.push(server);
   }
 

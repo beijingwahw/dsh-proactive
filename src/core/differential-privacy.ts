@@ -64,13 +64,27 @@ export interface PrivacyStatus {
   delta: number;
   releases: PrivacyRelease[];
   exhausted: boolean;
+  lastFailure?: 'BUDGET_EXHAUSTED' | 'NOISE_FAILED' | 'INVALID_INPUT' | 'ALLOCATION_BUSY';
 }
 
 export type Rng = () => number;
 
+const SAFE_NUMERIC_KEYS = new Set([
+  'id', 'at', 'ts', 'timestamp', 'version', 'keyversion', 'masterkeyversion',
+  'seq', 'sequence', 'index', 'reportindex', 'generation', 'tick',
+]);
+
+function isSafeNumericKey(key: string): boolean {
+  return /(^|[^a-z])(id|at|ts|timestamp|version|seq|sequence|index|generation|tick)s?$/i.test(key)
+    || SAFE_NUMERIC_KEYS.has(key.replace(/[^a-z0-9]/gi, '').toLowerCase());
+}
+
 /** Laplace(0, b) 噪声: 逆 CDF 采样, U(0,1) → −b·sign(u−½)·ln(1−2|u−½|) */
 export function laplaceNoise(scale: number, rng: Rng = Math.random): number {
-  const u = Math.max(1e-12, Math.min(1 - 1e-12, rng()));
+  if (!Number.isFinite(scale) || scale < 0) throw new Error('laplaceNoise: scale 须为有限非负数');
+  const draw = rng();
+  if (!Number.isFinite(draw)) throw new Error('laplaceNoise: 随机源返回非有限值');
+  const u = Math.max(1e-12, Math.min(1 - 1e-12, draw));
   return -scale * Math.sign(u - 0.5) * Math.log(1 - 2 * Math.abs(u - 0.5));
 }
 
@@ -78,12 +92,16 @@ export function laplaceNoise(scale: number, rng: Rng = Math.random): number {
 export function gaussianNoise(rng: Rng = Math.random): number {
   const u1 = Math.max(1e-12, rng());
   const u2 = rng();
+  if (!Number.isFinite(u1) || !Number.isFinite(u2)) throw new Error('gaussianNoise: 随机源返回非有限值');
   return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
 }
 
 /** Laplace 机制单值: (ε,0)-DP, 无记账(机制级原语) */
 export function dpValue(value: number, epsilon: number, sensitivity = 1, rng: Rng = Math.random): number {
-  return value + laplaceNoise(sensitivity / Math.max(epsilon, 1e-9), rng);
+  if (!Number.isFinite(value) || !Number.isFinite(epsilon) || epsilon <= 0 || !Number.isFinite(sensitivity) || sensitivity < 0) {
+    throw new Error('dpValue: value/epsilon/sensitivity 参数非法');
+  }
+  return value + laplaceNoise(sensitivity / epsilon, rng);
 }
 
 /** 钳位均值 + Laplace: 敏感度 (hi−lo)/n */
@@ -232,9 +250,16 @@ export class PrivacyAccountant {
   private spent = 0;
   private readonly releases: PrivacyRelease[] = [];
   private readonly releaseLimit = 200;
+  private allocating = false;
+  private lastFailure: PrivacyStatus['lastFailure'];
 
   constructor(config?: Partial<PrivacyConfig>, rng?: Rng) {
-    this.config = { ...DEFAULT_PRIVACY_CONFIG, ...config };
+    const epsilon = config?.epsilon ?? DEFAULT_PRIVACY_CONFIG.epsilon;
+    const delta = config?.delta ?? DEFAULT_PRIVACY_CONFIG.delta;
+    if (!Number.isFinite(epsilon) || epsilon < 0 || !Number.isFinite(delta) || delta < 0 || delta >= 1) {
+      throw new Error('PrivacyAccountant: epsilon 须为有限非负数，delta 须为 [0,1) 有限值');
+    }
+    this.config = { epsilon, delta };
     this.rng = rng ?? Math.random;
   }
 
@@ -246,22 +271,28 @@ export class PrivacyAccountant {
     return this.remaining <= 1e-6;
   }
 
-  /** Laplace 发布(消耗折半预算); 超限返回 undefined */
+  /** Laplace 发布(消耗折半预算); 超限或噪声失败返回 undefined */
   laplace(value: number, sensitivity: number, tag: string): number | undefined {
-    const alloc = this.allocate(tag, 'laplace');
-    if (alloc == null) return undefined;
-    return dpValue(value, alloc, sensitivity, this.rng);
+    if (!Number.isFinite(value) || !Number.isFinite(sensitivity) || sensitivity < 0) {
+      this.lastFailure = 'INVALID_INPUT';
+      return undefined;
+    }
+    return this.withAllocation(tag, 'laplace', (alloc) => dpValue(value, alloc, sensitivity, this.rng));
   }
 
   /**
    * Gaussian + RDP 发布: σ 由本次分配的 ε 与固定阶推得;
-   * 返回加噪后的数值数组, 超限返回 undefined。
+   * 返回加噪后的数值数组, 超限或噪声失败返回 undefined。
    */
   gaussianRdp(values: number[], l2Sensitivity: number, tag: string): number[] | undefined {
-    const alloc = this.allocate(tag, 'gaussian-rdp');
-    if (alloc == null) return undefined;
-    const sigma = l2Sensitivity * Math.sqrt(RDP_ORDER / (2 * alloc));
-    return values.map(v => v + gaussianNoise(this.rng) * sigma);
+    if (!Array.isArray(values) || !values.every(Number.isFinite) || !Number.isFinite(l2Sensitivity) || l2Sensitivity < 0) {
+      this.lastFailure = 'INVALID_INPUT';
+      return undefined;
+    }
+    return this.withAllocation(tag, 'gaussian-rdp', (alloc) => {
+      const sigma = l2Sensitivity * Math.sqrt(RDP_ORDER / (2 * alloc));
+      return values.map(v => v + gaussianNoise(this.rng) * sigma);
+    });
   }
 
   /** 状态快照(自身不含敏感数值) */
@@ -271,46 +302,88 @@ export class PrivacyAccountant {
       epsilonSpent: round(this.spent),
       epsilonRemaining: round(this.remaining),
       delta: this.config.delta,
-      releases: [...this.releases],
+      releases: this.releases.map(release => ({ ...release })),
       exhausted: this.exhausted,
+      ...(this.lastFailure ? { lastFailure: this.lastFailure } : {}),
     };
   }
 
-  private allocate(tag: string, mechanism: 'laplace' | 'gaussian-rdp'): number | null {
-    if (this.exhausted || this.releases.length >= this.releaseLimit) return null;
+  private withAllocation<T>(
+    tag: string,
+    mechanism: PrivacyRelease['mechanism'],
+    produce: (allocation: number) => T,
+  ): T | undefined {
+    if (this.allocating) {
+      this.lastFailure = 'ALLOCATION_BUSY';
+      return undefined;
+    }
+    if (this.exhausted || this.releases.length >= this.releaseLimit) {
+      this.lastFailure = 'BUDGET_EXHAUSTED';
+      return undefined;
+    }
     const alloc = this.remaining / 2;
-    if (alloc < 1e-4) return null;
+    if (alloc < 1e-4) {
+      this.lastFailure = 'BUDGET_EXHAUSTED';
+      return undefined;
+    }
+    this.allocating = true;
+    let produced: T;
+    try {
+      produced = produce(alloc);
+      const finite = typeof produced === 'number'
+        ? Number.isFinite(produced)
+        : Array.isArray(produced) && produced.every(Number.isFinite);
+      if (!finite) throw new Error('隐私机制返回非有限值');
+    } catch {
+      this.lastFailure = 'NOISE_FAILED';
+      return undefined;
+    } finally {
+      this.allocating = false;
+    }
     this.spent += alloc;
     this.releases.push({ tag: `${mechanism}:${tag}`, mechanism, epsilonSpent: round(alloc), at: Date.now() });
-    return alloc;
+    this.lastFailure = undefined;
+    return produced;
   }
 }
 
 /**
  * 通用视图扰动: 深度优先遍历 JSON 视图, 对数值叶子施加 Laplace(敏感度 1)。
- * 跳过 id/时间戳/版本/计数类键(这些字段本身不可逆推个体), 每次调用最多扰动 maxFields 个
- * 数值以控制预算燃烧。预算耗尽后剩余字段原样返回(不静默失败——status 可审计)。
+ * 仅标识/时间/版本等结构元数据可保持原值; 预算拒绝、噪声失败、字段上限或
+ * 非有限数值一律返回 null, 绝不回退到原始敏感值。
  */
 export function perturbNumbers<T>(view: T, accountant: PrivacyAccountant, maxFields = 24): T {
   let touched = 0;
-  const SKIP = /(^|[^a-z])(id|at|ts|version|seq|count|port|index|rank|generation|tick)s?$/i;
+  const limit = Number.isFinite(maxFields) ? Math.max(0, Math.floor(maxFields)) : 0;
+  const ancestors = new WeakSet<object>();
   const walk = (node: unknown): unknown => {
-    if (Array.isArray(node)) return node.map(walk);
+    if (Array.isArray(node)) {
+      if (ancestors.has(node)) return null;
+      ancestors.add(node);
+      const out = node.map(walk);
+      ancestors.delete(node);
+      return out;
+    }
     if (node && typeof node === 'object') {
+      if (ancestors.has(node)) return null;
+      ancestors.add(node);
       const out: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
-        if (typeof v === 'number' && Number.isFinite(v) && !SKIP.test(k)) {
-          if (touched < maxFields) {
-            const noisy = accountant.laplace(v, 1, k);
+        if (typeof v === 'number') {
+          if (!Number.isFinite(v) || isSafeNumericKey(k)) {
+            out[k] = Number.isFinite(v) ? v : null;
+          } else if (touched < limit) {
             touched += 1;
-            out[k] = noisy ?? v;
+            const noisy = accountant.laplace(v, 1, k);
+            out[k] = typeof noisy === 'number' && Number.isFinite(noisy) ? noisy : null;
           } else {
-            out[k] = v;
+            out[k] = null;
           }
         } else {
           out[k] = walk(v);
         }
       }
+      ancestors.delete(node);
       return out;
     }
     return node;

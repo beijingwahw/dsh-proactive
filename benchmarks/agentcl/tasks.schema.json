@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsh-proactive.invalid/benchmarks/agentcl/tasks.schema.json",
+  "title": "AgentCL frozen task fixture v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "split",
+    "family",
+    "taskType",
+    "prompt",
+    "expectedSha256",
+    "taskSeed",
+    "budget"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0.2" },
+    "id": { "type": "string", "pattern": "^(tr|ho)-[a-z0-9-]+$" },
+    "split": { "enum": ["train", "heldout"] },
+    "family": { "enum": ["numeric", "text", "structured"] },
+    "taskType": { "enum": ["arithmetic", "text-transform", "json-build"] },
+    "prompt": { "type": "string", "minLength": 10, "maxLength": 500 },
+    "expectedSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "taskSeed": { "type": "integer", "minimum": 0 },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxSteps", "maxToolInvocations", "maxOutputTokens", "maxWallMs", "maxCostUsd"],
+      "properties": {
+        "maxSteps": { "const": 12 },
+        "maxToolInvocations": { "const": 16 },
+        "maxOutputTokens": { "const": 8192 },
+        "maxWallMs": { "const": 120000 },
+        "maxCostUsd": { "const": 0.25 }
+      }
+    }
+  },
+  "$comment": "expectedSha256 belongs to the independent grader and is never included in an agent-visible worker request."
+}

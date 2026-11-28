@@ -12,7 +12,7 @@
  * 1. 真实并发池：按 scenario.concurrency 并发调度 + 预热阶段（warmupRequests
  *    结果不计入统计），避免 JIT 冷启动污染数据
  * 2. 无侵入内置场景：memory / encryption 场景直接压测真实模块，
- *    strategist / executor 等需要 LLM 的场景在 callLLM 缺省时自动跳过并标注原因，
+ *    strategist / executor 等需要 LLM 的场景在 modelAdapter 缺省时自动跳过并标注原因，
  *    保证离线环境也能产出有效报告
  * 3. 分 target 阈值门禁：不同 target 使用不同阈值（如 encryption 要求 p95 < 50ms，
  *    full-pipeline 放宽到 p95 < 30s），阈值违反逐条列出
@@ -53,6 +53,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { AppError, TimeoutError } from '../errors.js';
 import { ocbaAllocate } from '../core/budget-allocation.js';
 // 创世纪 73.0：最佳臂识别（引擎锦标赛——下一轮确认预算砸给谁）
@@ -62,6 +63,7 @@ import { successiveHalving, hComplexity } from '../core/best-arm-identification.
 // 预算曲线寻优——引擎内超参层，与 73.0 BAI 的离散臂选型正交）
 import { hyperbandTune } from '../engines-frontier/autonomy25.js';
 import type { HyperbandResult, ConfigSource } from '../core/automl-hyperband.js';
+import type { ChatMessage, ChatOptions, LLMResponse } from '../llm-client.js';
 import { LongTermMemory } from '../memory/long-term-memory.js';
 import type { CryptoEngine } from '../security/crypto-engine.js';
 import { Sentinel } from '../sentinel.js';
@@ -188,12 +190,50 @@ export interface BenchmarkReport {
   trendTracking?: BenchmarkTrendSnapshot;
 }
 
+/** 基准模型调用契约；凭据由可信宿主持有，不进入任务数据。 */
+export interface ModelAdapter {
+  readonly id: string;
+  readonly version: string;
+  call(
+    modelId: string,
+    messages: ChatMessage[],
+    options?: ChatOptions,
+    signal?: AbortSignal,
+  ): Promise<LLMResponse>;
+}
+
+/** 在 deadline 到达时中止模型调用，并拒绝适配器忽略信号的迟到完成。 */
+async function callModelWithDeadline(
+  adapter: ModelAdapter,
+  modelId: string,
+  messages: ChatMessage[],
+  options: ChatOptions | undefined,
+  timeoutMs: number,
+): Promise<LLMResponse> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort(new TimeoutError(`model call timeout after ${timeoutMs}ms`));
+      reject(new TimeoutError(`model call timeout after ${timeoutMs}ms`));
+    }, timeoutMs);
+  });
+  try {
+    return await Promise.race([
+      adapter.call(modelId, messages, options, controller.signal),
+      deadline,
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** 内置场景上下文 */
 export interface BuiltinScenarioContext {
   memory: LongTermMemory;
   cryptoEngine: CryptoEngine;
-  callLLM: Function;
-  models: Array<{ id: string; endpoint: string; apiKey: string }>;
+  modelAdapter?: ModelAdapter;
+  models: ReadonlyArray<{ id: string }>;
 }
 
 /** 分 target 默认阈值 */
@@ -272,11 +312,11 @@ export class BenchmarkEngine {
    *
    * - memory / encryption / sentinel / executor / sync / consensus 场景直接压测
    *   真实模块（离线可运行；executor 压测其弹性内核：熔断/退避/错误分型）
-   * - strategist / full-pipeline 场景依赖 context.callLLM，
+   * - strategist / full-pipeline 场景依赖 context.modelAdapter，
    *   缺省时注册为"跳过型"场景（执行时立即标注 skipped 原因）
    */
   registerBuiltinScenarios(context: BuiltinScenarioContext): void {
-    const { memory, cryptoEngine, callLLM, models } = context;
+    const { memory, cryptoEngine, modelAdapter, models } = context;
     const benchStamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
     // ── memory：记忆写入 + 模式检索压测 ──
@@ -458,15 +498,26 @@ export class BenchmarkEngine {
       },
     });
 
-    // ── consensus：单节点 Raft 提案-提交压测（离线，真实模块；端口随机防冲突） ──
+    // ── consensus：认证单节点 Raft 提案-提交压测（离线，真实模块；端口随机防冲突） ──
+    const raftConsensusPort = 25_000 + Math.floor(Math.random() * 20_000);
     const raftEngine = new RaftEngine({
       localNodeId: 'bench-raft-node',
-      cluster: [],
+      cluster: [{
+        nodeId: 'bench-raft-node',
+        address: '127.0.0.1',
+        port: raftConsensusPort,
+        priority: 1,
+      }],
       electionTimeoutMin: 150,
       electionTimeoutMax: 300,
       heartbeatInterval: 50,
-      consensusPort: 25_000 + Math.floor(Math.random() * 20_000),
+      consensusPort: raftConsensusPort,
       logPath: path.join(os.tmpdir(), `dsh-bench-raft-${benchStamp}.json`),
+      security: {
+        peerSecrets: { 'bench-raft-node': crypto.randomBytes(32) },
+        hostSecrets: { 'bench-raft-node': crypto.randomBytes(32) },
+        bindAddress: '127.0.0.1',
+      },
     });
     let raftStarted = false;
     this.registerScenario({
@@ -508,7 +559,7 @@ export class BenchmarkEngine {
       },
     });
 
-    // ── strategist：决策模型调用压测（需要 callLLM） ──
+    // ── strategist：决策模型调用压测（需要 modelAdapter） ──
     this.registerScenario({
       name: 'strategist-decision',
       description: '战略决策模型调用延迟与成功率',
@@ -519,22 +570,25 @@ export class BenchmarkEngine {
       timeout: 60000,
       execute: async (iteration: number) => {
         const startedAt = Date.now();
-        if (typeof callLLM !== 'function') {
-          return { success: false, latency: 0, error: 'skipped: callLLM 未提供' };
+        if (!modelAdapter || !models[0]) {
+          return { success: false, latency: 0, error: 'skipped: modelAdapter 或 models 未提供' };
         }
         try {
-          await Promise.race([
-            callLLM({ task: `benchmark-decision-${iteration}`, models }),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 60000)),
-          ]);
-          return { success: true, latency: Date.now() - startedAt };
+          const response = await callModelWithDeadline(
+            modelAdapter,
+            models[0].id,
+            [{ role: 'user', content: `benchmark-decision-${iteration}` }],
+            undefined,
+            60_000,
+          );
+          return { success: true, latency: Date.now() - startedAt, tokensUsed: response.tokensUsed };
         } catch (err) {
           return { success: false, latency: Date.now() - startedAt, error: err instanceof Error ? err.message : String(err) };
         }
       },
     });
 
-    // ── full-pipeline：端到端链路压测（需要 callLLM） ──
+    // ── full-pipeline：端到端链路压测（需要 modelAdapter） ──
     this.registerScenario({
       name: 'full-pipeline-e2e',
       description: '信号 → 决策 → 计划 → 执行 → 沉淀全链路',
@@ -545,11 +599,17 @@ export class BenchmarkEngine {
       timeout: 120000,
       execute: async (iteration: number) => {
         const startedAt = Date.now();
-        if (typeof callLLM !== 'function') {
-          return { success: false, latency: 0, error: 'skipped: callLLM 未提供' };
+        if (!modelAdapter || !models[0]) {
+          return { success: false, latency: 0, error: 'skipped: modelAdapter 或 models 未提供' };
         }
         try {
-          await callLLM({ task: `benchmark-pipeline-${iteration}`, models });
+          await callModelWithDeadline(
+            modelAdapter,
+            models[0].id,
+            [{ role: 'user', content: `benchmark-pipeline-${iteration}` }],
+            undefined,
+            120_000,
+          );
           memory.recordDecisionFeedback({
             signalType: 'benchmark-pipeline',
             signalDescription: `e2e-${iteration}`,

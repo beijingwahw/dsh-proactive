@@ -32,19 +32,35 @@ import { Context } from '@deepseek-ai/cordis';
 import Schema from '@deepseek-ai/schemastery';
 
 import { AppError, ConfigError } from './errors.js';
+import { ExecutionContextManager, getExecutionContext, runWithExecutionContext } from './runtime/execution-context.js';
+import type { ExecutionBudget, OpaqueExecutionContext } from './runtime/execution-context.js';
+import {
+  InvocationGateway,
+  InvocationDeniedError,
+  DurableIdempotencyStore,
+  LocalBudgetReservationPort,
+  ManifestPolicyEngine,
+  createEffectManifest,
+} from './runtime/invocation-gateway.js';
+import type { EffectManifest, ExecutionControl, GenerationStatus, PolicyDecision, PolicyEngine, PolicyRequest } from './runtime/invocation-gateway.js';
+import { QueryMemoryAdapter } from './runtime/query-memory-adapter.js';
+import type { QueryMemoryRequest } from './runtime/query-memory-adapter.js';
+import { DurableRedactedAuditSink, DurableReconciliationJournal } from './runtime/audit-store.js';
 import { CryptoEngine, type EncryptionConfig } from './security/crypto-engine.js';
 import { LongTermMemory } from './memory/long-term-memory.js';
 import { MemoryGraph } from './memory/memory-graph.js';
 import { AliasMap } from './memory/alias-map.js';
 import { MigrationTool } from './memory/migration-tool.js';
-import { ProgressBroadcaster } from './progress-ws.js';
+import { ProgressBroadcaster, type ProgressEvent } from './progress-ws.js';
 import { TenantManager } from './tenant/tenant-manager.js';
 import { BenchmarkEngine } from './benchmark/benchmark-engine.js';
 import { DistributedSync, type SyncNodeConfig } from './sync/distributed-sync.js';
-import { RaftEngine, type ConsensusLogEntry } from './consensus/raft-engine.js';
+import { createSyncHttpHandler } from './sync/sync-contract.js';
+import { RaftEngine, type ConsensusLogEntry, type RaftSecurityConfig } from './consensus/raft-engine.js';
 import { HotReloadEngine, type HotReloadConfig } from './hot-reload/hot-reload-engine.js';
-import { LLMClient, type ModelConfig } from './llm-client.js';
-import { Sentinel, type Signal, type SignalBatch } from './sentinel.js';
+import { LLMClient, type ChatMessage, type ChatOptions, type ModelConfig } from './llm-client.js';
+import { Sentinel, type Signal, type SignalBatch, type SignalSourceConfig } from './sentinel.js';
+import { assertIngressSecret, type OriginPolicy } from './security/ingress-auth.js';
 import { ModelScheduler } from './model-scheduler.js';
 import { TaskExecutor } from './task-executor.js';
 import type { NodeRunner, PlanExecutionResult, ExecutionPlan } from './types.js';
@@ -74,7 +90,8 @@ import { ConformalIntervalEngine } from './core/conformal.js';
 import { CellularSheaf } from './core/sheaf-consensus.js';
 import { GittinsIndexTable, IndexScheduler } from './core/index-scheduling.js';
 import { BwKRouter } from './core/bandit-knapsack.js';
-import { PrivacyAccountant, perturbNumbers } from './core/differential-privacy.js';
+import { PrivacyAccountant } from './core/differential-privacy.js';
+import { PrivacyEgress } from './runtime/privacy-egress.js';
 import { CapacityPlanner, type CapacityPlan } from './core/capacity-planning.js';
 import { TailRiskMonitor, type TailRiskReport } from './core/extreme-value.js';
 import { SystemicRiskMonitor, type SystemicRiskAssessment } from './core/random-matrix.js';
@@ -115,7 +132,15 @@ export interface SchedulerConfig {
     watchPerformance: boolean;
     /** 聚合窗口（秒） */
     aggregationWindow: number;
-    signalSources?: Array<{ type: 'webhook' | 'polling' | 'filesystem'; port?: number; interval?: number; url?: string; path?: string; signalType: string }>;
+    signalSources?: SignalSourceConfig[];
+  };
+  /** 网络入口安全配置；密钥也可由 DSH_INGRESS_SECRET 提供 */
+  ingress?: {
+    secret?: string | Buffer;
+    bindHost?: string;
+    allowRemoteExposure?: boolean;
+    originPolicy?: OriginPolicy;
+    httpCapability?: string;
   };
   qualityThreshold: number;
   maxRetries: number;
@@ -125,7 +150,7 @@ export interface SchedulerConfig {
   verbose: boolean;
   experienceStorePath: string;
   encryption: { enabled: boolean; masterKey?: string; algorithm: 'aes-256-gcm' | 'aes-256-cbc'; fullFileEncryption: boolean };
-  sync: { localNodeId: string; peers: SyncNodeConfig[] };
+  sync: { localNodeId: string; tenantId: string; peers: SyncNodeConfig[] };
   consensus: {
     enabled: boolean;
     localNodeId: string;
@@ -134,6 +159,7 @@ export interface SchedulerConfig {
     electionTimeoutMax: number;
     heartbeatInterval: number;
     cluster: Array<{ nodeId: string; address: string; port: number; priority?: number }>;
+    security?: RaftSecurityConfig;
   };
   hotReload: Partial<HotReloadConfig> & { enabled: boolean };
   tenants: Array<any>;
@@ -584,7 +610,8 @@ export interface SchedulerConfig {
       alpha?: number;
     };
     /**
-     * 差分隐私配置（预留：运行时接线随后续版本进入）。
+     * 差分隐私出口配置。省略时默认启用；false 会在副作用前拒绝，
+     * 不能通过关闭出口保护恢复原始遥测发布。
      */
     privacy?: {
       enabled: boolean;
@@ -1129,43 +1156,100 @@ function checkToolParamType(key: string, type: string, value: unknown): string |
  *   introspect 工具调用计数消费；
  * - schemas() 导出每工具的官方 JSON Schema 文档（dsh-tools 子集口径）。
  */
+interface ToolRecordInternal {
+  definition: ToolDefinition;
+  manifest?: EffectManifest;
+  generation: number;
+}
+
 export class ToolRegistry {
-  private tools = new Map<string, ToolDefinition>();
+  private tools = new Map<string, ToolRecordInternal>();
   private readonly callStats = new Map<string, { calls: number; rejected: number; failures: number; lastCalledAt?: number }>();
   private readonly statClock: () => number;
+  private readonly gateway?: InvocationGateway;
+  private readonly egress?: (value: unknown) => unknown;
+  private readonly reservedNames = new Set<string>();
+  private generationCounter = 0;
+  private sealed = false;
+  private disposed = false;
 
-  constructor(options?: { /** 统计时钟（测试注入；缺省 Date.now） */ now?: () => number }) {
+  constructor(options?: {
+    /** 统计时钟（测试注入；缺省 Date.now） */
+    now?: () => number;
+    /** 组合运行时注入的唯一调用网关；缺省保持旧版独立注册表语义 */
+    gateway?: InvocationGateway;
+    /** 宿主边界统一最小化投影；缺省保持旧版独立注册表语义 */
+    egress?: (value: unknown) => unknown;
+  }) {
     this.statClock = options?.now ?? Date.now;
+    this.gateway = options?.gateway;
+    this.egress = options?.egress;
   }
 
-  /** 注册一个 Tool（重名覆盖；统计计数随新定义重置） */
+  /** 注册一个 Tool（组合运行时：暴露前为受信任内部注册；暴露后需 tool:manage 上下文） */
   register(tool: ToolDefinition): void {
-    this.tools.set(tool.name, tool);
+    if (this.gateway === undefined) {
+      this.generationCounter += 1;
+      this.tools.set(tool.name, { definition: tool, generation: this.generationCounter });
+      this.callStats.delete(tool.name);
+      return;
+    }
+    if (this.disposed) throw new InvocationDeniedError('TOOL_DISPOSED', 'Tool 注册表已销毁');
+    if (this.sealed) {
+      this.gateway.requireContext({ scope: 'system', capabilities: ['tool:manage'] });
+      if (this.reservedNames.has(tool.name)) {
+        throw new InvocationDeniedError('ACTION_NOT_ALLOWED', `内部 Tool 名称受保护：${tool.name}`);
+      }
+    } else {
+      this.reservedNames.add(tool.name);
+    }
+    this.generationCounter += 1;
+    this.tools.set(tool.name, {
+      definition: tool,
+      manifest: createEffectManifest(tool.name),
+      generation: this.generationCounter,
+    });
     this.callStats.delete(tool.name);
   }
 
-  /** 注销一个 Tool */
+  /** 注销一个 Tool（组合运行时需 tool:manage 上下文；内部 Tool 不可注销） */
   unregister(name: string): boolean {
+    if (this.gateway !== undefined) {
+      if (this.disposed) throw new InvocationDeniedError('TOOL_DISPOSED', 'Tool 注册表已销毁');
+      this.gateway.requireContext({ scope: 'system', capabilities: ['tool:manage'] });
+      if (this.reservedNames.has(name)) {
+        throw new InvocationDeniedError('ACTION_NOT_ALLOWED', `内部 Tool 名称受保护：${name}`);
+      }
+    }
     this.callStats.delete(name);
     return this.tools.delete(name);
   }
 
-  /** 获取 Tool 定义 */
+  /** 获取 Tool 定义（组合运行时返回代际绑定的网关门面，绝不暴露原始 handler） */
   get(name: string): ToolDefinition | undefined {
-    return this.tools.get(name);
+    const record = this.tools.get(name);
+    if (record === undefined) return undefined;
+    if (this.gateway === undefined) return record.definition;
+    const generation = record.generation;
+    return {
+      name: record.definition.name,
+      description: record.definition.description,
+      parameters: record.definition.parameters,
+      handler: (args: any) => invokeGatewayRecord(this, name, generation, record, args),
+    };
   }
 
   /** 列出全部 Tool（不含 handler） */
   list(): Array<Pick<ToolDefinition, 'name' | 'description' | 'parameters'>> {
-    return [...this.tools.values()].map(({ name, description, parameters }) => ({ name, description, parameters }));
+    return [...this.tools.values()].map(({ definition }) => ({ name: definition.name, description: definition.description, parameters: definition.parameters }));
   }
 
   /** 每工具官方 JSON Schema 文档（name + description + parameters 子集 schema） */
   schemas(): Array<{ name: string; description: string; schema: Record<string, unknown> }> {
-    return [...this.tools.values()].map((tool) => ({
-      name: tool.name,
-      description: tool.description,
-      schema: toJsonSchemaParameters(tool.parameters),
+    return [...this.tools.values()].map(({ definition }) => ({
+      name: definition.name,
+      description: definition.description,
+      schema: toJsonSchemaParameters(definition.parameters),
     }));
   }
 
@@ -1192,24 +1276,136 @@ export class ToolRegistry {
     return stats;
   }
 
-  /** 调用 Tool（未知名称抛 ToolError；非法入参在进入 handler 前被校验拒绝） */
+  /** 调用 Tool（组合运行时经唯一网关：缺失/过期/撤销上下文一律拒绝） */
   async invoke(name: string, args: Record<string, any> = {}): Promise<any> {
-    const tool = this.tools.get(name);
-    if (!tool) throw new ToolError(`未知 Tool: ${name}`);
+    const record = this.tools.get(name);
+    if (!record) throw new ToolError(`未知 Tool: ${name}`);
+    if (this.gateway !== undefined) {
+      return invokeGatewayRecord(this, name, record.generation, record, args);
+    }
     const stats = this.statsFor(name);
     stats.calls += 1;
     stats.lastCalledAt = this.statClock();
-    const rejection = validateToolInput(tool.parameters, args ?? {});
+    const rejection = validateToolInput(record.definition.parameters, args ?? {});
     if (rejection) {
       stats.rejected += 1;
       throw new ToolError(`Tool ${name} 入参校验失败: ${rejection}`);
     }
     try {
-      return await tool.handler(args ?? {});
+      const result = await record.definition.handler(args ?? {});
+      return this.egress ? this.egress(result) : result;
     } catch (err) {
       stats.failures += 1;
       throw err;
     }
+  }
+}
+
+interface ToolRegistryState {
+  tools: Map<string, ToolRecordInternal>;
+  callStats: Map<string, { calls: number; rejected: number; failures: number; lastCalledAt?: number }>;
+  statClock: () => number;
+  gateway?: InvocationGateway;
+  egress?: (value: unknown) => unknown;
+  sealed: boolean;
+  disposed: boolean;
+}
+
+async function invokeGatewayRecord(
+  registry: ToolRegistry,
+  name: string,
+  generation: number,
+  record: ToolRecordInternal,
+  args: Record<string, unknown>,
+): Promise<unknown> {
+  const state = registry as unknown as ToolRegistryState;
+  let stats = state.callStats.get(name);
+  if (stats === undefined) {
+    stats = { calls: 0, rejected: 0, failures: 0 };
+    state.callStats.set(name, stats);
+  }
+  stats.calls += 1;
+  stats.lastCalledAt = state.statClock();
+  try {
+    const result = await state.gateway!.invoke({
+      tool: name,
+      args,
+      manifest: record.manifest!,
+      generation,
+      validate: (frozen) => validateToolInput(record.definition.parameters, frozen as Record<string, unknown>),
+    }, (frozen, control) => (record.definition.handler as (args: Record<string, unknown>, execution?: ExecutionControl) => unknown)(frozen, control));
+    return state.egress ? state.egress(result) : result;
+  } catch (error) {
+    if (error instanceof InvocationDeniedError) stats.rejected += 1;
+    else stats.failures += 1;
+    throw error;
+  }
+}
+
+function toolRegistryGenerationStatus(registry: ToolRegistry, name: string, generation: number): GenerationStatus {
+  const state = registry as unknown as ToolRegistryState;
+  if (state.disposed) return 'disposed';
+  const record = state.tools.get(name);
+  if (record === undefined || record.generation !== generation) return 'stale';
+  return 'current';
+}
+
+function sealToolRegistry(registry: ToolRegistry): void {
+  (registry as unknown as ToolRegistryState).sealed = true;
+}
+
+function disposeToolRegistry(registry: ToolRegistry): void {
+  const state = registry as unknown as ToolRegistryState;
+  state.disposed = true;
+  state.gateway?.dispose();
+}
+
+/**
+ * query_memory 的逐 query_type 策略（WP-02）：作用域、能力与类型一致性在
+ * 网关决策阶段拒绝；其余工具原样委托 ManifestPolicyEngine。
+ */
+class RuntimePolicyEngine implements PolicyEngine {
+  constructor(private readonly inner: PolicyEngine = new ManifestPolicyEngine()) {}
+
+  async decide(request: PolicyRequest): Promise<PolicyDecision> {
+    if (request.tool === 'manage_consensus') {
+      if (request.context.scope !== 'system') {
+        return { effect: 'deny', code: 'SCOPE_MISMATCH', reason: 'Raft 管理仅允许 system 作用域' };
+      }
+      const capability = request.args.action === 'status'
+        ? 'consensus:status'
+        : request.args.action === 'propose' ? 'consensus:propose' : undefined;
+      if (capability === undefined) {
+        return { effect: 'deny', code: 'ACTION_NOT_ALLOWED', reason: '不支持的 Raft 管理动作' };
+      }
+      if (!request.context.capabilities.includes(capability)) {
+        return { effect: 'deny', code: 'CAPABILITY_MISSING', reason: `缺少能力：${capability}` };
+      }
+      if (request.args.action === 'propose' && (!request.args.command
+        || typeof request.args.command !== 'object' || Array.isArray(request.args.command))) {
+        return { effect: 'deny', code: 'SCHEMA_INVALID', reason: 'Raft 提案命令必须是对象' };
+      }
+    }
+    if (request.tool === 'query_memory') {
+      const queryType = request.args.query_type;
+      if (typeof queryType !== 'string') {
+        return { effect: 'deny', code: 'SCHEMA_INVALID', reason: 'query_type 必须为字符串' };
+      }
+      const profile = QueryMemoryAdapter.describeAccess(queryType);
+      if (profile === undefined) {
+        return { effect: 'deny', code: 'ACTION_NOT_ALLOWED', reason: `不支持的 query_type：${queryType}` };
+      }
+      if (profile.systemOnly && request.context.scope !== 'system') {
+        return { effect: 'deny', code: 'SCOPE_MISMATCH', reason: `query_type ${queryType} 仅允许 system 作用域` };
+      }
+      if (!request.context.capabilities.includes(profile.capability)) {
+        return { effect: 'deny', code: 'CAPABILITY_MISSING', reason: `缺少能力：${profile.capability}` };
+      }
+      if (!profile.systemOnly && request.context.scope === 'tenant' && typeof request.context.tenantId !== 'string') {
+        return { effect: 'deny', code: 'TENANT_MISMATCH', reason: 'tenant 作用域缺少 tenantId' };
+      }
+    }
+    return this.inner.decide(request);
   }
 }
 
@@ -1931,6 +2127,84 @@ export interface SchedulerService {
   submitTask(task: string, urgency?: number): Signal;
 }
 
+/**
+ * 组合服务面的只读观察方法（宿主可观测 fail-open）。
+ * 变更方法不在名单内：必须携带可信上下文与窄能力 service:mutate:<engine>，
+ * 否则同步拒绝——原始引擎引用不再经 ctx.scheduler 泄漏给普通调用方。
+ * 注意 report* / attach* / set* / dispose* 等一律按变更处理。
+ */
+const READ_ONLY_SERVICE_METHOD = /^(?:get[A-Z]|is[A-Z]|has[A-Z]|lists?$|stats$|snapshot$|export$|summar(?:y|ies)$|query[A-Z]|inspect[A-Z]|view[A-Z]|status$|describe[A-Z]|peek[A-Z]|read[A-Z]|schemas?$|metrics$|history$|find[A-Z]|search$|recall$|retrieve$|top[A-Z]|diagnose$|backpressureView$|fingerprintStats$|commonCauseView$|periodicityView$|cascadePriorityView$|sourceQualityView$|stormBudgetView$|hawkesView$|noveltyView$|sketchView$|sketchSelfCheck$|attentionMarket$)/;
+
+const SERVICE_ENGINE_EXEMPTIONS = new Set<PropertyKey>(['tools']);
+
+/** 把组合服务上的每个原始引擎包成上下文约束门面：只读放行，变更需授权。 */
+function gateSchedulerService(service: SchedulerService, gateway: InvocationGateway): SchedulerService {
+  const engineFacades = new WeakMap<object, object>();
+  const facadeFor = (engineName: string, engine: object): object => {
+    const cached = engineFacades.get(engine);
+    if (cached !== undefined) return cached;
+    const gatedMethods = new Map<PropertyKey, unknown>();
+    const facade: object = new Proxy(engine, {
+      get(target, property) {
+        const value = Reflect.get(target, property, target);
+        if (property === 'constructor' || typeof property === 'symbol') return undefined;
+        if (typeof value !== 'function') return undefined;
+        if (READ_ONLY_SERVICE_METHOD.test(property)) {
+          return (value as (...args: unknown[]) => unknown).bind(target);
+        }
+        let wrapper = gatedMethods.get(property);
+        if (wrapper === undefined) {
+          wrapper = (...args: unknown[]) => {
+            gateway.requireContext({ scope: 'system', capabilities: [`service:mutate:${engineName}`] });
+            return Reflect.apply(value as (...a: unknown[]) => unknown, target, args);
+          };
+          gatedMethods.set(property, wrapper);
+        }
+        return wrapper;
+      },
+      getOwnPropertyDescriptor(target, property) {
+        const descriptor = Reflect.getOwnPropertyDescriptor(target, property);
+        if (!descriptor) return undefined;
+        if (!descriptor.configurable) throw new TypeError('受保护的服务属性不可描述');
+        return {
+          configurable: true,
+          enumerable: descriptor.enumerable,
+          writable: false,
+          value: Reflect.get(facade, property),
+        };
+      },
+      set() { throw new TypeError('受保护的服务门面不可写'); },
+      defineProperty() { throw new TypeError('受保护的服务门面不可重定义'); },
+      deleteProperty() { throw new TypeError('受保护的服务门面不可删除'); },
+    });
+    engineFacades.set(engine, facade);
+    return facade;
+  };
+  const gatedService: SchedulerService = new Proxy(service, {
+    get(target, property) {
+      const value = Reflect.get(target, property, target);
+      if (typeof property !== 'string' || SERVICE_ENGINE_EXEMPTIONS.has(property)) return value;
+      if (value === null || typeof value !== 'object') return value;
+      return facadeFor(property, value);
+    },
+    getOwnPropertyDescriptor(target, property) {
+      const descriptor = Reflect.getOwnPropertyDescriptor(target, property);
+      if (!descriptor) return undefined;
+      if (!descriptor.configurable) throw new TypeError('受保护的服务属性不可描述');
+      return {
+        configurable: true,
+        enumerable: descriptor.enumerable,
+        writable: false,
+        value: Reflect.get(gatedService, property),
+      };
+    },
+    set() { throw new TypeError('受保护的服务门面不可写'); },
+    defineProperty() { throw new TypeError('受保护的服务门面不可重定义'); },
+    deleteProperty() { throw new TypeError('受保护的服务门面不可删除'); },
+  });
+  return gatedService;
+}
+
 declare module '@deepseek-ai/cordis' {
   interface Context {
     scheduler: SchedulerService;
@@ -1978,6 +2252,13 @@ export const Config = Schema.object({
     aggregationWindow: Schema.number().min(0).default(0.5),
     signalSources: Schema.array(Schema.any()),
   }).default({} as any),
+  ingress: Schema.object({
+    secret: Schema.string(),
+    bindHost: Schema.string(),
+    allowRemoteExposure: Schema.boolean().default(false),
+    originPolicy: Schema.any(),
+    httpCapability: Schema.string(),
+  }).default({} as any),
   qualityThreshold: Schema.percent().default(0.7),
   maxRetries: Schema.natural().default(2),
   globalTimeout: Schema.natural().default(300_000),
@@ -1993,6 +2274,7 @@ export const Config = Schema.object({
   }).default({} as any),
   sync: Schema.object({
     localNodeId: Schema.string().default('node-dev-01'),
+    tenantId: Schema.string().default('system'),
     peers: Schema.array(Schema.any()).default([]),
   }).default({} as any),
   consensus: Schema.object({
@@ -2003,6 +2285,16 @@ export const Config = Schema.object({
     electionTimeoutMax: Schema.natural().default(3000),
     heartbeatInterval: Schema.natural().default(500),
     cluster: Schema.array(Schema.any()).default([]),
+    security: Schema.object({
+      peerSecrets: Schema.any(),
+      hostSecrets: Schema.any(),
+      bindAddress: Schema.string(),
+      allowRemoteExposure: Schema.boolean().default(false),
+      maxBodyBytes: Schema.natural(),
+      requestTimeoutMs: Schema.natural(),
+      maxConcurrentRpc: Schema.natural(),
+      clockSkewMs: Schema.natural(),
+    }).default({} as any),
   }).default({} as any),
   hotReload: Schema.object({
     enabled: Schema.boolean().default(false),
@@ -2047,6 +2339,47 @@ export const name = 'dsh-proactive';
  */
 export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
   const cfg = { ...DEFAULT_CONFIG, ...config } as SchedulerConfig;
+  const webhookSources = (cfg.sentinel?.signalSources ?? []).filter((source) => source.type === 'webhook');
+  const hasWebhook = webhookSources.length > 0;
+  let ingressSecret: Buffer | undefined;
+  if (cfg.enableProgress || hasWebhook) {
+    const configuredSecret = cfg.ingress?.secret ?? process.env.DSH_INGRESS_SECRET;
+    if (configuredSecret !== undefined) {
+      try {
+        ingressSecret = assertIngressSecret(configuredSecret);
+      } catch {
+        throw new ConfigError('网络入口已启用，但 ingress.secret 长度不足');
+      }
+    }
+    if (cfg.enableProgress && !ingressSecret) {
+      throw new ConfigError('网络入口已启用，但缺少可信 DSH_INGRESS_SECRET 或 ingress.secret');
+    }
+    for (const source of webhookSources) {
+      try {
+        assertIngressSecret(source.security?.secret ?? ingressSecret);
+      } catch {
+        throw new ConfigError('Webhook 信号源缺少可信 ingress 密钥');
+      }
+    }
+    const bindHost = cfg.ingress?.bindHost ?? '127.0.0.1';
+    if (!['127.0.0.1', '::1', 'localhost'].includes(bindHost.toLowerCase()) && cfg.ingress?.allowRemoteExposure !== true) {
+      throw new ConfigError('远程网络监听必须显式启用 ingress.allowRemoteExposure');
+    }
+  }
+
+  if (cfg.autonomy?.privacy?.enabled === false) {
+    throw new ConfigError('隐私出口保护不可禁用');
+  }
+  let privacyAccountant: PrivacyAccountant;
+  try {
+    privacyAccountant = new PrivacyAccountant({
+      epsilon: cfg.autonomy?.privacy?.epsilon,
+      delta: cfg.autonomy?.privacy?.delta,
+    });
+  } catch {
+    throw new ConfigError('隐私预算配置非法');
+  }
+  const privacyEgress = new PrivacyEgress(privacyAccountant);
 
   // strategistModel 完整性守卫（schema 层整体可选，指定时字段必须齐全）
   // schema 对缺省的嵌套对象会解析为 {}，故以"是否含任一字段"判定是否真正指定
@@ -2126,9 +2459,6 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
   const memoryGraph = new MemoryGraph(path.join(path.dirname(memoryPath), 'memory-graph.json'));
 
   let broadcaster: ProgressBroadcaster | null = null;
-  if (cfg.enableProgress) {
-    broadcaster = new ProgressBroadcaster(cfg.progressPort);
-  }
 
   // ── LLM 客户端 ──
   // 宿主提供客户端时委托调用；否则仅注册端点，Key 由 headerProvider 注入请求头
@@ -2161,22 +2491,24 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     if (sources.length > 0) logger.info('模型 %s 密钥来源: %s', model.id, sources.join(', '));
   }
 
-  // ── 24.0 差分隐私内核：遥测发布的预算记账（心智报告 / Sankey 能量流）──
-  // 启用后对外视图的数值叶子经 Laplace 扰动（每次发布折半分账，几何级数
-  // 保证总消耗 ≤ ε，超限返回 undefined 并保持原值）；id / 时间戳 / 计数类
-  // 键自动跳过。未启用时 accountant 为 undefined，一切导出路径逐位不变。
-  const privacyAccountant = cfg.autonomy?.privacy?.enabled === true
-    ? new PrivacyAccountant({
-        epsilon: cfg.autonomy.privacy.epsilon,
-        delta: cfg.autonomy.privacy.delta,
-      })
-    : undefined;
-  if (privacyAccountant) {
-    logger.info(
-      '24.0 差分隐私内核已启用：遥测数值发布经 Laplace 扰动（ε=%s, δ=%s）',
-      cfg.autonomy?.privacy?.epsilon ?? 3.0,
-      cfg.autonomy?.privacy?.delta ?? 1e-6,
-    );
+  // ── 24.0 差分隐私内核：所有外部遥测统一经过预算化最小化边界 ──
+  logger.info(
+    '24.0 差分隐私内核已启用：外部数值发布经 Laplace 扰动（ε=%s, δ=%s）',
+    cfg.autonomy?.privacy?.epsilon ?? 3.0,
+    cfg.autonomy?.privacy?.delta ?? 1e-6,
+  );
+
+  if (cfg.enableProgress) {
+    broadcaster = new ProgressBroadcaster(cfg.progressPort, {
+      security: {
+        secret: ingressSecret!,
+        bindHost: cfg.ingress?.bindHost ?? '127.0.0.1',
+        allowRemoteExposure: cfg.ingress?.allowRemoteExposure,
+        originPolicy: cfg.ingress?.originPolicy,
+        httpCapability: cfg.ingress?.httpCapability,
+      },
+      egress: (value) => privacyEgress.external(value),
+    });
   }
 
   // ── 能力层 ──
@@ -2190,19 +2522,36 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     memory,
     path.join(dataDir, 'sync-state.json'),
     cryptoEngine,
+    cfg.sync?.tenantId ?? 'system',
   );
   for (const peer of cfg.sync?.peers ?? []) sync.registerNode(peer);
 
   let raft: RaftEngine | null = null;
   if (cfg.consensus?.enabled) {
+    const cluster = cfg.consensus.cluster ?? [];
+    const nodeIds = new Set(cluster.map((node) => node.nodeId));
+    if (cluster.length === 0 || nodeIds.size !== cluster.length || !nodeIds.has(cfg.consensus.localNodeId)) {
+      throw new ConfigError('Raft 集群配置必须包含唯一成员与本地节点');
+    }
+    const security = cfg.consensus.security;
+    if (!security?.peerSecrets || typeof security.peerSecrets !== 'object'
+      || !security.hostSecrets || typeof security.hostSecrets !== 'object') {
+      throw new ConfigError('Raft 已启用但缺少逐节点 peer/host 可信凭据');
+    }
+    for (const nodeId of nodeIds) {
+      if (!security.peerSecrets[nodeId] || !security.hostSecrets[nodeId]) {
+        throw new ConfigError('Raft 每个配置节点必须具有独立 peer/host 凭据');
+      }
+    }
     raft = new RaftEngine({
       localNodeId: cfg.consensus.localNodeId,
-      cluster: cfg.consensus.cluster ?? [],
+      cluster,
       electionTimeoutMin: cfg.consensus.electionTimeoutMin ?? 1500,
       electionTimeoutMax: cfg.consensus.electionTimeoutMax ?? 3000,
       heartbeatInterval: cfg.consensus.heartbeatInterval ?? 500,
       consensusPort: cfg.consensus.consensusPort ?? 9880,
       logPath: path.join(dataDir, 'raft-log.json'),
+      security,
     });
   }
 
@@ -2356,11 +2705,11 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     },
     onCanaryDecision: (decision) => {
       broadcast({ type: 'policy-canary', ...decision });
-      logger[decision.action === 'rolled-back' ? 'warn' : 'info'](
+      logger[decision.action === 'promoted' ? 'info' : 'warn'](
         '金丝雀[%s]: 策略 %s → %s（%s）',
         decision.action,
         decision.policyId,
-        decision.action === 'rolled-back' ? '自动回滚前一策略' : '晋升正式',
+        decision.action === 'rolled-back' ? '自动回滚前一策略' : decision.action === 'rollback-failed' ? '回滚失败，等待重试' : '晋升正式',
         decision.reason,
       );
     },
@@ -2438,6 +2787,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
       watchPerformance: cfg.sentinel?.watchPerformance ?? true,
       aggregationWindow: cfg.sentinel?.aggregationWindow ?? 0.5,
       signalSources: cfg.sentinel?.signalSources,
+      ingress: ingressSecret ? { secret: ingressSecret } : undefined,
       watchDir: process.cwd(),
       // R4-A17 modules.sentinelAdaptive：自适应聚合窗口 v2 + 风暴预算共享
       //（旗标关时片段 {}，零注入——哨兵走既有固定窗口口径）
@@ -4113,15 +4463,16 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
             symbiosisTickCount += 1;
             if (sankeyPath && symbiosisTickCount % sankeyEveryNTicks === 0) {
               try {
-                // 24.0 差分隐私：能量流数值（links[].amount / totals 等）经
-                // Laplace 扰动后再渲染——账本口径不再裸暴露单一模型/渠道的
-                // 精确金额；seqRange / count 等键被 SKIP 正则自动跳过，
-                // 预算耗尽后剩余字段原样返回（status 可审计）。
                 const sankeyReport = symbiosisBridge.sankey();
-                const safeReport = privacyAccountant
-                  ? perturbNumbers(sankeyReport, privacyAccountant)
-                  : sankeyReport;
-                fs.writeFileSync(sankeyPath, renderSankeyHtml(safeReport));
+                const projection = privacyEgress.project(sankeyReport);
+                if (projection && !projection.metadata.complete) {
+                  fs.writeFileSync(
+                    sankeyPath,
+                    '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>能量 Sankey</title><body><h1>能量 Sankey</h1><p>隐私保护未完成，报告已扣留。</p></body></html>',
+                  );
+                } else {
+                  fs.writeFileSync(sankeyPath, renderSankeyHtml(projection?.data ?? sankeyReport));
+                }
                 broadcast({ type: 'sankey-updated', path: sankeyPath, tick: symbiosisTickCount });
                 logger.debug('能量 Sankey 已落盘: %s', sankeyPath);
               } catch (err) {
@@ -4423,7 +4774,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
   async function executeSignal(signal: Signal, traceId = ''): Promise<PlanExecutionResult | null> {
     // 共识门控：集群模式下决策需经 Raft 提交
     if (raft) {
-      const proposal = await raft.propose({
+      const command: ConsensusLogEntry['command'] = {
         type: 'execute-plan',
         signalId: signal.id,
         signalDescription: signal.description,
@@ -4433,13 +4784,20 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
           confidence: 1,
           reason: `共识门控提交执行：${signal.description}`,
           source: 'rule',
-          decidedAt: Date.now(),
+          decidedAt: signal.receivedAt,
         },
-        proposedBy: cfg.sync?.localNodeId ?? 'node-dev-01',
-      });
+        proposedBy: cfg.consensus.localNodeId,
+      };
+      const commandId = raft.commandIdFor(command);
+      const proposal = await raft.propose(command);
       if (!proposal.committed) {
         recordDecision(signal, 'execute', 'failed', '共识提案未提交');
         pipelineAudit.mark(traceId, 5, 'skipped', { signalId: signal.id, reason: 'consensus-rejected' });
+        return null;
+      }
+      if (!await raft.waitForApplication(commandId, cfg.globalTimeout)) {
+        recordDecision(signal, 'execute', 'failed', '共识已提交但本地应用未确认');
+        pipelineAudit.mark(traceId, 5, 'skipped', { signalId: signal.id, reason: 'consensus-apply-unconfirmed' });
         return null;
       }
     }
@@ -4758,7 +5116,8 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
   /** 进度广播（enableProgress 关闭时为空操作） */
   function broadcast(event: Record<string, any>): void {
     if (!broadcaster) return;
-    broadcaster.broadcast({ type: event.type as string, timestamp: Date.now(), ...event });
+    const payload: Record<string, any> = { type: event.type as string, timestamp: Date.now(), ...event };
+    broadcaster.broadcast(payload as ProgressEvent);
   }
 
   // ── 启动各引擎 ──
@@ -4777,11 +5136,11 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
             try {
               const status = governor.getStatus();
               if (status?.killSwitch) {
-                alarms.push({ id: 'governor-kill-switch', source: 'safety-governor', severity: 'critical', title: '安全总督 Kill Switch 已触发', detail: `熔断态 ${String(status.circuitState)}，连续失败 ${String(status.consecutiveFailures)}`, timestamp: Date.now() });
+                alarms.push({ id: 'governor-kill-switch', source: 'safety-governor', severity: 'critical', title: '安全总督 Kill Switch 已触发', detail: '紧急停止已触发，自主副作用已冻结', timestamp: Date.now() });
               } else if (status?.circuitState === 'open') {
-                alarms.push({ id: 'governor-circuit-open', source: 'safety-governor', severity: 'critical', title: '安全总督熔断器开启', detail: `连续失败 ${String(status.consecutiveFailures)}`, timestamp: Date.now() });
+                alarms.push({ id: 'governor-circuit-open', source: 'safety-governor', severity: 'critical', title: '安全总督熔断器开启', detail: '治理熔断器已开启', timestamp: Date.now() });
               } else if (typeof status?.consecutiveFailures === 'number' && status.consecutiveFailures >= 3) {
-                alarms.push({ id: 'governor-failure-streak', source: 'safety-governor', severity: 'warning', title: '治理连续失败累计中', detail: `连续失败 ${String(status.consecutiveFailures)} 次`, timestamp: Date.now() });
+                alarms.push({ id: 'governor-failure-streak', source: 'safety-governor', severity: 'warning', title: '治理连续失败累计中', detail: '连续失败已达到告警阈值', timestamp: Date.now() });
               }
             } catch { /* 治理器读数缺席时诚实跳过 */ }
             try {
@@ -4792,14 +5151,20 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
             try {
               const storm = sentinel.stormBudgetView();
               if (storm?.active) {
-                alarms.push({ id: 'sentinel-storm-budget', source: 'sentinel', severity: 'warning', title: '全局风暴预算收紧中', detail: `强度 ${storm.intensityPerSec?.toFixed(1) ?? '?'} 次/秒 ≥ 阈 ${storm.thresholdPerSec.toFixed(1)}（预算 ${storm.budgetPerSec.toFixed(1)}/s）`, timestamp: Date.now() });
+                alarms.push({ id: 'sentinel-storm-budget', source: 'sentinel', severity: 'warning', title: '全局风暴预算收紧中', detail: '事件强度已达到动态预算阈值', timestamp: Date.now() });
               }
             } catch { /* 哨兵读数缺席时诚实跳过 */ }
             return alarms;
           },
         }
       : undefined;
-    attachDashboard(broadcaster, () => llm.getModelStatuses(), dashboardAlarmSources);
+    attachDashboard(
+      broadcaster,
+      () => llm.getModelStatuses(),
+      dashboardAlarmSources,
+      createSyncHttpHandler(sync),
+      (value) => privacyEgress.external(value),
+    );
     if (dashboardAlarmSources) {
       logger.info('模块域升级已挂载（1 旗标）：dashboardAlarmSources —— 统一告警源接入 /api/alarm-feed（安全总督 / 元认知 / 哨兵风暴预算）');
     }
@@ -4810,8 +5175,15 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     logger.info('自主心跳循环已启动（间隔 %dms）', cfg.autonomy?.heartbeatMs ?? 30_000);
   }
   if (raft) {
-    raft.start();
+    raft.onCommit((entry) => broadcast({
+      type: 'consensus-commit',
+      index: entry.index,
+      term: entry.term,
+      commandId: entry.commandId,
+      signalId: entry.command.signalId,
+    }));
     raft.onRoleChange((role, term) => broadcast({ type: 'role-change', role, term }));
+    raft.start();
   }
   if (hotReload) {
     hotReload.startWatching();
@@ -4831,15 +5203,79 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
   benchmark.registerBuiltinScenarios({
     memory,
     cryptoEngine: cryptoEngine ?? (new CryptoEngine({ enabled: false, masterKey: 'benchmark-placeholder', algorithm: 'aes-256-gcm', sensitiveFields: [], fullFileEncryption: false })),
-    callLLM: (modelId: string, messages: any[]) => llm.chat(modelId, messages),
-    models: mergedModels.map((m) => ({ id: m.id, endpoint: m.endpoint, apiKey: m.apiKey ?? '' })),
+    modelAdapter: {
+      id: 'dsh-llm-client',
+      version: '1.0.0',
+      call: (modelId: string, messages: ChatMessage[], options: ChatOptions = {}, signal?: AbortSignal) =>
+        llm.chat(modelId, messages, { ...options, signal }),
+    },
+    models: mergedModels.map((m) => ({ id: m.id })),
   });
 
   logger.info('调度器已启动: %d 个模型, 哨兵窗口 %ss, 进度端口 %s', mergedModels.length, cfg.sentinel?.aggregationWindow ?? 0.5, cfg.enableProgress ? String(cfg.progressPort) : '关闭');
 
   // ─────────────────────────── 12 Tool 注册 ───────────────────────────
 
-  const tools = new ToolRegistry();
+  const executionContexts = new ExecutionContextManager();
+  const removeKillSwitchRevocation = governor.onKillSwitch(() => {
+    executionContexts.revokeAll('kill-switch');
+  });
+  let toolRegistryForGuard: ToolRegistry | undefined;
+  const invocationGateway = new InvocationGateway({
+    contexts: executionContexts,
+    policy: new RuntimePolicyEngine(),
+    budget: new LocalBudgetReservationPort(),
+    idempotency: new DurableIdempotencyStore({ path: path.join(dataDir, 'invocation-idempotency.jsonl') }),
+    audit: new DurableRedactedAuditSink(path.join(dataDir, 'invocation-audit.jsonl')),
+    reconciliation: new DurableReconciliationJournal(path.join(dataDir, 'invocation-reconciliation.jsonl')),
+    generationGuard: (name, generation) => {
+      if (governor.isKillSwitchEngaged()) return 'stale';
+      if (name === 'scheduler.submitTask') return toolRegistryForGuard === undefined ? 'disposed' : 'current';
+      if (toolRegistryForGuard === undefined) return 'disposed';
+      return toolRegistryGenerationStatus(toolRegistryForGuard, name, generation);
+    },
+  });
+  const tools = new ToolRegistry({
+    gateway: invocationGateway,
+    egress: (value) => privacyEgress.external(value),
+  });
+  toolRegistryForGuard = tools;
+
+  // WP-02：query_memory 双作用域垂直——身份取自执行上下文，系统专用查询只读全局数据。
+  const queryMemoryAdapter = new QueryMemoryAdapter({
+    tenantManager,
+    globalMemory: memory,
+    systemPort: {
+      lessons: (taskType, limit) => ({
+        lessons: taskType ? reflectionEngine.getLessons(taskType, limit) : reflectionEngine.getAllLessons().slice(-limit),
+      }),
+      trends: () => ({ trends: reflectionEngine.getTrendSummary() }),
+      decisionStats: (limit) => ({ stats: decisionEngine.getStats(), audit: decisionEngine.getAudit(limit) }),
+      goals: (limit) => ({ summary: goalEngine.getSummary(), goals: goalEngine.getAllGoals().slice(0, limit) }),
+      health: (limit) => ({
+        health: metaCognition.getHealthReport(),
+        anomalies: metaCognition.getAnomalies().slice(-limit),
+        tuning: metaCognition.getTuningHistory().slice(-limit),
+      }),
+      evolution: (limit) => ({ evolution: strategyEvolution.getReport(), history: strategyEvolution.getEvolutionHistory().slice(-limit) }),
+      autonomyStatus: (limit) => ({ status: autonomyLoop.getStatus(), reports: autonomyLoop.getReports().slice(-limit) }),
+      worldModel: (limit) => ({ summary: worldModel.getSummary(), predictions: worldModel.predictArrivals().slice(0, limit) }),
+      curiosity: (limit) => ({ summary: curiosity.getSummary(), gaps: curiosity.scanKnowledgeGaps().slice(0, limit) }),
+      governance: (limit) => ({ status: governor.getStatus(), audit: governor.getAudit(limit) }),
+      introspect: () => ({ introspection: autonomyLoop.introspect() }),
+      topology: (fraction) => ({ topography: memoryGraph.knowledgeTopography(fraction) }),
+      influence: (limit) => ({
+        influential: memoryGraph.topInfluential(limit),
+        attached: cfg.autonomy?.spectralRanking?.enabled === true,
+        hint: cfg.autonomy?.spectralRanking?.enabled === true ? undefined : 'autonomy.spectralRanking.enabled=true 后 related() 联想序升级为影响力加权',
+      }),
+      keyMetadata: () => ({
+        health: keyHealth.status(),
+        userOrder: keyHealth.getKeyOrder(),
+        sources: Object.fromEntries(mergedModels.map((m) => [m.id, describeKeySources(m.id)])),
+      }),
+    },
+  });
 
   // 1. autonomous_execute — 提交自主任务
   tools.register({
@@ -4874,60 +5310,12 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
       limit: { type: 'number', description: '返回条数上限，缺省 10' },
       task_type: { type: 'string', description: 'strategies/lessons 按任务类型过滤（可选）' },
     },
-    handler: (args) => {
-      const limit = typeof args.limit === 'number' ? args.limit : 10;
-      switch (args.query_type) {
-        case 'overview':
-          return { globalStats: memory.getGlobalStats(), summary: memory.getMemorySummary() };
-        case 'patterns':
-          return { patterns: memory.getTopPatterns(limit) };
-        case 'model-profile':
-          return { profiles: memory.getAllModelProfiles() };
-        case 'feedback':
-          return { feedback: memory.getRecentFeedback(limit) };
-        case 'strategies':
-          return { strategies: args.task_type ? memory.getStrategies(String(args.task_type), limit) : memory.getAllStrategies().slice(0, limit) };
-        case 'lessons':
-          return { lessons: args.task_type ? reflectionEngine.getLessons(String(args.task_type), limit) : reflectionEngine.getAllLessons().slice(-limit) };
-        case 'trends':
-          return { trends: reflectionEngine.getTrendSummary() };
-        case 'decision-stats':
-          return { stats: decisionEngine.getStats(), audit: decisionEngine.getAudit(limit) };
-        case 'goals':
-          return { summary: goalEngine.getSummary(), goals: goalEngine.getAllGoals().slice(0, limit) };
-        case 'health':
-          return { health: metaCognition.getHealthReport(), anomalies: metaCognition.getAnomalies().slice(-limit), tuning: metaCognition.getTuningHistory().slice(-limit) };
-        case 'evolution':
-          return { evolution: strategyEvolution.getReport(), history: strategyEvolution.getEvolutionHistory().slice(-limit) };
-        case 'autonomy-status':
-          return { status: autonomyLoop.getStatus(), reports: autonomyLoop.getReports().slice(-limit) };
-        case 'world-model':
-          return { summary: worldModel.getSummary(), predictions: worldModel.predictArrivals().slice(0, limit) };
-        case 'curiosity':
-          return { summary: curiosity.getSummary(), gaps: curiosity.scanKnowledgeGaps().slice(0, limit) };
-        case 'governance':
-          return { status: governor.getStatus(), audit: governor.getAudit(limit) };
-        case 'keys':
-          return {
-            health: keyHealth.status(),
-            userOrder: keyHealth.getKeyOrder(),
-            sources: Object.fromEntries(mergedModels.map((m) => [m.id, describeKeySources(m.id)])),
-          };
-        case 'introspect':
-          return { introspection: autonomyLoop.introspect() };
-        case 'topology':
-          // 36.0：知识地形（H₀ 持续同调——大陆/孤岛/合并带；孤岛 = 盲区的拓扑定义）
-          return { topography: memoryGraph.knowledgeTopography(typeof args.limit === 'number' && args.limit > 0 && args.limit < 1 ? args.limit : 0.2) };
-        case 'influence':
-          // 39.0：知识骨架（PageRank；未挂载时给出挂载提示）
-          return {
-            influential: memoryGraph.topInfluential(typeof args.limit === 'number' ? args.limit : 8),
-            attached: cfg.autonomy?.spectralRanking?.enabled === true,
-            hint: cfg.autonomy?.spectralRanking?.enabled === true ? undefined : 'autonomy.spectralRanking.enabled=true 后 related() 联想序升级为影响力加权',
-          };
-        default:
-          throw new ToolError(`未知 query_type: ${args.query_type}`);
+    handler: (args, execution?: ExecutionControl) => {
+      const active = getExecutionContext();
+      if (execution === undefined || active === undefined || active.context.contextId !== execution.context.contextId) {
+        throw new InvocationDeniedError('MISSING_CONTEXT', 'query_memory 只能经受信执行上下文调用');
       }
+      return queryMemoryAdapter.read(execution.context, args as unknown as QueryMemoryRequest);
     },
   });
 
@@ -4990,18 +5378,18 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
       limit: { type: 'number', description: 'history 返回条数上限，缺省 10' },
     },
     handler: async (args) => {
-      // 24.0 差分隐私：报告数值叶子经 Laplace 扰动后出站（id/时间戳/计数
-      // 键自动跳过；未启用 privacy 时原样返回，逐位不变）。generate 分支的
-      // 人类可读版从扰动后的报告渲染，保证文本与对象口径一致。
-      const privacyView = <T,>(view: T): T => (privacyAccountant ? perturbNumbers(view, privacyAccountant) : view);
+      const privacyView = <T,>(view: T): T => privacyEgress.external(view) as T;
       switch (args.action) {
         case 'generate': {
           const report = await selfModel.generateMentalReport();
           const safeReport = privacyView(report);
-          broadcast({ type: 'mental-report', reportIndex: report.reportIndex, status: 'generated', stabilityScore: report.systemStability.stabilityScore });
+          const privacy = (safeReport as { __privacy?: { complete: boolean } }).__privacy;
+          broadcast({ type: 'mental-report', reportIndex: report.reportIndex, status: 'generated', stabilityScore: safeReport.systemStability.stabilityScore });
           return {
             report: safeReport,
-            formatted: selfModel.formatReport(safeReport),
+            formatted: privacy?.complete === false
+              ? '隐私保护未完成，原始心智报告已扣留。'
+              : selfModel.formatReport(safeReport),
           };
         }
         case 'latest': {
@@ -5012,11 +5400,17 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
         case 'history':
           return { history: privacyView(selfModel.getReportHistory().slice(-Math.max(1, args.limit ?? 10))) };
         case 'trend':
-          return { trend: selfModel.getTrendSeries() };
+          return { trend: privacyView(selfModel.getTrendSeries()) };
         case 'formatted': {
           const report = selfModel.getLatestReport();
           if (!report) throw new ToolError('暂无心智报告，先执行 action=generate');
-          return { formatted: selfModel.formatReport(report) };
+          const safeReport = privacyView(report);
+          const privacy = (safeReport as { __privacy?: { complete: boolean } }).__privacy;
+          return {
+            formatted: privacy?.complete === false
+              ? '隐私保护未完成，原始心智报告已扣留。'
+              : selfModel.formatReport(safeReport),
+          };
         }
         default:
           throw new ToolError(`未知 action: ${args.action}`);
@@ -5032,7 +5426,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     parameters: {},
     handler: async () => {
       const report = reflector.getSelfKnowledge();
-      return {
+      const view = {
         generatedAt: report.generatedAt,
         calibration: report.calibration,
         census: report.census
@@ -5043,6 +5437,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
             }
           : undefined,
       };
+      return privacyEgress.external(view);
     },
   });
 
@@ -5081,7 +5476,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
         }
         case 'status': {
           const state = metaController.getState();
-          return {
+          const view = {
             frozen: state.frozen,
             frozenByBreaker: state.frozenByBreaker,
             manuallyFrozenKnobs: state.manuallyFrozenKnobs,
@@ -5093,6 +5488,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
             counters: { adjustments: state.totalAdjustments, rollbacks: state.totalRollbacks, commits: state.totalCommits },
             auditTrail: state.auditTrail.slice(-Math.max(1, args.limit ?? 20)),
           };
+          return privacyEgress.external(view);
         }
         case 'rollback':
           return { result: await metaController.rollbackLastAdjustment() };
@@ -5125,7 +5521,10 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     },
     handler: (args) => {
       if (args.action === 'prune') return { pruned: memory.prune(typeof args.maxAgeDays === 'number' ? args.maxAgeDays : 90) };
-      if (args.action === 'status') return { globalStats: memory.getGlobalStats(), summary: memory.getMemorySummary() };
+      if (args.action === 'status') {
+        const view = { globalStats: memory.getGlobalStats(), summary: memory.getMemorySummary() };
+        return privacyEgress.external(view);
+      }
       throw new ToolError(`未知 action: ${args.action}`);
     },
   });
@@ -5140,6 +5539,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
       tenantId: { type: 'string', description: '目标租户 id' },
       updates: { type: 'object', description: 'update 时的更新字段' },
       filePath: { type: 'string', description: 'match 时的文件路径' },
+      deleteData: { type: 'boolean', description: 'remove 时是否级联删除租户记忆数据（删除失败会显式报错并回滚）' },
     },
     handler: (args) => {
       switch (args.action) {
@@ -5148,8 +5548,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
         case 'register':
           return { tenant: tenantManager.registerTenant(args.config).config };
         case 'remove':
-          tenantManager.removeTenant(String(args.tenantId), Boolean(args.deleteData));
-          return { removed: args.tenantId };
+          return { removed: args.tenantId, receipt: tenantManager.removeTenant(String(args.tenantId), Boolean(args.deleteData)) };
         case 'update':
           tenantManager.updateTenant(String(args.tenantId), args.updates ?? {});
           return { updated: args.tenantId };
@@ -5210,20 +5609,31 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
       switch (args.action) {
         case 'export': {
           const out = String(args.filePath ?? path.join(dataDir, `migration-${Date.now()}.json`));
-          migrationTool.exportToFile(memory, out);
+          // 迁移文件受数据根围栏：默认落 dataDir；租户标记写入包作用域
+          migrationTool.exportToFile(memory, out, { pathRoot: dataDir, tenantId: 'default' });
           return { exportedTo: out };
         }
         case 'import':
-          return migrationTool.importFromFile(memory, String(args.filePath), (args.strategy as any) ?? 'merge');
+          return migrationTool.importFromFile(memory, String(args.filePath), {
+            strategy: (args.strategy as any) ?? 'merge',
+            pathRoot: dataDir,
+            authorization: { targetTenantId: 'default', allowedTenantIds: ['default'] },
+          });
         case 'dry-run': {
-          const pkg = migrationTool.exportFromFile(String(args.filePath));
+          const pkg = migrationTool.exportFromFile(String(args.filePath), { pathRoot: dataDir });
           return migrationTool.dryRun(memory, pkg);
         }
         case 'migrate-tenant': {
-          const source = tenantManager.getTenant(String(args.sourceTenantId));
-          const target = tenantManager.getTenant(String(args.targetTenantId));
+          const sourceTenantId = String(args.sourceTenantId);
+          const targetTenantId = String(args.targetTenantId);
+          const source = tenantManager.getTenant(sourceTenantId);
+          const target = tenantManager.getTenant(targetTenantId);
           if (!source || !target) throw new ToolError('源或目标租户不存在');
-          return migrationTool.migrateBetweenTenants(source.memory, target.memory);
+          return migrationTool.migrateBetweenTenants(source.memory, target.memory, {
+            strategy: (args.strategy as any) ?? 'merge',
+            sourceTenantId,
+            targetTenantId,
+          });
         }
         default:
           throw new ToolError(`未知 action: ${args.action}`);
@@ -5262,7 +5672,18 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     handler: async (args) => {
       if (!raft) return { enabled: false, message: '共识功能未启用（consensus.enabled=false）' };
       if (args.action === 'status') return raft.getClusterStatus();
-      if (args.action === 'propose') return raft.propose(args.command as ConsensusLogEntry['command']);
+      if (args.action === 'propose') {
+        if (!args.command || typeof args.command !== 'object' || Array.isArray(args.command)) {
+          throw new ToolError('Raft 提案命令必须是对象');
+        }
+        const command = args.command as ConsensusLogEntry['command'];
+        const commandId = raft.commandIdFor(command);
+        const result = await raft.propose(command);
+        if (result.committed && !await raft.waitForApplication(commandId, cfg.globalTimeout)) {
+          return { committed: false, decision: null };
+        }
+        return result;
+      }
       throw new ToolError(`未知 action: ${args.action}`);
     },
   });
@@ -5427,8 +5848,8 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
             toolCalls: tools.stats(),
             ...(kernelDiagnostics.indexScheduling ? { indexScheduling: kernelDiagnostics.indexScheduling } : {}),
             ...(kernelDiagnostics.lastBwK ? { banditKnapsack: kernelDiagnostics.lastBwK } : {}),
-            // 24.0/25.0：隐私预算账本快照与最近容量规划产物（未启用/未产出时不出现）
-            ...(privacyAccountant ? { privacy: privacyAccountant.status() } : {}),
+            // 24.0/25.0：隐私预算账本快照与最近容量规划产物
+            privacy: privacyAccountant.status(),
             ...(lastCapacityPlan ? { capacity: lastCapacityPlan } : {}),
             // 28.0：最近尾部风险评估产物（未启用/未产出时不出现）
             ...(lastTailRisk ? { tailRisk: { modelId: lastTailRisk.modelId, p99: Math.round(lastTailRisk.p99), p999: Math.round(lastTailRisk.p999), xi: Number(lastTailRisk.gpd.xi.toFixed(3)), sigma: Math.round(lastTailRisk.gpd.sigma), exceedances: lastTailRisk.exceedances, samples: lastTailRisk.samples, p999Ci: lastTailRisk.p999Ci ? { lower: Math.round(lastTailRisk.p999Ci.lower), upper: Math.round(lastTailRisk.p999Ci.upper) } : undefined } } : {}),
@@ -5542,6 +5963,8 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     });
   }
 
+  sealToolRegistry(tools);
+
   // ─────────────────────────── 官方 Tool 注册链路桥接 ───────────────────────────
   // 宿主加载了 @deepseek-ai/dsh-tools（ctx.tools 服务）时，把内部 14 个 Tool
   // 同步注册进官方 ToolRegistry，纳入 pre/around/post 执行管线与模型可见面；
@@ -5552,7 +5975,6 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
   const hostToolDisposers: Array<() => void> = [];
   if (hostToolRegistry && typeof hostToolRegistry.register === 'function') {
     for (const tool of tools.list()) {
-      const internal = tools.get(tool.name)!;
       try {
         const dispose = hostToolRegistry.register({
           name: tool.name,
@@ -5563,7 +5985,32 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
             schema: {},
             render: (_args: unknown, value: unknown) => [{ type: 'text', text: JSON.stringify(value, null, 2) }],
           },
-          execute: async (args: unknown) => internal.handler({ ...(args as Record<string, unknown>) }),
+          execute: async (args: unknown) => {
+            const ambient = getExecutionContext();
+            let bridgeContext: OpaqueExecutionContext;
+            if (ambient !== undefined) {
+              bridgeContext = ambient;
+            } else {
+              const bridgeCapabilities = [`tool:invoke:${tool.name}`];
+              if (tool.name === 'query_memory') {
+                bridgeCapabilities.push('memory:read', 'cognition:read', 'governance:read', 'secrets:metadata-read');
+              }
+              bridgeContext = executionContexts.issue({
+                scope: 'system',
+                principal: { kind: 'host-session', id: 'dsh-official-tool-registry' },
+                capabilities: bridgeCapabilities,
+                budget: { tokens: 1_000_000, cost: 1_000, wallClockMs: 120_000 },
+                expiresAt: Date.now() + 120_000,
+                audience: 'host-tool-bridge',
+                purpose: 'tool-execute',
+              });
+            }
+            try {
+              return await runWithExecutionContext(bridgeContext, () => tools.invoke(tool.name, { ...(args as Record<string, unknown>) }));
+            } finally {
+              if (bridgeContext !== ambient) executionContexts.revoke(bridgeContext, 'bridge-call-complete');
+            }
+          },
         });
         if (typeof dispose === 'function') hostToolDisposers.push(dispose);
       } catch (err) {
@@ -5598,6 +6045,16 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
   });
   hostFusion.activate();
 
+  const submitTaskManifest = createEffectManifest('scheduler.submitTask', {
+    action: 'submit-task',
+    effect: 'write',
+    scopes: ['system'],
+    capabilities: ['task:submit'],
+    budget: { tokens: 0, cost: 0, wallClockMs: 60_000 },
+    idempotency: 'none',
+    cancellable: false,
+  });
+
   // ── 服务暴露 ──
   const service: SchedulerService = {
     tools,
@@ -5630,9 +6087,19 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     hostFusion,
     // 第三轮 A17：10 步链路结构化审计轨迹（export()/summary() 离线可审计）
     pipelineAudit,
-    submitTask: (task, urgency = 0.8) => sentinel.ingest({ type: 'manual-task', description: task, payload: { task }, source: 'manual', urgency }),
+    submitTask: (task, urgency = 0.8) => invocationGateway.invokeSync<Signal>({
+      tool: 'scheduler.submitTask',
+      args: { task, urgency },
+      manifest: submitTaskManifest,
+      generation: 0,
+      validate: (frozen) => {
+        if (typeof frozen.task !== 'string' || frozen.task.trim().length === 0) return 'task 必须为非空字符串';
+        if (typeof frozen.urgency !== 'number' || !Number.isFinite(frozen.urgency)) return 'urgency 必须为有限数字';
+        return undefined;
+      },
+    }, (frozen) => sentinel.ingest({ type: 'manual-task', description: frozen.task as string, payload: { task: frozen.task as string }, source: 'manual', urgency: frozen.urgency as number })),
   };
-  ctx.provide('scheduler', service);
+  ctx.provide('scheduler', gateSchedulerService(service, invocationGateway));
   ctx.provide('schedulerTools', tools);
 
   // ─────────────────────────── cleanup（fiber 卸载时逆序清理） ───────────────────────────
@@ -5661,6 +6128,10 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
   ctx.effect(() => {
     return () => {
       logger.info('调度器卸载中，清理资源…');
+      removeKillSwitchRevocation();
+      executionContexts.dispose();
+      disposeToolRegistry(tools);
+      symbiosisBridge?.dispose();
       const report = resources.disposeAll();
       logger.info('调度器资源已清理');
       logger.info(

@@ -35,9 +35,11 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import type { ProgressBroadcaster } from '../progress-ws.js';
 import type { ModelRuntimeStatus } from '../llm-client.js';
+import { filterTenantData, type IngressPrincipal } from '../security/ingress-auth.js';
 
 // ═══════════════════════════════════════════════════════════════════
 // 第三轮 A15：数据绑定类型（dashboard 侧契约——宿主注入，未注入空态）
@@ -65,10 +67,12 @@ export interface GwtBroadcastBinding {
   tags: string[];
   /** 是否点火 */
   ignited: boolean;
+  tenantId?: string;
 }
 
 /** GWT 意识总线绑定（96.0 视图——最近广播流 + 胜者分布） */
 export interface GwtBusBinding {
+  tenantId?: string;
   /** 累计步数 */
   steps: number;
   /** 点火率（意识负荷 KPI） */
@@ -76,19 +80,20 @@ export interface GwtBusBinding {
   /** 胜者分布熵 bit（监控垄断） */
   entropy: number;
   /** 各引擎胜场 */
-  winCounts: ReadonlyArray<{ id: string; wins: number }>;
+  winCounts: ReadonlyArray<{ id: string; wins: number; tenantId?: string }>;
   /** 最近广播流（步序降序由 payload 统一保证） */
   recentBroadcasts: ReadonlyArray<GwtBroadcastBinding>;
 }
 
 /** 注意力市场绑定（99.0 视图——槽位分配与 VCG 支付） */
 export interface AttentionMarketBinding {
+  tenantId?: string;
   /** 深看槽位总数 k */
   slots: number;
   /** 逐槽胜出轨迹（按边际降序） */
-  awards: ReadonlyArray<{ sourceId: string; slotNumber: number; marginal: number }>;
+  awards: ReadonlyArray<{ sourceId: string; slotNumber: number; marginal: number; tenantId?: string }>;
   /** 各源 VCG（Clarke pivot）支付 */
-  payments: ReadonlyArray<{ sourceId: string; payment: number }>;
+  payments: ReadonlyArray<{ sourceId: string; payment: number; tenantId?: string }>;
   /** 统一边际价格（第 k+1 高边际——信息饥渴的影子价格） */
   marginalPrice: number;
   /** 空置槽位 */
@@ -427,10 +432,11 @@ export function kernelMapPayload(flagBindings?: ReadonlyArray<KernelFlagBinding>
 /** GWT 意识总线面板载荷（最近广播流 / 点火率 / 胜者分布） */
 export interface GwtBusPayload {
   available: boolean;
+  tenantId?: string;
   steps: number;
   ignitionRatio: number;
   entropy: number;
-  winCounts: ReadonlyArray<{ id: string; wins: number }>;
+  winCounts: ReadonlyArray<{ id: string; wins: number; tenantId?: string }>;
   /** 最近广播流（步序降序——最新在前） */
   broadcasts: ReadonlyArray<GwtBroadcastBinding>;
   /** 空态 / 常态说明 */
@@ -453,6 +459,7 @@ export function gwtBusPayload(view?: GwtBusBinding | undefined): GwtBusPayload {
   const broadcasts = [...view.recentBroadcasts].sort((a, b) => b.step - a.step);
   return {
     available: true,
+    ...(Object.hasOwn(view, 'tenantId') ? { tenantId: view.tenantId } : {}),
     steps: view.steps,
     ignitionRatio: view.ignitionRatio,
     entropy: view.entropy,
@@ -468,15 +475,16 @@ export function gwtBusPayload(view?: GwtBusBinding | undefined): GwtBusPayload {
 /** 注意力市场面板载荷（槽位分配 + VCG 支付，按源聚合） */
 export interface AttentionMarketPayload {
   available: boolean;
+  tenantId?: string;
   slots: number;
   awarded: number;
   marginalPrice: number;
   idleSlots: number;
   revenue: number;
   /** 逐槽胜出（按边际降序原文） */
-  awards: ReadonlyArray<{ sourceId: string; slotNumber: number; marginal: number }>;
+  awards: ReadonlyArray<{ sourceId: string; slotNumber: number; marginal: number; tenantId?: string }>;
   /** 按源聚合：槽位数 / 累计边际 / VCG 支付（表格 + 条形数据源） */
-  rows: ReadonlyArray<{ sourceId: string; slots: number; totalMarginal: number; payment: number }>;
+  rows: ReadonlyArray<{ sourceId: string; slots: number; totalMarginal: number; payment: number; tenantId?: string }>;
   insight: string;
   emptyState: string;
 }
@@ -497,28 +505,46 @@ export function attentionMarketPayload(view?: AttentionMarketBinding | undefined
       emptyState: '注意力拍卖未挂载或暂无数据——sentinel.attachAttentionEconomy 后信息流影子出清',
     };
   }
-  const paymentBySource = new Map<string, number>();
-  for (const p of view.payments) paymentBySource.set(p.sourceId, (paymentBySource.get(p.sourceId) ?? 0) + p.payment);
-  const acc = new Map<string, { sourceId: string; slots: number; totalMarginal: number; payment: number }>();
+  const rowKey = (sourceId: string, tenantId?: string): string => JSON.stringify([sourceId, tenantId ?? null]);
+  const paymentBySource = new Map<string, { sourceId: string; payment: number; tenantId?: string }>();
+  for (const p of view.payments) {
+    const key = rowKey(p.sourceId, p.tenantId);
+    const current = paymentBySource.get(key);
+    paymentBySource.set(key, {
+      sourceId: p.sourceId,
+      payment: (current?.payment ?? 0) + p.payment,
+      ...(Object.hasOwn(p, 'tenantId') ? { tenantId: p.tenantId } : {}),
+    });
+  }
+  const acc = new Map<string, { sourceId: string; slots: number; totalMarginal: number; payment: number; tenantId?: string }>();
   for (const a of view.awards) {
-    const row = acc.get(a.sourceId) ?? { sourceId: a.sourceId, slots: 0, totalMarginal: 0, payment: 0 };
+    const key = rowKey(a.sourceId, a.tenantId);
+    const row = acc.get(key) ?? {
+      sourceId: a.sourceId,
+      slots: 0,
+      totalMarginal: 0,
+      payment: 0,
+      ...(Object.hasOwn(a, 'tenantId') ? { tenantId: a.tenantId } : {}),
+    };
     row.slots += 1;
     row.totalMarginal += a.marginal;
-    row.payment = paymentBySource.get(a.sourceId) ?? 0;
-    acc.set(a.sourceId, row);
+    row.payment = paymentBySource.get(key)?.payment ?? 0;
+    acc.set(key, row);
   }
   // 未获槽但被计支付的源也保留（完整账面）
-  for (const [sourceId, payment] of paymentBySource) {
-    if (!acc.has(sourceId)) acc.set(sourceId, { sourceId, slots: 0, totalMarginal: 0, payment });
+  for (const [key, payment] of paymentBySource) {
+    if (!acc.has(key)) acc.set(key, { sourceId: payment.sourceId, slots: 0, totalMarginal: 0, payment: payment.payment, ...(Object.hasOwn(payment, 'tenantId') ? { tenantId: payment.tenantId } : {}) });
   }
   const rows = [...acc.values()].sort((a, b) => b.totalMarginal - a.totalMarginal || a.sourceId.localeCompare(b.sourceId));
+  const revenue = [...paymentBySource.values()].reduce((sum, entry) => sum + entry.payment, 0);
   return {
     available: true,
+    ...(Object.hasOwn(view, 'tenantId') ? { tenantId: view.tenantId } : {}),
     slots: view.slots,
     awarded: view.awards.length,
     marginalPrice: view.marginalPrice,
     idleSlots: view.idleSlots,
-    revenue: view.revenue,
+    revenue,
     awards: [...view.awards],
     rows,
     insight: view.insight ?? '',
@@ -552,6 +578,7 @@ export interface DashboardAlarmBinding {
   detail?: string;
   /** 告警时刻（ms epoch——注入时钟口径） */
   timestamp: number;
+  tenantId?: string;
 }
 
 /** 告警流面板载荷（严重度分色统计 + 按时间倒序流 + 来源过滤） */
@@ -566,8 +593,7 @@ export interface AlarmFeedPayload {
   /** 来源分布（过滤前全量，计数降序 / 同数按名升序——过滤 chip 数据源） */
   sources: ReadonlyArray<{ source: string; count: number }>;
   /** 告警流（时间倒序；同刻按 id 升序——确定性；过滤后截断 maxItems） */
-  alarms: ReadonlyArray<DashboardAlarmBinding>;
-  /** 当前过滤来源（undefined = 不过滤） */
+  alarms: ReadonlyArray<DashboardAlarmBinding>;/** 当前过滤来源（undefined = 不过滤） */
   filterSource: string | undefined;
   /** 空态 / 常态说明 */
   emptyState: string;
@@ -615,6 +641,7 @@ export function alarmFeedPayload(
     title: String(a?.title ?? ''),
     detail: a?.detail,
     timestamp: Number.isFinite(a?.timestamp) ? a.timestamp : 0,
+    ...(a && Object.hasOwn(a, 'tenantId') ? { tenantId: a.tenantId } : {}),
   }));
   const counts = { critical: 0, warning: 0, info: 0 };
   for (const a of normalized) counts[a.severity] += 1;
@@ -761,48 +788,67 @@ export function attachDashboard(
   broadcaster: ProgressBroadcaster,
   getModelStatuses: () => ModelRuntimeStatus[],
   sources?: DashboardExtraSources,
+  fallback?: (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, principal: IngressPrincipal | null) => boolean,
+  egress?: (value: unknown) => unknown,
 ): () => void {
   const html = loadDashboardHtml();
 
-  broadcaster.setHttpHandler((req, res) => {
+  broadcaster.setHttpHandler((req, res, principal) => {
     const url = (req.url ?? '/').split('?')[0];
     const query = new URLSearchParams((req.url ?? '').split('?')[1] ?? '');
 
     if (req.method === 'GET' && (url === '/' || url === '/index.html')) {
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
-      res.end(html);
+      const nonce = crypto.randomBytes(18).toString('base64');
+      const page = html.replaceAll('<script>', `<script nonce="${nonce}">`);
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'no-referrer',
+        'Content-Security-Policy': "default-src 'none'; script-src 'nonce-" + nonce + "'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+      });
+      res.end(page);
       return true;
     }
 
     if (req.method === 'GET' && url === '/api/model-status') {
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
-      res.end(JSON.stringify(getModelStatuses()));
+      respondJson(res, () => getModelStatuses(), principal, egress);
       return true;
     }
 
     // ── 第三轮 A15：内核地图 / 意识总线 / 注意力市场（数据源未注入 → 空态）──
     if (req.method === 'GET' && url === '/api/kernel-map') {
-      respondJson(res, () => kernelMapPayload(safeCall(sources?.getKernelFlags)));
+      respondJson(res, () => kernelMapPayload(safeCall(sources?.getKernelFlags)), principal, egress);
       return true;
     }
     if (req.method === 'GET' && url === '/api/gwt-bus') {
-      respondJson(res, () => gwtBusPayload(safeCall(sources?.getGwtBus)));
+      const view = safeCall(sources?.getGwtBus);
+      const scoped = principal ? filterTenantData(principal, view) as GwtBusBinding | undefined : view;
+      respondJson(res, () => gwtBusPayload(scoped), principal, egress);
       return true;
     }
     if (req.method === 'GET' && url === '/api/attention-market') {
-      respondJson(res, () => attentionMarketPayload(safeCall(sources?.getAttentionMarket)));
+      const view = safeCall(sources?.getAttentionMarket);
+      const scoped = principal ? filterTenantData(principal, view) as AttentionMarketBinding | undefined : view;
+      respondJson(res, () => attentionMarketPayload(scoped), principal, egress);
       return true;
     }
 
     // ── 第四轮 R4-A15：实时告警统一视图（?source= 按类型过滤；未注入 → 空态）──
     if (req.method === 'GET' && url === '/api/alarm-feed') {
       const filterSource = query.get('source') ?? undefined;
-      respondJson(res, () =>
-        alarmFeedPayload(safeCall(sources?.getAlarms), { filterSource: filterSource === '' ? undefined : filterSource }),
+      const alarms = safeCall(sources?.getAlarms);
+      const scoped = principal ? filterTenantData(principal, alarms) as ReadonlyArray<DashboardAlarmBinding> | undefined : alarms;
+      respondJson(
+        res,
+        () => alarmFeedPayload(scoped, { filterSource: filterSource === '' ? undefined : filterSource }),
+        principal,
+        egress,
       );
       return true;
     }
 
+    if (fallback?.(req, res, principal)) return true;
     return false;
   });
 
@@ -820,15 +866,27 @@ function safeCall<T>(provider?: () => T | undefined): T | undefined {
 }
 
 /** JSON 响应（构造器抛错时返回 500——纯函数不应抛，防御口径） */
-function respondJson(res: import('node:http').ServerResponse, build: () => unknown): void {
+function respondJson(
+  res: import('node:http').ServerResponse,
+  build: () => unknown,
+  principal?: IngressPrincipal | null,
+  egress?: (value: unknown) => unknown,
+): void {
   try {
-    // 先构造载荷再写响应头：build() 抛错时 200 头尚未发出，500 兜底可用
-    const payload = JSON.stringify(build());
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
+    const built = build();
+    const scoped = principal ? filterTenantData(principal, built) : built;
+    const projected = egress ? egress(scoped) : scoped;
+    const payload = JSON.stringify(projected ?? null);
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+    });
     res.end(payload);
-  } catch (err) {
-    res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ error: err instanceof Error ? err.message : String(err) }));
+  } catch {
+    res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({ error: 'INTERNAL_ERROR' }));
   }
 }
 

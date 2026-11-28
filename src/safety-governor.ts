@@ -374,6 +374,7 @@ export class SafetyGovernor {
   private halfOpenProbeInFlight = false;
   /** Kill Switch */
   private killSwitchEngaged = false;
+  private readonly killSwitchListeners = new Set<() => void>();
   /** 审计日志 */
   private audit: GovernanceAuditEntry[] = [];
   /** 4.0：持久化防抖定时器 */
@@ -1119,9 +1120,7 @@ export class SafetyGovernor {
         this.emit('breaker-opened', { via: 'ladder', cause, ...detail });
       }
     } else if (level === 'kill') {
-      this.killSwitchEngaged = true;
-      this.emit('kill-switch-engaged', { via: 'ladder', cause, ...detail });
-      this.schedulePersist();
+      this.engageKillSwitchState({ via: 'ladder', cause, ...detail });
     }
     // observe / throttle 无即时副作用：throttle 在 govern() 的有效限流上限中生效
   }
@@ -1276,9 +1275,21 @@ export class SafetyGovernor {
 
   /** 启用 Kill Switch */
   engageKillSwitch(): void {
-    this.killSwitchEngaged = true;
-    this.emit('kill-switch-engaged');
-    this.schedulePersist();
+    this.engageKillSwitchState();
+  }
+
+  /** 注册 Kill Switch 撤销钩子；返回注销函数。 */
+  onKillSwitch(listener: () => void): () => void {
+    if (typeof listener !== 'function') throw new TypeError('listener 必须为函数');
+    this.killSwitchListeners.add(listener);
+    if (this.killSwitchEngaged) {
+      try {
+        listener();
+      } catch {
+        // 撤销钩子失败不得阻止 kill switch 本身生效。
+      }
+    }
+    return () => this.killSwitchListeners.delete(listener);
   }
 
   /** 解除 Kill Switch */
@@ -1359,7 +1370,10 @@ export class SafetyGovernor {
     }
     if (typeof state.consecutiveFailures === 'number') this.consecutiveFailures = state.consecutiveFailures;
     if (typeof state.circuitOpenedAt === 'number') this.circuitOpenedAt = state.circuitOpenedAt;
-    if (typeof state.killSwitchEngaged === 'boolean') this.killSwitchEngaged = state.killSwitchEngaged;
+    if (typeof state.killSwitchEngaged === 'boolean') {
+      if (state.killSwitchEngaged) this.engageKillSwitchState({ via: 'state-import' });
+      else this.killSwitchEngaged = false;
+    }
     if (Array.isArray(state.auditTail)) {
       this.audit = state.auditTail.filter((e) => e && typeof e.timestamp === 'number' && typeof e.action === 'string').slice(-this.config.auditLimit);
     }
@@ -1372,6 +1386,20 @@ export class SafetyGovernor {
       this.persistTimer = undefined;
     }
     this.writePersist();
+  }
+
+  private engageKillSwitchState(detail?: Record<string, unknown>): void {
+    if (this.killSwitchEngaged) return;
+    this.killSwitchEngaged = true;
+    this.emit('kill-switch-engaged', detail);
+    for (const listener of this.killSwitchListeners) {
+      try {
+        listener();
+      } catch {
+        // 一个撤销端口失败不能阻止其余端口冻结。
+      }
+    }
+    this.schedulePersist();
   }
 
   // ─────────────────────────── 内部实现 ───────────────────────────
@@ -1409,8 +1437,7 @@ export class SafetyGovernor {
     }
     if (violation.severity === 'critical') {
       // 形式确证的 critical 违规 → 冻结全部自主行为（证明携带裁决）
-      this.killSwitchEngaged = true;
-      this.schedulePersist();
+      this.engageKillSwitchState({ via: 'formal-verifier', specId: violation.specId });
     } else if (violation.severity === 'warn') {
       // warn 违规计入失败压力（可能推动熔断开路）
       this.consecutiveFailures += 1;

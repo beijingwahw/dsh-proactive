@@ -35,7 +35,13 @@
  */
 
 import crypto from 'node:crypto';
-import { shamirSplit, shamirCombine, entropyAudit } from '../core/secret-sharing.js';
+import { shamirSplit, shamirCombine, entropyAudit, type ShamirShare } from '../core/secret-sharing.js';
+import {
+  authenticatedDecrypt,
+  authenticatedEncrypt,
+  type AuthenticatedCiphertext,
+  type AuthenticatedContext,
+} from './authenticated-crypto.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { CryptoError } from '../errors.js';
@@ -54,6 +60,10 @@ export interface EncryptionConfig {
   fullFileEncryption: boolean;
   /** 已轮换的历史主密钥（旧版本，用于解密历史数据） */
   rotatedKeys?: string[];
+  /** 新轮换旧密钥的解密宽限 ms；缺省 0（旧密文须先迁移） */
+  keyRotationGraceMs?: number;
+  /** 密钥轮换时钟（确定性验证口径；缺省 Date.now） */
+  keyRotationClock?: () => number;
   /**
    * 第三轮：信封加密配置（opt-in；未配置时 encryptEnvelope/decryptEnvelope
    * 报错，全部既有路径行为不变——零漂移）
@@ -87,9 +97,9 @@ export interface EnvelopedPayload {
   /** 打包 DK 时使用的主密钥版本（跨主密钥轮换仍可解包） */
   masterKeyVersion: number;
   /** 被主密钥包裹的数据密钥（信封本体） */
-  wrappedDk: { iv: string; tag?: string; ciphertext: string };
+  wrappedDk: { iv: string; tag?: string; mac?: string; ciphertext: string };
   /** 业务数据密文（DK 加密） */
-  content: { iv: string; tag?: string; ciphertext: string };
+  content: { iv: string; tag?: string; mac?: string; ciphertext: string };
   algorithm: string;
   createdAt: number;
 }
@@ -120,7 +130,15 @@ export interface KeyEscrowShare {
   k: number;
   /** 总份数 n */
   n: number;
-  /** 份额指纹（SHA-256(x:y) 前 16 hex；篡改检测） */
+  /** 新格式版本；缺省表示历史份额 */
+  version?: 1;
+  /** 新格式阈值（与 k 一致） */
+  threshold?: number;
+  /** 新格式总份数（与 n 一致） */
+  total?: number;
+  /** 托管编码的 UTF-8 字节数 */
+  byteLength?: number;
+  /** 份额指纹（认证 x/y/k/n/版本/长度元数据） */
   digest: string;
   /** 保管人标签（份额分存审计口径） */
   custodian?: string;
@@ -174,6 +192,8 @@ export interface TieredPayload {
   algorithm: 'aes-256-gcm' | 'aes-256-cbc';
   iv: string;
   tag?: string;
+  /** CBC encrypt-then-MAC 认证标签；GCM 使用 tag */
+  mac?: string;
   ciphertext: string;
   createdAt: number;
   /** 错级使用标记（onViolation='alert' 时仍产出，携带违规位供下游拦截） */
@@ -207,6 +227,8 @@ export interface EncryptedField {
   algorithm: string;
   iv: string;
   tag?: string;
+  /** CBC encrypt-then-MAC 认证标签；GCM 使用 tag */
+  mac?: string;
   ciphertext: string;
   keyVersion: number;
 }
@@ -218,6 +240,8 @@ export interface EncryptedFile {
   algorithm: string;
   iv: string;
   tag?: string;
+  /** CBC encrypt-then-MAC 认证标签；GCM 使用 tag */
+  mac?: string;
   ciphertext: string;
   keyVersion: number;
   createdAt: number;
@@ -238,10 +262,6 @@ export interface CryptoResult {
 const KDF_SALT = 'dsh-proactive:v1:kdf';
 /** AES-256 工作密钥长度 */
 const KEY_LENGTH = 32;
-/** GCM 推荐 IV 长度 */
-const GCM_IV_LENGTH = 12;
-/** CBC IV 长度 */
-const CBC_IV_LENGTH = 16;
 
 /** 主密钥 → 工作密钥派生（模块级：实例与静态路径共用同一口径） */
 function deriveWorkingKey(masterKey: string): Buffer {
@@ -251,9 +271,43 @@ function deriveWorkingKey(masterKey: string): Buffer {
   return crypto.scryptSync(masterKey, KDF_SALT, KEY_LENGTH);
 }
 
-/** Shamir 份额指纹（SHA-256(x:y) 前 16 hex；份额级防篡改，不泄露秘密） */
-function escrowShareDigest(x: number, y: string): string {
-  return crypto.createHash('sha256').update(`${x}:${y}`, 'utf-8').digest('hex').slice(0, 16);
+const ESCROW_SHARE_PREFIX = 'dsh-shamir-v1:';
+
+/** Shamir 份额指纹（认证份额值与托管元数据；缺省版本保留历史 x:y 口径） */
+function escrowShareDigest(x: number, y: string, k: number, n: number, version?: 1, byteLength?: number): string {
+  const material = version === undefined ? `${x}:${y}` : JSON.stringify([x, y, k, n, version, byteLength]);
+  return crypto.createHash('sha256').update(material, 'utf-8').digest('hex').slice(0, 16);
+}
+
+function encodeEscrowShareValue(share: ShamirShare): string {
+  const payload = Buffer.from(JSON.stringify({
+    version: share.version,
+    threshold: share.threshold,
+    total: share.total,
+    byteLength: share.byteLength,
+    field: share.y,
+  }), 'utf-8').toString('base64url');
+  return `${ESCROW_SHARE_PREFIX}${payload}`;
+}
+
+function decodeEscrowShareValue(y: string): Omit<ShamirShare, 'x'> {
+  if (!y.startsWith(ESCROW_SHARE_PREFIX)) return { y };
+  try {
+    const parsed = JSON.parse(Buffer.from(y.slice(ESCROW_SHARE_PREFIX.length), 'base64url').toString('utf-8'));
+    if (
+      !parsed || typeof parsed !== 'object' || Array.isArray(parsed)
+      || parsed.version !== 1 || typeof parsed.field !== 'string'
+    ) throw new Error('invalid');
+    return {
+      y: parsed.field,
+      version: 1,
+      threshold: parsed.threshold,
+      total: parsed.total,
+      byteLength: parsed.byteLength,
+    };
+  } catch {
+    throw new CryptoError('托管份额编码非法');
+  }
 }
 
 /** 密钥级别序（错级检测的比较口径：rank(tier) < rank(classification) 即错级） */
@@ -277,12 +331,16 @@ export class CryptoEngine {
   private config: EncryptionConfig;
   /** 密钥链：index 0 对应 keyVersion 1，依次递增 */
   private keychain: Buffer[] = [];
+  /** 本轮轮换产生的旧密钥退役时刻；缺省宽限为 0 */
+  private keyRetiredAt = new Map<number, number>();
+  private keyRotationGraceMs: number;
+  private keyRotationClock: () => number;
   /** 第三轮：信封加密状态（config.envelope 存在时于构造器铸出首个 DK） */
   private envelope?: {
     keyVersion: number;
     dk: Buffer;
     masterKeyVersion: number;
-    wrapped: { iv: string; tag?: string; ciphertext: string };
+    wrapped: AuthenticatedCiphertext;
     opCount: number;
     createdAt: number;
     rotations: number;
@@ -308,6 +366,13 @@ export class CryptoEngine {
   };
 
   constructor(config: EncryptionConfig) {
+    if (config.algorithm !== 'aes-256-gcm' && config.algorithm !== 'aes-256-cbc') {
+      throw new CryptoError(`不支持的加密算法: ${config.algorithm}`);
+    }
+    const grace = config.keyRotationGraceMs ?? 0;
+    if (!Number.isFinite(grace) || grace < 0) throw new CryptoError('keyRotationGraceMs 须为有限非负数');
+    this.keyRotationGraceMs = grace;
+    this.keyRotationClock = config.keyRotationClock ?? (() => Date.now());
     this.config = { ...config, rotatedKeys: [...(config.rotatedKeys ?? [])] };
     // 构建密钥链：历史轮换密钥在前，当前主密钥在最后（版本号最大）
     for (const oldKey of this.config.rotatedKeys ?? []) {
@@ -359,13 +424,18 @@ export class CryptoEngine {
    */
   encryptFile(content: string): EncryptedFile {
     const keyVersion = this.currentKeyVersion();
-    const { ciphertext, iv, tag } = this.encryptRaw(content, this.currentKey());
+    return this.encryptFileWithKey(content, this.currentKey(), keyVersion);
+  }
+
+  private encryptFileWithKey(content: string, key: Buffer, keyVersion: number): EncryptedFile {
+    const { ciphertext, iv, tag, mac } = this.encryptRaw(content, key, 'file', keyVersion);
     return {
       __encrypted_file: true,
       version: 1,
       algorithm: this.config.algorithm,
       iv,
       tag,
+      mac,
       ciphertext,
       keyVersion,
       createdAt: Date.now(),
@@ -380,9 +450,10 @@ export class CryptoEngine {
   decryptFile(file: EncryptedFile): string {
     const key = this.getKeyByVersion(file.keyVersion);
     return this.decryptRaw(
-      { ciphertext: file.ciphertext, iv: file.iv, tag: file.tag },
+      { ciphertext: file.ciphertext, iv: file.iv, tag: file.tag, mac: file.mac },
       key,
       file.algorithm as EncryptionConfig['algorithm'],
+      { purpose: 'file', keyVersion: file.keyVersion },
     );
   }
 
@@ -392,6 +463,10 @@ export class CryptoEngine {
    * @returns 加密后的对象与被加密字段数
    */
   encryptSensitiveFields(obj: any): { result: any; encryptedCount: number } {
+    return this.encryptSensitiveFieldsWithKey(obj, this.currentKey(), this.currentKeyVersion());
+  }
+
+  private encryptSensitiveFieldsWithKey(obj: any, key: Buffer, keyVersion: number): { result: any; encryptedCount: number } {
     let count = 0;
     const walk = (node: any): any => {
       if (node === null || typeof node !== 'object') return node;
@@ -399,12 +474,12 @@ export class CryptoEngine {
       // 已加密的字段保持原样
       if ((node as EncryptedField).__encrypted === true) return node;
       const out: Record<string, any> = {};
-      for (const [key, value] of Object.entries(node)) {
-        if (this.config.sensitiveFields.includes(key) && typeof value === 'string' && value.length > 0) {
-          out[key] = this.encryptStringToField(value);
+      for (const [keyName, value] of Object.entries(node)) {
+        if (this.config.sensitiveFields.includes(keyName) && typeof value === 'string' && value.length > 0) {
+          out[keyName] = this.encryptStringToField(value, key, keyVersion);
           count += 1;
         } else {
-          out[key] = walk(value);
+          out[keyName] = walk(value);
         }
       }
       return out;
@@ -427,9 +502,10 @@ export class CryptoEngine {
         const key = this.getKeyByVersion(field.keyVersion);
         count += 1;
         return this.decryptRaw(
-          { ciphertext: field.ciphertext, iv: field.iv, tag: field.tag },
+          { ciphertext: field.ciphertext, iv: field.iv, tag: field.tag, mac: field.mac },
           key,
           field.algorithm as EncryptionConfig['algorithm'],
+          { purpose: 'field', keyVersion: field.keyVersion },
         );
       }
       const out: Record<string, any> = {};
@@ -450,18 +526,22 @@ export class CryptoEngine {
    * - !enabled                       → 直接写明文 JSON
    */
   writeEncrypted(filePath: string, data: any): CryptoResult {
+    return this.writeEncryptedWithKey(filePath, data, this.currentKey(), this.currentKeyVersion());
+  }
+
+  private writeEncryptedWithKey(filePath: string, data: any, key: Buffer, keyVersion: number, rollbackJournal = false): CryptoResult {
     try {
       if (!this.config.enabled) {
-        this.atomicWrite(filePath, JSON.stringify(data, null, 2));
+        this.atomicWrite(filePath, JSON.stringify(data, null, 2), rollbackJournal);
         return { success: true, fileEncrypted: false };
       }
       if (this.config.fullFileEncryption) {
-        const encrypted = this.encryptFile(JSON.stringify(data));
-        this.atomicWrite(filePath, JSON.stringify(encrypted));
+        const encrypted = this.encryptFileWithKey(JSON.stringify(data), key, keyVersion);
+        this.atomicWrite(filePath, JSON.stringify(encrypted), rollbackJournal);
         return { success: true, fileEncrypted: true };
       }
-      const { result, encryptedCount } = this.encryptSensitiveFields(data);
-      this.atomicWrite(filePath, JSON.stringify(result, null, 2));
+      const { result, encryptedCount } = this.encryptSensitiveFieldsWithKey(data, key, keyVersion);
+      this.atomicWrite(filePath, JSON.stringify(result, null, 2), rollbackJournal);
       return { success: true, fileEncrypted: false, fieldsEncrypted: encryptedCount };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -501,20 +581,20 @@ export class CryptoEngine {
    */
   rotateKey(filePath: string, newMasterKey: string, keepOldKey = true): CryptoResult {
     try {
-      // 1. 用当前密钥链读出明文数据
+      if (!newMasterKey) throw new CryptoError('新主密钥不能为空');
+      const nextKey = this.deriveKey(newMasterKey);
+      const previousVersion = this.currentKeyVersion();
+      const nextVersion = previousVersion + 1;
       const { data } = this.readEncrypted(filePath);
-      // 2. 旧主密钥归档
+      const writeResult = this.writeEncryptedWithKey(filePath, data, nextKey, nextVersion, true);
+      if (!writeResult.success) return { success: false, error: writeResult.error };
+
       if (keepOldKey) {
         this.config.rotatedKeys = [...(this.config.rotatedKeys ?? []), this.config.masterKey];
       }
-      // 3. 切换主密钥并扩展密钥链
       this.config.masterKey = newMasterKey;
-      this.keychain.push(this.deriveKey(newMasterKey));
-      // 4. 用新密钥重写文件
-      const writeResult = this.writeEncrypted(filePath, data);
-      if (!writeResult.success) {
-        return { success: false, error: writeResult.error };
-      }
+      this.keychain.push(nextKey);
+      this.keyRetiredAt.set(previousVersion, this.keyRotationClock());
       return { ...writeResult, keyRotated: true };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -548,7 +628,7 @@ export class CryptoEngine {
     }
     this.rotateEnvelopeIfNeeded();
     const env = this.envelope;
-    const content = this.encryptRaw(plaintext, env.dk);
+    const content = this.encryptRaw(plaintext, env.dk, 'envelope-content', env.keyVersion);
     env.opCount += 1;
     return {
       __envelope: true,
@@ -591,9 +671,16 @@ export class CryptoEngine {
       payload.wrappedDk,
       masterKey,
       payload.algorithm as EncryptionConfig['algorithm'],
+      { purpose: 'envelope-wrap', keyVersion: payload.masterKeyVersion },
     );
     const dk = Buffer.from(dkHex, 'hex');
-    return this.decryptRaw(payload.content, dk, payload.algorithm as EncryptionConfig['algorithm']);
+    if (dk.length !== KEY_LENGTH) throw new CryptoError('信封数据密钥长度非法');
+    return this.decryptRaw(
+      payload.content,
+      dk,
+      payload.algorithm as EncryptionConfig['algorithm'],
+      { purpose: 'envelope-content', keyVersion: payload.keyVersion },
+    );
   }
 
   /** 信封加密状态读数（未启用 → undefined 诚实降级） */
@@ -625,7 +712,7 @@ export class CryptoEngine {
   /** 铸出新数据密钥：随机 DK → 当前主密钥包裹 → 记录主密钥版本 */
   private mintEnvelopeDk(now: number): void {
     const dk = crypto.randomBytes(KEY_LENGTH);
-    const wrapped = this.encryptRaw(dk.toString('hex'), this.currentKey());
+    const wrapped = this.encryptRaw(dk.toString('hex'), this.currentKey(), 'envelope-wrap', this.currentKeyVersion());
     this.envelope = {
       keyVersion: (this.envelope?.keyVersion ?? 0) + 1,
       dk,
@@ -704,7 +791,12 @@ export class CryptoEngine {
       this.tiered.alerts.push({ at: now, tier, classification: cls, message });
       violation = true;
     }
-    const { ciphertext, iv, tag } = this.encryptRawWith(plaintext, st.current, st.algorithm);
+    const { ciphertext, iv, tag, mac } = this.encryptRawWith(
+      plaintext,
+      st.current,
+      st.algorithm,
+      { purpose: 'tiered', keyVersion: st.keyVersion, tier, classification: cls },
+    );
     st.operations += 1;
     const payload: TieredPayload = {
       __tiered: true,
@@ -715,6 +807,7 @@ export class CryptoEngine {
       algorithm: st.algorithm,
       iv,
       tag,
+      mac,
       ciphertext,
       createdAt: now,
     };
@@ -743,9 +836,10 @@ export class CryptoEngine {
       });
     }
     return this.decryptRaw(
-      { ciphertext: payload.ciphertext, iv: payload.iv, tag: payload.tag },
+      { ciphertext: payload.ciphertext, iv: payload.iv, tag: payload.tag, mac: payload.mac },
       key,
       payload.algorithm,
+      { purpose: 'tiered', keyVersion: payload.keyVersion, tier: payload.tier, classification: payload.classification },
     );
   }
 
@@ -779,13 +873,23 @@ export class CryptoEngine {
    * 48.0：主密钥阈值分形（Shamir，n 份中任意 t 份可重建、t−1 份
    * 信息论零泄露）。份额应分存于不同介质/保管人；本方法不落盘。
    */
-  shardKey(keyHex: string, shares: number, threshold: number): Array<{ x: number; y: string }> {
-    return shamirSplit(keyHex, shares, threshold, () => crypto.randomBytes(4).readUInt32BE(0) / 4294967296);
+  shardKey(keyHex: string, shares: number, threshold: number): ShamirShare[] {
+    return shamirSplit(keyHex, shares, threshold);
   }
 
-  /** 48.0：份额重建（任意 ≥ 阈值份；Lagrange 插值） */
-  combineKeyShares(shareList: ReadonlyArray<{ x: number; y: string }>): string {
-    return shamirCombine(shareList);
+  /** 48.0：份额重建（接受内核元数据或自描述托管份额） */
+  combineKeyShares(shareList: ReadonlyArray<ShamirShare>): string {
+    return shamirCombine(shareList.map((share) => {
+      const decoded = decodeEscrowShareValue(share.y);
+      return {
+        x: share.x,
+        ...decoded,
+        version: share.version ?? decoded.version,
+        threshold: share.threshold ?? decoded.threshold,
+        total: share.total ?? decoded.total,
+        byteLength: share.byteLength ?? decoded.byteLength,
+      };
+    }));
   }
 
   /**
@@ -803,14 +907,12 @@ export class CryptoEngine {
    * 防篡改指纹，可标注保管人；计划本体只携带派生密钥指纹（校验恢复
    * 正确性用，不泄露主密钥原料）。份额应分存于不同介质/保管人。
    *
-   * 编码层：主密钥先 UTF-8 → hex 再拆分——48.0 内核按 16 字节分块、
-   * 块值以 128 位大端整数模入 Mersenne 素域 2^127−1，块首字节 ≥ 0x80
-   * 的原始字节（如多字节 UTF-8）会被模域折叠损坏；hex ASCII（< 0x80）
-   * 恒在值域内。恢复侧（recoverMasterKey）对应解码。
+   * 编码层：主密钥先 UTF-8 → hex，再由 15 字节定宽 Shamir 内核拆分；
+   * 托管 y 自描述携带版本、阈值、总份数与字节长度，兼容旧 {x,y} 工具接口。
    *
    * @param masterKey 主密钥（任意字符串）
    * @param options n 总份数、k 阈值（2 ≤ k ≤ n ≤ 255）、custodians 保管人
-   *        标签（按份额序）、rng 确定性随机源（验证口径；缺省 crypto 随机）
+   *        标签（按份额序）、rng 显式非安全测试随机源（缺省 CSPRNG）
    */
   static escrowMasterKey(
     masterKey: string,
@@ -823,18 +925,22 @@ export class CryptoEngine {
     if (!Number.isInteger(n) || !Number.isInteger(k) || k < 2 || n < k || n > 255) {
       throw new CryptoError(`非法托管参数：须满足 2 ≤ k ≤ n ≤ 255（收到 k=${k}, n=${n}）`);
     }
-    const rng =
-      options.rng ??
-      (() => crypto.randomBytes(4).readUInt32BE(0) / 4294967296);
-    const raw = shamirSplit(CryptoEngine.escrowEncode(masterKey), n, k, rng);
-    const shares: KeyEscrowShare[] = raw.map((s, i) => ({
-      x: s.x,
-      y: s.y,
-      k,
-      n,
-      digest: escrowShareDigest(s.x, s.y),
-      custodian: options.custodians?.[i],
-    }));
+    const raw = shamirSplit(CryptoEngine.escrowEncode(masterKey), n, k, options.rng);
+    const shares: KeyEscrowShare[] = raw.map((s, i) => {
+      const y = encodeEscrowShareValue(s);
+      return {
+        x: s.x,
+        y,
+        k,
+        n,
+        version: s.version,
+        threshold: s.threshold,
+        total: s.total,
+        byteLength: s.byteLength,
+        digest: escrowShareDigest(s.x, y, k, n, s.version, s.byteLength),
+        custodian: options.custodians?.[i],
+      };
+    });
     return {
       n,
       k,
@@ -860,13 +966,32 @@ export class CryptoEngine {
       throw new CryptoError(`份额不足：${shares.length} 份（至少 2 份方可插值）`);
     }
     const { k, n } = shares[0];
+    if (!Number.isInteger(k) || !Number.isInteger(n) || k < 2 || n < k || n > 255) {
+      throw new CryptoError('份额参数不一致或非法（须满足 2 ≤ k ≤ n ≤ 255）');
+    }
+    const coreShares: ShamirShare[] = [];
     for (const s of shares) {
       if (s.k !== k || s.n !== n) {
         throw new CryptoError('份额参数不一致（不同托管计划的份额被混用）');
       }
-      if (escrowShareDigest(s.x, s.y) !== s.digest) {
+      const decoded = decodeEscrowShareValue(s.y);
+      if (decoded.version !== undefined) {
+        if (
+          s.version !== decoded.version
+          || s.threshold !== decoded.threshold
+          || s.total !== decoded.total
+          || s.byteLength !== decoded.byteLength
+          || decoded.threshold !== k
+          || decoded.total !== n
+        ) throw new CryptoError('份额参数不一致（托管元数据被改动）');
+      } else if (s.version !== undefined || s.threshold !== undefined || s.total !== undefined || s.byteLength !== undefined) {
+        throw new CryptoError('份额参数不一致（历史份额携带新元数据）');
+      }
+      const expected = escrowShareDigest(s.x, s.y, k, n, decoded.version, decoded.byteLength);
+      if (!CryptoEngine.safeCompareFingerprint(expected, s.digest)) {
         throw new CryptoError(`份额 ${s.x} 指纹校验失败（可能被篡改）`);
       }
+      coreShares.push({ x: s.x, ...decoded });
     }
     const xs = new Set(shares.map((s) => s.x));
     if (xs.size !== shares.length) {
@@ -875,7 +1000,7 @@ export class CryptoEngine {
     if (shares.length < k) {
       throw new CryptoError(`份额不足：${shares.length} < 阈值 ${k}（k-of-n 不可恢复）`);
     }
-    const encoded = shamirCombine(shares.map((s) => ({ x: s.x, y: s.y })));
+    const encoded = shamirCombine(coreShares);
     const masterKey = CryptoEngine.escrowDecode(encoded);
     return {
       masterKey,
@@ -888,9 +1013,14 @@ export class CryptoEngine {
     return Buffer.from(masterKey, 'utf-8').toString('hex');
   }
 
-  /** 托管解码：hex → 任意字符串（无效 hex 字节按丢失处理，指纹比对兜底） */
+  /** 托管解码：hex → 任意 UTF-8 字符串；非法编码失败关闭 */
   private static escrowDecode(encoded: string): string {
-    return Buffer.from(encoded, 'hex').toString('utf-8');
+    if (!/^(?:[0-9a-fA-F]{2})*$/.test(encoded)) throw new CryptoError('托管恢复结果不是合法 hex');
+    try {
+      return new TextDecoder('utf-8', { fatal: true }).decode(Buffer.from(encoded, 'hex'));
+    } catch {
+      throw new CryptoError('托管恢复结果不是有效 UTF-8');
+    }
   }
 
   /**
@@ -976,11 +1106,21 @@ export class CryptoEngine {
 
   /** 按版本号取密钥 */
   private getKeyByVersion(version: number): Buffer {
+    if (!Number.isSafeInteger(version) || version < 1) {
+      throw new CryptoError(`密钥版本 ${version} 非法`, { keyVersion: version });
+    }
     const key = this.keychain[version - 1];
     if (!key) {
       throw new CryptoError(`密钥版本 ${version} 不存在于密钥链中（可能已轮换且未保留旧密钥）`, {
         keyVersion: version,
         chainLength: this.keychain.length,
+      });
+    }
+    const retiredAt = this.keyRetiredAt.get(version);
+    if (retiredAt !== undefined && this.keyRotationClock() - retiredAt > this.keyRotationGraceMs) {
+      throw new CryptoError(`密钥版本 ${version} 已过解密宽限期退役（宽限 ${this.keyRotationGraceMs}ms 满）`, {
+        keyVersion: version,
+        retiredAt,
       });
     }
     return key;
@@ -992,70 +1132,143 @@ export class CryptoEngine {
   }
 
   /** 字符串 → EncryptedField */
-  private encryptStringToField(text: string): EncryptedField {
-    const { ciphertext, iv, tag } = this.encryptRaw(text, this.currentKey());
+  private encryptStringToField(text: string, key: Buffer, keyVersion: number): EncryptedField {
+    const { ciphertext, iv, tag, mac } = this.encryptRaw(text, key, 'field', keyVersion);
     return {
       __encrypted: true,
       algorithm: this.config.algorithm,
       iv,
       tag,
+      mac,
       ciphertext,
-      keyVersion: this.currentKeyVersion(),
+      keyVersion,
     };
   }
 
   /** 底层加密原语（引擎配置算法口径） */
-  private encryptRaw(
-    plaintext: string,
-    key: Buffer,
-  ): { ciphertext: string; iv: string; tag?: string } {
-    return this.encryptRawWith(plaintext, key, this.config.algorithm);
+  private encryptRaw(plaintext: string, key: Buffer, purpose: string, keyVersion: number): AuthenticatedCiphertext {
+    return this.encryptRawWith(plaintext, key, this.config.algorithm, { purpose, keyVersion });
   }
 
-  /** 底层加密原语（显式算法口径——分级密钥按级算法强度使用） */
+  /** 底层加密原语（显式算法与认证上下文） */
   private encryptRawWith(
     plaintext: string,
     key: Buffer,
-    algorithm: 'aes-256-gcm' | 'aes-256-cbc',
-  ): { ciphertext: string; iv: string; tag?: string } {
-    const isGcm = algorithm === 'aes-256-gcm';
-    const iv = crypto.randomBytes(isGcm ? GCM_IV_LENGTH : CBC_IV_LENGTH);
-    const cipher = crypto.createCipheriv(algorithm, key, iv);
-    let ciphertext = cipher.update(plaintext, 'utf-8', 'hex');
-    ciphertext += cipher.final('hex');
-    const tag = isGcm ? (cipher as crypto.CipherGCM).getAuthTag().toString('hex') : undefined;
-    return { ciphertext, iv: iv.toString('hex'), tag };
+    algorithm: EncryptionConfig['algorithm'],
+    context: AuthenticatedContext,
+  ): AuthenticatedCiphertext {
+    return authenticatedEncrypt(plaintext, key, algorithm, context);
   }
 
-  /** 底层解密原语 */
+  /** 底层解密原语：认证失败时不返回任何明文 */
   private decryptRaw(
-    data: { ciphertext: string; iv: string; tag?: string },
+    data: AuthenticatedCiphertext,
     key: Buffer,
     algorithm: EncryptionConfig['algorithm'],
+    context: AuthenticatedContext,
   ): string {
+    return authenticatedDecrypt(data, key, algorithm, context);
+  }
+
+  /** 原子写入：临时文件 fsync + rename；轮换时额外保留回滚日志与旧密文 */
+  private atomicWrite(filePath: string, content: string, rollbackJournal = false): void {
+    const dir = path.dirname(filePath);
+    fs.mkdirSync(dir, { recursive: true });
+    const token = `${process.pid}.${Date.now()}.${crypto.randomBytes(6).toString('hex')}`;
+    const tmpPath = `${filePath}.tmp.${token}`;
+    const backupPath = `${filePath}.bak.${token}`;
+    const journalPath = `${filePath}.rotate-journal.json`;
+    const next = Buffer.from(content, 'utf-8');
+    let previous: Buffer | undefined;
+    let hadOriginal = false;
+    let backupCreated = false;
+    let replacementAttempted = false;
+    let replaced = false;
+
     try {
-      const decipher = crypto.createDecipheriv(algorithm, key, Buffer.from(data.iv, 'hex'));
-      if (algorithm === 'aes-256-gcm') {
-        if (!data.tag) {
-          throw new CryptoError('GCM 密文缺少认证标签 tag');
+      this.writeDurableFile(tmpPath, next);
+      if (rollbackJournal) {
+        try {
+          previous = fs.readFileSync(filePath);
+          hadOriginal = true;
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
         }
-        (decipher as crypto.DecipherGCM).setAuthTag(Buffer.from(data.tag, 'hex'));
+        if (previous !== undefined) {
+          this.writeDurableFile(backupPath, previous);
+          backupCreated = true;
+        }
+        this.writeDurableFile(journalPath, Buffer.from(JSON.stringify({
+          version: 1,
+          target: path.resolve(filePath),
+          temporaryPath: tmpPath,
+          backupPath: hadOriginal ? backupPath : null,
+          previousSha256: previous === undefined ? null : crypto.createHash('sha256').update(previous).digest('hex'),
+          nextSha256: crypto.createHash('sha256').update(next).digest('hex'),
+          createdAt: Date.now(),
+        }), 'utf-8'));
       }
-      let plain = decipher.update(data.ciphertext, 'hex', 'utf-8');
-      plain += decipher.final('utf-8');
-      return plain;
-    } catch (err) {
-      if (err instanceof CryptoError) throw err;
-      throw new CryptoError('解密失败：密钥不匹配或数据已被篡改');
+      replacementAttempted = true;
+      fs.renameSync(tmpPath, filePath);
+      replaced = true;
+      this.fsyncDirectory(dir);
+      if (rollbackJournal) {
+        try { fs.unlinkSync(journalPath); } catch { /* committed; stale journal is forensic evidence */ }
+        if (backupCreated) {
+          try { fs.unlinkSync(backupPath); } catch { /* committed; stale backup is recoverable */ }
+        }
+      }
+    } catch (error) {
+      let rollbackNeeded = replaced;
+      if (!rollbackNeeded && replacementAttempted && rollbackJournal) {
+        if (hadOriginal && previous !== undefined) {
+          try {
+            rollbackNeeded = !fs.readFileSync(filePath).equals(previous);
+          } catch {
+            rollbackNeeded = true;
+          }
+        } else {
+          rollbackNeeded = fs.existsSync(filePath);
+        }
+      }
+      if (rollbackNeeded) {
+        try {
+          if (hadOriginal && backupCreated) fs.renameSync(backupPath, filePath);
+          else if (!hadOriginal) fs.unlinkSync(filePath);
+          this.fsyncDirectory(dir);
+          replaced = false;
+          backupCreated = false;
+        } catch (rollbackError) {
+          throw new CryptoError('密钥轮换写入后失败且回滚失败；回滚日志已保留', {
+            cause: rollbackError instanceof Error ? rollbackError.message : String(rollbackError),
+            journalPath,
+          });
+        }
+      }
+      throw error;
     }
   }
 
-  /** 原子写入：先写临时文件再 rename，防止半写损坏 */
-  private atomicWrite(filePath: string, content: string): void {
-    const dir = path.dirname(filePath);
-    fs.mkdirSync(dir, { recursive: true });
-    const tmpPath = `${filePath}.tmp.${process.pid}.${Date.now()}`;
-    fs.writeFileSync(tmpPath, content, 'utf-8');
-    fs.renameSync(tmpPath, filePath);
+  private writeDurableFile(filePath: string, content: Buffer): void {
+    const fd = fs.openSync(filePath, 'wx', 0o600);
+    try {
+      fs.writeFileSync(fd, content);
+      fs.fsyncSync(fd);
+    } finally {
+      fs.closeSync(fd);
+    }
+  }
+
+  private fsyncDirectory(dir: string): void {
+    let fd: number | undefined;
+    try {
+      fd = fs.openSync(dir, 'r');
+      fs.fsyncSync(fd);
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code !== 'EINVAL' && code !== 'ENOTSUP' && code !== 'EISDIR' && code !== 'EPERM') throw error;
+    } finally {
+      if (fd !== undefined) fs.closeSync(fd);
+    }
   }
 }

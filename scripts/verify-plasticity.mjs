@@ -44,7 +44,7 @@
  *      地板（防真结构被采样噪声误杀）；taskContext 进链哈希（篡改检出）。
  *
  * 全部确定性（mulberry32 显式种子）。
- * 运行：node --experimental-transform-types scripts/verify-plasticity.mjs
+ * 运行：node --import tsx scripts/verify-plasticity.mjs
  */
 
 import { PlasticityLoop, attachPlasticity } from '../src/plasticity/loop.ts';

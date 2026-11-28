@@ -33,6 +33,7 @@
  * 运行：node --experimental-transform-types scripts/verify-r5-spectral.mjs
  */
 
+import { createHash } from 'node:crypto';
 import {
   pageRank,
   personalizedPageRank,
@@ -186,22 +187,34 @@ section('39.0 谱排序：个性化 PageRank + 不动点直接解 + 稀疏幂迭
   ok(pprMax < 1e-8, `PPR 不动点对照（50 种子，最大差 ${pprMax.toExponential(2)}）`);
 
   // 稀疏列幂迭代 ≡ 稠密参考（逐位）
-  const densePowerPageRank = (idsD, weights) => {
+  const densePowerPageRank = (idsD, weights, options) => {
     const n = idsD.length;
-    const d = 0.85;
-    const rowSum = weights.map((row) => row.reduce((s, v) => s + v, 0));
+    if (n === 0) return { ids: [], scores: [], iterations: 0, converged: true };
+    const rawD = options?.damping ?? 0.85;
+    const d = Number.isFinite(rawD) ? Math.min(0.999, Math.max(0, rawD)) : 0.85;
+    const rawT = options?.tol ?? 1e-10;
+    const tol = Number.isFinite(rawT) && rawT > 0 ? rawT : 1e-10;
+    const rawM = options?.maxIterations ?? 200;
+    const maxIterations = Number.isFinite(rawM) && rawM >= 1 ? Math.floor(rawM) : 200;
+    const rowSum = weights.map((row) => {
+      let total = 0;
+      for (const weight of row) if (Number.isFinite(weight) && weight > 0) total += weight;
+      return total;
+    });
     const dangling = rowSum.map((s) => s <= 1e-12);
     const transition = weights.map((row, i) => {
       const s = rowSum[i];
       if (s <= 1e-12) return Array.from({ length: n }, () => 0);
-      return row.map((v) => v / s);
+      return row.map((weight) => Number.isFinite(weight) && weight > 0 ? weight / s : 0);
     });
+    const personalization = Array.from({ length: n }, () => 1 / n);
     let r = Array.from({ length: n }, () => 1 / n);
-    for (let it = 0; it < 4000; it += 1) {
+    let converged = false;
+    let iterations = 0;
+    for (iterations = 1; iterations <= maxIterations; iterations += 1) {
       let dm = 0;
       for (let i = 0; i < n; i += 1) if (dangling[i]) dm += r[i];
-      // 与内核相同的算术次序: (1−d)·v_j 先乘后加（v_j = 1/n）
-      const next = Array.from({ length: n }, () => (1 - d) * (1 / n) + (d * dm) / n);
+      const next = personalization.map((value) => (1 - d) * value + (d * dm) / n);
       for (let j = 0; j < n; j += 1) {
         let col = 0;
         for (let i = 0; i < n; i += 1) col += r[i] * transition[i][j];
@@ -210,10 +223,14 @@ section('39.0 谱排序：个性化 PageRank + 不动点直接解 + 稀疏幂迭
       let delta = 0;
       for (let i = 0; i < n; i += 1) delta += Math.abs(next[i] - r[i]);
       r = next;
-      if (delta <= 1e-10) break;
+      if (delta <= tol) {
+        converged = true;
+        break;
+      }
     }
     const total = r.reduce((s, x) => s + x, 0);
-    return r.map((x) => x / total);
+    if (total > 0) r = r.map((x) => x / total);
+    return { ids: [...idsD], scores: r, iterations, converged };
   };
   let bitIdentical = true;
   for (let rep = 0; rep < 100; rep += 1) {
@@ -223,9 +240,10 @@ section('39.0 谱排序：个性化 PageRank + 不动点直接解 + 稀疏幂迭
     const W3 = Array.from({ length: n }, () => Array.from({ length: n }, () => (rng() < 0.4 ? rng() : 0)));
     for (let i = 0; i < n; i += 1) W3[i][i] = 0;
     if (rep % 4 === 0) W3[n - 1] = Array(n).fill(0);
-    const sparseScores = pageRank(ids3, W3, { tol: 1e-10, maxIterations: 4000 }).scores;
-    const denseScores = densePowerPageRank(ids3, W3);
-    for (let i = 0; i < n; i += 1) if (sparseScores[i] !== denseScores[i]) bitIdentical = false;
+    const sparseResult = pageRank(ids3, W3, { tol: 1e-10, maxIterations: 4000 });
+    const denseResult = densePowerPageRank(ids3, W3, { tol: 1e-10, maxIterations: 4000 });
+    for (let i = 0; i < n; i += 1) if (sparseResult.scores[i] !== denseResult.scores[i]) bitIdentical = false;
+    if (JSON.stringify(sparseResult) !== JSON.stringify(denseResult)) bitIdentical = false;
   }
   ok(bitIdentical, '稀疏列幂迭代与稠密参考逐位一致（100 种子——零权重跳过不改变 IEEE754 浮点和）');
 
@@ -235,14 +253,49 @@ section('39.0 谱排序：个性化 PageRank + 不动点直接解 + 稀疏幂迭
     const rng = mulberry32(99);
     const big = Array.from({ length: n }, () => Array.from({ length: n }, () => (rng() < 0.05 ? 1 : 0)));
     const bigIds = Array.from({ length: n }, (_, i) => `b${i}`);
-    const t1 = performance.now();
-    const sparseResult = pageRank(bigIds, big, { tol: 1e-10 });
-    const tSparse = performance.now() - t1;
-    const t2 = performance.now();
-    densePowerPageRank(bigIds, big);
-    const tDense = performance.now() - t2;
-    ok(tSparse * 2 < tDense, `稀疏幂迭代提速（n=400 密度 5%: 稀疏 ${tSparse.toFixed(0)}ms vs 稠密 ${tDense.toFixed(0)}ms，${(tDense / tSparse).toFixed(1)}×）`);
-    ok(sparseResult.converged, `大图收敛（${sparseResult.iterations} 次迭代）`);
+    const samples = [];
+    let allConverged = true;
+    for (let pair = 0; pair < 15; pair += 1) {
+      const order = pair % 2 === 0 ? ['sparse', 'dense'] : ['dense', 'sparse'];
+      const observations = [];
+      for (const [orderPosition, implementation] of order.entries()) {
+        const startedAtUtc = new Date().toISOString();
+        const start = performance.now();
+        const output = implementation === 'sparse' ? pageRank(bigIds, big, { tol: 1e-10 }) : densePowerPageRank(bigIds, big, { tol: 1e-10 });
+        const durationMs = performance.now() - start;
+        const endedAtUtc = new Date().toISOString();
+        const outputSha256 = createHash('sha256').update(JSON.stringify(output)).digest('hex');
+        if (!output.converged) allConverged = false;
+        observations.push({ implementation, orderPosition, durationMs, outputSha256, startedAtUtc, endedAtUtc });
+      }
+      samples.push({ pair, observations });
+    }
+    for (const sample of samples) console.log(`TIMING_SAMPLE ${JSON.stringify({ metric: 'pagerank', ...sample })}`);
+    const median = (values) => [...values].sort((a, b) => a - b)[7];
+    const sparseTimes = samples.map((sample) => sample.observations.find((entry) => entry.implementation === 'sparse').durationMs);
+    const denseTimes = samples.map((sample) => sample.observations.find((entry) => entry.implementation === 'dense').durationMs);
+    const tSparse = median(sparseTimes);
+    const tDense = median(denseTimes);
+    const medianPairedRatio = median(denseTimes.map((time, i) => time / sparseTimes[i]));
+    ok(samples.every((sample) => sample.observations[0].outputSha256 === sample.observations[1].outputSha256), 'PageRank 15 对完整公共结果逐位一致');
+    ok(tSparse * 2 < tDense && medianPairedRatio > 2, `稀疏幂迭代 15 对全样本中位耗时（n=400 密度 5%: 稀疏 ${tSparse.toFixed(2)}ms vs 稠密 ${tDense.toFixed(2)}ms，配对比中位数 ${medianPairedRatio.toFixed(2)}×）`);
+    ok(allConverged, '大图全部 30 次调用收敛');
+    console.log(`TIMING_SUMMARY ${JSON.stringify({ metric: 'pagerank', pairCount: samples.length, candidateMedianMs: tSparse, referenceMedianMs: tDense, medianPairedRatio, passed: tSparse * 2 < tDense && medianPairedRatio > 2 })}`);
+  }
+  {
+    const cases = [
+      [[], [], undefined],
+      [['a'], [[0]], undefined],
+      [['a', 'b'], [[0, 0], [0, 0]], { damping: 0.999 }],
+      [['a', 'b'], [[0, NaN], [Infinity, -1]], { damping: NaN, tol: -1, maxIterations: NaN }],
+      [['a', 'b', 'c'], [[0, 1, 1], [1, 0, 0], [0, 0, 0]], { damping: 0.9, tol: 1e-20, maxIterations: 1 }],
+      [['a', 'b'], [[1, 0], [1, 0]], { damping: 0, maxIterations: 2.5 }],
+      [['a', 'b', 'c'], [[0, 1, 1], [1, 0, 0], [0, 0, 0]], { damping: NaN, tol: -1, maxIterations: NaN }],
+      [['a', 'b', 'c'], [[0, 1, 1], [1, 0, 0], [0, 0, 0]], { damping: 0.9, tol: 1e-20, maxIterations: 2.5 }],
+      [['a', 'b', 'c'], [[0, 1, 1], [1, 0, 0], [0, 0, 0]], { damping: 2, tol: Infinity, maxIterations: 0 }],
+      [['a', 'b', 'c'], [[0, 1, 1], [1, 0, 0], [0, 0, 0]], { damping: -1, tol: 0, maxIterations: 3 }],
+    ];
+    ok(cases.every(([nodeIds, weights, options]) => JSON.stringify(pageRank(nodeIds, weights, options)) === JSON.stringify(densePowerPageRank(nodeIds, weights, options))), 'PageRank 空图、悬挂、非有限值、选项与未收敛结果的公共语义一致');
   }
 
   // 护栏：非有限选项/权重

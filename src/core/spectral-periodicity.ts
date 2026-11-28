@@ -259,11 +259,13 @@ function analyze(centered: ReadonlyArray<number>, originalN: number, alpha: numb
   const pg: number[] = [];
   for (let k = 0; k <= half; k += 1) pg.push(spec[k].re * spec[k].re + spec[k].im * spec[k].im);
   const total = pg.reduce((a, b) => a + b, 0) || 1;
+  // 补零只插值频谱；原样本 Nyquist 之外的 bin 不是独立证据。
+  const eligibleHalf = Math.floor(originalN / 2);
   // k=1（周期 = 整窗）排除：覆盖缺口/补零边界的伪低频能量几乎总是
   // 落在最低 bin——物理周期 ≤ 窗长一半才有资格称「周期」
   let g = 0;
   let bestK = 2;
-  for (let k = 2; k < half; k += 1) {
+  for (let k = 2; k < eligibleHalf; k += 1) {
     const share = pg[k] / total;
     if (share > g) {
       g = share;
@@ -271,13 +273,13 @@ function analyze(centered: ReadonlyArray<number>, originalN: number, alpha: numb
     }
   }
   void bestK;
-  const m = half - 2; // 检验自由 bin 数（排除 DC、k=1 与 Nyquist）
+  const m = eligibleHalf - 2; // 检验自由 bin 数（排除 DC、k=1 与 Nyquist）
   const pValue = fisherGUpperTail(g, m);
   const significant = pValue < alpha;
   const peaks: SpectralPeak[] = [];
   if (significant) {
-    // 候选域与 g 搜索域一致：自由 bin 全集 {2..half−1}（m = half−2 个）
-    const order = Array.from({ length: half - 2 }, (_, i) => i + 2).sort((a, b) => pg[b] - pg[a]);
+    // 候选域与 g 搜索域一致：自由 bin 全集 {2..eligibleHalf−1}
+    const order = Array.from({ length: m }, (_, i) => i + 2).sort((a, b) => pg[b] - pg[a]);
     const seen: number[] = [];
     for (const k of order) {
       if (peaks.length >= topPeaks) break;
@@ -309,7 +311,7 @@ export function seasonalFactor(history: ReadonlyArray<number>, phaseBin: number)
   // 谐波重构：均值 + 各非冗余谱峰在当前相位的取值
   let value = mean;
   for (const peak of report.peaks) {
-    value += peak.amplitude * Math.cos((2 * Math.PI * peak.frequency * phaseBin) / n + peak.phase);
+    value += peak.amplitude * Math.cos((2 * Math.PI * peak.frequency * phaseBin) / report.bins + peak.phase);
   }
   // 平滑钳位：季节分量最多 ±60%（极端直方图缺口的防呆口径）
   const factor = Math.min(1.6, Math.max(0.4, value / mean));
@@ -372,15 +374,15 @@ export function harmonicComb(
   if (n < 16) return { comb: [], significant: false, bins: 0, candidates: 0 };
   const report = periodogram(series);
   const pg = report.periodogram;
-  const half = Math.floor(report.bins / 2);
+  const eligibleHalf = Math.floor(n / 2);
   const total = pg.reduce((s, v) => s + v, 0);
-  const m = half - 2; // 与 Fisher g 同口径
+  const m = eligibleHalf - 2; // 与 Fisher g 同口径
   if (!(total > 0) || m < 4) return { comb: [], significant: false, bins: m, candidates: 0 };
   const originalN = n;
   const combAt = (f: number): { share: number; harmonics: number[] } => {
     const harmonics: number[] = [];
     let share = 0;
-    for (let k = f; k <= half - 1; k += f) {
+    for (let k = f; k <= eligibleHalf - 1; k += f) {
       harmonics.push(k);
       share += pg[k] / total;
     }
@@ -397,7 +399,7 @@ export function harmonicComb(
   let results: HarmonicCombPeak[] = [];
   if (options?.fundamental !== undefined) {
     const f = Math.round(options.fundamental);
-    if (f >= 2 && f <= half - 1) {
+    if (f >= 2 && f <= eligibleHalf - 1) {
       const r = pOf(f);
       results.push({
         frequency: f, period: originalN / f, combShare: r.share, harmonics: r.harm,
@@ -410,11 +412,11 @@ export function harmonicComb(
     // 会让真基频的因数以超集梳伪胜出——别名防御）
     const threshold = 1.5 / m;
     const fundamentals: number[] = [];
-    for (let f = 2; f <= half - 1; f += 1) {
+    for (let f = 2; f <= eligibleHalf - 1; f += 1) {
       const share = pg[f] / total;
       if (share < threshold) continue;
       const left = f === 2 ? -Infinity : pg[f - 1];
-      const right = f === half - 1 ? -Infinity : pg[f + 1];
+      const right = f === eligibleHalf - 1 ? -Infinity : pg[f + 1];
       if (pg[f] >= left && pg[f] >= right) fundamentals.push(f);
     }
     candidates = fundamentals.length;
@@ -453,6 +455,108 @@ export function harmonicComb(
  * 与直积数值等价（相对差 < 1e-9，验证脚本对照）。返回 biased 口径
  * r(τ)/r(0)（÷n，谱分析标准口径）；unbiased=true 时 ÷(n−τ)。
  */
+interface AcfTransformPlan {
+  size: number;
+  bitReverse: Uint32Array;
+  twiddleRe: Float64Array;
+  twiddleIm: Float64Array;
+}
+
+const acfTransformPlans = new Map<number, AcfTransformPlan>();
+
+function acfTransformPlan(size: number): AcfTransformPlan {
+  const cached = acfTransformPlans.get(size);
+  if (cached) return cached;
+  const bitReverse = new Uint32Array(size);
+  let j = 0;
+  for (let i = 0; i < size; i += 1) {
+    bitReverse[i] = j;
+    let bit = size >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+  }
+  const half = size >> 1;
+  const twiddleRe = new Float64Array(half);
+  const twiddleIm = new Float64Array(half);
+  for (let i = 0; i < half; i += 1) {
+    const angle = (-2 * Math.PI * i) / size;
+    twiddleRe[i] = Math.cos(angle);
+    twiddleIm[i] = Math.sin(angle);
+  }
+  const plan = { size, bitReverse, twiddleRe, twiddleIm };
+  acfTransformPlans.set(size, plan);
+  return plan;
+}
+
+function acfTransform(re: Float64Array, im: Float64Array, plan: AcfTransformPlan, inverse: boolean): void {
+  const n = plan.size;
+  for (let i = 0; i < n; i += 1) {
+    const j = plan.bitReverse[i];
+    if (i < j) {
+      const reValue = re[i]; re[i] = re[j]; re[j] = reValue;
+      const imValue = im[i]; im[i] = im[j]; im[j] = imValue;
+    }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const half = len >> 1;
+    const step = n / len;
+    for (let start = 0; start < n; start += len) {
+      for (let k = 0; k < half; k += 1) {
+        const twiddle = k * step;
+        const wr = plan.twiddleRe[twiddle];
+        const wi = inverse ? -plan.twiddleIm[twiddle] : plan.twiddleIm[twiddle];
+        const left = start + k;
+        const right = left + half;
+        const uRe = re[left];
+        const uIm = im[left];
+        const vRe = re[right] * wr - im[right] * wi;
+        const vIm = re[right] * wi + im[right] * wr;
+        re[left] = uRe + vRe;
+        im[left] = uIm + vIm;
+        re[right] = uRe - vRe;
+        im[right] = uIm - vIm;
+      }
+    }
+  }
+  if (inverse) {
+    for (let i = 0; i < n; i += 1) { re[i] /= n; im[i] /= n; }
+  }
+}
+
+function acfForwardReal(re: Float64Array, im: Float64Array, plan: AcfTransformPlan): void {
+  const n = plan.size;
+  for (let i = 0; i < n; i += 1) {
+    const j = plan.bitReverse[i];
+    if (i < j) { const value = re[i]; re[i] = re[j]; re[j] = value; }
+  }
+  for (let i = 0; i < n; i += 2) {
+    const even = re[i];
+    re[i] = even + re[i + 1];
+    re[i + 1] = even - re[i + 1];
+  }
+  for (let len = 4; len <= n; len <<= 1) {
+    const half = len >> 1;
+    const step = n / len;
+    for (let start = 0; start < n; start += len) {
+      for (let k = 0; k < half; k += 1) {
+        const twiddle = k * step;
+        const wr = plan.twiddleRe[twiddle];
+        const wi = plan.twiddleIm[twiddle];
+        const left = start + k;
+        const right = left + half;
+        const uRe = re[left];
+        const uIm = im[left];
+        const vRe = re[right] * wr - im[right] * wi;
+        const vIm = re[right] * wi + im[right] * wr;
+        re[left] = uRe + vRe;
+        im[left] = uIm + vIm;
+        re[right] = uRe - vRe;
+        im[right] = uIm - vIm;
+      }
+    }
+  }
+}
+
 export function fftAutocorrelation(
   series: ReadonlyArray<number>,
   options?: { maxLag?: number; unbiased?: boolean },
@@ -460,22 +564,25 @@ export function fftAutocorrelation(
   const n = series.length;
   if (n < 2) return n === 1 ? [1] : [];
   const maxLag = Math.min(n - 1, options?.maxLag ?? Math.min(n - 1, 64));
-  const mean = series.reduce((s, v) => s + v, 0) / n;
-  // 补零到 ≥ 2n 的 2 的幂（linear ACF 无 circular 卷绕）
-  let m = 1;
-  while (m < 2 * n) m <<= 1;
-  const padded = new Array<number>(m).fill(0);
-  for (let i = 0; i < n; i += 1) padded[i] = series[i] - mean;
-  const spec = fft(padded);
-  // |X|² 的逆变换 = ACF（补零后为 linear 口径）；返回 r(τ)/r(0)（尺度无关）
-  const power = spec.map((c) => ({ re: c.re * c.re + c.im * c.im, im: 0 }));
-  const acfRaw = ifft(power);
-  const r0 = acfRaw[0];
-  if (!(r0 > 0)) return new Array<number>(maxLag + 1).fill(0); // 常数序列
-  const out: number[] = [];
+  let mean = 0;
+  for (let i = 0; i < n; i += 1) mean += series[i];
+  mean /= n;
+  let size = 1;
+  while (size < 2 * n) size <<= 1;
+  const plan = acfTransformPlan(size);
+  const re = new Float64Array(size);
+  const im = new Float64Array(size);
+  for (let i = 0; i < n; i += 1) re[i] = series[i] - mean;
+  acfForwardReal(re, im, plan);
+  for (let i = 0; i < size; i += 1) { re[i] = re[i] * re[i] + im[i] * im[i]; im[i] = 0; }
+  acfTransform(re, im, plan, true);
+  const r0 = re[0];
+  if (!(r0 > 0)) return new Array<number>(maxLag + 1).fill(0);
+  const scale = n / r0;
+  const out = new Array<number>(maxLag + 1);
   for (let lag = 0; lag <= maxLag; lag += 1) {
     const denom = options?.unbiased ? Math.max(1, n - lag) : n;
-    out.push(acfRaw[lag] / denom / (r0 / n));
+    out[lag] = re[lag] * scale / denom;
   }
   return out;
 }

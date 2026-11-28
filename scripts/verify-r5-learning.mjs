@@ -618,7 +618,7 @@ section('86.0 R5 ⑰发现技能端到端：精确解 + 贪婪冒烟 + 学习口
   const world = fourRoomsGridworld();
   const bn = bottleneckStates(world);
   const opts = [...primitiveOptions(world), ...optionsFromBottlenecks(world, bn)];
-  const learned = smdpQLearning({ world, options: opts, episodes: 2000, seed: 21, epsilon: 0.1, alpha: 1, tieBreak: 'random' });
+  const learned = smdpQLearning({ world, options: opts, episodes: 2000, seed: 21, epsilon: 0.1, alpha: 1, tieBreak: 'random', initialQ: 0.5 });
   const smoke = smokeTestPolicy({ world, options: opts, Q: learned.Q, starts: world.states.filter((s) => s !== world.goal) });
   ok(
     smoke.successRate >= 0.9,

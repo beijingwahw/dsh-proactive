@@ -390,28 +390,36 @@ export class BeliefMarket {
     const totalPayout = payouts.reduce((a, p) => a + p.amount, 0);
 
     let subsidy = 0;
-    if (totalPayout > asset.volume + 1e-9) {
-      subsidy = totalPayout - asset.volume + 1e-6;
-      const top = this.ledger.transfer(TREASURY, BELIEF_POOL, subsidy, 'belief-subsidy', assetId);
-      if (!top.ok) subsidy = 0; // 国库枯竭：转入下方按池余额等比赔付
-    }
-    // 赔付：不足时等比收缩 + 逐笔钳制到余额。
-    // 池污染修复：赔付上限只认本资产自身储备（volume + 国库补贴）——
-    // 共享池余额里混着其他在市资产的储备，以池总额为上限会让先结算
-    // 的资产静默挪用后来者的流动性，把自身缺口社会化给无辜资产
-    const ownReserve = asset.volume + subsidy;
-    const scale = totalPayout > ownReserve ? Math.max(0, ownReserve / totalPayout) : 1;
-    for (const p of payouts) {
-      p.amount = Math.min(p.amount * scale, this.ledger.balance(BELIEF_POOL));
-      if (p.amount > 1e-9) this.ledger.transfer(BELIEF_POOL, p.agentId, p.amount, 'belief-payout', assetId);
-    }
-    const paidNow = payouts.reduce((a, p) => a + p.amount, 0);
-    const sweep = Math.max(0, Math.min(asset.volume + subsidy - paidNow, this.ledger.balance(BELIEF_POOL)));
-    if (sweep > 1e-9) this.ledger.transfer(BELIEF_POOL, TREASURY, sweep, 'belief-sweep', assetId);
-
-    asset.status = 'settled';
-    asset.outcome = outcome;
-    asset.realizedValue = realized;
+    let sweep = 0;
+    this.ledger.transaction(() => {
+      if (totalPayout > asset.volume + 1e-9) {
+        subsidy = totalPayout - asset.volume + 1e-6;
+        const top = this.ledger.transfer(TREASURY, BELIEF_POOL, subsidy, 'belief-subsidy', assetId);
+        if (!top.ok) subsidy = 0;
+      }
+      // 赔付：不足时等比收缩 + 逐笔钳制到余额。
+      // 池污染修复：赔付上限只认本资产自身储备（volume + 国库补贴）——
+      // 共享池余额里混着其他在市资产的储备，以池总额为上限会让先结算
+      // 的资产静默挪用后来者的流动性，把自身缺口社会化给无辜资产
+      const ownReserve = asset.volume + subsidy;
+      const scale = totalPayout > ownReserve ? Math.max(0, ownReserve / totalPayout) : 1;
+      for (const p of payouts) {
+        p.amount = Math.min(p.amount * scale, this.ledger.balance(BELIEF_POOL));
+        if (p.amount > 1e-9) {
+          const receipt = this.ledger.transfer(BELIEF_POOL, p.agentId, p.amount, 'belief-payout', assetId);
+          if (!receipt.ok) throw new Error(`belief-payout-failed:${receipt.error ?? 'unknown'}`);
+        }
+      }
+      const paidNow = payouts.reduce((a, p) => a + p.amount, 0);
+      sweep = Math.max(0, Math.min(asset.volume + subsidy - paidNow, this.ledger.balance(BELIEF_POOL)));
+      if (sweep > 1e-9) {
+        const receipt = this.ledger.transfer(BELIEF_POOL, TREASURY, sweep, 'belief-sweep', assetId);
+        if (!receipt.ok) throw new Error(`belief-sweep-failed:${receipt.error ?? 'unknown'}`);
+      }
+      asset.status = 'settled';
+      asset.outcome = outcome;
+      asset.realizedValue = realized;
+    });
     return { assetId, outcome, realized, payouts, subsidyFromTreasury: subsidy, sweptToTreasury: sweep };
   }
 
@@ -420,17 +428,23 @@ export class BeliefMarket {
     const asset = this.assets.get(assetId);
     if (!asset || asset.status !== 'open') return undefined;
     const refunds: Array<{ agentId: string; amount: number }> = [];
-    const failedRefunds: Array<{ agentId: string; requested: number }> = [];
+    const requested: Array<{ agentId: string; amount: number }> = [];
     for (const pos of this.positions.values()) {
-      if (pos.assetId !== assetId || pos.netPaid <= 1e-9) continue;
-      const r = this.ledger.transfer(BELIEF_POOL, pos.agentId, pos.netPaid, 'belief-refund', assetId);
-      if (r.ok) refunds.push({ agentId: pos.agentId, amount: pos.netPaid });
-      // 退款失败不再静默吞掉：落入 failedRefunds 审计——池被其他资产
-      // 缺口抽干时，谁的钱没退成、应退多少，事后可对账追偿
-      else failedRefunds.push({ agentId: pos.agentId, requested: pos.netPaid });
+      if (pos.assetId === assetId && pos.netPaid > 1e-9) requested.push({ agentId: pos.agentId, amount: pos.netPaid });
     }
-    asset.status = 'cancelled';
-    return failedRefunds.length > 0 ? { assetId, refunds, failedRefunds } : { assetId, refunds };
+    const totalRequested = requested.reduce((sum, entry) => sum + entry.amount, 0);
+    if (totalRequested > this.ledger.balance(BELIEF_POOL) + 1e-9) {
+      return { assetId, refunds, failedRefunds: requested.map((entry) => ({ ...entry, requested: entry.amount })) };
+    }
+    this.ledger.transaction(() => {
+      for (const entry of requested) {
+        const receipt = this.ledger.transfer(BELIEF_POOL, entry.agentId, entry.amount, 'belief-refund', assetId);
+        if (!receipt.ok) throw new Error(`belief-refund-failed:${receipt.error ?? 'unknown'}`);
+        refunds.push({ agentId: entry.agentId, amount: entry.amount });
+      }
+      asset.status = 'cancelled';
+    });
+    return { assetId, refunds };
   }
 
   /** 池余额（审计用；全部结算/取消后应回到 0） */

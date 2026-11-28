@@ -211,6 +211,15 @@ export class EnergyLedger {
     return this.balances.has(id);
   }
 
+  /** 关闭零余额普通账户（仅用于开户失败回滚；内部账户与有余额账户不可关闭） */
+  closeAccount(id: AccountId): boolean {
+    if (id === TREASURY || id === INCINERATOR || id === ESCROW) return false;
+    if (!this.balances.has(id) || (this.balances.get(id) ?? 0) !== 0) return false;
+    this.balances.delete(id);
+    this.frozen.delete(id);
+    return true;
+  }
+
   balance(id: AccountId): number {
     return this.balances.get(id) ?? 0;
   }
@@ -500,6 +509,17 @@ export class EnergyLedger {
       chainHead: this.chainHead,
       chainIntact: this.verifyChain(),
     };
+  }
+
+  /** 原子执行一组账本操作；任何异常都恢复到调用前状态。 */
+  transaction<T>(operation: () => T): T {
+    const before = this.snapshotState();
+    try {
+      return operation();
+    } catch (error) {
+      this.restoreState(before);
+      throw error;
+    }
   }
 
   /** 导出快照（持久化 / 测试篡改注入用） */

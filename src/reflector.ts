@@ -1699,6 +1699,7 @@ export class Reflector implements IReflector {
     const complexity = Math.min(1, plan.nodes.length / 5);
     const features = [...new Set(plan.nodes.map((n) => n.type))];
     const taskSummary = signal.description;
+    const fingerprint = buildPatternFingerprint(taskType, complexity, features);
 
     if (result.success) {
       const modelAssignments: Record<string, string> = {};
@@ -1718,7 +1719,6 @@ export class Reflector implements IReflector {
         qualityScores,
         tokenCost: result.totalTokens,
       });
-      this.onMemoryChange?.('pattern-updated', fingerprintOf(taskType, complexity), { taskType, complexity, outcome: 'success' });
     } else {
       const failed = result.nodeResults.find((r) => !r.success);
       this.memory.recordFailure({
@@ -1730,8 +1730,9 @@ export class Reflector implements IReflector {
         failedModelId: failed?.modelId ?? 'unknown',
         errorMessage: failed?.error ?? 'unknown',
       });
-      this.onMemoryChange?.('pattern-updated', fingerprintOf(taskType, complexity), { taskType, complexity, outcome: 'failure' });
     }
+    const persisted = this.memory.getAllTaskPatterns().find((pattern) => pattern.fingerprint === fingerprint);
+    if (persisted) this.onMemoryChange?.('pattern-updated', fingerprint, structuredClone(persisted));
   }
 
   /** 进度事件广播（enableProgress 关闭或 broadcaster 缺省时为空操作） */
@@ -1739,11 +1740,6 @@ export class Reflector implements IReflector {
     if (this.config.enableProgress === false || !this.broadcaster) return;
     this.broadcaster.broadcast({ type: event.type as string, timestamp: Date.now(), ...event });
   }
-}
-
-/** 任务指纹（taskType + complexity 分档，同步变更登记的稳定键） */
-function fingerprintOf(taskType: string, complexity: number): string {
-  return crypto.createHash('sha256').update(`${taskType}:${Math.round(complexity * 10)}`).digest('hex').slice(0, 16);
 }
 
 // ───────────────────── 第四轮 R4-A6 失败知识库的文件级工具（确定性） ─────────────────────

@@ -308,6 +308,11 @@ export class SymbiosisBridge {
     );
   }
 
+  /** 处置：撤销共生经济在途行动单元并关闭后续结算（先于组合层其余清理）。 */
+  dispose(): void {
+    this.runtime.dispose();
+  }
+
   /** 注册宿主模型（为其开立模型智能体账户并注入开业能量） */
   registerModel(modelId: string): void {
     if (!modelId || this.modelAgents.has(modelId)) return;
@@ -439,6 +444,7 @@ export class SymbiosisBridge {
    * @returns source='market' 的漂移洞察（空数组 = 市场与统计一致）
    */
   async heartbeat(kpi: KpiSnapshot): Promise<Insight[]> {
+    if (this.runtime.isDisposed()) return [];
     this.heartbeatCount += 1;
 
     // 系统信号表：智能体感知的私有信息源 + 信念结算的 realized 来源
@@ -619,6 +625,7 @@ export class SymbiosisBridge {
     opts: { price?: number; depositRate?: number; fullQualityAt?: number } = {},
   ): { ok: boolean; error?: string; contractId?: string } | undefined {
     if (!this.conditionalSettlementMounted) return undefined;
+    if (this.runtime.isDisposed()) return { ok: false, error: 'runtime-disposed' };
     const result = this.runtime.market.openDeliveryContract(buyerId, assetId, opts);
     return result.ok ? { ok: true, contractId: result.contractId } : { ok: false, error: result.error };
   }
@@ -629,6 +636,7 @@ export class SymbiosisBridge {
    */
   settleDeliveries(results: Array<{ contractId: string; quality?: number }>): DeliverySettlementSummary | undefined {
     if (!this.conditionalSettlementMounted) return undefined;
+    if (this.runtime.isDisposed()) return undefined;
     const summary: DeliverySettlementSummary = { settled: 0, full: 0, partial: 0, breach: 0, totalToSeller: 0, totalRefunded: 0, totalPenalties: 0, reports: [] };
     for (const r of results) {
       const report = this.runtime.market.settleDelivery(r.contractId, r.quality);
@@ -672,6 +680,7 @@ export class SymbiosisBridge {
     },
     opts?: { taskContext?: string },
   ): DistributionReport {
+    if (this.runtime.isDisposed()) return { totalDistributed: 0, shares: [] };
     // τ1 结算前预报：当前后验的混合信念（在本结局进入学习流之前采样——
     // 校准器学「当时的预报 vs 之后的现实」，事后预报是作弊）
     const plasticForecast = this.plasticity

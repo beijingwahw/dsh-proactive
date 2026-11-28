@@ -997,6 +997,7 @@ export class LLMClient {
     const state = this.models.get(modelId);
     if (!state) throw new LLMError(`未注册的模型: ${modelId}`);
     if (this.disposed) throw new LLMError('LLM 客户端已关闭');
+    options.signal?.throwIfAborted();
     // A14-2：预算闸门在排队之前——耗尽后连队列都不进
     this.guardBudget(modelId, 'chat');
 
@@ -2123,6 +2124,7 @@ export class LLMClient {
     options: ChatOptions = {},
     kind: 'chat' | 'chat-stream' = 'chat',
   ): Promise<void> {
+    if (options.signal?.aborted) return Promise.reject(abortReason(options.signal));
     if (state.active < state.maxConcurrency) {
       state.active += 1;
       return Promise.resolve();
@@ -2138,13 +2140,44 @@ export class LLMClient {
       ? (options.queueTimeoutMs ?? this.config.priorityQueue?.defaultQueueTimeoutMs)
       : undefined;
     return new Promise<void>((resolve, reject) => {
+      const cleanup = () => {
+        if (entry.timer !== undefined) this.clearTimerFn(entry.timer);
+        options.signal?.removeEventListener('abort', onAbort);
+      };
       const entry: QueueEntry = {
-        resolve,
-        reject,
+        resolve: () => {
+          cleanup();
+          resolve();
+        },
+        reject: (err) => {
+          cleanup();
+          reject(err);
+        },
         priority,
         seq: state.queueSeq++,
         enqueuedAt: this.now(),
       };
+      const onAbort = () => {
+        const live = this.models.get(state.config.id) ?? state;
+        const idx = live.queue.indexOf(entry);
+        if (idx < 0) return;
+        live.queue.splice(idx, 1);
+        this.recordAudit({
+          ts: this.now(),
+          model: state.config.id,
+          kind,
+          outcome: 'aborted',
+          latencyMs: this.now() - entry.enqueuedAt,
+          attempts: 0,
+          retries: 0,
+          tokensUsed: 0,
+          cost: 0,
+          errorKind: 'ABORTED',
+          budgetSpentTokens: this.tokenSpent,
+        });
+        entry.reject(abortReason(options.signal!));
+      };
+      if (options.signal) options.signal.addEventListener('abort', onAbort, { once: true });
       // R4-2：排队超时——到点未获得槽位即诚实拒绝（不虚耗、不静默吞）
       if (typeof timeoutMs === 'number' && Number.isFinite(timeoutMs) && timeoutMs > 0) {
         entry.timer = this.setTimerFn(() => {
@@ -2234,6 +2267,7 @@ export class LLMClient {
     let prevDelay = Math.max(1, this.config.retryBaseDelay);
 
     for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+      options.signal?.throwIfAborted();
       reportAttempts?.(attempt + 1);
       if (attempt > 0) {
         prevDelay = nextRetryDelay(
@@ -2242,12 +2276,13 @@ export class LLMClient {
           { baseDelay: this.config.retryBaseDelay, maxDelay },
           rand,
         );
-        await sleepFn(prevDelay);
+        await sleepWithSignal(prevDelay, options.signal, sleepFn);
       }
       try {
         const response = this.config.externalChat
           ? await this.config.externalChat(state.config.id, messages, options)
           : await this.chatOnce(state, messages, options, keyAttempt);
+        options.signal?.throwIfAborted();
         response.retries = attempt;
         state.totalTokensUsed += response.tokensUsed;
         state.totalCost += response.cost;
@@ -2257,6 +2292,7 @@ export class LLMClient {
         this.config.onKeyOutcome?.(state.config.id, keyAttempt, true);
         return response;
       } catch (err) {
+        if (options.signal?.aborted) throw abortReason(options.signal);
         lastError = err instanceof Error ? err : new Error(String(err));
         this.config.onKeyOutcome?.(
           state.config.id,
@@ -2469,6 +2505,40 @@ function truncate(text: string, max: number): string {
 }
 
 /** 可中止的 sleep */
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(abortReason(signal));
+      return;
+    }
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(abortReason(signal!));
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+function abortReason(signal: AbortSignal): Error {
+  return signal.reason instanceof Error ? signal.reason : new DOMException('Aborted', 'AbortError');
+}
+
+async function sleepWithSignal(ms: number, signal: AbortSignal | undefined, sleepImpl: (ms: number) => Promise<void>): Promise<void> {
+  if (!signal) return sleepImpl(ms);
+  if (sleepImpl === sleep) return sleep(ms, signal);
+  signal.throwIfAborted();
+  let onAbort: (() => void) | undefined;
+  const aborted = new Promise<never>((_, reject) => {
+    onAbort = () => reject(abortReason(signal));
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
+  try {
+    await Promise.race([sleepImpl(ms), aborted]);
+  } finally {
+    signal.removeEventListener('abort', onAbort!);
+  }
 }

@@ -16,8 +16,10 @@
  *
  * 3. 设计原则
  *    - 观测 fail-open：自身异常绝不破坏宿主管线
- *    - 治理 fail-closed：仅在显式安全状态下拒绝，其余一律 next() 放行
- *    - 自排除：调度器自身桥接的 14 个 Tool 不参与观测/治理（避免反馈环路）
+ *    - 治理 fail-closed：异常/缺省一律拒绝，仅通过门控的调用 next() 放行
+ *    - 观测自排除：调度器自身桥接的 Tool 不参与观测（避免反馈环路）；
+ *      治理面不再自排除——桥接 Tool 同样通过同一治理门
+ *    - 观测/教训提取只使用脱敏文本，原始参数与错误消息不进入共享系统
  *    - 零依赖：结构化类型（duck-typing），不 import @deepseek-ai/dsh-tools
  */
 
@@ -253,6 +255,24 @@ export interface HostFusionDeps {
   onLessonExtracted?: (toolName: string, consecutiveFailures: number, lastError: string) => void;
 }
 
+// ─────────────────────────── 观测脱敏 ───────────────────────────
+
+const HOST_TEXT_REDACTIONS: Array<[RegExp, string]> = [
+  [/https?:\/\/[^\s"'<>]+/gi, '<url>'],
+  [/\b[A-Za-z]:[\\/][^\s"'<>)]*/g, '<path>'],
+  [/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '<token>'],
+  [/\b(?:api[_-]?key|authorization|bearer|credential|secret|token|password)\b\s*[=:]\s*\S+/gi, '<redacted>'],
+  [/\b[a-f0-9]{32,}\b/gi, '<hash>'],
+];
+
+/** 观测/教训提取只接受脱敏文本：原始宿主参数与错误消息不得进入共享系统 */
+export function redactHostObservation(value: unknown, maxLength = 200): string {
+  let text = typeof value === 'string' ? value : String(value ?? '');
+  text = text.replace(/[\u0000-\u001f\u007f]/g, ' ');
+  for (const [pattern, replacement] of HOST_TEXT_REDACTIONS) text = text.replace(pattern, replacement);
+  return text.length > maxLength ? `${text.slice(0, maxLength)}…` : text;
+}
+
 // ─────────────────────────── 融合层主体 ───────────────────────────
 
 /**
@@ -357,12 +377,13 @@ export class HostFusionLayer {
     if (this.config.governToolCalls && (negotiation.features & HostFeature.PreExecuteGate) !== 0) {
       ctx.on('tools/pre-execute', async (exec: HostToolExecution, next: () => Promise<PreToolDecision>): Promise<PreToolDecision> => {
         try {
-          // await 在 try 内：异步 rejection 也落入 fail-open 兜底（不 await 会
+          // await 在 try 内：异步 rejection 也落入 fail-closed 兜底（不 await 会
           // 把 onPreExecute 的异步异常漏出治理门，直接打断宿主管线）
           return await this.onPreExecute(exec, next);
         } catch {
-          /* 治理自身异常 → fail-open 放行，不阻断宿主 */
-          return next();
+          /* 治理自身异常 → fail-closed：不得以任何理由二次放行 */
+          this.stats.denied += 1;
+          return { kind: 'deny', reason: '[scheduler-governor] 治理决策不可用（fail-closed）' };
         }
       });
     }
@@ -448,7 +469,7 @@ export class HostFusionLayer {
 
     // ── 失败路径 ──
     this.stats.failures += 1;
-    const errorMsg = result.error?.message ?? 'unknown error';
+    const errorMsg = redactHostObservation(result.error?.message ?? 'unknown error', 200);
     const count = (this.consecutiveFailures.get(exec.name) ?? 0) + 1;
     this.consecutiveFailures.set(exec.name, count);
 
@@ -456,11 +477,11 @@ export class HostFusionLayer {
     const escalated = count >= this.config.failureEscalationThreshold;
     this.deps.sentinel.ingest({
       type: 'host-tool-failure',
-      description: `宿主工具 ${exec.name} 执行失败${count > 1 ? `（连续第 ${count} 次）` : ''}: ${errorMsg.slice(0, 200)}`,
+      description: `宿主工具 ${exec.name} 执行失败${count > 1 ? `（连续第 ${count} 次）` : ''}: ${errorMsg}`,
       source: `host-tool:${exec.name}`,
       urgency: escalated ? 0.9 : 0.5,
       dedupeKey: `host-tool-failure:${exec.name}`,
-      payload: { toolName: exec.name, consecutiveFailures: count, error: errorMsg.slice(0, 500), escalated },
+      payload: { toolName: exec.name, consecutiveFailures: count, error: errorMsg, escalated },
     });
 
     // 连续失败升级 → 提取教训 + 进度广播
@@ -474,7 +495,7 @@ export class HostFusionLayer {
       toolName: exec.name,
       consecutiveFailures: count,
       escalated,
-      error: errorMsg.slice(0, 200),
+      error: errorMsg,
     });
   }
 
@@ -485,10 +506,12 @@ export class HostFusionLayer {
    * - 其余 → next() 放行
    */
   private async onPreExecute(exec: HostToolExecution, next: () => Promise<PreToolDecision>): Promise<PreToolDecision> {
-    // 自排除：调度器自身 Tool 不受宿主治理门控（避免双重治理）
-    if (this.deps.selfToolNames.has(exec.name)) return next();
-
+    // 无自排除：桥接内建 Tool 与宿主其他 Tool 走同一治理门（不因名字获得豁免）
     this.stats.governed += 1;
+    if (exec.name.trim().length === 0) {
+      this.stats.denied += 1;
+      return { kind: 'deny', reason: '[scheduler-governor] 工具名为空（fail-closed）' };
+    }
 
     // 只读门控：kill switch + 熔断器（不消耗限流/预算）
     const gate = this.deps.governor.checkGate();

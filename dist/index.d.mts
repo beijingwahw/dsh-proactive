@@ -1,4 +1,5 @@
 import Schema from "@deepseek-ai/schemastery";
+import { AsyncLocalStorage } from "node:async_hooks";
 import http from "node:http";
 import { EventEmitter } from "node:events";
 import { Context } from "@deepseek-ai/cordis";
@@ -10034,6 +10035,14 @@ interface SignalSourceConfig {
   path?: string;
   /** 该源产生的信号类型 */
   signalType: string;
+  /** webhook 认证；密钥缺省继承 SentinelConfig.ingress.secret */
+  security?: {
+    secret?: string | Buffer;
+    capability?: string;
+    maxBodyBytes?: number;
+    timeoutMs?: number;
+    maxConcurrent?: number;
+  };
 }
 /** 负载三态：风暴（到达强度远超基线）/ 正常 / 空闲（长时间无到达） */
 type SentinelLoadState = 'storm' | 'normal' | 'idle';
@@ -10346,6 +10355,10 @@ interface SentinelConfig {
   /** 聚合窗口（秒） */
   aggregationWindow: number;
   signalSources?: SignalSourceConfig[];
+  /** 网络入口共享密钥；只驻留内存，不写入状态或日志 */
+  ingress?: {
+    secret?: string | Buffer;
+  };
   /** 文件监听根目录（watchCodeChanges 启用时） */
   watchDir?: string;
   /** 批次大小上限（达到即提前交付） */
@@ -10758,7 +10771,7 @@ declare class Sentinel {
   attentionMarket(sources: ReadonlyArray<AttentionSource>, slots: number): AttentionAuctionView | undefined;
   /** 确保聚合窗口定时器存在（首个信号触发开窗，使用自适应窗口） */
   private ensureWindowTimer;
-  /** 启动 webhook 信号源 */
+  /** 启动 webhook 信号源（认证、签名、重放与租户授权均先于 ingest） */
   private startWebhook;
   /** 启动文件监听信号源（递归监听 + 防抖 + 忽略规则） */
   private startFileWatch;
@@ -20126,42 +20139,139 @@ declare function scoreModelWithPolicy(params: SchedulerPolicyParams, input: Mode
 /** 构造基准策略对象（缺省当前策略） */
 declare function createBaselinePolicy(id?: string, version?: number): Policy;
 //#endregion
-//#region src/security/crypto-engine.d.ts
+//#region src/core/secret-sharing.d.ts
 /**
- * crypto-engine.ts — 加密引擎（基础层，无内部依赖）
+ * 48.0 秘密共享内核 —— Shamir 阈值 + 随机性审计：信任被分形，密钥被检验
  *
- * 职责：
- * - 记忆库文件的整体加密 / 解密（fullFileEncryption）
- * - 敏感字段（如 apiKey）的字段级加密 / 解密
- * - 密钥轮换（rotateKey）与多版本密钥链管理
- * - 原子化落盘，避免写入中途崩溃导致记忆库损坏
+ * 动机: 主密钥单点保管 = 单点沦陷即全失。Shamir 秘密共享（1979）把
+ * 秘密拆成 n 份、任意 t 份可重建、t−1 份**信息论零泄露**:
  *
- * 升级点（相对基础实现的质的提升）：
- * 1. 主密钥经 scrypt KDF 派生为 32 字节工作密钥，避免弱口令直接作密钥
- * 2. 密钥链（keychain）支持多版本密钥并存，轮换后历史数据仍可解密
- * 3. 原子写入（tmp + rename），杜绝半写状态的记忆文件
- * 4. 密钥指纹使用 timingSafeEqual 比较，防时序侧信道
- * 5. 敏感字段深度递归扫描，支持任意嵌套层级
+ *   秘密 = 域 GF(p) 上 t−1 次多项式 f 的常数项，份额 = f(x_i)。
+ *   重建 = t 个点上的 Lagrange 插值（任意 t 个点唯一确定 f ⟹ f(0)
+ *   唯一）；t−1 个点对 f(0) 的每种猜测都存在唯一一致的多项式——
+ *   **完备保密**（不是计算难度，是信息论意义：t−1 份与秘密统计独立）。
  *
- * 第三轮升级（治理域 A13）：
- * 6. 信封加密：数据密钥（DK）加密业务数据，主密钥只包 DK（wrappedDk
- *    随密文自描述携带——跨实例可解）；按次数（rotateEveryNOperations）
- *    /时长（rotateAfterMs）自动轮换 DK；旧 DK 轮换后进入解密宽限期
- *    （graceMs），宽限期满退役——旧密文不可再解，新数据恒用新 DK
- * 7. Shamir 密钥托管升级（48.0 思想自实现兼容小工具）：份额自描述
- *    （k/n 元数据 + 防篡改指纹 + 保管人标签），恢复侧强制份额充足性
- *    （不足 k 份即拒——t−1 份不可恢复从「解出错误值」升级为「结构化拒绝」）
- * 8. 常量时间比较（自实现）：单循环 XOR 累积、无早退分支；等长输入的
- *    迭代次数恒等于长度，长度差折叠进累积器（不泄露长度差处的时序）
+ *   随机性审计（NIST SP 800-22 的两个核心检验）:
+ *   - 频数检验: 1 的占比偏离 1/2 的 |χ| 口径（渐近 N(0,1)）
+ *   - 游程检验: 游程数偏离期望（同值段切换次数的 χ² 口径）
+ *   好的 PRNG 通过、偏置源被拒绝——「密钥的原料合格吗」可检查。
  *
- * 第四轮升级（治理域 R4-A13，全新维度）：
- * 9. 密钥分级：按数据敏感度分低/中/高三级密钥（主密钥按级域分隔派生，
- *    各级独立的差异化轮换周期与算法强度配置——低级可用 CBC、中高级
- *    强制 GCM）；分级轮换互不拖累（低级快轮、高级长周期）；错级使用
- *    检测：低级密钥加密高级数据 → 告警记账（默认）或结构化拒绝
- *    （onViolation='reject'），正确分级零告警；未配置零漂移
- *    （encryptTiered 结构化拒绝、tieredStatus/tieredAlerts undefined）
+ *   验证锚点: 任意 t 份子集重建成功（枚举）、t−1 份子集重建出
+ *   随机等可能值（零泄露的实验读数）、Lagrange 恒等式、
+ *   均匀字节通过审计 / 偏置字节被拒。
+ *
+ *   R5 第五轮进化:
+ *   - 可验证秘密共享（Feldman VSS，轴 1 数学）: 点值承诺 C_j = g^{a_j}
+ *     让每个持有者独立验证份额真伪（g^{f(x)} ≟ Π C_j^{x^j}）——Shamir
+ *     的零泄露之上补「份额为真」；
+ *   - 数值稳健性（轴 3）: 确定性 Miller–Rabin（64 位判别式证明而非
+ *     概率）、modPowBig 溢出安全模幂、素域 Lagrange 任意点插值
+ *     （modLagrangeEvaluate——shamirCombine 的数学一般化）。
+ *
+ * 零漂移: 纯函数内核（引擎按需使用），未挂载零介入。
  */
+interface ShamirShare {
+  /** 份额点 x（非 0） */
+  x: number;
+  /** f(x)（域元素，字符串化 BigInt） */
+  y: string;
+  /** 固定宽度编码版本；缺省表示历史 16 字节分块格式 */
+  version?: 1;
+  /** 新格式阈值与总份数，用于拒绝不足或混组份额 */
+  threshold?: number;
+  total?: number;
+  /** 原始 UTF-8 字节数，保留前导零并验证末块填充 */
+  byteLength?: number;
+}
+/** Shamir 拆分：secret（UTF-8）→ n 份，阈值 t ≤ n 重建；缺省随机源为 CSPRNG。 */
+declare function shamirSplit(secret: string, n: number, threshold: number, rng?: () => number): ShamirShare[];
+/** Shamir 重建：任意 ≥ 阈值份额 → 秘密（Lagrange 插值 f(0)） */
+declare function shamirCombine(shares: ReadonlyArray<ShamirShare>): string;
+interface EntropyAudit {
+  bytes: number;
+  /** 频数检验：1 的占比（应 ≈ 0.5） */
+  oneRatio: number;
+  /** 频数 χ 统计量（渐近 N(0,1)；|χ| > 3 拒绝） */
+  frequencyChi: number;
+  /** 游程数（同值段数；期望 ≈ n/2） */
+  runs: number;
+  /** 游程偏离 z 口径 */
+  runsZ: number;
+  /** 综合判定（两项 |z| ≤ 3 通过） */
+  passed: boolean;
+}
+/** 随机性审计（频数 + 游程检验；NIST SP 800-22 口径） */
+declare function entropyAudit(bytes: ReadonlyArray<number>): EntropyAudit;
+/**
+ * Feldman 域参数（RFC 3526 2048 位 MODP 安全素数）。
+ *
+ * p = 2q + 1，q 亦为素数；g 由域分隔的 SHA-256 候选平方得到，排除 0/1。
+ * 旧 63 位参数仅用于历史测试兼容，不用于新拆分。
+ */
+declare const FELDMAN_P: bigint;
+declare const FELDMAN_Q: bigint;
+declare const FELDMAN_G: bigint;
+/** 模幂（溢出安全：BigInt 逐平方，指数无上限） */
+declare function modPowBig(base: bigint, exp: bigint, mod: bigint): bigint;
+/**
+ * 确定性 Miller–Rabin 素性判定。
+ *
+ * 见证集 {2,3,5,7,11,13,17,19,23,29,31,37} 对
+ * n < 3,317,044,064,679,887,385,961,981（≈3.3×10²⁴）是确定性的。
+ * 超过此界时结果为概率筛查，不能据此宣称 Feldman 的 2048 位参数已证明。
+ */
+declare function isPrimeBig(n: bigint): boolean;
+/** Feldman VSS 份额（数值域 GF(q)；x 为份额点、y 为 f(x)） */
+interface FeldmanShare {
+  x: number;
+  y: bigint;
+}
+/** 可验证拆分产物：份额 + 点值承诺 + 域参数 */
+interface VerifiableSplit {
+  shares: FeldmanShare[];
+  /** 承诺 C_j = g^{a_j} mod p（j = 0..t−1；C_0 承诺秘密本身） */
+  commitments: bigint[];
+  prime: bigint;
+  order: bigint;
+  generator: bigint;
+}
+/**
+ * 可验证 Shamir 拆分（Feldman VSS；R5 数学进化）。
+ *
+ * 在 GF(q)（q = FELDMAN_Q）上取 t−1 次随机多项式 f、f(0) = secretValue，
+ * 同时发布**点值承诺** C_j = g^{a_j} mod p——份额正确性可被任何人独立
+ * 验证而**无需知道秘密**:
+ *
+ *   g^{f(x)} ≟ Π_{j=0}^{t−1} C_j^{x^j}  (mod p)
+ *
+ * （右边 = g^{Σ a_j x^j} = g^{f(x)}——承诺的同态性；g 阶为素数 q，
+ * 指数在 GF(q) 中。分发者作弊（份额与承诺不符）会被持有者当场发现；
+ * 份额被传输损坏同样当场发现——「信任被分形」之后是「份额被检验」）。
+ * 与 48.0 的关系：48.0 保证 t−1 份零泄露，Feldman 补上「t 份里的每一
+ * 份都是真的」——Shamir 的可验证化。secretValue 须在 [0, q) 内。
+ */
+declare function verifiableShamirSplit(secretValue: bigint, n: number, threshold: number, rng?: () => number): VerifiableSplit;
+/**
+ * Feldman 份额验证（公开可检验：只需承诺与份额，无需秘密）。
+ *
+ * g^y ≟ Π_j C_j^{x^j} (mod p)——承诺同态性的一步检验；返回 true =
+ * 份额确系承诺多项式在 x 点的值（分发者无法对单个持有者撒谎）。
+ */
+declare function verifyFeldmanShare(x: number, y: bigint, commitments: ReadonlyArray<bigint>, prime?: bigint, generator?: bigint): boolean;
+/**
+ * 素域上的 Lagrange 插值求值（任意点；R5 数学进化）。
+ *
+ * points = [(x_i, y_i)]（x_i 互异非零），返回 f(xq)——f 为过全部点的
+ * 唯一 ≤ n−1 次插值多项式。shamirCombine 是本函数在 xq = 0、
+ * 多块定界拼接下的特化。验证锚点：随机多项式采样 → 插值恢复多项式
+ * 在任意点的值（与 Horner 直算逐位一致）。
+ */
+declare function modLagrangeEvaluate(points: ReadonlyArray<{
+  x: bigint | number;
+  y: bigint;
+}>, xq: bigint | number, prime: bigint): bigint;
+//#endregion
+//#region src/security/crypto-engine.d.ts
 /** 加密引擎配置 */
 interface EncryptionConfig {
   /** 是否启用加密（关闭时 writeEncrypted 落明文 JSON） */
@@ -20176,6 +20286,10 @@ interface EncryptionConfig {
   fullFileEncryption: boolean;
   /** 已轮换的历史主密钥（旧版本，用于解密历史数据） */
   rotatedKeys?: string[];
+  /** 新轮换旧密钥的解密宽限 ms；缺省 0（旧密文须先迁移） */
+  keyRotationGraceMs?: number;
+  /** 密钥轮换时钟（确定性验证口径；缺省 Date.now） */
+  keyRotationClock?: () => number;
   /**
    * 第三轮：信封加密配置（opt-in；未配置时 encryptEnvelope/decryptEnvelope
    * 报错，全部既有路径行为不变——零漂移）
@@ -20210,12 +20324,14 @@ interface EnvelopedPayload {
   wrappedDk: {
     iv: string;
     tag?: string;
+    mac?: string;
     ciphertext: string;
   };
   /** 业务数据密文（DK 加密） */
   content: {
     iv: string;
     tag?: string;
+    mac?: string;
     ciphertext: string;
   };
   algorithm: string;
@@ -20246,7 +20362,15 @@ interface KeyEscrowShare {
   k: number;
   /** 总份数 n */
   n: number;
-  /** 份额指纹（SHA-256(x:y) 前 16 hex；篡改检测） */
+  /** 新格式版本；缺省表示历史份额 */
+  version?: 1;
+  /** 新格式阈值（与 k 一致） */
+  threshold?: number;
+  /** 新格式总份数（与 n 一致） */
+  total?: number;
+  /** 托管编码的 UTF-8 字节数 */
+  byteLength?: number;
+  /** 份额指纹（认证 x/y/k/n/版本/长度元数据） */
   digest: string;
   /** 保管人标签（份额分存审计口径） */
   custodian?: string;
@@ -20293,6 +20417,8 @@ interface TieredPayload {
   algorithm: 'aes-256-gcm' | 'aes-256-cbc';
   iv: string;
   tag?: string;
+  /** CBC encrypt-then-MAC 认证标签；GCM 使用 tag */
+  mac?: string;
   ciphertext: string;
   createdAt: number;
   /** 错级使用标记（onViolation='alert' 时仍产出，携带违规位供下游拦截） */
@@ -20323,6 +20449,8 @@ interface EncryptedField {
   algorithm: string;
   iv: string;
   tag?: string;
+  /** CBC encrypt-then-MAC 认证标签；GCM 使用 tag */
+  mac?: string;
   ciphertext: string;
   keyVersion: number;
 }
@@ -20333,6 +20461,8 @@ interface EncryptedFile {
   algorithm: string;
   iv: string;
   tag?: string;
+  /** CBC encrypt-then-MAC 认证标签；GCM 使用 tag */
+  mac?: string;
   ciphertext: string;
   keyVersion: number;
   createdAt: number;
@@ -20358,6 +20488,10 @@ declare class CryptoEngine {
   private config;
   /** 密钥链：index 0 对应 keyVersion 1，依次递增 */
   private keychain;
+  /** 本轮轮换产生的旧密钥退役时刻；缺省宽限为 0 */
+  private keyRetiredAt;
+  private keyRotationGraceMs;
+  private keyRotationClock;
   /** 第三轮：信封加密状态（config.envelope 存在时于构造器铸出首个 DK） */
   private envelope?;
   /** 第四轮：密钥分级状态（config.tiered 存在时于构造器铸出三级密钥） */
@@ -20368,6 +20502,7 @@ declare class CryptoEngine {
    * @param content 明文字符串（通常是 JSON.stringify 的结果）
    */
   encryptFile(content: string): EncryptedFile;
+  private encryptFileWithKey;
   /**
    * 解密 EncryptedFile 结构，还原明文
    * @param file 加密文件结构
@@ -20383,6 +20518,7 @@ declare class CryptoEngine {
     result: any;
     encryptedCount: number;
   };
+  private encryptSensitiveFieldsWithKey;
   /**
    * 递归解密对象中所有 EncryptedField 结构
    * @param obj 含加密字段的对象（不会被原地修改，返回深拷贝）
@@ -20401,6 +20537,7 @@ declare class CryptoEngine {
    * - !enabled                       → 直接写明文 JSON
    */
   writeEncrypted(filePath: string, data: any): CryptoResult;
+  private writeEncryptedWithKey;
   /**
    * 读取文件并自动解密（兼容明文 / 字段加密 / 整文件加密三种形态）
    */
@@ -20481,15 +20618,9 @@ declare class CryptoEngine {
    * 48.0：主密钥阈值分形（Shamir，n 份中任意 t 份可重建、t−1 份
    * 信息论零泄露）。份额应分存于不同介质/保管人；本方法不落盘。
    */
-  shardKey(keyHex: string, shares: number, threshold: number): Array<{
-    x: number;
-    y: string;
-  }>;
-  /** 48.0：份额重建（任意 ≥ 阈值份；Lagrange 插值） */
-  combineKeyShares(shareList: ReadonlyArray<{
-    x: number;
-    y: string;
-  }>): string;
+  shardKey(keyHex: string, shares: number, threshold: number): ShamirShare[];
+  /** 48.0：份额重建（接受内核元数据或自描述托管份额） */
+  combineKeyShares(shareList: ReadonlyArray<ShamirShare>): string;
   /**
    * 48.0：密钥原料随机性审计（频数 + 游程检验，NIST SP 800-22 口径）——
    * 「密钥的原料合格吗」从信任变成检查（|z| ≤ 3 通过）。
@@ -20506,14 +20637,12 @@ declare class CryptoEngine {
    * 防篡改指纹，可标注保管人；计划本体只携带派生密钥指纹（校验恢复
    * 正确性用，不泄露主密钥原料）。份额应分存于不同介质/保管人。
    *
-   * 编码层：主密钥先 UTF-8 → hex 再拆分——48.0 内核按 16 字节分块、
-   * 块值以 128 位大端整数模入 Mersenne 素域 2^127−1，块首字节 ≥ 0x80
-   * 的原始字节（如多字节 UTF-8）会被模域折叠损坏；hex ASCII（< 0x80）
-   * 恒在值域内。恢复侧（recoverMasterKey）对应解码。
+   * 编码层：主密钥先 UTF-8 → hex，再由 15 字节定宽 Shamir 内核拆分；
+   * 托管 y 自描述携带版本、阈值、总份数与字节长度，兼容旧 {x,y} 工具接口。
    *
    * @param masterKey 主密钥（任意字符串）
    * @param options n 总份数、k 阈值（2 ≤ k ≤ n ≤ 255）、custodians 保管人
-   *        标签（按份额序）、rng 确定性随机源（验证口径；缺省 crypto 随机）
+   *        标签（按份额序）、rng 显式非安全测试随机源（缺省 CSPRNG）
    */
   static escrowMasterKey(masterKey: string, options: {
     n: number;
@@ -20536,7 +20665,7 @@ declare class CryptoEngine {
   };
   /** 托管编码：任意字符串 → hex（48.0 内核值域安全形态） */
   private static escrowEncode;
-  /** 托管解码：hex → 任意字符串（无效 hex 字节按丢失处理，指纹比对兜底） */
+  /** 托管解码：hex → 任意 UTF-8 字符串；非法编码失败关闭 */
   private static escrowDecode;
   /**
    * 获取指定版本密钥的指纹（SHA-256 前 16 位 hex），用于安全展示与比对
@@ -20583,12 +20712,14 @@ declare class CryptoEngine {
   private encryptStringToField;
   /** 底层加密原语（引擎配置算法口径） */
   private encryptRaw;
-  /** 底层加密原语（显式算法口径——分级密钥按级算法强度使用） */
+  /** 底层加密原语（显式算法与认证上下文） */
   private encryptRawWith;
-  /** 底层解密原语 */
+  /** 底层解密原语：认证失败时不返回任何明文 */
   private decryptRaw;
-  /** 原子写入：先写临时文件再 rename，防止半写损坏 */
+  /** 原子写入：临时文件 fsync + rename；轮换时额外保留回滚日志与旧密文 */
   private atomicWrite;
+  private writeDurableFile;
+  private fsyncDirectory;
 }
 //#endregion
 //#region src/memory/backend.d.ts
@@ -21446,6 +21577,8 @@ declare class LongTermMemory implements IMemoryStore {
   private backend;
   private store;
   private persistTimer;
+  /** 封账标志：dispose 后一切持久化为 no-op（HMR 卸载竞态防护） */
+  private disposed;
   private flushOnExit;
   private idxPattern;
   private idxProfile;
@@ -21460,6 +21593,21 @@ declare class LongTermMemory implements IMemoryStore {
   private reindex;
   /** 当前持久化后端类型（sqlite / json） */
   get backendKind(): 'sqlite' | 'json';
+  /**
+   * 内存态快照（深拷贝 store；不含后端连接与计时器）。
+   * 迁移等批量写入用它做失败回滚——快照与恢复之间不产生落盘。
+   */
+  snapshotState(): MemoryStore;
+  /**
+   * 从快照逐位恢复 store 与全部索引，并取消在途的防抖落盘：
+   * 回滚路径不得把中间态写进磁盘（外部可观察的持久化字节保持不变）。
+   */
+  restoreState(snapshot: MemoryStore): void;
+  /**
+   * 事务：operation 抛错时恢复内存快照后重抛。
+   * 注意：成功的 operation 仍走原有防抖落盘；失败路径不落盘。
+   */
+  transaction<T>(operation: () => T): T;
   /**
    * @param persistPath 持久化文件路径（如 .scheduler/memory.json；SQLite 后端自动映射为 .db）
    * @param cryptoEngine 可选加密引擎，提供后持久化自动适配加密配置（走 JSON 后端）
@@ -21989,13 +22137,16 @@ declare class LongTermMemory implements IMemoryStore {
   rawQuery(sql: string, params?: Array<string | number | null>): Array<Record<string, unknown>>;
   /** 立即同步落盘（进程退出前调用） */
   flushSync(): void;
-  /** 释放资源（落盘 + 移除 beforeExit 监听 + 关闭后端连接） */
+  /** 释放资源（落盘 + 移除 beforeExit 监听 + 关闭后端连接）。
+   *  先封账再关库：HMR 卸载后仍在途的异步回调可能再次 schedulePersist——
+   *  不封账会让新定时器在 backend.close() 之后触发 save，未捕获的
+   *  "database is not open" 直接杀死进程（HMR 热重载实测两次复现）。 */
   dispose(): void;
   /** 判断同描述策略是否已存在（蒸馏去重；3.0 索引化 O(1)） */
   private hasStrategy;
   /** 从持久化后端加载记忆库（损坏时由后端备份并抛出） */
   private load;
-  /** 防抖持久化调度 */
+  /** 防抖持久化调度（封账后 no-op——见 dispose 的竞态说明） */
   private schedulePersist;
   /** 执行持久化（委托后端：SQLite 事务 / JSON 原子写 / 加密落盘） */
   private persist;
@@ -22977,6 +23128,34 @@ declare class TransferMap {
   };
 }
 //#endregion
+//#region src/security/ingress-auth.d.ts
+type IngressPrincipalKind = 'host' | 'user' | 'peer' | 'service';
+interface IngressPrincipal {
+  principalId: string;
+  kind: IngressPrincipalKind;
+  tenantIds: string[];
+  capabilities: string[];
+  topics?: string[];
+  issuedAt: number;
+  expiresAt: number;
+}
+interface IngressTokenInput {
+  principalId: string;
+  kind: IngressPrincipalKind;
+  tenantIds?: string[];
+  capabilities?: string[];
+  topics?: string[];
+  ttlMs?: number;
+  issuedAt?: number;
+  nonce?: string;
+}
+interface OriginPolicy {
+  allowedOrigins?: string[];
+  allowSameOrigin?: boolean;
+  allowLoopbackOrigins?: boolean;
+  allowMissing?: boolean;
+}
+//#endregion
 //#region src/progress-ws.d.ts
 /** 进度事件（type 为附录协议中的 13 种事件名，可自由扩展） */
 interface ProgressEvent {
@@ -23010,6 +23189,21 @@ interface ProgressBroadcasterOptions {
   setTimer?: (callback: () => void, ms: number) => unknown;
   /** 定时器取消（默认 clearTimeout） */
   clearTimer?: (handle: unknown) => void;
+  /** 配置后启用 fail-closed 入口；缺省保持独立嵌入模式的既有行为 */
+  security?: ProgressSecurityOptions;
+  /** 统一外部投影；在回放、合并、快照与健康读数序列化之前执行 */
+  egress?: (value: unknown) => unknown;
+}
+interface ProgressSecurityOptions {
+  secret: string | Buffer;
+  bindHost?: string;
+  allowRemoteExposure?: boolean;
+  originPolicy?: OriginPolicy;
+  cookieName?: string;
+  httpCapability?: string;
+  maxBodyBytes?: number;
+  requestTimeoutMs?: number;
+  maxConcurrent?: number;
 }
 /** 缺口区间（左闭右闭，seq 升序） */
 interface SeqGap {
@@ -23090,6 +23284,9 @@ declare class ProgressBroadcaster {
   private started;
   /** 可选 HTTP 请求处理器（dashboard 等静态页面复用本端口；返回 true 表示已响应） */
   private httpHandler;
+  private readonly security;
+  private readonly concurrency;
+  private readonly egress;
   private readonly now;
   private readonly setTimer;
   private readonly clearTimer;
@@ -23112,13 +23309,15 @@ declare class ProgressBroadcaster {
    * 注册 HTTP 请求处理器（非 WebSocket 升级请求优先交给它）
    * @param handler 返回 true 表示已处理该请求；返回 false 走默认健康检查响应
    */
-  setHttpHandler(handler: ((req: http.IncomingMessage, res: http.ServerResponse) => boolean) | null): void;
+  setHttpHandler(handler: ((req: http.IncomingMessage, res: http.ServerResponse, principal: IngressPrincipal | null) => boolean) | null): void;
+  mintToken(input: IngressTokenInput): string;
   /**
    * 启动 WebSocket 服务
    * 监听失败（端口冲突等）通过 'error' 事件降级停机并记录，
    * 不抛出——EventEmitter 回调内 throw 会成为进程级未捕获异常
    */
   start(): void;
+  private handleSecureHttp;
   /**
    * 广播事件给在线客户端，并写入回放缓冲
    *
@@ -23171,13 +23370,14 @@ declare class ProgressBroadcaster {
   private serveSnapshot;
   /** 单连接投递：话题过滤 + 写缓冲背压保护 */
   private deliver;
+  private connectionIsCurrent;
   /** 话题过滤：无标签事件人人可见；有标签事件发给通配连接与订阅者 */
   private matchesSubscription;
   /** 对所有在线连接投递（慢客户端按写缓冲超限断开） */
   private fanOut;
   /** A14-6：有尾随候选时安排窗口到期补发（单一定时器，重设前清旧） */
   private scheduleCoalesceFlush;
-  /** RFC 6455 握手（A14：解析 ?offset / ?topics 查询参数） */
+  /** RFC 6455 握手（安全模式下 Origin/身份/租户/话题/回放/快照均先于 101） */
   private handleUpgrade;
   /**
    * A14-7/A14-8：按 seq 从环形缓冲重放给指定连接（覆盖不足如实回报截断）。
@@ -24713,6 +24913,329 @@ interface AmplitudeMetaLearnConfig {
   priorWeight?: number;
 }
 //#endregion
+//#region src/runtime/execution-context.d.ts
+type ExecutionScope = 'system' | 'tenant';
+type ExecutionPrincipalKind = 'host-operator' | 'host-session' | 'agent' | 'model' | 'internal-tool';
+interface ExecutionPrincipal {
+  readonly kind: ExecutionPrincipalKind;
+  readonly id: string;
+}
+interface ExecutionBudget {
+  readonly tokens: number;
+  readonly cost: number;
+  readonly wallClockMs: number;
+}
+interface ExecutionContextSnapshot {
+  readonly contextId: string;
+  readonly scope: ExecutionScope;
+  readonly principal: ExecutionPrincipal;
+  readonly tenantId?: string;
+  readonly capabilities: readonly string[];
+  readonly budget: ExecutionBudget;
+  readonly issuedAt: number;
+  readonly expiresAt?: number;
+  readonly audience: string;
+  readonly purpose: string;
+  readonly traceId: string;
+  readonly causationId?: string;
+  readonly parentContextId?: string;
+  readonly attemptId?: string;
+  readonly metadata?: Readonly<Record<string, unknown>>;
+}
+interface IssueExecutionContextOptions {
+  readonly scope: ExecutionScope;
+  readonly principal: ExecutionPrincipal;
+  readonly tenantId?: string;
+  readonly capabilities?: readonly string[];
+  readonly budget?: Partial<ExecutionBudget>;
+  readonly issuedAt?: number;
+  readonly expiresAt?: number;
+  readonly audience: string;
+  readonly purpose: string;
+  readonly traceId?: string;
+  readonly causationId?: string;
+  readonly parentContextId?: string;
+  readonly attemptId?: string;
+  readonly metadata?: Record<string, unknown>;
+}
+interface ResolveRequirements {
+  readonly scope?: ExecutionScope;
+  readonly tenantId?: string;
+  readonly capabilities?: readonly string[];
+  readonly audience?: string;
+  readonly purpose?: string;
+  readonly maxBudget?: Partial<ExecutionBudget>;
+}
+interface DeriveExecutionContextOptions {
+  readonly principal?: ExecutionPrincipal;
+  readonly capabilities?: readonly string[];
+  readonly budget?: Partial<ExecutionBudget>;
+  readonly expiresAt?: number;
+  readonly attemptId?: string;
+  readonly metadata?: Record<string, unknown>;
+}
+/**
+ * 不透明授权句柄：运行时以管理器 WeakMap 登记为准，字段拷贝不产生权限。
+ */
+declare class ExecutionContextHandle {
+  #private;
+  readonly context: ExecutionContextSnapshot;
+  constructor(context: ExecutionContextSnapshot, token?: symbol);
+}
+type OpaqueExecutionContext = ExecutionContextHandle;
+interface ExecutionContextManagerOptions {
+  readonly now?: () => number;
+  readonly clockSkewMs?: number;
+}
+declare class ExecutionContextManager {
+  private readonly records;
+  private readonly recordsById;
+  private readonly disabledTenants;
+  private readonly now;
+  private readonly clockSkewMs;
+  private sequence;
+  private disposed;
+  constructor(options?: ExecutionContextManagerOptions);
+  issue(options: IssueExecutionContextOptions): OpaqueExecutionContext;
+  resolve(handle: OpaqueExecutionContext, requirements?: ResolveRequirements): ExecutionContextSnapshot;
+  isActive(handle: OpaqueExecutionContext): boolean;
+  revoke(handle: OpaqueExecutionContext, reason?: string): boolean;
+  revokeById(contextId: string, reason?: string): boolean;
+  revokeAll(reason?: string): number;
+  /** 禁用租户：既有上下文解析与新发票立即拒绝；重复禁用返回 false。 */
+  disableTenant(tenantId: string, reason?: string): boolean;
+  isTenantDisabled(tenantId: string): boolean;
+  dispose(): number;
+  deriveChild(parent: OpaqueExecutionContext, options?: DeriveExecutionContextOptions): OpaqueExecutionContext;
+  run<T>(handle: OpaqueExecutionContext, operation: () => T, requirements?: ResolveRequirements): T;
+  private lookup;
+  private assertActive;
+  private assertRequirements;
+  private assertNotDisposed;
+}
+//#endregion
+//#region src/runtime/audit-store.d.ts
+/**
+ * audit-store.ts — WP-01 最小持久审计 sink
+ *
+ * 约束：
+ * - 只接受白名单字段；原始参数、凭据、异常消息一律不得落盘。
+ * - append 为同步追加 + fsync；写失败抛出，由网关在产生效果前拒绝。
+ * - 审计不可用时拒绝新效果，而不是静默放行。
+ */
+declare const AUDIT_SCHEMA_VERSION = "wp01.audit.v1";
+type AuditPhase = 'intent' | 'outcome' | 'denial' | 'replay';
+type AuditOutcome = 'pending' | 'committed' | 'failed' | 'cancelled' | 'indeterminate' | 'denied' | 'replayed';
+interface AuditBudget {
+  readonly tokens: number;
+  readonly cost: number;
+  readonly wallClockMs: number;
+}
+interface RedactedAuditRecord {
+  readonly schemaVersion: typeof AUDIT_SCHEMA_VERSION;
+  readonly phase: AuditPhase;
+  readonly decisionId: string;
+  readonly recordedAt: number;
+  readonly traceId: string;
+  readonly contextId?: string;
+  readonly principalKind?: string;
+  readonly principalId?: string;
+  readonly tenantId?: string;
+  readonly tool: string;
+  readonly action: string;
+  readonly toolVersion: string;
+  readonly generation: number;
+  readonly requestHash: string;
+  readonly idempotencyKeyHash?: string;
+  readonly budget?: AuditBudget;
+  readonly outcome: AuditOutcome;
+  readonly denyCode?: string;
+  readonly errorName?: string;
+  readonly errorCode?: string;
+  readonly durationMs?: number;
+  readonly committed?: boolean;
+}
+interface RedactedAuditSink {
+  append(record: RedactedAuditRecord): void;
+}
+interface ReconciliationEntry {
+  readonly schemaVersion: 'wp01.reconciliation.v1';
+  readonly decisionId: string;
+  readonly recordedAt: number;
+  readonly tool: string;
+  readonly action: string;
+  readonly requestHash: string;
+  readonly effectStatus: 'committed' | 'failed' | 'unknown';
+  readonly reason: string;
+}
+interface ReconciliationJournal {
+  record(entry: ReconciliationEntry): void;
+}
+//#endregion
+//#region src/runtime/invocation-gateway.d.ts
+type GatewayDenyCode = 'UNAUTHENTICATED' | 'MISSING_CONTEXT' | 'CONTEXT_INVALID' | 'CONTEXT_EXPIRED' | 'CONTEXT_REVOKED' | 'SCOPE_MISMATCH' | 'TENANT_MISMATCH' | 'TENANT_DISABLED' | 'CAPABILITY_MISSING' | 'AUDIENCE_MISMATCH' | 'PURPOSE_MISMATCH' | 'ACTION_NOT_ALLOWED' | 'SCHEMA_INVALID' | 'BUDGET_EXCEEDED' | 'APPROVAL_REQUIRED' | 'POLICY_UNAVAILABLE' | 'TOOL_DISPOSED' | 'GENERATION_MISMATCH' | 'AUDIT_UNAVAILABLE' | 'IDEMPOTENCY_CONFLICT' | 'IDEMPOTENCY_UNAVAILABLE' | 'CANCELLED' | 'TIMEOUT';
+type EffectKind = 'read' | 'write' | 'external';
+type IdempotencyMode = 'none' | 'request-hash' | 'required';
+interface EffectManifest {
+  readonly tool: string;
+  readonly action: string;
+  readonly version: string;
+  readonly effect: EffectKind;
+  readonly scopes: readonly ExecutionScope[];
+  readonly capabilities: readonly string[];
+  readonly budget: ExecutionBudget;
+  readonly audience?: string;
+  readonly purpose?: string;
+  readonly tenantScoped?: boolean;
+  readonly idempotency?: IdempotencyMode;
+  readonly cancellable?: boolean;
+}
+interface PolicyRequest {
+  readonly tool: string;
+  readonly action: string;
+  readonly version: string;
+  readonly generation: number;
+  readonly requestHash: string;
+  readonly args: Readonly<Record<string, unknown>>;
+  readonly context: ExecutionContextSnapshot;
+  readonly manifest: EffectManifest;
+}
+type PolicyDecision = {
+  readonly effect: 'allow';
+  readonly budget?: Partial<ExecutionBudget>;
+  readonly idempotencyKey?: string;
+  readonly approvalRequired?: boolean;
+} | {
+  readonly effect: 'deny';
+  readonly code: GatewayDenyCode;
+  readonly reason: string;
+};
+interface PolicyEngine {
+  decide(request: PolicyRequest): PolicyDecision | Promise<PolicyDecision>;
+}
+interface ApprovalVerifier {
+  verify(token: string, requestHash: string, request: PolicyRequest): boolean | Promise<boolean>;
+}
+interface BudgetReservationRequest {
+  readonly decisionId: string;
+  readonly context: ExecutionContextSnapshot;
+  readonly tool: string;
+  readonly action: string;
+  readonly budget: ExecutionBudget;
+}
+interface BudgetReservation {
+  readonly id: string;
+  settle(outcome: 'committed' | 'failed' | 'aborted'): void;
+}
+interface BudgetReservationPort {
+  reserve(request: BudgetReservationRequest): BudgetReservation;
+}
+type IdempotencyBegin = {
+  readonly status: 'fresh';
+} | {
+  readonly status: 'replay';
+  readonly result: unknown;
+} | {
+  readonly status: 'pending';
+} | {
+  readonly status: 'conflict';
+};
+interface IdempotencyReservationPort {
+  begin(key: string, requestHash: string): IdempotencyBegin;
+  complete(key: string, requestHash: string, result: unknown): void;
+  abort(key: string, requestHash: string): void;
+}
+type GenerationStatus = 'current' | 'stale' | 'disposed';
+type GenerationGuard = (tool: string, generation: number) => GenerationStatus;
+interface ExecutionControl {
+  readonly decisionId: string;
+  readonly attemptId: string;
+  readonly context: ExecutionContextSnapshot;
+  readonly signal?: AbortSignal;
+  readonly deadlineAt?: number;
+}
+type ToolExecutor<T = unknown> = (args: Readonly<Record<string, unknown>>, control: ExecutionControl) => T | Promise<T>;
+interface InvocationRequest {
+  readonly tool: string;
+  readonly args: Record<string, unknown>;
+  readonly manifest: EffectManifest;
+  readonly generation: number;
+  readonly context?: OpaqueExecutionContext;
+  readonly validate?: (args: Readonly<Record<string, unknown>>) => string | undefined;
+  readonly approvalToken?: string;
+  readonly idempotencyKey?: string;
+  readonly signal?: AbortSignal;
+  readonly deadlineMs?: number;
+}
+interface InvocationGatewayOptions {
+  readonly contexts: ExecutionContextManager;
+  readonly policy?: PolicyEngine;
+  readonly budget?: BudgetReservationPort;
+  readonly idempotency?: IdempotencyReservationPort;
+  readonly audit?: RedactedAuditSink;
+  readonly approval?: ApprovalVerifier;
+  readonly reconciliation?: ReconciliationJournal;
+  readonly generationGuard?: GenerationGuard;
+  readonly now?: () => number;
+  readonly policyTimeoutMs?: number;
+}
+declare class InvocationGateway {
+  private readonly contexts;
+  private readonly policy;
+  private readonly budgetPort;
+  private readonly idempotencyPort;
+  private readonly audit;
+  private readonly approval?;
+  private readonly reconciliation;
+  private readonly generationGuard?;
+  private readonly now;
+  private readonly policyTimeoutMs;
+  private sequence;
+  private closed;
+  constructor(options: InvocationGatewayOptions);
+  invoke<T = unknown>(request: InvocationRequest, execute: ToolExecutor<T>): Promise<T>;
+  invokeSync<T = unknown>(request: InvocationRequest, execute: ToolExecutor<T>): T;
+  dispose(): void;
+  requireContext(requirements?: {
+    readonly scope?: ExecutionScope;
+    readonly tenantId?: string;
+    readonly capabilities?: readonly string[];
+    readonly audience?: string;
+    readonly purpose?: string;
+    readonly maxBudget?: Partial<ExecutionBudget>;
+  }): ExecutionContextSnapshot;
+  private prepare;
+  private runAsync;
+  private runSync;
+  private policyRequest;
+  private decideAsync;
+  private assertDecision;
+  private authorizeAsync;
+  private authorizeSync;
+  private revalidate;
+  private assertApprovalSync;
+  private assertApprovalAsync;
+  private reserve;
+  private appendIntent;
+  private executeAsync;
+  private executeSync;
+  private finishSuccess;
+  private finishFailure;
+  private settleBudget;
+  private abortAllowed;
+  private safeAbortIdempotency;
+  private reconcile;
+  private appendReplay;
+  private denyWithAudit;
+  private buildRecord;
+  private assertGeneration;
+}
+interface ManifestPolicyRule {
+  readonly approvalRequired?: boolean;
+  readonly maxBudget?: Partial<ExecutionBudget>;
+  readonly idempotencyKey?: string;
+}
+//#endregion
 //#region src/contracts.d.ts
 /** 记忆支柱契约：三类数据的读写与生命周期 */
 interface IMemoryStore {
@@ -24827,6 +25350,27 @@ interface IMemoryStore {
   rawQuery(sql: string, params?: Array<string | number | null>): Array<Record<string, unknown>>;
   flushSync(): void;
   dispose(): void;
+}
+/**
+ * query_memory 租户读取端口：五种基线记忆读取的精确形状。
+ * 系统作用域绑定全局记忆，租户作用域绑定对应 TenantRuntime.memory；
+ * 身份只来自已授权执行上下文，绝不来自 args。
+ */
+interface QueryMemoryReader {
+  readOverview(): {
+    globalStats: ReturnType<IMemoryStore['getGlobalStats']>;
+    summary: string;
+  };
+  readPatterns(limit: number): TaskPatternMemory[];
+  readModelProfiles(): ModelLongTermProfile[];
+  readFeedback(limit: number): DecisionFeedback[];
+  readStrategies(taskType: string | undefined, limit: number): DistilledStrategy[];
+}
+/** keys 查询的精确元数据视图：健康与来源标签，绝不含密钥值或授权头。 */
+interface QueryMemoryKeyMetadataView {
+  health: unknown;
+  userOrder: string[];
+  sources: Record<string, unknown>;
 }
 /** 反思支柱契约：任务完成后复盘并更新记忆 */
 interface IReflector {
@@ -25302,7 +25846,7 @@ interface PolicyEvolverConfig {
   onDeploy?: (policy: Policy) => void;
   /** 金丝雀决策回调（自动回滚 / 晋升时通知操作环） */
   onCanaryDecision?: (decision: {
-    action: 'rolled-back' | 'promoted';
+    action: 'rolled-back' | 'rollback-failed' | 'promoted';
     policyId: string;
     reason: string;
   }) => void;
@@ -25337,7 +25881,7 @@ interface EvolutionCycleReport {
 interface CanaryState {
   policyId: string;
   deployedAt: number;
-  status: 'active' | 'promoted' | 'rolled-back';
+  status: 'active' | 'promoted' | 'rolled-back' | 'rollback-failed';
   /** 沙盒期望基线（部署时快照） */
   expectedSuccessRate: number;
   expectedAvgQuality: number;
@@ -25347,6 +25891,10 @@ interface CanaryState {
   qualitySum: number;
   /** 状态变更原因（回滚/晋升时填写） */
   reason?: string;
+  /** 回滚失败时保留的已验证稳定策略 id */
+  rollbackTargetId?: string;
+  /** 回滚失败时保留的原始触发原因，供重试复用 */
+  rollbackBaseReason?: string;
 }
 /**
  * 默认可迁移的结构性基因：全部标量基因（评分权重 + 分解阈值 + 组合逻辑）
@@ -25514,6 +26062,8 @@ interface CertificateCycleReport extends EvolutionCycleReport {
 /** 进化器状态报告（运维可观测） */
 interface PolicyEvolverStatus {
   currentPolicy: Policy;
+  /** 最近一次通过金丝雀验证的稳定策略 */
+  stablePolicy: Policy;
   /** 已部署策略链（按部署时间升序；含回滚标记） */
   deployedHistory: Array<{
     id: string;
@@ -25565,8 +26115,10 @@ interface PolicyEvolverStatus {
 declare class PolicyEvolver implements IPolicyEvolver {
   private config;
   private current;
-  /** 部署回滚栈：金丝雀失败时恢复 */
+  /** 最近一次部署前的策略（人工回滚用） */
   private previousPolicy?;
+  /** 已通过部署回调与金丝雀验证的稳定策略（自动回滚唯一权威） */
+  private stablePolicy?;
   private deployedHistory;
   /** 种群精英存档（Hall of Fame，按 fitness.score 降序） */
   private population;
@@ -25702,8 +26254,10 @@ declare class PolicyEvolver implements IPolicyEvolver {
     success: boolean;
     quality?: number;
   }): CanaryState | undefined;
-  /** 金丝雀自动回滚：恢复前一策略并热切换（操作环安全兜底） */
+  /** 金丝雀自动回滚：仅在操作环确认稳定策略已生效后终结回滚 */
   private rollbackCanary;
+  /** 重试上一轮失败的回滚；成功前不接受新策略部署 */
+  retryFailedRollback(): CanaryState | undefined;
   /** 运维手动回滚（金丝雀外强制恢复前一策略） */
   rollbackLastDeployment(): boolean;
   /**
@@ -29440,6 +29994,7 @@ declare class SafetyGovernor {
   private halfOpenProbeInFlight;
   /** Kill Switch */
   private killSwitchEngaged;
+  private readonly killSwitchListeners;
   /** 审计日志 */
   private audit;
   /** 4.0：持久化防抖定时器 */
@@ -29650,6 +30205,8 @@ declare class SafetyGovernor {
   } | undefined;
   /** 启用 Kill Switch */
   engageKillSwitch(): void;
+  /** 注册 Kill Switch 撤销钩子；返回注销函数。 */
+  onKillSwitch(listener: () => void): () => void;
   /** 解除 Kill Switch */
   disengageKillSwitch(): void;
   /** Kill Switch 状态 */
@@ -29668,6 +30225,7 @@ declare class SafetyGovernor {
   importState(state: Partial<GovernorPersistState>): void;
   /** 立即落盘（dispose 时调用） */
   flushPersist(): void;
+  private engageKillSwitchState;
   /**
    * 15.0：治理事件流出口（挂载验证器时生效）。
    *
@@ -30435,6 +30993,26 @@ declare class HostFusionLayer {
 }
 //#endregion
 //#region src/tenant/tenant-manager.d.ts
+/** 租户治理审计条目（删除/拒绝/失败均入账；不记录绝对路径，只留指纹） */
+interface TenantAuditEntry {
+  at: number;
+  action: 'register' | 'remove' | 'delete-data';
+  tenantId: string;
+  outcome: 'ok' | 'failed' | 'denied';
+  code?: string;
+  /** 目标路径的 SHA-256 短指纹（可对账不可反推路径） */
+  pathFingerprint?: string;
+  detail?: string;
+}
+/** 租户移除回执（删除数据失败会抛错并回滚，因此成功回执只表示完整成功） */
+interface TenantRemovalReceipt {
+  tenantId: string;
+  removed: true;
+  dataDeleted: boolean;
+  /** 删除涉及的文件数（含 SQLite 主文件与 WAL/SHM 旁路） */
+  deletedArtifacts: number;
+  audit: TenantAuditEntry;
+}
 /** 租户静态配置 */
 interface TenantConfig {
   id: string;
@@ -30740,9 +31318,12 @@ interface ComplianceReport {
 declare class TenantManager {
   private dataDir;
   private registryPath;
+  private auditPath;
   private registry;
   private runtimes;
   private cryptoEngine?;
+  /** WP-03：租户删除/拒绝审计（内存滚动 + JSONL 追加持久化） */
+  private auditLog;
   /** 第三轮：各资源的公平配额状态（opt-in，未登记即无配额语义） */
   private quotas;
   /** 第三轮：吵闹邻居抑制（未配置 = 零介入） */
@@ -30757,15 +31338,25 @@ declare class TenantManager {
   /**
    * 注册新租户并创建运行时
    * @param config 租户配置（createdAt / lastActiveAt 自动填充）
-   * @throws ConfigError id 重复或必填字段缺失
+   * @throws ConfigError id 重复 / 必填字段缺失 / 路径围栏拒绝
    */
   registerTenant(config: Omit<TenantConfig, 'createdAt' | 'lastActiveAt'>): TenantRuntime;
   /**
-   * 移除租户
+   * 移除租户（WP-03：原子化 + 数据删除可验证）
+   *
+   * 顺序保证「不报告部分成功」：
+   * 1. 路径围栏校验（越界/符号链接/UNC/ADS → 拒绝且零改动）
+   * 2. 记忆工件（JSON / SQLite / WAL / SHM）移入隔离区（可回滚）
+   * 3. 注册表写入 + 运行时释放；任一步失败 → 数据移回、注册表回滚
+   * 4. 永久删除隔离文件；删除失败 → 同样完整回滚并抛出显式错误
+   *
    * @param tenantId 租户 id
    * @param deleteData 是否级联删除租户记忆数据，默认 false
+   * @throws ConfigError 租户不存在 / 路径越界 / 任一步删除失败（均已回滚）
    */
-  removeTenant(tenantId: string, deleteData?: boolean): void;
+  removeTenant(tenantId: string, deleteData?: boolean): TenantRemovalReceipt;
+  /** 租户治理审计（删除/拒绝/失败；只读副本） */
+  getTenantAuditLog(): TenantAuditEntry[];
   /**
    * 更新租户配置（增量合并）
    * @param tenantId 租户 id
@@ -30774,6 +31365,11 @@ declare class TenantManager {
   updateTenant(tenantId: string, updates: Partial<TenantConfig>): void;
   /** 获取单个租户运行时 */
   getTenant(tenantId: string): TenantRuntime | undefined;
+  /**
+   * 窄读取端口（WP-02）：仅当租户已登记且启用、且运行时存在时返回运行时。
+   * 未知、禁用与已移除一律返回 undefined，调用方不得回退到全局数据。
+   */
+  resolveEnabledTenant(tenantId: string): TenantRuntime | undefined;
   /** 获取全部租户运行时 */
   getAllTenants(): TenantRuntime[];
   /** 按标签检索租户 */
@@ -30923,8 +31519,32 @@ declare class TenantManager {
    * 读回路径 decryptSensitiveFields 可统一解密。不修改原对象。
    */
   private sealRemainingApiKeys;
-  /** 解析租户记忆库路径 */
+  /** 租户 id 必须是单一路径段（禁止分隔符/盘符/ADS/保留名），否则可穿越数据根 */
+  private assertTenantId;
+  /** workDir 规范化并拒绝 UNC/设备/ADS/保留名/遍历段（路径可暂不存在） */
+  private normalizeWorkDir;
+  /** 记忆库全部物理工件（JSON / SQLite / WAL / SHM；均从受围栏基准路径派生） */
+  private memoryArtifacts;
+  /** 将存在的记忆工件移入 dataDir/.quarantine（同卷 rename；失败先恢复已移动项） */
+  private quarantineArtifacts;
+  /** 永久删除隔离文件；返回逐项失败明细（空数组 = 全部确认不存在） */
+  private deleteQuarantined;
+  /** 把隔离文件移回原位；返回失败明细（失败的仍留在隔离区，可人工恢复） */
+  private restoreQuarantined;
+  /** 删除失败后的完整回滚：注册表 + 数据文件 + 运行时 */
+  private rollbackRemoval;
+  /** 重建运行时（用于失败回滚；失败不掩盖主错误） */
+  private rebuildRuntimeQuietly;
+  /** 审计条目入账（内存滚动 + JSONL 追加；审计写失败不影响主流程） */
+  private appendAudit;
+  /** 载入历史审计（仅最近 2000 条；损坏行跳过，不阻塞管理器构造） */
+  private loadAuditLog;
+  /** 路径指纹（删除审计可对账但不泄露绝对路径） */
+  private fingerprintPath;
+  /** 解析租户记忆库路径（真实路径围栏：禁止穿越/越根/符号链接逃逸） */
   private resolveMemoryPath;
+  /** 绝对路径 → 数据根内相对路径（越根拒绝；用于绝对 memoryPath 的围栏入口） */
+  private relativeInsideDataDir;
   /** 构建租户运行时 */
   private buildRuntime;
   /** 注水容差（浮点累积误差吸收） */
@@ -30946,2352 +31566,6 @@ declare class TenantManager {
   private noisyState;
   /** 滚动窗口裁剪（保留 (now - windowMs, now]） */
   private pruneEvents;
-}
-//#endregion
-//#region src/benchmark/benchmark-engine.d.ts
-/** 单次迭代结果 */
-interface BenchmarkResult {
-  success: boolean;
-  latency: number;
-  error?: string;
-  memoryUsed?: number;
-  tokensUsed?: number;
-}
-/** 基准场景定义 */
-interface BenchmarkScenario {
-  name: string;
-  description: string;
-  target: 'sentinel' | 'strategist' | 'executor' | 'memory' | 'sync' | 'consensus' | 'encryption' | 'full-pipeline';
-  concurrency: number;
-  totalRequests: number;
-  warmupRequests: number;
-  timeout: number;
-  execute: (iteration: number) => Promise<BenchmarkResult>;
-  /** 场景资源回收钩子（全部迭代结束后调用一次；如关闭哨兵/Raft 服务） */
-  teardown?: () => void | Promise<void>;
-}
-/** 聚合统计 */
-interface BenchmarkStats {
-  totalRequests: number;
-  successCount: number;
-  failCount: number;
-  successRate: number;
-  minLatency: number;
-  maxLatency: number;
-  avgLatency: number;
-  p50Latency: number;
-  p90Latency: number;
-  p95Latency: number;
-  p99Latency: number;
-  stdDev: number;
-  /** 每秒完成请求数 */
-  throughput: number;
-  totalDuration: number;
-  peakMemoryMB: number;
-  errorDistribution: Record<string, number>;
-}
-/** 性能阈值 */
-interface PerformanceThreshold {
-  maxP95Latency: number;
-  minThroughput: number;
-  minSuccessRate: number;
-  maxP99Latency: number;
-}
-/** 基准报告 */
-interface BenchmarkReport {
-  id: string;
-  timestamp: number;
-  environment: {
-    nodeVersion: string;
-    platform: string;
-    arch: string;
-    cpuCount: number;
-    totalMemoryMB: number;
-    pluginVersion: string;
-  };
-  scenarios: Array<{
-    name: string;
-    description: string;
-    target: string;
-    concurrency: number;
-    stats: BenchmarkStats;
-    passed: boolean;
-    thresholdViolations: string[];
-    latencyDistribution: Array<{
-      bucket: string;
-      count: number;
-    }>;
-  }>;
-  overallPassed: boolean;
-  totalDuration: number;
-  /** 45.0：OCBA 瓶颈聚焦（attachOcbaAllocator 后附加——下一轮确认预算的最优分配） */
-  bottleneckFocus?: {
-    candidate: string | undefined;
-    rationale: string | undefined;
-    allocation: Array<{
-      name: string;
-      count: number;
-    }>;
-  };
-  /**
-   * 73.0：最佳臂识别聚焦（attachBaiSelector 后附加——引擎锦标赛冠军）。
-   * 与 45.0 OCBA 的分工：OCBA 答「确认预算怎么分」，BAI 答「选型阶段
-   * 谁是冠军」（一次性结论最优 vs 持续运行最优——21.0 Gittins 管运行）。
-   */
-  baiFocus?: {
-    recommended: string | undefined;
-    rationale: string | undefined;
-    samplesPerArm: number[];
-    rounds: number;
-    hComplexity: number;
-  };
-  /**
-   * 第三轮 A15：e-过程回归告警（attachRegressionDetector 后附加——
-   * 逐场景成功率进资本过程，累积证据 e ≥ 1/α 报警，偷看免疫）。
-   */
-  regressionAlarm?: RegressionAlarmView;
-  /**
-   * 第三轮 A15：下一轮跑分预算计划（对接 73.0 BAI 挂载视图——
-   * attachBaiSelector 则 SH 锦标赛聚焦，否则均匀；纯计划口径零漂移）。
-   */
-  budgetPlan?: BenchmarkBudgetPlan;
-  /**
-   * 第四轮 R4-A15：长期基准追踪（attachTrendTracker 后附加——逐场景
-   * 成功率滚动存档的趋势视图：斜率 + 显著性 + 近窗 vs 历史基线）。
-   */
-  trendTracking?: BenchmarkTrendSnapshot;
-}
-/** 内置场景上下文 */
-interface BuiltinScenarioContext {
-  memory: LongTermMemory;
-  cryptoEngine: CryptoEngine;
-  callLLM: Function;
-  models: Array<{
-    id: string;
-    endpoint: string;
-    apiKey: string;
-  }>;
-}
-/**
- * 性能基准测试引擎
- *
- * 被 index.ts 的 run_benchmark Tool 调用
- * （run-all / list-scenarios / list-reports / compare / generate-report）。
- */
-declare class BenchmarkEngine {
-  private reportDir;
-  private scenarios;
-  private thresholds;
-  /**
-   * @param reportDir 报告持久化目录（如 .scheduler/benchmarks）
-   */
-  constructor(reportDir: string);
-  /**
-   * 注册自定义场景（同名覆盖）
-   */
-  registerScenario(scenario: BenchmarkScenario): void;
-  /**
-   * 覆盖指定 target 的性能阈值
-   */
-  setThreshold(target: BenchmarkScenario['target'], threshold: Partial<PerformanceThreshold>): void;
-  /** 获取已注册场景名列表 */
-  listScenarios(): Array<{
-    name: string;
-    target: string;
-    concurrency: number;
-    totalRequests: number;
-  }>;
-  /**
-   * 注册内置场景
-   *
-   * - memory / encryption / sentinel / executor / sync / consensus 场景直接压测
-   *   真实模块（离线可运行；executor 压测其弹性内核：熔断/退避/错误分型）
-   * - strategist / full-pipeline 场景依赖 context.callLLM，
-   *   缺省时注册为"跳过型"场景（执行时立即标注 skipped 原因）
-   */
-  registerBuiltinScenarios(context: BuiltinScenarioContext): void;
-  /**
-   * 执行单个场景
-   * @param scenario 场景定义
-   * @param onProgress 进度回调 (done, total)
-   */
-  runScenario(scenario: BenchmarkScenario, onProgress?: (done: number, total: number) => void): Promise<{
-    stats: BenchmarkStats;
-    latencyDistribution: Array<{
-      bucket: string;
-      count: number;
-    }>;
-    passed: boolean;
-    thresholdViolations: string[];
-  }>;
-  /**
-   * 执行全部已注册场景并生成报告（自动持久化）
-   * @param onProgress 进度回调 (scenarioName, done, total)
-   */
-  runAll(onProgress?: (scenarioName: string, done: number, total: number) => void): Promise<BenchmarkReport>;
-  /**
-   * 73.0：挂载最佳臂识别选择器（幂等覆盖，挂载即生效——纯报告附加）。
-   *
-   * runAll 结束时以各场景成功率为臂均值跑 successiveHalving 锦标赛，
-   * 冠军与样本分配附在报告 baiFocus；不改变场景执行本身（零漂移）。
-   */
-  attachBaiSelector(options?: {
-    budget?: number;
-  }): void;
-  private baiSelector?;
-  /**
-   * 93.0：挂载 Hyperband 配置寻优器（幂等覆盖，挂载即生效——咨询口径）。
-   *
-   * 与 73.0 BAI 的分工：BAI 选离散臂（「哪个引擎是冠军」）、每臂一次性
-   * 全量评估；本内核管连续配置空间 × 可提前终止的全预算曲线（「哪组
-   * 超参最强」）。evaluate(config, budget) 须确定性且分数随 budget 单调
-   * 不减（学习曲线族天然满足）——预算审计 totalBudgetSpent ===
-   * schedule.totalBudget 可对账沙盒成本。不改变场景执行本身（零漂移）。
-   */
-  attachHyperbandTuner(options?: {
-    eta?: number;
-    seed?: number;
-  }): void;
-  /** 93.0：Hyperband 寻优配置（未挂载 undefined） */
-  private hyperbandTuner?;
-  /**
-   * 93.0：Hyperband 配置寻优（未挂载 / 配置非法时 undefined）。
-   * @param configs 配置源（列表或 (rng) => config 工厂）
-   * @param evaluate 同一 (config, budget) 确定性、分数随 budget 单调不减
-   * @param maxBudget 单配置最大预算 R ≥ 1（1 单位 = 1 条评测 prompt / epoch）
-   */
-  hyperbandTune<T>(configs: ConfigSource<T>, evaluate: (config: T, budget: number) => number, maxBudget: number): HyperbandResult<T> | undefined;
-  /**
-   * 第三轮 A15：挂载 e-过程回归检测器（幂等覆盖，挂载即生效——纯观测口径）。
-   *
-   * runAll 结束时逐场景成功率作为质量分进资本过程；也可由宿主经
-   * observeBenchmarkScore 手动喂任意分数流（如逐窗口成功率）。累积证据
-   * e ≥ 1/α 报警（Ville 不等式：任意时刻、含持续偷看下误报率 ≤ α——
-   * 对齐 12.0 任意时刻证据思想自实现）。不改变场景执行本身（零漂移）。
-   */
-  attachRegressionDetector(options: {
-    baseline: number;
-    alpha?: number;
-  }): void;
-  /** 第三轮 A15：回归检测器（未挂载 undefined） */
-  private regressionDetector?;
-  /**
-   * 第四轮 R4-A15：挂载长期基准追踪器（幂等覆盖，挂载即生效——纯报告附加）。
-   *
-   * runAll 结束时逐场景成功率滚动存档（每场景一条分数历史序列，
-   * maxHistory 截断），报告附 trendTracking：Theil–Sen 稳健斜率 +
-   * Mann–Kendall 趋势显著性 + 最近 windowSize 次均值 vs 历史基线的
-   * Mann–Whitney 对照。也可经 recordTrendPoint 手动喂任意「模型→分数」
-   * 流。不改变场景执行本身（缺省零漂移）。
-   */
-  attachTrendTracker(options?: {
-    windowSize?: number;
-    maxHistory?: number;
-    alpha?: number;
-    now?: () => number;
-  }): void;
-  /** 第四轮 R4-A15：长期追踪器（未挂载 undefined） */
-  private trendTracker?;
-  /**
-   * 手动喂一条长期追踪分数（挂载时记录并返回该序列趋势视图）。
-   * @param name 序列名（模型 id / 场景名）
-   * @param score 分数（任意实数——成功率 / 质量分 / 延迟均可，斜率与检验非参）
-   * @param timestamp 可选时间戳（缺省用注入时钟——确定性口径）
-   */
-  recordTrendPoint(name: string, score: number, timestamp?: number): TrendSeriesView | undefined;
-  /** 全部序列趋势视图（未挂载 / 无记录 → 空数组；按序列名升序） */
-  trendSeriesViews(): TrendSeriesView[];
-  /**
-   * 第四轮 R4-A15：挂载模型推荐引擎（幂等覆盖，挂载即生效——纯咨询口径）。
-   *
-   * 历史表由 recordModelOutcome / ingestModelOutcomes 累积（任务特征 ×
-   * 模型 → 分数），recommendModel 按特征查表 + 反距离加权插值；未知特征
-   * 诚实回退全局最优。纯咨询：不影响场景执行与报告判定（零漂移）。
-   */
-  attachRecommender(options?: {
-    radius?: number;
-    rollingWindow?: number;
-  }): void;
-  /** 第四轮 R4-A15：模型推荐引擎（未挂载 undefined） */
-  private recommender?;
-  /**
-   * 按任务特征推荐模型（未挂载 / 无历史 → undefined——诚实缺席）。
-   * @param features 任务特征（类型 / 复杂度 ∈ [0,1] / 预算）
-   */
-  recommendModel(features: TaskFeatureProfile): RecommendationView | undefined;
-  /**
-   * 登记一条推荐结果对照（推荐命中与否滚动统计的喂入口）。
-   * @param actualBest 该任务事后实测最优模型（held-out 真值）
-   */
-  recordRecommendationOutcome(features: TaskFeatureProfile, recommendedModelId: string, actualBestModelId: string): ({
-    hit: boolean;
-  } & RecommendationHitStats) | undefined;
-  /** 推荐命中率读数（未挂载 → undefined；纯读取） */
-  recommendationHitStats(): RecommendationHitStats | undefined;
-  /** 登记一条「任务特征 × 模型 → 分数」历史（挂载推荐引擎时生效） */
-  recordModelOutcome(record: ModelOutcomeRecord): void;
-  /**
-   * 第三轮 A15：喂一条基准质量分（挂载时累积证据并返回当前告警视图）。
-   * @param score 质量分 ∈ [0,1]（如窗口成功率 / 归一化质量分；越界截断）
-   */
-  observeBenchmarkScore(score: number): RegressionAlarmView | undefined;
-  /** 第三轮 A15：回归告警读数（纯读取，不改变状态；未挂载 undefined） */
-  regressionAlarmView(): RegressionAlarmView | undefined;
-  /**
-   * 第三轮 A15：下一轮跑分预算计划（对接已挂载的 73.0 BAI 视图）。
-   *
-   * - attachBaiSelector 已挂载 → bai-focus：以基线分数为臂均值的逐次减半
-   *   锦标赛（自实现对齐 73.0 SH 口径：每轮存活臂均分 budget/(R·|A_r|)，
-   *   只留累计经验均值前半，平手小下标优先）——同预算下识别率 ≥ 均匀
-   *   （见 scripts/verify-mod-bench-dash.mjs 锚点）；
-   * - 未挂载 → uniform：每臂 ⌊budget/K⌋ 均摊（诚实基线，不假装聚焦）。
-   *
-   * 纯计划口径：只产出分配建议，不改变本轮任何执行（零漂移）。
-   */
-  planBenchmarkBudget(options?: {
-    scores?: ReadonlyArray<{
-      name: string;
-      score: number;
-    }>;
-    budget?: number;
-    seed?: number;
-  }): BenchmarkBudgetPlan;
-  /**
-   * 第三轮 A15：结构化报告导出（JSON 就绪：分数 + CI + 检验结论 + 建议）。
-   *
-   * @param report 待导出的基准报告（通常为 runAll 返回值）
-   * @param extras 可选成对检验输入——对同一任务流的两组分数流跑
-   *   符号检验 + 自助 CI，结论附在 pairwise 字段（机器可读的显著性口径）
-   */
-  exportStructuredReport(report: BenchmarkReport, extras?: {
-    pairwise?: ReadonlyArray<{
-      aName: string;
-      aScores: ReadonlyArray<number>;
-      bName: string;
-      bScores: ReadonlyArray<number>;
-      alpha?: number;
-      iterations?: number;
-      seed?: number;
-    }>;
-  }): StructuredBenchmarkReport;
-  /**
-   * 45.0：挂载 OCBA 预算分配器（幂等覆盖，挂载即生效——纯报告附加）。
-   *
-   * runAll 结束时以各场景延迟统计为试点，给出「确认瓶颈子系统」的
-   * OCBA 最优重跑预算分配（P(CS) 渐近最优）附在报告 bottleneckFocus；
-   * 不改变场景执行本身（零漂移）。
-   */
-  attachOcbaAllocator(options?: {
-    confirmationBudget?: number;
-  }): void;
-  private ocbaAllocator?;
-  /** 加载全部历史报告（按时间倒序） */
-  loadReports(): BenchmarkReport[];
-  /**
-   * 对比两份报告，输出逐场景变化（用于性能回归检测）
-   * @param beforeId 基线报告 id
-   * @param afterId 新报告 id
-   */
-  compareReports(beforeId: string, afterId: string): string;
-  /**
-   * 生成 Markdown 格式报告
-   */
-  generateMarkdownReport(report: BenchmarkReport): string;
-  /** 计算聚合统计 */
-  private computeStats;
-  /** 构建延迟分布直方图 */
-  private buildDistribution;
-  /** 阈值门禁检查 */
-  private checkThresholds;
-  /** 持久化报告 */
-  private saveReport;
-}
-/** 符号检验结果（配对分数流 A vs B——并列剔除口径） */
-interface PairedSignTestResult {
-  /** 有效配对数（剔除并列后） */
-  n: number;
-  /** A > B 次数 */
-  wins: number;
-  /** A < B 次数 */
-  losses: number;
-  /** 并列（A = B）次数（剔除，不计入检验） */
-  ties: number;
-  /** 双侧精确二项 p-值 */
-  pValue: number;
-  /** p < alpha */
-  significant: boolean;
-  /** 显著时的方向（不显著时 'tie'） */
-  direction: 'A-better' | 'B-better' | 'tie';
-  alpha: number;
-}
-/**
- * 配对符号检验：同一任务流上两组分数的逐对比较——A 赢次数 vs B 赢次数。
- *
- * 零假设 H0: P(A > B) = 1/2（无差异）；并列剔除（零假设下并列概率与
- * 方向无关，剔除保持精确性）。小样本走精确二项（不做正态近似——
- * 基准对比常常只有十几对）。
- */
-declare function pairedSignTest(scoresA: ReadonlyArray<number>, scoresB: ReadonlyArray<number>, options?: {
-  alpha?: number;
-}): PairedSignTestResult;
-/** 种子化自助（bootstrap）差值置信区间 */
-interface PairedBootstrapCi {
-  /** 观测差 mean(A) − mean(B) */
-  observedDifference: number;
-  /** 百分位置信下界（alpha/2 分位） */
-  lower: number;
-  /** 百分位置信上界（1 − alpha/2 分位） */
-  upper: number;
-  alpha: number;
-  iterations: number;
-  seed: number;
-  /** CI 不含 0 → 差异非零（与符号检验互证） */
-  excludesZero: boolean;
-}
-/**
- * 配对自助差值置信区间（种子化——同种子同区间，可复现审计）。
- *
- * 配对重采样：每次迭代抽 n 个下标（有放回），差值 = mean(A*) − mean(B*)
- * ——保持配对结构（同任务下的 A/B 相关性不被破坏）；percentile 法
- * 取双侧分位。回答「差异有多大概率不为零、量级落在哪」——点分之外
- * 的区间证据。
- */
-declare function bootstrapDifferenceCi(scoresA: ReadonlyArray<number>, scoresB: ReadonlyArray<number>, options?: {
-  iterations?: number;
-  alpha?: number;
-  seed?: number;
-}): PairedBootstrapCi;
-/** 成对模型对比完整裁决（符号检验 + 自助 CI + 中文结论） */
-interface PairedComparisonVerdict {
-  a: string;
-  b: string;
-  n: number;
-  observedDifference: number;
-  signTest: PairedSignTestResult;
-  bootstrap: PairedBootstrapCi;
-  /** 机器可读 + 人可读的结论句 */
-  conclusion: string;
-}
-/**
- * 成对模型对比（第三轮 A15 主口径）：同一任务流两组分数 →
- * 符号检验（方向 + 显著性）× 自助 CI（量级区间）。
- *
- * 「A 均值高 3 分」不再直接是结论——结论是「A 显著更优（p = 0.002，
- * 95% CI [0.8, 2.1]）」或「差异不显著（p = 0.32，CI [−1.2, 1.5] 含 0）」。
- */
-declare function pairedModelComparison(aName: string, aScores: ReadonlyArray<number>, bName: string, bScores: ReadonlyArray<number>, options?: {
-  alpha?: number;
-  iterations?: number;
-  seed?: number;
-}): PairedComparisonVerdict;
-/** 回归告警读数（任意时刻读取合法——Ville 上界保证误报 ≤ α） */
-interface RegressionAlarmView {
-  /** 基线均值 μ0（回归判定基准：质量分应 ≥ baseline） */
-  baseline: number;
-  /** 水平 α（e ≥ 1/α 报警） */
-  alpha: number;
-  /** 已观测样本数 */
-  n: number;
-  /** 当前 e-值（资本过程） */
-  capital: number;
-  /** 报警阈值 1/α */
-  threshold: number;
-  /** 累积证据超阈 → 回归确证 */
-  alarm: boolean;
-  /** 任意时刻有效 p-值 min(1, 1/e)（超均匀） */
-  anytimeP: number;
-  /** 样本均值（观测口径） */
-  sampleMean: number;
-  /** 历史峰值资本（证据曾到达多强） */
-  peakCapital: number;
-  /** 中文读数（告警 / 待观测） */
-  insight: string;
-}
-/**
- * e-过程回归检测器（对齐 12.0 任意时刻证据思想自实现——不 import）。
- *
- * 检验 H0: μ ≥ μ0（质量不劣于基线）——回归 = 累积证据拒绝 H0：
- *   e_t = Π_{i≤t} (1 + λ_i (x_i − μ0))，λ_i 可预测（仅依赖 i−1 前
- *   的 EWMA 均值与基线的背离）、λ_i ∈ [−1/2, 0]、x ∈ [0,1] → 因子
- *   恒 ≥ 1/2 > 0。H0 下 E[1+λ(X−μ0) | 过去] = 1 + λ(μ−μ0) ≤ 1 →
- *   非负上鞅 → Ville 不等式：P(∃t: e_t ≥ 1/α) ≤ α——**任意时刻**
- *   （含每步都查、随时停）误报率 ≤ α，这就是「偷看免疫」：不需要预先
- *   定死样本量，边跑边看不膨胀假阳性（固定样本量检验反复查看会失去
- *   口径，e-过程不会）。真回归（μ < μ0）时 EWMA 均值快速跌落基线下
- *   （衰减 0.1——约 10 步跟上新状态，比累积均值快一个量级）→ λ < 0
- *   且 E[x−μ0] < 0 → 因子期望 > 1 → 资本指数累积 → 越阈报警。
- *   （λ 可为过去的任意有界函数——Ville 上界不依赖 λ 的具体形状；
- *   EWMA 只是让「下注」在变点后尽快到位。）
- */
-declare class BenchmarkRegressionDetector {
-  /** EWMA 衰减（0.1 → ~10 步跟上状态迁移） */
-  private static readonly EwmaDecay;
-  private capital;
-  private peak;
-  private n;
-  private mean;
-  private ewma;
-  private readonly baselineValue;
-  private readonly alphaValue;
-  constructor(options: {
-    baseline: number;
-    alpha?: number;
-  });
-  /** 喂一条质量分 x ∈ [0,1]（越界截断）；返回更新后的告警视图 */
-  observe(score: number): RegressionAlarmView;
-  /** 当前读数（纯读取，不改变状态） */
-  view(): RegressionAlarmView;
-  /** 已观测样本数 */
-  get count(): number;
-  /** 重置（新基线 / 新监测期） */
-  reset(): void;
-}
-/** 预算分配锦标赛结果（SH / 均匀共形——识别率对照的公平口径） */
-interface BenchmarkAllocationPlan {
-  /** 推荐臂下标（argmax 口径：并列取小下标） */
-  best: number;
-  /** 各臂样本数（Σ ≤ budget——预算纪律） */
-  samplesPerArm: number[];
-  /** 各臂经验均值（0 样本记 0） */
-  empiricalMeans: number[];
-  /** SH 减半轮数（均匀分配恒 0） */
-  rounds: number;
-}
-/**
- * 逐次减半锦标赛分配（对齐 73.0 最佳臂识别口径自实现——不 import）。
- *
- * 臂均值 μ 已知口径下的预算分配模拟：R = ⌈log₂K⌉ 轮，每轮存活臂均分
- * 该轮配额 budget/(R·|A_r|)，只留累计经验均值前 ⌈|A_r|/2⌉（平手小下标
- * 优先——确定性）。存活越久配额越厚 → 样本自动流向小 gap 竞争者——
- * 与均匀分配相比，同预算识别率更高（难分臂拿到更多样本，悬殊臂早停）。
- */
-declare function baiFocusedBudgetAllocation(mus: ReadonlyArray<number>, budget: number, seed?: number): BenchmarkAllocationPlan;
-/**
- * 均匀分配对照（每臂 ⌊budget/K⌋——把预算均摊给注定出局的臂；
- * 与 SH 同输入同形输出，识别率对照的公平基线）。
- */
-declare function uniformBudgetAllocation(mus: ReadonlyArray<number>, budget: number, seed?: number): BenchmarkAllocationPlan;
-/** 下一轮跑分预算计划（runAll 附加 / planBenchmarkBudget 产出） */
-interface BenchmarkBudgetPlan {
-  /** bai-focus（SH 锦标赛聚焦）| uniform（均摊基线） */
-  strategy: 'bai-focus' | 'uniform';
-  totalBudget: number;
-  allocation: Array<{
-    name: string;
-    count: number;
-  }>;
-  recommended: string | undefined;
-  rationale: string;
-}
-/** 结构化导出的场景摘要（分数 + 关键延迟 + 违反项） */
-interface StructuredScenarioSummary {
-  name: string;
-  target: string;
-  passed: boolean;
-  /** 质量分 = 成功率（0-1） */
-  score: number;
-  avgLatency: number;
-  p95Latency: number;
-  p99Latency: number;
-  throughput: number;
-  thresholdViolations: string[];
-}
-/** 结构化基准报告（机器可读的结论面：分数 + CI + 检验结论 + 建议） */
-interface StructuredBenchmarkReport {
-  reportId: string;
-  timestamp: number;
-  overallPassed: boolean;
-  scenarios: StructuredScenarioSummary[];
-  /** 成对检验结论（extras.pairwise 提供；空数组 = 未提供成对流） */
-  pairwise: PairedComparisonVerdict[];
-  regression: RegressionAlarmView | undefined;
-  budgetPlan: BenchmarkBudgetPlan | undefined;
-  baiFocus: BenchmarkReport['baiFocus'];
-  bottleneckFocus: BenchmarkReport['bottleneckFocus'];
-  /** 第四轮 R4-A15：长期追踪快照回显（未挂载 undefined） */
-  trendTracking: BenchmarkReport['trendTracking'];
-  /** 可执行建议（按优先级排序的中文行动项） */
-  suggestions: string[];
-}
-/** 单条分数存档点 */
-interface TrendPoint {
-  timestamp: number;
-  score: number;
-}
-/** 趋势序列读数（纯读取口径——斜率 + 显著性 + 近窗 vs 基线） */
-interface TrendSeriesView {
-  /** 序列名（模型 id / 场景名） */
-  name: string;
-  /** 已存档点数（≤ maxHistory——滚动窗口） */
-  n: number;
-  firstTimestamp: number;
-  lastTimestamp: number;
-  /** Theil–Sen 稳健斜率（每步分数变化量；单点毛刺不动摇） */
-  slope: number;
-  /** 相对斜率 = slope / 序列均值（每步相对漂移，跨序列可比） */
-  relativeSlope: number;
-  /** Mann–Kendall 非参趋势显著性 */
-  trend: {
-    s: number;
-    z: number;
-    pValue: number;
-    significant: boolean;
-    direction: 'up' | 'down' | 'flat';
-  };
-  /** 最近窗口大小（实际生效值 ≤ 配置值） */
-  recentWindow: number;
-  /** 最近 N 次均值 */
-  recentMean: number;
-  /** 历史基线（除最近窗口外的历史）点数（0 = 历史不足） */
-  baselineN: number;
-  /** 历史基线均值（历史不足时 = recentMean——诚实降级为无对照） */
-  baselineMean: number;
-  /** 最近窗口 vs 历史基线 Mann–Whitney 对照（历史不足 → 'insufficient'） */
-  recentVsBaseline: {
-    delta: number;
-    pValue: number;
-    significant: boolean;
-    verdict: 'below' | 'above' | 'stable' | 'insufficient';
-  };
-  /** 分数漂移检出 = 趋势显著下降 或 近窗显著低于基线（任一口径确证） */
-  driftDetected: boolean;
-  /** 中文读数（检出 / 平稳） */
-  insight: string;
-}
-/** runAll 附加的趋势快照（timestamp + 全部序列视图） */
-interface BenchmarkTrendSnapshot {
-  timestamp: number;
-  series: TrendSeriesView[];
-}
-/**
- * 长期基准追踪器（第四轮 R4-A15）——模型/场景分数的滚动历史存档 +
- * 趋势显著性 + 「最近 N 次 vs 历史基线」对照。
- *
- * 检出口径两条独立证据链（任一确证即 driftDetected）：
- * 1. Mann–Kendall 单调趋势显著下降（整个滚动历史的方向证据）；
- * 2. 最近 windowSize 次均值显著低于此前历史基线（Mann–Whitney——
- *    对「先稳后降」的变点结构敏感，比全历史趋势检验更快）。
- * 平稳流在 H0 下两条链误报均 ≤ α（名义口径），确定性可复现（注入时钟）。
- */
-declare class BenchmarkTrendTracker {
-  private readonly windowSizeValue;
-  private readonly maxHistoryValue;
-  private readonly alphaValue;
-  private readonly nowFn;
-  private readonly seriesMap;
-  constructor(options?: {
-    windowSize?: number;
-    maxHistory?: number;
-    alpha?: number;
-    now?: () => number;
-  });
-  /**
-   * 记录一条分数（滚动存档：超出 maxHistory 截断最旧）。返回该序列趋势视图。
-   * @param timestamp 缺省用注入时钟（确定性口径——验证脚本可注入固定时钟）
-   */
-  record(name: string, score: number, timestamp?: number): TrendSeriesView;
-  /** 某序列趋势视图（无记录 undefined；纯读取） */
-  view(name: string): TrendSeriesView | undefined;
-  /** 全部序列视图（按序列名升序——确定性） */
-  views(): TrendSeriesView[];
-  /** 某序列存档副本（审计口径——外部只读） */
-  points(name: string): TrendPoint[];
-  private buildView;
-}
-/** 任务特征画像（推荐输入——类型为分类门，复杂度/预算为连续插值维） */
-interface TaskFeatureProfile {
-  /** 任务类型标签（如 'code' / 'doc' / 'math'——不同类型互不插值） */
-  type: string;
-  /** 复杂度 ∈ [0,1]（越界截断） */
-  complexity: number;
-  /** 预算（任意正数；对数尺度度量距离，比值 100 倍记距离 1） */
-  budget: number;
-}
-/** 一条「任务特征 × 模型 → 分数」历史记录 */
-interface ModelOutcomeRecord {
-  features: TaskFeatureProfile;
-  modelId: string;
-  /** 该任务上该模型的分数（越高越好） */
-  score: number;
-}
-/** 推荐读数（查表 + 插值 / 诚实回退） */
-interface RecommendationView {
-  /** 推荐模型 id */
-  modelId: string;
-  /**
-   * specialized：同型近邻存在且距离 ≈ 0（有该特征档位的直接历史）；
-   * interpolated：同型半径内有近邻但无零距离档位（泛化插值）；
-   * global-fallback：无同型历史——诚实回退全历史全局最优（不装懂）。
-   */
-  mode: 'specialized' | 'interpolated' | 'global-fallback';
-  /** 邻域支撑度 [0,1]（近邻越密越近越高；fallback 恒 ≤ 0.5 低置信） */
-  confidence: number;
-  /** 推荐模型在邻域加权口径下的期望分 */
-  expectedScore: number;
-  /** 参与插值的近邻记录数（fallback = 0） */
-  neighborCount: number;
-  /** 最近邻（距离升序 / 同距按 modelId 升序，前 5 条） */
-  nearest: ReadonlyArray<{
-    modelId: string;
-    score: number;
-    distance: number;
-    weight: number;
-  }>;
-  /** 全量候选排名（期望分降序 / 同分按 modelId 升序——确定性） */
-  ranking: ReadonlyArray<{
-    modelId: string;
-    expectedScore: number;
-  }>;
-  /** 中文读数 */
-  insight: string;
-}
-/** 推荐命中率滚动统计 */
-interface RecommendationHitStats {
-  total: number;
-  hits: number;
-  hitRate: number;
-  /** 滚动窗口大小 */
-  rollingWindow: number;
-  /** 最近 rollingWindow 条中的命中数 */
-  rollingHits: number;
-  rollingHitRate: number;
-}
-/**
- * 模型推荐引擎（第四轮 R4-A15）——「任务特征 → 最优模型」历史表 + 泛化插值。
- *
- * recommend 口径：同型（type 相同）且特征距离 ≤ radius 的历史记录构成
- * 邻域，按反距离权重 w = 1/(d + 0.05) 聚合各模型分数（IDW——近的档位
- * 权重大），argmax 即推荐；零距离档位存在 → specialized，否则
- * interpolated；无任何同型近邻 → 全历史等权聚合的全局最优（诚实回退，
- * mode='global-fallback'、置信度封顶 0.5——明确告诉调用方「这是猜的」）。
- * 全程确定性（无 RNG；同分按 modelId 升序打破并列）。
- */
-declare class BenchmarkRecommender {
-  private readonly radiusValue;
-  private readonly rollingWindowValue;
-  private readonly history;
-  private readonly outcomes;
-  constructor(options?: {
-    radius?: number;
-    rollingWindow?: number;
-  });
-  /** 登记一条历史（「任务特征 × 模型 → 分子」——推荐表的喂入口） */
-  record(outcome: ModelOutcomeRecord): void;
-  /** 批量登记 */
-  ingest(records: ReadonlyArray<ModelOutcomeRecord>): void;
-  /** 历史记录数（空表推荐 → global-fallback 且 ranking 空 → modelId ''） */
-  get size(): number;
-  /** 按任务特征推荐（确定性） */
-  recommend(features: TaskFeatureProfile): RecommendationView;
-  /**
-   * 登记一条推荐结果对照（命中率统计喂入口）。
-   * @param actualBest 该任务事后实测最优模型（held-out 真值——命中口径）
-   */
-  recordOutcome(features: TaskFeatureProfile, recommendedModelId: string, actualBestModelId: string): {
-    hit: boolean;
-  } & RecommendationHitStats;
-  /** 命中率读数（总口径 + 滚动口径；纯读取） */
-  hitStats(): RecommendationHitStats;
-}
-/** 矩阵单格：相对场景最优的百分比 + 显著性标记（与逐对检验一致） */
-interface BenchmarkMatrixCell {
-  model: string;
-  scenario: string;
-  /** 该格是否有观测（无数据格诚实标注，不参与场景最优判定） */
-  hasData: boolean;
-  /** 分数流均值（无数据 undefined） */
-  mean?: number;
-  /** 相对本场景最优的百分比（最优 = 100；无数据 undefined） */
-  relativePercent?: number;
-  /** 热力值 [0,1] = mean / 场景最优（热力图数据结构——直接映射色阶） */
-  heat?: number;
-  /** 本场景均值最优（并列取 models 序首个） */
-  isBest: boolean;
-  /**
-   * 与本场景最优流的成对符号检验（pairedSignTest 同函数裁决）：
-   * best（该格即最优）/ sig-worse（显著劣于最优）/ ns（统计上分不出）/
-   * sig-better（显著优于名义最优——均值并列时的兜底口径）
-   */
-  significance: 'best' | 'sig-worse' | 'ns' | 'sig-better';
-  /** 与最优流符号检验 p 值（最优格 / 无数据格 → 1） */
-  pValue: number;
-  /** 有效配对数 */
-  n: number;
-  /** 显示标记：★ 最优 / ** 显著劣于最优 / ns 不显著 / † 显著优于名义最优 / — 无数据 */
-  marker: string;
-}
-/** 对比矩阵（grid[模型序][场景序] + 平铺 cells + 汇总口径） */
-interface BenchmarkComparisonMatrix {
-  models: string[];
-  scenarios: string[];
-  /** 行 = 模型 × 列 = 场景（与 models/scenarios 序一致） */
-  grid: BenchmarkMatrixCell[][];
-  /** 全部格子平铺（JSON 导出面） */
-  cells: BenchmarkMatrixCell[];
-  alpha: number;
-  /** 每模型「场景最优」次数（全模型在案，0 次保留） */
-  winsByModel: ReadonlyArray<{
-    modelId: string;
-    wins: number;
-  }>;
-  /** 综合冠军（win 最多；并列取 models 序首个；全空 undefined） */
-  overallBest: string | undefined;
-  insight: string;
-}
-/**
- * 构建多模型 × 多场景对比矩阵（第四轮 R4-A15）。
- *
- * 每格三层口径：均值（点分）、相对本场景最优的百分比 + heat（热力图
- * 数据）、与最优流的成对符号检验显著性标记——**显著性标记与第三轮
- * pairedSignTest 逐对检验完全一致**（同一函数裁决：矩阵格标记 '**'
- * ⟺ pairedSignTest(best流, 该格流).significant 且方向 A-better）。
- * 这堵住「均值高 0.3% 就宣布赢家」的口径漏洞：均值并列但逐对分不出 → ns。
- *
- * 契约：同场景下各模型的 scores 须等长（按任务配对——与成对检验同前提），
- * 长度不一致 / 重复 (model, scenario) / 观测含未知模型或场景 → 抛
- * AppError（诚实拒绝，不出半张矩阵）。
- */
-declare function buildBenchmarkMatrix(input: {
-  models: ReadonlyArray<string>;
-  scenarios: ReadonlyArray<string>;
-  observations: ReadonlyArray<{
-    model: string;
-    scenario: string;
-    scores: ReadonlyArray<number>;
-  }>;
-  alpha?: number;
-}): BenchmarkComparisonMatrix;
-/**
- * 对比矩阵 → Markdown 表（行 = 模型，列 = 场景；格 = 相对百分比 + 标记）。
- */
-declare function benchmarkMatrixToMarkdown(matrix: BenchmarkComparisonMatrix): string;
-//#endregion
-//#region src/sync/distributed-sync.d.ts
-/**
- * 变更载荷联合类型（按 ChangeEntry.type 判别）：
- * - pattern-created / pattern-updated：完整模式，或反思器产出的轻量变更描述
- * - model-profile-updated：模型画像
- * - feedback-created：决策反馈
- * - stats-updated：全局统计增量
- * - pattern-deleted：无载荷（null）
- */
-type ChangePayload = TaskPatternMemory | ModelLongTermProfile | DecisionFeedback | MemoryStore['globalStats'] | {
-  taskType: string;
-  complexity: number;
-  outcome: 'success' | 'failure';
-} | null;
-/** 同步节点配置 */
-interface SyncNodeConfig {
-  nodeId: string;
-  name: string;
-  protocol: 'http-poll' | 'websocket' | 'file-share';
-  remoteUrl?: string;
-  wsUrl?: string;
-  sharePath?: string;
-  pollInterval?: number;
-  authToken?: string;
-  bidirectional?: boolean;
-  enabled?: boolean;
-}
-/** 单条变更条目 */
-interface ChangeEntry {
-  id: string;
-  type: 'pattern-created' | 'pattern-updated' | 'pattern-deleted' | 'model-profile-updated' | 'feedback-created' | 'stats-updated';
-  fingerprint: string;
-  timestamp: number;
-  sourceNodeId: string;
-  payload: ChangePayload;
-  logicalClock: number;
-  dataHash: string;
-}
-/** 同步批次 */
-interface SyncBatch {
-  batchId: string;
-  sourceNodeId: string;
-  changes: ChangeEntry[];
-  timestamp: number;
-  logicalClock: number;
-  batchHash: string;
-}
-/** 同步冲突记录 */
-interface SyncConflict {
-  changeId: string;
-  fingerprint: string;
-  localData: TaskPatternMemory;
-  remoteData: ChangePayload;
-  localClock: number;
-  remoteClock: number;
-  resolution: 'local-wins' | 'remote-wins' | 'merged' | 'pending';
-  resolvedAt?: number;
-  resolutionReason?: string;
-}
-/** 单次同步日志 */
-interface SyncLogEntry {
-  timestamp: number;
-  direction: 'push' | 'pull';
-  remoteNodeId: string;
-  changesSent: number;
-  changesReceived: number;
-  conflictsDetected: number;
-  conflictsResolved: number;
-  errors: string[];
-  duration: number;
-  status: 'success' | 'partial' | 'failed';
-}
-/** 同步状态（持久化结构） */
-interface SyncState {
-  localClock: number;
-  peerClocks: Record<string, number>;
-  pendingChanges: ChangeEntry[];
-  unresolvedConflicts: SyncConflict[];
-  syncLog: SyncLogEntry[];
-  lastSyncAt: Record<string, number>;
-  /** 已应用变更 id（有界 FIFO；跨重启幂等去重的持久化载体） */
-  appliedIds?: string[];
-  /** 状态向量时钟：origin → 已连续应用的最大操作序号 */
-  aeClock?: Record<string, number>;
-  /** 反熵中继操作日志（有界；按 (origin, seq) 去重） */
-  aeLog?: Array<{
-    origin: string;
-    seq: number;
-    op: CrdtOperation;
-  }>;
-  /** 集合/寄存器通道状态（计数器通道复用 crdtCounters，不在此重复） */
-  aeChannels?: Record<string, CrdtChannelState>;
-}
-/** CRDT 通道种类 */
-type CrdtChannelKind = 'counter' | 'set' | 'register';
-/**
- * CRDT 操作（op-based；由 (origin, seq) 因果坐标唯一标识）。
- * remove 在 emit 时固化「发起端已见标签集」——add-win 语义的并发安全根源
- */
-type CrdtOperation = {
-  kind: 'increment';
-  channel: string;
-  by: number;
-} | {
-  kind: 'add';
-  channel: string;
-  element: string;
-  tag?: string;
-} | {
-  kind: 'remove';
-  channel: string;
-  element: string;
-  tags?: string[];
-} | {
-  kind: 'set';
-  channel: string;
-  value: string;
-  stamp: number;
-};
-/** 带因果坐标的操作 */
-interface StampedOperation {
-  origin: string;
-  seq: number;
-  op: CrdtOperation;
-}
-/** 通道状态快照（全量兜底 / 持久化 / 收敛比对的载体） */
-interface CrdtChannelState {
-  kind: CrdtChannelKind;
-  /** counter：节点分量 */
-  counts?: Record<string, number>;
-  /** set：加标签集 / 墓碑集 */
-  set?: {
-    added: Record<string, string[]>;
-    removed: Record<string, string[]>;
-  };
-  /** register：最后写胜全序三元组 */
-  register?: {
-    value: string | null;
-    stamp: number;
-    writer: string;
-  };
-}
-/** 反熵批次：向量时钟裁剪出的最小增量流（或全量状态兜底） */
-interface AntiEntropyBatch {
-  from: string;
-  /** 发送方完整向量时钟（接收端据此裁剪 + 合并） */
-  clock: Record<string, number>;
-  /** 对方缺的操作（按 origin 分组、seq 升序——接收端逐序应用） */
-  ops: StampedOperation[];
-  /** 全量状态兜底（发送端保留窗无法覆盖对方缺口时） */
-  fullState: boolean;
-  state?: Record<string, CrdtChannelState>;
-}
-/** 向量时钟偏序关系 */
-type VectorClockRelation = 'equal' | 'dominates' | 'dominated' | 'concurrent';
-/**
- * 比较两个状态向量时钟（纯函数）：
- * dominates = a 包含 b 的全部因果历史；concurrent = 双方各有对方未见过的操作
- */
-declare function compareVectorClocks(a: Record<string, number>, b: Record<string, number>): VectorClockRelation;
-/**
- * 分布式记忆同步引擎
- *
- * 被 index.ts 的 manage_sync Tool 调用（status / sync-now / register-node）。
- */
-declare class DistributedSync {
-  private localNodeId;
-  private memory;
-  private statePath;
-  private cryptoEngine?;
-  private state;
-  /** 已应用的变更 id（幂等去重） */
-  private appliedIds;
-  private nodes;
-  private pollTimers;
-  private persistTimer;
-  private options;
-  /** 各指纹最近一次本地变更时间戳（并发冲突仲裁的第二级依据） */
-  private lastLocalChangeAt;
-  /** 待推送队列总字节数（含每条变更近似大小缓存） */
-  private pendingBytes;
-  private totalPendingBytes;
-  /** 通道定义（计数器通道状态存 crdtCounters，集合/寄存器存此处的实例） */
-  private aeChannels;
-  /** 反熵中继操作日志（全部 origin 的已见操作，按 (origin,seq) 唯一） */
-  private aeLog;
-  /** 状态向量时钟：origin → 已连续应用的最大序号 */
-  private aeClock;
-  /** 本节点已发出的操作数（自身向量时钟分量） */
-  private aeOwnSeq;
-  /**
-   * @param localNodeId 本节点 id
-   * @param memory 本节点记忆库
-   * @param statePath 同步状态持久化路径
-   * @param cryptoEngine 可选加密引擎（状态文件加密落盘）
-   */
-  constructor(localNodeId: string, memory: LongTermMemory, statePath: string, cryptoEngine?: CryptoEngine | null);
-  /**
-   * 记录一条本地变更（由记忆写入路径调用）
-   * @param type 变更类型
-   * @param fingerprint 变更对象指纹（pattern 指纹 / 模型 id / 反馈 id）
-   * @param payload 变更载荷
-   */
-  recordChange(type: ChangeEntry['type'], fingerprint: string, payload: ChangePayload): void;
-  /**
-   * 获取待推送给指定 peer 的增量变更（clock > peer 已知进度）
-   * @param forPeerId 目标 peer，缺省返回全部待推送变更
-   */
-  getPendingChanges(forPeerId?: string): ChangeEntry[];
-  /**
-   * 确认 peer 已消费到指定时钟位点（可裁剪已确认变更）
-   */
-  acknowledgePeer(peerId: string, clock: number): void;
-  /**
-   * 接收并应用远端批次
-   *
-   * 流程：批次哈希校验 → 逐条幂等应用 → 冲突检测与仲裁 → 时钟推进
-   */
-  receiveBatch(batch: SyncBatch): Promise<{
-    applied: number;
-    conflicts: SyncConflict[];
-    errors: string[];
-  }>;
-  /**
-   * 为指定 peer 创建增量批次（无新变更时返回 null）
-   */
-  createBatch(forPeerId: string): SyncBatch | null;
-  /**
-   * 注册同步节点（enabled 的 http-poll 节点自动启动定时拉取）
-   */
-  registerNode(config: SyncNodeConfig): void;
-  /**
-   * 创建 HTTP 同步端点处理器（供集成层挂载到 HTTP 服务）
-   *
-   * - handlePush: POST 接收远端批次
-   * - handlePull: GET 返回本地增量批次（?peerId=xxx&since=clock）
-   * - handleStatus: GET 返回同步状态摘要
-   */
-  createSyncHandlers(): {
-    handlePush: (body: unknown) => Promise<Record<string, unknown>>;
-    handlePull: (query: {
-      peerId?: string;
-    }) => {
-      ok: boolean;
-      batch: SyncBatch | null;
-    };
-    handleAck: (body: {
-      peerId?: string;
-      clock?: number;
-    }) => Record<string, unknown>;
-    handleStatus: () => Record<string, unknown>;
-  };
-  /**
-   * 立即与指定 peer 同步一次（push 本地增量 + 可选 pull 远端增量）
-   * @param peerId 已注册节点 id
-   */
-  syncNow(peerId: string): Promise<SyncLogEntry>;
-  /**
-   * 停止全部轮询定时器与持久化定时器
-   */
-  stop(): void;
-  /**
-   * 获取同步状态摘要（供 manage_sync status 使用）
-   */
-  /** 同步状态摘要（运维可观测） */
-  getStatus(): {
-    localNodeId: string;
-    localClock: number;
-    registeredNodes: Array<{
-      nodeId: string;
-      name: string;
-      protocol: SyncNodeConfig['protocol'];
-      enabled: boolean;
-    }>;
-    peerClocks: Record<string, number>;
-    pendingChanges: number;
-    unresolvedConflicts: number;
-    recentSyncs: SyncLogEntry[];
-    lastSyncAt: Record<string, number>;
-  };
-  /**
-   * 应用单条变更到本地记忆库
-   * @returns 检测到冲突时返回冲突记录（已自动仲裁）
-   */
-  private applyChange;
-  /**
-   * 三级仲裁：clock 高者胜 → timestamp 新者胜 → nodeId 字典序大者胜。
-   * 第二级原实现用 Date.now() 近似本地变更时间——墙钟在「应用远端批次」
-   * 的当下必然新于远端时间戳，等价于「时钟同段时远端恒胜」，仲裁退化为
-   * 单级；现改用指纹级真实本地变更时间（recordChange 时记录）。
-   * 第三级 nodeId 决胜保证双方独立仲裁结果一致（无分歧收敛）
-   */
-  private arbitrate;
-  /** http-poll 协议同步：先 push 本地增量，再 pull 远端增量 */
-  private syncViaHttp;
-  /** file-share 协议同步：通过共享目录交换批次文件 */
-  private syncViaFileShare;
-  /** 启动 http-poll 定时拉取 */
-  private startPolling;
-  /** 简易 HTTP 请求（走环境代理，JSON 载荷） */
-  private httpRequest;
-  /** 计算批次哈希（变更 id + dataHash 链式哈希） */
-  private computeBatchHash;
-  /** 校验批次哈希 */
-  private verifyBatchHash;
-  /** 载荷哈希 */
-  private hashPayload;
-  /** 变更条目近似字节数（载荷序列化长度 + 条目固定开销） */
-  private approxSizeOf;
-  /** 已应用集合 FIFO 淘汰 */
-  private trimAppliedIds;
-  /** 追加同步日志（限长） */
-  private appendSyncLog;
-  /** 加载同步状态 */
-  private loadState;
-  /** 防抖持久化调度 */
-  private schedulePersist;
-  /** 执行状态持久化 */
-  private persistState;
-  /** 47.0：跨节点收敛计数器（G-Counter；按通道隔离） */
-  private crdtCounters;
-  /**
-   * 47.0：CRDT 收敛通道（幂等挂载，挂载即生效——纯增量口径）。
-   *
-   * 网络分区 / 乱序 / 重复送达下的状态收敛从协议希望升级为合并算子
-   * 的代数性质（join-semilattice 三律 ⟹ 强最终一致性，Shapiro 2011）：
-   * 本地递增 incrementCrdtCounter，远端状态经 mergeCrdtState 合入，
-   * crdtState 读取——任何消息顺序都收敛到同一读数。
-   */
-  attachCrdtChannel(channels: ReadonlyArray<string>): void;
-  /**
-   * 47.0：本地递增（通道不存在时惰性创建）。
-   * 第三轮升级：同时以 op-based 形式进反熵日志——增量经由 antiEntropyBatch
-   * 传播（mergeCrdtState 的全量对撞通道保留，两者共用同一 G-Counter 状态）
-   */
-  incrementCrdtCounter(channel: string, by?: number): void;
-  /**
-   * 47.0：合入远端 CRDT 状态（交换/幂等——重复合入无害；全量状态通道）。
-   *
-   * 通道口径约束：同一通道不要同时使用本方法（状态对撞）与反熵增量流
-   * （antiEntropyBatch/applyAntiEntropy）——增量 op 非幂等，效果已经由
-   * 状态合并到位的 op 会在增量通道被再次相加。两种通道按通道隔离使用
-   */
-  mergeCrdtState(remote: Record<string, Record<string, number>>): void;
-  /** 47.0：CRDT 状态快照（计数器通道；可序列化 gossip 载荷） */
-  crdtState(): Record<string, Record<string, number>>;
-  /**
-   * 声明 CRDT 通道种类（计数器通道亦可经 attachCrdtChannel 挂载）。
-   * 未声明的通道在首个操作时按操作种类自动创建
-   */
-  registerCrdtChannels(spec: Record<string, CrdtChannelKind>): void;
-  /** 本节点状态向量时钟（只读副本） */
-  antiEntropyClock(): Record<string, number>;
-  /**
-   * 发出一个 CRDT 操作：分配自身因果坐标 (localNodeId, ++seq)、本地应用、
-   * 进中继日志。remove 未显式给 tags 时固化「本端当前活跃标签集」——
-   * add-win 语义要求墓碑在发起时刻封闭。
-   *
-   * 通道口径约束：经 emit 的通道应走反熵增量流同步；与 mergeCrdtState
-   * 状态对撞混用于同一通道会双计非幂等增量（见 mergeCrdtState 注释）
-   */
-  emitCrdtOperation(op: CrdtOperation): StampedOperation;
-  /**
-   * 增量反熵批次：只含对方向量时钟缺失的操作。
-   *
-   * - 保留窗缺口检测：对方缺的序号已滑出中继日志时，降级为全量状态兜底
-   *   （半格合并与操作流殊途同归——收敛不被保留窗破坏）
-   * - ops 按 origin 分组、seq 升序：接收端沿因果序无空洞应用
-   */
-  antiEntropyBatch(peerClock: Record<string, number>): AntiEntropyBatch;
-  /**
-   * 应用反熵批次：
-   * - 全量兜底：通道状态半格合并（幂等/交换/结合）+ 时钟合并；操作只入
-   *   中继日志不再应用（状态已含其效果——重复应用会双计非幂等操作）
-   * - 增量流：缺口检测（seq > 水位+1 的操作跳过留待重传，水位不虚进）
-   */
-  applyAntiEntropy(batch: AntiEntropyBatch): {
-    applied: number;
-    skipped: number;
-    stateMerged: boolean;
-  };
-  /** 通道收敛读数（counter 总和 / set 排序元素 / register 值） */
-  crdtRead(channel: string): number | string[] | string | null | undefined;
-  /** 全部通道状态快照（收敛比对 / 全量兜底载荷；canonical 口径可逐位比对） */
-  crdtFullState(): Record<string, CrdtChannelState>;
-  /** 取通道定义；不存在时按 kind 创建（kind 冲突返回既有定义——通道定型不改） */
-  private channelFor;
-  /** 从持久化状态重建通道实例 */
-  private channelFromState;
-  /** 应用一个已定坐标的操作（本地 emit 与远端批次共用；效果确定性依赖于 op 全量） */
-  private applyStamped;
-  /** 操作入中继日志（调用路径保证 (origin, seq) 不重复；FIFO 限长） */
-  private rememberOp;
-  /** 合并向量时钟（逐分量 max） */
-  private mergeClock;
-  /** 通道状态半格合并（全量兜底路径） */
-  private mergeChannelState;
-}
-/** 联邦订阅：命名空间 + 键前缀（只订阅指纹匹配前缀的变更） */
-interface FederationSubscription {
-  namespace: string;
-  keyPrefix: string;
-}
-/** 联邦网关选项 */
-interface FederationGatewayOptions {
-  /** 网关 id（审计标识） */
-  gatewayId: string;
-  /** 订阅清单（缺省空 = 不转发任何内容） */
-  subscriptions?: FederationSubscription[];
-  /** 每窗口最多转发的变更条数（限流） */
-  ratePerWindow: number;
-  /** 窗口长度（毫秒） */
-  windowMs: number;
-  /** 注入时钟（缺省 Date.now——确定性仿真注入虚拟时钟） */
-  now?: () => number;
-  /** 待发队列上限（默认 1024；超限丢弃并计数——防洪泛） */
-  maxQueue?: number;
-}
-/** 联邦网关统计（零传输与限流的可验证口径） */
-interface FederationStats {
-  /** offer 进网的变更总数 */
-  offered: number;
-  /** 命中订阅（进入待发队列）的变更数 */
-  matched: number;
-  /** 未订阅前缀被出口裁剪数（零传输） */
-  filtered: number;
-  /** 队列超限丢弃数 */
-  dropped: number;
-  /** 已转发变更数 */
-  forwarded: number;
-  /** 当前滞留队列长度（限流延迟中） */
-  deferred: number;
-  /** 已转发批次字节总量（近似序列化长度） */
-  bytesForwarded: number;
-  /** 按「命名空间:前缀」的转发计数（未订阅前缀不出现——零传输证据） */
-  forwardedByPrefix: Record<string, number>;
-  /** 已流转的限流窗口数 */
-  windowsElapsed: number;
-  /** 限流实际生效的次数（有变更因窗口令牌耗尽而滞留的 pump 次数） */
-  throttledPumps: number;
-}
-/**
- * 构建联邦批次（纯函数）：与 DistributedSync.computeBatchHash 同一
- * 哈希口径——产出的批次可直接经 receiveBatch 校验应用（幂等去重生效）。
- * logicalClock 缺省取变更流中的最大逻辑时钟
- */
-declare function buildFederationBatch(sourceNodeId: string, changes: ReadonlyArray<ChangeEntry>, options?: {
-  logicalClock?: number;
-  timestamp?: number;
-  batchId?: string;
-}): SyncBatch;
-/**
- * 联邦网关：跨集群间的选择性状态同步出口。
- *
- * - 选择性：offer 的变更按订阅前缀在出口裁剪——未订阅前缀零传输
- *   （filtered 计数 + B 端永不接触），而非「全量转发再由对端丢弃」
- * - 限流：每窗口 ratePerWindow 个令牌；超发排队（deferred）下窗口
- *   续传，不静默丢弃；队列上限防未消费洪泛
- * - 确定性：时钟可注入（虚拟时钟下逐窗口推进，同输入同输出）
- * - 批次口径：buildFederationBatch（与引擎哈希一致）→ 对端
- *   DistributedSync.receiveBatch 直接校验应用（幂等）
- */
-declare class FederationGateway {
-  readonly gatewayId: string;
-  private subs;
-  private readonly rate;
-  private readonly windowMs;
-  private readonly nowFn;
-  private readonly maxQueue;
-  private queue;
-  private queuedIds;
-  private sink;
-  private lastWindow;
-  private tokensUsed;
-  private readonly stats;
-  constructor(options: FederationGatewayOptions);
-  /** 订阅清单（只读副本） */
-  subscriptions(): FederationSubscription[];
-  /** 重设订阅（已在队列中的变更按新订阅重新裁剪） */
-  setSubscriptions(subs: FederationSubscription[]): void;
-  /** 接线对端（联邦批次的交付目标——通常是远端集群的 receiveBatch 桥） */
-  link(sink: (batch: SyncBatch) => Promise<unknown> | void): void;
-  /** 待发队列长度 */
-  queueSize(): number;
-  /** 网关统计（只读快照） */
-  statsView(): FederationStats;
-  /**
-   * 变更入网：命中订阅进待发队列（重复 id 幂等跳过），未订阅前缀
-   * 出口裁剪（零传输），队列超限丢弃并计数
-   */
-  offer(changes: ReadonlyArray<ChangeEntry>): {
-    matched: number;
-    filtered: number;
-    dropped: number;
-  };
-  /**
-   * 推进限流窗口并转发：当前窗口剩余令牌内的队首变更打包为一个联邦
-   * 批次交付对端；令牌耗尽时余量滞留（deferred——限流延迟而非丢弃）。
-   * 未接线时不消费队列（转发零静默丢失）
-   */
-  pump(): Promise<{
-    forwarded: number;
-    deferred: number;
-  }>;
-  /** 命中订阅（首个前缀匹配的订阅；空订阅表 = 永不命中） */
-  private matchSubscription;
-}
-//#endregion
-//#region src/consensus/raft-engine.d.ts
-/** 节点角色 */
-type NodeRole = 'leader' | 'follower' | 'candidate';
-/**
- * 单步成员变更（第四轮）：一次恰增删一个节点。
- * 变更条目作为普通日志条目复制，在「过半旧配置 ∧ 过半新配置」双法定
- * 人数下提交后才定局（联合共识，Raft 论文 §6 的单步特例——两个配置的
- * 多数派必相交，防双主）
- */
-interface RaftMembershipChange {
-  type: 'add-node' | 'remove-node';
-  node: ClusterNodeConfig;
-}
-/** 共识日志条目（决策命令；membership 缺席 = 普通决策条目——持久化格式向后兼容） */
-interface ConsensusLogEntry {
-  index: number;
-  term: number;
-  command: {
-    type: 'execute-plan' | 'reject-signal' | 'defer-signal' | 'reassign-model' | 'escalate-to-user';
-    signalId: string;
-    signalDescription: string;
-    decision: Decision | null;
-    proposedBy: string;
-  };
-  timestamp: number;
-  /** 成员变更载荷（第四轮；仅经 changeMembership 入账） */
-  membership?: RaftMembershipChange;
-}
-/** 集群状态摘要（运维可观测） */
-interface ClusterStatus {
-  localNodeId: string;
-  role: NodeRole;
-  term: number;
-  leaderId: string | null;
-  commitIndex: number;
-  lastLogIndex: number;
-  logLength: number;
-  peers: Array<{
-    nodeId: string;
-    address: string;
-    matchIndex: number;
-    nextIndex: number;
-  }>;
-  pendingProposals: number;
-}
-/** 定时器句柄（注入调度器可返回任意形状） */
-type RaftTimerHandle = unknown;
-/**
- * 可注入传输层：sendRpc 语义与 HTTP RPC 完全一致。
- * 缺省实现走 node:http；仿真网络注入后同一份引擎代码离线可跑
- */
-interface RaftTransport {
-  sendRpc<T>(peer: ClusterNodeConfig, rpc: string, args: Record<string, unknown>): Promise<T>;
-}
-/** 可注入定时器调度器（缺省 = node 定时器，自动 unref 不阻进程退出） */
-interface RaftScheduler {
-  setTimeout(fn: () => void, ms: number): RaftTimerHandle;
-  clearTimeout(handle: RaftTimerHandle): void;
-  setInterval(fn: () => void, ms: number): RaftTimerHandle;
-  clearInterval(handle: RaftTimerHandle): void;
-}
-/**
- * 状态机摘要：已应用日志的 O(1) 折叠（压缩段的「状态」由它承载）。
- * foldRaftState 是纯函数——快照摘要 = 全量重放摘要（逐位）的代数根源
- */
-interface RaftStateDigest {
-  /** 已折叠条目数 */
-  entriesApplied: number;
-  /** 按命令类型计数 */
-  commandCounts: Record<string, number>;
-  /** 末条已应用条目的 signalId */
-  lastSignalId: string | null;
-  /** 折叠覆盖到的日志索引 */
-  throughIndex: number;
-}
-/**
- * 日志快照：已提交段 [1, lastIncludedIndex] 的压缩表示。
- * lastApplied 随快照固化——新节点装快照即获得等价于重放全量日志的状态机
- */
-interface RaftSnapshot {
-  lastIncludedIndex: number;
-  lastIncludedTerm: number;
-  lastApplied: number;
-  digest: RaftStateDigest;
-}
-/**
- * 折叠日志条目为状态摘要（纯函数，可叠加 base 增量折叠）。
- * 快照摘要与全量重放摘要的逐位相等由此函数直接保证
- */
-declare function foldRaftState(entries: ReadonlyArray<ConsensusLogEntry>, base?: RaftStateDigest): RaftStateDigest;
-/** 拜占庭证据种类（领导者审计探测的三类观测） */
-type RaftByzantineEvidenceKind = 'ack-missing' | 'ack-mismatch' | 'equivocation';
-/** 节点诚信状态机：trusted → suspect → quarantined ⇄ probation（申诉）→ trusted */
-type RaftByzantineNodeStatus = 'trusted' | 'suspect' | 'quarantined' | 'probation';
-/** 单节点守卫观测（领导者视角的审计档案） */
-interface RaftByzantineNodeState {
-  nodeId: string;
-  status: RaftByzantineNodeStatus;
-  /** 累计证据数（单调递增；恢复 trusted 时清零） */
-  evidence: number;
-  /** 已观测到的证据种类（ack-missing = 声称确认但日志不含 / ack-mismatch = 内容不符 / equivocation = 同索引前后两说） */
-  evidenceKinds: RaftByzantineEvidenceKind[];
-  /** 申诉观察期已连续一致的探测次数 */
-  probationCredits: number;
-  lastProbeIndex: number;
-  lastFingerprint: string | null;
-  /** 进入隔离态的时刻（虚拟/墙钟口径由注入时钟决定；未隔离为 null） */
-  quarantinedAt: number | null;
-}
-/** 拜占庭守卫配置（RaftConfig.byzantineGuard 缺席 = 守卫关闭，零漂移） */
-interface RaftByzantineGuardOptions {
-  /** 每多少轮心跳做一轮审计探测（默认 2） */
-  probeEveryNHeartbeats?: number;
-  /** 证据阈值：达到即标记 suspect（默认 2） */
-  suspicionThreshold?: number;
-  /** 证据阈值：达到即升级 quarantine 并从法定人数排除（默认 3） */
-  quarantineThreshold?: number;
-  /** 申诉观察期连续一致探测次数：达到即恢复 trusted（默认 2） */
-  appealCredits?: number;
-}
-/** 分区愈合报告：少数侧被截断的未提交段显式入账（不静默丢弃） */
-interface RaftHealingReport {
-  /** 记录时刻（注入时钟口径） */
-  at: number;
-  /** 发生截断的本节点 */
-  nodeId: string;
-  reason: 'append-conflict';
-  /** 合并后保留到的索引（截断点 − 1） */
-  keptThrough: number;
-  /** 多数侧领导者带来的替代段末索引 */
-  replacedThrough: number;
-  /** 对端（多数侧领导者）标识 */
-  leaderId: string;
-  /** 被截断的未提交条目（index/term/signalId/命令类型） */
-  discarded: Array<{
-    index: number;
-    term: number;
-    signalId: string;
-    commandType: string;
-  }>;
-  /** 被截断段的状态机摘要——少数侧与多数侧的显式差异报告 */
-  discardedDigest: RaftStateDigest;
-}
-/** 愈合报告配置（RaftConfig.healingReport 缺席 = 不记录，零漂移） */
-interface RaftHealingReportOptions {
-  /** 报告环上限（默认 32） */
-  maxRecords?: number;
-}
-/** 集群节点配置 */
-interface ClusterNodeConfig {
-  nodeId: string;
-  address: string;
-  port: number;
-  /** 选举优先级（越大越倾向成为 leader），默认 1 */
-  priority?: number;
-}
-/** Raft 引擎配置 */
-interface RaftConfig {
-  localNodeId: string;
-  cluster: ClusterNodeConfig[];
-  /** 选举超时下限（毫秒） */
-  electionTimeoutMin: number;
-  /** 选举超时上限（毫秒） */
-  electionTimeoutMax: number;
-  /** leader 心跳间隔（毫秒） */
-  heartbeatInterval: number;
-  /** 共识 RPC 监听端口 */
-  consensusPort: number;
-  /** 持久化状态路径（persist=false 时不触碰文件系统） */
-  logPath: string;
-  /** 选举超时随机源；缺省 Math.random */
-  rng?: () => number;
-  /** RPC 传输层；缺省 HTTP。注入后不启动 RPC 服务（端口零占用） */
-  transport?: RaftTransport;
-  /** 定时器调度器；缺省 node 定时器 */
-  scheduler?: RaftScheduler;
-  /** 时钟（日志条目 timestamp）；缺省 Date.now */
-  now?: () => number;
-  /** 是否持久化状态；缺省 true（仿真关闭后安全不变量与持久化正交） */
-  persist?: boolean;
-  /** 拜占庭守卫：领导者周期审计探测 → 证据计数 → suspect → quarantine（法定人数排除）→ 申诉恢复 */
-  byzantineGuard?: RaftByzantineGuardOptions;
-  /** 分区愈合报告：少数侧被截断的未提交段显式入账（缺省不记录） */
-  healingReport?: RaftHealingReportOptions;
-}
-/** 提案结果 */
-interface ProposeResult {
-  committed: boolean;
-  decision: Decision | null;
-}
-/**
- * 分布式共识引擎（Raft）
- *
- * 被 index.ts 的 manage_consensus Tool 调用（status / propose）。
- * 集群模式下，战略决策需经多数派提交后方可执行。
- */
-declare class RaftEngine {
-  private config;
-  private role;
-  private currentTerm;
-  private votedFor;
-  private log;
-  /** 日志快照（压缩段；log 只保留 lastIncludedIndex 之后的后缀） */
-  private snapshot;
-  private commitIndex;
-  private lastApplied;
-  private leaderId;
-  /** leader 专用：各 peer 已知复制的最高日志索引 */
-  private matchIndex;
-  /** leader 专用：下一条要发送的日志索引 */
-  private nextIndex;
-  private electionTimer;
-  private heartbeatTimer;
-  private server;
-  private commitCallbacks;
-  private roleChangeCallbacks;
-  /** 提案等待队列：logIndex → { term, resolver }（term 防跨任期错配兑现） */
-  private pendingProposals;
-  private running;
-  private rng;
-  private transport;
-  private scheduler;
-  private now;
-  private persistEnabled;
-  /** 拜占庭守卫（byzantineGuard 缺席 = null：无探测、无隔离、法定人数口径不变） */
-  private guard;
-  /** 愈合报告环（healingReport 缺席 = null：截断不记账） */
-  private healing;
-  /** 进行中的单步成员变更（联合共识双法定人数；条目提交即定局） */
-  private pendingMembership;
-  constructor(config: RaftConfig);
-  /**
-   * 启动引擎：监听共识端口 + 启动选举定时器
-   */
-  start(): void;
-  /**
-   * 停止引擎：关闭服务与全部定时器
-   */
-  stop(): void;
-  /**
-   * 提交决策提案
-   *
-   * - leader：追加本地日志并复制，多数派确认后 resolve
-   * - 非 leader：转发给当前 leader；无 leader 时提案失败
-   * - 单节点：立即提交
-   *
-   * @param command 决策命令
-   * @param timeoutMs 等待提交的超时（默认 10s）
-   */
-  propose(command: ConsensusLogEntry['command'], timeoutMs?: number): Promise<ProposeResult>;
-  /** 当前 leader id（未知返回 null） */
-  getLeaderId(): string | null;
-  /** 当前角色 */
-  getRole(): NodeRole;
-  /** 当前任期 */
-  getTerm(): number;
-  /**
-   * 集群状态摘要（供 manage_consensus status 使用）
-   */
-  getClusterStatus(): ClusterStatus;
-  /** 注册已提交条目回调（状态机应用） */
-  onCommit(callback: (entry: ConsensusLogEntry) => void): void;
-  /** 注册角色变更回调 */
-  onRoleChange(callback: (role: NodeRole, term: number) => void): void;
-  /** 快照边界（无快照 = 0；日志数组只保存边界之后的后缀） */
-  snapshotLastIndex(): number;
-  /** 当前快照（只读副本；无压缩返回 null） */
-  snapshotInfo(): RaftSnapshot | null;
-  /** 保留日志后缀的只读副本（审计/仿真不变量检查用） */
-  inspectLog(): ConsensusLogEntry[];
-  /**
-   * 状态机摘要：快照摘要 + 未压缩提交段的增量折叠。
-   * 与「全量重放日志到 commitIndex」逐位相等（foldRaftState 纯函数保证）
-   */
-  stateMachineDigest(): RaftStateDigest;
-  /**
-   * 压缩日志：将 [边界+1, throughIndex] 已提交段折叠进快照。
-   *
-   * - 只压缩已提交段（commitIndex 之内）——未提交条目必须留在日志参与一致性仲裁
-   * - 压缩后 log 仅存后缀：findByIndex 退化为 O(1) 基址寻址，
-   *   持久化文件体积从 O(全量) 降到 O(未压缩段)
-   * - 滞后 peer 的追平通道自动切换：prevLogIndex < 边界时 leader 改发 InstallSnapshot
-   */
-  compactLog(throughIndex?: number): RaftSnapshot | null;
-  /**
-   * 安装快照（新节点/滞后节点两段追平的第一段）。
-   * 保留本地快照边界之后的后缀；边界及之前的已提交段由快照摘要承载。
-   * 陈旧快照（边界不高于本端）幂等拒绝
-   */
-  installSnapshot(snapshot: RaftSnapshot): boolean;
-  /** 本端守卫观测报告（守卫关闭返回 null——零漂移） */
-  byzantineReport(): Record<string, RaftByzantineNodeState> | null;
-  /**
-   * 隔离节点申诉：进入观察期（probation）——仍排除在法定人数外，
-   * 连续 appealCredits 次一致探测后恢复 trusted（重新计入法定人数），
-   * 观察期内再犯即回隔离。仅守卫开启且节点处于 quarantined 时受理
-   */
-  requestAppeal(nodeId: string): boolean;
-  /** 愈合报告（只读副本；未启用返回 null——零漂移） */
-  healingReports(): RaftHealingReport[] | null;
-  /** 成员视图（配置节点 + 进行中的联合变更；纯只读观测，任意时刻可用） */
-  membershipStatus(): {
-    nodes: string[];
-    pending: {
-      change: RaftMembershipChange;
-      entryIndex: number;
-    } | null;
-  };
-  /** 集群扩容（单步：一次恰加一个节点） */
-  addMember(node: ClusterNodeConfig, timeoutMs?: number): Promise<{
-    committed: boolean;
-    entryIndex: number;
-    error?: string;
-  }>;
-  /** 集群缩容（单步：一次恰移一个节点；不支持移除自己——先转移领导权） */
-  removeMember(nodeId: string, timeoutMs?: number): Promise<{
-    committed: boolean;
-    entryIndex: number;
-    error?: string;
-  }>;
-  /**
-   * 单步成员变更（联合共识）：
-   * - 变更条目作为普通日志条目复制，在「过半旧配置 ∧ 过半新配置」双法定
-   *   人数下提交后才定局——两个配置的多数派必相交，变更期间不可能选出
-   *   两个各自合法的领导者（防双主）
-   * - 联合视图自条目入账起生效（leader 在发起时、follower 在收到条目时），
-   *   提交（应用）时定局为新配置；领导权丢失时未提交的变更作废（条目
-   *   可被新领导者按日志一致性规则截断，视图随下一次复制重新采纳）
-   * - 仅 leader 可发起；已有进行中变更时拒绝（单步串行）
-   */
-  changeMembership(change: RaftMembershipChange, timeoutMs?: number): Promise<{
-    committed: boolean;
-    entryIndex: number;
-    error?: string;
-  }>;
-  /** 守卫档案（惰性建档） */
-  private guardState;
-  /**
-   * 领导者审计探测：对 peer 的声称进度（matchIndex）做日志指纹核对。
-   * 三类证据：ack-missing（声称确认但日志不含）/ ack-mismatch（内容不符）/
-   * equivocation（同一索引前后两说——说谎者难以自洽）
-   */
-  private probePeer;
-  /** 证据入账与状态机迁移（probation 再犯即回隔离） */
-  private addEvidence;
-  /** 探针指纹：日志条目命令哈希；快照覆盖段以边界标记；无内容为 null */
-  private probeFingerprint;
-  /** 处理 ProbeLog（只读探测，不改变任何共识状态） */
-  private handleProbeLog;
-  /** 愈合报告：被截断的未提交段显式入账（含状态机摘要差异）——不静默丢弃 */
-  private recordHealing;
-  /** 成员变更应用（幂等：add 去重 / remove 过滤）——配置定局 */
-  private applyMembershipConfig;
-  /** 成员变更预演（返回新配置；无实际变化返回 null） */
-  private membershipPreview;
-  /**
-   * RPC 统一分发：HTTP 服务与仿真网络共用——两条通道走的是同一份协议代码。
-   * 也是仿真台在引擎上打的唯一「孔」
-   */
-  dispatchRpc(rpc: string, args: unknown): Promise<Record<string, unknown>>;
-  /** 重置选举定时器（随机化超时，priority 越高超时越短） */
-  private resetElectionTimer;
-  /** 发起选举 */
-  private startElection;
-  /** 成为 leader：初始化 nextIndex/matchIndex 并启动心跳 */
-  private becomeLeader;
-  /** 降级为 follower */
-  private stepDown;
-  /** leader 广播心跳 / 日志复制（守卫开启时按周期穿插审计探测） */
-  private broadcastHeartbeat;
-  /** 向单个 peer 复制日志 */
-  private replicateTo;
-  /** 向滞后 peer 发送快照（prevLogIndex 已被本端压缩时替代 AppendEntries） */
-  private sendSnapshotTo;
-  /**
-   * leader 推进 commitIndex（多数派 + 仅提交当前任期日志）。
-   * 法定人数按有效投票集计算：缺省 = 配置集群过半；联合共识期 =
-   * 旧配置过半 ∧ 新配置过半（双确认防双主）；隔离节点自任何集合剔除
-   */
-  private advanceCommitIndex;
-  /** 应用已提交但未应用的日志条目 */
-  private applyCommitted;
-  /** 处理 RequestVote */
-  private handleRequestVote;
-  /** 处理 AppendEntries（快照边界感知） */
-  private handleAppendEntries;
-  /** 处理 InstallSnapshot（滞后/新节点追平第一段） */
-  private handleInstallSnapshot;
-  /** 启动共识 RPC 服务（仅缺省传输；注入传输时零端口占用） */
-  private startRpcServer;
-  /** 发送 RPC 到 peer：注入传输优先，缺省 HTTP（泛型响应类型，JSON 边界处一次性断言） */
-  private sendRpc;
-  /** HTTP RPC 实现（缺省传输） */
-  private httpRpc;
-  /** 非 leader 转发提案 */
-  private forwardPropose;
-  /** 除自己外的 peer 列表（配置集群口径——运维观测） */
-  private peers;
-  /**
-   * 复制目标：联合共识期取旧∪新配置并集（变更条目须同时送达两个配置的
-   * 多数派），缺省 = 配置集群；隔离节点保留在目标中（追赶/申诉通道），
-   * 但不参与法定人数（voteSets 剔除）。缺省路径与原 peers() 逐位一致
-   */
-  private replicationTargets;
-  /** 被隔离节点 id 集（quarantine 与申诉观察期 probation 均排除；守卫关闭 = 空集） */
-  private quarantineIds;
-  /**
-   * 有效投票集（法定人数计算的唯一口径）：
-   * - 无进行中成员变更：[配置集群 − 隔离节点]
-   * - 联合共识期：[旧配置 − 隔离, 新配置 − 隔离]（双法定人数）
-   */
-  private voteSets;
-  /** 自身节点配置 */
-  private selfConfig;
-  /** 最后一条日志索引（快照边界 + 后缀长度——O(1)） */
-  private lastLogIndex;
-  /**
-   * 按索引查日志条目：快照基址 O(1) 直取；形态异常时二分兜底。
-   * 原实现 Array.find 线性扫描——advanceCommitIndex 每轮对每个 n 都
-   * 全表扫，日志增长到数千条后复制心跳的 CPU 开销平方级膨胀；
-   * 压缩升级后又从二分进一步退化为基址算术
-   */
-  private findByIndex;
-  /**
-   * 有序插入：索引已存在返回 false；否则按升序插入到正确位次
-   * （纯追加路径 index > 尾元素 → O(1) 尾推）
-   */
-  private insertOrdered;
-  /** 最后一条日志任期（后缀为空回落到快照末任期） */
-  private lastLogTerm;
-  /** 触发角色变更回调 */
-  private emitRoleChange;
-  /** 加载持久化状态 */
-  private loadPersistentState;
-  /**
-   * 46.0：法定人数安全审计（纯读取，零漂移）。
-   *
-   * 多数派交叉 / 容错上界 / 拜占庭可行性 / 负载——共识安全性从
-   * 「被相信」升级为「被检查」（多数派两两相交是 Raft 安全性的
-   * 根基，46.0 内核的闭式口径）。
-   */
-  quorumAudit(): {
-    nodes: number;
-    quorumSize: number;
-    minIntersection: number;
-    crashFaultTolerance: number;
-    byzantineTolerance: number;
-    load: number;
-    verdict: string;
-  };
-  /** 持久化状态（原子写入；persist=false 时零文件系统接触） */
-  private persistState;
-}
-/**
- * 离散事件虚拟时钟：实现 RaftScheduler，时间只在 advance() 中流动。
- * 事件按 (at, 入队序) 确定性触发——选举/心跳/超时全部脱离墙钟
- */
-declare class RaftVirtualClock implements RaftScheduler {
-  private timeNow;
-  private seq;
-  private nextId;
-  private events;
-  private liveById;
-  /** 当前虚拟时间（毫秒） */
-  time(): number;
-  setTimeout(fn: () => void, ms: number): RaftTimerHandle;
-  clearTimeout(handle: RaftTimerHandle): void;
-  setInterval(fn: () => void, ms: number): RaftTimerHandle;
-  clearInterval(handle: RaftTimerHandle): void;
-  /** 推进虚拟时间，按序触发到期事件；返回触发数 */
-  advance(by: number): number;
-  /** 待触发事件数（含周期事件当代） */
-  pendingTimers(): number;
-  private schedule;
-  private cancel;
-}
-/** 仿真网络统计 */
-interface RaftSimNetworkStats {
-  submitted: number;
-  delivered: number;
-  dropped: number;
-  delayed: number;
-  partitionRejects: number;
-}
-/**
- * 种子化仿真网络：消息延迟/丢失/分区注入。
- * 与 RaftVirtualClock 共享虚拟时间；transport(nodeId) 产出注入版 RaftTransport
- */
-declare class RaftSimNetwork {
-  readonly rng: () => number;
-  private readonly clock;
-  private readonly baseLatencyMs;
-  private readonly jitterMs;
-  private readonly dispatchers;
-  private queue;
-  private nextSeq;
-  private partitionGroups;
-  readonly stats: RaftSimNetworkStats;
-  constructor(clock: RaftVirtualClock, options?: {
-    seed?: number;
-    baseLatencyMs?: number;
-    jitterMs?: number;
-  });
-  /** 注册节点分发器（引擎侧入口 = dispatchRpc，与 HTTP 同路径） */
-  register(nodeId: string, dispatch: (rpc: string, args: unknown) => Promise<Record<string, unknown>>): void;
-  /** 产出该节点的注入传输层 */
-  transport(nodeId: string): RaftTransport;
-  /** 设置分区（组间断通；组内连通） */
-  setPartition(groups: string[][]): void;
-  clearPartition(): void;
-  partitioned(): boolean;
-  /** 投递全部到期消息（按 at,seq 序）；投递时刻跨分区 → 丢弃 */
-  drain(): number;
-  /** 在途消息故障注入：随机丢弃 / 追加重延迟 */
-  injectFaults(dropRate: number, delayRate: number, maxExtraDelayMs: number): void;
-  /** 在途消息数 */
-  pending(): number;
-  /**
-   * 冲刷异步边界：让已投递消息的 RPC 回调链（微任务）流转，再投递
-   * 回执触发的新到期消息。仿真循环必须 await 此方法——否则 Promise
-   * 反应堆在同步轮次间永不排空，选举/复制全部停滞
-   */
-  flush(): Promise<void>;
-  crossesPartition(a: string, b: string): boolean;
-  private submit;
-}
-/** 仿真统计 */
-interface RaftSimulationStats {
-  rounds: number;
-  nodes: number;
-  delivered: number;
-  dropped: number;
-  delayed: number;
-  partitionRounds: number;
-  elections: number;
-  proposalsProposed: number;
-  proposalsCommitted: number;
-  proposalsLost: number;
-  compactions: number;
-}
-/** 仿真报告（确定性：同种子逐位复现——无墙钟、无 Math.random、无持久化） */
-interface RaftSimulationReport {
-  seed: number;
-  rounds: number;
-  nodes: number;
-  stats: RaftSimulationStats;
-  /** 安全不变量违例（空数组 = 全程成立） */
-  invariantViolations: string[];
-  /** 任期 → 当选 leader（每任期应恰一个） */
-  leadersByTerm: Record<number, string>;
-  /** 全局提交日志（index 升序；跨节点日志匹配的最终视图） */
-  committedLog: Array<{
-    index: number;
-    term: number;
-    signalId: string;
-    hash: string;
-  }>;
-  /** 各节点最终 commitIndex */
-  commitIndex: Record<string, number>;
-}
-/** 故障注入仿真台选项 */
-interface RaftFaultSimOptions {
-  /** 集群节点数（默认 5） */
-  nodes?: number;
-  /** 随机种子（决定选举/故障/提案的全部随机性） */
-  seed: number;
-  /** 选举超时下/上限（虚拟毫秒；默认 90/180） */
-  electionTimeoutMin?: number;
-  electionTimeoutMax?: number;
-  /** 心跳间隔（默认 25） */
-  heartbeatInterval?: number;
-  /** 每轮推进的虚拟时间（默认 25） */
-  tickMs?: number;
-  /** 每轮在途消息丢失率（默认 0.08） */
-  dropRate?: number;
-  /** 每轮在途消息追延迟率（默认 0.12） */
-  delayRate?: number;
-  /** 每轮触发新分区的概率（默认 0.045） */
-  partitionRate?: number;
-  /** 分区最长持续轮数（默认 8） */
-  partitionMaxRounds?: number;
-  /** 每轮提案概率（默认 0.35） */
-  proposeRate?: number;
-  /** 每 N 轮对 leader 做一次日志压缩（0 = 关闭；默认 0） */
-  compactEvery?: number;
-}
-/**
- * 种子化故障注入仿真台：N 节点 Raft 集群在离散虚拟时间中承受
- * 消息丢失 / 延迟 / 网络分区的混合故障风暴，逐轮断言四条安全不变量：
- *
- *   INV1 日志单调：index 自快照边界+1 连续递增，无空洞无错序
- *   INV2 已提交不回滚：commitIndex 单调不降；已提交 (index → term:hash)
- *       内容永不改变；快照摘要（throughIndex/entriesApplied）单调不回退
- *   INV3 任期内最多一领导：同一任期最多一个节点成为 leader
- *   INV4 全局日志匹配：任一 index 上被提交过的条目全局唯一（term+hash）
- *
- * 安全性从「Raft 论文说成立」升级为「本实现 + 本故障风暴下被穷尽检验」
- */
-declare class RaftFaultSimulator {
-  readonly clock: RaftVirtualClock;
-  readonly network: RaftSimNetwork;
-  private readonly rng;
-  private readonly opts;
-  private engines;
-  private nodeIds;
-  private leaderTerms;
-  private committedByNode;
-  private digestByNode;
-  private commitIndexByNode;
-  private globalCommitted;
-  private violations;
-  constructor(options: RaftFaultSimOptions);
-  /** 仿真集群中的引擎（只读探针：不变量检查外的自定义断言用） */
-  engine(nodeId: string): RaftEngine | undefined;
-  /** 全部引擎 */
-  enginesList(): RaftEngine[];
-  /** 运行混合故障风暴（确定性：同种子同轮数 → 逐位相同报告） */
-  run(rounds: number): Promise<RaftSimulationReport>;
-  private simCommand;
-  /** 四条安全不变量逐轮检查（违例记入 violations，附定位信息） */
-  private checkInvariants;
-}
-//#endregion
-//#region src/hot-reload/hot-reload-engine.d.ts
-/** 插件版本记录 */
-interface PluginVersion {
-  version: string;
-  codeHash: string;
-  bundlePath: string;
-  deployedAt: number;
-  source: 'file-watch' | 'manual' | 'remote';
-  active: boolean;
-  status: 'deploying' | 'active' | 'rolling-back' | 'failed' | 'retired';
-  error?: string;
-}
-/** 热更新配置 */
-interface HotReloadConfig {
-  enabled: boolean;
-  watchDirs: string[];
-  watchExtensions: string[];
-  /** 防抖窗口（毫秒） */
-  debounceMs: number;
-  buildCommand: string;
-  distDir: string;
-  entryFile: string;
-  maxVersionHistory: number;
-  gracefulShutdownTimeout: number;
-  versionsDir: string;
-  autoRollback: boolean;
-}
-/** 活跃任务记录 */
-interface ActiveTask {
-  id: string;
-  type: string;
-  startedAt: number;
-  version: string;
-}
-/** 热更新事件（15 种） */
-type HotReloadEvent = {
-  type: 'file-changed';
-  filePath: string;
-  timestamp: number;
-} | {
-  type: 'compilation-started';
-  version: string;
-  timestamp: number;
-} | {
-  type: 'compilation-succeeded';
-  version: string;
-  duration: number;
-  timestamp: number;
-} | {
-  type: 'compilation-failed';
-  version: string;
-  error: string;
-  timestamp: number;
-} | {
-  type: 'deploy-started';
-  version: string;
-  timestamp: number;
-} | {
-  type: 'deploy-succeeded';
-  version: string;
-  previousVersion: string | null;
-  timestamp: number;
-} | {
-  type: 'deploy-failed';
-  version: string;
-  error: string;
-  timestamp: number;
-} | {
-  type: 'rollback-started';
-  fromVersion: string;
-  toVersion: string;
-  timestamp: number;
-} | {
-  type: 'rollback-succeeded';
-  version: string;
-  timestamp: number;
-} | {
-  type: 'rollback-failed';
-  error: string;
-  timestamp: number;
-} | {
-  type: 'graceful-shutdown-started';
-  version: string;
-  activeTasks: number;
-  timestamp: number;
-} | {
-  type: 'graceful-shutdown-completed';
-  version: string;
-  timestamp: number;
-} | {
-  type: 'module-reload-scheduled';
-  modules: string[];
-  order: string[];
-  skipped: string[];
-  timestamp: number;
-} | {
-  type: 'module-reloaded';
-  moduleId: string;
-  sequence: number;
-  durationMs: number;
-  timestamp: number;
-} | {
-  type: 'module-reload-failed';
-  moduleId: string;
-  error: string;
-  timestamp: number;
-} | {
-  type: 'canary-phase-started';
-  canary: string[];
-  rollout: string[];
-  timestamp: number;
-} | {
-  type: 'canary-probe-passed';
-  moduleId: string;
-  timestamp: number;
-} | {
-  type: 'canary-probe-failed';
-  moduleId: string;
-  reason: string;
-  timestamp: number;
-} | {
-  type: 'canary-rollback-succeeded';
-  modules: string[];
-  timestamp: number;
-} | {
-  type: 'canary-rollback-failed';
-  moduleId: string;
-  error: string;
-  timestamp: number;
-} | {
-  type: 'canary-completed';
-  aborted: boolean;
-  canaryReloaded: string[];
-  rolledOut: string[];
-  timestamp: number;
-};
-/** 模块依赖视图条目 */
-interface ModuleDependencyInfo {
-  moduleId: string;
-  dependsOn: string[];
-  dependents: string[];
-  registrationIndex: number;
-}
-/** 模块依赖图视图（拓扑序 + 无环判定） */
-interface ModuleGraphView {
-  modules: ModuleDependencyInfo[];
-  /** 全图拓扑序（依赖先于依赖者；注册序为确定性平局裁决） */
-  order: string[];
-  acyclic: boolean;
-  cycle: string[];
-}
-/** 变更传播报告 */
-interface ModuleReloadReport {
-  /** 受影响闭包的拓扑序（依赖在前） */
-  order: string[];
-  /** 闭包内实际重载完成的模块 */
-  reloaded: string[];
-  /** 闭包外/未注册而被跳过的变更目标 */
-  skipped: string[];
-  /** 重载失败（fail-fast：首个失败后其余依赖者不再执行） */
-  failed: Array<{
-    moduleId: string;
-    error: string;
-  }>;
-  /** 未设置 reloader 时为 true（纯排序演算，零副作用） */
-  dryRun: boolean;
-}
-/** 模块重载器（集成层提供：每个模块如何完成自己的重初始化） */
-type ModuleReloader = (moduleId: string, context: {
-  triggers: string[];
-  sequence: number;
-}) => Promise<void> | void;
-/** 模块图接线（文件路径 → 模块 id 解析；挂载后文件监听走依赖重排管线） */
-interface ModuleGraphAttachment {
-  resolveFile: (filePath: string) => string[];
-}
-/** 灰度发布选项 */
-interface CanaryDeployOptions {
-  /** 目标模块清单（应为已注册模块；未注册记入 skipped） */
-  modules: string[];
-  /** 灰度单元：先重载 + 探针验证的子集（缺省取 modules 中首个已注册模块） */
-  canary?: string[];
-  /** 健康探针：返回 false 或 throw 视为失败（缺省视为通过） */
-  probe?: (moduleId: string) => boolean | Promise<boolean>;
-  /** 探针失败后灰度单元的回滚器（缺省仅中止不回滚） */
-  rollback?: (moduleId: string) => Promise<void> | void;
-  /** 探针超时（毫秒，默认 5000） */
-  probeTimeoutMs?: number;
-}
-/** 灰度发布报告 */
-interface CanaryDeployReport {
-  /** 灰度阶段计划重载的模块（拓扑序） */
-  canaryPlanned: string[];
-  /** 灰度阶段实际重载完成的模块 */
-  canaryReloaded: string[];
-  /** 探针失败后已回滚的灰度模块 */
-  canaryRolledBack: string[];
-  /** 全量阶段铺开完成的模块 */
-  rolledOut: string[];
-  /** 未注册而被跳过的目标 */
-  skipped: string[];
-  /** 重载器抛错的模块（fail-fast 中止） */
-  failed: Array<{
-    moduleId: string;
-    error: string;
-  }>;
-  /** 探针失败明细（模块 + 原因） */
-  probeFailures: Array<{
-    moduleId: string;
-    reason: string;
-  }>;
-  /** true = 灰度阶段失败（重载抛错或探针不健康），全量铺开未开始（其余模块零触碰） */
-  aborted: boolean;
-  durationMs: number;
-}
-/** 原子交换选项 */
-interface AtomicSwapOptions {
-  /** 新版本初始化钩子——throw 即触发回滚 */
-  initialize?: () => void | Promise<void>;
-  /** 显式版本号（缺省 v-<36进制时间戳>） */
-  version?: string;
-  codeHash?: string;
-  bundlePath?: string;
-  source?: PluginVersion['source'];
-}
-/** 原子交换失败诊断 */
-interface AtomicSwapFailure {
-  phase: 'initialize' | 'busy';
-  error: string;
-  stack?: string;
-}
-/** 原子交换结果 */
-interface AtomicSwapResult {
-  version: string;
-  /** 新版本成功激活 */
-  swapped: boolean;
-  /** 初始化失败后旧版本被确认为仍激活 */
-  rolledBack: boolean;
-  restoredVersion: string | null;
-  durationMs: number;
-  failure?: AtomicSwapFailure;
-}
-/** 热重载状态（运维可观测） */
-interface HotReloadStatus {
-  enabled: boolean;
-  watching: boolean;
-  deploying: boolean;
-  activeVersion: string | null;
-  activeTaskCount: number;
-  versionCount: number;
-  recentVersions: Array<{
-    version: string;
-    status: string;
-    deployedAt: number;
-    source: string;
-  }>;
-}
-/**
- * 插件热更新引擎
- *
- * 被 index.ts 的 manage_hot_reload Tool 调用
- * （status / rollback / deploy-version / stop-watching / start-watching）。
- */
-declare class HotReloadEngine extends EventEmitter {
-  private config;
-  private watchers;
-  private debounceTimer;
-  private versions;
-  private activeTasks;
-  private versionsIndexPath;
-  private deploying;
-  private watching;
-  /** moduleId → 依赖集合 */
-  private moduleDeps;
-  /** 注册序（Kahn 拓扑排序的确定性平局裁决） */
-  private moduleOrder;
-  /** 模块重载器（集成层注入；缺省纯排序演算零副作用） */
-  private moduleReloader;
-  /** 文件 → 模块图接线（挂载后文件监听走依赖重排管线） */
-  private moduleGraph;
-  constructor(config: HotReloadConfig);
-  /**
-   * 启动文件监听（enabled=false 时为空操作）
-   */
-  startWatching(): void;
-  /**
-   * 停止文件监听
-   */
-  stopWatching(): void;
-  /**
-   * 注册活跃任务（执行层开始子任务时调用）
-   */
-  registerTask(taskId: string, taskType: string): void;
-  /**
-   * 注销活跃任务（子任务完成/失败时调用）
-   */
-  unregisterTask(taskId: string): void;
-  /** 当前活跃任务数 */
-  getActiveTaskCount(): number;
-  /**
-   * 回滚到上一个 active 历史版本
-   * @throws 无可回滚版本时 reject
-   */
-  rollback(): Promise<void>;
-  /**
-   * 手动部署指定版本（从版本历史中选择）
-   * @param versionId 目标版本号
-   */
-  manualDeploy(versionId: string): Promise<void>;
-  /**
-   * 引擎状态摘要（供 manage_hot_reload status 使用）
-   */
-  getStatus(): HotReloadStatus;
-  /**
-   * 停止引擎：停止监听并清理
-   */
-  stop(): void;
-  /**
-   * 声明模块依赖（成环拒绝；重复声明覆盖）。
-   * 环会让「依赖先于依赖者」的传播序不存在——注册期即拒绝
-   */
-  registerModuleDependency(moduleId: string, dependsOn: string[]): boolean;
-  /** 模块依赖图视图（含全图拓扑序与无环判定） */
-  moduleDependencyView(): ModuleGraphView;
-  /** 注入模块重载器（每个模块的重初始化由集成层定义） */
-  setModuleReloader(handler: ModuleReloader): void;
-  /** 挂载文件 → 模块图接线（挂载后命中已注册模块的文件变更走依赖重排管线） */
-  attachModuleGraph(attachment: ModuleGraphAttachment): void;
-  /**
-   * 变更传播：依赖闭包拓扑序重载。
-   *
-   * - 闭包 = 变更模块 ∪ 其全部传递依赖者（依赖者因依赖变更而失效）
-   * - Kahn 拓扑排序（注册序平局裁决）——依赖严格先于依赖者
-   * - 闭包外模块零触碰；未注册的变更目标记入 skipped
-   * - reloader 缺席时纯排序演算（dry-run，零副作用）
-   * - fail-fast：某模块重载失败即停止传播（依赖者不基于坏依赖重初始化）
-   */
-  reloadAffectedModules(changed: string[]): Promise<ModuleReloadReport>;
-  /**
-   * 灰度发布：先重载灰度单元并验证健康探针，全过再全量铺开。
-   *
-   * - 阶段一（灰度）：按拓扑序重载 canary 集合，每个模块重载后立即
-   *   跑健康探针（false / throw / 超时均判失败）
-   * - 探针失败：只回滚灰度单元（rollback 处理器逆序恢复），全量集合
-   *   零触碰——「坏版本只回滚灰度单元、其余模块不受影响」；灰度单元
-   *   重载本身抛错同样中止（不进入探针与全量铺开，已重载灰度单元照常回滚）
-   * - 阶段二（全量）：探针全过后按拓扑序铺开余下模块（fail-fast：
-   *   首个重载失败即止，依赖者不基于坏依赖重初始化）
-   * - 未设置 moduleReloader 时纯演算（零副作用）
-   */
-  canaryDeploy(options: CanaryDeployOptions): Promise<CanaryDeployReport>;
-  /** 探针执行（超时/异常/false 三路失败收敛为结构化结果） */
-  private runProbe;
-  /**
-   * 原子交换：新版本 initialize 成功之前，active 永不离开旧版本。
-   *
-   * - 成功路径：gracefulShutdown → 立档不激活 → initialize → 激活交换
-   * - 失败路径：initialize throw → 新档标记 failed（含诊断）→ 旧版本
-   *   显式确认为仍激活（原子性：从未失活）→ 事件流完整审计
-   *
-   * @returns swapped=true 新版本激活；swapped=false 时 failure 携带结构化诊断
-   */
-  deployAtomic(options?: AtomicSwapOptions): Promise<AtomicSwapResult>;
-  /** 防抖调度重载流程 */
-  private scheduleReload;
-  /**
-   * 环检测：新增边 (moduleId → dep) 成环 ⟺ dep 经既有依赖边传递依赖 moduleId。
-   * 从 dep 出发沿 moduleDeps 深度优先搜索 targetId
-   */
-  private wouldCycle;
-  /** 依赖闭包：种子 ∪ 全部传递依赖者（反向边 BFS） */
-  private dependencyClosure;
-  /**
-   * Kahn 拓扑排序（闭包内入度归零出队；注册序为平局裁决——确定性）。
-   * 依赖先于依赖者；有环时返回已排序前缀 + acyclic=false + 环成员
-   */
-  private topoSort;
-  /** 完整重载管道：构建 → 校验 → 优雅停机 → 切换 */
-  private reloadPipeline;
-  /** 执行构建命令 */
-  private runBuild;
-  /**
-   * 优雅停机：等待活跃任务结束（超时强制继续）
-   */
-  private gracefulShutdown;
-  /** 获取当前激活版本 */
-  private getActiveVersion;
-  /** 版本历史上限裁剪（保留 active + 最近 N 个） */
-  private trimVersionHistory;
-  /** 发射事件（类型安全封装） */
-  private emitEvent;
-  /** 加载版本历史 */
-  private loadVersions;
-  /** 持久化版本历史 */
-  private persistVersions;
 }
 //#endregion
 //#region src/core/robust-decisions.d.ts
@@ -34220,6 +32494,2413 @@ declare class LLMClient {
  */
 declare function parseJSONLoose<T = any>(text: string): T | undefined;
 //#endregion
+//#region src/benchmark/benchmark-engine.d.ts
+/** 单次迭代结果 */
+interface BenchmarkResult {
+  success: boolean;
+  latency: number;
+  error?: string;
+  memoryUsed?: number;
+  tokensUsed?: number;
+}
+/** 基准场景定义 */
+interface BenchmarkScenario {
+  name: string;
+  description: string;
+  target: 'sentinel' | 'strategist' | 'executor' | 'memory' | 'sync' | 'consensus' | 'encryption' | 'full-pipeline';
+  concurrency: number;
+  totalRequests: number;
+  warmupRequests: number;
+  timeout: number;
+  execute: (iteration: number) => Promise<BenchmarkResult>;
+  /** 场景资源回收钩子（全部迭代结束后调用一次；如关闭哨兵/Raft 服务） */
+  teardown?: () => void | Promise<void>;
+}
+/** 聚合统计 */
+interface BenchmarkStats {
+  totalRequests: number;
+  successCount: number;
+  failCount: number;
+  successRate: number;
+  minLatency: number;
+  maxLatency: number;
+  avgLatency: number;
+  p50Latency: number;
+  p90Latency: number;
+  p95Latency: number;
+  p99Latency: number;
+  stdDev: number;
+  /** 每秒完成请求数 */
+  throughput: number;
+  totalDuration: number;
+  peakMemoryMB: number;
+  errorDistribution: Record<string, number>;
+}
+/** 性能阈值 */
+interface PerformanceThreshold {
+  maxP95Latency: number;
+  minThroughput: number;
+  minSuccessRate: number;
+  maxP99Latency: number;
+}
+/** 基准报告 */
+interface BenchmarkReport {
+  id: string;
+  timestamp: number;
+  environment: {
+    nodeVersion: string;
+    platform: string;
+    arch: string;
+    cpuCount: number;
+    totalMemoryMB: number;
+    pluginVersion: string;
+  };
+  scenarios: Array<{
+    name: string;
+    description: string;
+    target: string;
+    concurrency: number;
+    stats: BenchmarkStats;
+    passed: boolean;
+    thresholdViolations: string[];
+    latencyDistribution: Array<{
+      bucket: string;
+      count: number;
+    }>;
+  }>;
+  overallPassed: boolean;
+  totalDuration: number;
+  /** 45.0：OCBA 瓶颈聚焦（attachOcbaAllocator 后附加——下一轮确认预算的最优分配） */
+  bottleneckFocus?: {
+    candidate: string | undefined;
+    rationale: string | undefined;
+    allocation: Array<{
+      name: string;
+      count: number;
+    }>;
+  };
+  /**
+   * 73.0：最佳臂识别聚焦（attachBaiSelector 后附加——引擎锦标赛冠军）。
+   * 与 45.0 OCBA 的分工：OCBA 答「确认预算怎么分」，BAI 答「选型阶段
+   * 谁是冠军」（一次性结论最优 vs 持续运行最优——21.0 Gittins 管运行）。
+   */
+  baiFocus?: {
+    recommended: string | undefined;
+    rationale: string | undefined;
+    samplesPerArm: number[];
+    rounds: number;
+    hComplexity: number;
+  };
+  /**
+   * 第三轮 A15：e-过程回归告警（attachRegressionDetector 后附加——
+   * 逐场景成功率进资本过程，累积证据 e ≥ 1/α 报警，偷看免疫）。
+   */
+  regressionAlarm?: RegressionAlarmView;
+  /**
+   * 第三轮 A15：下一轮跑分预算计划（对接 73.0 BAI 挂载视图——
+   * attachBaiSelector 则 SH 锦标赛聚焦，否则均匀；纯计划口径零漂移）。
+   */
+  budgetPlan?: BenchmarkBudgetPlan;
+  /**
+   * 第四轮 R4-A15：长期基准追踪（attachTrendTracker 后附加——逐场景
+   * 成功率滚动存档的趋势视图：斜率 + 显著性 + 近窗 vs 历史基线）。
+   */
+  trendTracking?: BenchmarkTrendSnapshot;
+}
+/** 基准模型调用契约；凭据由可信宿主持有，不进入任务数据。 */
+interface ModelAdapter {
+  readonly id: string;
+  readonly version: string;
+  call(modelId: string, messages: ChatMessage[], options?: ChatOptions, signal?: AbortSignal): Promise<LLMResponse>;
+}
+/** 内置场景上下文 */
+interface BuiltinScenarioContext {
+  memory: LongTermMemory;
+  cryptoEngine: CryptoEngine;
+  modelAdapter?: ModelAdapter;
+  models: ReadonlyArray<{
+    id: string;
+  }>;
+}
+/**
+ * 性能基准测试引擎
+ *
+ * 被 index.ts 的 run_benchmark Tool 调用
+ * （run-all / list-scenarios / list-reports / compare / generate-report）。
+ */
+declare class BenchmarkEngine {
+  private reportDir;
+  private scenarios;
+  private thresholds;
+  /**
+   * @param reportDir 报告持久化目录（如 .scheduler/benchmarks）
+   */
+  constructor(reportDir: string);
+  /**
+   * 注册自定义场景（同名覆盖）
+   */
+  registerScenario(scenario: BenchmarkScenario): void;
+  /**
+   * 覆盖指定 target 的性能阈值
+   */
+  setThreshold(target: BenchmarkScenario['target'], threshold: Partial<PerformanceThreshold>): void;
+  /** 获取已注册场景名列表 */
+  listScenarios(): Array<{
+    name: string;
+    target: string;
+    concurrency: number;
+    totalRequests: number;
+  }>;
+  /**
+   * 注册内置场景
+   *
+   * - memory / encryption / sentinel / executor / sync / consensus 场景直接压测
+   *   真实模块（离线可运行；executor 压测其弹性内核：熔断/退避/错误分型）
+   * - strategist / full-pipeline 场景依赖 context.modelAdapter，
+   *   缺省时注册为"跳过型"场景（执行时立即标注 skipped 原因）
+   */
+  registerBuiltinScenarios(context: BuiltinScenarioContext): void;
+  /**
+   * 执行单个场景
+   * @param scenario 场景定义
+   * @param onProgress 进度回调 (done, total)
+   */
+  runScenario(scenario: BenchmarkScenario, onProgress?: (done: number, total: number) => void): Promise<{
+    stats: BenchmarkStats;
+    latencyDistribution: Array<{
+      bucket: string;
+      count: number;
+    }>;
+    passed: boolean;
+    thresholdViolations: string[];
+  }>;
+  /**
+   * 执行全部已注册场景并生成报告（自动持久化）
+   * @param onProgress 进度回调 (scenarioName, done, total)
+   */
+  runAll(onProgress?: (scenarioName: string, done: number, total: number) => void): Promise<BenchmarkReport>;
+  /**
+   * 73.0：挂载最佳臂识别选择器（幂等覆盖，挂载即生效——纯报告附加）。
+   *
+   * runAll 结束时以各场景成功率为臂均值跑 successiveHalving 锦标赛，
+   * 冠军与样本分配附在报告 baiFocus；不改变场景执行本身（零漂移）。
+   */
+  attachBaiSelector(options?: {
+    budget?: number;
+  }): void;
+  private baiSelector?;
+  /**
+   * 93.0：挂载 Hyperband 配置寻优器（幂等覆盖，挂载即生效——咨询口径）。
+   *
+   * 与 73.0 BAI 的分工：BAI 选离散臂（「哪个引擎是冠军」）、每臂一次性
+   * 全量评估；本内核管连续配置空间 × 可提前终止的全预算曲线（「哪组
+   * 超参最强」）。evaluate(config, budget) 须确定性且分数随 budget 单调
+   * 不减（学习曲线族天然满足）——预算审计 totalBudgetSpent ===
+   * schedule.totalBudget 可对账沙盒成本。不改变场景执行本身（零漂移）。
+   */
+  attachHyperbandTuner(options?: {
+    eta?: number;
+    seed?: number;
+  }): void;
+  /** 93.0：Hyperband 寻优配置（未挂载 undefined） */
+  private hyperbandTuner?;
+  /**
+   * 93.0：Hyperband 配置寻优（未挂载 / 配置非法时 undefined）。
+   * @param configs 配置源（列表或 (rng) => config 工厂）
+   * @param evaluate 同一 (config, budget) 确定性、分数随 budget 单调不减
+   * @param maxBudget 单配置最大预算 R ≥ 1（1 单位 = 1 条评测 prompt / epoch）
+   */
+  hyperbandTune<T>(configs: ConfigSource<T>, evaluate: (config: T, budget: number) => number, maxBudget: number): HyperbandResult<T> | undefined;
+  /**
+   * 第三轮 A15：挂载 e-过程回归检测器（幂等覆盖，挂载即生效——纯观测口径）。
+   *
+   * runAll 结束时逐场景成功率作为质量分进资本过程；也可由宿主经
+   * observeBenchmarkScore 手动喂任意分数流（如逐窗口成功率）。累积证据
+   * e ≥ 1/α 报警（Ville 不等式：任意时刻、含持续偷看下误报率 ≤ α——
+   * 对齐 12.0 任意时刻证据思想自实现）。不改变场景执行本身（零漂移）。
+   */
+  attachRegressionDetector(options: {
+    baseline: number;
+    alpha?: number;
+  }): void;
+  /** 第三轮 A15：回归检测器（未挂载 undefined） */
+  private regressionDetector?;
+  /**
+   * 第四轮 R4-A15：挂载长期基准追踪器（幂等覆盖，挂载即生效——纯报告附加）。
+   *
+   * runAll 结束时逐场景成功率滚动存档（每场景一条分数历史序列，
+   * maxHistory 截断），报告附 trendTracking：Theil–Sen 稳健斜率 +
+   * Mann–Kendall 趋势显著性 + 最近 windowSize 次均值 vs 历史基线的
+   * Mann–Whitney 对照。也可经 recordTrendPoint 手动喂任意「模型→分数」
+   * 流。不改变场景执行本身（缺省零漂移）。
+   */
+  attachTrendTracker(options?: {
+    windowSize?: number;
+    maxHistory?: number;
+    alpha?: number;
+    now?: () => number;
+  }): void;
+  /** 第四轮 R4-A15：长期追踪器（未挂载 undefined） */
+  private trendTracker?;
+  /**
+   * 手动喂一条长期追踪分数（挂载时记录并返回该序列趋势视图）。
+   * @param name 序列名（模型 id / 场景名）
+   * @param score 分数（任意实数——成功率 / 质量分 / 延迟均可，斜率与检验非参）
+   * @param timestamp 可选时间戳（缺省用注入时钟——确定性口径）
+   */
+  recordTrendPoint(name: string, score: number, timestamp?: number): TrendSeriesView | undefined;
+  /** 全部序列趋势视图（未挂载 / 无记录 → 空数组；按序列名升序） */
+  trendSeriesViews(): TrendSeriesView[];
+  /**
+   * 第四轮 R4-A15：挂载模型推荐引擎（幂等覆盖，挂载即生效——纯咨询口径）。
+   *
+   * 历史表由 recordModelOutcome / ingestModelOutcomes 累积（任务特征 ×
+   * 模型 → 分数），recommendModel 按特征查表 + 反距离加权插值；未知特征
+   * 诚实回退全局最优。纯咨询：不影响场景执行与报告判定（零漂移）。
+   */
+  attachRecommender(options?: {
+    radius?: number;
+    rollingWindow?: number;
+  }): void;
+  /** 第四轮 R4-A15：模型推荐引擎（未挂载 undefined） */
+  private recommender?;
+  /**
+   * 按任务特征推荐模型（未挂载 / 无历史 → undefined——诚实缺席）。
+   * @param features 任务特征（类型 / 复杂度 ∈ [0,1] / 预算）
+   */
+  recommendModel(features: TaskFeatureProfile): RecommendationView | undefined;
+  /**
+   * 登记一条推荐结果对照（推荐命中与否滚动统计的喂入口）。
+   * @param actualBest 该任务事后实测最优模型（held-out 真值）
+   */
+  recordRecommendationOutcome(features: TaskFeatureProfile, recommendedModelId: string, actualBestModelId: string): ({
+    hit: boolean;
+  } & RecommendationHitStats) | undefined;
+  /** 推荐命中率读数（未挂载 → undefined；纯读取） */
+  recommendationHitStats(): RecommendationHitStats | undefined;
+  /** 登记一条「任务特征 × 模型 → 分数」历史（挂载推荐引擎时生效） */
+  recordModelOutcome(record: ModelOutcomeRecord): void;
+  /**
+   * 第三轮 A15：喂一条基准质量分（挂载时累积证据并返回当前告警视图）。
+   * @param score 质量分 ∈ [0,1]（如窗口成功率 / 归一化质量分；越界截断）
+   */
+  observeBenchmarkScore(score: number): RegressionAlarmView | undefined;
+  /** 第三轮 A15：回归告警读数（纯读取，不改变状态；未挂载 undefined） */
+  regressionAlarmView(): RegressionAlarmView | undefined;
+  /**
+   * 第三轮 A15：下一轮跑分预算计划（对接已挂载的 73.0 BAI 视图）。
+   *
+   * - attachBaiSelector 已挂载 → bai-focus：以基线分数为臂均值的逐次减半
+   *   锦标赛（自实现对齐 73.0 SH 口径：每轮存活臂均分 budget/(R·|A_r|)，
+   *   只留累计经验均值前半，平手小下标优先）——同预算下识别率 ≥ 均匀
+   *   （见 scripts/verify-mod-bench-dash.mjs 锚点）；
+   * - 未挂载 → uniform：每臂 ⌊budget/K⌋ 均摊（诚实基线，不假装聚焦）。
+   *
+   * 纯计划口径：只产出分配建议，不改变本轮任何执行（零漂移）。
+   */
+  planBenchmarkBudget(options?: {
+    scores?: ReadonlyArray<{
+      name: string;
+      score: number;
+    }>;
+    budget?: number;
+    seed?: number;
+  }): BenchmarkBudgetPlan;
+  /**
+   * 第三轮 A15：结构化报告导出（JSON 就绪：分数 + CI + 检验结论 + 建议）。
+   *
+   * @param report 待导出的基准报告（通常为 runAll 返回值）
+   * @param extras 可选成对检验输入——对同一任务流的两组分数流跑
+   *   符号检验 + 自助 CI，结论附在 pairwise 字段（机器可读的显著性口径）
+   */
+  exportStructuredReport(report: BenchmarkReport, extras?: {
+    pairwise?: ReadonlyArray<{
+      aName: string;
+      aScores: ReadonlyArray<number>;
+      bName: string;
+      bScores: ReadonlyArray<number>;
+      alpha?: number;
+      iterations?: number;
+      seed?: number;
+    }>;
+  }): StructuredBenchmarkReport;
+  /**
+   * 45.0：挂载 OCBA 预算分配器（幂等覆盖，挂载即生效——纯报告附加）。
+   *
+   * runAll 结束时以各场景延迟统计为试点，给出「确认瓶颈子系统」的
+   * OCBA 最优重跑预算分配（P(CS) 渐近最优）附在报告 bottleneckFocus；
+   * 不改变场景执行本身（零漂移）。
+   */
+  attachOcbaAllocator(options?: {
+    confirmationBudget?: number;
+  }): void;
+  private ocbaAllocator?;
+  /** 加载全部历史报告（按时间倒序） */
+  loadReports(): BenchmarkReport[];
+  /**
+   * 对比两份报告，输出逐场景变化（用于性能回归检测）
+   * @param beforeId 基线报告 id
+   * @param afterId 新报告 id
+   */
+  compareReports(beforeId: string, afterId: string): string;
+  /**
+   * 生成 Markdown 格式报告
+   */
+  generateMarkdownReport(report: BenchmarkReport): string;
+  /** 计算聚合统计 */
+  private computeStats;
+  /** 构建延迟分布直方图 */
+  private buildDistribution;
+  /** 阈值门禁检查 */
+  private checkThresholds;
+  /** 持久化报告 */
+  private saveReport;
+}
+/** 符号检验结果（配对分数流 A vs B——并列剔除口径） */
+interface PairedSignTestResult {
+  /** 有效配对数（剔除并列后） */
+  n: number;
+  /** A > B 次数 */
+  wins: number;
+  /** A < B 次数 */
+  losses: number;
+  /** 并列（A = B）次数（剔除，不计入检验） */
+  ties: number;
+  /** 双侧精确二项 p-值 */
+  pValue: number;
+  /** p < alpha */
+  significant: boolean;
+  /** 显著时的方向（不显著时 'tie'） */
+  direction: 'A-better' | 'B-better' | 'tie';
+  alpha: number;
+}
+/**
+ * 配对符号检验：同一任务流上两组分数的逐对比较——A 赢次数 vs B 赢次数。
+ *
+ * 零假设 H0: P(A > B) = 1/2（无差异）；并列剔除（零假设下并列概率与
+ * 方向无关，剔除保持精确性）。小样本走精确二项（不做正态近似——
+ * 基准对比常常只有十几对）。
+ */
+declare function pairedSignTest(scoresA: ReadonlyArray<number>, scoresB: ReadonlyArray<number>, options?: {
+  alpha?: number;
+}): PairedSignTestResult;
+/** 种子化自助（bootstrap）差值置信区间 */
+interface PairedBootstrapCi {
+  /** 观测差 mean(A) − mean(B) */
+  observedDifference: number;
+  /** 百分位置信下界（alpha/2 分位） */
+  lower: number;
+  /** 百分位置信上界（1 − alpha/2 分位） */
+  upper: number;
+  alpha: number;
+  iterations: number;
+  seed: number;
+  /** CI 不含 0 → 差异非零（与符号检验互证） */
+  excludesZero: boolean;
+}
+/**
+ * 配对自助差值置信区间（种子化——同种子同区间，可复现审计）。
+ *
+ * 配对重采样：每次迭代抽 n 个下标（有放回），差值 = mean(A*) − mean(B*)
+ * ——保持配对结构（同任务下的 A/B 相关性不被破坏）；percentile 法
+ * 取双侧分位。回答「差异有多大概率不为零、量级落在哪」——点分之外
+ * 的区间证据。
+ */
+declare function bootstrapDifferenceCi(scoresA: ReadonlyArray<number>, scoresB: ReadonlyArray<number>, options?: {
+  iterations?: number;
+  alpha?: number;
+  seed?: number;
+}): PairedBootstrapCi;
+/** 成对模型对比完整裁决（符号检验 + 自助 CI + 中文结论） */
+interface PairedComparisonVerdict {
+  a: string;
+  b: string;
+  n: number;
+  observedDifference: number;
+  signTest: PairedSignTestResult;
+  bootstrap: PairedBootstrapCi;
+  /** 机器可读 + 人可读的结论句 */
+  conclusion: string;
+}
+/**
+ * 成对模型对比（第三轮 A15 主口径）：同一任务流两组分数 →
+ * 符号检验（方向 + 显著性）× 自助 CI（量级区间）。
+ *
+ * 「A 均值高 3 分」不再直接是结论——结论是「A 显著更优（p = 0.002，
+ * 95% CI [0.8, 2.1]）」或「差异不显著（p = 0.32，CI [−1.2, 1.5] 含 0）」。
+ */
+declare function pairedModelComparison(aName: string, aScores: ReadonlyArray<number>, bName: string, bScores: ReadonlyArray<number>, options?: {
+  alpha?: number;
+  iterations?: number;
+  seed?: number;
+}): PairedComparisonVerdict;
+/** 回归告警读数（任意时刻读取合法——Ville 上界保证误报 ≤ α） */
+interface RegressionAlarmView {
+  /** 基线均值 μ0（回归判定基准：质量分应 ≥ baseline） */
+  baseline: number;
+  /** 水平 α（e ≥ 1/α 报警） */
+  alpha: number;
+  /** 已观测样本数 */
+  n: number;
+  /** 当前 e-值（资本过程） */
+  capital: number;
+  /** 报警阈值 1/α */
+  threshold: number;
+  /** 累积证据超阈 → 回归确证 */
+  alarm: boolean;
+  /** 任意时刻有效 p-值 min(1, 1/e)（超均匀） */
+  anytimeP: number;
+  /** 样本均值（观测口径） */
+  sampleMean: number;
+  /** 历史峰值资本（证据曾到达多强） */
+  peakCapital: number;
+  /** 中文读数（告警 / 待观测） */
+  insight: string;
+}
+/**
+ * e-过程回归检测器（对齐 12.0 任意时刻证据思想自实现——不 import）。
+ *
+ * 检验 H0: μ ≥ μ0（质量不劣于基线）——回归 = 累积证据拒绝 H0：
+ *   e_t = Π_{i≤t} (1 + λ_i (x_i − μ0))，λ_i 可预测（仅依赖 i−1 前
+ *   的 EWMA 均值与基线的背离）、λ_i ∈ [−1/2, 0]、x ∈ [0,1] → 因子
+ *   恒 ≥ 1/2 > 0。H0 下 E[1+λ(X−μ0) | 过去] = 1 + λ(μ−μ0) ≤ 1 →
+ *   非负上鞅 → Ville 不等式：P(∃t: e_t ≥ 1/α) ≤ α——**任意时刻**
+ *   （含每步都查、随时停）误报率 ≤ α，这就是「偷看免疫」：不需要预先
+ *   定死样本量，边跑边看不膨胀假阳性（固定样本量检验反复查看会失去
+ *   口径，e-过程不会）。真回归（μ < μ0）时 EWMA 均值快速跌落基线下
+ *   （衰减 0.1——约 10 步跟上新状态，比累积均值快一个量级）→ λ < 0
+ *   且 E[x−μ0] < 0 → 因子期望 > 1 → 资本指数累积 → 越阈报警。
+ *   （λ 可为过去的任意有界函数——Ville 上界不依赖 λ 的具体形状；
+ *   EWMA 只是让「下注」在变点后尽快到位。）
+ */
+declare class BenchmarkRegressionDetector {
+  /** EWMA 衰减（0.1 → ~10 步跟上状态迁移） */
+  private static readonly EwmaDecay;
+  private capital;
+  private peak;
+  private n;
+  private mean;
+  private ewma;
+  private readonly baselineValue;
+  private readonly alphaValue;
+  constructor(options: {
+    baseline: number;
+    alpha?: number;
+  });
+  /** 喂一条质量分 x ∈ [0,1]（越界截断）；返回更新后的告警视图 */
+  observe(score: number): RegressionAlarmView;
+  /** 当前读数（纯读取，不改变状态） */
+  view(): RegressionAlarmView;
+  /** 已观测样本数 */
+  get count(): number;
+  /** 重置（新基线 / 新监测期） */
+  reset(): void;
+}
+/** 预算分配锦标赛结果（SH / 均匀共形——识别率对照的公平口径） */
+interface BenchmarkAllocationPlan {
+  /** 推荐臂下标（argmax 口径：并列取小下标） */
+  best: number;
+  /** 各臂样本数（Σ ≤ budget——预算纪律） */
+  samplesPerArm: number[];
+  /** 各臂经验均值（0 样本记 0） */
+  empiricalMeans: number[];
+  /** SH 减半轮数（均匀分配恒 0） */
+  rounds: number;
+}
+/**
+ * 逐次减半锦标赛分配（对齐 73.0 最佳臂识别口径自实现——不 import）。
+ *
+ * 臂均值 μ 已知口径下的预算分配模拟：R = ⌈log₂K⌉ 轮，每轮存活臂均分
+ * 该轮配额 budget/(R·|A_r|)，只留累计经验均值前 ⌈|A_r|/2⌉（平手小下标
+ * 优先——确定性）。存活越久配额越厚 → 样本自动流向小 gap 竞争者——
+ * 与均匀分配相比，同预算识别率更高（难分臂拿到更多样本，悬殊臂早停）。
+ */
+declare function baiFocusedBudgetAllocation(mus: ReadonlyArray<number>, budget: number, seed?: number): BenchmarkAllocationPlan;
+/**
+ * 均匀分配对照（每臂 ⌊budget/K⌋——把预算均摊给注定出局的臂；
+ * 与 SH 同输入同形输出，识别率对照的公平基线）。
+ */
+declare function uniformBudgetAllocation(mus: ReadonlyArray<number>, budget: number, seed?: number): BenchmarkAllocationPlan;
+/** 下一轮跑分预算计划（runAll 附加 / planBenchmarkBudget 产出） */
+interface BenchmarkBudgetPlan {
+  /** bai-focus（SH 锦标赛聚焦）| uniform（均摊基线） */
+  strategy: 'bai-focus' | 'uniform';
+  totalBudget: number;
+  allocation: Array<{
+    name: string;
+    count: number;
+  }>;
+  recommended: string | undefined;
+  rationale: string;
+}
+/** 结构化导出的场景摘要（分数 + 关键延迟 + 违反项） */
+interface StructuredScenarioSummary {
+  name: string;
+  target: string;
+  passed: boolean;
+  /** 质量分 = 成功率（0-1） */
+  score: number;
+  avgLatency: number;
+  p95Latency: number;
+  p99Latency: number;
+  throughput: number;
+  thresholdViolations: string[];
+}
+/** 结构化基准报告（机器可读的结论面：分数 + CI + 检验结论 + 建议） */
+interface StructuredBenchmarkReport {
+  reportId: string;
+  timestamp: number;
+  overallPassed: boolean;
+  scenarios: StructuredScenarioSummary[];
+  /** 成对检验结论（extras.pairwise 提供；空数组 = 未提供成对流） */
+  pairwise: PairedComparisonVerdict[];
+  regression: RegressionAlarmView | undefined;
+  budgetPlan: BenchmarkBudgetPlan | undefined;
+  baiFocus: BenchmarkReport['baiFocus'];
+  bottleneckFocus: BenchmarkReport['bottleneckFocus'];
+  /** 第四轮 R4-A15：长期追踪快照回显（未挂载 undefined） */
+  trendTracking: BenchmarkReport['trendTracking'];
+  /** 可执行建议（按优先级排序的中文行动项） */
+  suggestions: string[];
+}
+/** 单条分数存档点 */
+interface TrendPoint {
+  timestamp: number;
+  score: number;
+}
+/** 趋势序列读数（纯读取口径——斜率 + 显著性 + 近窗 vs 基线） */
+interface TrendSeriesView {
+  /** 序列名（模型 id / 场景名） */
+  name: string;
+  /** 已存档点数（≤ maxHistory——滚动窗口） */
+  n: number;
+  firstTimestamp: number;
+  lastTimestamp: number;
+  /** Theil–Sen 稳健斜率（每步分数变化量；单点毛刺不动摇） */
+  slope: number;
+  /** 相对斜率 = slope / 序列均值（每步相对漂移，跨序列可比） */
+  relativeSlope: number;
+  /** Mann–Kendall 非参趋势显著性 */
+  trend: {
+    s: number;
+    z: number;
+    pValue: number;
+    significant: boolean;
+    direction: 'up' | 'down' | 'flat';
+  };
+  /** 最近窗口大小（实际生效值 ≤ 配置值） */
+  recentWindow: number;
+  /** 最近 N 次均值 */
+  recentMean: number;
+  /** 历史基线（除最近窗口外的历史）点数（0 = 历史不足） */
+  baselineN: number;
+  /** 历史基线均值（历史不足时 = recentMean——诚实降级为无对照） */
+  baselineMean: number;
+  /** 最近窗口 vs 历史基线 Mann–Whitney 对照（历史不足 → 'insufficient'） */
+  recentVsBaseline: {
+    delta: number;
+    pValue: number;
+    significant: boolean;
+    verdict: 'below' | 'above' | 'stable' | 'insufficient';
+  };
+  /** 分数漂移检出 = 趋势显著下降 或 近窗显著低于基线（任一口径确证） */
+  driftDetected: boolean;
+  /** 中文读数（检出 / 平稳） */
+  insight: string;
+}
+/** runAll 附加的趋势快照（timestamp + 全部序列视图） */
+interface BenchmarkTrendSnapshot {
+  timestamp: number;
+  series: TrendSeriesView[];
+}
+/**
+ * 长期基准追踪器（第四轮 R4-A15）——模型/场景分数的滚动历史存档 +
+ * 趋势显著性 + 「最近 N 次 vs 历史基线」对照。
+ *
+ * 检出口径两条独立证据链（任一确证即 driftDetected）：
+ * 1. Mann–Kendall 单调趋势显著下降（整个滚动历史的方向证据）；
+ * 2. 最近 windowSize 次均值显著低于此前历史基线（Mann–Whitney——
+ *    对「先稳后降」的变点结构敏感，比全历史趋势检验更快）。
+ * 平稳流在 H0 下两条链误报均 ≤ α（名义口径），确定性可复现（注入时钟）。
+ */
+declare class BenchmarkTrendTracker {
+  private readonly windowSizeValue;
+  private readonly maxHistoryValue;
+  private readonly alphaValue;
+  private readonly nowFn;
+  private readonly seriesMap;
+  constructor(options?: {
+    windowSize?: number;
+    maxHistory?: number;
+    alpha?: number;
+    now?: () => number;
+  });
+  /**
+   * 记录一条分数（滚动存档：超出 maxHistory 截断最旧）。返回该序列趋势视图。
+   * @param timestamp 缺省用注入时钟（确定性口径——验证脚本可注入固定时钟）
+   */
+  record(name: string, score: number, timestamp?: number): TrendSeriesView;
+  /** 某序列趋势视图（无记录 undefined；纯读取） */
+  view(name: string): TrendSeriesView | undefined;
+  /** 全部序列视图（按序列名升序——确定性） */
+  views(): TrendSeriesView[];
+  /** 某序列存档副本（审计口径——外部只读） */
+  points(name: string): TrendPoint[];
+  private buildView;
+}
+/** 任务特征画像（推荐输入——类型为分类门，复杂度/预算为连续插值维） */
+interface TaskFeatureProfile {
+  /** 任务类型标签（如 'code' / 'doc' / 'math'——不同类型互不插值） */
+  type: string;
+  /** 复杂度 ∈ [0,1]（越界截断） */
+  complexity: number;
+  /** 预算（任意正数；对数尺度度量距离，比值 100 倍记距离 1） */
+  budget: number;
+}
+/** 一条「任务特征 × 模型 → 分数」历史记录 */
+interface ModelOutcomeRecord {
+  features: TaskFeatureProfile;
+  modelId: string;
+  /** 该任务上该模型的分数（越高越好） */
+  score: number;
+}
+/** 推荐读数（查表 + 插值 / 诚实回退） */
+interface RecommendationView {
+  /** 推荐模型 id */
+  modelId: string;
+  /**
+   * specialized：同型近邻存在且距离 ≈ 0（有该特征档位的直接历史）；
+   * interpolated：同型半径内有近邻但无零距离档位（泛化插值）；
+   * global-fallback：无同型历史——诚实回退全历史全局最优（不装懂）。
+   */
+  mode: 'specialized' | 'interpolated' | 'global-fallback';
+  /** 邻域支撑度 [0,1]（近邻越密越近越高；fallback 恒 ≤ 0.5 低置信） */
+  confidence: number;
+  /** 推荐模型在邻域加权口径下的期望分 */
+  expectedScore: number;
+  /** 参与插值的近邻记录数（fallback = 0） */
+  neighborCount: number;
+  /** 最近邻（距离升序 / 同距按 modelId 升序，前 5 条） */
+  nearest: ReadonlyArray<{
+    modelId: string;
+    score: number;
+    distance: number;
+    weight: number;
+  }>;
+  /** 全量候选排名（期望分降序 / 同分按 modelId 升序——确定性） */
+  ranking: ReadonlyArray<{
+    modelId: string;
+    expectedScore: number;
+  }>;
+  /** 中文读数 */
+  insight: string;
+}
+/** 推荐命中率滚动统计 */
+interface RecommendationHitStats {
+  total: number;
+  hits: number;
+  hitRate: number;
+  /** 滚动窗口大小 */
+  rollingWindow: number;
+  /** 最近 rollingWindow 条中的命中数 */
+  rollingHits: number;
+  rollingHitRate: number;
+}
+/**
+ * 模型推荐引擎（第四轮 R4-A15）——「任务特征 → 最优模型」历史表 + 泛化插值。
+ *
+ * recommend 口径：同型（type 相同）且特征距离 ≤ radius 的历史记录构成
+ * 邻域，按反距离权重 w = 1/(d + 0.05) 聚合各模型分数（IDW——近的档位
+ * 权重大），argmax 即推荐；零距离档位存在 → specialized，否则
+ * interpolated；无任何同型近邻 → 全历史等权聚合的全局最优（诚实回退，
+ * mode='global-fallback'、置信度封顶 0.5——明确告诉调用方「这是猜的」）。
+ * 全程确定性（无 RNG；同分按 modelId 升序打破并列）。
+ */
+declare class BenchmarkRecommender {
+  private readonly radiusValue;
+  private readonly rollingWindowValue;
+  private readonly history;
+  private readonly outcomes;
+  constructor(options?: {
+    radius?: number;
+    rollingWindow?: number;
+  });
+  /** 登记一条历史（「任务特征 × 模型 → 分子」——推荐表的喂入口） */
+  record(outcome: ModelOutcomeRecord): void;
+  /** 批量登记 */
+  ingest(records: ReadonlyArray<ModelOutcomeRecord>): void;
+  /** 历史记录数（空表推荐 → global-fallback 且 ranking 空 → modelId ''） */
+  get size(): number;
+  /** 按任务特征推荐（确定性） */
+  recommend(features: TaskFeatureProfile): RecommendationView;
+  /**
+   * 登记一条推荐结果对照（命中率统计喂入口）。
+   * @param actualBest 该任务事后实测最优模型（held-out 真值——命中口径）
+   */
+  recordOutcome(features: TaskFeatureProfile, recommendedModelId: string, actualBestModelId: string): {
+    hit: boolean;
+  } & RecommendationHitStats;
+  /** 命中率读数（总口径 + 滚动口径；纯读取） */
+  hitStats(): RecommendationHitStats;
+}
+/** 矩阵单格：相对场景最优的百分比 + 显著性标记（与逐对检验一致） */
+interface BenchmarkMatrixCell {
+  model: string;
+  scenario: string;
+  /** 该格是否有观测（无数据格诚实标注，不参与场景最优判定） */
+  hasData: boolean;
+  /** 分数流均值（无数据 undefined） */
+  mean?: number;
+  /** 相对本场景最优的百分比（最优 = 100；无数据 undefined） */
+  relativePercent?: number;
+  /** 热力值 [0,1] = mean / 场景最优（热力图数据结构——直接映射色阶） */
+  heat?: number;
+  /** 本场景均值最优（并列取 models 序首个） */
+  isBest: boolean;
+  /**
+   * 与本场景最优流的成对符号检验（pairedSignTest 同函数裁决）：
+   * best（该格即最优）/ sig-worse（显著劣于最优）/ ns（统计上分不出）/
+   * sig-better（显著优于名义最优——均值并列时的兜底口径）
+   */
+  significance: 'best' | 'sig-worse' | 'ns' | 'sig-better';
+  /** 与最优流符号检验 p 值（最优格 / 无数据格 → 1） */
+  pValue: number;
+  /** 有效配对数 */
+  n: number;
+  /** 显示标记：★ 最优 / ** 显著劣于最优 / ns 不显著 / † 显著优于名义最优 / — 无数据 */
+  marker: string;
+}
+/** 对比矩阵（grid[模型序][场景序] + 平铺 cells + 汇总口径） */
+interface BenchmarkComparisonMatrix {
+  models: string[];
+  scenarios: string[];
+  /** 行 = 模型 × 列 = 场景（与 models/scenarios 序一致） */
+  grid: BenchmarkMatrixCell[][];
+  /** 全部格子平铺（JSON 导出面） */
+  cells: BenchmarkMatrixCell[];
+  alpha: number;
+  /** 每模型「场景最优」次数（全模型在案，0 次保留） */
+  winsByModel: ReadonlyArray<{
+    modelId: string;
+    wins: number;
+  }>;
+  /** 综合冠军（win 最多；并列取 models 序首个；全空 undefined） */
+  overallBest: string | undefined;
+  insight: string;
+}
+/**
+ * 构建多模型 × 多场景对比矩阵（第四轮 R4-A15）。
+ *
+ * 每格三层口径：均值（点分）、相对本场景最优的百分比 + heat（热力图
+ * 数据）、与最优流的成对符号检验显著性标记——**显著性标记与第三轮
+ * pairedSignTest 逐对检验完全一致**（同一函数裁决：矩阵格标记 '**'
+ * ⟺ pairedSignTest(best流, 该格流).significant 且方向 A-better）。
+ * 这堵住「均值高 0.3% 就宣布赢家」的口径漏洞：均值并列但逐对分不出 → ns。
+ *
+ * 契约：同场景下各模型的 scores 须等长（按任务配对——与成对检验同前提），
+ * 长度不一致 / 重复 (model, scenario) / 观测含未知模型或场景 → 抛
+ * AppError（诚实拒绝，不出半张矩阵）。
+ */
+declare function buildBenchmarkMatrix(input: {
+  models: ReadonlyArray<string>;
+  scenarios: ReadonlyArray<string>;
+  observations: ReadonlyArray<{
+    model: string;
+    scenario: string;
+    scores: ReadonlyArray<number>;
+  }>;
+  alpha?: number;
+}): BenchmarkComparisonMatrix;
+/**
+ * 对比矩阵 → Markdown 表（行 = 模型，列 = 场景；格 = 相对百分比 + 标记）。
+ */
+declare function benchmarkMatrixToMarkdown(matrix: BenchmarkComparisonMatrix): string;
+//#endregion
+//#region src/sync/distributed-sync.d.ts
+/**
+ * 变更载荷联合类型（按 ChangeEntry.type 判别）：
+ * - pattern-created / pattern-updated：完整模式，或反思器产出的轻量变更描述
+ * - model-profile-updated：模型画像
+ * - feedback-created：决策反馈
+ * - stats-updated：全局统计增量
+ * - pattern-deleted：无载荷（null）
+ */
+type ChangePayload = TaskPatternMemory | ModelLongTermProfile | DecisionFeedback | MemoryStore['globalStats'] | null;
+/** 同步节点配置 */
+interface SyncNodeConfig {
+  nodeId: string;
+  name: string;
+  protocol: 'http-poll' | 'websocket' | 'file-share';
+  remoteUrl?: string;
+  wsUrl?: string;
+  sharePath?: string;
+  pollInterval?: number;
+  authToken?: string;
+  bidirectional?: boolean;
+  enabled?: boolean;
+  tenantId?: string;
+  protocolVersion?: number;
+}
+/** 单条变更条目 */
+interface ChangeEntry {
+  id: string;
+  type: 'pattern-created' | 'pattern-updated' | 'pattern-deleted' | 'model-profile-updated' | 'feedback-created' | 'stats-updated';
+  fingerprint: string;
+  timestamp: number;
+  sourceNodeId: string;
+  tenantId: string;
+  payload: ChangePayload;
+  logicalClock: number;
+  dataHash: string;
+}
+/** 同步批次 */
+interface SyncBatch {
+  batchId: string;
+  sourceNodeId: string;
+  tenantId: string;
+  protocolVersion: number;
+  changes: ChangeEntry[];
+  timestamp: number;
+  logicalClock: number;
+  batchHash: string;
+}
+/** 同步冲突记录 */
+interface SyncConflict {
+  changeId: string;
+  fingerprint: string;
+  localData: TaskPatternMemory;
+  remoteData: ChangePayload;
+  localClock: number;
+  remoteClock: number;
+  resolution: 'local-wins' | 'remote-wins' | 'merged' | 'pending';
+  resolvedAt?: number;
+  resolutionReason?: string;
+}
+/** 单次同步日志 */
+interface SyncLogEntry {
+  timestamp: number;
+  direction: 'push' | 'pull';
+  remoteNodeId: string;
+  changesSent: number;
+  changesReceived: number;
+  conflictsDetected: number;
+  conflictsResolved: number;
+  errors: string[];
+  duration: number;
+  status: 'success' | 'partial' | 'failed';
+}
+/** 同步状态（持久化结构） */
+interface SyncState {
+  schemaVersion: 2;
+  protocolVersion: number;
+  tenantId: string;
+  localClock: number;
+  peerClocks: Record<string, number>;
+  pendingChanges: ChangeEntry[];
+  unresolvedConflicts: SyncConflict[];
+  syncLog: SyncLogEntry[];
+  lastSyncAt: Record<string, number>;
+  /** 已应用变更 id（有界 FIFO；跨重启幂等去重的持久化载体） */
+  appliedIds?: string[];
+  /** 状态向量时钟：origin → 已连续应用的最大操作序号 */
+  aeClock?: Record<string, number>;
+  /** 反熵中继操作日志（有界；按 (origin, seq) 去重） */
+  aeLog?: Array<{
+    origin: string;
+    seq: number;
+    op: CrdtOperation;
+  }>;
+  /** 集合/寄存器通道状态（计数器通道复用 crdtCounters，不在此重复） */
+  aeChannels?: Record<string, CrdtChannelState>;
+}
+/** CRDT 通道种类 */
+type CrdtChannelKind = 'counter' | 'set' | 'register';
+/**
+ * CRDT 操作（op-based；由 (origin, seq) 因果坐标唯一标识）。
+ * remove 在 emit 时固化「发起端已见标签集」——add-win 语义的并发安全根源
+ */
+type CrdtOperation = {
+  kind: 'increment';
+  channel: string;
+  by: number;
+} | {
+  kind: 'add';
+  channel: string;
+  element: string;
+  tag?: string;
+} | {
+  kind: 'remove';
+  channel: string;
+  element: string;
+  tags?: string[];
+} | {
+  kind: 'set';
+  channel: string;
+  value: string;
+  stamp: number;
+};
+/** 带因果坐标的操作 */
+interface StampedOperation {
+  origin: string;
+  seq: number;
+  op: CrdtOperation;
+}
+/** 通道状态快照（全量兜底 / 持久化 / 收敛比对的载体） */
+interface CrdtChannelState {
+  kind: CrdtChannelKind;
+  /** counter：节点分量 */
+  counts?: Record<string, number>;
+  /** set：加标签集 / 墓碑集 */
+  set?: {
+    added: Record<string, string[]>;
+    removed: Record<string, string[]>;
+  };
+  /** register：最后写胜全序三元组 */
+  register?: {
+    value: string | null;
+    stamp: number;
+    writer: string;
+  };
+}
+/** 反熵批次：向量时钟裁剪出的最小增量流（或全量状态兜底） */
+interface AntiEntropyBatch {
+  from: string;
+  /** 发送方完整向量时钟（接收端据此裁剪 + 合并） */
+  clock: Record<string, number>;
+  /** 对方缺的操作（按 origin 分组、seq 升序——接收端逐序应用） */
+  ops: StampedOperation[];
+  /** 全量状态兜底（发送端保留窗无法覆盖对方缺口时） */
+  fullState: boolean;
+  state?: Record<string, CrdtChannelState>;
+}
+/** 向量时钟偏序关系 */
+type VectorClockRelation = 'equal' | 'dominates' | 'dominated' | 'concurrent';
+/**
+ * 比较两个状态向量时钟（纯函数）：
+ * dominates = a 包含 b 的全部因果历史；concurrent = 双方各有对方未见过的操作
+ */
+declare function compareVectorClocks(a: Record<string, number>, b: Record<string, number>): VectorClockRelation;
+/**
+ * 分布式记忆同步引擎
+ *
+ * 被 index.ts 的 manage_sync Tool 调用（status / sync-now / register-node）。
+ */
+declare class DistributedSync {
+  private localNodeId;
+  private tenantId;
+  private memory;
+  private statePath;
+  private cryptoEngine?;
+  private state;
+  /** 已应用的变更 id（幂等去重） */
+  private appliedIds;
+  private nodes;
+  private pollTimers;
+  private persistTimer;
+  private options;
+  /** 各指纹最近一次本地变更时间戳（并发冲突仲裁的第二级依据） */
+  private lastLocalChangeAt;
+  /** 待推送队列总字节数（含每条变更近似大小缓存） */
+  private pendingBytes;
+  private totalPendingBytes;
+  private persistenceFailure;
+  /** 通道定义（计数器通道状态存 crdtCounters，集合/寄存器存此处的实例） */
+  private aeChannels;
+  /** 反熵中继操作日志（全部 origin 的已见操作，按 (origin,seq) 唯一） */
+  private aeLog;
+  /** 状态向量时钟：origin → 已连续应用的最大序号 */
+  private aeClock;
+  /** 本节点已发出的操作数（自身向量时钟分量） */
+  private aeOwnSeq;
+  /**
+   * @param localNodeId 本节点 id
+   * @param memory 本节点记忆库
+   * @param statePath 同步状态持久化路径
+   * @param cryptoEngine 可选加密引擎（状态文件加密落盘）
+   */
+  constructor(localNodeId: string, memory: LongTermMemory, statePath: string, cryptoEngine?: CryptoEngine | null, tenantId?: string);
+  /**
+   * 记录一条本地变更（由记忆写入路径调用）
+   * @param type 变更类型
+   * @param fingerprint 变更对象指纹（pattern 指纹 / 模型 id / 反馈 id）
+   * @param payload 变更载荷
+   */
+  recordChange(type: ChangeEntry['type'], fingerprint: string, payload: ChangePayload): void;
+  /**
+   * 获取待推送给指定 peer 的增量变更（clock > peer 已知进度）
+   * @param forPeerId 目标 peer，缺省返回全部待推送变更
+   */
+  getPendingChanges(forPeerId?: string): ChangeEntry[];
+  /**
+   * 确认 peer 已消费到指定时钟位点（可裁剪已确认变更）
+   */
+  acknowledgePeer(peerId: string, clock: number): void;
+  /**
+   * 接收并应用远端批次
+   *
+   * 流程：批次哈希校验 → 逐条幂等应用 → 冲突检测与仲裁 → 时钟推进
+   */
+  receiveBatch(batch: SyncBatch): Promise<{
+    applied: number;
+    conflicts: SyncConflict[];
+    errors: string[];
+  }>;
+  /**
+   * 为指定 peer 创建增量批次（无新变更时返回 null）
+   */
+  createBatch(forPeerId: string): SyncBatch | null;
+  /**
+   * 注册同步节点（enabled 的 http-poll 节点自动启动定时拉取）
+   */
+  registerNode(config: SyncNodeConfig): void;
+  getPeerAvailability(peerId: string): {
+    allowed: boolean;
+    reason: 'UNKNOWN_PEER' | 'PEER_DISABLED' | 'PROTOCOL_MISMATCH' | 'TENANT_MISMATCH' | null;
+  };
+  /**
+   * 创建 HTTP 同步端点处理器（供集成层挂载到 HTTP 服务）
+   *
+   * - handlePush: POST 接收远端批次
+   * - handlePull: GET 返回本地增量批次（?peerId=xxx&since=clock）
+   * - handleStatus: GET 返回同步状态摘要
+   */
+  createSyncHandlers(): {
+    handlePush: (body: unknown) => Promise<Record<string, unknown>>;
+    handlePull: (query: {
+      peerId?: string;
+    }) => {
+      ok: boolean;
+      batch: SyncBatch | null;
+    };
+    handleAck: (body: {
+      peerId?: string;
+      clock?: number;
+    }) => Record<string, unknown>;
+    handleStatus: () => Record<string, unknown>;
+  };
+  /**
+   * 立即与指定 peer 同步一次（push 本地增量 + 可选 pull 远端增量）
+   * @param peerId 已注册节点 id
+   */
+  syncNow(peerId: string): Promise<SyncLogEntry>;
+  /**
+   * 停止全部轮询定时器与持久化定时器
+   */
+  stop(): void;
+  /**
+   * 获取同步状态摘要（供 manage_sync status 使用）
+   */
+  /** 同步状态摘要（运维可观测） */
+  getStatus(): {
+    localNodeId: string;
+    tenantId: string;
+    protocolVersion: number;
+    localClock: number;
+    registeredNodes: Array<{
+      nodeId: string;
+      name: string;
+      protocol: SyncNodeConfig['protocol'];
+      enabled: boolean;
+    }>;
+    peerClocks: Record<string, number>;
+    pendingChanges: number;
+    pendingBytes: number;
+    persistenceError: 'STATE_PERSISTENCE_FAILED' | null;
+    unresolvedConflicts: number;
+    recentSyncs: SyncLogEntry[];
+    lastSyncAt: Record<string, number>;
+  };
+  /**
+   * 应用单条变更到本地记忆库
+   * @returns 检测到冲突时返回冲突记录（已自动仲裁）
+   */
+  private applyChange;
+  /**
+   * 三级仲裁：clock 高者胜 → timestamp 新者胜 → nodeId 字典序大者胜。
+   * 第二级原实现用 Date.now() 近似本地变更时间——墙钟在「应用远端批次」
+   * 的当下必然新于远端时间戳，等价于「时钟同段时远端恒胜」，仲裁退化为
+   * 单级；现改用指纹级真实本地变更时间（recordChange 时记录）。
+   * 第三级 nodeId 决胜保证双方独立仲裁结果一致（无分歧收敛）
+   */
+  private arbitrate;
+  /** http-poll 协议同步：先 push 本地增量，再 pull 远端增量 */
+  private syncViaHttp;
+  /** file-share 协议同步：通过共享目录交换批次文件 */
+  private syncViaFileShare;
+  /** 启动 http-poll 定时拉取 */
+  private startPolling;
+  /** 简易 HTTP 请求（走环境代理，JSON 载荷） */
+  private httpRequest;
+  /** 变更条目近似字节数（载荷序列化长度 + 条目固定开销） */
+  private approxSizeOf;
+  /** 已应用集合 FIFO 淘汰 */
+  private trimAppliedIds;
+  /** 追加同步日志（限长） */
+  private appendSyncLog;
+  /** 加载同步状态；任何损坏、缺字段或跨租户状态均拒绝静默归零 */
+  private loadState;
+  /** 防抖持久化调度；后台失败记录为 fail-closed 状态并由状态端点显式暴露 */
+  private schedulePersist;
+  /** 执行状态持久化；失败必须抛出，不能返回伪成功确认 */
+  private persistState;
+  private ensurePersistenceHealthy;
+  /** 47.0：跨节点收敛计数器（G-Counter；按通道隔离） */
+  private crdtCounters;
+  /**
+   * 47.0：CRDT 收敛通道（幂等挂载，挂载即生效——纯增量口径）。
+   *
+   * 网络分区 / 乱序 / 重复送达下的状态收敛从协议希望升级为合并算子
+   * 的代数性质（join-semilattice 三律 ⟹ 强最终一致性，Shapiro 2011）：
+   * 本地递增 incrementCrdtCounter，远端状态经 mergeCrdtState 合入，
+   * crdtState 读取——任何消息顺序都收敛到同一读数。
+   */
+  attachCrdtChannel(channels: ReadonlyArray<string>): void;
+  /**
+   * 47.0：本地递增（通道不存在时惰性创建）。
+   * 第三轮升级：同时以 op-based 形式进反熵日志——增量经由 antiEntropyBatch
+   * 传播（mergeCrdtState 的全量对撞通道保留，两者共用同一 G-Counter 状态）
+   */
+  incrementCrdtCounter(channel: string, by?: number): void;
+  /**
+   * 47.0：合入远端 CRDT 状态（交换/幂等——重复合入无害；全量状态通道）。
+   *
+   * 通道口径约束：同一通道不要同时使用本方法（状态对撞）与反熵增量流
+   * （antiEntropyBatch/applyAntiEntropy）——增量 op 非幂等，效果已经由
+   * 状态合并到位的 op 会在增量通道被再次相加。两种通道按通道隔离使用
+   */
+  mergeCrdtState(remote: Record<string, Record<string, number>>): void;
+  /** 47.0：CRDT 状态快照（计数器通道；可序列化 gossip 载荷） */
+  crdtState(): Record<string, Record<string, number>>;
+  /**
+   * 声明 CRDT 通道种类（计数器通道亦可经 attachCrdtChannel 挂载）。
+   * 未声明的通道在首个操作时按操作种类自动创建
+   */
+  registerCrdtChannels(spec: Record<string, CrdtChannelKind>): void;
+  /** 本节点状态向量时钟（只读副本） */
+  antiEntropyClock(): Record<string, number>;
+  /**
+   * 发出一个 CRDT 操作：分配自身因果坐标 (localNodeId, ++seq)、本地应用、
+   * 进中继日志。remove 未显式给 tags 时固化「本端当前活跃标签集」——
+   * add-win 语义要求墓碑在发起时刻封闭。
+   *
+   * 通道口径约束：经 emit 的通道应走反熵增量流同步；与 mergeCrdtState
+   * 状态对撞混用于同一通道会双计非幂等增量（见 mergeCrdtState 注释）
+   */
+  emitCrdtOperation(op: CrdtOperation): StampedOperation;
+  /**
+   * 增量反熵批次：只含对方向量时钟缺失的操作。
+   *
+   * - 保留窗缺口检测：对方缺的序号已滑出中继日志时，降级为全量状态兜底
+   *   （半格合并与操作流殊途同归——收敛不被保留窗破坏）
+   * - ops 按 origin 分组、seq 升序：接收端沿因果序无空洞应用
+   */
+  antiEntropyBatch(peerClock: Record<string, number>): AntiEntropyBatch;
+  /**
+   * 应用反熵批次：
+   * - 全量兜底：通道状态半格合并（幂等/交换/结合）+ 时钟合并；操作只入
+   *   中继日志不再应用（状态已含其效果——重复应用会双计非幂等操作）
+   * - 增量流：缺口检测（seq > 水位+1 的操作跳过留待重传，水位不虚进）
+   */
+  applyAntiEntropy(batch: AntiEntropyBatch): {
+    applied: number;
+    skipped: number;
+    stateMerged: boolean;
+  };
+  /** 通道收敛读数（counter 总和 / set 排序元素 / register 值） */
+  crdtRead(channel: string): number | string[] | string | null | undefined;
+  /** 全部通道状态快照（收敛比对 / 全量兜底载荷；canonical 口径可逐位比对） */
+  crdtFullState(): Record<string, CrdtChannelState>;
+  /** 取通道定义；不存在时按 kind 创建（kind 冲突返回既有定义——通道定型不改） */
+  private channelFor;
+  /** 从持久化状态重建通道实例 */
+  private channelFromState;
+  /** 应用一个已定坐标的操作（本地 emit 与远端批次共用；效果确定性依赖于 op 全量） */
+  private applyStamped;
+  /** 操作入中继日志（调用路径保证 (origin, seq) 不重复；FIFO 限长） */
+  private rememberOp;
+  /** 合并向量时钟（逐分量 max） */
+  private mergeClock;
+  /** 通道状态半格合并（全量兜底路径） */
+  private mergeChannelState;
+}
+/** 联邦订阅：命名空间 + 键前缀（只订阅指纹匹配前缀的变更） */
+interface FederationSubscription {
+  namespace: string;
+  keyPrefix: string;
+}
+/** 联邦网关选项 */
+interface FederationGatewayOptions {
+  /** 网关 id（审计标识） */
+  gatewayId: string;
+  /** 订阅清单（缺省空 = 不转发任何内容） */
+  subscriptions?: FederationSubscription[];
+  /** 每窗口最多转发的变更条数（限流） */
+  ratePerWindow: number;
+  /** 窗口长度（毫秒） */
+  windowMs: number;
+  /** 注入时钟（缺省 Date.now——确定性仿真注入虚拟时钟） */
+  now?: () => number;
+  /** 待发队列上限（默认 1024；超限丢弃并计数——防洪泛） */
+  maxQueue?: number;
+}
+/** 联邦网关统计（零传输与限流的可验证口径） */
+interface FederationStats {
+  /** offer 进网的变更总数 */
+  offered: number;
+  /** 命中订阅（进入待发队列）的变更数 */
+  matched: number;
+  /** 未订阅前缀被出口裁剪数（零传输） */
+  filtered: number;
+  /** 队列超限丢弃数 */
+  dropped: number;
+  /** 已转发变更数 */
+  forwarded: number;
+  /** 当前滞留队列长度（限流延迟中） */
+  deferred: number;
+  /** 已转发批次字节总量（近似序列化长度） */
+  bytesForwarded: number;
+  /** 按「命名空间:前缀」的转发计数（未订阅前缀不出现——零传输证据） */
+  forwardedByPrefix: Record<string, number>;
+  /** 已流转的限流窗口数 */
+  windowsElapsed: number;
+  /** 限流实际生效的次数（有变更因窗口令牌耗尽而滞留的 pump 次数） */
+  throttledPumps: number;
+}
+/**
+ * 构建联邦批次（纯函数）：与 DistributedSync.computeBatchHash 同一
+ * 哈希口径——产出的批次可直接经 receiveBatch 校验应用（幂等去重生效）。
+ * logicalClock 缺省取变更流中的最大逻辑时钟
+ */
+declare function buildFederationBatch(sourceNodeId: string, changes: ReadonlyArray<ChangeEntry>, options?: {
+  logicalClock?: number;
+  timestamp?: number;
+  batchId?: string;
+  tenantId?: string;
+}): SyncBatch;
+/**
+ * 联邦网关：跨集群间的选择性状态同步出口。
+ *
+ * - 选择性：offer 的变更按订阅前缀在出口裁剪——未订阅前缀零传输
+ *   （filtered 计数 + B 端永不接触），而非「全量转发再由对端丢弃」
+ * - 限流：每窗口 ratePerWindow 个令牌；超发排队（deferred）下窗口
+ *   续传，不静默丢弃；队列上限防未消费洪泛
+ * - 确定性：时钟可注入（虚拟时钟下逐窗口推进，同输入同输出）
+ * - 批次口径：buildFederationBatch（与引擎哈希一致）→ 对端
+ *   DistributedSync.receiveBatch 直接校验应用（幂等）
+ */
+declare class FederationGateway {
+  readonly gatewayId: string;
+  private subs;
+  private readonly rate;
+  private readonly windowMs;
+  private readonly nowFn;
+  private readonly maxQueue;
+  private queue;
+  private queuedIds;
+  private sink;
+  private lastWindow;
+  private tokensUsed;
+  private readonly stats;
+  constructor(options: FederationGatewayOptions);
+  /** 订阅清单（只读副本） */
+  subscriptions(): FederationSubscription[];
+  /** 重设订阅（已在队列中的变更按新订阅重新裁剪） */
+  setSubscriptions(subs: FederationSubscription[]): void;
+  /** 接线对端（联邦批次的交付目标——通常是远端集群的 receiveBatch 桥） */
+  link(sink: (batch: SyncBatch) => Promise<unknown> | void): void;
+  /** 待发队列长度 */
+  queueSize(): number;
+  /** 网关统计（只读快照） */
+  statsView(): FederationStats;
+  /**
+   * 变更入网：命中订阅进待发队列（重复 id 幂等跳过），未订阅前缀
+   * 出口裁剪（零传输），队列超限丢弃并计数
+   */
+  offer(changes: ReadonlyArray<ChangeEntry>): {
+    matched: number;
+    filtered: number;
+    dropped: number;
+  };
+  /**
+   * 推进限流窗口并转发：当前窗口剩余令牌内的队首变更打包为一个联邦
+   * 批次交付对端；令牌耗尽时余量滞留（deferred——限流延迟而非丢弃）。
+   * 未接线时不消费队列（转发零静默丢失）
+   */
+  pump(): Promise<{
+    forwarded: number;
+    deferred: number;
+  }>;
+  /** 命中订阅（首个前缀匹配的订阅；空订阅表 = 永不命中） */
+  private matchSubscription;
+}
+//#endregion
+//#region src/consensus/raft-engine.d.ts
+/** 节点角色 */
+type NodeRole = 'leader' | 'follower' | 'candidate';
+/**
+ * 单步成员变更（第四轮）：一次恰增删一个节点。
+ * 变更条目作为普通日志条目复制，在「过半旧配置 ∧ 过半新配置」双法定
+ * 人数下提交后才定局（联合共识，Raft 论文 §6 的单步特例——两个配置的
+ * 多数派必相交，防双主）
+ */
+interface RaftMembershipChange {
+  type: 'add-node' | 'remove-node';
+  node: ClusterNodeConfig;
+}
+/** 共识日志条目（决策命令；membership 缺席 = 普通决策条目——持久化格式向后兼容） */
+interface ConsensusLogEntry {
+  index: number;
+  term: number;
+  command: {
+    type: 'execute-plan' | 'reject-signal' | 'defer-signal' | 'reassign-model' | 'escalate-to-user';
+    signalId: string;
+    signalDescription: string;
+    decision: Decision | null;
+    proposedBy: string;
+  };
+  timestamp: number;
+  /** 稳定的命令标识；旧日志缺席时由规范命令摘要推导 */
+  commandId?: string;
+  /** 成员变更载荷（第四轮；仅经 changeMembership 入账） */
+  membership?: RaftMembershipChange;
+  /** 当前任期提交屏障：参与日志一致性，不触发业务回调 */
+  commitBarrier?: boolean;
+}
+/** 集群状态摘要（运维可观测） */
+interface ClusterStatus {
+  localNodeId: string;
+  role: NodeRole;
+  term: number;
+  leaderId: string | null;
+  commitIndex: number;
+  lastLogIndex: number;
+  logLength: number;
+  peers: Array<{
+    nodeId: string;
+    address: string;
+    matchIndex: number;
+    nextIndex: number;
+  }>;
+  pendingProposals: number;
+}
+/** 定时器句柄（注入调度器可返回任意形状） */
+type RaftTimerHandle = unknown;
+/**
+ * 可注入传输层：sendRpc 语义与 HTTP RPC 完全一致。
+ * 缺省实现走 node:http；仿真网络注入后同一份引擎代码离线可跑
+ */
+interface RaftTransport {
+  sendRpc<T>(peer: ClusterNodeConfig, rpc: string, args: Record<string, unknown>): Promise<T>;
+}
+/** 可注入定时器调度器（缺省 = node 定时器，自动 unref 不阻进程退出） */
+interface RaftScheduler {
+  setTimeout(fn: () => void, ms: number): RaftTimerHandle;
+  clearTimeout(handle: RaftTimerHandle): void;
+  setInterval(fn: () => void, ms: number): RaftTimerHandle;
+  clearInterval(handle: RaftTimerHandle): void;
+}
+/**
+ * 状态机摘要：已应用日志的 O(1) 折叠（压缩段的「状态」由它承载）。
+ * foldRaftState 是纯函数——快照摘要 = 全量重放摘要（逐位）的代数根源
+ */
+interface RaftStateDigest {
+  /** 已折叠条目数 */
+  entriesApplied: number;
+  /** 按命令类型计数 */
+  commandCounts: Record<string, number>;
+  /** 末条已应用条目的 signalId */
+  lastSignalId: string | null;
+  /** 折叠覆盖到的日志索引 */
+  throughIndex: number;
+}
+/**
+ * 日志快照：已提交段 [1, lastIncludedIndex] 的压缩表示。
+ * lastApplied 随快照固化——新节点装快照即获得等价于重放全量日志的状态机
+ */
+interface RaftSnapshot {
+  lastIncludedIndex: number;
+  lastIncludedTerm: number;
+  lastApplied: number;
+  digest: RaftStateDigest;
+  /** 快照覆盖的已应用命令标识，用于跨压缩去重 */
+  appliedCommandIds?: string[];
+  /** 快照覆盖的精确已应用命令日志，用于回调重放 */
+  appliedCommands?: ConsensusLogEntry[];
+  /** 快照生效时的已提交成员配置 */
+  membership?: ClusterNodeConfig[];
+}
+/**
+ * 折叠日志条目为状态摘要（纯函数，可叠加 base 增量折叠）。
+ * 快照摘要与全量重放摘要的逐位相等由此函数直接保证
+ */
+declare function foldRaftState(entries: ReadonlyArray<ConsensusLogEntry>, base?: RaftStateDigest): RaftStateDigest;
+/** 拜占庭证据种类（领导者审计探测的三类观测） */
+type RaftByzantineEvidenceKind = 'ack-missing' | 'ack-mismatch' | 'equivocation';
+/** 节点诚信状态机：trusted → suspect → quarantined ⇄ probation（申诉）→ trusted */
+type RaftByzantineNodeStatus = 'trusted' | 'suspect' | 'quarantined' | 'probation';
+/** 单节点守卫观测（领导者视角的审计档案） */
+interface RaftByzantineNodeState {
+  nodeId: string;
+  status: RaftByzantineNodeStatus;
+  /** 累计证据数（单调递增；恢复 trusted 时清零） */
+  evidence: number;
+  /** 已观测到的证据种类（ack-missing = 声称确认但日志不含 / ack-mismatch = 内容不符 / equivocation = 同索引前后两说） */
+  evidenceKinds: RaftByzantineEvidenceKind[];
+  /** 申诉观察期已连续一致的探测次数 */
+  probationCredits: number;
+  lastProbeIndex: number;
+  lastFingerprint: string | null;
+  /** 进入隔离态的时刻（虚拟/墙钟口径由注入时钟决定；未隔离为 null） */
+  quarantinedAt: number | null;
+}
+/** 拜占庭守卫配置（RaftConfig.byzantineGuard 缺席 = 守卫关闭，零漂移） */
+interface RaftByzantineGuardOptions {
+  /** 每多少轮心跳做一轮审计探测（默认 2） */
+  probeEveryNHeartbeats?: number;
+  /** 证据阈值：达到即标记 suspect（默认 2） */
+  suspicionThreshold?: number;
+  /** 证据阈值：达到即升级 quarantine；仅检测，默认 3 */
+  quarantineThreshold?: number;
+  /** 申诉观察期连续一致探测次数：达到即恢复 trusted（默认 2） */
+  appealCredits?: number;
+}
+/** 分区愈合报告：少数侧被截断的未提交段显式入账（不静默丢弃） */
+interface RaftHealingReport {
+  /** 记录时刻（注入时钟口径） */
+  at: number;
+  /** 发生截断的本节点 */
+  nodeId: string;
+  reason: 'append-conflict';
+  /** 合并后保留到的索引（截断点 − 1） */
+  keptThrough: number;
+  /** 多数侧领导者带来的替代段末索引 */
+  replacedThrough: number;
+  /** 对端（多数侧领导者）标识 */
+  leaderId: string;
+  /** 被截断的未提交条目（index/term/signalId/命令类型） */
+  discarded: Array<{
+    index: number;
+    term: number;
+    signalId: string;
+    commandType: string;
+  }>;
+  /** 被截断段的状态机摘要——少数侧与多数侧的显式差异报告 */
+  discardedDigest: RaftStateDigest;
+}
+/** 愈合报告配置（RaftConfig.healingReport 缺席 = 不记录，零漂移） */
+interface RaftHealingReportOptions {
+  /** 报告环上限（默认 32） */
+  maxRecords?: number;
+}
+interface RaftDispatchContext {
+  senderId: string;
+  kind: 'host' | 'peer';
+  capabilities: readonly string[];
+  term: number;
+}
+/** 集群节点配置 */
+interface ClusterNodeConfig {
+  nodeId: string;
+  address: string;
+  port: number;
+  /** 选举优先级（越大越倾向成为 leader），默认 1 */
+  priority?: number;
+}
+interface RaftSecurityConfig {
+  peerSecrets: Readonly<Record<string, string | Buffer>>;
+  hostSecrets?: Readonly<Record<string, string | Buffer>>;
+  bindAddress?: string;
+  allowRemoteExposure?: boolean;
+  maxBodyBytes?: number;
+  requestTimeoutMs?: number;
+  maxConcurrentRpc?: number;
+  clockSkewMs?: number;
+}
+/** Raft 引擎配置 */
+interface RaftConfig {
+  localNodeId: string;
+  cluster: ClusterNodeConfig[];
+  /** 选举超时下限（毫秒） */
+  electionTimeoutMin: number;
+  /** 选举超时上限（毫秒） */
+  electionTimeoutMax: number;
+  /** leader 心跳间隔（毫秒） */
+  heartbeatInterval: number;
+  /** 共识 RPC 监听端口 */
+  consensusPort: number;
+  /** 持久化状态路径（persist=false 时不触碰文件系统） */
+  logPath: string;
+  /** 选举超时随机源；缺省 Math.random */
+  rng?: () => number;
+  /** RPC 传输层；缺省 HTTP。注入后不启动 RPC 服务（端口零占用） */
+  transport?: RaftTransport;
+  /** 定时器调度器；缺省 node 定时器 */
+  scheduler?: RaftScheduler;
+  /** 时钟（日志条目 timestamp）；缺省 Date.now */
+  now?: () => number;
+  /** 是否持久化状态；缺省 true（仿真关闭后安全不变量与持久化正交） */
+  persist?: boolean;
+  /** 认证 RPC 边界；缺省仅用于直接本地兼容 fixture，组合根必须显式启用 */
+  security?: RaftSecurityConfig;
+  /** 拜占庭守卫：领导者周期审计探测 → 证据计数 → suspect → quarantine（仅检测，不改变法定人数）→ 申诉恢复 */
+  byzantineGuard?: RaftByzantineGuardOptions;
+  /** 分区愈合报告：少数侧被截断的未提交段显式入账（缺省不记录） */
+  healingReport?: RaftHealingReportOptions;
+}
+/** 提案结果 */
+interface ProposeResult {
+  committed: boolean;
+  decision: Decision | null;
+}
+/**
+ * 分布式共识引擎（Raft）
+ *
+ * 被 index.ts 的 manage_consensus Tool 调用（status / propose）。
+ * 集群模式下，战略决策需经多数派提交后方可执行。
+ */
+declare class RaftEngine {
+  private config;
+  private role;
+  private currentTerm;
+  private votedFor;
+  private log;
+  /** 日志快照（压缩段；log 只保留 lastIncludedIndex 之后的后缀） */
+  private snapshot;
+  private commitIndex;
+  private lastApplied;
+  private appliedCommandIds;
+  private appliedCommands;
+  private durableState;
+  private leaderId;
+  /** leader 专用：各 peer 已知复制的最高日志索引 */
+  private matchIndex;
+  /** leader 专用：下一条要发送的日志索引 */
+  private nextIndex;
+  private electionTimer;
+  private heartbeatTimer;
+  private server;
+  private commitCallbacks;
+  private roleChangeCallbacks;
+  /** 提案等待队列：logIndex → { term, resolver }（term 防跨任期错配兑现） */
+  private pendingProposals;
+  private applicationWaiters;
+  private running;
+  private rng;
+  private transport;
+  private scheduler;
+  private now;
+  private persistEnabled;
+  private security;
+  /** 拜占庭守卫（byzantineGuard 缺席 = null：无探测、无隔离、法定人数口径不变） */
+  private guard;
+  /** 愈合报告环（healingReport 缺席 = null：截断不记账） */
+  private healing;
+  /** 进行中的单步成员变更（联合共识双法定人数；条目提交即定局） */
+  private pendingMembership;
+  constructor(config: RaftConfig);
+  /**
+   * 启动引擎：监听共识端口 + 启动选举定时器
+   */
+  start(): void;
+  /**
+   * 停止引擎：关闭服务与全部定时器
+   */
+  stop(): void;
+  /**
+   * 提交决策提案
+   *
+   * - leader：追加本地日志并复制，多数派确认后 resolve
+   * - 非 leader：转发给当前 leader；无 leader 时提案失败
+   * - 单节点：立即提交
+   *
+   * @param command 决策命令
+   * @param timeoutMs 等待提交的超时（默认 10s）
+   */
+  propose(command: ConsensusLogEntry['command'], timeoutMs?: number): Promise<ProposeResult>;
+  /** 当前 leader id（未知返回 null） */
+  getLeaderId(): string | null;
+  /** 当前角色 */
+  getRole(): NodeRole;
+  /** 当前任期 */
+  getTerm(): number;
+  /**
+   * 集群状态摘要（供 manage_consensus status 使用）
+   */
+  getClusterStatus(): ClusterStatus;
+  applicationInfo(): {
+    commitIndex: number;
+    lastApplied: number;
+    appliedCommandIds: string[];
+    appliedCommands: ConsensusLogEntry[];
+    membership: ClusterNodeConfig[];
+    snapshot: RaftSnapshot | null;
+  };
+  commandIdFor(command: ConsensusLogEntry['command']): string;
+  waitForApplication(commandId: string, timeoutMs?: number): Promise<boolean>;
+  private resolveApplicationWaiters;
+  /** 注册已提交条目回调（状态机应用） */
+  onCommit(callback: (entry: ConsensusLogEntry) => void): void;
+  /** 注册角色变更回调 */
+  onRoleChange(callback: (role: NodeRole, term: number) => void): void;
+  /** 快照边界（无快照 = 0；日志数组只保存边界之后的后缀） */
+  snapshotLastIndex(): number;
+  /** 当前快照（只读副本；无压缩返回 null） */
+  snapshotInfo(): RaftSnapshot | null;
+  /** 保留日志后缀的只读副本（审计/仿真不变量检查用） */
+  inspectLog(): ConsensusLogEntry[];
+  /**
+   * 状态机摘要：快照摘要 + 未压缩提交段的增量折叠。
+   * 与「全量重放日志到 commitIndex」逐位相等（foldRaftState 纯函数保证）
+   */
+  stateMachineDigest(): RaftStateDigest;
+  /**
+   * 压缩日志：将 [边界+1, throughIndex] 已提交段折叠进快照。
+   *
+   * - 只压缩已提交段（commitIndex 之内）——未提交条目必须留在日志参与一致性仲裁
+   * - 压缩后 log 仅存后缀：findByIndex 退化为 O(1) 基址寻址，
+   *   持久化文件体积从 O(全量) 降到 O(未压缩段)
+   * - 滞后 peer 的追平通道自动切换：prevLogIndex < 边界时 leader 改发 InstallSnapshot
+   */
+  compactLog(throughIndex?: number): RaftSnapshot | null;
+  /**
+   * 安装快照（新节点/滞后节点两段追平的第一段）。
+   * 保留本地快照边界之后的后缀；边界及之前的已提交段由快照摘要承载。
+   * 陈旧快照（边界不高于本端）幂等拒绝
+   */
+  installSnapshot(snapshot: RaftSnapshot): boolean;
+  /** 本端守卫观测报告（守卫关闭返回 null——零漂移） */
+  byzantineReport(): Record<string, RaftByzantineNodeState> | null;
+  /**
+   * 隔离节点申诉：进入观察期（probation）——仅检测状态变化，法定人数不变，
+   * 连续 appealCredits 次一致探测后恢复 trusted，观察期内再犯即回隔离。
+   * 仅守卫开启且节点处于 quarantined 时受理
+   */
+  requestAppeal(nodeId: string): boolean;
+  /** 愈合报告（只读副本；未启用返回 null——零漂移） */
+  healingReports(): RaftHealingReport[] | null;
+  /** 成员视图（配置节点 + 进行中的联合变更；纯只读观测，任意时刻可用） */
+  membershipStatus(): {
+    nodes: string[];
+    pending: {
+      change: RaftMembershipChange;
+      entryIndex: number;
+    } | null;
+  };
+  /** 集群扩容（单步：一次恰加一个节点） */
+  addMember(node: ClusterNodeConfig, timeoutMs?: number): Promise<{
+    committed: boolean;
+    entryIndex: number;
+    error?: string;
+  }>;
+  /** 集群缩容（单步：一次恰移一个节点；不支持移除自己——先转移领导权） */
+  removeMember(nodeId: string, timeoutMs?: number): Promise<{
+    committed: boolean;
+    entryIndex: number;
+    error?: string;
+  }>;
+  /**
+   * 单步成员变更（联合共识）：
+   * - 变更条目作为普通日志条目复制，在「过半旧配置 ∧ 过半新配置」双法定
+   *   人数下提交后才定局——两个配置的多数派必相交，变更期间不可能选出
+   *   两个各自合法的领导者（防双主）
+   * - 联合视图自条目入账起生效（leader 在发起时、follower 在收到条目时），
+   *   提交（应用）时定局为新配置；领导权丢失时未提交的变更作废（条目
+   *   可被新领导者按日志一致性规则截断，视图随下一次复制重新采纳）
+   * - 仅 leader 可发起；已有进行中变更时拒绝（单步串行）
+   */
+  changeMembership(change: RaftMembershipChange, timeoutMs?: number): Promise<{
+    committed: boolean;
+    entryIndex: number;
+    error?: string;
+  }>;
+  /** 守卫档案（惰性建档） */
+  private guardState;
+  /**
+   * 领导者审计探测：对 peer 的声称进度（matchIndex）做日志指纹核对。
+   * 三类证据：ack-missing（声称确认但日志不含）/ ack-mismatch（内容不符）/
+   * equivocation（同一索引前后两说——说谎者难以自洽）
+   */
+  private probePeer;
+  /** 证据入账与状态机迁移（probation 再犯即回隔离） */
+  private addEvidence;
+  /** 探针指纹：日志条目命令哈希；快照覆盖段以边界标记；无内容为 null */
+  private probeFingerprint;
+  /** 处理 ProbeLog（只读探测，不改变任何共识状态） */
+  private handleProbeLog;
+  /** 愈合报告：被截断的未提交段显式入账（含状态机摘要差异）——不静默丢弃 */
+  private recordHealing;
+  /** 成员变更预演（返回新配置；无实际变化返回 null） */
+  private membershipPreview;
+  /**
+   * RPC 统一分发：HTTP 服务与仿真网络共用——两条通道走的是同一份协议代码。
+   * 也是仿真台在引擎上打的唯一「孔」
+   */
+  dispatchRpc(rpc: string, args: unknown, context?: RaftDispatchContext): Promise<Record<string, unknown>>;
+  /** 重置选举定时器（随机化超时，priority 越高超时越短） */
+  private resetElectionTimer;
+  /** 发起选举 */
+  private startElection;
+  private startElectionUnsafe;
+  /** 成为 leader：初始化 nextIndex/matchIndex 并启动心跳 */
+  private becomeLeader;
+  /** 降级为 follower */
+  private stepDown;
+  /** leader 广播心跳 / 日志复制（守卫开启时按周期穿插审计探测） */
+  private broadcastHeartbeat;
+  /** 向单个 peer 复制日志 */
+  private replicateTo;
+  /** 向滞后 peer 发送快照（prevLogIndex 已被本端压缩时替代 AppendEntries） */
+  private sendSnapshotTo;
+  /**
+   * leader 推进 commitIndex（多数派 + 仅提交当前任期日志）。
+   * 法定人数按有效投票集计算：缺省 = 配置集群过半；联合共识期 =
+   * 旧配置过半 ∧ 新配置过半（双确认防双主）；隔离不改变任何集合
+   */
+  private advanceCommitIndex;
+  private commitThrough;
+  private applyCommitted;
+  private replayCommitCallbacks;
+  /** 处理 RequestVote */
+  private handleRequestVote;
+  /** 处理 AppendEntries（快照边界感知） */
+  private handleAppendEntries;
+  /** 处理 InstallSnapshot（滞后/新节点追平第一段） */
+  private handleInstallSnapshot;
+  /** 启动共识 RPC 服务（仅缺省传输；注入传输时零端口占用） */
+  private startRpcServer;
+  /** 发送 RPC 到 peer：注入传输优先，缺省 HTTP（泛型响应类型，JSON 边界处一次性断言） */
+  private sendRpc;
+  /** HTTP RPC 实现（缺省传输） */
+  private httpRpc;
+  /** 非 leader 转发提案 */
+  private forwardPropose;
+  /** 除自己外的 peer 列表（配置集群口径——运维观测） */
+  private peers;
+  /**
+   * 复制目标：联合共识期取旧∪新配置并集（变更条目须同时送达两个配置的
+   * 多数派），缺省 = 配置集群；隔离节点仍保留复制与申诉通道。
+   */
+  private replicationTargets;
+  /**
+   * 有效投票集（法定人数计算的唯一口径）：
+   * - 无进行中成员变更：配置集群
+   * - 联合共识期：旧配置与新配置（双法定人数）
+   * quarantine/probation 仅是检测状态，不能改变法定人数。
+   */
+  private voteSets;
+  private votingNodeIds;
+  private restorePendingMembership;
+  /** 自身节点配置 */
+  private selfConfig;
+  /** 最后一条日志索引（快照边界 + 后缀长度——O(1)） */
+  private lastLogIndex;
+  /**
+   * 按索引查日志条目：快照基址 O(1) 直取；形态异常时二分兜底。
+   * 原实现 Array.find 线性扫描——advanceCommitIndex 每轮对每个 n 都
+   * 全表扫，日志增长到数千条后复制心跳的 CPU 开销平方级膨胀；
+   * 压缩升级后又从二分进一步退化为基址算术
+   */
+  private findByIndex;
+  /**
+   * 有序插入：索引已存在返回 false；否则按升序插入到正确位次
+   * （纯追加路径 index > 尾元素 → O(1) 尾推）
+   */
+  private insertOrdered;
+  /** 最后一条日志任期（后缀为空回落到快照末任期） */
+  private lastLogTerm;
+  /** 触发角色变更回调 */
+  private emitRoleChange;
+  /** 加载持久化状态 */
+  private loadPersistentState;
+  /**
+   * 46.0：法定人数安全审计（纯读取，零漂移）。
+   *
+   * 多数派交叉 / 容错上界 / 拜占庭可行性 / 负载——共识安全性从
+   * 「被相信」升级为「被检查」（多数派两两相交是 Raft 安全性的
+   * 根基，46.0 内核的闭式口径）。
+   */
+  quorumAudit(): {
+    nodes: number;
+    quorumSize: number;
+    minIntersection: number;
+    crashFaultTolerance: number;
+    byzantineTolerance: number;
+    load: number;
+    verdict: string;
+  };
+  private buildPersistentState;
+  private persistState;
+  private restorePersistentState;
+  private haltAfterPersistenceFailure;
+  private writePersistentState;
+}
+/**
+ * 离散事件虚拟时钟：实现 RaftScheduler，时间只在 advance() 中流动。
+ * 事件按 (at, 入队序) 确定性触发——选举/心跳/超时全部脱离墙钟
+ */
+declare class RaftVirtualClock implements RaftScheduler {
+  private timeNow;
+  private seq;
+  private nextId;
+  private events;
+  private liveById;
+  /** 当前虚拟时间（毫秒） */
+  time(): number;
+  setTimeout(fn: () => void, ms: number): RaftTimerHandle;
+  clearTimeout(handle: RaftTimerHandle): void;
+  setInterval(fn: () => void, ms: number): RaftTimerHandle;
+  clearInterval(handle: RaftTimerHandle): void;
+  /** 推进虚拟时间，按序触发到期事件；返回触发数 */
+  advance(by: number): number;
+  /** 待触发事件数（含周期事件当代） */
+  pendingTimers(): number;
+  private schedule;
+  private cancel;
+}
+/** 仿真网络统计 */
+interface RaftSimNetworkStats {
+  submitted: number;
+  delivered: number;
+  dropped: number;
+  delayed: number;
+  partitionRejects: number;
+}
+/**
+ * 种子化仿真网络：消息延迟/丢失/分区注入。
+ * 与 RaftVirtualClock 共享虚拟时间；transport(nodeId) 产出注入版 RaftTransport
+ */
+declare class RaftSimNetwork {
+  readonly rng: () => number;
+  private readonly clock;
+  private readonly baseLatencyMs;
+  private readonly jitterMs;
+  private readonly dispatchers;
+  private queue;
+  private nextSeq;
+  private partitionGroups;
+  readonly stats: RaftSimNetworkStats;
+  constructor(clock: RaftVirtualClock, options?: {
+    seed?: number;
+    baseLatencyMs?: number;
+    jitterMs?: number;
+  });
+  /** 注册节点分发器（引擎侧入口 = dispatchRpc，与 HTTP 同路径） */
+  register(nodeId: string, dispatch: (rpc: string, args: unknown) => Promise<Record<string, unknown>>): void;
+  /** 产出该节点的注入传输层 */
+  transport(nodeId: string): RaftTransport;
+  /** 设置分区（组间断通；组内连通） */
+  setPartition(groups: string[][]): void;
+  clearPartition(): void;
+  partitioned(): boolean;
+  /** 投递全部到期消息（按 at,seq 序）；投递时刻跨分区 → 丢弃 */
+  drain(): number;
+  /** 在途消息故障注入：随机丢弃 / 追加重延迟 */
+  injectFaults(dropRate: number, delayRate: number, maxExtraDelayMs: number): void;
+  /** 在途消息数 */
+  pending(): number;
+  /**
+   * 冲刷异步边界：让已投递消息的 RPC 回调链（微任务）流转，再投递
+   * 回执触发的新到期消息。仿真循环必须 await 此方法——否则 Promise
+   * 反应堆在同步轮次间永不排空，选举/复制全部停滞
+   */
+  flush(): Promise<void>;
+  crossesPartition(a: string, b: string): boolean;
+  private submit;
+}
+/** 仿真统计 */
+interface RaftSimulationStats {
+  rounds: number;
+  nodes: number;
+  delivered: number;
+  dropped: number;
+  delayed: number;
+  partitionRounds: number;
+  elections: number;
+  proposalsProposed: number;
+  proposalsCommitted: number;
+  proposalsLost: number;
+  compactions: number;
+}
+/** 仿真报告（确定性：同种子逐位复现——无墙钟、无 Math.random、无持久化） */
+interface RaftSimulationReport {
+  seed: number;
+  rounds: number;
+  nodes: number;
+  stats: RaftSimulationStats;
+  /** 安全不变量违例（空数组 = 全程成立） */
+  invariantViolations: string[];
+  /** 任期 → 当选 leader（每任期应恰一个） */
+  leadersByTerm: Record<number, string>;
+  /** 全局提交日志（index 升序；跨节点日志匹配的最终视图） */
+  committedLog: Array<{
+    index: number;
+    term: number;
+    signalId: string;
+    hash: string;
+  }>;
+  /** 各节点最终 commitIndex */
+  commitIndex: Record<string, number>;
+}
+/** 故障注入仿真台选项 */
+interface RaftFaultSimOptions {
+  /** 集群节点数（默认 5） */
+  nodes?: number;
+  /** 随机种子（决定选举/故障/提案的全部随机性） */
+  seed: number;
+  /** 选举超时下/上限（虚拟毫秒；默认 90/180） */
+  electionTimeoutMin?: number;
+  electionTimeoutMax?: number;
+  /** 心跳间隔（默认 25） */
+  heartbeatInterval?: number;
+  /** 每轮推进的虚拟时间（默认 25） */
+  tickMs?: number;
+  /** 每轮在途消息丢失率（默认 0.08） */
+  dropRate?: number;
+  /** 每轮在途消息追延迟率（默认 0.12） */
+  delayRate?: number;
+  /** 每轮触发新分区的概率（默认 0.045） */
+  partitionRate?: number;
+  /** 分区最长持续轮数（默认 8） */
+  partitionMaxRounds?: number;
+  /** 每轮提案概率（默认 0.35） */
+  proposeRate?: number;
+  /** 每 N 轮对 leader 做一次日志压缩（0 = 关闭；默认 0） */
+  compactEvery?: number;
+}
+/**
+ * 种子化故障注入仿真台：N 节点 Raft 集群在离散虚拟时间中承受
+ * 消息丢失 / 延迟 / 网络分区的混合故障风暴，逐轮断言四条安全不变量：
+ *
+ *   INV1 日志单调：index 自快照边界+1 连续递增，无空洞无错序
+ *   INV2 已提交不回滚：commitIndex 单调不降；已提交 (index → term:hash)
+ *       内容永不改变；快照摘要（throughIndex/entriesApplied）单调不回退
+ *   INV3 任期内最多一领导：同一任期最多一个节点成为 leader
+ *   INV4 全局日志匹配：任一 index 上被提交过的条目全局唯一（term+hash）
+ *
+ * 安全性从「Raft 论文说成立」升级为「本实现 + 本故障风暴下被穷尽检验」
+ */
+declare class RaftFaultSimulator {
+  readonly clock: RaftVirtualClock;
+  readonly network: RaftSimNetwork;
+  private readonly rng;
+  private readonly opts;
+  private engines;
+  private nodeIds;
+  private leaderTerms;
+  private committedByNode;
+  private digestByNode;
+  private commitIndexByNode;
+  private globalCommitted;
+  private violations;
+  constructor(options: RaftFaultSimOptions);
+  /** 仿真集群中的引擎（只读探针：不变量检查外的自定义断言用） */
+  engine(nodeId: string): RaftEngine | undefined;
+  /** 全部引擎 */
+  enginesList(): RaftEngine[];
+  /** 运行混合故障风暴（确定性：同种子同轮数 → 逐位相同报告） */
+  run(rounds: number): Promise<RaftSimulationReport>;
+  private simCommand;
+  /** 四条安全不变量逐轮检查（违例记入 violations，附定位信息） */
+  private checkInvariants;
+}
+//#endregion
+//#region src/hot-reload/hot-reload-engine.d.ts
+/** 插件版本记录 */
+interface PluginVersion {
+  version: string;
+  codeHash: string;
+  bundlePath: string;
+  deployedAt: number;
+  source: 'file-watch' | 'manual' | 'remote';
+  active: boolean;
+  status: 'deploying' | 'active' | 'rolling-back' | 'failed' | 'retired';
+  error?: string;
+}
+/** 热更新配置 */
+interface HotReloadConfig {
+  enabled: boolean;
+  watchDirs: string[];
+  watchExtensions: string[];
+  /** 防抖窗口（毫秒） */
+  debounceMs: number;
+  buildCommand: string;
+  distDir: string;
+  entryFile: string;
+  maxVersionHistory: number;
+  gracefulShutdownTimeout: number;
+  versionsDir: string;
+  autoRollback: boolean;
+}
+/** 活跃任务记录 */
+interface ActiveTask {
+  id: string;
+  type: string;
+  startedAt: number;
+  version: string;
+}
+/** 热更新事件（15 种） */
+type HotReloadEvent = {
+  type: 'file-changed';
+  filePath: string;
+  timestamp: number;
+} | {
+  type: 'compilation-started';
+  version: string;
+  timestamp: number;
+} | {
+  type: 'compilation-succeeded';
+  version: string;
+  duration: number;
+  timestamp: number;
+} | {
+  type: 'compilation-failed';
+  version: string;
+  error: string;
+  timestamp: number;
+} | {
+  type: 'deploy-started';
+  version: string;
+  timestamp: number;
+} | {
+  type: 'deploy-succeeded';
+  version: string;
+  previousVersion: string | null;
+  timestamp: number;
+} | {
+  type: 'deploy-failed';
+  version: string;
+  error: string;
+  timestamp: number;
+} | {
+  type: 'rollback-started';
+  fromVersion: string;
+  toVersion: string;
+  timestamp: number;
+} | {
+  type: 'rollback-succeeded';
+  version: string;
+  timestamp: number;
+} | {
+  type: 'rollback-failed';
+  error: string;
+  timestamp: number;
+} | {
+  type: 'graceful-shutdown-started';
+  version: string;
+  activeTasks: number;
+  timestamp: number;
+} | {
+  type: 'graceful-shutdown-completed';
+  version: string;
+  timestamp: number;
+} | {
+  type: 'module-reload-scheduled';
+  modules: string[];
+  order: string[];
+  skipped: string[];
+  timestamp: number;
+} | {
+  type: 'module-reloaded';
+  moduleId: string;
+  sequence: number;
+  durationMs: number;
+  timestamp: number;
+} | {
+  type: 'module-reload-failed';
+  moduleId: string;
+  error: string;
+  timestamp: number;
+} | {
+  type: 'canary-phase-started';
+  canary: string[];
+  rollout: string[];
+  timestamp: number;
+} | {
+  type: 'canary-probe-passed';
+  moduleId: string;
+  timestamp: number;
+} | {
+  type: 'canary-probe-failed';
+  moduleId: string;
+  reason: string;
+  timestamp: number;
+} | {
+  type: 'canary-rollback-succeeded';
+  modules: string[];
+  timestamp: number;
+} | {
+  type: 'canary-rollback-failed';
+  moduleId: string;
+  error: string;
+  timestamp: number;
+} | {
+  type: 'canary-completed';
+  aborted: boolean;
+  canaryReloaded: string[];
+  rolledOut: string[];
+  timestamp: number;
+};
+/** 模块依赖视图条目 */
+interface ModuleDependencyInfo {
+  moduleId: string;
+  dependsOn: string[];
+  dependents: string[];
+  registrationIndex: number;
+}
+/** 模块依赖图视图（拓扑序 + 无环判定） */
+interface ModuleGraphView {
+  modules: ModuleDependencyInfo[];
+  /** 全图拓扑序（依赖先于依赖者；注册序为确定性平局裁决） */
+  order: string[];
+  acyclic: boolean;
+  cycle: string[];
+}
+/** 变更传播报告 */
+interface ModuleReloadReport {
+  /** 受影响闭包的拓扑序（依赖在前） */
+  order: string[];
+  /** 闭包内实际重载完成的模块 */
+  reloaded: string[];
+  /** 闭包外/未注册而被跳过的变更目标 */
+  skipped: string[];
+  /** 重载失败（fail-fast：首个失败后其余依赖者不再执行） */
+  failed: Array<{
+    moduleId: string;
+    error: string;
+  }>;
+  /** 未设置 reloader 时为 true（纯排序演算，零副作用） */
+  dryRun: boolean;
+}
+/** 模块重载器（集成层提供：每个模块如何完成自己的重初始化） */
+type ModuleReloader = (moduleId: string, context: {
+  triggers: string[];
+  sequence: number;
+}) => Promise<void> | void;
+/** 模块图接线（文件路径 → 模块 id 解析；挂载后文件监听走依赖重排管线） */
+interface ModuleGraphAttachment {
+  resolveFile: (filePath: string) => string[];
+}
+/** 灰度发布选项 */
+interface CanaryDeployOptions {
+  /** 目标模块清单（应为已注册模块；未注册记入 skipped） */
+  modules: string[];
+  /** 灰度单元：先重载 + 探针验证的子集（缺省取 modules 中首个已注册模块） */
+  canary?: string[];
+  /** 健康探针：返回 false 或 throw 视为失败（缺省视为通过） */
+  probe?: (moduleId: string) => boolean | Promise<boolean>;
+  /** 探针失败后灰度单元的回滚器（缺省仅中止不回滚） */
+  rollback?: (moduleId: string) => Promise<void> | void;
+  /** 探针超时（毫秒，默认 5000） */
+  probeTimeoutMs?: number;
+}
+/** 灰度发布报告 */
+interface CanaryDeployReport {
+  /** 灰度阶段计划重载的模块（拓扑序） */
+  canaryPlanned: string[];
+  /** 灰度阶段实际重载完成的模块 */
+  canaryReloaded: string[];
+  /** 探针失败后已回滚的灰度模块 */
+  canaryRolledBack: string[];
+  /** 全量阶段铺开完成的模块 */
+  rolledOut: string[];
+  /** 未注册而被跳过的目标 */
+  skipped: string[];
+  /** 重载器抛错的模块（fail-fast 中止） */
+  failed: Array<{
+    moduleId: string;
+    error: string;
+  }>;
+  /** 探针失败明细（模块 + 原因） */
+  probeFailures: Array<{
+    moduleId: string;
+    reason: string;
+  }>;
+  /** true = 灰度阶段失败（重载抛错或探针不健康），全量铺开未开始（其余模块零触碰） */
+  aborted: boolean;
+  durationMs: number;
+}
+/** 原子交换选项 */
+interface AtomicSwapOptions {
+  /** 新版本初始化钩子——throw 即触发回滚 */
+  initialize?: () => void | Promise<void>;
+  /** 显式版本号（缺省 v-<36进制时间戳>） */
+  version?: string;
+  codeHash?: string;
+  bundlePath?: string;
+  source?: PluginVersion['source'];
+}
+/** 原子交换失败诊断 */
+interface AtomicSwapFailure {
+  phase: 'initialize' | 'busy';
+  error: string;
+  stack?: string;
+}
+/** 原子交换结果 */
+interface AtomicSwapResult {
+  version: string;
+  /** 新版本成功激活 */
+  swapped: boolean;
+  /** 初始化失败后旧版本被确认为仍激活 */
+  rolledBack: boolean;
+  restoredVersion: string | null;
+  durationMs: number;
+  failure?: AtomicSwapFailure;
+}
+/** 热重载状态（运维可观测） */
+interface HotReloadStatus {
+  enabled: boolean;
+  watching: boolean;
+  deploying: boolean;
+  activeVersion: string | null;
+  activeTaskCount: number;
+  versionCount: number;
+  recentVersions: Array<{
+    version: string;
+    status: string;
+    deployedAt: number;
+    source: string;
+  }>;
+}
+/**
+ * 插件热更新引擎
+ *
+ * 被 index.ts 的 manage_hot_reload Tool 调用
+ * （status / rollback / deploy-version / stop-watching / start-watching）。
+ */
+declare class HotReloadEngine extends EventEmitter {
+  private config;
+  private watchers;
+  private debounceTimer;
+  private versions;
+  private activeTasks;
+  private versionsIndexPath;
+  private deploying;
+  private watching;
+  /** moduleId → 依赖集合 */
+  private moduleDeps;
+  /** 注册序（Kahn 拓扑排序的确定性平局裁决） */
+  private moduleOrder;
+  /** 模块重载器（集成层注入；缺省纯排序演算零副作用） */
+  private moduleReloader;
+  /** 文件 → 模块图接线（挂载后文件监听走依赖重排管线） */
+  private moduleGraph;
+  constructor(config: HotReloadConfig);
+  /**
+   * 启动文件监听（enabled=false 时为空操作）
+   */
+  startWatching(): void;
+  /**
+   * 停止文件监听
+   */
+  stopWatching(): void;
+  /**
+   * 注册活跃任务（执行层开始子任务时调用）
+   */
+  registerTask(taskId: string, taskType: string): void;
+  /**
+   * 注销活跃任务（子任务完成/失败时调用）
+   */
+  unregisterTask(taskId: string): void;
+  /** 当前活跃任务数 */
+  getActiveTaskCount(): number;
+  /**
+   * 回滚到上一个 active 历史版本
+   * @throws 无可回滚版本时 reject
+   */
+  rollback(): Promise<void>;
+  /**
+   * 手动部署指定版本（从版本历史中选择）
+   * @param versionId 目标版本号
+   */
+  manualDeploy(versionId: string): Promise<void>;
+  /**
+   * 引擎状态摘要（供 manage_hot_reload status 使用）
+   */
+  getStatus(): HotReloadStatus;
+  /**
+   * 停止引擎：停止监听并清理
+   */
+  stop(): void;
+  /**
+   * 声明模块依赖（成环拒绝；重复声明覆盖）。
+   * 环会让「依赖先于依赖者」的传播序不存在——注册期即拒绝
+   */
+  registerModuleDependency(moduleId: string, dependsOn: string[]): boolean;
+  /** 模块依赖图视图（含全图拓扑序与无环判定） */
+  moduleDependencyView(): ModuleGraphView;
+  /** 注入模块重载器（每个模块的重初始化由集成层定义） */
+  setModuleReloader(handler: ModuleReloader): void;
+  /** 挂载文件 → 模块图接线（挂载后命中已注册模块的文件变更走依赖重排管线） */
+  attachModuleGraph(attachment: ModuleGraphAttachment): void;
+  /**
+   * 变更传播：依赖闭包拓扑序重载。
+   *
+   * - 闭包 = 变更模块 ∪ 其全部传递依赖者（依赖者因依赖变更而失效）
+   * - Kahn 拓扑排序（注册序平局裁决）——依赖严格先于依赖者
+   * - 闭包外模块零触碰；未注册的变更目标记入 skipped
+   * - reloader 缺席时纯排序演算（dry-run，零副作用）
+   * - fail-fast：某模块重载失败即停止传播（依赖者不基于坏依赖重初始化）
+   */
+  reloadAffectedModules(changed: string[]): Promise<ModuleReloadReport>;
+  /**
+   * 灰度发布：先重载灰度单元并验证健康探针，全过再全量铺开。
+   *
+   * - 阶段一（灰度）：按拓扑序重载 canary 集合，每个模块重载后立即
+   *   跑健康探针（false / throw / 超时均判失败）
+   * - 探针失败：只回滚灰度单元（rollback 处理器逆序恢复），全量集合
+   *   零触碰——「坏版本只回滚灰度单元、其余模块不受影响」；灰度单元
+   *   重载本身抛错同样中止（不进入探针与全量铺开，已重载灰度单元照常回滚）
+   * - 阶段二（全量）：探针全过后按拓扑序铺开余下模块（fail-fast：
+   *   首个重载失败即止，依赖者不基于坏依赖重初始化）
+   * - 未设置 moduleReloader 时纯演算（零副作用）
+   */
+  canaryDeploy(options: CanaryDeployOptions): Promise<CanaryDeployReport>;
+  /** 探针执行（超时/异常/false 三路失败收敛为结构化结果） */
+  private runProbe;
+  /**
+   * 原子交换：新版本 initialize 成功之前，active 永不离开旧版本。
+   *
+   * - 成功路径：gracefulShutdown → 立档不激活 → initialize → 激活交换
+   * - 失败路径：initialize throw → 新档标记 failed（含诊断）→ 旧版本
+   *   显式确认为仍激活（原子性：从未失活）→ 事件流完整审计
+   *
+   * @returns swapped=true 新版本激活；swapped=false 时 failure 携带结构化诊断
+   */
+  deployAtomic(options?: AtomicSwapOptions): Promise<AtomicSwapResult>;
+  /** 防抖调度重载流程 */
+  private scheduleReload;
+  /**
+   * 环检测：新增边 (moduleId → dep) 成环 ⟺ dep 经既有依赖边传递依赖 moduleId。
+   * 从 dep 出发沿 moduleDeps 深度优先搜索 targetId
+   */
+  private wouldCycle;
+  /** 依赖闭包：种子 ∪ 全部传递依赖者（反向边 BFS） */
+  private dependencyClosure;
+  /**
+   * Kahn 拓扑排序（闭包内入度归零出队；注册序为平局裁决——确定性）。
+   * 依赖先于依赖者；有环时返回已排序前缀 + acyclic=false + 环成员
+   */
+  private topoSort;
+  /** 完整重载管道：构建 → 校验 → 优雅停机 → 切换 */
+  private reloadPipeline;
+  /** 执行构建命令 */
+  private runBuild;
+  /**
+   * 优雅停机：等待活跃任务结束（超时强制继续）
+   */
+  private gracefulShutdown;
+  /** 获取当前激活版本 */
+  private getActiveVersion;
+  /** 版本历史上限裁剪（保留 active + 最近 N 个） */
+  private trimVersionHistory;
+  /** 发射事件（类型安全封装） */
+  private emitEvent;
+  /** 加载版本历史 */
+  private loadVersions;
+  /** 持久化版本历史 */
+  private persistVersions;
+}
+//#endregion
 //#region src/core/index-scheduling.d.ts
 /**
  * 21.0 最优索引调度内核 —— Gittins 指数 + 可用性折算(Whittle 一阶近似)
@@ -34518,6 +35199,827 @@ interface BwKLpCertificate {
  * 空臂集 / 全 NaN 臂集显式 throw(证书对空问题无意义, 诚实拒绝)。
  */
 declare function bwkLpCertificate(arms: BwKArmStat[], budgets: BwKBudgets): BwKLpCertificate;
+//#endregion
+//#region src/symbiosis/ledger.d.ts
+/**
+ * ledger.ts — 认知能量账本（共生进化架构第五阶段 1/4）
+ *
+ * 质变设计（相对"agent.energy 公开字段"草案的三重升级）：
+ *
+ * 1. 能量不可伪造：智能体没有 energy 字段，能量只存在于账本账户中，
+ *    只能经 transfer/mint/burn 流转；每笔流转双方平衡（复式记账），
+ *    全局守恒律恒成立：Σ(所有账户余额) === initialSupply + minted。
+ *
+ * 2. 链式哈希审计：每笔转账携带 sha256 链哈希（前序哈希 + 本笔内容），
+ *    任何对历史凭证的篡改都会导致 verifyChain() 失败——能量流向可审计、
+ *    可回放、不可抵赖。这是"玩具模拟"与"经济系统"的分水岭。
+ *
+ * 3. 生态健康可观测：giniCoefficient() 度量能量分布集中度——
+ *    能量过度集中 = 垄断 = 认知生态死亡信号（单一智能体买断全部资源，
+ *    多样性消失，进化停滞）。监管层可据此调节铸币与救济策略。
+ *
+ * 三轮升级（区块头哈希链）：每 blockSize 笔凭证封块，块内凭证哈希折叠根
+ * + 块间 prevHash 链接——篡改历史凭证/块头/顺序分别定位到 entry-root /
+ * block-hash / block-link（sealBlock/verifyBlockChain/locateTampering）。
+ *
+ * 四轮升级（通胀治理）：MonetaryGovernor——流通量目标带货币政策器。
+ * 超发 → 铸币税率随带外偏离自动上调 + 央行收缩销毁；通缩 → 税率归零、
+ * 分红加成；带内不动。采样史给出流通量趋势（contracting/expanding/
+ * 带内回归/穿带计数）——通胀从「无人看管的铸币龙头」变为可观测、
+ * 可回归的受控变量。opt-in：不配置 = 既有行为零漂移。
+ *
+ * 账户语义：
+ * - treasury：央行国库（初始供给 + 任务成功铸币收入池），仅 runtime 持有账本引用
+ * - burn（INCINERATOR）：燃烧池，burn 的能量退出流通但保留审计痕迹
+ * - escrow：行动预扣托管（提案批准 → 预扣；执行完毕 → 燃烧/退还）
+ *
+ * 权限模型（Phase 1）：EnergyLedger 实例仅由 SymbiosisRuntime / CognitiveMarket
+ * 持有；智能体只拿到只读快照（Perception.ownBalance），无法绕过市场直接转账。
+ */
+/** 账户 id（智能体 id / 内部账户） */
+type AccountId = string;
+/** 央行国库：初始供给与铸币收入池 */
+declare const TREASURY: AccountId;
+/** 燃烧池：burn 的能量退出流通（余额保留供审计） */
+declare const INCINERATOR: AccountId;
+/** 行动预扣托管账户 */
+declare const ESCROW: AccountId;
+/** 单笔能量流转凭证（复式记账：from 失去 = to 得到，恒等） */
+interface EnergyTransfer {
+  seq: number;
+  from: AccountId;
+  to: AccountId;
+  amount: number;
+  reason: string;
+  /** 关联对象（资产 id / 提案 id / 交易 seq 等） */
+  refId?: string;
+  timestamp: number;
+  /** 链式哈希：sha256(prevHash + 本笔内容) */
+  hash: string;
+}
+type TransferError = 'non-positive-amount' | 'unknown-account' | 'insufficient-funds' | 'frozen-account' | 'self-transfer';
+interface TransferReceipt {
+  ok: boolean;
+  error?: TransferError;
+  transfer?: EnergyTransfer;
+}
+interface LedgerConfig {
+  /** 央行初始供给（默认 10000） */
+  initialSupply?: number;
+  /** 凭证日志上限（默认 2000，超出滑出最旧） */
+  journalLimit?: number;
+  /** ── 三轮升级：区块头哈希链 ── */
+  /** 自动封块阈值：未封存凭证数 ≥ 该值即封块（默认 8；≤1 表示每笔一块） */
+  blockSize?: number;
+  /** 区块头保留上限（默认与 journalLimit 一致，最旧滑出——其凭证早已裁剪） */
+  blockLimit?: number;
+}
+/**
+ * 区块头（三轮升级：复式记账升级为可定位的哈希块链）。
+ *
+ * 每个区块封存一段连续 seq 的凭证：块内以「凭证哈希折叠链」为根
+ * （entryRoot），块间以前块哈希链接（prevBlockHash → hash）——
+ * 纯 TS 哈希（djb2 变体 + FNV 混淆 + 长度注入，零依赖），块头本身
+ * 的哈希覆盖全部头字段。篡改任一历史凭证 → 该块 entryRoot 失配且
+ * 定位到块；篡改块头 → 块哈希失配；篡改 seq 顺序 → 链接断裂。
+ */
+interface LedgerBlockHeader {
+  /** 块高（1 起，创世后单调递增） */
+  index: number;
+  /** 本块首笔凭证 seq */
+  firstSeq: number;
+  /** 本块末笔凭证 seq（闭区间，entryCount = lastSeq − firstSeq + 1） */
+  lastSeq: number;
+  entryCount: number;
+  /** 块内凭证哈希折叠链根（纯 TS 哈希逐笔折叠） */
+  entryRoot: string;
+  /** 前块哈希（创世块锚定 GENESIS_HASH） */
+  prevBlockHash: string;
+  sealedAt: number;
+  /** 本块哈希 = mixHash(全部头字段) */
+  hash: string;
+}
+/** 块链审计结论：intact = 链接与块根全通过；broken 给出定位 */
+interface BlockChainAudit {
+  intact: boolean;
+  blocks: number;
+  /** 完整重算块根的块数（凭证仍在 journal 内） */
+  verifiedFull: number;
+  /** 凭证已被 journalLimit 裁剪、仅验证块头链接的块数 */
+  pruned: number;
+  /** 首个失配点（intact = false 时给出） */
+  broken?: {
+    blockIndex: number;
+    kind: 'block-hash' | 'entry-root' | 'block-link';
+    /** entry-root 失配时定位到的凭证 seq（块内折叠链首个失配笔） */
+    seq?: number;
+  };
+}
+/** 篡改定位结果（逐凭证链 + 块链双通道） */
+interface TamperLocation {
+  found: boolean;
+  /** 逐凭证链首个失配的 seq */
+  seq?: number;
+  /** 该 seq 所属块高 */
+  blockIndex?: number;
+  kind?: 'entry-hash' | 'block-hash' | 'entry-root' | 'block-link';
+}
+interface LedgerStats {
+  /** 守恒总供给 = initialSupply + minted */
+  totalSupply: number;
+  /** 流通供给（总供给 - 燃烧池余额） */
+  circulatingSupply: number;
+  minted: number;
+  burned: number;
+  transfers: number;
+  accounts: number;
+  frozenAccounts: number;
+  /** 能量分布基尼系数（默认不含 treasury/内部账户） */
+  gini: number;
+  chainHead: string;
+  chainIntact: boolean;
+}
+/** 账本可持久化快照（同时服务测试篡改注入） */
+interface LedgerSnapshot {
+  balances: Array<[AccountId, number]>;
+  frozen: AccountId[];
+  journal: EnergyTransfer[];
+  seqCounter: number;
+  minted: number;
+  initialSupply: number;
+  /** 链锚点（journalLimit 裁剪后与创世哈希解耦；旧快照缺省回退 GENESIS） */
+  chainAnchor?: string;
+  /** ── 三轮升级：区块头链（旧快照缺省为空——空块链同样合法）── */
+  blocks?: LedgerBlockHeader[];
+}
+declare class EnergyLedger {
+  private balances;
+  private frozen;
+  private journal;
+  private chainHead;
+  /** 链锚点：被裁剪的最后一条凭证哈希（verifyChain 由此起验） */
+  private chainAnchor;
+  private seqCounter;
+  private mintedTotal;
+  private readonly initialSupply;
+  private readonly journalLimit;
+  /** ── 三轮升级：区块头哈希链 ── */
+  private blockJournal;
+  /** 已封存的最大 seq（0 = 尚未封块） */
+  private lastSealedSeq;
+  private readonly blockSize;
+  private readonly blockLimit;
+  constructor(config?: LedgerConfig);
+  /** 开户（零余额；初始注资由调用方经 treasury transfer 完成） */
+  openAccount(id: AccountId): boolean;
+  hasAccount(id: AccountId): boolean;
+  /** 关闭零余额普通账户（仅用于开户失败回滚；内部账户与有余额账户不可关闭） */
+  closeAccount(id: AccountId): boolean;
+  balance(id: AccountId): number;
+  isFrozen(id: AccountId): boolean;
+  freeze(id: AccountId): void;
+  unfreeze(id: AccountId): void;
+  /** 原子转账：余额不足/冻结/非法金额全部拒绝，拒绝时状态零变更 */
+  transfer(from: AccountId, to: AccountId, amount: number, reason: string, refId?: string): TransferReceipt;
+  /** 央行铸币：向 to 增发能量（对应真实价值注入：任务成功/知识生效）。
+   *  仅 runtime 持有账本引用时调用；破坏守恒律的唯一入口且被显式记账。 */
+  mint(to: AccountId, amount: number, reason: string, refId?: string): TransferReceipt;
+  /** 燃烧：能量转入燃烧池退出流通（余额保留供审计与守恒校验） */
+  burn(from: AccountId, amount: number, reason: string, refId?: string): TransferReceipt;
+  /** 已燃烧总量 */
+  burned(): number;
+  /** 央行铸币总量 */
+  minted(): number;
+  /** 守恒总供给 = initialSupply + minted */
+  totalSupply(): number;
+  /** 流通供给 = 总供给 - 燃烧池余额 - 托管余额 */
+  circulatingSupply(): number;
+  /**
+   * 基尼系数（0 完全平等 → 1 完全垄断）。
+   * 默认只统计智能体账户（排除 treasury/burn/escrow 内部账户）——
+   * 内部账户是基础设施而非生态成员，计入会稀释真实集中度信号。
+   * 零余额账户**保留**在统计内：这是基尼系数的标准口径（零收入人口
+   * 计入分母）——饿死归零 / 尚未入场的智能体都是生态成员，「很多
+   * 零余额者」本身就是分布的事实而非统计噪声，剔除会系统性低估
+   * 集中度（[100,0] 标准值 0.5，剔除后虚降为 0）
+   */
+  giniCoefficient(includeInternal?: boolean): number;
+  /** 最近 limit 条凭证（拷贝，外部修改不影响账本） */
+  audit(limit?: number): EnergyTransfer[];
+  /** 守恒律校验：Σ(所有账户余额) === initialSupply + minted */
+  verifyConservation(): boolean;
+  /** 链完整性校验：重算全链哈希，任何历史篡改即刻暴露 */
+  verifyChain(): boolean;
+  /** 已封块数（观测/审计用） */
+  blockCount(): number;
+  /** 区块头清单（拷贝；从旧到新） */
+  blocks(): LedgerBlockHeader[];
+  /** 尚未封存的凭证数 */
+  unsealedCount(): number;
+  /**
+   * 手动封块：把当前全部未封存凭证封入一个区块（自动封块之外的显式入口，
+   * 如「一轮结算完成」这类业务边界）。无未封存凭证时返回 undefined。
+   */
+  sealBlock(): LedgerBlockHeader | undefined;
+  /**
+   * 块内凭证折叠根（本轮补完修正）：逐笔**重算**链式哈希
+   * hashEntry(prev, entry)（覆盖凭证全部字段——含 amount/from/to）
+   * 后折叠——块根承诺的是「凭证内容」而非「存储的 hash 字段」：
+   * 篡改凭证内容而保留 hash 字段的伪造同样使块根失配（与逐凭证链
+   * sha256 双通道独立检出）。
+   */
+  private foldEntryRoot;
+  /** seq 的前一笔哈希（journal 内按 seq 倒查；块首笔即 journal 首笔 → chainAnchor 裁剪锚） */
+  private prevHashOf;
+  /**
+   * 块链完整性审计：块头哈希自洽 + 块间链接 + （凭证仍在 journal 的块）
+   * 块内凭证哈希折叠根重算。被 journalLimit 裁剪的旧块只验块头（其凭证
+   * 已不可复核——裁剪本就是显式的审计窗口收缩，块头链仍连续可验）。
+   */
+  verifyBlockChain(): BlockChainAudit;
+  /**
+   * 篡改定位（逐凭证链优先 + 块链复核）：
+   * - 改一笔历史凭证 → 逐凭证 sha256 链在该 seq 失配 → 同时给出所属块高；
+   * - 改块头（如 entryRoot/hash）→ 逐凭证链全通过 → 块链审计定位失配块。
+   */
+  locateTampering(): TamperLocation;
+  /** seq → 块高（未封存返回 undefined） */
+  private blockIndexOf;
+  /** [from, to] 区间内逐凭证链的首个失配 seq（预验链与记录链双算对照） */
+  private firstEntryHashMismatchInRange;
+  stats(): LedgerStats;
+  /** 原子执行一组账本操作；任何异常都恢复到调用前状态。 */
+  transaction<T>(operation: () => T): T;
+  /** 导出快照（持久化 / 测试篡改注入用） */
+  snapshotState(): LedgerSnapshot;
+  /** 导入快照（原子整体替换） */
+  restoreState(snap: LedgerSnapshot): void;
+  private appendEntry;
+}
+/**
+ * 通胀治理配置（流通量目标带货币政策；opt-in——不配置 = 央行不干预，零漂移）。
+ *
+ * 机制：流通量围绕目标带 [T·(1−tol), T·(1+tol)] 动态平衡——
+ * - 超出上沿（超发）：铸币税率按带外偏离比例自动上调（分红被税）、
+ *   央行按敏感度从国库收缩销毁（treasury → burn）；
+ * - 跌破下沿（通缩）：税率归零、分红按偏离加成（反向放大注入）；
+ * - 带内：基础税率（缺省 0），既不收缩也不加成。
+ */
+interface MonetaryPolicyConfig {
+  /** 流通量目标（能量） */
+  targetCirculating: number;
+  /** 目标带半宽比例（默认 0.1 → [0.9T, 1.1T]） */
+  bandTolerance?: number;
+  /** 带内基础铸币税率 0~1（默认 0） */
+  baseTaxRate?: number;
+  /** 铸币税率上限（默认 0.5） */
+  maxTaxRate?: number;
+  /** 税率敏感度：带外偏离每达目标的此比例追加全额增量（默认 0.25——偏离 25% 即到顶） */
+  taxSensitivity?: number;
+  /** 通缩分红加成上限（默认 1.5——最多 1.5 倍注入） */
+  boostCap?: number;
+  /** 超发收缩销毁敏感度（0~1；每 1 单位「相对目标中枢」偏离销毁此比例；默认 0.5） */
+  contractionSensitivity?: number;
+}
+/** 流通量相对目标带的位置 */
+type MonetaryZone = 'below' | 'within' | 'above';
+/** 单次政策评估（纯计算，无副作用——可离线推演） */
+interface MonetaryAssessment {
+  /** 评估时流通量 */
+  circulating: number;
+  target: number;
+  /** 流通量 / 目标（>1 超发、<1 通缩） */
+  ratio: number;
+  zone: MonetaryZone;
+  /** 本评估适用的铸币税率（分红按 1 − tax 缩放） */
+  mintTaxRate: number;
+  /** 分红缩放系数（超发 <1 被税、通缩 >1 加成、带内 1） */
+  dividendScale: number;
+  /** 建议收缩销毁量（能量；仅 above 时 > 0；锚定目标中枢偏离，调用方从 treasury 销毁） */
+  contraction: number;
+}
+/** 流通量趋势（采样史的可观测读数） */
+interface MonetaryTrend {
+  /** 采样数 */
+  samples: number;
+  /** 前半段均值 */
+  firstHalfMean: number;
+  /** 后半段均值 */
+  secondHalfMean: number;
+  /** 斜率方向（后半 − 前半 超过目标的 2% 才定性） */
+  slope: 'contracting' | 'expanding' | 'stable';
+  /** 最新样本是否已回到带内 */
+  insideBand: boolean;
+  /** 观测窗内穿越目标带的次数（政策振荡信号） */
+  bandCrossings: number;
+}
+/** 采样点（history() 拷贝导出） */
+interface MonetarySample {
+  circulating: number;
+  zone: MonetaryZone;
+  mintTaxRate: number;
+  timestamp: number;
+}
+/**
+ * 央行货币政策器（四轮升级）：流通量目标带的铸币税/收缩销毁调节器。
+ *
+ * 纯函数评估（assess）+ 采样史（record/trend）——评估无副作用可离线推演，
+ * 执行面（税率作用于分红、contraction 从国库销毁）由 runtime 持有账本时
+ * 落地；未配置 = 既有铸币/分红行为逐位不变（零漂移）。
+ */
+declare class MonetaryGovernor {
+  private readonly cfg;
+  private samples;
+  constructor(config: MonetaryPolicyConfig);
+  /** 目标带边界（读取用） */
+  band(): {
+    low: number;
+    high: number;
+  };
+  /**
+   * 纯评估：给定流通量 → 税率/分红缩放/收缩建议（无状态写入）。
+   *
+   * 两个口径刻意不同：
+   * - 税率按**带沿偏离**计（(circulating − high)/target）：刚出带即轻税、
+   *   深度超发重税——惩罚力度与越界程度成比例；
+   * - 收缩按**目标中枢偏离**计（(circulating − target) × sens）：只锚定
+   *   带沿会让收缩恰好抵消铸币流入、停在带外平衡点（数学死锁）；
+   *   锚定中枢保证带外流通量净回落进带（收缩覆盖注入）。
+   */
+  assess(circulating: number): MonetaryAssessment;
+  /** 评估并采样入史（每次政策执行/心跳观测调用；环窗保留最近 64 点） */
+  record(circulating: number, now?: number): MonetaryAssessment;
+  /** 流通量趋势：前/后半段均值对比 + 带内回归 + 穿带计数（可观测性） */
+  trend(): MonetaryTrend;
+  /** 采样史拷贝（观测/审计用） */
+  history(): MonetarySample[];
+}
+//#endregion
+//#region src/plasticity/probes.d.ts
+/**
+ * probes.ts — 遗忘探针（双系统可塑性 · 第一阶段）
+ *
+ * 定位：证伪标准②「遗忘受控」的工程化。快可塑（τ1）在线更新的每一步
+ * 都可能把旧任务上的能力改坏——灾难性遗忘不是权重微调的专利，贝叶斯
+ * 后验被对抗性结局污染同样会遗忘。探针 = 一组**冻结的历史事实**
+ * （agentId → 结局真值），在每次更新批次前后对当前预测器评分：
+ *
+ *   score(预测器) = 冻结集上的对数损失 + 分桶校准误差（ECE）
+ *
+ * 批次后比批次前退化超过容差 → 上层回滚该批次（见 loop.ts 的
+ * 事件溯源重建）。三个刻意的设计约束：
+ *
+ * 1. 探针集一旦冻结不可变——真值是「当时的世界」的采样，不是当前
+ *    模型的意见；用当前模型的输出去更新探针 = 学生给自己出考卷。
+ * 2. 度量是纯函数——score(forecaster) 不改任何状态，同一预测器
+ *    重复评分逐位一致（回滚判定的确定性前提）。
+ * 3. 对数损失裁剪到 [1e-6, 1-1e-6]——单探针损失有界，极端自信的
+ *    错误不会把整批判成无穷大而失去分辨率。
+ */
+/** 单条冻结探针：某智能体上一次已结算的历史结局（真值，永不改写） */
+interface FrozenProbe {
+  agentId: string;
+  /** 历史真实结局（1 成功 / 0 失败） */
+  truth: 0 | 1;
+  /** 冻结时刻（审计用；不参与评分） */
+  frozenAt: number;
+}
+/** 探针评分（纯函数度量的输出） */
+interface ProbeMetric {
+  n: number;
+  /** 冻结集平均对数损失（nats，越低越好） */
+  logLoss: number;
+  /** 分桶期望校准误差（|mean(p) − mean(y)| 按桶样本量加权，越低越好） */
+  ece: number;
+}
+/** 退化判定容差 */
+interface ProbeTolerance {
+  /** 对数损失容差（nats；批次后 − 批次前 > 此值判退化） */
+  logLossTol: number;
+  /** ECE 容差 */
+  eceTol: number;
+}
+/** 预测器：给定 agentId 返回当前模型对该智能体成功概率的估计 ∈ (0,1) */
+type ProbeForecaster = (agentId: string) => number;
+/**
+ * 冻结探针集。
+ *
+ * 用法：probeSet = new ForgettingProbeSet(records)；此后只读。
+ * 评分时传入任意预测器（如 PlasticityLoop.predict）。
+ */
+declare class ForgettingProbeSet {
+  private readonly records;
+  constructor(records: readonly FrozenProbe[]);
+  size(): number;
+  /** 覆盖的智能体数（探针集中在少数臂上时，退化信号更灵敏） */
+  agentCount(): number;
+  /** 拷贝导出（审计/复现实验用） */
+  list(): FrozenProbe[];
+  /** 纯函数评分：冻结集上的 logLoss + ECE（不改预测器、不改自身） */
+  score(forecaster: ProbeForecaster): ProbeMetric;
+}
+/** 批次前后评分对比与退化判定 */
+interface ProbeVerdict {
+  before: ProbeMetric;
+  after: ProbeMetric;
+  logLossDelta: number;
+  eceDelta: number;
+  /** true = 退化超容差，该批次应被回滚 */
+  degraded: boolean;
+}
+//#endregion
+//#region src/plasticity/loop.d.ts
+/** 单个贡献者（携带该任务的资源消耗——赌徒路由的消耗画像来源） */
+interface OutcomeContributor {
+  agentId: string;
+  /** 该任务消耗的 token 数（缺省不计入消耗统计） */
+  tokens?: number;
+  /** 可选第二资源：货币成本 */
+  cost?: number;
+  /**
+   * 节点级真值 override（缺省用任务级 success）：宿主结算常携带
+   * 逐节点成败（同一任务里模型A成功、模型B失败）——Beta 证据按节点
+   * 真值学习，校准器仍按任务级预报 vs 任务级结局训练（各学各的口径）。
+   */
+  success?: boolean;
+  /**
+   * 创世纪 G1 · 失败分账：auth/network/timeout/integrity 是基础设施
+   * 与完整性事件——只入可用性科目（计数），**永不触碰能力后验**；
+   * quality（含无错误的失败）才是能力科目证据。
+   */
+  failureMode?: FailureMode;
+}
+/** 失败模式分型（G1 分账协议的科目分类） */
+type FailureMode = 'auth' | 'network' | 'timeout' | 'integrity' | 'quality';
+/** 学习信号的最小单元：一次已结算的任务结局 */
+interface TaskOutcomeSignal {
+  taskId: string;
+  success: boolean;
+  contributors: OutcomeContributor[];
+  /** 决策时刻的原始预报 p∈(0,1)（校准器的训练对偶；由调用方在结算前给出） */
+  forecastP: number;
+  /** 结局时刻（ms）；显式注入保证重放确定性 */
+  at: number;
+  /** 上下文前提（如信号类型/任务类型）：τ2 固化按此分桶；缺省全局桶 */
+  taskContext?: string;
+  source?: 'settle-wrapper' | 'direct';
+  /** 链哈希（追加时由本模块填充） */
+  hash?: string;
+}
+interface PlasticityConfig {
+  /** 未见过的臂的缺省消耗均值（token；进入路由画像前占位） */
+  defaultTokensMean?: number;
+  /** 校准器配置（透传 GatedCalibrator） */
+  calibrator?: GatedCalibratorOptions;
+  /** 探针退化容差 */
+  probeTolerance?: ProbeTolerance;
+  /** 事件日志上限（超出滑出最旧——审计窗口收缩，重放从保留段起） */
+  eventLimit?: number;
+  /**
+   * 自动遗忘门控（生产形态）：每 window 个事件自动执行一轮
+   * 「冻结历史探针 → 批后评分 → 退化即回滚本窗口」。探针取自本窗口
+   * 之前的历史（时间前向切分——考卷在开考前印好），种子固定保证
+   * 门控决策可复现。未配置 = 逐事件直通（验证/实验口径）。
+   */
+  autoGate?: {
+    /** 每多少事件开一次门 */
+    window: number;
+    /** 每轮冻结的探针数 */
+    probeSize: number;
+    /** 历史不足此数时本窗口直通（无考卷不判卷） */
+    minHistory?: number;
+    /** 探针采样种子（进实验记录才可复现） */
+    seed?: number;
+  };
+  /**
+   * 状态持久化路径（如 .scheduler/plasticity.json）：构造时自动加载，
+   * 每次状态变更后原子落盘（tmp + rename）。缺省不持久化（内存态）。
+   */
+  persistPath?: string;
+}
+/** 单臂学习画像的精确读数（调度消费口径） */
+interface ArmProfileView {
+  /** Beta 后验均值（时间衰减后） */
+  posteriorMean: number;
+  /** 门控校准后的成功率估计 */
+  calibratedMean: number;
+  effectiveSamples: number;
+  /** 实测平均 token 消耗（无观测 0） */
+  tokensMean: number;
+  /** G1：基础设施事件计数（auth/network/timeout/integrity 累计） */
+  availabilityIncidents: number;
+}
+interface ArmLearningView {
+  agentId: string;
+  /** Beta 后验均值（时间衰减后） */
+  posteriorMean: number;
+  wilsonLower: number;
+  effectiveSamples: number;
+  /** 门控校准后的成功率估计（探针/路由消费的口径） */
+  calibratedMean: number;
+  tokensMean: number;
+  tokensVar: number;
+  costMean: number;
+}
+interface PlasticityStats {
+  events: number;
+  arms: ArmLearningView[];
+  calibrator: ReturnType<GatedCalibrator['status']>;
+  /** 被探针拒批回滚的批次数 */
+  rejectedBatches: number;
+  chainHead: string;
+  chainIntact: boolean;
+}
+interface BatchDecision {
+  /** false = 探针判退化，批次已被回滚 */
+  committed: boolean;
+  verdict: ProbeVerdict;
+  rejectedEvents: number;
+}
+declare class PlasticityLoop {
+  private readonly cfg;
+  private readonly calibratorOptions;
+  private readonly probeTol;
+  private readonly autoGate;
+  private readonly persistPath;
+  private readonly autoRand;
+  private events;
+  private chainHead;
+  /** 链锚点：eventLimit 裁剪掉的最旧事件哈希（保留段的验证起点） */
+  private chainAnchor;
+  private arms;
+  private calibrator;
+  private readonly router;
+  private batchMark;
+  private batchBaseline;
+  /** 自动门控当前窗口的冻结探针（手动 beginBatch 时与 baseline 同置） */
+  private batchProbes;
+  private rejections;
+  /** 自动门控的窗口内事件计数（0 = 窗口关闭，待重启） */
+  private autoWindowCount;
+  constructor(config?: PlasticityConfig);
+  /** 多贡献者的混合后验（按有效样本量加权——证据多的臂话语权大） */
+  forecast(agentIds: readonly string[], now: number): number;
+  /** 校准后的单臂成功率估计（探针 forecaster 的标准口径） */
+  predict(agentId: string, now: number): number;
+  /**
+   * 单臂学习画像的精确读数（供调度消费——stats() 是四舍五入的观测口径）。
+   * 未注册的臂返回 undefined（调用方自行决定回退语义）。
+   */
+  armProfile(agentId: string, now: number): ArmProfileView | undefined;
+  /** 全体臂的混合信念（有效样本加权；无任何证据时 0.5）——相对优势的中性锚 */
+  mixtureMean(now: number): number;
+  /** 纯查询：外部预报的校准值（决策阈值消费） */
+  calibrated(p: number): number;
+  /** 由学习画像驱动的路由裁决（探索半径 = 后验不确定性的函数） */
+  route(budgets: BwKBudgets, now: number): BwKVerdict;
+  stats(now: number): PlasticityStats;
+  /** 结局事件日志拷贝（审计导出） */
+  eventLog(): TaskOutcomeSignal[];
+  /**
+   * 注册臂名册：为已知但尚未观测的智能体建立先验占位。
+   * 模型/策略名册通常先于使用已知——不注册则路由只能从已观测臂中
+   * 选择，新臂永不可发现（发现性依赖名册，不依赖偶然的首次使用）。
+   */
+  register(agentIds: readonly string[], at: number): void;
+  /**
+   * 观测一次任务结局：追加事件（链哈希）并增量更新三内核状态。
+   * forecastP 必须由调用方在**结算前**给出（决策时刻的信念）——
+   * 校准器学的是「当时的预报 vs 之后的现实」，事后预报是作弊。
+   * 配置 autoGate 时自动按窗口执行遗忘门控（退化窗口原地下线）。
+   */
+  observeTask(signal: TaskOutcomeSignal): number;
+  /** 批次开始：打标记 + 探针基线（当前预测器对冻结事实的得分）。autoGate 启用时勿与手动批次混用 */
+  beginBatch(probes: ForgettingProbeSet, now: number): void;
+  /**
+   * 批次结束：探针门控提交。退化 → 丢弃批次事件并从日志确定性重放，
+   * 状态逐位回到批前（同序浮点重放的精确相等性是回滚的数学根基）。
+   */
+  endBatch(probes: ForgettingProbeSet, now: number): BatchDecision;
+  /** 开窗：从**本窗口之前**的历史冻结探针 + 记录批前基线（考卷在开考前印好） */
+  private openAutoWindow;
+  /** 关窗：批后评分，退化即回滚本窗口（与手动 endBatch 同一机制） */
+  private closeAutoWindow;
+  private persist;
+  private loadFromDisk;
+  /** 学习链完整性：重算全链哈希（从裁剪锚点起验） */
+  verifyLearningChain(): boolean;
+  /**
+   * 审计窗口是否已发生裁剪（G5 宪法取证口径）：事件数打满 eventLimit
+   * 即裁剪曾发生；未打满时**任何**证据短缺都不可能是裁剪——只能是
+   * 虚账。裁剪豁免必须由本客观状态背书，不许自我声明。
+   */
+  prunedWindow(): boolean;
+  /** 可持久化快照（重启续学 / 审计篡改注入，与 ledger.snapshotState 同构） */
+  snapshotState(): {
+    events: TaskOutcomeSignal[];
+    chainHead: string;
+    chainAnchor: string;
+  };
+  /** 导入快照：整体替换事件日志并从日志确定性重放派生态 */
+  restoreState(snap: {
+    events: TaskOutcomeSignal[];
+    chainHead?: string;
+    chainAnchor?: string;
+  }): void;
+  /**
+   * 与能量账本对账：账本 'task-dividend' 铸币（任务成功的价值注入）与
+   * 本回路观测到的成功事件数应一致——学习信号的完备性检查。
+   */
+  reconcile(ledger: EnergyLedger): {
+    ledgerSuccessMints: number;
+    loopSuccessEvents: number;
+    match: boolean;
+  };
+  private readArm;
+  private armOf;
+  /** 单事件的三内核增量更新（重放与在线走同一条路——等价性由此保证） */
+  private applyEvent;
+  /** 从事件日志确定性重建全部派生态（回滚路径；批前状态的精确还原） */
+  private rebuildFromLog;
+}
+//#endregion
+//#region src/plasticity/consolidation.d.ts
+/** 持久偏好规则（结构学习的最小单元：在哪个上下文、哪个臂、多大优势、何时固化） */
+interface PreferenceRule {
+  /** 规则 id（同 (上下文,臂) 重复固化为新版本，id 带版本号） */
+  id: string;
+  /** 被偏好的臂（= PlasticityLoop 臂名，如 model:m1） */
+  armId: string;
+  /**
+   * 上下文前提（结算信号的 taskContext，如信号类型）：undefined = 全局
+   * 规则。查找语义：精确上下文匹配的规则压过全局规则（更具体的
+   * 结构支配更泛的结构）。
+   */
+  taskContext?: string;
+  /** train 窗上的优势幅度（成功率差） */
+  margin: number;
+  /** 保持集上复现的优势幅度 */
+  holdoutMargin: number;
+  bornAt: number;
+  /** 出生证据：train/test 事件数与双方计数（可审计） */
+  evidence: {
+    trainEvents: number;
+    testEvents: number;
+    trainCounts: Record<string, [number, number]>;
+    testCounts: Record<string, [number, number]>;
+  };
+}
+/** 档案条目（append-only；三类动作） */
+interface ArchiveEntry$1 {
+  seq: number;
+  kind: 'promote' | 'reject' | 'retire';
+  /** 相关规则 id（reject 为被拒候选的假想 id） */
+  ruleId: string;
+  armId: string;
+  /** 上下文前提（undefined = 全局桶） */
+  taskContext?: string;
+  at: number;
+  /** 链哈希（sha256(prev + 本条内容)） */
+  hash: string;
+  /** 拒绝/退役原因（人可读） */
+  reason?: string;
+}
+interface ConsolidatorConfig {
+  /** 触发固化的最少事件数（缺省 120） */
+  minEvents?: number;
+  /**
+   * 结构检测的滑动地平线：每桶只取最近 window 事件做 train/test
+   * （缺省 600；0 = 全历史）。全历史口径会让早期稀疏探索时代永久
+   * 稀释子窗口稳定性检查——结构是「近来」的性质，与 τ1 的证据衰减
+   * 哲学对齐。
+   */
+  window?: number;
+  /** 每多少事件自动固化一次（缺省 200；onEvent 计数触发） */
+  interval?: number;
+  /** train 子窗口数（符号稳定性检查；缺省 3） */
+  subWindows?: number;
+  /** 候选臂最少样本数（缺省 20） */
+  minArmSamples?: number;
+  /** 稳定优势门槛（成功率差；缺省 0.1） */
+  margin?: number;
+  /** 保持集允许的优势回吐（test ≥ train − tol 才算复现；缺省 0.05） */
+  holdoutTolerance?: number;
+  /** 持久乘数上限（缺省 0.25 → 乘数 ∈ [1, 1.25]） */
+  maxBonus?: number;
+  /**
+   * 创世纪 G2 · 准备金率：规则发行的最低保持集优势（缺省 0.1）——
+   * 结构是央行发行的债券，holdoutMargin 就是准备金；低于准备金的
+   * 候选不得发行（防劣质结构流通）。
+   */
+  reserveRatio?: number;
+  /**
+   * 创世纪 G2 · 资本充足率 κ：Σ(活跃规则影响力) ≤ κ × 证据基础
+   * （缺省 0.01）。证据基础 = 当前经验流的节点级观测数。越界时按
+   * holdoutMargin 升序强制退役最弱规则直至回到界内——结构不许超发。
+   */
+  capitalKappa?: number;
+  /** 档案/规则持久化路径（缺省内存态） */
+  persistPath?: string;
+}
+interface ConsolidatorStats {
+  consolidations: number;
+  activeRules: PreferenceRule[];
+  archiveEntries: number;
+  chainIntact: boolean;
+  lastOutcome: {
+    kind: ArchiveEntry$1['kind'];
+    ruleId: string;
+  } | undefined;
+}
+declare class Consolidator {
+  private readonly cfg;
+  private readonly persistPath;
+  private rules;
+  private archive;
+  private chainHead;
+  private consolidations;
+  private eventsSinceRun;
+  private lastOutcome;
+  constructor(config?: ConsolidatorConfig);
+  /**
+   * 结算事件回调（桥接层每次 observeTask 后调用）：计数达 interval
+   * 自动固化。返回是否触发了固化。
+   */
+  onEvent(): boolean;
+  /**
+   * 执行一轮固化（幂等安全，可显式调用）：
+   * 按 taskContext 分桶，每桶独立走「检测稳定结构 → 保持集验证 →
+   * promote / reject / retire」；无上下文标签的事件落全局桶。
+   */
+  consolidate(now?: number): void;
+  /** 当前证据基础（最近一次固化的口径；审计/统计用） */
+  private evidenceBase;
+  /** 单桶固化（原 consolidate 主体；context = undefined 即全局桶） */
+  private consolidateBucket;
+  /** 当前生效规则（每个上下文桶至多一条——桶内偏好是全序） */
+  activeRules(): PreferenceRule[];
+  /** 规则的结构影响力（流通额度） */
+  private influenceOf;
+  /**
+   * 资本充足率强制执行：Σ(活跃规则影响力) ≤ κ × 证据基础。
+   * 越界时按 holdoutMargin 升序强制退役最弱规则直至回到界内——
+   * 结构不许超发（小证据基础上限发结构 = 无准备金银行）。
+   */
+  private enforceCapitalAdequacy;
+  /** 央行仪表盘（可观测口径） */
+  bankView(): {
+    rules: number;
+    totalInfluence: number;
+    evidenceBase: number;
+    capacity: number;
+    utilization: number;
+    reserveRatio: number;
+    forcedContractions: number;
+  };
+  /**
+   * 创世纪宪法审计（G2/G5 的最小交集）：两条定律的当期合规检查——
+   * ① 准备金律：全部活跃规则 holdoutMargin ≥ reserveRatio；
+   * ② 资本充足律：Σ影响力 ≤ κ × 证据基础。
+   * 违规即 false（正常流程不应出现——这是宪法不是建议）。
+   */
+  constitutionAudit(): {
+    holds: boolean;
+    reserveHolds: boolean;
+    capitalHolds: boolean;
+    violations: string[];
+  };
+  /**
+   * 持久乘数（调度消费口径）。查找优先级：精确上下文规则 > 全局规则 > 1
+   * （更具体的结构支配更泛的结构）；规则臂 → 1 + min(maxBonus,
+   * holdoutMargin)，其余臂 → 1。有界、无衰减、退役即回 1。
+   */
+  multiplierOf(modelId: string, taskType?: string): number;
+  stats(): ConsolidatorStats;
+  /** 档案链完整性（重算全链哈希） */
+  verifyArchiveChain(): boolean;
+  /** 档案拷贝导出（审计用） */
+  archiveLog(): ArchiveEntry$1[];
+  /** 可持久化快照（重启续档 / 审计篡改注入） */
+  snapshotState(): {
+    rules: PreferenceRule[];
+    archive: ArchiveEntry$1[];
+    chainHead: string;
+    consolidations: number;
+  };
+  /** 导入快照（整体替换；不触发落盘——调用方后续变更自然持久化） */
+  restoreState(snap: {
+    rules: PreferenceRule[];
+    archive: ArchiveEntry$1[];
+    chainHead?: string;
+    consolidations?: number;
+  }): void;
+  /** 经验流来源（注入解耦：验证可用假源，桥接用 loop.eventLog） */
+  private source;
+  /** 注入经验流（构造后、使用前设置） */
+  bindSource(source: () => TaskOutcomeSignal[]): void;
+  private sourceEvents;
+  private retire;
+  private nextVersion;
+  private append;
+  private persist;
+  private loadFromDisk;
+}
 //#endregion
 //#region src/core/online-learning.d.ts
 /**
@@ -35501,6 +37003,12 @@ declare class ModelScheduler {
   private currentPolicy;
   /** B 路线：共生经济乘数（modelId → 乘数；缺省空 = 全中性） */
   private economicMultipliers;
+  /** E 路线（τ1 反哺）：可塑性学习画像（未挂载零漂移） */
+  private plasticityProfile?;
+  /** E 路线：画像消费参数（strength/minSamples/模型→臂映射） */
+  private plasticityProfileOptions?;
+  /** τ2 固化规则源（结构层持久偏好；未挂载零漂移） */
+  private durableRules?;
   /** 6.0：自由能引擎（EFE 调度模式；未挂载/未启用零漂移） */
   private freeEnergy?;
   /** 21.0：索引调度器（Gittins 指数口径；未挂载零漂移） */
@@ -36064,6 +37572,43 @@ declare class ModelScheduler {
   /** 模型的当前经济乘数（无信号 = 中性 1；economicFeedbackEnabled 关闭时恒为 1） */
   economicMultiplierOf(modelId: string): number;
   /**
+   * E 路线（τ1 反哺）：挂载可塑性学习画像（幂等覆盖，挂载即生效）。
+   *
+   * 学习闭环（plasticity/loop.ts）从共生结算流在线学出的**校准后**
+   * 模型成功率，折算为有界乘数 [0.5, 1.5] 作用于利用端评分——
+   * 「结算结局 → 参数更新 → 调度行为」的最后一段闭环。
+   * 语义要点：
+   * - 锚点是**全体臂的混合信念**（相对优势，非绝对概率）——全局水平
+   *   漂移（整体变好/变坏）不产生系统性偏置；
+   * - 乘数 = 1 + strength × (校准后验 − 混合锚)，样本 < minSamples
+   *   恒为 1（冷启动零漂移）；
+   * - 与 economic/hedge/health/specialty 同位叠加（未挂载恒 1，逐位零漂移）；
+   * - 探针门控与遗忘回滚天然联动：毒窗口被回滚后乘数随之还原
+   *   （乘数是学习状态的纯函数）。
+   */
+  attachPlasticityProfile(loop: PlasticityLoop, options?: {
+    strength?: number;
+    minSamples?: number;
+    modelToArm?: (modelId: string) => string;
+  }): void;
+  /** 卸载可塑性画像（乘数恒 1，评分链逐位还原） */
+  detachPlasticityProfile(): void;
+  /**
+   * τ2：挂载固化规则源（结构层持久偏好，幂等覆盖，挂载即生效）。
+   *
+   * Consolidator 从 τ1 经验流蒸馏出的稳定偏好（保持集验证过的结构）
+   * 以持久乘数 [1, 1+maxBonus] 叠加进利用端评分——与 τ1 乘数的本质
+   * 区别：不随证据半衰期衰减（结构比证据活得久），退役即回 1。
+   * 未挂载恒为 1（评分链逐位零漂移）。
+   */
+  attachDurableRules(rules: Consolidator): void;
+  /** 卸载固化规则源（乘数恒 1） */
+  detachDurableRules(): void;
+  /** τ2 持久结构乘数（未挂载/无规则恒 1；有界；精确上下文规则优先于全局） */
+  durableRuleMultiplierOf(modelId: string, taskType?: string): number;
+  /** τ1 学习画像乘数（未挂载/冷启动恒 1；有界 [0.5, 1.5]） */
+  plasticityMultiplierOf(modelId: string): number;
+  /**
    * 策略热切换（第三阶段：策略进化器部署入口）
    *
    * 由 PolicyEvolver.deployPolicy → onDeploy 回调调用；
@@ -36405,6 +37950,13 @@ interface TaskExecutorConfig {
   enableProgress: boolean;
   verbose: boolean;
   /**
+   * 创世纪 G4 · 推荐反垄断：以该概率放弃优化器的历史统计推荐约束、
+   * 交由调度器动态选型（UCB 探索得以覆盖新臂）。缺省 0 = 推荐语义
+   * 逐位不变（零漂移）。在位者的推荐垄断会让新臂零首发流量、
+   * 桶内对照断流（实测确认）。
+   */
+  explorationOverrideRate?: number;
+  /**
    * 4.0：模型级熔断阈值（同一模型连续可用性失败次数，达到即熔断该模型）
    * 缺省 5；设为 0 关闭熔断（与升级前行为一致）
    */
@@ -36491,6 +38043,8 @@ declare class TaskExecutor {
    * @param patch 配置补丁（仅覆盖提供的字段）
    */
   updateConfig(patch: Partial<TaskExecutorConfig>): void;
+  /** 创世纪 G4 · 推荐反垄断概率（配置缺省 0 = 零漂移；只读便捷口径） */
+  private get explorationOverrideRate();
   /**
    * A4-6：挂载虚拟时钟（幂等覆盖，挂载即生效——确定性模拟底座）。
    *
@@ -38655,6 +40209,7 @@ interface PrivacyStatus {
   delta: number;
   releases: PrivacyRelease[];
   exhausted: boolean;
+  lastFailure?: 'BUDGET_EXHAUSTED' | 'NOISE_FAILED' | 'INVALID_INPUT' | 'ALLOCATION_BUSY';
 }
 type Rng = () => number;
 /** Laplace(0, b) 噪声: 逆 CDF 采样, U(0,1) → −b·sign(u−½)·ln(1−2|u−½|) */
@@ -38729,24 +40284,26 @@ declare class PrivacyAccountant {
   private spent;
   private readonly releases;
   private readonly releaseLimit;
+  private allocating;
+  private lastFailure;
   constructor(config?: Partial<PrivacyConfig>, rng?: Rng);
   get remaining(): number;
   get exhausted(): boolean;
-  /** Laplace 发布(消耗折半预算); 超限返回 undefined */
+  /** Laplace 发布(消耗折半预算); 超限或噪声失败返回 undefined */
   laplace(value: number, sensitivity: number, tag: string): number | undefined;
   /**
    * Gaussian + RDP 发布: σ 由本次分配的 ε 与固定阶推得;
-   * 返回加噪后的数值数组, 超限返回 undefined。
+   * 返回加噪后的数值数组, 超限或噪声失败返回 undefined。
    */
   gaussianRdp(values: number[], l2Sensitivity: number, tag: string): number[] | undefined;
   /** 状态快照(自身不含敏感数值) */
   status(): PrivacyStatus;
-  private allocate;
+  private withAllocation;
 }
 /**
  * 通用视图扰动: 深度优先遍历 JSON 视图, 对数值叶子施加 Laplace(敏感度 1)。
- * 跳过 id/时间戳/版本/计数类键(这些字段本身不可逆推个体), 每次调用最多扰动 maxFields 个
- * 数值以控制预算燃烧。预算耗尽后剩余字段原样返回(不静默失败——status 可审计)。
+ * 仅标识/时间/版本等结构元数据可保持原值; 预算拒绝、噪声失败、字段上限或
+ * 非有限数值一律返回 null, 绝不回退到原始敏感值。
  */
 declare function perturbNumbers<T>(view: T, accountant: PrivacyAccountant, maxFields?: number): T;
 //#endregion
@@ -40335,13 +41892,6 @@ declare function harmonicComb(series: ReadonlyArray<number>, options?: {
   fundamental?: number;
   maxPeriods?: number;
 }): HarmonicCombReport;
-/**
- * FFT 自相关（轴 2 性能进化，Wiener–Khinchin）：
- *   ACF = IFFT(|FFT(x)|²)（补零到 ≥2n 的 2 的幂消 circular 卷绕）
- * 一次正逆变换给出全部 lag 的自相关，O(n log n) vs 逐 lag 直积 O(n·L)；
- * 与直积数值等价（相对差 < 1e-9，验证脚本对照）。返回 biased 口径
- * r(τ)/r(0)（÷n，谱分析标准口径）；unbiased=true 时 ÷(n−τ)。
- */
 declare function fftAutocorrelation(series: ReadonlyArray<number>, options?: {
   maxLag?: number;
   unbiased?: boolean;
@@ -40897,135 +42447,6 @@ declare function crdtConvergenceAudit(ops: ReadonlyArray<{
   counterDelta: number;
   setSymmetricDiff: number;
 };
-//#endregion
-//#region src/core/secret-sharing.d.ts
-/**
- * 48.0 秘密共享内核 —— Shamir 阈值 + 随机性审计：信任被分形，密钥被检验
- *
- * 动机: 主密钥单点保管 = 单点沦陷即全失。Shamir 秘密共享（1979）把
- * 秘密拆成 n 份、任意 t 份可重建、t−1 份**信息论零泄露**:
- *
- *   秘密 = 域 GF(p) 上 t−1 次多项式 f 的常数项，份额 = f(x_i)。
- *   重建 = t 个点上的 Lagrange 插值（任意 t 个点唯一确定 f ⟹ f(0)
- *   唯一）；t−1 个点对 f(0) 的每种猜测都存在唯一一致的多项式——
- *   **完备保密**（不是计算难度，是信息论意义：t−1 份与秘密统计独立）。
- *
- *   随机性审计（NIST SP 800-22 的两个核心检验）:
- *   - 频数检验: 1 的占比偏离 1/2 的 |χ| 口径（渐近 N(0,1)）
- *   - 游程检验: 游程数偏离期望（同值段切换次数的 χ² 口径）
- *   好的 PRNG 通过、偏置源被拒绝——「密钥的原料合格吗」可检查。
- *
- *   验证锚点: 任意 t 份子集重建成功（枚举）、t−1 份子集重建出
- *   随机等可能值（零泄露的实验读数）、Lagrange 恒等式、
- *   均匀字节通过审计 / 偏置字节被拒。
- *
- *   R5 第五轮进化:
- *   - 可验证秘密共享（Feldman VSS，轴 1 数学）: 点值承诺 C_j = g^{a_j}
- *     让每个持有者独立验证份额真伪（g^{f(x)} ≟ Π C_j^{x^j}）——Shamir
- *     的零泄露之上补「份额为真」；
- *   - 数值稳健性（轴 3）: 确定性 Miller–Rabin（64 位判别式证明而非
- *     概率）、modPowBig 溢出安全模幂、素域 Lagrange 任意点插值
- *     （modLagrangeEvaluate——shamirCombine 的数学一般化）。
- *
- * 零漂移: 纯函数内核（引擎按需使用），未挂载零介入。
- */
-interface ShamirShare {
-  /** 份额点 x（非 0） */
-  x: number;
-  /** f(x)（域元素，字符串化 BigInt） */
-  y: string;
-}
-/** Shamir 拆分：secret（UTF-8）→ n 份，阈值 t ≤ n 重建 */
-declare function shamirSplit(secret: string, n: number, threshold: number, rng?: () => number): ShamirShare[];
-/** Shamir 重建：任意 ≥ 阈值份额 → 秘密（Lagrange 插值 f(0)） */
-declare function shamirCombine(shares: ReadonlyArray<ShamirShare>): string;
-interface EntropyAudit {
-  bytes: number;
-  /** 频数检验：1 的占比（应 ≈ 0.5） */
-  oneRatio: number;
-  /** 频数 χ 统计量（渐近 N(0,1)；|χ| > 3 拒绝） */
-  frequencyChi: number;
-  /** 游程数（同值段数；期望 ≈ n/2） */
-  runs: number;
-  /** 游程偏离 z 口径 */
-  runsZ: number;
-  /** 综合判定（两项 |z| ≤ 3 通过） */
-  passed: boolean;
-}
-/** 随机性审计（频数 + 游程检验；NIST SP 800-22 口径） */
-declare function entropyAudit(bytes: ReadonlyArray<number>): EntropyAudit;
-/**
- * Feldman 域参数（R5 数学进化）。
- *
- * 安全素数 p = 2q + 1（p、q 皆素，63/62 比特）:
- *   p = 9223372036854778487 = 2 · 4611686018427389243 + 1
- * 由确定性 Miller–Rabin（isPrimeBig，见下）验证——素性是**证明**而非概率。
- * 素数阶子群: g = 4 生成 GF(p)* 的二次剩余子群（阶 q）——安全素数下
- * 任何 h ∉ {1, p−1} 的 h² 阶恰为 q（4 = 2² 且 p > 3），离散对数在
- * 该子群内 2q 阶群中安全归约。
- */
-declare const FELDMAN_P = 9223372036854778487n;
-declare const FELDMAN_Q = 4611686018427389243n;
-declare const FELDMAN_G = 4n;
-/** 模幂（溢出安全：BigInt 逐平方，指数无上限） */
-declare function modPowBig(base: bigint, exp: bigint, mod: bigint): bigint;
-/**
- * 确定性 Miller–Rabin 素性判定（R5 数值稳健性进化）。
- *
- * 见证集 {2,3,5,7,11,13,17,19,23,29,31,37} 对 n < 3,317,044,064,679,887,385,
- * 961,981（≈3.3×10²⁴）是**确定性**的（Sorenson–Webster 2015）——64 位
- * 整数范围内本函数不是概率算法，是判别算法。零 import、纯 BigInt 运算。
- */
-declare function isPrimeBig(n: bigint): boolean;
-/** Feldman VSS 份额（数值域 GF(q)；x 为份额点、y 为 f(x)） */
-interface FeldmanShare {
-  x: number;
-  y: bigint;
-}
-/** 可验证拆分产物：份额 + 点值承诺 + 域参数 */
-interface VerifiableSplit {
-  shares: FeldmanShare[];
-  /** 承诺 C_j = g^{a_j} mod p（j = 0..t−1；C_0 承诺秘密本身） */
-  commitments: bigint[];
-  prime: bigint;
-  order: bigint;
-  generator: bigint;
-}
-/**
- * 可验证 Shamir 拆分（Feldman VSS；R5 数学进化）。
- *
- * 在 GF(q)（q = FELDMAN_Q）上取 t−1 次随机多项式 f、f(0) = secretValue，
- * 同时发布**点值承诺** C_j = g^{a_j} mod p——份额正确性可被任何人独立
- * 验证而**无需知道秘密**:
- *
- *   g^{f(x)} ≟ Π_{j=0}^{t−1} C_j^{x^j}  (mod p)
- *
- * （右边 = g^{Σ a_j x^j} = g^{f(x)}——承诺的同态性；g 阶为素数 q，
- * 指数在 GF(q) 中。分发者作弊（份额与承诺不符）会被持有者当场发现；
- * 份额被传输损坏同样当场发现——「信任被分形」之后是「份额被检验」）。
- * 与 48.0 的关系：48.0 保证 t−1 份零泄露，Feldman 补上「t 份里的每一
- * 份都是真的」——Shamir 的可验证化。secretValue 须在 [0, q) 内。
- */
-declare function verifiableShamirSplit(secretValue: bigint, n: number, threshold: number, rng?: () => number): VerifiableSplit;
-/**
- * Feldman 份额验证（公开可检验：只需承诺与份额，无需秘密）。
- *
- * g^y ≟ Π_j C_j^{x^j} (mod p)——承诺同态性的一步检验；返回 true =
- * 份额确系承诺多项式在 x 点的值（分发者无法对单个持有者撒谎）。
- */
-declare function verifyFeldmanShare(x: number, y: bigint, commitments: ReadonlyArray<bigint>, prime?: bigint, generator?: bigint): boolean;
-/**
- * 素域上的 Lagrange 插值求值（任意点；R5 数学进化）。
- *
- * points = [(x_i, y_i)]（x_i 互异非零），返回 f(xq)——f 为过全部点的
- * 唯一 ≤ n−1 次插值多项式。shamirCombine 是本函数在 xq = 0、
- * 多块定界拼接下的特化。验证锚点：随机多项式采样 → 插值恢复多项式
- * 在任意点的值（与 Horner 直算逐位一致）。
- */
-declare function modLagrangeEvaluate(points: ReadonlyArray<{
-  x: bigint | number;
-  y: bigint;
-}>, xq: bigint | number, prime: bigint): bigint;
 //#endregion
 //#region src/core/multiscale-wavelet.d.ts
 /**
@@ -44727,6 +46148,8 @@ interface MigrationPackage {
     includeProceduralMemories: boolean;
     includeGlobalStats: boolean;
     tenantFilter?: string[];
+    /** 包数据所属租户（导出租户；无租户语义的实例可省略） */
+    tenantId?: string;
   };
   /** data 段 JSON 序列化后的 SHA-256（hex），导入前强制校验 */
   checksum: string;
@@ -44764,9 +46187,19 @@ interface MigrationReport {
     procedural: number;
   };
   skipped: number;
+  /** 被租户过滤排除的入站记录数（越权记录永远不会进入写入阶段） */
+  excluded: number;
   conflicts: MigrationConflict[];
   errors: string[];
   duration: number;
+  /** 发生中段失败且已回滚到导入前快照（写入计数归零） */
+  rolledBack: boolean;
+  /** 本次迁移的租户授权口径（无租户语义时为 undefined） */
+  tenant?: {
+    packageTenantId?: string;
+    targetTenantId?: string;
+    crossTenant: boolean;
+  };
 }
 /** 导出选项 */
 interface ExportOptions {
@@ -44777,7 +46210,35 @@ interface ExportOptions {
   includeProceduralMemories?: boolean;
   includeGlobalStats?: boolean;
   tenantFilter?: string[];
+  /** 包数据所属租户（导出租户；提供后导入侧必须显式授权目标租户） */
+  tenantId?: string;
   instanceName?: string;
+}
+/**
+ * 迁移授权：导入前必须显式声明目标租户与被授权租户集合。
+ * 包内声明的租户与目标不一致时，仅 allowCrossTenant 且两端都在授权集合内才放行。
+ */
+interface MigrationAuthorization {
+  targetTenantId: string;
+  allowedTenantIds: string[];
+  /** 缺省 false：禁止跨租户数据流动 */
+  allowCrossTenant?: boolean;
+}
+/** 版本/来源闸门与租户授权（写入前校验） */
+interface MigrationGateOptions {
+  /** 支持的包版本（缺省 [1]） */
+  supportedVersions?: number[];
+  /** 允许的源实例白名单（提供后 source.instanceId 必须在列） */
+  allowedSourceInstances?: string[];
+  authorization?: MigrationAuthorization;
+}
+/** 文件迁移 I/O 选项：pathRoot 提供后所有文件路径必须真实位于根内 */
+interface MigrationIoOptions extends MigrationGateOptions {
+  pathRoot?: string;
+}
+/** 导入选项（也接受 'merge' 等字符串形式的旧签名） */
+interface ImportOptions extends MigrationIoOptions {
+  strategy?: MergeStrategy;
 }
 /**
  * 差异四态计数（第三轮升级：dry-run 差异报告的原子口径）
@@ -44846,36 +46307,54 @@ declare class MigrationTool {
   /**
    * 从磁盘文件读取迁移包（含校验和验证）
    * @param filePath 迁移包文件路径
-   * @throws MemoryError 文件不存在 / JSON 非法 / 校验和不匹配
+   * @param options 路径围栏根 / 版本与来源闸门
+   * @throws MemoryError 文件不存在 / JSON 非法 / 校验和不匹配 / 版本来源不受支持
    */
-  exportFromFile(filePath: string): MigrationPackage;
+  exportFromFile(filePath: string, options?: {
+    pathRoot?: string;
+    supportedVersions?: number[];
+    allowedSourceInstances?: string[];
+  }): MigrationPackage;
   /**
-   * 导出迁移包并写入文件
+   * 导出迁移包并写入文件（临时文件 + 原子重命名；失败清理临时区）
    * @param memory 源记忆库
-   * @param outputPath 输出路径
-   * @param options 导出范围选项
+   * @param outputPath 输出路径（提供 pathRoot 时必须真实位于根内）
+   * @param options 导出范围选项 + 路径围栏
    */
-  exportToFile(memory: LongTermMemory, outputPath: string, options?: ExportOptions): void;
+  exportToFile(memory: LongTermMemory, outputPath: string, options?: ExportOptions & {
+    pathRoot?: string;
+  }): void;
   /**
    * 将迁移包导入目标记忆库
+   *
+   * 写入前校验（顺序固定，全部在第一次写入之前）：
+   * 1. 结构 + SHA-256 校验和
+   * 2. 包版本（不支持版本直接拒绝，如 999）
+   * 3. 来源元数据（instanceId / pluginVersion / exportedAt）
+   * 4. 租户授权（目标租户显式、跨租户需显式允许、tenantFilter 生效）
+   *
+   * 写入阶段在 memory.transaction 内执行：任一条记录失败 → 整批回滚到
+   * 导入前快照，写入计数归零、不落盘；报告 success=false 且 rolledBack=true。
+   *
    * @param memory 目标记忆库
    * @param pkg 迁移包
-   * @param strategy 冲突合并策略，默认 merge
+   * @param strategyOrOptions 冲突合并策略（旧签名）或 ImportOptions
    */
-  importToMemory(memory: LongTermMemory, pkg: MigrationPackage, strategy?: MergeStrategy): MigrationReport;
+  importToMemory(memory: LongTermMemory, pkg: MigrationPackage, strategyOrOptions?: MergeStrategy | ImportOptions): MigrationReport;
   /**
-   * 从文件读取迁移包并导入
+   * 从文件读取迁移包并导入（文件路径受 pathRoot 围栏、包受版本/来源/租户闸门）
    * @param memory 目标记忆库
    * @param filePath 迁移包文件路径
-   * @param strategy 冲突合并策略，默认 merge
+   * @param strategyOrOptions 合并策略或 ImportOptions
    */
-  importFromFile(memory: LongTermMemory, filePath: string, strategy?: MergeStrategy): MigrationReport;
+  importFromFile(memory: LongTermMemory, filePath: string, strategyOrOptions?: MergeStrategy | ImportOptions): MigrationReport;
   /**
    * 预演导入：检测冲突与统计，不产生任何写入
    * @param memory 目标记忆库
    * @param pkg 迁移包
+   * @param options 版本/来源闸门（dry-run 只读，不要求租户授权）
    */
-  dryRun(memory: LongTermMemory, pkg: MigrationPackage): {
+  dryRun(memory: LongTermMemory, pkg: MigrationPackage, options?: MigrationGateOptions): {
     conflicts: MigrationConflict[];
     summary: Record<string, number>;
     diff: MigrationDiffReport;
@@ -44911,7 +46390,39 @@ declare class MigrationTool {
    */
   migrateBetweenTenants(sourceMemory: LongTermMemory, targetMemory: LongTermMemory, options?: ExportOptions & {
     strategy?: MergeStrategy;
+    sourceTenantId?: string;
+    targetTenantId?: string;
+    authorization?: MigrationAuthorization;
   }): MigrationReport;
+  /**
+   * 文件路径围栏：提供 root 时，候选路径（相对按 root 解析）必须真实位于
+   * root 内（不存在的叶子由其最近真实祖先裁定，符号链接/联接逃逸一律拒绝）。
+   */
+  private resolveIoPath;
+  /** 记录租户标记（可选字段；未标记视为导出实例租户继承） */
+  private recordTenantOf;
+  /** 按租户过滤记录（无过滤返回原数组；未标记记录仅在实例租户获授权时保留） */
+  private filterByTenant;
+  /** 包内全部记录级租户标记（用于授权校验） */
+  private collectRecordTenants;
+  /**
+   * 导入前的包闸门：结构/校验和 → 版本 → 来源 → 作用域 → 记录形状。
+   * 任何一项失败都在第一次写入之前抛出（目标库零改动）。
+   */
+  private verifyPackageEnvelope;
+  /**
+   * 租户授权闸门：目标租户显式；跨租户需 allowCrossTenant 且源/目标都在
+   * 授权集合内。未提供授权时只接受无租户标记的旧式包（同实例直连迁移）。
+   */
+  private assertTenantAuthorized;
+  /** 按包 tenantFilter 裁剪入站数据（不修改原包；统计被排除条数） */
+  private scopedInboundData;
+  /**
+   * 写入阶段（必须在外层 memory.transaction 内调用）：
+   * 逐条错误收入 report.errors 而不立即中断，以便聚合报告；
+   * 调用方在返回后检查 errors 并抛出 ImportRollbackSignal 触发整批回滚。
+   */
+  private applyImport;
   /** 构建带校验和的迁移包 */
   private buildPackage;
   /** 计算 data 段的 SHA-256（深度键序规范化序列化，与键序无关） */
@@ -44948,357 +46459,6 @@ declare class MigrationTool {
    * @returns 胜出者；skip 策略返回 null 表示保留本地
    */
   private resolveProceduralConflict;
-}
-//#endregion
-//#region src/symbiosis/ledger.d.ts
-/**
- * ledger.ts — 认知能量账本（共生进化架构第五阶段 1/4）
- *
- * 质变设计（相对"agent.energy 公开字段"草案的三重升级）：
- *
- * 1. 能量不可伪造：智能体没有 energy 字段，能量只存在于账本账户中，
- *    只能经 transfer/mint/burn 流转；每笔流转双方平衡（复式记账），
- *    全局守恒律恒成立：Σ(所有账户余额) === initialSupply + minted。
- *
- * 2. 链式哈希审计：每笔转账携带 sha256 链哈希（前序哈希 + 本笔内容），
- *    任何对历史凭证的篡改都会导致 verifyChain() 失败——能量流向可审计、
- *    可回放、不可抵赖。这是"玩具模拟"与"经济系统"的分水岭。
- *
- * 3. 生态健康可观测：giniCoefficient() 度量能量分布集中度——
- *    能量过度集中 = 垄断 = 认知生态死亡信号（单一智能体买断全部资源，
- *    多样性消失，进化停滞）。监管层可据此调节铸币与救济策略。
- *
- * 三轮升级（区块头哈希链）：每 blockSize 笔凭证封块，块内凭证哈希折叠根
- * + 块间 prevHash 链接——篡改历史凭证/块头/顺序分别定位到 entry-root /
- * block-hash / block-link（sealBlock/verifyBlockChain/locateTampering）。
- *
- * 四轮升级（通胀治理）：MonetaryGovernor——流通量目标带货币政策器。
- * 超发 → 铸币税率随带外偏离自动上调 + 央行收缩销毁；通缩 → 税率归零、
- * 分红加成；带内不动。采样史给出流通量趋势（contracting/expanding/
- * 带内回归/穿带计数）——通胀从「无人看管的铸币龙头」变为可观测、
- * 可回归的受控变量。opt-in：不配置 = 既有行为零漂移。
- *
- * 账户语义：
- * - treasury：央行国库（初始供给 + 任务成功铸币收入池），仅 runtime 持有账本引用
- * - burn（INCINERATOR）：燃烧池，burn 的能量退出流通但保留审计痕迹
- * - escrow：行动预扣托管（提案批准 → 预扣；执行完毕 → 燃烧/退还）
- *
- * 权限模型（Phase 1）：EnergyLedger 实例仅由 SymbiosisRuntime / CognitiveMarket
- * 持有；智能体只拿到只读快照（Perception.ownBalance），无法绕过市场直接转账。
- */
-/** 账户 id（智能体 id / 内部账户） */
-type AccountId = string;
-/** 央行国库：初始供给与铸币收入池 */
-declare const TREASURY: AccountId;
-/** 燃烧池：burn 的能量退出流通（余额保留供审计） */
-declare const INCINERATOR: AccountId;
-/** 行动预扣托管账户 */
-declare const ESCROW: AccountId;
-/** 单笔能量流转凭证（复式记账：from 失去 = to 得到，恒等） */
-interface EnergyTransfer {
-  seq: number;
-  from: AccountId;
-  to: AccountId;
-  amount: number;
-  reason: string;
-  /** 关联对象（资产 id / 提案 id / 交易 seq 等） */
-  refId?: string;
-  timestamp: number;
-  /** 链式哈希：sha256(prevHash + 本笔内容) */
-  hash: string;
-}
-type TransferError = 'non-positive-amount' | 'unknown-account' | 'insufficient-funds' | 'frozen-account' | 'self-transfer';
-interface TransferReceipt {
-  ok: boolean;
-  error?: TransferError;
-  transfer?: EnergyTransfer;
-}
-interface LedgerConfig {
-  /** 央行初始供给（默认 10000） */
-  initialSupply?: number;
-  /** 凭证日志上限（默认 2000，超出滑出最旧） */
-  journalLimit?: number;
-  /** ── 三轮升级：区块头哈希链 ── */
-  /** 自动封块阈值：未封存凭证数 ≥ 该值即封块（默认 8；≤1 表示每笔一块） */
-  blockSize?: number;
-  /** 区块头保留上限（默认与 journalLimit 一致，最旧滑出——其凭证早已裁剪） */
-  blockLimit?: number;
-}
-/**
- * 区块头（三轮升级：复式记账升级为可定位的哈希块链）。
- *
- * 每个区块封存一段连续 seq 的凭证：块内以「凭证哈希折叠链」为根
- * （entryRoot），块间以前块哈希链接（prevBlockHash → hash）——
- * 纯 TS 哈希（djb2 变体 + FNV 混淆 + 长度注入，零依赖），块头本身
- * 的哈希覆盖全部头字段。篡改任一历史凭证 → 该块 entryRoot 失配且
- * 定位到块；篡改块头 → 块哈希失配；篡改 seq 顺序 → 链接断裂。
- */
-interface LedgerBlockHeader {
-  /** 块高（1 起，创世后单调递增） */
-  index: number;
-  /** 本块首笔凭证 seq */
-  firstSeq: number;
-  /** 本块末笔凭证 seq（闭区间，entryCount = lastSeq − firstSeq + 1） */
-  lastSeq: number;
-  entryCount: number;
-  /** 块内凭证哈希折叠链根（纯 TS 哈希逐笔折叠） */
-  entryRoot: string;
-  /** 前块哈希（创世块锚定 GENESIS_HASH） */
-  prevBlockHash: string;
-  sealedAt: number;
-  /** 本块哈希 = mixHash(全部头字段) */
-  hash: string;
-}
-/** 块链审计结论：intact = 链接与块根全通过；broken 给出定位 */
-interface BlockChainAudit {
-  intact: boolean;
-  blocks: number;
-  /** 完整重算块根的块数（凭证仍在 journal 内） */
-  verifiedFull: number;
-  /** 凭证已被 journalLimit 裁剪、仅验证块头链接的块数 */
-  pruned: number;
-  /** 首个失配点（intact = false 时给出） */
-  broken?: {
-    blockIndex: number;
-    kind: 'block-hash' | 'entry-root' | 'block-link';
-    /** entry-root 失配时定位到的凭证 seq（块内折叠链首个失配笔） */
-    seq?: number;
-  };
-}
-/** 篡改定位结果（逐凭证链 + 块链双通道） */
-interface TamperLocation {
-  found: boolean;
-  /** 逐凭证链首个失配的 seq */
-  seq?: number;
-  /** 该 seq 所属块高 */
-  blockIndex?: number;
-  kind?: 'entry-hash' | 'block-hash' | 'entry-root' | 'block-link';
-}
-interface LedgerStats {
-  /** 守恒总供给 = initialSupply + minted */
-  totalSupply: number;
-  /** 流通供给（总供给 - 燃烧池余额） */
-  circulatingSupply: number;
-  minted: number;
-  burned: number;
-  transfers: number;
-  accounts: number;
-  frozenAccounts: number;
-  /** 能量分布基尼系数（默认不含 treasury/内部账户） */
-  gini: number;
-  chainHead: string;
-  chainIntact: boolean;
-}
-/** 账本可持久化快照（同时服务测试篡改注入） */
-interface LedgerSnapshot {
-  balances: Array<[AccountId, number]>;
-  frozen: AccountId[];
-  journal: EnergyTransfer[];
-  seqCounter: number;
-  minted: number;
-  initialSupply: number;
-  /** 链锚点（journalLimit 裁剪后与创世哈希解耦；旧快照缺省回退 GENESIS） */
-  chainAnchor?: string;
-  /** ── 三轮升级：区块头链（旧快照缺省为空——空块链同样合法）── */
-  blocks?: LedgerBlockHeader[];
-}
-declare class EnergyLedger {
-  private balances;
-  private frozen;
-  private journal;
-  private chainHead;
-  /** 链锚点：被裁剪的最后一条凭证哈希（verifyChain 由此起验） */
-  private chainAnchor;
-  private seqCounter;
-  private mintedTotal;
-  private readonly initialSupply;
-  private readonly journalLimit;
-  /** ── 三轮升级：区块头哈希链 ── */
-  private blockJournal;
-  /** 已封存的最大 seq（0 = 尚未封块） */
-  private lastSealedSeq;
-  private readonly blockSize;
-  private readonly blockLimit;
-  constructor(config?: LedgerConfig);
-  /** 开户（零余额；初始注资由调用方经 treasury transfer 完成） */
-  openAccount(id: AccountId): boolean;
-  hasAccount(id: AccountId): boolean;
-  balance(id: AccountId): number;
-  isFrozen(id: AccountId): boolean;
-  freeze(id: AccountId): void;
-  unfreeze(id: AccountId): void;
-  /** 原子转账：余额不足/冻结/非法金额全部拒绝，拒绝时状态零变更 */
-  transfer(from: AccountId, to: AccountId, amount: number, reason: string, refId?: string): TransferReceipt;
-  /** 央行铸币：向 to 增发能量（对应真实价值注入：任务成功/知识生效）。
-   *  仅 runtime 持有账本引用时调用；破坏守恒律的唯一入口且被显式记账。 */
-  mint(to: AccountId, amount: number, reason: string, refId?: string): TransferReceipt;
-  /** 燃烧：能量转入燃烧池退出流通（余额保留供审计与守恒校验） */
-  burn(from: AccountId, amount: number, reason: string, refId?: string): TransferReceipt;
-  /** 已燃烧总量 */
-  burned(): number;
-  /** 央行铸币总量 */
-  minted(): number;
-  /** 守恒总供给 = initialSupply + minted */
-  totalSupply(): number;
-  /** 流通供给 = 总供给 - 燃烧池余额 - 托管余额 */
-  circulatingSupply(): number;
-  /**
-   * 基尼系数（0 完全平等 → 1 完全垄断）。
-   * 默认只统计智能体账户（排除 treasury/burn/escrow 内部账户）——
-   * 内部账户是基础设施而非生态成员，计入会稀释真实集中度信号。
-   * 零余额账户**保留**在统计内：这是基尼系数的标准口径（零收入人口
-   * 计入分母）——饿死归零 / 尚未入场的智能体都是生态成员，「很多
-   * 零余额者」本身就是分布的事实而非统计噪声，剔除会系统性低估
-   * 集中度（[100,0] 标准值 0.5，剔除后虚降为 0）
-   */
-  giniCoefficient(includeInternal?: boolean): number;
-  /** 最近 limit 条凭证（拷贝，外部修改不影响账本） */
-  audit(limit?: number): EnergyTransfer[];
-  /** 守恒律校验：Σ(所有账户余额) === initialSupply + minted */
-  verifyConservation(): boolean;
-  /** 链完整性校验：重算全链哈希，任何历史篡改即刻暴露 */
-  verifyChain(): boolean;
-  /** 已封块数（观测/审计用） */
-  blockCount(): number;
-  /** 区块头清单（拷贝；从旧到新） */
-  blocks(): LedgerBlockHeader[];
-  /** 尚未封存的凭证数 */
-  unsealedCount(): number;
-  /**
-   * 手动封块：把当前全部未封存凭证封入一个区块（自动封块之外的显式入口，
-   * 如「一轮结算完成」这类业务边界）。无未封存凭证时返回 undefined。
-   */
-  sealBlock(): LedgerBlockHeader | undefined;
-  /**
-   * 块内凭证折叠根（本轮补完修正）：逐笔**重算**链式哈希
-   * hashEntry(prev, entry)（覆盖凭证全部字段——含 amount/from/to）
-   * 后折叠——块根承诺的是「凭证内容」而非「存储的 hash 字段」：
-   * 篡改凭证内容而保留 hash 字段的伪造同样使块根失配（与逐凭证链
-   * sha256 双通道独立检出）。
-   */
-  private foldEntryRoot;
-  /** seq 的前一笔哈希（journal 内按 seq 倒查；块首笔即 journal 首笔 → chainAnchor 裁剪锚） */
-  private prevHashOf;
-  /**
-   * 块链完整性审计：块头哈希自洽 + 块间链接 + （凭证仍在 journal 的块）
-   * 块内凭证哈希折叠根重算。被 journalLimit 裁剪的旧块只验块头（其凭证
-   * 已不可复核——裁剪本就是显式的审计窗口收缩，块头链仍连续可验）。
-   */
-  verifyBlockChain(): BlockChainAudit;
-  /**
-   * 篡改定位（逐凭证链优先 + 块链复核）：
-   * - 改一笔历史凭证 → 逐凭证 sha256 链在该 seq 失配 → 同时给出所属块高；
-   * - 改块头（如 entryRoot/hash）→ 逐凭证链全通过 → 块链审计定位失配块。
-   */
-  locateTampering(): TamperLocation;
-  /** seq → 块高（未封存返回 undefined） */
-  private blockIndexOf;
-  /** [from, to] 区间内逐凭证链的首个失配 seq（预验链与记录链双算对照） */
-  private firstEntryHashMismatchInRange;
-  stats(): LedgerStats;
-  /** 导出快照（持久化 / 测试篡改注入用） */
-  snapshotState(): LedgerSnapshot;
-  /** 导入快照（原子整体替换） */
-  restoreState(snap: LedgerSnapshot): void;
-  private appendEntry;
-}
-/**
- * 通胀治理配置（流通量目标带货币政策；opt-in——不配置 = 央行不干预，零漂移）。
- *
- * 机制：流通量围绕目标带 [T·(1−tol), T·(1+tol)] 动态平衡——
- * - 超出上沿（超发）：铸币税率按带外偏离比例自动上调（分红被税）、
- *   央行按敏感度从国库收缩销毁（treasury → burn）；
- * - 跌破下沿（通缩）：税率归零、分红按偏离加成（反向放大注入）；
- * - 带内：基础税率（缺省 0），既不收缩也不加成。
- */
-interface MonetaryPolicyConfig {
-  /** 流通量目标（能量） */
-  targetCirculating: number;
-  /** 目标带半宽比例（默认 0.1 → [0.9T, 1.1T]） */
-  bandTolerance?: number;
-  /** 带内基础铸币税率 0~1（默认 0） */
-  baseTaxRate?: number;
-  /** 铸币税率上限（默认 0.5） */
-  maxTaxRate?: number;
-  /** 税率敏感度：带外偏离每达目标的此比例追加全额增量（默认 0.25——偏离 25% 即到顶） */
-  taxSensitivity?: number;
-  /** 通缩分红加成上限（默认 1.5——最多 1.5 倍注入） */
-  boostCap?: number;
-  /** 超发收缩销毁敏感度（0~1；每 1 单位「相对目标中枢」偏离销毁此比例；默认 0.5） */
-  contractionSensitivity?: number;
-}
-/** 流通量相对目标带的位置 */
-type MonetaryZone = 'below' | 'within' | 'above';
-/** 单次政策评估（纯计算，无副作用——可离线推演） */
-interface MonetaryAssessment {
-  /** 评估时流通量 */
-  circulating: number;
-  target: number;
-  /** 流通量 / 目标（>1 超发、<1 通缩） */
-  ratio: number;
-  zone: MonetaryZone;
-  /** 本评估适用的铸币税率（分红按 1 − tax 缩放） */
-  mintTaxRate: number;
-  /** 分红缩放系数（超发 <1 被税、通缩 >1 加成、带内 1） */
-  dividendScale: number;
-  /** 建议收缩销毁量（能量；仅 above 时 > 0；锚定目标中枢偏离，调用方从 treasury 销毁） */
-  contraction: number;
-}
-/** 流通量趋势（采样史的可观测读数） */
-interface MonetaryTrend {
-  /** 采样数 */
-  samples: number;
-  /** 前半段均值 */
-  firstHalfMean: number;
-  /** 后半段均值 */
-  secondHalfMean: number;
-  /** 斜率方向（后半 − 前半 超过目标的 2% 才定性） */
-  slope: 'contracting' | 'expanding' | 'stable';
-  /** 最新样本是否已回到带内 */
-  insideBand: boolean;
-  /** 观测窗内穿越目标带的次数（政策振荡信号） */
-  bandCrossings: number;
-}
-/** 采样点（history() 拷贝导出） */
-interface MonetarySample {
-  circulating: number;
-  zone: MonetaryZone;
-  mintTaxRate: number;
-  timestamp: number;
-}
-/**
- * 央行货币政策器（四轮升级）：流通量目标带的铸币税/收缩销毁调节器。
- *
- * 纯函数评估（assess）+ 采样史（record/trend）——评估无副作用可离线推演，
- * 执行面（税率作用于分红、contraction 从国库销毁）由 runtime 持有账本时
- * 落地；未配置 = 既有铸币/分红行为逐位不变（零漂移）。
- */
-declare class MonetaryGovernor {
-  private readonly cfg;
-  private samples;
-  constructor(config: MonetaryPolicyConfig);
-  /** 目标带边界（读取用） */
-  band(): {
-    low: number;
-    high: number;
-  };
-  /**
-   * 纯评估：给定流通量 → 税率/分红缩放/收缩建议（无状态写入）。
-   *
-   * 两个口径刻意不同：
-   * - 税率按**带沿偏离**计（(circulating − high)/target）：刚出带即轻税、
-   *   深度超发重税——惩罚力度与越界程度成比例；
-   * - 收缩按**目标中枢偏离**计（(circulating − target) × sens）：只锚定
-   *   带沿会让收缩恰好抵消铸币流入、停在带外平衡点（数学死锁）；
-   *   锚定中枢保证带外流通量净回落进带（收缩覆盖注入）。
-   */
-  assess(circulating: number): MonetaryAssessment;
-  /** 评估并采样入史（每次政策执行/心跳观测调用；环窗保留最近 64 点） */
-  record(circulating: number, now?: number): MonetaryAssessment;
-  /** 流通量趋势：前/后半段均值对比 + 带内回归 + 穿带计数（可观测性） */
-  trend(): MonetaryTrend;
-  /** 采样史拷贝（观测/审计用） */
-  history(): MonetarySample[];
 }
 //#endregion
 //#region src/symbiosis/belief.d.ts
@@ -46227,7 +47387,8 @@ declare class CognitiveMarket {
  * 一票否决不再是「reason 字符串了事」——监管否决必须携带可审计的
  * 论证结构：否决的损失估计（能量量纲，供事后对账「否决避免/误伤
  * 了多少价值」）+ 替代方案（被否决者的可行出路；只堵不疏的否决
- * 不被接受）。空理由否决在 justifiedVetoes 模式下被拒（提案放行）。
+ * 不被接受）。空理由否决仍按拒绝执行，并以稳定拒因留痕——论证缺失
+ * 永远不会把否决变成许可。
  */
 interface VetoJustification {
   /** 否决的损失估计（能量量纲；执行该提案的预期损失上界） */
@@ -46244,7 +47405,12 @@ interface GovernanceGate {
     reason?: string;
     blockedBy?: string;
     justification?: VetoJustification;
-  };
+  } | Promise<{
+    allowed: boolean;
+    reason?: string;
+    blockedBy?: string;
+    justification?: VetoJustification;
+  }>;
 }
 interface SymbiosisConfig {
   /** 央行初始供给（默认 10000） */
@@ -46292,11 +47458,11 @@ interface SymbiosisConfig {
   /** ── 7.0：深思内核（多步行动提案按轨迹自由能排序）── */
   /** 深思内核实例（挂载后多步计划提案可按想象推演的轨迹 G 排序） */
   deliberation?: DeliberationEngine;
-  /** ── 三轮升级：否决流论证化（缺省 false——reason 字符串口径，零漂移）── */
+  /** ── 三轮升级：否决流论证化（缺省 false——仅跳过 justification 结构校验）── */
   /**
    * true 时监管否决必须携带 justification（损失估计 + 替代方案）：
-   * 空理由否决被拒（提案放行并记入 rejectedVetoes 审计）——
-   * 「只堵不疏 / 拍脑袋否决」在机制上不成立。
+   * 空理由否决仍被拒绝执行，拒因写入 rejectedVetoes / governance——
+   * 「只堵不疏 / 拍脑袋否决」可审计，但绝不放行。
    */
   justifiedVetoes?: boolean;
   /**
@@ -46305,6 +47471,14 @@ interface SymbiosisConfig {
    * 即被一票拦截（veto 'sybil-allowance'）——新账号刷分后也无法大额行动。
    */
   sybilGuard?: boolean;
+  /**
+   * ── WP-01：否决 fail-closed（恒开启，安全构造器拒绝关闭）──
+   * 缺失/非法 justification 按否决处理并记录 vetoRejectedWhy，
+   * 组合式运行时的监管缺省行为不可被配置降级为放行。
+   */
+  /** 治理读取超时；超时按拒绝处理，默认 1000ms */
+  governanceTimeoutMs?: number;
+  vetoFailClosed?: boolean;
   /**
    * ── 四轮升级：通胀治理（缺省 undefined —— 零漂移）──
    * 配置后任务结算的央行铸币受流通量目标带约束：超发 → 铸币税率随带外
@@ -46426,6 +47600,12 @@ interface SymbiosisTickReport {
   };
   /** ── 四轮升级：通胀治理读数（配置 monetaryPolicy 时出现；缺省 undefined） ── */
   monetary?: MonetaryTickView;
+  governance?: {
+    blocked: boolean;
+    reason?: string;
+    vetoRejectedWhy?: string;
+    justification?: VetoJustification;
+  };
 }
 interface DistributionReport {
   totalDistributed: number;
@@ -46461,11 +47641,15 @@ declare class SymbiosisRuntime {
   private agentIds;
   private reliefUsed;
   private tickCount;
+  /** WP-01：在途行动单元（prepare → 执行 → commit/abort）；处置时全额退回托管。 */
+  private readonly actionUnits;
+  private disposed;
   /** futarchy 待决议行动（提案轮创建决策资产 → 下一轮市场表决 → 执行/否决） */
   private pendingDecisions;
   private readonly config;
   private readonly tickSignals?;
   private readonly governor?;
+  private readonly governanceTimeoutMs;
   /** 5.0：因果内核（可选挂载；缺省保持既有线性分红，零行为漂移） */
   private readonly causalKernel?;
   private readonly causalOutcomeNode;
@@ -46480,8 +47664,20 @@ declare class SymbiosisRuntime {
   /** ── 四轮（集成收口）：任务结算时钟（缺省 Date.now，零漂移） ── */
   private readonly clockFn;
   constructor(config?: SymbiosisConfig, governor?: GovernanceGate);
-  /** 注册智能体：开户 + 央行开业注资（继承 AgentBase 即满足托管契约） */
+  /** 注册智能体：开户 + 央行开业注资（继承 AgentBase 即满足托管契约）
+   *  原子性：保留账户（treasury/burn/escrow/belief-pool）与既有账户不可被认领；
+   *  注资失败 → 关闭刚开的账户并拒绝注册，不留半注册状态。 */
   register(agent: ManagedAgent): boolean;
+  /**
+   * 处置：撤销全部在途行动单元（托管全额退回智能体；回执失败则保持
+   * 原状并抛错，绝不把在途资金转入燃烧池），并关闭后续 tick 与行动执行。处置先于组合清理执行，迟到完成不得再记账。
+   * 智能体若暴露 dispose()（内置 wrappers），同轮中止其在途宿主回调。
+   */
+  dispose(): void;
+  isDisposed(): boolean;
+  private readGovernanceGate;
+  private assertGovernanceAllowed;
+  private deniedTickReport;
   /**
    * 单轮心跳：生态一轮完整的生存-感知-决策-交易-行动循环。
    * @param signals 心跳系统信号（同时是信念结算的 realized 值来源）
@@ -46564,10 +47760,9 @@ declare class SymbiosisRuntime {
   /** 知识使用回报（任务结算时由运行时自动回填，买卖双方不可操纵） */
   reportAssetUsage(assetId: string, success: boolean): void;
   /**
-   * 监管否决的论证裁决：justifiedVetoes 模式下，一票否决必须携带
-   * justification 且损失估计为有限非负数、替代方案非空——否则否决
-   * 被拒（blocked = false，拒因留给留痕）。缺省模式（false）保持
-   * 旧行为：reason 字符串口径，gate 说不许就不许（零漂移）。
+   * 监管否决的论证裁决：justifiedVetoes 开启时校验损失估计与替代方案，
+   * 缺失/非法时仍拒绝执行并返回稳定拒因；缺省模式只跳过结构校验，
+   * 同样不把任何否决转成许可（恒 fail-closed）。
    */
   private gateVerdict;
   /**
@@ -46578,7 +47773,17 @@ declare class SymbiosisRuntime {
   private sybilBlocked;
   /** 女巫拦截的 veto 理由（含额度读数，可审计） */
   private sybilReason;
-  /** 行动类提案执行：预扣 → 执行 → 成功燃烧 / 失败半退 */
+  /**
+   * prepare：登记行动单元并完成托管入账。
+   * 同一提案 ID 不允许并行/重入；处置后拒绝新单元；余额不足静默落选。
+   */
+  private prepareActionUnit;
+  /** commit：按真实执行结果在单笔账本事务中回执结算，全部成功才注销单元。 */
+  private commitActionUnit;
+  /** abort：撤回托管（全额退回；退款失败则整笔回滚并抛错），不产生燃烧。
+   *  幂等：处置清扫后迟到完成再次进入时，单元已不在册，不得二次退款。 */
+  private abortActionUnit;
+  /** 行动类提案执行：prepare → 执行 → commit；处置中断则 abort 全额退回。 */
   private executeAction;
   /** 生态全景（心智报告/审计用） */
   stats(): {
@@ -46621,10 +47826,14 @@ declare class MemoryAgent extends AgentBase {
   private readonly cfg;
   private listedRefs;
   private lastMaintenanceTick;
+  private disposed;
   constructor(id: string, memory: LongTermMemory, config?: MemoryAgentConfig, trust?: AgentTrustConfig, profile?: ContributorProfileConfig);
   goal(): AgentGoal;
   propose(): AgentProposal[];
   execute(grant: ExecutionGrant): Promise<ActionResult>;
+  /** 处置：拒绝后续提案/执行（运行时不变量：处置后不得再变更记忆库）。 */
+  dispose(): void;
+  isDisposed(): boolean;
   /** 已挂卖引用（测试/审计用） */
   listed(): string[];
 }
@@ -46654,17 +47863,21 @@ declare class OptimizerAgent extends AgentBase {
   private readonly cfg;
   private purchased;
   private betAssets;
+  private disposed;
   constructor(id: string, config?: OptimizerAgentConfig, onPurchase?: ((assetId: string, refId: string, price: number) => void) | undefined, trust?: AgentTrustConfig, profile?: ContributorProfileConfig);
   goal(): AgentGoal;
   propose(): AgentProposal[];
   private betAgents;
-  /** 成交通知（由宿主/测试桥接调用；记录已购清单并回调宿主） */
+  /** 成交通知（由宿主/测试桥接调用；记录已购清单并回调宿主）。处置后不再通知宿主。 */
   notePurchase(assetId: string, refId: string, price: number): void;
   purchases(): Array<{
     assetId: string;
     refId: string;
     price: number;
   }>;
+  /** 处置：拒绝后续提案与成交回调。 */
+  dispose(): void;
+  isDisposed(): boolean;
 }
 interface EvolverAgentConfig {
   /** 进化行动成本（默认 50，提案 bid） */
@@ -46703,10 +47916,15 @@ declare class EvolverAgent extends AgentBase {
   /** 最近一轮沙盒增益（私有信息：自注 futarchy 决策的依据） */
   private lastGain;
   private betAssets;
-  constructor(id: string, runCycle?: (() => Promise<EvolutionCycleOutcome>) | undefined, config?: EvolverAgentConfig, trust?: AgentTrustConfig, profile?: ContributorProfileConfig);
+  private disposed;
+  private inflight;
+  constructor(id: string, runCycle?: ((signal?: AbortSignal) => Promise<EvolutionCycleOutcome>) | undefined, config?: EvolverAgentConfig, trust?: AgentTrustConfig, profile?: ContributorProfileConfig);
   goal(): AgentGoal;
   propose(): AgentProposal[];
   execute(grant: ExecutionGrant): Promise<ActionResult>;
+  /** 处置：中止在途宿主进化回调；迟到的产出不得登记部署、增益或挂卖。 */
+  dispose(): void;
+  isDisposed(): boolean;
   stats(): {
     cyclesRun: number;
     deployCount: number;
@@ -46973,10 +48191,37 @@ declare class SymbiosisBridge {
   private pricingMount?;
   /** 四轮升级：条件结算合约挂载（未挂载零介入——影子口径） */
   private conditionalSettlementMounted;
+  /** E 路线：τ1 可塑性学习闭环（未挂载零介入——影子口径） */
+  private plasticity?;
+  /** 可塑性事件序号（taskId 唯一性） */
+  private plasticitySeq;
+  /** τ2 固化器（未挂载零介入；onEvent 驱动固化节奏） */
+  private consolidation?;
   private readonly cfg;
   constructor(config?: SymbiosisBridgeConfig, governor?: GovernanceGate);
+  /** 处置：撤销共生经济在途行动单元并关闭后续结算（先于组合层其余清理）。 */
+  dispose(): void;
   /** 注册宿主模型（为其开立模型智能体账户并注入开业能量） */
   registerModel(modelId: string): void;
+  /**
+   * E 路线：τ1 可塑性学习闭环挂载（未挂载零介入——影子口径同其他 attach*）。
+   *
+   * 挂载后 settleTask 把「结算前预报 → 任务结局（含逐节点真值）」喂给
+   * 学习回路：Beta 后验 / 门控校准 / 预算赌徒路由从真实结局流在线更新，
+   * 遗忘门控与持久化由 loop 自理（autoGate / persistPath 配置）。
+   * 铸币、分红、信誉等既有结算数值**逐位不变**（学习只读结局，不改经济）。
+   */
+  attachPlasticity(loop: PlasticityLoop): void;
+  /**
+   * τ2：挂载固化器（未挂载零介入）。挂载后每次结算事件驱动
+   * consolidator.onEvent()（内部按 interval 节奏自动固化）。
+   * 经验流绑定（bindSource → loop.eventLog）由调用方完成。
+   */
+  attachConsolidation(consolidator: {
+    onEvent(): boolean;
+  }): void;
+  /** 可塑性学习回路（未挂载 undefined；观测/审计用） */
+  get plasticityLoop(): PlasticityLoop | undefined;
   /**
    * A 路线：绑定宿主真实进化周期（futarchy 表决的行动本体）。
    *
@@ -47165,7 +48410,11 @@ declare class SymbiosisBridge {
       modelId: string;
       success: boolean;
       quality: number;
+      tokensUsed?: number;
+      error?: string;
     }>;
+  }, opts?: {
+    taskContext?: string;
   }): DistributionReport;
   /**
    * C 路线：能量 Sankey 报告（生态可观测性）。
@@ -47244,9 +48493,11 @@ interface GwtBroadcastBinding {
   tags: string[];
   /** 是否点火 */
   ignited: boolean;
+  tenantId?: string;
 }
 /** GWT 意识总线绑定（96.0 视图——最近广播流 + 胜者分布） */
 interface GwtBusBinding {
+  tenantId?: string;
   /** 累计步数 */
   steps: number;
   /** 点火率（意识负荷 KPI） */
@@ -47257,12 +48508,14 @@ interface GwtBusBinding {
   winCounts: ReadonlyArray<{
     id: string;
     wins: number;
+    tenantId?: string;
   }>;
   /** 最近广播流（步序降序由 payload 统一保证） */
   recentBroadcasts: ReadonlyArray<GwtBroadcastBinding>;
 }
 /** 注意力市场绑定（99.0 视图——槽位分配与 VCG 支付） */
 interface AttentionMarketBinding {
+  tenantId?: string;
   /** 深看槽位总数 k */
   slots: number;
   /** 逐槽胜出轨迹（按边际降序） */
@@ -47270,11 +48523,13 @@ interface AttentionMarketBinding {
     sourceId: string;
     slotNumber: number;
     marginal: number;
+    tenantId?: string;
   }>;
   /** 各源 VCG（Clarke pivot）支付 */
   payments: ReadonlyArray<{
     sourceId: string;
     payment: number;
+    tenantId?: string;
   }>;
   /** 统一边际价格（第 k+1 高边际——信息饥渴的影子价格） */
   marginalPrice: number;
@@ -47320,6 +48575,7 @@ interface DashboardAlarmBinding {
   detail?: string;
   /** 告警时刻（ms epoch——注入时钟口径） */
   timestamp: number;
+  tenantId?: string;
 }
 /**
  * 将仪表盘挂载到进度广播器的 HTTP 端口
@@ -47329,7 +48585,7 @@ interface DashboardAlarmBinding {
  *   未注入时对应端点返回空态——既有两参调用完全兼容，零漂移）
  * @returns 卸载函数（恢复默认健康检查响应）
  */
-declare function attachDashboard(broadcaster: ProgressBroadcaster, getModelStatuses: () => ModelRuntimeStatus[], sources?: DashboardExtraSources): () => void;
+declare function attachDashboard(broadcaster: ProgressBroadcaster, getModelStatuses: () => ModelRuntimeStatus[], sources?: DashboardExtraSources, fallback?: (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, principal: IngressPrincipal | null) => boolean, egress?: (value: unknown) => unknown): () => void;
 //#endregion
 //#region src/telemetry/event-bus.d.ts
 /**
@@ -48198,14 +49454,15 @@ interface SchedulerConfig {
     watchPerformance: boolean;
     /** 聚合窗口（秒） */
     aggregationWindow: number;
-    signalSources?: Array<{
-      type: 'webhook' | 'polling' | 'filesystem';
-      port?: number;
-      interval?: number;
-      url?: string;
-      path?: string;
-      signalType: string;
-    }>;
+    signalSources?: SignalSourceConfig[];
+  };
+  /** 网络入口安全配置；密钥也可由 DSH_INGRESS_SECRET 提供 */
+  ingress?: {
+    secret?: string | Buffer;
+    bindHost?: string;
+    allowRemoteExposure?: boolean;
+    originPolicy?: OriginPolicy;
+    httpCapability?: string;
   };
   qualityThreshold: number;
   maxRetries: number;
@@ -48222,6 +49479,7 @@ interface SchedulerConfig {
   };
   sync: {
     localNodeId: string;
+    tenantId: string;
     peers: SyncNodeConfig[];
   };
   consensus: {
@@ -48237,6 +49495,7 @@ interface SchedulerConfig {
       port: number;
       priority?: number;
     }>;
+    security?: RaftSecurityConfig;
   };
   hotReload: Partial<HotReloadConfig> & {
     enabled: boolean;
@@ -48267,6 +49526,28 @@ interface SchedulerConfig {
     enabled?: boolean;
     /** 心跳间隔（毫秒，缺省 30000） */
     heartbeatMs?: number;
+    /**
+     * 新臂入场探索（调度器 UCB 旋钮透传）。sampleFloor：每模型×任务
+     * 类型积累 N 样本前保持探索加成——中龄系统引入新模型时，冷启动
+     * 限定 UCB（总预算 30）给不出首发流量（桶内对照是 τ2 结构固化
+     * 的数据前提）。缺省关闭（沿用冷启动口径，零漂移）。
+     */
+    exploration?: {
+      enabled?: boolean;
+      sampleFloor?: number;
+      budget?: number;
+      bonus?: number;
+      /** G4 推荐反垄断：放弃历史推荐交动态选型的概率（0~1，缺省 0 零漂移） */
+      overrideRate?: number;
+    };
+    /**
+     * 创世纪 G4 · 快路径反垄断：reuseModels = false 时快路径只复用
+     * 计划结构、解钉历史模型指派（执行期重新选型——新臂获得入场
+     * 流量，桶内对照恢复供给）。缺省 true（旧行为零漂移）。
+     */
+    fastPath?: {
+      reuseModels?: boolean;
+    };
     /** 目标引擎配置覆盖 */
     goal?: Partial<GoalEngineConfig>;
     /** 元认知配置覆盖 */
@@ -48365,6 +49646,40 @@ interface SchedulerConfig {
         sankeyPath?: string;
         /** 每 N 拍心跳落盘一次（缺省 5） */
         everyNTicks?: number;
+      };
+      /**
+       * E 路线：τ1 可塑性学习闭环（缺省关闭；须同时 symbiosis.enabled = true）。
+       * 启用后每次任务结算（成败 + 逐节点真值）喂给三内核的参数级在线
+       * 学习（Beta 后验 / 门控校准 / 预算赌徒路由）；学习状态原子落盘，
+       * 每窗口自动遗忘门控（冻结探针对数损失退化即回滚本窗口）。
+       * 纯影子学习：不改变任何铸币/分红/信誉数值。
+       */
+      plasticity?: {
+        /** 是否启用（缺省 false；须同时 symbiosis.enabled = true） */
+        enabled?: boolean;
+        /** 学习状态持久化路径（如 .scheduler/plasticity.json；不设则内存态） */
+        persistPath?: string;
+        /** 每多少事件执行一轮遗忘门控（缺省 50） */
+        gateWindow?: number;
+        /** 每轮冻结的探针数（缺省 50） */
+        probeSize?: number;
+        /** 探针采样种子（门控决策可复现；缺省 0x9e3779b9） */
+        seed?: number;
+        /** τ2 固化：规则档案持久化路径（如 .scheduler/plasticity-rules.json） */
+        rulesPath?: string;
+        /** τ2 固化：每多少结算事件尝试一轮固化（缺省 200） */
+        consolidateEvery?: number;
+        /**
+         * 创世纪 G3 · 探针操作（缺省关闭）：检测对照市场流动性枯竭
+         * （饿死/陈旧臂），预算限定内注入真实微任务。探针是真实模型
+         * 调用（~10-50 token/条），绝非伪造结算。
+         */
+        probes?: {
+          /** 是否启用（缺省 false） */
+          enabled?: boolean;
+          /** 滚动每小时最多注入条数（缺省 6——央行预算） */
+          maxPerHour?: number;
+        };
       };
       /**
        * D 路线：全智能体接入（缺省关闭；须同时 symbiosis.enabled = true）。
@@ -48636,7 +49951,8 @@ interface SchedulerConfig {
       alpha?: number;
     };
     /**
-     * 差分隐私配置（预留：运行时接线随后续版本进入）。
+     * 差分隐私出口配置。省略时默认启用；false 会在副作用前拒绝，
+     * 不能通过关闭出口保护恢复原始遥测发布。
      */
     privacy?: {
       enabled: boolean;
@@ -49292,31 +50608,29 @@ interface ToolCallStats {
  * 通过；返回字符串 = 拒绝原因（调用方转 ToolError）。纯函数、确定性。
  */
 declare function validateToolInput(parameters: ToolDefinition['parameters'], args: Record<string, unknown>): string | undefined;
-/**
- * Tool 注册表服务
- *
- * cordis 核心未内置 Tool API，本插件以 provide('schedulerTools') 形式
- * 向宿主暴露 12 个 Tool 的注册、发现与调用能力。
- *
- * 第三轮 A17 升级（纯增量、零漂移——合法入参路径与升级前逐位一致）：
- * - invoke 先经 validateToolInput 入参校验，非法入参在进入 handler 前
- *   以 ToolError 拒绝（既有 handler 内的防御检查保持不动，双保险）；
- * - 全部调用计数（calls / rejected / failures）经 stats() 导出，供
- *   introspect 工具调用计数消费；
- * - schemas() 导出每工具的官方 JSON Schema 文档（dsh-tools 子集口径）。
- */
 declare class ToolRegistry {
   private tools;
   private readonly callStats;
   private readonly statClock;
+  private readonly gateway?;
+  private readonly egress?;
+  private readonly reservedNames;
+  private generationCounter;
+  private sealed;
+  private disposed;
   constructor(options?: {
+    /** 统计时钟（测试注入；缺省 Date.now） */
     now?: () => number;
+    /** 组合运行时注入的唯一调用网关；缺省保持旧版独立注册表语义 */
+    gateway?: InvocationGateway;
+    /** 宿主边界统一最小化投影；缺省保持旧版独立注册表语义 */
+    egress?: (value: unknown) => unknown;
   });
-  /** 注册一个 Tool（重名覆盖；统计计数随新定义重置） */
+  /** 注册一个 Tool（组合运行时：暴露前为受信任内部注册；暴露后需 tool:manage 上下文） */
   register(tool: ToolDefinition): void;
-  /** 注销一个 Tool */
+  /** 注销一个 Tool（组合运行时需 tool:manage 上下文；内部 Tool 不可注销） */
   unregister(name: string): boolean;
-  /** 获取 Tool 定义 */
+  /** 获取 Tool 定义（组合运行时返回代际绑定的网关门面，绝不暴露原始 handler） */
   get(name: string): ToolDefinition | undefined;
   /** 列出全部 Tool（不含 handler） */
   list(): Array<Pick<ToolDefinition, 'name' | 'description' | 'parameters'>>;
@@ -49334,7 +50648,7 @@ declare class ToolRegistry {
   /** 清零调用统计（只清统计，不动注册表） */
   resetStats(): void;
   private statsFor;
-  /** 调用 Tool（未知名称抛 ToolError；非法入参在进入 handler 前被校验拒绝） */
+  /** 调用 Tool（组合运行时经唯一网关：缺失/过期/撤销上下文一律拒绝） */
   invoke(name: string, args?: Record<string, any>): Promise<any>;
 }
 /** 10 步链路的步序元数据（与文件头注释的 1~10 步一一对应；审计口径的唯一事实源） */
@@ -49754,6 +51068,19 @@ declare const Config: Schema<Schemastery.ObjectS<{
     aggregationWindow: Schema<number, number>;
     signalSources: Schema<any[], any[]>;
   }>>;
+  ingress: Schema<Schemastery.ObjectS<{
+    secret: Schema<string, string>;
+    bindHost: Schema<string, string>;
+    allowRemoteExposure: Schema<boolean, boolean>;
+    originPolicy: Schema<any, any>;
+    httpCapability: Schema<string, string>;
+  }>, Schemastery.ObjectT<{
+    secret: Schema<string, string>;
+    bindHost: Schema<string, string>;
+    allowRemoteExposure: Schema<boolean, boolean>;
+    originPolicy: Schema<any, any>;
+    httpCapability: Schema<string, string>;
+  }>>;
   qualityThreshold: Schema<number, number>;
   maxRetries: Schema<number, number>;
   globalTimeout: Schema<number, number>;
@@ -49774,9 +51101,11 @@ declare const Config: Schema<Schemastery.ObjectS<{
   }>>;
   sync: Schema<Schemastery.ObjectS<{
     localNodeId: Schema<string, string>;
+    tenantId: Schema<string, string>;
     peers: Schema<any[], any[]>;
   }>, Schemastery.ObjectT<{
     localNodeId: Schema<string, string>;
+    tenantId: Schema<string, string>;
     peers: Schema<any[], any[]>;
   }>>;
   consensus: Schema<Schemastery.ObjectS<{
@@ -49787,6 +51116,25 @@ declare const Config: Schema<Schemastery.ObjectS<{
     electionTimeoutMax: Schema<number, number>;
     heartbeatInterval: Schema<number, number>;
     cluster: Schema<any[], any[]>;
+    security: Schema<Schemastery.ObjectS<{
+      peerSecrets: Schema<any, any>;
+      hostSecrets: Schema<any, any>;
+      bindAddress: Schema<string, string>;
+      allowRemoteExposure: Schema<boolean, boolean>;
+      maxBodyBytes: Schema<number, number>;
+      requestTimeoutMs: Schema<number, number>;
+      maxConcurrentRpc: Schema<number, number>;
+      clockSkewMs: Schema<number, number>;
+    }>, Schemastery.ObjectT<{
+      peerSecrets: Schema<any, any>;
+      hostSecrets: Schema<any, any>;
+      bindAddress: Schema<string, string>;
+      allowRemoteExposure: Schema<boolean, boolean>;
+      maxBodyBytes: Schema<number, number>;
+      requestTimeoutMs: Schema<number, number>;
+      maxConcurrentRpc: Schema<number, number>;
+      clockSkewMs: Schema<number, number>;
+    }>>;
   }>, Schemastery.ObjectT<{
     enabled: Schema<boolean, boolean>;
     localNodeId: Schema<string, string>;
@@ -49795,6 +51143,25 @@ declare const Config: Schema<Schemastery.ObjectS<{
     electionTimeoutMax: Schema<number, number>;
     heartbeatInterval: Schema<number, number>;
     cluster: Schema<any[], any[]>;
+    security: Schema<Schemastery.ObjectS<{
+      peerSecrets: Schema<any, any>;
+      hostSecrets: Schema<any, any>;
+      bindAddress: Schema<string, string>;
+      allowRemoteExposure: Schema<boolean, boolean>;
+      maxBodyBytes: Schema<number, number>;
+      requestTimeoutMs: Schema<number, number>;
+      maxConcurrentRpc: Schema<number, number>;
+      clockSkewMs: Schema<number, number>;
+    }>, Schemastery.ObjectT<{
+      peerSecrets: Schema<any, any>;
+      hostSecrets: Schema<any, any>;
+      bindAddress: Schema<string, string>;
+      allowRemoteExposure: Schema<boolean, boolean>;
+      maxBodyBytes: Schema<number, number>;
+      requestTimeoutMs: Schema<number, number>;
+      maxConcurrentRpc: Schema<number, number>;
+      clockSkewMs: Schema<number, number>;
+    }>>;
   }>>;
   hotReload: Schema<Schemastery.ObjectS<{
     enabled: Schema<boolean, boolean>;
@@ -49817,9 +51184,45 @@ declare const Config: Schema<Schemastery.ObjectS<{
   autonomy: Schema<Schemastery.ObjectS<{
     enabled: Schema<boolean, boolean>;
     heartbeatMs: Schema<number, number>;
+    exploration: Schema<Schemastery.ObjectS<{
+      enabled: Schema<boolean, boolean>;
+      sampleFloor: Schema<number, number>;
+      budget: Schema<number, number>;
+      bonus: Schema<number, number>;
+      overrideRate: Schema<number, number>;
+    }>, Schemastery.ObjectT<{
+      enabled: Schema<boolean, boolean>;
+      sampleFloor: Schema<number, number>;
+      budget: Schema<number, number>;
+      bonus: Schema<number, number>;
+      overrideRate: Schema<number, number>;
+    }>>;
+    fastPath: Schema<Schemastery.ObjectS<{
+      reuseModels: Schema<boolean, boolean>;
+    }>, Schemastery.ObjectT<{
+      reuseModels: Schema<boolean, boolean>;
+    }>>;
   }>, Schemastery.ObjectT<{
     enabled: Schema<boolean, boolean>;
     heartbeatMs: Schema<number, number>;
+    exploration: Schema<Schemastery.ObjectS<{
+      enabled: Schema<boolean, boolean>;
+      sampleFloor: Schema<number, number>;
+      budget: Schema<number, number>;
+      bonus: Schema<number, number>;
+      overrideRate: Schema<number, number>;
+    }>, Schemastery.ObjectT<{
+      enabled: Schema<boolean, boolean>;
+      sampleFloor: Schema<number, number>;
+      budget: Schema<number, number>;
+      bonus: Schema<number, number>;
+      overrideRate: Schema<number, number>;
+    }>>;
+    fastPath: Schema<Schemastery.ObjectS<{
+      reuseModels: Schema<boolean, boolean>;
+    }>, Schemastery.ObjectT<{
+      reuseModels: Schema<boolean, boolean>;
+    }>>;
   }>>;
   hostFusion: Schema<Schemastery.ObjectS<{
     enabled: Schema<boolean, boolean>;
@@ -49856,6 +51259,19 @@ declare const Config: Schema<Schemastery.ObjectS<{
     aggregationWindow: Schema<number, number>;
     signalSources: Schema<any[], any[]>;
   }>>;
+  ingress: Schema<Schemastery.ObjectS<{
+    secret: Schema<string, string>;
+    bindHost: Schema<string, string>;
+    allowRemoteExposure: Schema<boolean, boolean>;
+    originPolicy: Schema<any, any>;
+    httpCapability: Schema<string, string>;
+  }>, Schemastery.ObjectT<{
+    secret: Schema<string, string>;
+    bindHost: Schema<string, string>;
+    allowRemoteExposure: Schema<boolean, boolean>;
+    originPolicy: Schema<any, any>;
+    httpCapability: Schema<string, string>;
+  }>>;
   qualityThreshold: Schema<number, number>;
   maxRetries: Schema<number, number>;
   globalTimeout: Schema<number, number>;
@@ -49876,9 +51292,11 @@ declare const Config: Schema<Schemastery.ObjectS<{
   }>>;
   sync: Schema<Schemastery.ObjectS<{
     localNodeId: Schema<string, string>;
+    tenantId: Schema<string, string>;
     peers: Schema<any[], any[]>;
   }>, Schemastery.ObjectT<{
     localNodeId: Schema<string, string>;
+    tenantId: Schema<string, string>;
     peers: Schema<any[], any[]>;
   }>>;
   consensus: Schema<Schemastery.ObjectS<{
@@ -49889,6 +51307,25 @@ declare const Config: Schema<Schemastery.ObjectS<{
     electionTimeoutMax: Schema<number, number>;
     heartbeatInterval: Schema<number, number>;
     cluster: Schema<any[], any[]>;
+    security: Schema<Schemastery.ObjectS<{
+      peerSecrets: Schema<any, any>;
+      hostSecrets: Schema<any, any>;
+      bindAddress: Schema<string, string>;
+      allowRemoteExposure: Schema<boolean, boolean>;
+      maxBodyBytes: Schema<number, number>;
+      requestTimeoutMs: Schema<number, number>;
+      maxConcurrentRpc: Schema<number, number>;
+      clockSkewMs: Schema<number, number>;
+    }>, Schemastery.ObjectT<{
+      peerSecrets: Schema<any, any>;
+      hostSecrets: Schema<any, any>;
+      bindAddress: Schema<string, string>;
+      allowRemoteExposure: Schema<boolean, boolean>;
+      maxBodyBytes: Schema<number, number>;
+      requestTimeoutMs: Schema<number, number>;
+      maxConcurrentRpc: Schema<number, number>;
+      clockSkewMs: Schema<number, number>;
+    }>>;
   }>, Schemastery.ObjectT<{
     enabled: Schema<boolean, boolean>;
     localNodeId: Schema<string, string>;
@@ -49897,6 +51334,25 @@ declare const Config: Schema<Schemastery.ObjectS<{
     electionTimeoutMax: Schema<number, number>;
     heartbeatInterval: Schema<number, number>;
     cluster: Schema<any[], any[]>;
+    security: Schema<Schemastery.ObjectS<{
+      peerSecrets: Schema<any, any>;
+      hostSecrets: Schema<any, any>;
+      bindAddress: Schema<string, string>;
+      allowRemoteExposure: Schema<boolean, boolean>;
+      maxBodyBytes: Schema<number, number>;
+      requestTimeoutMs: Schema<number, number>;
+      maxConcurrentRpc: Schema<number, number>;
+      clockSkewMs: Schema<number, number>;
+    }>, Schemastery.ObjectT<{
+      peerSecrets: Schema<any, any>;
+      hostSecrets: Schema<any, any>;
+      bindAddress: Schema<string, string>;
+      allowRemoteExposure: Schema<boolean, boolean>;
+      maxBodyBytes: Schema<number, number>;
+      requestTimeoutMs: Schema<number, number>;
+      maxConcurrentRpc: Schema<number, number>;
+      clockSkewMs: Schema<number, number>;
+    }>>;
   }>>;
   hotReload: Schema<Schemastery.ObjectS<{
     enabled: Schema<boolean, boolean>;
@@ -49919,9 +51375,45 @@ declare const Config: Schema<Schemastery.ObjectS<{
   autonomy: Schema<Schemastery.ObjectS<{
     enabled: Schema<boolean, boolean>;
     heartbeatMs: Schema<number, number>;
+    exploration: Schema<Schemastery.ObjectS<{
+      enabled: Schema<boolean, boolean>;
+      sampleFloor: Schema<number, number>;
+      budget: Schema<number, number>;
+      bonus: Schema<number, number>;
+      overrideRate: Schema<number, number>;
+    }>, Schemastery.ObjectT<{
+      enabled: Schema<boolean, boolean>;
+      sampleFloor: Schema<number, number>;
+      budget: Schema<number, number>;
+      bonus: Schema<number, number>;
+      overrideRate: Schema<number, number>;
+    }>>;
+    fastPath: Schema<Schemastery.ObjectS<{
+      reuseModels: Schema<boolean, boolean>;
+    }>, Schemastery.ObjectT<{
+      reuseModels: Schema<boolean, boolean>;
+    }>>;
   }>, Schemastery.ObjectT<{
     enabled: Schema<boolean, boolean>;
     heartbeatMs: Schema<number, number>;
+    exploration: Schema<Schemastery.ObjectS<{
+      enabled: Schema<boolean, boolean>;
+      sampleFloor: Schema<number, number>;
+      budget: Schema<number, number>;
+      bonus: Schema<number, number>;
+      overrideRate: Schema<number, number>;
+    }>, Schemastery.ObjectT<{
+      enabled: Schema<boolean, boolean>;
+      sampleFloor: Schema<number, number>;
+      budget: Schema<number, number>;
+      bonus: Schema<number, number>;
+      overrideRate: Schema<number, number>;
+    }>>;
+    fastPath: Schema<Schemastery.ObjectS<{
+      reuseModels: Schema<boolean, boolean>;
+    }>, Schemastery.ObjectT<{
+      reuseModels: Schema<boolean, boolean>;
+    }>>;
   }>>;
   hostFusion: Schema<Schemastery.ObjectS<{
     enabled: Schema<boolean, boolean>;
@@ -49953,4 +51445,4 @@ declare const pluginEntry: typeof apply & {
   provide: string[];
 };
 //#endregion
-export { ABArmStats, ABBranchOutcome, ABBranchReport, ABBranchingOptions, ACTIONS, ARM_STATE, ARRIVAL_MODES, AUDIT_GENESIS_HASH, AbstractSkillEntry, AbstractionConfig, AbstractionEngine, AbstractionStats, AccountId, ActionGateOptions, ActionGateTelemetry, ActionGateVerdict, ActionResult, ActionRiskTier, ActiveTask, ActivityWindowOptions, ActivityWindowTelemetry, AdaHedge, AdaHedgeOptions, AdaHedgeStats, AdaptiveExplorationOptions, AdaptiveExplorationTelemetry, AdaptiveHeartbeatOptions, AdaptiveHeartbeatTelemetry, AdaptiveParallelismObservation, AdaptiveParallelismOptions, AdaptiveParallelismReport, AdaptiveRateOptions, AdaptiveReferenceWindow, AdaptiveWindowConfig, AdjustmentKnob, AdjustmentReport, AdmissibilityReport, AdmissionProtocolOptions, AdmissionRecord, AdmissionStage, AdversarialCurriculum, AdversarialCurriculumOptions, AdversarialCurriculumReport, AdversarialPressureView, AgencyAttributionView, AgentBase, AgentGoal, AgentKind, AgentMeta, AgentMode, AgentProposal, AgentReputation, AgentTrustConfig, AgentTrustView, AggregateAppError, AliasMap, type AllStableMatchingsResult, AlphaVIOptions, AlphaVIResult, AlwaysInterruptOptions, AmplitudeBand, AmplitudeMetaLearnConfig, AnnealConfig, AnnealResult, AnnealSchedule, AnnealTracePoint, AnnealWithRestartsResult, AnnealingOptions, AntiEntropyBatch, AnytimeConfidenceSet, AnytimeEvidenceConfig, AnytimeEvidenceRegistry, AnytimeEvidenceRegistryReport, AnytimeEvidenceStream, AnytimeEvidenceView, AnytimeSearchModel, AnytimeVerdict, ApiVersion, ApiVersionSet, AppError, ArbitrationOptions, ArbitrationReport, ArbitrationResult, ArbitrationScoreBreakdown, ArbitrationVerdict, ArbitrationWeights, ArchiveEntry, ArchiveReport, ArmIndex, ArmState, ArmStats, ArrivalMode, ArrivalPrediction, ArrivalStats, AskUserGateOptions, AskUserGateStats, AssetKind, AssignmentCertificate, AssignmentResult, AstarOptions, AsyncBracketResult, AsyncHyperband, AsyncHyperbandOptions, AsyncHyperbandTask, AtomicSwapFailure, AtomicSwapOptions, AtomicSwapResult, AttentionAuctionView, type AttentionSource, AuditChainVerification, AuditEntry, AuditEntryInput, AuditHashFields, AuditLog, AuditLogOptions, AuditRetentionOptions, AuditRetentionStats, AutonomyLoop, AutonomyLoopConfig, AvoidanceAdvice, BAI_ALGORITHMS, BARRIER_VIOLATION_TOL, BASELINE_POLICY_PARAMS, BAYES_FACTOR_THRESHOLDS, BAYES_PRIOR_STRENGTH, BELIEF_POOL, BPOptions, BPReport, BT_FIT_DEFAULTS, BackendIntegrityReport, type BackoffConfig, BackpressureLedger, BackpressureSourceView, BackpressureView, BaiAlgorithm, BaiOptions, BaiResult, BanditTask, BatchExperiment, BatchJointOptions, BayesianAggregateResult, BayesianEstimate, BayesianOptimizer, BeliefAsset, BeliefMarket, BeliefMarketConfig, BeliefOutcome, BeliefPosition, type SettlementReport as BeliefSettlementReport, BeliefStatus, BeliefView, BenchmarkAllocationPlan, BenchmarkBudgetPlan, BenchmarkComparisonMatrix, BenchmarkEngine, BenchmarkMatrixCell, BenchmarkRecommender, BenchmarkRegressionDetector, BenchmarkReport, BenchmarkResult, BenchmarkScenario, BenchmarkStats, BenchmarkTrendSnapshot, BenchmarkTrendTracker, BetReceipt, BetaSiblings, BidInput, BidOrder, BidSummaryEntry, BivariateGateSpec, BlahutArimotoOptions, BlahutArimotoResult, BlobsOptions, BlockChainAudit, BoState, BoSuggestion, BorrowPairStats, BottleneckOptions, BottleneckReport, BoundedPump, BoundedPumpOptions, Brand, type BreakerProbe, type BreakerState, type BreakerStatus, BroadcastContent, BroadcastState, BruteForceResult, BuiltinScenarioContext, BwKArmStat, BwKBudgets, BwKCandidateView, BwKConfig, BwKLpCertificate, BwKLpMixtureComponent, BwKRouter, BwKVerdict, type CECheck, type CEDeviation, CHANNEL_GROUPS, CLUSTER_METHOD, CONSERVATIVE_RETRY_POLICY, CORE_TYPE_REGISTRY, CUSUMDetector, CalibrationBucket, CalibrationDriftDetector, CalibrationPair, CalibrationRecord, CalibrationReport, CalibrationStatus, CallAuditEntry, CanaryDeployOptions, CanaryDeployReport, CanaryState, CancelReport, CapabilityProbeId, CapabilityProbeResult, CapacityAdvisor, CapacityFrontier, CapacityPlan, CapacityPlanner, CapacityPlannerConfig, CardinalityPolicy, CascadeHandler, CascadePriorityConfig, CascadePriorityView, CausalChain, CausalEdge, CausalEdgeEvidence, CausalEffect, CausalExperiment, CausalExplorationRecord, CausalKernel, CausalKernelConfig, CausalNode, CausalNodeKind, CausalObservationInput, CausalQuestion, CausalStructureView, type CbfResult, CcaOptions, CcaResult, CellularSheaf, CertificateCycleReport, CertificateDecision, CertificateGateConfig, CertificateGateContext, CertificateVerdict, ChainMdpOptions, ChangeEntry, ChangePayload, ChannelGroup, ChaosLedgerEntry, ChaosRule, ChatMessage, ChatOptions, CircuitBreaker, type CircuitBreakerConfig, CircuitBreakerInfo, CircuitBreakerRegistry, CircuitBreakerState, CircuitState, CleansingReport, CliffWorldOptions, ClusterMethod, ClusterNodeConfig, ClusterStatus, CmsProbeSection, Cnf, type CoalitionExcess, type CoalitionValue, CoalitionValueFunction, CognitiveEconomy, CognitiveLoadConfig, CognitiveMarket, CommonCauseConfig, CommonCauseEvent, CommonCauseGroupView, CommonCausePairLift, CommonCauseView, CompareOptions, CompletionReport, ComplexBettiReport, ComplianceGovernorSource, ComplianceReport, ComplianceSecuritySummary, ComposeInterruptOptions, CompressionPatternInput, CompressionPlan, ComputeAllocationResult, ConfidenceSequenceView, Config, ConfigError, ConfigSource, ConflictAdjudicationView, ConformalInterval, ConformalIntervalConfig, ConformalIntervalEngine, ConformalStatus, type ConjugatePosterior, ConsciousnessBus, ConsensusLogEntry, ConsistencyReport, ConsistencyViolation, type ConstraintSense, ConstructorOptionsGpSeries, ContextCalibrationView, ContextCalibratorOptions, ContinualTaskStream, ContinualTaskStreamOptions, ContractAuditReport, ContractSettlementReport, ContributorProb, ContributorProfileConfig, ContributorProfileView, ControlStep, type CooperativeGame, type CoreCheck, type CoreCheckOptions, type CoreStatus, CostCrossCheck, CostFlowNetwork, CostLedgerEntry, CostProfile, CostReconciliationReport, CountMinSketch, CountMinSketchOptions, CountMinSketchStats, CountSketch, CountSketchOptions, CountSketchStats, CounterHandle, CounterfactualArm, CounterfactualArmStat, CounterfactualBranchInfo, CounterfactualCause, CounterfactualChange, CounterfactualDiff, CounterfactualInsight, CounterfactualLedgerOptions, CounterfactualOutcomeRecord, CounterfactualRegretStat, CounterfactualView, CovarianceForm, CoverInterval, CoverageDriftMonitor, CoverageDriftView, CrdtChannelKind, CrdtChannelState, CrdtOperation, CrowdSimulationSpec, CrowdVerdictView, CrowdWorkerSpec, CrowdsourcedLabels, CryptoEngine, CryptoError, CryptoKeyTier, CryptoResult, CuriosityEngine, CuriosityEngineConfig, CurriculumPolicy, CurvatureReport, CutEdgeSpec, CutEnergy, CutEnergySpec, CvLassoOptions, CvLassoOutcome, CvPoint, CvarScenarioConfig, CvtCentroidsOptions, CycleBasisReport, DECAY_HALF_LIFE_DAYS, DEFAULT_ABSTRACTION_CONFIG, DEFAULT_ADAPTIVE_WINDOW_CONFIG, DEFAULT_ANYTIME_EVIDENCE_CONFIG, DEFAULT_AUTONOMY_LOOP_CONFIG, DEFAULT_BACKOFF_CONFIG, DEFAULT_BWK_CONFIG, DEFAULT_CAPACITY_CONFIG, DEFAULT_CAUSAL_CONFIG, DEFAULT_CIRCUIT_BREAKER_CONFIG, DEFAULT_CONFORMAL_CONFIG, DEFAULT_CURIOSITY_CONFIG, DEFAULT_DEBATE_CONFIG, DEFAULT_DECISION_ENGINE_CONFIG, DEFAULT_DELIBERATION_CONFIG, DEFAULT_FREE_ENERGY_CONFIG, DEFAULT_GITTINS_CONFIG, DEFAULT_GLOBAL_WORKSPACE, DEFAULT_GOAL_ENGINE_CONFIG, DEFAULT_GP_CONFIG, DEFAULT_INFORMATION_GEOMETRY_CONFIG, DEFAULT_LLM_CLIENT_CONFIG, DEFAULT_METAREASONING_CONFIG, DEFAULT_META_COGNITION_CONFIG, DEFAULT_MIXTURE_LAMBDAS, DEFAULT_OPTIMAL_STOPPING_CONFIG, DEFAULT_PRIORITY_WEIGHTS, DEFAULT_PRIVACY_CONFIG, DEFAULT_REFLECTION_CONFIG, DEFAULT_ROBUST_CONFIG, DEFAULT_SAFETY_GOVERNOR_CONFIG, DEFAULT_SCIENTIST_CONFIG, DEFAULT_SHAPLEY_CONFIG, DEFAULT_SINKHORN_CONFIG, DEFAULT_STRATEGY_EVOLUTION_CONFIG, DEFAULT_TAIL_RISK_CONFIG, DEFAULT_THEORIST_CONFIG, DEFAULT_THOMPSON_PRIOR, DEFAULT_TRANSPORT_DRIFT_CONFIG, DEFAULT_TREND_FILTER_CONFIG, DEFAULT_UCB_EXPLORATION, DEFAULT_UCT_CONFIG, DEFAULT_VI_CONFIG, DEFAULT_WHITTLE_OPTIONS, DEFAULT_WORLD_MODEL_CONFIG, DawidSkeneOptions, DawidSkeneResult, DebateConfig, DebateEvidencePool, DebateResult, DebateRoundTrace, DeceptiveMazeOptions, Decision, DecisionAction, DecisionAuditEntry, DecisionEngine, DecisionEngineConfig, DecisionEngineStats, DecisionFeedback, DecisionHysteresisOptions, DecisionHysteresisView, DecisionInsightRecord, DecisionMode, DecisionPathExplanation, DecisionRationale, type DeferredAcceptanceResult, DegradationAttempt, DegradationLadderResult, DeliberationConfig, DeliberationEngine, DeliberationResult, type SettlementReport$1 as DeliberationSettlementReport, SettlementReport$1 as SettlementReport, DeliveryContractView, DeliveryError, DeliverySettleMode, DeliverySettlementSummary, DeliveryStatus, DemandCurve, DepthGradedReflection, DepthGradingStats, DesignedExperiment, DeterministicIbOptions, DeterministicIbReport, DeterministicRateSampler, DiffSummary, DisambiguationCandidate, DisambiguationResult, DiscretePolicy, DistillationReport, DistilledStrategy, DistributedSync, type DistributionGrid, DistributionPoint, DistributionReport, DiversityDashboardOptions, DiversityDashboardReport, DiversityEvent, DiversityMetrics, DomainShiftOptions, DrafterStats, DriftAlert, DriftDetectorOptions, DriftSentinelOptions, DriftStepOptions, DriftStepResult, DriftView, DynamicsAssessment, DynamicsRegime, EBHEntry, EDGE_STATE, EF1Audit, EFEAction, EFEDecomposition, EFEEvaluation, ELO_DEFAULTS, ELO_SCALE, EProcess, EProcessSide, ERROR_REGISTRY, ESCROW, EVIDENCE_MIN_SAMPLES, EVIDENCE_RANK_BLEND, EXECUTION_PLAN_SCHEMA, EXTENSION_SEMANTICS, EarlyStopVerdict, EigenResult, ElasticEquilibrium, EmpiricalBernsteinCI, EmpiricalBernsteinSequence, EncryptedField, EncryptedFile, EncryptionConfig, EnergyLedger, EnergyPricingMount, EnergySankeyReport, EnergyTransfer, EngineBidderSpec, EnsembleComposerOptions, EnsembleComposition, EntropyAudit, EnvelopeConfig, EnvelopeStatus, EnvelopedPayload, EnvyRecord, Episode, type Episode as OpeEpisode, EpsilonArchiveInsertResult, EpsilonParetoArchive, EquivalenceClassReport, ErrResult, type ErrorClassification, ErrorMetrics, ErrorRetryability, ErrorSeverity, ErrorTaxonomyEntry, EscalationLadderOptions, EtaCheckpoint, EtaEstimatorOptions, EtaReport, EtaSweepRow, EvaluationReport, EventEnvelope, EventEnvelopeInit, EventSequencer, EventSubscription, EvidenceCensus, EvidenceCensusLayer, type EvidenceView, EvidenceWeighing, EvolutionBudgetReport, EvolutionCycleOutcome, EvolutionCycleReport, EvolutionFreezeState, EvolutionRateMode, EvolutionRateReport, EvolutionReport, EvolutionStatusReport, EvolverAgent, EvolverAgentConfig, EvolverEfficiencySummary, EvolverMetrics, ExecutionError, ExecutionGrant, ExecutionPlan, ExecutorAuditEvent, ExecutorTimerHandle, ExpectedGainScheduleResult, ExperienceLookup, ExperimentLedgerEntry, ExplorationCurriculum, ExplorationDispatcher, ExplorationProposal, ExplorationRecord, ExponentialHistogram, ExponentialHistogramOptions, ExponentialHistogramStats, ExportOptions, ExternalCostRecord, FELDMAN_G, FELDMAN_P, FELDMAN_Q, FactorGraph, FailureDomainOptions, FailureDomainStatus, FailureErrorCategory, FailureModeCluster, FailureModeClusterOptions, FailureModeEntry, FailureModeProbe, FailureModeView, FailureRecord, FairAllocation, FatigueGuardOptions, FatigueGuardView, FeasibilityNodeInput, FederationGateway, FederationGatewayOptions, FederationStats, FederationSubscription, FeedbackController, FeedbackControllerConfig, FeedbackId, FeldmanShare, FieldRemovalDeclaration, FingerprintStat, FingerprintTrackerOptions, FirstPassageEstimate, FisherGeometryEngine, FitnessIndividual, FitnessSearchConfig, FitnessSearchResult, FitnessTraceEntry, FixedPricePolicy, FlowAuditResult, FlowMatrix, FlowNetwork, ForensicEvent, ForensicPhase, ForensicTimeline, ForensicsIncidentSummary, ForensicsOptions, Fraction, FreeEnergyConfig, FreeEnergyEngine, FreezeEvent, FreezeProtocolOptions, FreezeReport, FrontierCertificate, FrontierGreedyResult, FusionHit, FusionSignals, GATED_STRATEGY, GCounter, GOF_DEFAULTS, GRID_METRIC, GapDetector, GateId, GatedCalibrator, GatedCalibratorOptions, GatedStatus, GatedStrategy, GaugeHandle, GaussianFisherDistanceReport, GaussianPosteriorView, GaussianProcess, GaussianProcessConfig, GaussianRdpEpsilonResult, type GaussianTarget, type GaussianTargetOptions, type GaussianVISpec, Genome, GenomeSpace, GittinsConfig, GittinsIndexTable, GittinsSnapshot, GlobalWorkspace, GlobalWorkspaceDefaults, GlobalWorkspaceOptions, Goal, GoalBudget, GoalDecomposer, GoalEngine, GoalEngineConfig, GoalId, GoalMilestone, GoalResourceConflict, GoalStatus, GoalSubtask, GovernanceAuditEntry, GovernanceGate, GovernanceVerdict, GovernedAction, GovernorLadderAction, GovernorLadderLevel, GovernorPersistState, GpCorrection, GpFitReport, GpKernelKind, GpPredict, GpSeriesCalibrator, GpdFit, GradedReflectionNode, GrantOutcome, GraphCutMinimizeResult, GraphDegreeStats, GraphEdge, GraphLike, GreedyResult, GridMaze, GridMetric, GridQuorumReport, GridWorld, type StepResult as GwtStepResult, StepResult, H1Bar, H1PersistenceOptions, H1PersistenceReport, HAWKES_DEFAULTS, HComplexityResult, HL_BREAKDOWN_POINT, Habit, HandoffAction, HandoffAdviceView, HandoffConsultInput, HandoffMode, HandoffSimResult, HandoffSweepOptions, HandoffSweepResult, HandoffWorld, HardMazeOptions, HardMazeStatsResult, HardThresholdOptions, HardestFirstCurriculum, HarmonicCombPeak, HarmonicCombReport, HawkesBurstForecast, HawkesBurstMonitor, HawkesBurstView, HawkesFit, HawkesFitOptions, HawkesParams, HawkesResidualReport, HawkesSimulateInput, HealthAuditOptions, HealthReport, HealthRoutingOptions, HeartbeatPhase, HeavyAttribution, HeavyAttributionNode, Hedge, HedgeOptions, HedgeStats, HedgingOptions, Heuristic, HierarchicalPrior, HillEstimate, HistogramConfig, HistogramHandle, HistogramProbeSection, HistogramStats, HodgesLehmannResult, HomeostasisBands, HomeostasisStatus, HotReloadConfig, HotReloadEngine, HotReloadEvent, HotReloadStatus, type HousingMarketProblem, HurstResult, HyperbandBracketResult, HyperbandEvaluation, HyperbandOptions, HyperbandResult, HyperbandSchedule, HyperbandScheduleBracket, HyperbandScheduleRound, HypothesisQuestionInfo, HypothesisStanding, IAgent, IMemoryStore, IMetaCognitiveController, INCINERATOR, IOptimizer, IPolicyEvolver, IReflector, ISandbox, ISelfModel, IbCurvePoint, IbCurveReport, IdentificationRateResult, type IdentityContinuity, ImaginationReport, ImportanceTrace, ImprovementEvidence, IncrementalContingency, IndexArm, IndexScheduler, IndexabilityResult, IndivisibleGoodsAllocation, InformationGeometryConfig, InformationGeometryReport, Insight, InsightLedgerEntry, InsightLedgerView, InterruptSchedule, InterruptWorld, InterruptedQLearningOptions, InterventionRecord, InvariantRegistry, InvariantReport, InvariantSpec, InvariantViolation, type IronPool, type IronedVirtualCurve, IsotonicMapPoint, IswWeights, JacobiEigenResult, JointBatchResult, JointConflictRecord, JointDistribution, JointGroupReport, JointMAP, JournalFilter, JsonMemoryBackend, JudgeMetric, JudgeModel, KERNEL_FLAGS, KSelectionReport, KalmanFilter, KalmanModel, KalmanStepResult, KernelCcaOptions, KernelCcaResult, KernelFlagMeta, KernelFlagOverview, KernelFlagState, KeyEscrowPlan, KeyEscrowShare, KnobEffectiveness, KnowledgeAsset, KnowledgeFrontier, KnowledgeGap, KnowledgeProvider, KnownMdpEnv, KpiAnomaly, KpiCollector, KpiCorrelationOptions, KpiSnapshot, KsTestReport, LADDER_LEVEL_ORDER, LEGACY_EVIDENCE_DISCOUNT, LINEAR_OPTIMUM, LLMClient, LLMClientConfig, LLMError, LLMQueueMetrics, LLMResponse, type LPProblem, type LPSolution, LWWRegister, LZW_SELF_DISTANCE_ASYMPTOTE, LabelSet, LadderCauseState, LadderView, type LangevinTarget, LassoOptions, LassoOutcome, LassoPathOptions, LassoPathPoint, LassoPathResult, LassoScreenOptions, LassoScreenOutcome, type LatticeExtremes, LayerSample, LazyHedge, LazyHedgeOptions, LazyHedgeStats, type LearnCEResult, LearnerWorld, LearningCurve, LearningCurveFactoryOptions, type LeastCoreResult, LedgerBlockHeader, LedgerConfig, LedgerSnapshot, LedgerStats, Lesson, LessonExtractor, LessonProvider, LightReflectionCheck, LineageNode, type LinearRegressionSpec, LipschitzEstimate, LiquidityMetrics, ListError, ListingView, LocalLinearTrendFilter, type LogisticModel, LongTermMemory, LpBenchmarkResult, LqgConfig, LqgController, LqgSimResult, LqgStep, LtlfFormula, LyapunovAction, LyapunovLpConfig, LyapunovResult, LyapunovSimConfig, LyapunovSimResult, type LzwResult, MALA_OPTIMAL_ACCEPT, MAPReport, MAX_ENUM_ARGUMENTS, MAX_EXACT_PLAYERS, MAX_JOINT_ACTIONS, MAX_POLICY_RULES, MIN_CALIBRATION_SAMPLES, MIRROR_KINDS, MODULE_FLAGS, MULTI_CORRECTION, MakeBanditTaskOptions, MakerExposureView, type MalaOptions, type MalaResult, ManagedAgent, ManifoldEmbeddingView, ManipulationFinding, ManipulationKind, ManipulationReport, ManipulationScanConfig, ManualClock, MapElitesArchive, MapElitesConfig, MapperBlindSpotView, MapperGraph, MapperNode, MapperParams, MapperStats, MarketConfig, MarketInvariantReport, MarketOptimum, MarketSnapshot, Marketplace, MarketplaceOptions, MasteryCurriculum, MasteryOptions, MatrixCompletionOptions, MaxFlowResult, MazeTask, MazeWalk, MctsChildStat, MctsDomain, MctsResult, type Episode$1 as MdlEpisode, MdpTransition, MemoryAgent, MemoryAgentConfig, MemoryBackend, MemoryCondition, MemoryDecision, MemoryEdge, MemoryEntry, MemoryError, type MemoryEvidence, MemoryGraph, MemoryHealthReport, MemoryLayer, MemoryMaintainer, MemoryMatchContext, MemoryMetrics, MemoryNode, MemoryQualitySummary, MemorySearchHit, MemoryStore, MentalReport, MentorOptions, MentoredCurriculum, MergeAssessment, MergeEvent, MergeStrategy, MetaCognitionBridge, MetaCognitionConfig, MetaCognitionEngine, MetaCognitiveController, MetaControllerConfig, MetaControllerState, MetaDecision, MetaStabilitySummary, MetacognitionLedger, MetareasoningConfig, MetricFn, MetricForecast, MetricHelpOptions, MetricKind, MetricSeriesSnapshot, MetricSnapshot, MetricsRegistry, MetricsRegistryOptions, MetricsSnapshot, MetropolisOutcome, Mg1Metrics, MigrationConflict, MigrationDiffReport, MigrationOutcome, MigrationPackage, MigrationRecordVersion, MigrationReport, MigrationResult, MigrationRunOptions, MigrationTool, MilestoneDelay, MinCostFlowResult, MirrorDescentOptions, MirrorDescentResult, MirrorKind, MisraGriesCandidate, MisraGriesProbeSection, MisraGriesResult, MixtureEProcess, MixtureEProcessOptions, ModelAgent, ModelCapabilityBits, ModelCapabilityReport, ModelConfig, ModelDimensionScore, ModelHealthEntry, ModelId, ModelLearningView, ModelLongTermProfile, ModelOutcomeRecord, ModelRuntimeStatus, ModelScheduler, ModelSchedulerConfig, ModelScoreInput, ModelTaskStats, ModuleBid, ModuleDependencyInfo, ModuleFlagMeta, ModuleFlagOverview, ModuleFlagState, ModuleGraphAttachment, ModuleGraphView, ModuleReloadReport, ModuleReloader, ModuleUpgradeFlags, ModuleUpgradeTargets, MondrianConformalEngine, MondrianInterval, MondrianQuantileResult, MonetaryAssessment, MonetaryGovernor, MonetaryPolicyConfig, MonetarySample, MonetaryTickView, MonetaryTrend, MonetaryZone, MonitorStatus, MpKsReport, MultiScaleKind, MultiScaleMonitorOptions, MultiScaleRead, MultiScaleTag, MultiScaleView, MulticlassStaffingReport, MultivariateEvent, MultivariateHawkesFit, MultivariateHawkesParams, MutationOperatorStat, type MyersonOutcome, NODE_RESULT_SCHEMA, type NashEquilibrium, NaturalEffect, NaturalMutationResult, type NcdClusterMerge, type NcdClusterOptions, type NcdClusterResult, type NcdTriangleAudit, NearDuplicateConfig, NestedProbTable, NetworkError, NetworkReport, NoRegretLedger, NoRegretView, NodeId, NodeResult, NodeRole, NodeRunner, NoisyNeighborConfig, NoisyNeighborEntry, NoisyNeighborVerdict, type NormalGame, NoveltyDirectionView, NoveltyIndividual, NoveltySearchConfig, NoveltySearchResult, NoveltyTraceEntry, Nsga2GenerationSnapshot, Nsga2Operators, Nsga2StepResult, type NucleolusResult, type NucleolusRound, OInfoReport, ORSet, ObservationBelief, ObservationConflict, ObservationDiff, OcbaAllocation, OcbaAllocationPlan, OcbaCandidate, OcbaPlanOptions, OfflinePolicyAuditView, OkResult, OmpOptions, OmpOutcome, OnlineCoverageOptions, OnlineCoverageTracker, OnlineCoverageView, OnlinePlatt, OnlinePlattOptions, OpenFieldMazeOptions, OperationalMetrics, OperatorGovernanceOptions, OpportunityStopper, OptimalDraftOptions, OptimalDraftResult, OptimalStopResult, OptimalStoppingConfig, Optimizer, OptimizerAgent, OptimizerAgentConfig, OptimizerConfig, OptionsSkillAuditView, P2CDecision, P2COptions, PIPELINE_STEPS, PLAN_EXECUTION_RESULT_SCHEMA, PLAN_NODE_SCHEMA, POLICY_GENE_BOUNDS, POLICY_MODES, POLICY_RULE_DELTA_BOUNDS, POMDP, PageRankOptions, PageRankResult, PairedBootstrapCi, PairedComparisonVerdict, PairedSignTestResult, PairingAdvice, ParallelTemperingConfig, ParallelTemperingResult, ParetoFrontView, ParetoModelPoint, PassiveSetPoint, PastDFA, PathExplainerNode, PathExplainerStatus, PbviResult, Perception, PerformanceThreshold, PeriodicityConfig, PeriodicitySourceView, PeriodicitySpectrumPoint, PeriodicityView, PeriodogramReport, PhaseMachineOptions, PhaseTelemetry, PidOptions, PidReport, PidSolverTrace, PiecewiseHandoffOptions, PipelineAuditSummary, PipelineAuditTrail, PipelineCheckpoint, PipelineStepCache, PipelineStepCacheStats, PlacementOutcome, PlanCheckpoint, PlanCompressionStats, PlanExecutionOptions, PlanExecutionReport, PlanExecutionResult, PlanFeasibilityView, PlanId, PlanNode, PlanTemplate, PlantedInstance, PlattStats, PluginVersion, Policy, PolicyEvaluationMetrics, PolicyEvolutionBridge, PolicyEvolver, PolicyEvolverConfig, PolicyEvolverStatus, PolicyFitness, PolicyMatchContext, PolicyMode, PolicyRule, PolicySimulator, PolicyStatistics, PolicyTransferOptions, PomdpConsultView, PowerLawCurve, PowerLawFitOptions, PowerLawFitResult, PowerLawPoint, PreferenceLedger, PreferenceLedgerView, PrewarmOptions, PrewarmSuggestion, PriceEstimate, PricingConsistencyView, PricingPolicy, PrioritizedReplay, PrioritizedReplayOptions, PriorityClass, PriorityClassMetrics, PriorityQueueReport, PriorityWeights, PrivacyAccountant, PrivacyConfig, PrivacyRelease, PrivacyStatus, ProactiveRisk, ProceduralAction, ProceduralCondition, ProceduralConditionDimension, ProceduralMemory, ProfileBucketView, ProgressBroadcaster, ProgressBroadcasterOptions, ProgressCoalescer, ProgressEvent, PropagationEntry, PropagationOutcome, ProposalKind, ProvenanceTrace, ProvenanceTraceStep, PruneStats, PublishOptions, QCorrection, QLearningResult, QModel, QualityDiversityMetrics, QualityTrendPoint, QuantileCoverInterval, QueueMetrics, QueueStation, QueueingNetworkAdvisor, QuorumAudit, QuotaAllocationEntry, QuotaAllocationResult, QuotaForecast, QuotaForecastConfig, QuotaGuardState, QuotientEdge, QuotientSystem, RDP_ORDER, REGISTERED_ERROR_CODES, RETRY_POLICY_DEFAULTS, REWARD_MODEL, RacingOptions, RaftByzantineEvidenceKind, RaftByzantineGuardOptions, RaftByzantineNodeState, RaftByzantineNodeStatus, RaftConfig, RaftEngine, RaftFaultSimOptions, RaftFaultSimulator, RaftHealingReport, RaftHealingReportOptions, RaftMembershipChange, RaftScheduler, RaftSimNetwork, RaftSimNetworkStats, RaftSimulationReport, RaftSimulationStats, RaftSnapshot, RaftStateDigest, RaftTimerHandle, RaftTransport, RaftVirtualClock, RandomCurriculum, RandomSearchOptions, RandomSearchResult, RateDistortionPoint, RateDistortionReport, RateSamplerStats, RateShiftEvent, RationalMetareasoner, RdCurveFastPoint, RdCurvePoint, RdpOrderEntry, ReadWriteQuorumAudit, RecallRouteRecord, RecommendationBreakdown, RecommendationHitStats, RecommendationView, RecommendedAdjustment, RecordDecisionFeedbackParams, RecordFailureParams, RecordSuccessParams, ReflectionDepth, ReflectionEngine, ReflectionEngineConfig, ReflectionVerdict, Reflector, ReflectorConfig, RegisteredErrorCode, RegressionAlarmView, RegretCurveOptions, RegretCurvePoint, RegretCurveReport, type RegretMatchingStep, RehearsalArmResult, RehearsalOptions, RehearsalReport, RelativeKpiBandOptions, RelativeKpiBandRead, ReplayConsolidator, ReplaySample, ReplayTransition, ReputationTier, ReservoirProbeSection, ReservoirSampler, ResourceAuditEntry, ResourceAuditReport, ResourceOverload, ResourceRegistry, RestlessArm, Result, ResumableStreamChunk, ResumableStreamResult, RetrievalFusionOptions, RetryAdmission, RetryBackoffConfig, RetryBanditArm, RetryBanditDecision, RetryBanditStatus, RetryBudgetEntry, RetryBudgetOptions, type RetryClass, RetryPlan, RetryPolicy, RetryPolicyKind, ReturnLevelResult, RewardChainOptions, RewardModelKind, RiskControlResult, Rng, RobustMethod, RobustRead, RobustStatisticsConfig, RobustStream, RobustTimeoutConfig, RollbackResult, RootCauseCategory, RoundSimulation, RoundTripReport, RoyaltyPayout, RunNsga2Config, RunNsga2Result, RuntimeEvent, RuntimeVerifier, RuntimeVerifierStatus, SIGNAL_GLOBAL_SUCCESS, SIGNAL_GLOBAL_SUCCESS_ALIAS, STANDARD_LADDER, STRATEGY_BEHAVIOR_SPACE, STREAMING_SKETCH_DEFAULTS, SafeEnvelopeInfo, SafeImprovementGateView, SafetyGovernor, SafetyGovernorConfig, SafetyMonitor, SafetyPattern, SafetySpec, SamplingCandidate, SamplingController, SamplingControllerOptions, SamplingRule, SamplingSummary, Sandbox, SandboxConfig, SandboxTask, SankeyExportFormat, SankeyLink, SankeyNode, SankeyTotals, ScalarGeneKey, ScarcityPricingOptions, ScarcityPricingPolicy, ScarcityTrialOptions, ScarcityTrialResult, ScheduleOptimalityAudit, SchedulerConfig, SchedulerPolicyParams, SchedulerService, SchedulerTaskContext, SchedulingAuditEntry, SchedulingInsight, SchemaMigration, SchemaMigrationChain, SchemaSpec, SchemaTypeName, ScientistConfig, ScientistMind, SeamDecision, SearchGraph, SearchResult, SearchSummary, SecuritySummary, SedimentationValueEntry, SelectRankOptions, SelectRankReport, SelfCalibrationSummary, SelfEfficacySummary, SelfEfficacyTypeView, SelfModel, SelfModelChange, SelfModelCollectors, SelfModelConfig, SelfModelSnapshot, SemanticConclusion, SemanticCondition, SemanticConditionDimension, SemanticMemory, Sentinel, SentinelBackpressureConfig, SentinelConfig, SentinelLoadState, SentinelNoveltyMonitor, SentinelStatus, SeqGap, SerializedError, SgdBanditLearner, ShBestObserved, ShResult, ShRound, ShadowBelief, ShamirShare, ShapleyAttribution, ShapleyAttributionEngine, ShapleyConfig, ShapleyReport, SheafAnchorSpec, SheafConsensusReport, SheafEdgeSpec, SheafVertexSpec, Signal, SignalBatch, SignalEnrichment, SignalHistoryStats, SignalId, SignalNoveltyFeatures, SignalSketchBuffer, SignalSourceConfig, SimCalibration, SimCalibrationEntry, SimModelStatus, SimplexDomain, SimulateHandoffOptions, SimulateOptions, SimulatedCrowd, SimulationResult, SinkhornConfig, SinkhornDivergenceResult, SinkhornResult, Skill, SleepConsolidationOptions, SleepResult, SlidingWindowAggregator, SlidingWindowBucketStat, SlidingWindowOptions, SlidingWindowStats, SmoothedPoint, SolutionRecord, SolveOptions, SolveResult, SourceAlignmentView, SourceQualityOptions, SourceQualityView, SourceReliability, SourceTokenBucket, SpanLabels, SpanSamplingOptions, SpanSamplingStats, SparseAssignmentEntry, SparseAssignmentResult, SparseDesign, SparseDesignOptions, SpecialtyEntry, SpecialtyMatrixOptions, SpectralPeak, SpeculativeCandidate, SpeculativeEconomyVerdict, SpeculativePairingAdvisor, SqliteMemoryBackend, type StabilityCheck, StabilityLoopConfig, type StableMatchingProblem, StaffingAllocation, StaffingClass, StagnationRestartEvent, StagnationRestartOptions, StallAction, StampedOperation, StationMetrics, StepEvaluation, StepPrefetchStats, StepPrefetcher, StoppingVerdict, StorageTier, StormBudgetConfig, StormBudgetView, StrategistVerdict, StrategyApplier, StrategyBehaviorDim, StrategyEvolutionConfig, StrategyEvolutionEngine, StrategyGenes, StrategyGenesLike, StrategyGenome, StrategyId, StrategyPerformanceSummary, StratifiedShapleyReport, StreamChunk, StreamResumeOptions, StreamingOPE, StreamingOptions, StreamingSummary, StructuredAuditEntry, StructuredBenchmarkReport, StructuredScenarioSummary, SubmodularFunction, SubmodularityAudit, SubscriptionStats, SubsidySolution, SubtaskDispatcher, SuccessfulPlanRecord, SvdDenoiseReport, SweepPoint, SwitchDROptions, SwitchDRStepStats, SymbiosisBridge, SymbiosisBridgeConfig, SymbiosisBridgeHook, SymbiosisConfig, SymbiosisRuntime, SymbiosisTickReport, SymmetricEigenResult, SyncBatch, SyncConflict, SyncLogEntry, SyncNodeConfig, SyncState, SynergyPair, SystemMetrics, SystemStabilitySummary, SystemicRiskAdvisor, SystemicRiskAssessment, SystemicRiskConfig, SystemicRiskMonitor, TRANSFERABLE_POLICY_GENES, TREASURY, TTC_DEFAULTS, type TabularMDP, TailQuantiles, TailRiskAdvisor, TailRiskConfig, TailRiskMonitor, TailRiskReport, TakeoverModel, TakeoverPolicy, TamperLocation, TaskExecutor, TaskExecutorConfig, TaskFeatureProfile, TaskPatternMemory, type AuditEntry$1 as TelemetryAuditEntry, TelemetryBus, TelemetryBusOptions, TelemetryBusStats, TelemetryClock, TelemetryEventEnvelope, type SeqGap$1 as TelemetrySeqGap, TemperatureBand, TemperatureCoreReading, TemperatureModelOptions, TemperatureProfile, TemperatureReading, TemplateMatch, TenantConfig, TenantId, TenantManager, TenantRegistry, TenantRuntime, TestTimeComputePlanner, TheoristConfig, TheoristEngine, Theory, TheoryFrontier, TheoryMember, TheoryPrediction, ThinRegion, ThompsonCurriculum, ThompsonOptions, ThompsonPricingOptions, ThompsonPricingPolicy, ThompsonPrior, ThreatScoreReading, ThreatScorerOptions, ThreatSignalKind, ThreePointCheck, TickReport, TieredEntry, TieredKeyOptions, TieredKeyPolicy, TieredKeyStatus, TieredMisuseAlert, TieredPayload, TieredStore, TieredStoreOptions, TieredStoreStats, TigerOptions, TimeTravelSnapshot, TimeoutError, TokenAccountStatus, ToolCallStats, ToolDefinition, ToolError, ToolRegistry, type TopTradingCyclesResult, TopicNode, TopographyReport, TraceSpanSnapshot, Tracer, TracerOptions, TradeListener, TradeRecord, TransferCandidate, TransferDonor, TransferError, TransferMap, TransferMapOptions, TransferReceipt, TransferRecommendation, TransferRecord, TransferRejection, TransferReport, TransferScore, TransferVerdict, TransitionPosterior, TransportDriftConfig, TransportDriftEvent, TransportDriftMonitor, TransportDriftView, TreeDraftOptions, TreeDraftResult, TreeRoundSimulation, TrendFilterConfig, TrendMetric, TrendPoint, TrendSeriesView, TrendStepRead, TrendSummary, TrialOptions, TrialResult, TspInstance, TtcDefaults, type TuneStepOptions, type TuneStepResult, TuningAction, TwoPhaseSet, TypeCorrelation, TypeFieldMeta, TypeMeta, TypeRegistry, TypeSamplingStats, TypedAppError, TypedErrorOptions, UcbPricingOptions, UcbPricingPolicy, UctConfig, UctSearch, type UlaOptions, type UlaResult, UncertaintyMapReport, UncertaintyZone, UndoProtocolOptions, UndoResult, UndoWindowView, UnscentedKalmanFilter, UnscentedModel, UnscentedStepResult, VAF_MAX_VALUES, type VIConfig, type VIFitOptions, type VIFitResult, type VIProblem, VI_KIND, ValidateOptions, ValidationError, ValidationMode, ValidationResult, VariationalEngine, VariationalReport, type VcgAuctionInput, type VcgOutcome, VectorClockRelation, VerifiableSplit, VerifierStats, VerifySketchesInput, VerifySketchesReport, VersionCompatClass, VersionNegotiation, VetoJustification, type ViKind, ViolationReport, ViolationSeverity, VirtualClock, VotePlanAdvice, type W2Report, WORKER_ARCHETYPES, WaterfillAllocation, WaterfillCurve, WaterfillPlan, WaveletDecomposition, WeightedBanditLearner, WeightedCoverage, WeightedDriftStepOptions, WeightedDriftStepResult, WeightedEdge, WeightedHammingPoint, WeightedMajorityResult, WeightedSample, WeightedShapleyReport, WellDepthReport, WellReport, WhitenResult, WhittleAdapterOptions, WhittleArm, WhittleCandidate, WhittleIndexResult, WhittleScheduleEntry, WhittleScheduleResult, WhittleSolveOptions, WindTunnelView, WindowedIsotonic, WindowedIsotonicOptions, WinnerProbability, WolfOptions, WolfResult, WorkerArchetype, WorkspaceContext, WorkspaceModule, WorkspaceSignal, WorkspaceTrajectory, WorldHealthOptions, WorldHealthReport, WorldJournalEvent, WorldJournalKind, WorldModel, WorldModelConfig, WorldModelSummary, abortableSleep, acceptance, adversarialPressureAudit, agencyAttribution, airyAi, allAudiences, allDistances, allStableMatchings, allocateAttention, allocateAttentionDecayed, allocateAttentionFast, alphaVectorVI, alwaysInterruptSchedule, andThen, anneal, annealWithRestarts, annulus, anytimeConfidenceSet, apply, arbitrationScore, argumentFramework, articulationPoints, asFeedbackId, asGoalId, asModelId, asNodeId, asPlanId, asSignalId, asStrategyId, asTenantId, askUserHandoffAdvice, assertEventEnvelope, assertInvariants, assignBatch, assignmentCertificate, astar, attachDashboard, attachPostConstructModuleUpgrades, attackSucceeds, attentionAuction, auditHash, backoffDelayMs, backpressureInsight, backwardInduction, baiFocusedBudgetAllocation, batchEigOfBeta, bayesFactor, bayesOptimalReport, bayesianAggregate, beliefTreeEvaluate, beliefUpdate, beliefValue, bellmanResidual, benchmarkMatrixToMarkdown, bernoulliKL, bestResponse, bestResponseColumn, bestResponseWeakness, betaEntropy, betaEntropySiblings, betaKL, betaUpperTail, binaryEntropy, binaryHammingRD, bivariateGates, blahutArimoto, blobs, boltzmannFrequencies, bonferroniDelta, bootstrapDifferenceCi, bottleneckDistance, bottleneckInsight, bottleneckStates, bracketSchedule, bradleyTerryMLE, brakeDoubleIntegrator, breakEvenGamma, bregmanDivergence, brussOddsIndex, bruteForceAssignment, bruteForceBest, bruteForceMinCut, bruteForceMinIntersection, bruteForceSat, bruteForceSemantics, btGoodnessOfFit, btLogLoss, budgetedGreedy, buildBenchmarkMatrix, buildCalibrationFromMemory, buildCompressionEntries, buildEnergySankey, buildFederationBatch, buildFlowMatrix, buildMapper, buildPatternFingerprint, buildWhittleArms, burstForecast, bwkLpCertificate, byzantineFeasible, calibrateSim, calibrateThreshold, calibrationError, capacityDeferredAcceptance, capacityFrontier, catoniMean, causalStructureView, cbfFilter, cbfFilterConjunction, cca, checkAdmissible, checkConsistent, checkInvariants, checkModel, checkPassiveSetMonotonicity, chiSquarePValue, chiSquareQuantile, chiSquareUpperTail, cholesky, choleskyLower, classifyError, classifyTaxonomy, classifyVersionPair, cleanseCorrelation, clientModuleUpgradeConfig, cmuPriorityOrder, coalitionMask, coalitionMembers, coalitionValue, collectEpisodes, combinatorialVcg, compareApiVersions, compareBidsPriceTime, comparePolicies, compareVectorClocks, compensator, compilePastDFA, completeExtensions, completeLinkage, completeMatrix, completedEntry, complexBetti, composeInterruptSchedules, compressedBits, computeHomeostasis, computeWorldHealth, concavityCheck, concentrationCurve, conditionNumber, confidenceAccuracyCurve, conflictAdjudication, conformalPValue, conformalQuantile, conjugateLinearRegressionPosterior, connectedComponents, constantActionPolicy, contingencyScore, continualTaskStream, core, correlationFromSeries, corridorGridworld, cosineSimilarity, countMinSketchShape, countModels, countSketchShape, counterfactualPayoffs, coverageFromTokens, cpdagFromDag, cpdagSummary, crdtConvergenceAudit, createBaselinePolicy, createEventEnvelope, createInvariantRegistry, createManualClock, createMemoryBackend, createTypeRegistry, crowdVerdict, crowdingDistance, cryptoModuleUpgradeConfig, curvatureEstimate, cusumARLMarkov, cusumARLSiegmund, cvLasso, cvar, cvarCoherenceAudit, cvarMinForm, cvarProfile, cvarRequiredSamples, cvarSampleComplexity, cvarScenarioBound, cvtCentroids, cycleBasis, dagFromEdges, dareIterate, dareScalarClosedForm, dareScalarGeneralClosedForm, dareSweepLpv, daubechies4Decompose, daubechies4Filter, daubechies4Reconstruct, dawidSkene, decayExitAge, decayFactor, decayedSource, deceptiveMaze, declareApiVersions, decompose, pluginEntry as default, defaultPriceGrid, defaultPriority, defaultSafetySpecs, defaultScarcityGrid, defends, deferredAcceptance, deferredAcceptanceQueued, densityRatioClassifier, deserializeError, detectAgency, determinismScore, deterministicIB, diffusionDistance, diffusionMaps, diffusionScaleSweep, digamma, dijkstra, distillRetention, doVsObserve, dominates, doubleWellTarget, dpHistogram, dpMeanClamped, dpValue, dpllSolve, drEstimate, drPerEpisode, draftTokensTree, driftCertificate, driftPassageProb, driftPlusPenaltyStep, driftPlusPenaltyStepWeighted, dualPrices, dynaQ, dynamicsRegime, eBenjaminiHochberg, earlyStopRule, ebRadius, edgeStandardScore, edgesOfMixed, elasticArrivalEquilibrium, eloScaleToUtility, eloSequence, eloUpdate, empiricalBernsteinCI, empiricalGrid, empiricalMeanCov, empiricalQuantile, emptyMemoryStore, energyDistance, entropy, entropyAudit, enumerateNash, enumerateScheduleOptimality, envyCycleElimination, epsGreedyPolicyFn, epsilonBox, epsilonDominates, equilibriumGaps, erlangB, erlangC, err, errorChain, errorMetrics, errorToHttpStatus, errorToToolReturn, estimateAccuracy, etaSweep, euclidean, evaluateMemoryCondition, eventPatternMatches, evidenceRankScore, evolutionaryStabilityRank, excess, excessVector, expectedGainSchedule, expectedImprovement, expectedMinBinomial, expectedPayoffsUnder, expectedRowValues, expectedScore, expectedTokensPerRound, expectedTokensTree, expectedValue, exploitability, exponentialHistogramMemoryBound, exponentialMechanism, exportSankeyData, extractReplayTasks, fairDomainBudget, fairnessAudit, fastNonDominatedSort, fft, fftAutocorrelation, fictitiousPlay, firstPassageCooldown, fisherDistance1D, fisherGUpperTail, fitGpd, fitHawkes, fitHawkesMultivariate, fitnessOnlySearch, fixedSampleUpperBound, flatQLearning, flowAudit, floydWarshall, foldRaftState, formatApiVersion, formatArgumentSet, fourRoomsGridworld, frac, frontierCertificate, frontierGreedySchedule, frontierLevel, gamblerRuin, gatedCalibrator, gaussianFisherPathLength, gaussianMseRD, gaussianNoise, gaussianRdpEpsilon, gaussianSampler, gaussianTarget, gdlVarToFactorMessages, generateAdversarialTasks, generateDomainShiftedTasks, geometricSource, gesLite, gpdCdf, gpdLogLik, gpdReturnLevel, graphFromEdgeList, greedyActionAt, greedyActions, greedyMaxNashWelfare, greedyPolicyFn, greedyPolicyMatrix, greedyVsOptimal, gridHeuristic, gridQuorumAudit, gridWorld, groundedExtension, h0Persistence, h1Persistence, hComplexity, haarDecompose, haarReconstruct, halfspaceDepth1D, hallwayOptions, handoffPolicy, handoffThresholdSweep, hardMazeStats, hardestFirstCurriculum, harmonicComb, hasTrustView, hedgeMultiplier, heldOutAccuracy, hillEstimator, hittingProbability, hodgesLehmann, hurstExponent, hyperband, hyperbandTune, hypervolume2D, ibCurve, identificationRate, identityContinuity, identityContinuityScore, ifft, importanceWeights, inCore as inCoreGame, inCore$1 as inCoreHousing, indexabilityCheck, inducedFramework, informationBottleneck, initEvidence, intensity, interruptedQLearning, intervalCover, intraOptionQLearning, invariant, inverseGaussianCdf, inverseGaussianPdf, inverseGaussianQuantile, ironVirtualValues, isAcceptable, isAdmissible, isCoarseCorrelatedEquilibrium, isComplete, isConflictFree, isCorrelatedEquilibrium, isEF1, isErr, isEventEnvelope, isImputation, isOk, isPrimeBig, isRetryableError, isStable, isStableManyToOne, isTradeListener, isomap, jacksonIndependenceAudit, jacobiEigen, jacobiEigensym, joinContinuationSeam, jointIndexOf, kSelectionProphet, kSelectionThresholdRule, kSelectionValue, kalmanJosephUpdate, kalmanSteadyState, kernelCCA, kernelFlagOverview, kingmanWq, kishEffectiveSampleSize, kktMaxViolation, knnGraph, knnNovelty, kolmogorovComplementary, kolmogorovUpperTail, ksExpOneTest, kuhnDealPayoff, kuhnPokerMini, landmarkDiffusion, laplaceNoise, largestLyapunov, lassoCD, lassoPath, lassoScreen, latticeExtremes, lazyGreedy, leaguePlay, leapfrogProposal, learnCE, learnCEFast, learnModel, learnerSuccessProb, learningCurveFactory, leastCore, leastSquares, ledoitWolfIntensity, lessonsToInsights, linearDemand, listingsOf, littleCheck, lnGamma, localOutlierFactor, lofAUC, logBeta, logBinomial, logDomainAvailability, logGamma, logLik, logLogSlope, logSumExp, logistic, logisticRegressionLogJoint, lpBenchmark, lqgSimulate, lqrGain, ltlfEvaluate, lubySequence, lucbTracking, lyapunovCertificate, lz77Compress, lzwCompress, madSigma, mahalanobisDepth, majorityAccuracy, majorityQuorumAudit, majorityVote, makeBanditTask, makeChain, makeChainMdp, makeCliffWorld, makeDistributionGrid, makeDomainGap, makeGame, makeGameFromPairs, makeGridworld, makeLinearPriority, makeMarketplace, makePiecewiseHandoffWorld, makeRewardChain, mala, manifoldEmbeddingView, mapErrResult, mapResult, mapperInsight, masksFromEvents, masteryCurriculum, matchResult, matchesMemoryConditions, matrixGame, maxFlow, maxMinFair, meanExcessCurve, medianHeuristicGamma, medianOfMeans, memoryCompressionPlanner, mentoredCurriculum, metaDprime, metaDprimeFit, metaStabilityUpgradeConfig, metropolisStep, minCostFlowCertificate, minCostMaxFlow, minCutCertificate, minimalStableServers, minimizeCutEnergy, mirrorDescent, mirrorGradient, mirrorPotential, misraGries, misreportGain, mmd2, modLagrangeEvaluate, modPowBig, modelAgentId, modelLearningView, modelSignalKey, moduleFlagOverview, mondrianQuantile, monteCarloCorrectSelection, mpCdf, mpDensity, mpEdges, mpKsTest, mulberry32, multiScaleView, multiStepAttribution, multiclassStaffing, multivariateLogLik, mutualInformation, mutualInformationTest, myersonAuction, myersonReserve, naiveMean, name, nashWelfareOf, naturalGradient, ncd, ncdCacheStats, ncdCluster, ncdLz77, ncdMatrix, ncdTriangleAudit, nearestCentroidClassify, needsHumanEscalation, negotiateApiVersion, nextRetryDelay, normalCdf, normalGame, normalPdf, normalQuantile, normalizePolicyParams, noveltyAUC, noveltyDirectionProbe, noveltyScore, noveltySearch, nsga2Step, nucleolus, nucleolusFast, oInformation, observeEvidence, ocbaAllocate, ocbaAllocatePlan, offlinePolicyAudit, ois, oisPerEpisode, ok, omp, onlineCoverageTracker, onlinePlatt, openFieldMaze, optimalAskThreshold, optimalComputeAllocation, optimalDraftLength, optimalEta, optimalQ, optimalTreeDraft, optimalVoteN, optionBellmanResidual, optionTables, optionsFromBottlenecks, optionsSkillAudit, otherAgentModel, ouRefreshScale, overlapSheaf, pageRank, pageRankDirect, pairedModelComparison, pairedSignTest, pairingAdvice, pairwiseDistances, parallelTempering, paretoFront, parseApiVersion, parseDimacsLite, parseJSONLoose, partialCorrelationTest, participationRatio, pava, payoffOf, pbvi, pcAlgorithm, pdis, pdisEpisodeValue, pdisPerEpisode, periodogram, personalizedPageRank, perturbNumbers, pidFromJoint, pinProbability, plackettLuceChoiceProbability, plackettLuceLogProb, plackettLuceMLE, plackettLuceProbability, planFeasibilityCnf, planFeasibilityVerdict, planMemoryCompression, planRetries, plantedSat, poissonOptimalStop, policyParamsWithinBounds, policyRuleMatches, policyValue, pollaczekKhinchine, pomdpConsult, populationLangevinDiagnostics, positiveRegretDistribution, posteriorErrorProbability, potQuantiles, powerLawFit, powerLawMarginal, powerLawQuality, practiceGain, predictPair, preferredExtensions, primitiveOptions, prioritizedSweeping, priorityQueueWaits, probit, profileOfJoint, projectToSimplex, projectToSkeleton, prometheusExposition, prophetTopK, prophetValue, pseudoRandomString, qLearning, qmdp, qmdpValueAt, quantile, quantileCover, quantileSorted, quotaBarrierSpec, quotaGuardAction, racingElimination, raftSafetyAudit, randomCurriculum, randomDag, randomFramework, randomHospitalResidentsProblem, randomHousingMarket, randomKSat, randomMatchingProblem, randomPolicy, randomSearchFullBudget, randomSparseDesign, randomTabularMDP, randomValueFramework, randomWalkSteadyState, rankByUtility, rdCurve, rdCurveFast, rdpToEpsilon, rdpToEpsilonOptimal, readEvidence, readWriteQuorumAudit, redundancyGainLog, reflectionMaxProb, registerRetryPolicy, registeredRetryPolicyCodes, regretBound, regretCurve, regretMatchingStep, rehearsalVsNone, rejectionRate, reliabilityWeights, renderSankeyHtml, repairSpeedGainLog, resetNcdCache, residualDiagnostics, resilienceBudget, resolveEffectiveParams, resolveTaxonomy, resultTaxonomy, retarget, retryDelayMs, retryPolicyFor, returnOf, reverseGraph, reweightedStatistic, ridgeCCA, robustBaseline, robustExceedance, robustTimeout, rockPaperScissors, rootCause, round, roundCost, roundCostTree, runDegradationLadder, runNSGA2, runPastDFA, runScarcityTrial, runTrial, ruralHospitalCheck, rwConsistencyTrial, safeImprovementGate, safePolicyImprove, safePolicyImproveMulti, sampleBeta, sampleLinearSem, sampleTransition, samuelCahnRule, sanitizeMemoryStore, saturatingSource, saturationScore, scalarAgreementSheaf, scarcityOptimalValue, scarcityPricing, scheduleTemperature, scoreModelWithPolicy, seasonalFactor, secondPrice, secretarySkipCount, segment, selectKth, selectRank, selectRiskControlledThreshold, sentinelModuleUpgradeConfig, serializeError, setChineseTokenizer, shamirCombine, shamirSplit, shannonEntropyBits, shapleyExact, shapleyValues, shouldAsk, shouldAskAdvice, shouldRetry, shrinkageCovariance, simulate, simulateChain, simulateClosedLoop, simulateCrowd, simulateDebate, simulateEnv, simulateHandoff, simulateLearner, simulateMetacognition, simulateMultivariate, simulateOtherAgent, simulatePolicy, simulatePreferences, simulateRankings, simulateRounds, simulateTreeRounds, singleLinkage, singleLinkageFast, singularityLipschitz, sinkhorn, sinkhornDivergence, sleepConsolidation, smdpQLearning, smokeTestPolicy, softThreshold, solveAssignment, solveAssignmentMax, solveAssignmentSparse, solveCholesky, solveLP, solveSmdpExact, solveSubsidy, solveWhittleIndex, sourceAlignmentView, spearmanRho, spectralRadius, speculativeEconomy, speedup, speedupTree, splitByDim, sqliteAvailable, sqlitePathFor, stableExtensions, stateBetweenness, staticEtaFor, staticRegretBound, stationaryRate, stdNormalCdf, steadyStateAvailability, stitchedCsRadius, strategyBehaviorDescriptor, streamingOPE, structuralHammingDistance, submodularityCheck, successiveHalving, successiveHalvingBatched, successiveHalvingUnit, successorFeatures, svdHardThresholdDenoise, swissRoll, switchDREstimate, switchDRStepStats, switchDrPerEpisode, symbiosisMonetaryUpgradeConfig, symmetricEigen, symmetryClasses, synthesizeEvidence, systemAvailability, tabularPolicy, takeoverThreshold, tandemNetwork, temperatureOf, thompsonCurriculum, thompsonPricing, threePointIdentityCheck, thurstoneProbability, tigerPomdp, timeVaryingEta, toSparseVector, tokenizeChinese, topInfluential, topTradingCycles, topographyInsight, trackingRegretBound, tracyWidom1Cdf, tracyWidom1Quantile, tracyWidom2Cdf, transitivityCheck, transposeMatrix, truncateWeights, tspAdjacentSwapNeighbor, tspExactOptimum, tspInstance, tspTourLength, tspTwoOptNeighbor, tuneStep, twoMoons, typeOneDprime, ucbPricing, ula, unbrandId, underdampedMala, uniformAllocation, uniformBudgetAllocation, uniformPolicy, uniformUnitGrid, unitDemandSource, unitPropagate, unregisterRetryPolicy, unwrapOr, unwrapResult, utilityToEloScale, vStructuresOf, validate, validateOrThrow, validatePomdp, validateToolInput, valueAcceptance, valueFramework, valueIteration, valueOf, vcgAllocate, verifiableShamirSplit, verifyFeldmanShare, verifySketches, violationReport, virtualValue, virtualValueCurve, voteAccuracyCeiling, voteEffectiveSampleSize, w2Gaussian, wasserstein1D, wassersteinBarycenter1D, wassersteinExact1D, wassersteinRobustMean, waterfillBudget, weibullCoefficientOfVariation, weibullDiagnostics, weibullHazard, weibullLogSurvival, weibullMean, weibullSurvival, weibullVariance, weightedBootstrap, weightedHammingPoint, weightedHammingRD, weightedMajority, weightedMajorityAccuracy, weightedMajorityNormal, weightedMaxMinFair, weightedMmd2, wellDepth, whiten, whittleSchedule, whittleScheduler, wilsonLowerBound, wilsonUpperBound, windTunnelAudit, windowedIsotonic, wis, wolfLyapunov, workNormalizedWeights, wrapError, zeroHeuristic };
+export { ABArmStats, ABBranchOutcome, ABBranchReport, ABBranchingOptions, ACTIONS, ARM_STATE, ARRIVAL_MODES, AUDIT_GENESIS_HASH, AbstractSkillEntry, AbstractionConfig, AbstractionEngine, AbstractionStats, AccountId, ActionGateOptions, ActionGateTelemetry, ActionGateVerdict, ActionResult, ActionRiskTier, ActiveTask, ActivityWindowOptions, ActivityWindowTelemetry, AdaHedge, AdaHedgeOptions, AdaHedgeStats, AdaptiveExplorationOptions, AdaptiveExplorationTelemetry, AdaptiveHeartbeatOptions, AdaptiveHeartbeatTelemetry, AdaptiveParallelismObservation, AdaptiveParallelismOptions, AdaptiveParallelismReport, AdaptiveRateOptions, AdaptiveReferenceWindow, AdaptiveWindowConfig, AdjustmentKnob, AdjustmentReport, AdmissibilityReport, AdmissionProtocolOptions, AdmissionRecord, AdmissionStage, AdversarialCurriculum, AdversarialCurriculumOptions, AdversarialCurriculumReport, AdversarialPressureView, AgencyAttributionView, AgentBase, AgentGoal, AgentKind, AgentMeta, AgentMode, AgentProposal, AgentReputation, AgentTrustConfig, AgentTrustView, AggregateAppError, AliasMap, type AllStableMatchingsResult, AlphaVIOptions, AlphaVIResult, AlwaysInterruptOptions, AmplitudeBand, AmplitudeMetaLearnConfig, AnnealConfig, AnnealResult, AnnealSchedule, AnnealTracePoint, AnnealWithRestartsResult, AnnealingOptions, AntiEntropyBatch, AnytimeConfidenceSet, AnytimeEvidenceConfig, AnytimeEvidenceRegistry, AnytimeEvidenceRegistryReport, AnytimeEvidenceStream, AnytimeEvidenceView, AnytimeSearchModel, AnytimeVerdict, ApiVersion, ApiVersionSet, AppError, type ApprovalVerifier, ArbitrationOptions, ArbitrationReport, ArbitrationResult, ArbitrationScoreBreakdown, ArbitrationVerdict, ArbitrationWeights, ArchiveEntry, ArchiveReport, ArmIndex, ArmState, ArmStats, ArrivalMode, ArrivalPrediction, ArrivalStats, AskUserGateOptions, AskUserGateStats, AssetKind, AssignmentCertificate, AssignmentResult, AstarOptions, AsyncBracketResult, AsyncHyperband, AsyncHyperbandOptions, AsyncHyperbandTask, AtomicSwapFailure, AtomicSwapOptions, AtomicSwapResult, AttentionAuctionView, type AttentionSource, AuditChainVerification, AuditEntry, AuditEntryInput, AuditHashFields, AuditLog, AuditLogOptions, type AuditOutcome, type AuditPhase, AuditRetentionOptions, AuditRetentionStats, AutonomyLoop, AutonomyLoopConfig, AvoidanceAdvice, BAI_ALGORITHMS, BARRIER_VIOLATION_TOL, BASELINE_POLICY_PARAMS, BAYES_FACTOR_THRESHOLDS, BAYES_PRIOR_STRENGTH, BELIEF_POOL, BPOptions, BPReport, BT_FIT_DEFAULTS, BackendIntegrityReport, type BackoffConfig, BackpressureLedger, BackpressureSourceView, BackpressureView, BaiAlgorithm, BaiOptions, BaiResult, BanditTask, BatchExperiment, BatchJointOptions, BayesianAggregateResult, BayesianEstimate, BayesianOptimizer, BeliefAsset, BeliefMarket, BeliefMarketConfig, BeliefOutcome, BeliefPosition, type SettlementReport as BeliefSettlementReport, BeliefStatus, BeliefView, BenchmarkAllocationPlan, BenchmarkBudgetPlan, BenchmarkComparisonMatrix, BenchmarkEngine, BenchmarkMatrixCell, BenchmarkRecommender, BenchmarkRegressionDetector, BenchmarkReport, BenchmarkResult, BenchmarkScenario, BenchmarkStats, BenchmarkTrendSnapshot, BenchmarkTrendTracker, BetReceipt, BetaSiblings, BidInput, BidOrder, BidSummaryEntry, BivariateGateSpec, BlahutArimotoOptions, BlahutArimotoResult, BlobsOptions, BlockChainAudit, BoState, BoSuggestion, BorrowPairStats, BottleneckOptions, BottleneckReport, BoundedPump, BoundedPumpOptions, Brand, type BreakerProbe, type BreakerState, type BreakerStatus, BroadcastContent, BroadcastState, BruteForceResult, type BudgetReservation, type BudgetReservationPort, type BudgetReservationRequest, BuiltinScenarioContext, BwKArmStat, BwKBudgets, BwKCandidateView, BwKConfig, BwKLpCertificate, BwKLpMixtureComponent, BwKRouter, BwKVerdict, type CECheck, type CEDeviation, CHANNEL_GROUPS, CLUSTER_METHOD, CONSERVATIVE_RETRY_POLICY, CORE_TYPE_REGISTRY, CUSUMDetector, CalibrationBucket, CalibrationDriftDetector, CalibrationPair, CalibrationRecord, CalibrationReport, CalibrationStatus, CallAuditEntry, CanaryDeployOptions, CanaryDeployReport, CanaryState, CancelReport, CapabilityProbeId, CapabilityProbeResult, CapacityAdvisor, CapacityFrontier, CapacityPlan, CapacityPlanner, CapacityPlannerConfig, CardinalityPolicy, CascadeHandler, CascadePriorityConfig, CascadePriorityView, CausalChain, CausalEdge, CausalEdgeEvidence, CausalEffect, CausalExperiment, CausalExplorationRecord, CausalKernel, CausalKernelConfig, CausalNode, CausalNodeKind, CausalObservationInput, CausalQuestion, CausalStructureView, type CbfResult, CcaOptions, CcaResult, CellularSheaf, CertificateCycleReport, CertificateDecision, CertificateGateConfig, CertificateGateContext, CertificateVerdict, ChainMdpOptions, ChangeEntry, ChangePayload, ChannelGroup, ChaosLedgerEntry, ChaosRule, ChatMessage, ChatOptions, CircuitBreaker, type CircuitBreakerConfig, CircuitBreakerInfo, CircuitBreakerRegistry, CircuitBreakerState, CircuitState, CleansingReport, CliffWorldOptions, ClusterMethod, ClusterNodeConfig, ClusterStatus, CmsProbeSection, Cnf, type CoalitionExcess, type CoalitionValue, CoalitionValueFunction, CognitiveEconomy, CognitiveLoadConfig, CognitiveMarket, CommonCauseConfig, CommonCauseEvent, CommonCauseGroupView, CommonCausePairLift, CommonCauseView, CompareOptions, CompletionReport, ComplexBettiReport, ComplianceGovernorSource, ComplianceReport, ComplianceSecuritySummary, ComposeInterruptOptions, CompressionPatternInput, CompressionPlan, ComputeAllocationResult, ConfidenceSequenceView, Config, ConfigError, ConfigSource, ConflictAdjudicationView, ConformalInterval, ConformalIntervalConfig, ConformalIntervalEngine, ConformalStatus, type ConjugatePosterior, ConsciousnessBus, ConsensusLogEntry, ConsistencyReport, ConsistencyViolation, type ConstraintSense, ConstructorOptionsGpSeries, ContextCalibrationView, ContextCalibratorOptions, ContinualTaskStream, ContinualTaskStreamOptions, ContractAuditReport, ContractSettlementReport, ContributorProb, ContributorProfileConfig, ContributorProfileView, ControlStep, type CooperativeGame, type CoreCheck, type CoreCheckOptions, type CoreStatus, CostCrossCheck, CostFlowNetwork, CostLedgerEntry, CostProfile, CostReconciliationReport, CountMinSketch, CountMinSketchOptions, CountMinSketchStats, CountSketch, CountSketchOptions, CountSketchStats, CounterHandle, CounterfactualArm, CounterfactualArmStat, CounterfactualBranchInfo, CounterfactualCause, CounterfactualChange, CounterfactualDiff, CounterfactualInsight, CounterfactualLedgerOptions, CounterfactualOutcomeRecord, CounterfactualRegretStat, CounterfactualView, CovarianceForm, CoverInterval, CoverageDriftMonitor, CoverageDriftView, CrdtChannelKind, CrdtChannelState, CrdtOperation, CrowdSimulationSpec, CrowdVerdictView, CrowdWorkerSpec, CrowdsourcedLabels, CryptoEngine, CryptoError, CryptoKeyTier, CryptoResult, CuriosityEngine, CuriosityEngineConfig, CurriculumPolicy, CurvatureReport, CutEdgeSpec, CutEnergy, CutEnergySpec, CvLassoOptions, CvLassoOutcome, CvPoint, CvarScenarioConfig, CvtCentroidsOptions, CycleBasisReport, DECAY_HALF_LIFE_DAYS, DEFAULT_ABSTRACTION_CONFIG, DEFAULT_ADAPTIVE_WINDOW_CONFIG, DEFAULT_ANYTIME_EVIDENCE_CONFIG, DEFAULT_AUTONOMY_LOOP_CONFIG, DEFAULT_BACKOFF_CONFIG, DEFAULT_BWK_CONFIG, DEFAULT_CAPACITY_CONFIG, DEFAULT_CAUSAL_CONFIG, DEFAULT_CIRCUIT_BREAKER_CONFIG, DEFAULT_CONFORMAL_CONFIG, DEFAULT_CURIOSITY_CONFIG, DEFAULT_DEBATE_CONFIG, DEFAULT_DECISION_ENGINE_CONFIG, DEFAULT_DELIBERATION_CONFIG, DEFAULT_FREE_ENERGY_CONFIG, DEFAULT_GITTINS_CONFIG, DEFAULT_GLOBAL_WORKSPACE, DEFAULT_GOAL_ENGINE_CONFIG, DEFAULT_GP_CONFIG, DEFAULT_INFORMATION_GEOMETRY_CONFIG, DEFAULT_LLM_CLIENT_CONFIG, DEFAULT_METAREASONING_CONFIG, DEFAULT_META_COGNITION_CONFIG, DEFAULT_MIXTURE_LAMBDAS, DEFAULT_OPTIMAL_STOPPING_CONFIG, DEFAULT_PRIORITY_WEIGHTS, DEFAULT_PRIVACY_CONFIG, DEFAULT_REFLECTION_CONFIG, DEFAULT_ROBUST_CONFIG, DEFAULT_SAFETY_GOVERNOR_CONFIG, DEFAULT_SCIENTIST_CONFIG, DEFAULT_SHAPLEY_CONFIG, DEFAULT_SINKHORN_CONFIG, DEFAULT_STRATEGY_EVOLUTION_CONFIG, DEFAULT_TAIL_RISK_CONFIG, DEFAULT_THEORIST_CONFIG, DEFAULT_THOMPSON_PRIOR, DEFAULT_TRANSPORT_DRIFT_CONFIG, DEFAULT_TREND_FILTER_CONFIG, DEFAULT_UCB_EXPLORATION, DEFAULT_UCT_CONFIG, DEFAULT_VI_CONFIG, DEFAULT_WHITTLE_OPTIONS, DEFAULT_WORLD_MODEL_CONFIG, DawidSkeneOptions, DawidSkeneResult, DebateConfig, DebateEvidencePool, DebateResult, DebateRoundTrace, DeceptiveMazeOptions, Decision, DecisionAction, DecisionAuditEntry, DecisionEngine, DecisionEngineConfig, DecisionEngineStats, DecisionFeedback, DecisionHysteresisOptions, DecisionHysteresisView, DecisionInsightRecord, DecisionMode, DecisionPathExplanation, DecisionRationale, type DeferredAcceptanceResult, DegradationAttempt, DegradationLadderResult, DeliberationConfig, DeliberationEngine, DeliberationResult, type SettlementReport$1 as DeliberationSettlementReport, SettlementReport$1 as SettlementReport, DeliveryContractView, DeliveryError, DeliverySettleMode, DeliverySettlementSummary, DeliveryStatus, DemandCurve, DepthGradedReflection, DepthGradingStats, DesignedExperiment, DeterministicIbOptions, DeterministicIbReport, DeterministicRateSampler, DiffSummary, DisambiguationCandidate, DisambiguationResult, DiscretePolicy, DistillationReport, DistilledStrategy, DistributedSync, type DistributionGrid, DistributionPoint, DistributionReport, DiversityDashboardOptions, DiversityDashboardReport, DiversityEvent, DiversityMetrics, DomainShiftOptions, DrafterStats, DriftAlert, DriftDetectorOptions, DriftSentinelOptions, DriftStepOptions, DriftStepResult, DriftView, DynamicsAssessment, DynamicsRegime, EBHEntry, EDGE_STATE, EF1Audit, EFEAction, EFEDecomposition, EFEEvaluation, ELO_DEFAULTS, ELO_SCALE, EProcess, EProcessSide, ERROR_REGISTRY, ESCROW, EVIDENCE_MIN_SAMPLES, EVIDENCE_RANK_BLEND, EXECUTION_PLAN_SCHEMA, EXTENSION_SEMANTICS, EarlyStopVerdict, type EffectKind, type EffectManifest, EigenResult, ElasticEquilibrium, EmpiricalBernsteinCI, EmpiricalBernsteinSequence, EncryptedField, EncryptedFile, EncryptionConfig, EnergyLedger, EnergyPricingMount, EnergySankeyReport, EnergyTransfer, EngineBidderSpec, EnsembleComposerOptions, EnsembleComposition, EntropyAudit, EnvelopeConfig, EnvelopeStatus, EnvelopedPayload, EnvyRecord, Episode, type Episode as OpeEpisode, EpsilonArchiveInsertResult, EpsilonParetoArchive, EquivalenceClassReport, ErrResult, type ErrorClassification, ErrorMetrics, ErrorRetryability, ErrorSeverity, ErrorTaxonomyEntry, EscalationLadderOptions, EtaCheckpoint, EtaEstimatorOptions, EtaReport, EtaSweepRow, EvaluationReport, EventEnvelope, EventEnvelopeInit, EventSequencer, EventSubscription, EvidenceCensus, EvidenceCensusLayer, type EvidenceView, EvidenceWeighing, EvolutionBudgetReport, EvolutionCycleOutcome, EvolutionCycleReport, EvolutionFreezeState, EvolutionRateMode, EvolutionRateReport, EvolutionReport, EvolutionStatusReport, EvolverAgent, EvolverAgentConfig, EvolverEfficiencySummary, EvolverMetrics, type ExecutionBudget, ExecutionError, ExecutionGrant, ExecutionPlan, type ExecutionPrincipal, type ExecutionScope, ExecutorAuditEvent, ExecutorTimerHandle, ExpectedGainScheduleResult, ExperienceLookup, ExperimentLedgerEntry, ExplorationCurriculum, ExplorationDispatcher, ExplorationProposal, ExplorationRecord, ExponentialHistogram, ExponentialHistogramOptions, ExponentialHistogramStats, ExportOptions, ExternalCostRecord, FELDMAN_G, FELDMAN_P, FELDMAN_Q, FactorGraph, FailureDomainOptions, FailureDomainStatus, FailureErrorCategory, FailureModeCluster, FailureModeClusterOptions, FailureModeEntry, FailureModeProbe, FailureModeView, FailureRecord, FairAllocation, FatigueGuardOptions, FatigueGuardView, FeasibilityNodeInput, FederationGateway, FederationGatewayOptions, FederationStats, FederationSubscription, FeedbackController, FeedbackControllerConfig, FeedbackId, FeldmanShare, FieldRemovalDeclaration, FingerprintStat, FingerprintTrackerOptions, FirstPassageEstimate, FisherGeometryEngine, FitnessIndividual, FitnessSearchConfig, FitnessSearchResult, FitnessTraceEntry, FixedPricePolicy, FlowAuditResult, FlowMatrix, FlowNetwork, ForensicEvent, ForensicPhase, ForensicTimeline, ForensicsIncidentSummary, ForensicsOptions, Fraction, FreeEnergyConfig, FreeEnergyEngine, FreezeEvent, FreezeProtocolOptions, FreezeReport, FrontierCertificate, FrontierGreedyResult, FusionHit, FusionSignals, GATED_STRATEGY, GCounter, GOF_DEFAULTS, GRID_METRIC, GapDetector, GateId, GatedCalibrator, GatedCalibratorOptions, GatedStatus, GatedStrategy, type GatewayDenyCode, GaugeHandle, GaussianFisherDistanceReport, GaussianPosteriorView, GaussianProcess, GaussianProcessConfig, GaussianRdpEpsilonResult, type GaussianTarget, type GaussianTargetOptions, type GaussianVISpec, type GenerationGuard, type GenerationStatus, Genome, GenomeSpace, GittinsConfig, GittinsIndexTable, GittinsSnapshot, GlobalWorkspace, GlobalWorkspaceDefaults, GlobalWorkspaceOptions, Goal, GoalBudget, GoalDecomposer, GoalEngine, GoalEngineConfig, GoalId, GoalMilestone, GoalResourceConflict, GoalStatus, GoalSubtask, GovernanceAuditEntry, GovernanceGate, GovernanceVerdict, GovernedAction, GovernorLadderAction, GovernorLadderLevel, GovernorPersistState, GpCorrection, GpFitReport, GpKernelKind, GpPredict, GpSeriesCalibrator, GpdFit, GradedReflectionNode, GrantOutcome, GraphCutMinimizeResult, GraphDegreeStats, GraphEdge, GraphLike, GreedyResult, GridMaze, GridMetric, GridQuorumReport, GridWorld, type StepResult as GwtStepResult, StepResult, H1Bar, H1PersistenceOptions, H1PersistenceReport, HAWKES_DEFAULTS, HComplexityResult, HL_BREAKDOWN_POINT, Habit, HandoffAction, HandoffAdviceView, HandoffConsultInput, HandoffMode, HandoffSimResult, HandoffSweepOptions, HandoffSweepResult, HandoffWorld, HardMazeOptions, HardMazeStatsResult, HardThresholdOptions, HardestFirstCurriculum, HarmonicCombPeak, HarmonicCombReport, HawkesBurstForecast, HawkesBurstMonitor, HawkesBurstView, HawkesFit, HawkesFitOptions, HawkesParams, HawkesResidualReport, HawkesSimulateInput, HealthAuditOptions, HealthReport, HealthRoutingOptions, HeartbeatPhase, HeavyAttribution, HeavyAttributionNode, Hedge, HedgeOptions, HedgeStats, HedgingOptions, Heuristic, HierarchicalPrior, HillEstimate, HistogramConfig, HistogramHandle, HistogramProbeSection, HistogramStats, HodgesLehmannResult, HomeostasisBands, HomeostasisStatus, HotReloadConfig, HotReloadEngine, HotReloadEvent, HotReloadStatus, type HousingMarketProblem, HurstResult, HyperbandBracketResult, HyperbandEvaluation, HyperbandOptions, HyperbandResult, HyperbandSchedule, HyperbandScheduleBracket, HyperbandScheduleRound, HypothesisQuestionInfo, HypothesisStanding, IAgent, IMemoryStore, IMetaCognitiveController, INCINERATOR, IOptimizer, IPolicyEvolver, IReflector, ISandbox, ISelfModel, IbCurvePoint, IbCurveReport, type IdempotencyBegin, type IdempotencyReservationPort, IdentificationRateResult, type IdentityContinuity, ImaginationReport, ImportOptions, ImportanceTrace, ImprovementEvidence, IncrementalContingency, IndexArm, IndexScheduler, IndexabilityResult, IndivisibleGoodsAllocation, InformationGeometryConfig, InformationGeometryReport, Insight, InsightLedgerEntry, InsightLedgerView, InterruptSchedule, InterruptWorld, InterruptedQLearningOptions, InterventionRecord, InvariantRegistry, InvariantReport, InvariantSpec, InvariantViolation, type ExecutionContextSnapshot as InvocationContext, type IronPool, type IronedVirtualCurve, IsotonicMapPoint, IswWeights, JacobiEigenResult, JointBatchResult, JointConflictRecord, JointDistribution, JointGroupReport, JointMAP, JournalFilter, JsonMemoryBackend, JudgeMetric, JudgeModel, KERNEL_FLAGS, KSelectionReport, KalmanFilter, KalmanModel, KalmanStepResult, KernelCcaOptions, KernelCcaResult, KernelFlagMeta, KernelFlagOverview, KernelFlagState, KeyEscrowPlan, KeyEscrowShare, KnobEffectiveness, KnowledgeAsset, KnowledgeFrontier, KnowledgeGap, KnowledgeProvider, KnownMdpEnv, KpiAnomaly, KpiCollector, KpiCorrelationOptions, KpiSnapshot, KsTestReport, LADDER_LEVEL_ORDER, LEGACY_EVIDENCE_DISCOUNT, LINEAR_OPTIMUM, LLMClient, LLMClientConfig, LLMError, LLMQueueMetrics, LLMResponse, type LPProblem, type LPSolution, LWWRegister, LZW_SELF_DISTANCE_ASYMPTOTE, LabelSet, LadderCauseState, LadderView, type LangevinTarget, LassoOptions, LassoOutcome, LassoPathOptions, LassoPathPoint, LassoPathResult, LassoScreenOptions, LassoScreenOutcome, type LatticeExtremes, LayerSample, LazyHedge, LazyHedgeOptions, LazyHedgeStats, type LearnCEResult, LearnerWorld, LearningCurve, LearningCurveFactoryOptions, type LeastCoreResult, LedgerBlockHeader, LedgerConfig, LedgerSnapshot, LedgerStats, Lesson, LessonExtractor, LessonProvider, LightReflectionCheck, LineageNode, type LinearRegressionSpec, LipschitzEstimate, LiquidityMetrics, ListError, ListingView, LocalLinearTrendFilter, type LogisticModel, LongTermMemory, LpBenchmarkResult, LqgConfig, LqgController, LqgSimResult, LqgStep, LtlfFormula, LyapunovAction, LyapunovLpConfig, LyapunovResult, LyapunovSimConfig, LyapunovSimResult, type LzwResult, MALA_OPTIMAL_ACCEPT, MAPReport, MAX_ENUM_ARGUMENTS, MAX_EXACT_PLAYERS, MAX_JOINT_ACTIONS, MAX_POLICY_RULES, MIN_CALIBRATION_SAMPLES, MIRROR_KINDS, MODULE_FLAGS, MULTI_CORRECTION, MakeBanditTaskOptions, MakerExposureView, type MalaOptions, type MalaResult, ManagedAgent, type ManifestPolicyRule, ManifoldEmbeddingView, ManipulationFinding, ManipulationKind, ManipulationReport, ManipulationScanConfig, ManualClock, MapElitesArchive, MapElitesConfig, MapperBlindSpotView, MapperGraph, MapperNode, MapperParams, MapperStats, MarketConfig, MarketInvariantReport, MarketOptimum, MarketSnapshot, Marketplace, MarketplaceOptions, MasteryCurriculum, MasteryOptions, MatrixCompletionOptions, MaxFlowResult, MazeTask, MazeWalk, MctsChildStat, MctsDomain, MctsResult, type Episode$1 as MdlEpisode, MdpTransition, MemoryAgent, MemoryAgentConfig, MemoryBackend, MemoryCondition, MemoryDecision, MemoryEdge, MemoryEntry, MemoryError, type MemoryEvidence, MemoryGraph, MemoryHealthReport, MemoryLayer, MemoryMaintainer, MemoryMatchContext, MemoryMetrics, MemoryNode, MemoryQualitySummary, MemorySearchHit, MemoryStore, MentalReport, MentorOptions, MentoredCurriculum, MergeAssessment, MergeEvent, MergeStrategy, MetaCognitionBridge, MetaCognitionConfig, MetaCognitionEngine, MetaCognitiveController, MetaControllerConfig, MetaControllerState, MetaDecision, MetaStabilitySummary, MetacognitionLedger, MetareasoningConfig, MetricFn, MetricForecast, MetricHelpOptions, MetricKind, MetricSeriesSnapshot, MetricSnapshot, MetricsRegistry, MetricsRegistryOptions, MetricsSnapshot, MetropolisOutcome, Mg1Metrics, MigrationAuthorization, MigrationConflict, MigrationDiffReport, MigrationGateOptions, MigrationIoOptions, MigrationOutcome, MigrationPackage, MigrationRecordVersion, MigrationReport, MigrationResult, MigrationRunOptions, MigrationTool, MilestoneDelay, MinCostFlowResult, MirrorDescentOptions, MirrorDescentResult, MirrorKind, MisraGriesCandidate, MisraGriesProbeSection, MisraGriesResult, MixtureEProcess, MixtureEProcessOptions, ModelAdapter, ModelAgent, ModelCapabilityBits, ModelCapabilityReport, ModelConfig, ModelDimensionScore, ModelHealthEntry, ModelId, ModelLearningView, ModelLongTermProfile, ModelOutcomeRecord, ModelRuntimeStatus, ModelScheduler, ModelSchedulerConfig, ModelScoreInput, ModelTaskStats, ModuleBid, ModuleDependencyInfo, ModuleFlagMeta, ModuleFlagOverview, ModuleFlagState, ModuleGraphAttachment, ModuleGraphView, ModuleReloadReport, ModuleReloader, ModuleUpgradeFlags, ModuleUpgradeTargets, MondrianConformalEngine, MondrianInterval, MondrianQuantileResult, MonetaryAssessment, MonetaryGovernor, MonetaryPolicyConfig, MonetarySample, MonetaryTickView, MonetaryTrend, MonetaryZone, MonitorStatus, MpKsReport, MultiScaleKind, MultiScaleMonitorOptions, MultiScaleRead, MultiScaleTag, MultiScaleView, MulticlassStaffingReport, MultivariateEvent, MultivariateHawkesFit, MultivariateHawkesParams, MutationOperatorStat, type MyersonOutcome, NODE_RESULT_SCHEMA, type NashEquilibrium, NaturalEffect, NaturalMutationResult, type NcdClusterMerge, type NcdClusterOptions, type NcdClusterResult, type NcdTriangleAudit, NearDuplicateConfig, NestedProbTable, NetworkError, NetworkReport, NoRegretLedger, NoRegretView, NodeId, NodeResult, NodeRole, NodeRunner, NoisyNeighborConfig, NoisyNeighborEntry, NoisyNeighborVerdict, type NormalGame, NoveltyDirectionView, NoveltyIndividual, NoveltySearchConfig, NoveltySearchResult, NoveltyTraceEntry, Nsga2GenerationSnapshot, Nsga2Operators, Nsga2StepResult, type NucleolusResult, type NucleolusRound, OInfoReport, ORSet, ObservationBelief, ObservationConflict, ObservationDiff, OcbaAllocation, OcbaAllocationPlan, OcbaCandidate, OcbaPlanOptions, OfflinePolicyAuditView, OkResult, OmpOptions, OmpOutcome, OnlineCoverageOptions, OnlineCoverageTracker, OnlineCoverageView, OnlinePlatt, OnlinePlattOptions, type OpaqueExecutionContext, OpenFieldMazeOptions, OperationalMetrics, OperatorGovernanceOptions, OpportunityStopper, OptimalDraftOptions, OptimalDraftResult, OptimalStopResult, OptimalStoppingConfig, Optimizer, OptimizerAgent, OptimizerAgentConfig, OptimizerConfig, OptionsSkillAuditView, P2CDecision, P2COptions, PIPELINE_STEPS, PLAN_EXECUTION_RESULT_SCHEMA, PLAN_NODE_SCHEMA, POLICY_GENE_BOUNDS, POLICY_MODES, POLICY_RULE_DELTA_BOUNDS, POMDP, PageRankOptions, PageRankResult, PairedBootstrapCi, PairedComparisonVerdict, PairedSignTestResult, PairingAdvice, ParallelTemperingConfig, ParallelTemperingResult, ParetoFrontView, ParetoModelPoint, PassiveSetPoint, PastDFA, PathExplainerNode, PathExplainerStatus, PbviResult, Perception, PerformanceThreshold, PeriodicityConfig, PeriodicitySourceView, PeriodicitySpectrumPoint, PeriodicityView, PeriodogramReport, PhaseMachineOptions, PhaseTelemetry, PidOptions, PidReport, PidSolverTrace, PiecewiseHandoffOptions, PipelineAuditSummary, PipelineAuditTrail, PipelineCheckpoint, PipelineStepCache, PipelineStepCacheStats, PlacementOutcome, PlanCheckpoint, PlanCompressionStats, PlanExecutionOptions, PlanExecutionReport, PlanExecutionResult, PlanFeasibilityView, PlanId, PlanNode, PlanTemplate, PlantedInstance, PlattStats, PluginVersion, Policy, type PolicyDecision, type PolicyEngine, PolicyEvaluationMetrics, PolicyEvolutionBridge, PolicyEvolver, PolicyEvolverConfig, PolicyEvolverStatus, PolicyFitness, PolicyMatchContext, PolicyMode, type PolicyRequest, PolicyRule, PolicySimulator, PolicyStatistics, PolicyTransferOptions, PomdpConsultView, PowerLawCurve, PowerLawFitOptions, PowerLawFitResult, PowerLawPoint, PreferenceLedger, PreferenceLedgerView, PrewarmOptions, PrewarmSuggestion, PriceEstimate, PricingConsistencyView, PricingPolicy, PrioritizedReplay, PrioritizedReplayOptions, PriorityClass, PriorityClassMetrics, PriorityQueueReport, PriorityWeights, PrivacyAccountant, PrivacyConfig, PrivacyRelease, PrivacyStatus, ProactiveRisk, ProceduralAction, ProceduralCondition, ProceduralConditionDimension, ProceduralMemory, ProfileBucketView, ProgressBroadcaster, ProgressBroadcasterOptions, ProgressCoalescer, ProgressEvent, PropagationEntry, PropagationOutcome, ProposalKind, ProvenanceTrace, ProvenanceTraceStep, PruneStats, PublishOptions, QCorrection, QLearningResult, QModel, QualityDiversityMetrics, QualityTrendPoint, QuantileCoverInterval, QueryMemoryKeyMetadataView, QueryMemoryReader, QueueMetrics, QueueStation, QueueingNetworkAdvisor, QuorumAudit, QuotaAllocationEntry, QuotaAllocationResult, QuotaForecast, QuotaForecastConfig, QuotaGuardState, QuotientEdge, QuotientSystem, RDP_ORDER, REGISTERED_ERROR_CODES, RETRY_POLICY_DEFAULTS, REWARD_MODEL, RacingOptions, RaftByzantineEvidenceKind, RaftByzantineGuardOptions, RaftByzantineNodeState, RaftByzantineNodeStatus, RaftConfig, RaftEngine, RaftFaultSimOptions, RaftFaultSimulator, RaftHealingReport, RaftHealingReportOptions, RaftMembershipChange, RaftScheduler, RaftSecurityConfig, RaftSimNetwork, RaftSimNetworkStats, RaftSimulationReport, RaftSimulationStats, RaftSnapshot, RaftStateDigest, RaftTimerHandle, RaftTransport, RaftVirtualClock, RandomCurriculum, RandomSearchOptions, RandomSearchResult, RateDistortionPoint, RateDistortionReport, RateSamplerStats, RateShiftEvent, RationalMetareasoner, RdCurveFastPoint, RdCurvePoint, RdpOrderEntry, ReadWriteQuorumAudit, RecallRouteRecord, RecommendationBreakdown, RecommendationHitStats, RecommendationView, RecommendedAdjustment, type ReconciliationEntry, type ReconciliationJournal, RecordDecisionFeedbackParams, RecordFailureParams, RecordSuccessParams, type RedactedAuditRecord, type RedactedAuditSink, ReflectionDepth, ReflectionEngine, ReflectionEngineConfig, ReflectionVerdict, Reflector, ReflectorConfig, RegisteredErrorCode, RegressionAlarmView, RegretCurveOptions, RegretCurvePoint, RegretCurveReport, type RegretMatchingStep, RehearsalArmResult, RehearsalOptions, RehearsalReport, RelativeKpiBandOptions, RelativeKpiBandRead, ReplayConsolidator, ReplaySample, ReplayTransition, ReputationTier, ReservoirProbeSection, ReservoirSampler, ResourceAuditEntry, ResourceAuditReport, ResourceOverload, ResourceRegistry, RestlessArm, Result, ResumableStreamChunk, ResumableStreamResult, RetrievalFusionOptions, RetryAdmission, RetryBackoffConfig, RetryBanditArm, RetryBanditDecision, RetryBanditStatus, RetryBudgetEntry, RetryBudgetOptions, type RetryClass, RetryPlan, RetryPolicy, RetryPolicyKind, ReturnLevelResult, RewardChainOptions, RewardModelKind, RiskControlResult, Rng, RobustMethod, RobustRead, RobustStatisticsConfig, RobustStream, RobustTimeoutConfig, RollbackResult, RootCauseCategory, RoundSimulation, RoundTripReport, RoyaltyPayout, RunNsga2Config, RunNsga2Result, RuntimeEvent, RuntimeVerifier, RuntimeVerifierStatus, SIGNAL_GLOBAL_SUCCESS, SIGNAL_GLOBAL_SUCCESS_ALIAS, STANDARD_LADDER, STRATEGY_BEHAVIOR_SPACE, STREAMING_SKETCH_DEFAULTS, SafeEnvelopeInfo, SafeImprovementGateView, SafetyGovernor, SafetyGovernorConfig, SafetyMonitor, SafetyPattern, SafetySpec, SamplingCandidate, SamplingController, SamplingControllerOptions, SamplingRule, SamplingSummary, Sandbox, SandboxConfig, SandboxTask, SankeyExportFormat, SankeyLink, SankeyNode, SankeyTotals, ScalarGeneKey, ScarcityPricingOptions, ScarcityPricingPolicy, ScarcityTrialOptions, ScarcityTrialResult, ScheduleOptimalityAudit, SchedulerConfig, SchedulerPolicyParams, SchedulerService, SchedulerTaskContext, SchedulingAuditEntry, SchedulingInsight, SchemaMigration, SchemaMigrationChain, SchemaSpec, SchemaTypeName, ScientistConfig, ScientistMind, SeamDecision, SearchGraph, SearchResult, SearchSummary, SecuritySummary, SedimentationValueEntry, SelectRankOptions, SelectRankReport, SelfCalibrationSummary, SelfEfficacySummary, SelfEfficacyTypeView, SelfModel, SelfModelChange, SelfModelCollectors, SelfModelConfig, SelfModelSnapshot, SemanticConclusion, SemanticCondition, SemanticConditionDimension, SemanticMemory, Sentinel, SentinelBackpressureConfig, SentinelConfig, SentinelLoadState, SentinelNoveltyMonitor, SentinelStatus, SeqGap, SerializedError, SgdBanditLearner, ShBestObserved, ShResult, ShRound, ShadowBelief, ShamirShare, ShapleyAttribution, ShapleyAttributionEngine, ShapleyConfig, ShapleyReport, SheafAnchorSpec, SheafConsensusReport, SheafEdgeSpec, SheafVertexSpec, Signal, SignalBatch, SignalEnrichment, SignalHistoryStats, SignalId, SignalNoveltyFeatures, SignalSketchBuffer, SignalSourceConfig, SimCalibration, SimCalibrationEntry, SimModelStatus, SimplexDomain, SimulateHandoffOptions, SimulateOptions, SimulatedCrowd, SimulationResult, SinkhornConfig, SinkhornDivergenceResult, SinkhornResult, Skill, SleepConsolidationOptions, SleepResult, SlidingWindowAggregator, SlidingWindowBucketStat, SlidingWindowOptions, SlidingWindowStats, SmoothedPoint, SolutionRecord, SolveOptions, SolveResult, SourceAlignmentView, SourceQualityOptions, SourceQualityView, SourceReliability, SourceTokenBucket, SpanLabels, SpanSamplingOptions, SpanSamplingStats, SparseAssignmentEntry, SparseAssignmentResult, SparseDesign, SparseDesignOptions, SpecialtyEntry, SpecialtyMatrixOptions, SpectralPeak, SpeculativeCandidate, SpeculativeEconomyVerdict, SpeculativePairingAdvisor, SqliteMemoryBackend, type StabilityCheck, StabilityLoopConfig, type StableMatchingProblem, StaffingAllocation, StaffingClass, StagnationRestartEvent, StagnationRestartOptions, StallAction, StampedOperation, StationMetrics, StepEvaluation, StepPrefetchStats, StepPrefetcher, StoppingVerdict, StorageTier, StormBudgetConfig, StormBudgetView, StrategistVerdict, StrategyApplier, StrategyBehaviorDim, StrategyEvolutionConfig, StrategyEvolutionEngine, StrategyGenes, StrategyGenesLike, StrategyGenome, StrategyId, StrategyPerformanceSummary, StratifiedShapleyReport, StreamChunk, StreamResumeOptions, StreamingOPE, StreamingOptions, StreamingSummary, StructuredAuditEntry, StructuredBenchmarkReport, StructuredScenarioSummary, SubmodularFunction, SubmodularityAudit, SubscriptionStats, SubsidySolution, SubtaskDispatcher, SuccessfulPlanRecord, SvdDenoiseReport, SweepPoint, SwitchDROptions, SwitchDRStepStats, SymbiosisBridge, SymbiosisBridgeConfig, SymbiosisBridgeHook, SymbiosisConfig, SymbiosisRuntime, SymbiosisTickReport, SymmetricEigenResult, SyncBatch, SyncConflict, SyncLogEntry, SyncNodeConfig, SyncState, SynergyPair, SystemMetrics, SystemStabilitySummary, SystemicRiskAdvisor, SystemicRiskAssessment, SystemicRiskConfig, SystemicRiskMonitor, TRANSFERABLE_POLICY_GENES, TREASURY, TTC_DEFAULTS, type TabularMDP, TailQuantiles, TailRiskAdvisor, TailRiskConfig, TailRiskMonitor, TailRiskReport, TakeoverModel, TakeoverPolicy, TamperLocation, TaskExecutor, TaskExecutorConfig, TaskFeatureProfile, TaskPatternMemory, type AuditEntry$1 as TelemetryAuditEntry, TelemetryBus, TelemetryBusOptions, TelemetryBusStats, TelemetryClock, TelemetryEventEnvelope, type SeqGap$1 as TelemetrySeqGap, TemperatureBand, TemperatureCoreReading, TemperatureModelOptions, TemperatureProfile, TemperatureReading, TemplateMatch, TenantAuditEntry, TenantConfig, TenantId, TenantManager, TenantRegistry, TenantRemovalReceipt, TenantRuntime, TestTimeComputePlanner, TheoristConfig, TheoristEngine, Theory, TheoryFrontier, TheoryMember, TheoryPrediction, ThinRegion, ThompsonCurriculum, ThompsonOptions, ThompsonPricingOptions, ThompsonPricingPolicy, ThompsonPrior, ThreatScoreReading, ThreatScorerOptions, ThreatSignalKind, ThreePointCheck, TickReport, TieredEntry, TieredKeyOptions, TieredKeyPolicy, TieredKeyStatus, TieredMisuseAlert, TieredPayload, TieredStore, TieredStoreOptions, TieredStoreStats, TigerOptions, TimeTravelSnapshot, TimeoutError, TokenAccountStatus, ToolCallStats, ToolDefinition, ToolError, ToolRegistry, type TopTradingCyclesResult, TopicNode, TopographyReport, TraceSpanSnapshot, Tracer, TracerOptions, TradeListener, TradeRecord, TransferCandidate, TransferDonor, TransferError, TransferMap, TransferMapOptions, TransferReceipt, TransferRecommendation, TransferRecord, TransferRejection, TransferReport, TransferScore, TransferVerdict, TransitionPosterior, TransportDriftConfig, TransportDriftEvent, TransportDriftMonitor, TransportDriftView, TreeDraftOptions, TreeDraftResult, TreeRoundSimulation, TrendFilterConfig, TrendMetric, TrendPoint, TrendSeriesView, TrendStepRead, TrendSummary, TrialOptions, TrialResult, TspInstance, TtcDefaults, type TuneStepOptions, type TuneStepResult, TuningAction, TwoPhaseSet, TypeCorrelation, TypeFieldMeta, TypeMeta, TypeRegistry, TypeSamplingStats, TypedAppError, TypedErrorOptions, UcbPricingOptions, UcbPricingPolicy, UctConfig, UctSearch, type UlaOptions, type UlaResult, UncertaintyMapReport, UncertaintyZone, UndoProtocolOptions, UndoResult, UndoWindowView, UnscentedKalmanFilter, UnscentedModel, UnscentedStepResult, VAF_MAX_VALUES, type VIConfig, type VIFitOptions, type VIFitResult, type VIProblem, VI_KIND, ValidateOptions, ValidationError, ValidationMode, ValidationResult, VariationalEngine, VariationalReport, type VcgAuctionInput, type VcgOutcome, VectorClockRelation, VerifiableSplit, VerifierStats, VerifySketchesInput, VerifySketchesReport, VersionCompatClass, VersionNegotiation, VetoJustification, type ViKind, ViolationReport, ViolationSeverity, VirtualClock, VotePlanAdvice, type W2Report, WORKER_ARCHETYPES, WaterfillAllocation, WaterfillCurve, WaterfillPlan, WaveletDecomposition, WeightedBanditLearner, WeightedCoverage, WeightedDriftStepOptions, WeightedDriftStepResult, WeightedEdge, WeightedHammingPoint, WeightedMajorityResult, WeightedSample, WeightedShapleyReport, WellDepthReport, WellReport, WhitenResult, WhittleAdapterOptions, WhittleArm, WhittleCandidate, WhittleIndexResult, WhittleScheduleEntry, WhittleScheduleResult, WhittleSolveOptions, WindTunnelView, WindowedIsotonic, WindowedIsotonicOptions, WinnerProbability, WolfOptions, WolfResult, WorkerArchetype, WorkspaceContext, WorkspaceModule, WorkspaceSignal, WorkspaceTrajectory, WorldHealthOptions, WorldHealthReport, WorldJournalEvent, WorldJournalKind, WorldModel, WorldModelConfig, WorldModelSummary, abortableSleep, acceptance, adversarialPressureAudit, agencyAttribution, airyAi, allAudiences, allDistances, allStableMatchings, allocateAttention, allocateAttentionDecayed, allocateAttentionFast, alphaVectorVI, alwaysInterruptSchedule, andThen, anneal, annealWithRestarts, annulus, anytimeConfidenceSet, apply, arbitrationScore, argumentFramework, articulationPoints, asFeedbackId, asGoalId, asModelId, asNodeId, asPlanId, asSignalId, asStrategyId, asTenantId, askUserHandoffAdvice, assertEventEnvelope, assertInvariants, assignBatch, assignmentCertificate, astar, attachDashboard, attachPostConstructModuleUpgrades, attackSucceeds, attentionAuction, auditHash, backoffDelayMs, backpressureInsight, backwardInduction, baiFocusedBudgetAllocation, batchEigOfBeta, bayesFactor, bayesOptimalReport, bayesianAggregate, beliefTreeEvaluate, beliefUpdate, beliefValue, bellmanResidual, benchmarkMatrixToMarkdown, bernoulliKL, bestResponse, bestResponseColumn, bestResponseWeakness, betaEntropy, betaEntropySiblings, betaKL, betaUpperTail, binaryEntropy, binaryHammingRD, bivariateGates, blahutArimoto, blobs, boltzmannFrequencies, bonferroniDelta, bootstrapDifferenceCi, bottleneckDistance, bottleneckInsight, bottleneckStates, bracketSchedule, bradleyTerryMLE, brakeDoubleIntegrator, breakEvenGamma, bregmanDivergence, brussOddsIndex, bruteForceAssignment, bruteForceBest, bruteForceMinCut, bruteForceMinIntersection, bruteForceSat, bruteForceSemantics, btGoodnessOfFit, btLogLoss, budgetedGreedy, buildBenchmarkMatrix, buildCalibrationFromMemory, buildCompressionEntries, buildEnergySankey, buildFederationBatch, buildFlowMatrix, buildMapper, buildPatternFingerprint, buildWhittleArms, burstForecast, bwkLpCertificate, byzantineFeasible, calibrateSim, calibrateThreshold, calibrationError, capacityDeferredAcceptance, capacityFrontier, catoniMean, causalStructureView, cbfFilter, cbfFilterConjunction, cca, checkAdmissible, checkConsistent, checkInvariants, checkModel, checkPassiveSetMonotonicity, chiSquarePValue, chiSquareQuantile, chiSquareUpperTail, cholesky, choleskyLower, classifyError, classifyTaxonomy, classifyVersionPair, cleanseCorrelation, clientModuleUpgradeConfig, cmuPriorityOrder, coalitionMask, coalitionMembers, coalitionValue, collectEpisodes, combinatorialVcg, compareApiVersions, compareBidsPriceTime, comparePolicies, compareVectorClocks, compensator, compilePastDFA, completeExtensions, completeLinkage, completeMatrix, completedEntry, complexBetti, composeInterruptSchedules, compressedBits, computeHomeostasis, computeWorldHealth, concavityCheck, concentrationCurve, conditionNumber, confidenceAccuracyCurve, conflictAdjudication, conformalPValue, conformalQuantile, conjugateLinearRegressionPosterior, connectedComponents, constantActionPolicy, contingencyScore, continualTaskStream, core, correlationFromSeries, corridorGridworld, cosineSimilarity, countMinSketchShape, countModels, countSketchShape, counterfactualPayoffs, coverageFromTokens, cpdagFromDag, cpdagSummary, crdtConvergenceAudit, createBaselinePolicy, createEventEnvelope, createInvariantRegistry, createManualClock, createMemoryBackend, createTypeRegistry, crowdVerdict, crowdingDistance, cryptoModuleUpgradeConfig, curvatureEstimate, cusumARLMarkov, cusumARLSiegmund, cvLasso, cvar, cvarCoherenceAudit, cvarMinForm, cvarProfile, cvarRequiredSamples, cvarSampleComplexity, cvarScenarioBound, cvtCentroids, cycleBasis, dagFromEdges, dareIterate, dareScalarClosedForm, dareScalarGeneralClosedForm, dareSweepLpv, daubechies4Decompose, daubechies4Filter, daubechies4Reconstruct, dawidSkene, decayExitAge, decayFactor, decayedSource, deceptiveMaze, declareApiVersions, decompose, pluginEntry as default, defaultPriceGrid, defaultPriority, defaultSafetySpecs, defaultScarcityGrid, defends, deferredAcceptance, deferredAcceptanceQueued, densityRatioClassifier, deserializeError, detectAgency, determinismScore, deterministicIB, diffusionDistance, diffusionMaps, diffusionScaleSweep, digamma, dijkstra, distillRetention, doVsObserve, dominates, doubleWellTarget, dpHistogram, dpMeanClamped, dpValue, dpllSolve, drEstimate, drPerEpisode, draftTokensTree, driftCertificate, driftPassageProb, driftPlusPenaltyStep, driftPlusPenaltyStepWeighted, dualPrices, dynaQ, dynamicsRegime, eBenjaminiHochberg, earlyStopRule, ebRadius, edgeStandardScore, edgesOfMixed, elasticArrivalEquilibrium, eloScaleToUtility, eloSequence, eloUpdate, empiricalBernsteinCI, empiricalGrid, empiricalMeanCov, empiricalQuantile, emptyMemoryStore, energyDistance, entropy, entropyAudit, enumerateNash, enumerateScheduleOptimality, envyCycleElimination, epsGreedyPolicyFn, epsilonBox, epsilonDominates, equilibriumGaps, erlangB, erlangC, err, errorChain, errorMetrics, errorToHttpStatus, errorToToolReturn, estimateAccuracy, etaSweep, euclidean, evaluateMemoryCondition, eventPatternMatches, evidenceRankScore, evolutionaryStabilityRank, excess, excessVector, expectedGainSchedule, expectedImprovement, expectedMinBinomial, expectedPayoffsUnder, expectedRowValues, expectedScore, expectedTokensPerRound, expectedTokensTree, expectedValue, exploitability, exponentialHistogramMemoryBound, exponentialMechanism, exportSankeyData, extractReplayTasks, fairDomainBudget, fairnessAudit, fastNonDominatedSort, fft, fftAutocorrelation, fictitiousPlay, firstPassageCooldown, fisherDistance1D, fisherGUpperTail, fitGpd, fitHawkes, fitHawkesMultivariate, fitnessOnlySearch, fixedSampleUpperBound, flatQLearning, flowAudit, floydWarshall, foldRaftState, formatApiVersion, formatArgumentSet, fourRoomsGridworld, frac, frontierCertificate, frontierGreedySchedule, frontierLevel, gamblerRuin, gatedCalibrator, gaussianFisherPathLength, gaussianMseRD, gaussianNoise, gaussianRdpEpsilon, gaussianSampler, gaussianTarget, gdlVarToFactorMessages, generateAdversarialTasks, generateDomainShiftedTasks, geometricSource, gesLite, gpdCdf, gpdLogLik, gpdReturnLevel, graphFromEdgeList, greedyActionAt, greedyActions, greedyMaxNashWelfare, greedyPolicyFn, greedyPolicyMatrix, greedyVsOptimal, gridHeuristic, gridQuorumAudit, gridWorld, groundedExtension, h0Persistence, h1Persistence, hComplexity, haarDecompose, haarReconstruct, halfspaceDepth1D, hallwayOptions, handoffPolicy, handoffThresholdSweep, hardMazeStats, hardestFirstCurriculum, harmonicComb, hasTrustView, hedgeMultiplier, heldOutAccuracy, hillEstimator, hittingProbability, hodgesLehmann, hurstExponent, hyperband, hyperbandTune, hypervolume2D, ibCurve, identificationRate, identityContinuity, identityContinuityScore, ifft, importanceWeights, inCore as inCoreGame, inCore$1 as inCoreHousing, indexabilityCheck, inducedFramework, informationBottleneck, initEvidence, intensity, interruptedQLearning, intervalCover, intraOptionQLearning, invariant, inverseGaussianCdf, inverseGaussianPdf, inverseGaussianQuantile, ironVirtualValues, isAcceptable, isAdmissible, isCoarseCorrelatedEquilibrium, isComplete, isConflictFree, isCorrelatedEquilibrium, isEF1, isErr, isEventEnvelope, isImputation, isOk, isPrimeBig, isRetryableError, isStable, isStableManyToOne, isTradeListener, isomap, jacksonIndependenceAudit, jacobiEigen, jacobiEigensym, joinContinuationSeam, jointIndexOf, kSelectionProphet, kSelectionThresholdRule, kSelectionValue, kalmanJosephUpdate, kalmanSteadyState, kernelCCA, kernelFlagOverview, kingmanWq, kishEffectiveSampleSize, kktMaxViolation, knnGraph, knnNovelty, kolmogorovComplementary, kolmogorovUpperTail, ksExpOneTest, kuhnDealPayoff, kuhnPokerMini, landmarkDiffusion, laplaceNoise, largestLyapunov, lassoCD, lassoPath, lassoScreen, latticeExtremes, lazyGreedy, leaguePlay, leapfrogProposal, learnCE, learnCEFast, learnModel, learnerSuccessProb, learningCurveFactory, leastCore, leastSquares, ledoitWolfIntensity, lessonsToInsights, linearDemand, listingsOf, littleCheck, lnGamma, localOutlierFactor, lofAUC, logBeta, logBinomial, logDomainAvailability, logGamma, logLik, logLogSlope, logSumExp, logistic, logisticRegressionLogJoint, lpBenchmark, lqgSimulate, lqrGain, ltlfEvaluate, lubySequence, lucbTracking, lyapunovCertificate, lz77Compress, lzwCompress, madSigma, mahalanobisDepth, majorityAccuracy, majorityQuorumAudit, majorityVote, makeBanditTask, makeChain, makeChainMdp, makeCliffWorld, makeDistributionGrid, makeDomainGap, makeGame, makeGameFromPairs, makeGridworld, makeLinearPriority, makeMarketplace, makePiecewiseHandoffWorld, makeRewardChain, mala, manifoldEmbeddingView, mapErrResult, mapResult, mapperInsight, masksFromEvents, masteryCurriculum, matchResult, matchesMemoryConditions, matrixGame, maxFlow, maxMinFair, meanExcessCurve, medianHeuristicGamma, medianOfMeans, memoryCompressionPlanner, mentoredCurriculum, metaDprime, metaDprimeFit, metaStabilityUpgradeConfig, metropolisStep, minCostFlowCertificate, minCostMaxFlow, minCutCertificate, minimalStableServers, minimizeCutEnergy, mirrorDescent, mirrorGradient, mirrorPotential, misraGries, misreportGain, mmd2, modLagrangeEvaluate, modPowBig, modelAgentId, modelLearningView, modelSignalKey, moduleFlagOverview, mondrianQuantile, monteCarloCorrectSelection, mpCdf, mpDensity, mpEdges, mpKsTest, mulberry32, multiScaleView, multiStepAttribution, multiclassStaffing, multivariateLogLik, mutualInformation, mutualInformationTest, myersonAuction, myersonReserve, naiveMean, name, nashWelfareOf, naturalGradient, ncd, ncdCacheStats, ncdCluster, ncdLz77, ncdMatrix, ncdTriangleAudit, nearestCentroidClassify, needsHumanEscalation, negotiateApiVersion, nextRetryDelay, normalCdf, normalGame, normalPdf, normalQuantile, normalizePolicyParams, noveltyAUC, noveltyDirectionProbe, noveltyScore, noveltySearch, nsga2Step, nucleolus, nucleolusFast, oInformation, observeEvidence, ocbaAllocate, ocbaAllocatePlan, offlinePolicyAudit, ois, oisPerEpisode, ok, omp, onlineCoverageTracker, onlinePlatt, openFieldMaze, optimalAskThreshold, optimalComputeAllocation, optimalDraftLength, optimalEta, optimalQ, optimalTreeDraft, optimalVoteN, optionBellmanResidual, optionTables, optionsFromBottlenecks, optionsSkillAudit, otherAgentModel, ouRefreshScale, overlapSheaf, pageRank, pageRankDirect, pairedModelComparison, pairedSignTest, pairingAdvice, pairwiseDistances, parallelTempering, paretoFront, parseApiVersion, parseDimacsLite, parseJSONLoose, partialCorrelationTest, participationRatio, pava, payoffOf, pbvi, pcAlgorithm, pdis, pdisEpisodeValue, pdisPerEpisode, periodogram, personalizedPageRank, perturbNumbers, pidFromJoint, pinProbability, plackettLuceChoiceProbability, plackettLuceLogProb, plackettLuceMLE, plackettLuceProbability, planFeasibilityCnf, planFeasibilityVerdict, planMemoryCompression, planRetries, plantedSat, poissonOptimalStop, policyParamsWithinBounds, policyRuleMatches, policyValue, pollaczekKhinchine, pomdpConsult, populationLangevinDiagnostics, positiveRegretDistribution, posteriorErrorProbability, potQuantiles, powerLawFit, powerLawMarginal, powerLawQuality, practiceGain, predictPair, preferredExtensions, primitiveOptions, prioritizedSweeping, priorityQueueWaits, probit, profileOfJoint, projectToSimplex, projectToSkeleton, prometheusExposition, prophetTopK, prophetValue, pseudoRandomString, qLearning, qmdp, qmdpValueAt, quantile, quantileCover, quantileSorted, quotaBarrierSpec, quotaGuardAction, racingElimination, raftSafetyAudit, randomCurriculum, randomDag, randomFramework, randomHospitalResidentsProblem, randomHousingMarket, randomKSat, randomMatchingProblem, randomPolicy, randomSearchFullBudget, randomSparseDesign, randomTabularMDP, randomValueFramework, randomWalkSteadyState, rankByUtility, rdCurve, rdCurveFast, rdpToEpsilon, rdpToEpsilonOptimal, readEvidence, readWriteQuorumAudit, redundancyGainLog, reflectionMaxProb, registerRetryPolicy, registeredRetryPolicyCodes, regretBound, regretCurve, regretMatchingStep, rehearsalVsNone, rejectionRate, reliabilityWeights, renderSankeyHtml, repairSpeedGainLog, resetNcdCache, residualDiagnostics, resilienceBudget, resolveEffectiveParams, resolveTaxonomy, resultTaxonomy, retarget, retryDelayMs, retryPolicyFor, returnOf, reverseGraph, reweightedStatistic, ridgeCCA, robustBaseline, robustExceedance, robustTimeout, rockPaperScissors, rootCause, round, roundCost, roundCostTree, runDegradationLadder, runNSGA2, runPastDFA, runScarcityTrial, runTrial, ruralHospitalCheck, rwConsistencyTrial, safeImprovementGate, safePolicyImprove, safePolicyImproveMulti, sampleBeta, sampleLinearSem, sampleTransition, samuelCahnRule, sanitizeMemoryStore, saturatingSource, saturationScore, scalarAgreementSheaf, scarcityOptimalValue, scarcityPricing, scheduleTemperature, scoreModelWithPolicy, seasonalFactor, secondPrice, secretarySkipCount, segment, selectKth, selectRank, selectRiskControlledThreshold, sentinelModuleUpgradeConfig, serializeError, setChineseTokenizer, shamirCombine, shamirSplit, shannonEntropyBits, shapleyExact, shapleyValues, shouldAsk, shouldAskAdvice, shouldRetry, shrinkageCovariance, simulate, simulateChain, simulateClosedLoop, simulateCrowd, simulateDebate, simulateEnv, simulateHandoff, simulateLearner, simulateMetacognition, simulateMultivariate, simulateOtherAgent, simulatePolicy, simulatePreferences, simulateRankings, simulateRounds, simulateTreeRounds, singleLinkage, singleLinkageFast, singularityLipschitz, sinkhorn, sinkhornDivergence, sleepConsolidation, smdpQLearning, smokeTestPolicy, softThreshold, solveAssignment, solveAssignmentMax, solveAssignmentSparse, solveCholesky, solveLP, solveSmdpExact, solveSubsidy, solveWhittleIndex, sourceAlignmentView, spearmanRho, spectralRadius, speculativeEconomy, speedup, speedupTree, splitByDim, sqliteAvailable, sqlitePathFor, stableExtensions, stateBetweenness, staticEtaFor, staticRegretBound, stationaryRate, stdNormalCdf, steadyStateAvailability, stitchedCsRadius, strategyBehaviorDescriptor, streamingOPE, structuralHammingDistance, submodularityCheck, successiveHalving, successiveHalvingBatched, successiveHalvingUnit, successorFeatures, svdHardThresholdDenoise, swissRoll, switchDREstimate, switchDRStepStats, switchDrPerEpisode, symbiosisMonetaryUpgradeConfig, symmetricEigen, symmetryClasses, synthesizeEvidence, systemAvailability, tabularPolicy, takeoverThreshold, tandemNetwork, temperatureOf, thompsonCurriculum, thompsonPricing, threePointIdentityCheck, thurstoneProbability, tigerPomdp, timeVaryingEta, toSparseVector, tokenizeChinese, topInfluential, topTradingCycles, topographyInsight, trackingRegretBound, tracyWidom1Cdf, tracyWidom1Quantile, tracyWidom2Cdf, transitivityCheck, transposeMatrix, truncateWeights, tspAdjacentSwapNeighbor, tspExactOptimum, tspInstance, tspTourLength, tspTwoOptNeighbor, tuneStep, twoMoons, typeOneDprime, ucbPricing, ula, unbrandId, underdampedMala, uniformAllocation, uniformBudgetAllocation, uniformPolicy, uniformUnitGrid, unitDemandSource, unitPropagate, unregisterRetryPolicy, unwrapOr, unwrapResult, utilityToEloScale, vStructuresOf, validate, validateOrThrow, validatePomdp, validateToolInput, valueAcceptance, valueFramework, valueIteration, valueOf, vcgAllocate, verifiableShamirSplit, verifyFeldmanShare, verifySketches, violationReport, virtualValue, virtualValueCurve, voteAccuracyCeiling, voteEffectiveSampleSize, w2Gaussian, wasserstein1D, wassersteinBarycenter1D, wassersteinExact1D, wassersteinRobustMean, waterfillBudget, weibullCoefficientOfVariation, weibullDiagnostics, weibullHazard, weibullLogSurvival, weibullMean, weibullSurvival, weibullVariance, weightedBootstrap, weightedHammingPoint, weightedHammingRD, weightedMajority, weightedMajorityAccuracy, weightedMajorityNormal, weightedMaxMinFair, weightedMmd2, wellDepth, whiten, whittleSchedule, whittleScheduler, wilsonLowerBound, wilsonUpperBound, windTunnelAudit, windowedIsotonic, wis, wolfLyapunov, workNormalizedWeights, wrapError, zeroHeuristic };

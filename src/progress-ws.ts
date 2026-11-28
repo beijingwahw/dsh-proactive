@@ -43,6 +43,28 @@
 
 import http from 'node:http';
 import crypto from 'node:crypto';
+import {
+  INGRESS_MAX_TOKEN_TTL_MS,
+  assertCapability,
+  assertCredentialFreeUrl,
+  assertIngressSecret,
+  assertLoopbackRequest,
+  assertOriginAllowed,
+  assertTenantAccess,
+  authenticateHttpRequest,
+  authorizeProgressChannel,
+  authorizeTopics,
+  describeIngressDenial,
+  filterTenantData,
+  hasCapability,
+  IngressConcurrencyLimiter,
+  IngressDeniedError,
+  mintIngressToken,
+  positiveIntegerOption,
+  type IngressPrincipal,
+  type IngressTokenInput,
+  type OriginPolicy,
+} from './security/ingress-auth.js';
 
 /** 进度事件（type 为附录协议中的 13 种事件名，可自由扩展） */
 export interface ProgressEvent {
@@ -91,7 +113,25 @@ export interface ProgressBroadcasterOptions {
   setTimer?: (callback: () => void, ms: number) => unknown;
   /** 定时器取消（默认 clearTimeout） */
   clearTimer?: (handle: unknown) => void;
+  /** 配置后启用 fail-closed 入口；缺省保持独立嵌入模式的既有行为 */
+  security?: ProgressSecurityOptions;
+  /** 统一外部投影；在回放、合并、快照与健康读数序列化之前执行 */
+  egress?: (value: unknown) => unknown;
 }
+
+interface ProgressSecurityOptions {
+  secret: string | Buffer;
+  bindHost?: string;
+  allowRemoteExposure?: boolean;
+  originPolicy?: OriginPolicy;
+  cookieName?: string;
+  httpCapability?: string;
+  maxBodyBytes?: number;
+  requestTimeoutMs?: number;
+  maxConcurrent?: number;
+}
+
+const LOOPBACK_BIND_HOSTS = new Set(['127.0.0.1', '::1', 'localhost']);
 
 /** 缺口区间（左闭右闭，seq 升序） */
 export interface SeqGap {
@@ -260,6 +300,8 @@ interface WsConnection {
   /** A14 入站分片累积（FIN=0 的 continuation 拼接） */
   fragBuffer: Buffer | null;
   fragOpcode: number | null;
+  principal: IngressPrincipal | null;
+  tenantId: string | null;
 }
 
 /**
@@ -278,7 +320,10 @@ export class ProgressBroadcaster {
   private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
   private started = false;
   /** 可选 HTTP 请求处理器（dashboard 等静态页面复用本端口；返回 true 表示已响应） */
-  private httpHandler: ((req: http.IncomingMessage, res: http.ServerResponse) => boolean) | null = null;
+  private httpHandler: ((req: http.IncomingMessage, res: http.ServerResponse, principal: IngressPrincipal | null) => boolean) | null = null;
+  private readonly security: (ProgressSecurityOptions & { secret: Buffer; bindHost: string }) | null;
+  private readonly concurrency: IngressConcurrencyLimiter | null;
+  private readonly egress: ((value: unknown) => unknown) | null;
 
   // ── A14 注入项与升级状态 ──
   private readonly now: () => number;
@@ -301,7 +346,27 @@ export class ProgressBroadcaster {
    */
   constructor(port: number = 9877, options: ProgressBroadcasterOptions = {}) {
     this.port = port;
+    if (options.security) {
+      const bindHost = options.security.bindHost ?? '127.0.0.1';
+      if (!LOOPBACK_BIND_HOSTS.has(bindHost.toLowerCase()) && options.security.allowRemoteExposure !== true) {
+        throw new Error('远程进度监听必须显式启用 allowRemoteExposure');
+      }
+      const maxConcurrent = positiveIntegerOption(options.security.maxConcurrent, 64, 'progress concurrency');
+      this.security = {
+        ...options.security,
+        secret: assertIngressSecret(options.security.secret),
+        bindHost,
+        maxBodyBytes: positiveIntegerOption(options.security.maxBodyBytes, 1024 * 1024, 'progress body'),
+        requestTimeoutMs: positiveIntegerOption(options.security.requestTimeoutMs, 30_000, 'progress timeout'),
+        maxConcurrent,
+      };
+      this.concurrency = new IngressConcurrencyLimiter({ maxConcurrent });
+    } else {
+      this.security = null;
+      this.concurrency = null;
+    }
     this.replayBufferSize = Math.max(1, Math.floor(options.replayBufferSize ?? REPLAY_BUFFER_SIZE));
+    this.egress = options.egress ?? null;
     this.now = options.now ?? (() => Date.now());
     this.setTimer = options.setTimer ?? ((cb, ms) => setTimeout(cb, ms));
     this.clearTimer = options.clearTimer ?? ((h) => clearTimeout(h as ReturnType<typeof setTimeout>));
@@ -318,8 +383,13 @@ export class ProgressBroadcaster {
    * 注册 HTTP 请求处理器（非 WebSocket 升级请求优先交给它）
    * @param handler 返回 true 表示已处理该请求；返回 false 走默认健康检查响应
    */
-  setHttpHandler(handler: ((req: http.IncomingMessage, res: http.ServerResponse) => boolean) | null): void {
+  setHttpHandler(handler: ((req: http.IncomingMessage, res: http.ServerResponse, principal: IngressPrincipal | null) => boolean) | null): void {
     this.httpHandler = handler;
+  }
+
+  mintToken(input: IngressTokenInput): string {
+    if (!this.security) throw new Error('进度入口未启用认证');
+    return mintIngressToken(this.security.secret, input, { now: this.now, maxTtlMs: INGRESS_MAX_TOKEN_TTL_MS });
   }
 
   /**
@@ -332,19 +402,22 @@ export class ProgressBroadcaster {
     this.started = true;
 
     this.server = http.createServer((req, res) => {
+      if (this.security) {
+        this.handleSecureHttp(req, res);
+        return;
+      }
       // 优先交给自定义 HTTP 处理器（dashboard 页面等）
-      if (this.httpHandler && this.httpHandler(req, res)) return;
+      if (this.httpHandler && this.httpHandler(req, res, null)) return;
       // 非升级请求返回健康检查信息
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(
-        JSON.stringify({
-          service: 'dsh-proactive/progress-ws',
-          clients: this.connections.size,
-          bufferedEvents: this.replayBuffer.length,
-          lastSeq: this.lastSeq,
-          coalescedDropped: this.coalescer.coalescedDropped,
-        }),
-      );
+      const health = {
+        service: 'dsh-proactive/progress-ws',
+        clients: this.connections.size,
+        bufferedEvents: this.replayBuffer.length,
+        lastSeq: this.lastSeq,
+        coalescedDropped: this.coalescer.coalescedDropped,
+      };
+      res.end(JSON.stringify(this.egress ? this.egress(health) : health));
     });
 
     this.server.on('upgrade', (req, socket) => this.handleUpgrade(req, socket as import('node:net').Socket));
@@ -356,7 +429,9 @@ export class ProgressBroadcaster {
       this.stop();
     });
 
-    this.server.listen(this.port);
+    this.server.requestTimeout = this.security?.requestTimeoutMs ?? 30_000;
+    this.server.headersTimeout = Math.min(this.server.requestTimeout, 10_000);
+    this.server.listen(this.port, this.security?.bindHost);
 
     // 心跳：定期 ping 所有客户端，回收无响应连接。
     // pong 超时检测：仅靠「写 ping 失败」回收不了半开连接（写缓冲照常
@@ -378,6 +453,77 @@ export class ProgressBroadcaster {
     this.heartbeatTimer.unref?.();
   }
 
+  private handleSecureHttp(req: http.IncomingMessage, res: http.ServerResponse): void {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    let release: (() => void) | undefined;
+    try {
+      release = this.concurrency?.tryAcquire();
+      res.once('finish', () => release?.());
+      res.once('close', () => release?.());
+      let url: URL;
+      try {
+        url = new URL(req.url ?? '/', 'http://progress.local');
+        assertCredentialFreeUrl(url);
+      } catch (error) {
+        if (error instanceof IngressDeniedError) throw error;
+        throw new IngressDeniedError('MALFORMED_CREDENTIAL', '请求地址非法');
+      }
+      if (url.pathname === '/health' && req.method === 'GET') {
+        assertLoopbackRequest(req);
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ service: 'dsh-proactive/progress-ws', status: 'ok' }));
+        return;
+      }
+      const security = this.security!;
+      if (req.headers.origin !== undefined) {
+        assertOriginAllowed(req.headers.origin, req.headers.host, { allowMissing: true, ...security.originPolicy });
+      }
+      const principal = authenticateHttpRequest(req, {
+        secret: security.secret,
+        now: this.now,
+        maxTtlMs: INGRESS_MAX_TOKEN_TTL_MS,
+        cookieName: security.cookieName ?? 'dsh_ingress',
+      });
+      assertCapability(principal, security.httpCapability ?? 'progress:read');
+      if (url.pathname === '/auth/session' && req.method === 'POST') {
+        assertOriginAllowed(req.headers.origin, req.headers.host, security.originPolicy);
+        if (typeof req.headers.authorization !== 'string') {
+          res.writeHead(401, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: 'MISSING_CREDENTIAL' }));
+          return;
+        }
+        const cookieName = security.cookieName ?? 'dsh_ingress';
+        const maxAge = Math.max(1, Math.min(300, Math.floor((principal.expiresAt - this.now()) / 1000)));
+        const secure = (req.socket as import('node:tls').TLSSocket).encrypted === true ? '; Secure' : '';
+        const token = req.headers.authorization.replace(/^Bearer\s+/i, '');
+        res.setHeader('Set-Cookie', `${cookieName}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure}`);
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+      if (url.pathname === '/auth/logout' && req.method === 'POST') {
+        assertOriginAllowed(req.headers.origin, req.headers.host, security.originPolicy);
+        const cookieName = security.cookieName ?? 'dsh_ingress';
+        res.setHeader('Set-Cookie', `${cookieName}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0`);
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+      if (this.httpHandler && this.httpHandler(req, res, principal)) return;
+      res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'NOT_FOUND' }));
+    } catch (error) {
+      if (res.headersSent) {
+        res.destroy();
+        return;
+      }
+      const denial = describeIngressDenial(error);
+      res.writeHead(denial.httpStatus, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: denial.code }));
+    }
+  }
+
   /**
    * 广播事件给在线客户端，并写入回放缓冲
    *
@@ -389,11 +535,12 @@ export class ProgressBroadcaster {
    * @param event 进度事件（timestamp 缺省时自动补当前时间）
    */
   broadcast(event: ProgressEvent): void {
-    const full: ProgressEvent = {
+    const raw: ProgressEvent = {
       ...event,
       timestamp: event.timestamp ?? this.now(),
       seq: (this.lastSeq += 1),
     };
+    const full = (this.egress ? this.egress(raw) : raw) as ProgressEvent;
 
     // 环形缓冲（终态/历史补发数据源）
     this.replayBuffer.push(full);
@@ -506,11 +653,13 @@ export class ProgressBroadcaster {
     let state: Record<string, unknown> | null | undefined;
     try {
       state = this.snapshotProvider();
-    } catch (err) {
+      if (conn.principal) state = (filterTenantData(conn.principal, state) as Record<string, unknown> | null | undefined) ?? null;
+      if (this.egress) state = this.egress(state) as Record<string, unknown> | null | undefined;
+    } catch {
       this.deliver(conn, {
         type: 'snapshot-error',
         timestamp: this.now(),
-        message: `快照提供器抛错: ${(err as Error)?.message ?? String(err)}`,
+        message: '快照提供器不可用',
       });
       return null;
     }
@@ -548,35 +697,37 @@ export class ProgressBroadcaster {
       return;
     }
     try {
-      this.sendFrame(conn.socket, Buffer.from(JSON.stringify(event), 'utf-8'), 0x1); // text frame
+      const projected = conn.principal ? filterTenantData(conn.principal, event) as ProgressEvent | undefined : event;
+      if (projected === undefined) return;
+      this.sendFrame(conn.socket, Buffer.from(JSON.stringify(projected), 'utf-8'), 0x1); // text frame
     } catch {
       this.dropConnection(conn);
     }
   }
 
+  private connectionIsCurrent(conn: WsConnection): boolean {
+    if (conn.closed) return false;
+    if (conn.principal && conn.principal.expiresAt <= this.now()) {
+      this.dropConnection(conn);
+      return false;
+    }
+    return true;
+  }
+
   /** 话题过滤：无标签事件人人可见；有标签事件发给通配连接与订阅者 */
   private matchesSubscription(conn: WsConnection, event: ProgressEvent): boolean {
+    if (!this.connectionIsCurrent(conn)) return false;
+    if (conn.principal) {
+      const tenant = event.tenantId ?? event.tenant_id;
+      if (typeof tenant === 'string' && tenant !== conn.tenantId && !conn.principal.tenantIds.includes('*')) return false;
+    }
     if (conn.topics === null || event.topic === undefined) return true;
     return conn.topics.has(event.topic);
   }
 
   /** 对所有在线连接投递（慢客户端按写缓冲超限断开） */
   private fanOut(event: ProgressEvent): void {
-    const frame = Buffer.from(JSON.stringify(event), 'utf-8');
-    for (const conn of this.connections) {
-      if (conn.closed) continue;
-      if (!this.matchesSubscription(conn, event)) continue;
-      // 背压保护：慢客户端直接断开
-      if (conn.socket.writableLength > MAX_BUFFERED_BYTES) {
-        this.dropConnection(conn);
-        continue;
-      }
-      try {
-        this.sendFrame(conn.socket, frame, 0x1); // text frame
-      } catch {
-        this.dropConnection(conn);
-      }
-    }
+    for (const conn of [...this.connections]) this.deliver(conn, event);
   }
 
   /** A14-6：有尾随候选时安排窗口到期补发（单一定时器，重设前清旧） */
@@ -594,13 +745,80 @@ export class ProgressBroadcaster {
     }, dueIn);
   }
 
-  /** RFC 6455 握手（A14：解析 ?offset / ?topics 查询参数） */
+  /** RFC 6455 握手（安全模式下 Origin/身份/租户/话题/回放/快照均先于 101） */
   private handleUpgrade(req: http.IncomingMessage, socket: import('node:net').Socket): void {
-    const key = req.headers['sec-websocket-key'];
-    if (!key || req.headers.upgrade?.toLowerCase() !== 'websocket') {
-      socket.write('HTTP/1.1 400 Bad Request\r\n\r\n');
+    const reject = (error: unknown): void => {
+      const denial = describeIngressDenial(error);
+      const body = JSON.stringify({ error: denial.code });
+      socket.write(
+        `HTTP/1.1 ${denial.httpStatus} ${denial.httpStatus === 401 ? 'Unauthorized' : 'Forbidden'}\r\n` +
+        'Content-Type: application/json; charset=utf-8\r\n' +
+        `Content-Length: ${Buffer.byteLength(body)}\r\n` +
+        'Connection: close\r\n\r\n' + body,
+      );
       socket.destroy();
+    };
+    const key = req.headers['sec-websocket-key'];
+    if (typeof key !== 'string' || !/^[A-Za-z0-9+/]{22}==$/.test(key)
+        || Buffer.from(key, 'base64').length !== 16
+        || req.headers['sec-websocket-version'] !== '13'
+        || req.headers.upgrade?.toLowerCase() !== 'websocket') {
+      reject(new IngressDeniedError('MALFORMED_CREDENTIAL', 'WebSocket 握手非法'));
       return;
+    }
+
+    let query: URLSearchParams;
+    try {
+      query = new URL(req.url ?? '/', 'http://progress.local').searchParams;
+    } catch {
+      reject(new IngressDeniedError('MALFORMED_CREDENTIAL', 'WebSocket 握手非法'));
+      return;
+    }
+    let principal: IngressPrincipal | null = null;
+    let tenantId: string | null = null;
+    let topics: Set<string> | null = null;
+    let offset: number | null = null;
+    let wantsSnapshot = false;
+    if (this.security) {
+      try {
+        assertOriginAllowed(req.headers.origin, req.headers.host, this.security.originPolicy);
+        principal = authenticateHttpRequest(req, {
+          secret: this.security.secret,
+          now: this.now,
+          maxTtlMs: INGRESS_MAX_TOKEN_TTL_MS,
+          cookieName: this.security.cookieName ?? 'dsh_ingress',
+        });
+        const requestedTenant = singleQueryValue(query, 'tenant') ?? (principal.tenantIds.length === 1 ? principal.tenantIds[0] : undefined);
+        assertTenantAccess(principal, requestedTenant);
+        tenantId = requestedTenant!;
+        const topicsParam = singleQueryValue(query, 'topics');
+        const requestedTopics = topicsParam === null ? undefined : [...new Set(topicsParam.split(',').map((topic) => topic.trim()).filter(Boolean))];
+        if (requestedTopics && requestedTopics.length > 64) throw new IngressDeniedError('MALFORMED_CREDENTIAL', 'WebSocket 握手非法');
+        const offsetRaw = singleQueryValue(query, 'offset');
+        if (offsetRaw !== null) {
+          if (!/^\d+$/.test(offsetRaw) || !Number.isSafeInteger(Number(offsetRaw))) throw new IngressDeniedError('MALFORMED_CREDENTIAL', 'WebSocket 握手非法');
+          offset = Number(offsetRaw);
+        }
+        const snapshotRaw = singleQueryValue(query, 'snapshot');
+        if (snapshotRaw !== null && snapshotRaw !== '0' && snapshotRaw !== '1' && snapshotRaw !== 'false' && snapshotRaw !== 'true') throw new IngressDeniedError('MALFORMED_CREDENTIAL', 'WebSocket 握手非法');
+        wantsSnapshot = snapshotRaw === '1' || snapshotRaw === 'true';
+        const authorized = authorizeProgressChannel(principal, {
+          topics: requestedTopics,
+          offset,
+          wantsSnapshot,
+        });
+        topics = authorized.topics.length > 0 ? new Set(authorized.topics) : null;
+      } catch (error) {
+        reject(error);
+        return;
+      }
+    } else {
+      const topicsParam = query.get('topics');
+      topics = topicsParam ? new Set(topicsParam.split(',').map((topic) => topic.trim()).filter(Boolean)) : null;
+      const offsetRaw = query.get('offset');
+      offset = offsetRaw !== null && Number.isFinite(Number(offsetRaw)) ? Number(offsetRaw) : null;
+      const snapshotRaw = query.get('snapshot');
+      wantsSnapshot = snapshotRaw === '1' || snapshotRaw === 'true';
     }
 
     const accept = crypto.createHash('sha1').update(key + WS_MAGIC_GUID).digest('base64');
@@ -614,24 +832,6 @@ export class ProgressBroadcaster {
       ].join('\r\n'),
     );
 
-    // A14-5/A14-8：连接参数（offset 断线续传起点 / topics 话题订阅）
-    let query: URLSearchParams | null = null;
-    try {
-      query = new URL(req.url ?? '/', 'http://progress.local').searchParams;
-    } catch {
-      query = null;
-    }
-    const topicsParam = query?.get('topics');
-    const topics = topicsParam
-      ? new Set(topicsParam.split(',').map((t) => t.trim()).filter((t) => t.length > 0))
-      : null;
-    const offsetRaw = query?.get('offset');
-    const offset = offsetRaw !== null && Number.isFinite(Number(offsetRaw)) ? Number(offsetRaw) : null;
-    // R4-9：?snapshot=1 请求全量状态快照（优先于 offset 回放——快照 +
-    // 其后增量衔接的语义涵盖断线续传；两者同带时以快照为准）
-    const snapshotRaw = query?.get('snapshot');
-    const wantsSnapshot = snapshotRaw === '1' || snapshotRaw === 'true';
-
     const conn: WsConnection = {
       socket,
       closed: false,
@@ -640,6 +840,8 @@ export class ProgressBroadcaster {
       topics,
       fragBuffer: null,
       fragOpcode: null,
+      principal,
+      tenantId,
     };
     this.connections.add(conn);
 
@@ -712,6 +914,57 @@ export class ProgressBroadcaster {
       return;
     }
     if (!msg || typeof msg !== 'object') return;
+    if (!this.connectionIsCurrent(conn)) return;
+    const deny = (error: unknown): void => {
+      const denial = describeIngressDenial(error);
+      this.deliver(conn, { type: 'error', timestamp: this.now(), code: denial.code, message: '请求未被授权' });
+    };
+    if (conn.principal) {
+      try {
+        switch (msg.type) {
+          case 'subscribe': {
+            const list = Array.isArray(msg.topics) ? msg.topics : null;
+            if (list !== null && (list.length > 64 || list.some((topic: unknown) => typeof topic !== 'string'))) {
+              throw new IngressDeniedError('CAPABILITY_MISSING', '话题标识非法');
+            }
+            if (!list || list.length === 0) {
+              assertCapability(conn.principal, 'progress:read');
+              conn.topics = null;
+            } else {
+              const authorized = authorizeProgressChannel(conn.principal, { topics: list as string[] });
+              conn.topics = new Set(authorized.topics);
+            }
+            this.deliver(conn, { type: 'subscribed', timestamp: this.now(), topics: conn.topics ? [...conn.topics] : null });
+            return;
+          }
+          case 'unsubscribe': {
+            const list = Array.isArray(msg.topics) ? msg.topics : [];
+            if (list.length > 64 || list.some((topic: unknown) => typeof topic !== 'string')) {
+              throw new IngressDeniedError('CAPABILITY_MISSING', '话题标识非法');
+            }
+            if (list.length === 0) {
+              if (hasCapability(conn.principal, 'progress:read')) conn.topics = null;
+              else conn.topics = new Set();
+            } else if (conn.topics) {
+              for (const topic of list as string[]) conn.topics.delete(topic);
+              if (conn.topics.size === 0) conn.topics = hasCapability(conn.principal, 'progress:read') ? null : new Set();
+            }
+            this.deliver(conn, { type: 'unsubscribed', timestamp: this.now(), topics: conn.topics ? [...conn.topics] : null });
+            return;
+          }
+          case 'replay':
+          case 'resume':
+            assertCapability(conn.principal, 'progress:replay');
+            break;
+          case 'snapshot':
+            assertCapability(conn.principal, 'progress:snapshot');
+            break;
+        }
+      } catch (error) {
+        deny(error);
+        return;
+      }
+    }
     switch (msg.type) {
       case 'subscribe': {
         const list = Array.isArray(msg.topics) ? msg.topics.filter((t: unknown): t is string => typeof t === 'string') : null;
@@ -776,7 +1029,7 @@ export class ProgressBroadcaster {
         return;
       }
       default:
-        this.deliver(conn, { type: 'error', timestamp: this.now(), message: `无法识别的入站消息类型: ${String(msg.type)}` });
+        this.deliver(conn, { type: 'error', timestamp: this.now(), message: '无法识别的入站消息类型' });
     }
   }
 
@@ -800,6 +1053,11 @@ export class ProgressBroadcaster {
       const masked = (buffer[offset + 1]! & 0x80) !== 0;
       let payloadLength = buffer[offset + 1]! & 0x7f;
       let headerSize = 2;
+      if ((firstByte & 0x70) !== 0 || !masked || (opcode >= 0x8 && (!fin || payloadLength > 125))
+          || ![0x0, 0x1, 0x2, 0x8, 0x9, 0xa].includes(opcode)) {
+        this.dropConnection(conn);
+        return;
+      }
 
       if (payloadLength === 126) {
         if (offset + 4 > buffer.length) break;
@@ -894,6 +1152,12 @@ export class ProgressBroadcaster {
     this.connections.delete(conn);
     conn.socket.destroy();
   }
+}
+
+function singleQueryValue(query: URLSearchParams, name: string): string | null {
+  const values = query.getAll(name);
+  if (values.length > 1) throw new IngressDeniedError('MALFORMED_CREDENTIAL', 'WebSocket 查询参数重复');
+  return values[0] ?? null;
 }
 
 /** RFC 6455 §5.3：解除客户端掩码 */

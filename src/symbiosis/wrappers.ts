@@ -60,6 +60,7 @@ export class MemoryAgent extends AgentBase {
   private readonly cfg: Required<MemoryAgentConfig>;
   private listedRefs = new Set<string>();
   private lastMaintenanceTick = 0;
+  private disposed = false;
 
   constructor(
     id: string,
@@ -88,6 +89,7 @@ export class MemoryAgent extends AgentBase {
   }
 
   propose(): AgentProposal[] {
+    if (this.disposed) return [];
     const p = this.lastPerception;
     if (!p) return [];
     const proposals: AgentProposal[] = [];
@@ -124,6 +126,9 @@ export class MemoryAgent extends AgentBase {
   }
 
   async execute(grant: ExecutionGrant): Promise<ActionResult> {
+    if (this.disposed) {
+      return { success: false, valueEstimate: 0, summary: 'agent-disposed' };
+    }
     if (grant.proposal.kind !== 'maintenance') {
       return { success: true, valueEstimate: 0, summary: 'no-op' };
     }
@@ -135,6 +140,15 @@ export class MemoryAgent extends AgentBase {
       valueEstimate: 0.2 + scale * 0.5,
       summary: `维护完成：衰减 ${decayed.decayed} 条 / 遗忘 ${decayed.forgotten} 条 / 修剪 ${pruned} 条`,
     };
+  }
+
+  /** 处置：拒绝后续提案/执行（运行时不变量：处置后不得再变更记忆库）。 */
+  dispose(): void {
+    this.disposed = true;
+  }
+
+  isDisposed(): boolean {
+    return this.disposed;
   }
 
   /** 已挂卖引用（测试/审计用） */
@@ -172,6 +186,7 @@ export class OptimizerAgent extends AgentBase {
   private readonly cfg: Required<OptimizerAgentConfig>;
   private purchased: Array<{ assetId: string; refId: string; price: number }> = [];
   private betAssets = new Set<string>();
+  private disposed = false;
 
   constructor(
     id: string,
@@ -200,6 +215,7 @@ export class OptimizerAgent extends AgentBase {
   }
 
   propose(): AgentProposal[] {
+    if (this.disposed) return [];
     const p = this.lastPerception;
     if (!p) return [];
     const proposals: AgentProposal[] = [];
@@ -251,14 +267,24 @@ export class OptimizerAgent extends AgentBase {
     return this.betAssets.has(assetId);
   }
 
-  /** 成交通知（由宿主/测试桥接调用；记录已购清单并回调宿主） */
+  /** 成交通知（由宿主/测试桥接调用；记录已购清单并回调宿主）。处置后不再通知宿主。 */
   notePurchase(assetId: string, refId: string, price: number): void {
+    if (this.disposed) return;
     this.purchased.push({ assetId, refId, price });
     this.onPurchase?.(assetId, refId, price);
   }
 
   purchases(): Array<{ assetId: string; refId: string; price: number }> {
     return [...this.purchased];
+  }
+
+  /** 处置：拒绝后续提案与成交回调。 */
+  dispose(): void {
+    this.disposed = true;
+  }
+
+  isDisposed(): boolean {
+    return this.disposed;
   }
 }
 
@@ -303,10 +329,12 @@ export class EvolverAgent extends AgentBase {
   /** 最近一轮沙盒增益（私有信息：自注 futarchy 决策的依据） */
   private lastGain = 0.2;
   private betAssets = new Set<string>();
+  private disposed = false;
+  private inflight: AbortController | undefined;
 
   constructor(
     id: string,
-    private readonly runCycle?: () => Promise<EvolutionCycleOutcome>,
+    private readonly runCycle?: (signal?: AbortSignal) => Promise<EvolutionCycleOutcome>,
     config: EvolverAgentConfig = {},
     trust?: AgentTrustConfig,
     profile?: ContributorProfileConfig,
@@ -329,6 +357,7 @@ export class EvolverAgent extends AgentBase {
   }
 
   propose(): AgentProposal[] {
+    if (this.disposed) return [];
     const p = this.lastPerception;
     if (!p) return [];
     const proposals: AgentProposal[] = [];
@@ -375,25 +404,47 @@ export class EvolverAgent extends AgentBase {
   }
 
   async execute(grant: ExecutionGrant): Promise<ActionResult> {
+    if (this.disposed) {
+      return { success: false, valueEstimate: 0, summary: 'agent-disposed' };
+    }
     if (grant.proposal.kind !== 'evolution' || !this.runCycle) {
       return { success: true, valueEstimate: 0, summary: 'no-op' };
     }
+    const controller = new AbortController();
+    this.inflight = controller;
     this.cyclesRun += 1;
-    const outcome = await this.runCycle();
-    this.lastGain = outcome.bestGain;
-    if (outcome.deployed) {
-      this.deployCount += 1;
-      // 部署产出 → 下一轮挂卖；质量估计 = 增益映射到 [0.3, 1]
-      this.pendingGeneListing = {
-        policyId: outcome.policyId ?? `policy-${this.cyclesRun}`,
-        quality: Math.max(0.3, Math.min(1, 0.5 + outcome.bestGain)),
+    try {
+      const outcome = await this.runCycle(controller.signal);
+      if (this.disposed) {
+        return { success: false, valueEstimate: 0, summary: 'agent-disposed' };
+      }
+      this.lastGain = outcome.bestGain;
+      if (outcome.deployed) {
+        this.deployCount += 1;
+        // 部署产出 → 下一轮挂卖；质量估计 = 增益映射到 [0.3, 1]
+        this.pendingGeneListing = {
+          policyId: outcome.policyId ?? `policy-${this.cyclesRun}`,
+          quality: Math.max(0.3, Math.min(1, 0.5 + outcome.bestGain)),
+        };
+      }
+      return {
+        success: outcome.deployed || outcome.bestGain >= 0,
+        valueEstimate: outcome.deployed ? Math.max(0.4, Math.min(1, 0.5 + outcome.bestGain)) : 0.2,
+        summary: outcome.summary,
       };
+    } finally {
+      if (this.inflight === controller) this.inflight = undefined;
     }
-    return {
-      success: outcome.deployed || outcome.bestGain >= 0,
-      valueEstimate: outcome.deployed ? Math.max(0.4, Math.min(1, 0.5 + outcome.bestGain)) : 0.2,
-      summary: outcome.summary,
-    };
+  }
+
+  /** 处置：中止在途宿主进化回调；迟到的产出不得登记部署、增益或挂卖。 */
+  dispose(): void {
+    this.disposed = true;
+    this.inflight?.abort();
+  }
+
+  isDisposed(): boolean {
+    return this.disposed;
   }
 
   stats(): { cyclesRun: number; deployCount: number } {

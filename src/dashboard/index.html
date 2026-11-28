@@ -188,37 +188,61 @@
     return String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   }
 
+  function cssToken(value, fallback) {
+    const text = String(value ?? '');
+    return /^[A-Za-z0-9_-]{1,64}$/.test(text) ? text : fallback;
+  }
+
+  function finite(value, fallback) {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
   function addEvent(ev) {
     stats.events += 1;
     $('event-count').textContent = stats.events;
     const feed = $('event-feed');
-    if (feed.querySelector('.empty')) feed.innerHTML = '';
+    if (feed.querySelector('.empty')) feed.replaceChildren();
     const row = document.createElement('div');
     row.className = 'event';
+    const time = document.createElement('span');
+    time.className = 'time';
+    time.textContent = fmtTime(ev.timestamp || Date.now());
+    const type = document.createElement('span');
+    const typeName = cssToken(ev.type, 'unknown');
+    type.className = 'type t-' + typeName;
+    type.textContent = typeName;
+    const detailNode = document.createElement('span');
+    detailNode.className = 'detail';
     const detail = Object.entries(ev)
       .filter(([k]) => !['type', 'timestamp'].includes(k))
       .map(([k, v]) => k + '=' + (typeof v === 'object' ? JSON.stringify(v) : v))
       .join(' ');
-    row.innerHTML =
-      '<span class="time">' + fmtTime(ev.timestamp || Date.now()) + '</span>' +
-      '<span class="type t-' + ev.type + '">' + ev.type + '</span>' +
-      '<span class="detail">' + (detail.length > 160 ? detail.slice(0, 160) + '…' : detail) + '</span>';
+    detailNode.textContent = detail.length > 160 ? detail.slice(0, 160) + '…' : detail;
+    row.append(time, type, detailNode);
     feed.prepend(row);
     while (feed.children.length > MAX_EVENTS) feed.removeChild(feed.lastChild);
   }
 
   function addPlan(ev) {
     const feed = $('plan-feed-body');
-    if (feed.querySelector('.empty')) feed.innerHTML = '';
+    if (feed.querySelector('.empty')) feed.replaceChildren();
     const row = document.createElement('div');
     row.className = 'event';
     const ok = ev.success !== false;
-    row.innerHTML =
-      '<span class="time">' + fmtTime(ev.timestamp || Date.now()) + '</span>' +
-      '<span class="type" style="color:' + (ok ? 'var(--green)' : 'var(--red)') + '">' + (ok ? '✓' : '✗') + '</span>' +
-      '<span class="detail">' + (ev.signal && ev.signal.type ? '[' + ev.signal.type + '] ' : '') +
+    const time = document.createElement('span');
+    time.className = 'time';
+    time.textContent = fmtTime(ev.timestamp || Date.now());
+    const type = document.createElement('span');
+    type.className = 'type';
+    type.style.color = ok ? 'var(--green)' : 'var(--red)';
+    type.textContent = ok ? '✓' : '✗';
+    const detail = document.createElement('span');
+    detail.className = 'detail';
+    detail.textContent = (ev.signal && ev.signal.type ? '[' + ev.signal.type + '] ' : '') +
       (ev.plan && ev.plan.objective ? ev.plan.objective : '计划') +
-      (ev.nodeCount ? ' · ' + ev.nodeCount + ' 节点' : '') + '</span>';
+      (ev.nodeCount ? ' · ' + ev.nodeCount + ' 节点' : '');
+    row.append(time, type, detail);
     feed.prepend(row);
     while (feed.children.length > 50) feed.removeChild(feed.lastChild);
   }
@@ -243,14 +267,41 @@
   function renderModels(models) {
     $('model-count').textContent = models.length;
     const tbody = $('model-table');
-    if (!models.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty">无模型数据</td></tr>'; return; }
-    tbody.innerHTML = models.map((m) =>
-      '<tr><td>' + m.id + '</td>' +
-      '<td>' + m.activeRequests + '/' + m.queuedRequests + '</td>' +
-      '<td><div class="bar"><div style="width:' + Math.round(m.successRate * 100) + '%"></div></div>' + Math.round(m.successRate * 100) + '%</td>' +
-      '<td>' + m.avgLatency + 'ms</td>' +
-      '<td>' + m.totalTokensUsed + '</td></tr>'
-    ).join('');
+    if (!models.length) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 5;
+      cell.className = 'empty';
+      cell.textContent = '无模型数据';
+      row.appendChild(cell);
+      tbody.replaceChildren(row);
+      return;
+    }
+    const rows = models.map((m) => {
+      const row = document.createElement('tr');
+      const values = [m.id, finite(m.activeRequests, 0) + '/' + finite(m.queuedRequests, 0)];
+      for (const value of values) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.appendChild(cell);
+      }
+      const rateCell = document.createElement('td');
+      const rate = Math.max(0, Math.min(100, finite(m.successRate, 0) * 100));
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      const fill = document.createElement('div');
+      fill.style.width = Math.round(rate) + '%';
+      bar.appendChild(fill);
+      rateCell.append(bar, document.createTextNode(Math.round(rate) + '%'));
+      row.appendChild(rateCell);
+      for (const value of [finite(m.avgLatency, 0) + 'ms', finite(m.totalTokensUsed, 0)]) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.appendChild(cell);
+      }
+      return row;
+    });
+    tbody.replaceChildren(...rows);
   }
 
   // ── 第三轮 A15：98 内核地图（20 层×编号 + 旗标开关态；/api/kernel-map）──
@@ -258,16 +309,16 @@
     const body = $('kernel-map-body');
     $('kernel-flag-badge').textContent = '旗标 ' + payload.enabled + '/' + payload.flagged + ' 开';
     body.innerHTML = payload.layers.map((layer) =>
-      '<div class="klayer"><div class="khead">第 ' + layer.index + ' 层 · <b>' + esc(layer.name) + '</b>（' + layer.range + '）</div>' +
+      '<div class="klayer"><div class="khead">第 ' + esc(layer.index) + ' 层 · <b>' + esc(layer.name) + '</b>（' + esc(layer.range) + '）</div>' +
       layer.kernels.map((k) => {
         const cls = !k.hasFlag ? 'kchip resident' : (k.enabled ? 'kchip on' : 'kchip');
         const mark = !k.hasFlag ? '▪' : (k.enabled ? '●' : '○');
         const title = !k.hasFlag ? '常驻内核（无旗标）' : (k.flagName + ' = ' + (k.enabled ? 'true' : 'false'));
-        return '<span class="' + cls + '" title="' + esc(title) + '">' + mark + ' ' + k.version + ' ' + esc(k.name) + '</span>';
+        return '<span class="' + cls + '" title="' + esc(title) + '">' + mark + ' ' + esc(k.version) + ' ' + esc(k.name) + '</span>';
       }).join('') +
       '</div>'
     ).join('') +
-    '<div class="klegend">' + esc(payload.note) + '（内核总数 ' + payload.total + '）</div>';
+    '<div class="klegend">' + esc(payload.note) + '（内核总数 ' + esc(payload.total) + '）</div>';
   }
 
   // ── 第三轮 A15：GWT 意识总线（最近广播流：胜者/优先级/点火；/api/gwt-bus）──
@@ -284,9 +335,9 @@
     }
     feed.innerHTML = payload.broadcasts.slice(0, 50).map((b) =>
       '<div class="gwt-row">' +
-      '<span class="step">步 ' + b.step + '</span>' +
+      '<span class="step">步 ' + esc(b.step) + '</span>' +
       (b.ignited
-        ? '<span class="winner">⚡ ' + esc(b.winner || '?') + '</span><span class="bid">优先级 ' + (b.effectiveBid != null ? b.effectiveBid.toFixed(3) : '—') + '</span>'
+        ? '<span class="winner">⚡ ' + esc(b.winner || '?') + '</span><span class="bid">优先级 ' + (b.effectiveBid != null && Number.isFinite(Number(b.effectiveBid)) ? finite(b.effectiveBid, 0).toFixed(3) : '—') + '</span>'
         : '<span class="winner" style="color:var(--muted)">未点火</span>') +
       '<span class="tags">' + esc((b.tags || []).join(', ')) + '</span>' +
       '</div>'
@@ -306,12 +357,12 @@
       tbody.innerHTML = '<tr><td colspan="4" class="empty">' + esc(payload.emptyState) + '</td></tr>';
       return;
     }
-    const maxPay = Math.max(0.0001, ...payload.rows.map((r) => r.payment));
+    const maxPay = Math.max(0.0001, ...payload.rows.map((r) => finite(r.payment, 0)));
     tbody.innerHTML = payload.rows.map((r) =>
       '<tr><td>' + esc(r.sourceId) + '</td>' +
-      '<td>' + r.slots + '</td>' +
-      '<td>' + r.totalMarginal.toFixed(3) + '</td>' +
-      '<td class="paynum"><div class="bar"><div style="width:' + Math.round((r.payment / maxPay) * 100) + '%"></div></div>' + r.payment.toFixed(3) + '</td></tr>'
+      '<td>' + esc(r.slots) + '</td>' +
+      '<td>' + finite(r.totalMarginal, 0).toFixed(3) + '</td>' +
+      '<td class="paynum"><div class="bar"><div style="width:' + Math.round((finite(r.payment, 0) / maxPay) * 100) + '%"></div></div>' + finite(r.payment, 0).toFixed(3) + '</td></tr>'
     ).join('');
   }
 
@@ -330,13 +381,13 @@
       const all = document.createElement('button');
       all.className = 'chip' + (payload.filterSource ? '' : ' chip-on');
       all.textContent = '全部 ' + payload.total;
-      all.onclick = () => { alarmFilter = null; pollAlarms(); };
+      all.addEventListener('click', () => { alarmFilter = null; pollAlarms(); });
       chips.appendChild(all);
       for (const s of payload.sources) {
         const b = document.createElement('button');
         b.className = 'chip' + (payload.filterSource === s.source ? ' chip-on' : '');
         b.textContent = s.source + ' ' + s.count;
-        b.onclick = () => { alarmFilter = alarmFilter === s.source ? null : s.source; pollAlarms(); };
+        b.addEventListener('click', () => { alarmFilter = alarmFilter === s.source ? null : s.source; pollAlarms(); });
         chips.appendChild(b);
       }
     }
@@ -345,15 +396,16 @@
       feed.innerHTML = '<div class="empty">' + esc(payload.emptyState) + '</div>';
       return;
     }
-    feed.innerHTML = payload.alarms.map((a) =>
-      '<div class="alarm-row sev-' + a.severity + '">' +
+    feed.innerHTML = payload.alarms.map((a) => {
+      const severity = ['critical', 'warning', 'info'].includes(a.severity) ? a.severity : 'info';
+      return '<div class="alarm-row sev-' + severity + '">' +
       '<span class="time">' + fmtTime(a.timestamp) + '</span>' +
-      '<span class="sev">' + a.severity + '</span>' +
+      '<span class="sev">' + esc(a.severity) + '</span>' +
       '<span class="src">' + esc(a.source) + '</span>' +
       '<span class="alarm-title">' + esc(a.title) + '</span>' +
       (a.detail ? '<span class="detail">' + esc(a.detail) + '</span>' : '') +
-      '</div>'
-    ).join('');
+      '</div>';
+    }).join('');
   }
 
   async function pollAlarms() {
@@ -415,7 +467,7 @@
       b.className = 'chip';
       b.textContent = '↺ ' + panelTitle(id);
       b.title = '恢复显示 ' + id;
-      b.onclick = () => togglePanel(id, true);
+      b.addEventListener('click', () => togglePanel(id, true));
       bar.appendChild(b);
     }
   }
@@ -453,7 +505,7 @@
         b.className = 'pbtn';
         b.textContent = label;
         b.title = title;
-        b.onclick = fn;
+        b.addEventListener('click', fn);
         return b;
       };
       ctl.appendChild(btn('↑', () => movePanel(id, -1), '上移'));
@@ -498,10 +550,10 @@
   }
 
   // 第四轮 R4-A15：布局持久化初始化（先注面板控制再套用偏好——首次访问为默认布局）
-  $('layout-reset').onclick = () => {
+  $('layout-reset').addEventListener('click', () => {
     try { localStorage.removeItem(LAYOUT_KEY); } catch (e) { /* 静默 */ }
     applyLayout(readLayout());
-  };
+  });
   initPanelControls();
   applyLayout(readLayout());
 

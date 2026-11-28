@@ -47,8 +47,38 @@ import path from 'node:path';
 import { ConfigError } from '../errors.js';
 import { LongTermMemory } from '../memory/long-term-memory.js';
 import type { ModelLongTermProfile } from '../memory/long-term-memory.js';
+import { sqlitePathFor } from '../memory/backend.js';
 import { CryptoEngine, type EncryptedField } from '../security/crypto-engine.js';
+import {
+  PathContainmentError,
+  assertSafeAbsolutePath,
+  assertSafeRelativePath,
+  isPathContainmentError,
+  resolveContainedPath,
+} from '../security/path-containment.js';
 import type { Signal } from '../sentinel.js';
+
+/** 租户治理审计条目（删除/拒绝/失败均入账；不记录绝对路径，只留指纹） */
+export interface TenantAuditEntry {
+  at: number;
+  action: 'register' | 'remove' | 'delete-data';
+  tenantId: string;
+  outcome: 'ok' | 'failed' | 'denied';
+  code?: string;
+  /** 目标路径的 SHA-256 短指纹（可对账不可反推路径） */
+  pathFingerprint?: string;
+  detail?: string;
+}
+
+/** 租户移除回执（删除数据失败会抛错并回滚，因此成功回执只表示完整成功） */
+export interface TenantRemovalReceipt {
+  tenantId: string;
+  removed: true;
+  dataDeleted: boolean;
+  /** 删除涉及的文件数（含 SQLite 主文件与 WAL/SHM 旁路） */
+  deletedArtifacts: number;
+  audit: TenantAuditEntry;
+}
 
 /** 租户静态配置 */
 export interface TenantConfig {
@@ -385,9 +415,12 @@ export interface ComplianceReport {
 export class TenantManager {
   private dataDir: string;
   private registryPath: string;
+  private auditPath: string;
   private registry: TenantRegistry;
   private runtimes = new Map<string, TenantRuntime>();
   private cryptoEngine?: CryptoEngine;
+  /** WP-03：租户删除/拒绝审计（内存滚动 + JSONL 追加持久化） */
+  private auditLog: TenantAuditEntry[] = [];
   /** 第三轮：各资源的公平配额状态（opt-in，未登记即无配额语义） */
   private quotas = new Map<string, ResourceQuotaState>();
   /** 第三轮：吵闹邻居抑制（未配置 = 零介入） */
@@ -408,9 +441,13 @@ export class TenantManager {
    * @param cryptoEngine 可选加密引擎，透传给各租户的记忆库
    */
   constructor(dataDir: string, cryptoEngine?: CryptoEngine) {
-    this.dataDir = dataDir;
+    this.dataDir = path.resolve(dataDir);
+    // 根目录必须先存在：路径围栏以真实路径为基准（realpath 不可解析即拒绝）
+    fs.mkdirSync(this.dataDir, { recursive: true });
     this.cryptoEngine = cryptoEngine;
-    this.registryPath = path.join(dataDir, 'registry.json');
+    this.registryPath = path.join(this.dataDir, 'registry.json');
+    this.auditPath = path.join(this.dataDir, 'tenant-audit.jsonl');
+    this.loadAuditLog();
     this.registry = this.loadRegistry();
     // 恢复所有已启用租户的运行时
     for (const config of this.registry.tenants) {
@@ -423,12 +460,13 @@ export class TenantManager {
   /**
    * 注册新租户并创建运行时
    * @param config 租户配置（createdAt / lastActiveAt 自动填充）
-   * @throws ConfigError id 重复或必填字段缺失
+   * @throws ConfigError id 重复 / 必填字段缺失 / 路径围栏拒绝
    */
   registerTenant(config: Omit<TenantConfig, 'createdAt' | 'lastActiveAt'>): TenantRuntime {
     if (!config.id || !config.name || !config.workDir) {
       throw new ConfigError('租户配置缺少必填字段: id / name / workDir');
     }
+    this.assertTenantId(config.id);
     if (this.registry.tenants.some((t) => t.id === config.id)) {
       throw new ConfigError(`租户已存在: ${config.id}`);
     }
@@ -436,52 +474,186 @@ export class TenantManager {
     const fullConfig: TenantConfig = {
       enabled: true,
       ...config,
+      workDir: this.normalizeWorkDir(config.workDir),
       createdAt: now,
       lastActiveAt: now,
     };
+    // 写入前先验证记忆路径围栏：非法 memoryPath 不得进入注册表
+    this.resolveMemoryPath(fullConfig);
     this.registry.tenants.push(fullConfig);
-    this.persistRegistry();
+    try {
+      this.persistRegistry();
+    } catch (error) {
+      this.registry.tenants.pop();
+      throw error;
+    }
     const runtime = this.buildRuntime(fullConfig);
     this.runtimes.set(fullConfig.id, runtime);
+    this.appendAudit({ at: now, action: 'register', tenantId: fullConfig.id, outcome: 'ok' });
     return runtime;
   }
 
   /**
-   * 移除租户
+   * 移除租户（WP-03：原子化 + 数据删除可验证）
+   *
+   * 顺序保证「不报告部分成功」：
+   * 1. 路径围栏校验（越界/符号链接/UNC/ADS → 拒绝且零改动）
+   * 2. 记忆工件（JSON / SQLite / WAL / SHM）移入隔离区（可回滚）
+   * 3. 注册表写入 + 运行时释放；任一步失败 → 数据移回、注册表回滚
+   * 4. 永久删除隔离文件；删除失败 → 同样完整回滚并抛出显式错误
+   *
    * @param tenantId 租户 id
    * @param deleteData 是否级联删除租户记忆数据，默认 false
+   * @throws ConfigError 租户不存在 / 路径越界 / 任一步删除失败（均已回滚）
    */
-  removeTenant(tenantId: string, deleteData = false): void {
-    // 校验先行：原实现先销毁运行时再查注册表——注册表缺失时抛错，
-    // 但运行时已被删，留下「调用方以为失败、系统却已半移除」的不一致状态
+  removeTenant(tenantId: string, deleteData = false): TenantRemovalReceipt {
     const index = this.registry.tenants.findIndex((t) => t.id === tenantId);
     if (index < 0) {
+      this.appendAudit({ at: Date.now(), action: 'remove', tenantId, outcome: 'denied', code: 'TENANT_NOT_FOUND' });
       throw new ConfigError(`租户不存在: ${tenantId}`);
     }
-    const [removed] = this.registry.tenants.splice(index, 1);
+    const removed = this.registry.tenants[index]!;
+    let artifacts: string[] = [];
+    let quarantined: Array<{ from: string; to: string }> = [];
+
+    if (deleteData) {
+      try {
+        artifacts = this.memoryArtifacts(removed);
+      } catch (error) {
+        const code = isPathContainmentError(error) ? error.code : 'PATH_INVALID';
+        this.appendAudit({
+          at: Date.now(),
+          action: 'delete-data',
+          tenantId,
+          outcome: 'denied',
+          code,
+          pathFingerprint: this.fingerprintPath(removed.memoryPath ?? `${tenantId}/memory.json`),
+        });
+        throw error;
+      }
+      }
+
+    // 运行时释放必须先于隔离改名：SQLite 连接未关闭时 Windows 上 rename 会
+    // EBUSY；同时 dispose 的 flush 必须落在原路径（隔离后写入会复活数据）。
     const runtime = this.runtimes.get(tenantId);
+    let hadRuntime = false;
     if (runtime) {
-      if (runtime.aggregationTimer) clearTimeout(runtime.aggregationTimer);
-      runtime.memory.dispose();
+      hadRuntime = true;
+      try {
+        if (runtime.aggregationTimer) clearTimeout(runtime.aggregationTimer);
+        runtime.memory.dispose();
+      } catch (error) {
+        this.runtimes.delete(tenantId);
+        this.rebuildRuntimeQuietly(removed);
+        this.appendAudit({
+          at: Date.now(),
+          action: 'remove',
+          tenantId,
+          outcome: 'failed',
+          code: 'RUNTIME_DISPOSE_FAILED',
+          detail: error instanceof Error ? error.message : String(error),
+        });
+        throw new ConfigError(`租户运行时释放失败（未移除租户）: ${tenantId}`, {
+          cause: error instanceof Error ? error.message : String(error),
+        });
+      }
       this.runtimes.delete(tenantId);
     }
-    // 配额需求随租户终结：declareQuotaDemand 要求租户在案，需求不应比租户
-    // 活得更久——否则幽灵需求在后续 allocateQuotas 中继续挤占存量租户份额；
-    // 已分配过的资源立即重分配（其余租户自动受益，与 releaseQuotaDemand 同口径）
+
+    if (deleteData) {
+      try {
+        quarantined = this.quarantineArtifacts(artifacts, tenantId);
+      } catch (error) {
+        if (hadRuntime) this.rebuildRuntimeQuietly(removed);
+        this.appendAudit({
+          at: Date.now(),
+          action: 'delete-data',
+          tenantId,
+          outcome: 'failed',
+          code: 'DELETE_QUARANTINE_FAILED',
+          pathFingerprint: this.fingerprintPath(removed.memoryPath ?? `${tenantId}/memory.json`),
+          detail: error instanceof Error ? error.message : String(error),
+        });
+        throw new ConfigError(`租户数据删除失败（隔离阶段，未移除租户）: ${tenantId}`, {
+          cause: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+
+    try {
+      this.registry.tenants.splice(index, 1);
+      this.persistRegistry();
+    } catch (error) {
+      this.registry.tenants.splice(index, 0, removed);
+      const failures = this.restoreQuarantined(quarantined);
+      this.rebuildRuntimeQuietly(removed);
+      this.appendAudit({
+        at: Date.now(),
+        action: 'remove',
+        tenantId,
+        outcome: 'failed',
+        code: 'REGISTRY_PERSIST_FAILED',
+        detail: [error instanceof Error ? error.message : String(error), ...failures].join('; '),
+      });
+      throw new ConfigError(`租户注册表持久化失败（已回滚）: ${tenantId}`, {
+        cause: error instanceof Error ? error.message : String(error),
+      });
+    }
+
+    let deletedArtifacts = 0;
+    if (deleteData) {
+      const failures = this.deleteQuarantined(quarantined);
+      if (failures.length > 0) {
+        const rollbackFailures = this.rollbackRemoval(index, removed, quarantined);
+        this.appendAudit({
+          at: Date.now(),
+          action: 'delete-data',
+          tenantId,
+          outcome: 'failed',
+          code: 'DELETE_PERMANENT_FAILED',
+          pathFingerprint: this.fingerprintPath(removed.memoryPath ?? `${tenantId}/memory.json`),
+          detail: [...failures, ...rollbackFailures].join('; '),
+        });
+        throw new ConfigError(`租户数据删除失败（已回滚，数据可恢复）: ${tenantId}`, {
+          cause: failures.join('; '),
+        });
+      }
+      deletedArtifacts = quarantined.length;
+    }
+
+    // 配额需求随租户终结；已提交的移除不因配额重算失败而回退
     for (const [resource, state] of this.quotas) {
       if (state.demands.delete(tenantId) && state.lastAllocation) {
-        this.allocateQuotas(resource);
+        try {
+          this.allocateQuotas(resource);
+        } catch {
+          /* 需求已清除；重分配失败不改变移除事实 */
+        }
       }
     }
-    this.persistRegistry();
-    if (deleteData && removed) {
-      const memoryPath = this.resolveMemoryPath(removed);
-      try {
-        if (fs.existsSync(memoryPath)) fs.rmSync(memoryPath);
-      } catch {
-        /* 数据删除失败不阻塞移除流程 */
-      }
-    }
+
+    const audit: TenantAuditEntry = {
+      at: Date.now(),
+      action: 'remove',
+      tenantId,
+      outcome: 'ok',
+      ...(deleteData
+        ? { pathFingerprint: this.fingerprintPath(removed.memoryPath ?? `${tenantId}/memory.json`), detail: `deletedArtifacts=${deletedArtifacts}` }
+        : {}),
+    };
+    this.appendAudit(audit);
+    return {
+      tenantId,
+      removed: true,
+      dataDeleted: deleteData,
+      deletedArtifacts,
+      audit,
+    };
+  }
+
+  /** 租户治理审计（删除/拒绝/失败；只读副本） */
+  getTenantAuditLog(): TenantAuditEntry[] {
+    return this.auditLog.map((entry) => ({ ...entry }));
   }
 
   /**
@@ -496,6 +668,11 @@ export class TenantManager {
     }
     // id 为不可变主键
     const { id: _ignored, ...safeUpdates } = updates;
+    // 更新不得把非法路径写进注册表（越根/穿越在落盘前拒绝）
+    if (safeUpdates.workDir !== undefined) {
+      safeUpdates.workDir = this.normalizeWorkDir(safeUpdates.workDir);
+    }
+    this.resolveMemoryPath({ ...config, ...safeUpdates });
     Object.assign(config, safeUpdates);
     this.persistRegistry();
 
@@ -517,6 +694,17 @@ export class TenantManager {
 
   /** 获取单个租户运行时 */
   getTenant(tenantId: string): TenantRuntime | undefined {
+    return this.runtimes.get(tenantId);
+  }
+
+  /**
+   * 窄读取端口（WP-02）：仅当租户已登记且启用、且运行时存在时返回运行时。
+   * 未知、禁用与已移除一律返回 undefined，调用方不得回退到全局数据。
+   */
+  resolveEnabledTenant(tenantId: string): TenantRuntime | undefined {
+    if (typeof tenantId !== 'string' || tenantId.trim().length === 0) return undefined;
+    const config = this.registry.tenants.find((tenant) => tenant.id === tenantId);
+    if (config === undefined || config.enabled === false) return undefined;
     return this.runtimes.get(tenantId);
   }
 
@@ -1234,14 +1422,181 @@ export class TenantManager {
     return out;
   }
 
-  /** 解析租户记忆库路径 */
-  private resolveMemoryPath(config: TenantConfig): string {
-    if (config.memoryPath) {
-      return path.isAbsolute(config.memoryPath)
-        ? config.memoryPath
-        : path.join(this.dataDir, config.id, config.memoryPath);
+  /** 租户 id 必须是单一路径段（禁止分隔符/盘符/ADS/保留名），否则可穿越数据根 */
+  private assertTenantId(tenantId: string): void {
+    if (typeof tenantId !== 'string' || tenantId.trim().length === 0 || tenantId !== tenantId.trim()) {
+      throw new ConfigError('租户 id 非法（不得为空或含首尾空白）');
     }
-    return path.join(this.dataDir, config.id, 'memory.json');
+    if (tenantId === '.' || tenantId === '..' || /[\\/:]/.test(tenantId)) {
+      throw new ConfigError(`租户 id 非法（不得包含路径分隔符/盘符）: ${tenantId}`);
+    }
+    try {
+      assertSafeRelativePath(tenantId);
+    } catch (error) {
+      throw new ConfigError(`租户 id 非法: ${tenantId}`, {
+        cause: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  /** workDir 规范化并拒绝 UNC/设备/ADS/保留名/遍历段（路径可暂不存在） */
+  private normalizeWorkDir(workDir: string): string {
+    const resolved = path.resolve(workDir);
+    try {
+      assertSafeAbsolutePath(resolved);
+    } catch (error) {
+      throw new ConfigError(`租户 workDir 非法: ${workDir}`, {
+        cause: error instanceof Error ? error.message : String(error),
+      });
+    }
+    return resolved;
+  }
+
+  /** 记忆库全部物理工件（JSON / SQLite / WAL / SHM；均从受围栏基准路径派生） */
+  private memoryArtifacts(config: TenantConfig): string[] {
+    const base = this.resolveMemoryPath(config);
+    const sqlite = sqlitePathFor(base);
+    return [...new Set([base, sqlite, `${sqlite}-wal`, `${sqlite}-shm`])];
+  }
+
+  /** 将存在的记忆工件移入 dataDir/.quarantine（同卷 rename；失败先恢复已移动项） */
+  private quarantineArtifacts(artifacts: string[], tenantId: string): Array<{ from: string; to: string }> {
+    const quarantineDir = path.join(this.dataDir, '.quarantine');
+    fs.mkdirSync(quarantineDir, { recursive: true });
+    const token = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
+    const label = this.fingerprintPath(tenantId);
+    const moved: Array<{ from: string; to: string }> = [];
+    try {
+      artifacts.forEach((from, index) => {
+        if (!fs.existsSync(from)) return;
+        const to = path.join(quarantineDir, `${label}-${index}-${token}`);
+        fs.renameSync(from, to);
+        moved.push({ from, to });
+      });
+      return moved;
+    } catch (error) {
+      this.restoreQuarantined(moved);
+      throw error;
+    }
+  }
+
+  /** 永久删除隔离文件；返回逐项失败明细（空数组 = 全部确认不存在） */
+  private deleteQuarantined(moved: Array<{ from: string; to: string }>): string[] {
+    const failures: string[] = [];
+    for (const item of moved) {
+      try {
+        fs.rmSync(item.to, { recursive: true, force: true });
+        if (fs.existsSync(item.to)) failures.push(`残留: ${path.basename(item.to)}`);
+      } catch (error) {
+        failures.push(`${path.basename(item.to)}: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+    return failures;
+  }
+
+  /** 把隔离文件移回原位；返回失败明细（失败的仍留在隔离区，可人工恢复） */
+  private restoreQuarantined(moved: Array<{ from: string; to: string }>): string[] {
+    const failures: string[] = [];
+    for (const item of [...moved].reverse()) {
+      try {
+        if (!fs.existsSync(item.to)) {
+          failures.push(`隔离文件缺失: ${path.basename(item.to)}`);
+          continue;
+        }
+        fs.mkdirSync(path.dirname(item.from), { recursive: true });
+        fs.renameSync(item.to, item.from);
+      } catch (error) {
+        failures.push(`${path.basename(item.to)}: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+    return failures;
+  }
+
+  /** 删除失败后的完整回滚：注册表 + 数据文件 + 运行时 */
+  private rollbackRemoval(index: number, config: TenantConfig, quarantined: Array<{ from: string; to: string }>): string[] {
+    const failures: string[] = [];
+    if (!this.registry.tenants.some((tenant) => tenant.id === config.id)) {
+      this.registry.tenants.splice(Math.min(index, this.registry.tenants.length), 0, config);
+    }
+    try {
+      this.persistRegistry();
+    } catch (error) {
+      failures.push(`registry: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    failures.push(...this.restoreQuarantined(quarantined));
+    try {
+      this.runtimes.set(config.id, this.buildRuntime(config));
+    } catch (error) {
+      failures.push(`runtime: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    return failures;
+  }
+
+  /** 重建运行时（用于失败回滚；失败不掩盖主错误） */
+  private rebuildRuntimeQuietly(config: TenantConfig): void {
+    try {
+      this.runtimes.set(config.id, this.buildRuntime(config));
+    } catch {
+      /* 运行时重建失败保留在审计 detail 之外，注册表已回滚为主 */
+    }
+  }
+
+  /** 审计条目入账（内存滚动 + JSONL 追加；审计写失败不影响主流程） */
+  private appendAudit(entry: TenantAuditEntry): void {
+    this.auditLog.push(entry);
+    if (this.auditLog.length > 2000) this.auditLog.splice(0, this.auditLog.length - 2000);
+    try {
+      fs.appendFileSync(this.auditPath, `${JSON.stringify(entry)}\n`, 'utf-8');
+    } catch {
+      /* 内存审计仍在；持久化失败不掩盖主操作结果 */
+    }
+  }
+
+  /** 载入历史审计（仅最近 2000 条；损坏行跳过，不阻塞管理器构造） */
+  private loadAuditLog(): void {
+    if (!fs.existsSync(this.auditPath)) return;
+    try {
+      const lines = fs.readFileSync(this.auditPath, 'utf-8').split('\n').filter((line) => line.trim().length > 0);
+      for (const line of lines.slice(-2000)) {
+        try {
+          const parsed = JSON.parse(line) as TenantAuditEntry;
+          if (parsed && typeof parsed.tenantId === 'string' && typeof parsed.at === 'number') this.auditLog.push(parsed);
+        } catch {
+          /* 跳过损坏行 */
+        }
+      }
+    } catch {
+      /* 审计不可读不阻塞构造 */
+    }
+  }
+
+  /** 路径指纹（删除审计可对账但不泄露绝对路径） */
+  private fingerprintPath(candidate: string): string {
+    return crypto.createHash('sha256').update(candidate).digest('hex').slice(0, 16);
+  }
+
+  /** 解析租户记忆库路径（真实路径围栏：禁止穿越/越根/符号链接逃逸） */
+  private resolveMemoryPath(config: TenantConfig): string {
+    this.assertTenantId(config.id);
+    if (config.memoryPath && path.isAbsolute(config.memoryPath)) {
+      // 先做绝对路径形态闸门：UNC / 设备路径 / ADS 应在越根判定前得到精确 code
+      assertSafeAbsolutePath(config.memoryPath);
+    }
+    const candidate = config.memoryPath
+      ? (path.isAbsolute(config.memoryPath)
+          ? this.relativeInsideDataDir(config.memoryPath)
+          : path.join(config.id, config.memoryPath))
+      : path.join(config.id, 'memory.json');
+    return resolveContainedPath(this.dataDir, candidate);
+  }
+
+  /** 绝对路径 → 数据根内相对路径（越根拒绝；用于绝对 memoryPath 的围栏入口） */
+  private relativeInsideDataDir(absolutePath: string): string {
+    const relative = path.relative(this.dataDir, path.resolve(absolutePath));
+    if (relative.length === 0 || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+      throw new PathContainmentError('PATH_OUTSIDE_ROOT', `租户记忆路径越出数据根目录: ${absolutePath}`);
+    }
+    return relative;
   }
 
   /** 构建租户运行时 */

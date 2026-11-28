@@ -35,9 +35,8 @@
  * 第四轮·世界性升级（模块域 A12，全新维度，全部 opt-in、缺省零漂移）：
  * 10. 拜占庭节点检测与隔离：领导者周期审计探测（ProbeLog RPC 对声称进度
  *   matchIndex 做日志指纹核对）——声称确认但日志不含 / 内容不符 / 同索引
- *   前后两说三类证据计数，超阈 trusted→suspect→quarantine；隔离节点从
- *   法定人数计算中排除（共识在剩余诚实多数上继续安全推进），可申诉：
- *   观察期连续一致探测恢复投票权，再犯即回隔离
+ *   前后两说三类证据计数，超阈 trusted→suspect→quarantine；隔离仅检测，
+ *   不改变法定人数，可申诉：观察期连续一致探测恢复 trusted，再犯即回隔离
  * 11. 网络分区愈合报告：少数侧被多数侧领导者截断重同步时，被弃的未提交
  *   段显式入账（索引/任期/signalId/命令类型 + 状态机摘要差异）——
  *   「少数侧数据被显式报告而非静默丢弃」
@@ -53,6 +52,27 @@ import http from 'node:http';
 import path from 'node:path';
 import { NetworkError } from '../errors.js';
 import type { Decision } from '../decision-engine.js';
+import {
+  IngressConcurrencyLimiter,
+  IngressDeniedError,
+  NonceReplayGuard,
+  assertCredentialFreeUrl,
+  assertIngressSecret,
+  describeIngressDenial,
+  isIngressDeniedError,
+  isLoopbackAddress,
+  positiveIntegerOption,
+  readBoundedBody,
+} from '../security/ingress-auth.js';
+import {
+  RAFT_ADMIN_CAPABILITY,
+  RAFT_RPC_CAPABILITY,
+  canonicalRaftRpcBody,
+  createRaftRpcMessage,
+  raftRpcResponseMethod,
+  verifyRaftRpcMessage,
+  type RaftRpcMethod,
+} from './raft-auth.js';
 
 /** 节点角色 */
 export type NodeRole = 'leader' | 'follower' | 'candidate';
@@ -80,8 +100,12 @@ export interface ConsensusLogEntry {
     proposedBy: string;
   };
   timestamp: number;
+  /** 稳定的命令标识；旧日志缺席时由规范命令摘要推导 */
+  commandId?: string;
   /** 成员变更载荷（第四轮；仅经 changeMembership 入账） */
   membership?: RaftMembershipChange;
+  /** 当前任期提交屏障：参与日志一致性，不触发业务回调 */
+  commitBarrier?: boolean;
 }
 
 /** 集群状态摘要（运维可观测） */
@@ -160,6 +184,12 @@ export interface RaftSnapshot {
   lastIncludedTerm: number;
   lastApplied: number;
   digest: RaftStateDigest;
+  /** 快照覆盖的已应用命令标识，用于跨压缩去重 */
+  appliedCommandIds?: string[];
+  /** 快照覆盖的精确已应用命令日志，用于回调重放 */
+  appliedCommands?: ConsensusLogEntry[];
+  /** 快照生效时的已提交成员配置 */
+  membership?: ClusterNodeConfig[];
 }
 
 /**
@@ -214,7 +244,7 @@ export interface RaftByzantineGuardOptions {
   probeEveryNHeartbeats?: number;
   /** 证据阈值：达到即标记 suspect（默认 2） */
   suspicionThreshold?: number;
-  /** 证据阈值：达到即升级 quarantine 并从法定人数排除（默认 3） */
+  /** 证据阈值：达到即升级 quarantine；仅检测，默认 3 */
   quarantineThreshold?: number;
   /** 申诉观察期连续一致探测次数：达到即恢复 trusted（默认 2） */
   appealCredits?: number;
@@ -312,6 +342,27 @@ interface ProbeLogReply {
   fingerprint: string | null;
 }
 
+interface RaftDispatchContext {
+  senderId: string;
+  kind: 'host' | 'peer';
+  capabilities: readonly string[];
+  term: number;
+}
+
+const RPC_AUTH_METHODS = {
+  RequestVote: 'request-vote',
+  AppendEntries: 'append-entries',
+  InstallSnapshot: 'install-snapshot',
+  ProbeLog: 'probe-log',
+  ForwardPropose: 'forward-propose',
+  Status: 'status',
+  Propose: 'propose',
+} as const satisfies Record<string, RaftRpcMethod>;
+
+const AUTH_METHOD_RPC = Object.fromEntries(
+  Object.entries(RPC_AUTH_METHODS).map(([rpc, method]) => [method, rpc]),
+) as Record<RaftRpcMethod, string>;
+
 /** 集群节点配置 */
 export interface ClusterNodeConfig {
   nodeId: string;
@@ -319,6 +370,17 @@ export interface ClusterNodeConfig {
   port: number;
   /** 选举优先级（越大越倾向成为 leader），默认 1 */
   priority?: number;
+}
+
+export interface RaftSecurityConfig {
+  peerSecrets: Readonly<Record<string, string | Buffer>>;
+  hostSecrets?: Readonly<Record<string, string | Buffer>>;
+  bindAddress?: string;
+  allowRemoteExposure?: boolean;
+  maxBodyBytes?: number;
+  requestTimeoutMs?: number;
+  maxConcurrentRpc?: number;
+  clockSkewMs?: number;
 }
 
 /** Raft 引擎配置 */
@@ -346,8 +408,10 @@ export interface RaftConfig {
   now?: () => number;
   /** 是否持久化状态；缺省 true（仿真关闭后安全不变量与持久化正交） */
   persist?: boolean;
+  /** 认证 RPC 边界；缺省仅用于直接本地兼容 fixture，组合根必须显式启用 */
+  security?: RaftSecurityConfig;
   // ── 第四轮（全部 opt-in，缺省零漂移） ──
-  /** 拜占庭守卫：领导者周期审计探测 → 证据计数 → suspect → quarantine（法定人数排除）→ 申诉恢复 */
+  /** 拜占庭守卫：领导者周期审计探测 → 证据计数 → suspect → quarantine（仅检测，不改变法定人数）→ 申诉恢复 */
   byzantineGuard?: RaftByzantineGuardOptions;
   /** 分区愈合报告：少数侧被截断的未提交段显式入账（缺省不记录） */
   healingReport?: RaftHealingReportOptions;
@@ -355,9 +419,16 @@ export interface RaftConfig {
 
 /** 持久化状态 */
 interface RaftPersistentState {
+  schemaVersion: 2;
+  stateDigest: string;
   currentTerm: number;
   votedFor: string | null;
   log: ConsensusLogEntry[];
+  commitIndex: number;
+  lastApplied: number;
+  membership: ClusterNodeConfig[];
+  appliedCommandIds: string[];
+  appliedCommands: ConsensusLogEntry[];
   /** 日志快照（压缩段；无压缩时缺席） */
   snapshot?: RaftSnapshot;
 }
@@ -384,6 +455,9 @@ export class RaftEngine {
   private snapshot: RaftSnapshot | null = null;
   private commitIndex = 0;
   private lastApplied = 0;
+  private appliedCommandIds = new Set<string>();
+  private appliedCommands: ConsensusLogEntry[] = [];
+  private durableState: RaftPersistentState | null = null;
   private leaderId: string | null = null;
 
   /** leader 专用：各 peer 已知复制的最高日志索引 */
@@ -394,10 +468,11 @@ export class RaftEngine {
   private electionTimer: RaftTimerHandle = null;
   private heartbeatTimer: RaftTimerHandle = null;
   private server: http.Server | null = null;
-  private commitCallbacks: Array<(entry: ConsensusLogEntry) => void> = [];
+  private commitCallbacks: Array<{ callback: (entry: ConsensusLogEntry) => void; cursor: number }> = [];
   private roleChangeCallbacks: Array<(role: NodeRole, term: number) => void> = [];
   /** 提案等待队列：logIndex → { term, resolver }（term 防跨任期错配兑现） */
-  private pendingProposals = new Map<number, { term: number; resolve: (result: ProposeResult) => void }>();
+  private pendingProposals = new Map<number, { term: number; commandId: string; resolve: (result: ProposeResult) => void }>();
+  private applicationWaiters = new Map<string, Set<{ resolve: (applied: boolean) => void; timer: RaftTimerHandle }>>();
   private running = false;
 
   // ── 注入底座（构造期固定）──
@@ -406,6 +481,18 @@ export class RaftEngine {
   private scheduler: RaftScheduler;
   private now: () => number;
   private persistEnabled: boolean;
+  private security: {
+    peerSecrets: Record<string, Buffer>;
+    hostSecrets: Record<string, Buffer>;
+    bindAddress: string;
+    allowRemoteExposure: boolean;
+    maxBodyBytes: number;
+    requestTimeoutMs: number;
+    maxConcurrentRpc: number;
+    clockSkewMs: number;
+    replayGuard: NonceReplayGuard;
+    concurrency: IngressConcurrencyLimiter;
+  } | null = null;
 
   // ── 第四轮（缺省全部惰性——零漂移） ──
   /** 拜占庭守卫（byzantineGuard 缺席 = null：无探测、无隔离、法定人数口径不变） */
@@ -425,7 +512,18 @@ export class RaftEngine {
   } | null = null;
 
   constructor(config: RaftConfig) {
-    this.config = config;
+    const cluster = normalizeConfiguredMembership(config.cluster);
+    if (typeof config.localNodeId !== 'string' || config.localNodeId.length === 0 || config.localNodeId.length > 256) {
+      throw new NetworkError('Raft 本地节点标识非法');
+    }
+    if (!cluster.some((node) => node.nodeId === config.localNodeId)) {
+      throw new NetworkError('Raft 本地节点不在配置成员中');
+    }
+    if (!Number.isSafeInteger(config.consensusPort) || config.consensusPort < 0 || config.consensusPort > 65535
+      || (config.consensusPort === 0 && !config.transport && (config.security || config.cluster.length > 1))) {
+      throw new NetworkError('Raft 监听端口非法');
+    }
+    this.config = { ...config, cluster };
     this.rng = config.rng ?? Math.random;
     this.transport = config.transport;
     this.scheduler = config.scheduler ?? defaultRaftScheduler;
@@ -444,7 +542,42 @@ export class RaftEngine {
         }
       : null;
     this.healing = config.healingReport ? { max: Math.max(1, config.healingReport.maxRecords ?? 32), records: [] } : null;
+    if (config.security) {
+      if (config.transport) throw new NetworkError('Raft 认证配置不能与未认证注入传输同时使用');
+      const peerSecrets = normalizeSecretMap(config.security.peerSecrets, 'peerSecrets');
+      for (const node of config.cluster) {
+        if (!peerSecrets[node.nodeId]) throw new NetworkError('Raft 节点缺少独立凭据');
+      }
+      if (!peerSecrets[config.localNodeId]) throw new NetworkError('Raft 本地节点缺少独立凭据');
+      const hostSecrets = normalizeSecretMap(config.security.hostSecrets ?? {}, 'hostSecrets');
+      assertIndependentRaftSecrets(peerSecrets, hostSecrets);
+      const bindAddress = config.security.bindAddress ?? '127.0.0.1';
+      const allowRemoteExposure = config.security.allowRemoteExposure === true;
+      if (!isLoopbackAddress(bindAddress) && !allowRemoteExposure) {
+        throw new NetworkError('Raft 远程监听需要显式暴露配置');
+      }
+      const clockSkewMs = positiveIntegerOption(config.security.clockSkewMs, 30_000, 'clockSkewMs');
+      this.security = {
+        peerSecrets,
+        hostSecrets,
+        bindAddress,
+        allowRemoteExposure,
+        maxBodyBytes: positiveIntegerOption(config.security.maxBodyBytes, 256 * 1024, 'maxBodyBytes'),
+        requestTimeoutMs: positiveIntegerOption(config.security.requestTimeoutMs, 2_000, 'requestTimeoutMs'),
+        maxConcurrentRpc: positiveIntegerOption(config.security.maxConcurrentRpc, 64, 'maxConcurrentRpc'),
+        clockSkewMs,
+        replayGuard: new NonceReplayGuard({ ttlMs: clockSkewMs * 2, maxEntries: 20_000, now: this.now }),
+        concurrency: new IngressConcurrencyLimiter({ maxConcurrent: config.security.maxConcurrentRpc ?? 64 }),
+      };
+    }
+    this.durableState = this.buildPersistentState();
     this.loadPersistentState();
+    this.restorePendingMembership();
+    if (this.security) {
+      for (const nodeId of this.votingNodeIds()) {
+        if (!this.security.peerSecrets[nodeId]) throw new NetworkError('Raft 节点缺少独立凭据');
+      }
+    }
   }
 
   /**
@@ -453,10 +586,11 @@ export class RaftEngine {
   start(): void {
     if (this.running) return;
     this.running = true;
+    this.applyCommitted();
     if (!this.transport) this.startRpcServer();
     this.resetElectionTimer();
     // 单节点集群直接成为 leader
-    if (this.peers().length === 0) {
+    if (this.replicationTargets().length === 0) {
       this.becomeLeader();
     }
   }
@@ -478,6 +612,14 @@ export class RaftEngine {
       p.resolve({ committed: false, decision: null });
     }
     this.pendingProposals.clear();
+    for (const [commandId, waiters] of this.applicationWaiters) {
+      for (const waiter of waiters) {
+        this.scheduler.clearTimeout(waiter.timer);
+        waiter.resolve(false);
+      }
+      waiters.clear();
+      this.applicationWaiters.delete(commandId);
+    }
     this.persistState();
   }
 
@@ -492,6 +634,7 @@ export class RaftEngine {
    * @param timeoutMs 等待提交的超时（默认 10s）
    */
   async propose(command: ConsensusLogEntry['command'], timeoutMs = 10_000): Promise<ProposeResult> {
+    const normalizedCommand = normalizeCommand(command);
     if (!this.running) {
       return { committed: false, decision: null };
     }
@@ -499,7 +642,7 @@ export class RaftEngine {
     // 非 leader 转发
     if (this.role !== 'leader') {
       if (this.leaderId) {
-        return this.forwardPropose(this.leaderId, command, timeoutMs);
+        return this.forwardPropose(this.leaderId, normalizedCommand, timeoutMs);
       }
       return { committed: false, decision: null };
     }
@@ -508,17 +651,17 @@ export class RaftEngine {
     const entry: ConsensusLogEntry = {
       index: this.lastLogIndex() + 1,
       term: this.currentTerm,
-      command,
+      command: normalizedCommand,
+      commandId: raftCommandId(normalizedCommand),
       timestamp: this.now(),
     };
     this.log.push(entry);
     this.persistState();
 
     // 单节点立即提交
-    if (this.peers().length === 0) {
-      this.commitIndex = entry.index;
-      this.applyCommitted();
-      return { committed: true, decision: command.decision };
+    if (this.replicationTargets().length === 0) {
+      this.commitThrough(entry.index);
+      return { committed: true, decision: normalizedCommand.decision };
     }
 
     // 等待多数派确认
@@ -529,6 +672,7 @@ export class RaftEngine {
       }, timeoutMs);
       this.pendingProposals.set(entry.index, {
         term: this.currentTerm,
+        commandId: entryCommandId(entry),
         resolve: (result) => {
           this.scheduler.clearTimeout(timer);
           resolve(result);
@@ -576,9 +720,59 @@ export class RaftEngine {
     };
   }
 
+  applicationInfo(): {
+    commitIndex: number;
+    lastApplied: number;
+    appliedCommandIds: string[];
+    appliedCommands: ConsensusLogEntry[];
+    membership: ClusterNodeConfig[];
+    snapshot: RaftSnapshot | null;
+  } {
+    return {
+      commitIndex: this.commitIndex,
+      lastApplied: this.lastApplied,
+      appliedCommandIds: [...this.appliedCommandIds].sort(),
+      appliedCommands: this.appliedCommands.map(cloneLogEntry),
+      membership: this.config.cluster.map((node) => ({ ...node })),
+      snapshot: this.snapshotInfo(),
+    };
+  }
+
+  commandIdFor(command: ConsensusLogEntry['command']): string {
+    return raftCommandId(normalizeCommand(command));
+  }
+
+  async waitForApplication(commandId: string, timeoutMs = 10_000): Promise<boolean> {
+    if (!/^[a-f0-9]{64}$/.test(commandId)) return false;
+    if (this.appliedCommandIds.has(commandId)) return true;
+    if (!this.running || !Number.isSafeInteger(timeoutMs) || timeoutMs <= 0) return false;
+    return new Promise<boolean>((resolve) => {
+      let waiters = this.applicationWaiters.get(commandId);
+      if (!waiters) {
+        waiters = new Set();
+        this.applicationWaiters.set(commandId, waiters);
+      }
+      const waiter: { resolve: (applied: boolean) => void; timer: RaftTimerHandle } = { resolve, timer: null };
+      waiters.add(waiter);
+      waiter.timer = this.scheduler.setTimeout(() => this.resolveApplicationWaiters(commandId, false), timeoutMs);
+    });
+  }
+
+  private resolveApplicationWaiters(commandId: string, applied: boolean): void {
+    const waiters = this.applicationWaiters.get(commandId);
+    if (!waiters) return;
+    this.applicationWaiters.delete(commandId);
+    for (const waiter of waiters) {
+      this.scheduler.clearTimeout(waiter.timer);
+      waiter.resolve(applied);
+    }
+  }
+
   /** 注册已提交条目回调（状态机应用） */
   onCommit(callback: (entry: ConsensusLogEntry) => void): void {
-    this.commitCallbacks.push(callback);
+    const registration = { callback, cursor: 0 };
+    this.commitCallbacks.push(registration);
+    this.replayCommitCallbacks(registration);
   }
 
   /** 注册角色变更回调 */
@@ -599,13 +793,16 @@ export class RaftEngine {
       ? {
           ...this.snapshot,
           digest: { ...this.snapshot.digest, commandCounts: { ...this.snapshot.digest.commandCounts } },
+          ...(this.snapshot.appliedCommandIds ? { appliedCommandIds: [...this.snapshot.appliedCommandIds] } : {}),
+          ...(this.snapshot.appliedCommands ? { appliedCommands: this.snapshot.appliedCommands.map(cloneLogEntry) } : {}),
+          ...(this.snapshot.membership ? { membership: this.snapshot.membership.map((node) => ({ ...node })) } : {}),
         }
       : null;
   }
 
   /** 保留日志后缀的只读副本（审计/仿真不变量检查用） */
   inspectLog(): ConsensusLogEntry[] {
-    return this.log.map((e) => ({ ...e }));
+    return this.log.map(cloneLogEntry);
   }
 
   /**
@@ -614,8 +811,8 @@ export class RaftEngine {
    */
   stateMachineDigest(): RaftStateDigest {
     const base = this.snapshotLastIndex();
-    const committedSuffix = Math.max(0, this.commitIndex - base);
-    return foldRaftState(this.log.slice(0, committedSuffix), this.snapshot?.digest);
+    const appliedSuffix = Math.max(0, this.lastApplied - base);
+    return foldRaftState(this.log.slice(0, appliedSuffix), this.snapshot?.digest);
   }
 
   /**
@@ -633,17 +830,37 @@ export class RaftEngine {
     const segment = this.log.slice(0, idx - base);
     const digest = foldRaftState(segment, this.snapshot?.digest);
     const lastEntry = segment[segment.length - 1]!;
-    this.log = this.log.slice(idx - base);
-    this.snapshot = {
+    if (idx > this.lastApplied) throw new NetworkError('Raft 拒绝压缩尚未应用的日志');
+    const nextLog = this.log.slice(idx - base);
+    const nextSnapshot: RaftSnapshot = {
       lastIncludedIndex: idx,
       lastIncludedTerm: lastEntry.term,
-      // 压缩段按已提交且已应用处理（applyCommitted 与提交同步推进）
-      lastApplied: Math.max(this.snapshot?.lastApplied ?? 0, this.lastApplied, idx),
+      lastApplied: idx,
       digest,
+      appliedCommandIds: this.appliedCommands
+        .filter((entry) => entry.index <= idx)
+        .map((entry) => entryCommandId(entry))
+        .sort(),
+      appliedCommands: this.appliedCommands
+        .filter((entry) => entry.index <= idx)
+        .map(cloneLogEntry),
+      membership: this.config.cluster.map((node) => ({ ...node })),
     };
-    this.lastApplied = Math.max(this.lastApplied, idx);
-    this.commitIndex = Math.max(this.commitIndex, idx);
-    this.persistState();
+    const candidate = sealRaftPersistentState({
+      schemaVersion: 2,
+      currentTerm: this.currentTerm,
+      votedFor: this.votedFor,
+      log: nextLog,
+      commitIndex: this.commitIndex,
+      lastApplied: this.lastApplied,
+      membership: this.config.cluster.map((node) => ({ ...node })),
+      appliedCommandIds: [...this.appliedCommandIds].sort(),
+      appliedCommands: this.appliedCommands.map(cloneLogEntry),
+      snapshot: nextSnapshot,
+    });
+    this.writePersistentState(candidate);
+    this.log = nextLog;
+    this.snapshot = nextSnapshot;
     return this.snapshotInfo();
   }
 
@@ -653,27 +870,43 @@ export class RaftEngine {
    * 陈旧快照（边界不高于本端）幂等拒绝
    */
   installSnapshot(snapshot: RaftSnapshot): boolean {
-    if (
-      !snapshot ||
-      typeof snapshot.lastIncludedIndex !== 'number' ||
-      snapshot.lastIncludedIndex < 0 ||
-      !snapshot.digest
-    ) {
+    let normalized: RaftSnapshot;
+    try {
+      normalized = normalizeRaftSnapshot(snapshot, this.config.localNodeId);
+    } catch {
       return false;
     }
     const base = this.snapshotLastIndex();
-    if (snapshot.lastIncludedIndex < base) return false; // 陈旧快照
-    if (snapshot.lastIncludedIndex === base) return true; // 已覆盖
-    this.log = this.log.filter((e) => e.index > snapshot.lastIncludedIndex);
-    this.snapshot = {
-      lastIncludedIndex: snapshot.lastIncludedIndex,
-      lastIncludedTerm: snapshot.lastIncludedTerm,
-      lastApplied: snapshot.lastApplied,
-      digest: { ...snapshot.digest, commandCounts: { ...snapshot.digest.commandCounts } },
-    };
-    this.commitIndex = Math.max(this.commitIndex, snapshot.lastIncludedIndex);
-    this.lastApplied = Math.max(this.lastApplied, snapshot.lastIncludedIndex);
-    this.persistState();
+    if (normalized.lastIncludedIndex <= base || normalized.lastIncludedIndex < this.commitIndex) return false;
+    const nextLog = this.log.filter((entry) => entry.index > normalized.lastIncludedIndex);
+    const installedTerm = Math.max(this.currentTerm, normalized.lastIncludedTerm);
+    const candidate = sealRaftPersistentState({
+      schemaVersion: 2,
+      currentTerm: installedTerm,
+      votedFor: installedTerm === this.currentTerm ? this.votedFor : null,
+      log: nextLog,
+      commitIndex: normalized.lastIncludedIndex,
+      lastApplied: normalized.lastIncludedIndex,
+      membership: normalized.membership!.map((node) => ({ ...node })),
+      appliedCommandIds: [...normalized.appliedCommandIds!].sort(),
+      appliedCommands: normalized.appliedCommands!.map(cloneLogEntry),
+      snapshot: normalized,
+    });
+    try {
+      this.writePersistentState(candidate);
+    } catch {
+      return false;
+    }
+    this.log = nextLog;
+    this.snapshot = normalized;
+    this.currentTerm = candidate.currentTerm;
+    this.votedFor = candidate.votedFor;
+    this.commitIndex = candidate.commitIndex;
+    this.lastApplied = candidate.lastApplied;
+    this.appliedCommandIds = new Set(candidate.appliedCommandIds);
+    this.appliedCommands = candidate.appliedCommands.map(cloneLogEntry);
+    this.config.cluster = candidate.membership.map((node) => ({ ...node }));
+    this.pendingMembership = null;
     return true;
   }
 
@@ -690,9 +923,9 @@ export class RaftEngine {
   }
 
   /**
-   * 隔离节点申诉：进入观察期（probation）——仍排除在法定人数外，
-   * 连续 appealCredits 次一致探测后恢复 trusted（重新计入法定人数），
-   * 观察期内再犯即回隔离。仅守卫开启且节点处于 quarantined 时受理
+   * 隔离节点申诉：进入观察期（probation）——仅检测状态变化，法定人数不变，
+   * 连续 appealCredits 次一致探测后恢复 trusted，观察期内再犯即回隔离。
+   * 仅守卫开启且节点处于 quarantined 时受理
    */
   requestAppeal(nodeId: string): boolean {
     if (!this.guard) return false;
@@ -752,7 +985,13 @@ export class RaftEngine {
     if (!this.running) return { committed: false, entryIndex: 0, error: '引擎未启动' };
     if (this.role !== 'leader') return { committed: false, entryIndex: 0, error: '非 leader 不可发起成员变更' };
     if (this.pendingMembership) return { committed: false, entryIndex: 0, error: '单步协议：已有进行中的成员变更' };
-    if (!change || !change.node || !change.node.nodeId) return { committed: false, entryIndex: 0, error: '非法成员变更载荷' };
+    let normalizedChange: RaftMembershipChange;
+    try {
+      normalizedChange = normalizeMembershipChange(change);
+    } catch {
+      return { committed: false, entryIndex: 0, error: '非法成员变更载荷' };
+    }
+    change = normalizedChange;
     const oldCfg = this.config.cluster;
     const exists = oldCfg.some((n) => n.nodeId === change.node.nodeId);
     if (change.type === 'add-node' && exists) {
@@ -761,22 +1000,28 @@ export class RaftEngine {
     if (change.type === 'remove-node' && !exists) {
       return { committed: false, entryIndex: 0, error: `节点 ${change.node.nodeId} 不在配置中` };
     }
+    if (change.type === 'add-node' && this.security
+      && (!this.security.peerSecrets[change.node.nodeId] || !this.security.hostSecrets[change.node.nodeId])) {
+      return { committed: false, entryIndex: 0, error: '新增成员缺少独立 Raft peer/host 凭据' };
+    }
     const newCfg =
       change.type === 'add-node' ? [...oldCfg, change.node] : oldCfg.filter((n) => n.nodeId !== change.node.nodeId);
     if (!newCfg.some((n) => n.nodeId === this.config.localNodeId)) {
       return { committed: false, entryIndex: 0, error: '不支持自我移除（先转移领导权）' };
     }
+    const command: ConsensusLogEntry['command'] = {
+      type: 'execute-plan',
+      signalId: `membership:${change.type}:${change.node.nodeId}`,
+      signalDescription: `成员变更 ${change.type} ${change.node.nodeId}`,
+      decision: null,
+      proposedBy: this.config.localNodeId,
+    };
     const entry: ConsensusLogEntry = {
       index: this.lastLogIndex() + 1,
       term: this.currentTerm,
-      command: {
-        type: 'execute-plan',
-        signalId: `membership:${change.type}:${change.node.nodeId}`,
-        signalDescription: `成员变更 ${change.type} ${change.node.nodeId}`,
-        decision: null,
-        proposedBy: this.config.localNodeId,
-      },
+      command,
       timestamp: this.now(),
+      commandId: raftCommandId(command),
       membership: change,
     };
     this.log.push(entry);
@@ -790,8 +1035,7 @@ export class RaftEngine {
     this.persistState();
     if (this.replicationTargets().length === 0) {
       // 单节点集群：立即提交并定局
-      this.commitIndex = entry.index;
-      this.applyCommitted();
+      this.commitThrough(entry.index);
       return { committed: true, entryIndex: entry.index };
     }
     // 双法定人数复制 + 等待提交（与 propose 同一兑现机制，任期防错配）
@@ -802,6 +1046,7 @@ export class RaftEngine {
       }, timeoutMs);
       this.pendingProposals.set(entry.index, {
         term: this.currentTerm,
+        commandId: entryCommandId(entry),
         resolve: (result) => {
           this.scheduler.clearTimeout(timer);
           resolve(
@@ -949,22 +1194,14 @@ export class RaftEngine {
     }
   }
 
-  /** 成员变更应用（幂等：add 去重 / remove 过滤）——配置定局 */
-  private applyMembershipConfig(change: RaftMembershipChange): void {
-    if (change.type === 'add-node') {
-      if (!this.config.cluster.some((n) => n.nodeId === change.node.nodeId)) {
-        this.config.cluster = [...this.config.cluster, change.node];
-      }
-      return;
-    }
-    this.config.cluster = this.config.cluster.filter((n) => n.nodeId !== change.node.nodeId);
-  }
-
   /** 成员变更预演（返回新配置；无实际变化返回 null） */
-  private membershipPreview(change: RaftMembershipChange): ClusterNodeConfig[] | null {
-    const exists = this.config.cluster.some((n) => n.nodeId === change.node.nodeId);
-    if (change.type === 'add-node') return exists ? null : [...this.config.cluster, change.node];
-    return exists ? this.config.cluster.filter((n) => n.nodeId !== change.node.nodeId) : null;
+  private membershipPreview(
+    change: RaftMembershipChange,
+    base: ClusterNodeConfig[] = this.config.cluster,
+  ): ClusterNodeConfig[] | null {
+    const exists = base.some((n) => n.nodeId === change.node.nodeId);
+    if (change.type === 'add-node') return exists ? null : [...base.map((node) => ({ ...node })), { ...change.node }];
+    return exists ? base.filter((n) => n.nodeId !== change.node.nodeId) : null;
   }
 
   // ─────────────────────────── RPC 统一分发（HTTP / 仿真共用一条路径） ───────────────────────────
@@ -973,41 +1210,57 @@ export class RaftEngine {
    * RPC 统一分发：HTTP 服务与仿真网络共用——两条通道走的是同一份协议代码。
    * 也是仿真台在引擎上打的唯一「孔」
    */
-  dispatchRpc(rpc: string, args: unknown): Promise<Record<string, unknown>> {
-    // 未启动引擎不分发 RPC——与 HTTP 侧「服务未监听 → 连接拒绝」同语义
-    // （仿真网络中晚启动节点在 start() 前不可见）
+  dispatchRpc(rpc: string, args: unknown, context?: RaftDispatchContext): Promise<Record<string, unknown>> {
     if (!this.running) {
-      return Promise.resolve({ ok: false, error: `节点 ${this.config.localNodeId} 未启动` });
+      return Promise.resolve({ ok: false, error: 'RPC_DENIED', code: 'NODE_NOT_RUNNING' });
     }
-    return Promise.resolve()
-      .then(() => {
-        switch (rpc) {
-          case 'RequestVote':
-            return { ok: true, ...this.handleRequestVote(args as RequestVoteArgs) } as Record<string, unknown>;
-          case 'AppendEntries':
-            return { ok: true, ...this.handleAppendEntries(args as AppendEntriesArgs) } as Record<string, unknown>;
-          case 'InstallSnapshot':
-            return { ok: true, ...this.handleInstallSnapshot(args as InstallSnapshotArgs) } as Record<string, unknown>;
-          case 'ProbeLog':
-            // 第四轮：守卫审计探测（只读——任意时刻可调用，缺省无副作用）
-            return { ok: true, ...this.handleProbeLog(args as ProbeLogArgs) } as Record<string, unknown>;
-          case 'Propose': {
-            const { command } = (args ?? {}) as { command?: ConsensusLogEntry['command'] };
-            if (!command || !command.type) {
-              return { ok: false, error: '非法提案载荷：缺少 command' } as Record<string, unknown>;
-            }
-            return this.propose(command, 8000).then((result) => ({ ok: true, ...result }) as Record<string, unknown>);
-          }
-          case 'Status':
-            return { ok: true, ...this.getClusterStatus() } as Record<string, unknown>;
-          default:
-            return { ok: false, error: `未知 RPC: ${rpc}` } as Record<string, unknown>;
+    try {
+      if (this.security) {
+        if (!context) throw new IngressDeniedError('MISSING_CREDENTIAL', '缺少 Raft 认证上下文');
+        const method = (RPC_AUTH_METHODS as Record<string, RaftRpcMethod>)[rpc];
+        if (!method) throw new IngressDeniedError('MALFORMED_CREDENTIAL', 'Raft RPC 方法非法');
+        const admin = method === 'status' || method === 'propose';
+        if (admin ? context.kind !== 'host' || !context.capabilities.includes(RAFT_ADMIN_CAPABILITY)
+          : context.kind !== 'peer' || !context.capabilities.includes(RAFT_RPC_CAPABILITY)) {
+          throw new IngressDeniedError('CAPABILITY_MISSING', 'Raft RPC 权限不足');
         }
-      })
-      .catch((err: unknown) => ({
+        if (!admin && !this.votingNodeIds().includes(context.senderId)) {
+          throw new IngressDeniedError('CAPABILITY_MISSING', 'Raft 发送者不是配置成员');
+        }
+        validateRpcArgs(rpc, args, context, this.votingNodeIds(), this.config.localNodeId);
+      } else {
+        validateRpcArgs(rpc, args, undefined, this.votingNodeIds(), this.config.localNodeId);
+      }
+      switch (rpc) {
+        case 'RequestVote':
+          return Promise.resolve({ ok: true, ...this.handleRequestVote(args as RequestVoteArgs) });
+        case 'AppendEntries':
+          return Promise.resolve({ ok: true, ...this.handleAppendEntries(args as AppendEntriesArgs) });
+        case 'InstallSnapshot':
+          return Promise.resolve({ ok: true, ...this.handleInstallSnapshot(args as InstallSnapshotArgs) });
+        case 'ProbeLog':
+          return Promise.resolve({ ok: true, ...this.handleProbeLog(args as ProbeLogArgs) });
+        case 'ForwardPropose': {
+          const { command } = args as { command: ConsensusLogEntry['command'] };
+          return this.propose(command, 8000).then((result) => ({ ok: true, ...result }));
+        }
+        case 'Propose': {
+          const { command } = args as { command: ConsensusLogEntry['command'] };
+          return this.propose(command, 8000).then((result) => ({ ok: true, ...result }));
+        }
+        case 'Status':
+          return Promise.resolve({ ok: true, ...this.getClusterStatus() });
+        default:
+          return Promise.resolve({ ok: false, error: 'RPC_DENIED', code: 'METHOD_NOT_ALLOWED' });
+      }
+    } catch (error) {
+      const denial = isIngressDeniedError(error) ? describeIngressDenial(error) : null;
+      return Promise.resolve({
         ok: false,
-        error: err instanceof Error ? err.message : String(err),
-      }));
+        error: 'RPC_DENIED',
+        code: denial?.code ?? 'SCHEMA_INVALID',
+      });
+    }
   }
 
   // ─────────────────────────── Raft 核心循环 ───────────────────────────
@@ -1025,6 +1278,15 @@ export class RaftEngine {
 
   /** 发起选举 */
   private startElection(): void {
+    try {
+      this.startElectionUnsafe();
+    } catch (error) {
+      if (!this.running) return;
+      throw error;
+    }
+  }
+
+  private startElectionUnsafe(): void {
     if (!this.running || this.role === 'leader') return;
     this.role = 'candidate';
     this.currentTerm += 1;
@@ -1036,14 +1298,12 @@ export class RaftEngine {
 
     const lastLogIdx = this.lastLogIndex();
     const lastLogTerm = this.lastLogTerm();
-    // 有效投票集（缺省 = 配置集群；联合共识期 = 旧/新双集；隔离节点剔除）。
-    // 双集口径：候选者须同时获得每个集合的过半票——旧配置多数派与新配置
-    // 多数派必相交 ⟹ 变更期间不可能选出两个各自合法的领导者
+    // 有效投票集（缺省 = 配置集群；联合共识期 = 旧/新双集）。隔离仅检测，
+    // 不改变成员资格、候选资格或法定人数。
     const sets = this.voteSets();
     const need = sets.map((s) => Math.floor(s.length / 2) + 1);
     const votes = sets.map((s) => (s.some((n) => n.nodeId === this.config.localNodeId) ? 1 : 0));
-    const quarantine = this.quarantineIds();
-    const peers = this.replicationTargets().filter((p) => !quarantine.has(p.nodeId));
+    const peers = this.replicationTargets();
 
     if (peers.length === 0) {
       if (votes.every((v, i) => v >= need[i]!)) this.becomeLeader();
@@ -1064,7 +1324,7 @@ export class RaftEngine {
             this.stepDown(reply.term);
             return;
           }
-          if (reply.voteGranted) {
+          if (reply.term === this.currentTerm && reply.voteGranted === true) {
             for (let i = 0; i < sets.length; i += 1) {
               if (sets[i]!.some((n) => n.nodeId === peer.nodeId)) votes[i]! += 1;
             }
@@ -1084,10 +1344,29 @@ export class RaftEngine {
   private becomeLeader(): void {
     this.role = 'leader';
     this.leaderId = this.config.localNodeId;
+    if (this.lastLogIndex() > this.commitIndex) {
+      const command: ConsensusLogEntry['command'] = {
+        type: 'reject-signal',
+        signalId: `raft:commit-barrier:${this.currentTerm}`,
+        signalDescription: 'Raft 当前任期提交屏障',
+        decision: null,
+        proposedBy: this.config.localNodeId,
+      };
+      const entry: ConsensusLogEntry = {
+        index: this.lastLogIndex() + 1,
+        term: this.currentTerm,
+        command,
+        commandId: raftCommandId(command),
+        timestamp: this.now(),
+        commitBarrier: true,
+      };
+      this.log.push(entry);
+      this.persistState();
+    }
     const next = this.lastLogIndex() + 1;
     for (const peer of this.replicationTargets()) {
       this.nextIndex.set(peer.nodeId, next);
-      this.matchIndex.set(peer.nodeId, Math.max(this.matchIndex.get(peer.nodeId) ?? 0, this.snapshotLastIndex()));
+      this.matchIndex.set(peer.nodeId, 0);
     }
     this.emitRoleChange();
     this.scheduler.clearInterval(this.heartbeatTimer);
@@ -1102,11 +1381,7 @@ export class RaftEngine {
       this.votedFor = null;
       this.persistState();
     }
-    // 未提交的成员变更随领导权丢失而作废（条目可被新领导者截断）；
-    // 条目若仍在本端日志且被再次复制，handleAppendEntries 会重新采纳联合视图
-    if (this.pendingMembership && this.pendingMembership.entryIndex > this.commitIndex) {
-      this.pendingMembership = null;
-    }
+    // 未提交成员变更只要仍在日志中就保持联合视图；冲突截断时由后续复制重算。
     if (this.role !== 'follower') {
       this.role = 'follower';
       this.scheduler.clearInterval(this.heartbeatTimer);
@@ -1167,7 +1442,7 @@ export class RaftEngine {
     }
     if (this.role !== 'leader') return;
 
-    if (reply.success) {
+    if (reply.term === this.currentTerm && reply.success === true) {
       const newMatch = prevLogIndex + entries.length;
       this.matchIndex.set(peer.nodeId, Math.max(this.matchIndex.get(peer.nodeId) ?? 0, newMatch));
       this.nextIndex.set(peer.nodeId, newMatch + 1);
@@ -1194,11 +1469,9 @@ export class RaftEngine {
       return;
     }
     if (this.role !== 'leader') return;
-    if (reply.success) {
+    if (reply.term === this.currentTerm && reply.success === true) {
       const through = Math.min(reply.lastIndex, this.snapshot.lastIncludedIndex);
-      this.matchIndex.set(peer.nodeId, Math.max(this.matchIndex.get(peer.nodeId) ?? 0, through));
       this.nextIndex.set(peer.nodeId, through + 1);
-      this.advanceCommitIndex();
     } else {
       this.nextIndex.set(peer.nodeId, Math.max(1, (this.nextIndex.get(peer.nodeId) ?? 2) - 1));
     }
@@ -1207,7 +1480,7 @@ export class RaftEngine {
   /**
    * leader 推进 commitIndex（多数派 + 仅提交当前任期日志）。
    * 法定人数按有效投票集计算：缺省 = 配置集群过半；联合共识期 =
-   * 旧配置过半 ∧ 新配置过半（双确认防双主）；隔离节点自任何集合剔除
+   * 旧配置过半 ∧ 新配置过半（双确认防双主）；隔离不改变任何集合
    */
   private advanceCommitIndex(): void {
     const sets = this.voteSets();
@@ -1225,45 +1498,84 @@ export class RaftEngine {
         return replicated >= need[i]!;
       });
       if (committed) {
-        this.commitIndex = n;
-        this.applyCommitted();
+        this.commitThrough(n);
         break;
       }
     }
   }
 
-  /** 应用已提交但未应用的日志条目 */
+  private commitThrough(index: number): void {
+    const previous = this.commitIndex;
+    this.commitIndex = Math.max(previous, index);
+    try {
+      this.applyCommitted();
+    } catch (error) {
+      this.commitIndex = previous;
+      throw error;
+    }
+  }
+
   private applyCommitted(): void {
-    while (this.lastApplied < this.commitIndex) {
-      this.lastApplied += 1;
-      const entry = this.findByIndex(this.lastApplied);
-      if (!entry) continue;
-      // 成员变更条目应用：配置定局（幂等）；联合视图随定局解除
-      if (entry.membership) {
-        this.applyMembershipConfig(entry.membership);
-        if (this.pendingMembership && this.lastApplied >= this.pendingMembership.entryIndex) {
-          this.pendingMembership = null;
-        }
+    if (this.lastApplied >= this.commitIndex) return;
+    let nextApplied = this.lastApplied;
+    const nextIds = new Set(this.appliedCommandIds);
+    const nextCommands = this.appliedCommands.map(cloneLogEntry);
+    let nextMembership = this.config.cluster.map((node) => ({ ...node }));
+    const processed: ConsensusLogEntry[] = [];
+    while (nextApplied < this.commitIndex) {
+      const entry = this.findByIndex(nextApplied + 1);
+      if (!entry) throw new NetworkError('Raft 已提交日志存在空洞，拒绝推进应用位置');
+      nextApplied = entry.index;
+      processed.push(entry);
+      const commandId = entryCommandId(entry);
+      if (!nextIds.has(commandId)) {
+        nextIds.add(commandId);
+        nextCommands.push(cloneLogEntry(entry));
       }
-      for (const cb of this.commitCallbacks) {
-        try {
-          cb(entry);
-        } catch {
-          /* 状态机回调异常不阻塞应用循环 */
-        }
-      }
-      // 兑现提案等待：任期必须匹配。原实现按 index 单键兑现——领导者
-      // 在任期 T 于 index i 留下的未决提案，可能被任期 T' 的「另一条
-      // 不同条目」在同 index 提交时错误兑现（拿别人的 decision 报成功）；
-      // 任期不符时该提案已不可能按原样提交，按失败兑现
+      if (entry.membership) nextMembership = reduceMembership(nextMembership, entry.membership);
+    }
+    const candidate = sealRaftPersistentState({
+      schemaVersion: 2,
+      currentTerm: this.currentTerm,
+      votedFor: this.votedFor,
+      log: this.log.map(cloneLogEntry),
+      commitIndex: this.commitIndex,
+      lastApplied: nextApplied,
+      membership: nextMembership,
+      appliedCommandIds: [...nextIds].sort(),
+      appliedCommands: nextCommands,
+      ...(this.snapshot ? { snapshot: cloneRaftSnapshot(this.snapshot) } : {}),
+    });
+    this.writePersistentState(candidate);
+    this.lastApplied = nextApplied;
+    this.appliedCommandIds = nextIds;
+    this.appliedCommands = nextCommands;
+    this.config.cluster = nextMembership;
+    if (this.pendingMembership && nextApplied >= this.pendingMembership.entryIndex) this.pendingMembership = null;
+    for (const entry of processed) this.resolveApplicationWaiters(entryCommandId(entry), true);
+    for (const registration of this.commitCallbacks) this.replayCommitCallbacks(registration);
+    for (const entry of processed) {
       const pending = this.pendingProposals.get(entry.index);
-      if (pending) {
-        this.pendingProposals.delete(entry.index);
-        pending.resolve(
-          pending.term === entry.term
-            ? { committed: true, decision: entry.command.decision }
-            : { committed: false, decision: null },
-        );
+      if (!pending) continue;
+      this.pendingProposals.delete(entry.index);
+      const commandId = entryCommandId(entry);
+      pending.resolve(
+        pending.term === entry.term && pending.commandId === commandId
+          ? { committed: true, decision: entry.command.decision }
+          : { committed: false, decision: null },
+      );
+    }
+  }
+
+  private replayCommitCallbacks(registration: { callback: (entry: ConsensusLogEntry) => void; cursor: number }): void {
+    while (registration.cursor < this.appliedCommands.length) {
+      const entry = cloneLogEntry(this.appliedCommands[registration.cursor]!);
+      registration.cursor += 1;
+      if (entry.commitBarrier) continue;
+      try {
+        registration.callback(entry);
+      } catch {
+        /* 回调异常不阻塞已持久化的确定性应用 */
       }
     }
   }
@@ -1273,8 +1585,7 @@ export class RaftEngine {
   /** 处理 RequestVote */
   private handleRequestVote(args: RequestVoteArgs): RequestVoteReply {
     if (args.term > this.currentTerm) this.stepDown(args.term);
-    // 非成员 / 已移除 / 被本端隔离的候选人（按本端有效投票集口径）不获票——
-    // 成员变更与拜占庭隔离的正确性前提（缺省配置下候选人均为成员，行为不变）
+    // 非成员 / 已移除候选人不获票；quarantine/probation 不改变候选资格
     const knownCandidate = this.voteSets().some((set) => set.some((n) => n.nodeId === args.candidateId));
     if (!knownCandidate) {
       return { term: this.currentTerm, voteGranted: false };
@@ -1348,6 +1659,9 @@ export class RaftEngine {
 
     // 快照已吸收的条目跳过（该段已提交，多数派一致性由协议保证）
     const entries = base > 0 ? args.entries.filter((e) => e.index > base) : args.entries;
+    const membershipRelevant = this.pendingMembership !== null || entries.some((entry) => entry.membership !== undefined);
+    const previousLog = membershipRelevant ? this.log.map(cloneLogEntry) : null;
+    const previousPending = this.pendingMembership;
 
     // 追加 / 覆盖日志（Raft §5.3）：定位首个不一致条目，从该点截断后
     // 整体追加后缀并按索引排序。原实现逐条独立 push——乱序或带空洞的
@@ -1357,13 +1671,18 @@ export class RaftEngine {
     for (let i = 0; i < entries.length; i += 1) {
       const entry = entries[i]!;
       const existing = this.findByIndex(entry.index);
-      if (!existing || existing.term === entry.term) continue; // 已一致 / 纯新增
-      firstConflict = i;
-      break;
+      if (!existing) continue;
+      if (existing.term !== entry.term || raftEntryFingerprint(existing) !== raftEntryFingerprint(entry)) {
+        firstConflict = i;
+        break;
+      }
     }
     let mutated = false;
     if (firstConflict >= 0) {
       const cutIndex = entries[firstConflict]!.index;
+      if (cutIndex <= this.commitIndex) {
+        return { term: this.currentTerm, success: false, conflictIndex: this.commitIndex + 1 };
+      }
       // 分区愈合：本地未提交段与领导者冲突 → 截断重同步；被弃段显式入账
       this.recordHealing(cutIndex, args.leaderId, entries[entries.length - 1]!.index);
       this.log = this.log.filter((e) => e.index < cutIndex);
@@ -1376,38 +1695,37 @@ export class RaftEngine {
         if (this.insertOrdered(entry)) mutated = true;
       }
     }
+    if (membershipRelevant) {
+      try {
+        this.restorePendingMembership(Math.min(args.leaderCommit, this.lastLogIndex()));
+      } catch {
+        this.log = previousLog!;
+        this.pendingMembership = previousPending;
+        return { term: this.currentTerm, success: false, conflictIndex: this.commitIndex + 1 };
+      }
+    }
     if (mutated) {
       this.persistState();
     }
 
-    // 成员变更条目入账即采纳联合视图（Raft 论文 §6：配置自入日志起生效；
-    // 单步变更下混合视图的安全性由「两个配置的多数派必相交」保证）
-    for (const entry of entries) {
-      if (entry.membership && entry.index > this.commitIndex) {
-        if (!this.pendingMembership || this.pendingMembership.entryIndex < entry.index) {
-          const next = this.membershipPreview(entry.membership);
-          if (next) {
-            this.pendingMembership = {
-              entryIndex: entry.index,
-              old: this.config.cluster.map((n) => ({ ...n })),
-              new: next.map((n) => ({ ...n })),
-              change: entry.membership,
-            };
-          }
-        }
-      }
-    }
-
     // 推进提交
     if (args.leaderCommit > this.commitIndex) {
-      this.commitIndex = Math.min(args.leaderCommit, this.lastLogIndex());
-      this.applyCommitted();
+      this.commitThrough(Math.min(args.leaderCommit, this.lastLogIndex()));
     }
     return { term: this.currentTerm, success: true };
   }
 
   /** 处理 InstallSnapshot（滞后/新节点追平第一段） */
   private handleInstallSnapshot(args: InstallSnapshotArgs): InstallSnapshotReply {
+    if (!this.votingNodeIds().includes(args.leaderId)) {
+      return { term: this.currentTerm, success: false, lastIndex: this.snapshotLastIndex() };
+    }
+    let snapshot: RaftSnapshot;
+    try {
+      snapshot = normalizeRaftSnapshot(args.snapshot, this.config.localNodeId);
+    } catch {
+      return { term: this.currentTerm, success: false, lastIndex: this.snapshotLastIndex() };
+    }
     if (args.term > this.currentTerm) this.stepDown(args.term);
     if (args.term < this.currentTerm) {
       return { term: this.currentTerm, success: false, lastIndex: this.snapshotLastIndex() };
@@ -1415,7 +1733,7 @@ export class RaftEngine {
     if (this.role === 'candidate') this.stepDown(this.currentTerm);
     this.leaderId = args.leaderId;
     this.resetElectionTimer();
-    const installed = this.installSnapshot(args.snapshot);
+    const installed = this.installSnapshot(snapshot);
     return { term: this.currentTerm, success: installed, lastIndex: this.snapshotLastIndex() };
   }
 
@@ -1423,30 +1741,127 @@ export class RaftEngine {
 
   /** 启动共识 RPC 服务（仅缺省传输；注入传输时零端口占用） */
   private startRpcServer(): void {
+    const security = this.security;
     this.server = http.createServer((req, res) => {
-      let body = '';
-      req.on('data', (c) => (body += c));
-      req.on('end', () => {
-        let parsed: { rpc?: string; args?: unknown };
+      void (async () => {
+        let release: (() => void) | undefined;
+        let processingTimer: ReturnType<typeof setTimeout> | undefined;
+        const requestTimeoutMs = security?.requestTimeoutMs ?? 2_000;
+        const processingDeadline = performance.now() + requestTimeoutMs;
         try {
-          parsed = JSON.parse(body || '{}') as { rpc?: string; args?: unknown };
-        } catch (err) {
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(
-            JSON.stringify({ ok: false, error: err instanceof Error ? err.message : String(err) }),
-          );
-          return;
+          if (req.method !== 'POST') throw new IngressDeniedError('METHOD_NOT_ALLOWED', 'Raft RPC 仅允许 POST');
+          const requestUrl = new URL(req.url ?? '/', 'http://localhost');
+          if (requestUrl.pathname !== '/raft' || requestUrl.search.length > 0 || requestUrl.hash.length > 0) {
+            throw new IngressDeniedError('MALFORMED_CREDENTIAL', 'Raft RPC 路径非法');
+          }
+          assertCredentialFreeUrl(requestUrl);
+          const contentType = req.headers['content-type']?.split(';')[0]?.trim().toLowerCase();
+          if (contentType !== 'application/json') {
+            throw new IngressDeniedError('CONTENT_TYPE_UNSUPPORTED', 'Raft RPC 需要 JSON');
+          }
+          if (security) {
+            release = security.concurrency.tryAcquire();
+            req.setTimeout(security.requestTimeoutMs);
+          }
+          const raw = await readBoundedBody(req, {
+            maxBytes: security?.maxBodyBytes ?? 1024 * 1024,
+            timeoutMs: requestTimeoutMs,
+          });
+          let parsed: unknown;
+          try {
+            parsed = JSON.parse(raw.toString('utf8'));
+          } catch {
+            throw new IngressDeniedError('MALFORMED_CREDENTIAL', 'Raft RPC JSON 非法');
+          }
+          let rpc: string;
+          let args: unknown;
+          let context: RaftDispatchContext | undefined;
+          let replyToNonce: string | undefined;
+          let requestMethod: RaftRpcMethod | undefined;
+          if (security) {
+            const verified = verifyRaftRpcMessage(parsed, {
+              peerSecrets: security.peerSecrets,
+              hostSecrets: security.hostSecrets,
+              allowedNodeIds: this.votingNodeIds(),
+              now: this.now,
+              clockSkewMs: security.clockSkewMs,
+              replayGuard: security.replayGuard,
+            });
+            requestMethod = verified.method;
+            rpc = AUTH_METHOD_RPC[verified.method];
+            if (verified.kind === 'host' && verified.senderId !== this.config.localNodeId) {
+              throw new IngressDeniedError('CAPABILITY_MISSING', 'Raft 宿主管理身份与目标节点不匹配');
+            }
+            const body = verified.body as { rpc?: unknown; args?: unknown };
+            if (typeof body.rpc !== 'string' || body.rpc !== rpc) {
+              throw new IngressDeniedError('MALFORMED_CREDENTIAL', 'Raft RPC 方法绑定不匹配');
+            }
+            args = body.args;
+            context = {
+              senderId: verified.senderId,
+              kind: verified.kind,
+              capabilities: verified.capabilities,
+              term: verified.term,
+            };
+            replyToNonce = verified.nonce;
+          } else {
+            const body = parsed as { rpc?: unknown; args?: unknown };
+            if (!body || typeof body !== 'object' || typeof body.rpc !== 'string') {
+              throw new IngressDeniedError('MALFORMED_CREDENTIAL', 'Raft RPC 载荷非法');
+            }
+            rpc = body.rpc;
+            args = body.args;
+          }
+          const reply = await Promise.race([
+            this.dispatchRpc(rpc, args, context),
+            new Promise<never>((_, reject) => {
+              processingTimer = setTimeout(() => {
+                reject(new IngressDeniedError('REQUEST_TIMEOUT', 'Raft RPC 处理超时'));
+              }, Math.max(1, processingDeadline - performance.now()));
+            }),
+          ]);
+          if (processingTimer !== undefined) clearTimeout(processingTimer);
+          processingTimer = undefined;
+          const status = reply.ok === false ? 403 : 200;
+          if (security && requestMethod && replyToNonce) {
+            const responseSecret = context?.kind === 'host'
+              ? security.hostSecrets[this.config.localNodeId]
+              : security.peerSecrets[this.config.localNodeId];
+            if (!responseSecret) throw new IngressDeniedError('CREDENTIAL_UNAVAILABLE', 'Raft 响应凭据不可用');
+            const response = createRaftRpcMessage({
+              secret: responseSecret,
+              method: raftRpcResponseMethod(requestMethod),
+              senderId: this.config.localNodeId,
+              term: this.currentTerm,
+              timestamp: this.now(),
+              body: { replyToNonce, response: reply },
+            });
+            res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+            res.end(JSON.stringify(response));
+          } else {
+            res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+            res.end(JSON.stringify(reply));
+          }
+        } catch (error) {
+          const denial = isIngressDeniedError(error) ? describeIngressDenial(error) : null;
+          const httpStatus = denial?.httpStatus ?? 500;
+          const code = denial?.code ?? 'RPC_INTERNAL_ERROR';
+          if (!res.headersSent) {
+            res.writeHead(httpStatus, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+            res.end(JSON.stringify({ ok: false, error: 'RPC_DENIED', code }));
+          } else {
+            res.destroy();
+          }
+        } finally {
+          if (processingTimer !== undefined) clearTimeout(processingTimer);
+          release?.();
         }
-        this.dispatchRpc(String(parsed.rpc ?? ''), parsed.args).then((reply) => {
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify(reply));
-        });
-      });
+      })();
     });
     this.server.on('error', () => {
       /* 端口冲突等异常不中断引擎，集群功能降级 */
     });
-    this.server.listen(this.config.consensusPort);
+    this.server.listen(this.config.consensusPort, security?.bindAddress ?? '127.0.0.1');
   }
 
   /** 发送 RPC 到 peer：注入传输优先，缺省 HTTP（泛型响应类型，JSON 边界处一次性断言） */
@@ -1457,8 +1872,27 @@ export class RaftEngine {
 
   /** HTTP RPC 实现（缺省传输） */
   private httpRpc<T>(peer: ClusterNodeConfig, rpc: string, args: Record<string, unknown>): Promise<T> {
-    return new Promise((resolve, reject) => {
-      const payload = JSON.stringify({ rpc, args });
+    const security = this.security;
+    const method = (RPC_AUTH_METHODS as Record<string, RaftRpcMethod>)[rpc];
+    if (security && !method) return Promise.reject(new NetworkError('Raft RPC 方法未认证'));
+    const payloadBody = { rpc, args };
+    const requestMessage = security && method
+      ? createRaftRpcMessage({
+          secret: security.peerSecrets[this.config.localNodeId]!,
+          method,
+          senderId: this.config.localNodeId,
+          term: this.currentTerm,
+          timestamp: this.now(),
+          body: payloadBody,
+        })
+      : null;
+    const payload = JSON.stringify(requestMessage ?? payloadBody);
+    const timeoutMs = security?.requestTimeoutMs ?? 2_000;
+    const maxResponseBytes = security?.maxBodyBytes ?? 1024 * 1024;
+    if (security && Buffer.byteLength(payload) > maxResponseBytes) {
+      return Promise.reject(new NetworkError(`Raft RPC 请求超限: ${rpc}`));
+    }
+    return new Promise<T>((resolve, reject) => {
       const req = http.request(
         {
           hostname: peer.address,
@@ -1466,38 +1900,70 @@ export class RaftEngine {
           method: 'POST',
           path: '/raft',
           headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) },
-          timeout: 2000,
+          timeout: timeoutMs,
         },
         (res) => {
-          let data = '';
-          res.on('data', (c) => (data += c));
+          const chunks: Buffer[] = [];
+          let total = 0;
+          res.on('data', (chunk: Buffer) => {
+            total += chunk.length;
+            if (total > maxResponseBytes) {
+              req.destroy();
+              reject(new NetworkError(`Raft RPC 响应超限: ${rpc}`));
+              return;
+            }
+            chunks.push(chunk);
+          });
           res.on('end', () => {
+            if (res.statusCode !== 200) {
+              reject(new NetworkError(`Raft RPC 被拒绝: ${rpc}`));
+              return;
+            }
             try {
-              resolve(JSON.parse(data || '{}') as T);
+              const parsed: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+              if (security && method && requestMessage) {
+                const verified = verifyRaftRpcMessage(parsed, {
+                  peerSecrets: security.peerSecrets,
+                  hostSecrets: security.hostSecrets,
+                  allowedNodeIds: this.votingNodeIds(),
+                  now: this.now,
+                  clockSkewMs: security.clockSkewMs,
+                  replayGuard: security.replayGuard,
+                  expectedMethod: raftRpcResponseMethod(method),
+                });
+                if (verified.senderId !== peer.nodeId) throw new IngressDeniedError('INVALID_SIGNATURE', 'Raft 响应发送者不匹配');
+                const body = verified.body as { replyToNonce?: unknown; response?: unknown };
+                if (body.replyToNonce !== requestMessage.nonce || !body.response || typeof body.response !== 'object') {
+                  throw new IngressDeniedError('INVALID_SIGNATURE', 'Raft 响应请求绑定不匹配');
+                }
+                resolve(body.response as T);
+              } else {
+                resolve(parsed as T);
+              }
             } catch {
-              reject(new NetworkError(`RPC 响应解析失败: ${rpc}`));
+              reject(new NetworkError(`Raft RPC 响应认证失败: ${rpc}`));
             }
           });
+          res.on('error', () => reject(new NetworkError(`Raft RPC 响应读取失败: ${rpc}`)));
         },
       );
-      req.on('error', reject);
+      req.on('error', () => reject(new NetworkError(`Raft RPC 网络失败: ${rpc}`)));
       req.on('timeout', () => {
         req.destroy();
         reject(new NetworkError(`RPC 超时: ${rpc} → ${peer.nodeId}`));
       });
-      req.write(payload);
-      req.end();
+      req.end(payload);
     });
   }
 
   /** 非 leader 转发提案 */
   private async forwardPropose(leaderId: string, command: ConsensusLogEntry['command'], timeoutMs: number): Promise<ProposeResult> {
-    const leader = this.config.cluster.find((n) => n.nodeId === leaderId);
+    const leader = this.voteSets().flat().find((n) => n.nodeId === leaderId);
     if (!leader) return { committed: false, decision: null };
     let timer: RaftTimerHandle;
     try {
       const reply = await Promise.race([
-        this.sendRpc<ProposeResult>(leader, 'Propose', { command }),
+        this.sendRpc<ProposeResult>(leader, 'ForwardPropose', { command }),
         // 超时兜底定时器在成功路径同样会被 finally 清除——原实现仅在
         // reject 时自然结束，每笔成功转发都悬挂一个 timer 到 timeoutMs
         new Promise<never>((_, reject) => {
@@ -1521,8 +1987,7 @@ export class RaftEngine {
 
   /**
    * 复制目标：联合共识期取旧∪新配置并集（变更条目须同时送达两个配置的
-   * 多数派），缺省 = 配置集群；隔离节点保留在目标中（追赶/申诉通道），
-   * 但不参与法定人数（voteSets 剔除）。缺省路径与原 peers() 逐位一致
+   * 多数派），缺省 = 配置集群；隔离节点仍保留复制与申诉通道。
    */
   private replicationTargets(): ClusterNodeConfig[] {
     const seen = new Set<string>();
@@ -1543,27 +2008,82 @@ export class RaftEngine {
     return out;
   }
 
-  /** 被隔离节点 id 集（quarantine 与申诉观察期 probation 均排除；守卫关闭 = 空集） */
-  private quarantineIds(): Set<string> {
-    const out = new Set<string>();
-    if (this.guard) {
-      for (const st of this.guard.nodes.values()) {
-        if (st.status === 'quarantined' || st.status === 'probation') out.add(st.nodeId);
-      }
-    }
-    return out;
-  }
-
   /**
    * 有效投票集（法定人数计算的唯一口径）：
-   * - 无进行中成员变更：[配置集群 − 隔离节点]
-   * - 联合共识期：[旧配置 − 隔离, 新配置 − 隔离]（双法定人数）
+   * - 无进行中成员变更：配置集群
+   * - 联合共识期：旧配置与新配置（双法定人数）
+   * quarantine/probation 仅是检测状态，不能改变法定人数。
    */
   private voteSets(): ClusterNodeConfig[][] {
-    const quarantine = this.quarantineIds();
-    const strip = (list: ClusterNodeConfig[]) => list.filter((n) => !quarantine.has(n.nodeId));
-    if (this.pendingMembership) return [strip(this.pendingMembership.old), strip(this.pendingMembership.new)];
-    return [strip(this.config.cluster)];
+    if (this.pendingMembership) {
+      return [
+        this.pendingMembership.old.map((node) => ({ ...node })),
+        this.pendingMembership.new.map((node) => ({ ...node })),
+      ];
+    }
+    return [this.config.cluster.map((node) => ({ ...node }))];
+  }
+
+  private votingNodeIds(): string[] {
+    return [...new Set(this.voteSets().flatMap((set) => set.map((node) => node.nodeId)))];
+  }
+
+  private restorePendingMembership(committedThrough = this.commitIndex): void {
+    let membership = this.config.cluster.map((node) => ({ ...node }));
+    let pending: RaftEngine['pendingMembership'] = null;
+    const committed = Math.max(this.commitIndex, committedThrough);
+    for (const entry of this.log) {
+      if (!entry.membership || entry.index <= committed) continue;
+      if (pending) throw new NetworkError('Raft 日志包含串行成员变更冲突');
+      const next = this.membershipPreview(entry.membership, membership);
+      let old = membership;
+      if (!next) {
+        if (entry.membership.type === 'add-node'
+          && membership.some((node) => node.nodeId === entry.membership!.node.nodeId)) {
+          old = membership.filter((node) => node.nodeId !== entry.membership!.node.nodeId);
+          const jointNew = membership.map((node) => ({ ...node }));
+          if (!jointNew.some((node) => node.nodeId === this.config.localNodeId)) {
+            throw new NetworkError('Raft 待定成员变更移除本地节点');
+          }
+          pending = {
+            entryIndex: entry.index,
+            old,
+            new: jointNew,
+            change: entry.membership,
+          };
+          membership = jointNew;
+          continue;
+        }
+        if (entry.membership.type === 'remove-node'
+          && !membership.some((node) => node.nodeId === entry.membership!.node.nodeId)) {
+          old = [...membership.map((node) => ({ ...node })), { ...entry.membership.node }];
+          const jointNew = membership.map((node) => ({ ...node }));
+          if (!jointNew.some((node) => node.nodeId === this.config.localNodeId)) {
+            throw new NetworkError('Raft 待定成员变更移除本地节点');
+          }
+          pending = {
+            entryIndex: entry.index,
+            old,
+            new: jointNew,
+            change: entry.membership,
+          };
+          membership = jointNew;
+          continue;
+        }
+        throw new NetworkError('Raft 待定成员变更与已提交配置冲突');
+      }
+      if (!next.some((node) => node.nodeId === this.config.localNodeId)) {
+        throw new NetworkError('Raft 待定成员变更移除本地节点');
+      }
+      pending = {
+        entryIndex: entry.index,
+        old,
+        new: next,
+        change: entry.membership,
+      };
+      membership = next;
+    }
+    this.pendingMembership = pending;
   }
 
   /** 自身节点配置 */
@@ -1653,28 +2173,26 @@ export class RaftEngine {
 
   /** 加载持久化状态 */
   private loadPersistentState(): void {
-    if (!this.persistEnabled) return;
-    if (!fs.existsSync(this.config.logPath)) return;
+    if (!this.persistEnabled || !fs.existsSync(this.config.logPath)) return;
+    let state: RaftPersistentState;
     try {
-      const state = JSON.parse(fs.readFileSync(this.config.logPath, 'utf-8')) as RaftPersistentState;
-      this.currentTerm = state.currentTerm ?? 0;
-      this.votedFor = state.votedFor ?? null;
-      this.log = Array.isArray(state.log) ? state.log : [];
-      if (state.snapshot && typeof state.snapshot.lastIncludedIndex === 'number' && state.snapshot.lastIncludedIndex >= 0) {
-        const snap = state.snapshot;
-        this.log = this.log.filter((e) => e.index > snap.lastIncludedIndex);
-        this.snapshot = snap;
-        this.commitIndex = Math.max(this.commitIndex, snap.lastIncludedIndex);
-        this.lastApplied = Math.max(this.lastApplied, snap.lastIncludedIndex);
-      }
-      // 防御：过滤越界条目并按下标升序重建（index 连续性由追加语义保证）
-      const base = this.snapshotLastIndex();
-      this.log = this.log
-        .filter((e) => e && typeof e.index === 'number' && e.index > base)
-        .sort((a, b) => a.index - b.index);
+      state = normalizeRaftPersistentState(
+        JSON.parse(fs.readFileSync(this.config.logPath, 'utf8')) as unknown,
+        this.config.localNodeId,
+      );
     } catch {
-      /* 损坏状态从零开始（安全性由任期机制保证） */
+      throw new NetworkError('Raft 持久化状态损坏或不完整，拒绝静默归零恢复');
     }
+    this.currentTerm = state.currentTerm;
+    this.votedFor = state.votedFor;
+    this.log = state.log.map(cloneLogEntry);
+    this.commitIndex = state.commitIndex;
+    this.lastApplied = state.lastApplied;
+    this.config.cluster = state.membership.map((node) => ({ ...node }));
+    this.appliedCommandIds = new Set(state.appliedCommandIds);
+    this.appliedCommands = state.appliedCommands.map(cloneLogEntry);
+    this.snapshot = state.snapshot ? cloneRaftSnapshot(state.snapshot) : null;
+    this.durableState = state;
   }
 
   /**
@@ -1688,24 +2206,477 @@ export class RaftEngine {
     return raftSafetyAudit(this.config.cluster.length);
   }
 
-  /** 持久化状态（原子写入；persist=false 时零文件系统接触） */
+  private buildPersistentState(): RaftPersistentState {
+    return sealRaftPersistentState({
+      schemaVersion: 2,
+      currentTerm: this.currentTerm,
+      votedFor: this.votedFor,
+      log: this.log.map(cloneLogEntry),
+      commitIndex: this.commitIndex,
+      lastApplied: this.lastApplied,
+      membership: this.config.cluster.map((node) => ({ ...node })),
+      appliedCommandIds: [...this.appliedCommandIds].sort(),
+      appliedCommands: this.appliedCommands.map(cloneLogEntry),
+      ...(this.snapshot ? { snapshot: cloneRaftSnapshot(this.snapshot) } : {}),
+    });
+  }
+
   private persistState(): void {
     if (!this.persistEnabled) return;
     try {
-      const state: RaftPersistentState = {
-        currentTerm: this.currentTerm,
-        votedFor: this.votedFor,
-        log: this.log,
-        ...(this.snapshot ? { snapshot: this.snapshot } : {}),
-      };
-      const dir = path.dirname(this.config.logPath);
-      fs.mkdirSync(dir, { recursive: true });
-      const tmp = `${this.config.logPath}.tmp.${process.pid}`;
-      fs.writeFileSync(tmp, JSON.stringify(state), 'utf-8');
-      fs.renameSync(tmp, this.config.logPath);
-    } catch {
-      /* 持久化失败不阻塞共识流程 */
+      this.writePersistentState(this.buildPersistentState());
+    } catch (error) {
+      if (this.durableState) this.restorePersistentState(this.durableState);
+      this.haltAfterPersistenceFailure();
+      throw error;
     }
+  }
+
+  private restorePersistentState(state: RaftPersistentState): void {
+    this.currentTerm = state.currentTerm;
+    this.votedFor = state.votedFor;
+    this.log = state.log.map(cloneLogEntry);
+    this.commitIndex = state.commitIndex;
+    this.lastApplied = state.lastApplied;
+    this.config.cluster = state.membership.map((node) => ({ ...node }));
+    this.appliedCommandIds = new Set(state.appliedCommandIds);
+    this.appliedCommands = state.appliedCommands.map(cloneLogEntry);
+    this.snapshot = state.snapshot ? cloneRaftSnapshot(state.snapshot) : null;
+    this.restorePendingMembership();
+  }
+
+  private haltAfterPersistenceFailure(): void {
+    this.running = false;
+    this.role = 'follower';
+    this.leaderId = null;
+    this.matchIndex.clear();
+    this.nextIndex.clear();
+    this.scheduler.clearTimeout(this.electionTimer);
+    this.scheduler.clearInterval(this.heartbeatTimer);
+    this.electionTimer = null;
+    this.heartbeatTimer = null;
+    this.server?.close();
+    this.server = null;
+    for (const pending of this.pendingProposals.values()) pending.resolve({ committed: false, decision: null });
+    this.pendingProposals.clear();
+    for (const [commandId, waiters] of this.applicationWaiters) {
+      for (const waiter of waiters) {
+        this.scheduler.clearTimeout(waiter.timer);
+        waiter.resolve(false);
+      }
+      waiters.clear();
+      this.applicationWaiters.delete(commandId);
+    }
+  }
+
+  private writePersistentState(state: RaftPersistentState): void {
+    if (!this.persistEnabled) return;
+    const dir = path.dirname(this.config.logPath);
+    const tmp = `${this.config.logPath}.tmp.${process.pid}.${crypto.randomBytes(6).toString('hex')}`;
+    let descriptor: number | undefined;
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+      descriptor = fs.openSync(tmp, 'wx', 0o600);
+      fs.writeFileSync(descriptor, JSON.stringify(state), 'utf8');
+      fs.fsyncSync(descriptor);
+      fs.closeSync(descriptor);
+      descriptor = undefined;
+      fs.renameSync(tmp, this.config.logPath);
+      if (process.platform !== 'win32') {
+        const directoryDescriptor = fs.openSync(dir, 'r');
+        try { fs.fsyncSync(directoryDescriptor); } finally { fs.closeSync(directoryDescriptor); }
+      }
+      this.durableState = state;
+    } catch {
+      if (descriptor !== undefined) {
+        try { fs.closeSync(descriptor); } catch { /* 关闭失败保留原始错误 */ }
+      }
+      try { fs.unlinkSync(tmp); } catch { /* 临时文件可能尚未创建 */ }
+      throw new NetworkError('Raft 持久化写入失败，拒绝确认未持久化状态');
+    }
+  }
+}
+
+type RaftPersistentStateInput = Omit<RaftPersistentState, 'stateDigest'>;
+
+function sealRaftPersistentState(state: RaftPersistentStateInput): RaftPersistentState {
+  const stateDigest = crypto.createHash('sha256').update(canonicalRaftRpcBody(state)).digest('hex');
+  return { ...state, stateDigest };
+}
+
+function assertIndependentRaftSecrets(
+  peerSecrets: Readonly<Record<string, Buffer>>,
+  hostSecrets: Readonly<Record<string, Buffer>>,
+): void {
+  const fingerprints = new Set<string>();
+  for (const secret of [...Object.values(peerSecrets), ...Object.values(hostSecrets)]) {
+    const fingerprint = crypto.createHash('sha256').update(secret).digest('base64url');
+    if (fingerprints.has(fingerprint)) throw new NetworkError('Raft 节点与宿主凭据必须彼此独立');
+    fingerprints.add(fingerprint);
+  }
+}
+
+function normalizeSecretMap(value: unknown, field: string): Record<string, Buffer> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new NetworkError(`Raft ${field} 配置非法`);
+  const result: Record<string, Buffer> = Object.create(null) as Record<string, Buffer>;
+  for (const [nodeId, secret] of Object.entries(value as Record<string, unknown>)) {
+    if (typeof nodeId !== 'string' || nodeId.length === 0 || nodeId.length > 256) throw new NetworkError(`Raft ${field} 标识非法`);
+    result[nodeId] = assertIngressSecret(secret as string | Buffer | undefined);
+  }
+  return result;
+}
+
+function cloneLogEntry(entry: ConsensusLogEntry): ConsensusLogEntry {
+  return structuredClone(entry);
+}
+
+function cloneRaftSnapshot(snapshot: RaftSnapshot): RaftSnapshot {
+  return {
+    lastIncludedIndex: snapshot.lastIncludedIndex,
+    lastIncludedTerm: snapshot.lastIncludedTerm,
+    lastApplied: snapshot.lastApplied,
+    digest: { ...snapshot.digest, commandCounts: { ...snapshot.digest.commandCounts } },
+    appliedCommandIds: [...(snapshot.appliedCommandIds ?? [])],
+    appliedCommands: (snapshot.appliedCommands ?? []).map(cloneLogEntry),
+    membership: (snapshot.membership ?? []).map((node) => ({ ...node })),
+  };
+}
+
+function raftCommandId(command: ConsensusLogEntry['command']): string {
+  return crypto.createHash('sha256').update(canonicalRaftRpcBody(command)).digest('hex');
+}
+
+function entryCommandId(entry: ConsensusLogEntry): string {
+  return entry.commandId ?? raftCommandId(entry.command);
+}
+
+function raftEntryFingerprint(entry: ConsensusLogEntry): string {
+  return crypto.createHash('sha256').update(canonicalRaftRpcBody({
+    index: entry.index,
+    term: entry.term,
+    timestamp: entry.timestamp,
+    commandId: entryCommandId(entry),
+    command: entry.command,
+    ...(entry.membership !== undefined ? { membership: entry.membership } : {}),
+    ...(entry.commitBarrier !== undefined ? { commitBarrier: entry.commitBarrier } : {}),
+  })).digest('hex');
+}
+
+function reduceMembership(membership: ClusterNodeConfig[], change: RaftMembershipChange): ClusterNodeConfig[] {
+  if (change.type === 'add-node') {
+    return membership.some((node) => node.nodeId === change.node.nodeId)
+      ? membership
+      : [...membership, { ...change.node }];
+  }
+  return membership.filter((node) => node.nodeId !== change.node.nodeId);
+}
+
+function raftSchemaError(): never {
+  throw new NetworkError('Raft RPC 载荷非法');
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) raftSchemaError();
+  return value as Record<string, unknown>;
+}
+
+function asSafeInteger(value: unknown, minimum = 0): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum) raftSchemaError();
+  return value;
+}
+
+function asBoundedString(value: unknown, maxLength: number): string {
+  if (typeof value !== 'string' || value.length === 0 || value.length > maxLength) raftSchemaError();
+  return value;
+}
+
+function normalizeNode(value: unknown): ClusterNodeConfig {
+  const node = asRecord(value);
+  const priority = node.priority === undefined ? undefined : asSafeInteger(node.priority, 1);
+  const port = asSafeInteger(node.port);
+  if (port > 65535) raftSchemaError();
+  return {
+    nodeId: asBoundedString(node.nodeId, 256),
+    address: asBoundedString(node.address, 256),
+    port,
+    ...(priority !== undefined ? { priority } : {}),
+  };
+}
+
+function normalizeConfiguredMembership(value: unknown): ClusterNodeConfig[] {
+  if (!Array.isArray(value)) raftSchemaError();
+  const canonical = value.map((entry) => {
+    const node = asRecord(entry);
+    if (node.nodeId === undefined && node.address === undefined && typeof node.id === 'string' && typeof node.host === 'string') {
+      return { ...node, nodeId: node.id, address: node.host };
+    }
+    return entry;
+  });
+  return normalizeMembership(canonical);
+}
+
+function normalizeMembership(value: unknown): ClusterNodeConfig[] {
+  if (!Array.isArray(value) || value.length === 0 || value.length > 256) raftSchemaError();
+  const nodes = value.map(normalizeNode);
+  if (new Set(nodes.map((node) => node.nodeId)).size !== nodes.length) raftSchemaError();
+  return nodes;
+}
+
+function normalizeMembershipChange(value: unknown): RaftMembershipChange {
+  const change = asRecord(value);
+  if (change.type !== 'add-node' && change.type !== 'remove-node') raftSchemaError();
+  return { type: change.type, node: normalizeNode(change.node) };
+}
+
+function normalizeDecision(value: unknown): Decision | null {
+  if (value === null) return null;
+  const decision = asRecord(value);
+  const actions = ['execute', 'defer', 'dismiss', 'ask-user'];
+  const sources = ['rule', 'cache', 'strategist', 'heuristic'];
+  if (typeof decision.action !== 'string' || !actions.includes(decision.action)) raftSchemaError();
+  if (typeof decision.source !== 'string' || !sources.includes(decision.source)) raftSchemaError();
+  if (typeof decision.urgency !== 'number' || !Number.isFinite(decision.urgency)
+    || decision.urgency < 0 || decision.urgency > 1) raftSchemaError();
+  if (typeof decision.confidence !== 'number' || !Number.isFinite(decision.confidence)
+    || decision.confidence < 0 || decision.confidence > 1) raftSchemaError();
+  if (typeof decision.reason !== 'string' || decision.reason.length > 4096) raftSchemaError();
+  const decidedAt = asSafeInteger(decision.decidedAt);
+  const deferMs = decision.deferMs === undefined ? undefined : asSafeInteger(decision.deferMs);
+  if (decision.estimatedCost !== undefined && (typeof decision.estimatedCost !== 'number'
+    || !Number.isFinite(decision.estimatedCost) || decision.estimatedCost < 0)) raftSchemaError();
+  return {
+    action: decision.action as Decision['action'],
+    urgency: decision.urgency,
+    confidence: decision.confidence,
+    reason: decision.reason,
+    source: decision.source as Decision['source'],
+    decidedAt,
+    ...(deferMs !== undefined ? { deferMs } : {}),
+    ...(decision.estimatedCost !== undefined ? { estimatedCost: decision.estimatedCost as number } : {}),
+  };
+}
+
+function normalizeCommand(value: unknown): ConsensusLogEntry['command'] {
+  const command = asRecord(value);
+  const types = ['execute-plan', 'reject-signal', 'defer-signal', 'reassign-model', 'escalate-to-user'];
+  if (typeof command.type !== 'string' || !types.includes(command.type)) raftSchemaError();
+  if (command.decision !== null && (!command.decision || typeof command.decision !== 'object' || Array.isArray(command.decision))) {
+    raftSchemaError();
+  }
+  return {
+    type: command.type as ConsensusLogEntry['command']['type'],
+    signalId: asBoundedString(command.signalId, 512),
+    signalDescription: typeof command.signalDescription === 'string' && command.signalDescription.length <= 4096
+      ? command.signalDescription
+      : raftSchemaError(),
+    decision: normalizeDecision(command.decision),
+    proposedBy: asBoundedString(command.proposedBy, 256),
+  };
+}
+
+function normalizeLogEntry(value: unknown): ConsensusLogEntry {
+  const entry = asRecord(value);
+  if (typeof entry.commandId !== 'string' || !/^[a-f0-9]{64}$/.test(entry.commandId)) raftSchemaError();
+  const command = normalizeCommand(entry.command);
+  if (entry.commandId !== raftCommandId(command)) raftSchemaError();
+  if (entry.commitBarrier !== undefined && typeof entry.commitBarrier !== 'boolean') raftSchemaError();
+  if (entry.commitBarrier && (command.type !== 'reject-signal'
+    || command.signalId !== `raft:commit-barrier:${entry.term}` || command.decision !== null)) raftSchemaError();
+  return {
+    index: asSafeInteger(entry.index, 1),
+    term: asSafeInteger(entry.term),
+    timestamp: asSafeInteger(entry.timestamp),
+    commandId: entry.commandId,
+    command,
+    ...(entry.membership !== undefined ? { membership: normalizeMembershipChange(entry.membership) } : {}),
+    ...(entry.commitBarrier !== undefined ? { commitBarrier: entry.commitBarrier } : {}),
+  };
+}
+
+function normalizeStringArray(value: unknown, maxEntries = 100_000): string[] {
+  if (!Array.isArray(value) || value.length > maxEntries) raftSchemaError();
+  const result = value.map((entry) => {
+    if (typeof entry !== 'string' || !/^[a-f0-9]{64}$/.test(entry)) raftSchemaError();
+    return entry;
+  });
+  if (new Set(result).size !== result.length) raftSchemaError();
+  return result;
+}
+
+function normalizeRaftSnapshot(value: unknown, localNodeId: string): RaftSnapshot {
+  const snapshot = asRecord(value);
+  const lastIncludedIndex = asSafeInteger(snapshot.lastIncludedIndex, 1);
+  const lastIncludedTerm = asSafeInteger(snapshot.lastIncludedTerm);
+  if (asSafeInteger(snapshot.lastApplied) !== lastIncludedIndex) raftSchemaError();
+  const digest = asRecord(snapshot.digest);
+  const entriesApplied = asSafeInteger(digest.entriesApplied);
+  if (entriesApplied !== lastIncludedIndex || asSafeInteger(digest.throughIndex) !== lastIncludedIndex) raftSchemaError();
+  if (digest.lastSignalId !== null && (typeof digest.lastSignalId !== 'string' || digest.lastSignalId.length > 512)) raftSchemaError();
+  const counts = asRecord(digest.commandCounts);
+  const commandCounts: Record<string, number> = {};
+  let countSum = 0;
+  for (const [type, count] of Object.entries(counts)) {
+    const normalized = asSafeInteger(count);
+    commandCounts[type] = normalized;
+    countSum += normalized;
+  }
+  if (countSum !== entriesApplied) raftSchemaError();
+  const appliedCommandIds = normalizeStringArray(snapshot.appliedCommandIds);
+  if (!Array.isArray(snapshot.appliedCommands) || snapshot.appliedCommands.length > 100_000) raftSchemaError();
+  const appliedCommands = snapshot.appliedCommands.map(normalizeLogEntry);
+  if (appliedCommands.length === 0) raftSchemaError();
+  let previousIndex = 0;
+  const journalIds = new Set<string>();
+  for (const entry of appliedCommands) {
+    if (entry.index <= previousIndex || entry.index > lastIncludedIndex || entry.term > lastIncludedTerm) raftSchemaError();
+    const commandId = entryCommandId(entry);
+    if (journalIds.has(commandId)) raftSchemaError();
+    journalIds.add(commandId);
+    previousIndex = entry.index;
+  }
+  if (journalIds.size !== appliedCommandIds.length || appliedCommandIds.some((id) => !journalIds.has(id))) raftSchemaError();
+  const membership = normalizeMembership(snapshot.membership);
+  if (!membership.some((node) => node.nodeId === localNodeId)) raftSchemaError();
+  return {
+    lastIncludedIndex,
+    lastIncludedTerm,
+    lastApplied: lastIncludedIndex,
+    digest: {
+      entriesApplied,
+      commandCounts,
+      lastSignalId: digest.lastSignalId as string | null,
+      throughIndex: lastIncludedIndex,
+    },
+    appliedCommandIds,
+    appliedCommands,
+    membership,
+  };
+}
+
+function normalizeRaftPersistentState(value: unknown, localNodeId: string): RaftPersistentState {
+  const state = asRecord(value);
+  if (state.schemaVersion !== 2) raftSchemaError();
+  if (typeof state.stateDigest !== 'string' || !/^[a-f0-9]{64}$/.test(state.stateDigest)) raftSchemaError();
+  const currentTerm = asSafeInteger(state.currentTerm);
+  if (state.votedFor !== null && typeof state.votedFor !== 'string') raftSchemaError();
+  if (!Array.isArray(state.log) || state.log.length > 100_000) raftSchemaError();
+  const snapshot = state.snapshot === undefined ? null : normalizeRaftSnapshot(state.snapshot, localNodeId);
+  if (snapshot && snapshot.lastIncludedTerm > currentTerm) raftSchemaError();
+  const base = snapshot?.lastIncludedIndex ?? 0;
+  const log = state.log.map(normalizeLogEntry);
+  for (let i = 0; i < log.length; i += 1) {
+    const entry = log[i]!;
+    if (entry.index !== base + i + 1 || entry.term > currentTerm) raftSchemaError();
+  }
+  const lastLogIndex = base + log.length;
+  const commitIndex = asSafeInteger(state.commitIndex, base);
+  const lastApplied = asSafeInteger(state.lastApplied, base);
+  if (commitIndex > lastLogIndex || lastApplied > commitIndex) raftSchemaError();
+  const membership = normalizeMembership(state.membership);
+  if (!membership.some((node) => node.nodeId === localNodeId)) raftSchemaError();
+  if (state.votedFor !== null && (typeof state.votedFor !== 'string'
+    || state.votedFor.length === 0 || state.votedFor.length > 256)) raftSchemaError();
+  const appliedCommandIds = normalizeStringArray(state.appliedCommandIds);
+  if (!Array.isArray(state.appliedCommands) || state.appliedCommands.length > 100_000) raftSchemaError();
+  const appliedCommands = state.appliedCommands.map(normalizeLogEntry);
+  const expected = snapshot ? snapshot.appliedCommands!.map(cloneLogEntry) : [];
+  const seen = new Set(expected.map(entryCommandId));
+  for (const entry of log) {
+    if (entry.index > lastApplied) break;
+    const commandId = entryCommandId(entry);
+    if (seen.has(commandId)) continue;
+    seen.add(commandId);
+    expected.push(cloneLogEntry(entry));
+  }
+  if (expected.length !== appliedCommands.length || appliedCommandIds.length !== seen.size
+    || appliedCommandIds.some((id) => !seen.has(id))) raftSchemaError();
+  for (let i = 0; i < expected.length; i += 1) {
+    if (raftEntryFingerprint(expected[i]!) !== raftEntryFingerprint(appliedCommands[i]!)) raftSchemaError();
+  }
+  if (snapshot) {
+    let expectedMembership = snapshot.membership!.map((node) => ({ ...node }));
+    for (const entry of log) {
+      if (entry.index > lastApplied) break;
+      if (entry.membership) expectedMembership = reduceMembership(expectedMembership, entry.membership);
+    }
+    if (JSON.stringify(expectedMembership) !== JSON.stringify(membership)) raftSchemaError();
+  }
+  const normalized = sealRaftPersistentState({
+    schemaVersion: 2,
+    currentTerm,
+    votedFor: state.votedFor as string | null,
+    log,
+    commitIndex,
+    lastApplied,
+    membership,
+    appliedCommandIds,
+    appliedCommands,
+    ...(snapshot ? { snapshot } : {}),
+  });
+  if (normalized.stateDigest !== state.stateDigest) raftSchemaError();
+  return normalized;
+}
+
+function validateRpcArgs(
+  rpc: string,
+  args: unknown,
+  context: RaftDispatchContext | undefined,
+  allowedNodeIds: string[],
+  localNodeId: string,
+): void {
+  const body = asRecord(args);
+  if (context && ['RequestVote', 'AppendEntries', 'InstallSnapshot', 'ProbeLog'].includes(rpc)
+    && body.term !== context.term) raftSchemaError();
+  switch (rpc) {
+    case 'RequestVote': {
+      asSafeInteger(body.term);
+      asSafeInteger(body.lastLogIndex);
+      asSafeInteger(body.lastLogTerm);
+      const candidateId = asBoundedString(body.candidateId, 256);
+      if (!allowedNodeIds.includes(candidateId) || (context && context.senderId !== candidateId)) raftSchemaError();
+      return;
+    }
+    case 'AppendEntries': {
+      asSafeInteger(body.term);
+      asSafeInteger(body.prevLogIndex);
+      asSafeInteger(body.prevLogTerm);
+      asSafeInteger(body.leaderCommit);
+      const leaderId = asBoundedString(body.leaderId, 256);
+      if (!allowedNodeIds.includes(leaderId) || (context && context.senderId !== leaderId)) raftSchemaError();
+      if (!Array.isArray(body.entries) || body.entries.length > 256) raftSchemaError();
+      let expectedIndex = (body.prevLogIndex as number) + 1;
+      for (const rawEntry of body.entries) {
+        const entry = normalizeLogEntry(rawEntry);
+        if (entry.index !== expectedIndex || entry.term > (body.term as number)) raftSchemaError();
+        expectedIndex += 1;
+      }
+      return;
+    }
+    case 'InstallSnapshot': {
+      asSafeInteger(body.term);
+      const leaderId = asBoundedString(body.leaderId, 256);
+      if (!allowedNodeIds.includes(leaderId) || (context && context.senderId !== leaderId)) raftSchemaError();
+      normalizeRaftSnapshot(body.snapshot, localNodeId);
+      if ((body.snapshot as RaftSnapshot).lastIncludedTerm > (body.term as number)) raftSchemaError();
+      return;
+    }
+    case 'ProbeLog': {
+      asSafeInteger(body.term);
+      asSafeInteger(body.index);
+      const leaderId = asBoundedString(body.leaderId, 256);
+      const askerId = asBoundedString(body.askerId, 256);
+      if (!allowedNodeIds.includes(leaderId) || !allowedNodeIds.includes(askerId)
+        || (context && (context.senderId !== leaderId || context.senderId !== askerId))) raftSchemaError();
+      return;
+    }
+    case 'Propose':
+    case 'ForwardPropose':
+      normalizeCommand(body.command);
+      return;
+    case 'Status':
+      return;
+    default:
+      raftSchemaError();
   }
 }
 
@@ -2208,8 +3179,12 @@ export class RaftFaultSimulator {
     for (let i = 0; i < 6; i += 1) await this.network.flush();
     this.checkInvariants(rounds);
 
-    // 收尾：停机把未决提案按失败兑现，再统计
+    // 收尾：停机把未决提案按失败兑现，再推进虚拟时间结算延迟队列中的转发提案
     for (const e of this.engines) e.stop();
+    for (let i = 0; i < 40; i += 1) {
+      this.clock.advance(this.opts.tickMs);
+      await this.network.flush();
+    }
     const results = await Promise.all(proposals);
     for (const r of results) {
       if (r.committed) stats.proposalsCommitted += 1;

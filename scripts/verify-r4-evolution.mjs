@@ -750,7 +750,7 @@ section('R4-6 零漂移：全旁路挂载（未触发态）与裸引擎行为逐
 {
   // strategy：三项 R4 旁路全挂载（多样性只监控 + 速率 normal 态 + 冻结 running 态）
   const workload = { populationSize: 6, eliteCount: 2, minApplicationsBetweenEvolutions: 12, minApplicationsForElite: 3 };
-  const bare = new StrategyEvolutionEngine({ ...workload, rng: mulberry32(555) });
+  const bare = new StrategyEvolutionEngine({ ...workload, rng: mulberry32(555), clock: virtualClock() });
   const attached = new StrategyEvolutionEngine({
     ...workload,
     rng: mulberry32(555),

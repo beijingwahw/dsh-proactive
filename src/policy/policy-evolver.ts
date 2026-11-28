@@ -115,7 +115,7 @@ export interface PolicyEvolverConfig {
   /** 策略部署回调（热切换落地：更新 ModelScheduler/Optimizer 等） */
   onDeploy?: (policy: Policy) => void;
   /** 金丝雀决策回调（自动回滚 / 晋升时通知操作环） */
-  onCanaryDecision?: (decision: { action: 'rolled-back' | 'promoted'; policyId: string; reason: string }) => void;
+  onCanaryDecision?: (decision: { action: 'rolled-back' | 'rollback-failed' | 'promoted'; policyId: string; reason: string }) => void;
   /** 进化周期完成回调（可观测性） */
   onCycle?: (report: EvolutionCycleReport) => void;
 }
@@ -149,7 +149,7 @@ export interface EvolutionCycleReport {
 export interface CanaryState {
   policyId: string;
   deployedAt: number;
-  status: 'active' | 'promoted' | 'rolled-back';
+  status: 'active' | 'promoted' | 'rolled-back' | 'rollback-failed';
   /** 沙盒期望基线（部署时快照） */
   expectedSuccessRate: number;
   expectedAvgQuality: number;
@@ -159,6 +159,10 @@ export interface CanaryState {
   qualitySum: number;
   /** 状态变更原因（回滚/晋升时填写） */
   reason?: string;
+  /** 回滚失败时保留的已验证稳定策略 id */
+  rollbackTargetId?: string;
+  /** 回滚失败时保留的原始触发原因，供重试复用 */
+  rollbackBaseReason?: string;
 }
 
 // ─────────────────────────── 第四轮升级：跨任务策略迁移 ───────────────────────────
@@ -359,6 +363,8 @@ export interface CertificateCycleReport extends EvolutionCycleReport {
 /** 进化器状态报告（运维可观测） */
 export interface PolicyEvolverStatus {
   currentPolicy: Policy;
+  /** 最近一次通过金丝雀验证的稳定策略 */
+  stablePolicy: Policy;
   /** 已部署策略链（按部署时间升序；含回滚标记） */
   deployedHistory: Array<{
     id: string;
@@ -409,8 +415,10 @@ export class PolicyEvolver implements IPolicyEvolver {
   private config: Required<Omit<PolicyEvolverConfig, 'onDeploy' | 'onCanaryDecision' | 'onCycle' | 'persistPath' | 'rng' | 'knownTaskTypes'>> &
     Pick<PolicyEvolverConfig, 'onDeploy' | 'onCanaryDecision' | 'onCycle' | 'persistPath' | 'rng' | 'knownTaskTypes'>;
   private current: Policy;
-  /** 部署回滚栈：金丝雀失败时恢复 */
+  /** 最近一次部署前的策略（人工回滚用） */
   private previousPolicy?: Policy;
+  /** 已通过部署回调与金丝雀验证的稳定策略（自动回滚唯一权威） */
+  private stablePolicy?: Policy;
   private deployedHistory: Array<Policy & { gain?: number; rolledBackAt?: number }> = [];
   /** 种群精英存档（Hall of Fame，按 fitness.score 降序） */
   private population: Policy[] = [];
@@ -480,6 +488,7 @@ export class PolicyEvolver implements IPolicyEvolver {
     };
     this.rng = this.config.rng ?? Math.random;
     this.current = baseline ?? createBaselinePolicy();
+    this.stablePolicy = { ...this.current, params: cloneParams(this.current.params) };
     this.deployedHistory.push({ ...this.current, deployedAt: this.current.createdAt });
     this.loadPersisted();
     this.seedPopulation();
@@ -494,6 +503,7 @@ export class PolicyEvolver implements IPolicyEvolver {
   getStatus(): PolicyEvolverStatus {
     return {
       currentPolicy: this.getCurrentPolicy(),
+      stablePolicy: { ...(this.stablePolicy ?? this.current), params: cloneParams((this.stablePolicy ?? this.current).params) },
       deployedHistory: this.deployedHistory.map((p) => ({
         id: p.id,
         version: p.version,
@@ -683,6 +693,9 @@ export class PolicyEvolver implements IPolicyEvolver {
    * 金丝雀基线取沙盒评估期望，观察窗内 reportOperationalOutcome 持续校验。
    */
   async deployPolicy(policy: Policy): Promise<void> {
+    if (this.canary?.status === 'active' || this.canary?.status === 'rollback-failed') {
+      throw new Error(`策略 ${policy.id} 部署被拒绝：当前金丝雀尚未终结`);
+    }
     const deployedAt = Date.now();
     const normalized: Policy = {
       ...policy,
@@ -692,7 +705,10 @@ export class PolicyEvolver implements IPolicyEvolver {
     const report = this.evaluatedReports.get(policy.id);
     const previous = this.current;
     this.current = normalized;
-    this.previousPolicy = { ...previous, params: cloneParams(previous.params) };
+    this.previousPolicy = {
+      ...(this.stablePolicy ?? previous),
+      params: cloneParams((this.stablePolicy ?? previous).params),
+    };
     this.deployedHistory.push({ ...normalized, gain: report?.gain });
     this.canary = {
       policyId: normalized.id,
@@ -801,6 +817,7 @@ export class PolicyEvolver implements IPolicyEvolver {
    * @returns 金丝雀状态（无活跃金丝雀返回 undefined）
    */
   reportOperationalOutcome(outcome: { success: boolean; quality?: number }): CanaryState | undefined {
+    if (this.canary?.status === 'rollback-failed') return this.retryFailedRollback();
     if (!this.canary || this.canary.status !== 'active') return this.canary;
     this.canary.samples += 1;
     if (outcome.success) this.canary.successes += 1;
@@ -828,6 +845,7 @@ export class PolicyEvolver implements IPolicyEvolver {
           return { ...this.canary };
         }
         this.canary.status = 'promoted';
+        this.stablePolicy = { ...this.current, params: cloneParams(this.current.params) };
         this.canary.reason = `金丝雀观察 ${this.canary.samples} 个样本：成功率 ${successRate.toFixed(3)}（Wilson 区间 [${successLB.toFixed(3)}, ${successUB.toFixed(3)}]）达标底线 ${successFloor.toFixed(3)}，质量 ${avgQuality.toFixed(3)} 无劣化，晋升正式`;
         const decision = { action: 'promoted' as const, policyId: this.canary.policyId, reason: this.canary.reason };
         this.persist();
@@ -838,43 +856,77 @@ export class PolicyEvolver implements IPolicyEvolver {
     return { ...this.canary };
   }
 
-  /** 金丝雀自动回滚：恢复前一策略并热切换（操作环安全兜底） */
+  /** 金丝雀自动回滚：仅在操作环确认稳定策略已生效后终结回滚 */
   private rollbackCanary(reason: string): CanaryState {
     const canary = this.canary!;
+    const retrying = canary.status === 'rollback-failed';
+    canary.status = 'rollback-failed';
+    canary.reason = reason;
+    if (!retrying) canary.rollbackBaseReason = reason;
+    const rollbackTarget = this.stablePolicy ?? this.previousPolicy;
+    canary.rollbackTargetId = rollbackTarget?.id;
+    if (!retrying) {
+      this.revokedCertificates.add(canary.policyId);
+      this.certificateLedger.push({
+        policyId: canary.policyId,
+        generation: this.current.generation,
+        verdict: 'revoked',
+        sandboxGain: 0,
+        reason: `金丝雀观察窗漂移确认劣化，证书吊销：${reason}`,
+        decidedAt: Date.now(),
+      });
+    }
+    if (!rollbackTarget) {
+      canary.reason = `${reason}；回滚失败：没有已验证稳定策略`;
+      this.persist();
+      this.config.onCanaryDecision?.({ action: 'rollback-failed', policyId: canary.policyId, reason: canary.reason });
+      return { ...canary };
+    }
+    this.persist();
+    try {
+      this.config.onDeploy?.({ ...rollbackTarget, params: cloneParams(rollbackTarget.params) });
+    } catch {
+      canary.reason = `${reason}；回滚失败：操作环未确认稳定策略生效`;
+      this.persist();
+      this.config.onCanaryDecision?.({ action: 'rollback-failed', policyId: canary.policyId, reason: canary.reason });
+      return { ...canary };
+    }
+    this.current = { ...rollbackTarget, params: cloneParams(rollbackTarget.params) };
+    this.previousPolicy = undefined;
+    const lastEntry = this.deployedHistory[this.deployedHistory.length - 1];
+    if (lastEntry && lastEntry.id === canary.policyId) lastEntry.rolledBackAt = Date.now();
     canary.status = 'rolled-back';
     canary.reason = reason;
-    // 第三轮升级：观察窗漂移确认劣化 → 吊销证书（同 id 候选不再凭同一批
-    // 离线证据复证上线——「沙盒+OPE 双门都过了」不等于「永久通行」）
-    this.revokedCertificates.add(canary.policyId);
-    this.certificateLedger.push({
-      policyId: canary.policyId,
-      generation: this.current.generation,
-      verdict: 'revoked',
-      sandboxGain: 0,
-      reason: `金丝雀观察窗漂移确认劣化，证书吊销：${reason}`,
-      decidedAt: Date.now(),
-    });
-    if (this.previousPolicy) {
-      const rollbackTarget = this.previousPolicy;
-      this.current = { ...rollbackTarget, params: cloneParams(rollbackTarget.params) };
-      this.previousPolicy = undefined;
-      const lastEntry = this.deployedHistory[this.deployedHistory.length - 1];
-      if (lastEntry && lastEntry.id === canary.policyId) lastEntry.rolledBackAt = Date.now();
-      this.persist();
-      try {
-        this.config.onDeploy?.(this.getCurrentPolicy());
-      } catch {
-        /* 回滚回调失败仅记录（前一策略本就是稳定态） */
-      }
-      this.config.onCanaryDecision?.({ action: 'rolled-back', policyId: canary.policyId, reason });
-    }
+    this.persist();
+    this.config.onCanaryDecision?.({ action: 'rolled-back', policyId: canary.policyId, reason });
     return { ...canary };
+  }
+
+  /** 重试上一轮失败的回滚；成功前不接受新策略部署 */
+  retryFailedRollback(): CanaryState | undefined {
+    if (this.canary?.status !== 'rollback-failed') return this.canary;
+    return this.rollbackCanary(this.canary.rollbackBaseReason ?? this.canary.reason ?? '重试失败的金丝雀回滚');
   }
 
   /** 运维手动回滚（金丝雀外强制恢复前一策略） */
   rollbackLastDeployment(): boolean {
-    if (!this.previousPolicy) return false;
-    return Boolean(this.rollbackCanary('运维手动回滚'));
+    if (this.canary?.status === 'active' || this.canary?.status === 'rollback-failed') {
+      return this.rollbackCanary('运维手动回滚').status === 'rolled-back';
+    }
+    const rollbackTarget = this.previousPolicy;
+    if (!rollbackTarget) return false;
+    try {
+      this.config.onDeploy?.({ ...rollbackTarget, params: cloneParams(rollbackTarget.params) });
+    } catch {
+      return false;
+    }
+    this.current = { ...rollbackTarget, params: cloneParams(rollbackTarget.params) };
+    this.stablePolicy = { ...this.current, params: cloneParams(this.current.params) };
+    this.previousPolicy = undefined;
+    const lastEntry = this.deployedHistory[this.deployedHistory.length - 1];
+    if (lastEntry && lastEntry.id !== this.current.id) lastEntry.rolledBackAt = Date.now();
+    this.persist();
+    return true;
   }
 
   // ─────────────────────────── 证书门进化环（第三轮升级） ───────────────────────────
@@ -1506,10 +1558,12 @@ export class PolicyEvolver implements IPolicyEvolver {
         reports.push(await this.evaluateCandidate(candidate, sandbox));
       }
       const best = await this.selectBest(candidates, reports);
-      if (best) await this.deployPolicy(best);
+      const deploymentBlocked = this.canary?.status === 'active' || this.canary?.status === 'rollback-failed';
+      const deployed = best && !deploymentBlocked ? best : undefined;
+      if (best && !deploymentBlocked) await this.deployPolicy(best);
 
       // 1/5 法则自适应步长：近 10 轮部署成功率驱动探索/收敛
-      this.adaptSigma(Boolean(best));
+      this.adaptSigma(Boolean(deployed));
 
       this.totalCycles += 1;
       const bestReport = best ? reports.find((r) => r.policyId === best.id) : undefined;
@@ -1533,14 +1587,16 @@ export class PolicyEvolver implements IPolicyEvolver {
             regressions: r?.regressions.length ?? 0,
           };
         }),
-        deployedPolicyId: best?.id,
-        summary: best
+        deployedPolicyId: deployed?.id,
+        summary: deployed
           ? `第 ${parent.generation + 1} 代：候选 ${candidates.length} 个（${Object.entries(
               candidates.reduce<Record<string, number>>((acc, c) => ((acc[c.origin] = (acc[c.origin] ?? 0) + 1), acc), {}),
             )
               .map(([k, v]) => `${k}×${v}`)
-              .join(' + ')}），胜出 ${best.id}（gainLCB ${((bestReport?.gainLCB ?? bestReport?.gain ?? 0)).toFixed(3)}），已热切换进入金丝雀观察`
-          : `第 ${parent.generation + 1} 代：候选 ${candidates.length} 个均未达部署门禁（minGain=${this.config.minGain}，LCB 统计），当前策略保持不变（σ×${this.sigmaScale.toFixed(2)}）`,
+              .join(' + ')}），胜出 ${deployed.id}（gainLCB ${((bestReport?.gainLCB ?? bestReport?.gain ?? 0)).toFixed(3)}），已热切换进入金丝雀观察`
+          : best
+            ? `第 ${parent.generation + 1} 代：候选 ${candidates.length} 个，胜出 ${best.id} 但当前金丝雀尚未终结，已评估留痕并推迟部署`
+            : `第 ${parent.generation + 1} 代：候选 ${candidates.length} 个均未达部署门禁（minGain=${this.config.minGain}，LCB 统计），当前策略保持不变（σ×${this.sigmaScale.toFixed(2)}）`,
       };
       this.cycleReports.push(cycle);
       if (this.cycleReports.length > 50) this.cycleReports.shift();
@@ -1808,11 +1864,14 @@ export class PolicyEvolver implements IPolicyEvolver {
     try {
       fs.mkdirSync(path.dirname(persistPath), { recursive: true });
       const payload = {
-        version: 2,
+        version: 3,
         currentPolicy: this.current,
         previousPolicy: this.previousPolicy,
+        stablePolicy: this.stablePolicy,
         deployedHistory: this.deployedHistory.map((p) => ({ ...p, params: cloneParams(p.params) })),
         population: this.population.map((p) => ({ ...p, params: cloneParams(p.params) })),
+        evaluatedReports: [...this.evaluatedReports.values()].slice(-500),
+        selectionWindow: [...this.selectionWindow],
         sigmaScale: this.sigmaScale,
         canary: this.canary,
         totalCandidatesEvaluated: this.totalCandidatesEvaluated,
@@ -1846,10 +1905,14 @@ export class PolicyEvolver implements IPolicyEvolver {
     if (!persistPath || !fs.existsSync(persistPath)) return;
     try {
       const parsed = JSON.parse(fs.readFileSync(persistPath, 'utf-8')) as {
+        version?: number;
         currentPolicy: Policy;
         previousPolicy?: Policy;
+        stablePolicy?: Policy;
         deployedHistory?: Policy[];
         population?: Policy[];
+        evaluatedReports?: EvaluationReport[];
+        selectionWindow?: boolean[];
         sigmaScale?: number;
         canary?: CanaryState;
         totalCandidatesEvaluated?: number;
@@ -1875,8 +1938,21 @@ export class PolicyEvolver implements IPolicyEvolver {
         this.deployedHistory = parsed.deployedHistory ?? [this.current];
         this.population = (parsed.population ?? []).filter((p) => p?.params).map((p) => ({ ...p, params: normalizePolicyParams(p.params) }));
         this.previousPolicy = parsed.previousPolicy ? { ...parsed.previousPolicy, params: normalizePolicyParams(parsed.previousPolicy.params) } : undefined;
+        this.stablePolicy = parsed.stablePolicy?.params
+          ? { ...parsed.stablePolicy, params: normalizePolicyParams(parsed.stablePolicy.params) }
+          : parsed.canary?.status === 'active' || parsed.canary?.status === 'rollback-failed'
+            ? this.previousPolicy
+            : { ...this.current, params: cloneParams(this.current.params) };
+        this.evaluatedReports = new Map(
+          (Array.isArray(parsed.evaluatedReports) ? parsed.evaluatedReports : [])
+            .filter((report) => typeof report?.policyId === 'string')
+            .map((report) => [report.policyId, report]),
+        );
+        this.selectionWindow = Array.isArray(parsed.selectionWindow)
+          ? parsed.selectionWindow.filter((value): value is boolean => typeof value === 'boolean').slice(-10)
+          : [];
         this.sigmaScale = typeof parsed.sigmaScale === 'number' ? Math.max(0.25, Math.min(3, parsed.sigmaScale)) : 1;
-        this.canary = parsed.canary?.status === 'active' ? parsed.canary : undefined;
+        this.canary = parsed.canary?.status === 'active' || parsed.canary?.status === 'rollback-failed' ? parsed.canary : undefined;
         this.totalCandidatesEvaluated = parsed.totalCandidatesEvaluated ?? 0;
         this.totalCycles = parsed.totalCycles ?? 0;
         // 恢复策略 id 计数器：取持久化值与已恢复集合中出现过的
