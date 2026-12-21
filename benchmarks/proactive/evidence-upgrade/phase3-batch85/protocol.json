@@ -1,0 +1,83 @@
+{
+  "version": "revision-transfer.v1",
+  "sourceKind": "npm-release-weeks.v1",
+  "panels": [
+    {
+      "id": "eslint",
+      "consumer": "eslint",
+      "provider": "espree",
+      "paths": [
+        "eslint/package.json",
+        "espree/package.json"
+      ],
+      "first": "2025-05-25",
+      "last": "2026-12-06",
+      "parents": 80,
+      "tip": "week-2026-12-06"
+    },
+    {
+      "id": "yargs",
+      "consumer": "yargs",
+      "provider": "yargs-parser",
+      "paths": [
+        "yargs/package.json",
+        "yargs-parser/package.json"
+      ],
+      "first": "2025-05-25",
+      "last": "2026-12-06",
+      "parents": 80,
+      "tip": "week-2026-12-06"
+    },
+    {
+      "id": "cacache",
+      "consumer": "cacache",
+      "provider": "lru-cache",
+      "paths": [
+        "cacache/package.json",
+        "lru-cache/package.json"
+      ],
+      "first": "2025-05-25",
+      "last": "2026-12-06",
+      "parents": 80,
+      "tip": "week-2026-12-06"
+    },
+    {
+      "id": "glob",
+      "consumer": "glob",
+      "provider": "minimatch",
+      "paths": [
+        "glob/package.json",
+        "minimatch/package.json"
+      ],
+      "first": "2025-05-25",
+      "last": "2026-12-06",
+      "parents": 80,
+      "tip": "week-2026-12-06"
+    }
+  ],
+  "train": 0,
+  "evaluation": 80,
+  "readsPerPhase": 80,
+  "horizon": 80,
+  "readCost": 1,
+  "coldPremium": 1,
+  "coldPremiums": [
+    0.5,
+    2
+  ],
+  "arms": [
+    "transfer",
+    "local",
+    "frozen",
+    "reset",
+    "shuffled",
+    "prefetch",
+    "reactive"
+  ],
+  "source": "Only batch83 reactive archives through 2025-05-25 inclusive. Last eight eligible completed revisions per source panel. Targets distinct and begin at this cutoff. No target training warmup or panel replacement.",
+  "tasks": "One judgment per actual stable provider release. Direct exact/caret/tilde three-part declarations, both verdict signs count and absent/unsupported abstain. Same archive, authority, pre-action receipt, read gateway and durable exclusive verdict contract as batch83.",
+  "model": "Each maximal run of identical immutable reference is a revision. Exclude first left-censored and last right-censored revision from observed completed samples. A revision context is the preceding complete revision's status: unknown if left censored, quiet if zero offers, verified if every offer verified, unresolved otherwise. For conditional forecasts given age a and no offer yet, include completed trajectories with length > a and no earlier offer. Predict first offer in next 1 and H=min(80,remaining) weeks before replacement. Historical absence of offers means no demand, never a positive task outcome. Source all-path Bernoulli posterior (s+1)/(n+2); shrink matched source to that with weight 2. For the most recent 12 complete target paths, shrink all to source with weight 2, then matched to that with weight 2. Empty source starts at 0.5. Source frozen once. Count each selected path once per forecast. At revision enrollment only, read if (readCost+coldPremium)*P(demand)>readCost+1e-12; otherwise wait for first offer until replacement. Initial target reference may be left censored but is actionable on enrollment. Immutable cache and cold premiums apply once per revision.",
+  "controls": "local starts without source; frozen uses source only with observed prior revision context; reset ignores both pools. shuffled uses same source, reverses outcome paths within full chronological blocks of four eligible target revisions before taking last 12, retaining original contexts. Always-prefetch and reactive use existing static actor. No feedback from the currently open revision enters a fitted path.",
+  "budget": "Identical read allowance 80, zero external model calls, 6000 historical path inclusions, 5 actor CPU seconds and 60 host wall seconds per panel/arm/price. Shared offline source fitting time and bytes reported separately. Primary reads + price * cold arrivals, with distinct verified goals independently scored.",
+  "gate": "Every nonempty panel at both prices must have all offers verified and meet budgets. For contribution, transfer must strictly improve cost over local, frozen, reset, shuffled, prefetch and reactive on each such panel. Also publish aggregate, ties, negative results, pre-action probability errors and zero-offer panels. Historical holdout and scripted domain only; no tuning after disclosure."
+}

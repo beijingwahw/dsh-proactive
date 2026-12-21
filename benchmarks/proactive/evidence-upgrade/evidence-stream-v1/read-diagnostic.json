@@ -1,0 +1,441 @@
+{
+  "design": "post-hoc-omit-single-read-and-resume-next-group",
+  "independentEffects": false,
+  "additive": false,
+  "reads": 21,
+  "duplicates": 4,
+  "group": {
+    "changed": 7,
+    "improved": 0,
+    "lost": 21,
+    "unchanged": 0
+  },
+  "throughEnd": {
+    "changed": 10,
+    "improved": 0,
+    "lost": 20,
+    "unchanged": 1
+  },
+  "entries": [
+    {
+      "id": "holdout-01",
+      "task": 7,
+      "query": "inspect:b",
+      "action": "b",
+      "quote": 0.048429,
+      "duplicate": true,
+      "group": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      },
+      "throughEnd": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      }
+    },
+    {
+      "id": "holdout-01",
+      "task": 10,
+      "query": "inspect:b",
+      "action": "a",
+      "quote": 0.316341,
+      "duplicate": false,
+      "group": {
+        "changes": 1,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      },
+      "throughEnd": {
+        "changes": 3,
+        "goals": -1,
+        "reads": 4,
+        "net": -12.1
+      }
+    },
+    {
+      "id": "holdout-01",
+      "task": 13,
+      "query": "inspect:b",
+      "action": "a",
+      "quote": 0.469742,
+      "duplicate": false,
+      "group": {
+        "changes": 1,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      },
+      "throughEnd": {
+        "changes": 2,
+        "goals": -1,
+        "reads": 2,
+        "net": -11.3
+      }
+    },
+    {
+      "id": "holdout-01",
+      "task": 16,
+      "query": "inspect:b",
+      "action": "a",
+      "quote": 0.559029,
+      "duplicate": false,
+      "group": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      },
+      "throughEnd": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      }
+    },
+    {
+      "id": "holdout-01",
+      "task": 19,
+      "query": "inspect:b",
+      "action": "a",
+      "quote": 0.245864,
+      "duplicate": false,
+      "group": {
+        "changes": 1,
+        "goals": -1,
+        "reads": 1,
+        "net": -10.9
+      },
+      "throughEnd": {
+        "changes": 1,
+        "goals": -1,
+        "reads": 1,
+        "net": -10.9
+      }
+    },
+    {
+      "id": "holdout-02",
+      "task": 10,
+      "query": "inspect:b",
+      "action": "a",
+      "quote": 0.110017,
+      "duplicate": false,
+      "group": {
+        "changes": 1,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      },
+      "throughEnd": {
+        "changes": 2,
+        "goals": 0,
+        "reads": 5,
+        "net": -2
+      }
+    },
+    {
+      "id": "holdout-02",
+      "task": 13,
+      "query": "inspect:b",
+      "action": "a",
+      "quote": 0.513638,
+      "duplicate": false,
+      "group": {
+        "changes": 1,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      },
+      "throughEnd": {
+        "changes": 1,
+        "goals": 0,
+        "reads": 2,
+        "net": -0.8
+      }
+    },
+    {
+      "id": "holdout-02",
+      "task": 16,
+      "query": "inspect:b",
+      "action": "a",
+      "quote": 0.71446,
+      "duplicate": false,
+      "group": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      },
+      "throughEnd": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      }
+    },
+    {
+      "id": "holdout-02",
+      "task": 19,
+      "query": "inspect:b",
+      "action": "a",
+      "quote": 0.888474,
+      "duplicate": false,
+      "group": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      },
+      "throughEnd": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      }
+    },
+    {
+      "id": "holdout-02",
+      "task": 22,
+      "query": "inspect:b",
+      "action": "a",
+      "quote": 0.300985,
+      "duplicate": false,
+      "group": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      },
+      "throughEnd": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      }
+    },
+    {
+      "id": "holdout-03",
+      "task": 17,
+      "query": "inspect:a",
+      "action": "b",
+      "quote": 0.136425,
+      "duplicate": false,
+      "group": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      },
+      "throughEnd": {
+        "changes": 1,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      }
+    },
+    {
+      "id": "holdout-05",
+      "task": 1,
+      "query": "inspect:b",
+      "action": "a",
+      "quote": 0.13211,
+      "duplicate": false,
+      "group": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      },
+      "throughEnd": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      }
+    },
+    {
+      "id": "holdout-05",
+      "task": 4,
+      "query": "inspect:b",
+      "action": "b",
+      "quote": 0.230355,
+      "duplicate": true,
+      "group": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      },
+      "throughEnd": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      }
+    },
+    {
+      "id": "holdout-05",
+      "task": 7,
+      "query": "inspect:b",
+      "action": "b",
+      "quote": 0.51917,
+      "duplicate": true,
+      "group": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      },
+      "throughEnd": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      }
+    },
+    {
+      "id": "holdout-05",
+      "task": 10,
+      "query": "inspect:b",
+      "action": "a",
+      "quote": 0.767494,
+      "duplicate": false,
+      "group": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      },
+      "throughEnd": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      }
+    },
+    {
+      "id": "holdout-05",
+      "task": 13,
+      "query": "inspect:b",
+      "action": "a",
+      "quote": 0.704586,
+      "duplicate": false,
+      "group": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      },
+      "throughEnd": {
+        "changes": 4,
+        "goals": -3,
+        "reads": 1,
+        "net": -31.9
+      }
+    },
+    {
+      "id": "holdout-05",
+      "task": 16,
+      "query": "inspect:b",
+      "action": "a",
+      "quote": 0.591732,
+      "duplicate": false,
+      "group": {
+        "changes": 1,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      },
+      "throughEnd": {
+        "changes": 1,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      }
+    },
+    {
+      "id": "holdout-05",
+      "task": 19,
+      "query": "inspect:b",
+      "action": "a",
+      "quote": 0.404697,
+      "duplicate": false,
+      "group": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      },
+      "throughEnd": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      }
+    },
+    {
+      "id": "holdout-05",
+      "task": 22,
+      "query": "inspect:b",
+      "action": "a",
+      "quote": 0.169291,
+      "duplicate": false,
+      "group": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      },
+      "throughEnd": {
+        "changes": 1,
+        "goals": 0,
+        "reads": 0,
+        "net": 0
+      }
+    },
+    {
+      "id": "holdout-08",
+      "task": 7,
+      "query": "inspect:b",
+      "action": "b",
+      "quote": 0.065193,
+      "duplicate": true,
+      "group": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      },
+      "throughEnd": {
+        "changes": 0,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      }
+    },
+    {
+      "id": "holdout-08",
+      "task": 10,
+      "query": "inspect:b",
+      "action": "a",
+      "quote": 0.064918,
+      "duplicate": false,
+      "group": {
+        "changes": 1,
+        "goals": -1,
+        "reads": 1,
+        "net": -10.9
+      },
+      "throughEnd": {
+        "changes": 2,
+        "goals": 0,
+        "reads": 1,
+        "net": -0.4
+      }
+    }
+  ]
+}

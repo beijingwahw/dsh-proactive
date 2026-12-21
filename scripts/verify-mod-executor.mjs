@@ -461,6 +461,28 @@ section('A4-5 执行审计：全生命周期事件流可导出');
   ok(exec.exportAuditTrail().length === before, '导出为浅拷贝（外部篡改不回写内部审计流）');
 }
 
+{
+  const calls=[];
+  const executor=makeExecutor({},async ({node})=>{
+    calls.push(node.id);
+    if(node.id==='upstream')throw Error('source unavailable');
+    return {output:node.id,quality:1,tokensUsed:3};
+  });
+  const plan={objective:'verified dependencies',source:'fallback',parallelismStrategy:'layered',
+    nodes:[['upstream',[]],['independent',[]],['dependent',['upstream']],['last',['dependent']]]
+      .map(([id,dependsOn])=>({id,dependsOn,description:id,type:'exec'}))};
+  const report=await executor.executePlan(mkSignal('test','dependency evidence'),plan);
+  ok(calls.join(',')==='upstream,independent','a failed prerequisite prevents all downstream calls while independent work completes');
+  ok(JSON.stringify(report.blockedNodes)===JSON.stringify([{nodeId:'dependent',missing:['upstream']},{nodeId:'last',missing:['dependent']}]),
+    'report distinguishes missing prerequisites from attempted failures');
+  ok(report.checkpoint.completed.map(x=>x.nodeId).join(',')==='independent','checkpoint retains only work actually completed');
+  const changed=structuredClone(plan);changed.nodes[1].description='different business action';
+  const before=calls.length;
+  let rejected=false;
+  try{await executor.resumePlan(mkSignal('test','dependency evidence'),changed,report.checkpoint);}catch{rejected=true;}
+  ok(rejected&&calls.length===before,'changed node meaning cannot reuse the old checkpoint');
+}
+
 // ═══════════════════ 汇总 ═══════════════════
 
 console.log('\n──────────────────────────────────────────────────────────');

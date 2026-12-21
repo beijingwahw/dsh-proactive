@@ -1,0 +1,20 @@
+{
+  "id": "file-randomized-information.v1",
+  "classification": "controlled file-system mechanism; new seeds in a previously inspected mechanism, not natural-task generalization",
+  "inference": "randomized one-step query effect at the full learner's logged histories; not a counterfactual trajectory or future-learning value",
+  "worldSeeds": [20431, 20432],
+  "scopes": ["s0", "s1", "s2", "s3"],
+  "policySeed": 5931,
+  "trainTasks": 12,
+  "evalTasks": 48,
+  "windowMs": 1000,
+  "planningLeadMs": 400,
+  "deadlineSlackMs": 1000,
+  "changeProbability": 0.8,
+  "validProbability": {"preferred": 0.7, "other": 0.3},
+  "cases": [{"id": "full-randomized", "mode": "full", "information": "randomized"}],
+  "randomization": {"method": "crypto-uniform-48", "queryProbability": 0.5, "queryTarget": "max original predicted gain; candidate order breaks ties"},
+  "analysis": {"minESS": 16, "maxNormalizedWeight": 0.2, "delta": 0.05, "primary": "pooled two-world one-step contrast", "perWorld": "descriptive; no simultaneous confidence claim", "totalNetConfidence": "unavailable: CPU/wall resource costs lack a guaranteed population upper bound"},
+  "budget": {"cpuMs": 500, "wallMs": 3000, "credits": 3.3, "queryAttempts": 1, "actionAttempts": 1, "modelTokens": 0},
+  "tariff": {"benefit": 10, "reasoning": 0.2, "query": 0.4, "action": 1, "verification": 0.4, "failedGoal": 0.5, "wallPerMs": 0.0001, "cpuPerMs": 0.001}
+}

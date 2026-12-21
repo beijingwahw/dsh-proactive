@@ -43,6 +43,17 @@
  */
 
 import type { Lesson } from './reflection-engine.js';
+import {
+  cloneSnapshotJson,
+  invalidSnapshot,
+  limitSnapshot,
+  snapshotArray,
+  snapshotNumber,
+  snapshotObject,
+  snapshotRecord,
+  snapshotString,
+  snapshotTimestamp,
+} from './runtime/persisted-state-validation.js';
 
 /** 洞察来源（目标生成的输入） */
 export interface Insight {
@@ -58,6 +69,15 @@ export interface Insight {
   message: string;
   /** 改进建议（目标生成的种子） */
   suggestion: string;
+  /** 反思教训关联 id（心跳据此提交/回滚教训消化；缺省不参与） */
+  lessonId?: string;
+}
+
+/** 原子准入结果：已提交洞察可消化，延迟洞察必须保留重试。 */
+export interface GoalAdmission {
+  goals: Goal[];
+  settledInsights: Insight[];
+  deferredInsights: Insight[];
 }
 
 /** 目标子任务 */
@@ -179,6 +199,16 @@ export interface MilestoneDelay {
   progressShortfall: number;
 }
 
+export interface GoalAcceptanceCriterion {
+  metric: string;
+  min?: number;
+  max?: number;
+}
+
+export interface GoalAcceptance {
+  criteria: GoalAcceptanceCriterion[];
+}
+
 /** 自主目标 */
 export interface Goal {
   id: string;
@@ -207,6 +237,9 @@ export interface Goal {
   budget?: GoalBudget;
   /** 子任务成败统计（成功率先验的数据源，recordSubtaskOutcome 记账） */
   outcomes?: { successes: number; failures: number };
+  /** Explicit closure before any dispatch. Not a failed capability trial and not
+   * goal achievement; preserves the pending subtasks with zero attempts. */
+  nonExecution?: { at:number; reason:string };
   /** 停滞标记（陈旧检测打上；有新进展自动摘除） */
   stalled?: boolean;
   /** 停滞成因列表 */
@@ -223,6 +256,11 @@ export interface Goal {
   resources?: Record<string, number>;
   /** 第四轮升级：里程碑链（planMilestones 生成；缺省无——任何行为零漂移） */
   milestones?: GoalMilestone[];
+  /** 可验证完成条件；缺省时保留子任务完成即达成的旧口径 */
+  acceptance?: GoalAcceptance;
+  /** 最近一次 KPI 观测（用于验收，不把执行成功冒充价值实现） */
+  kpis?: Record<string, number>;
+  acceptanceStatus?: 'pending' | 'met' | 'unmet';
 }
 
 /** 目标分解器签名（可注入，通常为 strategist LLM） */
@@ -258,6 +296,263 @@ export const DEFAULT_GOAL_ENGINE_CONFIG: GoalEngineConfig = {
   stallDemoteFactor: 0.25,
   successPriorStrength: 1,
 };
+
+export const GOAL_MAX_SNAPSHOT_GOALS = 1000;
+export const GOAL_MAX_SUBTASKS_PER_GOAL = 256;
+export const GOAL_MAX_ID_COUNTER = 1_000_000;
+
+const GOAL_STATUSES = new Set(['proposed', 'active', 'in-progress', 'completed', 'abandoned', 'merged']);
+const SUBTASK_STATUSES = new Set(['pending', 'dispatched', 'done', 'failed']);
+const RISK_TIERS = new Set(['observe', 'act', 'mutate']);
+const ORIGINS = new Set(['reflection', 'meta-cognition', 'memory', 'user', 'market']);
+const STALL_REASONS = new Set(['budget-time', 'budget-attempts', 'no-progress', 'deadline-exceeded', 'dependency-invalid']);
+const RESERVED_IDS = new Set(['__proto__', 'prototype', 'constructor']);
+const GOAL_FIELDS = ['id', 'title', 'description', 'origin', 'insightRef', 'status', 'valueScore', 'impact', 'confidence', 'estimatedCost', 'createdAt', 'updatedAt', 'subtasks'];
+const GOAL_OPTIONAL_FIELDS = ['deadline', 'taskType', 'dependsOn', 'budget', 'outcomes', 'stalled', 'stallReasons', 'demotedAt', 'mergedInto', 'startedAt', 'lastProgressAt', 'resources', 'milestones', 'acceptance', 'kpis', 'acceptanceStatus','nonExecution'];
+
+function validateGoalSnapshot(input: Goal[]): { goals: Goal[]; goalCounter: number; subtaskCounter: number } {
+  const raw = cloneSnapshotJson(input, 'goals', { maxBytes: 1_048_576, maxNodes: 20_000, maxDepth: 16 });
+  const records = snapshotArray(raw, 'goals', GOAL_MAX_SNAPSHOT_GOALS);
+  const goals = new Map<string, Goal>();
+  const subtaskIds = new Set<string>();
+  const signalIds = new Set<string>();
+  const milestoneIds = new Set<string>();
+  let totalSubtasks = 0;
+  let maxGoal = 0;
+  let maxSubtask = 0;
+
+  const identifier = (value: unknown, label: string): string => {
+    const id = snapshotString(value, label, 128, { nonempty: true, singleLine: true });
+    if (RESERVED_IDS.has(id)) invalidSnapshot(`${label} is reserved`);
+    return id;
+  };
+  const counterFrom = (id: string, prefix: string, maximum: number): number => {
+    // Keep the historical split('-')[1] convention for compatible custom IDs,
+    // but never accept a malformed ID in an engine-owned namespace.
+    if (id.startsWith(`${prefix}-`) && !new RegExp(`^${prefix}-\\d+$`).test(id)) invalidSnapshot(`${id} is not a valid ${prefix} ID`);
+    const parsed = Number(id.split('-')[1] ?? 0);
+    if (!Number.isSafeInteger(parsed) || parsed < 0) return 0;
+    if (parsed > maximum) limitSnapshot(`${id} exceeds the ID counter limit`);
+    return parsed;
+  };
+  const unit = (value: unknown, label: string): number => snapshotNumber(value, label, { min: 0, max: 1 });
+  const count = (value: unknown, label: string): number => snapshotNumber(value, label, { min: 0, max: Number.MAX_SAFE_INTEGER, integer: true });
+
+  for (const [goalIndex, value] of records.entries()) {
+    const label = `goals[${goalIndex}]`;
+    const record = snapshotObject(value, label, GOAL_FIELDS, GOAL_OPTIONAL_FIELDS);
+    const goal = record as unknown as Goal;
+    identifier(goal.id, `${label}.id`);
+    if (goals.has(goal.id)) invalidSnapshot(`duplicate goal id ${goal.id}`);
+    snapshotString(goal.title, `${label}.title`, 512);
+    snapshotString(goal.description, `${label}.description`, 16_384);
+    snapshotString(goal.insightRef, `${label}.insightRef`, 16_384);
+    if (!ORIGINS.has(goal.origin)) invalidSnapshot(`${label}.origin is unsupported`);
+    if (!GOAL_STATUSES.has(goal.status)) invalidSnapshot(`${label}.status is unsupported`);
+    unit(goal.impact, `${label}.impact`);
+    unit(goal.confidence, `${label}.confidence`);
+    const cost = snapshotNumber(goal.estimatedCost, `${label}.estimatedCost`, { min: 1, max: Number.MAX_SAFE_INTEGER });
+    unit(goal.valueScore, `${label}.valueScore`);
+    const expectedValue = (goal.impact * goal.confidence) / Math.max(1, cost);
+    if (Math.abs(goal.valueScore - expectedValue) > 1e-9) invalidSnapshot(`${label}.valueScore is inconsistent`);
+    snapshotTimestamp(goal.createdAt, `${label}.createdAt`);
+    snapshotTimestamp(goal.updatedAt, `${label}.updatedAt`);
+    if (Object.hasOwn(record, 'deadline')) snapshotTimestamp(goal.deadline, `${label}.deadline`);
+    if (Object.hasOwn(record, 'taskType')) snapshotString(goal.taskType, `${label}.taskType`, 256, { nonempty: true, singleLine: true });
+    for (const field of ['demotedAt', 'startedAt', 'lastProgressAt'] as const) {
+      if (Object.hasOwn(record, field)) snapshotTimestamp(goal[field], `${label}.${field}`);
+    }
+
+    const subtasks = snapshotArray(record.subtasks, `${label}.subtasks`, GOAL_MAX_SUBTASKS_PER_GOAL);
+    totalSubtasks += subtasks.length;
+    if (totalSubtasks > 10_000) limitSnapshot('goals contain more than 10000 subtasks');
+    if ((goal.status === 'active' || goal.status === 'in-progress') && subtasks.length === 0) invalidSnapshot(`${label} has no subtasks`);
+    let attempts = 0;
+    for (const [subtaskIndex, value] of subtasks.entries()) {
+      const sublabel = `${label}.subtasks[${subtaskIndex}]`;
+      const subtaskRecord = snapshotObject(value, sublabel,
+        ['id', 'description', 'taskType', 'status', 'attempts'], ['signalId', 'result', 'riskTier']);
+      const subtask = subtaskRecord as unknown as GoalSubtask;
+      identifier(subtask.id, `${sublabel}.id`);
+      if (subtaskIds.has(subtask.id)) invalidSnapshot(`duplicate subtask id ${subtask.id}`);
+      subtaskIds.add(subtask.id);
+      snapshotString(subtask.description, `${sublabel}.description`, 16_384);
+      snapshotString(subtask.taskType, `${sublabel}.taskType`, 256, { nonempty: true, singleLine: true });
+      if (!SUBTASK_STATUSES.has(subtask.status)) invalidSnapshot(`${sublabel}.status is unsupported`);
+      if (Object.hasOwn(subtaskRecord, 'riskTier') && !RISK_TIERS.has(subtask.riskTier!)) invalidSnapshot(`${sublabel}.riskTier is unsupported`);
+      if (Object.hasOwn(subtaskRecord, 'result')) snapshotString(subtask.result, `${sublabel}.result`, 16_384);
+      if (Object.hasOwn(subtaskRecord, 'signalId')) {
+        snapshotString(subtask.signalId, `${sublabel}.signalId`, 256, { nonempty: true, singleLine: true });
+        if (signalIds.has(subtask.signalId!)) invalidSnapshot(`duplicate signal id ${subtask.signalId}`);
+        signalIds.add(subtask.signalId!);
+      }
+      if (subtask.status === 'dispatched' && !subtask.signalId) invalidSnapshot(`${sublabel} is dispatched without a signal`);
+      if ((subtask.status === 'done' || subtask.status === 'failed' || subtask.status === 'dispatched') && subtask.attempts < 1) {
+        invalidSnapshot(`${sublabel}.attempts is inconsistent with its status`);
+      }
+      attempts += subtask.attempts;
+      if (!Number.isSafeInteger(attempts)) limitSnapshot(`${label} attempts overflow`);
+      maxSubtask = Math.max(maxSubtask, counterFrom(subtask.id, 'subtask', GOAL_MAX_ID_COUNTER));
+    }
+    if (cost < Math.max(1, subtasks.length)) invalidSnapshot(`${label}.estimatedCost is inconsistent with its subtasks`);
+
+    if (Object.hasOwn(record, 'dependsOn')) {
+      const dependencies = snapshotArray(record.dependsOn, `${label}.dependsOn`, GOAL_MAX_SNAPSHOT_GOALS);
+      const seen = new Set<string>();
+      for (const [dependencyIndex, dependency] of dependencies.entries()) {
+        const id = identifier(dependency, `${label}.dependsOn[${dependencyIndex}]`);
+        if (id === goal.id || seen.has(id)) invalidSnapshot(`${label}.dependsOn is self-referential or duplicated`);
+        seen.add(id);
+      }
+    }
+    if (Object.hasOwn(record, 'budget')) {
+      const budget = snapshotObject(record.budget, `${label}.budget`, [], ['timeMs', 'maxAttempts']);
+      if (Object.keys(budget).length === 0) invalidSnapshot(`${label}.budget is empty`);
+      if (Object.hasOwn(budget, 'timeMs')) snapshotNumber(budget.timeMs, `${label}.budget.timeMs`, { min: 0, max: Number.MAX_SAFE_INTEGER });
+      if (Object.hasOwn(budget, 'maxAttempts')) count(budget.maxAttempts, `${label}.budget.maxAttempts`);
+    }
+    if (Object.hasOwn(record, 'outcomes')) {
+      const outcomes = snapshotObject(record.outcomes, `${label}.outcomes`, ['successes', 'failures']);
+      const successes = count(outcomes.successes, `${label}.outcomes.successes`);
+      const failures = count(outcomes.failures, `${label}.outcomes.failures`);
+      if (!Number.isSafeInteger(successes + failures)) limitSnapshot(`${label}.outcomes overflow`);
+    }
+    if (Object.hasOwn(record, 'resources')) {
+      const resources = snapshotRecord(record.resources, `${label}.resources`, 128);
+      if (Object.values(resources).some((demand) => demand <= 0)) invalidSnapshot(`${label}.resources contains a non-positive demand`);
+    }
+    if (Object.hasOwn(record, 'kpis')) snapshotRecord(record.kpis, `${label}.kpis`, 128);
+
+    if (Object.hasOwn(record, 'stalled') && typeof goal.stalled !== 'boolean') invalidSnapshot(`${label}.stalled must be boolean`);
+    if (Object.hasOwn(record, 'stallReasons')) {
+      const reasons = snapshotArray(record.stallReasons, `${label}.stallReasons`, STALL_REASONS.size);
+      const seen = new Set<string>();
+      for (const reason of reasons) {
+        if (typeof reason !== 'string' || !STALL_REASONS.has(reason) || seen.has(reason)) invalidSnapshot(`${label}.stallReasons is invalid or duplicated`);
+        seen.add(reason);
+      }
+      if (!goal.stalled || reasons.length === 0) invalidSnapshot(`${label}.stallReasons requires stalled state`);
+    }
+    if (goal.stalled && (!goal.stallReasons || goal.stallReasons.length === 0)) invalidSnapshot(`${label} is stalled without reasons`);
+    if (!goal.stalled && Object.hasOwn(record, 'demotedAt')) invalidSnapshot(`${label}.demotedAt requires stalled state`);
+    if (goal.status === 'merged') {
+      if (!goal.mergedInto || goal.mergedInto === goal.id) invalidSnapshot(`${label} is merged without a distinct target`);
+      identifier(goal.mergedInto, `${label}.mergedInto`);
+    } else if (Object.hasOwn(record, 'mergedInto')) {
+      invalidSnapshot(`${label}.mergedInto requires merged status`);
+    }
+
+    if (Object.hasOwn(record, 'milestones')) {
+      const milestones = snapshotArray(record.milestones, `${label}.milestones`, 64);
+      let previousThreshold = 0;
+      for (const [milestoneIndex, value] of milestones.entries()) {
+        const milestoneLabel = `${label}.milestones[${milestoneIndex}]`;
+        const milestoneRecord = snapshotObject(value, milestoneLabel,
+          ['id', 'index', 'title', 'criterion', 'dueAt', 'progressAtLeast', 'status'], ['warnedAt', 'metAt']);
+        const milestone = milestoneRecord as unknown as GoalMilestone;
+        identifier(milestone.id, `${milestoneLabel}.id`);
+        if (milestoneIds.has(milestone.id)) invalidSnapshot(`duplicate milestone id ${milestone.id}`);
+        milestoneIds.add(milestone.id);
+        if (milestone.index !== milestoneIndex) invalidSnapshot(`${milestoneLabel}.index is not sequential`);
+        snapshotString(milestone.title, `${milestoneLabel}.title`, 512, { nonempty: true });
+        snapshotString(milestone.criterion, `${milestoneLabel}.criterion`, 1024, { nonempty: true });
+        snapshotTimestamp(milestone.dueAt, `${milestoneLabel}.dueAt`);
+        unit(milestone.progressAtLeast, `${milestoneLabel}.progressAtLeast`);
+        if (milestone.progressAtLeast <= previousThreshold) invalidSnapshot(`${milestoneLabel}.progressAtLeast is not increasing`);
+        previousThreshold = milestone.progressAtLeast;
+        if (!['pending', 'met', 'overdue'].includes(milestone.status)) invalidSnapshot(`${milestoneLabel}.status is unsupported`);
+        if (Object.hasOwn(milestoneRecord, 'warnedAt')) snapshotTimestamp(milestone.warnedAt, `${milestoneLabel}.warnedAt`);
+        if (Object.hasOwn(milestoneRecord, 'metAt')) snapshotTimestamp(milestone.metAt, `${milestoneLabel}.metAt`);
+        if (milestone.status === 'met' && milestone.metAt === undefined) invalidSnapshot(`${milestoneLabel} is met without metAt`);
+        if (milestone.status !== 'met' && milestone.metAt !== undefined) invalidSnapshot(`${milestoneLabel}.metAt requires met status`);
+        if (milestone.status === 'overdue' && milestone.warnedAt === undefined) invalidSnapshot(`${milestoneLabel} is overdue without warnedAt`);
+      }
+    }
+
+    let acceptance: GoalAcceptance | undefined;
+    if (Object.hasOwn(record, 'acceptance')) {
+      const acceptanceRecord = snapshotObject(record.acceptance, `${label}.acceptance`, ['criteria']);
+      const criteria = snapshotArray(acceptanceRecord.criteria, `${label}.acceptance.criteria`, 32);
+      if (criteria.length === 0) invalidSnapshot(`${label}.acceptance.criteria is empty`);
+      const metrics = new Set<string>();
+      acceptance = { criteria: [] };
+      for (const [criterionIndex, value] of criteria.entries()) {
+        const criterionLabel = `${label}.acceptance.criteria[${criterionIndex}]`;
+        const criterionRecord = snapshotObject(value, criterionLabel, ['metric'], ['min', 'max']);
+        const metric = snapshotString(criterionRecord.metric, `${criterionLabel}.metric`, 128, { nonempty: true, singleLine: true });
+        if (metrics.has(metric)) invalidSnapshot(`${label}.acceptance has duplicate metric ${metric}`);
+        metrics.add(metric);
+        const criterion: GoalAcceptanceCriterion = { metric };
+        if (Object.hasOwn(criterionRecord, 'min')) criterion.min = snapshotNumber(criterionRecord.min, `${criterionLabel}.min`, { min: 0, max: Number.MAX_SAFE_INTEGER });
+        if (Object.hasOwn(criterionRecord, 'max')) criterion.max = snapshotNumber(criterionRecord.max, `${criterionLabel}.max`, { min: 0, max: Number.MAX_SAFE_INTEGER });
+        if (criterion.min === undefined && criterion.max === undefined) invalidSnapshot(`${criterionLabel} has no bounds`);
+        if (criterion.min !== undefined && criterion.max !== undefined && criterion.min > criterion.max) invalidSnapshot(`${criterionLabel} has inverted bounds`);
+        acceptance.criteria.push(criterion);
+      }
+    }
+    if (Object.hasOwn(record, 'acceptanceStatus')) {
+      if (!['pending', 'met', 'unmet'].includes(goal.acceptanceStatus!)) invalidSnapshot(`${label}.acceptanceStatus is unsupported`);
+      if (!acceptance) invalidSnapshot(`${label}.acceptanceStatus requires acceptance criteria`);
+      if (goal.acceptanceStatus === 'met') {
+        if (goal.status !== 'completed') invalidSnapshot(`${label} is marked met before completion`);
+        for (const criterion of acceptance.criteria) {
+          const observed = goal.kpis?.[criterion.metric];
+          if (observed === undefined || (criterion.min !== undefined && observed < criterion.min) || (criterion.max !== undefined && observed > criterion.max)) {
+            invalidSnapshot(`${label} is marked met without satisfying KPI evidence`);
+          }
+        }
+      }
+      if (goal.acceptanceStatus === 'unmet' && (subtasks.length === 0 || !subtasks.every((subtask) => (subtask as unknown as GoalSubtask).status === 'done'))) {
+        invalidSnapshot(`${label} is marked unmet before all subtasks finished`);
+      }
+    }
+
+    const allDone = subtasks.length > 0 && subtasks.every((subtask) => (subtask as unknown as GoalSubtask).status === 'done');
+    const anyFailed = subtasks.some((subtask) => (subtask as unknown as GoalSubtask).status === 'failed');
+    const unresolved = subtasks.some((subtask) => ['pending', 'dispatched'].includes((subtask as unknown as GoalSubtask).status));
+    if (goal.status === 'completed' && !allDone) invalidSnapshot(`${label} is completed with unfinished subtasks`);
+    if(Object.hasOwn(record,'nonExecution')){
+      const closed=snapshotObject(record.nonExecution,`${label}.nonExecution`,['at','reason']);
+      snapshotTimestamp(closed.at,`${label}.nonExecution.at`);snapshotString(closed.reason,`${label}.nonExecution.reason`,1024,{nonempty:true,singleLine:true});
+      if(goal.status!=='abandoned'||(goal.outcomes?.successes??0)!==0||(goal.outcomes?.failures??0)!==0||goal.startedAt!==undefined||goal.kpis!==undefined||goal.acceptanceStatus==='met'
+        ||subtasks.some(value=>{const s=value as unknown as GoalSubtask;return s.attempts!==0||s.status!=='pending'||s.signalId!==undefined;}))invalidSnapshot(`${label} non-execution contradicts actual dispatch or outcome`);
+    }
+    if (goal.status === 'abandoned' && !goal.nonExecution && (!anyFailed || unresolved)) invalidSnapshot(`${label} is abandoned inconsistently`);
+    if (goal.status === 'merged' && unresolved) invalidSnapshot(`${label} is merged with unresolved subtasks`);
+    goals.set(goal.id, goal);
+    maxGoal = Math.max(maxGoal, counterFrom(goal.id, 'goal', GOAL_MAX_ID_COUNTER));
+  }
+
+  for (const goal of goals.values()) {
+    for (const dependency of goal.dependsOn ?? []) {
+      if (!goals.has(dependency)) invalidSnapshot(`${goal.id} depends on unknown goal ${dependency}`);
+    }
+    if (goal.mergedInto && !goals.has(goal.mergedInto)) invalidSnapshot(`${goal.id} merges into unknown goal ${goal.mergedInto}`);
+  }
+  // Kahn's algorithm validates the complete DAG without recursive traversal.
+  const indegree = new Map<string, number>();
+  const dependents = new Map<string, string[]>();
+  for (const goal of goals.values()) {
+    indegree.set(goal.id, goal.dependsOn?.length ?? 0);
+    for (const dependency of goal.dependsOn ?? []) {
+      const list = dependents.get(dependency) ?? [];
+      list.push(goal.id);
+      dependents.set(dependency, list);
+    }
+  }
+  const ready = [...goals.keys()].filter((id) => indegree.get(id) === 0);
+  let visited = 0;
+  for (let index = 0; index < ready.length; index += 1) {
+    visited += 1;
+    for (const dependent of dependents.get(ready[index]) ?? []) {
+      const remaining = indegree.get(dependent)! - 1;
+      indegree.set(dependent, remaining);
+      if (remaining === 0) ready.push(dependent);
+    }
+  }
+  if (visited !== goals.size) invalidSnapshot('goal dependencies contain a cycle');
+  return { goals: [...goals.values()], goalCounter: maxGoal, subtaskCounter: maxSubtask };
+}
 
 /**
  * 自主目标引擎
@@ -325,13 +620,77 @@ export class GoalEngine {
   }
 
   /**
+   * 先预检容量与去重，再逐目标分解并提交。任何未形成可执行子任务的目标
+   * 都会从库中撤销，其洞察留在 deferredInsights 中供后续重试。
+   */
+  async admitGoalsFromInsights(insights: Insight[], maxGoalsPerTick: number = Number.POSITIVE_INFINITY): Promise<GoalAdmission> {
+    const settledInsights: Insight[] = [];
+    const deferredInsights: Insight[] = [];
+    const limit = Number.isFinite(maxGoalsPerTick)
+      ? Math.max(0, Math.floor(maxGoalsPerTick))
+      : Number.POSITIVE_INFINITY;
+    const capacity = Math.max(0, this.config.maxActiveGoals - this.activeGoalCount());
+    const admissionLimit = Math.min(limit, capacity);
+    const candidates: Insight[] = [];
+    const plannedTitles: string[] = [];
+
+    // 预检不修改目标库：低严重度与重复洞察属于终态，不占用准入名额。
+    const sorted = [...insights].sort((a, b) => b.severity - a.severity);
+    for (const insight of sorted) {
+      if (!Number.isFinite(insight.severity) || insight.severity < this.config.minInsightSeverity) {
+        settledInsights.push(insight);
+        continue;
+      }
+      const title = this.titleFromInsight(insight);
+      if (this.isDuplicate(title, plannedTitles)) {
+        settledInsights.push(insight);
+        continue;
+      }
+      plannedTitles.push(title);
+      if (candidates.length >= admissionLimit) {
+        deferredInsights.push(insight);
+        continue;
+      }
+      candidates.push(insight);
+    }
+    let created: Goal[] = [];
+    try {
+      // 预检已保证批量创建不超过剩余容量；创建后逐项分解，失败项单独回滚。
+      created = this.generateGoalsFromInsights(candidates);
+    } catch {
+      deferredInsights.push(...candidates);
+      return { goals: [], settledInsights, deferredInsights };
+    }
+
+    const goals: Goal[] = [];
+    for (let i = 0; i < created.length; i += 1) {
+      const goal = created[i];
+      const candidate = candidates[i];
+      try {
+        const subtasks = await this.decompose(goal.id);
+        if (!goal || !Array.isArray(subtasks) || subtasks.length === 0 || goal.subtasks.length === 0) {
+          throw new Error('empty decomposition');
+        }
+        goals.push(goal);
+        if (candidate) settledInsights.push(candidate);
+      } catch {
+        if (goal) this.goals.delete(goal.id);
+        if (candidate) deferredInsights.push(candidate);
+      }
+    }
+    // 防御异常/自定义生成器少建目标：未匹配的候选绝不能被误报为已消化。
+    for (const candidate of candidates.slice(created.length)) deferredInsights.push(candidate);
+    return { goals, settledInsights, deferredInsights };
+  }
+
+  /**
    * 分解目标为子任务（LLM 分解 + 规则兜底）
    * @param goalId 目标 id
    * @returns 分解出的子任务列表
    */
   async decompose(goalId: string): Promise<GoalSubtask[]> {
     const goal = this.goals.get(goalId);
-    if (!goal) return [];
+    if (!goal || goal.nonExecution) return [];
 
     let steps: Array<{ description: string; taskType: string }> = [];
     if (this.config.decomposer) {
@@ -341,6 +700,7 @@ export class GoalEngine {
         /* 落入规则兜底 */
       }
     }
+    if(goal.nonExecution)return [];
     if (!Array.isArray(steps) || steps.length === 0) {
       // 规则兜底：目标描述本身作为单一子任务
       steps = [{ description: goal.description, taskType: goal.taskType ?? 'self-improvement' }];
@@ -393,6 +753,7 @@ export class GoalEngine {
    * 标记子任务已派发（绑定执行信号）
    */
   markDispatched(goalId: string, subtaskId: string, signalId: string): void {
+    if(this.goals.get(goalId)?.nonExecution)return;
     const subtask = this.findSubtask(goalId, subtaskId);
     if (!subtask) return;
     subtask.status = 'dispatched';
@@ -416,10 +777,11 @@ export class GoalEngine {
    *   （降级是「暂停信任」不是销户——重新挣得优先序）
    * @returns 目标状态变化（completed / abandoned / null）
    */
-  recordSubtaskOutcome(goalId: string, subtaskId: string, success: boolean, result?: string): GoalStatus | null {
+  recordSubtaskOutcome(goalId: string, subtaskId: string, success: boolean, result?: string, kpis?: Record<string, number>): GoalStatus | null {
     const goal = this.goals.get(goalId);
     const subtask = this.findSubtask(goalId, subtaskId);
-    if (!goal || !subtask) return null;
+    if (!goal || !subtask || goal.nonExecution) return null;
+    this.mergeKpis(goal, kpis);
 
     // 成功率先验记账（零证据 → Beta 先验 0.5，排序零漂移）
     if (goal.outcomes === undefined) goal.outcomes = { successes: 0, failures: 0 };
@@ -453,14 +815,64 @@ export class GoalEngine {
     const allDone = goal.subtasks.every((s) => s.status === 'done');
     const anyFailed = goal.subtasks.some((s) => s.status === 'failed');
     if (allDone && goal.subtasks.length > 0) {
-      goal.status = 'completed';
-      return 'completed';
+      const accepted = this.evaluateAcceptance(goal);
+      if (accepted) {
+        goal.status = 'completed';
+        if (goal.acceptance) goal.acceptanceStatus = 'met';
+        return 'completed';
+      }
+      goal.acceptanceStatus = 'unmet';
+      return null;
     }
     if (anyFailed && !goal.subtasks.some((s) => s.status === 'pending' || s.status === 'dispatched')) {
       goal.status = 'abandoned';
       return 'abandoned';
     }
     return null;
+  }
+
+  setAcceptance(goalId: string, acceptance: GoalAcceptance): boolean {
+    const goal = this.goals.get(goalId);
+    if (!goal || !Array.isArray(acceptance.criteria) || acceptance.criteria.length === 0) return false;
+    const metrics = new Set<string>();
+    for (const criterion of acceptance.criteria) {
+      if (!criterion || typeof criterion.metric !== 'string' || !criterion.metric.trim() || metrics.has(criterion.metric)) return false;
+      if (criterion.min === undefined && criterion.max === undefined) return false;
+      if (criterion.min !== undefined && (!Number.isFinite(criterion.min) || criterion.min < 0)) return false;
+      if (criterion.max !== undefined && (!Number.isFinite(criterion.max) || criterion.max < 0)) return false;
+      if (criterion.min !== undefined && criterion.max !== undefined && criterion.min > criterion.max) return false;
+      metrics.add(criterion.metric);
+    }
+    goal.acceptance = { criteria: acceptance.criteria.map((criterion) => ({ ...criterion })) };
+    goal.acceptanceStatus = 'pending';
+    goal.updatedAt = Date.now();
+    return true;
+  }
+  /** Close only demonstrably undispatched work. No synthetic failure sample,
+   * attempt, KPI or completion signal is created to free admission capacity. */
+  abandonUnexecutedGoal(goalId:string,reason:string):boolean{
+    snapshotString(reason,'non-execution reason',1024,{nonempty:true,singleLine:true});
+    const goal=this.goals.get(goalId);if(!goal)return false;
+    if(goal.nonExecution){if(goal.nonExecution.reason!==reason)throw new Error('goal closure identity conflict');return true;}
+    if(!['proposed','active'].includes(goal.status)||(goal.outcomes?.successes??0)!==0||(goal.outcomes?.failures??0)!==0||goal.startedAt!==undefined||goal.kpis!==undefined
+      ||goal.subtasks.some(s=>s.attempts!==0||s.status!=='pending'||s.signalId!==undefined))return false;
+    const at=Date.now();goal.nonExecution={at,reason};goal.status='abandoned';goal.updatedAt=at;return true;
+  }
+
+  recordGoalKpis(goalId: string, kpis: Record<string, number>): GoalStatus | null {
+    const goal = this.goals.get(goalId);
+    if (!goal || goal.nonExecution) return null;
+    this.mergeKpis(goal, kpis);
+    goal.updatedAt = Date.now();
+    if (goal.status === 'completed' || goal.status === 'abandoned' || goal.status === 'merged') return null;
+    if (goal.subtasks.length === 0 || !goal.subtasks.every((subtask) => subtask.status === 'done')) return null;
+    if (!this.evaluateAcceptance(goal)) {
+      goal.acceptanceStatus = 'unmet';
+      return null;
+    }
+    goal.status = 'completed';
+    if (goal.acceptance) goal.acceptanceStatus = 'met';
+    return 'completed';
   }
 
   /** 通过信号 id 查找绑定的目标与子任务（执行完成回写用） */
@@ -877,9 +1289,12 @@ export class GoalEngine {
     return count;
   }
 
-  /** 活跃目标数（proposed / active / in-progress） */
+  /** 仍可推进的活跃目标数；等待验收的已完成执行不占用调度容量。 */
   activeGoalCount(): number {
-    return [...this.goals.values()].filter((g) => g.status === 'proposed' || g.status === 'active' || g.status === 'in-progress').length;
+    return [...this.goals.values()].filter((g) =>
+      (g.status === 'proposed' || g.status === 'active' || g.status === 'in-progress') &&
+      (g.status === 'proposed' || g.subtasks.some((s) => s.status === 'pending' || s.status === 'dispatched')),
+    ).length;
   }
 
   /** 获取目标 */
@@ -922,22 +1337,16 @@ export class GoalEngine {
     return this.getAllGoals();
   }
 
-  /** 反序列化（恢复跨会话目标追求） */
+  /** 反序列化（完整校验临时状态后一次性替换；非法快照不改变 live 状态与 id 计数器）。 */
   deserialize(goals: Goal[]): void {
-    this.goals.clear();
-    let maxGoal = 0;
-    let maxSubtask = 0;
-    for (const goal of goals) {
-      this.goals.set(goal.id, goal);
-      const goalNum = Number(goal.id.split('-')[1] ?? 0);
-      if (goalNum > maxGoal) maxGoal = goalNum;
-      for (const subtask of goal.subtasks) {
-        const subNum = Number(subtask.id.split('-')[1] ?? 0);
-        if (subNum > maxSubtask) maxSubtask = subNum;
-      }
-    }
-    this.goalCounter = maxGoal;
-    this.subtaskCounter = maxSubtask;
+    const validated = validateGoalSnapshot(goals);
+    const candidate = new GoalEngine(this.config);
+    candidate.goals = new Map(validated.goals.map((goal) => [goal.id, goal]));
+    candidate.goalCounter = validated.goalCounter;
+    candidate.subtaskCounter = validated.subtaskCounter;
+    this.goals = candidate.goals;
+    this.goalCounter = candidate.goalCounter;
+    this.subtaskCounter = candidate.subtaskCounter;
   }
 
   // ─────────────────────────── 内部实现 ───────────────────────────
@@ -1015,11 +1424,13 @@ export class GoalEngine {
   }
 
   /** 目标去重：归一化标题的包含关系判定 */
-  private isDuplicate(title: string): boolean {
+  private isDuplicate(title: string, additionalTitles: string[] = []): boolean {
     const normalized = title.toLowerCase().trim();
-    for (const goal of this.goals.values()) {
-      if (goal.status === 'completed' || goal.status === 'abandoned' || goal.status === 'merged') continue;
-      const existing = goal.title.toLowerCase().trim();
+    const existingTitles = [...this.goals.values()]
+      .filter((goal) => goal.status !== 'completed' && goal.status !== 'abandoned' && goal.status !== 'merged')
+      .map((goal) => goal.title.toLowerCase().trim())
+      .concat(additionalTitles.map((candidate) => candidate.toLowerCase().trim()));
+    for (const existing of existingTitles) {
       if (existing === normalized || existing.includes(normalized) || normalized.includes(existing)) {
         return true;
       }
@@ -1032,6 +1443,26 @@ export class GoalEngine {
     if (goal.subtasks.length === 0) return 0;
     const done = goal.subtasks.filter((s) => s.status === 'done').length;
     return done / goal.subtasks.length;
+  }
+
+  private mergeKpis(goal: Goal, kpis?: Record<string, number>): void {
+    if (!kpis) return;
+    const merged = { ...(goal.kpis ?? {}) };
+    for (const [metric, value] of Object.entries(kpis)) {
+      if (metric && Number.isFinite(value) && value >= 0) merged[metric] = value;
+    }
+    goal.kpis = merged;
+  }
+
+  private evaluateAcceptance(goal: Goal): boolean {
+    if (!goal.acceptance) return true;
+    return goal.acceptance.criteria.every((criterion) => {
+      const value = goal.kpis?.[criterion.metric];
+      if (value === undefined) return false;
+      if (criterion.min !== undefined && value < criterion.min) return false;
+      if (criterion.max !== undefined && value > criterion.max) return false;
+      return true;
+    });
   }
 
   /** 查找子任务 */

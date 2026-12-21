@@ -1,0 +1,194 @@
+{
+  "diagnostic": true,
+  "deploy": false,
+  "observed": {
+    "previous": {
+      "width": {
+        "reads": 5,
+        "archive": 0,
+        "reason": "positive"
+      },
+      "guard0": {
+        "reads": 5,
+        "archive": 0,
+        "reason": "positive"
+      },
+      "guard1": {
+        "reads": 5,
+        "archive": 0,
+        "reason": "positive"
+      },
+      "guard2": {
+        "reads": 5,
+        "archive": 0,
+        "reason": "positive"
+      },
+      "threshold": {
+        "reads": 5,
+        "archive": 0,
+        "reason": "positive"
+      }
+    },
+    "behavior": {
+      "width": {
+        "reads": 6,
+        "archive": 0,
+        "reason": "inconclusive",
+        "meter": {
+          "cpuMs": 15.8,
+          "wallMs": 14.93224,
+          "credits": 2.41729322
+        }
+      },
+      "guard0": {
+        "reads": 6,
+        "archive": 0,
+        "reason": "inconclusive",
+        "meter": {
+          "cpuMs": 6.4,
+          "wallMs": 16.94868,
+          "credits": 2.40809487
+        }
+      },
+      "guard1": {
+        "reads": 6,
+        "archive": 0,
+        "reason": "inconclusive",
+        "meter": {
+          "cpuMs": 15.6,
+          "wallMs": 16.96748,
+          "credits": 2.41729675
+        }
+      },
+      "guard2": {
+        "reads": 6,
+        "archive": 0,
+        "reason": "inconclusive",
+        "meter": {
+          "cpuMs": 12.4,
+          "wallMs": 16.95934,
+          "credits": 2.41409593
+        }
+      },
+      "threshold": {
+        "reads": 6,
+        "archive": 0,
+        "reason": "inconclusive",
+        "meter": {
+          "cpuMs": 6.4,
+          "wallMs": 14.60344,
+          "credits": 2.40786034
+        }
+      }
+    },
+    "joint": {
+      "width": {
+        "reads": 22,
+        "archive": 11,
+        "reason": "positive",
+        "meter": {
+          "cpuMs": 31.0,
+          "wallMs": 58.60822,
+          "credits": 8.83686082
+        }
+      },
+      "guard0": {
+        "reads": 22,
+        "archive": 11,
+        "reason": "positive",
+        "meter": {
+          "cpuMs": 55.8,
+          "wallMs": 66.54448,
+          "credits": 8.86245445
+        }
+      },
+      "guard1": {
+        "reads": 22,
+        "archive": 11,
+        "reason": "positive",
+        "meter": {
+          "cpuMs": 44.0,
+          "wallMs": 66.13566,
+          "credits": 8.85061357
+        }
+      },
+      "guard2": {
+        "reads": 21,
+        "archive": 11,
+        "reason": "positive",
+        "meter": {
+          "cpuMs": 46.6,
+          "wallMs": 65.38646,
+          "credits": 8.45313865
+        }
+      },
+      "threshold": {
+        "reads": 20,
+        "archive": 10,
+        "reason": "positive",
+        "meter": {
+          "cpuMs": 50.4,
+          "wallMs": 53.49222,
+          "credits": 8.05574922
+        }
+      }
+    }
+  },
+  "tail": {
+    "width": {
+      "worstExtra": 0,
+      "bestSaving": 0,
+      "expectedSaving": {
+        "forecast": 0.0,
+        "reversed": 0.0
+      },
+      "reads": 12,
+      "outcomes": 16384,
+      "branches": 6005
+    },
+    "guard0": {
+      "worstExtra": 0,
+      "bestSaving": 0,
+      "expectedSaving": {
+        "forecast": 0.0,
+        "reversed": 0.0
+      },
+      "reads": 12,
+      "outcomes": 16384,
+      "branches": 6005
+    },
+    "guard1": {
+      "worstExtra": 1,
+      "bestSaving": 5,
+      "expectedSaving": {
+        "forecast": 0.01584164,
+        "reversed": -0.02292401
+      },
+      "reads": 12,
+      "outcomes": 16384,
+      "branches": 6005
+    },
+    "guard2": {
+      "worstExtra": 2,
+      "bestSaving": 6,
+      "expectedSaving": {
+        "forecast": 0.03232272,
+        "reversed": -0.0461372
+      },
+      "reads": 11,
+      "outcomes": 16384,
+      "branches": 6005
+    },
+    "threshold": {
+      "worstExtra": 6,
+      "bestSaving": 6,
+      "expectedSaving": {
+        "forecast": 0.05018957,
+        "reversed": -0.06980654
+      },
+      "reads": 10,
+      "outcomes": 16384,
+      "branches": 6005
+    }
+  }
+}

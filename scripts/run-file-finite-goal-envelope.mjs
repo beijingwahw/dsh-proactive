@@ -1,0 +1,12 @@
+import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';import {spawnSync} from 'node:child_process';
+import {FileFiniteGoalEvidenceProvider,FileFiniteReleaseController,PolicyEvolver} from '../src/index.ts';
+const root=path.resolve(process.argv[2]);assert.ok(process.argv[2]&&!fs.existsSync(root)&&!fs.existsSync(root+'.request.json')&&process.platform==='win32'&&process.versions.node.startsWith('22.'));
+const request={version:'process-tree-request.v1',executable:process.execPath,args:['--import','tsx',path.resolve('scripts/run-file-finite-goal-native.mjs'),root,'--collect'],cwd:process.cwd(),budget:{cpuMs:180000,wallMs:180000},pollMs:10};
+fs.writeFileSync(root+'.request.json',JSON.stringify(request),{flag:'wx'});
+const child=spawnSync('pwsh',['-NoProfile','-File',path.resolve('scripts/measure-process-tree.ps1'),'-Request',root+'.request.json','-Report',root+'.report.json'],{encoding:'utf8',windowsHide:true,timeout:210000,maxBuffer:1024*1024});
+assert.equal(child.status,0,child.stderr||child.stdout);fs.copyFileSync(root+'.report.json',path.join(root,'costs','coordinator','report.json'));
+const plan=JSON.parse(fs.readFileSync(path.join(root,'plan.json'))),programs=Object.values(plan.programs),provider=new FileFiniteGoalEvidenceProvider({admission:root,promotion:root+'-promotion'});
+const verdict=provider.evaluate(plan.programs.candidate.policy,plan.programs.baseline.policy,'admission');fs.writeFileSync(path.join(root,'verdict.json'),JSON.stringify(verdict,null,2),{flag:'wx'});assert.notEqual(verdict.status,'unidentifiable',verdict.reason);
+const c=new FileFiniteReleaseController({root:path.join(root,'release'),programs,initialPolicyId:'baseline',limits:{runs:8,queries:16,tariff:52.8,forecastAlpha:.04}}),e=new PolicyEvolver({goalEvidence:provider,...c.deploymentPorts()},plan.programs.baseline.policy);
+if(verdict.status==='accepted'){await e.deployPolicy(plan.programs.candidate.policy);assert.equal(c.deploymentState().id,'candidate');}else{await assert.rejects(e.deployPolicy(plan.programs.candidate.policy));assert.equal(c.deploymentState().id,'baseline');}
+fs.writeFileSync(path.join(root,'actuator.json'),JSON.stringify({verdict,actual:c.deploymentState(),canary:e.getStatus().canary,scope:'isolated fixed-suite lifecycle test; no population learning claim',activeGoalComplete:false},null,2),{flag:'wx'});console.log(JSON.stringify({verdict:verdict.status,comparison:verdict.comparison,actual:c.deploymentState()}));

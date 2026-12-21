@@ -1,0 +1,130 @@
+{
+  "version": "file-task-signal-progress.v2",
+  "at": 1796457775437,
+  "status": "completed-and-independently-verified; primary-null-and-no-learned-acquisition-benefit",
+  "sessionId": 94123,
+  "sessionTerminalObserved": true,
+  "exitCode": 0,
+  "registeredSourceIntegrity": {
+    "registeredFiles": 220,
+    "unchanged": true,
+    "changed": []
+  },
+  "taskRecords": 992,
+  "businessAttempts": 496,
+  "queries": 166,
+  "newDistinctRegisteredChecks": 25,
+  "additionalFiniteReferenceProblems": 6,
+  "recovery": {
+    "node24": {
+      "runtime": "v24.22.3",
+      "newSnapshotsChecked": 11,
+      "previousEvidence": {
+        "batch": 28,
+        "snapshots": 374,
+        "runtimeAndBundleUnchanged": true,
+        "replayedThisBatch": false
+      }
+    },
+    "node22": {
+      "runtime": "v22.22.1",
+      "newSnapshotsChecked": 11,
+      "previousEvidence": {
+        "batch": 28,
+        "snapshots": 109,
+        "runtimeAndBundleUnchanged": true,
+        "replayedThisBatch": false
+      }
+    },
+    "passed": true
+  },
+  "primary": {
+    "primary": {
+      "comparison": "full minus no-goal-marginal-updates",
+      "stratum": "marginalContexts",
+      "tasks": 24,
+      "goals": 0,
+      "queries": 0,
+      "tariff": 0,
+      "completeProcessNet": null
+    },
+    "aggregate": {
+      "comparison": "full minus no-goal-marginal-updates",
+      "goals": 4,
+      "queries": 0,
+      "tariff": 42.0000000000002,
+      "net": 47.311906780000186
+    }
+  },
+  "completePolicyComparisons": {
+    "goalMarginal": {
+      "primary": {
+        "comparison": "full minus no-goal-marginal-updates",
+        "stratum": "marginalContexts",
+        "tasks": 24,
+        "goals": 0,
+        "queries": 0,
+        "tariff": 0,
+        "completeProcessNet": null
+      },
+      "aggregate": {
+        "comparison": "full minus no-goal-marginal-updates",
+        "goals": 4,
+        "queries": 0,
+        "tariff": 42.0000000000002,
+        "net": 47.311906780000186
+      }
+    },
+    "queryLearning": {
+      "secondary": {
+        "comparison": "full minus no-query-updates",
+        "stratum": "dependenceContexts",
+        "tasks": 24,
+        "goals": 0,
+        "queries": 0,
+        "tariff": 0,
+        "completeProcessNet": null
+      },
+      "aggregate": {
+        "comparison": "full minus no-query-updates",
+        "goals": 0,
+        "queries": 0,
+        "tariff": 0,
+        "net": 9.711647880000015
+      }
+    },
+    "valueAgainstNoObservation": {
+      "comparison": "value minus no-observation",
+      "goals": 0,
+      "queries": 0,
+      "tariff": 0,
+      "net": -0.2772757099999694
+    },
+    "valueAgainstStatic": {
+      "comparison": "value minus static-cheap",
+      "goals": 6,
+      "queries": 0,
+      "tariff": 63.00000000000031,
+      "net": 53.72893365000033
+    },
+    "valueAgainstFrozen": {
+      "comparison": "value minus frozen-value",
+      "goals": -1,
+      "queries": 0,
+      "tariff": -10.5,
+      "net": -19.847699239999997
+    }
+  },
+  "independentScore": "independent-score.json",
+  "validation": "validation-summary.json",
+  "diagnosticCorrection": "diagnostic-amendment.json",
+  "goalComplete": false,
+  "automaticPromotion": false,
+  "next": [
+    "Interpret the prespecified marginal and dependence strata before attributing a mechanism.",
+    "Treat comparisons to no-observation, frozen-value and static-cheap as separate total-policy evidence; do not substitute matched query exposure for them.",
+    "Retain all failures and do not tune parameters or choose seeds from the evaluated cohort.",
+    "Any long-horizon extension requires explicit replayable model uncertainty and learning transitions; the current production path remains one-step.",
+    "Natural-project transfer and executable skill generalization remain unproven; do not expand multimodality before the first verifiable closed-loop boundary."
+  ]
+}

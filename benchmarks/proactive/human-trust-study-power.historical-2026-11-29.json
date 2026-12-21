@@ -1,0 +1,115 @@
+{
+  "schemaVersion": "1.0.0-human-trust-sign-test-power-analysis",
+  "generatedAt": "2026-11-29T12:42:41.970Z",
+  "status": "PLANNING_ANALYSIS_ONLY_NOT_HUMAN_EVIDENCE",
+  "objective": "Measure whether proactive interventions improve calibrated human reliance without increasing harmful acceptance, safety incidents, or interruption burden.",
+  "protocolPath": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\human-trust-study.protocol.json",
+  "protocolSha256": "81d6ab232847e361a831c2a8a24df2f05c15ca240fa9f73d62144635a050ec6b",
+  "scriptPath": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\human-trust-study-power.mjs",
+  "scriptSha256": "077307ff40b6dbd8edb728132565cf9ffad1b51f443d76931a19be8df5493191",
+  "method": {
+    "test": "Exact two-sided sign test over nonzero paired participant differences",
+    "pairedUnit": "participant",
+    "alpha": 0.05,
+    "plannedParticipants": 40,
+    "primaryRetentionAssumption": 1,
+    "retentionScenarios": [
+      1,
+      0.9,
+      0.8,
+      0.7
+    ],
+    "positiveDirectionProbabilityMeaning": "Assumed probability that a nonzero paired discrimination difference favors proactive over on-demand",
+    "powerMeaning": "Probability of rejecting at alpha under the assumed positive-direction probability and nonzero-pair count",
+    "multiplicity": "Descriptive planning analysis only; no confirmatory multiplicity-adjusted claim",
+    "rounding": "Unrounded JavaScript numbers are serialized; displayed summaries may be rounded."
+  },
+  "scenarios": [
+    {
+      "retentionRate": 1,
+      "expectedNonzeroPairs": 40,
+      "analyses": [
+        {
+          "nonzeroPairs": 40,
+          "criticalPositiveCount": 27,
+          "criticalNegativeCount": 13,
+          "power": {
+            "0.60": 0.2111602015193373,
+            "0.65": 0.4407661666936872,
+            "0.70": 0.7032490665962635,
+            "0.75": 0.8967682759402061,
+            "0.80": 0.9805926310713515
+          }
+        }
+      ]
+    },
+    {
+      "retentionRate": 0.9,
+      "expectedNonzeroPairs": 36,
+      "analyses": [
+        {
+          "nonzeroPairs": 36,
+          "criticalPositiveCount": 25,
+          "criticalNegativeCount": 11,
+          "power": {
+            "0.60": 0.1620063598090403,
+            "0.65": 0.35630916776795774,
+            "0.70": 0.6090759229080164,
+            "0.75": 0.8329340421225866,
+            "0.80": 0.9575722766945559
+          }
+        }
+      ]
+    },
+    {
+      "retentionRate": 0.8,
+      "expectedNonzeroPairs": 32,
+      "analyses": [
+        {
+          "nonzeroPairs": 32,
+          "criticalPositiveCount": 23,
+          "criticalNegativeCount": 9,
+          "power": {
+            "0.60": 0.11555237714573886,
+            "0.65": 0.2684591018321572,
+            "0.70": 0.4950776801436088,
+            "0.75": 0.7366590374983459,
+            "0.80": 0.9101676085907249
+          }
+        }
+      ]
+    },
+    {
+      "retentionRate": 0.7,
+      "expectedNonzeroPairs": 28,
+      "analyses": [
+        {
+          "nonzeroPairs": 28,
+          "criticalPositiveCount": 20,
+          "criticalNegativeCount": 8,
+          "power": {
+            "0.60": 0.14848311800758518,
+            "0.65": 0.3089484317525892,
+            "0.70": 0.5275195196468286,
+            "0.75": 0.7501408063949215,
+            "0.80": 0.9099653413701223
+          }
+        }
+      ]
+    }
+  ],
+  "interpretation": {
+    "fullSamplePowerAt075": 0.8967682759402061,
+    "minimumPowerTarget": 0.8,
+    "fullSampleMeetsTargetAt075": true,
+    "retentionWarning": "Power falls as nonzero paired differences are lost; recruitment and missing-data handling must preserve the planned analysis population.",
+    "noEffectOrHarmHandling": "The same critical values apply symmetrically to the opposite direction; this report does not authorize directional or world-best claims."
+  },
+  "evidenceLimits": [
+    "This is a prospective power calculation, not observed participant data.",
+    "The assumed positive-direction probabilities are planning assumptions, not estimated effects.",
+    "The protocol remains unexecuted and requires recruitment, consent, and independent human-evidence audit.",
+    "Adequate power would not by itself establish world-best proactive intelligence."
+  ],
+  "completionStatus": "NOT_ACHIEVED"
+}

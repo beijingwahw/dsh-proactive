@@ -1,0 +1,96 @@
+{
+  "processStatus": 0,
+  "attempt": {
+    "id": "native-admission-v1",
+    "operationId": "native-admission-v1-collection",
+    "occurrence": "once",
+    "outputRoot": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch46\\native-admission-v1",
+    "request": {
+      "version": "process-tree-request.v1",
+      "executable": "C:\\Users\\28646\\AppData\\Local\\Programs\\cursor\\resources\\app\\resources\\helpers\\node.exe",
+      "args": [
+        "--import",
+        "tsx",
+        "C:\\s\\dsh-proactive\\scripts\\run-file-budgeted-native.mjs",
+        "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch46\\native-admission-v1"
+      ],
+      "cwd": "C:\\s\\dsh-proactive",
+      "budget": {
+        "cpuMs": 180000,
+        "wallMs": 180000
+      },
+      "pollMs": 10
+    },
+    "toolBudget": {
+      "tariff": 30,
+      "queries": 6,
+      "actions": 6
+    },
+    "sequence": 0,
+    "at": 1796501136348,
+    "state": "observed",
+    "reportPath": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch46\\native-budget-v1\\attempts\\native-admission-v1\\report.json",
+    "requestPath": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch46\\native-budget-v1\\attempts\\native-admission-v1\\request.json",
+    "process": {
+      "cpuMs": 18312.5,
+      "wallMs": 56391.219,
+      "success": true,
+      "withinBudget": true,
+      "reportDigest": "97ddf99cae91839f4e8b5ff19fb4a6e9b088042c70b5f9f08e136d406c33cf54",
+      "report": {
+        "version": "process-tree-report.v1",
+        "runId": "906b8524-8c07-45d4-8cdd-cb437f78fc87",
+        "requestSha256": "1422656c975656195cadfef6b1eb06bdf324e81b4a67f5afdf02b081f6ce11b9",
+        "request": {
+          "version": "process-tree-request.v1",
+          "executable": "C:\\Users\\28646\\AppData\\Local\\Programs\\cursor\\resources\\app\\resources\\helpers\\node.exe",
+          "args": [
+            "--import",
+            "tsx",
+            "C:\\s\\dsh-proactive\\scripts\\run-file-budgeted-native.mjs",
+            "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch46\\native-admission-v1"
+          ],
+          "cwd": "C:\\s\\dsh-proactive",
+          "budget": {
+            "cpuMs": 180000,
+            "wallMs": 180000
+          },
+          "pollMs": 10
+        },
+        "status": "observed",
+        "hostStartedAt": 1796501136918,
+        "rootPid": 3340,
+        "measurement": {
+          "clock": "QueryPerformanceCounter",
+          "scope": "windows-job-tree-through-zero-active",
+          "termination": "none",
+          "user100ns": 139375000,
+          "kernel100ns": 43750000,
+          "frequency": 10000000,
+          "startTicks": "148556549304",
+          "endTicks": "149120461494",
+          "totalProcesses": 26,
+          "activeProcesses": 0,
+          "rootPid": 3340,
+          "rootExitCode": 0,
+          "peakActiveProcesses": 6,
+          "cpuMs": 18312.5,
+          "wallMs": 56391.219,
+          "suspendedBeforeAssignment": true,
+          "breakawayAllowed": false
+        },
+        "hostFinishedAt": 1796501194054
+      }
+    },
+    "business": null,
+    "launchAt": 1796501136367
+  },
+  "liability": {
+    "cpuMs": 18312.5,
+    "wallMs": 56391.219,
+    "credits": 53.9516219,
+    "queries": 6,
+    "actions": 6,
+    "modelTokens": 0
+  }
+}

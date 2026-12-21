@@ -1,0 +1,69 @@
+{
+  "suite": "file-finite-release",
+  "results": [
+    {
+      "name": "candidate deployment and rollback change actual future queries and retain executed versions",
+      "passed": true
+    },
+    {
+      "name": "operation ownership cannot be reissued after rollback or restart",
+      "passed": true
+    },
+    {
+      "name": "trial execution is labelled and cannot change the active deployment",
+      "passed": true
+    },
+    {
+      "name": "lost deployment acknowledgment blocks new work and same-version retry preserves one transition",
+      "passed": true
+    },
+    {
+      "name": "lost reservation acknowledgment does not refund budgets or create a second reservation",
+      "passed": true
+    },
+    {
+      "name": "rollback does not refund shared run query tariff or forecast-error reservations",
+      "passed": true
+    },
+    {
+      "name": "whole callback lease prevents two owners from executing the same run",
+      "passed": true
+    },
+    {
+      "name": "dead process lease recovery preserves effects and permits read-only restoration",
+      "passed": true
+    },
+    {
+      "name": "program semantic tampering fails even after its digest is recomputed",
+      "passed": true
+    },
+    {
+      "name": "expired programs reject new tasks while completed facts remain recoverable",
+      "passed": true
+    },
+    {
+      "name": "missing initialized checkpoint cannot be converted into a new run even without an artifact",
+      "passed": true
+    },
+    {
+      "name": "initialization persistence failure never enters the execution callback",
+      "passed": true
+    },
+    {
+      "name": "query effect survives failed bookkeeping across controller restart and rollback",
+      "passed": true
+    },
+    {
+      "name": "recovery rejects a run moved across a deployment boundary",
+      "passed": true
+    },
+    {
+      "name": "unknown query stays owned and charged after cancellation restart and policy rollback",
+      "passed": true
+    },
+    {
+      "name": "PolicyEvolver independent gate drives the actual finite actuator and original versions",
+      "passed": true
+    }
+  ]
+}

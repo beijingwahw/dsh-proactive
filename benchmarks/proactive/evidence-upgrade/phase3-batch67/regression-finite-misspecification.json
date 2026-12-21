@@ -1,0 +1,36 @@
+{
+  "suite": "file-finite-misspecification",
+  "classification": "declared synthetic negative case with deterministic time/draws; no native experiment or policy improvement",
+  "readouts": [
+    {
+      "control": "value",
+      "goals": 0,
+      "queries": 2,
+      "originalGoalBrier": 0.34375,
+      "modelStatus": "contradicted",
+      "events": 8,
+      "knownOperations": 8,
+      "actualProcessCostsIncluded": false
+    },
+    {
+      "control": "none",
+      "goals": 0,
+      "queries": 0,
+      "originalGoalBrier": 0.25,
+      "modelStatus": "ready",
+      "events": 8,
+      "knownOperations": 8,
+      "actualProcessCostsIncluded": false
+    }
+  ],
+  "results": [
+    {
+      "name": "out-of-family feedback stops positive-value acquisition while retaining eight real failures",
+      "passed": true
+    },
+    {
+      "name": "partial no-query evidence cannot identify joint misspecification and is not relabeled as a contradiction",
+      "passed": true
+    }
+  ]
+}

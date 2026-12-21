@@ -1,0 +1,278 @@
+{
+  "version": "evidence-upgrade-validation.v1",
+  "batch": "phase3-batch34",
+  "at": 1796468305763,
+  "status": "complete",
+  "newChecksPerRuntime": 10,
+  "checks": [
+    {
+      "name": "human-expanded.json",
+      "checks": 10,
+      "passed": true
+    },
+    {
+      "name": "human-node22-dist.json",
+      "checks": 10,
+      "passed": true
+    },
+    {
+      "name": "related-file-loop.json",
+      "checks": 12,
+      "passed": true
+    },
+    {
+      "name": "related-skill.json",
+      "checks": 10,
+      "passed": true
+    }
+  ],
+  "relatedChecks": 22,
+  "recoveries": [
+    {
+      "runtime": "v24.22.3",
+      "historicalSnapshots": 16,
+      "nativeSnapshots": 6,
+      "records": 1632,
+      "allOriginalValuesRestored": true,
+      "publicExports": 1263
+    },
+    {
+      "runtime": "v22.22.1",
+      "historicalSnapshots": 16,
+      "nativeSnapshots": 6,
+      "records": 1632,
+      "allOriginalValuesRestored": true,
+      "publicExports": 1263
+    }
+  ],
+  "registry": 299,
+  "typecheck": "passed",
+  "esmAndDeclarationBuild": "passed",
+  "publicExports": 1263,
+  "fullRepositorySuiteRun": false,
+  "discovery": "The first delivery audit found the explicit human-confirmation type missing; it was not inferred from generic feedback. This batch closes that requirement without changing verified goal value.",
+  "initialEvidence": {
+    "strengthenedFailures": 7,
+    "originalVacuousNegativeTest": "human-before.json",
+    "correctedBeforeImplementation": "human-before-strengthened.json"
+  },
+  "firstDeliveryAudit": {
+    "status": "requirements verified within the user-specified first-delivery boundary",
+    "evidenceBase": "benchmarks/proactive/evidence-upgrade/phase3-batch33",
+    "requirements": [
+      {
+        "requirement": "actual observation/decision/execution/result/learning/promotion/recovery entry map",
+        "status": "verified",
+        "evidence": [
+          "docs/evidence-learning-upgrade.md",
+          "docs/evidence-governed-architecture.md"
+        ],
+        "scope": "explicit file-domain execution; advisory ports labeled and Cordis default preserved"
+      },
+      {
+        "requirement": "named numerical and monotonic-fact correctness defects with independent before/after cases",
+        "status": "verified",
+        "evidence": [
+          "current-acceptance/evidence-numerics.json",
+          "current-acceptance/learning-recovery.json",
+          "current-acceptance/prospective-execution-facts.json"
+        ]
+      },
+      {
+        "requirement": "tenant/instance/occurrence and attempt identity; shared ledger; capability-dependent recovery",
+        "status": "verified",
+        "evidence": [
+          "current-acceptance/shared-operations.json",
+          "current-acceptance/prospective-plugin.log"
+        ],
+        "scope": "local actual file effects plus capability adapter contracts; no arbitrary remote exactly-once claim"
+      },
+      {
+        "requirement": "original context/candidates/policy/prediction/propensity/budget; no settlement reconstruction",
+        "status": "verified",
+        "evidence": [
+          "current-acceptance/decision-provenance.json",
+          "native-score.json"
+        ],
+        "scope": "unknown generic propensities stay unknown; selected file-domain propensities are exact"
+      },
+      {
+        "requirement": "actual-version canary, stable cursor, delayed/duplicate/high-throughput results",
+        "status": "verified",
+        "evidence": [
+          "current-acceptance/canary-evidence.json",
+          "current-acceptance/attempt-learning-delivery.json"
+        ]
+      },
+      {
+        "requirement": "nonexecution/tool/goal/human/infrastructure/capability/missing-result separation",
+        "status": "verified",
+        "evidence": [
+          "current-acceptance/file-change-loop.json",
+          "current-acceptance/learning-provenance.json",
+          "benchmarks/proactive/evidence-upgrade/phase3-batch34/human-expanded.json"
+        ],
+        "scope": "human assertion is not independent goal verification; verifiedGoalValue remains null"
+      },
+      {
+        "requirement": "metric unit, aggregation, validity, evidence and negative-value semantics",
+        "status": "verified",
+        "evidence": [
+          "src/runtime/file-change-contract.ts",
+          "scripts/lib/file-finite-native-audit.mjs",
+          "docs/evidence-learning-upgrade.md"
+        ],
+        "scope": "work-credit per unique task and original deadline; actual CPU/wall charges replace proxies; host/scorer excluded explicitly"
+      },
+      {
+        "requirement": "atomic learning batches, bounded logs, numerical recovery contract",
+        "status": "verified",
+        "evidence": [
+          "current-acceptance/learning-recovery.json",
+          "current-acceptance/file-change-loop.json",
+          "benchmarks/proactive/evidence-upgrade/phase3-batch34/history-node22.json",
+          "benchmarks/proactive/evidence-upgrade/phase3-batch34/native-recovery-node22.json"
+        ]
+      },
+      {
+        "requirement": "independent original-forecast/cost scoring, hidden-label isolation, synthetic labeling",
+        "status": "verified",
+        "evidence": [
+          "score-node24.json",
+          "native-score.json",
+          "experiment-v1/registered-plan.json"
+        ],
+        "scope": "finite synthetic mechanism with actual file execution; one paired tape; no natural-project claim"
+      },
+      {
+        "requirement": "OPE real context/behavior law/support/ESS/weights/contribution bounds and unidentifiability",
+        "status": "verified",
+        "evidence": [
+          "current-acceptance/ope-identifiability.json",
+          "native-score.json"
+        ],
+        "scope": "trajectory advantage/CI remains null even where query overlap exists"
+      },
+      {
+        "requirement": "active information acquisition valued by subsequent decisions and net outcomes",
+        "status": "verified",
+        "evidence": [
+          "native-score.json",
+          "core-node24-final.json"
+        ],
+        "scope": "two-pair finite reference policy; actual full-frozen difference +8 evaluation goals, +77.84036879 net credits"
+      },
+      {
+        "requirement": "real-trajectory model updates and time/task held-out predictions",
+        "status": "verified",
+        "evidence": [
+          "native-score.json",
+          "experiment-v1/full/before.jsonl",
+          "experiment-v1/full/results.jsonl"
+        ],
+        "scope": "4 training pairs then 16 distinct evaluation pairs; target mechanism unresolved after training"
+      },
+      {
+        "requirement": "executable skill conditions/process/acceptance/failure boundaries and unseen-task transfer validation",
+        "status": "verified",
+        "evidence": [
+          "current-acceptance/file-skill-transfer.json",
+          "current-acceptance/historical-unseen-skill-rescore.json"
+        ],
+        "scope": "transfer tested and negative result retained; no positive transfer claim for finite v2"
+      },
+      {
+        "requirement": "full/frozen/reset/shuffled/static matched model/permissions/total-budget ablation; preserve nulls",
+        "status": "verified",
+        "evidence": [
+          "native-score.json",
+          "experiment-v1/registered-plan.json"
+        ],
+        "scope": "no-query additional control; legacy zero/negative comparisons retained"
+      },
+      {
+        "requirement": "TS/ESM/Cordis/state compatibility, executable delivery, failures and rollback",
+        "status": "verified",
+        "evidence": [
+          "current-acceptance/prospective-plugin.log",
+          "benchmarks/proactive/evidence-upgrade/phase3-batch34/build.log",
+          "benchmarks/proactive/evidence-upgrade/phase3-batch34/history-node22.json",
+          ".verifier-tmp/evidence-upgrade-batch44/backup.json"
+        ],
+        "scope": "typecheck passed, 1263 exports unchanged, targeted tests; no full-repository pass"
+      },
+      {
+        "requirement": "first-delivery boundary of one independently verifiable actual improvement",
+        "status": "verified",
+        "evidence": [
+          "native-score.json"
+        ],
+        "scope": "user-specified first delivery, not all future multimodal/cross-task extensions"
+      }
+    ],
+    "allFutureResearchComplete": false,
+    "excludedClaims": [
+      "world-leading or original-theorem breakthrough",
+      "natural-project population generalization",
+      "positive unseen-task transfer",
+      "multimodal or cross-domain capability",
+      "arbitrary remote exactly-once execution",
+      "automatic promotion from this finite pilot"
+    ]
+  },
+  "independentResult": {
+    "originalExperiment": "benchmarks/proactive/evidence-upgrade/phase3-batch33/experiment-v1",
+    "originalScoreHash": "ce9413b9b32ddd5057d12dd095b83cf53a9f445dcdd5f05203e917f1478139ae",
+    "originalPlanHash": "d8906e3d2211f371c44764c08899b951fa5baf0c31f1533b9699c57dfe187b58",
+    "newPerformanceSamples": 0,
+    "unchangedNativeRecovery": true,
+    "priorNegativeTransferPreserved": true
+  },
+  "rollback": {
+    "backup": ".verifier-tmp/evidence-upgrade-batch44",
+    "originalFiles": 6,
+    "stopNewHumanWrites": true,
+    "retainKnownOperationsAndHumanEvents": true,
+    "noOldRuntimeRewriteOfHumanCheckpoint": true
+  },
+  "metadataCorrection": "Batch33 cost-boundary wording clarified from ambiguous source infrastructure to host environment; each condition pays its training. No experiment, score or frozen source changed.",
+  "sourceHashes": {
+    "src/runtime/file-change-domain.ts": "9f700e4dee23d3602e107e821b16a8c80bb4d3c03b4bfd7ad27f8638e0f33663",
+    "src/runtime/file-human-confirmation.ts": "d619651cb949eae14fe9fbb0aef41702cee00338cea65dea5195f5697b053c1e",
+    "scripts/verify-file-human-confirmation.mjs": "005755724290c79baf1a2143cdb1574555c245ebd450982a9ef059dec5c68553",
+    "scripts/verify-all.mjs": "6ef06deccb347a610437a5320200f9147ce9fe1927db9ddc84f17fe1b5fc3c3f",
+    "docs/evidence-learning-upgrade.md": "f8389988ffce49a22a667d8aa5ee30de3f04f8a16cd5e14dc357bde41f5c4721",
+    "docs/evidence-governed-architecture.md": "6650b3c57d98ed8a5ffa4a3f70d31a933f5c5d7d6b8fbc9e017aef6c23e7a504",
+    "dist/index.mjs": "0e9bee1900a823686523fe9965a746b578ce0c608c686d54e2cafe56df3411cc",
+    "dist/index.d.mts": "44918ce603e33f4d698c3461c2422efc714c6d538dd08a3b23122181a0846e4a"
+  },
+  "evidenceHashes": {
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/build.log": "83537ca540f481f7543fabd3edf3c59dc3ce0c54d97041173842a40e1c281e65",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/history-node22.json": "ec700f8311da2fd7bbeace0af95befb9cd65424f9ee3dd09c449061aab57720e",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/history-node22.log": "330073f21be062d8d9a86d1a2708a92ccf3a0ac3d02e0830f7451b0c42444d0b",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/history-node24.json": "3555577d121daf17c6393fde7e93bb5a82fb7972aa327c5ac9cc6c25cf3e90d4",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/history-node24.log": "aa2e13799d0455eb8160a70449db1f049b18d2cb5ea21abb86cc60e9aa1adfd2",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/human-after.json": "3116b6e1ffb161d8963238385c3493f4a4006591ea86d42758c6f8534ca29a89",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/human-before-strengthened.json": "66b39cc2b0ed086010bdc236756712ccf7f7ced631173d9fa39e33d5d6c2ebe9",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/human-before.json": "d5ea9a7ade89f308a22546b0d505ea2ca2c68e3c8cd122ff69f10a6e0f912112",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/human-expanded.json": "db47c0b801a2c9a472b3c920621259e0205891b66167461315981de95c8e226c",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/human-node22-dist.json": "db47c0b801a2c9a472b3c920621259e0205891b66167461315981de95c8e226c",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/model-state-frozen-value.json": "d7edb7d699cb02aec4d2ae6f9eb5487a1db34457ae232aa5cc3cfdacea62d63e",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/model-state-frozen.json": "45ba3c4bfc69cfd3f81ff32b838df870df3340420ba10d73701f32cf9468a10d",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/model-state-full.json": "10c3c9e40b3d08b456c74cd824220ea18b0d44e7d024e428cfdf9fb9b76b2454",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/model-state-no-goal-marginal-updates.json": "03a19ce228f79d9d4670ba6898e9df03681d2f03e3b3b384858151cd120ee4af",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/model-state-no-observation.json": "dac00082fe0fc9ed090534b4702191dab25fc9e4d1e9a3f08c24d1dbe0c1e19e",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/model-state-no-query-updates.json": "d64db7312d3b6b58ae0f1d9de97934754d4580786bfcff74383eba28f2182bab",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/model-state-reset.json": "0ddfe64dc5cd52c5c090ecee44aefd8131936f8d523d4f3abf977f58184b9acf",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/model-state-source.json": "a05bf90762398630571620da512c13779c96ad70deff9b3b934c7620c469f84f",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/model-state-static-cheap.json": "bc380e2233c14986a54e7670dc4daedf05c5ec5448d65ffc9d2fe2c4d85ade3e",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/model-state-value.json": "cf58d8adf2edae265cbf998c8baa7265d18e09496aadb081a48b3d2c1eeb3806",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/native-recovery-node22.json": "91779b74d94678620c963b854f06b512f03bec622bc082aa5c5f921016328e2b",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/native-recovery-node22.log": "d4fbca19713b2d8fb41cf9664de5556f8319577d21025199d5fe66923c57786f",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/native-recovery-node24.json": "aa11ce76808a98f6f6a88b99d6989163ad4aac8b3dc5bccc8d1eddc5faf80f05",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/native-recovery-node24.log": "d7b8388d7b436d2d95bf082311add4527e5e83dd00b6e1069d4344769417afd7",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/registry.json": "b5e67e1ec8d6e06504046c96229292472f4d6213fef08feb1dfbc3784149f7e6",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/related-file-loop.json": "3f41e039da4f8ce4539822435694249633efee771ee1644d6178b59535cafaf8",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch34/related-skill.json": "86b93f1692aa7d6ebfb9e3dcf74961ea1b0efd215172ebd19a25490c1fe389f6"
+  }
+}

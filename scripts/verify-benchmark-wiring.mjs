@@ -281,6 +281,9 @@ try {
     assert.equal(result.stats.successCount, 2);
   });
 
+  await check('isolated-memory-and-legacy-feedback', async () => {
+    await import('./check-benchmark-evidence-isolation.mjs');
+  });
   await check('production-wiring', async () => {
     const source = fs.readFileSync(path.join(repoRoot, 'src/index.ts'), 'utf8');
     assert.match(source, /modelAdapter:\s*\{/);
@@ -296,8 +299,8 @@ try {
 
 console.log(JSON.stringify({
   status: failures.length === 0 ? 'PASS' : 'FAIL',
-  testCount: 9,
-  checks: ['typed-scenario-contract', 'active-fetch-abort', 'external-abort-no-retry', 'backoff-abort-no-retry', 'preaborted-no-work', 'queued-abort-removes-entry', 'late-completion-cannot-pass', 'consensus-singleton', 'production-wiring'],
+  testCount: 10,
+  checks: ['typed-scenario-contract', 'active-fetch-abort', 'external-abort-no-retry', 'backoff-abort-no-retry', 'preaborted-no-work', 'queued-abort-removes-entry', 'late-completion-cannot-pass', 'consensus-singleton', 'isolated-memory-and-legacy-feedback', 'production-wiring'],
   failures,
 }, null, 2));
 if (failures.length > 0) process.exitCode = 1;

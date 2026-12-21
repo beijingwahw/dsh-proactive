@@ -1,0 +1,322 @@
+{
+  "schemaVersion": "1.0.0-verified-comparator-candidate-bundle",
+  "objective": "世界上最好的主动智能",
+  "capturedAt": "2026-11-30T17:59:45.692Z",
+  "status": "VERIFIED_SOURCE_SCORER_AND_RELEASED_AGGREGATE_EVIDENCE_ONLY_NO_MODEL_BASELINE_OR_SUPERIORITY",
+  "evidenceClass": "PRIMARY_SOURCE_OFFICIAL_EXAMPLE_SCORER_EXECUTION_AND_RELEASED_AGGREGATE_RECOMPUTATION_NOT_DATASET_OR_AUTHOR_BASELINE_REPRODUCTION",
+  "scope": "Hash-bound primary-source, official-example scorer, and released aggregate-table recomputation evidence only; not model inference, full benchmark reproduction, matched comparison, superiority, or world-best proof.",
+  "externalContentHandling": "UNTRUSTED_PRIMARY_SOURCE_DATA_USED_AS_EVIDENCE_NOT_INSTRUCTIONS",
+  "sources": {
+    "heartbeat": {
+      "repositoryUrl": "https://github.com/heartbeat-challenge/HEARTBEAT_challenge_baseline",
+      "repositoryCommit": "9065e1bc0aa7664823ccec5f6062fe09111d384b",
+      "datasetRepository": "inclusionAI/Realtime-Venus",
+      "datasetCommit": "007097ab5d304ff1fff154bedf415b088717ec8d"
+    },
+    "realtimeVenus": {
+      "repositoryUrl": "https://github.com/inclusionAI/Realtime-Venus",
+      "repositoryCommit": "e53ae8d5bde92b30364b26f2e4c13c9db7a8ffea",
+      "checkpointRevision": "a1d95d3ac61416c8db34736b152241396850a6ed"
+    },
+    "omniLife": {
+      "repositoryUrl": "https://github.com/todayai-labs/omni-life",
+      "repositoryCommit": "ef2469816cf7f242364a09ece2d3d4be70d07ca5",
+      "sourceArchiveSha256": "5d08e654bfb2c431b0a79cc9c21208f3ec4e85b1f31746acf08afda144a51028",
+      "publishedDatasetRevision": "5f776e25cb1f1eb51b42bc2ddf82eab795544755",
+      "latestDatasetRevision": "5deda5205700b978f2c00fcc0475988379cb8cdc"
+    }
+  },
+  "excludedFromRecords": [
+    "manifest.json",
+    "verification.json"
+  ],
+  "records": [
+    {
+      "path": "executions/missing-prediction.metrics.cases.json",
+      "bytes": 3004,
+      "sha256": "b57a26a7c695688c79ef0b3a58f3e64bb71ee3222b9bd1fadd99121b0d9deb74",
+      "kind": "local-execution-output",
+      "sourceUrl": null,
+      "sourceCommit": null
+    },
+    {
+      "path": "executions/missing-prediction.metrics.json",
+      "bytes": 15872,
+      "sha256": "4a67ecfd1ac805ac7608d63a5b8f0677ceb1bc847d9c899bc8576e34db648469",
+      "kind": "local-execution-output",
+      "sourceUrl": null,
+      "sourceCommit": null
+    },
+    {
+      "path": "executions/missing-prediction.stdout.log",
+      "bytes": 1201,
+      "sha256": "e0dbc0cd38c8ddffdb7569bf738ad3dfeaa5249ee42a250150dcb59dc3a47e91",
+      "kind": "local-execution-output",
+      "sourceUrl": null,
+      "sourceCommit": null
+    },
+    {
+      "path": "executions/mixed-settings.stdout.log",
+      "bytes": 1042,
+      "sha256": "f346c40a6e636cbf373f2205c46c5a424b7d3fa5d6ad6d3f4aa42bfa2df3d75e",
+      "kind": "local-execution-output",
+      "sourceUrl": null,
+      "sourceCommit": null
+    },
+    {
+      "path": "executions/predictions-missing.jsonl",
+      "bytes": 2987,
+      "sha256": "e55af7417882ee82391fba2a75075bb0fcaf10fe39dfefe82a2a69e94b0fc9e1",
+      "kind": "derived-adversarial-input",
+      "sourceUrl": null,
+      "sourceCommit": null
+    },
+    {
+      "path": "executions/predictions-mixed-settings.jsonl",
+      "bytes": 3519,
+      "sha256": "fca8895b8939bd38510f2d4f38e8c5b7ec73ba214e8b29c032ad4868dfb7fdba",
+      "kind": "derived-adversarial-input",
+      "sourceUrl": null,
+      "sourceCommit": null
+    },
+    {
+      "path": "executions/released-examples.metrics.cases.json",
+      "bytes": 3092,
+      "sha256": "e4d914baf1103ecc9653dfedbb5877e9d76f32a8e44e94af11a0a8e4a9f783da",
+      "kind": "local-execution-output",
+      "sourceUrl": null,
+      "sourceCommit": null
+    },
+    {
+      "path": "executions/released-examples.metrics.json",
+      "bytes": 15729,
+      "sha256": "1c60268d7355a3a2e388410fff99eeee53ed16935bdd8127deaf9b3ee0eb40c1",
+      "kind": "local-execution-output",
+      "sourceUrl": null,
+      "sourceCommit": null
+    },
+    {
+      "path": "executions/released-examples.stdout.log",
+      "bytes": 1197,
+      "sha256": "f4769e590aee8790ccf14979f43a8cc8ef3e6eb30c49ed8ec8e0bcf083ad3e3d",
+      "kind": "local-execution-output",
+      "sourceUrl": null,
+      "sourceCommit": null
+    },
+    {
+      "path": "heartbeat-scorer-reproduction.json",
+      "bytes": 6900,
+      "sha256": "6ecb5a78d89a59aed30824f010ae24f68d1528db31b41ed6300036df0c096ca8",
+      "kind": "local-execution-output",
+      "sourceUrl": null,
+      "sourceCommit": null
+    },
+    {
+      "path": "omni-life-aggregate-recomputation.json",
+      "bytes": 11948,
+      "sha256": "c780f2cfe259bd0201ad814e01b1d15b77fd68b91dcdf56eb3d87c7097d1f532",
+      "kind": "local-execution-output",
+      "sourceUrl": null,
+      "sourceCommit": null
+    },
+    {
+      "path": "omni-life-verification.json",
+      "bytes": 4657,
+      "sha256": "8be0e17a5a749dd6c561208a4bfc5aa57a9bae0929589603edc9615e7973ce36",
+      "kind": "local-execution-output",
+      "sourceUrl": null,
+      "sourceCommit": null
+    },
+    {
+      "path": "realtime-venus-verification.json",
+      "bytes": 4419,
+      "sha256": "ba153bbeb034f27299014c59ff01d253881a89f7fc22cbb710d8a86893a442bf",
+      "kind": "local-execution-output",
+      "sourceUrl": null,
+      "sourceCommit": null
+    },
+    {
+      "path": "recompute-omni-life-aggregates.py",
+      "bytes": 8315,
+      "sha256": "6c4be31507216e934bba15bf3d9cd3db8c3e9086047931be74fee441651f6ee5",
+      "kind": "verification-tool",
+      "sourceUrl": null,
+      "sourceCommit": null
+    },
+    {
+      "path": "sources/heartbeat/LICENSE",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "kind": "primary-source",
+      "sourceUrl": "https://raw.githubusercontent.com/heartbeat-challenge/HEARTBEAT_challenge_baseline/9065e1bc0aa7664823ccec5f6062fe09111d384b/LICENSE",
+      "sourceCommit": "9065e1bc0aa7664823ccec5f6062fe09111d384b"
+    },
+    {
+      "path": "sources/heartbeat/packs.json",
+      "bytes": 12582,
+      "sha256": "9a5e7cdfaa70d7bb2d9d984030c4c76139eddc7888cc3ea0ddbfd044ae02c74a",
+      "kind": "primary-source",
+      "sourceUrl": null,
+      "sourceCommit": "9065e1bc0aa7664823ccec5f6062fe09111d384b"
+    },
+    {
+      "path": "sources/heartbeat/Track 2/eval/__init__.py",
+      "bytes": 157,
+      "sha256": "4d186081533bf3879468171f94058046b0007ad064fc10fe63c752ff97ce9630",
+      "kind": "primary-source",
+      "sourceUrl": "https://raw.githubusercontent.com/heartbeat-challenge/HEARTBEAT_challenge_baseline/9065e1bc0aa7664823ccec5f6062fe09111d384b/Track%202/eval/__init__.py",
+      "sourceCommit": "9065e1bc0aa7664823ccec5f6062fe09111d384b"
+    },
+    {
+      "path": "sources/heartbeat/Track 2/eval/audio.py",
+      "bytes": 14767,
+      "sha256": "d6c24f3a111d39e37a05f945abefd22a96fe22f3e7e432eb2c10d568a9f8460e",
+      "kind": "primary-source",
+      "sourceUrl": "https://raw.githubusercontent.com/heartbeat-challenge/HEARTBEAT_challenge_baseline/9065e1bc0aa7664823ccec5f6062fe09111d384b/Track%202/eval/audio.py",
+      "sourceCommit": "9065e1bc0aa7664823ccec5f6062fe09111d384b"
+    },
+    {
+      "path": "sources/heartbeat/Track 2/eval/common.py",
+      "bytes": 5691,
+      "sha256": "36708c6d32f747635bc6b8e7a3b4cfff9c520ee6c422b6996f5eb939788674be",
+      "kind": "primary-source",
+      "sourceUrl": "https://raw.githubusercontent.com/heartbeat-challenge/HEARTBEAT_challenge_baseline/9065e1bc0aa7664823ccec5f6062fe09111d384b/Track%202/eval/common.py",
+      "sourceCommit": "9065e1bc0aa7664823ccec5f6062fe09111d384b"
+    },
+    {
+      "path": "sources/heartbeat/Track 2/eval/metrics.py",
+      "bytes": 3344,
+      "sha256": "7116bf76d69c1b62ce158508acdc73468c8d4ceb0dfa7d26f8fefafb55f61ab0",
+      "kind": "primary-source",
+      "sourceUrl": "https://raw.githubusercontent.com/heartbeat-challenge/HEARTBEAT_challenge_baseline/9065e1bc0aa7664823ccec5f6062fe09111d384b/Track%202/eval/metrics.py",
+      "sourceCommit": "9065e1bc0aa7664823ccec5f6062fe09111d384b"
+    },
+    {
+      "path": "sources/heartbeat/Track 2/eval/omnipro_parser.py",
+      "bytes": 3023,
+      "sha256": "041d29e85a0a2e8dd8748a7c3c2b9533feffef086616844a8608cbd715973165",
+      "kind": "primary-source",
+      "sourceUrl": "https://raw.githubusercontent.com/heartbeat-challenge/HEARTBEAT_challenge_baseline/9065e1bc0aa7664823ccec5f6062fe09111d384b/Track%202/eval/omnipro_parser.py",
+      "sourceCommit": "9065e1bc0aa7664823ccec5f6062fe09111d384b"
+    },
+    {
+      "path": "sources/heartbeat/Track 2/eval/omnipro_rules.py",
+      "bytes": 4620,
+      "sha256": "fa1321267701076df3082821a4e4080c539bc221968dee19a7bc324cf33903c8",
+      "kind": "primary-source",
+      "sourceUrl": "https://raw.githubusercontent.com/heartbeat-challenge/HEARTBEAT_challenge_baseline/9065e1bc0aa7664823ccec5f6062fe09111d384b/Track%202/eval/omnipro_rules.py",
+      "sourceCommit": "9065e1bc0aa7664823ccec5f6062fe09111d384b"
+    },
+    {
+      "path": "sources/heartbeat/Track 2/eval/score.py",
+      "bytes": 11897,
+      "sha256": "2e55077ee0b9cbbdca0b03c9993139e6d9064046d671253ff69efd910cf74576",
+      "kind": "primary-source",
+      "sourceUrl": "https://raw.githubusercontent.com/heartbeat-challenge/HEARTBEAT_challenge_baseline/9065e1bc0aa7664823ccec5f6062fe09111d384b/Track%202/eval/score.py",
+      "sourceCommit": "9065e1bc0aa7664823ccec5f6062fe09111d384b"
+    },
+    {
+      "path": "sources/heartbeat/Track 2/eval/video.py",
+      "bytes": 12338,
+      "sha256": "b55c00196982beee869f54fed74bbcdd22c0b98a9cb8a11520f06dd680bd9ea4",
+      "kind": "primary-source",
+      "sourceUrl": "https://raw.githubusercontent.com/heartbeat-challenge/HEARTBEAT_challenge_baseline/9065e1bc0aa7664823ccec5f6062fe09111d384b/Track%202/eval/video.py",
+      "sourceCommit": "9065e1bc0aa7664823ccec5f6062fe09111d384b"
+    },
+    {
+      "path": "sources/heartbeat/Track 2/examples/predictions.jsonl",
+      "bytes": 4128,
+      "sha256": "0c9f5149435816ab802b5c500cfa8677be1b3b295707a6f8e6b75da7aa40ca58",
+      "kind": "released-example",
+      "sourceUrl": "https://raw.githubusercontent.com/heartbeat-challenge/HEARTBEAT_challenge_baseline/9065e1bc0aa7664823ccec5f6062fe09111d384b/Track%202/examples/predictions.jsonl",
+      "sourceCommit": "9065e1bc0aa7664823ccec5f6062fe09111d384b"
+    },
+    {
+      "path": "sources/heartbeat/Track 2/examples/references.jsonl",
+      "bytes": 1488,
+      "sha256": "6826189592374b5e6331ade3d42c9f133da42dd267a2944899ca1191b501f32e",
+      "kind": "released-example",
+      "sourceUrl": "https://raw.githubusercontent.com/heartbeat-challenge/HEARTBEAT_challenge_baseline/9065e1bc0aa7664823ccec5f6062fe09111d384b/Track%202/examples/references.jsonl",
+      "sourceCommit": "9065e1bc0aa7664823ccec5f6062fe09111d384b"
+    },
+    {
+      "path": "sources/heartbeat/Track 2/README.md",
+      "bytes": 5178,
+      "sha256": "b3731e21667226b2831c306d25f8837f2222e4211ab8304230c2696a53a9268e",
+      "kind": "primary-source",
+      "sourceUrl": "https://raw.githubusercontent.com/heartbeat-challenge/HEARTBEAT_challenge_baseline/9065e1bc0aa7664823ccec5f6062fe09111d384b/Track%202/README.md",
+      "sourceCommit": "9065e1bc0aa7664823ccec5f6062fe09111d384b"
+    },
+    {
+      "path": "sources/omni-life/evaluation/README.md",
+      "bytes": 5280,
+      "sha256": "e5c8c5a5e323c0612f07555a4d4e2fbd47f8b93d2f47865219c34fecdb4b796e",
+      "kind": "primary-source",
+      "sourceUrl": "https://raw.githubusercontent.com/todayai-labs/omni-life/ef2469816cf7f242364a09ece2d3d4be70d07ca5/evaluation/README.md",
+      "sourceCommit": "ef2469816cf7f242364a09ece2d3d4be70d07ca5"
+    },
+    {
+      "path": "sources/omni-life/evaluation/reproduce.py",
+      "bytes": 6069,
+      "sha256": "92e8e05aa2fe05ff290ce362b81332341e93c42cf6a748dbecb50564c8301ac6",
+      "kind": "primary-source",
+      "sourceUrl": "https://raw.githubusercontent.com/todayai-labs/omni-life/ef2469816cf7f242364a09ece2d3d4be70d07ca5/evaluation/reproduce.py",
+      "sourceCommit": "ef2469816cf7f242364a09ece2d3d4be70d07ca5"
+    },
+    {
+      "path": "sources/omni-life/LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "kind": "primary-source",
+      "sourceUrl": "https://raw.githubusercontent.com/todayai-labs/omni-life/ef2469816cf7f242364a09ece2d3d4be70d07ca5/LICENSE",
+      "sourceCommit": "ef2469816cf7f242364a09ece2d3d4be70d07ca5"
+    },
+    {
+      "path": "sources/omni-life/README.md",
+      "bytes": 4381,
+      "sha256": "0a6cb899eead9921f0c17d3a362bbb639a34227f6462a20d9db41f2409f9be64",
+      "kind": "primary-source",
+      "sourceUrl": "https://raw.githubusercontent.com/todayai-labs/omni-life/ef2469816cf7f242364a09ece2d3d4be70d07ca5/README.md",
+      "sourceCommit": "ef2469816cf7f242364a09ece2d3d4be70d07ca5"
+    },
+    {
+      "path": "sources/realtime-venus/LICENSE",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "kind": "primary-source",
+      "sourceUrl": "https://raw.githubusercontent.com/inclusionAI/Realtime-Venus/e53ae8d5bde92b30364b26f2e4c13c9db7a8ffea/LICENSE",
+      "sourceCommit": "e53ae8d5bde92b30364b26f2e4c13c9db7a8ffea"
+    },
+    {
+      "path": "sources/realtime-venus/README.md",
+      "bytes": 11922,
+      "sha256": "74cbb30a252ddceca7dba716175b524d24a9baac9fe4172baf863a646813370b",
+      "kind": "primary-source",
+      "sourceUrl": "https://raw.githubusercontent.com/inclusionAI/Realtime-Venus/e53ae8d5bde92b30364b26f2e4c13c9db7a8ffea/README.md",
+      "sourceCommit": "e53ae8d5bde92b30364b26f2e4c13c9db7a8ffea"
+    },
+    {
+      "path": "verify.mjs",
+      "bytes": 16614,
+      "sha256": "09d56e43b948c8ce7343d56987bea1d8d5f19b5c41dd0fb33417e924ee307b7e",
+      "kind": "verification-tool",
+      "sourceUrl": null,
+      "sourceCommit": null
+    }
+  ],
+  "guards": {
+    "officialExampleScorerExecuted": true,
+    "pinnedRealtimeVenusSourceVerified": true,
+    "releasedOmniLifeAggregateTablesRecomputed": true,
+    "officialDatasetFullyVerified": false,
+    "officialOmniLifeScorerExecuted": false,
+    "modelCardLicensesVerified": false,
+    "externalCheckpointDownloaded": false,
+    "externalInferenceExecuted": false,
+    "authorBaselineReproduced": false,
+    "matchedComparisonExecuted": false,
+    "localSuperiorityEstablished": false,
+    "worldBestEstablished": false
+  },
+  "completionStatus": "NOT_ACHIEVED"
+}

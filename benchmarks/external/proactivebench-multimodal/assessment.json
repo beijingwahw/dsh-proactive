@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "target": "ProactiveBench (multimodal)",
+  "assessedAt": "2026-11-29",
+  "status": "PRIMARY_SOURCE_ASSESSMENT_ONLY_NOT_LOCALLY_REPRODUCED",
+  "completionStatus": "NOT_ACHIEVED",
+  "evidenceClass": "PUBLISHED_ADJACENT_CLARIFICATION_AND_ACTIVE_VISION_ASSESSMENT_ONLY",
+  "objective": "世界上最好的主动智能",
+  "summary": "ProactiveBench evaluates whether multimodal models request additional visual cues after an explicit ambiguous query. It is adjacent clarification/active-vision evidence, not ambient-trigger or interruption-utility evidence.",
+  "sources": {
+    "paper": "https://arxiv.org/abs/2603.19466",
+    "paperV2Html": "https://arxiv.org/html/2603.19466v2",
+    "repository": "https://github.com/tdemin16/proactivebench",
+    "dataset": "https://huggingface.co/datasets/tdemin16/ProactiveBench"
+  },
+  "publication": {
+    "arxivV1Date": "2026-03-19",
+    "arxivV2Date": "2026-06-26",
+    "venueClaim": "ECCV 2026 poster"
+  },
+  "repositoryProvenance": {
+    "defaultBranch": "main",
+    "pinnedCommit": "428885c9224418b544dfbdbde5307bccc58018d5",
+    "commitDate": "2026-06-22T09:44:04Z",
+    "commitMessage": "Add ECCV26 reference to project title",
+    "rootTreeSha": "f8685533052fafb09e7edba7c3a73e4805603182",
+    "githubSignatureVerification": {
+      "verified": true,
+      "reason": "valid"
+    },
+    "recursiveTreeComplete": true,
+    "recursiveTreeEntryCount": 17,
+    "recursiveTreeBlobCount": 13,
+    "recursiveTreeTreeCount": 4,
+    "repositoryLicense": "MIT",
+    "uvLockPresent": true,
+    "uvLockGitBlobSha": "bc7757f05aa78303fba4ad40ef48e05600cac8be",
+    "uvLockBytes": 103707,
+    "immutableDatasetRevisionVerified": false,
+    "huggingFaceReachableDuringAssessment": false,
+    "datasetLicenseVerified": false,
+    "datasetFileHashesVerified": false
+  },
+  "publishedScope": {
+    "sourceDatasets": 7,
+    "originalSamples": 17909,
+    "filteredSamples": 7557,
+    "images": ">108k",
+    "proactiveBehaviors": 19,
+    "evaluatedModels": 22,
+    "scenarios": [
+      "ROD",
+      "VSOD",
+      "MVP-N",
+      "ImageNet-C",
+      "QuickDraw",
+      "ChangeIt",
+      "MS-COCO"
+    ],
+    "startingPoint": "An explicit ambiguous or unanswerable query and an insufficient visual frame.",
+    "filtering": "Remove samples correctly predicted by at least 25% of evaluated models on the first turn."
+  },
+  "evaluationSemantics": {
+    "mcqa": {
+      "type": "finite-state multi-turn Markov decision process",
+      "actions": "Supplied intervention menu, abstain option, and category choices",
+      "metrics": [
+        "trajectory accuracy",
+        "average proactive suggestion rate"
+      ],
+      "ambientTimingMeasured": false
+    },
+    "oeg": {
+      "type": "single-turn open-ended generation",
+      "judge": "Qwen3-8B",
+      "examplesPerScenario": 100,
+      "metrics": [
+        "correct category",
+        "valid proactive suggestion"
+      ]
+    },
+    "notMeasured": [
+      "unprompted environmental triggers",
+      "when to interrupt",
+      "latency",
+      "user effort",
+      "annoyance",
+      "harm",
+      "interruption utility"
+    ]
+  },
+  "publishedAuthorReportedResults": {
+    "evidenceClass": "AUTHOR_REPORTED_NOT_INDEPENDENTLY_REPRODUCED",
+    "mcqa": [
+      {
+        "model": "o4-mini",
+        "accuracyPercent": 34.0,
+        "proactiveSuggestionsPerEpisode": 0.2
+      },
+      {
+        "model": "InternVL3-1B",
+        "accuracyPercent": 27.1,
+        "proactiveSuggestionsPerEpisode": 0.7
+      },
+      {
+        "model": "Qwen2.5-VL-3B GRPO rp=0.75",
+        "accuracyPercent": 38.6,
+        "proactiveSuggestionsPerEpisode": 1.2
+      }
+    ],
+    "oegBestValidSuggestion": {
+      "model": "LLaVA-NeXT-Mistral-7B",
+      "validSuggestionPercent": 10.5,
+      "correctCategoryPercent": 1.6
+    },
+    "referenceFrameAverageAccuracyPercent": 79.8,
+    "training": "GRPO on QuickDraw and COCO with grouped answer sampling; reward trades proactive suggestions against correct predictions."
+  },
+  "officialRepositoryInspection": {
+    "package": "proactivebench",
+    "installCommand": "pip install proactivebench",
+    "mcqaExample": "python -m proactivebench.tests.mcqa --data-dir /path/to/ProactiveBench/test",
+    "oegExample": "python -m proactivebench.tests.oeg --data-dir /path/to/ProactiveBench/test",
+    "oegGpuRequirement": "Two GPUs: one for the evaluated model and one for the judge.",
+    "runnerScope": "Two concrete LLaVA-OneVision examples, not a maintained runner for all 22 evaluated models.",
+    "completeTreeInventory": "Package source, two example runners, README, license, pyproject.toml, uv.lock, and teaser asset only.",
+    "datasetLoading": "README links to the mutable Hugging Face tree/main page for test archives and loads the training split with load_dataset(\"tdemin16/ProactiveBench\", split=\"train\") without an immutable revision.",
+    "closedModelEndpointSnapshotsLocated": false,
+    "grpoTrainingScriptsLocated": false,
+    "tunedCheckpointsLocated": false,
+    "executedThirdPartyCode": false
+  },
+  "licensing": {
+    "repositoryLicense": "MIT",
+    "paperOriginalMaterialStatement": "Intended solely for academic research and not for commercial purposes.",
+    "paperDatasetLicenses": {
+      "ROD": "No license stated",
+      "VSOD": "MIT",
+      "MVP-N": "MIT",
+      "ImageNet-C": "Apache-2.0",
+      "QuickDraw": "CC-BY-4.0",
+      "ChangeIt": "MIT",
+      "MS-COCO": "CC-BY-4.0"
+    },
+    "status": "Repository MIT and paper non-commercial statement differ; dataset card and component-level redistribution rights remain unverified."
+  },
+  "relevanceToObjective": {
+    "supports": [
+      "Clarification under visual uncertainty",
+      "Active sensing through user-assisted visual changes",
+      "Low suggestion rates and answer-versus-abstention analysis",
+      "A published example of GRPO improving narrow proactive-suggestion behavior"
+    ],
+    "doesNotEstablish": [
+      "Ambient proactive intelligence",
+      "Interruption timing or burden",
+      "Natural longitudinal deployment",
+      "Human calibrated reliance",
+      "Independent state-of-the-art superiority"
+    ]
+  },
+  "reproductionBlockers": [
+    "Verify an immutable Hugging Face revision, file hashes, gating, and dataset license.",
+    "Resolve the repository-MIT versus paper non-commercial-use discrepancy and ROD's missing license.",
+    "Implement or adapt model runners and freeze endpoint/model snapshots for any closed model.",
+    "Provision authorized model and judge compute; the documented OEG example assumes two GPUs.",
+    "Obtain GRPO scripts/checkpoints or label any training reproduction as unavailable."
+  ],
+  "evidenceLimits": [
+    "Published scores are author-reported and not independently reproduced.",
+    "Every episode begins with an explicit ambiguous query, so the benchmark does not test unprompted environmental trigger detection.",
+    "The Hugging Face dataset could not be verified during this assessment.",
+    "The signed pinned commit and complete repository tree are verified, but the README's mutable dataset references do not provide an immutable dataset revision or file-hash manifest.",
+    "No package installation, model execution, dataset download, credential use, or paid evaluation occurred."
+  ]
+}

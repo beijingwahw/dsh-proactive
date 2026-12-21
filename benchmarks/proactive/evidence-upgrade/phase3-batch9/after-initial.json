@@ -1,0 +1,29 @@
+{
+  "suite": "file-hypothesis-control",
+  "results": [
+    {
+      "name": "actual mixture sampling differs from greedy use of averaged forecasts and logs exact finite-draw probabilities",
+      "passed": true
+    },
+    {
+      "name": "information value uses the executable mixture before and after the query",
+      "passed": true
+    },
+    {
+      "name": "unknown policy probabilities, invalid forecasts and invalid random draws are rejected",
+      "passed": true
+    },
+    {
+      "name": "real decisions freeze independent draws, executed mixture forecasts and each learner own forecasts",
+      "passed": true
+    },
+    {
+      "name": "a query freezes all three final forecast vectors and its original information value",
+      "passed": true
+    },
+    {
+      "name": "all five learning ablations restore their actual parameters and frozen predictions after log trimming",
+      "passed": true
+    }
+  ]
+}

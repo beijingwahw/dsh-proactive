@@ -1,0 +1,95 @@
+{
+  "version": "observable-value-sources.v1",
+  "checkedOn": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "primarySourcesOnlyForClaims": true,
+  "exhaustiveReviewClaimed": false,
+  "papers": [
+    {
+      "id": "DIVA",
+      "title": "Not All Information Is Worth Asking For: Decision-Informed Information Seeking with LLMs",
+      "url": "https://arxiv.org/html/2610.32181v1",
+      "metadata": "https://arxiv.org/abs/2610.32181",
+      "versionDate": "2026-10-23",
+      "publicationStatusVerified": "arXiv preprint, v1",
+      "read": ["3.3", "3.4", "4.3", "Limitations", "F.2", "F.3"],
+      "decision": "Coherent predictive decision value is a useful design reference; fixed optimistic strength averaging is not a generally valid Bayesian value estimate.",
+      "limits": ["Reference-model rather than realized outcome scores in knowledge-required settings", "Final action in the stated episode comparison uses the reference model", "Test-inspection and subsequent held-out evidence distinguished by authors", "Conditional independence and specified payoffs", "No performance reproduction here"]
+    },
+    {
+      "id": "AREW",
+      "title": "On Information Self-Locking in Reinforcement Learning for Active Reasoning of LLM agents",
+      "url": "https://proceedings.mlr.press/v306/zou26b.html",
+      "pdf": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/zou26b/zou26b.pdf",
+      "publicationStatusVerified": "ICML 2026, PMLR 306:168582-168609",
+      "read": ["Introduction", "2.1", "3 informal theorem and assumptions", "4.1-4.3"],
+      "localPdfSha256": "cf58b377c4dc7e92ae0eec430945b2ed68b1b517c724b9687f923fd6a2cdf4e5",
+      "decision": "Diagnose acquisition and belief-use bottlenecks separately; directional annotations do not replace verified goal returns.",
+      "limits": ["Parameter-updating RL differs from fixed-backbone project experiments", "Weighted critique accuracy is required by the stated directional result", "Prompted belief readout is instrumentation, not automatically calibrated probability", "Full appendix proof not independently verified"]
+    },
+    {
+      "id": "Learn-to-Ask",
+      "title": "Grounded in Reality: Learning and Deploying Proactive LLM from Offline Logs",
+      "url": "https://proceedings.mlr.press/v306/wei26b.html",
+      "pdf": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/wei26b/wei26b.pdf",
+      "publicationStatusVerified": "ICML 2026, PMLR 306:133500-133523",
+      "read": ["3.3-3.5", "6 online evaluation", "7 discussion"],
+      "localPdfSha256": "b296efa54021e5e52a060b2e0822d09eeeb0f5bd03bcf7204a73aa43054aff87",
+      "decision": "Hindsight targets may propose inquiry or skill candidates, subject to temporal separation and independent outcome validation.",
+      "limits": ["Noisy LLM extraction from successful expert trajectories", "Expert information coverage does not identify unseen interventions", "Production-model A/B and historical human-service conversion comparison are distinct", "Training and extraction costs cannot be imported free of charge"]
+    },
+    {
+      "id": "Ask2Decide",
+      "title": "From Questions to Decisions: Benchmarking How LLM Agents Acquire Decision-Relevant Information from Human Beings",
+      "url": "https://arxiv.org/html/2611.13015v2",
+      "metadata": "https://arxiv.org/abs/2611.13015",
+      "versionDate": "2026-11-15",
+      "publicationStatusVerified": "arXiv preprint, v2; author describes ongoing work",
+      "read": ["2", "4 simulated operator calibration", "5.1-5.5", "6"],
+      "decision": "Use decision-irrelevant twins and separate initial plans from feedback-assisted recovery.",
+      "limits": ["Calibrated simulated operator still makes factual errors", "Main runs use seed 0", "Some comparison instructions differ", "Plan-value labels are not complete system net costs"]
+    },
+    {
+      "id": "components",
+      "title": "From Outcomes to Components: A Counterfactual Evaluation Framework for LLM-Proposed Repairs",
+      "url": "https://arxiv.org/html/2610.26650v2",
+      "metadata": "https://arxiv.org/abs/2610.26650",
+      "versionDate": "2026-10-20",
+      "publicationStatusVerified": "Official TMLR accepted-papers directory lists December 2026",
+      "publicationDirectory": "https://www.jmlr.org/tmlr/papers/",
+      "publicationPdf": "https://openreview.net/pdf?id=asgiTyY5T8",
+      "read": ["arXiv v2 3.1-3.2", "6.3-6.4", "7", "Limitations", "pinned official README", "repro/counterfactual.py first 98 lines", "repro/score.py first 85 lines"],
+      "code": "https://github.com/Hengyu-Ye/From-Outcomes-to-Components/tree/b9a0dc804b9ea7ad2fefa176975d0c47bd298b61",
+      "codeCommit": "b9a0dc804b9ea7ad2fefa176975d0c47bd298b61",
+      "decision": "Use isolated component interventions to diagnose transferable fragments of failed repairs, while billing every evaluation and withholding reference components from the actor.",
+      "limits": ["Official final PDF unavailable via web tool and HTTP 403 via direct request", "Accepted identity and arXiv method version verified separately; no claim of final-text equivalence", "Released archive has later cohorts than the inspected arXiv version", "No author code or saved-data reproduction executed", "Recovery ratio can be below -1 or above 1", "Four branches require identical initial state, compatible components and fixed scoring"]
+    },
+    {
+      "id": "lookahead-hardness",
+      "title": "On the Hardness of Reinforcement Learning with Transition Look-Ahead",
+      "url": "https://proceedings.mlr.press/v300/pla26a.html",
+      "pdf": "https://raw.githubusercontent.com/mlresearch/v300/main/assets/pla26a/pla26a.pdf",
+      "publicationStatusVerified": "AISTATS 2026, PMLR 300:55-63",
+      "read": ["Abstract and introduction", "2.1", "2.2"],
+      "localPdfSha256": "ad66dfd3fae3c96a0a774a264a81299d17ecba4c96118fc491838bc5ca6ee865",
+      "decision": "Bound planning work and evaluate the marginal value of deeper computation.",
+      "limits": ["Transition-tree look-ahead is privileged realization access, not arbitrary model forecasting", "Discounted and average-reward tabular MDP assumptions", "No theorem transferred to the finite file planner", "Full proof not independently verified"]
+    }
+  ],
+  "additionalMetadataOnly": [
+    {
+      "title": "Anytime Verified Agents",
+      "publicationDirectory": "https://www.jmlr.org/tmlr/papers/",
+      "status": "Listed April 2026; OpenReview returns browser challenge, direct PDF request HTTP 403",
+      "url": "https://openreview.net/pdf?id=JMDCMf7mlF",
+      "usedForAlgorithmRecommendation": false
+    }
+  ],
+  "downloads": {
+    "formalPmlrPdfs": "../../../../.verifier-tmp/paper-review-batch62/downloads.json",
+    "pinnedAuthorCodeManifest": "../../../../.verifier-tmp/paper-review-batch62/components-code/manifest.json",
+    "method": "web verified official URLs; Python urllib retrieved PMLR PDF bytes after web PDF access errors; pypdf extracted text without project dependency changes"
+  },
+  "paperReproductionExecuted": false,
+  "llmCallsForDiagnostics": 0
+}

@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "1.0.0-human-evidence-authorization-package",
+  "packageId": "proactive-human-evidence-2026-12-02",
+  "status": "NOT_AUTHORIZED_NOT_READY",
+  "humanExecutionAuthorized": false,
+  "naturalCollectionAuthorized": false,
+  "templates": {
+    "humanTrustConsent": {
+      "path": "benchmarks/proactive/human-trust-consent-template.md",
+      "sha256": "03385b6248bb8da3d2d5c9a8c28b3d7ade88b97cdb147432f7cc311d1ed60d6f",
+      "status": "DRAFT_NOT_APPROVED"
+    },
+    "naturalShadowSiteConsent": {
+      "path": "benchmarks/proactive/natural-shadow-site-consent-template.md",
+      "sha256": "0fa65430eb6abe0a5bcea60508bcd90f221c4774c8330da71f25f16cbfd13492",
+      "status": "DRAFT_NOT_APPROVED"
+    },
+    "authorizationRequest": {
+      "path": "benchmarks/proactive/HUMAN-EVIDENCE-AUTHORIZATION.md",
+      "sha256": "f85754c15354d6f90550bcc49d5d4c0445d48fa63a2fda42e9fd669f0df25426",
+      "status": "REQUEST_ONLY_NOT_APPROVAL"
+    }
+  },
+  "frozenProtocols": {
+    "humanTrust": {
+      "path": "benchmarks/proactive/human-trust-study.protocol.json",
+      "sha256": "b649e15176680108acc715ae1a3ccddad70e081e3d6c0228e47434722e47841f",
+      "humanExecutionAuthorized": false
+    },
+    "naturalShadow": {
+      "path": "benchmarks/proactive/independent-natural-shadow-deployment-protocol.json",
+      "sha256": "9fd1db910ff03456ac75e4cd83d0fb27344bcff5697052aa478017534c9cb4e3",
+      "naturalCollectionAuthorized": false
+    }
+  },
+  "privacy": {
+    "rawContentAllowed": false,
+    "rawToolArgumentsAllowed": false,
+    "secretsAllowed": false,
+    "freeTextAllowed": false,
+    "inputPathsPersisted": false,
+    "participantIdentitiesPersisted": false,
+    "preTraversalFilteringRequired": true,
+    "symlinksSkipped": true
+  },
+  "retention": {
+    "humanRetentionDays": null,
+    "naturalRetentionDays": null,
+    "storageLocation": null,
+    "accessRosterReference": null,
+    "deletionMethod": null,
+    "deletionReceiptRequired": true,
+    "indefiniteRetentionAllowed": false
+  },
+  "withdrawal": {
+    "allowed": true,
+    "effectiveImmediately": true,
+    "postWithdrawalDataQuarantined": true,
+    "postWithdrawalDataScoredAsCompletion": false,
+    "preWithdrawalAggregateRetentionRequiresApproval": true
+  },
+  "custody": {
+    "roleSeparationRequired": true,
+    "syntheticKeysMaySignHumanOrNaturalEvidence": false,
+    "humanTrustRoles": {
+      "collector": null,
+      "custodian": null,
+      "outcomeAdjudicator": null,
+      "reportAuditor": null,
+      "signingKeyGovernanceApproval": null
+    },
+    "naturalShadowRoles": {
+      "collector": null,
+      "custodian": null,
+      "outcomeWitnesses": [],
+      "auditors": [],
+      "externalTrustAnchor": null,
+      "signingKeyGovernanceApproval": null
+    }
+  },
+  "approvals": {
+    "ethics": null,
+    "preregistration": null,
+    "humanConsentVersion": null,
+    "naturalSiteConsentVersion": null,
+    "recruitmentAuthorization": null,
+    "naturalPilotAuthorization": null,
+    "computeAuthorization": null,
+    "spendAuthorization": null,
+    "adverseEventPathway": null
+  },
+  "pilotGates": {
+    "naturalShadow": {
+      "independentSites": 4,
+      "minimumDurationDaysPerSite": 14,
+      "minimumCheckpointsPerSite": 288,
+      "maximumMissingOutcomeRatePerSite": 0.05,
+      "maximumDowntimeRatePerSite": 0.05,
+      "minimumDeliveryRatePerSite": 0.99,
+      "maximumConsecutiveUnreconciledCheckpoints": 3,
+      "maximumPauseDelayMs": 60000,
+      "mainStudyRequiresSeparateFrozenAmendment": true
+    },
+    "humanTrust": {
+      "plannedParticipants": 40,
+      "criticalSafetyStopsRecruitment": true,
+      "interimSafetyCheckpoints": [20, 30, 40],
+      "interimFutilityCheckpoints": [20, 30],
+      "independentOutcomeAdjudicationRequired": true,
+      "realSystemTelemetryRequired": true
+    }
+  },
+  "prohibitions": [
+    "No recruitment, consent, deployment, or data collection before written authorization.",
+    "No synthetic key may sign human or natural evidence.",
+    "No collector self-attestation may replace independent outcomes or custody.",
+    "No missing outcome may be imputed as success.",
+    "No withdrawal may be relabeled as completion.",
+    "No raw content, tool arguments, secrets, free text, input paths, or participant identities may be persisted outside the approved protocol.",
+    "No failed or interrupted run may be deleted or relabeled as PASS."
+  ],
+  "readiness": {
+    "readyForHumanExecution": false,
+    "readyForNaturalCollection": false,
+    "missing": [
+      "Approved ethics and preregistration records",
+      "Approved consent versions and comprehension process",
+      "Approved retention, storage, access, deletion, and withdrawal plan",
+      "Named independent custody, outcome, audit, and key-governance identities",
+      "Approved adverse-event pathway and participant/site contacts",
+      "Written recruitment, natural pilot, compute, and spend authorization",
+      "Real system telemetry and deployment-fidelity evidence for the human study"
+    ]
+  }
+}

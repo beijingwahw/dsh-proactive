@@ -1,0 +1,214 @@
+{
+  "version": "independent-file-marginal-evidence.v1",
+  "classification": "fixed-synthetic-predictive-diagnostics",
+  "fixedSuiteIdentifiable": true,
+  "evidencePrediction": {
+    "n": 12,
+    "expectedAdditionalLabels": 4.412797543664326,
+    "actualAdditionalLabels": 6,
+    "brier": 0.2554959696236843
+  },
+  "nextActionPrediction": {
+    "n": 6,
+    "brier": 0.227432099077596
+  },
+  "entries": [
+    {
+      "caseId": "full-two",
+      "index": 8,
+      "query": "inspect:s0",
+      "action": "s0",
+      "forecast": 0.3588885590704821,
+      "additionalLabel": false,
+      "brier": 0.12880099783168694,
+      "modelPolicyTV": 0
+    },
+    {
+      "caseId": "full-two",
+      "index": 14,
+      "query": "inspect:s0",
+      "action": "s1",
+      "forecast": 0.4380955577805073,
+      "additionalLabel": true,
+      "brier": 0.3157366021859993,
+      "modelPolicyTV": 0
+    },
+    {
+      "caseId": "full-frontloaded",
+      "index": 0,
+      "query": "inspect:s1",
+      "action": "s1",
+      "forecast": 0.33428621696135186,
+      "additionalLabel": false,
+      "brier": 0.111747274850332,
+      "modelPolicyTV": 0.13603685855184625
+    },
+    {
+      "caseId": "full-frontloaded",
+      "index": 1,
+      "query": "inspect:s1",
+      "action": "s0",
+      "forecast": 0.4034102796794614,
+      "additionalLabel": true,
+      "brier": 0.35591929439213843,
+      "modelPolicyTV": 0.18153461065859608
+    },
+    {
+      "caseId": "frozen-two",
+      "index": 8,
+      "query": "inspect:s0",
+      "action": "s0",
+      "forecast": 0.4094998405358529,
+      "additionalLabel": false,
+      "brier": 0.16769011939888898,
+      "modelPolicyTV": 0
+    },
+    {
+      "caseId": "frozen-two",
+      "index": 14,
+      "query": "inspect:s0",
+      "action": "s1",
+      "forecast": 0.4094998405358529,
+      "additionalLabel": true,
+      "brier": 0.34869043832718305,
+      "modelPolicyTV": 0
+    },
+    {
+      "caseId": "reset-two",
+      "index": 8,
+      "query": "inspect:s0",
+      "action": "s0",
+      "forecast": 0.25,
+      "additionalLabel": false,
+      "brier": 0.0625,
+      "modelPolicyTV": 0
+    },
+    {
+      "caseId": "reset-two",
+      "index": 14,
+      "query": "inspect:s0",
+      "action": "s1",
+      "forecast": 0.25,
+      "additionalLabel": true,
+      "brier": 0.5625,
+      "modelPolicyTV": 0
+    },
+    {
+      "caseId": "shuffled-two",
+      "index": 8,
+      "query": "inspect:s1",
+      "action": "s1",
+      "forecast": 0.35079619235114456,
+      "additionalLabel": false,
+      "brier": 0.12305796856806121,
+      "modelPolicyTV": 0
+    },
+    {
+      "caseId": "shuffled-two",
+      "index": 14,
+      "query": "inspect:s0",
+      "action": "s1",
+      "forecast": 0.3893213756779674,
+      "additionalLabel": true,
+      "brier": 0.3729283822038502,
+      "modelPolicyTV": 0.32433447356073564
+    },
+    {
+      "caseId": "static-two",
+      "index": 8,
+      "query": "inspect:s0",
+      "action": "s0",
+      "forecast": 0.4094998405358529,
+      "additionalLabel": false,
+      "brier": 0.16769011939888898,
+      "modelPolicyTV": 0
+    },
+    {
+      "caseId": "static-two",
+      "index": 14,
+      "query": "inspect:s0",
+      "action": "s1",
+      "forecast": 0.4094998405358529,
+      "additionalLabel": true,
+      "brier": 0.34869043832718305,
+      "modelPolicyTV": 0
+    }
+  ],
+  "nextActions": [
+    {
+      "caseId": "full-two",
+      "index": 14,
+      "nextIndex": 15,
+      "forecast": {
+        "s0": 0.9500000000000001,
+        "s1": 0.05000000000000001
+      },
+      "chosen": "s0",
+      "brier": 0.004999999999999994
+    },
+    {
+      "caseId": "full-frontloaded",
+      "index": 1,
+      "nextIndex": 2,
+      "forecast": {
+        "s0": 0.4505383825787569,
+        "s1": 0.5494616174212432
+      },
+      "chosen": "s0",
+      "brier": 0.6038161380383372
+    },
+    {
+      "caseId": "frozen-two",
+      "index": 14,
+      "nextIndex": 15,
+      "forecast": {
+        "s0": 0.05000000000000002,
+        "s1": 0.9500000000000002
+      },
+      "chosen": "s1",
+      "brier": 0.004999999999999984
+    },
+    {
+      "caseId": "reset-two",
+      "index": 14,
+      "nextIndex": 15,
+      "forecast": {
+        "s0": 0.9499999999999998,
+        "s1": 0.04999999999999999
+      },
+      "chosen": "s0",
+      "brier": 0.005000000000000015
+    },
+    {
+      "caseId": "shuffled-two",
+      "index": 14,
+      "nextIndex": 15,
+      "forecast": {
+        "s0": 0.39140470901130076,
+        "s1": 0.6085952909886992
+      },
+      "chosen": "s0",
+      "brier": 0.740776456427239
+    },
+    {
+      "caseId": "static-two",
+      "index": 14,
+      "nextIndex": 15,
+      "forecast": {
+        "s0": 0.05000000000000002,
+        "s1": 0.9500000000000002
+      },
+      "chosen": "s1",
+      "brier": 0.004999999999999984
+    }
+  ],
+  "missing": [],
+  "controlledPolicyEffectIdentifiable": false,
+  "policyBenefitIdentifiable": false,
+  "limitations": [
+    "TV is a controlled model sensitivity under a fixed world and selected action, not an observed treatment effect.",
+    "Extra labels are observations, not verified policy rewards.",
+    "Future action scoring uses only precommitted exhausted-budget continuations.",
+    "Full task/worker costs and original goal predictions are scored separately; these diagnostics do not replace that score."
+  ]
+}

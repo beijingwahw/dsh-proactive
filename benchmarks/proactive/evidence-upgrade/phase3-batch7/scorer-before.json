@@ -1,0 +1,38 @@
+{
+  "suite": "independent-file-skill-score",
+  "results": [
+    {
+      "name": "all fixed source and target tasks are independently counted without a population claim",
+      "passed": true
+    },
+    {
+      "name": "reported reward and success cannot change independently calculated utility",
+      "passed": true
+    },
+    {
+      "name": "missing fixed outcomes are not silently dropped",
+      "passed": true
+    },
+    {
+      "name": "unknown behavior probabilities never become a uniform distribution",
+      "passed": true
+    },
+    {
+      "name": "hidden outcome aliases cannot enter nested pre-action world context",
+      "passed": false,
+      "error": "Missing expected exception."
+    },
+    {
+      "name": "whole CPU overrun fails the budget even when the producer reports withinBudget true",
+      "passed": true
+    },
+    {
+      "name": "late-bound manifest corruption fails independent acceptance",
+      "passed": true
+    },
+    {
+      "name": "target start cannot import source execution ownership",
+      "passed": true
+    }
+  ]
+}

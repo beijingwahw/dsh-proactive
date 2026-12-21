@@ -27,12 +27,14 @@
  */
 
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
 import path from 'node:path';
 import { Context } from '@deepseek-ai/cordis';
 import Schema from '@deepseek-ai/schemastery';
 
 import { AppError, ConfigError } from './errors.js';
 import { ExecutionContextManager, getExecutionContext, runWithExecutionContext } from './runtime/execution-context.js';
+import { OperationLedger, type OperationIdentity } from './runtime/operation-ledger.js';
 import type { ExecutionBudget, OpaqueExecutionContext } from './runtime/execution-context.js';
 import {
   InvocationGateway,
@@ -67,7 +69,9 @@ import type { NodeRunner, PlanExecutionResult, ExecutionPlan } from './types.js'
 import { Optimizer } from './optimizer.js';
 import { Reflector } from './reflector.js';
 import { attachDashboard } from './dashboard/index.js';
-import { DecisionEngine, type Decision, type SignalHistoryStats } from './decision-engine.js';
+import { bindSignalGoalObservation, type BindSignalGoal, type SignalGoalObservation } from './runtime/signal-goal-observation.js';
+import { DecisionEngine, hashDecisionPayload, type Decision, type SignalHistoryStats } from './decision-engine.js';
+import { evaluateInterventionValue } from './runtime/intervention-value-gate.js';
 import { ReflectionEngine } from './reflection-engine.js';
 import { GoalEngine, type Goal, type GoalSubtask, type Insight } from './goal-engine.js';
 import { MetaCognitionEngine, type TuningAction } from './meta-cognition.js';
@@ -79,6 +83,7 @@ import { SelfModel } from './meta/self-model.js';
 import { MetaCognitiveController } from './meta/meta-controller.js';
 import type { SimModelStatus } from './policy/policy-types.js';
 import { WorldModel } from './world-model.js';
+import { ScopeHazardPolicy, ingestScopeHazardSignal, type ScopeHazardPolicyConfig } from './runtime/scope-hazard-policy.js';
 import { CausalKernel } from './core/causal-kernel.js';
 import { FreeEnergyEngine } from './core/free-energy.js';
 import { DeliberationEngine } from './core/deliberation.js';
@@ -98,6 +103,12 @@ import { SystemicRiskMonitor, type SystemicRiskAssessment } from './core/random-
 import { tandemNetwork, bottleneckInsight } from './core/queueing-network.js';
 import { renderSankeyHtml } from './symbiosis/observability.js';
 import { CuriosityEngine, type ExplorationProposal } from './curiosity-engine.js';
+import { ProspectiveMemoryRuntime, type ProspectiveRuntimeConfig, type ProspectiveRuntimeOptions } from './runtime/prospective-memory-runtime.js';
+import { ProspectiveObservationBridge, observationFromSignal, type ProspectiveObservationBatchResult } from './runtime/prospective-observation.js';
+import { RELEASE_REVIEW_PRICE, ReleaseReviewRuntime, type ReleaseReviewConfig } from './runtime/release-review-runtime.js';
+import {reviewAllocationModes} from './runtime/release-review-allocation.js';
+import { ProactiveStateStore, type JsonValue, type ProactiveStateValues } from './runtime/proactive-state-store.js';
+import type { EnactAllResult, IntentionFilter, IntentionProposal, IntentionRevision, Observation, ObservationReference } from './prospective-memory.js';
 import { SafetyGovernor } from './safety-governor.js';
 import { SymbiosisBridge } from './symbiosis/bridge.js';
 import { PlasticityLoop } from './plasticity/loop.js';
@@ -165,6 +176,8 @@ export interface SchedulerConfig {
   tenants: Array<any>;
   /** 运行时数据根目录（默认 .scheduler） */
   dataDir?: string;
+  /** Trusted local catalog for the optional tenant-scoped release review tool. */
+  releaseReview?: ReleaseReviewConfig | false;
   /** 经验快路径阈值：命中模式置信度 ≥ 该值时直接复用历史成功计划（缺省 0.9；设 >1 关闭） */
   memoryFastPathThreshold?: number;
   /** LLM 客户端选项覆盖（测试注入 fetchImpl 等） */
@@ -173,6 +186,8 @@ export interface SchedulerConfig {
   nodeRunner?: NodeRunner;
   /** 决策引擎配置覆盖（闭环深度优化） */
   decision?: Partial<import('./decision-engine.js').DecisionEngineConfig>;
+  /** Host-owned pre-dispatch measurement for independently observable signal goals. */
+  bindSignalGoal?: BindSignalGoal;
   /** 反思引擎配置覆盖（闭环深度优化） */
   reflection?: Partial<import('./reflection-engine.js').ReflectionEngineConfig>;
   /** 评审模型注入（LLM-as-judge，测试离线模拟） */
@@ -377,8 +392,12 @@ export interface SchedulerConfig {
     };
     /** 世界模型配置覆盖 */
     worldModel?: Partial<import('./world-model.js').WorldModelConfig>;
+    /** 文件扩展名变化风险预测；缺省关闭，启用后经心跳限额进入既有目标准入 */
+    scopeHazard?: Partial<ScopeHazardPolicyConfig> & { enabled?: boolean };
     /** 好奇心引擎配置覆盖 */
     curiosity?: Partial<import('./curiosity-engine.js').CuriosityEngineConfig>;
+    /** 前瞻意向记忆配置覆盖（容量、TTL、执行批次上限、自动只读观察） */
+    prospectiveMemory?: Partial<ProspectiveRuntimeConfig>;
     /** 安全治理器配置覆盖 */
     governor?: Partial<import('./safety-governor.js').SafetyGovernorConfig>;
     /** 5.0：因果内核配置覆盖（do-干预登记 + Shapley 分红 + 反事实查询） */
@@ -1076,7 +1095,7 @@ export interface ToolDefinition {
   name: string;
   description: string;
   parameters: Record<string, { type: string; description: string; required?: boolean; enum?: string[] }>;
-  handler: (args: any) => Promise<any> | any;
+  handler: (args: any, execution?: ExecutionControl) => Promise<any> | any;
 }
 
 /** Tool 调用错误 */
@@ -1206,7 +1225,9 @@ export class ToolRegistry {
     this.generationCounter += 1;
     this.tools.set(tool.name, {
       definition: tool,
-      manifest: createEffectManifest(tool.name),
+      manifest: tool.name === 'review_release' && !this.sealed
+        ? createEffectManifest(tool.name, { scopes: ['tenant'], tenantScoped: true, budget: {tokens: 0, cost: RELEASE_REVIEW_PRICE, wallClockMs: 0} })
+        : createEffectManifest(tool.name),
       generation: this.generationCounter,
     });
     this.callStats.delete(tool.name);
@@ -1277,11 +1298,11 @@ export class ToolRegistry {
   }
 
   /** 调用 Tool（组合运行时经唯一网关：缺失/过期/撤销上下文一律拒绝） */
-  async invoke(name: string, args: Record<string, any> = {}): Promise<any> {
+  async invoke(name: string, args: Record<string, any> = {}, options?: { operation?: OperationIdentity }): Promise<any> {
     const record = this.tools.get(name);
     if (!record) throw new ToolError(`未知 Tool: ${name}`);
     if (this.gateway !== undefined) {
-      return invokeGatewayRecord(this, name, record.generation, record, args);
+      return invokeGatewayRecord(this, name, record.generation, record, args, options?.operation);
     }
     const stats = this.statsFor(name);
     stats.calls += 1;
@@ -1317,6 +1338,7 @@ async function invokeGatewayRecord(
   generation: number,
   record: ToolRecordInternal,
   args: Record<string, unknown>,
+  operation?: OperationIdentity,
 ): Promise<unknown> {
   const state = registry as unknown as ToolRegistryState;
   let stats = state.callStats.get(name);
@@ -1329,6 +1351,7 @@ async function invokeGatewayRecord(
   try {
     const result = await state.gateway!.invoke({
       tool: name,
+      ...(operation ? { operation } : {}),
       args,
       manifest: record.manifest!,
       generation,
@@ -2117,6 +2140,8 @@ export interface SchedulerService {
   worldModel: WorldModel;
   /** 好奇心引擎（自主智能·内在动机） */
   curiosity: CuriosityEngine;
+  /** 跨会话前瞻意向记忆（授权工具调用后才退休） */
+  prospectiveMemory: ProspectiveMemoryRuntime;
   /** 安全治理器（自主智能·边界） */
   governor: SafetyGovernor;
   /** 宿主融合层（全宿主可观测 + 安全治理；未激活时 isActive()=false） */
@@ -2138,7 +2163,7 @@ const READ_ONLY_SERVICE_METHOD = /^(?:get[A-Z]|is[A-Z]|has[A-Z]|lists?$|stats$|s
 const SERVICE_ENGINE_EXEMPTIONS = new Set<PropertyKey>(['tools']);
 
 /** 把组合服务上的每个原始引擎包成上下文约束门面：只读放行，变更需授权。 */
-function gateSchedulerService(service: SchedulerService, gateway: InvocationGateway): SchedulerService {
+function gateSchedulerService(service: SchedulerService, gateway: InvocationGateway, onMutation?: (engineName: string) => void): SchedulerService {
   const engineFacades = new WeakMap<object, object>();
   const facadeFor = (engineName: string, engine: object): object => {
     const cached = engineFacades.get(engine);
@@ -2156,7 +2181,15 @@ function gateSchedulerService(service: SchedulerService, gateway: InvocationGate
         if (wrapper === undefined) {
           wrapper = (...args: unknown[]) => {
             gateway.requireContext({ scope: 'system', capabilities: [`service:mutate:${engineName}`] });
-            return Reflect.apply(value as (...a: unknown[]) => unknown, target, args);
+            const result = Reflect.apply(value as (...a: unknown[]) => unknown, target, args);
+            if (result !== null && typeof result === 'object' && 'then' in result && typeof (result as { then?: unknown }).then === 'function') {
+              return Promise.resolve(result).then((settled) => {
+                onMutation?.(engineName);
+                return settled;
+              });
+            }
+            onMutation?.(engineName);
+            return result;
           };
           gatedMethods.set(property, wrapper);
         }
@@ -2213,6 +2246,8 @@ declare module '@deepseek-ai/cordis' {
   interface Events {
     'scheduler/signal'(signal: Signal): void;
     'scheduler/plan-complete'(result: PlanExecutionResult, signal: Signal): void;
+    'scheduler/prospective-observation'(result: ProspectiveObservationBatchResult & { traceId: string }): void;
+    'scheduler/prospective-auto-execution'(result: { traceId: string; attempts: Array<{ signalId: string; tenantId?: string; result: EnactAllResult }>; issued: number; notIssued: number }): void;
   }
 }
 
@@ -2306,6 +2341,12 @@ export const Config = Schema.object({
   }).default({} as any),
   tenants: Schema.array(Schema.any()).default([]),
   dataDir: Schema.string(),
+  releaseReview: Schema.union([Schema.const(false), Schema.object({
+    catalogRoot: Schema.string().required(), calibrateThrough: Schema.natural(), probeMajorChanges: Schema.boolean().default(false),
+    reviewBudget: Schema.union([Schema.const(false),Schema.object({
+      periodWeeks:Schema.natural().min(1).max(52).required(),maxReads:Schema.natural().max(52).required(),
+      allocation:Schema.union(reviewAllocationModes.map(mode=>Schema.const(mode))).required()})]).default(false),
+  })]).default(false),
   memoryFastPathThreshold: Schema.number().min(0),
   autonomy: Schema.object({
     enabled: Schema.boolean().default(true),
@@ -2319,6 +2360,45 @@ export const Config = Schema.object({
     }).default({} as any),
     fastPath: Schema.object({
       reuseModels: Schema.boolean().default(true),
+    }).default({} as any),
+    scopeHazard: Schema.object({
+      enabled: Schema.boolean().default(false),
+      model: Schema.object({
+        clusterGapMs: Schema.natural().max(60000),
+        forecastHorizonMs: Schema.natural().min(1).max(86400000),
+        topK: Schema.natural().min(1).max(100),
+        hazardPriorAlpha: Schema.number().min(0.000001).max(1000000),
+        periodicForecastEnabled: Schema.boolean(),
+        periodicMinIntervals: Schema.natural().min(2).max(100),
+        periodicToleranceMs: Schema.natural().max(86400000),
+        maxEvents: Schema.natural().min(1).max(2000),
+      }).default({} as any),
+      minProbability: Schema.number().min(0).max(1).default(0.5),
+      minPriorChanges: Schema.natural().min(1).max(1000000).default(1),
+      maxScopeAgeMs: Schema.natural().min(1).max(604800000).default(3600000),
+      cooldownMs: Schema.natural().max(86400000).default(300000),
+      maxInsightsPerTick: Schema.natural().min(1).max(100).default(3),
+    }).default({} as any),
+    prospectiveMemory: Schema.object({
+      maxEvidence: Schema.natural().min(1).default(1000),
+      maxTerminalIntentions: Schema.natural().min(1).default(256),
+      proposalTtlMs: Schema.natural().min(1).default(30000),
+      maxJsonBytes: Schema.natural().min(1).default(65536),
+      maxEnactmentsPerObservation: Schema.natural().min(1).max(1024).default(16),
+      autoObserve: Schema.boolean().default(false),
+      maxAutoObservationsPerBatch: Schema.natural().min(1).max(1024).default(64),
+      autoObserveCandidateCooldownMs: Schema.natural().min(0).max(86400000).default(30000),
+      autoObserveExpire: Schema.boolean().default(true),
+      autoObserveMaxCandidatesPerBatch: Schema.natural().min(1).max(1024).default(16),
+      autoObserveMaxCandidatesPerTenant: Schema.natural().min(1).max(1024).default(8),
+      autoEnact: Schema.boolean().default(false),
+      autoEnactTools: Schema.array(Schema.string()).default([]),
+      autoEnactMaxPerBatch: Schema.natural().min(1).max(1024).default(4),
+      autoEnactBudget: Schema.object({
+        tokens: Schema.natural().min(0).default(10000),
+        cost: Schema.number().min(0).default(1),
+        wallClockMs: Schema.natural().min(1).default(30000),
+      }).default({} as any),
     }).default({} as any),
   }).default({} as any),
   hostFusion: Schema.object({
@@ -2455,6 +2535,10 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
   const memoryPath = path.resolve(cfg.experienceStorePath);
   fs.mkdirSync(path.dirname(memoryPath), { recursive: true });
   const memory = new LongTermMemory(memoryPath, cryptoEngine ?? undefined);
+  let startupCompleted = false;
+  ctx.effect(() => () => {
+    if (!startupCompleted) memory.dispose();
+  }, 'long-term-memory-startup-guard');
   // 记忆图（记忆网络 + 主题树）：内存管理、JSON 序列化持久化，启动时加载
   const memoryGraph = new MemoryGraph(path.join(path.dirname(memoryPath), 'memory-graph.json'));
 
@@ -2596,37 +2680,79 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
 
   const decisionEngine = new DecisionEngine({
     ...cfg.decision,
+    interventionValueGate: cfg.decision?.interventionValueGate ?? {},
     strategist: async (signals, history) => {
-      // strategist 决策器：注入历史统计上下文，提升新信号决策质量
-      const { data } = await llm.chatJSON<Array<{ id: string; urgency: number; decision: string; reason?: string; deferMs?: number }>>(
+      const now = Date.now();
+      const { data } = await llm.chatJSON<Array<{
+        id: string;
+        urgency: number;
+        decision: string;
+        reason?: string;
+        deferMs?: number;
+        value?: import('./decision-engine.js').InterventionValue;
+      }>>(
         strategistId,
         [
-          { role: 'system', content: '你是调度系统的战略决策器。对每个信号评估紧急度(0~1)并决策: execute/defer/dismiss/ask-user。仅输出 JSON 数组。' },
+          {
+            role: 'system',
+            content: '你是调度系统的战略决策器。对每个信号评估紧急度(0~1)并决策: execute/defer/dismiss/ask-user。仅输出 JSON 数组。每项格式为 {id,urgency,decision,reason,deferMs?,value}。value 若提供必须为 {schemaVersion:1,arms:{execute,defer,dismiss,"ask-user"}}；每个 arm 必须含 probability:{low,high},benefit,prematureHarm,actionCost,availability:{low,high},durationMs，defer 另可含 delayMs。ask-user 的 durationMs 必须覆盖用户回答及回答后完成关键后续动作的预计总时间；若回答后无法在截止时间前完成，ask-user 的 availability 必须为 0。概率与 availability 的 low/high 均在 [0,1] 且 low≤high，其余数值有限非负。benefit/prematureHarm/actionCost 使用 [0,1] 归一化效用。只有行动收益的稳健下界为正且胜过等待、忽略和询问用户的安全边际时才应选择 execute；execute 必须同时提供完整 value。权限、前提、取消、竞争或截止时间不确定时不得声称已核实，应选择 ask-user 或降低 execute 的 availability。',
+          },
           {
             role: 'user',
             content: JSON.stringify({
-              signals: signals.map((s) => ({ id: s.id, type: s.type, description: s.description, occurrences: s.occurrences, urgency: s.urgency })),
+              now,
+              signals: signals.map((s) => {
+                const payload = privacyEgress.project(s.payload);
+                return {
+                  id: s.id,
+                  type: s.type,
+                  description: s.description,
+                  occurrences: s.occurrences,
+                  urgency: s.urgency,
+                  source: s.source,
+                  ageMs: Math.max(0, now - s.receivedAt),
+                  deadlineAtClaim: s.deadlineMs,
+                  qualityWeightClaim: s.qualityWeight,
+                  payloadProjection: payload.data,
+                  payloadPrivacy: payload.metadata,
+                };
+              }),
               history: Object.fromEntries(history),
             }),
           },
         ],
         { timeout: 30_000, maxRetries: 1 },
       );
-      const verdicts = new Map<string, { urgency: number; decision: any; reason?: string; deferMs?: number }>();
+      const verdicts = new Map<string, {
+        urgency: number;
+        decision: any;
+        reason?: string;
+        deferMs?: number;
+        value?: import('./decision-engine.js').InterventionValue;
+      }>();
       if (Array.isArray(data)) {
         for (const item of data) {
           if (item && typeof item.id === 'string') {
-            verdicts.set(item.id, {
+            const verdict: {
+              urgency: number;
+              decision: any;
+              reason?: string;
+              deferMs?: number;
+              value?: import('./decision-engine.js').InterventionValue;
+            } = {
               urgency: Math.max(0, Math.min(1, Number(item.urgency) || 0.5)),
-              decision: ['execute', 'defer', 'dismiss', 'ask-user'].includes(item.decision) ? item.decision : 'execute',
+              decision: ['execute', 'defer', 'dismiss', 'ask-user'].includes(item.decision) ? item.decision : 'ask-user',
               reason: item.reason,
               deferMs: typeof item.deferMs === 'number' ? item.deferMs : undefined,
-            });
+            };
+            if (Object.hasOwn(item, 'value')) verdict.value = item.value;
+            verdicts.set(item.id, verdict);
           }
         }
       }
       return verdicts;
     },
+    collectOutcomePairs: false,
   });
 
   // ── 模型调度器（新架构：优化器 → 模型调度；推荐模型优先采纳） ──
@@ -2657,7 +2783,6 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
   // ③ 金丝雀观察窗喂数：决策反馈的真实成败/质量回报给进化器自动回滚/晋升。
   const policyEvolutionEnabled = cfg.autonomy?.policyEvolution?.enabled ?? true;
   /** 金丝雀喂数游标：仅消费尚未回报过的决策反馈（增量喂数） */
-  let lastCanaryFeedAt = 0;
   const knownTaskTypes = () =>
     [...new Set(memory.getAllTaskPatterns().map((p) => p.fingerprint.split('::')[0]))].filter(Boolean);
   const buildSandboxTaskSet = () => [
@@ -2682,6 +2807,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
   });
   const policyEvolver = new PolicyEvolver({
     ...cfg.autonomy?.policyEvolution,
+    requireOutcomeProvenance: true,
     knownTaskTypes: knownTaskTypes(),
     persistPath: path.join(dataDir, 'policy-evolution.json'),
     onDeploy: (policy) => {
@@ -2778,6 +2904,18 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
       sync.recordChange(type as any, fingerprint, payload);
     },
   });
+  taskExecutor.attachConfidenceCorrector((predicted) => reflector.correctConfidence(predicted));
+  reflector.attachCounterfactualLedger({ persistPath: path.join(dataDir, 'decision-evidence.json'),
+    deliveryEnabled: Boolean(cfg.autonomy?.symbiosis?.enabled && cfg.autonomy?.symbiosis?.plasticity?.enabled),policyDeliveryEnabled:true });
+  reflector.attachPolicyOutcomeConsumer(record=>{policyEvolver.reportDecisionOutcome(record);});
+  while(reflector.drainPolicyOutcomes(256)>0) { /* recover independent policy delivery cursor */ }
+  taskExecutor.attachDecisionRecorder(input => {
+    const receipt=reflector.captureCounterfactualDecision(input);
+    if(receipt)symbiosisBridge?.plasticityLoop?.captureDecision(receipt);
+    return receipt?.id;
+  },
+    () => policyEvolver.getCurrentPolicy().id);
+  taskExecutor.attachDecisionOutcomeRecorder(outcome => reflector.recordDecisionOutcome(outcome.taskType,outcome,outcome.decisionId));
 
   // ── 集成层：哨兵与 10 步链路编排 ──
   const sentinel = new Sentinel(
@@ -2825,7 +2963,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
       getMemoryStats: () => memory.dbStats(),
       getGlobalStats: () => memory.getGlobalStats(),
       getDistillationProgress: () => memory.getDistillationProgress?.(),
-      getRecentFeedback: (limit) => memory.getRecentFeedback(limit),
+      getRecentFeedback: (limit) => memory.getRecentPlanFeedback(limit),
       // 2.0：元认知层状态回注（学习器有效性 + 熔断器 + 安全包络 → 心智报告 metaStability/knobEffectiveness）
       getMetaLayerState: () => {
         if (!metaLayerEnabled) return undefined;
@@ -2968,6 +3106,9 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
 
   /** 延迟队列（defer 决策的信号） */
   const deferredQueue: Array<{ signal: Signal; deferUntil: number }> = [];
+  const MAX_TIMER_DELAY_MS = 2_147_483_647;
+  let deferredWakeTimer: ReturnType<typeof setTimeout> | null = null;
+  let schedulerDisposed = false;
 
   // ── 自主智能层：目标引擎 / 元认知 / 策略进化 / 心跳循环 ──
   const autonomyEnabled = cfg.autonomy?.enabled ?? true;
@@ -3003,6 +3144,17 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
 
   // ── 自主智能扩展层：世界模型（预见）/ 好奇心（内在动机）/ 安全治理（边界） ──
   const worldModel = new WorldModel(cfg.autonomy?.worldModel);
+  const scopeHazardPolicy = cfg.autonomy?.scopeHazard?.enabled === true
+    ? new ScopeHazardPolicy(worldModel, {
+        model: cfg.autonomy.scopeHazard.model,
+        minProbability: cfg.autonomy.scopeHazard.minProbability,
+        minPriorChanges: cfg.autonomy.scopeHazard.minPriorChanges,
+        maxScopeAgeMs: cfg.autonomy.scopeHazard.maxScopeAgeMs,
+        cooldownMs: cfg.autonomy.scopeHazard.cooldownMs,
+        maxInsightsPerTick: cfg.autonomy.scopeHazard.maxInsightsPerTick,
+      })
+    : null;
+  scopeHazardPolicy?.attach();
 
   // ── 5.0 因果内核：全系统共享的因果图 + do-干预登记处 ──
   // 质变基座：evidence.ts 回答「它表现如何」（相关），本内核回答
@@ -3041,6 +3193,20 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
   };
   const curiosity = new CuriosityEngine(knowledgeProvider, cfg.autonomy?.curiosity);
   curiosity.attachCausalKernel(causalKernel);
+  const operationLedger = new OperationLedger({ persist: () => prospectiveRuntimeOptions.persistExecutionState?.() });
+  const prospectiveRuntimeOptions: ProspectiveRuntimeOptions = {
+    operationLedger,
+    hasTool: () => false,
+    issueTool: async () => { throw new Error('prospective issuance is unavailable before tool registration'); },
+  };
+  const prospectiveMemory = new ProspectiveMemoryRuntime(cfg.autonomy?.prospectiveMemory, prospectiveRuntimeOptions);
+  const prospectiveObservation = new ProspectiveObservationBridge(prospectiveMemory, {
+    maxPerBatch: cfg.autonomy?.prospectiveMemory?.maxAutoObservationsPerBatch,
+    candidateCooldownMs: cfg.autonomy?.prospectiveMemory?.autoObserveCandidateCooldownMs,
+    autoExpire: cfg.autonomy?.prospectiveMemory?.autoObserveExpire,
+    maxCandidatesPerBatch: cfg.autonomy?.prospectiveMemory?.autoObserveMaxCandidatesPerBatch,
+    maxCandidatesPerTenant: cfg.autonomy?.prospectiveMemory?.autoObserveMaxCandidatesPerTenant,
+  });
 
   // ── 6.0 主动推断内核：全系统共享的自由能引擎 ──
   // 质变基座：把调度（利用）、探索（UCB）、好奇心（盲区）、健康度（KPI）
@@ -3663,7 +3829,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     const plasticityCfg = cfg.autonomy?.symbiosis?.plasticity;
     const plasticityLoop = plasticityCfg?.enabled
       ? new PlasticityLoop({
-          persistPath: plasticityCfg.persistPath,
+          persistPath: plasticityCfg.persistPath ?? path.join(dataDir, 'plasticity.json'),
           autoGate: {
             window: plasticityCfg.gateWindow ?? 50,
             probeSize: plasticityCfg.probeSize ?? 50,
@@ -3673,6 +3839,10 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
       : undefined;
     if (plasticityLoop) {
       symbiosisBridge.attachPlasticity(plasticityLoop);
+      reflector.attachDecisionOutcomeConsumer(record=>plasticityLoop.consumeDecisionOutcome(record));
+      // Restore unacknowledged results before accepting new work. Each learner
+      // commit is durable before the result ledger acknowledges its cursor.
+      while(reflector.drainDecisionOutcomes(256)>0) { /* bounded delivery batches */ }
       // 学习反哺调度：结算结局 → 参数更新 → 利用端评分乘数——
       // 「学习改变行为」的最后一段闭环（未挂载恒 1，评分零漂移）
       modelScheduler.attachPlasticityProfile(plasticityLoop);
@@ -3691,7 +3861,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
       logger.info(
         'τ1 学习闭环 + τ2 固化已挂载（结算学习 + 调度反哺 + 结构蒸馏%s）：%s',
         probeOps ? ' + G3 流动性操作' : '',
-        plasticityCfg?.persistPath ?? '内存态（未配置 persistPath）',
+        plasticityCfg?.persistPath ?? path.join(dataDir, 'plasticity.json'),
       );
     }
 
@@ -4024,26 +4194,10 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
    * ③ 触发进化周期（变异/交叉 → 沙盒评估 → 择优 → 热切换）
    */
   const runPolicyEvolutionCycle = async () => {
-    // 金丝雀喂数：增量消费部署以来的决策反馈（outcome → 成败 + 质量近似分）
-    const canaryNow = policyEvolver.getStatus().canary;
-    if (canaryNow?.status === 'active') {
-      const QUALITY_BY_OUTCOME: Record<string, number> = {
-        excellent: 0.95,
-        good: 0.8,
-        acceptable: 0.65,
-        poor: 0.4,
-        failed: 0.1,
-      };
-      const recent = memory.getRecentFeedback(50);
-      const fresh = recent.filter((f) => f.timestamp >= canaryNow.deployedAt && f.timestamp > lastCanaryFeedAt);
-      for (const feedback of fresh) {
-        policyEvolver.reportOperationalOutcome({
-          success: ['excellent', 'good', 'acceptable'].includes(feedback.outcome),
-          quality: QUALITY_BY_OUTCOME[feedback.outcome],
-        });
-        lastCanaryFeedAt = Math.max(lastCanaryFeedAt, feedback.timestamp);
-      }
-    }
+    policyEvolver.retryFailedRollback();
+    // Stable result sequence + immutable execution version; arrival timestamps,
+    // defer/dismiss feedback and the current policy cannot manufacture evidence.
+    while(reflector.drainPolicyOutcomes(256)>0) { /* consume every pending result */ }
     // 沙盒素材刷新：模型快照 + 历史回放集 + 校准表（进化素材与操作环同步）
     policySandbox.setTaskSet(buildSandboxTaskSet());
     policySandbox.setCalibration(buildCalibrationFromMemory(memory));
@@ -4353,6 +4507,13 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
       },
     },
     lessonProvider: () => reflectionEngine.getAllLessons(),
+    afterTick: () => {
+      try {
+        persistProactiveState();
+      } catch (error) {
+        logger.warn('主动智能心跳状态持久化失败: %s', (error as Error).message);
+      }
+    },
     strategyApplier: (config) => {
       decisionEngine.updateConfig(config);
       broadcast({ type: 'strategy-evolved', config });
@@ -4370,6 +4531,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     systemicRiskAdvisor: rmtEnabled ? runSystemicRiskAssessment : undefined,
     // 41.0 排队网络桥接（心跳 2.9 段：模型站 M/M(c) × 流量份额 → 瓶颈站洞察）
     networkAdvisor: queueingEnabled ? runQueueingAssessment : undefined,
+    scopeHazardAdvisor: scopeHazardPolicy ? () => scopeHazardPolicy.advise() : undefined,
     // 第三阶段（质级升级）：调度策略进化桥接
     // 每轮周期：① 喂数金丝雀（决策反馈真实成败/质量 → 自动回滚/晋升）
     // ② 刷新沙盒素材（任务集/校准表/模型快照与操作环同步）→ 触发进化周期
@@ -4410,6 +4572,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     symbiosis: symbiosisBridge
       ? {
           runSymbiosisTick: async (snapshot) => {
+            reflector.drainDecisionOutcomes(256);
             const driftInsights = await symbiosisBridge.heartbeat(snapshot);
             // 创世纪 G5 · 宪法审计（每 10 拍一次，约 5 分钟）：四条定律
             // 的运行时合规检查——链完整 / 结构负债可溯源 / 央行两定律。
@@ -4432,23 +4595,27 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
               const now = Date.now();
               for (const order of probeOps.due(pLoop.eventLog(), now)) {
                 if (!probeOps.admit(now)) break;
+                const probeNodeId=`probe:${order.modelId}:${now}`;
+                const probeDecision=reflector.captureCounterfactualDecision({nodeId:probeNodeId,taskType:order.taskContext??'model-probe',chosenModel:order.modelId,
+                  candidates:[order.modelId],policyVersion:policyEvolver.getCurrentPolicy().id,context:{kind:'model-probe',reason:order.reason},
+                  predictions:{[order.modelId]:pLoop.predict(`model:${order.modelId}`,now)},behaviorProbabilities:{[order.modelId]:1},budget:{tokens:16,cost:null,wallClockMs:30000}});
+                if(probeDecision)pLoop.captureDecision(probeDecision);
+                let probeOutcome:{success:boolean;quality:number;tokensUsed?:number;error?:string};
                 try {
                   const res = await llm.chat(order.modelId, [{ role: 'user', content: '回复两个字：正常' }], { maxTokens: 16, timeout: 30_000 });
                   const ok = (res?.content ?? '').trim().length > 0;
-                  probeOps.record(now);
-                  symbiosisBridge.settleTask(
-                    { success: ok, nodeResults: [{ modelId: order.modelId, success: ok, quality: ok ? 0.9 : 0.1, tokensUsed: res?.tokensUsed ?? 0 }] },
-                    { taskContext: order.taskContext },
-                  );
-                  logger.info('G3 流动性注入：%s @%s（%s；预算 %s/%s）', order.modelId, order.taskContext ?? '全局', order.reason, probeOps.used(now), '上限见配置');
+                  probeOutcome={success:ok,quality:ok?0.9:0.1,tokensUsed:res?.tokensUsed};
                 } catch (err) {
-                  probeOps.record(now);
-                  symbiosisBridge.settleTask(
-                    { success: false, nodeResults: [{ modelId: order.modelId, success: false, quality: 0, error: err instanceof Error ? err.message : String(err) }] },
-                    { taskContext: order.taskContext },
-                  );
-                  logger.info('G3 流动性注入（失败入账，分型分账）：%s — %s', order.modelId, err instanceof Error ? err.message.slice(0, 80) : '未知错误');
+                  probeOutcome={success:false,quality:0,error:err instanceof Error?err.message:String(err)};
                 }
+                // Accounting failures cannot reclassify an already completed call.
+                probeOps.record(now);
+                const probeNode={...probeOutcome,nodeId:probeNodeId,decisionReceiptId:probeDecision?.id,attempts:1,modelId:order.modelId};
+                if(probeDecision)reflector.recordDecisionOutcome(probeDecision.taskType,{...probeNode,
+                  evidenceKind:probeOutcome.error?'infrastructure-failure':probeOutcome.success?'tool-completed':'capability-failure',
+                  costs:{tokens:probeOutcome.tokensUsed??null,money:null,actionMs:Math.max(0,Date.now()-probeDecision.at),reasoningMs:0,waitingMs:0}},probeDecision.id);
+                symbiosisBridge.settleTask({success:probeOutcome.success,nodeResults:[probeNode]},{taskContext:order.taskContext,learningAlreadyDelivered:true});
+                logger.info('G3 探针结算：%s @%s（工具完成=%s；预算 %s/上限见配置）',order.modelId,order.taskContext??'全局',probeOutcome.success,probeOps.used(now));
               }
             }
             // B 路线：能量反哺调度——每轮心跳把经济健康度折算为调度乘数
@@ -4533,6 +4700,55 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     );
     logger.info('96.0 全局工作空间内核已挂载：跨引擎意识总线（心跳旁路仲裁，缺省三引擎代表团投标）');
   }
+  function scheduleDeferredWake(): void {
+    if (deferredWakeTimer !== null) clearTimeout(deferredWakeTimer);
+    deferredWakeTimer = null;
+    if (schedulerDisposed || deferredQueue.length === 0) return;
+    const nextDeadline = deferredQueue.reduce((earliest, item) => Math.min(earliest, item.deferUntil), Number.POSITIVE_INFINITY);
+    const delayMs = Math.max(0, Math.min(MAX_TIMER_DELAY_MS, nextDeadline - Date.now()));
+    deferredWakeTimer = setTimeout(() => {
+      deferredWakeTimer = null;
+      requeueDueDeferred();
+    }, delayMs);
+  }
+
+  function requeueDueDeferred(): void {
+    if (schedulerDisposed) return;
+    const now = Date.now();
+    for (let i = deferredQueue.length - 1; i >= 0; i -= 1) {
+      const item = deferredQueue[i];
+      if (item.deferUntil > now) continue;
+      deferredQueue.splice(i, 1);
+      sentinel.ingest({
+        id: item.signal.id,
+        type: item.signal.type,
+        description: item.signal.description,
+        payload: item.signal.payload,
+        urgency: item.signal.urgency,
+        source: 'deferred',
+        receivedAt: item.signal.receivedAt,
+        occurrences: item.signal.occurrences,
+        tenantId: item.signal.tenantId,
+        deadlineMs: item.signal.deadlineMs,
+        enrichment: item.signal.enrichment,
+        parentId: item.signal.parentId,
+        provenanceDepth: item.signal.provenanceDepth,
+        decayedUrgency: item.signal.decayedUrgency,
+        inheritedUrgency: item.signal.inheritedUrgency,
+        qualityWeight: item.signal.qualityWeight,
+        dedupeKey: `${item.signal.dedupeKey ?? `${item.signal.type}:${item.signal.description}`}:deferred:${item.deferUntil}`,
+      });
+    }
+    scheduleDeferredWake();
+  }
+
+  function disposeDeferredWake(): void {
+    schedulerDisposed = true;
+    if (deferredWakeTimer !== null) clearTimeout(deferredWakeTimer);
+    deferredWakeTimer = null;
+    deferredQueue.length = 0;
+  }
+
   /**
    * 10 步链路编排主流程（第 3~10 步）
    *
@@ -4558,9 +4774,100 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     // R4-A17 深化 3：批次边界清空预取在途条目（未消费预取作废——消费侧直算，零漂移）
     if (pipelinePrefetchOn) stepPrefetcher.clear();
 
+    // ── 自主智能·前瞻感知：Sentinel 信号自动进入只读意向评估 ──
+    // 默认只记录观察与 act 候选；autoEnact 显式开启后，仅 automation=auto 且工具在 allowlist 的已准入候选可走窄授权自动执行。
+    if (cfg.autonomy?.prospectiveMemory?.autoObserve === true) {
+      try {
+        const observationResult = prospectiveObservation.observeBatch(batch);
+        if (observationResult.recorded > 0 || observationResult.expiredIntentions > 0) persistProactiveState();
+        ctx.emit('scheduler/prospective-observation', { traceId, ...observationResult });
+        if (observationResult.actCandidates > 0) {
+          broadcast({
+            type: 'prospective-candidates',
+            traceId,
+            count: observationResult.actCandidates,
+            matchedActCandidates: observationResult.matchedActCandidates,
+            inactiveSuppressedCandidates: observationResult.inactiveSuppressedCandidates,
+            cooldownSuppressedCandidates: observationResult.cooldownSuppressedCandidates,
+            budgetSuppressedCandidates: observationResult.budgetSuppressedCandidates,
+            suppressedCandidates: observationResult.suppressedCandidates,
+            expiredIntentions: observationResult.expiredIntentions,
+            expiryFailures: observationResult.expiryFailures,
+            candidates: observationResult.candidates,
+            candidateDetailsTruncated: observationResult.candidateDetailsTruncated,
+          });
+        }
+        if (cfg.autonomy?.prospectiveMemory?.autoEnact === true && observationResult.emittedIntentionIds.length > 0) {
+          const idsBySignal = new Map<string, string[]>();
+          for (let index = 0; index < observationResult.emittedIntentionIds.length; index += 1) {
+            const signalId = observationResult.emittedSignalIds[index];
+            const intentionId = observationResult.emittedIntentionIds[index];
+            const group = idsBySignal.get(signalId) ?? [];
+            group.push(intentionId);
+            idsBySignal.set(signalId, group);
+          }
+          const signalsById = new Map(batch.signals.map((signal) => [signal.id, signal]));
+          const attempts: Array<{ signalId: string; tenantId?: string; result: EnactAllResult }> = [];
+          let issued = 0;
+          let notIssued = 0;
+          let attempted = 0;
+          const maxAttempts = cfg.autonomy?.prospectiveMemory?.autoEnactMaxPerBatch ?? 4;
+          for (const [signalId, intentionIds] of idsBySignal) {
+            if (attempted >= maxAttempts) break;
+            const signal = signalsById.get(signalId);
+            if (signal === undefined) continue;
+            const selectedIds = intentionIds.slice(0, maxAttempts - attempted);
+            if (selectedIds.length === 0) continue;
+            try {
+              const result = await prospectiveMemory.enactAutoSelected(observationFromSignal(signal), selectedIds, signal.tenantId);
+              attempts.push({ signalId, ...(signal.tenantId === undefined ? {} : { tenantId: signal.tenantId }), result });
+              issued += result.issued.length;
+              notIssued += result.notIssued.length;
+              attempted += result.issued.length + result.notIssued.length;
+            } catch (error) {
+              const result: EnactAllResult = {
+                kind: 'not-issued',
+                issued: [],
+                notIssued: selectedIds.map((intentionId) => ({ intentionId, reason: error instanceof Error ? error.message : 'auto-enact-failed' })),
+                assessments: [],
+                remainingActCount: 0,
+              };
+              attempts.push({ signalId, ...(signal.tenantId === undefined ? {} : { tenantId: signal.tenantId }), result });
+              notIssued += result.notIssued.length;
+              attempted += result.notIssued.length;
+            }
+          }
+          if (issued > 0) persistProactiveState();
+          const audit = { traceId, attempts, issued, notIssued };
+          ctx.emit('scheduler/prospective-auto-execution', audit);
+          broadcast({
+            type: 'prospective-auto-execution',
+            traceId,
+            issued,
+            notIssued,
+            attempts: attempts.map((attempt) => ({
+              signalId: attempt.signalId,
+              ...(attempt.tenantId === undefined ? {} : { tenantId: attempt.tenantId }),
+              kind: attempt.result.kind,
+              issued: attempt.result.issued.map((entry) => entry.intention.id),
+              notIssued: attempt.result.notIssued,
+              remainingActCount: attempt.result.remainingActCount,
+            })),
+          });
+        }
+      } catch (error) {
+        logger.warn('前瞻意向自动观察失败，已隔离: %s', (error as Error).message);
+      }
+    }
+
     // ── 自主智能·预见：世界模型学习本批信号到达规律 ──
     for (const signal of batch.signals) {
       worldModel.observeArrival(signal.type, signal.receivedAt);
+      if (scopeHazardPolicy) {
+        ingestScopeHazardSignal(scopeHazardPolicy, signal, (error) => {
+          logger.warn('范围风险观测失败，已隔离: %s', (error as Error).message);
+        });
+      }
     }
 
     // ── 自主智能：策略进化基因组选择 → 决策引擎参数落地 ──
@@ -4572,6 +4879,18 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     const history = buildSignalHistory(batch.signals);
     pipelineAudit.begin(traceId, 3);
     const decisions = await decisionEngine.decide(batch.signals, history);
+    // Freeze each measurement contract with its decision. Read the baseline at dispatch.
+    const goalObservers = new Map<string, ReturnType<typeof bindSignalGoalObservation>>();
+    if (cfg.bindSignalGoal) for (const signal of batch.signals) {
+      const assessment = decisions.get(signal.id);
+      if (assessment?.action !== 'execute') continue;
+      const bound = signal.tenantId === undefined ? goalEngine.findBySignal(signal.id) : null;
+      const identity = () => ({signalId: signal.id, tenantId: signal.tenantId ?? null, signalType: signal.type,
+        deadline: signal.deadlineMs ?? null, payloadDigest: hashDecisionPayload(signal.payload)});
+      goalObservers.set(signal.id, bindSignalGoalObservation(() => ({...identity(), genomeId: genome.id,
+        decidedAt: assessment.decidedAt, originalAssessment: JSON.stringify(assessment), behaviorProbability: null,
+        goalId: bound?.goal.id ?? null, subtaskId: bound?.subtask.id ?? null}), cfg.bindSignalGoal, identity));
+    }
     const sorted = [...batch.signals].sort((a, b) => (decisions.get(b.id)?.urgency ?? 0) - (decisions.get(a.id)?.urgency ?? 0));
     pipelineAudit.end(traceId, 3, 'ok', {
       order: sorted.map((s) => s.id),
@@ -4581,8 +4900,9 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     broadcast({ type: 'strategist-thinking', step: 4, message: '战略决策完成，按紧急度执行' });
     for (const signal of sorted) {
       const decision = decisions.get(signal.id);
-      const action = decision?.action ?? 'execute';
+      const action = decision?.action ?? 'ask-user';
       signal.urgency = signal.urgency ?? decision?.urgency ?? 0.5;
+      const observeGoal = goalObservers.get(signal.id);
       broadcast({
         type: 'signal-received',
         signal: { id: signal.id, type: signal.type, urgency: signal.urgency, decision: action },
@@ -4605,7 +4925,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
           // 下一执行信号的第 5 步三重读取（微任务在宿主 await 让出时执行；
           // 消费侧经代际守卫，结果恒与直算一致——见 executeSignal 第 5 步）。
           if (pipelinePrefetchOn) {
-            const nextExecute = sorted.slice(sorted.indexOf(signal) + 1).find((s) => (decisions.get(s.id)?.action ?? 'execute') === 'execute');
+            const nextExecute = sorted.slice(sorted.indexOf(signal) + 1).find((s) => (decisions.get(s.id)?.action ?? 'ask-user') === 'execute');
             if (nextExecute) {
               const prefetchSignal = nextExecute;
               const inferredNext = inferTaskContextMemo(prefetchSignal);
@@ -4616,46 +4936,27 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
               }));
             }
           }
-          const result = await executeSignal(signal, traceId);
-          // 决策反馈闭环：按真实结局修正决策引擎缓存与规则计数器
-          //（R4-A17 深化 1：指纹经跨步骤缓存——纯函数，命中与直算逐位一致）
-          // result 为 null（共识否决 / 治理拦截——未实际执行）记 acceptable：
-          // 既不误报成功抑制同类信号，也不误记失败驱动升级规则
-          const feedback = result === null ? 'acceptable' : result.success ? 'good' : 'failed';
-          const fingerprint = pipelineFingerprint(signal);
-          decisionEngine.recordOutcome(signal.type, fingerprint, feedback);
-          // 自主智能：策略进化适应度回写（同口径——失败/未执行不再虚记 good）
-          strategyEvolution.recordOutcome(genome.id, feedback);
-          // 目标进度回写：仅实际执行后结算（未执行 null 保持 pending 待重试，不虚记完成）
-          if (result !== null) settleGoalProgress(signal.id, result.success);
-          // 自主智能·边界：治理器结果回写（熔断器 / 预算统计）
-          governor.recordOutcome(result ? result.success : false, result?.totalTokens ?? 0, 0);
+          const result = await executeSignal(signal, traceId, decision, observeGoal);
+          // 自主智能·边界：治理器结果回写（熔断器 / 预算统计）；治理拦截未实际执行，不记失败
+          if (result !== null) governor.recordOutcome(result.success, result.totalTokens, 0);
+          else if (signal.payload?.exploration) curiosity.releaseExplorations([signal.type]);
           // 自主智能·内在动机：探索任务回写好奇心收获
-          if (signal.payload?.exploration) {
-            curiosity.recordExploration(signal.type, Boolean(result?.success), result ? `质量 ${result.avgQuality.toFixed(2)}` : undefined);
+          if (signal.payload?.exploration && result !== null) {
+            curiosity.recordExploration(signal.type, Boolean(result.success), result ? `质量 ${result.avgQuality.toFixed(2)}` : undefined);
           }
         } else if (action === 'defer') {
-          deferredQueue.push({ signal, deferUntil: Date.now() + (decision?.deferMs ?? 60_000) });
-          recordDecision(signal, action, 'acceptable', `延迟 ${Math.round((decision?.deferMs ?? 60_000) / 1000)}s 后重审（${decision?.reason ?? ''}）`);
-          strategyEvolution.recordOutcome(genome.id, 'acceptable');
-        } else if (action === 'ask-user') {
-          recordDecision(signal, action, 'acceptable', decision?.reason ?? '需要人工确认');
-          strategyEvolution.recordOutcome(genome.id, 'acceptable');
+          const requestedDeferMs = decision?.deferMs;
+          const deferMs = typeof requestedDeferMs === 'number' && Number.isFinite(requestedDeferMs) && requestedDeferMs > 0
+            ? Math.min(requestedDeferMs, MAX_TIMER_DELAY_MS)
+            : 60_000;
+          deferredQueue.push({ signal, deferUntil: Date.now() + deferMs });
+          scheduleDeferredWake();
         } else {
-          recordDecision(signal, 'dismiss', 'good', decision?.reason ?? '战略决策忽略');
-          strategyEvolution.recordOutcome(genome.id, 'good');
-          // dismiss 也反馈给决策引擎（抑制窗口依赖成功记录，dismiss 不记录成功）
+          if (signal.payload?.exploration) curiosity.releaseExplorations([signal.type]);
         }
       } catch (err) {
         logger.error('信号 %s 处理失败: %s', signal.id, (err as Error).message);
         pipelineAudit.mark(traceId, 4, 'failed', { signalId: signal.id, error: (err as Error).message });
-        recordDecision(signal, action, 'failed', (err as Error).message);
-        // 失败反馈：驱动失败升级规则（R4-A17 深化 1：指纹经跨步骤缓存）
-        const fingerprint = pipelineFingerprint(signal);
-        decisionEngine.recordOutcome(signal.type, fingerprint, 'failed');
-        // 自主智能：失败适应度回写 + 目标进度回写
-        strategyEvolution.recordOutcome(genome.id, 'failed');
-        settleGoalProgress(signal.id, false);
         // 自主智能·边界：治理器失败回写（驱动熔断器）
         governor.recordOutcome(false, 0, 0);
         // 自主智能·内在动机：探索失败回写
@@ -4665,29 +4966,19 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
       }
     }
 
-    // 到期延迟信号重新入队
-    const now = Date.now();
-    for (let i = deferredQueue.length - 1; i >= 0; i -= 1) {
-      const item = deferredQueue[i];
-      if (item.deferUntil <= now) {
-        deferredQueue.splice(i, 1);
-        sentinel.ingest({ type: item.signal.type, description: item.signal.description, payload: item.signal.payload, source: 'deferred' });
-      }
-    }
+    requeueDueDeferred();
   }
 
-  /** 目标进度回写：信号执行完成后更新绑定的目标子任务状态 */
-  function settleGoalProgress(signalId: string, success: boolean): void {
-    const bound = goalEngine.findBySignal(signalId);
-    if (!bound) return;
-    const transition = goalEngine.recordSubtaskOutcome(bound.goal.id, bound.subtask.id, success, success ? '执行成功' : '执行失败');
-    broadcast({ type: 'goal-progress', goalId: bound.goal.id, subtaskId: bound.subtask.id, success, transition });
-    if (transition === 'completed') {
-      logger.info('自主目标达成: %s', bound.goal.title);
-      broadcast({ type: 'goal-completed', goalId: bound.goal.id, title: bound.goal.title });
-    } else if (transition === 'abandoned') {
-      logger.warn('自主目标放弃: %s', bound.goal.title);
-    }
+  function applyObservedSignalGoal(observation: SignalGoalObservation): void {
+    const { decision, achieved, current, metric } = observation;
+    if (!achieved || !decision.goalId || !decision.subtaskId) return;
+    const bound = goalEngine.findBySignal(decision.signalId);
+    if (!bound || bound.goal.id !== decision.goalId || bound.subtask.id !== decision.subtaskId || bound.subtask.status !== 'dispatched') return;
+    const transition = goalEngine.recordSubtaskOutcome(decision.goalId, decision.subtaskId, true, current.evidenceId, { [metric]: 1 });
+    persistProactiveState();
+    broadcast({type: 'goal-progress', goalId: decision.goalId, subtaskId: decision.subtaskId, success: true,
+      transition, acceptanceStatus: bound.goal.acceptanceStatus});
+    if (transition === 'completed') broadcast({type: 'goal-completed', goalId: decision.goalId, title: bound.goal.title});
   }
 
   /** 构建信号历史统计（决策引擎上下文，来自长期记忆） */
@@ -4695,7 +4986,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     const history = new Map<string, SignalHistoryStats>();
     for (const signal of signals) {
       if (history.has(signal.type)) continue;
-      const decisionStats = memory.getDecisionSuccessRate(signal.type);
+      const decisionStats = memory.getDecisionSuccessRate(signal.type, true);
       const pattern = memory.findPattern(signal.type, 0.5);
       history.set(signal.type, {
         totalDecisions: decisionStats.total,
@@ -4766,37 +5057,58 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     lessons: ReturnType<ReflectionEngine['getLessons']>;
   }
 
+  function interventionExecutionBlockReason(signal: Signal, decision?: Decision): string | undefined {
+    if (decision?.action !== 'execute') return 'EXECUTE_DECISION_MISSING';
+    const snapshot = decision.intervention;
+    if (snapshot?.schemaVersion !== 1 || snapshot.winner !== 'execute') return 'INTERVENTION_AUDIT_MISSING';
+    try {
+      const evidence = cfg.decision?.interventionValueGate?.evidence?.(signal);
+      const recheck = evaluateInterventionValue(snapshot.value, {
+        margin: cfg.decision?.interventionValueGate?.margin,
+        maxDeferMs: cfg.decision?.interventionValueGate?.maxDeferMs,
+        requireExecutionEvidence: true,
+        evidence,
+        now: cfg.decision?.interventionValueGate?.now?.(),
+        payloadSha256: hashDecisionPayload(signal.payload),
+      });
+      if (recheck.winner === 'execute') return undefined;
+      return recheck.executionBlockers.join(',') || recheck.winner;
+    } catch {
+      return 'EVIDENCE_REVALIDATION_FAILED';
+    }
+  }
+
   /**
    * 执行单个信号（第 5~10 步）
    * @param traceId 审计追踪 id（批次口径；A17 纯记录，不影响执行语义）
    * @returns 计划执行结果（共识未提交时返回 null）
    */
-  async function executeSignal(signal: Signal, traceId = ''): Promise<PlanExecutionResult | null> {
+  async function executeSignal(signal: Signal, traceId = '', decision?: Decision,
+    beginGoalObservation?: ReturnType<typeof bindSignalGoalObservation>): Promise<PlanExecutionResult | null> {
+    const initialEvidenceBlock = interventionExecutionBlockReason(signal, decision);
+    if (initialEvidenceBlock !== undefined) {
+      const reason = `执行前价值证据复核未通过：${initialEvidenceBlock}`;
+      pipelineAudit.mark(traceId, 5, 'blocked', { signalId: signal.id, blockedBy: 'intervention-evidence', reason });
+      broadcast({ type: 'execution-governed', signalId: signal.id, blockedBy: 'intervention-evidence', reason });
+      logger.warn('执行前价值证据复核未通过 [%s]: %s', signal.id, reason);
+      return null;
+    }
     // 共识门控：集群模式下决策需经 Raft 提交
     if (raft) {
       const command: ConsensusLogEntry['command'] = {
         type: 'execute-plan',
         signalId: signal.id,
         signalDescription: signal.description,
-        decision: {
-          action: 'execute',
-          urgency: signal.urgency ?? 0.5,
-          confidence: 1,
-          reason: `共识门控提交执行：${signal.description}`,
-          source: 'rule',
-          decidedAt: signal.receivedAt,
-        },
+        decision: decision!,
         proposedBy: cfg.consensus.localNodeId,
       };
       const commandId = raft.commandIdFor(command);
       const proposal = await raft.propose(command);
       if (!proposal.committed) {
-        recordDecision(signal, 'execute', 'failed', '共识提案未提交');
         pipelineAudit.mark(traceId, 5, 'skipped', { signalId: signal.id, reason: 'consensus-rejected' });
         return null;
       }
       if (!await raft.waitForApplication(commandId, cfg.globalTimeout)) {
-        recordDecision(signal, 'execute', 'failed', '共识已提交但本地应用未确认');
         pipelineAudit.mark(traceId, 5, 'skipped', { signalId: signal.id, reason: 'consensus-apply-unconfirmed' });
         return null;
       }
@@ -5018,7 +5330,6 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     // 核心执行绕过限流/预算/置信度门控——治理器形同虚设）
     const governance = governor.govern('autonomous-execute', lookup.pattern?.confidence ?? 0.8);
     if (!governance.allowed) {
-      recordDecision(signal, 'execute', 'failed', `治理拦截：${governance.reason ?? 'unknown'}`);
       pipelineAudit.mark(traceId, 7, 'blocked', { signalId: signal.id, blockedBy: governance.blockedBy, reason: governance.reason });
       for (const st of [8, 9, 10]) pipelineAudit.mark(traceId, st, 'skipped', { signalId: signal.id, reason: 'governed' });
       broadcast({ type: 'execution-governed', signalId: signal.id, blockedBy: governance.blockedBy, reason: governance.reason });
@@ -5028,13 +5339,39 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
 
     // 经验驱动选型：把记忆推荐模型组合（按节点类型，已剔除 avoid-model 目标）传入执行器
     // 4.0：avoidModels 负向约束贯通执行全程（调度选型 + 重试切换均排除）
+    const blockDispatch = (executionEvidenceBlock: string): null => {
+      const reason = `执行前价值证据复核未通过：${executionEvidenceBlock}`;
+      pipelineAudit.mark(traceId, 7, 'blocked', { signalId: signal.id, blockedBy: 'intervention-evidence', reason });
+      broadcast({ type: 'execution-governed', signalId: signal.id, blockedBy: 'intervention-evidence', reason });
+      logger.warn('执行前价值证据复核未通过 [%s]: %s', signal.id, reason);
+      return null;
+    };
+    const executionEvidenceBlock = interventionExecutionBlockReason(signal, decision);
+    if (executionEvidenceBlock !== undefined) return blockDispatch(executionEvidenceBlock);
+    const observeGoal = beginGoalObservation?.();
+    if (beginGoalObservation) {
+      const afterMeasurement = interventionExecutionBlockReason(signal, decision);
+      if (afterMeasurement !== undefined) return blockDispatch(afterMeasurement);
+    }
     if (hotReload) hotReload.registerTask(signal.id, taskType);
     const cascadesBefore = cascadeCount; // A17 审计：第 9 步级联计数基线
     pipelineAudit.begin(traceId, 7);
     try {
       const result = await taskExecutor.executePlan(signal, plan, effectiveRecommended, { avoidModels: [...avoided] });
+      decisionEngine.recordExecutionStatus(signal.type, pipelineFingerprint(signal), result.success);
+      const goalObservation = observeGoal?.(result.planId);
+      const planFeedback = memory.appendLocalDecisionFeedback({
+        signalType: signal.type, signalDescription: signal.description, decision: 'execute',
+        outcome: result.success ? 'good' : 'failed', outcomeReason: result.error ?? 'Plan execution',
+        executionPlanId: result.planId, ...(goalObservation ? {goalObservation} : {}),
+      });
+      if (goalObservation) applyObservedSignalGoal(goalObservation);
+      const { goalObservation: _localEvidence, ...operationalFeedback } = planFeedback;
+      sync.recordChange('feedback-created', planFeedback.id, operationalFeedback);
       pipelineAudit.end(traceId, 7, result.success ? 'ok' : 'failed', {
         signalId: signal.id,
+        goalEvidence: goalObservation ? (goalObservation.achieved ? 'verified-achieved' : 'verified-unmet') : 'unobserved',
+        ...(result.blockedNodes?.length ? { blockedNodes: result.blockedNodes, attemptedNodes: result.nodeResults.length } : {}),
         nodes: plan.nodes.length,
         successCount: result.successCount,
         avgQuality: Number(result.avgQuality.toFixed(3)),
@@ -5052,7 +5389,6 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
       const cascaded = cascadeCount - cascadesBefore;
       pipelineAudit.mark(traceId, 9, cascaded > 0 ? 'ok' : 'none', { signalId: signal.id, cascaded });
       ctx.emit('scheduler/plan-complete', result, signal);
-      recordDecision(signal, 'execute', result.success ? (result.avgQuality >= 0.85 ? 'excellent' : 'good') : 'failed', result.success ? `平均质量 ${result.avgQuality.toFixed(2)}` : result.error ?? '执行失败');
 
       // ── 第 10 步：反思器（任务执行 → 反思器 → 记忆更新） ──
       // 一次性完成：质量趋势记录 + 经验沉淀（模式/画像/失败记录）+
@@ -5085,32 +5421,12 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
       // ── 第五阶段 Phase 2.5：任务结算 → 能量经济（价值铸币闭环）──
       // 各模型按成功节点的质量加权分红；失败任务不铸币但记录贡献证据
       if (symbiosisBridge) {
-        symbiosisBridge.settleTask(result, { taskContext: signal.type });
+        symbiosisBridge.settleTask(result, { taskContext: signal.type, learningAlreadyDelivered: true });
       }
       return result;
     } finally {
       if (hotReload) hotReload.unregisterTask(signal.id);
     }
-  }
-
-  /** 决策反馈沉淀（第 10 步组成部分） */
-  function recordDecision(signal: Signal, decision: string, outcome: 'excellent' | 'good' | 'acceptable' | 'poor' | 'failed', reason: string): void {
-    memory.recordDecisionFeedback({
-      signalType: signal.type,
-      signalDescription: signal.description,
-      decision,
-      outcome,
-      outcomeReason: reason,
-    });
-    sync.recordChange('feedback-created', `fb-${signal.id}`, {
-      id: `fb-${signal.id}`,
-      timestamp: Date.now(),
-      signalType: signal.type,
-      signalDescription: signal.description,
-      decision,
-      outcome,
-      outcomeReason: reason,
-    });
   }
 
   /** 进度广播（enableProgress 关闭时为空操作） */
@@ -5169,6 +5485,69 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
       logger.info('模块域升级已挂载（1 旗标）：dashboardAlarmSources —— 统一告警源接入 /api/alarm-feed（安全总督 / 元认知 / 哨兵风暴预算）');
     }
   }
+  const proactiveStatePath = path.join(dataDir, 'proactive-state.json');
+  const proactiveStateStore = new ProactiveStateStore({ rootDir: dataDir });
+  const serializeProactiveState = (): ProactiveStateValues => ({
+    goals: goalEngine.serialize() as unknown as JsonValue,
+    worldModel: worldModel.serialize() as unknown as JsonValue,
+    curiosity: JSON.parse(curiosity.serialize()) as JsonValue,
+    lessons: autonomyLoop.serializeLessonState() as unknown as JsonValue,
+    prospectiveMemory: JSON.parse(prospectiveMemory.serialize()) as JsonValue,
+  });
+  const restoreProactiveState = (): void => {
+    let decoded: Record<keyof ProactiveStateValues, JsonValue>;
+    try {
+      decoded = proactiveStateStore.load(proactiveStatePath, {
+        goals: (value) => {
+          const probe = new GoalEngine({ ...cfg.autonomy?.goal, decomposer: cfg.autonomy?.decomposer });
+          probe.deserialize(value as unknown as Goal[]);
+          return probe.serialize() as unknown as JsonValue;
+        },
+        worldModel: (value) => {
+          const probe = new WorldModel(cfg.autonomy?.worldModel);
+          probe.deserialize(value as never);
+          return probe.serialize() as unknown as JsonValue;
+        },
+        curiosity: (value) => JSON.parse(curiosity.validateSerialized(JSON.stringify(value))) as JsonValue,
+        lessons: (value) => {
+          const probe = new AutonomyLoop({
+            config: cfg.autonomy?.loop,
+            goalEngine,
+            metaCognition,
+            evolution: strategyEvolution,
+            collectKpi: () => { throw new Error('lesson-state probe does not collect KPIs'); },
+            dispatchSubtask: () => '',
+            maintainer: { distillExperience: () => 0, applyForgettingCurve: () => ({ decayed: 0, forgotten: 0 }) },
+            lessonProvider: () => [],
+          });
+          probe.deserializeLessonState(value as never);
+          return probe.serializeLessonState() as unknown as JsonValue;
+        },
+        prospectiveMemory: (value) => {
+          const probe = new ProspectiveMemoryRuntime({ ...cfg.autonomy?.prospectiveMemory, operationLedger: undefined },
+            { ...prospectiveRuntimeOptions, operationLedger: undefined, persistExecutionState: undefined });
+          probe.deserialize(JSON.stringify(value));
+          return JSON.parse(probe.serialize()) as JsonValue;
+        },
+      });
+    } catch (error) {
+      if ((error as { code?: string }).code === 'NOT_FOUND') return;
+      throw error;
+    }
+    goalEngine.deserialize(decoded.goals as unknown as Goal[]);
+    worldModel.deserialize(decoded.worldModel as never);
+    scopeHazardPolicy?.reattach();
+    autonomyLoop.deserializeLessonState(decoded.lessons as never);
+    prospectiveMemory.deserialize(JSON.stringify(decoded.prospectiveMemory));
+    curiosity.deserialize(JSON.stringify(decoded.curiosity));
+    logger.info('主动智能跨会话状态已恢复: goals=%d, prospective=%d', goalEngine.getAllGoals().length, prospectiveMemory.stats().intentions);
+  };
+  const persistProactiveState = (): void => {
+    proactiveStateStore.save(proactiveStatePath, serializeProactiveState());
+  };
+  restoreProactiveState();
+  prospectiveRuntimeOptions.persistExecutionState = persistProactiveState;
+
   sentinel.start();
   if (autonomyEnabled) {
     autonomyLoop.start();
@@ -5221,13 +5600,16 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     executionContexts.revokeAll('kill-switch');
   });
   let toolRegistryForGuard: ToolRegistry | undefined;
+  const reconciliation = new DurableReconciliationJournal(path.join(dataDir, 'invocation-reconciliation.jsonl'));
+  reconciliation.recoverOperationFacts(operationLedger);
   const invocationGateway = new InvocationGateway({
+    operations: operationLedger,
     contexts: executionContexts,
     policy: new RuntimePolicyEngine(),
     budget: new LocalBudgetReservationPort(),
     idempotency: new DurableIdempotencyStore({ path: path.join(dataDir, 'invocation-idempotency.jsonl') }),
     audit: new DurableRedactedAuditSink(path.join(dataDir, 'invocation-audit.jsonl')),
-    reconciliation: new DurableReconciliationJournal(path.join(dataDir, 'invocation-reconciliation.jsonl')),
+    reconciliation,
     generationGuard: (name, generation) => {
       if (governor.isKillSwitchEngaged()) return 'stale';
       if (name === 'scheduler.submitTask') return toolRegistryForGuard === undefined ? 'disposed' : 'current';
@@ -5240,6 +5622,88 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     egress: (value) => privacyEgress.external(value),
   });
   toolRegistryForGuard = tools;
+
+  prospectiveRuntimeOptions.hasTool = (name) => tools.get(name) !== undefined;
+  prospectiveRuntimeOptions.issueTool = async (name, args, tenantId) => {
+    const ambient = getExecutionContext();
+    const requireBeforeExecution = (capability: string) => {
+      try { invocationGateway.requireContext({ capabilities: [capability] }); }
+      catch (error) {
+        if (error instanceof InvocationDeniedError) throw new InvocationDeniedError(error.code, error.message, { executionNotStarted: true });
+        throw error;
+      }
+    };
+    requireBeforeExecution('service:mutate:prospectiveMemory');
+    if (ambient?.context.scope === 'tenant' && tenantId !== ambient.context.tenantId) {
+      throw new InvocationDeniedError('TENANT_MISMATCH', '前瞻意向不能跨租户签发', { executionNotStarted: true });
+    }
+    if (tenantId === undefined && ambient?.context.scope === 'tenant') {
+      throw new InvocationDeniedError('TENANT_MISMATCH', '租户上下文不能签发系统意向', { executionNotStarted: true });
+    }
+    if (ambient?.context.capabilities.includes(`tool:invoke:${name}`)
+      && (tenantId === undefined || ambient.context.scope === 'tenant')) {
+      await runWithExecutionContext(ambient, () => tools.invoke(name, args));
+      return;
+    }
+    requireBeforeExecution('prospective:issue');
+    const scope = tenantId === undefined ? 'system' : 'tenant';
+    const delegated = executionContexts.issue({
+      scope,
+      ...(scope === 'tenant' ? { tenantId } : {}),
+      principal: { kind: 'internal-tool', id: 'prospective-memory' },
+      parentContextId: ambient?.context.contextId,
+      capabilities: [`tool:invoke:${name}`],
+      budget: {
+        tokens: Math.min(100_000, ambient?.context.budget.tokens ?? 100_000),
+        cost: Math.min(10, ambient?.context.budget.cost ?? 10),
+        wallClockMs: Math.min(120_000, ambient?.context.budget.wallClockMs ?? 120_000),
+      },
+      expiresAt: Math.min(Date.now() + 120_000, ambient?.context.expiresAt ?? Number.POSITIVE_INFINITY),
+      audience: 'prospective-intention',
+      purpose: 'intention-issuance',
+    });
+    try {
+      await runWithExecutionContext(delegated, () => tools.invoke(name, args));
+    } finally {
+      executionContexts.revoke(delegated, 'prospective-issuance-complete');
+    }
+  };
+  prospectiveRuntimeOptions.issueAutoTool = async (proposal) => {
+    const tool = proposal.action.kind;
+    if (cfg.autonomy?.prospectiveMemory?.autoEnact !== true) throw new Error('PROSPECTIVE_AUTO_ENACT_DISABLED');
+    if (proposal.action.automation !== 'auto') throw new Error('PROSPECTIVE_AUTOMATION_NOT_AUTHORIZED');
+    if (tool === 'prospective_memory') throw new Error('PROSPECTIVE_AUTO_RECURSION_FORBIDDEN');
+    const allowlist = cfg.autonomy?.prospectiveMemory?.autoEnactTools ?? [];
+    if (!allowlist.includes(tool)) throw new Error('PROSPECTIVE_AUTO_TOOL_NOT_ALLOWED');
+    const verdict = governor.govern('autonomous-execute');
+    if (!verdict.allowed) throw new Error(`PROSPECTIVE_AUTO_GOVERNOR_DENIED:${verdict.blockedBy ?? 'UNKNOWN'}`);
+    const scope = proposal.tenantId === undefined ? 'system' : 'tenant';
+    const budget = cfg.autonomy?.prospectiveMemory?.autoEnactBudget ?? {};
+    const context = executionContexts.issue({
+      scope,
+      ...(scope === 'tenant' ? { tenantId: proposal.tenantId } : {}),
+      principal: { kind: 'internal-tool', id: 'prospective-auto-enact' },
+      capabilities: [`tool:invoke:${tool}`],
+      budget: {
+        tokens: budget.tokens ?? 10_000,
+        cost: budget.cost ?? 1,
+        wallClockMs: budget.wallClockMs ?? 30_000,
+      },
+      expiresAt: Date.now() + (budget.wallClockMs ?? 30_000),
+      audience: 'prospective-auto-enact',
+      purpose: 'autonomous-intention',
+      metadata: { intentionId: proposal.intentionId, automation: 'auto' },
+    });
+    try {
+      await runWithExecutionContext(context, () => tools.invoke(tool, { ...(proposal.action.parameters ?? {}) }));
+      governor.recordOutcome(true, 0, 0);
+    } catch (error) {
+      governor.recordOutcome(false, 0, 0);
+      throw error;
+    } finally {
+      executionContexts.revoke(context, 'prospective-auto-enactment-complete');
+    }
+  };
 
   // WP-02：query_memory 双作用域垂直——身份取自执行上下文，系统专用查询只读全局数据。
   const queryMemoryAdapter = new QueryMemoryAdapter({
@@ -5316,6 +5780,96 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
         throw new InvocationDeniedError('MISSING_CONTEXT', 'query_memory 只能经受信执行上下文调用');
       }
       return queryMemoryAdapter.read(execution.context, args as unknown as QueryMemoryRequest);
+    },
+  });
+
+  tools.register({
+    name: 'prospective_memory',
+    description: '形成、评估、单个或有界批量执行或解决前瞻意向；只有实际授权工具调用成功后才退休一次性意向',
+    parameters: {
+      action: { type: 'string', description: '前瞻意向操作', required: true, enum: ['form', 'revise', 'assess', 'enact', 'enact-all', 'cancel', 'satisfy', 'expire', 'list', 'get', 'status'] },
+      proposal: { type: 'object', description: 'form 的意向提案' },
+      revision: { type: 'object', description: 'revise 的乐观并发修订' },
+      observation: { type: 'object', description: 'assess/enact/enact-all/expire 的观察' },
+      intention_id: { type: 'string', description: 'get/status/cancel/satisfy/revise 的意向 id' },
+      support: { type: 'object', description: 'revise/cancel/satisfy/expire 的证据' },
+      filter: { type: 'object', description: 'list 的过滤条件' },
+    },
+    handler: async (args, execution?: ExecutionControl) => {
+      const active = getExecutionContext();
+      if (execution === undefined || active === undefined || active.context.contextId !== execution.context.contextId) {
+        throw new InvocationDeniedError('MISSING_CONTEXT', 'prospective_memory 只能经受信执行上下文调用');
+      }
+      const tenantId = active.context.scope === 'tenant' ? active.context.tenantId : undefined;
+      if (active.context.scope === 'tenant' && tenantId === undefined) {
+        throw new InvocationDeniedError('TENANT_MISMATCH', '租户上下文缺少 tenantId');
+      }
+      const requireMutation = () => invocationGateway.requireContext({ capabilities: ['service:mutate:prospectiveMemory'] });
+      const assertIntentionAccess = (id: string) => {
+        const intention = prospectiveMemory.get(id);
+        if (intention !== undefined && tenantId !== undefined && intention.tenantId !== tenantId) {
+          throw new InvocationDeniedError('TENANT_MISMATCH', '前瞻意向属于另一个租户');
+        }
+      };
+      const scopedFilter = (filter: IntentionFilter | undefined): IntentionFilter | undefined => {
+        if (tenantId === undefined) return filter;
+        if (filter?.tenantId !== undefined && filter.tenantId !== tenantId) {
+          throw new InvocationDeniedError('TENANT_MISMATCH', 'list 过滤条件不能跨租户');
+        }
+        return { ...filter, tenantId };
+      };
+      const mutate = async (operation: () => unknown | Promise<unknown>) => {
+        const result = await operation();
+        persistProactiveState();
+        return result;
+      };
+      switch (args.action) {
+        case 'form': {
+          requireMutation();
+          const proposal = args.proposal as unknown as IntentionProposal | undefined;
+          if (tenantId !== undefined && (proposal?.tenantId !== tenantId || proposal.observation?.tenantId !== tenantId)) {
+            throw new InvocationDeniedError('TENANT_MISMATCH', '形成意向必须绑定当前租户');
+          }
+          return mutate(() => prospectiveMemory.form(proposal as IntentionProposal));
+        }
+        case 'revise':
+          requireMutation();
+          assertIntentionAccess(String(args.intention_id));
+          return mutate(() => prospectiveMemory.revise(
+            String(args.intention_id),
+            args.revision as unknown as IntentionRevision,
+            args.support as unknown as Observation | ObservationReference,
+          ));
+        case 'assess':
+          return prospectiveMemory.assess(args.observation as unknown as Observation, tenantId);
+        case 'enact':
+          requireMutation();
+          return mutate(() => prospectiveMemory.enact(args.observation as unknown as Observation, tenantId));
+        case 'enact-all':
+          requireMutation();
+          return mutate(() => prospectiveMemory.enactAll(args.observation as unknown as Observation, tenantId));
+        case 'cancel':
+          requireMutation();
+          assertIntentionAccess(String(args.intention_id));
+          return mutate(() => prospectiveMemory.cancel(String(args.intention_id), args.support as unknown as Observation | ObservationReference));
+        case 'satisfy':
+          requireMutation();
+          assertIntentionAccess(String(args.intention_id));
+          return mutate(() => prospectiveMemory.satisfy(String(args.intention_id), args.support as unknown as Observation | ObservationReference));
+        case 'expire':
+          requireMutation();
+          return mutate(() => prospectiveMemory.expireSweep(args.support as unknown as Observation | ObservationReference, undefined, tenantId));
+        case 'list':
+          return prospectiveMemory.list(scopedFilter(args.filter as IntentionFilter | undefined));
+        case 'get':
+          assertIntentionAccess(String(args.intention_id));
+          return prospectiveMemory.get(String(args.intention_id));
+        case 'status':
+          assertIntentionAccess(String(args.intention_id));
+          return prospectiveMemory.getStatus(String(args.intention_id));
+        default:
+          throw new ToolError(`未知 action: ${args.action}`);
+      }
     },
   });
 
@@ -5963,6 +6517,30 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     });
   }
 
+  if (cfg.releaseReview) {
+    const reviews = new ReleaseReviewRuntime(cfg.releaseReview, path.join(dataDir, 'release-review-v1.sqlite'), operationLedger);
+    tools.register({
+      name: 'review_release',
+      description: 'Review one host-published weekly dependency window using the current tenant’s verified manifest history.',
+      parameters: {
+        provider: {type:'string', required:true, description:'Upstream npm package name'},
+        at: {type:'number', required:true, description:'UTC closing Sunday at midnight, in epoch milliseconds'},
+      },
+      handler: (args, control) => {
+        if (control?.context.scope !== 'tenant' || !control.context.tenantId) throw new InvocationDeniedError('SCOPE_MISMATCH','release review requires a tenant context');
+        if (Object.keys(args).some(key => key !== 'provider' && key !== 'at')) throw new ToolError('unexpected release review argument');
+        const result = reviews.run(control.context.tenantId, args.provider, args.at, control.signal);
+        // Numeric predictions and utility belong to the original, host-owned receipt.
+        return {
+          digest: createHash('sha256').update(JSON.stringify(result.decision)).digest('hex'),
+          choice: result.decision.chosenModel,
+          evidenceKind: result.evidenceKind, declarationStatus: result.goal?.status ?? null,
+          projection: result.projection,
+        };
+      },
+    });
+  }
+
   sealToolRegistry(tools);
 
   // ─────────────────────────── 官方 Tool 注册链路桥接 ───────────────────────────
@@ -5994,6 +6572,12 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
               const bridgeCapabilities = [`tool:invoke:${tool.name}`];
               if (tool.name === 'query_memory') {
                 bridgeCapabilities.push('memory:read', 'cognition:read', 'governance:read', 'secrets:metadata-read');
+              }
+              if (tool.name === 'prospective_memory') {
+                if (['form', 'enact', 'enact-all', 'cancel', 'satisfy', 'expire'].includes(String((args as Record<string, unknown>)?.action))) {
+                  bridgeCapabilities.push('service:mutate:prospectiveMemory');
+                }
+                if (['enact', 'enact-all'].includes(String((args as Record<string, unknown>)?.action))) bridgeCapabilities.push('prospective:issue');
               }
               bridgeContext = executionContexts.issue({
                 scope: 'system',
@@ -6083,6 +6667,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     autonomyLoop,
     worldModel,
     curiosity,
+    prospectiveMemory,
     governor,
     hostFusion,
     // 第三轮 A17：10 步链路结构化审计轨迹（export()/summary() 离线可审计）
@@ -6099,7 +6684,9 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
       },
     }, (frozen) => sentinel.ingest({ type: 'manual-task', description: frozen.task as string, payload: { task: frozen.task as string }, source: 'manual', urgency: frozen.urgency as number })),
   };
-  ctx.provide('scheduler', gateSchedulerService(service, invocationGateway));
+  ctx.provide('scheduler', gateSchedulerService(service, invocationGateway, (engineName) => {
+    if (['goalEngine', 'worldModel', 'curiosity', 'autonomyLoop', 'prospectiveMemory'].includes(engineName)) persistProactiveState();
+  }));
   ctx.provide('schedulerTools', tools);
 
   // ─────────────────────────── cleanup（fiber 卸载时逆序清理） ───────────────────────────
@@ -6108,6 +6695,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
   // 进 ResourceRegistry——disposeAll() 的逆序释放遂与升级前的清理序逐位一致；
   // 释放逐条 try/catch 记账，漏释放（登记未销账且无句柄）在审计报告中显式告警。
   const disposeSequence: Array<{ kind: string; label: string; dispose: () => void }> = [
+    { kind: 'timer', label: 'deferred-wakeup', dispose: disposeDeferredWake },
     { kind: 'service', label: 'host-fusion', dispose: () => hostFusion.dispose() },
     ...hostToolDisposers.map((dispose, i) => ({ kind: 'listener', label: `host-tool#${i}`, dispose: () => dispose() })),
     { kind: 'fiber', label: 'autonomy-loop', dispose: () => autonomyLoop.stop() },
@@ -6120,6 +6708,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
     { kind: 'client', label: 'llm-client', dispose: () => llm.dispose() },
     { kind: 'persist', label: 'memory-graph', dispose: () => memoryGraph.save() },
     { kind: 'persist', label: 'long-term-memory', dispose: () => memory.dispose() },
+    { kind: 'persist', label: 'proactive-state', dispose: persistProactiveState },
   ];
   for (let i = disposeSequence.length - 1; i >= 0; i -= 1) {
     const entry = disposeSequence[i]!;
@@ -6128,6 +6717,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
   ctx.effect(() => {
     return () => {
       logger.info('调度器卸载中，清理资源…');
+      disposeDeferredWake();
       removeKillSwitchRevocation();
       executionContexts.dispose();
       disposeToolRegistry(tools);
@@ -6144,6 +6734,7 @@ export function apply(ctx: Context, config: Partial<SchedulerConfig>): void {
       );
     };
   }, 'scheduler-cleanup');
+  startupCompleted = true;
 }
 
 /**
@@ -6161,6 +6752,149 @@ Object.defineProperty(pluginEntry, 'name', { value: name });
 pluginEntry.Config = Config;
 pluginEntry.provide = ['scheduler', 'schedulerTools'];
 export default pluginEntry;
+
+export { runWithExecutionContext } from './runtime/execution-context.js';
+export { OperationLedger, OperationBlockedError, OperationPersistenceError, operationId, operationBinding } from './runtime/operation-ledger.js';
+// Evidence-first control plane. These exports are additive and opt-in. The
+// host still owns dispatch, reconciliation and promotion decisions.
+export {
+  CounterfactualDecisionLedger,
+} from './runtime/counterfactual-decision-ledger.js';
+export type {
+  CounterfactualDecisionInput,
+  CounterfactualDecisionReceipt,
+  DecisionOutcomeInput,
+  DecisionOutcomeRecord,
+  CounterfactualSnapshot,
+  AttemptCosts,
+  OutcomeEvidenceKind,
+} from './runtime/counterfactual-decision-ledger.js';
+export { PlasticityLoop, attachPlasticity } from './plasticity/loop.js';
+export type {
+  PlasticityConfig,
+  PlasticitySnapshot,
+  TaskOutcomeSignal,
+  BatchDecision,
+  OutcomeContributor,
+  FailureMode,
+} from './plasticity/loop.js';
+export { InspectionReserve } from './runtime/file-inspection-reserve.js';
+export { ExecutionStateTree } from './runtime/execution-state-tree.js';
+export type {
+  ExecutionEvidenceKind,
+  ExecutionBranchStatus,
+  ExecutionNodeKind,
+  ExecutionCost,
+  ExecutionGoalEvidence,
+  ExecutionStateNode,
+  ExecutionStateBranch,
+  ExecutionStateTreeSnapshot,
+  CreateExecutionStateTreeInput,
+  AppendExecutionStateInput,
+  ReviseExecutionStateInput,
+} from './runtime/execution-state-tree.js';
+// Opt-in independently verified local task domain; does not install a background scanner.
+export { FileChangeDomain } from './runtime/file-change-domain.js';
+export type { FileChangeDomainOptions, FileChangeSnapshot, FileInformationRevision } from './runtime/file-change-domain.js';
+export type { FileTaskMemoryConfig, FileTaskMemorySnapshot } from './runtime/file-task-memory.js';
+export { exportFileTrajectory } from './runtime/file-trajectory-bridge.js';
+export type { FileTrajectoryStage, FileTrajectoryOutcome, FileTrajectoryReceipt, FileTrajectoryEvidence, FileTrajectoryEvent, FileTrajectoryExport } from './runtime/file-trajectory-bridge.js';
+export { FileTrajectoryJournal, syncFileTrajectorySnapshot } from './runtime/file-trajectory-journal.js';
+export type { FileTrajectoryJournalRecord, FileTrajectoryJournalSnapshot, FileTrajectoryJournalCursor } from './runtime/file-trajectory-journal.js';
+export { FileTrajectoryRuntime } from './runtime/file-trajectory-runtime.js';
+export type { FileTrajectoryRuntimeSnapshot } from './runtime/file-trajectory-runtime.js';
+export { FileTrajectoryPolicyConsumer, FileTrajectoryConsumerGapError } from './runtime/file-trajectory-policy-consumer.js';
+export { FileTrajectoryPolicyLearningBridge } from './runtime/file-trajectory-policy-learning-bridge.js';
+export { FileTrajectoryPolicyAttribution } from './runtime/file-trajectory-policy-attribution.js';
+export { evaluateActiveInformationValue, priceActiveInformation, boundSignalGain } from './runtime/active-information-value.js';
+export type { ActiveInformationInterval, ActiveInformationBranch, ActiveInformationValidity, ActiveInformationValueInput, ActiveInformationValueResult } from './runtime/active-information-value.js';
+export { DOWNSTREAM_QUERY, downstreamValue } from './runtime/file-downstream-query.js';
+export type { DownstreamRule, DownstreamBranch, DownstreamReplan, DownstreamValue } from './runtime/file-downstream-query.js';
+export {
+  AGE_GUARD, SIGNAL_GUARD, DIRECTED_QUERY, SIGNAL_TRIAL, SIGNAL_RELEASE_TRIAL, FORECAST_RELEASE_TRIAL,
+  RENEWING_CHANNEL, forecastSignalWindow, planSignalRead, signalResponse,
+  matchesSignalResponse, matchesTrialQuery, signalResponses, trialOpportunity, needsTrialDraw,
+} from './runtime/file-adaptive-signal.js';
+export type {
+  SignalLearning, SignalTrial, ReleaseTrial, SignalPersistence, SignalWindow, SignalAllocation, SignalGuard,
+  Counts, SignalHistoryRow, QueryDraw, Plan,
+} from './runtime/file-adaptive-signal.js';
+export type { FileTrajectoryGoalVerification, FileTrajectoryGoalVerifier, FileTrajectoryPolicyFeed, FileTrajectoryPolicyConsumerSnapshot, FileTrajectoryPolicyConsumeResult } from './runtime/file-trajectory-policy-consumer.js';
+export type { FileTrajectoryLearningBridgeSnapshot, FileTrajectoryLearningBridgeResult, FileTrajectoryFeedReducer } from './runtime/file-trajectory-policy-learning-bridge.js';
+export type { FileTrajectoryAttributedEvent, FileTrajectoryPolicyAttributionState, FileTrajectoryPolicyAttributionSnapshot, FileTrajectoryPolicySummary, FileTrajectoryPolicyAttributionResult } from './runtime/file-trajectory-policy-attribution.js';
+export { FileTrajectoryWorldModel } from './runtime/file-trajectory-world-model.js';
+export type { FileTrajectoryForecast, FileTrajectoryWorldModelSplit, FileTrajectoryWorldTransition, FileTrajectoryWorldModelSnapshot, FileTrajectoryWorldModelScore } from './runtime/file-trajectory-world-model.js';
+export type { FileDispatchPolicy } from './runtime/file-dispatch-policy.js';
+export { FILE_MISSED_CHANGE_COST } from './runtime/file-change-contract.js';
+export type { FileLearningMode, FileChangeObjective } from './runtime/file-change-contract.js';
+export type { AdaptiveRegimeState } from './runtime/file-change-learner.js';
+export { FileGoalEvidenceProvider, FILE_POLICY_SUITE_METRIC } from './runtime/file-goal-evidence.js';
+export type { FilePolicySuitePlan } from './runtime/file-goal-evidence.js';
+export { bindFilePolicyDeployment } from './runtime/file-policy-deployment.js';
+export { compileFileFiniteProgram, validateFileFiniteProgram, recoverAbandonedFileFiniteLease, FileFiniteReleaseController } from './runtime/file-finite-release.js';
+export { FileFiniteGoalEvidenceProvider, FILE_FINITE_SUITE_METRIC } from './runtime/file-finite-goal-evidence.js';
+export type { FileFiniteGoalSuitePlan } from './runtime/file-finite-goal-evidence.js';
+export type { FileFiniteCostSeries, FileFiniteResourceTotals } from './runtime/file-finite-cost-series.js';
+export { FileCollectionBudget } from './runtime/file-collection-budget.js';
+export type { FileCollectionRequest, FileCollectionReservation, FileCollectionAttempt, FileCollectionBudgetState, FileCollectionBudgetOptions, FileCollectionNonExecutionEvidence } from './runtime/file-collection-budget.js';
+export type { FileFiniteProgram, FileFiniteSourceRun, FileFiniteProgramAddition, CompileFileFiniteProgramInput, FileFiniteReleaseLimits, FileFiniteRunRequest, FileFiniteReleaseOptions, FileFiniteReleaseState } from './runtime/file-finite-release.js';
+export type { FileFiniteRunBinding } from './runtime/file-finite-binding.js';
+export { goalPolicyFingerprint } from './policy/goal-evidence.js';
+export type { GoalEvidenceMetric, GoalEvidenceVerdict, GoalEvidenceProvider, GoalEvidenceAudit } from './policy/goal-evidence.js';
+export type { OperationIdentity, OperationState, OperationAttempt, OperationRecord, OperationLedgerSnapshot, OperationLease, RecoveryObservation, OperationRecoveryAdapter, OperationAttemptIdInput, OperationAttemptIdFactory } from './runtime/operation-ledger.js';
+export { ProspectiveMemoryRuntime } from './runtime/prospective-memory-runtime.js';
+export { ProspectiveObservationBridge, observationFromSignal } from './runtime/prospective-observation.js';
+export type {
+  ProspectiveObservationBatchResult,
+  ProspectiveObservationCandidate,
+  ProspectiveObservationConfig,
+  ProspectiveObservationMemory,
+  ProspectiveObservationStats,
+} from './runtime/prospective-observation.js';
+export { ContinuousMultimodalLifecycle } from './runtime/continuous-multimodal-lifecycle.js';
+export type {
+  ContinuousMultimodalOptions,
+  ContinuousMultimodalConfig,
+  ContinuousMultimodalDecision,
+  ContinuousMultimodalEvidence,
+  ContinuousOutcome,
+  DecisionContext,
+  SpeakRequest,
+  TickResult,
+} from './runtime/continuous-multimodal-lifecycle.js';
+export {
+  validateMultimodalContent,
+  validateObservation,
+  validateBatch,
+  observationDigest,
+} from './runtime/multimodal-observation-source.js';
+export type {
+  MultimodalContentPart,
+  MultimodalObservation,
+  MultimodalObservationBatch,
+  MultimodalObservationSource,
+} from './runtime/multimodal-observation-source.js';
+export {
+  evaluateInterventionValue,
+  isInterventionValue,
+  isDecisionEvidence,
+} from './runtime/intervention-value-gate.js';
+export type {
+  InterventionValue,
+  InterventionValueArm,
+  DecisionEvidence,
+  InterventionDecisionAudit,
+} from './runtime/intervention-value-gate.js';
+export { CounterfactualTrustArbitrator } from './runtime/counterfactual-trust-arbitrator.js';
+export type {
+  CounterfactualActionEstimate,
+  CounterfactualTrustConfig,
+  CounterfactualTrustInput,
+  CounterfactualTrustResult,
+  NumericBound,
+  TrustOutcome,
+  TrustPosterior,
+} from './runtime/counterfactual-trust-arbitrator.js';
 
 // ─────────────────────────── 子模块再导出（集成层统一入口） ───────────────────────────
 export * from './errors.js';
@@ -6847,6 +7581,7 @@ export * from './meta-cognition.js';
 export * from './strategy-evolution.js';
 export * from './autonomy-loop.js';
 export * from './world-model.js';
+export * from './scope-hazard.js';
 export * from './curiosity-engine.js';
 export * from './safety-governor.js';
 // ── 共生进化架构（第五阶段 Phase 1：智能体 + 能量预算 + 知识交易）──
@@ -6881,3 +7616,14 @@ export type { SeqGap } from './progress-ws.js';
 export type { SeqGap as TelemetrySeqGap } from './telemetry/event-bus.js';
 export type { AuditEntry } from './meta/meta-types.js';
 export type { AuditEntry as TelemetryAuditEntry } from './telemetry/audit-log.js';
+
+export { compileFileChangeSkill, executeFileChangeSkill, selectFileEvidencePlan } from './runtime/file-change-skill.js';
+export type { FileChangeSkill } from './runtime/file-change-skill.js';
+export type { FileHypothesisPredictions, FileHypothesisEvent, FileHypothesisSnapshot } from './runtime/file-hypothesis-shadow.js';
+export type { ForecastClaimConfig, ForecastClaimReceipt, ForecastClaimOutcome, ForecastClaimEntry, ForecastClaimSnapshot } from './runtime/forecast-claim-monitor.js';
+export * from './runtime/evidence-validity.js';
+
+export { FilePolicyPromotionEnvelope, FILE_TRAJECTORY_PROMOTION_METRIC } from './runtime/file-policy-promotion-envelope.js';
+export type { FilePolicyPromotionEnvelopeOptions, FilePolicyPromotionEnvelopeSnapshot, FilePolicyTrajectoryScore, FilePolicyTrajectoryScorer } from './runtime/file-policy-promotion-envelope.js';
+export { deriveClockBound, anchorRunEndAtMs, isWithinClockBound } from './runtime/clock-bounds.js';
+export type { ClockBound, ClockBoundConfig } from './runtime/clock-bounds.js';

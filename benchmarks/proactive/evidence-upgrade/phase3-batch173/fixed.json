@@ -1,0 +1,9 @@
+{
+  "version": "inspection-timing.v1",
+  "postHoc": true,
+  "promotion": false,
+  "source": "timing.json",
+  "primary": ["wait","wait-frozen"],
+  "modes": ["wait-frozen","wait-reset","wait-static","wait-shuffle","wait-masked"],
+  "change": "Reuse the exact wait controller. Apply the B173 memory intervention only, including between opening and close. Use the previously measured full wait trajectory. Same held-out files, draws, charges and caps. No new holdout."
+}

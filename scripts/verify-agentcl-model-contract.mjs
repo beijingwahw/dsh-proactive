@@ -9,7 +9,7 @@ import {
   AGENTCL_MODEL_ADAPTER_VERSION,
   createAgentCLModelAdapter,
 } from '../benchmarks/agentcl/model-adapter.ts';
-import { BenchmarkEngine, CryptoEngine, LongTermMemory } from '../dist/index.mjs';
+import { BenchmarkBudgetExceededError, BenchmarkEngine, BenchmarkResourceBudget, CryptoEngine, LongTermMemory } from '../dist/index.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
@@ -120,6 +120,84 @@ await check('deadline-aborts-host', async () => {
   }
 });
 
+await check('resource-governed-adapter-commits-actual-usage', async () => {
+  const budget = new BenchmarkResourceBudget({ steps: 2, outputTokens: 8, costUsd: 1, wallMs: 1000 });
+  const governedResponse = { ...response, outputTokens: 3, cost: 0.25 };
+  let received;
+  const adapter = createAgentCLModelAdapter({ chat: async (...args) => { received = args; return governedResponse; } }, { budget });
+  const result = await adapter.call(modelId, messages, { maxTokens: 6, timeout: 2000 });
+  assert.equal(result, governedResponse);
+  assert.equal(received[2].maxTokens, 6);
+  assert.equal(received[2].timeout, 1000);
+  const snapshot = budget.snapshot();
+  assert.equal(snapshot.committed.steps, 1);
+  assert.equal(snapshot.committed.outputTokens, 3);
+  assert.equal(snapshot.committed.costUsd, 0.25);
+  assert.ok(snapshot.committed.wallMs >= 0 && snapshot.committed.wallMs <= 1000);
+  assert.equal(snapshot.reservationCount, 0);
+});
+
+await check('resource-governed-adapter-rejects-before-host-call', async () => {
+  const budget = new BenchmarkResourceBudget({ steps: 0 });
+  let calls = 0;
+  const adapter = createAgentCLModelAdapter({ chat: async () => { calls += 1; return response; } }, { budget });
+  await assert.rejects(adapter.call(modelId, messages), (error) => {
+    assert.ok(error instanceof BenchmarkBudgetExceededError);
+    assert.equal(error.resource, 'steps');
+    return true;
+  });
+  assert.equal(calls, 0);
+  assert.equal(budget.snapshot().reservationCount, 0);
+});
+
+await check('resource-governed-adapter-fails-closed-on-output-overrun', async () => {
+  const budget = new BenchmarkResourceBudget({ steps: 1, outputTokens: 8, wallMs: 1000 });
+  const adapter = createAgentCLModelAdapter({ chat: async () => ({ ...response, outputTokens: 9 }) }, { budget });
+  await assert.rejects(adapter.call(modelId, messages), /usage\.outputTokens exceeds reservation/);
+  assert.equal(budget.snapshot().reservationCount, 0);
+  assert.equal(budget.snapshot().committed.steps, 1);
+  assert.equal(budget.snapshot().committed.outputTokens, 8);
+  await assert.rejects(adapter.call(modelId, messages), (error) => {
+    assert.ok(error instanceof BenchmarkBudgetExceededError);
+    assert.equal(error.resource, 'steps');
+    return true;
+  });
+  assert.equal(budget.snapshot().committed.steps, 1);
+  assert.deepEqual(budget.snapshot().held, { steps: 0, tools: 0, outputTokens: 0, costUsd: 0, wallMs: 0 });
+});
+
+await check('resource-governed-adapter-rejects-missing-output-usage-without-total-token-guessing', async () => {
+  const budget = new BenchmarkResourceBudget({ steps: 1, outputTokens: 8, wallMs: 1000 });
+  const adapter = createAgentCLModelAdapter({ chat: async () => ({ ...response, tokensUsed: 2 }) }, { budget });
+  await assert.rejects(adapter.call(modelId, messages), /outputTokens is required/);
+  const snapshot = budget.snapshot();
+  assert.equal(snapshot.committed.steps, 1);
+  assert.equal(snapshot.committed.outputTokens, 0);
+  assert.equal(snapshot.reservationCount, 0);
+});
+
+await check('resource-governed-adapter-commits-bounded-known-usage-on-cost-overrun', async () => {
+  const budget = new BenchmarkResourceBudget({ steps: 1, outputTokens: 8, costUsd: 0.25, wallMs: 1000 });
+  const adapter = createAgentCLModelAdapter({ chat: async () => ({ ...response, outputTokens: 3, cost: 0.5 }) }, { budget });
+  await assert.rejects(adapter.call(modelId, messages), /usage\.costUsd exceeds reservation/);
+  const snapshot = budget.snapshot();
+  assert.equal(snapshot.committed.steps, 1);
+  assert.equal(snapshot.committed.outputTokens, 3);
+  assert.equal(snapshot.committed.costUsd, 0.25);
+  assert.equal(snapshot.reservationCount, 0);
+});
+
+await check('resource-governed-adapter-settles-attempted-host-failure', async () => {
+  const budget = new BenchmarkResourceBudget({ steps: 1, outputTokens: 8, wallMs: 1000 });
+  const failure = new Error('host-failed');
+  const adapter = createAgentCLModelAdapter({ chat: async () => { throw failure; } }, { budget });
+  await assert.rejects(adapter.call(modelId, messages), (error) => error === failure);
+  const snapshot = budget.snapshot();
+  assert.equal(snapshot.committed.steps, 1);
+  assert.equal(snapshot.committed.outputTokens, 0);
+  assert.equal(snapshot.reservationCount, 0);
+});
+
 await check('engine-source-contract', async () => {
   const source = fs.readFileSync(path.join(repoRoot, 'src/benchmark/benchmark-engine.ts'), 'utf8');
   assert.match(source, /export interface ModelAdapter/);
@@ -132,7 +210,7 @@ await check('engine-source-contract', async () => {
 
 console.log(JSON.stringify({
   status: failures.length === 0 ? 'PASS' : 'FAIL',
-  testCount: 6,
+  testCount: 12,
   adapterId: AGENTCL_MODEL_ADAPTER_ID,
   adapterVersion: AGENTCL_MODEL_ADAPTER_VERSION,
   failures,

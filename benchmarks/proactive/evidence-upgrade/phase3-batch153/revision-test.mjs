@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+const receipt=(key,i)=>JSON.parse(JSON.parse(gunzipSync(readFileSync(
+  new URL('traces/'+key+'-baseline.json.gz',import.meta.url)))).windows[i].receipt);
+const locked=receipt('cefc09bb3b91b84e',51);
+assert.equal(locked.action,0);
+assert.ok(locked.oneStep[1].net>locked.oneStep[0].net);
+const {priceFinalRevision:price}=await import('../../../../src/runtime/file-paired-recovery-revision.ts');
+const x=price(locked);
+assert.ok(Math.abs(x.gain-0.0229795972043)<1e-10);
+assert.equal(x.action,1);
+assert.equal(locked.action,0);
+assert.deepEqual(x.probabilities,[0,1]);
+assert.equal(price(locked,x.gain).action,0);
+assert.equal(price(locked,0.025).action,0);
+assert.throws(()=>price(locked,NaN));
+assert.throws(()=>price(locked,-0.01));
+assert.throws(()=>price({...locked,joint:[1,-1,1,0]}));
+assert.throws(()=>price({...locked,locked:1}));
+assert.throws(()=>price(receipt('cefc09bb3b91b84e',50)));
+assert.throws(()=>price({...locked,oneStep:[{hit:0,net:0},locked.oneStep[1]]}));
+const tie=structuredClone(locked);
+tie.joint=[1,0,0,0];
+tie.oneStep=[{hit:0,net:-2.2},{hit:0,net:-2.2}];
+assert.equal(price(tie).action,0);
+assert.equal(price({...tie,action:1,locked:1,first:1,reference:1,probabilities:[0,1]}).action,1);
+console.log('Final-window prices, stale prior choice, malformed forecasts, break-even and ties checked.');

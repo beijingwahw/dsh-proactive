@@ -1,0 +1,1185 @@
+{
+  "status": "PASS",
+  "scriptCount": 293,
+  "expectedVerifierCount": 293,
+  "nodeInvocationCounts": {
+    "default": 163,
+    "tsx": 73,
+    "transform-types": 17,
+    "strip-types": 40
+  },
+  "scripts": [
+    {
+      "file": "scripts/verify-abstraction.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-active-inference.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-agentcl-determinism.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-agentcl-fixture.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-agentcl-leakage.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-agentcl-model-contract.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-agentcl-old-version-baseline.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-agentcl-resource-budget.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-alignment-manifold.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-anti-entropy.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-anytime-evidence.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-argumentation.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-attempt-learning-delivery.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-attention-self.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-automl-hyperband.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-autonomy25-wiring.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-awakening-kernels.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-awakening-wiring.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-belief-market.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-belief-propagation.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-benchmark-wiring.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-canary-evidence.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-cancellation-temporal-v2.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-causal-discovery.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-causal-kernel.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-clarification-timing.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-compression-distance.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-conformal.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-consensus-sync.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-consolidation-recovery.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-continuous-multimodal.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-counterfactual-intervention-value-e4.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-counterfactual-intervention-value.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-crowd-aggregation.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-crypto-tamper.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-curriculum-rd.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-dashboard-xss.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-decision-provenance.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-deliberation.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-differential-privacy.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-energy-feedback.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-equilibrium-kernels.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-equilibrium-wiring.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-evidence-execution-authorization.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-evidence-numerics.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-execution-kernels.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-fabric-kernels.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-fabric-wiring.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-action-randomization.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-action-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-application-atomicity.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-change-loop.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-common-pacing-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-evidence-diagnostic-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-evidence-diagnostics.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-evidence-evaluation.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-evidence-factorial-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-evidence-intervention-controls.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-evidence-intervention.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-evidence-native-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-evidence-persistence.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-evidence-review.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-evidence-shift-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-evidence-training.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-finite-evidence-domain.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-finite-evidence.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-goal-policy.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-goal-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-goal-stage-controls.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-goal-stage-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-goal-stage.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-goal-value.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-history-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-hypothesis-control.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-hypothesis-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-hypothesis-shadow.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-information-budget-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-information-budget.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-information-learning-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-information-learning.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-information-randomization.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-information-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-information.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-learning-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-lookahead-domain.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-lookahead-policy.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-lookahead-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-matched-information.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-native-budget-gates.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-observation-learning.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-observed-feedback.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-paired-projection.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-persistence-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-policy-revisions.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-process-cost.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-query-pacing-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-query-pacing.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-query-stage-controls.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-query-stage-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-query-stage.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-randomized-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-result-reconciliation.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-skill-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-skill-transfer.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-source-claim.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-task-memory-score.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-task-memory-series.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-task-memory.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-task-signal-controls.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-task-signal-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-task-signals.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-file-unexecuted.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-window-learning.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-file-window-score.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-filesystem-telemetry.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-flux-kernels.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-flux-wiring.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-forecast-claim-monitor.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-forecast-power-calibration-replication.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-forecast-power-calibration.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-frontier-kernels.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-frontier-wiring.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-full-agents.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-futarchy.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-game-kernels.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-genesis-bank.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-genesis-kernels.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-genesis-wiring.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-genesis25-wiring.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-global-workspace.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-goal-policy-gate.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-governance-fail-closed.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-hawkes-process.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-human-evidence-package.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-human-trust-study.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-independent-natural-shadow.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-independent-safety-evidence-audit.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-information-effect-estimator.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-ingress-auth.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-intervention-value-gate.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-invocation-gateway.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-key-rotation.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-knowledge-distillation.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-learning-provenance.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-learning-recovery.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-live-model-value-estimator.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-long-horizon.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-lyapunov-drift.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-mapper-graph.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-matched-sota-comparison.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-mechanism-design.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-meta-cognition-v2.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-meta-cognition.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-meta-edge.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-metacognition-replay.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-metareasoning.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-migration-atomicity.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-mod-autonomy.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-mod-bench-dash.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-mod-client.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-mod-contracts.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-mod-decision.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-mod-distributed.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-mod-evolution.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-mod-executor.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-mod-governance.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-mod-integration.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-mod-memory.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-mod-meta.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-mod-pipeline.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-mod-reflect.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-mod-scheduler.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-mod-sentinel.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-mod-symbiosis.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-mod-telemetry.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-mod-world.mjs",
+      "nodeMode": "transform-types"
+    },
+    {
+      "file": "scripts/verify-model-pomdp.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-mutable-filesystem.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-natural-deployment-shadow.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-natural-shadow-main-amendment.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-novelty-detection.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-novelty-search.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-observability.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-omni-life-reproduction-package.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-online-frontier.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-ope-identifiability.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-ope-spi.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-open-world-filesystem-v2.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-open-world-filesystem.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-p3ibench-reference.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-partial-info-decomposition.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-pgpv-v1.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-pgpv-v3.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-plasticity.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-pmbench-adapter.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-pmbench-live-package.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-policy-canary.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-policy-evolution.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-preference-learning.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-pricing-calibration.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-privacy-egress.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-proactive-core-regressions.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-proactive-noisy-scenarios.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-proactive-quality.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-proactive-state-persistence.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-process-tree-cost.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-progress-auth.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-prophet-kernels.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-prophet-wiring.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-prospective-execution-facts.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-prospective-memory.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-prospective-observation.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-prospective-plugin.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-prospective-runtime.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-quality-diversity.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-query-memory-vertical.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-r4-autonomy.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-r4-bench-dash.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-r4-client.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-r4-contracts.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-r4-decision.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-r4-distributed.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-r4-evolution.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-r4-executor.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-r4-governance.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-r4-integration.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-r4-memory.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-r4-meta.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-r4-pipeline.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-r4-reflect.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-r4-scheduler.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-r4-sentinel.mjs",
+      "nodeMode": "transform-types"
+    },
+    {
+      "file": "scripts/verify-r4-symbiosis.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-r4-telemetry.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-r4-world.mjs",
+      "nodeMode": "transform-types"
+    },
+    {
+      "file": "scripts/verify-r5-bayes.mjs",
+      "nodeMode": "transform-types"
+    },
+    {
+      "file": "scripts/verify-r5-causal.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-r5-consensus.mjs",
+      "nodeMode": "transform-types"
+    },
+    {
+      "file": "scripts/verify-r5-control.mjs",
+      "nodeMode": "transform-types"
+    },
+    {
+      "file": "scripts/verify-r5-decision.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-r5-evolutionary.mjs",
+      "nodeMode": "transform-types"
+    },
+    {
+      "file": "scripts/verify-r5-fairness.mjs",
+      "nodeMode": "transform-types"
+    },
+    {
+      "file": "scripts/verify-r5-game.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-r5-infogeo.mjs",
+      "nodeMode": "transform-types"
+    },
+    {
+      "file": "scripts/verify-r5-integration.mjs",
+      "nodeMode": "transform-types"
+    },
+    {
+      "file": "scripts/verify-r5-learning.mjs",
+      "nodeMode": "transform-types"
+    },
+    {
+      "file": "scripts/verify-r5-metacognition.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-r5-online.mjs",
+      "nodeMode": "transform-types"
+    },
+    {
+      "file": "scripts/verify-r5-planning.mjs",
+      "nodeMode": "transform-types"
+    },
+    {
+      "file": "scripts/verify-r5-resilience.mjs",
+      "nodeMode": "transform-types"
+    },
+    {
+      "file": "scripts/verify-r5-spectral.mjs",
+      "nodeMode": "transform-types"
+    },
+    {
+      "file": "scripts/verify-r5-statistics.mjs",
+      "nodeMode": "transform-types"
+    },
+    {
+      "file": "scripts/verify-r5-stochastic.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-r5-topology.mjs",
+      "nodeMode": "transform-types"
+    },
+    {
+      "file": "scripts/verify-raft-application.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-raft-quorum.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-raft-recovery.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-resilience-governance.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-runtime-verification.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-scientist.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-scope-hazard.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-search-sparse.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-secret-sharing.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-self-evolution-v2.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-self-evolution.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-self-play.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-shapley.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-shared-operations.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-sim-interrupt.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-speculative-decoding.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-stable-matching.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-stochastic-optimization.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-streaming-sketch.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-symbiosis-authorization.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-symbiosis-bridge.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-symbiosis-settlement-atomicity.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-symbiosis-veto-fail-closed.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-symbiosis.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-symbolic-solver.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-sync-composition.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-sync-contract.mjs",
+      "nodeMode": "tsx"
+    },
+    {
+      "file": "scripts/verify-sync-delivery.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-synthetic-natural-shadow-pilot.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-tenant-delete.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-test-time-compute.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-theorist.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-trust-aware-arbitration.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-unified-evidence.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-variational-langevin.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-webhook-replay.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-whittle-index.mjs",
+      "nodeMode": "strip-types"
+    },
+    {
+      "file": "scripts/verify-windows-path-matrix.mjs",
+      "nodeMode": "default"
+    },
+    {
+      "file": "scripts/verify-workload-client-auth.mjs",
+      "nodeMode": "default"
+    }
+  ]
+}

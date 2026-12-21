@@ -1,0 +1,140 @@
+{
+  "version": "file-outcome-batch-independent-probe.v1",
+  "runs": [
+    {
+      "id": "a",
+      "method": "old-single",
+      "verifiedGoals": 8,
+      "originalEvents": 12,
+      "unchangedFacts": true,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 421.875,
+        "wallMs": 511.1099,
+        "cost": 0.47298599,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      }
+    },
+    {
+      "id": "b",
+      "method": "new-batch",
+      "verifiedGoals": 8,
+      "originalEvents": 12,
+      "unchangedFacts": true,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 328.125,
+        "wallMs": 322.1248,
+        "cost": 0.36033748,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      }
+    },
+    {
+      "id": "c",
+      "method": "new-single",
+      "verifiedGoals": 8,
+      "originalEvents": 12,
+      "unchangedFacts": true,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 375,
+        "wallMs": 442.0342,
+        "cost": 0.41920342,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      }
+    },
+    {
+      "id": "d",
+      "method": "new-single",
+      "verifiedGoals": 8,
+      "originalEvents": 12,
+      "unchangedFacts": true,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 468.75,
+        "wallMs": 488.4748,
+        "cost": 0.51759748,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      }
+    },
+    {
+      "id": "e",
+      "method": "new-batch",
+      "verifiedGoals": 8,
+      "originalEvents": 12,
+      "unchangedFacts": true,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 343.75,
+        "wallMs": 294.663,
+        "cost": 0.3732163,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      }
+    },
+    {
+      "id": "f",
+      "method": "old-single",
+      "verifiedGoals": 8,
+      "originalEvents": 12,
+      "unchangedFacts": true,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 406.25,
+        "wallMs": 471.3862,
+        "cost": 0.45338862,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      }
+    }
+  ],
+  "means": {
+    "old-single": {
+      "cpuMs": 414.0625,
+      "wallMs": 491.24805,
+      "cost": 0.46318730500000005
+    },
+    "new-single": {
+      "cpuMs": 421.875,
+      "wallMs": 465.2545,
+      "cost": 0.46840045
+    },
+    "new-batch": {
+      "cpuMs": 335.9375,
+      "wallMs": 308.39390000000003,
+      "cost": 0.36677689
+    }
+  },
+  "fullSystemCostsMeasured": false,
+  "scope": "process import, recovery, durable consumer delivery, producer acknowledgements and final recovery",
+  "excluded": [
+    "task generation and business execution",
+    "measurement supervisor",
+    "post-hoc independent scoring"
+  ],
+  "populationConfidenceClaimed": false,
+  "learningGainClaimed": false,
+  "classification": "native delivery-only microbenchmark on synthetic task clocks and real filesystem outcomes; two runs per method"
+}

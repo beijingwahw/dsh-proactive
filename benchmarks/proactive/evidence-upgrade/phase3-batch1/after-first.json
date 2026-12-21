@@ -1,0 +1,25 @@
+{
+  "suite": "file-information",
+  "results": [
+    {
+      "name": "information value integrates actual epsilon-greedy downstream choices",
+      "passed": true
+    },
+    {
+      "name": "low-value information is declined and arbitrary unknown probabilities are not invented",
+      "passed": true
+    },
+    {
+      "name": "paid evidence changes the action but preserves all original pre-observation forecasts",
+      "passed": true
+    },
+    {
+      "name": "information alone never creates a goal dividend and actual query evidence survives restart",
+      "passed": true
+    },
+    {
+      "name": "verification uses completion time, not an earlier timestamp before reading evidence",
+      "passed": true
+    }
+  ]
+}

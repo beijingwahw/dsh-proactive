@@ -1,0 +1,194 @@
+{
+  "version": "evidence-upgrade-batch35.v1",
+  "status": "complete",
+  "scope": "frontier-paper study and opt-in conditional-forecast rejection gate for the existing file domain",
+  "research": {
+    "asOf": "2026-12-05",
+    "latestDirectlyRelevantPaperFound": "2026-11-30",
+    "sources": 9,
+    "record": "docs/proactive-frontier-research-2026-12.md",
+    "worldLeadingClaim": false,
+    "novelGeneralTheoremClaim": false
+  },
+  "implementation": {
+    "policyVersion": "file-finite-policy.v3",
+    "claimProtocol": "conditional-goal-claim.v1",
+    "actualEntrypoint": "FileChangeDomain -> final action receipt -> ForecastClaimMonitor -> independent raw-file verdict -> next acquisition gate",
+    "enabledByDefault": false,
+    "knownOperationFactsRetained": true,
+    "originalPredictionsFrozen": true,
+    "learnedStateRollbackDoesNotEraseVerifiedClaimEvidence": true,
+    "manualAndSyntheticLabelsExcluded": true,
+    "automaticResetOrPromotion": false
+  },
+  "validation": {
+    "node24": {
+      "checks": 13,
+      "files": [
+        "guard-expanded.json",
+        "guard-absorbing-node24.json",
+        "guard-shuffled-node24.json",
+        "guard-config-corrected-node24.json"
+      ]
+    },
+    "node22": {
+      "checks": 13,
+      "files": [
+        "guard-node22-dist.json",
+        "guard-absorbing-node22.json",
+        "guard-shuffled-node22.json",
+        "guard-config-corrected-node22.json"
+      ]
+    },
+    "related": {
+      "checks": 47,
+      "files": [
+        "monitor.json",
+        "related-controls.json",
+        "related-native-score.json",
+        "related-policy.json",
+        "related-control-domain.json",
+        "related-human.json"
+      ]
+    },
+    "typecheck": {
+      "passed": true,
+      "command": "node node_modules/typescript/bin/tsc --noEmit"
+    },
+    "esmAndDeclarations": {
+      "passed": true,
+      "command": "node node_modules/tsdown/dist/run.mjs src/index.ts --format esm --dts"
+    },
+    "publicRuntimeExports": 1263,
+    "publicExportNamesUnchanged": true,
+    "registeredVerifiers": 300,
+    "newVerifierInvocation": "tsx",
+    "fullSuiteRun": false,
+    "recovery": {
+      "node24": {
+        "oldSnapshots": 22,
+        "oldRecords": 1632,
+        "newSnapshots": 8,
+        "newRecords": 246,
+        "exactWholeValues": true,
+        "freshEntropyConsumed": false
+      },
+      "node22": {
+        "oldSnapshots": 22,
+        "oldRecords": 1632,
+        "newSnapshots": 8,
+        "newRecords": 246,
+        "exactWholeValues": true,
+        "freshEntropyConsumed": false
+      }
+    }
+  },
+  "independentComparison": {
+    "goalsDelta": 0,
+    "queryDelta": -15,
+    "tariffNetDelta": 5.999999999999957,
+    "originalSelectedBrierDelta": -0.3499999999999999,
+    "sameModelAndDeclaredQueryTariffBudgets": true,
+    "sameRawFileTrajectoryAndActionDraws": true,
+    "totalProcessCostIdentifiable": false,
+    "totalNetAdvantage": null,
+    "populationAdvantageIdentifiable": false,
+    "confidenceInterval": null
+  },
+  "retainedFailures": [
+    {
+      "file": "guard-before.json",
+      "kind": "behavior counterexample: 24 original 0.9 forecasts, 24 failures, 24 queries, posterior still ready"
+    },
+    {
+      "files": [
+        "guard-config-node24.json",
+        "guard-config-node22.json"
+      ],
+      "kind": "test expected an error spelling that differed from correct runtime rejection; corrected assertion also checks unchanged disk state"
+    },
+    {
+      "file": "verifier-registry.txt",
+      "kind": "initial missing invocation declaration listed new verifier as default; final registry explicitly uses tsx"
+    }
+  ],
+  "limitations": [
+    "No LLM or natural-project generalization result",
+    "No inference/waiting process-tree measurements in this deterministic mechanism fixture",
+    "A rejected conditional success claim does not identify the cause or certify a better policy",
+    "Fallback 0.5 forecasts are placeholders, not calibrated guarantees",
+    "No production promotion",
+    "No automatic paid re-exploration after rejection",
+    "One family lifetime alpha; no cross-family or tenant-wide guarantee",
+    "Null or negative historical transfer findings retained"
+  ],
+  "oldNativeExperiment": {
+    "unchanged": true,
+    "newPerformanceSamples": 0,
+    "registeredPlanSha256": "d8906e3d2211f371c44764c08899b951fa5baf0c31f1533b9699c57dfe187b58",
+    "scoreSha256": "ce9413b9b32ddd5057d12dd095b83cf53a9f445dcdd5f05203e917f1478139ae"
+  },
+  "rollback": {
+    "backup": ".verifier-tmp/evidence-upgrade-batch45",
+    "stopNewV3Work": true,
+    "preserve": [
+      "complete checkpoint including finiteClaims",
+      "original decisions and observations",
+      "query and business artifacts",
+      "unknown and confirmed operations"
+    ],
+    "legacyV1V2ForwardCompatible": true,
+    "v3DowngradeSupported": false,
+    "deleteOrResignEvidenceToDowngrade": false
+  },
+  "hashes": {
+    "src/runtime/file-finite-policy.ts": {
+      "sha256": "587e61dc9f0ee1e70cd0b3751898603741f4d4bdd71a4c4041fac63d464de3f9",
+      "previousSha256": "2e2b22f8a9b427f0a486defc9b9a30607f26f7ea767a9a0d35820b0ae9e1e790"
+    },
+    "src/runtime/file-change-domain.ts": {
+      "sha256": "b92fc738c386dc82f0a93e1339ae041acf600b88057c5bf44c5071b156f4f502",
+      "previousSha256": "9f700e4dee23d3602e107e821b16a8c80bb4d3c03b4bfd7ad27f8638e0f33663"
+    },
+    "scripts/lib/file-finite-control-audit.mjs": {
+      "sha256": "c61fbf72f68470809dce7510272c1a6daa9b4fb8ea9662ade9973eff2fc2f273",
+      "previousSha256": "13f89074a597a34eead43b957a31799a3bbfc4a97810664131b3ddbeb94c29d6"
+    },
+    "scripts/verify-all.mjs": {
+      "sha256": "17e5d93363063bd90aa604172ddd2a04e8c1d6abdf39ad83a1a6b75df751304c",
+      "previousSha256": "6ef06deccb347a610437a5320200f9147ce9fe1927db9ddc84f17fe1b5fc3c3f"
+    },
+    "scripts/verify-file-finite-forecast-guard.mjs": {
+      "sha256": "48d8c346b1032115d9ce4d3c0fa369e433426777ba09e9e96adf18bf1002467b",
+      "previousSha256": null
+    },
+    "scripts/score-file-finite-forecast-guard.mjs": {
+      "sha256": "4bcc606bec55d0bfd701cdb83d72b911af2c1b4fe57a80ab3278056d10e28d46",
+      "previousSha256": null
+    },
+    "scripts/replay-file-finite-forecast-guard.mjs": {
+      "sha256": "35584bb698f60189a0e137f5ab6fad6755fa2c75c3a6ddbafd39e5c5a8a56f91",
+      "previousSha256": null
+    },
+    "docs/proactive-frontier-research-2026-12.md": {
+      "sha256": "0ef2a888be6b086bc7e6b93fbaace87cc605c9e37da86e257da4ce38b04ff51f",
+      "previousSha256": null
+    },
+    "docs/evidence-governed-architecture.md": {
+      "sha256": "f438df82c15c194507fd005907b4ce677620e58b5faa531480fe0dddc0e984e3",
+      "previousSha256": "6650b3c57d98ed8a5ffa4a3f70d31a933f5c5d7d6b8fbc9e017aef6c23e7a504"
+    },
+    "docs/evidence-learning-upgrade.md": {
+      "sha256": "ef77edec6ec9b84094f8675693696a2483c10c2616c6b080923f247e1d1f3153",
+      "previousSha256": "f8389988ffce49a22a667d8aa5ee30de3f04f8a16cd5e14dc357bde41f5c4721"
+    },
+    "dist/index.mjs": {
+      "sha256": "2ac12e8267b9361d56b883ca971cad530e56950ebf2c23a2910dc8bbe5e7c07c",
+      "previousSha256": "0e9bee1900a823686523fe9965a746b578ce0c608c686d54e2cafe56df3411cc"
+    },
+    "dist/index.d.mts": {
+      "sha256": "062244e5b3219b4444dd40cad11022877aea47565816066b2c4dc53c5f32d5e8",
+      "previousSha256": "44918ce603e33f4d698c3461c2422efc714c6d538dd08a3b23122181a0846e4a"
+    }
+  }
+}

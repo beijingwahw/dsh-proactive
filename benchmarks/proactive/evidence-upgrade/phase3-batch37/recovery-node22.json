@@ -1,0 +1,168 @@
+{
+  "version": "file-finite-diagnostic-recovery.v1",
+  "node": "v22.22.1",
+  "snapshots": 8,
+  "records": 217,
+  "rows": [
+    {
+      "name": "full",
+      "records": 36,
+      "diagnosticAllowance": {
+        "version": "finite-diagnostic-allowance.v1",
+        "maxQueries": 6,
+        "maxCost": 2.4,
+        "spentQueries": 6,
+        "spentCost": 2.4000000000000004,
+        "remainingQueries": 0,
+        "remainingCost": 0,
+        "operationIds": [
+          "op1.4c188dad1d81a91beb9f7acf5168b9cd5e34a3e35bd2842ee98d2e23f9d2fe90",
+          "op1.1e2ee4d2454a175626f3505e80aa61d2a7aa7da63e56655e96d78e1859003194",
+          "op1.49843ed3d7f0199fc7ef81b367c7c257a55841972ac113a11c0dd5419640b33e",
+          "op1.9380bc45966eea270b5b05230d497229e68b94b287bfc837b0076e8933cc4e21",
+          "op1.c815bdf2fc7cfaba422b87323fcc4b3b92b8cde6eee1cad22386ec440bbe7424",
+          "op1.4cd76de66285fbdca1ca41586b460957835fd4bcbaff350f3c4bb952bd14a880"
+        ]
+      },
+      "exactWholeSnapshot": true,
+      "originalDiskUnchanged": true,
+      "freshEntropyConsumed": false,
+      "sha256": "a337e6cbf64f9768149b7e7fc8f54d17fc21af8a406db46799267b0d575f7db7"
+    },
+    {
+      "name": "frozen",
+      "records": 36,
+      "diagnosticAllowance": {
+        "version": "finite-diagnostic-allowance.v1",
+        "maxQueries": 6,
+        "maxCost": 2.4,
+        "spentQueries": 6,
+        "spentCost": 2.4000000000000004,
+        "remainingQueries": 0,
+        "remainingCost": 0,
+        "operationIds": [
+          "op1.4c188dad1d81a91beb9f7acf5168b9cd5e34a3e35bd2842ee98d2e23f9d2fe90",
+          "op1.1e2ee4d2454a175626f3505e80aa61d2a7aa7da63e56655e96d78e1859003194",
+          "op1.49843ed3d7f0199fc7ef81b367c7c257a55841972ac113a11c0dd5419640b33e",
+          "op1.9380bc45966eea270b5b05230d497229e68b94b287bfc837b0076e8933cc4e21",
+          "op1.c815bdf2fc7cfaba422b87323fcc4b3b92b8cde6eee1cad22386ec440bbe7424",
+          "op1.4cd76de66285fbdca1ca41586b460957835fd4bcbaff350f3c4bb952bd14a880"
+        ]
+      },
+      "exactWholeSnapshot": true,
+      "originalDiskUnchanged": true,
+      "freshEntropyConsumed": false,
+      "sha256": "4b7ffbd39fecfa9bb18755665a015559964db9a45e151fff53d96a6d9d476d5d"
+    },
+    {
+      "name": "legacy",
+      "records": 36,
+      "diagnosticAllowance": null,
+      "exactWholeSnapshot": true,
+      "originalDiskUnchanged": true,
+      "freshEntropyConsumed": false,
+      "sha256": "dc506b968e62ee27d46d4bafe4fe89151ba8dd6fc12d47c7ab56aae9192fbe3f"
+    },
+    {
+      "name": "learning-retry",
+      "records": 24,
+      "diagnosticAllowance": {
+        "version": "finite-diagnostic-allowance.v1",
+        "maxQueries": 6,
+        "maxCost": 0.8,
+        "spentQueries": 2,
+        "spentCost": 0.8,
+        "remainingQueries": 4,
+        "remainingCost": 0,
+        "operationIds": [
+          "op1.4c188dad1d81a91beb9f7acf5168b9cd5e34a3e35bd2842ee98d2e23f9d2fe90",
+          "op1.1e2ee4d2454a175626f3505e80aa61d2a7aa7da63e56655e96d78e1859003194"
+        ]
+      },
+      "exactWholeSnapshot": true,
+      "originalDiskUnchanged": true,
+      "freshEntropyConsumed": false,
+      "sha256": "001d5b06cdc6a989e9e7cc503d3b7b33948cd4bee3b55f7ef2f1b07298c44d6c"
+    },
+    {
+      "name": "query-reconcile",
+      "records": 20,
+      "diagnosticAllowance": {
+        "version": "finite-diagnostic-allowance.v1",
+        "maxQueries": 6,
+        "maxCost": 2.4,
+        "spentQueries": 1,
+        "spentCost": 0.4,
+        "remainingQueries": 5,
+        "remainingCost": 2,
+        "operationIds": [
+          "op1.4c188dad1d81a91beb9f7acf5168b9cd5e34a3e35bd2842ee98d2e23f9d2fe90"
+        ]
+      },
+      "exactWholeSnapshot": true,
+      "originalDiskUnchanged": true,
+      "freshEntropyConsumed": false,
+      "sha256": "e57e6e991f0c3f045f0f397116710093bfaa3e1af87d2b3b3979f02d3352bfb6"
+    },
+    {
+      "name": "unknown-query",
+      "records": 19,
+      "diagnosticAllowance": {
+        "version": "finite-diagnostic-allowance.v1",
+        "maxQueries": 6,
+        "maxCost": 2.4,
+        "spentQueries": 1,
+        "spentCost": 0.4,
+        "remainingQueries": 5,
+        "remainingCost": 2,
+        "operationIds": [
+          "op1.4c188dad1d81a91beb9f7acf5168b9cd5e34a3e35bd2842ee98d2e23f9d2fe90"
+        ]
+      },
+      "exactWholeSnapshot": true,
+      "originalDiskUnchanged": true,
+      "freshEntropyConsumed": false,
+      "sha256": "477d227fe4a8be4f120ec9c102548ba86741b9e378eee778faa1db7befdde45a"
+    },
+    {
+      "name": "zero-budget",
+      "records": 24,
+      "diagnosticAllowance": {
+        "version": "finite-diagnostic-allowance.v1",
+        "maxQueries": 0,
+        "maxCost": 0,
+        "spentQueries": 0,
+        "spentCost": 0,
+        "remainingQueries": 0,
+        "remainingCost": 0,
+        "operationIds": []
+      },
+      "exactWholeSnapshot": true,
+      "originalDiskUnchanged": true,
+      "freshEntropyConsumed": false,
+      "sha256": "a5fc5abbeb1c974788f8ec6139c898c426ad89dd46a5912f7d7bec637802e6ee"
+    },
+    {
+      "name": "tamper-base",
+      "records": 22,
+      "diagnosticAllowance": {
+        "version": "finite-diagnostic-allowance.v1",
+        "maxQueries": 6,
+        "maxCost": 2.4,
+        "spentQueries": 2,
+        "spentCost": 0.8,
+        "remainingQueries": 4,
+        "remainingCost": 1.5999999999999999,
+        "operationIds": [
+          "op1.4c188dad1d81a91beb9f7acf5168b9cd5e34a3e35bd2842ee98d2e23f9d2fe90",
+          "op1.1e2ee4d2454a175626f3505e80aa61d2a7aa7da63e56655e96d78e1859003194"
+        ]
+      },
+      "exactWholeSnapshot": true,
+      "originalDiskUnchanged": true,
+      "freshEntropyConsumed": false,
+      "sha256": "71feab88bc9f413fdd112993e8946e31b2902e862258c5f618ed7d38f198582d"
+    }
+  ],
+  "passed": true
+}

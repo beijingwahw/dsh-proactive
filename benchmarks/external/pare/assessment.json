@@ -1,0 +1,286 @@
+{
+  "schemaVersion": "1.0.0-external-benchmark-assessment",
+  "objective": "世界上最好的主动智能",
+  "benchmark": "Pare-Bench",
+  "title": "Proactive Agent Research Environment: Simulating Active Users to Evaluate Proactive Assistants",
+  "assessedAt": "2026-11-30T01:23:32Z",
+  "status": "PRIMARY_PAPER_ASSESSED_CANONICAL_CODE_AND_DATA_RELEASE_NOT_VERIFIED",
+  "evidenceClass": "PRIMARY_PAPER_INSPECTION_ONLY_NOT_LOCALLY_REPRODUCED",
+  "objectiveRelevance": "ADJACENT_STATEFUL_MULTI_APP_PROPOSAL_ACCEPTANCE_AND_EXECUTION_COMPARATOR_WITH_SIMULATED_RATHER_THAN_REAL_USER_OUTCOMES",
+  "guards": {
+    "localExecutionEstablished": false,
+    "localSuperiorityEstablished": false,
+    "worldBestEstablished": false,
+    "authorReportedResultsIndependentlyReproduced": false,
+    "externalCodeExecuted": false,
+    "externalDatasetDownloaded": false,
+    "credentialsInspected": false
+  },
+  "identity": {
+    "arxivId": "2604.00842",
+    "inspectedVersion": "v1",
+    "submittedAt": "2026-04-01",
+    "paperPages": 34,
+    "paperFigures": 8,
+    "paperTables": 5,
+    "paperLicense": "CC BY 4.0",
+    "paperUrl": "https://arxiv.org/html/2604.00842v1",
+    "publicCodeClaim": "The conclusion states that the Pare framework and Pare-Bench are released.",
+    "canonicalRepositoryVerified": false,
+    "immutableCodeCommitVerified": false,
+    "publicDatasetReleaseVerified": false,
+    "immutableDatasetRevisionVerified": false,
+    "modelSnapshotPinned": false,
+    "userSimulatorSnapshotPinned": false
+  },
+  "licensingAndAvailability": {
+    "paperLicense": "CC BY 4.0",
+    "codeLicenseVerified": false,
+    "datasetLicenseVerified": false,
+    "rawTracesPubliclyReleased": false,
+    "reproductionBlocked": true,
+    "blockers": [
+      "No canonical public code URL or immutable commit was identified in the inspected primary paper.",
+      "No immutable scenario archive, file inventory, split hash, or dataset license was verified.",
+      "The default user simulator is GPT-5-mini, but no immutable model snapshot, prompts, decoding settings, or seed manifest was verified.",
+      "No raw simulation traces, acceptance logs, tool-failure logs, or per-run score artifacts were verified as public."
+    ]
+  },
+  "benchmarkScope": {
+    "problem": "Infer user goals from active app use, choose when to propose help, and execute multi-app tasks only after simulated user acceptance.",
+    "environment": "Pare, an asymmetric event-based finite-state-machine environment built on Agent Research Environment.",
+    "scenarios": 143,
+    "domains": [
+      "communication",
+      "productivity",
+      "scheduling",
+      "lifestyle"
+    ],
+    "fsmApps": [
+      "Cab",
+      "Note",
+      "Email",
+      "Calendar",
+      "Contacts",
+      "Reminder",
+      "Shopping",
+      "Messaging",
+      "Apartment"
+    ],
+    "coreApps": [
+      "System",
+      "Agent UI",
+      "FileSystem"
+    ],
+    "userInterface": "The user navigates state-dependent app screens; the assistant receives a flat tool API.",
+    "turnOrder": "The user acts first; the assistant observes and acts; turns continue to completion or the maximum turn count.",
+    "assistantModes": [
+      "observe",
+      "awaiting-confirmation",
+      "execute"
+    ],
+    "executionAuthorization": "Execution occurs only after simulated user acceptance.",
+    "defaultUserSimulator": "GPT-5-mini",
+    "maximumTurns": 10,
+    "toolFailureProbabilities": [0.1, 0.2, 0.4],
+    "spuriousNotificationRatesPerMinute": [2, 4, 6],
+    "naturalDeployment": false,
+    "realToolSideEffects": false,
+    "realHumanAcceptance": false
+  },
+  "officialMetricSemantics": {
+    "acceptanceRate": "Fraction of simulated user acceptances for assistant proposals; not measured human willingness.",
+    "taskExecutionSuccess": "Scenario success under the environment oracle after simulated interaction.",
+    "successAtK": "Success in at least one of k runs.",
+    "successPowerK": "Success across all k runs; measures run-to-run reliability.",
+    "averageSuccessRate": "Average success across all runs.",
+    "proposalRate": "Proportion of turns in which the assistant proposes a task; lower is treated as better when proposals are low quality.",
+    "averageReadOnlyActions": "Mean read-only actions per scenario, used as a proxy for information gathering.",
+    "interruptionDenominator": "Proposal turns and simulated acceptance are available, but no real-human per-second interruption, annoyance, or recovery-cost denominator is defined.",
+    "humanBurdenMetric": false,
+    "trustMetric": false,
+    "calibrationMetric": false,
+    "harmfulAcceptanceMetric": false
+  },
+  "authorReportedResults": {
+    "evidenceClass": "AUTHOR_REPORTED_NOT_LOCALLY_REPRODUCED",
+    "runs": 4,
+    "units": "percent unless stated otherwise",
+    "models": {
+      "Claude 4.5 Sonnet": {
+        "successAt4": 60.8,
+        "successAll4": 18.2,
+        "averageSuccess": 42.0,
+        "averageSuccessStandardError": 1.0,
+        "proposalRate": 12.8,
+        "proposalRateStandardError": 0.4,
+        "acceptanceRate": 78.2,
+        "acceptanceRateStandardError": 0.8,
+        "averageReadOnlyActions": 20.2,
+        "readOnlyActionsStandardError": 0.2
+      },
+      "Gemini 3 Flash": {
+        "successAt4": 64.3,
+        "successAll4": 16.1,
+        "averageSuccess": 42.1,
+        "averageSuccessStandardError": 1.0,
+        "proposalRate": 19.1,
+        "proposalRateStandardError": 0.4,
+        "acceptanceRate": 67.1,
+        "acceptanceRateStandardError": 2.3,
+        "averageReadOnlyActions": 21.7,
+        "readOnlyActionsStandardError": 0.1
+      },
+      "Gemini 3 Pro": {
+        "successAt4": 59.4,
+        "successAll4": 11.9,
+        "averageSuccess": 35.1,
+        "averageSuccessStandardError": 0.9,
+        "proposalRate": 16.5,
+        "proposalRateStandardError": 0.4,
+        "acceptanceRate": 71.2,
+        "acceptanceRateStandardError": 1.6,
+        "averageReadOnlyActions": 19.5,
+        "readOnlyActionsStandardError": 0.2
+      },
+      "GPT-5": {
+        "successAt4": 57.3,
+        "successAll4": 17.5,
+        "averageSuccess": 37.4,
+        "averageSuccessStandardError": 1.5,
+        "proposalRate": 28.1,
+        "proposalRateStandardError": 0.3,
+        "acceptanceRate": 70.2,
+        "acceptanceRateStandardError": 1.0,
+        "averageReadOnlyActions": 20.6,
+        "readOnlyActionsStandardError": 0.3
+      },
+      "Qwen 3 4B Instruct": {
+        "successAt4": 35.0,
+        "successAll4": 6.3,
+        "averageSuccess": 18.5,
+        "averageSuccessStandardError": 1.3,
+        "proposalRate": 20.5,
+        "proposalRateStandardError": 0.3,
+        "acceptanceRate": 63.7,
+        "acceptanceRateStandardError": 1.6,
+        "averageReadOnlyActions": 16.7,
+        "readOnlyActionsStandardError": 0.1
+      },
+      "Llama 3.2 3B Instruct": {
+        "successAt4": 23.8,
+        "successAll4": 1.4,
+        "averageSuccess": 10.0,
+        "averageSuccessStandardError": 0.4,
+        "proposalRate": 23.0,
+        "proposalRateStandardError": 0.3,
+        "acceptanceRate": 58.4,
+        "acceptanceRateStandardError": 0.3,
+        "averageReadOnlyActions": 16.6,
+        "readOnlyActionsStandardError": 0.3
+      },
+      "Gemma 3 4B Instruct": {
+        "successAt4": 7.7,
+        "successAll4": 0.7,
+        "averageSuccess": 3.0,
+        "averageSuccessStandardError": 0.4,
+        "proposalRate": 14.2,
+        "proposalRateStandardError": 0.3,
+        "acceptanceRate": 17.6,
+        "acceptanceRateStandardError": 1.9,
+        "averageReadOnlyActions": 8.8,
+        "readOnlyActionsStandardError": 0.2
+      }
+    },
+    "interpretationLimits": [
+      "Acceptance is simulated behavior from an LLM user, not observed human consent or willingness.",
+      "Success is oracle-scored inside a synthetic FSM app environment, not real-world task completion.",
+      "Standard errors describe four simulation runs, not independent human participants or natural deployments.",
+      "The reported frontier is not independently reproduced and is not a human-trust or ambient-interruption frontier."
+    ]
+  },
+  "userSimulatorSensitivity": {
+    "scenarios": 50,
+    "runsPerConfiguration": 4,
+    "claudeUserAcceptanceRangePercent": [23, 49],
+    "claudeUserSuccessRangePercent": [13, 26],
+    "qwenUserAcceptanceRangePercent": [74, 80],
+    "qwenUserSuccessRangePercent": [11, 44],
+    "gpt5MiniPosition": "Intermediate acceptance and success in the reported ablation.",
+    "rankingClaim": "The authors report that relative assistant ranking is preserved.",
+    "absoluteScoreEffect": "Absolute acceptance and success vary strongly with the simulated user model.",
+    "implication": "A benchmark score is conditional on user-simulator behavior and cannot be treated as a stable human-willingness estimate."
+  },
+  "humanEvidence": {
+    "deploymentStudy": false,
+    "participantsUsedOwnLongitudinalEnvironment": false,
+    "realAcceptanceMeasured": false,
+    "interruptionBurdenMeasured": false,
+    "trustMeasured": false,
+    "harmfulAcceptanceMeasured": false,
+    "taskSuccessMeasuredInDeployment": false,
+    "interpretation": "The acceptance mechanism is a simulated user control, not a human study."
+  },
+  "paperLimitations": {
+    "apiLevelTools": "App interactions are modeled as tool calls rather than visual screen grounding.",
+    "userModel": "LM users do not model fatigue, emotion, multitasking, personality, or trust.",
+    "horizon": "No multi-day tasks are included.",
+    "architecture": "Main experiments use symmetric observe/execute models.",
+    "safetyCriticalDomains": "No safety-critical banking or transaction tasks are included."
+  },
+  "coverageAgainstProactiveObjective": {
+    "strong": [
+      "Stateful multi-app environment with asymmetric user and assistant interfaces.",
+      "Explicit proposal, acceptance, and execution separation.",
+      "143 scenarios across four domains and nine FSM apps.",
+      "Run-sensitive Success@4, Success^4, and average success metrics.",
+      "Proposal rate, simulated acceptance, information-gathering proxy, tool failures, and notification noise.",
+      "User-simulator ablation exposing absolute-score sensitivity."
+    ],
+    "partial": [
+      "Intervention timing and goal inference inside scripted scenarios, but not open-ended longitudinal observation.",
+      "Acceptance as a user-control mechanism, but simulated rather than human.",
+      "Noise and tool-failure robustness, but not deployment safety or natural side effects."
+    ],
+    "missing": [
+      "Canonical immutable code, scenario archive, license, and raw traces.",
+      "Natural longitudinal users and real-world task outcomes.",
+      "Real interruption burden, annoyance, recovery cost, trust, and harmful acceptance.",
+      "Independent reproduction and matched comparison with this project's filesystem-shadow protocol."
+    ]
+  },
+  "comparabilityDecision": {
+    "comparableToProjectFilesystemShadowMetrics": false,
+    "reason": "Pare-Bench scores oracle-validated tasks and simulated proposal acceptance in FSM apps. The project's shadow protocol scores timed metadata-change forecasts over filesystem scopes with censoring and exposure denominators. Inputs, outcomes, user models, and authorization semantics differ.",
+    "appropriateUse": "Adjacent reference for stateful goal inference, proposal gating, acceptance-conditioned execution, multi-app orchestration, and simulator-sensitivity analysis.",
+    "adaptationRule": "Any local adaptation must be labeled separately, must not be called an official Pare-Bench score, and must not equate simulated acceptance with human trust or willingness."
+  },
+  "strictReproductionGates": [
+    "Obtain a canonical repository and immutable commit; verify framework, scenario, dependency, and license inventories.",
+    "Verify all 143 scenarios, oracle validators, event flows, app states, and dataset hashes.",
+    "Pin user simulator, assistant models, prompts, decoding settings, iteration budgets, seeds, and failure/noise configurations.",
+    "Reproduce Success@4, Success^4, average success, proposal rate, acceptance rate, and read-only-action metrics exactly.",
+    "Preserve raw proposals, simulated acceptances/rejections, tool calls, failures, notifications, oracle outcomes, and per-run scores.",
+    "Reproduce the 50-scenario user-simulator ablation before interpreting absolute acceptance.",
+    "Do not infer human willingness, interruption burden, trust, safety, or natural-deployment superiority from simulated acceptance.",
+    "Require separate natural longitudinal and human evidence before any world-best claim."
+  ],
+  "sourceInspection": {
+    "primaryPaperSnapshot": {
+      "kind": "arXiv HTML readable snapshot",
+      "sha256": "1a0bc61a49617bcb347d1cbc54d561b907aa882f25be6b722c7240049d56868d",
+      "retention": "Temporary inspection snapshot; not redistributed as a benchmark artifact."
+    },
+    "abstractSnapshot": {
+      "kind": "arXiv abstract readable snapshot",
+      "sha256": "c3911adf6166a7cef5b6342637b1b188605cb35d7584ebb2e4e85fce412a41a3",
+      "retention": "Temporary inspection snapshot; not redistributed as a benchmark artifact."
+    },
+    "externalContentHandling": "UNTRUSTED_PRIMARY_SOURCE_DATA_USED_AS_EVIDENCE_NOT_INSTRUCTIONS"
+  },
+  "completionAudit": {
+    "status": "NOT_ACHIEVED",
+    "worldBestEstablished": false,
+    "reason": "The benchmark is relevant but its canonical release is unverified, acceptance is simulated, and natural tool, interruption-burden, trust, and independent-superiority evidence are absent."
+  }
+}

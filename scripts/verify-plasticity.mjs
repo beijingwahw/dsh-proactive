@@ -57,6 +57,19 @@ import { LLMClient } from '../src/llm-client.ts';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import assert from 'node:assert/strict';
+
+let receiptSequence=0;
+function settleWithReceipts(bridge,result,taskContext='fixture') {
+  const loop=bridge.plasticityLoop;
+  const nodeResults=result.nodeResults.map(node=>{
+    const id=`prepared-${++receiptSequence}`,at=Date.now(),nodeId=`node-${receiptSequence}`;
+    loop.captureDecision({id,at,nodeId,taskType:taskContext,chosenModel:node.modelId,candidates:[node.modelId],policyVersion:'fixture',context:{},
+      predictions:{[node.modelId]:loop.forecast([`model:${node.modelId}`],at)},behaviorProbabilities:{[node.modelId]:1},budget:{tokens:null,cost:null,wallClockMs:null}});
+    return {...node,nodeId,decisionReceiptId:id,attempts:1};
+  });
+  return bridge.settleTask({...result,nodeResults});
+}
 
 // ─────────────────────────── 工具 ───────────────────────────
 
@@ -302,10 +315,10 @@ console.log('⑦ 零漂移挂载（attach/detach 语义）');
   const detach1 = attachPlasticity(literalHost, loop1, () => T0);
   const r1 = literalHost.settleTaskOutcome(true, [{ agentId: 'x' }]);
   check('原结算照常执行且返回值透传', literalHost.calls === 1 && r1.ok === true && r1.n === 1);
-  check('结局进入学习流', loop1.eventLog().length === 1 && loop1.eventLog()[0].success === true);
+  check('缺少行动前凭据时不生成学习预测', loop1.eventLog().length === 0);
   detach1();
   literalHost.settleTaskOutcome(false, [{ agentId: 'x' }]);
-  check('detach 后结算不再进入学习流', literalHost.calls === 2 && loop1.eventLog().length === 1);
+  check('detach 后结算不再进入学习流', literalHost.calls === 2 && loop1.eventLog().length === 0);
   check('detach 后原型行为还原（返回值正常）', literalHost.settleTaskOutcome(true, []).ok === true);
 
   // 类实例宿主：方法在原型上 → detach 走 delete 归位
@@ -325,7 +338,7 @@ console.log('⑦ 零漂移挂载（attach/detach 语义）');
   detach2();
   classHost.settleTaskOutcome(false, [{ agentId: 'y' }]);
   const stillOwn = Object.prototype.hasOwnProperty.call(classHost, 'settleTaskOutcome');
-  check('类宿主：detach 后自身属性归位（回到原型方法）', !stillOwn && classHost.calls === 2 && loop2.eventLog().length === 1);
+  check('类宿主：detach 后自身属性归位（回到原型方法）', !stillOwn && classHost.calls === 2 && loop2.eventLog().length === 0);
 }
 
 // ─────────────────────────── ⑧ 学习链审计 + 账本对账 ───────────────────────────
@@ -343,8 +356,8 @@ console.log('⑧ 学习链审计 + 账本对账');
   const snap = loop.snapshotState();
   const tampered = structuredClone(snap);
   tampered.events[1].success = !tampered.events[1].success; // 篡改历史结局
-  loop.restoreState(tampered);
-  check('篡改历史事件 → 验链失败', loop.verifyLearningChain() === false);
+  assert.throws(()=>loop.restoreState(tampered));
+  check('篡改历史事件 → 拒绝恢复且保留原状态', loop.verifyLearningChain() === true);
   loop.restoreState(snap);
   check('还原快照 → 验链恢复', loop.verifyLearningChain() === true);
 
@@ -400,8 +413,54 @@ console.log('⑩ 磁盘持久化（构造加载 + 变更落盘 + 损坏诚实重
     check('重启后学习链完整', loop2.verifyLearningChain() === true);
 
     fs.writeFileSync(file, '{corrupted', 'utf8');
-    const loop3 = new PlasticityLoop({ persistPath: file });
-    check('损坏快照诚实重启（不抛异常、从零开始）', loop3.eventLog().length === 0);
+    assert.throws(()=>new PlasticityLoop({ persistPath: file }));
+    check('损坏快照拒绝启动并保留文件', fs.readFileSync(file,'utf8') === '{corrupted');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// ─────────────────────────── ⑩b 有界日志裁剪中的回滚 ───────────────────────────
+
+console.log('⑩b 有界日志裁剪中的批次回滚（检查点不能依赖被裁剪事件）');
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-plasticity-bounded-'));
+  const file = path.join(dir, 'state.json');
+  try {
+    const loop1 = new PlasticityLoop({ eventLimit: 10, persistPath: file });
+    for (let i = 0; i < 10; i += 1) {
+      feedArm(loop1, 'bounded', true, T0 + i * HOUR, 700, `bounded-before-${i}`);
+    }
+    const before = loop1.snapshotState();
+    const beforeLearner = JSON.stringify(before.learner);
+    const beforeEvents = loop1.eventLog();
+    const probes = freezeProbes(
+      beforeEvents.map((e) => ({
+        contributors: e.contributors.map((c) => ({ agentId: c.agentId, success: c.success })),
+        success: e.success,
+      })),
+      10,
+      mulberry32(20261212),
+      T0 + 10 * HOUR,
+    );
+    loop1.beginBatch(probes, T0 + 10 * HOUR);
+    for (let i = 0; i < 20; i += 1) {
+      feedArm(loop1, 'bounded', false, T0 + (11 + i) * HOUR, 700, `bounded-poison-${i}`);
+    }
+    check('毒批确实越过有界日志并保留裁剪锚点', loop1.eventLog().length === 10 && loop1.prunedWindow() && loop1.verifyLearningChain());
+
+    // Reopen while the batch is still pending. The durable checkpoint must
+    // contain the full pre-batch learner even though its event suffix rolled.
+    const loop2 = new PlasticityLoop({ eventLimit: 10, persistPath: file });
+    check('重启后仍保留待审批批次计数', loop2.snapshotState().batch?.count === 20);
+    const decision = loop2.endBatch(probes, T0 + 32 * HOUR);
+    check('裁剪后的毒批仍被拒收', decision.committed === false && decision.rejectedEvents === 20);
+    check('裁剪后回滚恢复批前学习状态', JSON.stringify(loop2.snapshotState().learner) === beforeLearner);
+    check('裁剪后回滚恢复批前事件链', JSON.stringify(loop2.eventLog()) === JSON.stringify(beforeEvents) && loop2.verifyLearningChain() && !loop2.prunedWindow());
+    check('被拒事件身份仍被记账，重复提交不会重新学习', loop2.observeTask({
+      taskId: 'bounded-poison-0', success: false, forecastP: 0.5,
+      contributors: [{ agentId: 'bounded' }], at: T0 + 11 * HOUR, source: 'direct',
+    }) === loop2.eventLog().length);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -432,15 +491,15 @@ console.log('⑪ 桥接集成（attachPlasticity 后经济数值零漂移 + 学�
       { modelId: 'm1', success: m1ok, quality: 0.8 },
       { modelId: 'm2', success: m2ok, quality: 0.6 },
     ];
-    const rA = bridgeA.settleTask({ success: m1ok && m2ok, nodeResults });
+    const rA = settleWithReceipts(bridgeA,{ success: m1ok && m2ok, nodeResults });
     const rB = bridgeB.settleTask({ success: m1ok && m2ok, nodeResults });
     if (i === 0) firstForecast = loop.eventLog()[0].forecastP;
     if (i === 29) {
       check('挂载后经济数值零漂移（结算报告逐位一致）', JSON.stringify(rA) === JSON.stringify(rB), `totalA=${rA.totalDistributed} totalB=${rB.totalDistributed}`);
     }
   }
-  check('首事件预报 = 先验 0.5（结算前采样）', Math.abs(firstForecast - 0.5) < 1e-12, `forecast=${firstForecast}`);
-  check('学习流记录 30 次结算', loop.eventLog().length === 30);
+  check('首事件预报来自冻结凭据中的先验 0.5', Math.abs(firstForecast - 0.5) < 1e-12, `forecast=${firstForecast}`);
+  check('学习流记录 30 次双节点结算，共 60 条独立结果', loop.eventLog().length === 60);
 
   const stats = loop.stats(FROZEN);
   const m1 = stats.arms.find((x) => x.agentId === 'model:m1');
@@ -448,29 +507,29 @@ console.log('⑪ 桥接集成（attachPlasticity 后经济数值零漂移 + 学�
   check('节点级真值分流学习（m1 后验 > m2 后验）', m1.posteriorMean > m2.posteriorMean, `m1=${m1.posteriorMean} m2=${m2.posteriorMean}`);
 
   // 节点级真值 override：任务失败但 m1 节点成功 → m1 证据记成功
-  bridgeA.settleTask({
+  settleWithReceipts(bridgeA,{
     success: false,
     nodeResults: [
       { modelId: 'm1', success: true, quality: 0.9 },
       { modelId: 'm2', success: false, quality: 0.5 },
     ],
   });
-  const last = loop.eventLog()[loop.eventLog().length - 1];
-  check('节点真值 override 进入学习流（任务失败但 m1 记成功）', last.success === false && last.contributors.find((c) => c.agentId === 'model:m1').success === true);
+  const last = loop.eventLog().slice(-2);
+  check('节点真值独立进入学习流（任务失败但 m1 记成功）', last[1].success === false && last[0].contributors[0].agentId === 'model:m1' && last[0].success === true);
   check('未挂载的桥零介入（B 无学习流泄漏）', bridgeB.plasticityLoop === undefined);
 
   // Token 消耗真值流通：逐节点 tokensUsed 聚合进学习流 → 臂消耗画像
-  bridgeA.settleTask({
+  settleWithReceipts(bridgeA,{
     success: true,
     nodeResults: [
       { modelId: 'm1', success: true, quality: 0.9, tokensUsed: 1200 },
       { modelId: 'm2', success: false, quality: 0.4, tokensUsed: 300 },
     ],
   });
-  const lastTok = loop.eventLog()[loop.eventLog().length - 1];
+  const lastTok = loop.eventLog().slice(-2).flatMap(e=>e.contributors);
   check(
     'Token 消耗聚合进学习流（BwK 路由画像的数据源）',
-    lastTok.contributors.find((c) => c.agentId === 'model:m1').tokens === 1200 && lastTok.contributors.find((c) => c.agentId === 'model:m2').tokens === 300,
+    lastTok.find((c) => c.agentId === 'model:m1').tokens === 1200 && lastTok.find((c) => c.agentId === 'model:m2').tokens === 300,
   );
   const m1Profile = loop.armProfile('model:m1', Date.now());
   check('臂消耗画像用真实 token 均值', m1Profile !== undefined && m1Profile.tokensMean === 1200, `tokensMean=${m1Profile?.tokensMean}`);
@@ -649,8 +708,8 @@ console.log('⑬ τ2 结构固化（稳定结构 → 保持集验证 → 版本�
     const snap = cons1.snapshotState();
     const tampered = structuredClone(snap);
     tampered.archive[0].kind = 'retire'; // 篡改历史动作
-    cons1.restoreState(tampered);
-    check('篡改档案历史 → 验链失败', cons1.verifyArchiveChain() === false);
+    assert.throws(()=>cons1.restoreState(tampered));
+    check('篡改档案历史 → 拒绝且原档案保持完整', cons1.verifyArchiveChain() === true);
     cons1.restoreState(snap);
     check('还原快照 → 验链恢复', cons1.verifyArchiveChain() === true);
 
@@ -754,8 +813,8 @@ console.log('⑭ 上下文条件化（规则前提：X 类任务偏好模型 A�
   const snap = loop.snapshotState();
   const tampered = structuredClone(snap);
   tampered.events[0].taskContext = 'tampered';
-  loop.restoreState(tampered);
-  check('篡改事件上下文标签 → 验链失败', loop.verifyLearningChain() === false);
+  assert.throws(()=>loop.restoreState(tampered));
+  check('篡改事件上下文标签 → 拒绝恢复', loop.verifyLearningChain() === true);
   loop.restoreState(snap);
 
   // ⑤ 桥接透传：settleTask 的 taskContext 进入学习流
@@ -763,7 +822,7 @@ console.log('⑭ 上下文条件化（规则前提：X 类任务偏好模型 A�
   const bloop = new PlasticityLoop();
   bridge.registerModel('m1');
   bridge.attachPlasticity(bloop);
-  bridge.settleTask({ success: true, nodeResults: [{ modelId: 'm1', success: true, quality: 0.9 }] }, { taskContext: 'code' });
+  settleWithReceipts(bridge,{ success: true, nodeResults: [{ modelId: 'm1', success: true, quality: 0.9 }] }, 'code');
   const ev = bloop.eventLog()[bloop.eventLog().length - 1];
   check('settleTask 的 taskContext 透传进学习流', ev.taskContext === 'code');
 }

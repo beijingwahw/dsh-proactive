@@ -1,0 +1,300 @@
+{
+  "version": "evidence-upgrade-phase3-batch19.v1",
+  "status": "task-relative-learning-improves-fixed-suite-over-frozen-static; additional-query-value-not-demonstrated",
+  "before": {
+    "tests": 10,
+    "failed": 8,
+    "numericalCounterexample": "old posterior ranking persists after acquired reversal evidence",
+    "additionalRecoveryFailure": "16 new snapshots failed across Node 22/24 due to one-ulp exponent coefficient difference; 215 old snapshots passed",
+    "fixtureCorrection": "Score test initially reused source task identities and correctly failed; fixed the test to use a new target identity, not the runtime.",
+    "metadataCorrection": "Aggregation initially attached paired-group query indices to all controls; count counterexample fixed only descriptive indices, not rewards or costs."
+  },
+  "checks": [
+    {
+      "file": "memory-after.json",
+      "count": 18,
+      "passed": true
+    },
+    {
+      "file": "memory-dist.json",
+      "count": 18,
+      "passed": true
+    },
+    {
+      "file": "memory-node22.json",
+      "count": 18,
+      "passed": true
+    },
+    {
+      "file": "memory-score-tests.json",
+      "count": 6,
+      "passed": true
+    },
+    {
+      "file": "series-score-tests.json",
+      "count": 5,
+      "passed": true
+    },
+    {
+      "file": "common-score-tests.json",
+      "count": 6,
+      "passed": true
+    },
+    {
+      "file": "pacing-score-tests.json",
+      "count": 5,
+      "passed": true
+    },
+    {
+      "file": "diagnostic-score-tests.json",
+      "count": 7,
+      "passed": true
+    },
+    {
+      "file": "existing-matched.json",
+      "count": 9,
+      "passed": true
+    },
+    {
+      "file": "existing-common-score.json",
+      "count": 6,
+      "passed": true
+    },
+    {
+      "file": "existing-file-query-pacing.json",
+      "count": 14,
+      "passed": true
+    },
+    {
+      "file": "existing-file-observed-feedback.json",
+      "count": 16,
+      "passed": true
+    },
+    {
+      "file": "existing-file-skill-transfer.json",
+      "count": 10,
+      "passed": true
+    },
+    {
+      "file": "existing-file-information-budget.json",
+      "count": 16,
+      "passed": true
+    },
+    {
+      "file": "existing-file-application-atomicity.json",
+      "count": 9,
+      "passed": true
+    },
+    {
+      "file": "existing-file-information-randomization.json",
+      "count": 7,
+      "passed": true
+    },
+    {
+      "file": "existing-file-lookahead-policy.json",
+      "count": 6,
+      "passed": true
+    },
+    {
+      "file": "existing-file-lookahead-domain.json",
+      "count": 12,
+      "passed": true
+    }
+  ],
+  "newChecks": 29,
+  "typecheck": true,
+  "esmAndDeclarationsBuild": true,
+  "fullSuiteRun": false,
+  "compatibleSnapshots": 231,
+  "compatibilityPassed": true,
+  "compatibilityRuntime": "Node 24.22.3",
+  "sameCollectionRuntimeChecks": "v22.22.1",
+  "newSnapshotsAtCollectionRuntime": 16,
+  "exports": 1263,
+  "registeredVerifiers": 264,
+  "trainingTasks": 16,
+  "evaluationTasks": 224,
+  "processTotals": {
+    "cpuMs": 48781.25,
+    "wallMs": 708913.8853
+  },
+  "fixedSuite": [
+    {
+      "caseId": "full-two",
+      "tasks": 32,
+      "goals": 20,
+      "queries": 4,
+      "net": 120.50765163999998,
+      "netIncludingCommonTraining": 208.40163488999997,
+      "originalBrier": 0.21611744109319586,
+      "allWithinBudget": true
+    },
+    {
+      "caseId": "full-frontloaded",
+      "tasks": 32,
+      "goals": 20,
+      "queries": 4,
+      "net": 123.20318333999997,
+      "netIncludingCommonTraining": 211.09716658999997,
+      "originalBrier": 0.21390278393521248,
+      "allWithinBudget": true
+    },
+    {
+      "caseId": "full-none",
+      "tasks": 32,
+      "goals": 20,
+      "queries": 0,
+      "net": 125.69123216999998,
+      "netIncludingCommonTraining": 213.58521541999997,
+      "originalBrier": 0.21611744109319586,
+      "allWithinBudget": true
+    },
+    {
+      "caseId": "frozen-two",
+      "tasks": 32,
+      "goals": 17,
+      "queries": 4,
+      "net": 89.53382126,
+      "netIncludingCommonTraining": 177.42780451,
+      "originalBrier": 0.26718965951828905,
+      "allWithinBudget": true
+    },
+    {
+      "caseId": "reset-two",
+      "tasks": 32,
+      "goals": 18,
+      "queries": 4,
+      "net": 102.61790542999998,
+      "netIncludingCommonTraining": 190.51188867999997,
+      "originalBrier": 0.2890625,
+      "allWithinBudget": true
+    },
+    {
+      "caseId": "shuffled-two",
+      "tasks": 32,
+      "goals": 16,
+      "queries": 4,
+      "net": 78.00484048,
+      "netIncludingCommonTraining": 165.89882373,
+      "originalBrier": 0.2763748029319085,
+      "allWithinBudget": true
+    },
+    {
+      "caseId": "static-two",
+      "tasks": 32,
+      "goals": 17,
+      "queries": 4,
+      "net": 89.37474389999998,
+      "netIncludingCommonTraining": 177.26872714999996,
+      "originalBrier": 0.26718965951828905,
+      "allWithinBudget": true
+    }
+  ],
+  "comparisons": [
+    {
+      "comparison": "full-two minus full-frontloaded",
+      "goals": 0,
+      "net": -2.6955316999999894,
+      "replicateNetDifferences": [
+        -1.4573370499999925,
+        -1.238194649999997
+      ]
+    },
+    {
+      "comparison": "full-two minus full-none",
+      "goals": 0,
+      "net": -5.18358053,
+      "replicateNetDifferences": [
+        -2.8662303899999984,
+        -2.317350139999995
+      ]
+    },
+    {
+      "comparison": "full-two minus frozen-two",
+      "goals": 3,
+      "net": 30.97383037999998,
+      "replicateNetDifferences": [
+        -0.40326392000000055,
+        31.37709429999999
+      ]
+    },
+    {
+      "comparison": "full-two minus reset-two",
+      "goals": 2,
+      "net": 17.88974621,
+      "replicateNetDifferences": [
+        -1.7655206399999912,
+        19.655266849999997
+      ]
+    },
+    {
+      "comparison": "full-two minus shuffled-two",
+      "goals": 4,
+      "net": 42.50281115999998,
+      "replicateNetDifferences": [
+        10.690595659999985,
+        31.812215499999994
+      ]
+    },
+    {
+      "comparison": "full-two minus static-two",
+      "goals": 3,
+      "net": 31.132907739999993,
+      "replicateNetDifferences": [
+        -0.26025882999999794,
+        31.39316656999999
+      ]
+    }
+  ],
+  "diagnostics": [
+    {
+      "replicate": 0,
+      "evidencePrediction": {
+        "n": 12,
+        "expectedAdditionalLabels": 4.01124760157198,
+        "actualAdditionalLabels": 1,
+        "brier": 0.1273817836899323
+      },
+      "nextActionPrediction": {
+        "n": 1,
+        "brier": 0.0049999999999999715
+      },
+      "ope": {
+        "supportGaps": [
+          15
+        ],
+        "ess": 0,
+        "value": null,
+        "interval": null,
+        "fullLifecycleReturnBounds": null
+      }
+    },
+    {
+      "replicate": 1,
+      "evidencePrediction": {
+        "n": 12,
+        "expectedAdditionalLabels": 4.589557460871535,
+        "actualAdditionalLabels": 2,
+        "brier": 0.2062452429981617
+      },
+      "nextActionPrediction": {
+        "n": 6,
+        "brier": 0.030023605342705175
+      },
+      "ope": {
+        "supportGaps": [],
+        "ess": 0,
+        "value": null,
+        "interval": null,
+        "fullLifecycleReturnBounds": null
+      }
+    }
+  ],
+  "populationLearningBenefitIdentifiable": false,
+  "automaticPromotion": false,
+  "rollback": ".verifier-tmp/evidence-upgrade-batch29/",
+  "next": "First correct the downstream LCG32/ideal-epsilon propensity contract with versioned action entropy and exact thresholds, preserving legacy receipts; then preregister multi-trajectory incremental information evaluation. No favorable seed selection.",
+  "registeredSourceSnapshotsRewritten": false,
+  "originalGoalCostAndForecastScoresUnchanged": true,
+  "remainingActionPropensityIssue": "action-propensity-audit.json"
+}

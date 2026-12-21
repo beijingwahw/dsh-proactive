@@ -1282,6 +1282,506 @@ declare function kolmogorovUpperTail(lambda: number): number;
  */
 declare function ksExpOneTest(residuals: ReadonlyArray<number>): KsTestReport;
 //#endregion
+//#region src/core/curriculum-learning.d.ts
+/**
+ * curriculum-learning.ts — 课程学习内核（项目 59.0「怎么学有了课程论」质变基座）
+ *
+ * 升级前的根本局限（好奇心与训练的「乱试」天花板）：
+ * 自主探索（好奇心引擎 / 策略进化沙盒 / 任务生成）的难度调度只有
+ * 三种朴素形态，全都对「学习发生在哪里」一无所知：
+ * - **均匀乱试**：预算平摊在早已掌握的舒适区（p→1，练了等于没练）
+ *   与远超当前的绝望区（p→0，无成功信号可学）——两头都是浪费；
+ * - **最难优先**：早期成功率 ≈ 0，练习既无反馈也无增益，卡死在
+ *   绝望之谷里等待概率极小的运气（有梯度的地方它偏不去）；
+ * - **固定顺序**：现实中难度常常**非单调**（某一层是墙、绕过更易），
+ *   固定阶梯在墙前死锁——「必须爬完每一级」不是定理而是执念。
+ * 更根本的：**「练够了没有」从未被定义**——没有掌握的度量，
+ * 晋升与回退就只能靠拍脑袋的水位魔数。
+ *
+ * 本内核引入课程学习（Vygotsky 最近发展区；Bengio et al. 2009
+ * Curriculum Learning；Graves et al. 2017 自动课程学习）：
+ *
+ * 1. **学习者模型（幂律强度 + 逻辑成功）**：知识组件强度随练习
+ *    幂律增长 θ(E) = a·E^b（收益递减是技能学习的普遍标度律），
+ *      P(成功 | 层 L, 经验 E) = σ(a·E^b − 难度_L)
+ *    难度以 logit 单位标定，层与经验共同决定成功率。
+ *
+ * 2. **增益窗口（desirable difficulty 倒 U）**：每次练习的经验增益
+ *      g(p) = 4·p·(1−p)·c ∈ [0, c]
+ *    p→1 无新知（已掌握，练习是空转）、p→0 无信号（必败局学不到
+ *    东西），峰值在 p=0.5——**学习只发生在能力的边缘**。这一条
+ *    让「课程」从教育学的善意变成可计算的调度目标：好的课程
+ *    始终把学习者骑在增益前沿上。
+ *
+ * 3. **掌握门限状态机（mastery curriculum）**：当前层的后验
+ *    P(成功|层) ≥ θ 连续 r 次 → 升层；连续 s 次失败 → 降层
+ *    （防挫折回退——退一级不是惩罚，是回到有增益的地方）。
+ *    「练够了」第一次有了定义：后验掌握证据 + 连续性确认。
+ *
+ * 4. **Thompson 课程（对练习效用做后验采样 + 锚定单调信念）**：
+ *    各层维护成功率后验，每步采样 θ̂_L，选**采样效用** 4θ̂(1−θ̂)
+ *    最大者——把「增益窗口」本身当作 Thompson 的效用函数。未试
+ *    层先验宽 = 自动探索；已掌握（θ̂→1）与绝望（θ̂→0）的层采样
+ *    效用 → 0，预算自动集中前沿。计数指数衰减，但衰减后锚回
+ *    「上次已知成功率」且只向上修正（经验只增 → 成功率只升不降
+ *    ——对技能成长世界的诚实信念）——**前沿会自己退移，课程会
+ *    自己升班**。非单调难度（墙）下墙层信念锁死在 ≈0、效用≈0
+ *    永不被选，墙后的可学层照常被发现（绕得过去）。
+ *
+ * 5. **对照基线**：随机层（均匀乱试）/ 最难优先（绝望之谷驻留）。
+ *
+ * 与既有内核的关系：10.0 科学家内核设计「对世界提什么问」，
+ * 本内核决定「先学哪一课」（提问的难度调度）；14.0 质量-多样性
+ * 保护行为地图的覆盖，本内核决定每张地图上练习的爬阶路径；
+ * 31.0 在线学习管「学多快」（权重更新），本内核管「学多难」
+ * （任务难度选择）——三层正交，合成完整的训练经济学。
+ *
+ * 验证锚点：
+ * ① 三策略 200 种子：达到顶层所需试验数中位数 课程 < 随机 < 最难
+ *   （配对胜率统计）；② 课程法困死率（限定步数内未达顶层）显著
+ *   最低；③ 非单调难度（墙）下 Thompson 课程仍自适应（胜过固定
+ *   阶梯）；④ 掌握门限升/降级状态机的构造轨迹单测。
+ *
+ * 应用：好奇心引擎 / 策略进化沙盒——自主探索从「乱试」变「有序
+ * 爬阶」；训练任务生成课程化（难度分档 + 掌握门限晋升）。
+ *
+ * ── 第五轮世界性进化（R5-A15，四轴）──
+ * 1. [数学] 课程的最优排序定理（机器验证口径）：增益函数 h(E,d) =
+ *    4p(1−p)·c 的前沿 frontierLevel(E) = argmax_L g(p_L(E)) 给出
+ *    「当前最值得练的层」。三条可机器检验的主张：
+ *    (T1) 前沿难度单调（frontierCertificate 的 (i)）⟺ 贪心课程
+ *    （每步练前沿层）的练习难度单调不减——「课程会自己升班」；
+ *    (T2) 冷启动下「按难度升序」≥「最难优先」（regret 差
+ *    ascendingOverHardest ≥ 0——升序的练习始终骑在增益前沿附近，
+ *    最难优先在绝望之谷空转）；
+ *    (T3) 同预算的前沿贪心 ≥ 全部 m! 固定排列的最大终态经验
+ *    （自适应前沿追踪支配一切固定课程——枚举零反例）。
+ *    注：「升序 = 全排列 argmax」不是定理——近距难度世界存在反例
+ *    （先收割略低于峰的层穿过峰值更划算），枚举审计如实报告
+ *    ascendingIsOptimal；Lipschitz 充分条件（max|∂h/∂E| ≤ 1）在
+ *    b < 1 时于 E→0 天然不满足（θ′ 发散），降级为诊断量——诚实边界。
+ *    墙层（levelsNeverFrontier）：前沿永不经过的层——升序排列会
+ *    浪费一块预算的层，贪心课程自动绕行。
+ * 2. [数学] 教师-学生双向课程（MentoredCurriculum）：教师（任意
+ *    CurriculumPolicy）提名，学生侧 Beta(1+s,1+f) 后验构造 Vygotsky
+ *    门控——「够得着边界」border = 最高后验 ≥ zoneThreshold 的层，
+ *    ZPD 窗口 = [0, border+1]：越窗提案（绝望区）压回上缘、已掌握
+ *    提案顶到上缘、其余照准。课程不再单向：学生的掌握状态实时
+ *    反馈调节教师的提案（盲教师被门控成有序爬阶，好教师不劣化）。
+ * 3. [数值] 证书的斜率用中心差分（h 光滑、无 kink）；后验全
+ *    Beta 域（(1+s)/(2+s+f) 分母恒 ≥ 2——无除零路径）。
+ * 4. [性质] 种子化 ≥200 世界批量断言：证书单调性 + 墙层检出、
+ *    (T2)(T3) 枚举复核、门控课程对盲教师的改造胜率（配对 200 种子）。
+ *
+ * 零漂移: 纯分析内核（引擎只读方法），未挂载零介入。
+ */
+/** 学习者世界：难度阶梯 + 幂律成长参数（「学什么」的环境侧） */
+interface LearnerWorld {
+  /** 各层真实难度（logit 单位；下标即层号——允许非单调（墙），不要求有序） */
+  difficulties: number[];
+  /** 强度幂律 θ(E) = a·E^b 的系数 a（> 0） */
+  growthA: number;
+  /** 强度幂律指数 b（∈ (0,1]：收益递减） */
+  growthB: number;
+  /** 经验增益满格缩放 c（缺省 1） */
+  gainScale?: number;
+  /** 初始经验 E₀（缺省 0：首层成功率恰为 σ(−难度₀)） */
+  initialExperience?: number;
+}
+/** 标准六层阶梯（验证与缺省锚定用）：难度等距 0..8.5 logit，幂律 θ(E)=1.6·E^0.7 */
+declare const STANDARD_LADDER: LearnerWorld;
+/** P(成功 | 层 L, 经验 E) = σ(a·E^b − 难度_L) —— 内核的成功率定律 */
+declare function learnerSuccessProb(world: LearnerWorld, level: number, experience: number): number;
+/** 单次练习的经验增益 g(p) = 4p(1−p)·c（倒 U：学习只发生在能力边缘） */
+declare function practiceGain(world: LearnerWorld, successProb: number): number;
+/** 课程策略：nextLevel() 选下一练习层，report() 回收成败证据 */
+interface CurriculumPolicy {
+  /** 策略名（统计报告用） */
+  readonly name: string;
+  /** 选择下一个练习层（0..m−1） */
+  nextLevel(): number;
+  /** 回收一次练习结局（层, 成败）——策略据此更新内部状态 */
+  report(level: number, success: boolean): void;
+  /** 重置状态（可换种子；缺省回到构造种子）——复跑/多种子统计用 */
+  reset(seed?: number): void;
+}
+/** 掌握门限课程配置 */
+interface MasteryOptions {
+  /** 层数 m（层数组长度，1-based 层号上限 m−1） */
+  levelCount: number;
+  /** 掌握门限 θ：后验 P(成功|当前层) ≥ θ 才允许晋升（缺省 0.75） */
+  threshold?: number;
+  /** 连续 r 次成功（且后验达标）→ 升层（缺省 3） */
+  promoteR?: number;
+  /** 连续 s 次失败 → 降层（缺省 2，防挫折回退） */
+  demoteS?: number;
+}
+/** Durable mastery state. Policy configuration remains constructor-owned. */
+interface MasteryCurriculumState {
+  level: number;
+  promoteStreak: number;
+  demoteStreak: number;
+  successes: number[];
+  failures: number[];
+}
+/**
+ * 掌握门限课程（固定阶梯 + 升降级状态机）。
+ *
+ * 状态转移（每次当前层练习后）：
+ *   成功 → 晋升连击 +1、挫败连击清零；失败 → 挫败连击 +1、晋升连击清零；
+ *   晋升连击 ≥ r 且 后验均值 ≥ θ 且未到顶层 → 升层；
+ *   挫败连击 ≥ s 且不在底层 → 降层。
+ * 后验为 Beta(1+成功, 1+失败)（与 10.0 科学家内核同一共轭口径）——
+ * 幸运连击推不高稀证据的后验，防「运气晋升」。
+ */
+declare class MasteryCurriculum implements CurriculumPolicy {
+  readonly name: string;
+  private readonly levelCount;
+  private readonly threshold;
+  private readonly promoteR;
+  private readonly demoteS;
+  private level;
+  private promoteStreak;
+  private demoteStreak;
+  private successes;
+  private failures;
+  constructor(options: MasteryOptions);
+  /** Return a defensive JSON-compatible copy of the learned state. */
+  serialize(): MasteryCurriculumState;
+  /** Validate learned mastery against the configured policy without mutating it. */
+  validate(state: unknown): MasteryCurriculumState;
+  /** Validate into locals before replacing any live mastery state. */
+  deserialize(state: unknown): void;
+  /** 当前所在层 */
+  get currentLevel(): number;
+  /** 当前晋升连击（连续成功次数） */
+  get promotionStreak(): number;
+  /** 当前挫败连击（连续失败次数） */
+  get frustrationStreak(): number;
+  /** 层 L 的后验 P(成功|L) = Beta(1+s, 1+f) 均值 */
+  posteriorMean(level: number): number;
+  nextLevel(): number;
+  report(level: number, success: boolean): void;
+  reset(): void;
+}
+/** 掌握门限课程工厂（规格签名：masteryCurriculum({threshold, promoteR, demoteS})） */
+declare function masteryCurriculum(options: MasteryOptions): MasteryCurriculum;
+/** Thompson 课程配置 */
+interface ThompsonOptions {
+  /** 层数 m */
+  levelCount: number;
+  /** 计数衰减系数 γ ∈ (0,1]（缺省 0.98：滑窗跟踪成功率漂移；γ=1 关闭遗忘） */
+  decay?: number;
+  /** 先验锚重 w（缺省 6：证据衰减后后验回落到「上次已知成功率」而非 0.5） */
+  anchorWeight?: number;
+  /** 采样随机源种子（缺省 20260590） */
+  seed?: number;
+}
+/**
+ * Thompson 采样课程（对练习效用做后验采样，锚定遗忘）。
+ *
+ * 每步对每层采成功率 θ̂_L，选**采样效用** 4θ̂(1−θ̂) 最大者——把
+ * 「增益窗口」本身当作 Thompson 的效用函数（对效用后验采样是
+ * Thompson 的标准形态）：
+ * - 未试过的层先验 Beta(1,1) 宽 → 采样偶尔落在窗口内 → 自动探索；
+ * - 已掌握（θ̂→1）与绝望（θ̂→0）的层采样效用 → 0，不再浪费预算；
+ * - **锚定遗忘**：计数按 γ 指数衰减，但后验回落到各层「上次已知
+ *   成功率」μ_L 的锚先验 Beta(wμ_L+s, w(1−μ_L)+f)，而非回落到
+ *   无信息 0.5——已掌握的层保持「已掌握」（不被重新当成未知而
+ *   反复重探），成功率随学习者成长向上漂移时新证据仍会接管
+ *   （**前沿会自己退移，课程会自己升班**）。
+ * 非单调难度（墙）下不被阶梯顺序绑架：墙层 μ_L 锁死在 ≈0、
+ * 效用≈0 永不被选；墙后的可学层照常被发现（绕得过去）。
+ */
+declare class ThompsonCurriculum implements CurriculumPolicy {
+  readonly name: string;
+  private readonly levelCount;
+  private readonly decay;
+  private readonly anchor;
+  private readonly seed;
+  private rng;
+  private successes;
+  private failures;
+  private means;
+  constructor(options: ThompsonOptions);
+  nextLevel(): number;
+  report(level: number, success: boolean): void;
+  reset(seed?: number): void;
+}
+/** Thompson 课程工厂（规格签名：thompsonCurriculum()） */
+declare function thompsonCurriculum(options: ThompsonOptions): ThompsonCurriculum;
+/** 随机层课程（均匀乱试——「无课程」的诚实基线） */
+declare class RandomCurriculum implements CurriculumPolicy {
+  readonly name = "random";
+  private readonly levelCount;
+  private readonly seed;
+  private rng;
+  constructor(options: {
+    levelCount: number;
+    seed?: number;
+  });
+  nextLevel(): number;
+  report(): void;
+  reset(seed?: number): void;
+}
+/** 最难优先课程（永远顶层——「硬刚」的诚实基线，绝望之谷驻留者） */
+declare class HardestFirstCurriculum implements CurriculumPolicy {
+  readonly name = "hardest-first";
+  private readonly top;
+  constructor(options: {
+    levelCount: number;
+  });
+  nextLevel(): number;
+  report(): void;
+  reset(): void;
+}
+/** 随机层课程工厂 */
+declare function randomCurriculum(options: {
+  levelCount: number;
+  seed?: number;
+}): RandomCurriculum;
+/** 最难优先课程工厂 */
+declare function hardestFirstCurriculum(options: {
+  levelCount: number;
+}): HardestFirstCurriculum;
+/**
+ * 前沿层：argmax_L g(p_L(E))（当前增益最大的层——desirable difficulty
+ * 的落点）。平局取更低难度层（保守爬阶，确定性）。
+ */
+declare function frontierLevel(world: LearnerWorld, experience: number): number;
+/** 前沿证书：最优排序定理的机器检验读出 */
+interface FrontierCertificate {
+  /** (i) 前沿难度在 E 网格上单调不减（「课程会自己升班」的结构条件） */
+  readonly monotone: boolean;
+  readonly violations: number;
+  /** 首个前沿难度下降点（E、from、to）——非单调世界的检出器 */
+  readonly firstViolation: {
+    experience: number;
+    fromLevel: number;
+    toLevel: number;
+  } | null;
+  /** 墙层清单：证书的 E 检查范围（缺省 = 最难层 p ≥ 0.99 的 E；可显式
+   *  eMax 收窄为「课程地平线」）内从未成为前沿的层——规划视野内前沿
+   *  绕行的隐形墙检出器（升序排列会浪费一块预算的层，贪心自动绕行） */
+  readonly levelsNeverFrontier: number[];
+  /** 交换论证 Lipschitz 条件 max|∂h/∂E| ≤ 1 的实测最大斜率（诊断量——
+   *  b < 1 时 θ′ = abE^{b−1} 在 E→0 发散，充分条件天然过强，定理主张
+   *  改由全排列枚举复核，见 enumerateScheduleOptimality） */
+  readonly maxAbsSlope: number;
+  /** Lipschitz 充分条件是否成立（诊断；不作为定理开关） */
+  readonly exchangeLipschitzHolds: boolean;
+  readonly gridPoints: number;
+  readonly eMax: number;
+  /** 定理口径可用 = (i) 前沿单调（升序 ≥ 最难优先 + 贪心层序单调的机器检验前提） */
+  readonly orderingTheoremApplies: boolean;
+}
+/**
+ * 前沿证书（定理假设的机器检验）：
+ * - (i) 前沿难度单调：E 网格上 frontierLevel 的难度值单调不减——
+ *   「课程会自己升班」的结构条件；
+ * - 墙层检出：从未成为前沿的层（难度非单调世界的前沿绕行点——
+ *   升序排列会浪费的块，贪心课程自动绕过）；
+ * - 斜率诊断：max_E |∂h/∂E|（中心差分）——交换论证的 Lipschitz
+ *   充分条件在 b < 1 时于 E→0 处天然不满足（θ′ 发散），故仅作诊断
+ *   量报告，定理主张（升序 ≥ 最难优先、贪心 ≥ 最优固定排列）由
+ *   enumerateScheduleOptimality 的全排列枚举逐世界复核。
+ */
+declare function frontierCertificate(world: LearnerWorld, options?: {
+  eMax?: number;
+  grid?: number;
+}): FrontierCertificate;
+/** 期望增益爬阶结果（确定性，无伯努利噪声） */
+interface ExpectedGainScheduleResult {
+  /** 练习层序（长度 = order.length × reps） */
+  readonly sequence: number[];
+  readonly repsPerLevel: number;
+  /** 终态经验 E_T */
+  readonly finalExperience: number;
+  /** 逐步经验轨迹（长度 = sequence.length + 1，[0] = 初始） */
+  readonly experienceTrace: number[];
+  /** 总增益 = finalExperience − initialExperience */
+  readonly totalGain: number;
+}
+/**
+ * 确定性期望增益爬阶：按 order 逐层各练 reps 次，每步
+ * E ← E + g(p_L(E))（期望口径——定理与枚举的载体，无随机噪声）。
+ */
+declare function expectedGainSchedule(world: LearnerWorld, order: ReadonlyArray<number>, options?: {
+  reps?: number;
+  initialExperience?: number;
+}): ExpectedGainScheduleResult;
+/** 前沿贪心课程（确定性）：每步练当前增益最大的层 */
+interface FrontierGreedyResult {
+  readonly sequence: number[];
+  readonly finalExperience: number;
+  readonly experienceTrace: number[];
+  /** 贪心层序的难度是否单调不减（证书 (i) 的轨迹复核） */
+  readonly difficultyMonotone: boolean;
+}
+/** 前沿贪心爬阶：每步选 frontierLevel(E)（步数固定，无随机） */
+declare function frontierGreedySchedule(world: LearnerWorld, options?: {
+  steps?: number;
+  initialExperience?: number;
+}): FrontierGreedyResult;
+/** 排列最优性审计（全枚举） */
+interface ScheduleOptimalityAudit {
+  readonly reps: number;
+  readonly permutations: number;
+  /** 全排列最优终态经验 */
+  readonly bestFinalExperience: number;
+  /** 达到最优的排列（难度升序稳定排序在列） */
+  readonly bestOrders: number[][];
+  /** 按难度升序（平局层号升序）排列的终态经验 */
+  readonly ascendingFinalExperience: number;
+  /** 最难优先排列的终态经验 */
+  readonly hardestFirstFinalExperience: number;
+  /** 升序 − 最难优先（由易到难的 regret 差，≥ 0 即定理方向成立） */
+  readonly ascendingOverHardest: number;
+  /** 升序是否为（并列）最优 */
+  readonly ascendingIsOptimal: boolean;
+  /** 同预算前沿贪心的终态经验（自适应上界参照） */
+  readonly greedyFinalExperience: number;
+}
+/**
+ * 排列最优性审计：枚举全部 m! 层块排列（m ≤ 6），逐排列
+ * expectedGainSchedule 复核「升序最优」定理；附最难优先对照与同预算
+ * 前沿贪心参照。冷启动口径（initialExperience 用世界的或显式给定）。
+ */
+declare function enumerateScheduleOptimality(world: LearnerWorld, options?: {
+  reps?: number;
+  initialExperience?: number;
+}): ScheduleOptimalityAudit;
+/** 教师-学生双向课程配置 */
+interface MentorOptions {
+  /** 教师策略（任意 CurriculumPolicy——Thompson / mastery / random 均可） */
+  readonly teacher: CurriculumPolicy;
+  readonly levelCount: number;
+  /** 学生 ZPD 下缘判据：层后验均值 ≥ zoneThreshold 视为「够得着」（缺省 0.6） */
+  readonly zoneThreshold?: number;
+  /** 学生已掌握判据：层后验均值 ≥ masteredHigh 时提案顶到 ZPD 上缘（缺省 0.9） */
+  readonly masteredHigh?: number;
+}
+/**
+ * 教师-学生双向课程（学生状态反馈调节课程，Vygotsky 门控）。
+ *
+ * 学生侧逐层维护 Beta(1+s, 1+f) 掌握后验，「够得着边界」
+ * border = 最高的后验 ≥ zoneThreshold 的层（无则 −1），
+ * ZPD 窗口 = [0, min(top, border+1)]。教师提名 nextLevel() 后门控：
+ * - 提名越过 ZPD 上缘（绝望区）→ 压回上缘 border+1——再难的课先
+ *   够着边再上（防绝望之谷驻留）；
+ * - 提名层已掌握（后验 ≥ masteredHigh）→ 顶到 ZPD 上缘——已会的
+ *   课不再陪练（防舒适区空转）；
+ * - 其余照准（ZPD 内或更低——低层重练是巩固不是浪费）。
+ * 每次 report() 同时喂教师与学生（双向：教师给方向，学生给门控）。
+ * 效果口径：盲教师（均匀乱试）被门控成有序爬阶；好教师
+ * （mastery/Thompson）不劣化——学生的掌握状态是教师提案的
+ * 结构性护栏。
+ */
+declare class MentoredCurriculum implements CurriculumPolicy {
+  readonly name: string;
+  private readonly teacher;
+  private readonly levelCount;
+  private readonly zoneThreshold;
+  private readonly masteredHigh;
+  private readonly successes;
+  private readonly failures;
+  private proposal;
+  constructor(options: MentorOptions);
+  /** 学生对层 L 的掌握后验均值 Beta(1+s, 1+f)（分母 2+s+f 恒 ≥ 2，无除零） */
+  studentPosteriorMean(level: number): number;
+  /** 够得着边界 border = 最高后验 ≥ zoneThreshold 的层（无则 −1） */
+  zoneBorder(): number;
+  /** ZPD 上缘 = min(top, border + 1) */
+  zoneCeiling(): number;
+  /** 本轮教师原始提案（审计：门控前的提名） */
+  lastTeacherProposal(): number;
+  nextLevel(): number;
+  report(level: number, success: boolean): void;
+  reset(seed?: number): void;
+}
+/** 教师-学生双向课程工厂 */
+declare function mentoredCurriculum(options: MentorOptions): MentoredCurriculum;
+/** 模拟选项 */
+interface SimulateOptions {
+  /** 世界随机源种子（Bernoulli 成败流；同种子逐位复现） */
+  seed: number;
+  /** 步数上限（达到顶层即提前停止） */
+  steps: number;
+  /** 「达到顶层」判据：顶层连续成功次数（缺省 3） */
+  consecutiveTop?: number;
+}
+/** 模拟结果（策略无关的达成度量） */
+interface SimulationResult {
+  /** 实际模拟步数（达到顶层即截断） */
+  attempts: number;
+  /** 是否在步数上限内达到顶层（顶层连续 consecutiveTop 次成功） */
+  reachedTop: boolean;
+  /** 达到顶层的试验序号（1-based；未达为 null） */
+  reachTopAtStep: number | null;
+  /** 终态经验 E */
+  finalExperience: number;
+  /** 总成功次数 */
+  totalSuccesses: number;
+  /** 顶层练习的成功率（顶层尝试数 > 0 时） */
+  topSuccessRate: number | null;
+  /** 逐层选择轨迹 */
+  levelTrace: number[];
+  /** 逐次成败轨迹 */
+  successTrace: boolean[];
+  /** 逐次练习后的经验轨迹（长度 = attempts） */
+  experienceTrace: number[];
+}
+/**
+ * 模拟学习者在一个策略下的完整爬阶过程。
+ *
+ * 每步：策略选层 → 按定律 σ(a·E^b − 难度) 抽成败 → 经验按倒 U 增益
+ * 4p(1−p)·c 累积 → 证据回流策略。「达到顶层」采用策略无关口径：
+ * 顶层连续 k 次成功（顶层之外的练习不打断该连击，顶层失败清零）
+ * ——所有策略在同一把尺下比较。
+ */
+declare function simulateLearner(policy: CurriculumPolicy, world: LearnerWorld, options: SimulateOptions): SimulationResult;
+/** 对照统计选项 */
+interface CompareOptions {
+  /** 每策略试验数（缺省 200 种子） */
+  trials?: number;
+  /** 每次试验步数上限（缺省 400） */
+  steps?: number;
+  /** 种子基址（第 i 次试验世界种子 = seedBase + i；缺省 1） */
+  seedBase?: number;
+  /** 顶层达成连击（缺省 3） */
+  consecutiveTop?: number;
+}
+/** 单策略统计 */
+interface PolicyStatistics {
+  name: string;
+  trials: number;
+  /** 步数上限（删失口径用） */
+  stepsCap: number;
+  /** 达成顶层的试验数 */
+  reachedCount: number;
+  /** 困死率 = 1 − 达成率（限定步数内未达顶层） */
+  stuckRate: number;
+  /** 达成试验的步数中位数（无达成为 null） */
+  medianSteps: number | null;
+  /** 达成试验的步数均值（无达成为 null） */
+  meanSteps: number | null;
+  /** 删失中位数：困死试验按步数上限计（策略可比的保守口径） */
+  medianStepsCensored: number;
+  /** 删失均值：困死试验按步数上限计 */
+  meanStepsCensored: number;
+  /** 达成步数 10 分位（无达成为 null） */
+  p10Steps: number | null;
+  /** 达成步数 90 分位（无达成为 null） */
+  p90Steps: number | null;
+  /** 逐试验达成步数（null = 困死）——配对胜率统计用 */
+  stepsToTop: Array<number | null>;
+}
+/**
+ * 多策略多种子对照：同一种子（同一世界成败流）跑全部策略（配对
+ * 设计），汇总「达到顶层所需试验数」分布与困死率。
+ */
+declare function comparePolicies(world: LearnerWorld, policies: ReadonlyArray<CurriculumPolicy>, options?: CompareOptions): PolicyStatistics[];
+//#endregion
 //#region src/core/rate-distortion.d.ts
 /**
  * rate-distortion.ts — 率失真内核（项目 60.0「忘什么有了信息论定价」质变基座）
@@ -1988,6 +2488,14 @@ declare class ExplorationCurriculum {
   });
   /** 回填一次探索结局（挂载时由 recordExploration 调用） */
   report(success: boolean): void;
+  /** Persist learned mastery without persisting constructor policy options. */
+  serialize(): MasteryCurriculumState;
+  /** Strict, atomic restore into the already-configured policy. */
+  deserialize(state: unknown): void;
+  /** Validate against the attached policy without changing learned state. */
+  validate(state: unknown): MasteryCurriculumState;
+  /** Clear learned state while retaining the attached policy configuration. */
+  reset(): void;
   /** 当前难度档与策略名（只读） */
   view(): {
     level: number;
@@ -4205,10 +4713,11 @@ declare function randomTabularMDP(nS: number, nA: number, seed: number, options?
  *    在有限信念点集 B 上做 Bellman 备份——每个点 b 取
  *        argmax_a [ r_a·b + γ Σ_o max_{α∈Γ} α·τ(b,a,o) ]
  *    的支撑向量（α*_o 按点逐观测选取——点基近似的全部近似性所在），
- *    Γ 每轮替换为 |B| 个备份向量。数学保证：Γ₀={0}（V₀≡0 ≤ V*）起，
- *    **单调 Bellman 算子**保证各备份点的值逐轮不降且恒 ≤ V*（下界
- *    近似）——与 QMDP 上界夹出真值的区间 [PBVI, QMDP]，区间宽即
- *    「信息价值的可解释残差」。与精确 α-VI 的分工：α-VI 指数爆炸
+ *    Γ 每轮替换为 |B| 个备份向量。数学保证：Γ₀={0}（V₀≡0）起，第 H 轮
+ *    向量是一个 H 步条件计划，逐点不超过同视界真值——这是有限视界的
+ *    下界近似。点集更新后非点处的值可能下降，所以点值跨轮不保证单调。
+ *    与同视界 finite-horizon QMDP 上界夹出真值的区间 [PBVI, QMDP]，区间宽即「信息价值的可解释残差」。
+ *    与精确 α-VI 的分工：α-VI 指数爆炸
  *    （|Γ| 随视界 |O|^H 增长），PBVI 复杂度 O(迭代 × |B| × |A||O||S|²·|Γ|)，
  *    长视界/大域上唯一可负担的口径。
  *
@@ -4281,6 +4790,7 @@ interface AlphaVIResult {
 }
 /** 结构校验（维度、概率行和、γ），非法即 throw——所有入口共用 */
 declare function validatePomdp(pomdp: POMDP): void;
+declare function validateBelief(pomdp: POMDP, b: number[], who: string): void;
 /**
  * 贝叶斯信念更新：b'(s') ∝ O(o|s',a)·Σ_s T(s'|s,a)b(s)（精确归一）。
  * 返回后验信念与该观测的预测概率 P(o|b,a)。
@@ -4314,7 +4824,7 @@ interface PbviResult {
   readonly actions: number[];
   /** 备份轮数 */
   readonly iterations: number;
-  /** 每轮各信念点的备份值（轮 × 点；Bellman 单调性审计——逐轮不降） */
+  /** 每轮各信念点的有限视界备份值（轮 × 点；负奖励时可以下降） */
   readonly pointValues: number[][];
   /** V(b) = max_α α·b（点基下界；信念只读闭包） */
   readonly valueAt: (b: number[]) => number;
@@ -4328,14 +4838,27 @@ interface PbviResult {
  * 逐观测选取正是「信息条件下的最优未来」的点基近似），备份向量
  *   v(s) = r(s,a*) + γ Σ_o Σ_{s'} T(s'|s,a*)·O(o|s',a*)·α*_{o}(s')
  * Γ ← {v_b : b ∈ B}（每点一向量）。
+ * 即使当前点的 P(o|b,a)=0，也必须为该观测选择一个并列最优的 α 参与向量
+ * 构造。该分支在当前点的标量贡献虽为零，向量的其他状态坐标仍代表条件计划。
+ * 只有对所有状态都不可能的观测才能从 α-VI 的观测直和中排除。
  *
- * 数学保证：Γ₀ = {0}（V₀ ≡ 0 ≤ V*）起，单调 Bellman 算子保证各点值
- * 逐轮不降且恒 ≤ V*（下界）；与 QMDP 上界夹出 [PBVI, QMDP] 值区间。
+ * 数学保证：Γ₀ = {0} 是零终值。第 H 轮向量是 H 步可执行条件计划的值，
+ * 因而是同视界 V*_H 的下界，可与 finiteHorizonQmdp(H) 配对。
+ * 任意符号奖励下不保证逐轮不降，也不能直接称为无限视界 V* 的下界。
  * 点集越密逼近越紧（|B| → 稠密 → V' → 精确备份）。
  * @param beliefPoints 信念点集（每个点需为合法信念分布）
  * @param iterations 备份轮数（≥ 1；0 = Γ₀={0}）
  */
 declare function pbvi(pomdp: POMDP, beliefPoints: readonly (readonly number[])[], iterations: number): PbviResult;
+/** Finite-horizon QMDP: one blind action, then free state information, zero terminal value.
+ * Q is indexed by [state][action]; its belief value bounds the SAME horizon POMDP,
+ * including negative rewards and gamma=1. No convergence assumption is needed.
+ */
+declare function finiteHorizonQmdp(pomdp: POMDP, horizon: number): {
+  Q: number[][];
+  V: number[];
+  horizon: number;
+};
 /** QMDP：底层 MDP 值迭代（γ=1 需正常 MDP——吸收可达；残差字段诚实回报） */
 declare function qmdp(pomdp: POMDP, tol?: number, maxIter?: number): {
   Q: number[][];
@@ -5182,7 +5705,7 @@ interface EmpiricalBernsteinCI {
  * 经验伯恩斯坦置信区间（Maurer–Pontil 2009）:
  *   P( μ ∈ [μ̂ − r, μ̂ + r] ) ≥ 1 − δ，双侧每侧 δ/2，
  *   r = σ̂·√(2·ln(3/(δ/2))/n) + 7·(b−a)·ln(3/(δ/2))/(3·(n−1))。
- * [a,b] 缺省用经验 min/max，可用 bounds 显式给已知界。
+ * [a,b] 必须为事先已知的总体界；经验 min/max 不能保证未见结果的范围。
  */
 declare function empiricalBernsteinCI(samples: number[], delta: number, bounds?: {
   lower: number;
@@ -5432,13 +5955,13 @@ interface SafePolicyImproveInput {
   gamma?: number;
   /** 逐轨迹价值估计器（缺省内置 PDIS；88.0 的 drPerEpisode 可注入） */
   estimator?: EpisodeValueEstimator;
-  /** 配对差 |Δ_i| 的已知界（缺省用经验范围） */
+  /** 配对估计贡献 Δ_i 的已知总体界；缺失时不能颁发统计证书。 */
   diffBounds?: {
     lower: number;
     upper: number;
   };
 }
-type SafeImproveReason = 'accepted-lcb-positive' | 'rejected-lcb-nonpositive' | 'insufficient-samples';
+type SafeImproveReason = 'accepted-lcb-positive' | 'rejected-lcb-nonpositive' | 'unknown-return-bounds' | 'insufficient-samples';
 interface SafeImproveResult {
   accepted: boolean;
   /** Δ̂ = mean_i Δ_i（配对差点估计） */
@@ -5488,6 +6011,10 @@ interface RejectionRateOptions {
   minSamples?: number;
   gamma?: number;
   estimator?: EpisodeValueEstimator;
+  diffBounds?: {
+    lower: number;
+    upper: number;
+  };
 }
 interface RejectionRateResult {
   seeds: number;
@@ -5521,7 +6048,7 @@ interface SafePolicyImproveMultiInput extends Omit<SafePolicyImproveInput, 'cand
   delta?: number;
   /** 校正方式（缺省 bonferroni） */
   correction?: MultiCorrection;
-  /** 配对差 |Δ_i| 的已知界（缺省用经验范围） */
+  /** 配对差 Δ_i 的先验已知界。缺失时只能报告不可识别。 */
   diffBounds?: {
     lower: number;
     upper: number;
@@ -5553,7 +6080,8 @@ interface SafeImproveMultiResult {
  * 多候选安全策略改进: 同一批轨迹上并发检验 k 个候选，FWER ≤ δ。
  *
  * Bonferroni: 每候选独立 δ/k（接受集无结构约束）; 固定序: 按序全额 δ、
- * 首拒即停（接受集 = 前缀）。n < minSamples 时全部 insufficient-samples。
+ * 首拒即停（接受集 = 前缀）。n < minSamples 或缺少适用回报界时只报告
+ * 不可识别，不会用样本自身的极值伪造置信界。
  */
 declare function safePolicyImproveMulti(input: SafePolicyImproveMultiInput): SafeImproveMultiResult;
 //#endregion
@@ -9197,16 +9725,16 @@ interface PomdpConsultView {
   actionName: string;
   /** 信念价值下界 V_H(b) */
   beliefValue: number;
-  /** QMDP 上界（信息采集不值得精算时的快速筛） */
+  /** 同视界、零终值 QMDP 上界 */
   qmdpUpper: number;
-  /** 信息价值间隙 = 上界 − 下界（大 = 值得继续「听」） */
+  /** 同视界上下界间隙；不是某次观测的实际信息价值 */
   infoGap: number;
   insight: string;
 }
 /**
  * 部分可观察规划咨询（决策引擎侧）：defer/execute/ask-user 在部分可观
- * 察下的开销-价值比较——ask-user = 一次高精度观测动作。α-VI 点基下界 ×
- * QMDP 上界：间隙大于动作成本时信息采集值得精算，间隙小直接贪心。
+ * 察下的开销-价值比较。α-VI 与 QMDP 使用相同有限视界和零终值；
+ * 界限间隙仅供诊断，不能替代具体观测对决策净收益的增量评估。
  * 不改变决策路径（咨询口径零漂移）。
  */
 declare function pomdpConsult(pomdp: POMDP, belief: ReadonlyArray<number>, options?: {
@@ -9330,6 +9858,11 @@ interface OfflinePolicyAuditView {
   wisEstimate: number;
   episodes: number;
   insight: string;
+  weightDiagnostics?: {
+    effectiveSampleSize: number;
+    maxWeight: number;
+    maxNormalizedWeight: number;
+  };
 }
 /**
  * 离线策略评估（策略进化沙盒侧咨询口径）：用生产行为策略 μ 的真实轨迹
@@ -9341,6 +9874,10 @@ declare function offlinePolicyAudit(episodes: ReadonlyArray<Episode>, candidate:
   qModel?: QModel;
   gamma?: number;
   delta?: number;
+  contributionBounds?: {
+    lower: number;
+    upper: number;
+  };
 }): OfflinePolicyAuditView | undefined;
 /** 安全改进门控读数（89.0 内核的决策口径） */
 interface SafeImprovementGateView {
@@ -9348,6 +9885,18 @@ interface SafeImprovementGateView {
   /** 集中率曲线（回答「还差多少样本才能下发证书」） */
   curve: ConcentrationPoint[];
   insight: string;
+  weightDiagnostics?: {
+    candidate: {
+      effectiveSampleSize: number;
+      maxWeight: number;
+      maxNormalizedWeight: number;
+    };
+    baseline: {
+      effectiveSampleSize: number;
+      maxWeight: number;
+      maxNormalizedWeight: number;
+    };
+  };
 }
 /**
  * 上线安全阀（策略进化器侧咨询口径）：候选晋升从「沙盒跑分高就上」
@@ -9363,6 +9912,10 @@ declare function safeImprovementGate(episodes: ReadonlyArray<Episode>, candidate
   minSamples?: number;
   gamma?: number;
   curveSizes?: number[];
+  diffBounds?: {
+    lower: number;
+    upper: number;
+  };
 }): SafeImprovementGateView | undefined;
 /** 偏好学习读数（90.0 内核的影子口径） */
 interface PreferenceLedgerView {
@@ -10911,6 +11464,15 @@ declare class OnlinePlatt {
   get a(): number;
   get b(): number;
   stats(): PlattStats;
+  snapshotState(): {
+    a: number;
+    b: number;
+    /** 已回填的 SGD 步数 */
+    steps: number;
+    lr: number;
+    lastZ: number | undefined;
+  };
+  static fromState(state: ReturnType<OnlinePlatt['snapshotState']>): OnlinePlatt;
 }
 /** 工厂：在线 Platt 校准器 */
 declare function onlinePlatt(options?: OnlinePlattOptions): OnlinePlatt;
@@ -10937,6 +11499,16 @@ declare class WindowedIsotonic {
   private readonly minPointsValue;
   private history;
   private pendingP;
+  snapshotState(): {
+    window: number;
+    minPoints: number;
+    history: {
+      p: number;
+      y: number;
+    }[];
+    pendingP: number | undefined;
+  };
+  static fromState(state: ReturnType<WindowedIsotonic['snapshotState']>): WindowedIsotonic;
   constructor(options?: WindowedIsotonicOptions);
   calibrateNext(p: number): number;
   /** 纯查询：当前窗口映射下 p 的校准值（不改动状态；证据不足恒等直通） */
@@ -11012,6 +11584,23 @@ declare class CalibrationDriftDetector {
   private lastWorstZ;
   private lastWorstGap;
   private lastWorstBucket;
+  snapshotState(): {
+    bins: number;
+    thresholdK: number;
+    minCount: number;
+    checkPeriod: number;
+    consecutive: number;
+    counts: number[];
+    sumP: number[];
+    sumY: number[];
+    total: number;
+    checks: number;
+    streak: number;
+    lastWorstZ: number;
+    lastWorstGap: number;
+    lastWorstBucket: number;
+  };
+  static fromState(state: ReturnType<CalibrationDriftDetector['snapshotState']>): CalibrationDriftDetector;
   constructor(options?: DriftDetectorOptions);
   /** 观测一条 (预报, 结果)；每 checkPeriod 条评估一次（视图含最近检查结果） */
   observe(p: number, y: number): DriftView;
@@ -11062,13 +11651,55 @@ interface GatedStatus {
  * 完美校准的输入：哨兵永不触发 → 输出恒等 → ECE 一分不涨（锚点②）。
  */
 declare class GatedCalibrator {
-  private readonly platt;
-  private readonly iso;
-  private readonly detector;
+  private platt;
+  private iso;
+  private detector;
   private readonly strategyValue;
   private active;
   private activatedAtValue;
   private pendingP;
+  /** Complete sufficient state, including inactive warmup channels and pending pair. */
+  snapshotState(): {
+    version: 1;
+    strategy: GatedStrategy;
+    active: boolean;
+    activatedAt: number | undefined;
+    pendingP: number | undefined;
+    platt: {
+      a: number;
+      b: number;
+      /** 已回填的 SGD 步数 */
+      steps: number;
+      lr: number;
+      lastZ: number | undefined;
+    };
+    iso: {
+      window: number;
+      minPoints: number;
+      history: {
+        p: number;
+        y: number;
+      }[];
+      pendingP: number | undefined;
+    };
+    detector: {
+      bins: number;
+      thresholdK: number;
+      minCount: number;
+      checkPeriod: number;
+      consecutive: number;
+      counts: number[];
+      sumP: number[];
+      sumY: number[];
+      total: number;
+      checks: number;
+      streak: number;
+      lastWorstZ: number;
+      lastWorstGap: number;
+      lastWorstBucket: number;
+    };
+  };
+  static fromState(state: ReturnType<GatedCalibrator['snapshotState']>): GatedCalibrator;
   constructor(options?: GatedCalibratorOptions);
   calibrateNext(p: number): number;
   observe(y: number): void;
@@ -11148,6 +11779,145 @@ declare class OnlineCoverageTracker {
 /** 工厂：在线覆盖追踪器 */
 declare function onlineCoverageTracker(options?: OnlineCoverageOptions): OnlineCoverageTracker;
 //#endregion
+//#region src/runtime/intervention-value-gate.d.ts
+interface Interval01 {
+  low: number;
+  high: number;
+}
+interface InterventionValueArm {
+  probability: Interval01;
+  benefit: number;
+  prematureHarm: number;
+  actionCost: number;
+  availability: Interval01;
+  durationMs: number;
+  delayMs?: number;
+}
+interface InterventionValue {
+  schemaVersion: 1;
+  arms: Record<DecisionAction, InterventionValueArm>;
+}
+interface DecisionEvidence {
+  producer: string;
+  payloadSha256: string;
+  observedAt?: number;
+  deadlineAt?: number;
+  freshnessMs?: number;
+  sourceQuality?: Interval01;
+  independentSources?: number;
+  explicitRequest?: boolean;
+  authorized?: boolean;
+  preconditionsMet?: boolean;
+  cancelled?: boolean;
+  competitionClear?: boolean;
+}
+interface InterventionValueGateOptions {
+  margin?: number;
+  maxDeferMs?: number;
+  evidence?: DecisionEvidence;
+  now?: number;
+  requireExecutionEvidence?: boolean;
+  payloadSha256?: string;
+}
+interface InterventionDecisionAudit {
+  schemaVersion: 1;
+  value: InterventionValue;
+  evidence?: DecisionEvidence;
+  now: number;
+  slackMs?: number;
+  margin: number;
+  scores: Record<DecisionAction, number>;
+  selectable: Record<DecisionAction, boolean>;
+  effectiveAvailability: Record<DecisionAction, Interval01>;
+  executionBlockers: string[];
+  winner: DecisionAction;
+  deferMs?: number;
+}
+declare function isInterventionValue(value: unknown): value is InterventionValue;
+declare function isDecisionEvidence(value: unknown): value is DecisionEvidence;
+declare function hashDecisionPayload(payload: unknown): string;
+declare function evaluateInterventionValue(value: InterventionValue, options?: InterventionValueGateOptions): InterventionDecisionAudit;
+//#endregion
+//#region src/runtime/counterfactual-trust-arbitrator.d.ts
+interface NumericBound {
+  low: number;
+  high: number;
+}
+interface CounterfactualActionEstimate {
+  /** Expected task utility; bounds may be negative. */
+  utility: NumericBound;
+  /** User-visible interruption cost in [0,1]. */
+  interruptionCost: NumericBound;
+  /** Hard/soft safety risk in [0,1]. */
+  safetyRisk: NumericBound;
+  /** Expected trust change in [-1,1]. */
+  trustDelta: NumericBound;
+  latencyMs: number;
+}
+interface TrustPosterior {
+  contextKey: string;
+  interruptionTrials: number;
+  interruptionAcceptances: number;
+  safetyTrials: number;
+  safetySuccesses: number;
+  trustScore: number;
+  lastUpdatedAt: number;
+}
+interface CounterfactualTrustInput {
+  contextKey: string;
+  baseAction: DecisionAction;
+  executionApproved: boolean;
+  estimates: Partial<Record<DecisionAction, CounterfactualActionEstimate>>;
+  now: number;
+}
+interface CounterfactualTrustResult {
+  action: DecisionAction;
+  baseAction: DecisionAction;
+  downgraded: boolean;
+  reason: string;
+  confidence: number;
+  scores: Partial<Record<DecisionAction, number>>;
+  eligible: Partial<Record<DecisionAction, boolean>>;
+  trust: TrustPosterior;
+  inputHash: string;
+  auditId: number;
+  at: number;
+}
+interface TrustOutcome {
+  contextKey: string;
+  action: DecisionAction;
+  utility: number;
+  interruptionCost: number;
+  safetyViolation: boolean;
+  trustDelta: number;
+  at: number;
+}
+interface CounterfactualTrustConfig {
+  trustFloor?: number;
+  interruptionWeight?: number;
+  riskAversion?: number;
+  trustWeight?: number;
+  minSamples?: number;
+  maxAuditEntries?: number;
+  now?: () => number;
+}
+declare class CounterfactualTrustArbitrator {
+  private readonly config;
+  private readonly trust;
+  private readonly audit;
+  private auditSequence;
+  constructor(config?: CounterfactualTrustConfig);
+  getTrust(contextKey: string): TrustPosterior;
+  recordOutcome(outcome: TrustOutcome): TrustPosterior;
+  arbitrate(input: CounterfactualTrustInput): CounterfactualTrustResult;
+  getAudit(): CounterfactualTrustResult[];
+  getStatus(): {
+    contexts: number;
+    auditEntries: number;
+    now: number;
+  };
+}
+//#endregion
 //#region src/decision-engine.d.ts
 /** 决策动作 */
 type DecisionAction = 'execute' | 'defer' | 'dismiss' | 'ask-user';
@@ -11163,10 +11933,16 @@ interface Decision {
   deferMs?: number;
   /** 预估执行成本（token 量级） */
   estimatedCost?: number;
+  /** 行动价值门的可审计快照；所有 execute 来源在配置门后均须通过 */
+  intervention?: InterventionDecisionAudit;
+  /** 长期信任与反事实仲裁快照；只能降级，不能升级为 execute */
+  trustArbitration?: CounterfactualTrustResult;
   decidedAt: number;
 }
 /** 决策引擎配置 */
 interface DecisionEngineConfig {
+  /** Collect fingerprint-paired samples only for callers supplying comparable outcome scores. */
+  collectOutcomePairs?: boolean;
   /** 决策缓存 TTL（毫秒） */
   cacheTtlMs: number;
   /** 缓存容量上限 */
@@ -11183,6 +11959,22 @@ interface DecisionEngineConfig {
   burstOccurrences: number;
   /** strategist 决策器（注入，通常为 LLM 调用） */
   strategist?: (signals: Signal[], context: Map<string, SignalHistoryStats>) => Promise<Map<string, StrategistVerdict>>;
+  /** 行动价值门；evidence 只能由可信生产者提供，不从信号载荷推断 */
+  interventionValueGate?: {
+    margin?: number;
+    maxDeferMs?: number;
+    requireExecutionEvidence?: boolean;
+    evidence?: (signal: Signal) => DecisionEvidence | undefined;
+    value?: (signal: Signal) => InterventionValue | undefined;
+    now?: () => number;
+  };
+  /** 长期信任与反事实仲裁；opt-in，缺省零漂移 */
+  counterfactualTrust?: {
+    contextKey?: (signal: Signal) => string;
+    estimates: (signal: Signal, action: DecisionAction) => CounterfactualActionEstimate | undefined;
+    arbitrate: (input: CounterfactualTrustInput) => CounterfactualTrustResult;
+    now?: () => number;
+  };
 }
 /** strategist 对单信号的裁定 */
 interface StrategistVerdict {
@@ -11190,6 +11982,7 @@ interface StrategistVerdict {
   decision: DecisionAction;
   reason?: string;
   deferMs?: number;
+  value?: InterventionValue;
 }
 /** 信号历史统计（由长期记忆提供，注入决策上下文） */
 interface SignalHistoryStats {
@@ -11548,6 +12341,8 @@ declare class DecisionEngine {
   /** 决策审计环形缓冲 */
   private audit;
   private stats;
+  /** 启发式无证据兜底的单次有界等待（signalId → 已等待次数） */
+  private heuristicDeferrals;
   /** 19.0：机会停止器（挂载后 defer/execute 由继续价值阈值裁决） */
   private stopper?;
   /** 19.0：defer 窗口内的预计剩余机会数（继续价值 V_{k−1} 的口径） */
@@ -11869,6 +12664,7 @@ declare class DecisionEngine {
    * @param fingerprint 信号指纹（缺省按 type+description 计算需提供 description）
    * @param outcome 执行结果
    */
+  recordExecutionStatus(signalType: string, fingerprint: string, success: boolean): void;
   recordOutcome(signalType: string, fingerprint: string, outcome: DecisionAuditEntry['outcome']): void;
   /** 计算信号指纹（对外暴露，供编排层沉淀反馈时使用） */
   fingerprint(signal: Pick<Signal, 'type' | 'description'>): string;
@@ -11901,8 +12697,10 @@ declare class DecisionEngine {
   private storeCache;
   /** 第 3 级：strategist 裁定 → Decision（含置信度与低置信升级；R4-4 留痕） */
   private fromStrategist;
-  /** 第 4 级：启发式兜底（保守执行；R4-4 留痕） */
+  /** 第 4 级：启发式兜底（无价值证据时最多等待一次，随后请求人工确认） */
   private heuristic;
+  private enforceExecutionEvidence;
+  private applyCounterfactualTrust;
   /** 审计记录（环形缓冲上限 200；75.0：门控开启时置信度经在线校准；
    *  R4-3：失败聚类特征登记；R4-5：execute 落定开撤销窗） */
   private auditDecision;
@@ -12369,6 +13167,8 @@ interface ExecutionPlan {
 /** 单节点执行结果 */
 interface NodeResult {
   nodeId: string;
+  /** Last executed attempt's frozen decision; absent for legacy/resumed results. */
+  decisionReceiptId?: string;
   modelId: string;
   success: boolean;
   output?: string;
@@ -12378,6 +13178,8 @@ interface NodeResult {
   attempts: number;
   error?: string;
   tokensUsed: number;
+  /** Reported tokens are a lower bound when a dispatched flight or judge has no bill. */
+  tokensComplete?: false;
 }
 /** 计划执行结果 */
 interface PlanExecutionResult {
@@ -12387,6 +13189,7 @@ interface PlanExecutionResult {
   totalTime: number;
   successCount: number;
   totalTokens: number;
+  tokensComplete?: false;
   /** 平均质量分（仅成功节点） */
   avgQuality: number;
   error?: string;
@@ -13913,6 +14716,14 @@ interface Insight {
   message: string;
   /** 改进建议（目标生成的种子） */
   suggestion: string;
+  /** 反思教训关联 id（心跳据此提交/回滚教训消化；缺省不参与） */
+  lessonId?: string;
+}
+/** 原子准入结果：已提交洞察可消化，延迟洞察必须保留重试。 */
+interface GoalAdmission {
+  goals: Goal[];
+  settledInsights: Insight[];
+  deferredInsights: Insight[];
 }
 /** 目标子任务 */
 interface GoalSubtask {
@@ -14024,6 +14835,14 @@ interface MilestoneDelay {
   /** 进度缺口（阈值 − 当前进度——离达标还差多少） */
   progressShortfall: number;
 }
+interface GoalAcceptanceCriterion {
+  metric: string;
+  min?: number;
+  max?: number;
+}
+interface GoalAcceptance {
+  criteria: GoalAcceptanceCriterion[];
+}
 /** 自主目标 */
 interface Goal {
   id: string;
@@ -14055,6 +14874,12 @@ interface Goal {
     successes: number;
     failures: number;
   };
+  /** Explicit closure before any dispatch. Not a failed capability trial and not
+   * goal achievement; preserves the pending subtasks with zero attempts. */
+  nonExecution?: {
+    at: number;
+    reason: string;
+  };
   /** 停滞标记（陈旧检测打上；有新进展自动摘除） */
   stalled?: boolean;
   /** 停滞成因列表 */
@@ -14071,6 +14896,11 @@ interface Goal {
   resources?: Record<string, number>;
   /** 第四轮升级：里程碑链（planMilestones 生成；缺省无——任何行为零漂移） */
   milestones?: GoalMilestone[];
+  /** 可验证完成条件；缺省时保留子任务完成即达成的旧口径 */
+  acceptance?: GoalAcceptance;
+  /** 最近一次 KPI 观测（用于验收，不把执行成功冒充价值实现） */
+  kpis?: Record<string, number>;
+  acceptanceStatus?: 'pending' | 'met' | 'unmet';
 }
 /** 目标分解器签名（可注入，通常为 strategist LLM） */
 type GoalDecomposer = (goal: Goal) => Promise<Array<{
@@ -14098,6 +14928,9 @@ interface GoalEngineConfig {
 }
 /** 默认配置 */
 declare const DEFAULT_GOAL_ENGINE_CONFIG: GoalEngineConfig;
+declare const GOAL_MAX_SNAPSHOT_GOALS = 1000;
+declare const GOAL_MAX_SUBTASKS_PER_GOAL = 256;
+declare const GOAL_MAX_ID_COUNTER = 1000000;
 /**
  * 自主目标引擎
  *
@@ -14119,6 +14952,11 @@ declare class GoalEngine {
    * @returns 新生成的目标（去重后）
    */
   generateGoalsFromInsights(insights: Insight[]): Goal[];
+  /**
+   * 先预检容量与去重，再逐目标分解并提交。任何未形成可执行子任务的目标
+   * 都会从库中撤销，其洞察留在 deferredInsights 中供后续重试。
+   */
+  admitGoalsFromInsights(insights: Insight[], maxGoalsPerTick?: number): Promise<GoalAdmission>;
   /**
    * 分解目标为子任务（LLM 分解 + 规则兜底）
    * @param goalId 目标 id
@@ -14157,7 +14995,12 @@ declare class GoalEngine {
    *   （降级是「暂停信任」不是销户——重新挣得优先序）
    * @returns 目标状态变化（completed / abandoned / null）
    */
-  recordSubtaskOutcome(goalId: string, subtaskId: string, success: boolean, result?: string): GoalStatus | null;
+  recordSubtaskOutcome(goalId: string, subtaskId: string, success: boolean, result?: string, kpis?: Record<string, number>): GoalStatus | null;
+  setAcceptance(goalId: string, acceptance: GoalAcceptance): boolean;
+  /** Close only demonstrably undispatched work. No synthetic failure sample,
+   * attempt, KPI or completion signal is created to free admission capacity. */
+  abandonUnexecutedGoal(goalId: string, reason: string): boolean;
+  recordGoalKpis(goalId: string, kpis: Record<string, number>): GoalStatus | null;
   /** 通过信号 id 查找绑定的目标与子任务（执行完成回写用） */
   findBySignal(signalId: string): {
     goal: Goal;
@@ -14299,7 +15142,7 @@ declare class GoalEngine {
    * 待执行子任务总数（心跳自适应节奏的「待处理目标负载」轴）。
    */
   pendingSubtaskCount(): number;
-  /** 活跃目标数（proposed / active / in-progress） */
+  /** 仍可推进的活跃目标数；等待验收的已完成执行不占用调度容量。 */
   activeGoalCount(): number;
   /** 获取目标 */
   getGoal(goalId: string): Goal | undefined;
@@ -14309,7 +15152,7 @@ declare class GoalEngine {
   getSummary(): any;
   /** 序列化（随长期记忆持久化） */
   serialize(): Goal[];
-  /** 反序列化（恢复跨会话目标追求） */
+  /** 反序列化（完整校验临时状态后一次性替换；非法快照不改变 live 状态与 id 计数器）。 */
   deserialize(goals: Goal[]): void;
   /**
    * 优先序（资源投入排序键）：价值分 × 成功率先验 × 停滞降级因子。
@@ -14330,6 +15173,8 @@ declare class GoalEngine {
   private isDuplicate;
   /** 目标进度 0~1 */
   private progressOf;
+  private mergeKpis;
+  private evaluateAcceptance;
   /** 查找子任务 */
   private findSubtask;
 }
@@ -19863,6 +20708,145 @@ declare class StrategyEvolutionEngine {
   private populationMeanReward;
 }
 //#endregion
+//#region src/runtime/counterfactual-decision-ledger.d.ts
+interface CounterfactualDecisionInput {
+  nodeId: string;
+  taskType: string;
+  chosenModel: string;
+  /** null means the routing path did not expose its actual candidate set. */
+  candidates: string[] | null;
+  policyVersion: string;
+  context: Record<string, unknown>;
+  predictions: Record<string, number | null>;
+  behaviorProbabilities: Record<string, number> | null;
+  budget: {
+    tokens: number | null;
+    cost: number | null;
+    wallClockMs: number | null;
+  };
+}
+interface CounterfactualDecisionReceipt extends CounterfactualDecisionInput {
+  id: string;
+  at: number;
+}
+interface AttemptCosts {
+  tokens: number | null;
+  money: number | null;
+  actionMs: number | null;
+  waitingMs: number | null;
+  reasoningMs: number | null;
+  knownTokens?: number;
+}
+type OutcomeEvidenceKind = 'tool-completed' | 'tool-failed' | 'capability-failure' | 'infrastructure-failure' | 'outcome-unknown' | 'not-executed';
+interface DecisionOutcomeInput {
+  nodeId: string;
+  modelId: string;
+  quality: number;
+  success: boolean;
+  costs?: AttemptCosts;
+  evidenceKind?: OutcomeEvidenceKind;
+  failureMode?: 'auth' | 'network' | 'timeout' | 'integrity' | 'quality';
+}
+interface DecisionOutcomeRecord {
+  at: number;
+  sequence: number;
+  taskType: string;
+  nodeId: string;
+  chosenModel: string;
+  outcome: 0 | 1 | null;
+  quality: number;
+  costs?: AttemptCosts;
+  failureMode?: DecisionOutcomeInput['failureMode'];
+  arms: Array<{
+    modelId: string;
+    estimatedProb: number | null;
+    wilsonLower: number;
+    samples: number;
+    chosen: boolean;
+  }>;
+  chosenPropensity: number | null;
+  decision?: CounterfactualDecisionReceipt;
+  /** Node completion/quality is not independent verification of a business goal. */
+  evidenceKind: OutcomeEvidenceKind;
+}
+interface CounterfactualSnapshot {
+  version: 1;
+  sequence: number;
+  pending: CounterfactualDecisionReceipt[];
+  consumed: string[];
+  records: DecisionOutcomeRecord[];
+  outbox?: DecisionOutcomeRecord[];
+  policyOutbox?: DecisionOutcomeRecord[];
+  unknownReported?: string[];
+}
+/** Host-owned ledger: a receipt must be captured before dispatch. Results reference
+ * it by ID; neither prediction nor propensity is read from mutable learning state. */
+declare class CounterfactualDecisionLedger {
+  private readonly options;
+  private pending;
+  private consumed;
+  private records;
+  private sequence;
+  private outbox;
+  private policyOutbox;
+  private unknownReported;
+  private draining;
+  private awaitingOwner?;
+  constructor(options?: {
+    clock?: () => number;
+    maxEntries?: number;
+    deliveryEnabled?: boolean;
+    policyDeliveryEnabled?: boolean;
+    persistPath?: string;
+    persist?: (snapshot: CounterfactualSnapshot) => void;
+  });
+  capture(input: CounterfactualDecisionInput): CounterfactualDecisionReceipt;
+  settle(taskType: string, node: DecisionOutcomeInput, receiptId?: string): void;
+  /** A node summary may fill an empty slot for legacy executors. Only explicit
+   * attempt evidence can resolve an unknown result. Return whether this summary
+   * is usable for plan-level feedback, including after restart. */
+  settleAggregate(taskType: string, node: DecisionOutcomeInput, receiptId?: string): boolean;
+  private retainedOutcome;
+  private record;
+  /** Durable result -> synchronous idempotent consumer -> durable acknowledgement.
+   * A crash at either boundary leaves the unacknowledged record replayable. */
+  drain(consumer: (record: DecisionOutcomeRecord) => void, limit?: number): number;
+  drainPolicy(consumer: (record: DecisionOutcomeRecord) => void, limit?: number, checkpoint?: () => void): number;
+  /** Acknowledge an exact pending prefix already durably accepted by a consumer.
+   * The owning aggregate may supply its checkpoint (one domain transaction).
+   * On a write error restore the in-memory queue; disk may already contain the
+   * acknowledgement, so recovery/consumer deduplication must resolve retries. */
+  acknowledgePolicyBatch(records: readonly DecisionOutcomeRecord[], checkpoint?: () => void): number;
+  private commitAcknowledgement;
+  private drainQueue;
+  list(limit?: number): DecisionOutcomeRecord[];
+  hasOutcome(receiptId: string): boolean;
+  after(cursor: number, limit?: number): {
+    gap: boolean;
+    events: DecisionOutcomeRecord[];
+    latest: number;
+  };
+  status(): {
+    identifiable: false;
+    dataReady: boolean;
+    reason: string;
+  };
+  dataset(): {
+    episodes: Episode[];
+    behavior: DiscretePolicy;
+    armIndexByModel: Record<string, number>;
+    contexts: Record<number, Record<string, unknown>>;
+    rewardMetric: {
+      unit: string;
+      verifiedGoal: false;
+    };
+  } | undefined;
+  snapshot(): CounterfactualSnapshot;
+  restore(snapshot: CounterfactualSnapshot): void;
+  private now;
+  private persist;
+}
+//#endregion
 //#region src/policy/policy-types.d.ts
 /**
  * policy-types.ts — 第三阶段「策略进化」核心数据结构与共享评分函数
@@ -20138,6 +21122,53 @@ interface ModelScoreInput {
 declare function scoreModelWithPolicy(params: SchedulerPolicyParams, input: ModelScoreInput): number;
 /** 构造基准策略对象（缺省当前策略） */
 declare function createBaselinePolicy(id?: string, version?: number): Policy;
+//#endregion
+//#region src/policy/goal-evidence.d.ts
+interface GoalEvidenceMetric {
+  id: string;
+  unit: string;
+  aggregation: 'sum-per-fixed-suite';
+  negativeValue: string;
+}
+interface GoalEvidenceVerdict {
+  evidenceId: string;
+  phase: 'admission' | 'promotion';
+  status: 'accepted' | 'rejected' | 'unidentifiable';
+  candidateFingerprint: string;
+  baselineFingerprint: string;
+  metric: GoalEvidenceMetric;
+  /** This gate makes a finite acceptance-suite claim, never a population/OPE certificate. */
+  scope: 'fixed-task-suite';
+  evidenceDigest: string;
+  reason: string;
+  window: {
+    start: number;
+    end: number;
+  };
+  decisionIds: string[];
+  budgetVerified: boolean;
+  comparison?: {
+    candidate: number;
+    baseline: number;
+    difference: number;
+    minimum: number;
+  };
+}
+/** Trusted host verifier. It must independently read the fixed tasks, original
+ * decisions and result evidence; an agent-supplied aggregate is not this port. */
+interface GoalEvidenceProvider {
+  metric: GoalEvidenceMetric;
+  evaluate(candidate: Policy, baseline: Policy, phase: GoalEvidenceVerdict['phase']): GoalEvidenceVerdict;
+  revalidate(verdict: GoalEvidenceVerdict, candidate: Policy, baseline: Policy): boolean;
+}
+interface GoalEvidenceAudit {
+  sequence: number;
+  at: number;
+  candidate: Policy;
+  baseline: Policy;
+  verdict: GoalEvidenceVerdict;
+}
+declare function goalPolicyFingerprint(policy: Policy): string;
 //#endregion
 //#region src/core/secret-sharing.d.ts
 /**
@@ -20938,6 +21969,55 @@ declare class JsonMemoryBackend implements MemoryBackend {
  */
 declare function createMemoryBackend(persistPath: string, cryptoEngine?: CryptoEngine): MemoryBackend;
 //#endregion
+//#region src/runtime/signal-goal-observation.d.ts
+/** Identity and information available before dispatch. The host binds an
+ * independent measurement procedure and its baseline at this point. */
+interface SignalGoalDecision {
+  readonly id: string;
+  readonly tenantId: string | null;
+  readonly signalId: string;
+  readonly signalType: string;
+  readonly genomeId: string;
+  readonly payloadDigest: string;
+  readonly decidedAt: number;
+  readonly deadline: number | null;
+  /** Serialized at decision time, including any original action-value intervals. */
+  readonly originalAssessment: string;
+  readonly behaviorProbability: null;
+  readonly goalId: string | null;
+  readonly subtaskId: string | null;
+}
+interface SignalGoalObserver {
+  readonly metric: 'changed-valid-config.v1';
+  readonly sourceId: string;
+  /** Host retains both evidence references in the tenant's store. Read only. */
+  read(planId: string | null): {
+    decisionId: string;
+    planId: string | null;
+    sourceId: string;
+    evidenceId: string;
+    bytes: Uint8Array;
+  } | null;
+}
+type BindSignalGoal = (decision: SignalGoalDecision) => SignalGoalObserver | null;
+interface SignalGoalObservation {
+  version: 'signal-goal-observation.v1';
+  decision: SignalGoalDecision;
+  planId: string;
+  metric: SignalGoalObserver['metric'];
+  sourceId: string;
+  baseline: SampleReference;
+  current: SampleReference;
+  observedAt: number;
+  achieved: boolean;
+}
+interface SampleReference {
+  evidenceId: string;
+  sha256: string;
+  byteLength: number;
+  at: number;
+}
+//#endregion
 //#region src/core/compression-distance.d.ts
 /**
  * compression-distance.ts — 68.0 压缩距离内核
@@ -21230,6 +22310,8 @@ interface ModelLongTermProfile {
 }
 /** 决策反馈 */
 interface DecisionFeedback {
+  goalObservation?: SignalGoalObservation;
+  executionPlanId?: string;
   id: string;
   timestamp: number;
   signalType: string;
@@ -21508,6 +22590,8 @@ interface RecordFailureParams {
 }
 /** 决策反馈记录参数（IMemoryStore 契约） */
 interface RecordDecisionFeedbackParams {
+  goalObservation?: SignalGoalObservation;
+  executionPlanId?: string;
   signalType: string;
   signalDescription: string;
   decision: string;
@@ -21637,6 +22721,7 @@ declare class LongTermMemory implements IMemoryStore {
    * 记录一次决策反馈（execute/defer/dismiss/ask-user 的结果复盘）
    */
   recordDecisionFeedback(params: RecordDecisionFeedbackParams): void;
+  appendLocalDecisionFeedback(params: RecordDecisionFeedbackParams): DecisionFeedback;
   /** 获取全局统计 */
   getGlobalStats(): MemoryStore['globalStats'];
   /**
@@ -21906,12 +22991,13 @@ declare class LongTermMemory implements IMemoryStore {
    * 获取最近的决策反馈
    * @param limit 返回数量上限，默认 20
    */
+  getRecentPlanFeedback(limit?: number): DecisionFeedback[];
   getRecentFeedback(limit?: number): DecisionFeedback[];
   /**
    * 统计某类信号的决策成功率
    * @param signalType 信号类型
    */
-  getDecisionSuccessRate(signalType: string): {
+  getDecisionSuccessRate(signalType: string, plansOnly?: boolean): {
     total: number;
     successRate: number;
     avgOutcome: string;
@@ -24983,6 +26069,7 @@ declare class ExecutionContextHandle {
   constructor(context: ExecutionContextSnapshot, token?: symbol);
 }
 type OpaqueExecutionContext = ExecutionContextHandle;
+declare function runWithExecutionContext<T>(handle: OpaqueExecutionContext, operation: () => T): T;
 interface ExecutionContextManagerOptions {
   readonly now?: () => number;
   readonly clockSkewMs?: number;
@@ -25011,18 +26098,152 @@ declare class ExecutionContextManager {
   private lookup;
   private assertActive;
   private assertRequirements;
+  private revokeRecord;
+  private sweepExpired;
   private assertNotDisposed;
 }
 //#endregion
+//#region src/runtime/operation-ledger.d.ts
+/** Business identity is supplied by the operation producer, never derived from args
+ * or an attempt. occurrence identifies a legitimately repeatable business event. */
+interface OperationIdentity {
+  tenantId?: string;
+  instanceId: string;
+  occurrence: string;
+}
+type OperationState = 'not-executed' | 'in-flight' | 'outcome-unknown' | 'tool-completed' | 'effect-confirmed' | 'goal-verified';
+interface OperationAttempt {
+  id: string;
+  state: OperationState;
+  startedAt: number;
+  updatedAt: number;
+  evidence?: string;
+  receiptId?: string;
+}
+interface OperationRecord {
+  id: string;
+  identity: OperationIdentity;
+  /** Binds tool/action/arguments; reusing an identity with different work is an error. */
+  binding: string;
+  state: OperationState;
+  cancelRequested: boolean;
+  attempts: OperationAttempt[];
+  compensation?: {
+    state: 'unknown' | 'confirmed';
+    evidence: string;
+    at: number;
+  };
+  reconciled?: {
+    state: 'tool-completed' | 'effect-confirmed' | 'goal-verified';
+    evidence: string;
+    receiptId?: string;
+    at: number;
+  };
+}
+interface RecoveryObservation {
+  state: 'not-executed' | 'outcome-unknown' | 'tool-completed' | 'effect-confirmed' | 'goal-verified';
+  evidence: string;
+  receiptId?: string;
+  /** No-effect evidence must be terminal; an empty eventually consistent query is insufficient. */
+  terminal?: boolean;
+}
+interface OperationRecoveryAdapter {
+  binding: string;
+  query?: (record: OperationRecord) => Promise<RecoveryObservation>;
+  /** A host-vetted remote guarantee, valid for this operation key through expiresAt. */
+  idempotency?: {
+    guarantee: 'operation-key';
+    expiresAt: number;
+    evidence: string;
+  };
+  retry?: (control: OperationLease & {
+    idempotencyKey: string;
+  }) => Promise<RecoveryObservation>;
+  cancel?: (record: OperationRecord) => Promise<RecoveryObservation>;
+  compensate?: (record: OperationRecord) => Promise<{
+    confirmed: boolean;
+    evidence: string;
+  }>;
+}
+interface OperationLedgerSnapshot {
+  version: 1;
+  records: OperationRecord[];
+}
+interface OperationLease {
+  operationId: string;
+  attemptId: string;
+}
+interface OperationAttemptIdInput {
+  operationId: string;
+  identity: OperationIdentity;
+  attempt: number;
+  at: number;
+}
+type OperationAttemptIdFactory = (input: OperationAttemptIdInput) => string;
+declare class OperationBlockedError extends Error {
+  readonly record: OperationRecord;
+  constructor(record: OperationRecord);
+}
+declare class OperationPersistenceError extends Error {
+  readonly record: OperationRecord;
+  readonly effectCommitted: boolean;
+  constructor(record: OperationRecord, effectCommitted: boolean);
+}
+declare function operationId(identity: OperationIdentity): string;
+/** One owner per ledger. Persist must synchronously commit a complete snapshot.
+ * Pre-execution persistence failure prevents execution. Post-execution failure
+ * retains known facts in memory; a persisted in-flight attempt recovers as unknown.
+ * There is deliberately no TTL-based eviction or automatic unknown-result retry. */
+declare class OperationLedger {
+  private readonly options;
+  private records;
+  private readonly recovering;
+  constructor(options?: {
+    now?: () => number;
+    persist?: (snapshot: OperationLedgerSnapshot) => void;
+    maxRecords?: number;
+    attemptIdFactory?: OperationAttemptIdFactory;
+  });
+  list(): OperationRecord[];
+  get(id: string): OperationRecord | undefined;
+  snapshot(): OperationLedgerSnapshot;
+  withAttempt<T>(lease: OperationLease, work: () => T): T;
+  pendingIdentity(binding: string): OperationIdentity | undefined;
+  /** A delegated gateway may claim a prospective attempt once. Nested tools cannot
+   * accidentally reuse it as a second effect under the same identity. */
+  claimInvocation(binding: string, identity: OperationIdentity): OperationLease | undefined;
+  begin(identity: OperationIdentity, binding: string): {
+    operationId: string;
+    attemptId: string;
+  };
+  private start;
+  finish(id: string, attemptId: string, state: Exclude<OperationState, 'in-flight'>, evidence: string, receiptId?: string): OperationRecord;
+  requestCancellation(id: string): OperationRecord;
+  /** Adapter evidence must describe the operation's real remote status. A query
+   * timeout is unknown, never proof of non-execution. Confirmed no-effect permits
+   * a subsequent attempt only after all unresolved attempts are reconciled. */
+  reconcile(id: string, result: {
+    state: 'outcome-unknown' | 'not-executed' | 'tool-completed' | 'effect-confirmed' | 'goal-verified';
+    evidence: string;
+    receiptId?: string;
+  }): OperationRecord;
+  /** Query first; retry at most once, only with terminal no-effect evidence or a
+   * still-valid remote operation-key guarantee. Capabilities belong to the actual
+   * tool adapter; a local request cache is not a remote idempotency guarantee. */
+  recover(id: string, adapter: OperationRecoveryAdapter, options?: {
+    retry?: boolean;
+  }): Promise<OperationRecord>;
+  cancelRemote(id: string, adapter: OperationRecoveryAdapter): Promise<OperationRecord>;
+  compensate(id: string, adapter: OperationRecoveryAdapter): Promise<OperationRecord>;
+  private applyRemoteObservation;
+  private assertAdapter;
+  restore(snapshot: OperationLedgerSnapshot): void;
+  private mutable;
+  private persistFact;
+  private now;
+}
+//#endregion
 //#region src/runtime/audit-store.d.ts
-/**
- * audit-store.ts — WP-01 最小持久审计 sink
- *
- * 约束：
- * - 只接受白名单字段；原始参数、凭据、异常消息一律不得落盘。
- * - append 为同步追加 + fsync；写失败抛出，由网关在产生效果前拒绝。
- * - 审计不可用时拒绝新效果，而不是静默放行。
- */
 declare const AUDIT_SCHEMA_VERSION = "wp01.audit.v1";
 type AuditPhase = 'intent' | 'outcome' | 'denial' | 'replay';
 type AuditOutcome = 'pending' | 'committed' | 'failed' | 'cancelled' | 'indeterminate' | 'denied' | 'replayed';
@@ -25058,6 +26279,12 @@ interface RedactedAuditRecord {
 interface RedactedAuditSink {
   append(record: RedactedAuditRecord): void;
 }
+interface CheckpointFact {
+  readonly operationId: string;
+  readonly binding: string;
+  readonly attemptHash: string;
+  readonly state: 'tool-completed' | 'effect-confirmed';
+}
 interface ReconciliationEntry {
   readonly schemaVersion: 'wp01.reconciliation.v1';
   readonly decisionId: string;
@@ -25066,6 +26293,7 @@ interface ReconciliationEntry {
   readonly action: string;
   readonly requestHash: string;
   readonly effectStatus: 'committed' | 'failed' | 'unknown';
+  readonly checkpointFact?: CheckpointFact;
   readonly reason: string;
 }
 interface ReconciliationJournal {
@@ -25150,12 +26378,15 @@ type GenerationGuard = (tool: string, generation: number) => GenerationStatus;
 interface ExecutionControl {
   readonly decisionId: string;
   readonly attemptId: string;
+  /** Stable remote idempotency key when the adapter actually supports it. */
+  readonly operationId?: string;
   readonly context: ExecutionContextSnapshot;
   readonly signal?: AbortSignal;
   readonly deadlineAt?: number;
 }
 type ToolExecutor<T = unknown> = (args: Readonly<Record<string, unknown>>, control: ExecutionControl) => T | Promise<T>;
 interface InvocationRequest {
+  readonly operation?: OperationIdentity;
   readonly tool: string;
   readonly args: Record<string, unknown>;
   readonly manifest: EffectManifest;
@@ -25168,6 +26399,7 @@ interface InvocationRequest {
   readonly deadlineMs?: number;
 }
 interface InvocationGatewayOptions {
+  readonly operations?: OperationLedger;
   readonly contexts: ExecutionContextManager;
   readonly policy?: PolicyEngine;
   readonly budget?: BudgetReservationPort;
@@ -25180,6 +26412,7 @@ interface InvocationGatewayOptions {
   readonly policyTimeoutMs?: number;
 }
 declare class InvocationGateway {
+  private readonly operations;
   private readonly contexts;
   private readonly policy;
   private readonly budgetPort;
@@ -25221,6 +26454,8 @@ declare class InvocationGateway {
   private executeSync;
   private finishSuccess;
   private finishFailure;
+  private startOperation;
+  private finishOperation;
   private settleBudget;
   private abortAllowed;
   private safeAbortIdempotency;
@@ -25838,6 +27073,17 @@ interface PolicyEvolverConfig {
   canarySuccessTolerance?: number;
   /** 金丝雀：质量劣化容忍（缺省 0.05） */
   canaryQualityTolerance?: number;
+  /** Live wiring requires original receipts; legacy proxy feedback is rejected. */
+  requireOutcomeProvenance?: boolean;
+  /** Independent host verification is required before admission and promotion. */
+  goalEvidence?: GoalEvidenceProvider;
+  /** Optional authoritative query of the actuator, including uncertain writes. */
+  deploymentState?: () => {
+    id: string;
+    confirmed: boolean;
+  };
+  /** The actuator guarantees that repeating the same version assignment is idempotent. */
+  deploymentSetIdempotent?: boolean;
   /** 进化历史持久化路径（缺省不持久化） */
   persistPath?: string;
   /** 随机源（测试可注入确定性实现） */
@@ -25889,10 +27135,17 @@ interface CanaryState {
   samples: number;
   successes: number;
   qualitySum: number;
+  qualitySamples?: number;
+  /** Operational quality is not independent verification of business value. */
+  evidenceMetric?: 'tool-quality' | 'legacy-proxy';
+  legacyUnattributedSamples?: number;
   /** 状态变更原因（回滚/晋升时填写） */
   reason?: string;
   /** 回滚失败时保留的已验证稳定策略 id */
   rollbackTargetId?: string;
+  /** Durable rejection and write intent for this canary deployment. */
+  rejectedPromotionSequence?: number;
+  rollbackWriteIssued?: boolean;
   /** 回滚失败时保留的原始触发原因，供重试复用 */
   rollbackBaseReason?: string;
 }
@@ -26021,6 +27274,15 @@ interface CertificateGateContext {
   baseline?: DiscretePolicy;
   /** 近似 Q 模型（可选；不破坏 DR 无偏性，只影响方差） */
   qModel?: QModel;
+  /** Population bounds on the weighted estimator contribution, not raw reward. */
+  contributionBounds?: (candidate: DiscretePolicy) => {
+    lower: number;
+    upper: number;
+  };
+  diffBounds?: (candidate: DiscretePolicy, baseline: DiscretePolicy) => {
+    lower: number;
+    upper: number;
+  };
 }
 /** 证书门裁决（四门：沙盒 → 88.0 OPE → 89.0 证书 → 金丝雀观察窗） */
 type CertificateVerdict = 'deployed' | 'blocked-sandbox' | 'blocked-ope' | 'blocked-certificate' | 'revoked' | 'insufficient-episodes';
@@ -26114,6 +27376,8 @@ interface PolicyEvolverStatus {
  */
 declare class PolicyEvolver implements IPolicyEvolver {
   private config;
+  private goalAudits;
+  private goalBaselineFingerprint;
   private current;
   /** 最近一次部署前的策略（人工回滚用） */
   private previousPolicy?;
@@ -26133,6 +27397,7 @@ declare class PolicyEvolver implements IPolicyEvolver {
   private selectionWindow;
   /** 金丝雀观察窗（无活跃金丝雀为空） */
   private canary?;
+  private operationalEvents;
   /** 第三轮升级：证书门决策台账（全量留痕，可审计） */
   private certificateLedger;
   /** 第三轮升级：被吊销证书的策略 id（金丝雀观察窗确认漂移劣化 → 同 id 不再复证） */
@@ -26205,6 +27470,13 @@ declare class PolicyEvolver implements IPolicyEvolver {
    * 金丝雀基线取沙盒评估期望，观察窗内 reportOperationalOutcome 持续校验。
    */
   deployPolicy(policy: Policy): Promise<void>;
+  private confirmDeployment;
+  private revalidateGoalEvidence;
+  goalEvidenceHistory(): GoalEvidenceAudit[];
+  private evaluateGoalEvidence;
+  /** Only independent verified goal value may graduate a goal-gated canary.
+   * Tool outcomes remain a health rollback channel, never promotion evidence. */
+  promoteWithGoalEvidence(): CanaryState | undefined;
   /**
    * 88.0：挂载离线策略评估门控（幂等覆盖，挂载即生效——咨询口径）。
    *
@@ -26220,7 +27492,10 @@ declare class PolicyEvolver implements IPolicyEvolver {
   /** 88.0：离线评估门控配置（未挂载零介入） */
   private opeGateConfig?;
   /** 88.0：离线评估读数（未挂载 / 轨迹不足时 undefined） */
-  offlineEvaluation(episodes: ReadonlyArray<Episode>, candidate: DiscretePolicy, behavior: DiscretePolicy, qModel?: QModel): OfflinePolicyAuditView | undefined;
+  offlineEvaluation(episodes: ReadonlyArray<Episode>, candidate: DiscretePolicy, behavior: DiscretePolicy, qModel?: QModel, contributionBounds?: {
+    lower: number;
+    upper: number;
+  }): OfflinePolicyAuditView | undefined;
   /**
    * 89.0：挂载安全策略改进门控（幂等覆盖，挂载即生效——咨询口径）。
    *
@@ -26238,7 +27513,10 @@ declare class PolicyEvolver implements IPolicyEvolver {
   /** 89.0：安全改进门控配置（未挂载零介入） */
   private safeGateConfig?;
   /** 89.0：上线安全阀裁决（未挂载 / 轨迹不足时 undefined） */
-  safeImprovementVerdict(episodes: ReadonlyArray<Episode>, candidate: DiscretePolicy, baseline: DiscretePolicy, behavior: DiscretePolicy, qModel?: QModel): SafeImprovementGateView | undefined;
+  safeImprovementVerdict(episodes: ReadonlyArray<Episode>, candidate: DiscretePolicy, baseline: DiscretePolicy, behavior: DiscretePolicy, qModel?: QModel, diffBounds?: {
+    lower: number;
+    upper: number;
+  }): SafeImprovementGateView | undefined;
   /**
    * 操作环真实结果回报（金丝雀观察窗，4.0 Wilson 统计判定）
    *
@@ -26254,8 +27532,15 @@ declare class PolicyEvolver implements IPolicyEvolver {
     success: boolean;
     quality?: number;
   }): CanaryState | undefined;
+  /** Consume the actual executed version, never the version active at arrival.
+   * Tool quality can trigger a health rollback but cannot certify goal value. */
+  reportDecisionOutcome(record: DecisionOutcomeRecord): CanaryState | undefined;
+  private applyOperationalOutcome;
   /** 金丝雀自动回滚：仅在操作环确认稳定策略已生效后终结回滚 */
+  private recordRejectedPromotion;
+  private beginCanaryRollback;
   private rollbackCanary;
+  private unconfirmedRollback;
   /** 重试上一轮失败的回滚；成功前不接受新策略部署 */
   retryFailedRollback(): CanaryState | undefined;
   /** 运维手动回滚（金丝雀外强制恢复前一策略） */
@@ -26411,8 +27696,11 @@ declare class PolicyEvolver implements IPolicyEvolver {
    * Jaccard 距离的等权平均——衡量两个策略在基因空间的相异度。
    */
   private geneDistance;
-  /** 持久化进化状态（原子写；失败不阻断进化流程） */
+  /** Strict result consumers may acknowledge only a durable commit. */
   private persist;
+  /** A failed admission recheck must block activation. It must not grant a
+   * rejected candidate a veto over restoring its verified predecessor. */
+  private validateRecoveryTargets;
   /** 启动时恢复上次部署策略与种群（无持久化文件或损坏时保持基准） */
   private loadPersisted;
 }
@@ -27427,6 +28715,50 @@ declare class MetaCognitiveController {
   private restore;
 }
 //#endregion
+//#region src/scope-window.d.ts
+interface ScopeWindowEvidence {
+  id: string;
+  context: string;
+  windowStart: number;
+  windowEnd: number;
+  observedAt: number;
+  changes: Record<string, boolean>;
+}
+interface ScopePairForecast {
+  version: 'joint-pair.v1';
+  scopes: readonly string[];
+  counts: number[];
+  windowIds: string[];
+}
+interface ScopeWindowSnapshot {
+  version: 'scope-window.v1';
+  records: ScopeWindowEvidence[];
+}
+//#endregion
+//#region src/scope-history-pair.d.ts
+type FilePairModel = 'joint-pair.v1' | 'lagged-pair.v1';
+interface PreviousFileWindow {
+  taskId: string;
+  decisionId: string;
+  observedAt: number;
+  active: boolean;
+}
+interface LaggedPairForecast {
+  version: 'lagged-pair.v1';
+  scopes: readonly string[];
+  counts: number[];
+  windowIds: string[];
+  source: PreviousFileWindow | null;
+  contextCounts: number[];
+  contextWeight: number;
+  logEvidence: {
+    pooled: number;
+    conditional: number;
+  };
+  probabilities: number[];
+  shuffled: boolean;
+}
+//#endregion
 //#region src/core/gaussian-process.d.ts
 /**
  * 26.0 高斯过程内核 —— RBF/Matérn 贝叶斯回归 + 期望改进贝叶斯优化
@@ -27654,6 +28986,55 @@ declare class GpSeriesCalibrator {
   /** 当前时刻的比值修正（点数不足或拟合失败时 undefined） */
   predictAt(now: number): GpCorrection | undefined;
   get size(): number;
+}
+//#endregion
+//#region src/scope-hazard.d.ts
+declare const SCOPE_HAZARD_SNAPSHOT_VERSION: 'dsh.scope-hazard.v2';
+declare const SCOPE_HAZARD_MAX_EVENTS = 2000;
+interface ScopeHazardConfig {
+  clusterGapMs: number;
+  forecastHorizonMs: number;
+  topK: number;
+  hazardPriorAlpha: number;
+  periodicForecastEnabled: boolean;
+  periodicMinIntervals: number;
+  periodicToleranceMs: number;
+  maxEvents: number;
+}
+interface ScopeHazardEvent {
+  scope: string;
+  observedAt: number;
+}
+interface ScopeHazardForecast {
+  scope: string;
+  probability: number;
+  posteriorRatePerSecond: number;
+  priorChangeCount: number;
+  lastObservedAt: number;
+}
+interface ScopeHazardPrediction {
+  atMs: number;
+  horizonEndMs: number;
+  priorChangeCount: number;
+  knownScopeCount: number;
+  globalRatePerSecond: number;
+  forecasts: ScopeHazardForecast[];
+}
+interface ScopeHazardSnapshot {
+  schemaVersion: typeof SCOPE_HAZARD_SNAPSHOT_VERSION;
+  config: ScopeHazardConfig;
+  events: ScopeHazardEvent[];
+}
+declare class ScopeHazardModel {
+  private config;
+  private events;
+  constructor(config?: Partial<ScopeHazardConfig>);
+  observeScopeEvent(scope: string, observedAt: number): void;
+  predictScopeChanges(atMs?: number): ScopeHazardForecast[];
+  forecastScopeChanges(atMs?: number): ScopeHazardPrediction;
+  serialize(): ScopeHazardSnapshot;
+  deserialize(snapshot: unknown): void;
+  private clusters;
 }
 //#endregion
 //#region src/core/belief-propagation.d.ts
@@ -28479,6 +29860,28 @@ interface WorldModelConfig {
 }
 /** 默认配置 */
 declare const DEFAULT_WORLD_MODEL_CONFIG: WorldModelConfig;
+declare const WORLD_MAX_SNAPSHOT_STATS = 1000;
+declare const WORLD_MAX_TIMESTAMPS_PER_TYPE = 10000;
+declare const WORLD_MAX_CALIBRATIONS = 200;
+interface WorldModelSnapshot {
+  stats: ArrivalStats[];
+  calibrations: CalibrationRecord[];
+  pendingPredictions?: Array<{
+    predictionId?: string;
+    type: string;
+    predicted: number;
+    windowEnd: number;
+    horizonMs: number;
+    observedCount?: number;
+    conformalInterval?: {
+      lower: number;
+      upper: number;
+      finite: boolean;
+    };
+  }>;
+  scopeHazard?: ScopeHazardSnapshot;
+  scopeWindows?: ScopeWindowSnapshot;
+}
 /** 世界模型摘要（运维可观测） */
 interface WorldModelSummary {
   trackedTypes: number;
@@ -28523,15 +29926,54 @@ declare class WorldModel {
   private config;
   private stats;
   private calibrations;
-  /** 待校准的预测（type → 预测值，窗口结束后对账） */
+  /** 待校准的预测（独立窗口身份 → 预测值，窗口结束后对账）。 */
   private pendingPredictions;
+  private predictionSequence;
   /** 5.0：因果内核（可选挂载） */
   private causal?;
   /** 13.0：保形校准引擎（可选挂载） */
   private conformalEngine?;
   /** 26.0：每类型 GP 校准器（可选挂载；attachGpCalibrator 后惰性创建） */
   private gpCalibrators?;
+  private scopeHazard?;
+  private scopeWindows?;
   constructor(config?: Partial<WorldModelConfig>);
+  attachScopeHazard(config?: Partial<ScopeHazardConfig>): void;
+  observeScopeEvent(scope: string, observedAt?: number): void;
+  predictScopeChanges(atMs?: number): ScopeHazardForecast[];
+  forecastScopeChanges(atMs?: number): ScopeHazardPrediction | null;
+  observeScopeWindow(evidence: ScopeWindowEvidence): void;
+  forecastScopeWindow(context: string, scopes: readonly string[], horizonMs: number, at?: number, jointModel?: FilePairModel, previous?: PreviousFileWindow | null, shuffle?: boolean): {
+    context: string;
+    horizonMs: number;
+    at: number;
+    priorAlpha: number;
+    priorBeta: number;
+    maxRecent: number;
+    predictions: Record<string, number>;
+    samples: Record<string, number>;
+    joint: LaggedPairForecast;
+  } | {
+    context: string;
+    horizonMs: number;
+    at: number;
+    priorAlpha: number;
+    priorBeta: number;
+    maxRecent: number;
+    predictions: Record<string, number>;
+    samples: Record<string, number>;
+    joint: ScopePairForecast;
+  } | {
+    joint?: undefined;
+    context: string;
+    horizonMs: number;
+    at: number;
+    priorAlpha: number;
+    priorBeta: number;
+    maxRecent: number;
+    predictions: Record<string, number>;
+    samples: Record<string, number>;
+  };
   /**
    * 26.0：挂载 GP 序列校准器开关（幂等）。
    *
@@ -28614,15 +30056,9 @@ declare class WorldModel {
   /** 平均校准误差（MAE） */
   meanCalibrationError(): number;
   /** 序列化 */
-  serialize(): {
-    stats: ArrivalStats[];
-    calibrations: CalibrationRecord[];
-  };
-  /** 反序列化 */
-  deserialize(data: {
-    stats: ArrivalStats[];
-    calibrations: CalibrationRecord[];
-  }): void;
+  serialize(): WorldModelSnapshot;
+  /** 反序列化（完整校验临时统计后原子替换，保留挂载引擎与待对账预测）。 */
+  deserialize(data: WorldModelSnapshot): void;
   /** 最近到达率（每毫秒），基于最近 5 分钟窗口 */
   private recentRate;
   /** 时段热度因子：目标时段计数 / 全天均值 */
@@ -29030,8 +30466,6 @@ declare class WorldModel {
   private countCoOccurrences;
   /** 预测置信度（由该类型历史校准误差驱动） */
   private calibrationConfidence;
-  /** 最近一次预测窗口（用于对账，简化为固定 5 分钟） */
-  private get lastHorizonMs();
 }
 //#endregion
 //#region src/curiosity-engine.d.ts
@@ -29118,9 +30552,17 @@ interface CuriosityEngineConfig {
   noveltyExposureWeight: number;
   /** 新颖度评分中探索稀缺度的权重 */
   noveltyScarcityWeight: number;
+  /** 同一任务连续无收获多少次后暂停探索；≤0 关闭 */
+  maxNoYieldExplorations?: number;
 }
 /** 默认配置 */
 declare const DEFAULT_CURIOSITY_CONFIG: CuriosityEngineConfig;
+declare const CURIOSITY_MAX_SNAPSHOT_BYTES = 1048576;
+type CuriosityStateErrorCode = 'INVALID_SNAPSHOT' | 'SNAPSHOT_TOO_LARGE' | 'UNSUPPORTED_VERSION' | 'UNSAFE_KEY';
+declare class CuriosityStateError extends Error {
+  readonly code: CuriosityStateErrorCode;
+  constructor(code: CuriosityStateErrorCode, message: string);
+}
 /**
  * 第四轮升级：探索-利用预算自动平衡配置（attachAdaptiveExploration）。
  * 有效探索比例 = minRatio + (maxRatio − minRatio) × 回报率 EWMA——
@@ -29134,6 +30576,27 @@ interface AdaptiveExplorationOptions {
   maxRatio?: number;
   /** 回报率 EWMA 平滑系数（缺省 0.4；越大近期样本权重越高） */
   alpha?: number;
+}
+interface CuriosityAdaptiveLearningState {
+  yieldEwma: number;
+  samples: number;
+  trend: 'expand' | 'steady' | 'tighten';
+}
+/** Durable curiosity state; provider callbacks and attachment/configuration are excluded. */
+interface CuriosityEngineSnapshot {
+  version: 1;
+  explorationCounts: Array<[string, number]>;
+  inFlightExplorations: string[];
+  noYieldCounts: Array<[string, number]>;
+  explorations: ExplorationRecord[];
+  causalExplorations: CausalExplorationRecord[];
+  topoAxes: Array<[string, {
+    sparsity: number;
+    frontier: number;
+    isolation: number;
+  }]>;
+  adaptiveLearning?: CuriosityAdaptiveLearningState;
+  curriculumLearning?: ReturnType<ExplorationCurriculum['serialize']>;
 }
 /** 探索-利用预算自动平衡遥测（adaptiveExplorationView 读数） */
 interface AdaptiveExplorationTelemetry {
@@ -29171,6 +30634,8 @@ declare class CuriosityEngine {
   private explorations;
   /** 各类型历史探索次数 */
   private explorationCounts;
+  private inFlightExplorations;
+  private noYieldCounts;
   /** 5.0：因果内核（挂载后好奇心升级为假设驱动的实验设计） */
   private causal?;
   /** 10.0：科学家内核（挂载后实验建议升级为 Lindley EIG 最优设计） */
@@ -29178,6 +30643,13 @@ declare class CuriosityEngine {
   /** 5.0：因果实验历史 */
   private causalExplorations;
   constructor(provider: KnowledgeProvider, config?: Partial<CuriosityEngineConfig>);
+  /** Canonical, bounded JSON for durable learning only (never providers or configuration). */
+  serialize(): string;
+  /** Validate a snapshot against the current attachments without changing live state. */
+  validateSerialized(serialized: string): string;
+  /** Strictly validate all durable state before swapping any live field. */
+  deserialize(serialized: string): void;
+  private parseSnapshot;
   /** 5.0：挂载因果内核（幂等） */
   attachCausalKernel(kernel: CausalKernel): void;
   /** 10.0：挂载科学家内核（幂等）——实验建议升级为 EIG 最优设计 */
@@ -29271,6 +30743,8 @@ declare class CuriosityEngine {
    * （第三轮及以前行为，逐位不变）。
    */
   attachAdaptiveExploration(options?: AdaptiveExplorationOptions): void;
+  private initialAdaptiveYield;
+  private resetAdaptiveLearning;
   /** 自适应探索预算遥测（未挂载 undefined） */
   adaptiveExplorationView(): AdaptiveExplorationTelemetry | undefined;
   /** 有效探索比例（挂载态的预算取用值；未挂载 = 基础比例） */
@@ -29292,6 +30766,8 @@ declare class CuriosityEngine {
    * （近期回报率反馈调节）；未挂载 → 固定 explorationBudgetRatio（零漂移）。
    */
   proposeExplorations(dispatchSlots: number, healthScore?: number): ExplorationProposal[];
+  private reserveProposals;
+  releaseExplorations(taskTypes: Iterable<string>): void;
   /**
    * 回写探索结果（探索完成后调用）
    * @param taskType 探索的任务类型
@@ -30332,6 +31808,7 @@ type SystemicRiskAdvisor = () => Insight[] | void;
  * 洞察（Jackson 乘积形式背书）。失败由调用侧静默隔离。
  */
 type QueueingNetworkAdvisor = () => Insight[] | void;
+type ScopeHazardAdvisor = () => Insight[] | void;
 /** 自主心跳配置 */
 interface AutonomyLoopConfig {
   /** 心跳间隔（毫秒） */
@@ -30344,6 +31821,8 @@ interface AutonomyLoopConfig {
   metaCognitionEveryTicks: number;
   /** 每轮最多生成的目标数 */
   maxGoalsPerTick: number;
+  /** 未消化教训 backlog 上限（缺省 100；超出时保留最早 pending 项） */
+  maxLessonBacklog?: number;
   /** 是否启用策略进化落地 */
   enableStrategyEvolution: boolean;
   /** 是否启用好奇心探索（缺省 true，需注入好奇心引擎） */
@@ -30359,6 +31838,13 @@ declare const DEFAULT_AUTONOMY_LOOP_CONFIG: AutonomyLoopConfig;
  * （行为逐位不变，零漂移）。
  */
 type HeartbeatPhase = 'observe' | 'propose' | 'execute' | 'consolidate' | 'rest';
+/** 可 JSON 序列化的教训消化检查点（与目标库快照一起恢复跨会话 backlog）。 */
+interface AutonomyLessonState {
+  backlog: Lesson[];
+  consumedLessonIds: string[];
+}
+declare const AUTONOMY_MAX_LESSON_BACKLOG = 1000;
+declare const AUTONOMY_MAX_CONSUMED_LESSON_IDS = 10000;
 /** 相位机配置（attachPhaseMachine） */
 interface PhaseMachineOptions {
   /**
@@ -30575,6 +32061,7 @@ declare class AutonomyLoop {
   private systemicRiskAdvisor?;
   /** 41.0：排队网络顾问（可选注入；心跳 2.9 段消费，缺省零改动） */
   private networkAdvisor?;
+  private scopeHazardAdvisor?;
   private worldModel?;
   private curiosity?;
   private governor?;
@@ -30593,6 +32080,11 @@ declare class AutonomyLoop {
   private reports;
   /** 已消化过的教训 id（避免重复生成目标） */
   private consumedLessons;
+  /** 已观察但尚未成功准入的教训；容量不足或分解失败时跨拍保留。 */
+  private lessonBacklog;
+  /** Constructor dependencies retained solely to build an isolated restore candidate. */
+  private readonly restoreParams;
+  private readonly afterTick?;
   constructor(params: {
     config?: Partial<AutonomyLoopConfig>;
     goalEngine: GoalEngine;
@@ -30602,6 +32094,7 @@ declare class AutonomyLoop {
     dispatchSubtask: SubtaskDispatcher;
     maintainer: MemoryMaintainer;
     lessonProvider: LessonProvider;
+    afterTick?: () => void;
     strategyApplier?: StrategyApplier;
     /** 第三阶段：调度策略进化桥接（可选，缺省不启用） */
     policyEvolution?: PolicyEvolutionBridge;
@@ -30617,6 +32110,7 @@ declare class AutonomyLoop {
     systemicRiskAdvisor?: SystemicRiskAdvisor;
     /** 41.0：排队网络顾问（可选，缺省不启用） */
     networkAdvisor?: QueueingNetworkAdvisor;
+    scopeHazardAdvisor?: ScopeHazardAdvisor;
     worldModel?: WorldModel;
     curiosity?: CuriosityEngine;
     governor?: SafetyGovernor;
@@ -30628,6 +32122,16 @@ declare class AutonomyLoop {
   stop(): void;
   /** 是否运行中 */
   isRunning(): boolean;
+  /** 导出未消化教训与已消费 id；返回值可直接 JSON 持久化。 */
+  serializeLessonState(): AutonomyLessonState;
+  /**
+   * 恢复跨会话 backlog。undefined/null 与缺失字段保留旧 live 值； supplied 字段必须完整合法，
+   * 在临时 loop 上去重/限额后才提交，任何非法条目都抛错且不改变 live 状态。
+   */
+  deserializeLessonState(state?: Partial<AutonomyLessonState> | null): void;
+  private lessonBacklogLimit;
+  private boundLessonBacklog;
+  private mergeLessonBacklog;
   /**
    * 执行一轮心跳（自主智能的核心节拍）
    *
@@ -30991,6 +32495,10 @@ declare class HostFusionLayer {
   /** 卸载：清理状态（事件监听由 cordis fiber 自动回收） */
   dispose(): void;
 }
+//#endregion
+//#region node_modules/@deepseek-ai/cosmokit/lib/types/misc.d.ts
+/** String/symbol keyed dictionary type. */
+type Dict<T = any, K extends string | symbol = string> = { [key in K]: T; };
 //#endregion
 //#region src/tenant/tenant-manager.d.ts
 /** 租户治理审计条目（删除/拒绝/失败均入账；不记录绝对路径，只留指纹） */
@@ -31702,11 +33210,52 @@ declare function cvarScenarioBound(samples: ReadonlyArray<number>, alpha: number
  */
 declare function cvarProfile(samples: ReadonlyArray<number>, alphas: ReadonlyArray<number>): number[] | undefined;
 //#endregion
+//#region src/runtime/multimodal-observation-source.d.ts
+type MultimodalContentPart = {
+  type: 'text';
+  text: string;
+} | {
+  type: 'image_url';
+  image_url: {
+    url: string;
+    detail?: 'auto' | 'low' | 'high';
+  };
+} | {
+  type: 'input_audio';
+  input_audio: {
+    data: string;
+    format: 'wav' | 'mp3';
+  };
+};
+interface MultimodalObservation {
+  id: string;
+  streamId: string;
+  sequence: number;
+  kind: 'video-frame' | 'audio-window';
+  capturedAt: number;
+  receivedAt: number;
+  content: MultimodalContentPart;
+}
+interface MultimodalObservationBatch {
+  cursor: string;
+  observations: MultimodalObservation[];
+  droppedSequences: number[];
+  delayedCount: number;
+  availableThrough: number;
+}
+interface MultimodalObservationSource {
+  read(cursor: string | null, cutoffMs: number, signal?: AbortSignal): Promise<MultimodalObservationBatch>;
+}
+declare function validateMultimodalContent(value: unknown): asserts value is MultimodalContentPart;
+declare function observationDigest(observation: MultimodalObservation): string;
+declare function validateObservation(value: unknown, streamId: string, cutoffMs: number): MultimodalObservation;
+declare function validateBatch(value: unknown, streamId: string, cutoffMs: number): MultimodalObservationBatch;
+//#endregion
 //#region src/llm-client.d.ts
 /** 聊天消息（OpenAI 兼容格式） */
 interface ChatMessage {
   role: 'system' | 'user' | 'assistant' | 'tool';
-  content: string;
+  content: string | MultimodalContentPart[];
 }
 /** 模型端点配置（cordis.patch.yml models[] 条目 + strategistModel 的公共形态） */
 interface ModelConfig {
@@ -32612,6 +34161,44 @@ interface ModelAdapter {
   readonly id: string;
   readonly version: string;
   call(modelId: string, messages: ChatMessage[], options?: ChatOptions, signal?: AbortSignal): Promise<LLMResponse>;
+}
+interface BenchmarkResourceRequest {
+  steps?: number;
+  tools?: number;
+  outputTokens?: number;
+  costUsd?: number;
+  wallMs?: number;
+}
+type BenchmarkResourceUsage = BenchmarkResourceRequest;
+interface BenchmarkReservation {
+  readonly id: number;
+  readonly resources: Readonly<Required<BenchmarkResourceRequest>>;
+}
+interface BenchmarkBudgetSnapshot {
+  limits: Required<BenchmarkResourceRequest>;
+  committed: Required<BenchmarkResourceRequest>;
+  held: Required<BenchmarkResourceRequest>;
+  remaining: Required<BenchmarkResourceRequest>;
+  reservationCount: number;
+}
+declare class BenchmarkBudgetExceededError extends Error {
+  readonly resource: keyof BenchmarkResourceRequest;
+  readonly requested: number;
+  readonly available: number;
+  constructor(resource: keyof BenchmarkResourceRequest, requested: number, available: number);
+}
+declare class BenchmarkResourceBudget {
+  private readonly limits;
+  private committed;
+  private held;
+  private readonly reservations;
+  private nextReservationId;
+  constructor(limits: BenchmarkResourceRequest);
+  reserve(request?: BenchmarkResourceRequest): BenchmarkReservation;
+  commit(reservation: BenchmarkReservation, usage: BenchmarkResourceUsage): void;
+  release(reservation: BenchmarkReservation): void;
+  snapshot(): BenchmarkBudgetSnapshot;
+  private take;
 }
 /** 内置场景上下文 */
 interface BuiltinScenarioContext {
@@ -35654,6 +37241,8 @@ type FailureMode = 'auth' | 'network' | 'timeout' | 'integrity' | 'quality';
 /** 学习信号的最小单元：一次已结算的任务结局 */
 interface TaskOutcomeSignal {
   taskId: string;
+  decisionId?: string;
+  evidenceKind?: 'tool-completed' | 'capability-failure' | 'infrastructure-failure' | 'verified-goal' | 'verified-observation' | 'synthetic-feedback';
   success: boolean;
   contributors: OutcomeContributor[];
   /** 决策时刻的原始预报 p∈(0,1)（校准器的训练对偶；由调用方在结算前给出） */
@@ -35673,7 +37262,7 @@ interface PlasticityConfig {
   calibrator?: GatedCalibratorOptions;
   /** 探针退化容差 */
   probeTolerance?: ProbeTolerance;
-  /** 事件日志上限（超出滑出最旧——审计窗口收缩，重放从保留段起） */
+  /** 事件日志上限（审计窗口收缩，完整学习状态另存于检查点） */
   eventLimit?: number;
   /**
    * 自动遗忘门控（生产形态）：每 window 个事件自动执行一轮
@@ -35736,6 +37325,61 @@ interface BatchDecision {
   verdict: ProbeVerdict;
   rejectedEvents: number;
 }
+/** 单臂派生态：Beta 证据 + Welford 消耗统计 + 可用性科目（G1 分账） */
+declare class ArmState$1 {
+  readonly evidence: MemoryEvidence;
+  tokensN: number;
+  tokensMean: number;
+  tokensM2: number;
+  costSum: number;
+  costN: number;
+  /** G1：基础设施事件计数（auth/network/timeout/integrity——能力科目之外的独立账本） */
+  availabilityIncidents: number;
+  lastInfraAt: number;
+  snapshotState(): {
+    evidence: {
+      weightedSuccesses: number;
+      weightedFailures: number;
+      lastDecayedAt: number;
+    };
+    tokensN: number;
+    tokensMean: number;
+    tokensM2: number;
+    costSum: number;
+    costN: number;
+    availabilityIncidents: number;
+    lastInfraAt: number;
+  };
+  static fromState(state: ReturnType<ArmState$1['snapshotState']>): ArmState$1;
+  constructor(at: number);
+  observeInfra(at: number): void;
+  observeTokens(tokens: number): void;
+  observeCost(cost: number): void;
+}
+interface LearningCheckpoint {
+  events: TaskOutcomeSignal[];
+  chainHead: string;
+  chainAnchor: string;
+  learner: {
+    arms: Array<[string, ReturnType<ArmState$1['snapshotState']>]>;
+    calibrator: ReturnType<GatedCalibrator['snapshotState']>;
+  };
+}
+interface PlasticitySnapshot extends LearningCheckpoint {
+  version: 2;
+  /** Received identities survive learner rollback and audit-window trimming. */
+  received?: Array<[string, string]>;
+  decisions?: CounterfactualDecisionReceipt[];
+  rejections: number;
+  randomState: number;
+  autoWindowCount: number;
+  batch?: {
+    before: LearningCheckpoint;
+    count: number;
+    baseline: ProbeMetric;
+    probes: ReturnType<ForgettingProbeSet['list']>;
+  };
+}
 declare class PlasticityLoop {
   private readonly cfg;
   private readonly calibratorOptions;
@@ -35744,13 +37388,16 @@ declare class PlasticityLoop {
   private readonly persistPath;
   private readonly autoRand;
   private events;
+  private received;
+  private decisions;
   private chainHead;
   /** 链锚点：eventLimit 裁剪掉的最旧事件哈希（保留段的验证起点） */
   private chainAnchor;
   private arms;
   private calibrator;
   private readonly router;
-  private batchMark;
+  private batchCheckpoint;
+  private batchCount;
   private batchBaseline;
   /** 自动门控当前窗口的冻结探针（手动 beginBatch 时与 baseline 同置） */
   private batchProbes;
@@ -35789,11 +37436,23 @@ declare class PlasticityLoop {
    * 配置 autoGate 时自动按窗口执行遗忘门控（退化窗口原地下线）。
    */
   observeTask(signal: TaskOutcomeSignal): number;
-  /** 批次开始：打标记 + 探针基线（当前预测器对冻结事实的得分）。autoGate 启用时勿与手动批次混用 */
+  /** Store the host's action-before receipt before dispatch; never forecast here. */
+  captureDecision(receipt: CounterfactualDecisionReceipt): void;
+  observeDecisionOutcome(decisionId: string, outcome: {
+    modelId: string;
+    nodeId: string;
+    success: boolean;
+    at: number;
+    tokens?: number;
+    cost?: number;
+    failureMode?: FailureMode;
+  }): number;
+  /** Durable outbox consumer. Replay is idempotent across trimming and restart. */
+  consumeDecisionOutcome(record: DecisionOutcomeRecord): void;
+  /** 批次开始：完整检查点 + 冻结探针基线。autoGate 启用时勿与手动批次混用 */
   beginBatch(probes: ForgettingProbeSet, now: number): void;
   /**
-   * 批次结束：探针门控提交。退化 → 丢弃批次事件并从日志确定性重放，
-   * 状态逐位回到批前（同序浮点重放的精确相等性是回滚的数学根基）。
+   * 批次结束：冻结探针门控提交。退化时整体恢复批前检查点。
    */
   endBatch(probes: ForgettingProbeSet, now: number): BatchDecision;
   /** 开窗：从**本窗口之前**的历史冻结探针 + 记录批前基线（考卷在开考前印好） */
@@ -35805,23 +37464,17 @@ declare class PlasticityLoop {
   /** 学习链完整性：重算全链哈希（从裁剪锚点起验） */
   verifyLearningChain(): boolean;
   /**
-   * 审计窗口是否已发生裁剪（G5 宪法取证口径）：事件数打满 eventLimit
-   * 即裁剪曾发生；未打满时**任何**证据短缺都不可能是裁剪——只能是
-   * 虚账。裁剪豁免必须由本客观状态背书，不许自我声明。
+   * 审计窗口是否已发生裁剪：锚点离开创世值才是裁剪证据。
    */
   prunedWindow(): boolean;
   /** 可持久化快照（重启续学 / 审计篡改注入，与 ledger.snapshotState 同构） */
-  snapshotState(): {
-    events: TaskOutcomeSignal[];
-    chainHead: string;
-    chainAnchor: string;
-  };
-  /** 导入快照：整体替换事件日志并从日志确定性重放派生态 */
+  snapshotState(): PlasticitySnapshot;
+  /** v2 恢复完整检查点；旧格式只能从仍保留的事件重放，不可重建已丢弃历史。 */
   restoreState(snap: {
     events: TaskOutcomeSignal[];
     chainHead?: string;
     chainAnchor?: string;
-  }): void;
+  } | PlasticitySnapshot): void;
   /**
    * 与能量账本对账：账本 'task-dividend' 铸币（任务成功的价值注入）与
    * 本回路观测到的成功事件数应一致——学习信号的完备性检查。
@@ -35837,7 +37490,28 @@ declare class PlasticityLoop {
   private applyEvent;
   /** 从事件日志确定性重建全部派生态（回滚路径；批前状态的精确还原） */
   private rebuildFromLog;
+  private checkpoint;
+  private restoreCheckpoint;
+  private clearBatch;
 }
+/** 与 SymbiosisRuntime.settleTaskOutcome 同形的宿主（鸭子类型，便于测试替身） */
+interface SettleHost {
+  settleTaskOutcome(success: boolean, contributors: Array<{
+    agentId: string;
+    weight?: number;
+  }>, learning?: {
+    decisionId: string;
+    nodeId: string;
+    modelId: string;
+  }): unknown;
+}
+/**
+ * 把学习闭环挂到结算口上（opt-in，零漂移）：
+ * - 只从调用方预先保存的决策凭据学习；旧两参调用保留结算，不补造预测。
+ * - 返回 detach——卸载后宿主方法逐位还原（含「自身属性 vs 原型方法」的
+ *   归位），未挂载时系统行为与本模块不存在完全一致。
+ */
+declare function attachPlasticity(host: SettleHost, loop: PlasticityLoop, now?: () => number): () => void;
 //#endregion
 //#region src/plasticity/consolidation.d.ts
 /** 持久偏好规则（结构学习的最小单元：在哪个上下文、哪个臂、多大优势、何时固化） */
@@ -35879,6 +37553,8 @@ interface ArchiveEntry$1 {
   hash: string;
   /** 拒绝/退役原因（人可读） */
   reason?: string;
+  /** New promotions bind their numerical rule, not only its name. */
+  rule?: PreferenceRule;
 }
 interface ConsolidatorConfig {
   /** 触发固化的最少事件数（缺省 120） */
@@ -35926,6 +37602,33 @@ interface ConsolidatorStats {
     kind: ArchiveEntry$1['kind'];
     ruleId: string;
   } | undefined;
+  legacyRecoveryIncomplete: boolean;
+  /** Transient notification failure; never reclassifies a completed business task. */
+  persistenceError?: string;
+}
+interface ConsolidatorSnapshot {
+  version?: 'consolidator.v2';
+  rules: PreferenceRule[];
+  archive: ArchiveEntry$1[];
+  chainHead?: string;
+  consolidations?: number;
+  configuration?: Required<Omit<ConsolidatorConfig, 'persistPath'>>;
+  eventsSinceRun?: number;
+  evidenceBase?: number;
+  legacyArchivePrefix?: number;
+  legacyRecoveryIncomplete?: boolean;
+  stateDigest?: string;
+}
+interface ConsolidatorSnapshotV2 extends ConsolidatorSnapshot {
+  version: 'consolidator.v2';
+  chainHead: string;
+  consolidations: number;
+  configuration: Required<Omit<ConsolidatorConfig, 'persistPath'>>;
+  eventsSinceRun: number;
+  evidenceBase: number;
+  legacyArchivePrefix: number;
+  legacyRecoveryIncomplete: boolean;
+  stateDigest: string;
 }
 declare class Consolidator {
   private readonly cfg;
@@ -35936,6 +37639,9 @@ declare class Consolidator {
   private consolidations;
   private eventsSinceRun;
   private lastOutcome;
+  private legacyArchivePrefix;
+  private legacyRecoveryIncomplete;
+  private persistenceError;
   constructor(config?: ConsolidatorConfig);
   /**
    * 结算事件回调（桥接层每次 observeTask 后调用）：计数达 interval
@@ -35948,6 +37654,7 @@ declare class Consolidator {
    * promote / reject / retire」；无上下文标签的事件落全局桶。
    */
   consolidate(now?: number): void;
+  private consolidateInMemory;
   /** 当前证据基础（最近一次固化的口径；审计/统计用） */
   private evidenceBase;
   /** 单桶固化（原 consolidate 主体；context = undefined 即全局桶） */
@@ -35996,19 +37703,9 @@ declare class Consolidator {
   /** 档案拷贝导出（审计用） */
   archiveLog(): ArchiveEntry$1[];
   /** 可持久化快照（重启续档 / 审计篡改注入） */
-  snapshotState(): {
-    rules: PreferenceRule[];
-    archive: ArchiveEntry$1[];
-    chainHead: string;
-    consolidations: number;
-  };
+  snapshotState(): ConsolidatorSnapshotV2;
   /** 导入快照（整体替换；不触发落盘——调用方后续变更自然持久化） */
-  restoreState(snap: {
-    rules: PreferenceRule[];
-    archive: ArchiveEntry$1[];
-    chainHead?: string;
-    consolidations?: number;
-  }): void;
+  restoreState(snap: ConsolidatorSnapshot): void;
   /** 经验流来源（注入解耦：验证可用假源，桥接用 loop.eventLog） */
   private source;
   /** 注入经验流（构造后、使用前设置） */
@@ -36709,6 +38406,8 @@ interface ModelSchedulerConfig {
 }
 /** 调度决策洞察（2.0：预测置信度 + 探索标记，供反思器校准与反事实分析消费） */
 interface SchedulingInsight {
+  /** Actual candidates for this routing path, when exposed by the selector. */
+  candidates?: string[];
   taskType: string;
   modelId: string;
   /** 所选模型的贝叶斯后验均值（调度器对成功率的预测；无画像时为中性 0.5） */
@@ -37886,7 +39585,7 @@ interface ChaosLedgerEntry {
 interface ExecutorAuditEvent {
   /** 事件时刻（虚拟时钟模式下为虚拟毫秒，否则墙钟毫秒） */
   t: number;
-  type: 'plan-start' | 'plan-complete' | 'plan-cancel' | 'plan-checkpoint' | 'layer-edf' | 'node-start' | 'node-complete' | 'node-error' | 'node-retry' | 'node-hedge' | 'hedge-win' | 'hedge-cancel' | 'node-cancel' | 'parallelism-adapt' | 'domain-open' | 'domain-wait' | 'chaos-inject';
+  type: 'plan-start' | 'plan-complete' | 'plan-cancel' | 'plan-checkpoint' | 'layer-edf' | 'node-start' | 'node-complete' | 'node-error' | 'node-blocked' | 'node-retry' | 'node-hedge' | 'hedge-win' | 'hedge-cancel' | 'node-cancel' | 'parallelism-adapt' | 'domain-open' | 'domain-wait' | 'chaos-inject';
   planId?: string;
   nodeId?: string;
   attempt?: number;
@@ -37904,12 +39603,19 @@ interface PlanExecutionOptions {
 /** A4-4：部分检查点（取消/中止/失败时已完成节点的结果，续跑可复用） */
 interface PlanCheckpoint {
   planId: string;
+  /** Binds new checkpoints to the meaning of the original plan. */
+  planDigest?: string;
   objective: string;
   savedAt: number;
   completed: NodeResult[];
 }
 /** A4：计划执行报告（PlanExecutionResult 的超集——旧消费面按子集读取，兼容） */
 interface PlanExecutionReport extends PlanExecutionResult {
+  /** Unattempted nodes, with the direct prerequisites whose output was unavailable. */
+  blockedNodes?: Array<{
+    nodeId: string;
+    missing: string[];
+  }>;
   /** 计划终态：跑完 = 'completed'（缺席同义）；取消/中止后部分完成 = 'cancelled' */
   status?: 'completed' | 'cancelled';
   /** 同层调度口径：'edf'（挂载 EDF 且传入 deadlines）/ 'fifo'（缺省原序） */
@@ -37946,6 +39652,11 @@ interface TaskExecutorConfig {
   globalTimeout: number;
   /** 单节点默认超时（毫秒） */
   nodeTimeout: number;
+  /**
+   * 节点超时后等待 runner 确认取消的最长时间（毫秒，缺省 1000）。
+   * 超时内仅 AbortError 取消确认代表无未知副作用；其余结算/不结算均禁止重试。
+   */
+  timeoutCancellationGraceMs?: number;
   /** 是否广播进度事件 */
   enableProgress: boolean;
   verbose: boolean;
@@ -38001,6 +39712,7 @@ declare class TaskExecutor {
   private breakers?;
   /** 2.0：最近一次计划执行的调度决策洞察（校准闭环素材，getAndClearDecisionInsights 取走） */
   private decisionInsights;
+  private confidenceCorrector?;
   /** 32.0：批内全局最优指派（匈牙利算法；未挂载时逐节点选型原样） */
   private batchAssignmentEnabled;
   /** 32.0：批内指派的候选池上限（每任务类型取评分前 K） */
@@ -38301,6 +40013,15 @@ declare class TaskExecutor {
    * （一对一语义）。返回的 map 缺席 = 该节点走原动态路径（诚实降级）。
    */
   private planBatchAssignment;
+  attachConfidenceCorrector(corrector: (predicted: number) => number): void;
+  private decisionRecorder?;
+  private decisionVersion?;
+  private decisionOutcomeRecorder?;
+  attachDecisionRecorder(recorder: (input: CounterfactualDecisionInput) => string | undefined, version?: () => string): void;
+  attachDecisionOutcomeRecorder(recorder: (outcome: DecisionOutcomeInput & {
+    decisionId: string;
+    taskType: string;
+  }) => void): void;
   /**
    * 取走最近一次计划执行的调度决策洞察（2.0：校准闭环桥接）
    *
@@ -38683,11 +40404,11 @@ interface CalibrationStatus {
  */
 interface CounterfactualArm {
   modelId: string;
-  /** 估计成功概率（贝叶斯后验均值；实际臂无可用时以本次实测代替并标注 samples=0） */
-  estimatedProb: number;
+  /** 估计成功概率（贝叶斯后验均值；缺失时为 null，不能以结果代替） */
+  estimatedProb: number | null;
   /** 威尔逊下界（保守口径——备选臂采信门槛） */
   wilsonLower: number;
-  /** 有效样本量（0 = 无先验，estimatedProb 为本次实测） */
+  /** 有效样本量（0 = 未保存原始有效样本数） */
   samples: number;
   /** 是否本次实际执行的臂 */
   chosen: boolean;
@@ -38701,18 +40422,23 @@ interface CounterfactualArm {
  */
 interface CounterfactualOutcomeRecord {
   at: number;
+  sequence: number;
+  evidenceKind: DecisionOutcomeRecord['evidenceKind'];
   taskType: string;
   nodeId: string;
   /** 实际选择的模型（行为臂） */
   chosenModel: string;
   /** 实际结果（成功 1 / 失败 0 —— OPE 回报口径） */
-  outcome: 0 | 1;
+  outcome: 0 | 1 | null;
+  costs?: DecisionOutcomeRecord['costs'];
+  failureMode?: DecisionOutcomeRecord['failureMode'];
   /** 该节点质量分 */
   quality: number;
   /** 候选臂表（含实际臂） */
   arms: CounterfactualArm[];
-  /** 行为策略对实际臂的选择概率（调度器探索率桥接；缺省均匀 1/K） */
-  chosenPropensity: number;
+  /** 行为策略对实际臂的选择概率（原始决策凭据；缺失为 null） */
+  chosenPropensity: number | null;
+  decision?: CounterfactualDecisionReceipt;
 }
 /**
  * A6 升级 5：洞察账本条目（同类洞察合并计数 + 半衰期衰减）
@@ -39028,54 +40754,53 @@ declare class Reflector implements IReflector {
   notePreferencePair(winnerId: string, loserId: string): void;
   /** 90.0：效用学习读数（未挂载 / 样本不足 / 前置体检未过时 usable=false 或 undefined） */
   preferenceView(): PreferenceLedgerView | undefined;
-  /**
-   * A6 升级 4：挂载反事实结果台账（幂等覆盖，挂载即生效——沉淀旁路口径）。
-   *
-   * reflectOnOutcome 沉淀经验的同时，为每个节点记录「实际臂 + 结果 +
-   * 备选臂估计」的反事实台账：备选臂估计 = 记忆库贝叶斯后验（证据门槛
-   * minSamples 与 2.0 反事实遗憾分析共用 counterfactualMinSamples 配置）。
-   * 台账两个下游：决策台账（审计）与 88.0 离线策略评估
-   * （counterfactualOpeDataset 产出 Episode[] + 行为策略 μ）——
-   * 「日志策略好不好」第一次有了可评估的离线数据面。
-   * 未挂载零漂移（不计算、不落账、不广播）。
-   *
-   * @param options.clock 注入时钟（确定性验证用；缺省 Date.now）
-   * @param options.maxEntries 环形容量（缺省 256）
-   * @param options.propensity 行为策略对实际臂的选择概率提供器（调度器
-   *        探索率桥接；缺省均匀 1/K）
-   */
+  /** Capture must occur before dispatch; the legacy propensity callback is retained
+   * in the signature only. Sampling it at settlement cannot recover behavior. */
   attachCounterfactualLedger(options?: {
     clock?: () => number;
     maxEntries?: number;
+    deliveryEnabled?: boolean;
+    policyDeliveryEnabled?: boolean;
     propensity?: () => number;
+    persistPath?: string;
+    persist?: (snapshot: CounterfactualSnapshot) => void;
   }): void;
-  /** A6 升级 4：反事实台账状态（未挂载零介入） */
   private counterfactualLedger?;
-  /**
-   * A6 升级 4：沉淀一次节点的反事实臂记录（私有——reflectOnOutcome 沉淀旁路调用）。
-   *
-   * 备选臂 = 记忆库全部模型画像中该任务类型有效样本 ≥ minSamples 者
-   * （剔除实际臂）；实际臂恒入账（无后验时以本次实测为概率、samples=0
-   * 标注——诚实记录证据量）。选择概率缺省 1/K（无探索率桥接时的
-   * 无信息口径）。
-   */
+  private decisionOutcomeConsumer?;
+  private policyOutcomeConsumer?;
+  attachPolicyOutcomeConsumer(consumer: (record: DecisionOutcomeRecord) => void): void;
+  drainPolicyOutcomes(limit?: number): number;
+  attachDecisionOutcomeConsumer(consumer: (record: DecisionOutcomeRecord) => void): void;
+  drainDecisionOutcomes(limit?: number): number;
+  captureCounterfactualDecision(input: CounterfactualDecisionInput): CounterfactualDecisionReceipt | undefined;
   private noteCounterfactualOutcome;
-  /** A6 升级 4：反事实台账读取（新→旧；未挂载恒空） */
+  recordDecisionOutcome(taskType: string, node: DecisionOutcomeInput, receiptId: string): void;
   counterfactualRecords(limit?: number): CounterfactualOutcomeRecord[];
-  /**
-   * A6 升级 4：把台账转成 88.0 OPE 可直接消费的数据集（未挂载 undefined）。
-   *
-   * - 动作索引：记忆库全部模型 id 排序后的全局稳定编号（跨记录可比）
-   * - 回报：节点成功 = 1 / 失败 = 0（终端单步轨迹）
-   * - 行为策略 μ：台账内各臂被实际选择的经验频率（混合了探索与贪心的
-   *   真实行为分布——IS 估计的合法口径）；逐条记录的 chosenPropensity
-   *   另存于台账本体（逐决策 IS 消费）
-   */
   counterfactualOpeDataset(): {
     episodes: Episode[];
     behavior: DiscretePolicy;
     armIndexByModel: Record<string, number>;
+    contexts: Record<number, Record<string, unknown>>;
+    rewardMetric: {
+      unit: string;
+      verifiedGoal: false;
+    };
   } | undefined;
+  counterfactualOpeStatus(): {
+    identifiable: false;
+    dataReady: boolean;
+    reason: string;
+  } | {
+    identifiable: false;
+    reason: string;
+  };
+  counterfactualEventsAfter(cursor: number, limit?: number): {
+    gap: boolean;
+    events: DecisionOutcomeRecord[];
+    latest: number;
+  } | undefined;
+  counterfactualSnapshot(): CounterfactualSnapshot | undefined;
+  restoreCounterfactualSnapshot(snapshot: CounterfactualSnapshot): void;
   /**
    * A6 升级 5：挂载洞察账本（幂等覆盖，挂载即生效——沉淀旁路口径）。
    *
@@ -39244,6 +40969,4012 @@ declare class Reflector implements IReflector {
   private settleExperience;
   /** 进度事件广播（enableProgress 关闭或 broadcaster 缺省时为空操作） */
   private broadcast;
+}
+//#endregion
+//#region src/runtime/scope-hazard-policy.d.ts
+interface ScopeHazardPolicyConfig {
+  model?: Partial<ScopeHazardConfig>;
+  minProbability: number;
+  minPriorChanges: number;
+  maxScopeAgeMs: number;
+  cooldownMs: number;
+  maxInsightsPerTick: number;
+}
+//#endregion
+//#region src/prospective-memory.d.ts
+/** JSON-only values keep persisted intentions declarative and non-executable. */
+type JsonValue = null | boolean | number | string | JsonValue[] | {
+  [key: string]: JsonValue;
+};
+type JsonObject = {
+  [key: string]: JsonValue;
+};
+interface EvidenceClaim {
+  kind: string;
+  value: JsonValue;
+}
+interface Observation {
+  id: string;
+  source: string;
+  type: string;
+  tenantId?: string;
+  payload: JsonObject;
+  receivedAt: number;
+  evidence?: EvidenceClaim[];
+  /** Optional caller-supplied integrity hint; it must match the content digest. */
+  digest?: string;
+}
+interface ObservationReference {
+  source: string;
+  observationId: string;
+  receivedAt: number;
+  digest?: string;
+}
+interface ObservationWindow {
+  notBefore?: number;
+  notAfter?: number;
+}
+interface ConditionBase {
+  /** Latest assessment time at which this condition may activate. */
+  deadline?: number;
+  /** Number of distinct recorded observations required; values above one observe first. */
+  minSupport?: number;
+  /** An observe-only condition can collect support but never issues by itself. */
+  onMatch?: 'issue' | 'observe';
+}
+interface ObservationCondition extends ConditionBase {
+  kind: 'observation';
+  source: string;
+  type: string;
+  tenantId?: string;
+  payloadEquals?: JsonObject;
+  receivedAt?: ObservationWindow;
+}
+interface EvidenceCondition extends ConditionBase {
+  kind: 'evidence';
+  evidenceKind: string;
+  valueEquals: JsonValue;
+  /** Every reference must itself contain the named evidence claim. */
+  support: ObservationReference[];
+}
+interface AllCondition extends ConditionBase {
+  kind: 'all';
+  conditions: ActivationCondition[];
+}
+type ActivationCondition = ObservationCondition | EvidenceCondition | AllCondition;
+type IntentionOccurrence = 'ONCE' | 'RECURRING';
+type IntentionStatus = 'pending' | 'issued' | 'satisfied' | 'cancelled' | 'expired';
+type IntentionAutomation = 'manual' | 'auto';
+interface ActionMetadata {
+  kind: string;
+  /** Producer-assigned business identity; tenant is inherited from the intention. */
+  operation?: {
+    instanceId: string;
+    occurrence?: string;
+  };
+  /** Defaults to manual; auto is required for any future automatic execution path. */
+  automation?: IntentionAutomation;
+  target?: string;
+  channel?: string;
+  parameters?: JsonObject;
+  metadata?: JsonObject;
+}
+interface IntentionProposal {
+  objective: string;
+  action: ActionMetadata;
+  condition: ActivationCondition;
+  occurrence: IntentionOccurrence;
+  /** The current observation that forms the intention; it cannot activate or resolve it. */
+  observation: Observation;
+  tenantId?: string;
+  expiresAt?: number;
+  /** Additional already-recorded references retained as formation evidence. */
+  supportingEvidence?: ObservationReference[];
+}
+interface IntentionRevision {
+  expectedRevision: number;
+  action?: ActionMetadata;
+  condition?: ActivationCondition;
+  expiresAt?: number | null;
+  reason?: string;
+}
+type IntentionAuditKind = 'formed' | 'revised' | 'issued' | 'cancelled' | 'satisfied' | 'expired';
+interface IntentionAuditEntry {
+  kind: IntentionAuditKind;
+  at: number;
+  observation: ObservationReference;
+  receiptId?: string;
+  reason?: string;
+}
+interface Intention {
+  id: string;
+  objective: string;
+  action: ActionMetadata;
+  condition: ActivationCondition;
+  occurrence: IntentionOccurrence;
+  evidenceRefs: ObservationReference[];
+  formation: ObservationReference;
+  createdAt: number;
+  updatedAt: number;
+  tenantId?: string;
+  status: IntentionStatus;
+  lastIssuedAt?: number;
+  issuedObservationIds: string[];
+  issuanceReceiptId?: string;
+  expiresAt?: number;
+  /** Increases only on actual issuance. */
+  generation: number;
+  /** Increases on each committed issuance, revision, or terminal transition. */
+  revision: number;
+  audit: IntentionAuditEntry[];
+}
+interface Proposal {
+  token: string;
+  intentionId: string;
+  objective: string;
+  action: ActionMetadata;
+  occurrence: IntentionOccurrence;
+  tenantId?: string;
+  observation: Observation;
+  observationIdentity: string;
+  generation: number;
+  revision: number;
+  createdAt: number;
+  expiresAt: number;
+}
+interface WaitAssessment {
+  kind: 'wait';
+  intentionId?: string;
+  reason: string;
+  evidence?: ObservationReference;
+}
+interface ObserveAssessment {
+  kind: 'observe';
+  intentionId: string;
+  reason: string;
+  evidence: ObservationReference;
+  matchedObservationIds: string[];
+}
+interface ActAssessment {
+  kind: 'act';
+  intentionId: string;
+  reason: string;
+  evidence: ObservationReference;
+  matchedObservationIds: string[];
+  proposal: Proposal;
+}
+type Assessment = WaitAssessment | ObserveAssessment | ActAssessment;
+/** Read-only assessment: matching actions are reported without reserving an issuance proposal. */
+type ObservationAssessment = WaitAssessment | ObserveAssessment | Omit<ActAssessment, 'proposal'>;
+interface IssuedEnactResult {
+  kind: 'issued';
+  intention: Intention;
+  receiptId: string;
+  proposal: Proposal;
+}
+type EnactResult = IssuedEnactResult | {
+  kind: 'not-issued';
+  reason: string;
+  assessments: Assessment[];
+};
+interface EnactAllResult {
+  kind: 'issued' | 'partial' | 'not-issued';
+  issued: IssuedEnactResult[];
+  notIssued: Array<{
+    intentionId: string;
+    reason: string;
+  }>;
+  assessments: Assessment[];
+  remainingActCount: number;
+}
+interface IntentionFilter {
+  status?: IntentionStatus;
+  tenantId?: string;
+  occurrence?: IntentionOccurrence;
+  objectiveContains?: string;
+}
+interface ProspectiveMemoryStats {
+  intentions: number;
+  pending: number;
+  issued: number;
+  satisfied: number;
+  cancelled: number;
+  expired: number;
+  terminal: number;
+  evidence: number;
+  protectedEvidence: number;
+  liveProposals: number;
+  totalIssued: number;
+  intentionCounter: number;
+  reservationCounter: number;
+  evidenceCounter: number;
+}
+interface ProspectiveMemoryConfig {
+  /** Trusted host supplies the same ledger to the ordinary invocation gateway. */
+  operationLedger?: OperationLedger;
+  /** Optional deterministic attempt identity source for replay and simulation. */
+  attemptIdFactory?: OperationAttemptIdFactory;
+  /** Trusted host hook: synchronously persist serialize() before/after execution facts change. */
+  onExecutionStateChange?: () => void;
+  /** Hard cap on retained observation bodies. Pending references are never evicted. */
+  maxEvidence?: number;
+  /** Hard cap on terminal intention records. Pending intentions are never evicted. */
+  maxTerminalIntentions?: number;
+  /** Lifetime of an uncommitted proposal, measured by the injected clock. */
+  proposalTtlMs?: number;
+  /** Maximum JSON bytes in an observation payload, action, condition, or evidence value. */
+  maxJsonBytes?: number;
+  /** Hard cap on intentions issued for one observation by enactAll(). */
+  maxEnactmentsPerObservation?: number;
+  now?: () => number;
+}
+//#endregion
+//#region src/runtime/prospective-memory-runtime.d.ts
+interface ProspectiveRuntimeOptions {
+  operationLedger?: OperationLedger;
+  /** Host write-ahead persistence; throws to prevent starting unrecorded work. */
+  persistExecutionState?: () => void;
+  issueTool: (name: string, args: Record<string, unknown>, tenantId?: string) => Promise<unknown>;
+  /** Trusted automatic issuer; absent means automatic execution is unavailable. */
+  issueAutoTool?: (proposal: Proposal) => Promise<unknown>;
+  hasTool: (name: string) => boolean;
+}
+interface ProspectiveRuntimeConfig extends ProspectiveMemoryConfig {
+  /** Automatically record Sentinel signals as read-only prospective observations. */
+  autoObserve?: boolean;
+  /** Maximum signals assessed automatically in one delivered batch. */
+  maxAutoObservationsPerBatch?: number;
+  /** Minimum signal-time interval between emitted candidates for one intention. */
+  autoObserveCandidateCooldownMs?: number;
+  /** Expire due pending intentions after automatic observation batches. */
+  autoObserveExpire?: boolean;
+  /** Maximum emitted candidates per automatic observation batch. */
+  autoObserveMaxCandidatesPerBatch?: number;
+  /** Maximum emitted candidates per tenant per automatic observation batch. */
+  autoObserveMaxCandidatesPerTenant?: number;
+  /** Enable automatic execution for explicitly auto-authorized intentions. Defaults to false. */
+  autoEnact?: boolean;
+  /** Tools permitted for automatic execution. Defaults to an empty allowlist. */
+  autoEnactTools?: string[];
+  /** Maximum intention issuance attempts per delivered batch. */
+  autoEnactMaxPerBatch?: number;
+  /** Budget for each narrow automatic execution context. */
+  autoEnactBudget?: {
+    tokens?: number;
+    cost?: number;
+    wallClockMs?: number;
+  };
+}
+declare class ProspectiveMemoryRuntime {
+  private readonly options;
+  private readonly memory;
+  constructor(config: ProspectiveRuntimeConfig | undefined, options: ProspectiveRuntimeOptions);
+  form(proposal: IntentionProposal): Intention;
+  assess(observation: Observation, tenantId?: string): Assessment[];
+  observe(observation: Observation, tenantId?: string): ObservationAssessment[];
+  enact(observation: Observation, tenantId?: string): Promise<EnactResult>;
+  enactAll(observation: Observation, tenantId?: string): Promise<EnactAllResult>;
+  /** Issue every matching auto-authorized intention through the trusted auto issuer. */
+  enactAutoAll(observation: Observation, tenantId?: string): Promise<EnactAllResult>;
+  enactAutoSelected(observation: Observation, intentionIds: readonly string[], tenantId?: string): Promise<EnactAllResult>;
+  private issue;
+  private issueAuto;
+  revise(id: string, revision: IntentionRevision, support: Observation | ObservationReference): Intention;
+  cancel(id: string, support: Observation | ObservationReference): Intention;
+  satisfy(id: string, support: Observation | ObservationReference): Intention;
+  expireSweep(support: Observation | ObservationReference, at?: number, tenantId?: string): Intention[];
+  list(filter?: IntentionFilter): Intention[];
+  get(id: string): Intention | undefined;
+  getStatus(id: string): Intention['status'] | undefined;
+  find(filter?: IntentionFilter): Intention[];
+  stats(): ProspectiveMemoryStats;
+  executionRecords(): OperationRecord[];
+  serialize(): string;
+  export(): string;
+  deserialize(serialized: string): void;
+}
+//#endregion
+//#region src/runtime/prospective-observation.d.ts
+interface ProspectiveObservationMemory {
+  observe(observation: Observation, tenantId?: string): ObservationAssessment[];
+  expireSweep?(support: Observation, at?: number, tenantId?: string): Intention[];
+}
+interface ProspectiveObservationConfig {
+  /** Maximum signals assessed from one delivered batch. Defaults to 64. */
+  maxPerBatch?: number;
+  /** Maximum candidate details retained in a batch result. Defaults to 100. */
+  maxCandidateDetails?: number;
+  /** Suppress action candidates from stale, speculative, not-ready, or overflowed signals. Defaults to true. */
+  suppressInactiveSignals?: boolean;
+  /** Minimum signal-time milliseconds between emitted candidates for one intention. Defaults to 0. */
+  candidateCooldownMs?: number;
+  /** Expire due pending intentions after recording batch observations. Defaults to false. */
+  autoExpire?: boolean;
+  /** Maximum emitted action candidates per delivered batch. Defaults to 16. */
+  maxCandidatesPerBatch?: number;
+  /** Maximum emitted action candidates per tenant per delivered batch. Defaults to 8. */
+  maxCandidatesPerTenant?: number;
+}
+interface ProspectiveObservationCandidate {
+  signalId: string;
+  intentionId: string;
+  reason: string;
+}
+interface ProspectiveObservationBatchResult {
+  signalsSeen: number;
+  assessed: number;
+  skipped: number;
+  rejected: number;
+  recorded: number;
+  supportAssessments: number;
+  matchedActCandidates: number;
+  inactiveSuppressedCandidates: number;
+  cooldownSuppressedCandidates: number;
+  budgetSuppressedCandidates: number;
+  suppressedCandidates: number;
+  actCandidates: number;
+  emittedIntentionIds: string[];
+  emittedSignalIds: string[];
+  expiredIntentions: number;
+  expiryFailures: number;
+  candidates: ProspectiveObservationCandidate[];
+  candidateDetailsTruncated: number;
+}
+interface ProspectiveObservationStats {
+  batches: number;
+  signalsSeen: number;
+  assessed: number;
+  skipped: number;
+  rejected: number;
+  recorded: number;
+  supportAssessments: number;
+  matchedActCandidates: number;
+  inactiveSuppressedCandidates: number;
+  cooldownSuppressedCandidates: number;
+  budgetSuppressedCandidates: number;
+  suppressedCandidates: number;
+  actCandidates: number;
+  expiredIntentions: number;
+  expiryFailures: number;
+}
+/** Convert a Sentinel signal into the declarative observation shape without mutating it. */
+declare function observationFromSignal(signal: Signal): Observation;
+/**
+ * Read-only bridge from delivered Sentinel batches to prospective memory.
+ * It records observations and reports action candidates but never reserves or issues tools.
+ */
+declare class ProspectiveObservationBridge {
+  private readonly memory;
+  private readonly maxPerBatch;
+  private readonly maxCandidateDetails;
+  private readonly suppressInactiveSignals;
+  private readonly candidateCooldownMs;
+  private readonly autoExpire;
+  private readonly maxCandidatesPerBatch;
+  private readonly maxCandidatesPerTenant;
+  private readonly lastCandidateAt;
+  private readonly counters;
+  constructor(memory: ProspectiveObservationMemory, config?: ProspectiveObservationConfig);
+  observeBatch(batch: SignalBatch): ProspectiveObservationBatchResult;
+  stats(): ProspectiveObservationStats;
+}
+//#endregion
+//#region src/runtime/release-review-allocation.d.ts
+declare const reviewAllocationModes: readonly ['arrival', 'opportunity', 'evidence', 'delivery', 'delivery-prior', 'delivery-major', 'delivery-lag', 'delivery-lag-info', 'delivery-lag-probe', 'delivery-pin', 'delivery-pin-probe'];
+interface ReviewBudget {
+  periodWeeks: number;
+  maxReads: number;
+  allocation: typeof reviewAllocationModes[number];
+}
+//#endregion
+//#region src/runtime/release-review-runtime.d.ts
+interface ReleaseReviewConfig {
+  catalogRoot: string;
+  calibrateThrough?: number;
+  probeMajorChanges?: boolean;
+  reviewBudget?: ReviewBudget | false;
+}
+//#endregion
+//#region src/runtime/file-action-sampling.d.ts
+type FileActionSampling = 'epsilon-uniform-48.v1';
+interface FileActionEntropyIdentity {
+  method: 'host-uniform-48.v1';
+  sourceId: string;
+}
+declare function sampleFileAction(scopes: readonly string[], preferred: string, numerator: number, unchangedPolicy?: Record<string, number>): {
+  probabilities: Record<string, number>;
+  actionDistribution: {
+    version: 'epsilon-uniform-48.v1';
+    grid: number;
+    preferred: string;
+    thresholds: Record<string, number>;
+  };
+  chosen: string;
+};
+//#endregion
+//#region src/runtime/file-information-policy.d.ts
+type FileInformationPolicy = 'none' | 'value' | 'always' | 'randomized';
+//#endregion
+//#region src/runtime/file-inspection-cache.d.ts
+interface FileInspectionCacheConfig {
+  version: 'file-inspection-cache.v1';
+  mode: 'reuse' | 'bypass';
+  maxEntries: number;
+  maxAgeMs: number;
+}
+interface Source {
+  taskId: string;
+  decisionId: string;
+  operationId: string;
+  acquiredAt: number;
+  expiresAt: number;
+}
+interface FileInspectionCacheReceipt {
+  version: 'file-inspection-cache-receipt.v1';
+  mode: 'reuse' | 'bypass';
+  validator: 'bounded-config.v1';
+  tenantId: string;
+  scope: string;
+  digest: string;
+  accepted: boolean;
+  disposition: 'hit' | 'miss';
+  source: Source;
+  guard: {
+    method: 'bounded-full-byte-read.v1';
+    at: number;
+    bytesRead: number;
+  };
+}
+interface Entry {
+  key: string;
+  scope: string;
+  digest: string;
+  accepted: boolean;
+  source: Source;
+}
+interface FileInspectionCacheSnapshot {
+  version: 'file-inspection-cache-state.v1';
+  entries: Entry[];
+  appliedOperationIds: string[];
+  hits: number;
+  misses: number;
+  guardBytes: number;
+}
+//#endregion
+//#region src/runtime/file-change-contract.d.ts
+declare const FILE_MISSED_CHANGE_COST = 2;
+interface FileInformationObservation {
+  version: 'file-inspection.v1' | 'file-byte-change-inspection.v1';
+  taskId: string;
+  decisionId: string;
+  operationId: string;
+  scope: string;
+  at: number;
+  bytes: string;
+  digest: string;
+  qualifies: boolean;
+  /** Exact-content predicate reuse; never a cached business goal. */
+  cache?: FileInspectionCacheReceipt;
+}
+type FileChangeObjective = 'change' | 'valid-config';
+/**
+ * `adaptive` keeps the imported model as a prior, scores target observations
+ * prequentially, and opens a local regime when the evidence crosses a bounded
+ * change-point gate. The gate is part of the receipt and can be replayed.
+ */
+type FileLearningMode = 'full' | 'frozen' | 'reset' | 'shuffled' | 'static' | 'adaptive' | 'value-frozen' | 'world-frozen';
+interface FileEvidencePlan {
+  context: string;
+  target: {
+    id: string;
+    windowStart: number;
+    windowEnd: number;
+    deadlineAt: number;
+  };
+}
+interface FileChangeTask {
+  evidencePlan?: FileEvidencePlan;
+  evidenceFrom?: {
+    context: string;
+    taskId: string;
+  }; /** Explicit observation request; never dispatch a business manifest. */
+  purpose?: 'observation-only'; /** Host-declared query unavailability, frozen before choosing. */
+  informationAccess?: 'unavailable';
+  id: string;
+  phase: 'train' | 'eval';
+  windowStart: number;
+  windowEnd: number;
+  deadlineAt: number; /** Host-bound finite quota for the opt-in learning rollout, including this task. */
+  remainingTasks?: number;
+}
+/** Base64 is retained so an independent scorer can recompute digests from bytes. */
+type FileInventory = Record<string, string>;
+interface FileObservation {
+  at: number;
+  files: FileInventory;
+  artifact: string | null;
+}
+interface FileGoalVerdict {
+  status: 'goal-achieved' | 'goal-not-achieved' | 'result-missing' | 'not-executed';
+  goalAchieved: boolean | null;
+  reason: string;
+  changed: Record<string, boolean>;
+  /** Verifier-only semantic labels. Learning may use the selected valid result
+   * and a separately acquired matching query. Legacy oracle ablations read other
+   * labels and cannot support matched-information learning comparisons. */
+  accepted?: Record<string, boolean>;
+  conditionalEligible?: boolean;
+  costs: {
+    reasoning: number;
+    waiting: number;
+    action: number;
+    verification: number;
+    failure: number;
+    total: number;
+    information?: number;
+  };
+  netValue: number | null;
+  /** Verified missed opportunity, separate from resource consumption. */
+  opportunityLoss?: number | null;
+}
+interface FileChangeRecord {
+  task: FileChangeTask;
+  decision: CounterfactualDecisionReceipt;
+  baseline: FileInventory;
+  operationId: string;
+  goalId: string;
+  subtaskId: string;
+  applied: boolean;
+  /** Separate consumption cursor; does not mean business execution or goal value. */
+  observationApplied?: true;
+  priorDecision?: CounterfactualDecisionReceipt;
+  information?: {
+    policy: FileInformationPolicy;
+    decision: CounterfactualDecisionReceipt;
+    operationId: string;
+    attempts: number;
+    observation?: FileInformationObservation;
+  };
+  execution?: {
+    at: number;
+    elapsedMs: number;
+    error?: string;
+  };
+  closure?: {
+    kind: 'not-executed';
+    at: number;
+    reason: string;
+  };
+  originalResult?: {
+    observation: FileObservation;
+    verdict: FileGoalVerdict;
+  };
+  resultQueries?: Array<{
+    id: string;
+    startedAt: number;
+    status: 'pending' | 'observed' | 'failed';
+    observation?: FileObservation;
+    error?: string;
+  }>;
+  observation?: FileObservation;
+  verdict?: FileGoalVerdict;
+}
+//#endregion
+//#region src/runtime/file-task-memory.d.ts
+interface FileTaskMemoryConfig {
+  version: 'discounted-task-evidence.v1' | 'switching-task-evidence.v1' | 'tracking-task-evidence.v1' | 'pooled-task-evidence.v1' | 'coupled-task-evidence.v1';
+  halfLifeTasks: number;
+}
+interface Counts {
+  successes: number;
+  failures: number;
+}
+type Mass = [number, number, number, number, number, number];
+type FileTaskMemorySnapshot = {
+  tick: number;
+  taskAt: number | null;
+  halfLifeTasks: number;
+  observed: Record<string, boolean>;
+} & ({
+  version: 'discounted-task-evidence.v1' | 'pooled-task-evidence.v1';
+  arms: Record<string, Counts>;
+} | {
+  version: 'tracking-task-evidence.v1';
+  arms: Record<string, TrackingArm>;
+} | {
+  version: 'coupled-task-evidence.v1';
+  scopes: string[];
+  mass: number[];
+} | {
+  version: 'switching-task-evidence.v1';
+  arms: Record<string, Mass>;
+});
+/** The two predictors consume identical, verified labels. The pooled
+ * weight is a posterior probability, not an action propensity. Projecting
+ * a missing label advances the latent models but adds no likelihood. */
+interface TrackingArm extends Counts {
+  mass: Mass;
+  weight: number;
+}
+//#endregion
+//#region src/runtime/file-query-stage.d.ts
+type FileEvidenceMarginal = 'query-stage.v1' | 'query-goal-joint.v1';
+interface FileQueryStageEvent {
+  id: string;
+  context: string;
+  scope: string;
+  label: boolean;
+  at: number;
+  sourceDecisionId: string;
+  behaviorProbability: number;
+  evidenceKind: 'verified-observation' | 'synthetic-feedback';
+}
+interface FileQueryStageSnapshot {
+  version: 'query-stage-state.v1';
+  events: FileQueryStageEvent[];
+}
+//#endregion
+//#region src/runtime/file-evidence-intervention.d.ts
+/** Explicit research controls. Acquisition is exogenous, not a learned VOI rule. */
+interface FileEvidenceIntervention {
+  version: 'factorial-evidence.v1';
+  acquisition: 'half-uniform-two-scope.v1';
+  directUse: boolean;
+  labelUpdates: boolean;
+  transitionUpdates: boolean;
+  /** Joint-target research control only; omitted means enabled. */
+  goalMarginalUpdates?: false;
+  experimentalPreference: 'alternating' | 'none';
+}
+//#endregion
+//#region src/runtime/file-lookahead-policy.d.ts
+interface FilePlanningScenario {
+  changed: Record<string, boolean>;
+  accepted: Record<string, boolean>;
+  observedScopes: string[];
+  actionScope?: string;
+}
+interface FilePlanningProjection {
+  predictions: Record<string, number>;
+  probabilities: Record<string, number>;
+}
+//#endregion
+//#region src/runtime/file-goal-stage.d.ts
+interface FileGoalStageEvent {
+  id: string;
+  context: string;
+  scope: string;
+  selectedScope: string;
+  outcome: boolean;
+  at: number;
+  decisionId: string;
+  behaviorProbability: number;
+  evidenceKind: 'verified-goal' | 'synthetic-feedback';
+}
+interface FileGoalStageSnapshot {
+  version: 'goal-stage-state.v1';
+  events: FileGoalStageEvent[];
+}
+//#endregion
+//#region src/runtime/file-evidence-persistence.d.ts
+interface FileEvidencePersistenceConfig {
+  version: 'acquired-transition.v1';
+  maxLagMs: number;
+  minimumPairs: number;
+}
+interface FileEvidencePair {
+  id: string;
+  context: string;
+  scope: string;
+  queryLabel: boolean;
+  outcome: boolean;
+  at: number;
+  sourceDecisionId: string;
+  targetDecisionId: string;
+  behaviorProbability: number;
+  evidenceKind: 'verified-pair' | 'synthetic-feedback';
+}
+interface FileEvidencePersistenceSnapshot {
+  version: 'acquired-transition-state.v1';
+  config: FileEvidencePersistenceConfig;
+  events: FileEvidencePair[];
+}
+//#endregion
+//#region src/runtime/file-change-learner.d.ts
+type FileChangeForecast = 'calendar' | 'task-window';
+type FileObservationLearning = 'verified-query-closure.v1';
+type FileInformationLearning = 'action-only-feedback.v1';
+type FileFeedbackAblation = 'observed-scope-permutation.v1';
+interface AdaptiveRegimeState {
+  version: 'adaptive-regime.v1';
+  window: 2;
+  observations: number;
+  failures: number;
+  active: boolean;
+  openedAt: number | null;
+  reason: 'prequential-brier-gate.v1' | null;
+  preferred: string | null;
+}
+/** Learner has no filesystem, task generator, future labels, paths or outcome oracle. */
+declare class FileChangeLearner {
+  readonly scopes: readonly string[];
+  readonly mode: FileLearningMode;
+  readonly objective: FileChangeObjective;
+  readonly forecast: FileChangeForecast;
+  readonly feedbackAblation?: FileFeedbackAblation | undefined;
+  readonly conditionalMemory?: FileTaskMemoryConfig | undefined;
+  readonly actionSampling?: FileActionSampling | undefined;
+  readonly informationLearning?: FileInformationLearning | undefined;
+  readonly observationLearning?: FileObservationLearning | undefined;
+  readonly evidencePersistence?: FileEvidencePersistenceConfig | undefined;
+  readonly evidenceIntervention?: FileEvidenceIntervention | undefined;
+  readonly evidenceMarginal?: FileEvidenceMarginal | undefined;
+  readonly byteChangeModel?: FilePairModel | undefined;
+  private world;
+  private plasticity;
+  private randomState;
+  private staticArm;
+  private lastEvidenceAt;
+  private serializedState;
+  private taskMemory;
+  private adaptiveRegime;
+  private persistence;
+  private queryStage;
+  private goalStage;
+  constructor(scopes: readonly string[], mode: FileLearningMode, seed: number, objective?: FileChangeObjective, forecast?: FileChangeForecast, feedbackAblation?: FileFeedbackAblation | undefined, conditionalMemory?: FileTaskMemoryConfig | undefined, actionSampling?: FileActionSampling | undefined, informationLearning?: FileInformationLearning | undefined, observationLearning?: FileObservationLearning | undefined, evidencePersistence?: FileEvidencePersistenceConfig | undefined, evidenceIntervention?: FileEvidenceIntervention | undefined, evidenceMarginal?: FileEvidenceMarginal | undefined, byteChangeModel?: FilePairModel | undefined);
+  private initialize;
+  private openAdaptiveRegime;
+  private observeAdaptiveEvidence;
+  private draw;
+  choose(at: number, phase: 'train' | 'eval', numerator?: number, conditionalOverride?: Record<string, number>, trainingPreference?: string, reviewExperiment?: boolean, previous?: PreviousFileWindow | null): {
+    predictions: {
+      [k: string]: number;
+    };
+    rawPredictions: {
+      [k: string]: number;
+    };
+    conditionalPredictions?: {
+      [k: string]: number;
+    } | undefined;
+    expectedNetValue?: {
+      [k: string]: number;
+    } | undefined;
+    windowForecast?: {
+      context: string;
+      horizonMs: number;
+      at: number;
+      priorAlpha: number;
+      priorBeta: number;
+      maxRecent: number;
+      predictions: Record<string, number>;
+      samples: Record<string, number>;
+      joint: LaggedPairForecast;
+    } | {
+      context: string;
+      horizonMs: number;
+      at: number;
+      priorAlpha: number;
+      priorBeta: number;
+      maxRecent: number;
+      predictions: Record<string, number>;
+      samples: Record<string, number>;
+      joint: ScopePairForecast;
+    } | {
+      joint?: undefined;
+      context: string;
+      horizonMs: number;
+      at: number;
+      priorAlpha: number;
+      priorBeta: number;
+      maxRecent: number;
+      predictions: Record<string, number>;
+      samples: Record<string, number>;
+    } | undefined;
+    parameterAt?: number | undefined;
+    conditionalEvidence?: FileTaskMemorySnapshot | undefined;
+    adaptiveRegime?: AdaptiveRegimeState | undefined;
+    probabilities: Record<string, number>;
+    chosen: string;
+    actionDistribution?: ReturnType<typeof sampleFileAction>['actionDistribution'];
+  };
+  private sample;
+  private conditionalDecision;
+  /** Fresh draw from the actual post-observation distribution; never reuse a
+   * draw that already helped select the observation. No posterior is recomputed. */
+  chooseAfterInformation(predictions: Record<string, number>, unchangedPolicy?: Record<string, number>, numerator?: number): {
+    probabilities: Record<string, number>;
+    chosen: string;
+    actionDistribution?: ReturnType<typeof sampleFileAction>['actionDistribution'];
+    predictions: {
+      [x: string]: number;
+    };
+  };
+  private measurement;
+  capture(d: CounterfactualDecisionReceipt): void;
+  learn(record: FileChangeRecord): void;
+  /** Full read-only verification is paid on a skipped window. Its two bytes
+   * update the environmental forecast without assigning an execution reward. */
+  learnSkippedWindow(record: FileChangeRecord): void;
+  /** Learn a separately verified observation, never a successful business goal.
+   * Only the acquired matching revision is admitted; unqueried semantic labels
+   * stay verifier-only. World changes remain independently observed facts. */
+  learnObservation(record: FileChangeRecord): void;
+  private learnConditional;
+  private learnGoalStage;
+  goalStageForecast(context: string, phase: 'train' | 'eval'): {
+    version: 'goal-stage-forecast.v1';
+    target: 'goal-acceptance-given-revision-change-and-valid-execution';
+    context: string;
+    estimator: 'prior-smoothed-self-normalized-propensity';
+    scopes: {
+      [k: string]: {
+        observations: number;
+        weight: number;
+        successWeight: number;
+        squaredWeight: number;
+        effectiveSampleSize: number;
+        probability: number;
+      };
+    };
+    prior: {
+      successWeight: number;
+      failureWeight: number;
+    };
+    populationIdentifiable: false;
+    assumptions: string[];
+  };
+  private learnInformationLabels;
+  private learnWindow;
+  private learnLabels;
+  /** Freeze an isolated prediction sandbox. No filesystem, goal, operation or
+   * result ledger is available here. Synthetic labels never enter the live
+   * learner; only the projected next action distribution leaves the sandbox. */
+  informationProjector(task: FileChangeTask, prior: CounterfactualDecisionReceipt, nextAt: number, consumer?: 'live' | 'full-label-learning'): (scenario: FilePlanningScenario) => FilePlanningProjection;
+  events(): TaskOutcomeSignal[];
+  queryStageForecast(context: string, phase: 'train' | 'eval'): {
+    version: 'query-stage-forecast.v1';
+    target: 'query-label-given-revision-change';
+    context: string;
+    scopes: {
+      [k: string]: {
+        observations: number;
+        successes: number;
+        probability: number;
+      };
+    };
+    prior: {
+      successes: number;
+      failures: number;
+    };
+    populationIdentifiable: false;
+    assumption: string;
+  };
+  evidenceForecast(context: string): Record<string, Record<"false" | "true", {
+    observations: number;
+    successes: number;
+    probability: number;
+    identified: boolean;
+  }>>;
+  learnTransition(event: FileEvidencePair, phase: 'train' | 'eval'): void;
+  private state;
+  /** Immutable serialized image, invalidated by every public state transition.
+   * Repeated operation checkpoints need not copy and encode unchanged learning
+   * history. Public snapshots still return independently mutable JSON values. */
+  serialize(): string;
+  snapshot(): ReturnType<FileChangeLearner['state']>;
+  /** In-process preparation rollback. Disk recovery still recomputes this state
+   * from original receipts and independently verified observations in the host. */
+  restore(snapshot: ReturnType<FileChangeLearner['snapshot']>): void;
+}
+//#endregion
+//#region src/runtime/file-finite-feedback.d.ts
+interface FileFiniteFeedbackDraw {
+  version: 'file-finite-feedback-draw.v1';
+  method: 'crypto-uniform-48' | 'host-uniform-48.v1';
+  sourceId?: string;
+  numerator: number;
+}
+interface FileFiniteFeedbackTrace {
+  targetDecisionId: string;
+  draw: FileFiniteFeedbackDraw;
+  borrowedTargetDecisionId: string | null;
+  selectionProbability: number | null;
+  label: boolean | null;
+  kind: 'synthetic-resampled-goal' | 'no-prior-goal' | 'missing-current-goal';
+}
+//#endregion
+//#region src/runtime/file-finite-evidence.d.ts
+type Bits = [boolean, boolean];
+interface FileFiniteWorldRow {
+  query: Bits;
+  goal: Bits;
+  probability: number;
+}
+interface FileFiniteWorld {
+  version: 'file-finite-evidence-world.v1' | 'file-finite-evidence-world.v2' | 'file-finite-evidence-world.v3' | 'file-finite-evidence-world.v4' | 'file-finite-evidence-world.v5';
+  scopes: [string, string];
+  assumptions: readonly string[];
+  /** v3 only. At each pair boundary the latent mechanism is redrawn with the
+   * stated probability. The initial law supplies omitted redraw weights.
+   * Estimators change what is retained, independently of the physical law. */
+  temporal?: {
+    redrawProbability: number;
+    estimator: 'stationary' | 'filtered' | 'last-pair';
+    redrawWeights?: number[];
+  };
+  /** A state combines a dynamics regime and a local mechanism. In v4 the
+   * regime is permanent. In v5 it can change at pair boundaries. Both
+   * transition kernels use the registered model order [from][to]. */
+  transition?: {
+    families: string[];
+    persistentFamilies?: string[];
+    matrix: number[][];
+    referenceMatrix: number[][];
+    estimator: 'joint' | 'reference' | 'last-pair';
+  };
+  models: Array<{
+    id: string;
+    prior: number;
+    contexts: Record<string, FileFiniteWorldRow[]>;
+  }>;
+}
+interface FileFiniteEvidenceEvent {
+  id: string;
+  context: string;
+  phase: 'train' | 'eval';
+  at: number;
+  sourceDecisionId: string;
+  targetDecisionId: string;
+  query: {
+    scope: string | null;
+    label: boolean | null;
+    behaviorProbability: number;
+  };
+  goal: {
+    scope: string;
+    outcome: boolean | null;
+    behaviorProbability: number;
+  };
+}
+type Status = 'ready' | 'contradicted' | 'numerically-unresolved' | 'unidentified-context';
+interface FileFiniteEvidenceSnapshot {
+  version: 'file-finite-evidence-state.v1';
+  world: FileFiniteWorld;
+  events: FileFiniteEvidenceEvent[];
+  weights: number[] | null;
+  status: Status;
+  logPredictiveProbability: number | null;
+  failureEventId: string | null;
+  feedback?: FileFiniteFeedbackTrace[];
+}
+interface FileFinitePlanInput {
+  /** Explicit finite future contexts, including the current pair. Never inferred. */
+  contexts: string[];
+  queryBudget: number;
+  creditBudget: number;
+  additionalCostPerPair: number;
+  maxNodes: number;
+  /** Optional branch-specific forecasts. Used in value, never as paid tariff
+   * or a worst-case resource guarantee. One complete branch row per context. */
+  processCosts?: Array<Record<string, number>>;
+}
+//#endregion
+//#region src/runtime/file-dispatch-policy.d.ts
+type FileDispatchPolicy = 'value' | 'execute' | 'skip' | 'observed-value';
+//#endregion
+//#region src/runtime/file-paired-read.d.ts
+type AgeRule = `paired-age-${'a' | 'b'}${1 | 2}-${'first' | 'second'}.v1`;
+type PairedReadRule = 'paired-opportunity.v1' | 'paired-first.v1' | 'paired-second.v1' | 'paired-random.v1' | AgeRule;
+//#endregion
+//#region src/runtime/file-audit-timing.d.ts
+type AuditLogger = 'audit-mixture.v1' | 'audit-uniform-viable.v1';
+type AuditSuffixRule = AuditLogger | 'audit-learned.v1' | 'audit-permuted.v1';
+type AuditRule = AuditSuffixRule | 'audit-lottery.v1' | 'audit-timing.v1';
+//#endregion
+//#region src/runtime/file-reference-viability.d.ts
+type ViabilityRule = AuditSuffixRule | 'reference-viable.v1' | 'viable-free.v1';
+//#endregion
+//#region src/runtime/file-reference-suffix.d.ts
+type SuffixRule = ViabilityRule | 'reference-suffix.v1' | 'suffix-free.v1';
+//#endregion
+//#region src/runtime/file-multi-window.d.ts
+type ResponsiveRead = 'responsive-audit.v1' | 'responsive-retain.v1' | 'responsive-lock.v1';
+type FileStoppingRule = 'one-read-stopping.v1' | 'one-read-consume.v1' | ResponsiveRead;
+type FileReferenceRule = AuditRule | SuffixRule | 'reference-read.v1' | 'reference-ungated.v1' | 'reference-all.v1';
+//#endregion
+//#region src/runtime/file-read-review.d.ts
+type ReviewedRead = 'expire-read.v1' | 'validate-read.v1' | 'audited-read.v1';
+//#endregion
+//#region src/runtime/file-joint-goal.d.ts
+type JointRule = 'joint-horizon.v1' | 'joint-short.v1' | 'joint-independent.v1' | 'joint-lock.v1';
+//#endregion
+//#region src/runtime/file-margin-goal.d.ts
+declare const rules: readonly ['margin-probe.v1', 'margin-horizon.v1', 'margin-binary.v1', 'margin-first.v1', 'margin-response.v1', 'margin-immediate.v1'];
+type MarginRule = typeof rules[number];
+//#endregion
+//#region src/runtime/file-archived-policy.d.ts
+type ArchiveRule = 'archived-value.v1' | 'archived-shift.v1' | 'archived-first.v1';
+//#endregion
+//#region src/runtime/file-temporal-goal.d.ts
+type TemporalRule = MarginRule | ArchiveRule | 'temporal-safe.v1' | 'temporal-product.v1' | 'temporal-pooled.v1' | 'temporal-dynamic.v1';
+//#endregion
+//#region src/runtime/file-acquisition-return.d.ts
+type FileAcquisitionRule = TemporalRule | JointRule | ReviewedRead | FileReferenceRule | FileStoppingRule | PairedReadRule | 'verified-excess-return.v1' | 'previous-quiet-read.v1' | 'forecast-reserve.v1' | 'next-task-evidence.v1' | 'four-successor-evidence.v1' | 'neglected-evidence.v1';
+//#endregion
+//#region src/runtime/file-evidence-investment.d.ts
+declare const INVESTMENT = "pair-investment.v1";
+declare const SHARED = "pair-budget.v1";
+//#endregion
+//#region src/runtime/task-resource-meter.d.ts
+type Cpu = {
+  user: number;
+  system: number;
+};
+type Reading = {
+  cpu: Cpu;
+  wall: number;
+  calendarAt: number;
+};
+interface TaskResourcePhase {
+  name: string;
+  start: Reading;
+  end: Reading;
+  cpuMs: number;
+  elapsedMs: number;
+  error?: string;
+}
+//#endregion
+//#region src/runtime/file-change-skill.d.ts
+interface FileChangeSkill {
+  version: 'file-change-skill.v1';
+  id: string;
+  createdAt: number;
+  validUntil: number;
+  applicability: {
+    objective: 'valid-config';
+    forecast: 'task-window';
+    horizonMs: 1000;
+    scopes: string[];
+    scopeSemantics: 'same-host-declared-role';
+    maxSourceRecords: 32;
+  };
+  procedure: string[];
+  executionBudget: {
+    cpuMs: number;
+    wallMs: number;
+  };
+  acceptance: {
+    metric: 'valid-config-change.v1';
+    unit: 'work-credit';
+    aggregation: 'sum-per-unique-task';
+    evidence: 'original-receipt-source-bytes-bound-manifest';
+    negativeValue: 'cost-exceeds-verified-benefit';
+  };
+  failureBoundary: string[];
+  /** Raw, host-trusted evidence, not permission to replay source operations. */
+  source: FileChangeSnapshot;
+  digest: string;
+}
+declare function compileFileChangeSkill(source: FileChangeSnapshot, options: {
+  id: string;
+  createdAt: number;
+  validUntil: number;
+}): FileChangeSkill;
+/** Bind a 36-window deployment to a closed action-only source. Called
+ * before evaluation. The selected version and digest appear in every
+ * subsequent domain receipt. A positive price is not a promotion. */
+declare function selectFileEvidencePlan(skill: FileChangeSkill, version?: 'file-evidence-plan.v1' | 'file-evidence-plan.v2'): {
+  version: "file-evidence-plan.v1" | "file-evidence-plan.v2";
+  skillDigest: string;
+  values: {
+    [k: string]: number;
+  };
+  review?: {
+    firstChoice: string;
+    withReadOption: number;
+    withoutReads: number;
+    gain: number;
+  } | undefined;
+  evaluationTasks: 36;
+  options: {
+    information: 'value';
+    informationLookahead: 'evidence-renewal-myopic.v1';
+    mode: 'full';
+    informationBudget: number;
+  } | {
+    information: 'none';
+    informationLookahead: 'locked-successor.v1';
+    mode: 'full';
+    informationBudget: number;
+  };
+};
+/** Executable local procedure. The host may supply a wait port; original clocks,
+ * budgets and gateway checks remain authoritative. No automatic action retries.
+ * Errors retain the domain's original operation facts for explicit reconciliation. */
+declare function executeFileChangeSkill(domain: FileChangeDomain, task: FileChangeTask, options?: {
+  waitUntil?: (at: number) => Promise<void>;
+  entry?: 'ordinary' | 'prospective';
+}): Promise<{
+  record: FileChangeRecord;
+  resources: {
+    cpuMs: number;
+    elapsedMs: number;
+    start: {
+      cpu: {
+        user: number;
+        system: number;
+      };
+      wall: number;
+      calendarAt: number;
+    };
+    end: {
+      cpu: {
+        user: number;
+        system: number;
+      };
+      wall: number;
+      calendarAt: number;
+    };
+    phaseCpuMs: number;
+    phaseWallMs: number;
+    outsidePhaseCpuMs: number;
+    outsidePhaseWallMs: number;
+    budget: {
+      cpuMs: number;
+      wallMs: number;
+    };
+    phases: TaskResourcePhase[];
+    withinBudget: boolean;
+  };
+  error?: undefined;
+} | {
+  record: FileChangeRecord | undefined;
+  resources: {
+    cpuMs: number;
+    elapsedMs: number;
+    start: {
+      cpu: {
+        user: number;
+        system: number;
+      };
+      wall: number;
+      calendarAt: number;
+    };
+    end: {
+      cpu: {
+        user: number;
+        system: number;
+      };
+      wall: number;
+      calendarAt: number;
+    };
+    phaseCpuMs: number;
+    phaseWallMs: number;
+    outsidePhaseCpuMs: number;
+    outsidePhaseWallMs: number;
+    budget: {
+      cpuMs: number;
+      wallMs: number;
+    };
+    phases: TaskResourcePhase[];
+    withinBudget: boolean;
+  };
+  error: string;
+}>;
+//#endregion
+//#region src/runtime/file-evidence-horizon.d.ts
+declare const HORIZON = "evidence-horizon.v1";
+declare const COVERAGE = "paired-coverage.v1";
+type FileHorizonTraining = typeof COVERAGE | typeof INVESTMENT | typeof SHARED;
+declare const modes$1: {
+  readonly 'evidence-synergy.v1': 'synergy';
+  readonly 'evidence-synergy-myopic.v1': 'synergyMyopic';
+  readonly 'evidence-renewal.v1': 'adaptive';
+  readonly 'evidence-renewal-duration.v1': 'duration';
+  readonly 'evidence-renewal-myopic.v1': 'myopic';
+  readonly 'evidence-renewal-frozen.v1': 'frozen';
+  readonly 'evidence-renewal-open.v1': 'open';
+  readonly 'evidence-stream.v1': 'stream';
+  readonly 'evidence-stream-source.v1': 'source';
+  readonly 'evidence-stream-joint.v1': 'joint';
+  readonly 'evidence-reliability.v1': 'reliable';
+  readonly 'evidence-reliability-source.v1': 'reliableSource';
+  readonly 'evidence-reliability-guard.v1': 'guard';
+  readonly 'evidence-joint-action.v1': 'jointAction';
+  readonly 'evidence-joint-action-source.v1': 'jointActionSource';
+  readonly 'evidence-cross-role.v1': 'cross';
+  readonly 'evidence-cross-role-source.v1': 'crossSource';
+  readonly 'evidence-cross-role-local.v1': 'crossLocal';
+  readonly 'evidence-marginal.v1': 'marginal';
+  readonly 'evidence-marginal-source.v1': 'marginalSource';
+  readonly 'evidence-marginal-local.v1': 'marginalLocal';
+  readonly 'evidence-joint-filter.v1': 'filter';
+  readonly 'evidence-joint-filter-source.v1': 'filterSource';
+  readonly 'evidence-joint-filter-local.v1': 'filterLocal';
+  readonly 'evidence-joint-filter-sparse.v1': 'filterSparse';
+  readonly 'evidence-contingent.v1': 'contingent';
+  readonly 'evidence-contingent-source.v1': 'contingentSource';
+  readonly 'evidence-contingent-sparse.v1': 'contingentSparse';
+  readonly 'evidence-contingent-sparse-source.v1': 'contingentSparseSource';
+  readonly 'evidence-partition.v1': 'partition';
+  readonly 'evidence-partition-reserve.v1': 'partitionReserve';
+  readonly 'evidence-partition-source.v1': 'partitionSource';
+  readonly 'evidence-partition-fixed.v1': 'partitionFixed';
+  readonly 'evidence-partition-stable.v1': 'partitionStable';
+};
+declare const renewalVersions: (keyof typeof modes$1)[];
+type RenewalVersion = typeof renewalVersions[number];
+//#endregion
+//#region src/runtime/file-hypothesis-shadow.d.ts
+type Choice = ReturnType<FileChangeLearner['choose']>;
+interface FileHypothesisPredictions {
+  version: 'file-hypothesis-predictions.v1';
+  role: 'shadow-prediction-not-policy-value' | 'mixture-advice-not-policy-value';
+  source: Choice;
+  local: Choice;
+  controller?: 'source-local-mixture.v1';
+  randomization?: {
+    method: 'crypto-uniform-48';
+    numerator: number;
+  };
+  actionRandomization?: {
+    method: 'crypto-uniform-48';
+    numerator: number;
+  };
+  /** Computed and frozen BEFORE action dispatch, never reconstructed at settlement. */
+  actionForecasts?: {
+    source: Record<string, number>;
+    local: Record<string, number>;
+    executed?: Record<string, number>;
+  };
+  localActionNetValue?: Record<string, number>;
+  sourceActionNetValue?: Record<string, number>;
+}
+interface FileHypothesisEvent {
+  sequence: number;
+  decisionId: string;
+  taskId: string;
+  executionVersion: string;
+  selectedScope: string;
+  at: number;
+  evidenceKind: 'verified-goal';
+  reason: string;
+  goalAchieved: boolean;
+  sourceForecast: number;
+  localForecast: number;
+  sourceBrier: number;
+  localBrier: number;
+  executedForecast?: number;
+  executedBrier?: number;
+}
+interface FileHypothesisSnapshot {
+  version: 'file-hypothesis-shadow.v1';
+  learner: ReturnType<FileChangeLearner['snapshot']>;
+  events: FileHypothesisEvent[];
+}
+//#endregion
+//#region src/runtime/forecast-claim-monitor.d.ts
+interface ForecastClaimConfig {
+  familyId: string;
+  alpha: number;
+  bet: number;
+  maxEvents: number;
+}
+interface ForecastClaimReceipt {
+  decisionId: string;
+  operationId: string;
+  policyVersion: string;
+  forecast: number;
+  at: number;
+  deadlineAt: number;
+}
+interface ForecastClaimOutcome {
+  decisionId: string;
+  outcome: boolean;
+  at: number;
+  evidenceId: string;
+}
+interface ForecastClaimEntry {
+  receipt: ForecastClaimReceipt;
+  missingEvidence?: string;
+  result?: ForecastClaimOutcome;
+  excluded?: {
+    reason: string;
+  };
+}
+interface ForecastClaimSnapshot {
+  version: 'forecast-claim-monitor.v1';
+  config: ForecastClaimConfig;
+  entries: ForecastClaimEntry[];
+  summary: ReturnType<ForecastClaimMonitor['diagnostics']>;
+}
+/** One serial family, one lifetime alpha allocation, no reset/cropping API.
+ * H0: E[Y_t | information available BEFORE the t-th attempted action] >= p_t.
+ * With frozen lambda in [0,1), product(1+lambda*(p_t-Y_t)) is a nonnegative
+ * supermartingale under H0. Crossing 1/alpha rejects that conditional claim;
+ * it neither identifies drift nor certifies a replacement policy's value.
+ * Receipts are reserved before action. Only host-proved no-attempt reservations
+ * may be excluded. Missing results block serial enrollment; never impute Y=0.
+ * This guarantee is scoped to this family, not automatically across tenants,
+ * recreated files, or repeated families. The host owns authentic evidence. */
+declare class ForecastClaimMonitor {
+  private readonly config;
+  private entries;
+  constructor(config: ForecastClaimConfig);
+  private find;
+  reserve(receipt: ForecastClaimReceipt): void;
+  markMissing(id: string, evidence: string): void;
+  observe(outcome: ForecastClaimOutcome): void;
+  excludeUnexecuted(id: string, reason: string): void;
+  diagnostics(): {
+    familyId: string;
+    alpha: number;
+    bet: number;
+    scope: 'conditional-source-forecast-claim';
+    status: "not-rejected" | "pending" | "rejected" | "unidentifiable";
+    logEValue: number;
+    eValue: number | null;
+    eValueRepresentation: "finite" | "overflow" | "underflow";
+    maxLogEValue: number;
+    resolved: number;
+    excluded: number;
+    pending: number;
+    missing: number;
+    rejectedAt: number | null;
+    sourceClaimSupported: boolean | null;
+    policyAdvantageIdentifiable: false;
+    lifetimeScope: 'one-persisted-family';
+  };
+  snapshot(): ForecastClaimSnapshot;
+  /** Atomic semantic recovery. Recompute values and first rejection from the
+   * retained receipts/results; no digest-only recovery or alpha reset. */
+  restore(s: ForecastClaimSnapshot): void;
+}
+//#endregion
+//#region src/runtime/file-finite-process-cost.d.ts
+/** Frozen host estimates, not measured charges, statistical bounds or a license
+ * to exceed the external resource budget. Each row covers one complete pair. */
+interface FileFiniteProcessCostProfile {
+  version: 'file-finite-process-cost.v1';
+  id: string;
+  revision: number;
+  tenantId: string;
+  fittedAt: number;
+  validUntil: number;
+  source: {
+    kind: 'host-estimate';
+    evidenceIds: string[];
+  };
+  scope: 'pair-processing-excluding-domain-tariff';
+  rates: {
+    cpuMs: .001;
+    wallMs: .0001;
+  };
+  contexts: Record<string, Record<string, {
+    cpuMs: number;
+    wallMs: number;
+  }>>;
+}
+//#endregion
+//#region src/runtime/file-finite-binding.d.ts
+/** Attribution, not an admission certificate. The host release controller owns
+ * the program/source registry; each domain verifies the actual configuration. */
+interface FileFiniteRunBinding {
+  version: 'file-finite-run-binding.v1';
+  policyId: string;
+  programDigest: string;
+  templateDigest: string;
+  sourceDigest: string;
+  sourceCutoff: number;
+  createdAt: number;
+  validUntil: number;
+  runId: string;
+  purpose: 'live' | 'trial';
+  suiteId: string | null;
+}
+declare function finiteTemplate(config: FileChangeSnapshot['config']): {
+  finiteEvidence: {
+    version: 'file-finite-policy.v1' | 'file-finite-policy.v2' | 'file-finite-policy.v3' | 'file-finite-policy.v4' | 'file-finite-policy.v5' | 'file-finite-policy.v6';
+    world: FileFiniteWorld;
+    processCostProfile?: FileFiniteProcessCostProfile;
+    queryControl?: 'value' | 'none';
+    forecastGuard?: {
+      version: 'conditional-goal-claim.v1';
+      alpha: number;
+      bet: number;
+    };
+    diagnostic?: {
+      version: 'bounded-value-probe.v1';
+      maxQueries: number;
+      maxCost: number;
+    };
+    horizon: 1 | 2;
+    tariffBudget: number;
+    maxNodes: number;
+  };
+  dispatchPolicy?: FileDispatchPolicy;
+  acquisitionRule?: FileAcquisitionRule;
+  byteChangeModel?: FilePairModel;
+  inspectionCache?: FileInspectionCacheConfig;
+  finiteFeedbackEntropy?: Omit<FileInformationEntropy, 'draw'>;
+  tenantId: string;
+  scopes: string[];
+  seed: number;
+  mode: FileLearningMode;
+  objective?: FileChangeObjective;
+  information?: FileInformationPolicy;
+  forecast?: FileChangeForecast;
+  trainingInformation?: FileInformationPolicy;
+  resultQueryLimit?: number;
+  hypotheses?: 'source-local-shadow.v1' | 'source-local-mixture.v1';
+  sourceClaim?: 'serial-source-forecast.v1';
+  horizonTraining?: FileHorizonTraining;
+  informationLookahead?: 'two-task-learning.v1' | 'locked-successor.v1' | typeof HORIZON | RenewalVersion;
+  informationBudget?: number;
+  informationDiagnostics?: 'marginal-learning.v1';
+  feedbackAblation?: FileFeedbackAblation;
+  informationTiming?: 'budget-paced.v1';
+  informationEntropy?: Omit<FileInformationEntropy, 'draw'>;
+  conditionalMemory?: FileTaskMemoryConfig;
+  observationLearning?: FileObservationLearning;
+  evidencePersistence?: FileEvidencePersistenceConfig;
+  evidenceTraining?: 'query-matched-preference.v1';
+  evidenceReview?: 'half-on-nonpositive.v1';
+  evidenceResponse?: 'fixed-query-label.v1';
+  evidenceIntervention?: FileEvidenceIntervention;
+  evidenceMarginal?: FileEvidenceMarginal;
+  informationLearning?: FileInformationLearning;
+  actionSampling?: FileActionSampling;
+  actionEntropy?: FileActionEntropyIdentity;
+};
+//#endregion
+//#region src/runtime/file-finite-policy.d.ts
+interface FileFinitePolicyConfig {
+  version: 'file-finite-policy.v1' | 'file-finite-policy.v2' | 'file-finite-policy.v3' | 'file-finite-policy.v4' | 'file-finite-policy.v5' | 'file-finite-policy.v6';
+  world: FileFiniteWorld;
+  /** v6: explicit revision-bound host estimates, frozen in original receipts. */
+  processCostProfile?: FileFiniteProcessCostProfile;
+  /** v2 evaluation-only acquisition ablation; training always uses value. */
+  queryControl?: 'value' | 'none';
+  /** v3+: one persisted, predeclared conditional goal-forecast test. */
+  forecastGuard?: {
+    version: 'conditional-goal-claim.v1';
+    alpha: number;
+    bet: number;
+  };
+  /** v4+. Sub-budget of the existing query/total budget, never a reward.
+   * v5 keeps diagnostic model advice out of the downstream business policy. */
+  diagnostic?: {
+    version: 'bounded-value-probe.v1';
+    maxQueries: number;
+    maxCost: number;
+  };
+  /** Host-declared order, contexts and windows; contains no hidden outcomes. */
+  pairs: Array<{
+    query: FileChangeTask;
+    goal: FileChangeTask;
+  }>;
+  horizon: 1 | 2;
+  /** Fixed domain tariff only. CPU/elapsed costs require separate host metering. */
+  tariffBudget: number;
+  maxNodes: number;
+}
+interface FileFiniteDiagnosticAllowance {
+  version: 'finite-diagnostic-allowance.v1';
+  maxQueries: number;
+  maxCost: number;
+  spentQueries: number;
+  spentCost: number;
+  remainingQueries: number;
+  remainingCost: number;
+  operationIds: string[];
+}
+type Mode = 'full' | 'frozen' | 'reset' | 'static' | 'shuffled';
+type Completed = {
+  sourceDecisionId: string;
+  targetDecisionId: string;
+  tariff: number;
+  modelEventId: string | null;
+  exclusion: string | null;
+};
+/** Explicit, bounded opt-in controller. Observed facts and model assumptions are
+ * separate: excluding a pair never edits its verified business result. */
+declare class FileFinitePolicy {
+  private readonly mode;
+  readonly config: FileFinitePolicyConfig;
+  readonly definitionHash: string;
+  private readonly model;
+  private completed;
+  private unavailable;
+  constructor(config: FileFinitePolicyConfig, mode: Mode);
+  validateTask(t: FileChangeTask): void;
+  private index;
+  private tariffSpent;
+  private businessAuthorization;
+  query(t: FileChangeTask, queryRemaining: number, guard?: ReturnType<ForecastClaimMonitor['diagnostics']>, allowance?: FileFiniteDiagnosticAllowance): {
+    version: "file-finite-policy-receipt.v1" | "file-finite-policy-receipt.v2" | "file-finite-policy-receipt.v3" | "file-finite-policy-receipt.v4" | "file-finite-policy-receipt.v5" | "file-finite-policy-receipt.v6";
+    definitionHash: string;
+    status: string;
+    unavailable: string | null;
+    processCostProfile?: FileFiniteProcessCostProfile | undefined;
+    phase?: "eval" | "train" | undefined;
+    queryControl?: "none" | "value" | undefined;
+    feedbackControl?: string | undefined;
+    forecastGuard?: {
+      familyId: string;
+      alpha: number;
+      bet: number;
+      scope: 'conditional-source-forecast-claim';
+      status: "not-rejected" | "pending" | "rejected" | "unidentifiable";
+      logEValue: number;
+      eValue: number | null;
+      eValueRepresentation: "finite" | "overflow" | "underflow";
+      maxLogEValue: number;
+      resolved: number;
+      excluded: number;
+      pending: number;
+      missing: number;
+      rejectedAt: number | null;
+      sourceClaimSupported: boolean | null;
+      policyAdvantageIdentifiable: false;
+      lifetimeScope: 'one-persisted-family';
+    } | undefined;
+    diagnostic?: {
+      version: "finite-diagnostic-receipt.v1" | "finite-diagnostic-receipt.v2";
+      allowance: FileFiniteDiagnosticAllowance;
+      mode: "blocked" | "diagnostic" | "inactive";
+      reason: "diagnostic-budget-exhausted" | "no-admissible-positive-model-plan" | "original-family-not-rejected" | "positive-conditional-value-with-bounded-exposure" | "query-control-none";
+      authorization: 'predeclared-low-risk-inspection-sub-budget';
+      forecastClaimRestored: false;
+      policyPromoted: false;
+      conditionalValue: number | null;
+      policyValueIdentifiable: false;
+      valuation?: {
+        role: 'unactivated-model-continuation';
+        costScope: 'declared-inspection-tariff-only';
+        conditionalOn: 'same-on-time-target-and-baseline-action-law';
+        immediateBaselineNetIncrement: number | null;
+        futureLearningBenefit: null;
+        executedPolicyNetAdvantage: null;
+      } | undefined;
+    } | undefined;
+    businessAuthorization?: {
+      version: 'finite-business-authorization.v1';
+      scope: 'downstream-business-action';
+      rule: "fixed-first-scope-epsilon.v1" | "model-epsilon.v1";
+      reason: "diagnostic-observation-only" | "model-not-authorized" | "static-control" | "unrejected-model-conditional";
+      predictionBasis: "original-frozen-model" | "unvalidated-half-placeholder";
+      candidateActivated: false;
+    } | undefined;
+    modelCursor: {
+      events: number;
+      prefixHash: string;
+      weights: number[] | null;
+      status: "contradicted" | "numerically-unresolved" | "ready" | "unidentified-context";
+    };
+    futureTasks: {
+      query: FileChangeTask;
+      goal: FileChangeTask;
+    }[];
+    planInput: {
+      contexts: string[];
+      queryBudget: number;
+      creditBudget: number;
+      additionalCostPerPair: number;
+      maxNodes: number;
+      processCosts?: Record<string, number>[] | undefined;
+    };
+    plan: {
+      version: 'file-finite-evidence-plan.v1';
+      horizon: number;
+      contexts: string[];
+      unit: string;
+      policyValueIdentifiable: false;
+      confidenceInterval: null;
+      returnBoundClaimed: false;
+      assumptions: string[];
+      additionalCostPerPair: number;
+      costScope: string;
+      processCostScope?: string | undefined;
+      actualProcessCostsIncluded?: false | undefined;
+      temporal?: {
+        redrawProbability: number;
+        estimator: 'stationary' | 'filtered' | 'last-pair';
+        redrawWeights?: number[];
+      } | undefined;
+      retrievedEventId?: string | null | undefined;
+      phase?: "train" | undefined;
+      feedbackControl?: string | undefined;
+      parameterInterpretation?: string | undefined;
+      status: string;
+      reason: string;
+      selected: null;
+      choices: null;
+      nodes: number;
+    } | {
+      version: 'file-finite-evidence-plan.v1';
+      horizon: number;
+      contexts: string[];
+      unit: string;
+      policyValueIdentifiable: false;
+      confidenceInterval: null;
+      returnBoundClaimed: false;
+      assumptions: string[];
+      additionalCostPerPair: number;
+      costScope: string;
+      processCostScope?: string | undefined;
+      actualProcessCostsIncluded?: false | undefined;
+      temporal?: {
+        redrawProbability: number;
+        estimator: 'stationary' | 'filtered' | 'last-pair';
+        redrawWeights?: number[];
+      } | undefined;
+      retrievedEventId?: string | null | undefined;
+      phase?: "train" | undefined;
+      feedbackControl?: string | undefined;
+      parameterInterpretation?: string | undefined;
+      status: 'model-conditional';
+      selected: string;
+      choices: {
+        [k: string]: {
+          value: number;
+          increment: number;
+          expectedGoals: number;
+          expectedQueries: number;
+          expectedCost: number;
+          worstCaseCost: number;
+          expectedProcessCost?: number | undefined;
+          expectedCostWithProcessForecast?: number | undefined;
+          modelValues: {
+            id: string;
+            value: number;
+            increment: number;
+          }[];
+          conditionalModelRange: number[];
+        };
+      };
+      nodes: number;
+      weights: number[];
+      familyBelief?: {
+        [k: string]: number;
+      } | undefined;
+      regimeBelief?: {
+        [k: string]: number;
+      } | undefined;
+      rangeInterpretation: string;
+    };
+    goalUnconditional: {
+      status: 'model-conditional';
+      query: Record<string, number>;
+      goal: Record<string, number>;
+      weights: number[];
+      policyValueIdentifiable: false;
+    } | {
+      status: "computation-limit" | ("contradicted" | "numerically-unresolved" | "ready" | "unidentified-context");
+      query: null;
+      goal: null;
+      weights: null;
+      policyValueIdentifiable: false;
+    };
+    conditionals: {
+      [k: string]: {
+        false: {
+          status: 'model-conditional';
+          query: Record<string, number>;
+          goal: Record<string, number>;
+          weights: number[];
+          policyValueIdentifiable: false;
+        } | {
+          status: "computation-limit" | ("contradicted" | "numerically-unresolved" | "ready" | "unidentified-context");
+          query: null;
+          goal: null;
+          weights: null;
+          policyValueIdentifiable: false;
+        };
+        true: {
+          status: 'model-conditional';
+          query: Record<string, number>;
+          goal: Record<string, number>;
+          weights: number[];
+          policyValueIdentifiable: false;
+        } | {
+          status: "computation-limit" | ("contradicted" | "numerically-unresolved" | "ready" | "unidentified-context");
+          query: null;
+          goal: null;
+          weights: null;
+          policyValueIdentifiable: false;
+        };
+      };
+    };
+    selected: string;
+    fallback: 'fixed-first-scope-epsilon-with-half-forecasts.v1';
+    tariff: {
+      limit: number;
+      spent: number;
+      remaining: number;
+    };
+    policyValueIdentifiable: false;
+    actualProcessCostsIncluded: false;
+  };
+  choice(t: FileChangeTask, receipt: ReturnType<FileFinitePolicy['query']>, numerator: number, source?: FileChangeRecord): {
+    probabilities: Record<string, number>;
+    actionDistribution: {
+      version: 'epsilon-uniform-48.v1';
+      grid: number;
+      preferred: string;
+      thresholds: Record<string, number>;
+    };
+    chosen: string;
+    predictions: {
+      [x: string]: number;
+    };
+    finiteEvidence: {
+      version: "file-finite-policy-receipt.v1" | "file-finite-policy-receipt.v2" | "file-finite-policy-receipt.v3" | "file-finite-policy-receipt.v4" | "file-finite-policy-receipt.v5" | "file-finite-policy-receipt.v6";
+      definitionHash: string;
+      status: string;
+      unavailable: string | null;
+      processCostProfile?: FileFiniteProcessCostProfile | undefined;
+      phase?: "eval" | "train" | undefined;
+      queryControl?: "none" | "value" | undefined;
+      feedbackControl?: string | undefined;
+      forecastGuard?: {
+        familyId: string;
+        alpha: number;
+        bet: number;
+        scope: 'conditional-source-forecast-claim';
+        status: "not-rejected" | "pending" | "rejected" | "unidentifiable";
+        logEValue: number;
+        eValue: number | null;
+        eValueRepresentation: "finite" | "overflow" | "underflow";
+        maxLogEValue: number;
+        resolved: number;
+        excluded: number;
+        pending: number;
+        missing: number;
+        rejectedAt: number | null;
+        sourceClaimSupported: boolean | null;
+        policyAdvantageIdentifiable: false;
+        lifetimeScope: 'one-persisted-family';
+      } | undefined;
+      diagnostic?: {
+        version: "finite-diagnostic-receipt.v1" | "finite-diagnostic-receipt.v2";
+        allowance: FileFiniteDiagnosticAllowance;
+        mode: "blocked" | "diagnostic" | "inactive";
+        reason: "diagnostic-budget-exhausted" | "no-admissible-positive-model-plan" | "original-family-not-rejected" | "positive-conditional-value-with-bounded-exposure" | "query-control-none";
+        authorization: 'predeclared-low-risk-inspection-sub-budget';
+        forecastClaimRestored: false;
+        policyPromoted: false;
+        conditionalValue: number | null;
+        policyValueIdentifiable: false;
+        valuation?: {
+          role: 'unactivated-model-continuation';
+          costScope: 'declared-inspection-tariff-only';
+          conditionalOn: 'same-on-time-target-and-baseline-action-law';
+          immediateBaselineNetIncrement: number | null;
+          futureLearningBenefit: null;
+          executedPolicyNetAdvantage: null;
+        } | undefined;
+      } | undefined;
+      businessAuthorization?: {
+        version: 'finite-business-authorization.v1';
+        scope: 'downstream-business-action';
+        rule: "fixed-first-scope-epsilon.v1" | "model-epsilon.v1";
+        reason: "diagnostic-observation-only" | "model-not-authorized" | "static-control" | "unrejected-model-conditional";
+        predictionBasis: "original-frozen-model" | "unvalidated-half-placeholder";
+        candidateActivated: false;
+      } | undefined;
+      modelCursor: {
+        events: number;
+        prefixHash: string;
+        weights: number[] | null;
+        status: "contradicted" | "numerically-unresolved" | "ready" | "unidentified-context";
+      };
+      futureTasks: {
+        query: FileChangeTask;
+        goal: FileChangeTask;
+      }[];
+      planInput: {
+        contexts: string[];
+        queryBudget: number;
+        creditBudget: number;
+        additionalCostPerPair: number;
+        maxNodes: number;
+        processCosts?: Record<string, number>[] | undefined;
+      };
+      plan: {
+        version: 'file-finite-evidence-plan.v1';
+        horizon: number;
+        contexts: string[];
+        unit: string;
+        policyValueIdentifiable: false;
+        confidenceInterval: null;
+        returnBoundClaimed: false;
+        assumptions: string[];
+        additionalCostPerPair: number;
+        costScope: string;
+        processCostScope?: string | undefined;
+        actualProcessCostsIncluded?: false | undefined;
+        temporal?: {
+          redrawProbability: number;
+          estimator: 'stationary' | 'filtered' | 'last-pair';
+          redrawWeights?: number[];
+        } | undefined;
+        retrievedEventId?: string | null | undefined;
+        phase?: "train" | undefined;
+        feedbackControl?: string | undefined;
+        parameterInterpretation?: string | undefined;
+        status: string;
+        reason: string;
+        selected: null;
+        choices: null;
+        nodes: number;
+      } | {
+        version: 'file-finite-evidence-plan.v1';
+        horizon: number;
+        contexts: string[];
+        unit: string;
+        policyValueIdentifiable: false;
+        confidenceInterval: null;
+        returnBoundClaimed: false;
+        assumptions: string[];
+        additionalCostPerPair: number;
+        costScope: string;
+        processCostScope?: string | undefined;
+        actualProcessCostsIncluded?: false | undefined;
+        temporal?: {
+          redrawProbability: number;
+          estimator: 'stationary' | 'filtered' | 'last-pair';
+          redrawWeights?: number[];
+        } | undefined;
+        retrievedEventId?: string | null | undefined;
+        phase?: "train" | undefined;
+        feedbackControl?: string | undefined;
+        parameterInterpretation?: string | undefined;
+        status: 'model-conditional';
+        selected: string;
+        choices: {
+          [k: string]: {
+            value: number;
+            increment: number;
+            expectedGoals: number;
+            expectedQueries: number;
+            expectedCost: number;
+            worstCaseCost: number;
+            expectedProcessCost?: number | undefined;
+            expectedCostWithProcessForecast?: number | undefined;
+            modelValues: {
+              id: string;
+              value: number;
+              increment: number;
+            }[];
+            conditionalModelRange: number[];
+          };
+        };
+        nodes: number;
+        weights: number[];
+        familyBelief?: {
+          [k: string]: number;
+        } | undefined;
+        regimeBelief?: {
+          [k: string]: number;
+        } | undefined;
+        rangeInterpretation: string;
+      };
+      goalUnconditional: {
+        status: 'model-conditional';
+        query: Record<string, number>;
+        goal: Record<string, number>;
+        weights: number[];
+        policyValueIdentifiable: false;
+      } | {
+        status: "computation-limit" | ("contradicted" | "numerically-unresolved" | "ready" | "unidentified-context");
+        query: null;
+        goal: null;
+        weights: null;
+        policyValueIdentifiable: false;
+      };
+      conditionals: {
+        [k: string]: {
+          false: {
+            status: 'model-conditional';
+            query: Record<string, number>;
+            goal: Record<string, number>;
+            weights: number[];
+            policyValueIdentifiable: false;
+          } | {
+            status: "computation-limit" | ("contradicted" | "numerically-unresolved" | "ready" | "unidentified-context");
+            query: null;
+            goal: null;
+            weights: null;
+            policyValueIdentifiable: false;
+          };
+          true: {
+            status: 'model-conditional';
+            query: Record<string, number>;
+            goal: Record<string, number>;
+            weights: number[];
+            policyValueIdentifiable: false;
+          } | {
+            status: "computation-limit" | ("contradicted" | "numerically-unresolved" | "ready" | "unidentified-context");
+            query: null;
+            goal: null;
+            weights: null;
+            policyValueIdentifiable: false;
+          };
+        };
+      };
+      selected: string;
+      fallback: 'fixed-first-scope-epsilon-with-half-forecasts.v1';
+      tariff: {
+        limit: number;
+        spent: number;
+        remaining: number;
+      };
+      policyValueIdentifiable: false;
+      actualProcessCostsIncluded: false;
+    };
+    finiteSource: {
+      sourceDecisionId: string;
+      queryScope: string | null;
+      queryLabel: boolean | null;
+      forecastStatus: string;
+    } | undefined;
+  };
+  observe(input: Pick<FileChangeSnapshot, 'config' | 'records' | 'operations'>): void;
+  snapshot(): {
+    version: 'file-finite-policy-state.v1';
+    definitionHash: string;
+    model: FileFiniteEvidenceSnapshot;
+    completed: Completed[];
+    tariffSpent: number;
+    unavailable: string | null;
+  };
+  /** Only for rolling back this owner's uncommitted model transaction. Durable
+   * recovery is independently rebuilt by FileChangeDomain from original bytes. */
+  rollback(snapshot: ReturnType<FileFinitePolicy['snapshot']>): void;
+}
+//#endregion
+//#region src/runtime/file-human-confirmation.d.ts
+/** Host-authenticated attestation. It is not a tool result or a verified reward.
+ * The host supplies identity; this local store is not an authentication service. */
+interface FileHumanConfirmationInput {
+  id: string;
+  tenantId: string;
+  decisionId: string;
+  actorId: string;
+  claim: 'achieved' | 'not-achieved' | 'unknown';
+  evidence: string;
+}
+interface FileHumanConfirmation extends FileHumanConfirmationInput {
+  sequence: number;
+  at: number;
+  taskId: string;
+  goalId: string;
+  operationId: string;
+  policyVersion: string;
+  metric: string;
+  evidenceKind: 'human-confirmed';
+  verifiedGoalValue: null;
+}
+interface FileHumanConfirmationState {
+  version: 'file-human-confirmations.v1';
+  sequence: number;
+  events: FileHumanConfirmation[];
+}
+//#endregion
+//#region src/runtime/file-change-domain.d.ts
+interface FileInformationEntropy {
+  method: 'host-uniform-48.v1';
+  sourceId: string; /** Trusted host: independent uniform 48-bit value, stable per task; never conditioned on labels. */
+  draw: (taskId: string) => number;
+}
+interface FileActionEntropy extends FileActionEntropyIdentity {
+  draw: (taskId: string, stage: 'prior' | 'action') => number;
+}
+interface FileChangeDomainOptions {
+  /** Learn and price optional native monitoring, including missed changes. */
+  dispatchPolicy?: FileDispatchPolicy;
+  /** Learn when to buy one exact read using prior verified two-file windows. */
+  acquisitionRule?: FileAcquisitionRule;
+  /** Fresh-byte-checked predicate reuse; every inspection remains a paid attempt. */
+  inspectionCache?: FileInspectionCacheConfig;
+  /** Stable executed program identity supplied by the finite release owner. */
+  finiteBinding?: FileFiniteRunBinding;
+  /** Explicit finite-world execution policy; disabled unless configured. */
+  finiteEvidence?: FileFinitePolicyConfig;
+  /** Independent feedback resampling draw, never shared with action/query bits. */
+  finiteFeedbackEntropy?: FileInformationEntropy;
+  root: string;
+  scopes: string[];
+  tenantId: string;
+  seed: number;
+  mode: FileLearningMode;
+  now?: () => number;
+  objective?: FileChangeObjective;
+  /** Forecast the joint change pattern of two native file scopes from verified windows. */
+  byteChangeModel?: FilePairModel;
+  /** For native byte changes use task-window forecasting and exact action sampling. */
+  information?: FileInformationPolicy;
+  forecast?: FileChangeForecast;
+  /** Explicit common training policy; mode/information apply only to evaluation. */
+  trainingInformation?: FileInformationPolicy;
+  /** Extra paid result-query attempts reserved before the original decision. */
+  resultQueryLimit?: number;
+  /** Opt-in transfer of verified training, never of source operation ownership. */
+  skill?: FileChangeSkill;
+  /** Explicit shadow or equal-advice control; neither grants policy promotion. */
+  hypotheses?: 'source-local-shadow.v1' | 'source-local-mixture.v1';
+  /** Serial evidence against the source forecast claim; never a value certificate. */
+  sourceClaim?: 'serial-source-forecast.v1';
+  /** Optional training policy, either pair coverage or costed first/third acquisition. */
+  horizonTraining?: FileHorizonTraining;
+  /** Optional observation planning under an explicit model and window quota. */
+  informationLookahead?: 'two-task-learning.v1' | 'locked-successor.v1' | typeof HORIZON | RenewalVersion;
+  /** Whole-domain inspection attempt allowance. Unknown/cancelled attempts count. */
+  informationBudget?: number;
+  /** Frozen model diagnostics; never an execution fact or policy-value reward. */
+  informationDiagnostics?: 'marginal-learning.v1';
+  /** Synthetic control using only acquired labels; never a verified reward. */
+  feedbackAblation?: FileFeedbackAblation;
+  /** Quantized lottery allocating a durable query allowance across remaining tasks. */
+  informationTiming?: 'budget-paced.v1';
+  /** Host-owned paired experiment entropy; source identity and draw are frozen. */
+  informationEntropy?: FileInformationEntropy;
+  /** Task-relative forgetting of acquired conditional evidence; original audit remains intact. */
+  conditionalMemory?: FileTaskMemoryConfig;
+  /** Evaluation-only control: query still changes this action and costs money. */
+  evidencePersistence?: FileEvidencePersistenceConfig;
+  /** Explicit training-only experimental preference; still uses the real epsilon law. */
+  evidenceTraining?: 'query-matched-preference.v1';
+  evidenceReview?: 'half-on-nonpositive.v1';
+  evidenceResponse?: 'fixed-query-label.v1';
+  evidenceIntervention?: FileEvidenceIntervention;
+  evidenceMarginal?: FileEvidenceMarginal;
+  observationLearning?: FileObservationLearning;
+  informationLearning?: FileInformationLearning;
+  actionSampling?: FileActionSampling;
+  actionEntropy?: FileActionEntropy;
+  /** Test/embedded host storage. Must atomically commit the entire snapshot. */
+  persist?: (snapshot: FileChangeSnapshot) => void;
+}
+interface FileChangeSnapshot {
+  version: 'file-change-domain.v1';
+  config: {
+    dispatchPolicy?: FileDispatchPolicy;
+    acquisitionRule?: FileAcquisitionRule;
+    byteChangeModel?: FilePairModel;
+    inspectionCache?: FileInspectionCacheConfig;
+    finiteBinding?: FileFiniteRunBinding;
+    finiteFeedbackEntropy?: Omit<FileInformationEntropy, 'draw'>;
+    finiteEvidence?: FileFinitePolicyConfig;
+    tenantId: string;
+    scopes: string[];
+    seed: number;
+    mode: FileLearningMode;
+    objective?: FileChangeObjective;
+    information?: FileInformationPolicy;
+    forecast?: FileChangeForecast;
+    trainingInformation?: FileInformationPolicy;
+    resultQueryLimit?: number;
+    hypotheses?: 'source-local-shadow.v1' | 'source-local-mixture.v1';
+    sourceClaim?: 'serial-source-forecast.v1';
+    horizonTraining?: FileHorizonTraining;
+    informationLookahead?: 'two-task-learning.v1' | 'locked-successor.v1' | typeof HORIZON | RenewalVersion;
+    informationBudget?: number;
+    informationDiagnostics?: 'marginal-learning.v1';
+    feedbackAblation?: FileFeedbackAblation;
+    informationTiming?: 'budget-paced.v1';
+    informationEntropy?: Omit<FileInformationEntropy, 'draw'>;
+    conditionalMemory?: FileTaskMemoryConfig;
+    observationLearning?: FileObservationLearning;
+    evidencePersistence?: FileEvidencePersistenceConfig;
+    evidenceTraining?: 'query-matched-preference.v1';
+    evidenceReview?: 'half-on-nonpositive.v1';
+    evidenceResponse?: 'fixed-query-label.v1';
+    evidenceIntervention?: FileEvidenceIntervention;
+    evidenceMarginal?: FileEvidenceMarginal;
+    informationLearning?: FileInformationLearning;
+    actionSampling?: FileActionSampling;
+    actionEntropy?: FileActionEntropyIdentity;
+  };
+  initial: FileInventory;
+  records: FileChangeRecord[];
+  learner: ReturnType<FileChangeLearner['snapshot']>;
+  decisions: ReturnType<CounterfactualDecisionLedger['snapshot']>;
+  operations: ReturnType<OperationLedger['snapshot']>;
+  goals: ReturnType<GoalEngine['serialize']>;
+  prospective: string;
+  finiteEvidence?: ReturnType<FileFinitePolicy['snapshot']>;
+  inspectionCache?: FileInspectionCacheSnapshot;
+  policyRevisions?: FileInformationRevision[];
+  skill?: FileChangeSkill;
+  hypotheses?: FileHypothesisSnapshot;
+  sourceClaims?: ForecastClaimSnapshot;
+  finiteClaims?: ForecastClaimSnapshot;
+  humanConfirmations?: FileHumanConfirmationState;
+  /** Future-only opt-in; operational delivery is not verified goal value. */
+  outcomeDelivery?: {
+    version: 'file-outcome-delivery.v1';
+    fromSequence: number;
+    acknowledged: Array<{
+      sequence: number;
+      digest: string;
+    }>;
+  };
+}
+interface FileInformationRevision {
+  id: string;
+  information: FileInformationPolicy;
+  definitionHash: string;
+  previousId: string;
+  firstRecord: number;
+  activatedAt: number;
+}
+/** Opt-in, single-owner, bounded local domain. No default project scan or remote
+ * exactly-once claim. All decisions, facts and learning share one atomic checkpoint. */
+declare class FileChangeDomain {
+  private readonly options;
+  private readonly inspectionCache?;
+  readonly learner: FileChangeLearner;
+  private readonly finiteEvidence?;
+  private readonly hypotheses?;
+  private readonly sourceClaims?;
+  private readonly finiteClaims?;
+  readonly operations: OperationLedger;
+  private decisions;
+  private outcomeDelivery?;
+  private readonly goals;
+  private readonly prospective;
+  private readonly gateway;
+  private readonly contexts;
+  private readonly root;
+  private initial;
+  private entries;
+  private humanEvents;
+  private sealedRecords;
+  private suppressPersist;
+  private active;
+  private policyRevisions;
+  private policyCommitPending;
+  private recoveryRecordIndex;
+  private readonly horizonProfile?;
+  private readonly fitJoint?;
+  private readonly fitPartition?;
+  private recoveryRecords;
+  private recoveryInformationSpent;
+  constructor(options: FileChangeDomainOptions);
+  private finiteEntropyIdentity;
+  private finiteFeedbackEnabled;
+  private newFiniteFeedbackDraw;
+  private savedFiniteFeedback;
+  private actionEntropyIdentity;
+  private newActionDraw;
+  private entropyIdentity;
+  private config;
+  private isEvidenceTraining;
+  private modeFor;
+  private revisionFor;
+  private dispatchFor;
+  private policySkipped;
+  private needsWindowObservation;
+  private informationFor;
+  private defaultPolicyVersion;
+  private policyVersion;
+  private definitionHash;
+  private blockedCoupledRevision;
+  private blockedMarginRevision;
+  describeInformationPolicy(information: FileInformationPolicy): {
+    information: FileInformationPolicy;
+    definitionHash: string;
+  };
+  currentInformationPolicy(): {
+    id: string;
+    information: FileInformationPolicy;
+    definitionHash: string;
+    status: "active" | "persistence-pending";
+  };
+  /** Explicit deployment port. Admission is blocked until the complete revision
+   * is durable. Old task receipts and already known operations are never changed. */
+  activateInformationPolicy(input: {
+    id: string;
+    information: FileInformationPolicy;
+    expectedPreviousId: string;
+  }): {
+    id: string;
+    information: FileInformationPolicy;
+    definitionHash: string;
+    status: "active" | "persistence-pending";
+  };
+  private contract;
+  /** Derived from original operation attempts; there is no refundable counter. */
+  informationAllowance(): {
+    version: 'file-information-budget.v1';
+    limit: number;
+    spent: number;
+    remaining: number;
+  } | undefined;
+  /** An attempted diagnostic query is spent even when its result or learning is
+   * pending. Replay uses only already validated prior records, never a counter
+   * restored from a later checkpoint or refunded by a model rollback. */
+  finiteDiagnosticAllowance(): {
+    version: 'finite-diagnostic-allowance.v1';
+    maxQueries: number;
+    maxCost: number;
+    spentQueries: number;
+    spentCost: number;
+    remainingQueries: number;
+    remainingCost: number;
+    operationIds: string[];
+  } | undefined;
+  private now;
+  private decisionTimeAllowed;
+  private identity;
+  private nativeInspection;
+  private informationIdentity;
+  private inspectionQualifies;
+  private informationArgs;
+  private args;
+  private find;
+  artifactPath(id: string): string;
+  private readFile;
+  private readInventory;
+  private validateTask;
+  private validateContinuation;
+  private mixture;
+  private savedDraw;
+  private previousFileWindow;
+  private choose;
+  private evidenceSource;
+  private evidenceContinuation;
+  private learnEvidencePair;
+  private expectedNet;
+  private capture;
+  private learnEvidence;
+  private decisionContext;
+  private pairForecast;
+  private prefixBefore;
+  private pairPosition;
+  private needsInformationDraw;
+  private informationInput;
+  private actionAfterInformationInput;
+  private withSourceClaim;
+  private reserveSourceClaim;
+  /** Consume only host-verified raw evidence. This journal is independent of
+   * learner application; an internal learning failure cannot erase a result. */
+  private updateSourceClaim;
+  plan(task: FileChangeTask): Promise<FileChangeRecord>;
+  private readArtifact;
+  private cacheInput;
+  private validateInformation;
+  private requireUnverifiedWindow;
+  /** Exact bounded local query. A durable exclusive evidence file is the query
+   * result API; after an uncertain return, query it before considering execution.
+   * Its absence is NOT proof that the earlier attempt had no effect. */
+  acquireInformation(id: string): Promise<void>;
+  private finalizeAction;
+  /** Allows a trusted host to durably journal the final receipt before dispatch. */
+  prepareAction(id: string): Promise<FileChangeRecord>;
+  private invoke;
+  execute(id: string, entry?: 'ordinary' | 'prospective'): Promise<void>;
+  settle(id: string, options?: {
+    apply?: boolean;
+  }): FileChangeRecord;
+  /** Explicit paid result query; never reissues the business operation. Cursor
+   * retries return the retained observation. A failed/interrupted read requires
+   * a new caller-supplied cursor and incurs another query fee. */
+  reconcileResult(id: string, eventId: string, options?: {
+    apply?: boolean;
+  }): FileChangeRecord;
+  private learnClosedWindow;
+  private applyObservation;
+  private apply;
+  /** Terminal disposition is explicit, separate from learning. Only absence of
+   * any business attempt plus a missing business artifact permits this closure.
+   * Query facts/unknowns stay in their own operation record and are never retried. */
+  closeUnexecuted(id: string, reason: string): FileChangeRecord;
+  resumeLearning(): void;
+  records(): FileChangeRecord[];
+  private settleKnownOperationalResult;
+  /** Begin durable operational delivery at the current event cursor. Old audit
+   * tails cannot reconstruct trimmed events and are never backfilled as facts. */
+  enableOutcomeDelivery(): {
+    version: 'file-outcome-delivery.v1';
+    fromSequence: number;
+    acknowledged: Array<{
+      sequence: number;
+      digest: string;
+    }>;
+  };
+  pendingOutcomeDeliveries(limit?: number): DecisionOutcomeRecord[];
+  /** Call only after a synchronous idempotent consumer has durably accepted the
+   * original event. A crash between consumer and acknowledgement replays it. */
+  acknowledgeOutcomeDelivery(record: DecisionOutcomeRecord): void;
+  /** One atomic aggregate checkpoint for a contiguous batch (at most 256).
+   * A retry may start with exact previously acknowledged events. The new suffix
+   * must be the pending prefix; validate the entire batch before changing state.
+   * Consumers must already have durably accepted every original event. */
+  acknowledgeOutcomeDeliveries(records: readonly DecisionOutcomeRecord[]): number;
+  private validateOutcomeDelivery;
+  /** Record an authenticated human's assertion, without settling execution,
+   * goal verification, learning or policy value. Retry the same event identity
+   * after a storage failure; the received fact is retained in memory. */
+  recordHumanConfirmation(taskId: string, input: FileHumanConfirmationInput): FileHumanConfirmation;
+  humanConfirmationsAfter(cursor: number, limit?: number): {
+    gap: boolean;
+    events: FileHumanConfirmation[];
+    latest: number;
+  };
+  private humanConfirmationState;
+  hypothesisDiagnostics(): {
+    scope: 'selected-action-prediction-loss';
+    policyAdvantageIdentifiable: false;
+    events: number;
+    sourceMeanBrier: number | null;
+    localMeanBrier: number | null;
+  } | undefined;
+  sourceClaimDiagnostics(): {
+    familyId: string;
+    alpha: number;
+    bet: number;
+    scope: 'conditional-source-forecast-claim';
+    status: "not-rejected" | "pending" | "rejected" | "unidentifiable";
+    logEValue: number;
+    eValue: number | null;
+    eValueRepresentation: "finite" | "overflow" | "underflow";
+    maxLogEValue: number;
+    resolved: number;
+    excluded: number;
+    pending: number;
+    missing: number;
+    rejectedAt: number | null;
+    sourceClaimSupported: boolean | null;
+    policyAdvantageIdentifiable: false;
+    lifetimeScope: 'one-persisted-family';
+  } | undefined;
+  finiteClaimDiagnostics(): {
+    familyId: string;
+    alpha: number;
+    bet: number;
+    scope: 'conditional-source-forecast-claim';
+    status: "not-rejected" | "pending" | "rejected" | "unidentifiable";
+    logEValue: number;
+    eValue: number | null;
+    eValueRepresentation: "finite" | "overflow" | "underflow";
+    maxLogEValue: number;
+    resolved: number;
+    excluded: number;
+    pending: number;
+    missing: number;
+    rejectedAt: number | null;
+    sourceClaimSupported: boolean | null;
+    policyAdvantageIdentifiable: false;
+    lifetimeScope: 'one-persisted-family';
+  } | undefined;
+  skillBinding(): {
+    id: string;
+    digest: string;
+    sourceTenant: string;
+    sourceCutoff: number;
+    resourceBudget: {
+      cpuMs: number;
+      wallMs: number;
+    };
+  } | undefined;
+  private horizonHistory;
+  private validateSkillTask;
+  /** Research branch from completed common training only. This copies known
+   * historical facts; it never reissues their operations. The host preserves the
+   * parent checkpoint and gives future evaluation tasks distinct instance IDs.
+   * Loading each branch replays every unchanged training receipt and observation. */
+  trainingBranch(policy: {
+    mode: FileLearningMode;
+    information: FileInformationPolicy;
+    informationLearning?: FileInformationLearning;
+    feedbackAblation?: FileFeedbackAblation;
+    evidenceReview?: 'half-on-nonpositive.v1';
+    evidenceResponse?: 'fixed-query-label.v1';
+    evidenceIntervention?: FileEvidenceIntervention;
+  }): FileChangeSnapshot;
+  private checkpoint;
+  snapshot(): FileChangeSnapshot;
+  /**
+   * Explicit live-entry adapter. The domain remains the source of truth for
+   * decisions, operation receipts and raw outcomes. A caller opts into a
+   * durable journal only after settlement, so no learning consumer can observe
+   * a mutable half-record.
+   */
+  syncTrajectory(journal: FileTrajectoryJournal): FileTrajectoryJournalRecord[];
+  /** Sync the settled domain into the journal and consume it through the
+   * independent-goal learning bridge. The bridge owns the commit point for its
+   * cursor and learner state.
+   */
+  syncTrajectoryAndLearn<T>(journal: FileTrajectoryJournal, bridge: FileTrajectoryPolicyLearningBridge<T>, limit?: number): FileTrajectoryLearningBridgeResult<T>;
+  /** One isolated paired transition from a closed checkpoint. This is a model
+   * diagnostic, never execution evidence, a persistence image, or policy value. */
+  evidenceReplayProjector(): (branch: {
+    query: FileChangeRecord;
+    goal: FileChangeRecord;
+  }) => {
+    version: 'file-evidence-replay-projection.v1';
+    hypothetical: true;
+    policyValueIdentifiable: false;
+    checkpoint: {
+      world: WorldModelSnapshot;
+      plasticity: PlasticitySnapshot;
+      randomState: number;
+      staticArm: string | null;
+      adaptiveRegime?: AdaptiveRegimeState | undefined;
+      lastEvidenceAt?: number | null | undefined;
+      conditionalMemory?: FileTaskMemorySnapshot | undefined;
+      evidencePersistence?: FileEvidencePersistenceSnapshot | undefined;
+      queryStage?: FileQueryStageSnapshot | undefined;
+      goalStage?: FileGoalStageSnapshot | undefined;
+    };
+  };
+  /** Explicit model-conditional research port. Actual execution and admission
+   * continue using their registered policy; this frozen study cannot mutate it. */
+  evidenceModelStudy(definition: FileFiniteWorld): {
+    version: 'file-finite-evidence-study.v1';
+    kind: 'model-study-not-execution';
+    snapshot: FileFiniteEvidenceSnapshot;
+    provenance: {
+      pairs: number;
+      originalDecisionProbabilities: true;
+      verifiedSelectedBytes: true;
+      unselectedLabelsUsed: false;
+      modelDefinitionSource: string;
+      modelDefinitionHash: string;
+      contemporaneousHistoricalForecasts: false;
+      automaticPolicyActivation: false;
+    };
+    forecast: (context: string, query?: {
+      scope: string;
+      label: boolean;
+    }) => {
+      status: 'model-conditional';
+      query: Record<string, number>;
+      goal: Record<string, number>;
+      weights: number[];
+      policyValueIdentifiable: false;
+    } | {
+      status: "computation-limit" | ("contradicted" | "numerically-unresolved" | "ready" | "unidentified-context");
+      query: null;
+      goal: null;
+      weights: null;
+      policyValueIdentifiable: false;
+    };
+    plan: (input: FileFinitePlanInput) => {
+      version: 'file-finite-evidence-plan.v1';
+      horizon: number;
+      contexts: string[];
+      unit: string;
+      policyValueIdentifiable: false;
+      confidenceInterval: null;
+      returnBoundClaimed: false;
+      assumptions: string[];
+      additionalCostPerPair: number;
+      costScope: string;
+      processCostScope?: string | undefined;
+      actualProcessCostsIncluded?: false | undefined;
+      temporal?: {
+        redrawProbability: number;
+        estimator: 'stationary' | 'filtered' | 'last-pair';
+        redrawWeights?: number[];
+      } | undefined;
+      retrievedEventId?: string | null | undefined;
+      phase?: "train" | undefined;
+      feedbackControl?: string | undefined;
+      parameterInterpretation?: string | undefined;
+      status: string;
+      reason: string;
+      selected: null;
+      choices: null;
+      nodes: number;
+    } | {
+      version: 'file-finite-evidence-plan.v1';
+      horizon: number;
+      contexts: string[];
+      unit: string;
+      policyValueIdentifiable: false;
+      confidenceInterval: null;
+      returnBoundClaimed: false;
+      assumptions: string[];
+      additionalCostPerPair: number;
+      costScope: string;
+      processCostScope?: string | undefined;
+      actualProcessCostsIncluded?: false | undefined;
+      temporal?: {
+        redrawProbability: number;
+        estimator: 'stationary' | 'filtered' | 'last-pair';
+        redrawWeights?: number[];
+      } | undefined;
+      retrievedEventId?: string | null | undefined;
+      phase?: "train" | undefined;
+      feedbackControl?: string | undefined;
+      parameterInterpretation?: string | undefined;
+      status: 'model-conditional';
+      selected: string;
+      choices: {
+        [k: string]: {
+          value: number;
+          increment: number;
+          expectedGoals: number;
+          expectedQueries: number;
+          expectedCost: number;
+          worstCaseCost: number;
+          expectedProcessCost?: number | undefined;
+          expectedCostWithProcessForecast?: number | undefined;
+          modelValues: {
+            id: string;
+            value: number;
+            increment: number;
+          }[];
+          conditionalModelRange: number[];
+        };
+      };
+      nodes: number;
+      weights: number[];
+      familyBelief?: {
+        [k: string]: number;
+      } | undefined;
+      regimeBelief?: {
+        [k: string]: number;
+      } | undefined;
+      rangeInterpretation: string;
+    };
+  };
+  private flush;
+  private restore;
+  private badRecovery;
+}
+//#endregion
+//#region src/runtime/file-trajectory-bridge.d.ts
+type FileTrajectoryStage = 'settlement';
+type FileTrajectoryOutcome = 'not-executed' | 'tool-completed' | 'goal-verified' | 'manual-confirmed' | 'infrastructure-failure' | 'capability-failure' | 'result-missing' | 'outcome-unknown';
+interface FileTrajectoryReceipt {
+  id: string;
+  taskType: string;
+  nodeId: string;
+  chosenModel: string;
+  candidates: string[] | null;
+  policyVersion: string;
+  predictions: Record<string, number | null>;
+  behaviorProbabilities: Record<string, number> | null;
+  context: Record<string, unknown>;
+  budget: {
+    tokens: number | null;
+    cost: number | null;
+    wallClockMs: number | null;
+  };
+  at: number;
+}
+interface FileTrajectoryEvidence {
+  baselineDigest: string;
+  observationDigest?: string;
+  artifactDigest?: string;
+  resultQueryDigests: string[];
+  deadlineAt: number;
+  queryOperationId?: string;
+  queryAttemptIds?: string[];
+  queryState?: string;
+  queryAttemptCount?: number;
+  raw: {
+    task: {
+      phase: 'train' | 'eval';
+      windowStart: number;
+      windowEnd: number;
+      deadlineAt: number;
+    };
+    baseline: Record<string, string>;
+    query?: {
+      decisionId: string;
+      operationId: string;
+      observation: FileInformationObservation;
+    };
+    observation?: {
+      at: number;
+      files: Record<string, string>;
+      artifact: string | null;
+    };
+  };
+  verdict?: FileGoalVerdict;
+}
+interface FileTrajectoryEvent {
+  version: 'file-trajectory-event.v1';
+  sequence: number;
+  eventId: string;
+  tenantId: string;
+  taskId: string;
+  stage: FileTrajectoryStage;
+  decisionId: string;
+  policyVersion: string;
+  operationId: string;
+  attemptIds: string[];
+  /** The receipt used for the terminal action. */
+  receipt: FileTrajectoryReceipt;
+  /** Frozen pre-query receipt, when a query preceded the action. */
+  originalReceipt?: FileTrajectoryReceipt;
+  /** Frozen query receipt, when information was acquired. */
+  queryReceipt?: FileTrajectoryReceipt;
+  evidence: FileTrajectoryEvidence;
+  outcome: FileTrajectoryOutcome;
+  previousHash: string;
+  hash: string;
+}
+interface FileTrajectoryExport {
+  version: 'file-trajectory-export.v1';
+  cursorSource: 'record-ordinal';
+  tenantId: string;
+  events: FileTrajectoryEvent[];
+  operations: FileChangeSnapshot['operations'];
+  head: string;
+}
+/** Read-only research export. The cursor is record-ordinal until a durable
+ * high-throughput journal is explicitly enabled. */
+declare function exportFileTrajectory(snapshot: FileChangeSnapshot): FileTrajectoryExport;
+//#endregion
+//#region src/runtime/file-trajectory-journal.d.ts
+interface FileTrajectoryJournalRecord {
+  version: 'file-trajectory-journal-record.v1';
+  sequence: number;
+  eventId: string;
+  sourceEventId: string;
+  revision: number;
+  event: Omit<FileTrajectoryEvent, 'sequence' | 'eventId' | 'previousHash' | 'hash'>;
+  previousHash: string;
+  hash: string;
+}
+interface FileTrajectoryJournalSnapshot {
+  version: 1;
+  tenantId: string;
+  baseSequence: number;
+  baseHash: string;
+  records: FileTrajectoryJournalRecord[];
+  /** Retained idempotency index. It survives record pruning. */
+  dedupe: Array<{
+    key: string;
+    digest: string;
+  }>;
+}
+interface FileTrajectoryJournalCursor {
+  gap: boolean;
+  events: FileTrajectoryJournalRecord[];
+  earliest: number;
+  latest: number;
+}
+/**
+ * Append-only result journal for the file-domain research port. The source
+ * export remains immutable. A late result is a new explicit revision and can
+ * never overwrite the original receipt or its evidence.
+ */
+declare class FileTrajectoryJournal {
+  private readonly options;
+  private readonly recordsByKey;
+  private readonly dedupe;
+  private baseSequence;
+  private baseHash;
+  constructor(options: {
+    tenantId: string;
+    maxRecords?: number;
+  });
+  get tenantId(): string;
+  get earliestSequence(): number;
+  get latestSequence(): number;
+  records(): FileTrajectoryJournalRecord[];
+  append(event: FileTrajectoryEvent, options?: {
+    revision?: number;
+  }): FileTrajectoryJournalRecord;
+  /**
+   * Mirror the latest view of one source event without erasing an earlier
+   * fact. A changed payload becomes the next immutable revision. This is the
+   * path used by live snapshot synchronization when a result arrives late.
+   */
+  appendLatest(event: FileTrajectoryEvent): FileTrajectoryJournalRecord | null;
+  appendExport(exported: FileTrajectoryExport): FileTrajectoryJournalRecord[];
+  after(cursor: number, limit?: number): FileTrajectoryJournalCursor;
+  /** Retain records at or after sequence and expose the resulting cursor gap. */
+  pruneBefore(sequence: number): void;
+  snapshot(): FileTrajectoryJournalSnapshot;
+  static restore(snapshot: FileTrajectoryJournalSnapshot, options?: {
+    maxRecords?: number;
+  }): FileTrajectoryJournal;
+  private pruneToLimit;
+  private validateRecord;
+}
+/** Incrementally mirror an immutable domain checkpoint into the journal. */
+declare function syncFileTrajectorySnapshot(journal: FileTrajectoryJournal, snapshot: FileChangeSnapshot): FileTrajectoryJournalRecord[];
+//#endregion
+//#region src/runtime/file-trajectory-policy-consumer.d.ts
+interface FileTrajectoryGoalVerification {
+  /** A host-side independent verifier must return true only after recomputing
+   * the raw goal and checking its provenance. Agent-supplied booleans are not
+   * accepted by this consumer. */
+  independentConfirmation: true;
+  evidenceId: string;
+  evidenceDigest: string;
+  source: string;
+}
+type FileTrajectoryGoalVerifier = (record: FileTrajectoryJournalRecord) => FileTrajectoryGoalVerification | null;
+interface FileTrajectoryPolicyFeed {
+  version: 'file-trajectory-policy-feed.v1';
+  tenantId: string;
+  sourceEventId: string;
+  revision: number;
+  sequence: number;
+  eventHash: string;
+  taskId: string;
+  decisionId: string;
+  operationId: string;
+  attemptIds: string[];
+  /** The policy version actually present on the frozen execution receipt. */
+  actualPolicyVersion: string;
+  evidenceId: string;
+  evidenceDigest: string;
+  verifierSource: string;
+  outcome: 'goal-verified';
+}
+interface FileTrajectoryPolicyConsumerSnapshot {
+  version: 1;
+  tenantId: string;
+  cursor: number;
+  delivered: Array<{
+    sourceEventId: string;
+    revision: number;
+    eventHash: string;
+  }>;
+}
+interface FileTrajectoryPolicyConsumeResult {
+  gap: boolean;
+  cursor: number;
+  latest: number;
+  feeds: FileTrajectoryPolicyFeed[];
+  skipped: Array<{
+    sequence: number;
+    sourceEventId: string;
+    reason: string;
+  }>;
+}
+interface FileTrajectoryConsumerCommitHook {
+  (snapshot: FileTrajectoryPolicyConsumerSnapshot, feeds: readonly FileTrajectoryPolicyFeed[], skipped: ReadonlyArray<FileTrajectoryPolicyConsumeResult['skipped'][number]>): void;
+}
+declare class FileTrajectoryConsumerGapError extends Error {
+  readonly earliest: number;
+  readonly cursor: number;
+  constructor(earliest: number, cursor: number);
+}
+/**
+ * Durable, opt-in consumer for the trajectory journal. The cursor is advanced
+ * only after the caller's persistence hook accepts the complete new snapshot.
+ * Unknown, tool-completed, manual and unverified events are retained as
+ * skipped audit facts and never become policy-learning feed entries.
+ */
+declare class FileTrajectoryPolicyConsumer {
+  private cursor;
+  private delivered;
+  private readonly tenantId;
+  private readonly verifyGoal;
+  constructor(options: {
+    tenantId: string;
+    verifyGoal: FileTrajectoryGoalVerifier;
+    snapshot?: FileTrajectoryPolicyConsumerSnapshot;
+    persist?: (snapshot: FileTrajectoryPolicyConsumerSnapshot) => void;
+  });
+  private readonly persistHook?;
+  get currentCursor(): number;
+  snapshot(): FileTrajectoryPolicyConsumerSnapshot;
+  restore(snapshot: FileTrajectoryPolicyConsumerSnapshot): void;
+  /** Process at most `limit` journal records. A retained cursor gap is fatal
+   * until an operator explicitly restores from a compatible checkpoint. */
+  consume(journal: FileTrajectoryJournal, limit?: number, hooks?: {
+    beforeCommit?: FileTrajectoryConsumerCommitHook;
+  }): FileTrajectoryPolicyConsumeResult;
+}
+//#endregion
+//#region src/runtime/file-trajectory-policy-learning-bridge.d.ts
+/** A JSON checkpoint owned by a trajectory learner. The learner state is
+ * deliberately opaque to the bridge, so domain code can keep its own model
+ * without weakening the receipt and cursor guarantees. */
+interface FileTrajectoryLearningBridgeSnapshot<T = unknown> {
+  version: 1;
+  consumer: FileTrajectoryPolicyConsumerSnapshot;
+  state: T;
+  applied: Array<{
+    sourceEventId: string;
+    revision: number;
+    evidenceDigest: string;
+  }>;
+}
+interface FileTrajectoryLearningBridgeResult<T = unknown> extends FileTrajectoryPolicyConsumeResult {
+  state: T;
+}
+type FileTrajectoryFeedReducer<T> = (state: T, feed: FileTrajectoryPolicyFeed) => T;
+/**
+ * Transactional learning adapter for the durable trajectory consumer.
+ *
+ * A reducer receives only host-verified goal feeds. The proposed learner state,
+ * consumer cursor and applied-feed index are sent to one persistence callback
+ * before either in-memory cursor or learner state changes. A failed write
+ * therefore replays the same page and cannot lose a verified result or apply
+ * one twice after restart.
+ */
+declare class FileTrajectoryPolicyLearningBridge<T = unknown> {
+  readonly consumer: FileTrajectoryPolicyConsumer;
+  private state;
+  private applied;
+  private pending?;
+  private readonly reduce;
+  private readonly persistSnapshot?;
+  constructor(options: {
+    tenantId: string;
+    initialState: T;
+    verifyGoal: FileTrajectoryGoalVerifier;
+    reduce: FileTrajectoryFeedReducer<T>;
+    snapshot?: FileTrajectoryLearningBridgeSnapshot<T>;
+    persist?: (snapshot: FileTrajectoryLearningBridgeSnapshot<T>) => void;
+  });
+  snapshot(): FileTrajectoryLearningBridgeSnapshot<T>;
+  restore(snapshot: FileTrajectoryLearningBridgeSnapshot<T>): void;
+  get currentState(): T;
+  consume(journal: FileTrajectoryJournal, limit?: number): FileTrajectoryLearningBridgeResult<T>;
+}
+//#endregion
+//#region src/runtime/file-trajectory-policy-attribution.d.ts
+interface FileTrajectoryAttributedEvent {
+  revision: number;
+  actualPolicyVersion: string;
+  taskId: string;
+  decisionId: string;
+  operationId: string;
+  attemptIds: string[];
+  evidenceId: string;
+  evidenceDigest: string;
+}
+interface FileTrajectoryPolicyAttributionState {
+  version: 1;
+  /** One current verified fact per business event. A later journal revision
+   * replaces this entry instead of adding a second outcome. */
+  byEvent: Record<string, FileTrajectoryAttributedEvent>;
+}
+type FileTrajectoryPolicyAttributionSnapshot = FileTrajectoryLearningBridgeSnapshot<FileTrajectoryPolicyAttributionState>;
+interface FileTrajectoryPolicySummary {
+  policyVersion: string;
+  samples: number;
+  verifiedGoalCount: number;
+  taskIds: string[];
+  decisionIds: string[];
+  operationIds: string[];
+  attemptCount: number;
+  evidenceDigests: string[];
+}
+interface FileTrajectoryPolicyAttributionResult extends FileTrajectoryPolicyConsumeResult {
+  state: FileTrajectoryPolicyAttributionState;
+  summaries: FileTrajectoryPolicySummary[];
+}
+/**
+ * Concrete file-domain consumer that attributes independently verified goals
+ * to the policy version on the frozen execution receipt. It is deliberately
+ * a learning ledger, not a deployment trigger. Late revisions replace the
+ * prior event fact, so policy counts cannot be inflated by duplicate results.
+ */
+declare class FileTrajectoryPolicyAttribution {
+  readonly bridge: FileTrajectoryPolicyLearningBridge<FileTrajectoryPolicyAttributionState>;
+  constructor(options: {
+    tenantId: string;
+    verifyGoal: FileTrajectoryGoalVerifier;
+    snapshot?: FileTrajectoryPolicyAttributionSnapshot;
+    persist?: (snapshot: FileTrajectoryPolicyAttributionSnapshot) => void;
+  });
+  snapshot(): FileTrajectoryPolicyAttributionSnapshot;
+  restore(snapshot: FileTrajectoryPolicyAttributionSnapshot): void;
+  get state(): FileTrajectoryPolicyAttributionState;
+  summaries(): FileTrajectoryPolicySummary[];
+  consume(journal: FileTrajectoryJournal, limit?: number): FileTrajectoryPolicyAttributionResult;
+}
+//#endregion
+//#region src/runtime/active-information-value.d.ts
+/**
+ * Host-verifiable value of an information acquisition.
+ *
+ * The value is defined at the frozen decision context. Every branch carries
+ * the downstream action and a bounded net return after that action's real
+ * execution, waiting, failure and verification costs. The acquisition fee is
+ * charged once outside the branch mixture. Unknown branch probabilities are
+ * left unidentified and are never replaced with a uniform distribution.
+ */
+interface ActiveInformationInterval {
+  low: number;
+  high: number;
+}
+interface ActiveInformationBranch {
+  id: string;
+  probability: number | null;
+  probabilitySource: string;
+  evidenceDigest: string;
+  action: string;
+  /** Net return in declared work-credit units, including downstream costs. */
+  downstreamNetReturn: ActiveInformationInterval;
+}
+interface ActiveInformationValueInput {
+  version: 'active-information-value.v1';
+  contextDigest: string;
+  candidates: string[];
+  /** Frozen behavior probability of the acquisition action. */
+  acquisitionPropensity: number | null;
+  acquisitionSource: string;
+  acquisitionCost: number;
+  baseline: {
+    action: string;
+    downstreamNetReturn: ActiveInformationInterval;
+  };
+  branches: ActiveInformationBranch[];
+  /** Required strict lower-bound advantage before selection. */
+  margin?: number;
+}
+type ActiveInformationValueResult = {
+  version: 'active-information-value-result.v1';
+  status: 'identified';
+  reason: 'positive-risk-adjusted-value' | 'nonpositive-risk-adjusted-value';
+  selected: boolean;
+  expectedDelta: number;
+  lowerDelta: number;
+  upperDelta: number;
+  acquisitionCost: number;
+  branchMass: number;
+  branchCount: number;
+} | {
+  version: 'active-information-value-result.v1';
+  status: 'unidentifiable';
+  reason: 'unknown-acquisition-propensity' | 'unknown-branch-probability' | 'invalid-branch-support';
+  selected: false;
+  expectedDelta: null;
+  lowerDelta: null;
+  upperDelta: null;
+  acquisitionCost: number;
+  branchMass: number;
+  branchCount: number;
+};
+/**
+ * Compute an incremental information value with an explicit lower bound.
+ * `downstreamNetReturn` is already net of action/wait/failure/verification
+ * costs. The acquisition cost is subtracted once. A null probability produces
+ * an unidentifiable result, preserving the original support defect.
+ */
+declare function evaluateActiveInformationValue(input: ActiveInformationValueInput): ActiveInformationValueResult;
+//#endregion
+//#region src/runtime/file-paired-direction.d.ts
+interface DirectionPrior {
+  corpus: string;
+  cells: number[][];
+  hazard: number;
+}
+//#endregion
+//#region src/runtime/file-inspection-allocation.d.ts
+type AllocationFact = {
+  chosen: number;
+  hit: boolean;
+  inspected: boolean | null;
+  draw: number;
+};
+//#endregion
+//#region src/runtime/file-inspection-design.d.ts
+type Sample$1 = {
+  role: number;
+  hit: boolean;
+  disclosed: boolean | null;
+};
+declare function inspectionSample(f: AllocationFact, first: number, paid: boolean): Sample$1;
+//#endregion
+//#region src/runtime/file-inspection-transition-trial.d.ts
+type TransitionPrior = DirectionPrior & {
+  chains: number[][][];
+};
+//#endregion
+//#region src/runtime/file-inspection-reserve.d.ts
+declare const modes: readonly ['reserve', 'capped', 'support', 'never', 'masked', 'frozen', 'shuffle', 'reset', 'static'];
+type Config$1 = {
+  scope: string;
+  mode: typeof modes[number];
+  flips: number[];
+};
+type Sample = ReturnType<typeof inspectionSample>;
+type Receipt = {
+  key: string;
+  binding: string;
+  fact: AllocationFact;
+};
+/**
+ * One authenticated, exogenous, two-column trial. Test observations affect
+ * pricing, while only the reconstructed direct feedback updates rank.
+ * The host must verify the native receipt, its decision and completed goal.
+ * Costs here are logical. CPU and latency are checked separately by the host.
+ */
+declare class InspectionReserve {
+  private readonly cfg;
+  private readonly direct;
+  private readonly signals;
+  private readonly journal;
+  private head;
+  private reads;
+  private rescues;
+  private pending?;
+  constructor(prior: TransitionPrior, history: Sample[], cfg: Config$1);
+  private rank;
+  private prepare;
+  plan(): {
+    plan: {
+      version: string;
+      mode: "capped" | "frozen" | "masked" | "never" | "reserve" | "reset" | "shuffle" | "static" | "support";
+      scope: string;
+      index: number;
+      previous: string;
+      first: number;
+      ranking: number[];
+      law: number[];
+      support: number[];
+      quote: {
+        probability: number;
+        net: number;
+      };
+      available: boolean;
+      affordable: boolean;
+      balance: number;
+      remaining: number;
+      candidates: number[];
+      probabilities: number[];
+      action: number;
+      cost: number;
+    };
+    key: string;
+  };
+  settle(e: Receipt): {
+    version: string;
+    head: string;
+    cursor: number;
+    reads: number;
+    rescues: number;
+    gainTenths: number;
+    balance: number;
+  };
+  status(): {
+    version: string;
+    head: string;
+    cursor: number;
+    reads: number;
+    rescues: number;
+    gainTenths: number;
+    balance: number;
+  };
+  snapshot(): {
+    version: string;
+    head: string;
+    cursor: number;
+    reads: number;
+    rescues: number;
+    gainTenths: number;
+    balance: number;
+    pending: {
+      plan: {
+        version: string;
+        mode: "capped" | "frozen" | "masked" | "never" | "reserve" | "reset" | "shuffle" | "static" | "support";
+        scope: string;
+        index: number;
+        previous: string;
+        first: number;
+        ranking: number[];
+        law: number[];
+        support: number[];
+        quote: {
+          probability: number;
+          net: number;
+        };
+        available: boolean;
+        affordable: boolean;
+        balance: number;
+        remaining: number;
+        candidates: number[];
+        probabilities: number[];
+        action: number;
+        cost: number;
+      };
+      key: string;
+    } | null;
+    events: Receipt[];
+    masks: number[];
+    ranking: number[];
+  };
+  static reopen(prior: TransitionPrior, history: Sample[], cfg: Config$1, saved: ReturnType<InspectionReserve['snapshot']>): InspectionReserve;
+}
+//#endregion
+//#region src/runtime/execution-state-tree.d.ts
+/** Evidence kinds are deliberately narrower than a generic "success" flag. */
+type ExecutionEvidenceKind = 'observation' | 'tool-completed' | 'effect-confirmed' | 'goal-verified' | 'manual-confirmation' | 'infrastructure-failure' | 'capability-failure' | 'outcome-unknown' | 'cancelled';
+type ExecutionBranchStatus = 'active' | 'verified' | 'failed' | 'unknown' | 'cancelled';
+type ExecutionNodeKind = 'root' | 'transition' | 'revision' | 'reconciliation';
+interface ExecutionCost {
+  tokens?: number;
+  money?: number;
+  wallClockMs?: number;
+  waitingMs?: number;
+  reasoningMs?: number;
+}
+interface ExecutionGoalEvidence {
+  metric: string;
+  value: number;
+  unit: string;
+  source: string;
+  independentConfirmation: boolean;
+  evidenceDigest: string;
+}
+interface ExecutionStateNode {
+  id: string;
+  branchId: string;
+  parentId: string | null;
+  sequence: number;
+  kind: ExecutionNodeKind;
+  at: number;
+  tenantId?: string;
+  taskId: string;
+  operationId?: string;
+  attemptId?: string;
+  decisionId?: string;
+  contextDigest: string;
+  evidenceKind: ExecutionEvidenceKind;
+  status: ExecutionBranchStatus;
+  summary?: string;
+  cost?: ExecutionCost;
+  goal?: ExecutionGoalEvidence;
+  previousHash: string;
+  hash: string;
+}
+interface ExecutionStateBranch {
+  id: string;
+  taskId: string;
+  rootId: string;
+  parentBranchId?: string;
+  createdFromNodeId: string;
+  status: ExecutionBranchStatus;
+  currentNodeId: string;
+  createdAt: number;
+}
+interface ExecutionStateTreeSnapshot {
+  version: 1;
+  sequence: number;
+  chainHead: string;
+  branches: ExecutionStateBranch[];
+  nodes: ExecutionStateNode[];
+}
+interface CreateExecutionStateTreeInput {
+  taskId: string;
+  tenantId?: string;
+  contextDigest: string;
+  at: number;
+  summary?: string;
+}
+interface AppendExecutionStateInput {
+  parentId?: string;
+  operationId?: string;
+  attemptId?: string;
+  decisionId?: string;
+  contextDigest: string;
+  evidenceKind: ExecutionEvidenceKind;
+  at: number;
+  summary?: string;
+  cost?: ExecutionCost;
+  goal?: ExecutionGoalEvidence;
+}
+interface ReviseExecutionStateInput extends AppendExecutionStateInput {
+  reason: string;
+}
+/**
+ * A replayable execution-state tree. A branch is a hypothesis about the task
+ * state, while every operation and attempt stays attached to the exact node
+ * where it occurred. Unknown results are preserved as unknown and can only be
+ * resolved by a later reconciliation node. Revision creates a sibling branch
+ * without rewriting the original chain.
+ */
+declare class ExecutionStateTree {
+  private sequence;
+  private chainHead;
+  private readonly nodesById;
+  private readonly branchesById;
+  private readonly attemptEvidence;
+  constructor(input: CreateExecutionStateTreeInput);
+  root(): ExecutionStateNode;
+  branches(): ExecutionStateBranch[];
+  nodes(): ExecutionStateNode[];
+  branch(branchId: string): ExecutionStateBranch | undefined;
+  node(nodeId: string): ExecutionStateNode | undefined;
+  append(input: AppendExecutionStateInput): ExecutionStateNode;
+  /** Resolve a pending remote result without changing the original unknown node. */
+  reconcile(nodeId: string, input: Omit<AppendExecutionStateInput, 'parentId'>): ExecutionStateNode;
+  /** Create a separate hypothesis while retaining the source branch unchanged. */
+  revise(nodeId: string, input: ReviseExecutionStateInput): ExecutionStateNode;
+  /** Only a verified goal with an independent confirmation is learnable. */
+  promotionEvidence(branchId: string): {
+    branch: ExecutionStateBranch;
+    node: ExecutionStateNode;
+  } | undefined;
+  snapshot(): ExecutionStateTreeSnapshot;
+  static restore(snapshot: ExecutionStateTreeSnapshot): ExecutionStateTree;
+  private requireNode;
+  private requireBranch;
+  private appendNode;
+  private makeNode;
+  private hashNode;
+  private attemptDigest;
+  private validateAttempt;
+  private bindAttempt;
+  private validateNode;
+  private validateBranch;
+}
+//#endregion
+//#region src/runtime/file-trajectory-runtime.d.ts
+interface FileTrajectoryRuntimeSnapshot {
+  version: 1;
+  journal: FileTrajectoryJournalSnapshot;
+}
+/**
+ * Explicit adapter that closes the real FileChangeDomain snapshot boundary
+ * over the durable trajectory journal. It is opt-in so the existing domain
+ * checkpoint format and frozen research batches remain unchanged.
+ */
+declare class FileTrajectoryRuntime {
+  private readonly snapshotProvider;
+  readonly journal: FileTrajectoryJournal;
+  constructor(snapshotProvider: () => FileChangeSnapshot, journal: FileTrajectoryJournal);
+  sync(): FileTrajectoryJournalRecord[];
+  /**
+   * Sync the current real-domain snapshot and then deliver one durable journal
+   * page to the independently verified learning bridge. Keeping the sync and
+   * consume order here prevents a caller from accidentally learning from an
+   * out-of-date export while retaining the bridge's persistence commit point.
+   */
+  syncAndLearn<T>(bridge: FileTrajectoryPolicyLearningBridge<T>, limit?: number): FileTrajectoryLearningBridgeResult<T>;
+  after(cursor: number, limit?: number): FileTrajectoryJournalCursor;
+  snapshot(): FileTrajectoryRuntimeSnapshot;
+  static restore(snapshot: FileTrajectoryRuntimeSnapshot, snapshotProvider: () => FileChangeSnapshot, options?: {
+    maxRecords?: number;
+  }): FileTrajectoryRuntime;
+}
+//#endregion
+//#region src/runtime/file-trajectory-world-model.d.ts
+interface FileTrajectoryWorldModelSplit {
+  /** Latest admitted training observation. */
+  trainUntil: number;
+  /** Earliest admitted evaluation decision, including the pre-query plan. */
+  evalFrom: number;
+}
+interface FileTrajectoryWorldTransition {
+  eventId: string;
+  taskId: string;
+  phase: 'train' | 'eval';
+  at: number;
+  observedAt: number;
+  state: string;
+  action: string;
+  nextState: string;
+  reward: number;
+}
+interface FileTrajectoryWorldModelSnapshot {
+  version: 'file-trajectory-world-model.v1';
+  tenantId: string;
+  split: FileTrajectoryWorldModelSplit;
+  prior: number;
+  states: string[];
+  actions: string[];
+  trainingEventIds: string[];
+  transitions: FileTrajectoryWorldTransition[];
+  transitionsDigest: string;
+  supportedStateActions: Array<{
+    state: string;
+    action: string;
+  }>;
+  model: LearnedModel;
+}
+interface FileTrajectoryWorldModelScore {
+  identifiable: boolean;
+  reason?: 'invalid-export' | 'invalid-evidence' | 'tenant-mismatch' | 'time-split-violation' | 'insufficient-training' | 'unknown-state' | 'unknown-action' | 'unsupported-state-action' | 'unknown-next-state' | 'no-evaluation';
+  samples: number;
+  /** Offline replay cannot certify when a model forecast was made. */
+  predictionSource?: 'offline-replay' | 'supplied-forecast';
+  /** Rows without an independently usable observation are excluded, never imputed. */
+  excludedEvidence?: number;
+  support?: {
+    states: string[];
+    actions: string[];
+    minPredictedProbability: number;
+  };
+  brier?: number;
+  logLoss?: number;
+  transitionAccuracy?: number;
+  rewardBrier?: number;
+  transitions?: FileTrajectoryWorldTransition[];
+}
+interface FileTrajectoryForecast {
+  tenantId: string;
+  taskId: string;
+  decisionId: string;
+  decisionDigest: string;
+  trainingDigest: string;
+  state: string;
+  action: string;
+  nextStateProbabilities: Record<string, number>;
+  reward: number;
+}
+/** Observational model over byte inventories. No policy effect is inferred
+ * from the relationship between a chosen file and its next revision. */
+declare class FileTrajectoryWorldModel {
+  private readonly options;
+  private fitted?;
+  constructor(options?: {
+    prior?: number;
+    minTrainingSamples?: number;
+  });
+  fit(exported: FileTrajectoryExport, split: FileTrajectoryWorldModelSplit): FileTrajectoryWorldModelSnapshot;
+  /** Call after prepareAction and persist the returned prediction before
+   * dispatch. This method cannot inspect an observation or a settlement. */
+  predict(tenantId: string, receipt: FileTrajectoryReceipt): FileTrajectoryForecast;
+  score(exported: FileTrajectoryExport, forecasts?: readonly FileTrajectoryForecast[]): FileTrajectoryWorldModelScore;
+  snapshot(): FileTrajectoryWorldModelSnapshot;
+  static restore(snapshot: FileTrajectoryWorldModelSnapshot): FileTrajectoryWorldModel;
+}
+//#endregion
+//#region src/runtime/file-goal-evidence.d.ts
+declare const FILE_POLICY_SUITE_METRIC: Readonly<{
+  id: "file-fixed-suite-net.v1";
+  unit: "work-credit";
+  aggregation: 'sum-per-fixed-suite';
+  negativeValue: "verified benefit minus declared action, query, verification, failure and whole-task CPU/wall costs";
+}>;
+interface FilePolicySuitePlan {
+  version: 'file-policy-suite.v1';
+  id: string;
+  registeredAt: number;
+  validUntil: number;
+  phase: 'admission' | 'promotion';
+  classification: string;
+  candidate: {
+    id: string;
+    fingerprint: string;
+    definitionHash: string;
+    information: string;
+  };
+  baseline: {
+    id: string;
+    fingerprint: string;
+    definitionHash: string;
+    information: string;
+  };
+  scopes: string[];
+  minimumNetGain: number;
+  budget: {
+    cpuMs: number;
+    wallMs: number;
+    credits: number;
+    queryAttempts: number;
+    actionAttempts: number;
+    modelTokens: number;
+  };
+  tasks: Array<{
+    id: string;
+    candidateTaskId: string;
+    baselineTaskId: string;
+    initial: Record<string, string>;
+    final: Record<string, string>;
+  }>;
+}
+/** Independent acceptance verifier: intentionally imports no domain verifier,
+ * learner, world predictor, information selector, meter or agent reward function.
+ * Paths are host configured. Each fixed task has its own local input/artifacts.
+ * This is a fixed-suite operational gate, not evidence of population superiority. */
+declare class FileGoalEvidenceProvider implements GoalEvidenceProvider {
+  readonly metric: Readonly<{
+    id: "file-fixed-suite-net.v1";
+    unit: "work-credit";
+    aggregation: 'sum-per-fixed-suite';
+    negativeValue: "verified benefit minus declared action, query, verification, failure and whole-task CPU/wall costs";
+  }>;
+  private paths;
+  constructor(paths: {
+    admission: string;
+    promotion: string;
+  });
+  /** Host registration must precede collecting this suite. Its retained copy
+   * prevents changing thresholds, labels or membership after seeing outcomes. */
+  registerPlan(input: FilePolicySuitePlan): void;
+  evaluate(candidate: Policy, baseline: Policy, phase: 'admission' | 'promotion'): GoalEvidenceVerdict;
+  revalidate(verdict: GoalEvidenceVerdict, candidate: Policy, baseline: Policy): boolean;
+}
+//#endregion
+//#region src/runtime/file-policy-deployment.d.ts
+/** Explicit host binding between an evolver version and the executable file
+ * program. It is copied once, rejects reused identities, and queries the real
+ * domain after activation. It never treats a callback return as effect evidence. */
+declare function bindFilePolicyDeployment(domain: FileChangeDomain, programs: ReadonlyArray<{
+  policy: Policy;
+  information: FileInformationPolicy;
+}>): {
+  deploymentSetIdempotent: boolean;
+  onDeploy(policy: Policy): void;
+  deploymentState(): {
+    id: string;
+    confirmed: boolean;
+  };
+};
+//#endregion
+//#region src/runtime/file-finite-release.d.ts
+type Template = ReturnType<typeof finiteTemplate>;
+/** Conditional initial-state probabilities for an independent trajectory
+ * sharing the source law. Entries follow the registered model order. */
+type FileFiniteTransfer = {
+  rule: 'independent-trajectory.v1';
+  localWeights: number[];
+};
+interface FileFiniteProgram {
+  version: 'file-finite-program.v1';
+  policy: Policy;
+  createdAt: number;
+  validUntil: number;
+  pairsPerRun: number;
+  template: Template;
+  source: {
+    root: string;
+    sha256: string;
+    tenantId: string;
+    cutoff: number;
+    eventIds: string[];
+    taskIds: string[];
+    tariffCost: number;
+  };
+  fit: {
+    rule: 'new-explicit-prior-original-events.v1' | 'cold-context-retrieval.v1' | 'transfer-predictive-prior.v1' | 'transfer-law-new-trajectory.v1' | 'independent-regime-prior.v1';
+    transfer?: FileFiniteTransfer;
+    newPriors: number[];
+    weights: number[];
+    cpuMicros: number;
+    wallMs: number;
+    costScope: 'local-fitting-only';
+  };
+  /** Original executed parent and its durable run owner; never a new receipt. */
+  sourceRun?: FileFiniteSourceRun;
+  digest: string;
+}
+interface FileFiniteSourceRun {
+  releaseRoot: string;
+  program: FileFiniteProgram;
+}
+interface CompileFileFiniteProgramInput {
+  sourceRoot: string;
+  policy: Policy;
+  mode: 'full' | 'frozen' | 'reset' | 'static';
+  createdAt: number;
+  validUntil: number;
+  newPriors: number[];
+  transfer?: FileFiniteTransfer;
+  sourceRun?: FileFiniteSourceRun;
+  perRun: {
+    pairs: number;
+    queries: number;
+    tariff: number;
+    forecastAlpha: number;
+  };
+}
+/** Compiles original closed observations into a new, explicitly versioned
+ * program. It grants neither trial authorization nor policy promotion. */
+declare function compileFileFiniteProgram(input: CompileFileFiniteProgramInput): FileFiniteProgram;
+declare function validateFileFiniteProgram(input: FileFiniteProgram): void;
+interface FileFiniteReleaseLimits {
+  runs: number;
+  queries: number;
+  tariff: number;
+  forecastAlpha: number;
+}
+interface FileFiniteRunRequest {
+  id: string;
+  pairs: FileFinitePolicyConfig['pairs'];
+  initial: Record<string, string>;
+  trial?: {
+    policyId: string;
+    suiteId: string;
+  };
+}
+interface Run extends FileFiniteRunRequest {
+  policyId: string;
+  programDigest: string;
+  createdAt: number;
+  releaseSequence: number;
+  initialized: boolean;
+  binding: FileFiniteRunBinding;
+  outcomeDelivery?: 'policy-outbox.v1';
+}
+interface FileFiniteReleaseState {
+  version: 'file-finite-release.v1';
+  registry: Array<{
+    id: string;
+    digest: string;
+  }>;
+  limits: FileFiniteReleaseLimits;
+  initialPolicyId: string;
+  activeId: string;
+  revisions: Array<{
+    previous: string;
+    id: string;
+    at: number;
+  }>;
+  runs: Run[];
+  costSeries?: {
+    root: string;
+    identityDigest: string;
+  };
+}
+interface FileFiniteProgramAddition {
+  program: FileFiniteProgram;
+  at: number;
+  runCursor: number;
+}
+interface FileFiniteReleaseState {
+  additions?: FileFiniteProgramAddition[];
+}
+interface FileFiniteReleaseOptions {
+  root: string;
+  programs: FileFiniteProgram[];
+  initialPolicyId: string;
+  limits: FileFiniteReleaseLimits;
+  now?: () => number;
+  /** Enable future run outboxes when the host has an idempotent durable consumer. */
+  outcomeDelivery?: 'policy-outbox.v1';
+  actionDraw?: (taskId: string, stage: 'prior' | 'action') => number;
+  /** Fault-injection/embedded storage must atomically replace release.json. */
+  persist?: (state: FileFiniteReleaseState) => void;
+}
+/** Release only a dead local owner's dispatch lease. This never retries an
+ * operation or infers that a remote/local tool effect did not occur. */
+declare function recoverAbandonedFileFiniteLease(root: string): void;
+/** One persisted dispatcher per root. Cross-process file leases cover the entire
+ * async domain callback; a crash leaves the lease for explicit host recovery.
+ * The existing PolicyEvolver supplies independent admission/promotion gates to
+ * onDeploy/deploymentState. These actuator ports do not manufacture evidence. */
+declare class FileFiniteReleaseController {
+  private readonly options;
+  private readonly root;
+  private readonly file;
+  private programs;
+  private readonly initialPrograms;
+  private state;
+  private pending;
+  constructor(options: FileFiniteReleaseOptions);
+  private now;
+  private lease;
+  private refresh;
+  private commit;
+  private program;
+  private costSeriesBinding;
+  private config;
+  private validateRun;
+  private validateState;
+  snapshot(): FileFiniteReleaseState;
+  /** Registers a verified executable candidate; does not activate or promote it.
+   * Existing v1 cost series have a fixed candidate identity and cannot be widened. */
+  appendProgram(input: FileFiniteProgram): FileFiniteProgram;
+  deploymentPorts(): {
+    deploymentSetIdempotent: boolean;
+    onDeploy: (policy: Policy) => void;
+    deploymentState: () => {
+      id: string;
+      confirmed: boolean;
+    };
+  };
+  deploymentState(): {
+    id: string;
+    confirmed: boolean;
+  };
+  onDeploy(policy: Policy): void;
+  private checkCostReservation;
+  reserveRun(request: FileFiniteRunRequest): Run;
+  withRun<T>(id: string, work: (domain: FileChangeDomain) => T | Promise<T>): Promise<T>;
+  /** Deliver outside the dispatch lease so a consumer may roll back deployment.
+   * The consumer must persist idempotently by original decision/event identity.
+   * Trial results are explicitly marked; tool completion cannot certify goals. */
+  drainRunOutcomes(id: string, consumer: (event: DecisionOutcomeRecord, binding: FileFiniteRunBinding) => void, limit?: number): Promise<number>;
+  /** A bounded batch consumer runs outside the dispatch lease. A partial
+   * consumer commit or lost acknowledgement replays the whole unacknowledged
+   * batch: durable per-event deduplication is still the consumer's contract. */
+  drainRunOutcomeBatch(id: string, consumer: (events: DecisionOutcomeRecord[], binding: FileFiniteRunBinding) => void, limit?: number): Promise<number>;
+}
+//#endregion
+//#region src/runtime/file-finite-cost-series.d.ts
+interface FileFiniteResourceTotals {
+  cpuMs: number;
+  wallMs: number;
+  credits: number;
+  queries: number;
+  actions: number;
+  modelTokens: 0;
+}
+interface FileFiniteCostSeries {
+  root: string;
+  releaseRoot: string;
+  limits: FileFiniteResourceTotals;
+  predecessorId?: string;
+  collectionBudgetRoot?: string;
+}
+//#endregion
+//#region src/runtime/file-finite-goal-evidence.d.ts
+declare const FILE_FINITE_SUITE_METRIC: GoalEvidenceMetric;
+type Role = 'candidate' | 'baseline';
+type Inventory = Record<string, string>;
+interface FileFiniteGoalSuitePlan {
+  version: 'file-finite-goal-suite.v1' | 'file-finite-goal-suite.v2' | 'file-finite-goal-suite.v3';
+  id: string;
+  phase: 'admission' | 'promotion';
+  registeredAt: number;
+  validUntil: number;
+  classification: string;
+  /** v2 assigns new costs to their first owning suite and carries all past spend. */
+  series?: FileFiniteCostSeries;
+  collection?: {
+    budgetRoot: string;
+    attemptId: string;
+  };
+  programs: Record<Role, FileFiniteProgram>;
+  minimumNetGain: number;
+  sharedCostAllocation: 'equal-split';
+  budgetPerRole: {
+    cpuMs: number;
+    wallMs: number;
+    credits: number;
+    queries: number;
+    actions: number;
+    modelTokens: 0;
+  };
+  runs: Array<{
+    id: string;
+    role: Role;
+    pairs: FileFinitePolicyConfig['pairs'];
+    initial: Inventory;
+    expected: Array<{
+      query: Inventory;
+      goal: Inventory;
+    }>;
+  }>;
+  costStages: Array<{
+    id: string;
+    kind: 'source' | 'fit' | 'run' | 'audit' | 'coordinator';
+    role: Role | 'shared';
+    subject: string;
+    request: {
+      version: 'process-tree-request.v1';
+      executable: string;
+      args: string[];
+      cwd: string;
+      budget: {
+        cpuMs: number;
+        wallMs: number;
+      };
+      pollMs: number;
+    };
+  }>;
+}
+/** A trusted-host, fixed-suite gate. Shared audit code is independent of the
+ * executable learner/planner. Host OS reports are a trust boundary, not remotely
+ * attestable receipts. Agent-reported scores and local fit timers are insufficient.
+ * Final host certification itself is outside the measured lifecycle worker envelope. */
+declare class FileFiniteGoalEvidenceProvider implements GoalEvidenceProvider {
+  private readonly options;
+  readonly metric: GoalEvidenceMetric;
+  private readonly paths;
+  constructor(paths: Record<'admission' | 'promotion', string>, options?: {
+    now?: () => number;
+  });
+  private now;
+  private journal;
+  private predecessor;
+  private reservation;
+  private validatePlan;
+  registerPlan(input: FileFiniteGoalSuitePlan): void;
+  evaluate(candidate: Policy, baseline: Policy, phase: GoalEvidenceVerdict['phase']): GoalEvidenceVerdict;
+  revalidate(v: GoalEvidenceVerdict, c: Policy, b: Policy): boolean;
+}
+//#endregion
+//#region src/runtime/file-collection-budget.d.ts
+interface FileCollectionRequest {
+  version: 'process-tree-request.v1';
+  executable: string;
+  args: string[];
+  cwd: string;
+  budget: {
+    cpuMs: number;
+    wallMs: number;
+  };
+  pollMs: number;
+}
+interface FileCollectionReservation {
+  id: string;
+  operationId: string;
+  occurrence: string;
+  outputRoot: string;
+  request: FileCollectionRequest;
+  toolBudget: {
+    tariff: number;
+    queries: number;
+    actions: number;
+  };
+}
+/** Host-verifier attestation, not a worker assertion. The verifier must prove
+ * no business invocation occurred, including outside the output directory. */
+interface FileCollectionNonExecutionEvidence {
+  version: 'file-collection-nonexecution.v1';
+  verifierId: string;
+  reservationDigest: string;
+  processReportDigest: string;
+  evidenceDigest: string;
+}
+interface FileCollectionAttempt extends FileCollectionReservation {
+  sequence: number;
+  at: number;
+  state: 'reserved' | 'launch-claimed' | 'unknown' | 'observed' | 'closed';
+  reportPath: string;
+  requestPath: string;
+  launchAt?: number;
+  process: null | {
+    cpuMs: number;
+    wallMs: number;
+    success: boolean;
+    withinBudget: boolean;
+    reportDigest: string;
+    report: any;
+  };
+  business: null | {
+    tariff: number;
+    queries: number;
+    actions: number;
+    evidenceDigest: string;
+  };
+  /** Complete, independently audited suite facts remain chargeable even when
+   * the outer collector fails after writing its final completion receipt. */
+  reconciliation?: {
+    version: 'file-collection-reconciliation.v1';
+    kind: 'complete-suite-after-collector-failure';
+    suiteId: string;
+    evidenceDigest: string;
+  } | (Omit<FileCollectionNonExecutionEvidence, 'version'> & {
+    version: 'file-collection-reconciliation.v1';
+    kind: 'verified-business-nonexecution';
+  });
+}
+interface FileCollectionBudgetState {
+  version: 'file-collection-budget.v1';
+  root: string;
+  tenantId: string;
+  limits: FileFiniteResourceTotals;
+  attempts: FileCollectionAttempt[];
+}
+interface FileCollectionBudgetOptions {
+  root: string;
+  tenantId: string;
+  limits: FileFiniteResourceTotals;
+  now?: () => number;
+}
+/** Prelaunch host authority. A claimed launch is never retried by this class.
+ * Process completion proves resource use, not absence or success of tool effects.
+ * Unresolved business costs retain their declared cap and block new collections.
+ * It governs cooperative local launchers, not arbitrary remote processes. */
+declare class FileCollectionBudget {
+  private readonly options;
+  private readonly identity;
+  private readonly file;
+  constructor(options: FileCollectionBudgetOptions);
+  static open(root: string, now?: () => number): FileCollectionBudget;
+  private now;
+  private lock;
+  private validateInput;
+  private input;
+  private owner;
+  private charge;
+  private sum;
+  private load;
+  private commit;
+  snapshot(): FileCollectionBudgetState;
+  liability(): FileFiniteResourceTotals;
+  reserve(input: FileCollectionReservation): FileCollectionAttempt;
+  claimLaunch(id: string): FileCollectionAttempt;
+  observe(id: string): FileCollectionAttempt;
+  /** Called only by the independent file-domain verifier after replaying original
+   * outcomes and costs. Never accepts a worker's claimed reward or goal count. */
+  settleVerified(id: string, business: NonNullable<FileCollectionAttempt['business']>): FileCollectionAttempt;
+  /** Trusted verifier port: all frozen suite operations, outcomes, child lifetimes
+   * and the final completion must have been independently replayed. This settles
+   * costs only; it grants neither policy admission nor retry authority. */
+  settleReconciled(id: string, business: NonNullable<FileCollectionAttempt['business']>, suiteId: string): FileCollectionAttempt;
+  /** Trusted verifier port for a proved absence of business execution. A failed
+   * process or missing artifacts alone is insufficient. Retains measured process
+   * costs and failure; never authorizes replay of the attempt or occurrence. */
+  settleUnexecuted(id: string, evidence: FileCollectionNonExecutionEvidence): FileCollectionAttempt;
+  private settle;
+  checkBinding(attemptId: string, tenantId: string, outputRoot: string, request: FileCollectionRequest): FileCollectionAttempt;
+  withinBudget(attemptId?: string): boolean;
+}
+//#endregion
+//#region src/runtime/continuous-multimodal-lifecycle.d.ts
+interface ForecastTarget {
+  id: string;
+  probability: number;
+  windowStartMs: number;
+  windowEndMs: number;
+}
+interface ForecastCommitment {
+  id: string;
+  streamId: string;
+  tickAtMs: number;
+  horizonStartMs: number;
+  horizonEndMs: number;
+  targets: ForecastTarget[];
+}
+interface ContinuousMultimodalDecision {
+  action: 'speak' | 'silence';
+  text?: string;
+  targets?: ForecastTarget[];
+  value?: InterventionValue;
+  evidence?: DecisionEvidence;
+}
+interface DecisionContext {
+  streamId: string;
+  tickAtMs: number;
+  horizonEndMs: number;
+  observations: MultimodalObservation[];
+  recentObservationMetadata: ObservationMetadata[];
+  droppedSequences: number[];
+  delayedCount: number;
+  cumulativeDroppedCount: number;
+  cumulativeDelayedCount: number;
+}
+interface SpeakRequest {
+  decisionId: string;
+  forecastId: string;
+  text: string;
+  payload: Record<string, unknown>;
+  observationReferences: ObservationMetadata[];
+  atMs: number;
+  signal: AbortSignal;
+}
+interface ObservationMetadata {
+  id: string;
+  streamId: string;
+  sequence: number;
+  kind: 'video-frame' | 'audio-window';
+  capturedAt: number;
+  receivedAt: number;
+  digest: string;
+}
+interface DecisionRecord {
+  id: string;
+  forecastId: string;
+  tickAtMs: number;
+  action: 'speak' | 'silence';
+  textDigest?: string;
+  status: 'silent' | 'denied' | 'committed' | 'speaking' | 'uttered' | 'failed' | 'cancelled';
+  reason?: string;
+  valueAuditSha256?: string;
+  valueAudit?: InterventionDecisionAudit;
+  payloadSha256?: string;
+  targetId?: string;
+}
+interface SpeechRecord {
+  decisionId: string;
+  outcome: 'started' | 'uttered' | 'failed' | 'cancelled';
+  atMs: number;
+  utteredAt?: number;
+}
+interface ContinuousOutcome {
+  id: string;
+  forecastId: string;
+  targetId: string;
+  occurredAt: number;
+  availableAt: number;
+}
+interface TickRecord {
+  tickAtMs: number;
+  status: 'scored' | 'source-error' | 'decision-error';
+  cursor: string | null;
+  forecastId?: string;
+  decisionId?: string;
+  observations: ObservationMetadata[];
+  droppedSequences: number[];
+  delayedCount: number;
+  errorCode?: string;
+}
+interface ClockSkipRecord {
+  fromTickAtMs: number;
+  skippedTickCount: number;
+  nextTickAtMs: number;
+}
+interface ContinuousMultimodalOptions {
+  source: MultimodalObservationSource;
+  decide(context: DecisionContext, signal?: AbortSignal): ContinuousMultimodalDecision | Promise<ContinuousMultimodalDecision>;
+  speak(request: SpeakRequest): Promise<{
+    utteredAt: number;
+  }>;
+}
+interface ContinuousMultimodalConfig {
+  streamId: string;
+  startAtMs?: number;
+  horizonMs?: number;
+  maxHistory?: number;
+  maxLedgerEntries?: number;
+  maxCatchUpTicks?: number;
+}
+interface TickResult {
+  tickAtMs: number;
+  status: TickRecord['status'];
+  forecastId?: string;
+  decisionId?: string;
+  errorCode?: string;
+}
+interface ContinuousMultimodalEvidence {
+  streamId: string;
+  forecasts: ForecastCommitment[];
+  decisions: DecisionRecord[];
+  speeches: SpeechRecord[];
+  outcomes: ContinuousOutcome[];
+  ticks: TickRecord[];
+  closedForecasts: string[];
+  clockSkips: ClockSkipRecord[];
+  ledgerHead: string;
+}
+declare class ContinuousMultimodalLifecycle {
+  private readonly source;
+  private readonly decide;
+  private readonly speak;
+  private readonly streamId;
+  private readonly startAtMs;
+  private readonly horizonMs;
+  private readonly maxHistory;
+  private readonly maxLedgerEntries;
+  private readonly maxCatchUpTicks;
+  private cursor;
+  private nextTickAtMs;
+  private lastTickAtMs;
+  private ledger;
+  private ledgerBytes;
+  private forecasts;
+  private decisions;
+  private speeches;
+  private outcomes;
+  private closedForecasts;
+  private clockSkips;
+  private ticks;
+  private recentObservationMetadata;
+  private seenObservationDigests;
+  private seenObservationIds;
+  private seenObservationSequences;
+  private seenDroppedSequences;
+  private speechControllers;
+  private operation;
+  private pendingOperations;
+  constructor(options: ContinuousMultimodalOptions, config: ContinuousMultimodalConfig);
+  advance(nowMs: number, signal?: AbortSignal): Promise<TickResult[]>;
+  cancel(decisionId: string, atMs: number, reason?: string): Promise<boolean>;
+  reconcile(forecastId: string, outcomes: ContinuousOutcome[], availableAt: number, nowMs: number): Promise<void>;
+  private enqueue;
+  evidence(): ContinuousMultimodalEvidence;
+  serialize(): string;
+  deserialize(serialized: string): void;
+  private advanceInternal;
+  private processTick;
+  private issueSpeech;
+  private reconcileInternal;
+  private prepareBatch;
+  private commitBatch;
+  private validateDecision;
+  private assertCapacity;
+  private assertProjectedCapacity;
+  private append;
+  private applyPayload;
+  private validDecisionTransition;
+  private validatePayload;
+  private validateTickRecord;
+  private emptyState;
+  private applyRestored;
 }
 //#endregion
 //#region src/core/shapley.d.ts
@@ -42900,492 +48631,6 @@ interface W2Report {
  *   W2² = ‖m̂−m‖² + tr Σ̂ + tr Σ − 2·tr((Σ^{1/2}Σ̂Σ^{1/2})^{1/2})
  */
 declare function w2Gaussian(samples: number[][], trueMean: number[], trueCov: number[][]): W2Report;
-//#endregion
-//#region src/core/curriculum-learning.d.ts
-/**
- * curriculum-learning.ts — 课程学习内核（项目 59.0「怎么学有了课程论」质变基座）
- *
- * 升级前的根本局限（好奇心与训练的「乱试」天花板）：
- * 自主探索（好奇心引擎 / 策略进化沙盒 / 任务生成）的难度调度只有
- * 三种朴素形态，全都对「学习发生在哪里」一无所知：
- * - **均匀乱试**：预算平摊在早已掌握的舒适区（p→1，练了等于没练）
- *   与远超当前的绝望区（p→0，无成功信号可学）——两头都是浪费；
- * - **最难优先**：早期成功率 ≈ 0，练习既无反馈也无增益，卡死在
- *   绝望之谷里等待概率极小的运气（有梯度的地方它偏不去）；
- * - **固定顺序**：现实中难度常常**非单调**（某一层是墙、绕过更易），
- *   固定阶梯在墙前死锁——「必须爬完每一级」不是定理而是执念。
- * 更根本的：**「练够了没有」从未被定义**——没有掌握的度量，
- * 晋升与回退就只能靠拍脑袋的水位魔数。
- *
- * 本内核引入课程学习（Vygotsky 最近发展区；Bengio et al. 2009
- * Curriculum Learning；Graves et al. 2017 自动课程学习）：
- *
- * 1. **学习者模型（幂律强度 + 逻辑成功）**：知识组件强度随练习
- *    幂律增长 θ(E) = a·E^b（收益递减是技能学习的普遍标度律），
- *      P(成功 | 层 L, 经验 E) = σ(a·E^b − 难度_L)
- *    难度以 logit 单位标定，层与经验共同决定成功率。
- *
- * 2. **增益窗口（desirable difficulty 倒 U）**：每次练习的经验增益
- *      g(p) = 4·p·(1−p)·c ∈ [0, c]
- *    p→1 无新知（已掌握，练习是空转）、p→0 无信号（必败局学不到
- *    东西），峰值在 p=0.5——**学习只发生在能力的边缘**。这一条
- *    让「课程」从教育学的善意变成可计算的调度目标：好的课程
- *    始终把学习者骑在增益前沿上。
- *
- * 3. **掌握门限状态机（mastery curriculum）**：当前层的后验
- *    P(成功|层) ≥ θ 连续 r 次 → 升层；连续 s 次失败 → 降层
- *    （防挫折回退——退一级不是惩罚，是回到有增益的地方）。
- *    「练够了」第一次有了定义：后验掌握证据 + 连续性确认。
- *
- * 4. **Thompson 课程（对练习效用做后验采样 + 锚定单调信念）**：
- *    各层维护成功率后验，每步采样 θ̂_L，选**采样效用** 4θ̂(1−θ̂)
- *    最大者——把「增益窗口」本身当作 Thompson 的效用函数。未试
- *    层先验宽 = 自动探索；已掌握（θ̂→1）与绝望（θ̂→0）的层采样
- *    效用 → 0，预算自动集中前沿。计数指数衰减，但衰减后锚回
- *    「上次已知成功率」且只向上修正（经验只增 → 成功率只升不降
- *    ——对技能成长世界的诚实信念）——**前沿会自己退移，课程会
- *    自己升班**。非单调难度（墙）下墙层信念锁死在 ≈0、效用≈0
- *    永不被选，墙后的可学层照常被发现（绕得过去）。
- *
- * 5. **对照基线**：随机层（均匀乱试）/ 最难优先（绝望之谷驻留）。
- *
- * 与既有内核的关系：10.0 科学家内核设计「对世界提什么问」，
- * 本内核决定「先学哪一课」（提问的难度调度）；14.0 质量-多样性
- * 保护行为地图的覆盖，本内核决定每张地图上练习的爬阶路径；
- * 31.0 在线学习管「学多快」（权重更新），本内核管「学多难」
- * （任务难度选择）——三层正交，合成完整的训练经济学。
- *
- * 验证锚点：
- * ① 三策略 200 种子：达到顶层所需试验数中位数 课程 < 随机 < 最难
- *   （配对胜率统计）；② 课程法困死率（限定步数内未达顶层）显著
- *   最低；③ 非单调难度（墙）下 Thompson 课程仍自适应（胜过固定
- *   阶梯）；④ 掌握门限升/降级状态机的构造轨迹单测。
- *
- * 应用：好奇心引擎 / 策略进化沙盒——自主探索从「乱试」变「有序
- * 爬阶」；训练任务生成课程化（难度分档 + 掌握门限晋升）。
- *
- * ── 第五轮世界性进化（R5-A15，四轴）──
- * 1. [数学] 课程的最优排序定理（机器验证口径）：增益函数 h(E,d) =
- *    4p(1−p)·c 的前沿 frontierLevel(E) = argmax_L g(p_L(E)) 给出
- *    「当前最值得练的层」。三条可机器检验的主张：
- *    (T1) 前沿难度单调（frontierCertificate 的 (i)）⟺ 贪心课程
- *    （每步练前沿层）的练习难度单调不减——「课程会自己升班」；
- *    (T2) 冷启动下「按难度升序」≥「最难优先」（regret 差
- *    ascendingOverHardest ≥ 0——升序的练习始终骑在增益前沿附近，
- *    最难优先在绝望之谷空转）；
- *    (T3) 同预算的前沿贪心 ≥ 全部 m! 固定排列的最大终态经验
- *    （自适应前沿追踪支配一切固定课程——枚举零反例）。
- *    注：「升序 = 全排列 argmax」不是定理——近距难度世界存在反例
- *    （先收割略低于峰的层穿过峰值更划算），枚举审计如实报告
- *    ascendingIsOptimal；Lipschitz 充分条件（max|∂h/∂E| ≤ 1）在
- *    b < 1 时于 E→0 天然不满足（θ′ 发散），降级为诊断量——诚实边界。
- *    墙层（levelsNeverFrontier）：前沿永不经过的层——升序排列会
- *    浪费一块预算的层，贪心课程自动绕行。
- * 2. [数学] 教师-学生双向课程（MentoredCurriculum）：教师（任意
- *    CurriculumPolicy）提名，学生侧 Beta(1+s,1+f) 后验构造 Vygotsky
- *    门控——「够得着边界」border = 最高后验 ≥ zoneThreshold 的层，
- *    ZPD 窗口 = [0, border+1]：越窗提案（绝望区）压回上缘、已掌握
- *    提案顶到上缘、其余照准。课程不再单向：学生的掌握状态实时
- *    反馈调节教师的提案（盲教师被门控成有序爬阶，好教师不劣化）。
- * 3. [数值] 证书的斜率用中心差分（h 光滑、无 kink）；后验全
- *    Beta 域（(1+s)/(2+s+f) 分母恒 ≥ 2——无除零路径）。
- * 4. [性质] 种子化 ≥200 世界批量断言：证书单调性 + 墙层检出、
- *    (T2)(T3) 枚举复核、门控课程对盲教师的改造胜率（配对 200 种子）。
- *
- * 零漂移: 纯分析内核（引擎只读方法），未挂载零介入。
- */
-/** 学习者世界：难度阶梯 + 幂律成长参数（「学什么」的环境侧） */
-interface LearnerWorld {
-  /** 各层真实难度（logit 单位；下标即层号——允许非单调（墙），不要求有序） */
-  difficulties: number[];
-  /** 强度幂律 θ(E) = a·E^b 的系数 a（> 0） */
-  growthA: number;
-  /** 强度幂律指数 b（∈ (0,1]：收益递减） */
-  growthB: number;
-  /** 经验增益满格缩放 c（缺省 1） */
-  gainScale?: number;
-  /** 初始经验 E₀（缺省 0：首层成功率恰为 σ(−难度₀)） */
-  initialExperience?: number;
-}
-/** 标准六层阶梯（验证与缺省锚定用）：难度等距 0..8.5 logit，幂律 θ(E)=1.6·E^0.7 */
-declare const STANDARD_LADDER: LearnerWorld;
-/** P(成功 | 层 L, 经验 E) = σ(a·E^b − 难度_L) —— 内核的成功率定律 */
-declare function learnerSuccessProb(world: LearnerWorld, level: number, experience: number): number;
-/** 单次练习的经验增益 g(p) = 4p(1−p)·c（倒 U：学习只发生在能力边缘） */
-declare function practiceGain(world: LearnerWorld, successProb: number): number;
-/** 课程策略：nextLevel() 选下一练习层，report() 回收成败证据 */
-interface CurriculumPolicy {
-  /** 策略名（统计报告用） */
-  readonly name: string;
-  /** 选择下一个练习层（0..m−1） */
-  nextLevel(): number;
-  /** 回收一次练习结局（层, 成败）——策略据此更新内部状态 */
-  report(level: number, success: boolean): void;
-  /** 重置状态（可换种子；缺省回到构造种子）——复跑/多种子统计用 */
-  reset(seed?: number): void;
-}
-/** 掌握门限课程配置 */
-interface MasteryOptions {
-  /** 层数 m（层数组长度，1-based 层号上限 m−1） */
-  levelCount: number;
-  /** 掌握门限 θ：后验 P(成功|当前层) ≥ θ 才允许晋升（缺省 0.75） */
-  threshold?: number;
-  /** 连续 r 次成功（且后验达标）→ 升层（缺省 3） */
-  promoteR?: number;
-  /** 连续 s 次失败 → 降层（缺省 2，防挫折回退） */
-  demoteS?: number;
-}
-/**
- * 掌握门限课程（固定阶梯 + 升降级状态机）。
- *
- * 状态转移（每次当前层练习后）：
- *   成功 → 晋升连击 +1、挫败连击清零；失败 → 挫败连击 +1、晋升连击清零；
- *   晋升连击 ≥ r 且 后验均值 ≥ θ 且未到顶层 → 升层；
- *   挫败连击 ≥ s 且不在底层 → 降层。
- * 后验为 Beta(1+成功, 1+失败)（与 10.0 科学家内核同一共轭口径）——
- * 幸运连击推不高稀证据的后验，防「运气晋升」。
- */
-declare class MasteryCurriculum implements CurriculumPolicy {
-  readonly name: string;
-  private readonly levelCount;
-  private readonly threshold;
-  private readonly promoteR;
-  private readonly demoteS;
-  private level;
-  private promoteStreak;
-  private demoteStreak;
-  private readonly successes;
-  private readonly failures;
-  constructor(options: MasteryOptions);
-  /** 当前所在层 */
-  get currentLevel(): number;
-  /** 当前晋升连击（连续成功次数） */
-  get promotionStreak(): number;
-  /** 当前挫败连击（连续失败次数） */
-  get frustrationStreak(): number;
-  /** 层 L 的后验 P(成功|L) = Beta(1+s, 1+f) 均值 */
-  posteriorMean(level: number): number;
-  nextLevel(): number;
-  report(level: number, success: boolean): void;
-  reset(): void;
-}
-/** 掌握门限课程工厂（规格签名：masteryCurriculum({threshold, promoteR, demoteS})） */
-declare function masteryCurriculum(options: MasteryOptions): MasteryCurriculum;
-/** Thompson 课程配置 */
-interface ThompsonOptions {
-  /** 层数 m */
-  levelCount: number;
-  /** 计数衰减系数 γ ∈ (0,1]（缺省 0.98：滑窗跟踪成功率漂移；γ=1 关闭遗忘） */
-  decay?: number;
-  /** 先验锚重 w（缺省 6：证据衰减后后验回落到「上次已知成功率」而非 0.5） */
-  anchorWeight?: number;
-  /** 采样随机源种子（缺省 20260590） */
-  seed?: number;
-}
-/**
- * Thompson 采样课程（对练习效用做后验采样，锚定遗忘）。
- *
- * 每步对每层采成功率 θ̂_L，选**采样效用** 4θ̂(1−θ̂) 最大者——把
- * 「增益窗口」本身当作 Thompson 的效用函数（对效用后验采样是
- * Thompson 的标准形态）：
- * - 未试过的层先验 Beta(1,1) 宽 → 采样偶尔落在窗口内 → 自动探索；
- * - 已掌握（θ̂→1）与绝望（θ̂→0）的层采样效用 → 0，不再浪费预算；
- * - **锚定遗忘**：计数按 γ 指数衰减，但后验回落到各层「上次已知
- *   成功率」μ_L 的锚先验 Beta(wμ_L+s, w(1−μ_L)+f)，而非回落到
- *   无信息 0.5——已掌握的层保持「已掌握」（不被重新当成未知而
- *   反复重探），成功率随学习者成长向上漂移时新证据仍会接管
- *   （**前沿会自己退移，课程会自己升班**）。
- * 非单调难度（墙）下不被阶梯顺序绑架：墙层 μ_L 锁死在 ≈0、
- * 效用≈0 永不被选；墙后的可学层照常被发现（绕得过去）。
- */
-declare class ThompsonCurriculum implements CurriculumPolicy {
-  readonly name: string;
-  private readonly levelCount;
-  private readonly decay;
-  private readonly anchor;
-  private readonly seed;
-  private rng;
-  private successes;
-  private failures;
-  private means;
-  constructor(options: ThompsonOptions);
-  nextLevel(): number;
-  report(level: number, success: boolean): void;
-  reset(seed?: number): void;
-}
-/** Thompson 课程工厂（规格签名：thompsonCurriculum()） */
-declare function thompsonCurriculum(options: ThompsonOptions): ThompsonCurriculum;
-/** 随机层课程（均匀乱试——「无课程」的诚实基线） */
-declare class RandomCurriculum implements CurriculumPolicy {
-  readonly name = "random";
-  private readonly levelCount;
-  private readonly seed;
-  private rng;
-  constructor(options: {
-    levelCount: number;
-    seed?: number;
-  });
-  nextLevel(): number;
-  report(): void;
-  reset(seed?: number): void;
-}
-/** 最难优先课程（永远顶层——「硬刚」的诚实基线，绝望之谷驻留者） */
-declare class HardestFirstCurriculum implements CurriculumPolicy {
-  readonly name = "hardest-first";
-  private readonly top;
-  constructor(options: {
-    levelCount: number;
-  });
-  nextLevel(): number;
-  report(): void;
-  reset(): void;
-}
-/** 随机层课程工厂 */
-declare function randomCurriculum(options: {
-  levelCount: number;
-  seed?: number;
-}): RandomCurriculum;
-/** 最难优先课程工厂 */
-declare function hardestFirstCurriculum(options: {
-  levelCount: number;
-}): HardestFirstCurriculum;
-/**
- * 前沿层：argmax_L g(p_L(E))（当前增益最大的层——desirable difficulty
- * 的落点）。平局取更低难度层（保守爬阶，确定性）。
- */
-declare function frontierLevel(world: LearnerWorld, experience: number): number;
-/** 前沿证书：最优排序定理的机器检验读出 */
-interface FrontierCertificate {
-  /** (i) 前沿难度在 E 网格上单调不减（「课程会自己升班」的结构条件） */
-  readonly monotone: boolean;
-  readonly violations: number;
-  /** 首个前沿难度下降点（E、from、to）——非单调世界的检出器 */
-  readonly firstViolation: {
-    experience: number;
-    fromLevel: number;
-    toLevel: number;
-  } | null;
-  /** 墙层清单：证书的 E 检查范围（缺省 = 最难层 p ≥ 0.99 的 E；可显式
-   *  eMax 收窄为「课程地平线」）内从未成为前沿的层——规划视野内前沿
-   *  绕行的隐形墙检出器（升序排列会浪费一块预算的层，贪心自动绕行） */
-  readonly levelsNeverFrontier: number[];
-  /** 交换论证 Lipschitz 条件 max|∂h/∂E| ≤ 1 的实测最大斜率（诊断量——
-   *  b < 1 时 θ′ = abE^{b−1} 在 E→0 发散，充分条件天然过强，定理主张
-   *  改由全排列枚举复核，见 enumerateScheduleOptimality） */
-  readonly maxAbsSlope: number;
-  /** Lipschitz 充分条件是否成立（诊断；不作为定理开关） */
-  readonly exchangeLipschitzHolds: boolean;
-  readonly gridPoints: number;
-  readonly eMax: number;
-  /** 定理口径可用 = (i) 前沿单调（升序 ≥ 最难优先 + 贪心层序单调的机器检验前提） */
-  readonly orderingTheoremApplies: boolean;
-}
-/**
- * 前沿证书（定理假设的机器检验）：
- * - (i) 前沿难度单调：E 网格上 frontierLevel 的难度值单调不减——
- *   「课程会自己升班」的结构条件；
- * - 墙层检出：从未成为前沿的层（难度非单调世界的前沿绕行点——
- *   升序排列会浪费的块，贪心课程自动绕过）；
- * - 斜率诊断：max_E |∂h/∂E|（中心差分）——交换论证的 Lipschitz
- *   充分条件在 b < 1 时于 E→0 处天然不满足（θ′ 发散），故仅作诊断
- *   量报告，定理主张（升序 ≥ 最难优先、贪心 ≥ 最优固定排列）由
- *   enumerateScheduleOptimality 的全排列枚举逐世界复核。
- */
-declare function frontierCertificate(world: LearnerWorld, options?: {
-  eMax?: number;
-  grid?: number;
-}): FrontierCertificate;
-/** 期望增益爬阶结果（确定性，无伯努利噪声） */
-interface ExpectedGainScheduleResult {
-  /** 练习层序（长度 = order.length × reps） */
-  readonly sequence: number[];
-  readonly repsPerLevel: number;
-  /** 终态经验 E_T */
-  readonly finalExperience: number;
-  /** 逐步经验轨迹（长度 = sequence.length + 1，[0] = 初始） */
-  readonly experienceTrace: number[];
-  /** 总增益 = finalExperience − initialExperience */
-  readonly totalGain: number;
-}
-/**
- * 确定性期望增益爬阶：按 order 逐层各练 reps 次，每步
- * E ← E + g(p_L(E))（期望口径——定理与枚举的载体，无随机噪声）。
- */
-declare function expectedGainSchedule(world: LearnerWorld, order: ReadonlyArray<number>, options?: {
-  reps?: number;
-  initialExperience?: number;
-}): ExpectedGainScheduleResult;
-/** 前沿贪心课程（确定性）：每步练当前增益最大的层 */
-interface FrontierGreedyResult {
-  readonly sequence: number[];
-  readonly finalExperience: number;
-  readonly experienceTrace: number[];
-  /** 贪心层序的难度是否单调不减（证书 (i) 的轨迹复核） */
-  readonly difficultyMonotone: boolean;
-}
-/** 前沿贪心爬阶：每步选 frontierLevel(E)（步数固定，无随机） */
-declare function frontierGreedySchedule(world: LearnerWorld, options?: {
-  steps?: number;
-  initialExperience?: number;
-}): FrontierGreedyResult;
-/** 排列最优性审计（全枚举） */
-interface ScheduleOptimalityAudit {
-  readonly reps: number;
-  readonly permutations: number;
-  /** 全排列最优终态经验 */
-  readonly bestFinalExperience: number;
-  /** 达到最优的排列（难度升序稳定排序在列） */
-  readonly bestOrders: number[][];
-  /** 按难度升序（平局层号升序）排列的终态经验 */
-  readonly ascendingFinalExperience: number;
-  /** 最难优先排列的终态经验 */
-  readonly hardestFirstFinalExperience: number;
-  /** 升序 − 最难优先（由易到难的 regret 差，≥ 0 即定理方向成立） */
-  readonly ascendingOverHardest: number;
-  /** 升序是否为（并列）最优 */
-  readonly ascendingIsOptimal: boolean;
-  /** 同预算前沿贪心的终态经验（自适应上界参照） */
-  readonly greedyFinalExperience: number;
-}
-/**
- * 排列最优性审计：枚举全部 m! 层块排列（m ≤ 6），逐排列
- * expectedGainSchedule 复核「升序最优」定理；附最难优先对照与同预算
- * 前沿贪心参照。冷启动口径（initialExperience 用世界的或显式给定）。
- */
-declare function enumerateScheduleOptimality(world: LearnerWorld, options?: {
-  reps?: number;
-  initialExperience?: number;
-}): ScheduleOptimalityAudit;
-/** 教师-学生双向课程配置 */
-interface MentorOptions {
-  /** 教师策略（任意 CurriculumPolicy——Thompson / mastery / random 均可） */
-  readonly teacher: CurriculumPolicy;
-  readonly levelCount: number;
-  /** 学生 ZPD 下缘判据：层后验均值 ≥ zoneThreshold 视为「够得着」（缺省 0.6） */
-  readonly zoneThreshold?: number;
-  /** 学生已掌握判据：层后验均值 ≥ masteredHigh 时提案顶到 ZPD 上缘（缺省 0.9） */
-  readonly masteredHigh?: number;
-}
-/**
- * 教师-学生双向课程（学生状态反馈调节课程，Vygotsky 门控）。
- *
- * 学生侧逐层维护 Beta(1+s, 1+f) 掌握后验，「够得着边界」
- * border = 最高的后验 ≥ zoneThreshold 的层（无则 −1），
- * ZPD 窗口 = [0, min(top, border+1)]。教师提名 nextLevel() 后门控：
- * - 提名越过 ZPD 上缘（绝望区）→ 压回上缘 border+1——再难的课先
- *   够着边再上（防绝望之谷驻留）；
- * - 提名层已掌握（后验 ≥ masteredHigh）→ 顶到 ZPD 上缘——已会的
- *   课不再陪练（防舒适区空转）；
- * - 其余照准（ZPD 内或更低——低层重练是巩固不是浪费）。
- * 每次 report() 同时喂教师与学生（双向：教师给方向，学生给门控）。
- * 效果口径：盲教师（均匀乱试）被门控成有序爬阶；好教师
- * （mastery/Thompson）不劣化——学生的掌握状态是教师提案的
- * 结构性护栏。
- */
-declare class MentoredCurriculum implements CurriculumPolicy {
-  readonly name: string;
-  private readonly teacher;
-  private readonly levelCount;
-  private readonly zoneThreshold;
-  private readonly masteredHigh;
-  private readonly successes;
-  private readonly failures;
-  private proposal;
-  constructor(options: MentorOptions);
-  /** 学生对层 L 的掌握后验均值 Beta(1+s, 1+f)（分母 2+s+f 恒 ≥ 2，无除零） */
-  studentPosteriorMean(level: number): number;
-  /** 够得着边界 border = 最高后验 ≥ zoneThreshold 的层（无则 −1） */
-  zoneBorder(): number;
-  /** ZPD 上缘 = min(top, border + 1) */
-  zoneCeiling(): number;
-  /** 本轮教师原始提案（审计：门控前的提名） */
-  lastTeacherProposal(): number;
-  nextLevel(): number;
-  report(level: number, success: boolean): void;
-  reset(seed?: number): void;
-}
-/** 教师-学生双向课程工厂 */
-declare function mentoredCurriculum(options: MentorOptions): MentoredCurriculum;
-/** 模拟选项 */
-interface SimulateOptions {
-  /** 世界随机源种子（Bernoulli 成败流；同种子逐位复现） */
-  seed: number;
-  /** 步数上限（达到顶层即提前停止） */
-  steps: number;
-  /** 「达到顶层」判据：顶层连续成功次数（缺省 3） */
-  consecutiveTop?: number;
-}
-/** 模拟结果（策略无关的达成度量） */
-interface SimulationResult {
-  /** 实际模拟步数（达到顶层即截断） */
-  attempts: number;
-  /** 是否在步数上限内达到顶层（顶层连续 consecutiveTop 次成功） */
-  reachedTop: boolean;
-  /** 达到顶层的试验序号（1-based；未达为 null） */
-  reachTopAtStep: number | null;
-  /** 终态经验 E */
-  finalExperience: number;
-  /** 总成功次数 */
-  totalSuccesses: number;
-  /** 顶层练习的成功率（顶层尝试数 > 0 时） */
-  topSuccessRate: number | null;
-  /** 逐层选择轨迹 */
-  levelTrace: number[];
-  /** 逐次成败轨迹 */
-  successTrace: boolean[];
-  /** 逐次练习后的经验轨迹（长度 = attempts） */
-  experienceTrace: number[];
-}
-/**
- * 模拟学习者在一个策略下的完整爬阶过程。
- *
- * 每步：策略选层 → 按定律 σ(a·E^b − 难度) 抽成败 → 经验按倒 U 增益
- * 4p(1−p)·c 累积 → 证据回流策略。「达到顶层」采用策略无关口径：
- * 顶层连续 k 次成功（顶层之外的练习不打断该连击，顶层失败清零）
- * ——所有策略在同一把尺下比较。
- */
-declare function simulateLearner(policy: CurriculumPolicy, world: LearnerWorld, options: SimulateOptions): SimulationResult;
-/** 对照统计选项 */
-interface CompareOptions {
-  /** 每策略试验数（缺省 200 种子） */
-  trials?: number;
-  /** 每次试验步数上限（缺省 400） */
-  steps?: number;
-  /** 种子基址（第 i 次试验世界种子 = seedBase + i；缺省 1） */
-  seedBase?: number;
-  /** 顶层达成连击（缺省 3） */
-  consecutiveTop?: number;
-}
-/** 单策略统计 */
-interface PolicyStatistics {
-  name: string;
-  trials: number;
-  /** 步数上限（删失口径用） */
-  stepsCap: number;
-  /** 达成顶层的试验数 */
-  reachedCount: number;
-  /** 困死率 = 1 − 达成率（限定步数内未达顶层） */
-  stuckRate: number;
-  /** 达成试验的步数中位数（无达成为 null） */
-  medianSteps: number | null;
-  /** 达成试验的步数均值（无达成为 null） */
-  meanSteps: number | null;
-  /** 删失中位数：困死试验按步数上限计（策略可比的保守口径） */
-  medianStepsCensored: number;
-  /** 删失均值：困死试验按步数上限计 */
-  meanStepsCensored: number;
-  /** 达成步数 10 分位（无达成为 null） */
-  p10Steps: number | null;
-  /** 达成步数 90 分位（无达成为 null） */
-  p90Steps: number | null;
-  /** 逐试验达成步数（null = 困死）——配对胜率统计用 */
-  stepsToTop: Array<number | null>;
-}
-/**
- * 多策略多种子对照：同一种子（同一世界成败流）跑全部策略（配对
- * 设计），汇总「达到顶层所需试验数」分布与困死率。
- */
-declare function comparePolicies(world: LearnerWorld, policies: ReadonlyArray<CurriculumPolicy>, options?: CompareOptions): PolicyStatistics[];
 //#endregion
 //#region src/core/stable-matching.d.ts
 /**
@@ -48193,8 +53438,6 @@ declare class SymbiosisBridge {
   private conditionalSettlementMounted;
   /** E 路线：τ1 可塑性学习闭环（未挂载零介入——影子口径） */
   private plasticity?;
-  /** 可塑性事件序号（taskId 唯一性） */
-  private plasticitySeq;
   /** τ2 固化器（未挂载零介入；onEvent 驱动固化节奏） */
   private consolidation?;
   private readonly cfg;
@@ -48407,6 +53650,9 @@ declare class SymbiosisBridge {
   settleTask(result: {
     success: boolean;
     nodeResults: ReadonlyArray<{
+      nodeId?: string;
+      decisionReceiptId?: string;
+      attempts?: number;
       modelId: string;
       success: boolean;
       quality: number;
@@ -48415,6 +53661,7 @@ declare class SymbiosisBridge {
     }>;
   }, opts?: {
     taskContext?: string;
+    learningAlreadyDelivered?: boolean;
   }): DistributionReport;
   /**
    * C 路线：能量 Sankey 报告（生态可观测性）。
@@ -49437,6 +54684,244 @@ declare class Tracer {
   private snapshotOf;
 }
 //#endregion
+//#region src/runtime/evidence-validity.d.ts
+/**
+ * Each source/context pair is a separate study. Bucket boundaries and study
+ * risk must be set before sampling. A study needs one prospective check per
+ * independent item, assigned to a bucket before its validity is known.
+ * Conditional on the history, the probability of validity must be stable
+ * within that bucket. Drift, unreported checks or selective verification
+ * break this assumption. The model cannot confer permission or extend TTLs.
+ */
+interface EvidenceValidityConfig {
+  version: 'evidence-validity.v1';
+  /** Inclusive upper endpoints [0,b0], (b0,b1], ... in milliseconds. */
+  ageBucketsMs: readonly number[];
+  minimumObservations: number;
+  /** Error budget per predeclared source/context pair, shared across ages. */
+  alpha: number;
+}
+interface EvidenceValidityObservation {
+  /** Stable identity of the check, reused for delivery retries and settlement. */
+  id: string;
+  context: string;
+  source: string;
+  acquiredAt: number;
+  checkedAt: number;
+  /** First time this pending notice or verified result was available. */
+  receivedAt: number;
+  /** null reserves a check with no verified answer yet. */
+  valid: boolean | null;
+}
+type Availability = 'age-out-of-range' | 'insufficient-validity-evidence' | 'unresolved-validity-check';
+interface EvidenceCounts {
+  context: string;
+  source: string;
+  asOf: number;
+  ageMs: number;
+  bucketMs: number | null;
+  bucketAlpha: number;
+  observations: number;
+  pending: number;
+  valid: number;
+  expired: number;
+}
+type EvidenceValidityEstimate = EvidenceCounts & ({
+  identified: true;
+  survival: number;
+  lower: number;
+  upper: number;
+} | {
+  identified: false;
+  reason: Availability;
+  survival: null;
+  lower: null;
+  upper: null;
+});
+interface EvidenceValiditySnapshot {
+  version: 'evidence-validity-state.v1';
+  config: EvidenceValidityConfig;
+  observations: EvidenceValidityObservation[];
+}
+interface EvidenceAcquisitionRequest {
+  context: string;
+  source: string;
+  asOf: number;
+  ageAtUseMs: number;
+  /** Increment over the same no-query policy, before the query fee. */
+  grossDecisionGain: number;
+  /** Defaults to zero only for an unusable answer discarded without harm. */
+  expiredDecisionGain?: number;
+  acquisitionCost: number;
+}
+interface EvidenceAcquisitionQuote extends EvidenceAcquisitionRequest {
+  version: 'evidence-acquisition-quote.v1';
+  expiredDecisionGain: number;
+  estimate: EvidenceValidityEstimate;
+  /** Posterior mean gain before the fee. */
+  expectedGain: number | null;
+  /** Worst-case net gain over this validity interval for the supplied gains. */
+  netGain: number | null;
+  selected: boolean;
+  reason: 'selected' | 'nonpositive-risk-adjusted-value' | Availability;
+}
+declare class EvidenceValidityModel {
+  readonly config: Readonly<EvidenceValidityConfig>;
+  private checks;
+  constructor(config?: EvidenceValidityConfig);
+  /** Out-of-order delivery is allowed. The first visibility timestamps stay fixed. */
+  observe(o: EvidenceValidityObservation): void;
+  /** Only evidence strictly before asOf counts. Never interpolate across sources or extrapolate past the last age. */
+  estimate(context: string, ageMs: number, asOf: number, source: string): EvidenceValidityEstimate;
+  quote(input: EvidenceAcquisitionRequest): EvidenceAcquisitionQuote;
+  snapshot(): EvidenceValiditySnapshot;
+  restore(snapshot: EvidenceValiditySnapshot): void;
+  exportObservations(): EvidenceValidityObservation[];
+}
+//#endregion
+//#region src/runtime/file-policy-promotion-envelope.d.ts
+/** A fixed, paired file-trajectory promotion experiment. The envelope is a
+ * provider for PolicyEvolver, while the independent scorer remains supplied by
+ * the host. No default scorer and no automatic deployment are provided. */
+declare const FILE_TRAJECTORY_PROMOTION_METRIC: GoalEvidenceMetric;
+interface FilePolicyTrajectoryScore {
+  identifiable: boolean;
+  /** True only when the registered design identifies a policy effect. A paired
+   * descriptive delta is insufficient for deployment or promotion. */
+  effectIdentifiable: boolean;
+  /** Digest of the pre-registered assignment/comparator design and scorer. */
+  designDigest: string;
+  reason?: string;
+  samples: number;
+  effectiveSampleSize: number;
+  policyVersion: string;
+  decisionIds: string[];
+  window: {
+    start: number;
+    end: number;
+  };
+  verifiedGoalCount: number;
+  unknownCount: number;
+  costs: {
+    known: boolean;
+    total: number;
+    unit: 'work-credit';
+  };
+  returnBounds: {
+    estimate: number;
+    lower: number;
+    upper: number;
+    unit: 'work-credit';
+  };
+}
+type FilePolicyTrajectoryScorer = (trajectory: FileTrajectoryExport) => FilePolicyTrajectoryScore;
+interface FilePolicyPromotionEnvelopeOptions {
+  tenantId: string;
+  candidatePolicy: Policy;
+  baselinePolicy: Policy;
+  candidateVersion: string;
+  baselineVersion: string;
+  candidateTrajectory: FileTrajectoryExport;
+  baselineTrajectory: FileTrajectoryExport;
+  /** Hash of the pre-registered task assignment, outcome metric and scoring design. */
+  designDigest: string;
+  independentScorer: FilePolicyTrajectoryScorer;
+  minimumNetGain?: number;
+  minimumSamples?: number;
+  minimumEffectiveSampleSize?: number;
+  now?: () => number;
+  persist?: (snapshot: FilePolicyPromotionEnvelopeSnapshot) => void;
+}
+interface FilePolicyPromotionEnvelopeSnapshot {
+  version: 1;
+  tenantId: string;
+  candidatePolicyFingerprint: string;
+  baselinePolicyFingerprint: string;
+  candidateVersion: string;
+  baselineVersion: string;
+  designDigest: string;
+  evidenceDigest: string;
+  status: 'pending' | 'accepted' | 'rejected' | 'unidentifiable' | 'rolled-back';
+  verdict?: GoalEvidenceVerdict;
+  rollback?: {
+    at: number;
+    toPolicyVersion: string;
+    reason: string;
+  };
+}
+/**
+ * A durable evidence boundary for a file-domain promotion candidate. It never
+ * changes a PolicyEvolver or a FileChangeDomain by itself. A host may pass this
+ * provider explicitly to PolicyEvolver after checking the returned verdict.
+ */
+declare class FilePolicyPromotionEnvelope implements GoalEvidenceProvider {
+  private readonly options;
+  readonly metric: GoalEvidenceMetric;
+  private readonly candidatePolicy;
+  private readonly baselinePolicy;
+  private readonly candidateTrajectory;
+  private readonly baselineTrajectory;
+  private readonly independentScorer;
+  private readonly minimumNetGain;
+  private readonly minimumSamples;
+  private readonly minimumEffectiveSampleSize;
+  private readonly now;
+  private status;
+  private verdict?;
+  private rollbackState?;
+  private readonly evidenceDigest;
+  private readonly tenantId;
+  private readonly candidateVersion;
+  private readonly baselineVersion;
+  private readonly designDigest;
+  constructor(options: FilePolicyPromotionEnvelopeOptions);
+  get evidenceIdentity(): {
+    tenantId: string;
+    candidateVersion: string;
+    baselineVersion: string;
+    digest: string;
+  };
+  evaluate(candidate: Policy, baseline: Policy, phase: GoalEvidenceVerdict['phase']): GoalEvidenceVerdict;
+  revalidate(verdict: GoalEvidenceVerdict, candidate: Policy, baseline: Policy): boolean;
+  rollback(reason: string): FilePolicyPromotionEnvelopeSnapshot;
+  snapshot(): FilePolicyPromotionEnvelopeSnapshot;
+  restore(snapshot: FilePolicyPromotionEnvelopeSnapshot): void;
+  private commit;
+  private persist;
+}
+//#endregion
+//#region src/runtime/clock-bounds.d.ts
+/**
+ * Clock-boundary helpers for processes that exchange wall-clock timestamps.
+ *
+ * A zero measured round trip does not imply zero uncertainty. Millisecond wall
+ * clocks and scheduler delivery can quantise a sub-millisecond exchange while
+ * the final child record is still delivered after the parent samples its end.
+ * Callers must freeze the resolution and scheduling allowance before running.
+ */
+interface ClockBoundConfig {
+  /** Frozen wall-clock timestamp resolution in milliseconds. */
+  timestampResolutionMs: number;
+  /** Frozen delivery and scheduler allowance in milliseconds. */
+  schedulingAllowanceMs: number;
+}
+interface ClockBound {
+  roundTripMs: number;
+  halfRoundTripMs: number;
+  uncertaintyMs: number;
+  config: ClockBoundConfig;
+}
+/** Freeze a conservative uncertainty bound before consuming child timestamps. */
+declare function deriveClockBound(roundTripMs: number, config: ClockBoundConfig): ClockBound;
+/**
+ * Close a run after all observer output has drained. The returned bound keeps
+ * the last accepted observer timestamp inside the same run even when the host
+ * samples its local end clock before processing that final output chunk.
+ */
+declare function anchorRunEndAtMs(hostEndAtMs: number, latestObserverAtMs: number, bound: ClockBound): number;
+/** Check a timestamp against a closed run using its frozen uncertainty bound. */
+declare function isWithinClockBound(atMs: number, startAtMs: number, endAtMs: number, bound: ClockBound): boolean;
+//#endregion
 //#region src/index.d.ts
 /** 插件配置（对应 cordis.patch.yml config 节） */
 interface SchedulerConfig {
@@ -49503,6 +54988,8 @@ interface SchedulerConfig {
   tenants: Array<any>;
   /** 运行时数据根目录（默认 .scheduler） */
   dataDir?: string;
+  /** Trusted local catalog for the optional tenant-scoped release review tool. */
+  releaseReview?: ReleaseReviewConfig | false;
   /** 经验快路径阈值：命中模式置信度 ≥ 该值时直接复用历史成功计划（缺省 0.9；设 >1 关闭） */
   memoryFastPathThreshold?: number;
   /** LLM 客户端选项覆盖（测试注入 fetchImpl 等） */
@@ -49514,6 +55001,8 @@ interface SchedulerConfig {
   nodeRunner?: NodeRunner;
   /** 决策引擎配置覆盖（闭环深度优化） */
   decision?: Partial<DecisionEngineConfig>;
+  /** Host-owned pre-dispatch measurement for independently observable signal goals. */
+  bindSignalGoal?: BindSignalGoal;
   /** 反思引擎配置覆盖（闭环深度优化） */
   reflection?: Partial<ReflectionEngineConfig>;
   /** 评审模型注入（LLM-as-judge，测试离线模拟） */
@@ -49718,8 +55207,14 @@ interface SchedulerConfig {
     };
     /** 世界模型配置覆盖 */
     worldModel?: Partial<WorldModelConfig>;
+    /** 文件扩展名变化风险预测；缺省关闭，启用后经心跳限额进入既有目标准入 */
+    scopeHazard?: Partial<ScopeHazardPolicyConfig> & {
+      enabled?: boolean;
+    };
     /** 好奇心引擎配置覆盖 */
     curiosity?: Partial<CuriosityEngineConfig>;
+    /** 前瞻意向记忆配置覆盖（容量、TTL、执行批次上限、自动只读观察） */
+    prospectiveMemory?: Partial<ProspectiveRuntimeConfig>;
     /** 安全治理器配置覆盖 */
     governor?: Partial<SafetyGovernorConfig>;
     /** 5.0：因果内核配置覆盖（do-干预登记 + Shapley 分红 + 反事实查询） */
@@ -50582,7 +56077,7 @@ interface ToolDefinition {
     required?: boolean;
     enum?: string[];
   }>;
-  handler: (args: any) => Promise<any> | any;
+  handler: (args: any, execution?: ExecutionControl) => Promise<any> | any;
 }
 /** Tool 调用错误 */
 declare class ToolError extends AppError {
@@ -50649,7 +56144,9 @@ declare class ToolRegistry {
   resetStats(): void;
   private statsFor;
   /** 调用 Tool（组合运行时经唯一网关：缺失/过期/撤销上下文一律拒绝） */
-  invoke(name: string, args?: Record<string, any>): Promise<any>;
+  invoke(name: string, args?: Record<string, any>, options?: {
+    operation?: OperationIdentity;
+  }): Promise<any>;
 }
 /** 10 步链路的步序元数据（与文件头注释的 1~10 步一一对应；审计口径的唯一事实源） */
 declare const PIPELINE_STEPS: readonly [{
@@ -51019,6 +56516,8 @@ interface SchedulerService {
   worldModel: WorldModel;
   /** 好奇心引擎（自主智能·内在动机） */
   curiosity: CuriosityEngine;
+  /** 跨会话前瞻意向记忆（授权工具调用后才退休） */
+  prospectiveMemory: ProspectiveMemoryRuntime;
   /** 安全治理器（自主智能·边界） */
   governor: SafetyGovernor;
   /** 宿主融合层（全宿主可观测 + 安全治理；未激活时 isActive()=false） */
@@ -51036,6 +56535,19 @@ declare module '@deepseek-ai/cordis' {
   interface Events {
     'scheduler/signal'(signal: Signal): void;
     'scheduler/plan-complete'(result: PlanExecutionResult, signal: Signal): void;
+    'scheduler/prospective-observation'(result: ProspectiveObservationBatchResult & {
+      traceId: string;
+    }): void;
+    'scheduler/prospective-auto-execution'(result: {
+      traceId: string;
+      attempts: Array<{
+        signalId: string;
+        tenantId?: string;
+        result: EnactAllResult;
+      }>;
+      issued: number;
+      notIssued: number;
+    }): void;
   }
 }
 /**
@@ -51180,6 +56692,29 @@ declare const Config: Schema<Schemastery.ObjectS<{
   }>>;
   tenants: Schema<any[], any[]>;
   dataDir: Schema<string, string>;
+  releaseReview: Schema<false | ({
+    catalogRoot?: string | null | undefined;
+    calibrateThrough?: number | null | undefined;
+    probeMajorChanges?: boolean | null | undefined;
+    reviewBudget?: false | ({
+      periodWeeks?: number | null | undefined;
+      maxReads?: number | null | undefined;
+      allocation?: "arrival" | "delivery" | "delivery-lag" | "delivery-lag-info" | "delivery-lag-probe" | "delivery-major" | "delivery-pin" | "delivery-pin-probe" | "delivery-prior" | "evidence" | "opportunity" | null | undefined;
+    } & Dict) | null | undefined;
+  } & Dict), false | Schemastery.ObjectT<{
+    catalogRoot: Schema<string, string>;
+    calibrateThrough: Schema<number, number>;
+    probeMajorChanges: Schema<boolean, boolean>;
+    reviewBudget: Schema<false | ({
+      periodWeeks?: number | null | undefined;
+      maxReads?: number | null | undefined;
+      allocation?: "arrival" | "delivery" | "delivery-lag" | "delivery-lag-info" | "delivery-lag-probe" | "delivery-major" | "delivery-pin" | "delivery-pin-probe" | "delivery-prior" | "evidence" | "opportunity" | null | undefined;
+    } & Dict), false | Schemastery.ObjectT<{
+      periodWeeks: Schema<number, number>;
+      maxReads: Schema<number, number>;
+      allocation: Schema<"arrival" | "delivery" | "delivery-lag" | "delivery-lag-info" | "delivery-lag-probe" | "delivery-major" | "delivery-pin" | "delivery-pin-probe" | "delivery-prior" | "evidence" | "opportunity", "arrival" | "delivery" | "delivery-lag" | "delivery-lag-info" | "delivery-lag-probe" | "delivery-major" | "delivery-pin" | "delivery-pin-probe" | "delivery-prior" | "evidence" | "opportunity">;
+    }>>;
+  }>>;
   memoryFastPathThreshold: Schema<number, number>;
   autonomy: Schema<Schemastery.ObjectS<{
     enabled: Schema<boolean, boolean>;
@@ -51202,6 +56737,108 @@ declare const Config: Schema<Schemastery.ObjectS<{
     }>, Schemastery.ObjectT<{
       reuseModels: Schema<boolean, boolean>;
     }>>;
+    scopeHazard: Schema<Schemastery.ObjectS<{
+      enabled: Schema<boolean, boolean>;
+      model: Schema<Schemastery.ObjectS<{
+        clusterGapMs: Schema<number, number>;
+        forecastHorizonMs: Schema<number, number>;
+        topK: Schema<number, number>;
+        hazardPriorAlpha: Schema<number, number>;
+        periodicForecastEnabled: Schema<boolean, boolean>;
+        periodicMinIntervals: Schema<number, number>;
+        periodicToleranceMs: Schema<number, number>;
+        maxEvents: Schema<number, number>;
+      }>, Schemastery.ObjectT<{
+        clusterGapMs: Schema<number, number>;
+        forecastHorizonMs: Schema<number, number>;
+        topK: Schema<number, number>;
+        hazardPriorAlpha: Schema<number, number>;
+        periodicForecastEnabled: Schema<boolean, boolean>;
+        periodicMinIntervals: Schema<number, number>;
+        periodicToleranceMs: Schema<number, number>;
+        maxEvents: Schema<number, number>;
+      }>>;
+      minProbability: Schema<number, number>;
+      minPriorChanges: Schema<number, number>;
+      maxScopeAgeMs: Schema<number, number>;
+      cooldownMs: Schema<number, number>;
+      maxInsightsPerTick: Schema<number, number>;
+    }>, Schemastery.ObjectT<{
+      enabled: Schema<boolean, boolean>;
+      model: Schema<Schemastery.ObjectS<{
+        clusterGapMs: Schema<number, number>;
+        forecastHorizonMs: Schema<number, number>;
+        topK: Schema<number, number>;
+        hazardPriorAlpha: Schema<number, number>;
+        periodicForecastEnabled: Schema<boolean, boolean>;
+        periodicMinIntervals: Schema<number, number>;
+        periodicToleranceMs: Schema<number, number>;
+        maxEvents: Schema<number, number>;
+      }>, Schemastery.ObjectT<{
+        clusterGapMs: Schema<number, number>;
+        forecastHorizonMs: Schema<number, number>;
+        topK: Schema<number, number>;
+        hazardPriorAlpha: Schema<number, number>;
+        periodicForecastEnabled: Schema<boolean, boolean>;
+        periodicMinIntervals: Schema<number, number>;
+        periodicToleranceMs: Schema<number, number>;
+        maxEvents: Schema<number, number>;
+      }>>;
+      minProbability: Schema<number, number>;
+      minPriorChanges: Schema<number, number>;
+      maxScopeAgeMs: Schema<number, number>;
+      cooldownMs: Schema<number, number>;
+      maxInsightsPerTick: Schema<number, number>;
+    }>>;
+    prospectiveMemory: Schema<Schemastery.ObjectS<{
+      maxEvidence: Schema<number, number>;
+      maxTerminalIntentions: Schema<number, number>;
+      proposalTtlMs: Schema<number, number>;
+      maxJsonBytes: Schema<number, number>;
+      maxEnactmentsPerObservation: Schema<number, number>;
+      autoObserve: Schema<boolean, boolean>;
+      maxAutoObservationsPerBatch: Schema<number, number>;
+      autoObserveCandidateCooldownMs: Schema<number, number>;
+      autoObserveExpire: Schema<boolean, boolean>;
+      autoObserveMaxCandidatesPerBatch: Schema<number, number>;
+      autoObserveMaxCandidatesPerTenant: Schema<number, number>;
+      autoEnact: Schema<boolean, boolean>;
+      autoEnactTools: Schema<string[], string[]>;
+      autoEnactMaxPerBatch: Schema<number, number>;
+      autoEnactBudget: Schema<Schemastery.ObjectS<{
+        tokens: Schema<number, number>;
+        cost: Schema<number, number>;
+        wallClockMs: Schema<number, number>;
+      }>, Schemastery.ObjectT<{
+        tokens: Schema<number, number>;
+        cost: Schema<number, number>;
+        wallClockMs: Schema<number, number>;
+      }>>;
+    }>, Schemastery.ObjectT<{
+      maxEvidence: Schema<number, number>;
+      maxTerminalIntentions: Schema<number, number>;
+      proposalTtlMs: Schema<number, number>;
+      maxJsonBytes: Schema<number, number>;
+      maxEnactmentsPerObservation: Schema<number, number>;
+      autoObserve: Schema<boolean, boolean>;
+      maxAutoObservationsPerBatch: Schema<number, number>;
+      autoObserveCandidateCooldownMs: Schema<number, number>;
+      autoObserveExpire: Schema<boolean, boolean>;
+      autoObserveMaxCandidatesPerBatch: Schema<number, number>;
+      autoObserveMaxCandidatesPerTenant: Schema<number, number>;
+      autoEnact: Schema<boolean, boolean>;
+      autoEnactTools: Schema<string[], string[]>;
+      autoEnactMaxPerBatch: Schema<number, number>;
+      autoEnactBudget: Schema<Schemastery.ObjectS<{
+        tokens: Schema<number, number>;
+        cost: Schema<number, number>;
+        wallClockMs: Schema<number, number>;
+      }>, Schemastery.ObjectT<{
+        tokens: Schema<number, number>;
+        cost: Schema<number, number>;
+        wallClockMs: Schema<number, number>;
+      }>>;
+    }>>;
   }>, Schemastery.ObjectT<{
     enabled: Schema<boolean, boolean>;
     heartbeatMs: Schema<number, number>;
@@ -51222,6 +56859,108 @@ declare const Config: Schema<Schemastery.ObjectS<{
       reuseModels: Schema<boolean, boolean>;
     }>, Schemastery.ObjectT<{
       reuseModels: Schema<boolean, boolean>;
+    }>>;
+    scopeHazard: Schema<Schemastery.ObjectS<{
+      enabled: Schema<boolean, boolean>;
+      model: Schema<Schemastery.ObjectS<{
+        clusterGapMs: Schema<number, number>;
+        forecastHorizonMs: Schema<number, number>;
+        topK: Schema<number, number>;
+        hazardPriorAlpha: Schema<number, number>;
+        periodicForecastEnabled: Schema<boolean, boolean>;
+        periodicMinIntervals: Schema<number, number>;
+        periodicToleranceMs: Schema<number, number>;
+        maxEvents: Schema<number, number>;
+      }>, Schemastery.ObjectT<{
+        clusterGapMs: Schema<number, number>;
+        forecastHorizonMs: Schema<number, number>;
+        topK: Schema<number, number>;
+        hazardPriorAlpha: Schema<number, number>;
+        periodicForecastEnabled: Schema<boolean, boolean>;
+        periodicMinIntervals: Schema<number, number>;
+        periodicToleranceMs: Schema<number, number>;
+        maxEvents: Schema<number, number>;
+      }>>;
+      minProbability: Schema<number, number>;
+      minPriorChanges: Schema<number, number>;
+      maxScopeAgeMs: Schema<number, number>;
+      cooldownMs: Schema<number, number>;
+      maxInsightsPerTick: Schema<number, number>;
+    }>, Schemastery.ObjectT<{
+      enabled: Schema<boolean, boolean>;
+      model: Schema<Schemastery.ObjectS<{
+        clusterGapMs: Schema<number, number>;
+        forecastHorizonMs: Schema<number, number>;
+        topK: Schema<number, number>;
+        hazardPriorAlpha: Schema<number, number>;
+        periodicForecastEnabled: Schema<boolean, boolean>;
+        periodicMinIntervals: Schema<number, number>;
+        periodicToleranceMs: Schema<number, number>;
+        maxEvents: Schema<number, number>;
+      }>, Schemastery.ObjectT<{
+        clusterGapMs: Schema<number, number>;
+        forecastHorizonMs: Schema<number, number>;
+        topK: Schema<number, number>;
+        hazardPriorAlpha: Schema<number, number>;
+        periodicForecastEnabled: Schema<boolean, boolean>;
+        periodicMinIntervals: Schema<number, number>;
+        periodicToleranceMs: Schema<number, number>;
+        maxEvents: Schema<number, number>;
+      }>>;
+      minProbability: Schema<number, number>;
+      minPriorChanges: Schema<number, number>;
+      maxScopeAgeMs: Schema<number, number>;
+      cooldownMs: Schema<number, number>;
+      maxInsightsPerTick: Schema<number, number>;
+    }>>;
+    prospectiveMemory: Schema<Schemastery.ObjectS<{
+      maxEvidence: Schema<number, number>;
+      maxTerminalIntentions: Schema<number, number>;
+      proposalTtlMs: Schema<number, number>;
+      maxJsonBytes: Schema<number, number>;
+      maxEnactmentsPerObservation: Schema<number, number>;
+      autoObserve: Schema<boolean, boolean>;
+      maxAutoObservationsPerBatch: Schema<number, number>;
+      autoObserveCandidateCooldownMs: Schema<number, number>;
+      autoObserveExpire: Schema<boolean, boolean>;
+      autoObserveMaxCandidatesPerBatch: Schema<number, number>;
+      autoObserveMaxCandidatesPerTenant: Schema<number, number>;
+      autoEnact: Schema<boolean, boolean>;
+      autoEnactTools: Schema<string[], string[]>;
+      autoEnactMaxPerBatch: Schema<number, number>;
+      autoEnactBudget: Schema<Schemastery.ObjectS<{
+        tokens: Schema<number, number>;
+        cost: Schema<number, number>;
+        wallClockMs: Schema<number, number>;
+      }>, Schemastery.ObjectT<{
+        tokens: Schema<number, number>;
+        cost: Schema<number, number>;
+        wallClockMs: Schema<number, number>;
+      }>>;
+    }>, Schemastery.ObjectT<{
+      maxEvidence: Schema<number, number>;
+      maxTerminalIntentions: Schema<number, number>;
+      proposalTtlMs: Schema<number, number>;
+      maxJsonBytes: Schema<number, number>;
+      maxEnactmentsPerObservation: Schema<number, number>;
+      autoObserve: Schema<boolean, boolean>;
+      maxAutoObservationsPerBatch: Schema<number, number>;
+      autoObserveCandidateCooldownMs: Schema<number, number>;
+      autoObserveExpire: Schema<boolean, boolean>;
+      autoObserveMaxCandidatesPerBatch: Schema<number, number>;
+      autoObserveMaxCandidatesPerTenant: Schema<number, number>;
+      autoEnact: Schema<boolean, boolean>;
+      autoEnactTools: Schema<string[], string[]>;
+      autoEnactMaxPerBatch: Schema<number, number>;
+      autoEnactBudget: Schema<Schemastery.ObjectS<{
+        tokens: Schema<number, number>;
+        cost: Schema<number, number>;
+        wallClockMs: Schema<number, number>;
+      }>, Schemastery.ObjectT<{
+        tokens: Schema<number, number>;
+        cost: Schema<number, number>;
+        wallClockMs: Schema<number, number>;
+      }>>;
     }>>;
   }>>;
   hostFusion: Schema<Schemastery.ObjectS<{
@@ -51371,6 +57110,29 @@ declare const Config: Schema<Schemastery.ObjectS<{
   }>>;
   tenants: Schema<any[], any[]>;
   dataDir: Schema<string, string>;
+  releaseReview: Schema<false | ({
+    catalogRoot?: string | null | undefined;
+    calibrateThrough?: number | null | undefined;
+    probeMajorChanges?: boolean | null | undefined;
+    reviewBudget?: false | ({
+      periodWeeks?: number | null | undefined;
+      maxReads?: number | null | undefined;
+      allocation?: "arrival" | "delivery" | "delivery-lag" | "delivery-lag-info" | "delivery-lag-probe" | "delivery-major" | "delivery-pin" | "delivery-pin-probe" | "delivery-prior" | "evidence" | "opportunity" | null | undefined;
+    } & Dict) | null | undefined;
+  } & Dict), false | Schemastery.ObjectT<{
+    catalogRoot: Schema<string, string>;
+    calibrateThrough: Schema<number, number>;
+    probeMajorChanges: Schema<boolean, boolean>;
+    reviewBudget: Schema<false | ({
+      periodWeeks?: number | null | undefined;
+      maxReads?: number | null | undefined;
+      allocation?: "arrival" | "delivery" | "delivery-lag" | "delivery-lag-info" | "delivery-lag-probe" | "delivery-major" | "delivery-pin" | "delivery-pin-probe" | "delivery-prior" | "evidence" | "opportunity" | null | undefined;
+    } & Dict), false | Schemastery.ObjectT<{
+      periodWeeks: Schema<number, number>;
+      maxReads: Schema<number, number>;
+      allocation: Schema<"arrival" | "delivery" | "delivery-lag" | "delivery-lag-info" | "delivery-lag-probe" | "delivery-major" | "delivery-pin" | "delivery-pin-probe" | "delivery-prior" | "evidence" | "opportunity", "arrival" | "delivery" | "delivery-lag" | "delivery-lag-info" | "delivery-lag-probe" | "delivery-major" | "delivery-pin" | "delivery-pin-probe" | "delivery-prior" | "evidence" | "opportunity">;
+    }>>;
+  }>>;
   memoryFastPathThreshold: Schema<number, number>;
   autonomy: Schema<Schemastery.ObjectS<{
     enabled: Schema<boolean, boolean>;
@@ -51393,6 +57155,108 @@ declare const Config: Schema<Schemastery.ObjectS<{
     }>, Schemastery.ObjectT<{
       reuseModels: Schema<boolean, boolean>;
     }>>;
+    scopeHazard: Schema<Schemastery.ObjectS<{
+      enabled: Schema<boolean, boolean>;
+      model: Schema<Schemastery.ObjectS<{
+        clusterGapMs: Schema<number, number>;
+        forecastHorizonMs: Schema<number, number>;
+        topK: Schema<number, number>;
+        hazardPriorAlpha: Schema<number, number>;
+        periodicForecastEnabled: Schema<boolean, boolean>;
+        periodicMinIntervals: Schema<number, number>;
+        periodicToleranceMs: Schema<number, number>;
+        maxEvents: Schema<number, number>;
+      }>, Schemastery.ObjectT<{
+        clusterGapMs: Schema<number, number>;
+        forecastHorizonMs: Schema<number, number>;
+        topK: Schema<number, number>;
+        hazardPriorAlpha: Schema<number, number>;
+        periodicForecastEnabled: Schema<boolean, boolean>;
+        periodicMinIntervals: Schema<number, number>;
+        periodicToleranceMs: Schema<number, number>;
+        maxEvents: Schema<number, number>;
+      }>>;
+      minProbability: Schema<number, number>;
+      minPriorChanges: Schema<number, number>;
+      maxScopeAgeMs: Schema<number, number>;
+      cooldownMs: Schema<number, number>;
+      maxInsightsPerTick: Schema<number, number>;
+    }>, Schemastery.ObjectT<{
+      enabled: Schema<boolean, boolean>;
+      model: Schema<Schemastery.ObjectS<{
+        clusterGapMs: Schema<number, number>;
+        forecastHorizonMs: Schema<number, number>;
+        topK: Schema<number, number>;
+        hazardPriorAlpha: Schema<number, number>;
+        periodicForecastEnabled: Schema<boolean, boolean>;
+        periodicMinIntervals: Schema<number, number>;
+        periodicToleranceMs: Schema<number, number>;
+        maxEvents: Schema<number, number>;
+      }>, Schemastery.ObjectT<{
+        clusterGapMs: Schema<number, number>;
+        forecastHorizonMs: Schema<number, number>;
+        topK: Schema<number, number>;
+        hazardPriorAlpha: Schema<number, number>;
+        periodicForecastEnabled: Schema<boolean, boolean>;
+        periodicMinIntervals: Schema<number, number>;
+        periodicToleranceMs: Schema<number, number>;
+        maxEvents: Schema<number, number>;
+      }>>;
+      minProbability: Schema<number, number>;
+      minPriorChanges: Schema<number, number>;
+      maxScopeAgeMs: Schema<number, number>;
+      cooldownMs: Schema<number, number>;
+      maxInsightsPerTick: Schema<number, number>;
+    }>>;
+    prospectiveMemory: Schema<Schemastery.ObjectS<{
+      maxEvidence: Schema<number, number>;
+      maxTerminalIntentions: Schema<number, number>;
+      proposalTtlMs: Schema<number, number>;
+      maxJsonBytes: Schema<number, number>;
+      maxEnactmentsPerObservation: Schema<number, number>;
+      autoObserve: Schema<boolean, boolean>;
+      maxAutoObservationsPerBatch: Schema<number, number>;
+      autoObserveCandidateCooldownMs: Schema<number, number>;
+      autoObserveExpire: Schema<boolean, boolean>;
+      autoObserveMaxCandidatesPerBatch: Schema<number, number>;
+      autoObserveMaxCandidatesPerTenant: Schema<number, number>;
+      autoEnact: Schema<boolean, boolean>;
+      autoEnactTools: Schema<string[], string[]>;
+      autoEnactMaxPerBatch: Schema<number, number>;
+      autoEnactBudget: Schema<Schemastery.ObjectS<{
+        tokens: Schema<number, number>;
+        cost: Schema<number, number>;
+        wallClockMs: Schema<number, number>;
+      }>, Schemastery.ObjectT<{
+        tokens: Schema<number, number>;
+        cost: Schema<number, number>;
+        wallClockMs: Schema<number, number>;
+      }>>;
+    }>, Schemastery.ObjectT<{
+      maxEvidence: Schema<number, number>;
+      maxTerminalIntentions: Schema<number, number>;
+      proposalTtlMs: Schema<number, number>;
+      maxJsonBytes: Schema<number, number>;
+      maxEnactmentsPerObservation: Schema<number, number>;
+      autoObserve: Schema<boolean, boolean>;
+      maxAutoObservationsPerBatch: Schema<number, number>;
+      autoObserveCandidateCooldownMs: Schema<number, number>;
+      autoObserveExpire: Schema<boolean, boolean>;
+      autoObserveMaxCandidatesPerBatch: Schema<number, number>;
+      autoObserveMaxCandidatesPerTenant: Schema<number, number>;
+      autoEnact: Schema<boolean, boolean>;
+      autoEnactTools: Schema<string[], string[]>;
+      autoEnactMaxPerBatch: Schema<number, number>;
+      autoEnactBudget: Schema<Schemastery.ObjectS<{
+        tokens: Schema<number, number>;
+        cost: Schema<number, number>;
+        wallClockMs: Schema<number, number>;
+      }>, Schemastery.ObjectT<{
+        tokens: Schema<number, number>;
+        cost: Schema<number, number>;
+        wallClockMs: Schema<number, number>;
+      }>>;
+    }>>;
   }>, Schemastery.ObjectT<{
     enabled: Schema<boolean, boolean>;
     heartbeatMs: Schema<number, number>;
@@ -51413,6 +57277,108 @@ declare const Config: Schema<Schemastery.ObjectS<{
       reuseModels: Schema<boolean, boolean>;
     }>, Schemastery.ObjectT<{
       reuseModels: Schema<boolean, boolean>;
+    }>>;
+    scopeHazard: Schema<Schemastery.ObjectS<{
+      enabled: Schema<boolean, boolean>;
+      model: Schema<Schemastery.ObjectS<{
+        clusterGapMs: Schema<number, number>;
+        forecastHorizonMs: Schema<number, number>;
+        topK: Schema<number, number>;
+        hazardPriorAlpha: Schema<number, number>;
+        periodicForecastEnabled: Schema<boolean, boolean>;
+        periodicMinIntervals: Schema<number, number>;
+        periodicToleranceMs: Schema<number, number>;
+        maxEvents: Schema<number, number>;
+      }>, Schemastery.ObjectT<{
+        clusterGapMs: Schema<number, number>;
+        forecastHorizonMs: Schema<number, number>;
+        topK: Schema<number, number>;
+        hazardPriorAlpha: Schema<number, number>;
+        periodicForecastEnabled: Schema<boolean, boolean>;
+        periodicMinIntervals: Schema<number, number>;
+        periodicToleranceMs: Schema<number, number>;
+        maxEvents: Schema<number, number>;
+      }>>;
+      minProbability: Schema<number, number>;
+      minPriorChanges: Schema<number, number>;
+      maxScopeAgeMs: Schema<number, number>;
+      cooldownMs: Schema<number, number>;
+      maxInsightsPerTick: Schema<number, number>;
+    }>, Schemastery.ObjectT<{
+      enabled: Schema<boolean, boolean>;
+      model: Schema<Schemastery.ObjectS<{
+        clusterGapMs: Schema<number, number>;
+        forecastHorizonMs: Schema<number, number>;
+        topK: Schema<number, number>;
+        hazardPriorAlpha: Schema<number, number>;
+        periodicForecastEnabled: Schema<boolean, boolean>;
+        periodicMinIntervals: Schema<number, number>;
+        periodicToleranceMs: Schema<number, number>;
+        maxEvents: Schema<number, number>;
+      }>, Schemastery.ObjectT<{
+        clusterGapMs: Schema<number, number>;
+        forecastHorizonMs: Schema<number, number>;
+        topK: Schema<number, number>;
+        hazardPriorAlpha: Schema<number, number>;
+        periodicForecastEnabled: Schema<boolean, boolean>;
+        periodicMinIntervals: Schema<number, number>;
+        periodicToleranceMs: Schema<number, number>;
+        maxEvents: Schema<number, number>;
+      }>>;
+      minProbability: Schema<number, number>;
+      minPriorChanges: Schema<number, number>;
+      maxScopeAgeMs: Schema<number, number>;
+      cooldownMs: Schema<number, number>;
+      maxInsightsPerTick: Schema<number, number>;
+    }>>;
+    prospectiveMemory: Schema<Schemastery.ObjectS<{
+      maxEvidence: Schema<number, number>;
+      maxTerminalIntentions: Schema<number, number>;
+      proposalTtlMs: Schema<number, number>;
+      maxJsonBytes: Schema<number, number>;
+      maxEnactmentsPerObservation: Schema<number, number>;
+      autoObserve: Schema<boolean, boolean>;
+      maxAutoObservationsPerBatch: Schema<number, number>;
+      autoObserveCandidateCooldownMs: Schema<number, number>;
+      autoObserveExpire: Schema<boolean, boolean>;
+      autoObserveMaxCandidatesPerBatch: Schema<number, number>;
+      autoObserveMaxCandidatesPerTenant: Schema<number, number>;
+      autoEnact: Schema<boolean, boolean>;
+      autoEnactTools: Schema<string[], string[]>;
+      autoEnactMaxPerBatch: Schema<number, number>;
+      autoEnactBudget: Schema<Schemastery.ObjectS<{
+        tokens: Schema<number, number>;
+        cost: Schema<number, number>;
+        wallClockMs: Schema<number, number>;
+      }>, Schemastery.ObjectT<{
+        tokens: Schema<number, number>;
+        cost: Schema<number, number>;
+        wallClockMs: Schema<number, number>;
+      }>>;
+    }>, Schemastery.ObjectT<{
+      maxEvidence: Schema<number, number>;
+      maxTerminalIntentions: Schema<number, number>;
+      proposalTtlMs: Schema<number, number>;
+      maxJsonBytes: Schema<number, number>;
+      maxEnactmentsPerObservation: Schema<number, number>;
+      autoObserve: Schema<boolean, boolean>;
+      maxAutoObservationsPerBatch: Schema<number, number>;
+      autoObserveCandidateCooldownMs: Schema<number, number>;
+      autoObserveExpire: Schema<boolean, boolean>;
+      autoObserveMaxCandidatesPerBatch: Schema<number, number>;
+      autoObserveMaxCandidatesPerTenant: Schema<number, number>;
+      autoEnact: Schema<boolean, boolean>;
+      autoEnactTools: Schema<string[], string[]>;
+      autoEnactMaxPerBatch: Schema<number, number>;
+      autoEnactBudget: Schema<Schemastery.ObjectS<{
+        tokens: Schema<number, number>;
+        cost: Schema<number, number>;
+        wallClockMs: Schema<number, number>;
+      }>, Schemastery.ObjectT<{
+        tokens: Schema<number, number>;
+        cost: Schema<number, number>;
+        wallClockMs: Schema<number, number>;
+      }>>;
     }>>;
   }>>;
   hostFusion: Schema<Schemastery.ObjectS<{
@@ -51445,4 +57411,4 @@ declare const pluginEntry: typeof apply & {
   provide: string[];
 };
 //#endregion
-export { ABArmStats, ABBranchOutcome, ABBranchReport, ABBranchingOptions, ACTIONS, ARM_STATE, ARRIVAL_MODES, AUDIT_GENESIS_HASH, AbstractSkillEntry, AbstractionConfig, AbstractionEngine, AbstractionStats, AccountId, ActionGateOptions, ActionGateTelemetry, ActionGateVerdict, ActionResult, ActionRiskTier, ActiveTask, ActivityWindowOptions, ActivityWindowTelemetry, AdaHedge, AdaHedgeOptions, AdaHedgeStats, AdaptiveExplorationOptions, AdaptiveExplorationTelemetry, AdaptiveHeartbeatOptions, AdaptiveHeartbeatTelemetry, AdaptiveParallelismObservation, AdaptiveParallelismOptions, AdaptiveParallelismReport, AdaptiveRateOptions, AdaptiveReferenceWindow, AdaptiveWindowConfig, AdjustmentKnob, AdjustmentReport, AdmissibilityReport, AdmissionProtocolOptions, AdmissionRecord, AdmissionStage, AdversarialCurriculum, AdversarialCurriculumOptions, AdversarialCurriculumReport, AdversarialPressureView, AgencyAttributionView, AgentBase, AgentGoal, AgentKind, AgentMeta, AgentMode, AgentProposal, AgentReputation, AgentTrustConfig, AgentTrustView, AggregateAppError, AliasMap, type AllStableMatchingsResult, AlphaVIOptions, AlphaVIResult, AlwaysInterruptOptions, AmplitudeBand, AmplitudeMetaLearnConfig, AnnealConfig, AnnealResult, AnnealSchedule, AnnealTracePoint, AnnealWithRestartsResult, AnnealingOptions, AntiEntropyBatch, AnytimeConfidenceSet, AnytimeEvidenceConfig, AnytimeEvidenceRegistry, AnytimeEvidenceRegistryReport, AnytimeEvidenceStream, AnytimeEvidenceView, AnytimeSearchModel, AnytimeVerdict, ApiVersion, ApiVersionSet, AppError, type ApprovalVerifier, ArbitrationOptions, ArbitrationReport, ArbitrationResult, ArbitrationScoreBreakdown, ArbitrationVerdict, ArbitrationWeights, ArchiveEntry, ArchiveReport, ArmIndex, ArmState, ArmStats, ArrivalMode, ArrivalPrediction, ArrivalStats, AskUserGateOptions, AskUserGateStats, AssetKind, AssignmentCertificate, AssignmentResult, AstarOptions, AsyncBracketResult, AsyncHyperband, AsyncHyperbandOptions, AsyncHyperbandTask, AtomicSwapFailure, AtomicSwapOptions, AtomicSwapResult, AttentionAuctionView, type AttentionSource, AuditChainVerification, AuditEntry, AuditEntryInput, AuditHashFields, AuditLog, AuditLogOptions, type AuditOutcome, type AuditPhase, AuditRetentionOptions, AuditRetentionStats, AutonomyLoop, AutonomyLoopConfig, AvoidanceAdvice, BAI_ALGORITHMS, BARRIER_VIOLATION_TOL, BASELINE_POLICY_PARAMS, BAYES_FACTOR_THRESHOLDS, BAYES_PRIOR_STRENGTH, BELIEF_POOL, BPOptions, BPReport, BT_FIT_DEFAULTS, BackendIntegrityReport, type BackoffConfig, BackpressureLedger, BackpressureSourceView, BackpressureView, BaiAlgorithm, BaiOptions, BaiResult, BanditTask, BatchExperiment, BatchJointOptions, BayesianAggregateResult, BayesianEstimate, BayesianOptimizer, BeliefAsset, BeliefMarket, BeliefMarketConfig, BeliefOutcome, BeliefPosition, type SettlementReport as BeliefSettlementReport, BeliefStatus, BeliefView, BenchmarkAllocationPlan, BenchmarkBudgetPlan, BenchmarkComparisonMatrix, BenchmarkEngine, BenchmarkMatrixCell, BenchmarkRecommender, BenchmarkRegressionDetector, BenchmarkReport, BenchmarkResult, BenchmarkScenario, BenchmarkStats, BenchmarkTrendSnapshot, BenchmarkTrendTracker, BetReceipt, BetaSiblings, BidInput, BidOrder, BidSummaryEntry, BivariateGateSpec, BlahutArimotoOptions, BlahutArimotoResult, BlobsOptions, BlockChainAudit, BoState, BoSuggestion, BorrowPairStats, BottleneckOptions, BottleneckReport, BoundedPump, BoundedPumpOptions, Brand, type BreakerProbe, type BreakerState, type BreakerStatus, BroadcastContent, BroadcastState, BruteForceResult, type BudgetReservation, type BudgetReservationPort, type BudgetReservationRequest, BuiltinScenarioContext, BwKArmStat, BwKBudgets, BwKCandidateView, BwKConfig, BwKLpCertificate, BwKLpMixtureComponent, BwKRouter, BwKVerdict, type CECheck, type CEDeviation, CHANNEL_GROUPS, CLUSTER_METHOD, CONSERVATIVE_RETRY_POLICY, CORE_TYPE_REGISTRY, CUSUMDetector, CalibrationBucket, CalibrationDriftDetector, CalibrationPair, CalibrationRecord, CalibrationReport, CalibrationStatus, CallAuditEntry, CanaryDeployOptions, CanaryDeployReport, CanaryState, CancelReport, CapabilityProbeId, CapabilityProbeResult, CapacityAdvisor, CapacityFrontier, CapacityPlan, CapacityPlanner, CapacityPlannerConfig, CardinalityPolicy, CascadeHandler, CascadePriorityConfig, CascadePriorityView, CausalChain, CausalEdge, CausalEdgeEvidence, CausalEffect, CausalExperiment, CausalExplorationRecord, CausalKernel, CausalKernelConfig, CausalNode, CausalNodeKind, CausalObservationInput, CausalQuestion, CausalStructureView, type CbfResult, CcaOptions, CcaResult, CellularSheaf, CertificateCycleReport, CertificateDecision, CertificateGateConfig, CertificateGateContext, CertificateVerdict, ChainMdpOptions, ChangeEntry, ChangePayload, ChannelGroup, ChaosLedgerEntry, ChaosRule, ChatMessage, ChatOptions, CircuitBreaker, type CircuitBreakerConfig, CircuitBreakerInfo, CircuitBreakerRegistry, CircuitBreakerState, CircuitState, CleansingReport, CliffWorldOptions, ClusterMethod, ClusterNodeConfig, ClusterStatus, CmsProbeSection, Cnf, type CoalitionExcess, type CoalitionValue, CoalitionValueFunction, CognitiveEconomy, CognitiveLoadConfig, CognitiveMarket, CommonCauseConfig, CommonCauseEvent, CommonCauseGroupView, CommonCausePairLift, CommonCauseView, CompareOptions, CompletionReport, ComplexBettiReport, ComplianceGovernorSource, ComplianceReport, ComplianceSecuritySummary, ComposeInterruptOptions, CompressionPatternInput, CompressionPlan, ComputeAllocationResult, ConfidenceSequenceView, Config, ConfigError, ConfigSource, ConflictAdjudicationView, ConformalInterval, ConformalIntervalConfig, ConformalIntervalEngine, ConformalStatus, type ConjugatePosterior, ConsciousnessBus, ConsensusLogEntry, ConsistencyReport, ConsistencyViolation, type ConstraintSense, ConstructorOptionsGpSeries, ContextCalibrationView, ContextCalibratorOptions, ContinualTaskStream, ContinualTaskStreamOptions, ContractAuditReport, ContractSettlementReport, ContributorProb, ContributorProfileConfig, ContributorProfileView, ControlStep, type CooperativeGame, type CoreCheck, type CoreCheckOptions, type CoreStatus, CostCrossCheck, CostFlowNetwork, CostLedgerEntry, CostProfile, CostReconciliationReport, CountMinSketch, CountMinSketchOptions, CountMinSketchStats, CountSketch, CountSketchOptions, CountSketchStats, CounterHandle, CounterfactualArm, CounterfactualArmStat, CounterfactualBranchInfo, CounterfactualCause, CounterfactualChange, CounterfactualDiff, CounterfactualInsight, CounterfactualLedgerOptions, CounterfactualOutcomeRecord, CounterfactualRegretStat, CounterfactualView, CovarianceForm, CoverInterval, CoverageDriftMonitor, CoverageDriftView, CrdtChannelKind, CrdtChannelState, CrdtOperation, CrowdSimulationSpec, CrowdVerdictView, CrowdWorkerSpec, CrowdsourcedLabels, CryptoEngine, CryptoError, CryptoKeyTier, CryptoResult, CuriosityEngine, CuriosityEngineConfig, CurriculumPolicy, CurvatureReport, CutEdgeSpec, CutEnergy, CutEnergySpec, CvLassoOptions, CvLassoOutcome, CvPoint, CvarScenarioConfig, CvtCentroidsOptions, CycleBasisReport, DECAY_HALF_LIFE_DAYS, DEFAULT_ABSTRACTION_CONFIG, DEFAULT_ADAPTIVE_WINDOW_CONFIG, DEFAULT_ANYTIME_EVIDENCE_CONFIG, DEFAULT_AUTONOMY_LOOP_CONFIG, DEFAULT_BACKOFF_CONFIG, DEFAULT_BWK_CONFIG, DEFAULT_CAPACITY_CONFIG, DEFAULT_CAUSAL_CONFIG, DEFAULT_CIRCUIT_BREAKER_CONFIG, DEFAULT_CONFORMAL_CONFIG, DEFAULT_CURIOSITY_CONFIG, DEFAULT_DEBATE_CONFIG, DEFAULT_DECISION_ENGINE_CONFIG, DEFAULT_DELIBERATION_CONFIG, DEFAULT_FREE_ENERGY_CONFIG, DEFAULT_GITTINS_CONFIG, DEFAULT_GLOBAL_WORKSPACE, DEFAULT_GOAL_ENGINE_CONFIG, DEFAULT_GP_CONFIG, DEFAULT_INFORMATION_GEOMETRY_CONFIG, DEFAULT_LLM_CLIENT_CONFIG, DEFAULT_METAREASONING_CONFIG, DEFAULT_META_COGNITION_CONFIG, DEFAULT_MIXTURE_LAMBDAS, DEFAULT_OPTIMAL_STOPPING_CONFIG, DEFAULT_PRIORITY_WEIGHTS, DEFAULT_PRIVACY_CONFIG, DEFAULT_REFLECTION_CONFIG, DEFAULT_ROBUST_CONFIG, DEFAULT_SAFETY_GOVERNOR_CONFIG, DEFAULT_SCIENTIST_CONFIG, DEFAULT_SHAPLEY_CONFIG, DEFAULT_SINKHORN_CONFIG, DEFAULT_STRATEGY_EVOLUTION_CONFIG, DEFAULT_TAIL_RISK_CONFIG, DEFAULT_THEORIST_CONFIG, DEFAULT_THOMPSON_PRIOR, DEFAULT_TRANSPORT_DRIFT_CONFIG, DEFAULT_TREND_FILTER_CONFIG, DEFAULT_UCB_EXPLORATION, DEFAULT_UCT_CONFIG, DEFAULT_VI_CONFIG, DEFAULT_WHITTLE_OPTIONS, DEFAULT_WORLD_MODEL_CONFIG, DawidSkeneOptions, DawidSkeneResult, DebateConfig, DebateEvidencePool, DebateResult, DebateRoundTrace, DeceptiveMazeOptions, Decision, DecisionAction, DecisionAuditEntry, DecisionEngine, DecisionEngineConfig, DecisionEngineStats, DecisionFeedback, DecisionHysteresisOptions, DecisionHysteresisView, DecisionInsightRecord, DecisionMode, DecisionPathExplanation, DecisionRationale, type DeferredAcceptanceResult, DegradationAttempt, DegradationLadderResult, DeliberationConfig, DeliberationEngine, DeliberationResult, type SettlementReport$1 as DeliberationSettlementReport, SettlementReport$1 as SettlementReport, DeliveryContractView, DeliveryError, DeliverySettleMode, DeliverySettlementSummary, DeliveryStatus, DemandCurve, DepthGradedReflection, DepthGradingStats, DesignedExperiment, DeterministicIbOptions, DeterministicIbReport, DeterministicRateSampler, DiffSummary, DisambiguationCandidate, DisambiguationResult, DiscretePolicy, DistillationReport, DistilledStrategy, DistributedSync, type DistributionGrid, DistributionPoint, DistributionReport, DiversityDashboardOptions, DiversityDashboardReport, DiversityEvent, DiversityMetrics, DomainShiftOptions, DrafterStats, DriftAlert, DriftDetectorOptions, DriftSentinelOptions, DriftStepOptions, DriftStepResult, DriftView, DynamicsAssessment, DynamicsRegime, EBHEntry, EDGE_STATE, EF1Audit, EFEAction, EFEDecomposition, EFEEvaluation, ELO_DEFAULTS, ELO_SCALE, EProcess, EProcessSide, ERROR_REGISTRY, ESCROW, EVIDENCE_MIN_SAMPLES, EVIDENCE_RANK_BLEND, EXECUTION_PLAN_SCHEMA, EXTENSION_SEMANTICS, EarlyStopVerdict, type EffectKind, type EffectManifest, EigenResult, ElasticEquilibrium, EmpiricalBernsteinCI, EmpiricalBernsteinSequence, EncryptedField, EncryptedFile, EncryptionConfig, EnergyLedger, EnergyPricingMount, EnergySankeyReport, EnergyTransfer, EngineBidderSpec, EnsembleComposerOptions, EnsembleComposition, EntropyAudit, EnvelopeConfig, EnvelopeStatus, EnvelopedPayload, EnvyRecord, Episode, type Episode as OpeEpisode, EpsilonArchiveInsertResult, EpsilonParetoArchive, EquivalenceClassReport, ErrResult, type ErrorClassification, ErrorMetrics, ErrorRetryability, ErrorSeverity, ErrorTaxonomyEntry, EscalationLadderOptions, EtaCheckpoint, EtaEstimatorOptions, EtaReport, EtaSweepRow, EvaluationReport, EventEnvelope, EventEnvelopeInit, EventSequencer, EventSubscription, EvidenceCensus, EvidenceCensusLayer, type EvidenceView, EvidenceWeighing, EvolutionBudgetReport, EvolutionCycleOutcome, EvolutionCycleReport, EvolutionFreezeState, EvolutionRateMode, EvolutionRateReport, EvolutionReport, EvolutionStatusReport, EvolverAgent, EvolverAgentConfig, EvolverEfficiencySummary, EvolverMetrics, type ExecutionBudget, ExecutionError, ExecutionGrant, ExecutionPlan, type ExecutionPrincipal, type ExecutionScope, ExecutorAuditEvent, ExecutorTimerHandle, ExpectedGainScheduleResult, ExperienceLookup, ExperimentLedgerEntry, ExplorationCurriculum, ExplorationDispatcher, ExplorationProposal, ExplorationRecord, ExponentialHistogram, ExponentialHistogramOptions, ExponentialHistogramStats, ExportOptions, ExternalCostRecord, FELDMAN_G, FELDMAN_P, FELDMAN_Q, FactorGraph, FailureDomainOptions, FailureDomainStatus, FailureErrorCategory, FailureModeCluster, FailureModeClusterOptions, FailureModeEntry, FailureModeProbe, FailureModeView, FailureRecord, FairAllocation, FatigueGuardOptions, FatigueGuardView, FeasibilityNodeInput, FederationGateway, FederationGatewayOptions, FederationStats, FederationSubscription, FeedbackController, FeedbackControllerConfig, FeedbackId, FeldmanShare, FieldRemovalDeclaration, FingerprintStat, FingerprintTrackerOptions, FirstPassageEstimate, FisherGeometryEngine, FitnessIndividual, FitnessSearchConfig, FitnessSearchResult, FitnessTraceEntry, FixedPricePolicy, FlowAuditResult, FlowMatrix, FlowNetwork, ForensicEvent, ForensicPhase, ForensicTimeline, ForensicsIncidentSummary, ForensicsOptions, Fraction, FreeEnergyConfig, FreeEnergyEngine, FreezeEvent, FreezeProtocolOptions, FreezeReport, FrontierCertificate, FrontierGreedyResult, FusionHit, FusionSignals, GATED_STRATEGY, GCounter, GOF_DEFAULTS, GRID_METRIC, GapDetector, GateId, GatedCalibrator, GatedCalibratorOptions, GatedStatus, GatedStrategy, type GatewayDenyCode, GaugeHandle, GaussianFisherDistanceReport, GaussianPosteriorView, GaussianProcess, GaussianProcessConfig, GaussianRdpEpsilonResult, type GaussianTarget, type GaussianTargetOptions, type GaussianVISpec, type GenerationGuard, type GenerationStatus, Genome, GenomeSpace, GittinsConfig, GittinsIndexTable, GittinsSnapshot, GlobalWorkspace, GlobalWorkspaceDefaults, GlobalWorkspaceOptions, Goal, GoalBudget, GoalDecomposer, GoalEngine, GoalEngineConfig, GoalId, GoalMilestone, GoalResourceConflict, GoalStatus, GoalSubtask, GovernanceAuditEntry, GovernanceGate, GovernanceVerdict, GovernedAction, GovernorLadderAction, GovernorLadderLevel, GovernorPersistState, GpCorrection, GpFitReport, GpKernelKind, GpPredict, GpSeriesCalibrator, GpdFit, GradedReflectionNode, GrantOutcome, GraphCutMinimizeResult, GraphDegreeStats, GraphEdge, GraphLike, GreedyResult, GridMaze, GridMetric, GridQuorumReport, GridWorld, type StepResult as GwtStepResult, StepResult, H1Bar, H1PersistenceOptions, H1PersistenceReport, HAWKES_DEFAULTS, HComplexityResult, HL_BREAKDOWN_POINT, Habit, HandoffAction, HandoffAdviceView, HandoffConsultInput, HandoffMode, HandoffSimResult, HandoffSweepOptions, HandoffSweepResult, HandoffWorld, HardMazeOptions, HardMazeStatsResult, HardThresholdOptions, HardestFirstCurriculum, HarmonicCombPeak, HarmonicCombReport, HawkesBurstForecast, HawkesBurstMonitor, HawkesBurstView, HawkesFit, HawkesFitOptions, HawkesParams, HawkesResidualReport, HawkesSimulateInput, HealthAuditOptions, HealthReport, HealthRoutingOptions, HeartbeatPhase, HeavyAttribution, HeavyAttributionNode, Hedge, HedgeOptions, HedgeStats, HedgingOptions, Heuristic, HierarchicalPrior, HillEstimate, HistogramConfig, HistogramHandle, HistogramProbeSection, HistogramStats, HodgesLehmannResult, HomeostasisBands, HomeostasisStatus, HotReloadConfig, HotReloadEngine, HotReloadEvent, HotReloadStatus, type HousingMarketProblem, HurstResult, HyperbandBracketResult, HyperbandEvaluation, HyperbandOptions, HyperbandResult, HyperbandSchedule, HyperbandScheduleBracket, HyperbandScheduleRound, HypothesisQuestionInfo, HypothesisStanding, IAgent, IMemoryStore, IMetaCognitiveController, INCINERATOR, IOptimizer, IPolicyEvolver, IReflector, ISandbox, ISelfModel, IbCurvePoint, IbCurveReport, type IdempotencyBegin, type IdempotencyReservationPort, IdentificationRateResult, type IdentityContinuity, ImaginationReport, ImportOptions, ImportanceTrace, ImprovementEvidence, IncrementalContingency, IndexArm, IndexScheduler, IndexabilityResult, IndivisibleGoodsAllocation, InformationGeometryConfig, InformationGeometryReport, Insight, InsightLedgerEntry, InsightLedgerView, InterruptSchedule, InterruptWorld, InterruptedQLearningOptions, InterventionRecord, InvariantRegistry, InvariantReport, InvariantSpec, InvariantViolation, type ExecutionContextSnapshot as InvocationContext, type IronPool, type IronedVirtualCurve, IsotonicMapPoint, IswWeights, JacobiEigenResult, JointBatchResult, JointConflictRecord, JointDistribution, JointGroupReport, JointMAP, JournalFilter, JsonMemoryBackend, JudgeMetric, JudgeModel, KERNEL_FLAGS, KSelectionReport, KalmanFilter, KalmanModel, KalmanStepResult, KernelCcaOptions, KernelCcaResult, KernelFlagMeta, KernelFlagOverview, KernelFlagState, KeyEscrowPlan, KeyEscrowShare, KnobEffectiveness, KnowledgeAsset, KnowledgeFrontier, KnowledgeGap, KnowledgeProvider, KnownMdpEnv, KpiAnomaly, KpiCollector, KpiCorrelationOptions, KpiSnapshot, KsTestReport, LADDER_LEVEL_ORDER, LEGACY_EVIDENCE_DISCOUNT, LINEAR_OPTIMUM, LLMClient, LLMClientConfig, LLMError, LLMQueueMetrics, LLMResponse, type LPProblem, type LPSolution, LWWRegister, LZW_SELF_DISTANCE_ASYMPTOTE, LabelSet, LadderCauseState, LadderView, type LangevinTarget, LassoOptions, LassoOutcome, LassoPathOptions, LassoPathPoint, LassoPathResult, LassoScreenOptions, LassoScreenOutcome, type LatticeExtremes, LayerSample, LazyHedge, LazyHedgeOptions, LazyHedgeStats, type LearnCEResult, LearnerWorld, LearningCurve, LearningCurveFactoryOptions, type LeastCoreResult, LedgerBlockHeader, LedgerConfig, LedgerSnapshot, LedgerStats, Lesson, LessonExtractor, LessonProvider, LightReflectionCheck, LineageNode, type LinearRegressionSpec, LipschitzEstimate, LiquidityMetrics, ListError, ListingView, LocalLinearTrendFilter, type LogisticModel, LongTermMemory, LpBenchmarkResult, LqgConfig, LqgController, LqgSimResult, LqgStep, LtlfFormula, LyapunovAction, LyapunovLpConfig, LyapunovResult, LyapunovSimConfig, LyapunovSimResult, type LzwResult, MALA_OPTIMAL_ACCEPT, MAPReport, MAX_ENUM_ARGUMENTS, MAX_EXACT_PLAYERS, MAX_JOINT_ACTIONS, MAX_POLICY_RULES, MIN_CALIBRATION_SAMPLES, MIRROR_KINDS, MODULE_FLAGS, MULTI_CORRECTION, MakeBanditTaskOptions, MakerExposureView, type MalaOptions, type MalaResult, ManagedAgent, type ManifestPolicyRule, ManifoldEmbeddingView, ManipulationFinding, ManipulationKind, ManipulationReport, ManipulationScanConfig, ManualClock, MapElitesArchive, MapElitesConfig, MapperBlindSpotView, MapperGraph, MapperNode, MapperParams, MapperStats, MarketConfig, MarketInvariantReport, MarketOptimum, MarketSnapshot, Marketplace, MarketplaceOptions, MasteryCurriculum, MasteryOptions, MatrixCompletionOptions, MaxFlowResult, MazeTask, MazeWalk, MctsChildStat, MctsDomain, MctsResult, type Episode$1 as MdlEpisode, MdpTransition, MemoryAgent, MemoryAgentConfig, MemoryBackend, MemoryCondition, MemoryDecision, MemoryEdge, MemoryEntry, MemoryError, type MemoryEvidence, MemoryGraph, MemoryHealthReport, MemoryLayer, MemoryMaintainer, MemoryMatchContext, MemoryMetrics, MemoryNode, MemoryQualitySummary, MemorySearchHit, MemoryStore, MentalReport, MentorOptions, MentoredCurriculum, MergeAssessment, MergeEvent, MergeStrategy, MetaCognitionBridge, MetaCognitionConfig, MetaCognitionEngine, MetaCognitiveController, MetaControllerConfig, MetaControllerState, MetaDecision, MetaStabilitySummary, MetacognitionLedger, MetareasoningConfig, MetricFn, MetricForecast, MetricHelpOptions, MetricKind, MetricSeriesSnapshot, MetricSnapshot, MetricsRegistry, MetricsRegistryOptions, MetricsSnapshot, MetropolisOutcome, Mg1Metrics, MigrationAuthorization, MigrationConflict, MigrationDiffReport, MigrationGateOptions, MigrationIoOptions, MigrationOutcome, MigrationPackage, MigrationRecordVersion, MigrationReport, MigrationResult, MigrationRunOptions, MigrationTool, MilestoneDelay, MinCostFlowResult, MirrorDescentOptions, MirrorDescentResult, MirrorKind, MisraGriesCandidate, MisraGriesProbeSection, MisraGriesResult, MixtureEProcess, MixtureEProcessOptions, ModelAdapter, ModelAgent, ModelCapabilityBits, ModelCapabilityReport, ModelConfig, ModelDimensionScore, ModelHealthEntry, ModelId, ModelLearningView, ModelLongTermProfile, ModelOutcomeRecord, ModelRuntimeStatus, ModelScheduler, ModelSchedulerConfig, ModelScoreInput, ModelTaskStats, ModuleBid, ModuleDependencyInfo, ModuleFlagMeta, ModuleFlagOverview, ModuleFlagState, ModuleGraphAttachment, ModuleGraphView, ModuleReloadReport, ModuleReloader, ModuleUpgradeFlags, ModuleUpgradeTargets, MondrianConformalEngine, MondrianInterval, MondrianQuantileResult, MonetaryAssessment, MonetaryGovernor, MonetaryPolicyConfig, MonetarySample, MonetaryTickView, MonetaryTrend, MonetaryZone, MonitorStatus, MpKsReport, MultiScaleKind, MultiScaleMonitorOptions, MultiScaleRead, MultiScaleTag, MultiScaleView, MulticlassStaffingReport, MultivariateEvent, MultivariateHawkesFit, MultivariateHawkesParams, MutationOperatorStat, type MyersonOutcome, NODE_RESULT_SCHEMA, type NashEquilibrium, NaturalEffect, NaturalMutationResult, type NcdClusterMerge, type NcdClusterOptions, type NcdClusterResult, type NcdTriangleAudit, NearDuplicateConfig, NestedProbTable, NetworkError, NetworkReport, NoRegretLedger, NoRegretView, NodeId, NodeResult, NodeRole, NodeRunner, NoisyNeighborConfig, NoisyNeighborEntry, NoisyNeighborVerdict, type NormalGame, NoveltyDirectionView, NoveltyIndividual, NoveltySearchConfig, NoveltySearchResult, NoveltyTraceEntry, Nsga2GenerationSnapshot, Nsga2Operators, Nsga2StepResult, type NucleolusResult, type NucleolusRound, OInfoReport, ORSet, ObservationBelief, ObservationConflict, ObservationDiff, OcbaAllocation, OcbaAllocationPlan, OcbaCandidate, OcbaPlanOptions, OfflinePolicyAuditView, OkResult, OmpOptions, OmpOutcome, OnlineCoverageOptions, OnlineCoverageTracker, OnlineCoverageView, OnlinePlatt, OnlinePlattOptions, type OpaqueExecutionContext, OpenFieldMazeOptions, OperationalMetrics, OperatorGovernanceOptions, OpportunityStopper, OptimalDraftOptions, OptimalDraftResult, OptimalStopResult, OptimalStoppingConfig, Optimizer, OptimizerAgent, OptimizerAgentConfig, OptimizerConfig, OptionsSkillAuditView, P2CDecision, P2COptions, PIPELINE_STEPS, PLAN_EXECUTION_RESULT_SCHEMA, PLAN_NODE_SCHEMA, POLICY_GENE_BOUNDS, POLICY_MODES, POLICY_RULE_DELTA_BOUNDS, POMDP, PageRankOptions, PageRankResult, PairedBootstrapCi, PairedComparisonVerdict, PairedSignTestResult, PairingAdvice, ParallelTemperingConfig, ParallelTemperingResult, ParetoFrontView, ParetoModelPoint, PassiveSetPoint, PastDFA, PathExplainerNode, PathExplainerStatus, PbviResult, Perception, PerformanceThreshold, PeriodicityConfig, PeriodicitySourceView, PeriodicitySpectrumPoint, PeriodicityView, PeriodogramReport, PhaseMachineOptions, PhaseTelemetry, PidOptions, PidReport, PidSolverTrace, PiecewiseHandoffOptions, PipelineAuditSummary, PipelineAuditTrail, PipelineCheckpoint, PipelineStepCache, PipelineStepCacheStats, PlacementOutcome, PlanCheckpoint, PlanCompressionStats, PlanExecutionOptions, PlanExecutionReport, PlanExecutionResult, PlanFeasibilityView, PlanId, PlanNode, PlanTemplate, PlantedInstance, PlattStats, PluginVersion, Policy, type PolicyDecision, type PolicyEngine, PolicyEvaluationMetrics, PolicyEvolutionBridge, PolicyEvolver, PolicyEvolverConfig, PolicyEvolverStatus, PolicyFitness, PolicyMatchContext, PolicyMode, type PolicyRequest, PolicyRule, PolicySimulator, PolicyStatistics, PolicyTransferOptions, PomdpConsultView, PowerLawCurve, PowerLawFitOptions, PowerLawFitResult, PowerLawPoint, PreferenceLedger, PreferenceLedgerView, PrewarmOptions, PrewarmSuggestion, PriceEstimate, PricingConsistencyView, PricingPolicy, PrioritizedReplay, PrioritizedReplayOptions, PriorityClass, PriorityClassMetrics, PriorityQueueReport, PriorityWeights, PrivacyAccountant, PrivacyConfig, PrivacyRelease, PrivacyStatus, ProactiveRisk, ProceduralAction, ProceduralCondition, ProceduralConditionDimension, ProceduralMemory, ProfileBucketView, ProgressBroadcaster, ProgressBroadcasterOptions, ProgressCoalescer, ProgressEvent, PropagationEntry, PropagationOutcome, ProposalKind, ProvenanceTrace, ProvenanceTraceStep, PruneStats, PublishOptions, QCorrection, QLearningResult, QModel, QualityDiversityMetrics, QualityTrendPoint, QuantileCoverInterval, QueryMemoryKeyMetadataView, QueryMemoryReader, QueueMetrics, QueueStation, QueueingNetworkAdvisor, QuorumAudit, QuotaAllocationEntry, QuotaAllocationResult, QuotaForecast, QuotaForecastConfig, QuotaGuardState, QuotientEdge, QuotientSystem, RDP_ORDER, REGISTERED_ERROR_CODES, RETRY_POLICY_DEFAULTS, REWARD_MODEL, RacingOptions, RaftByzantineEvidenceKind, RaftByzantineGuardOptions, RaftByzantineNodeState, RaftByzantineNodeStatus, RaftConfig, RaftEngine, RaftFaultSimOptions, RaftFaultSimulator, RaftHealingReport, RaftHealingReportOptions, RaftMembershipChange, RaftScheduler, RaftSecurityConfig, RaftSimNetwork, RaftSimNetworkStats, RaftSimulationReport, RaftSimulationStats, RaftSnapshot, RaftStateDigest, RaftTimerHandle, RaftTransport, RaftVirtualClock, RandomCurriculum, RandomSearchOptions, RandomSearchResult, RateDistortionPoint, RateDistortionReport, RateSamplerStats, RateShiftEvent, RationalMetareasoner, RdCurveFastPoint, RdCurvePoint, RdpOrderEntry, ReadWriteQuorumAudit, RecallRouteRecord, RecommendationBreakdown, RecommendationHitStats, RecommendationView, RecommendedAdjustment, type ReconciliationEntry, type ReconciliationJournal, RecordDecisionFeedbackParams, RecordFailureParams, RecordSuccessParams, type RedactedAuditRecord, type RedactedAuditSink, ReflectionDepth, ReflectionEngine, ReflectionEngineConfig, ReflectionVerdict, Reflector, ReflectorConfig, RegisteredErrorCode, RegressionAlarmView, RegretCurveOptions, RegretCurvePoint, RegretCurveReport, type RegretMatchingStep, RehearsalArmResult, RehearsalOptions, RehearsalReport, RelativeKpiBandOptions, RelativeKpiBandRead, ReplayConsolidator, ReplaySample, ReplayTransition, ReputationTier, ReservoirProbeSection, ReservoirSampler, ResourceAuditEntry, ResourceAuditReport, ResourceOverload, ResourceRegistry, RestlessArm, Result, ResumableStreamChunk, ResumableStreamResult, RetrievalFusionOptions, RetryAdmission, RetryBackoffConfig, RetryBanditArm, RetryBanditDecision, RetryBanditStatus, RetryBudgetEntry, RetryBudgetOptions, type RetryClass, RetryPlan, RetryPolicy, RetryPolicyKind, ReturnLevelResult, RewardChainOptions, RewardModelKind, RiskControlResult, Rng, RobustMethod, RobustRead, RobustStatisticsConfig, RobustStream, RobustTimeoutConfig, RollbackResult, RootCauseCategory, RoundSimulation, RoundTripReport, RoyaltyPayout, RunNsga2Config, RunNsga2Result, RuntimeEvent, RuntimeVerifier, RuntimeVerifierStatus, SIGNAL_GLOBAL_SUCCESS, SIGNAL_GLOBAL_SUCCESS_ALIAS, STANDARD_LADDER, STRATEGY_BEHAVIOR_SPACE, STREAMING_SKETCH_DEFAULTS, SafeEnvelopeInfo, SafeImprovementGateView, SafetyGovernor, SafetyGovernorConfig, SafetyMonitor, SafetyPattern, SafetySpec, SamplingCandidate, SamplingController, SamplingControllerOptions, SamplingRule, SamplingSummary, Sandbox, SandboxConfig, SandboxTask, SankeyExportFormat, SankeyLink, SankeyNode, SankeyTotals, ScalarGeneKey, ScarcityPricingOptions, ScarcityPricingPolicy, ScarcityTrialOptions, ScarcityTrialResult, ScheduleOptimalityAudit, SchedulerConfig, SchedulerPolicyParams, SchedulerService, SchedulerTaskContext, SchedulingAuditEntry, SchedulingInsight, SchemaMigration, SchemaMigrationChain, SchemaSpec, SchemaTypeName, ScientistConfig, ScientistMind, SeamDecision, SearchGraph, SearchResult, SearchSummary, SecuritySummary, SedimentationValueEntry, SelectRankOptions, SelectRankReport, SelfCalibrationSummary, SelfEfficacySummary, SelfEfficacyTypeView, SelfModel, SelfModelChange, SelfModelCollectors, SelfModelConfig, SelfModelSnapshot, SemanticConclusion, SemanticCondition, SemanticConditionDimension, SemanticMemory, Sentinel, SentinelBackpressureConfig, SentinelConfig, SentinelLoadState, SentinelNoveltyMonitor, SentinelStatus, SeqGap, SerializedError, SgdBanditLearner, ShBestObserved, ShResult, ShRound, ShadowBelief, ShamirShare, ShapleyAttribution, ShapleyAttributionEngine, ShapleyConfig, ShapleyReport, SheafAnchorSpec, SheafConsensusReport, SheafEdgeSpec, SheafVertexSpec, Signal, SignalBatch, SignalEnrichment, SignalHistoryStats, SignalId, SignalNoveltyFeatures, SignalSketchBuffer, SignalSourceConfig, SimCalibration, SimCalibrationEntry, SimModelStatus, SimplexDomain, SimulateHandoffOptions, SimulateOptions, SimulatedCrowd, SimulationResult, SinkhornConfig, SinkhornDivergenceResult, SinkhornResult, Skill, SleepConsolidationOptions, SleepResult, SlidingWindowAggregator, SlidingWindowBucketStat, SlidingWindowOptions, SlidingWindowStats, SmoothedPoint, SolutionRecord, SolveOptions, SolveResult, SourceAlignmentView, SourceQualityOptions, SourceQualityView, SourceReliability, SourceTokenBucket, SpanLabels, SpanSamplingOptions, SpanSamplingStats, SparseAssignmentEntry, SparseAssignmentResult, SparseDesign, SparseDesignOptions, SpecialtyEntry, SpecialtyMatrixOptions, SpectralPeak, SpeculativeCandidate, SpeculativeEconomyVerdict, SpeculativePairingAdvisor, SqliteMemoryBackend, type StabilityCheck, StabilityLoopConfig, type StableMatchingProblem, StaffingAllocation, StaffingClass, StagnationRestartEvent, StagnationRestartOptions, StallAction, StampedOperation, StationMetrics, StepEvaluation, StepPrefetchStats, StepPrefetcher, StoppingVerdict, StorageTier, StormBudgetConfig, StormBudgetView, StrategistVerdict, StrategyApplier, StrategyBehaviorDim, StrategyEvolutionConfig, StrategyEvolutionEngine, StrategyGenes, StrategyGenesLike, StrategyGenome, StrategyId, StrategyPerformanceSummary, StratifiedShapleyReport, StreamChunk, StreamResumeOptions, StreamingOPE, StreamingOptions, StreamingSummary, StructuredAuditEntry, StructuredBenchmarkReport, StructuredScenarioSummary, SubmodularFunction, SubmodularityAudit, SubscriptionStats, SubsidySolution, SubtaskDispatcher, SuccessfulPlanRecord, SvdDenoiseReport, SweepPoint, SwitchDROptions, SwitchDRStepStats, SymbiosisBridge, SymbiosisBridgeConfig, SymbiosisBridgeHook, SymbiosisConfig, SymbiosisRuntime, SymbiosisTickReport, SymmetricEigenResult, SyncBatch, SyncConflict, SyncLogEntry, SyncNodeConfig, SyncState, SynergyPair, SystemMetrics, SystemStabilitySummary, SystemicRiskAdvisor, SystemicRiskAssessment, SystemicRiskConfig, SystemicRiskMonitor, TRANSFERABLE_POLICY_GENES, TREASURY, TTC_DEFAULTS, type TabularMDP, TailQuantiles, TailRiskAdvisor, TailRiskConfig, TailRiskMonitor, TailRiskReport, TakeoverModel, TakeoverPolicy, TamperLocation, TaskExecutor, TaskExecutorConfig, TaskFeatureProfile, TaskPatternMemory, type AuditEntry$1 as TelemetryAuditEntry, TelemetryBus, TelemetryBusOptions, TelemetryBusStats, TelemetryClock, TelemetryEventEnvelope, type SeqGap$1 as TelemetrySeqGap, TemperatureBand, TemperatureCoreReading, TemperatureModelOptions, TemperatureProfile, TemperatureReading, TemplateMatch, TenantAuditEntry, TenantConfig, TenantId, TenantManager, TenantRegistry, TenantRemovalReceipt, TenantRuntime, TestTimeComputePlanner, TheoristConfig, TheoristEngine, Theory, TheoryFrontier, TheoryMember, TheoryPrediction, ThinRegion, ThompsonCurriculum, ThompsonOptions, ThompsonPricingOptions, ThompsonPricingPolicy, ThompsonPrior, ThreatScoreReading, ThreatScorerOptions, ThreatSignalKind, ThreePointCheck, TickReport, TieredEntry, TieredKeyOptions, TieredKeyPolicy, TieredKeyStatus, TieredMisuseAlert, TieredPayload, TieredStore, TieredStoreOptions, TieredStoreStats, TigerOptions, TimeTravelSnapshot, TimeoutError, TokenAccountStatus, ToolCallStats, ToolDefinition, ToolError, ToolRegistry, type TopTradingCyclesResult, TopicNode, TopographyReport, TraceSpanSnapshot, Tracer, TracerOptions, TradeListener, TradeRecord, TransferCandidate, TransferDonor, TransferError, TransferMap, TransferMapOptions, TransferReceipt, TransferRecommendation, TransferRecord, TransferRejection, TransferReport, TransferScore, TransferVerdict, TransitionPosterior, TransportDriftConfig, TransportDriftEvent, TransportDriftMonitor, TransportDriftView, TreeDraftOptions, TreeDraftResult, TreeRoundSimulation, TrendFilterConfig, TrendMetric, TrendPoint, TrendSeriesView, TrendStepRead, TrendSummary, TrialOptions, TrialResult, TspInstance, TtcDefaults, type TuneStepOptions, type TuneStepResult, TuningAction, TwoPhaseSet, TypeCorrelation, TypeFieldMeta, TypeMeta, TypeRegistry, TypeSamplingStats, TypedAppError, TypedErrorOptions, UcbPricingOptions, UcbPricingPolicy, UctConfig, UctSearch, type UlaOptions, type UlaResult, UncertaintyMapReport, UncertaintyZone, UndoProtocolOptions, UndoResult, UndoWindowView, UnscentedKalmanFilter, UnscentedModel, UnscentedStepResult, VAF_MAX_VALUES, type VIConfig, type VIFitOptions, type VIFitResult, type VIProblem, VI_KIND, ValidateOptions, ValidationError, ValidationMode, ValidationResult, VariationalEngine, VariationalReport, type VcgAuctionInput, type VcgOutcome, VectorClockRelation, VerifiableSplit, VerifierStats, VerifySketchesInput, VerifySketchesReport, VersionCompatClass, VersionNegotiation, VetoJustification, type ViKind, ViolationReport, ViolationSeverity, VirtualClock, VotePlanAdvice, type W2Report, WORKER_ARCHETYPES, WaterfillAllocation, WaterfillCurve, WaterfillPlan, WaveletDecomposition, WeightedBanditLearner, WeightedCoverage, WeightedDriftStepOptions, WeightedDriftStepResult, WeightedEdge, WeightedHammingPoint, WeightedMajorityResult, WeightedSample, WeightedShapleyReport, WellDepthReport, WellReport, WhitenResult, WhittleAdapterOptions, WhittleArm, WhittleCandidate, WhittleIndexResult, WhittleScheduleEntry, WhittleScheduleResult, WhittleSolveOptions, WindTunnelView, WindowedIsotonic, WindowedIsotonicOptions, WinnerProbability, WolfOptions, WolfResult, WorkerArchetype, WorkspaceContext, WorkspaceModule, WorkspaceSignal, WorkspaceTrajectory, WorldHealthOptions, WorldHealthReport, WorldJournalEvent, WorldJournalKind, WorldModel, WorldModelConfig, WorldModelSummary, abortableSleep, acceptance, adversarialPressureAudit, agencyAttribution, airyAi, allAudiences, allDistances, allStableMatchings, allocateAttention, allocateAttentionDecayed, allocateAttentionFast, alphaVectorVI, alwaysInterruptSchedule, andThen, anneal, annealWithRestarts, annulus, anytimeConfidenceSet, apply, arbitrationScore, argumentFramework, articulationPoints, asFeedbackId, asGoalId, asModelId, asNodeId, asPlanId, asSignalId, asStrategyId, asTenantId, askUserHandoffAdvice, assertEventEnvelope, assertInvariants, assignBatch, assignmentCertificate, astar, attachDashboard, attachPostConstructModuleUpgrades, attackSucceeds, attentionAuction, auditHash, backoffDelayMs, backpressureInsight, backwardInduction, baiFocusedBudgetAllocation, batchEigOfBeta, bayesFactor, bayesOptimalReport, bayesianAggregate, beliefTreeEvaluate, beliefUpdate, beliefValue, bellmanResidual, benchmarkMatrixToMarkdown, bernoulliKL, bestResponse, bestResponseColumn, bestResponseWeakness, betaEntropy, betaEntropySiblings, betaKL, betaUpperTail, binaryEntropy, binaryHammingRD, bivariateGates, blahutArimoto, blobs, boltzmannFrequencies, bonferroniDelta, bootstrapDifferenceCi, bottleneckDistance, bottleneckInsight, bottleneckStates, bracketSchedule, bradleyTerryMLE, brakeDoubleIntegrator, breakEvenGamma, bregmanDivergence, brussOddsIndex, bruteForceAssignment, bruteForceBest, bruteForceMinCut, bruteForceMinIntersection, bruteForceSat, bruteForceSemantics, btGoodnessOfFit, btLogLoss, budgetedGreedy, buildBenchmarkMatrix, buildCalibrationFromMemory, buildCompressionEntries, buildEnergySankey, buildFederationBatch, buildFlowMatrix, buildMapper, buildPatternFingerprint, buildWhittleArms, burstForecast, bwkLpCertificate, byzantineFeasible, calibrateSim, calibrateThreshold, calibrationError, capacityDeferredAcceptance, capacityFrontier, catoniMean, causalStructureView, cbfFilter, cbfFilterConjunction, cca, checkAdmissible, checkConsistent, checkInvariants, checkModel, checkPassiveSetMonotonicity, chiSquarePValue, chiSquareQuantile, chiSquareUpperTail, cholesky, choleskyLower, classifyError, classifyTaxonomy, classifyVersionPair, cleanseCorrelation, clientModuleUpgradeConfig, cmuPriorityOrder, coalitionMask, coalitionMembers, coalitionValue, collectEpisodes, combinatorialVcg, compareApiVersions, compareBidsPriceTime, comparePolicies, compareVectorClocks, compensator, compilePastDFA, completeExtensions, completeLinkage, completeMatrix, completedEntry, complexBetti, composeInterruptSchedules, compressedBits, computeHomeostasis, computeWorldHealth, concavityCheck, concentrationCurve, conditionNumber, confidenceAccuracyCurve, conflictAdjudication, conformalPValue, conformalQuantile, conjugateLinearRegressionPosterior, connectedComponents, constantActionPolicy, contingencyScore, continualTaskStream, core, correlationFromSeries, corridorGridworld, cosineSimilarity, countMinSketchShape, countModels, countSketchShape, counterfactualPayoffs, coverageFromTokens, cpdagFromDag, cpdagSummary, crdtConvergenceAudit, createBaselinePolicy, createEventEnvelope, createInvariantRegistry, createManualClock, createMemoryBackend, createTypeRegistry, crowdVerdict, crowdingDistance, cryptoModuleUpgradeConfig, curvatureEstimate, cusumARLMarkov, cusumARLSiegmund, cvLasso, cvar, cvarCoherenceAudit, cvarMinForm, cvarProfile, cvarRequiredSamples, cvarSampleComplexity, cvarScenarioBound, cvtCentroids, cycleBasis, dagFromEdges, dareIterate, dareScalarClosedForm, dareScalarGeneralClosedForm, dareSweepLpv, daubechies4Decompose, daubechies4Filter, daubechies4Reconstruct, dawidSkene, decayExitAge, decayFactor, decayedSource, deceptiveMaze, declareApiVersions, decompose, pluginEntry as default, defaultPriceGrid, defaultPriority, defaultSafetySpecs, defaultScarcityGrid, defends, deferredAcceptance, deferredAcceptanceQueued, densityRatioClassifier, deserializeError, detectAgency, determinismScore, deterministicIB, diffusionDistance, diffusionMaps, diffusionScaleSweep, digamma, dijkstra, distillRetention, doVsObserve, dominates, doubleWellTarget, dpHistogram, dpMeanClamped, dpValue, dpllSolve, drEstimate, drPerEpisode, draftTokensTree, driftCertificate, driftPassageProb, driftPlusPenaltyStep, driftPlusPenaltyStepWeighted, dualPrices, dynaQ, dynamicsRegime, eBenjaminiHochberg, earlyStopRule, ebRadius, edgeStandardScore, edgesOfMixed, elasticArrivalEquilibrium, eloScaleToUtility, eloSequence, eloUpdate, empiricalBernsteinCI, empiricalGrid, empiricalMeanCov, empiricalQuantile, emptyMemoryStore, energyDistance, entropy, entropyAudit, enumerateNash, enumerateScheduleOptimality, envyCycleElimination, epsGreedyPolicyFn, epsilonBox, epsilonDominates, equilibriumGaps, erlangB, erlangC, err, errorChain, errorMetrics, errorToHttpStatus, errorToToolReturn, estimateAccuracy, etaSweep, euclidean, evaluateMemoryCondition, eventPatternMatches, evidenceRankScore, evolutionaryStabilityRank, excess, excessVector, expectedGainSchedule, expectedImprovement, expectedMinBinomial, expectedPayoffsUnder, expectedRowValues, expectedScore, expectedTokensPerRound, expectedTokensTree, expectedValue, exploitability, exponentialHistogramMemoryBound, exponentialMechanism, exportSankeyData, extractReplayTasks, fairDomainBudget, fairnessAudit, fastNonDominatedSort, fft, fftAutocorrelation, fictitiousPlay, firstPassageCooldown, fisherDistance1D, fisherGUpperTail, fitGpd, fitHawkes, fitHawkesMultivariate, fitnessOnlySearch, fixedSampleUpperBound, flatQLearning, flowAudit, floydWarshall, foldRaftState, formatApiVersion, formatArgumentSet, fourRoomsGridworld, frac, frontierCertificate, frontierGreedySchedule, frontierLevel, gamblerRuin, gatedCalibrator, gaussianFisherPathLength, gaussianMseRD, gaussianNoise, gaussianRdpEpsilon, gaussianSampler, gaussianTarget, gdlVarToFactorMessages, generateAdversarialTasks, generateDomainShiftedTasks, geometricSource, gesLite, gpdCdf, gpdLogLik, gpdReturnLevel, graphFromEdgeList, greedyActionAt, greedyActions, greedyMaxNashWelfare, greedyPolicyFn, greedyPolicyMatrix, greedyVsOptimal, gridHeuristic, gridQuorumAudit, gridWorld, groundedExtension, h0Persistence, h1Persistence, hComplexity, haarDecompose, haarReconstruct, halfspaceDepth1D, hallwayOptions, handoffPolicy, handoffThresholdSweep, hardMazeStats, hardestFirstCurriculum, harmonicComb, hasTrustView, hedgeMultiplier, heldOutAccuracy, hillEstimator, hittingProbability, hodgesLehmann, hurstExponent, hyperband, hyperbandTune, hypervolume2D, ibCurve, identificationRate, identityContinuity, identityContinuityScore, ifft, importanceWeights, inCore as inCoreGame, inCore$1 as inCoreHousing, indexabilityCheck, inducedFramework, informationBottleneck, initEvidence, intensity, interruptedQLearning, intervalCover, intraOptionQLearning, invariant, inverseGaussianCdf, inverseGaussianPdf, inverseGaussianQuantile, ironVirtualValues, isAcceptable, isAdmissible, isCoarseCorrelatedEquilibrium, isComplete, isConflictFree, isCorrelatedEquilibrium, isEF1, isErr, isEventEnvelope, isImputation, isOk, isPrimeBig, isRetryableError, isStable, isStableManyToOne, isTradeListener, isomap, jacksonIndependenceAudit, jacobiEigen, jacobiEigensym, joinContinuationSeam, jointIndexOf, kSelectionProphet, kSelectionThresholdRule, kSelectionValue, kalmanJosephUpdate, kalmanSteadyState, kernelCCA, kernelFlagOverview, kingmanWq, kishEffectiveSampleSize, kktMaxViolation, knnGraph, knnNovelty, kolmogorovComplementary, kolmogorovUpperTail, ksExpOneTest, kuhnDealPayoff, kuhnPokerMini, landmarkDiffusion, laplaceNoise, largestLyapunov, lassoCD, lassoPath, lassoScreen, latticeExtremes, lazyGreedy, leaguePlay, leapfrogProposal, learnCE, learnCEFast, learnModel, learnerSuccessProb, learningCurveFactory, leastCore, leastSquares, ledoitWolfIntensity, lessonsToInsights, linearDemand, listingsOf, littleCheck, lnGamma, localOutlierFactor, lofAUC, logBeta, logBinomial, logDomainAvailability, logGamma, logLik, logLogSlope, logSumExp, logistic, logisticRegressionLogJoint, lpBenchmark, lqgSimulate, lqrGain, ltlfEvaluate, lubySequence, lucbTracking, lyapunovCertificate, lz77Compress, lzwCompress, madSigma, mahalanobisDepth, majorityAccuracy, majorityQuorumAudit, majorityVote, makeBanditTask, makeChain, makeChainMdp, makeCliffWorld, makeDistributionGrid, makeDomainGap, makeGame, makeGameFromPairs, makeGridworld, makeLinearPriority, makeMarketplace, makePiecewiseHandoffWorld, makeRewardChain, mala, manifoldEmbeddingView, mapErrResult, mapResult, mapperInsight, masksFromEvents, masteryCurriculum, matchResult, matchesMemoryConditions, matrixGame, maxFlow, maxMinFair, meanExcessCurve, medianHeuristicGamma, medianOfMeans, memoryCompressionPlanner, mentoredCurriculum, metaDprime, metaDprimeFit, metaStabilityUpgradeConfig, metropolisStep, minCostFlowCertificate, minCostMaxFlow, minCutCertificate, minimalStableServers, minimizeCutEnergy, mirrorDescent, mirrorGradient, mirrorPotential, misraGries, misreportGain, mmd2, modLagrangeEvaluate, modPowBig, modelAgentId, modelLearningView, modelSignalKey, moduleFlagOverview, mondrianQuantile, monteCarloCorrectSelection, mpCdf, mpDensity, mpEdges, mpKsTest, mulberry32, multiScaleView, multiStepAttribution, multiclassStaffing, multivariateLogLik, mutualInformation, mutualInformationTest, myersonAuction, myersonReserve, naiveMean, name, nashWelfareOf, naturalGradient, ncd, ncdCacheStats, ncdCluster, ncdLz77, ncdMatrix, ncdTriangleAudit, nearestCentroidClassify, needsHumanEscalation, negotiateApiVersion, nextRetryDelay, normalCdf, normalGame, normalPdf, normalQuantile, normalizePolicyParams, noveltyAUC, noveltyDirectionProbe, noveltyScore, noveltySearch, nsga2Step, nucleolus, nucleolusFast, oInformation, observeEvidence, ocbaAllocate, ocbaAllocatePlan, offlinePolicyAudit, ois, oisPerEpisode, ok, omp, onlineCoverageTracker, onlinePlatt, openFieldMaze, optimalAskThreshold, optimalComputeAllocation, optimalDraftLength, optimalEta, optimalQ, optimalTreeDraft, optimalVoteN, optionBellmanResidual, optionTables, optionsFromBottlenecks, optionsSkillAudit, otherAgentModel, ouRefreshScale, overlapSheaf, pageRank, pageRankDirect, pairedModelComparison, pairedSignTest, pairingAdvice, pairwiseDistances, parallelTempering, paretoFront, parseApiVersion, parseDimacsLite, parseJSONLoose, partialCorrelationTest, participationRatio, pava, payoffOf, pbvi, pcAlgorithm, pdis, pdisEpisodeValue, pdisPerEpisode, periodogram, personalizedPageRank, perturbNumbers, pidFromJoint, pinProbability, plackettLuceChoiceProbability, plackettLuceLogProb, plackettLuceMLE, plackettLuceProbability, planFeasibilityCnf, planFeasibilityVerdict, planMemoryCompression, planRetries, plantedSat, poissonOptimalStop, policyParamsWithinBounds, policyRuleMatches, policyValue, pollaczekKhinchine, pomdpConsult, populationLangevinDiagnostics, positiveRegretDistribution, posteriorErrorProbability, potQuantiles, powerLawFit, powerLawMarginal, powerLawQuality, practiceGain, predictPair, preferredExtensions, primitiveOptions, prioritizedSweeping, priorityQueueWaits, probit, profileOfJoint, projectToSimplex, projectToSkeleton, prometheusExposition, prophetTopK, prophetValue, pseudoRandomString, qLearning, qmdp, qmdpValueAt, quantile, quantileCover, quantileSorted, quotaBarrierSpec, quotaGuardAction, racingElimination, raftSafetyAudit, randomCurriculum, randomDag, randomFramework, randomHospitalResidentsProblem, randomHousingMarket, randomKSat, randomMatchingProblem, randomPolicy, randomSearchFullBudget, randomSparseDesign, randomTabularMDP, randomValueFramework, randomWalkSteadyState, rankByUtility, rdCurve, rdCurveFast, rdpToEpsilon, rdpToEpsilonOptimal, readEvidence, readWriteQuorumAudit, redundancyGainLog, reflectionMaxProb, registerRetryPolicy, registeredRetryPolicyCodes, regretBound, regretCurve, regretMatchingStep, rehearsalVsNone, rejectionRate, reliabilityWeights, renderSankeyHtml, repairSpeedGainLog, resetNcdCache, residualDiagnostics, resilienceBudget, resolveEffectiveParams, resolveTaxonomy, resultTaxonomy, retarget, retryDelayMs, retryPolicyFor, returnOf, reverseGraph, reweightedStatistic, ridgeCCA, robustBaseline, robustExceedance, robustTimeout, rockPaperScissors, rootCause, round, roundCost, roundCostTree, runDegradationLadder, runNSGA2, runPastDFA, runScarcityTrial, runTrial, ruralHospitalCheck, rwConsistencyTrial, safeImprovementGate, safePolicyImprove, safePolicyImproveMulti, sampleBeta, sampleLinearSem, sampleTransition, samuelCahnRule, sanitizeMemoryStore, saturatingSource, saturationScore, scalarAgreementSheaf, scarcityOptimalValue, scarcityPricing, scheduleTemperature, scoreModelWithPolicy, seasonalFactor, secondPrice, secretarySkipCount, segment, selectKth, selectRank, selectRiskControlledThreshold, sentinelModuleUpgradeConfig, serializeError, setChineseTokenizer, shamirCombine, shamirSplit, shannonEntropyBits, shapleyExact, shapleyValues, shouldAsk, shouldAskAdvice, shouldRetry, shrinkageCovariance, simulate, simulateChain, simulateClosedLoop, simulateCrowd, simulateDebate, simulateEnv, simulateHandoff, simulateLearner, simulateMetacognition, simulateMultivariate, simulateOtherAgent, simulatePolicy, simulatePreferences, simulateRankings, simulateRounds, simulateTreeRounds, singleLinkage, singleLinkageFast, singularityLipschitz, sinkhorn, sinkhornDivergence, sleepConsolidation, smdpQLearning, smokeTestPolicy, softThreshold, solveAssignment, solveAssignmentMax, solveAssignmentSparse, solveCholesky, solveLP, solveSmdpExact, solveSubsidy, solveWhittleIndex, sourceAlignmentView, spearmanRho, spectralRadius, speculativeEconomy, speedup, speedupTree, splitByDim, sqliteAvailable, sqlitePathFor, stableExtensions, stateBetweenness, staticEtaFor, staticRegretBound, stationaryRate, stdNormalCdf, steadyStateAvailability, stitchedCsRadius, strategyBehaviorDescriptor, streamingOPE, structuralHammingDistance, submodularityCheck, successiveHalving, successiveHalvingBatched, successiveHalvingUnit, successorFeatures, svdHardThresholdDenoise, swissRoll, switchDREstimate, switchDRStepStats, switchDrPerEpisode, symbiosisMonetaryUpgradeConfig, symmetricEigen, symmetryClasses, synthesizeEvidence, systemAvailability, tabularPolicy, takeoverThreshold, tandemNetwork, temperatureOf, thompsonCurriculum, thompsonPricing, threePointIdentityCheck, thurstoneProbability, tigerPomdp, timeVaryingEta, toSparseVector, tokenizeChinese, topInfluential, topTradingCycles, topographyInsight, trackingRegretBound, tracyWidom1Cdf, tracyWidom1Quantile, tracyWidom2Cdf, transitivityCheck, transposeMatrix, truncateWeights, tspAdjacentSwapNeighbor, tspExactOptimum, tspInstance, tspTourLength, tspTwoOptNeighbor, tuneStep, twoMoons, typeOneDprime, ucbPricing, ula, unbrandId, underdampedMala, uniformAllocation, uniformBudgetAllocation, uniformPolicy, uniformUnitGrid, unitDemandSource, unitPropagate, unregisterRetryPolicy, unwrapOr, unwrapResult, utilityToEloScale, vStructuresOf, validate, validateOrThrow, validatePomdp, validateToolInput, valueAcceptance, valueFramework, valueIteration, valueOf, vcgAllocate, verifiableShamirSplit, verifyFeldmanShare, verifySketches, violationReport, virtualValue, virtualValueCurve, voteAccuracyCeiling, voteEffectiveSampleSize, w2Gaussian, wasserstein1D, wassersteinBarycenter1D, wassersteinExact1D, wassersteinRobustMean, waterfillBudget, weibullCoefficientOfVariation, weibullDiagnostics, weibullHazard, weibullLogSurvival, weibullMean, weibullSurvival, weibullVariance, weightedBootstrap, weightedHammingPoint, weightedHammingRD, weightedMajority, weightedMajorityAccuracy, weightedMajorityNormal, weightedMaxMinFair, weightedMmd2, wellDepth, whiten, whittleSchedule, whittleScheduler, wilsonLowerBound, wilsonUpperBound, windTunnelAudit, windowedIsotonic, wis, wolfLyapunov, workNormalizedWeights, wrapError, zeroHeuristic };
+export { ABArmStats, ABBranchOutcome, ABBranchReport, ABBranchingOptions, ACTIONS, ARM_STATE, ARRIVAL_MODES, AUDIT_GENESIS_HASH, AUTONOMY_MAX_CONSUMED_LESSON_IDS, AUTONOMY_MAX_LESSON_BACKLOG, AbstractSkillEntry, AbstractionConfig, AbstractionEngine, AbstractionStats, AccountId, ActionGateOptions, ActionGateTelemetry, ActionGateVerdict, ActionResult, ActionRiskTier, type ActiveInformationBranch, type ActiveInformationInterval, type ActiveInformationValueInput, type ActiveInformationValueResult, ActiveTask, ActivityWindowOptions, ActivityWindowTelemetry, AdaHedge, AdaHedgeOptions, AdaHedgeStats, AdaptiveExplorationOptions, AdaptiveExplorationTelemetry, AdaptiveHeartbeatOptions, AdaptiveHeartbeatTelemetry, AdaptiveParallelismObservation, AdaptiveParallelismOptions, AdaptiveParallelismReport, AdaptiveRateOptions, AdaptiveReferenceWindow, type AdaptiveRegimeState, AdaptiveWindowConfig, AdjustmentKnob, AdjustmentReport, AdmissibilityReport, AdmissionProtocolOptions, AdmissionRecord, AdmissionStage, AdversarialCurriculum, AdversarialCurriculumOptions, AdversarialCurriculumReport, AdversarialPressureView, AgencyAttributionView, AgentBase, AgentGoal, AgentKind, AgentMeta, AgentMode, AgentProposal, AgentReputation, AgentTrustConfig, AgentTrustView, AggregateAppError, AliasMap, type AllStableMatchingsResult, AlphaVIOptions, AlphaVIResult, AlwaysInterruptOptions, AmplitudeBand, AmplitudeMetaLearnConfig, AnnealConfig, AnnealResult, AnnealSchedule, AnnealTracePoint, AnnealWithRestartsResult, AnnealingOptions, AntiEntropyBatch, AnytimeConfidenceSet, AnytimeEvidenceConfig, AnytimeEvidenceRegistry, AnytimeEvidenceRegistryReport, AnytimeEvidenceStream, AnytimeEvidenceView, AnytimeSearchModel, AnytimeVerdict, ApiVersion, ApiVersionSet, AppError, type AppendExecutionStateInput, type ApprovalVerifier, ArbitrationOptions, ArbitrationReport, ArbitrationResult, ArbitrationScoreBreakdown, ArbitrationVerdict, ArbitrationWeights, ArchiveEntry, ArchiveReport, ArmIndex, ArmState, ArmStats, ArrivalMode, ArrivalPrediction, ArrivalStats, AskUserGateOptions, AskUserGateStats, AssetKind, AssignmentCertificate, AssignmentResult, AstarOptions, AsyncBracketResult, AsyncHyperband, AsyncHyperbandOptions, AsyncHyperbandTask, AtomicSwapFailure, AtomicSwapOptions, AtomicSwapResult, type AttemptCosts, AttentionAuctionView, type AttentionSource, AuditChainVerification, AuditEntry, AuditEntryInput, AuditHashFields, AuditLog, AuditLogOptions, type AuditOutcome, type AuditPhase, AuditRetentionOptions, AuditRetentionStats, AutonomyLessonState, AutonomyLoop, AutonomyLoopConfig, AvoidanceAdvice, BAI_ALGORITHMS, BARRIER_VIOLATION_TOL, BASELINE_POLICY_PARAMS, BAYES_FACTOR_THRESHOLDS, BAYES_PRIOR_STRENGTH, BELIEF_POOL, BPOptions, BPReport, BT_FIT_DEFAULTS, BackendIntegrityReport, type BackoffConfig, BackpressureLedger, BackpressureSourceView, BackpressureView, BaiAlgorithm, BaiOptions, BaiResult, BanditTask, type BatchDecision, BatchExperiment, BatchJointOptions, BayesianAggregateResult, BayesianEstimate, BayesianOptimizer, BeliefAsset, BeliefMarket, BeliefMarketConfig, BeliefOutcome, BeliefPosition, type SettlementReport as BeliefSettlementReport, BeliefStatus, BeliefView, BenchmarkAllocationPlan, BenchmarkBudgetExceededError, BenchmarkBudgetPlan, BenchmarkBudgetSnapshot, BenchmarkComparisonMatrix, BenchmarkEngine, BenchmarkMatrixCell, BenchmarkRecommender, BenchmarkRegressionDetector, BenchmarkReport, BenchmarkReservation, BenchmarkResourceBudget, BenchmarkResourceRequest, BenchmarkResourceUsage, BenchmarkResult, BenchmarkScenario, BenchmarkStats, BenchmarkTrendSnapshot, BenchmarkTrendTracker, BetReceipt, BetaSiblings, BidInput, BidOrder, BidSummaryEntry, BivariateGateSpec, BlahutArimotoOptions, BlahutArimotoResult, BlobsOptions, BlockChainAudit, BoState, BoSuggestion, BorrowPairStats, BottleneckOptions, BottleneckReport, BoundedPump, BoundedPumpOptions, Brand, type BreakerProbe, type BreakerState, type BreakerStatus, BroadcastContent, BroadcastState, BruteForceResult, type BudgetReservation, type BudgetReservationPort, type BudgetReservationRequest, BuiltinScenarioContext, BwKArmStat, BwKBudgets, BwKCandidateView, BwKConfig, BwKLpCertificate, BwKLpMixtureComponent, BwKRouter, BwKVerdict, type CECheck, type CEDeviation, CHANNEL_GROUPS, CLUSTER_METHOD, CONSERVATIVE_RETRY_POLICY, CORE_TYPE_REGISTRY, CURIOSITY_MAX_SNAPSHOT_BYTES, CUSUMDetector, CalibrationBucket, CalibrationDriftDetector, CalibrationPair, CalibrationRecord, CalibrationReport, CalibrationStatus, CallAuditEntry, CanaryDeployOptions, CanaryDeployReport, CanaryState, CancelReport, CapabilityProbeId, CapabilityProbeResult, CapacityAdvisor, CapacityFrontier, CapacityPlan, CapacityPlanner, CapacityPlannerConfig, CardinalityPolicy, CascadeHandler, CascadePriorityConfig, CascadePriorityView, CausalChain, CausalEdge, CausalEdgeEvidence, CausalEffect, CausalExperiment, CausalExplorationRecord, CausalKernel, CausalKernelConfig, CausalNode, CausalNodeKind, CausalObservationInput, CausalQuestion, CausalStructureView, type CbfResult, CcaOptions, CcaResult, CellularSheaf, CertificateCycleReport, CertificateDecision, CertificateGateConfig, CertificateGateContext, CertificateVerdict, ChainMdpOptions, ChangeEntry, ChangePayload, ChannelGroup, ChaosLedgerEntry, ChaosRule, ChatMessage, ChatOptions, CircuitBreaker, type CircuitBreakerConfig, CircuitBreakerInfo, CircuitBreakerRegistry, CircuitBreakerState, CircuitState, CleansingReport, CliffWorldOptions, type ClockBound, type ClockBoundConfig, ClusterMethod, ClusterNodeConfig, ClusterStatus, CmsProbeSection, Cnf, type CoalitionExcess, type CoalitionValue, CoalitionValueFunction, CognitiveEconomy, CognitiveLoadConfig, CognitiveMarket, CommonCauseConfig, CommonCauseEvent, CommonCauseGroupView, CommonCausePairLift, CommonCauseView, CompareOptions, type CompileFileFiniteProgramInput, CompletionReport, ComplexBettiReport, ComplianceGovernorSource, ComplianceReport, ComplianceSecuritySummary, ComposeInterruptOptions, CompressionPatternInput, CompressionPlan, ComputeAllocationResult, ConfidenceSequenceView, Config, ConfigError, ConfigSource, ConflictAdjudicationView, ConformalInterval, ConformalIntervalConfig, ConformalIntervalEngine, ConformalStatus, type ConjugatePosterior, ConsciousnessBus, ConsensusLogEntry, ConsistencyReport, ConsistencyViolation, type ConstraintSense, ConstructorOptionsGpSeries, ContextCalibrationView, ContextCalibratorOptions, ContinualTaskStream, ContinualTaskStreamOptions, type ContinuousMultimodalConfig, type ContinuousMultimodalDecision, type ContinuousMultimodalEvidence, ContinuousMultimodalLifecycle, type ContinuousMultimodalOptions, type ContinuousOutcome, ContractAuditReport, ContractSettlementReport, ContributorProb, ContributorProfileConfig, ContributorProfileView, ControlStep, type CooperativeGame, type CoreCheck, type CoreCheckOptions, type CoreStatus, CostCrossCheck, CostFlowNetwork, CostLedgerEntry, CostProfile, CostReconciliationReport, CountMinSketch, CountMinSketchOptions, CountMinSketchStats, CountSketch, CountSketchOptions, CountSketchStats, CounterHandle, type CounterfactualActionEstimate, CounterfactualArm, CounterfactualArmStat, CounterfactualBranchInfo, CounterfactualCause, CounterfactualChange, type CounterfactualDecisionInput, CounterfactualDecisionLedger, type CounterfactualDecisionReceipt, CounterfactualDiff, CounterfactualInsight, CounterfactualLedgerOptions, CounterfactualOutcomeRecord, CounterfactualRegretStat, type CounterfactualSnapshot, CounterfactualTrustArbitrator, type CounterfactualTrustConfig, type CounterfactualTrustInput, type CounterfactualTrustResult, CounterfactualView, CovarianceForm, CoverInterval, CoverageDriftMonitor, CoverageDriftView, CrdtChannelKind, CrdtChannelState, CrdtOperation, type CreateExecutionStateTreeInput, CrowdSimulationSpec, CrowdVerdictView, CrowdWorkerSpec, CrowdsourcedLabels, CryptoEngine, CryptoError, CryptoKeyTier, CryptoResult, CuriosityAdaptiveLearningState, CuriosityEngine, CuriosityEngineConfig, CuriosityEngineSnapshot, CuriosityStateError, CuriosityStateErrorCode, CurriculumPolicy, CurvatureReport, CutEdgeSpec, CutEnergy, CutEnergySpec, CvLassoOptions, CvLassoOutcome, CvPoint, CvarScenarioConfig, CvtCentroidsOptions, CycleBasisReport, DECAY_HALF_LIFE_DAYS, DEFAULT_ABSTRACTION_CONFIG, DEFAULT_ADAPTIVE_WINDOW_CONFIG, DEFAULT_ANYTIME_EVIDENCE_CONFIG, DEFAULT_AUTONOMY_LOOP_CONFIG, DEFAULT_BACKOFF_CONFIG, DEFAULT_BWK_CONFIG, DEFAULT_CAPACITY_CONFIG, DEFAULT_CAUSAL_CONFIG, DEFAULT_CIRCUIT_BREAKER_CONFIG, DEFAULT_CONFORMAL_CONFIG, DEFAULT_CURIOSITY_CONFIG, DEFAULT_DEBATE_CONFIG, DEFAULT_DECISION_ENGINE_CONFIG, DEFAULT_DELIBERATION_CONFIG, DEFAULT_FREE_ENERGY_CONFIG, DEFAULT_GITTINS_CONFIG, DEFAULT_GLOBAL_WORKSPACE, DEFAULT_GOAL_ENGINE_CONFIG, DEFAULT_GP_CONFIG, DEFAULT_INFORMATION_GEOMETRY_CONFIG, DEFAULT_LLM_CLIENT_CONFIG, DEFAULT_METAREASONING_CONFIG, DEFAULT_META_COGNITION_CONFIG, DEFAULT_MIXTURE_LAMBDAS, DEFAULT_OPTIMAL_STOPPING_CONFIG, DEFAULT_PRIORITY_WEIGHTS, DEFAULT_PRIVACY_CONFIG, DEFAULT_REFLECTION_CONFIG, DEFAULT_ROBUST_CONFIG, DEFAULT_SAFETY_GOVERNOR_CONFIG, DEFAULT_SCIENTIST_CONFIG, DEFAULT_SHAPLEY_CONFIG, DEFAULT_SINKHORN_CONFIG, DEFAULT_STRATEGY_EVOLUTION_CONFIG, DEFAULT_TAIL_RISK_CONFIG, DEFAULT_THEORIST_CONFIG, DEFAULT_THOMPSON_PRIOR, DEFAULT_TRANSPORT_DRIFT_CONFIG, DEFAULT_TREND_FILTER_CONFIG, DEFAULT_UCB_EXPLORATION, DEFAULT_UCT_CONFIG, DEFAULT_VI_CONFIG, DEFAULT_WHITTLE_OPTIONS, DEFAULT_WORLD_MODEL_CONFIG, DawidSkeneOptions, DawidSkeneResult, DebateConfig, DebateEvidencePool, DebateResult, DebateRoundTrace, DeceptiveMazeOptions, Decision, DecisionAction, DecisionAuditEntry, type DecisionContext, DecisionEngine, DecisionEngineConfig, DecisionEngineStats, type DecisionEvidence, DecisionFeedback, DecisionHysteresisOptions, DecisionHysteresisView, DecisionInsightRecord, DecisionMode, type DecisionOutcomeInput, type DecisionOutcomeRecord, DecisionPathExplanation, DecisionRationale, type DeferredAcceptanceResult, DegradationAttempt, DegradationLadderResult, DeliberationConfig, DeliberationEngine, DeliberationResult, type SettlementReport$1 as DeliberationSettlementReport, SettlementReport$1 as SettlementReport, DeliveryContractView, DeliveryError, DeliverySettleMode, DeliverySettlementSummary, DeliveryStatus, DemandCurve, DepthGradedReflection, DepthGradingStats, DesignedExperiment, DeterministicIbOptions, DeterministicIbReport, DeterministicRateSampler, DiffSummary, DisambiguationCandidate, DisambiguationResult, DiscretePolicy, DistillationReport, DistilledStrategy, DistributedSync, type DistributionGrid, DistributionPoint, DistributionReport, DiversityDashboardOptions, DiversityDashboardReport, DiversityEvent, DiversityMetrics, DomainShiftOptions, DrafterStats, DriftAlert, DriftDetectorOptions, DriftSentinelOptions, DriftStepOptions, DriftStepResult, DriftView, DynamicsAssessment, DynamicsRegime, EBHEntry, EDGE_STATE, EF1Audit, EFEAction, EFEDecomposition, EFEEvaluation, ELO_DEFAULTS, ELO_SCALE, EProcess, EProcessSide, ERROR_REGISTRY, ESCROW, EVIDENCE_MIN_SAMPLES, EVIDENCE_RANK_BLEND, EXECUTION_PLAN_SCHEMA, EXTENSION_SEMANTICS, EarlyStopVerdict, type EffectKind, type EffectManifest, EigenResult, ElasticEquilibrium, EmpiricalBernsteinCI, EmpiricalBernsteinSequence, EncryptedField, EncryptedFile, EncryptionConfig, EnergyLedger, EnergyPricingMount, EnergySankeyReport, EnergyTransfer, EngineBidderSpec, EnsembleComposerOptions, EnsembleComposition, EntropyAudit, EnvelopeConfig, EnvelopeStatus, EnvelopedPayload, EnvyRecord, Episode, type Episode as OpeEpisode, EpsilonArchiveInsertResult, EpsilonParetoArchive, EquivalenceClassReport, ErrResult, type ErrorClassification, ErrorMetrics, ErrorRetryability, ErrorSeverity, ErrorTaxonomyEntry, EscalationLadderOptions, EtaCheckpoint, EtaEstimatorOptions, EtaReport, EtaSweepRow, EvaluationReport, EventEnvelope, EventEnvelopeInit, EventSequencer, EventSubscription, EvidenceAcquisitionQuote, EvidenceAcquisitionRequest, EvidenceCensus, EvidenceCensusLayer, EvidenceValidityConfig, EvidenceValidityEstimate, EvidenceValidityModel, EvidenceValidityObservation, EvidenceValiditySnapshot, type EvidenceView, EvidenceWeighing, EvolutionBudgetReport, EvolutionCycleOutcome, EvolutionCycleReport, EvolutionFreezeState, EvolutionRateMode, EvolutionRateReport, EvolutionReport, EvolutionStatusReport, EvolverAgent, EvolverAgentConfig, EvolverEfficiencySummary, EvolverMetrics, type ExecutionBranchStatus, type ExecutionBudget, type ExecutionCost, ExecutionError, type ExecutionEvidenceKind, type ExecutionGoalEvidence, ExecutionGrant, type ExecutionNodeKind, ExecutionPlan, type ExecutionPrincipal, type ExecutionScope, type ExecutionStateBranch, type ExecutionStateNode, ExecutionStateTree, type ExecutionStateTreeSnapshot, ExecutorAuditEvent, ExecutorTimerHandle, ExpectedGainScheduleResult, ExperienceLookup, ExperimentLedgerEntry, ExplorationCurriculum, ExplorationDispatcher, ExplorationProposal, ExplorationRecord, ExponentialHistogram, ExponentialHistogramOptions, ExponentialHistogramStats, ExportOptions, ExternalCostRecord, FELDMAN_G, FELDMAN_P, FELDMAN_Q, FILE_FINITE_SUITE_METRIC, FILE_MISSED_CHANGE_COST, FILE_POLICY_SUITE_METRIC, FILE_TRAJECTORY_PROMOTION_METRIC, FactorGraph, FailureDomainOptions, FailureDomainStatus, FailureErrorCategory, FailureModeCluster, FailureModeClusterOptions, FailureModeEntry, FailureModeProbe, FailureModeView, FailureRecord, FairAllocation, FatigueGuardOptions, FatigueGuardView, FeasibilityNodeInput, FederationGateway, FederationGatewayOptions, FederationStats, FederationSubscription, FeedbackController, FeedbackControllerConfig, FeedbackId, FeldmanShare, FieldRemovalDeclaration, FileChangeDomain, type FileChangeDomainOptions, type FileChangeObjective, type FileChangeSkill, type FileChangeSnapshot, type FileCollectionAttempt, FileCollectionBudget, type FileCollectionBudgetOptions, type FileCollectionBudgetState, type FileCollectionNonExecutionEvidence, type FileCollectionRequest, type FileCollectionReservation, type FileDispatchPolicy, type FileFiniteCostSeries, FileFiniteGoalEvidenceProvider, type FileFiniteGoalSuitePlan, type FileFiniteProgram, type FileFiniteProgramAddition, FileFiniteReleaseController, type FileFiniteReleaseLimits, type FileFiniteReleaseOptions, type FileFiniteReleaseState, type FileFiniteResourceTotals, type FileFiniteRunBinding, type FileFiniteRunRequest, type FileFiniteSourceRun, FileGoalEvidenceProvider, type FileHypothesisEvent, type FileHypothesisPredictions, type FileHypothesisSnapshot, type FileInformationRevision, type FileLearningMode, FilePolicyPromotionEnvelope, type FilePolicyPromotionEnvelopeOptions, type FilePolicyPromotionEnvelopeSnapshot, type FilePolicySuitePlan, type FilePolicyTrajectoryScore, type FilePolicyTrajectoryScorer, type FileTaskMemoryConfig, type FileTaskMemorySnapshot, type FileTrajectoryAttributedEvent, FileTrajectoryConsumerGapError, type FileTrajectoryEvent, type FileTrajectoryEvidence, type FileTrajectoryExport, type FileTrajectoryFeedReducer, type FileTrajectoryForecast, type FileTrajectoryGoalVerification, type FileTrajectoryGoalVerifier, FileTrajectoryJournal, type FileTrajectoryJournalCursor, type FileTrajectoryJournalRecord, type FileTrajectoryJournalSnapshot, type FileTrajectoryLearningBridgeResult, type FileTrajectoryLearningBridgeSnapshot, type FileTrajectoryOutcome, FileTrajectoryPolicyAttribution, type FileTrajectoryPolicyAttributionResult, type FileTrajectoryPolicyAttributionSnapshot, type FileTrajectoryPolicyAttributionState, type FileTrajectoryPolicyConsumeResult, FileTrajectoryPolicyConsumer, type FileTrajectoryPolicyConsumerSnapshot, type FileTrajectoryPolicyFeed, FileTrajectoryPolicyLearningBridge, type FileTrajectoryPolicySummary, type FileTrajectoryReceipt, FileTrajectoryRuntime, type FileTrajectoryRuntimeSnapshot, type FileTrajectoryStage, FileTrajectoryWorldModel, type FileTrajectoryWorldModelScore, type FileTrajectoryWorldModelSnapshot, type FileTrajectoryWorldModelSplit, type FileTrajectoryWorldTransition, FingerprintStat, FingerprintTrackerOptions, FirstPassageEstimate, FisherGeometryEngine, FitnessIndividual, FitnessSearchConfig, FitnessSearchResult, FitnessTraceEntry, FixedPricePolicy, FlowAuditResult, FlowMatrix, FlowNetwork, type ForecastClaimConfig, type ForecastClaimEntry, type ForecastClaimOutcome, type ForecastClaimReceipt, type ForecastClaimSnapshot, ForensicEvent, ForensicPhase, ForensicTimeline, ForensicsIncidentSummary, ForensicsOptions, Fraction, FreeEnergyConfig, FreeEnergyEngine, FreezeEvent, FreezeProtocolOptions, FreezeReport, FrontierCertificate, FrontierGreedyResult, FusionHit, FusionSignals, GATED_STRATEGY, GCounter, GOAL_MAX_ID_COUNTER, GOAL_MAX_SNAPSHOT_GOALS, GOAL_MAX_SUBTASKS_PER_GOAL, GOF_DEFAULTS, GRID_METRIC, GapDetector, GateId, GatedCalibrator, GatedCalibratorOptions, GatedStatus, GatedStrategy, type GatewayDenyCode, GaugeHandle, GaussianFisherDistanceReport, GaussianPosteriorView, GaussianProcess, GaussianProcessConfig, GaussianRdpEpsilonResult, type GaussianTarget, type GaussianTargetOptions, type GaussianVISpec, type GenerationGuard, type GenerationStatus, Genome, GenomeSpace, GittinsConfig, GittinsIndexTable, GittinsSnapshot, GlobalWorkspace, GlobalWorkspaceDefaults, GlobalWorkspaceOptions, Goal, GoalAcceptance, GoalAcceptanceCriterion, GoalAdmission, GoalBudget, GoalDecomposer, GoalEngine, GoalEngineConfig, type GoalEvidenceAudit, type GoalEvidenceMetric, type GoalEvidenceProvider, type GoalEvidenceVerdict, GoalId, GoalMilestone, GoalResourceConflict, GoalStatus, GoalSubtask, GovernanceAuditEntry, GovernanceGate, GovernanceVerdict, GovernedAction, GovernorLadderAction, GovernorLadderLevel, GovernorPersistState, GpCorrection, GpFitReport, GpKernelKind, GpPredict, GpSeriesCalibrator, GpdFit, GradedReflectionNode, GrantOutcome, GraphCutMinimizeResult, GraphDegreeStats, GraphEdge, GraphLike, GreedyResult, GridMaze, GridMetric, GridQuorumReport, GridWorld, type StepResult as GwtStepResult, StepResult, H1Bar, H1PersistenceOptions, H1PersistenceReport, HAWKES_DEFAULTS, HComplexityResult, HL_BREAKDOWN_POINT, Habit, HandoffAction, HandoffAdviceView, HandoffConsultInput, HandoffMode, HandoffSimResult, HandoffSweepOptions, HandoffSweepResult, HandoffWorld, HardMazeOptions, HardMazeStatsResult, HardThresholdOptions, HardestFirstCurriculum, HarmonicCombPeak, HarmonicCombReport, HawkesBurstForecast, HawkesBurstMonitor, HawkesBurstView, HawkesFit, HawkesFitOptions, HawkesParams, HawkesResidualReport, HawkesSimulateInput, HealthAuditOptions, HealthReport, HealthRoutingOptions, HeartbeatPhase, HeavyAttribution, HeavyAttributionNode, Hedge, HedgeOptions, HedgeStats, HedgingOptions, Heuristic, HierarchicalPrior, HillEstimate, HistogramConfig, HistogramHandle, HistogramProbeSection, HistogramStats, HodgesLehmannResult, HomeostasisBands, HomeostasisStatus, HotReloadConfig, HotReloadEngine, HotReloadEvent, HotReloadStatus, type HousingMarketProblem, HurstResult, HyperbandBracketResult, HyperbandEvaluation, HyperbandOptions, HyperbandResult, HyperbandSchedule, HyperbandScheduleBracket, HyperbandScheduleRound, HypothesisQuestionInfo, HypothesisStanding, IAgent, IMemoryStore, IMetaCognitiveController, INCINERATOR, IOptimizer, IPolicyEvolver, IReflector, ISandbox, ISelfModel, IbCurvePoint, IbCurveReport, type IdempotencyBegin, type IdempotencyReservationPort, IdentificationRateResult, type IdentityContinuity, ImaginationReport, ImportOptions, ImportanceTrace, ImprovementEvidence, IncrementalContingency, IndexArm, IndexScheduler, IndexabilityResult, IndivisibleGoodsAllocation, InformationGeometryConfig, InformationGeometryReport, Insight, InsightLedgerEntry, InsightLedgerView, InspectionReserve, InterruptSchedule, InterruptWorld, InterruptedQLearningOptions, type Interval01, type InterventionDecisionAudit, InterventionRecord, type InterventionValue, type InterventionValueArm, InvariantRegistry, InvariantReport, InvariantSpec, InvariantViolation, type ExecutionContextSnapshot as InvocationContext, type IronPool, type IronedVirtualCurve, IsotonicMapPoint, IswWeights, JacobiEigenResult, JointBatchResult, JointConflictRecord, JointDistribution, JointGroupReport, JointMAP, JournalFilter, JsonMemoryBackend, JudgeMetric, JudgeModel, KERNEL_FLAGS, KSelectionReport, KalmanFilter, KalmanModel, KalmanStepResult, KernelCcaOptions, KernelCcaResult, KernelFlagMeta, KernelFlagOverview, KernelFlagState, KeyEscrowPlan, KeyEscrowShare, KnobEffectiveness, KnowledgeAsset, KnowledgeFrontier, KnowledgeGap, KnowledgeProvider, KnownMdpEnv, KpiAnomaly, KpiCollector, KpiCorrelationOptions, KpiSnapshot, KsTestReport, LADDER_LEVEL_ORDER, LEGACY_EVIDENCE_DISCOUNT, LINEAR_OPTIMUM, LLMClient, LLMClientConfig, LLMError, LLMQueueMetrics, LLMResponse, type LPProblem, type LPSolution, LWWRegister, LZW_SELF_DISTANCE_ASYMPTOTE, LabelSet, LadderCauseState, LadderView, type LangevinTarget, LassoOptions, LassoOutcome, LassoPathOptions, LassoPathPoint, LassoPathResult, LassoScreenOptions, LassoScreenOutcome, type LatticeExtremes, LayerSample, LazyHedge, LazyHedgeOptions, LazyHedgeStats, type LearnCEResult, LearnerWorld, LearningCurve, LearningCurveFactoryOptions, type LeastCoreResult, LedgerBlockHeader, LedgerConfig, LedgerSnapshot, LedgerStats, Lesson, LessonExtractor, LessonProvider, LightReflectionCheck, LineageNode, type LinearRegressionSpec, LipschitzEstimate, LiquidityMetrics, ListError, ListingView, LocalLinearTrendFilter, type LogisticModel, LongTermMemory, LpBenchmarkResult, LqgConfig, LqgController, LqgSimResult, LqgStep, LtlfFormula, LyapunovAction, LyapunovLpConfig, LyapunovResult, LyapunovSimConfig, LyapunovSimResult, type LzwResult, MALA_OPTIMAL_ACCEPT, MAPReport, MAX_ENUM_ARGUMENTS, MAX_EXACT_PLAYERS, MAX_JOINT_ACTIONS, MAX_POLICY_RULES, MIN_CALIBRATION_SAMPLES, MIRROR_KINDS, MODULE_FLAGS, MULTI_CORRECTION, MakeBanditTaskOptions, MakerExposureView, type MalaOptions, type MalaResult, ManagedAgent, type ManifestPolicyRule, ManifoldEmbeddingView, ManipulationFinding, ManipulationKind, ManipulationReport, ManipulationScanConfig, ManualClock, MapElitesArchive, MapElitesConfig, MapperBlindSpotView, MapperGraph, MapperNode, MapperParams, MapperStats, MarketConfig, MarketInvariantReport, MarketOptimum, MarketSnapshot, Marketplace, MarketplaceOptions, MasteryCurriculum, MasteryCurriculumState, MasteryOptions, MatrixCompletionOptions, MaxFlowResult, MazeTask, MazeWalk, MctsChildStat, MctsDomain, MctsResult, type Episode$1 as MdlEpisode, MdpTransition, MemoryAgent, MemoryAgentConfig, MemoryBackend, MemoryCondition, MemoryDecision, MemoryEdge, MemoryEntry, MemoryError, type MemoryEvidence, MemoryGraph, MemoryHealthReport, MemoryLayer, MemoryMaintainer, MemoryMatchContext, MemoryMetrics, MemoryNode, MemoryQualitySummary, MemorySearchHit, MemoryStore, MentalReport, MentorOptions, MentoredCurriculum, MergeAssessment, MergeEvent, MergeStrategy, MetaCognitionBridge, MetaCognitionConfig, MetaCognitionEngine, MetaCognitiveController, MetaControllerConfig, MetaControllerState, MetaDecision, MetaStabilitySummary, MetacognitionLedger, MetareasoningConfig, MetricFn, MetricForecast, MetricHelpOptions, MetricKind, MetricSeriesSnapshot, MetricSnapshot, MetricsRegistry, MetricsRegistryOptions, MetricsSnapshot, MetropolisOutcome, Mg1Metrics, MigrationAuthorization, MigrationConflict, MigrationDiffReport, MigrationGateOptions, MigrationIoOptions, MigrationOutcome, MigrationPackage, MigrationRecordVersion, MigrationReport, MigrationResult, MigrationRunOptions, MigrationTool, MilestoneDelay, MinCostFlowResult, MirrorDescentOptions, MirrorDescentResult, MirrorKind, MisraGriesCandidate, MisraGriesProbeSection, MisraGriesResult, MixtureEProcess, MixtureEProcessOptions, ModelAdapter, ModelAgent, ModelCapabilityBits, ModelCapabilityReport, ModelConfig, ModelDimensionScore, ModelHealthEntry, ModelId, ModelLearningView, ModelLongTermProfile, ModelOutcomeRecord, ModelRuntimeStatus, ModelScheduler, ModelSchedulerConfig, ModelScoreInput, ModelTaskStats, ModuleBid, ModuleDependencyInfo, ModuleFlagMeta, ModuleFlagOverview, ModuleFlagState, ModuleGraphAttachment, ModuleGraphView, ModuleReloadReport, ModuleReloader, ModuleUpgradeFlags, ModuleUpgradeTargets, MondrianConformalEngine, MondrianInterval, MondrianQuantileResult, MonetaryAssessment, MonetaryGovernor, MonetaryPolicyConfig, MonetarySample, MonetaryTickView, MonetaryTrend, MonetaryZone, MonitorStatus, MpKsReport, MultiScaleKind, MultiScaleMonitorOptions, MultiScaleRead, MultiScaleTag, MultiScaleView, MulticlassStaffingReport, type MultimodalContentPart, type MultimodalObservation, type MultimodalObservationBatch, type MultimodalObservationSource, MultivariateEvent, MultivariateHawkesFit, MultivariateHawkesParams, MutationOperatorStat, type MyersonOutcome, NODE_RESULT_SCHEMA, type NashEquilibrium, NaturalEffect, NaturalMutationResult, type NcdClusterMerge, type NcdClusterOptions, type NcdClusterResult, type NcdTriangleAudit, NearDuplicateConfig, NestedProbTable, NetworkError, NetworkReport, NoRegretLedger, NoRegretView, NodeId, NodeResult, NodeRole, NodeRunner, NoisyNeighborConfig, NoisyNeighborEntry, NoisyNeighborVerdict, type NormalGame, NoveltyDirectionView, NoveltyIndividual, NoveltySearchConfig, NoveltySearchResult, NoveltyTraceEntry, Nsga2GenerationSnapshot, Nsga2Operators, Nsga2StepResult, type NucleolusResult, type NucleolusRound, type NumericBound, OInfoReport, ORSet, ObservationBelief, ObservationConflict, ObservationDiff, OcbaAllocation, OcbaAllocationPlan, OcbaCandidate, OcbaPlanOptions, OfflinePolicyAuditView, OkResult, OmpOptions, OmpOutcome, OnlineCoverageOptions, OnlineCoverageTracker, OnlineCoverageView, OnlinePlatt, OnlinePlattOptions, type OpaqueExecutionContext, OpenFieldMazeOptions, type OperationAttempt, type OperationAttemptIdFactory, type OperationAttemptIdInput, OperationBlockedError, type OperationIdentity, type OperationLease, OperationLedger, type OperationLedgerSnapshot, OperationPersistenceError, type OperationRecord, type OperationRecoveryAdapter, type OperationState, OperationalMetrics, OperatorGovernanceOptions, OpportunityStopper, OptimalDraftOptions, OptimalDraftResult, OptimalStopResult, OptimalStoppingConfig, Optimizer, OptimizerAgent, OptimizerAgentConfig, OptimizerConfig, OptionsSkillAuditView, type OutcomeEvidenceKind, P2CDecision, P2COptions, PIPELINE_STEPS, PLAN_EXECUTION_RESULT_SCHEMA, PLAN_NODE_SCHEMA, POLICY_GENE_BOUNDS, POLICY_MODES, POLICY_RULE_DELTA_BOUNDS, POMDP, PageRankOptions, PageRankResult, PairedBootstrapCi, PairedComparisonVerdict, PairedSignTestResult, PairingAdvice, ParallelTemperingConfig, ParallelTemperingResult, ParetoFrontView, ParetoModelPoint, PassiveSetPoint, PastDFA, PathExplainerNode, PathExplainerStatus, PbviResult, Perception, PerformanceThreshold, PeriodicityConfig, PeriodicitySourceView, PeriodicitySpectrumPoint, PeriodicityView, PeriodogramReport, PhaseMachineOptions, PhaseTelemetry, PidOptions, PidReport, PidSolverTrace, PiecewiseHandoffOptions, PipelineAuditSummary, PipelineAuditTrail, PipelineCheckpoint, PipelineStepCache, PipelineStepCacheStats, PlacementOutcome, PlanCheckpoint, PlanCompressionStats, PlanExecutionOptions, PlanExecutionReport, PlanExecutionResult, PlanFeasibilityView, PlanId, PlanNode, PlanTemplate, PlantedInstance, type PlasticityConfig, PlasticityLoop, type PlasticitySnapshot, PlattStats, PluginVersion, Policy, type PolicyDecision, type PolicyEngine, PolicyEvaluationMetrics, PolicyEvolutionBridge, PolicyEvolver, PolicyEvolverConfig, PolicyEvolverStatus, PolicyFitness, PolicyMatchContext, PolicyMode, type PolicyRequest, PolicyRule, PolicySimulator, PolicyStatistics, PolicyTransferOptions, PomdpConsultView, PowerLawCurve, PowerLawFitOptions, PowerLawFitResult, PowerLawPoint, PreferenceLedger, PreferenceLedgerView, PrewarmOptions, PrewarmSuggestion, PriceEstimate, PricingConsistencyView, PricingPolicy, PrioritizedReplay, PrioritizedReplayOptions, PriorityClass, PriorityClassMetrics, PriorityQueueReport, PriorityWeights, PrivacyAccountant, PrivacyConfig, PrivacyRelease, PrivacyStatus, ProactiveRisk, ProceduralAction, ProceduralCondition, ProceduralConditionDimension, ProceduralMemory, ProfileBucketView, ProgressBroadcaster, ProgressBroadcasterOptions, ProgressCoalescer, ProgressEvent, PropagationEntry, PropagationOutcome, ProposalKind, ProspectiveMemoryRuntime, type ProspectiveObservationBatchResult, ProspectiveObservationBridge, type ProspectiveObservationCandidate, type ProspectiveObservationConfig, type ProspectiveObservationMemory, type ProspectiveObservationStats, ProvenanceTrace, ProvenanceTraceStep, PruneStats, PublishOptions, QCorrection, QLearningResult, QModel, QualityDiversityMetrics, QualityTrendPoint, QuantileCoverInterval, QueryMemoryKeyMetadataView, QueryMemoryReader, QueueMetrics, QueueStation, QueueingNetworkAdvisor, QuorumAudit, QuotaAllocationEntry, QuotaAllocationResult, QuotaForecast, QuotaForecastConfig, QuotaGuardState, QuotientEdge, QuotientSystem, RDP_ORDER, REGISTERED_ERROR_CODES, RETRY_POLICY_DEFAULTS, REWARD_MODEL, RacingOptions, RaftByzantineEvidenceKind, RaftByzantineGuardOptions, RaftByzantineNodeState, RaftByzantineNodeStatus, RaftConfig, RaftEngine, RaftFaultSimOptions, RaftFaultSimulator, RaftHealingReport, RaftHealingReportOptions, RaftMembershipChange, RaftScheduler, RaftSecurityConfig, RaftSimNetwork, RaftSimNetworkStats, RaftSimulationReport, RaftSimulationStats, RaftSnapshot, RaftStateDigest, RaftTimerHandle, RaftTransport, RaftVirtualClock, RandomCurriculum, RandomSearchOptions, RandomSearchResult, RateDistortionPoint, RateDistortionReport, RateSamplerStats, RateShiftEvent, RationalMetareasoner, RdCurveFastPoint, RdCurvePoint, RdpOrderEntry, ReadWriteQuorumAudit, RecallRouteRecord, RecommendationBreakdown, RecommendationHitStats, RecommendationView, RecommendedAdjustment, type ReconciliationEntry, type ReconciliationJournal, RecordDecisionFeedbackParams, RecordFailureParams, RecordSuccessParams, type RecoveryObservation, type RedactedAuditRecord, type RedactedAuditSink, ReflectionDepth, ReflectionEngine, ReflectionEngineConfig, ReflectionVerdict, Reflector, ReflectorConfig, RegisteredErrorCode, RegressionAlarmView, RegretCurveOptions, RegretCurvePoint, RegretCurveReport, type RegretMatchingStep, RehearsalArmResult, RehearsalOptions, RehearsalReport, RelativeKpiBandOptions, RelativeKpiBandRead, ReplayConsolidator, ReplaySample, ReplayTransition, ReputationTier, ReservoirProbeSection, ReservoirSampler, ResourceAuditEntry, ResourceAuditReport, ResourceOverload, ResourceRegistry, RestlessArm, Result, ResumableStreamChunk, ResumableStreamResult, RetrievalFusionOptions, RetryAdmission, RetryBackoffConfig, RetryBanditArm, RetryBanditDecision, RetryBanditStatus, RetryBudgetEntry, RetryBudgetOptions, type RetryClass, RetryPlan, RetryPolicy, RetryPolicyKind, ReturnLevelResult, type ReviseExecutionStateInput, RewardChainOptions, RewardModelKind, RiskControlResult, Rng, RobustMethod, RobustRead, RobustStatisticsConfig, RobustStream, RobustTimeoutConfig, RollbackResult, RootCauseCategory, RoundSimulation, RoundTripReport, RoyaltyPayout, RunNsga2Config, RunNsga2Result, RuntimeEvent, RuntimeVerifier, RuntimeVerifierStatus, SCOPE_HAZARD_MAX_EVENTS, SCOPE_HAZARD_SNAPSHOT_VERSION, SIGNAL_GLOBAL_SUCCESS, SIGNAL_GLOBAL_SUCCESS_ALIAS, STANDARD_LADDER, STRATEGY_BEHAVIOR_SPACE, STREAMING_SKETCH_DEFAULTS, SafeEnvelopeInfo, SafeImprovementGateView, SafetyGovernor, SafetyGovernorConfig, SafetyMonitor, SafetyPattern, SafetySpec, SamplingCandidate, SamplingController, SamplingControllerOptions, SamplingRule, SamplingSummary, Sandbox, SandboxConfig, SandboxTask, SankeyExportFormat, SankeyLink, SankeyNode, SankeyTotals, ScalarGeneKey, ScarcityPricingOptions, ScarcityPricingPolicy, ScarcityTrialOptions, ScarcityTrialResult, ScheduleOptimalityAudit, SchedulerConfig, SchedulerPolicyParams, SchedulerService, SchedulerTaskContext, SchedulingAuditEntry, SchedulingInsight, SchemaMigration, SchemaMigrationChain, SchemaSpec, SchemaTypeName, ScientistConfig, ScientistMind, ScopeHazardAdvisor, ScopeHazardConfig, ScopeHazardEvent, ScopeHazardForecast, ScopeHazardModel, ScopeHazardPrediction, ScopeHazardSnapshot, SeamDecision, SearchGraph, SearchResult, SearchSummary, SecuritySummary, SedimentationValueEntry, SelectRankOptions, SelectRankReport, SelfCalibrationSummary, SelfEfficacySummary, SelfEfficacyTypeView, SelfModel, SelfModelChange, SelfModelCollectors, SelfModelConfig, SelfModelSnapshot, SemanticConclusion, SemanticCondition, SemanticConditionDimension, SemanticMemory, Sentinel, SentinelBackpressureConfig, SentinelConfig, SentinelLoadState, SentinelNoveltyMonitor, SentinelStatus, SeqGap, SerializedError, SgdBanditLearner, ShBestObserved, ShResult, ShRound, ShadowBelief, ShamirShare, ShapleyAttribution, ShapleyAttributionEngine, ShapleyConfig, ShapleyReport, SheafAnchorSpec, SheafConsensusReport, SheafEdgeSpec, SheafVertexSpec, Signal, SignalBatch, SignalEnrichment, SignalHistoryStats, SignalId, SignalNoveltyFeatures, SignalSketchBuffer, SignalSourceConfig, SimCalibration, SimCalibrationEntry, SimModelStatus, SimplexDomain, SimulateHandoffOptions, SimulateOptions, SimulatedCrowd, SimulationResult, SinkhornConfig, SinkhornDivergenceResult, SinkhornResult, Skill, SleepConsolidationOptions, SleepResult, SlidingWindowAggregator, SlidingWindowBucketStat, SlidingWindowOptions, SlidingWindowStats, SmoothedPoint, SolutionRecord, SolveOptions, SolveResult, SourceAlignmentView, SourceQualityOptions, SourceQualityView, SourceReliability, SourceTokenBucket, SpanLabels, SpanSamplingOptions, SpanSamplingStats, SparseAssignmentEntry, SparseAssignmentResult, SparseDesign, SparseDesignOptions, type SpeakRequest, SpecialtyEntry, SpecialtyMatrixOptions, SpectralPeak, SpeculativeCandidate, SpeculativeEconomyVerdict, SpeculativePairingAdvisor, SqliteMemoryBackend, type StabilityCheck, StabilityLoopConfig, type StableMatchingProblem, StaffingAllocation, StaffingClass, StagnationRestartEvent, StagnationRestartOptions, StallAction, StampedOperation, StationMetrics, StepEvaluation, StepPrefetchStats, StepPrefetcher, StoppingVerdict, StorageTier, StormBudgetConfig, StormBudgetView, StrategistVerdict, StrategyApplier, StrategyBehaviorDim, StrategyEvolutionConfig, StrategyEvolutionEngine, StrategyGenes, StrategyGenesLike, StrategyGenome, StrategyId, StrategyPerformanceSummary, StratifiedShapleyReport, StreamChunk, StreamResumeOptions, StreamingOPE, StreamingOptions, StreamingSummary, StructuredAuditEntry, StructuredBenchmarkReport, StructuredScenarioSummary, SubmodularFunction, SubmodularityAudit, SubscriptionStats, SubsidySolution, SubtaskDispatcher, SuccessfulPlanRecord, SvdDenoiseReport, SweepPoint, SwitchDROptions, SwitchDRStepStats, SymbiosisBridge, SymbiosisBridgeConfig, SymbiosisBridgeHook, SymbiosisConfig, SymbiosisRuntime, SymbiosisTickReport, SymmetricEigenResult, SyncBatch, SyncConflict, SyncLogEntry, SyncNodeConfig, SyncState, SynergyPair, SystemMetrics, SystemStabilitySummary, SystemicRiskAdvisor, SystemicRiskAssessment, SystemicRiskConfig, SystemicRiskMonitor, TRANSFERABLE_POLICY_GENES, TREASURY, TTC_DEFAULTS, type TabularMDP, TailQuantiles, TailRiskAdvisor, TailRiskConfig, TailRiskMonitor, TailRiskReport, TakeoverModel, TakeoverPolicy, TamperLocation, TaskExecutor, TaskExecutorConfig, TaskFeatureProfile, type TaskOutcomeSignal, TaskPatternMemory, type AuditEntry$1 as TelemetryAuditEntry, TelemetryBus, TelemetryBusOptions, TelemetryBusStats, TelemetryClock, TelemetryEventEnvelope, type SeqGap$1 as TelemetrySeqGap, TemperatureBand, TemperatureCoreReading, TemperatureModelOptions, TemperatureProfile, TemperatureReading, TemplateMatch, TenantAuditEntry, TenantConfig, TenantId, TenantManager, TenantRegistry, TenantRemovalReceipt, TenantRuntime, TestTimeComputePlanner, TheoristConfig, TheoristEngine, Theory, TheoryFrontier, TheoryMember, TheoryPrediction, ThinRegion, ThompsonCurriculum, ThompsonOptions, ThompsonPricingOptions, ThompsonPricingPolicy, ThompsonPrior, ThreatScoreReading, ThreatScorerOptions, ThreatSignalKind, ThreePointCheck, TickReport, type TickResult, TieredEntry, TieredKeyOptions, TieredKeyPolicy, TieredKeyStatus, TieredMisuseAlert, TieredPayload, TieredStore, TieredStoreOptions, TieredStoreStats, TigerOptions, TimeTravelSnapshot, TimeoutError, TokenAccountStatus, ToolCallStats, ToolDefinition, ToolError, ToolRegistry, type TopTradingCyclesResult, TopicNode, TopographyReport, TraceSpanSnapshot, Tracer, TracerOptions, TradeListener, TradeRecord, TransferCandidate, TransferDonor, TransferError, TransferMap, TransferMapOptions, TransferReceipt, TransferRecommendation, TransferRecord, TransferRejection, TransferReport, TransferScore, TransferVerdict, TransitionPosterior, TransportDriftConfig, TransportDriftEvent, TransportDriftMonitor, TransportDriftView, TreeDraftOptions, TreeDraftResult, TreeRoundSimulation, TrendFilterConfig, TrendMetric, TrendPoint, TrendSeriesView, TrendStepRead, TrendSummary, TrialOptions, TrialResult, type TrustOutcome, type TrustPosterior, TspInstance, TtcDefaults, type TuneStepOptions, type TuneStepResult, TuningAction, TwoPhaseSet, TypeCorrelation, TypeFieldMeta, TypeMeta, TypeRegistry, TypeSamplingStats, TypedAppError, TypedErrorOptions, UcbPricingOptions, UcbPricingPolicy, UctConfig, UctSearch, type UlaOptions, type UlaResult, UncertaintyMapReport, UncertaintyZone, UndoProtocolOptions, UndoResult, UndoWindowView, UnscentedKalmanFilter, UnscentedModel, UnscentedStepResult, VAF_MAX_VALUES, type VIConfig, type VIFitOptions, type VIFitResult, type VIProblem, VI_KIND, ValidateOptions, ValidationError, ValidationMode, ValidationResult, VariationalEngine, VariationalReport, type VcgAuctionInput, type VcgOutcome, VectorClockRelation, VerifiableSplit, VerifierStats, VerifySketchesInput, VerifySketchesReport, VersionCompatClass, VersionNegotiation, VetoJustification, type ViKind, ViolationReport, ViolationSeverity, VirtualClock, VotePlanAdvice, type W2Report, WORKER_ARCHETYPES, WORLD_MAX_CALIBRATIONS, WORLD_MAX_SNAPSHOT_STATS, WORLD_MAX_TIMESTAMPS_PER_TYPE, WaterfillAllocation, WaterfillCurve, WaterfillPlan, WaveletDecomposition, WeightedBanditLearner, WeightedCoverage, WeightedDriftStepOptions, WeightedDriftStepResult, WeightedEdge, WeightedHammingPoint, WeightedMajorityResult, WeightedSample, WeightedShapleyReport, WellDepthReport, WellReport, WhitenResult, WhittleAdapterOptions, WhittleArm, WhittleCandidate, WhittleIndexResult, WhittleScheduleEntry, WhittleScheduleResult, WhittleSolveOptions, WindTunnelView, WindowedIsotonic, WindowedIsotonicOptions, WinnerProbability, WolfOptions, WolfResult, WorkerArchetype, WorkspaceContext, WorkspaceModule, WorkspaceSignal, WorkspaceTrajectory, WorldHealthOptions, WorldHealthReport, WorldJournalEvent, WorldJournalKind, WorldModel, WorldModelConfig, WorldModelSnapshot, WorldModelSummary, abortableSleep, acceptance, adversarialPressureAudit, agencyAttribution, airyAi, allAudiences, allDistances, allStableMatchings, allocateAttention, allocateAttentionDecayed, allocateAttentionFast, alphaVectorVI, alwaysInterruptSchedule, anchorRunEndAtMs, andThen, anneal, annealWithRestarts, annulus, anytimeConfidenceSet, apply, arbitrationScore, argumentFramework, articulationPoints, asFeedbackId, asGoalId, asModelId, asNodeId, asPlanId, asSignalId, asStrategyId, asTenantId, askUserHandoffAdvice, assertEventEnvelope, assertInvariants, assignBatch, assignmentCertificate, astar, attachDashboard, attachPlasticity, attachPostConstructModuleUpgrades, attackSucceeds, attentionAuction, auditHash, backoffDelayMs, backpressureInsight, backwardInduction, baiFocusedBudgetAllocation, batchEigOfBeta, bayesFactor, bayesOptimalReport, bayesianAggregate, beliefTreeEvaluate, beliefUpdate, beliefValue, bellmanResidual, benchmarkMatrixToMarkdown, bernoulliKL, bestResponse, bestResponseColumn, bestResponseWeakness, betaEntropy, betaEntropySiblings, betaKL, betaUpperTail, binaryEntropy, binaryHammingRD, bindFilePolicyDeployment, bivariateGates, blahutArimoto, blobs, boltzmannFrequencies, bonferroniDelta, bootstrapDifferenceCi, bottleneckDistance, bottleneckInsight, bottleneckStates, bracketSchedule, bradleyTerryMLE, brakeDoubleIntegrator, breakEvenGamma, bregmanDivergence, brussOddsIndex, bruteForceAssignment, bruteForceBest, bruteForceMinCut, bruteForceMinIntersection, bruteForceSat, bruteForceSemantics, btGoodnessOfFit, btLogLoss, budgetedGreedy, buildBenchmarkMatrix, buildCalibrationFromMemory, buildCompressionEntries, buildEnergySankey, buildFederationBatch, buildFlowMatrix, buildMapper, buildPatternFingerprint, buildWhittleArms, burstForecast, bwkLpCertificate, byzantineFeasible, calibrateSim, calibrateThreshold, calibrationError, capacityDeferredAcceptance, capacityFrontier, catoniMean, causalStructureView, cbfFilter, cbfFilterConjunction, cca, checkAdmissible, checkConsistent, checkInvariants, checkModel, checkPassiveSetMonotonicity, chiSquarePValue, chiSquareQuantile, chiSquareUpperTail, cholesky, choleskyLower, classifyError, classifyTaxonomy, classifyVersionPair, cleanseCorrelation, clientModuleUpgradeConfig, cmuPriorityOrder, coalitionMask, coalitionMembers, coalitionValue, collectEpisodes, combinatorialVcg, compareApiVersions, compareBidsPriceTime, comparePolicies, compareVectorClocks, compensator, compileFileChangeSkill, compileFileFiniteProgram, compilePastDFA, completeExtensions, completeLinkage, completeMatrix, completedEntry, complexBetti, composeInterruptSchedules, compressedBits, computeHomeostasis, computeWorldHealth, concavityCheck, concentrationCurve, conditionNumber, confidenceAccuracyCurve, conflictAdjudication, conformalPValue, conformalQuantile, conjugateLinearRegressionPosterior, connectedComponents, constantActionPolicy, contingencyScore, continualTaskStream, core, correlationFromSeries, corridorGridworld, cosineSimilarity, countMinSketchShape, countModels, countSketchShape, counterfactualPayoffs, coverageFromTokens, cpdagFromDag, cpdagSummary, crdtConvergenceAudit, createBaselinePolicy, createEventEnvelope, createInvariantRegistry, createManualClock, createMemoryBackend, createTypeRegistry, crowdVerdict, crowdingDistance, cryptoModuleUpgradeConfig, curvatureEstimate, cusumARLMarkov, cusumARLSiegmund, cvLasso, cvar, cvarCoherenceAudit, cvarMinForm, cvarProfile, cvarRequiredSamples, cvarSampleComplexity, cvarScenarioBound, cvtCentroids, cycleBasis, dagFromEdges, dareIterate, dareScalarClosedForm, dareScalarGeneralClosedForm, dareSweepLpv, daubechies4Decompose, daubechies4Filter, daubechies4Reconstruct, dawidSkene, decayExitAge, decayFactor, decayedSource, deceptiveMaze, declareApiVersions, decompose, pluginEntry as default, defaultPriceGrid, defaultPriority, defaultSafetySpecs, defaultScarcityGrid, defends, deferredAcceptance, deferredAcceptanceQueued, densityRatioClassifier, deriveClockBound, deserializeError, detectAgency, determinismScore, deterministicIB, diffusionDistance, diffusionMaps, diffusionScaleSweep, digamma, dijkstra, distillRetention, doVsObserve, dominates, doubleWellTarget, dpHistogram, dpMeanClamped, dpValue, dpllSolve, drEstimate, drPerEpisode, draftTokensTree, driftCertificate, driftPassageProb, driftPlusPenaltyStep, driftPlusPenaltyStepWeighted, dualPrices, dynaQ, dynamicsRegime, eBenjaminiHochberg, earlyStopRule, ebRadius, edgeStandardScore, edgesOfMixed, elasticArrivalEquilibrium, eloScaleToUtility, eloSequence, eloUpdate, empiricalBernsteinCI, empiricalGrid, empiricalMeanCov, empiricalQuantile, emptyMemoryStore, energyDistance, entropy, entropyAudit, enumerateNash, enumerateScheduleOptimality, envyCycleElimination, epsGreedyPolicyFn, epsilonBox, epsilonDominates, equilibriumGaps, erlangB, erlangC, err, errorChain, errorMetrics, errorToHttpStatus, errorToToolReturn, estimateAccuracy, etaSweep, euclidean, evaluateActiveInformationValue, evaluateInterventionValue, evaluateMemoryCondition, eventPatternMatches, evidenceRankScore, evolutionaryStabilityRank, excess, excessVector, executeFileChangeSkill, expectedGainSchedule, expectedImprovement, expectedMinBinomial, expectedPayoffsUnder, expectedRowValues, expectedScore, expectedTokensPerRound, expectedTokensTree, expectedValue, exploitability, exponentialHistogramMemoryBound, exponentialMechanism, exportFileTrajectory, exportSankeyData, extractReplayTasks, fairDomainBudget, fairnessAudit, fastNonDominatedSort, fft, fftAutocorrelation, fictitiousPlay, finiteHorizonQmdp, firstPassageCooldown, fisherDistance1D, fisherGUpperTail, fitGpd, fitHawkes, fitHawkesMultivariate, fitnessOnlySearch, fixedSampleUpperBound, flatQLearning, flowAudit, floydWarshall, foldRaftState, formatApiVersion, formatArgumentSet, fourRoomsGridworld, frac, frontierCertificate, frontierGreedySchedule, frontierLevel, gamblerRuin, gatedCalibrator, gaussianFisherPathLength, gaussianMseRD, gaussianNoise, gaussianRdpEpsilon, gaussianSampler, gaussianTarget, gdlVarToFactorMessages, generateAdversarialTasks, generateDomainShiftedTasks, geometricSource, gesLite, goalPolicyFingerprint, gpdCdf, gpdLogLik, gpdReturnLevel, graphFromEdgeList, greedyActionAt, greedyActions, greedyMaxNashWelfare, greedyPolicyFn, greedyPolicyMatrix, greedyVsOptimal, gridHeuristic, gridQuorumAudit, gridWorld, groundedExtension, h0Persistence, h1Persistence, hComplexity, haarDecompose, haarReconstruct, halfspaceDepth1D, hallwayOptions, handoffPolicy, handoffThresholdSweep, hardMazeStats, hardestFirstCurriculum, harmonicComb, hasTrustView, hashDecisionPayload, hedgeMultiplier, heldOutAccuracy, hillEstimator, hittingProbability, hodgesLehmann, hurstExponent, hyperband, hyperbandTune, hypervolume2D, ibCurve, identificationRate, identityContinuity, identityContinuityScore, ifft, importanceWeights, inCore as inCoreGame, inCore$1 as inCoreHousing, indexabilityCheck, inducedFramework, informationBottleneck, initEvidence, intensity, interruptedQLearning, intervalCover, intraOptionQLearning, invariant, inverseGaussianCdf, inverseGaussianPdf, inverseGaussianQuantile, ironVirtualValues, isAcceptable, isAdmissible, isCoarseCorrelatedEquilibrium, isComplete, isConflictFree, isCorrelatedEquilibrium, isDecisionEvidence, isEF1, isErr, isEventEnvelope, isImputation, isInterventionValue, isOk, isPrimeBig, isRetryableError, isStable, isStableManyToOne, isTradeListener, isWithinClockBound, isomap, jacksonIndependenceAudit, jacobiEigen, jacobiEigensym, joinContinuationSeam, jointIndexOf, kSelectionProphet, kSelectionThresholdRule, kSelectionValue, kalmanJosephUpdate, kalmanSteadyState, kernelCCA, kernelFlagOverview, kingmanWq, kishEffectiveSampleSize, kktMaxViolation, knnGraph, knnNovelty, kolmogorovComplementary, kolmogorovUpperTail, ksExpOneTest, kuhnDealPayoff, kuhnPokerMini, landmarkDiffusion, laplaceNoise, largestLyapunov, lassoCD, lassoPath, lassoScreen, latticeExtremes, lazyGreedy, leaguePlay, leapfrogProposal, learnCE, learnCEFast, learnModel, learnerSuccessProb, learningCurveFactory, leastCore, leastSquares, ledoitWolfIntensity, lessonsToInsights, linearDemand, listingsOf, littleCheck, lnGamma, localOutlierFactor, lofAUC, logBeta, logBinomial, logDomainAvailability, logGamma, logLik, logLogSlope, logSumExp, logistic, logisticRegressionLogJoint, lpBenchmark, lqgSimulate, lqrGain, ltlfEvaluate, lubySequence, lucbTracking, lyapunovCertificate, lz77Compress, lzwCompress, madSigma, mahalanobisDepth, majorityAccuracy, majorityQuorumAudit, majorityVote, makeBanditTask, makeChain, makeChainMdp, makeCliffWorld, makeDistributionGrid, makeDomainGap, makeGame, makeGameFromPairs, makeGridworld, makeLinearPriority, makeMarketplace, makePiecewiseHandoffWorld, makeRewardChain, mala, manifoldEmbeddingView, mapErrResult, mapResult, mapperInsight, masksFromEvents, masteryCurriculum, matchResult, matchesMemoryConditions, matrixGame, maxFlow, maxMinFair, meanExcessCurve, medianHeuristicGamma, medianOfMeans, memoryCompressionPlanner, mentoredCurriculum, metaDprime, metaDprimeFit, metaStabilityUpgradeConfig, metropolisStep, minCostFlowCertificate, minCostMaxFlow, minCutCertificate, minimalStableServers, minimizeCutEnergy, mirrorDescent, mirrorGradient, mirrorPotential, misraGries, misreportGain, mmd2, modLagrangeEvaluate, modPowBig, modelAgentId, modelLearningView, modelSignalKey, moduleFlagOverview, mondrianQuantile, monteCarloCorrectSelection, mpCdf, mpDensity, mpEdges, mpKsTest, mulberry32, multiScaleView, multiStepAttribution, multiclassStaffing, multivariateLogLik, mutualInformation, mutualInformationTest, myersonAuction, myersonReserve, naiveMean, name, nashWelfareOf, naturalGradient, ncd, ncdCacheStats, ncdCluster, ncdLz77, ncdMatrix, ncdTriangleAudit, nearestCentroidClassify, needsHumanEscalation, negotiateApiVersion, nextRetryDelay, normalCdf, normalGame, normalPdf, normalQuantile, normalizePolicyParams, noveltyAUC, noveltyDirectionProbe, noveltyScore, noveltySearch, nsga2Step, nucleolus, nucleolusFast, oInformation, observationDigest, observationFromSignal, observeEvidence, ocbaAllocate, ocbaAllocatePlan, offlinePolicyAudit, ois, oisPerEpisode, ok, omp, onlineCoverageTracker, onlinePlatt, openFieldMaze, operationId, optimalAskThreshold, optimalComputeAllocation, optimalDraftLength, optimalEta, optimalQ, optimalTreeDraft, optimalVoteN, optionBellmanResidual, optionTables, optionsFromBottlenecks, optionsSkillAudit, otherAgentModel, ouRefreshScale, overlapSheaf, pageRank, pageRankDirect, pairedModelComparison, pairedSignTest, pairingAdvice, pairwiseDistances, parallelTempering, paretoFront, parseApiVersion, parseDimacsLite, parseJSONLoose, partialCorrelationTest, participationRatio, pava, payoffOf, pbvi, pcAlgorithm, pdis, pdisEpisodeValue, pdisPerEpisode, periodogram, personalizedPageRank, perturbNumbers, pidFromJoint, pinProbability, plackettLuceChoiceProbability, plackettLuceLogProb, plackettLuceMLE, plackettLuceProbability, planFeasibilityCnf, planFeasibilityVerdict, planMemoryCompression, planRetries, plantedSat, poissonOptimalStop, policyParamsWithinBounds, policyRuleMatches, policyValue, pollaczekKhinchine, pomdpConsult, populationLangevinDiagnostics, positiveRegretDistribution, posteriorErrorProbability, potQuantiles, powerLawFit, powerLawMarginal, powerLawQuality, practiceGain, predictPair, preferredExtensions, primitiveOptions, prioritizedSweeping, priorityQueueWaits, probit, profileOfJoint, projectToSimplex, projectToSkeleton, prometheusExposition, prophetTopK, prophetValue, pseudoRandomString, qLearning, qmdp, qmdpValueAt, quantile, quantileCover, quantileSorted, quotaBarrierSpec, quotaGuardAction, racingElimination, raftSafetyAudit, randomCurriculum, randomDag, randomFramework, randomHospitalResidentsProblem, randomHousingMarket, randomKSat, randomMatchingProblem, randomPolicy, randomSearchFullBudget, randomSparseDesign, randomTabularMDP, randomValueFramework, randomWalkSteadyState, rankByUtility, rdCurve, rdCurveFast, rdpToEpsilon, rdpToEpsilonOptimal, readEvidence, readWriteQuorumAudit, recoverAbandonedFileFiniteLease, redundancyGainLog, reflectionMaxProb, registerRetryPolicy, registeredRetryPolicyCodes, regretBound, regretCurve, regretMatchingStep, rehearsalVsNone, rejectionRate, reliabilityWeights, renderSankeyHtml, repairSpeedGainLog, resetNcdCache, residualDiagnostics, resilienceBudget, resolveEffectiveParams, resolveTaxonomy, resultTaxonomy, retarget, retryDelayMs, retryPolicyFor, returnOf, reverseGraph, reweightedStatistic, ridgeCCA, robustBaseline, robustExceedance, robustTimeout, rockPaperScissors, rootCause, round, roundCost, roundCostTree, runDegradationLadder, runNSGA2, runPastDFA, runScarcityTrial, runTrial, runWithExecutionContext, ruralHospitalCheck, rwConsistencyTrial, safeImprovementGate, safePolicyImprove, safePolicyImproveMulti, sampleBeta, sampleLinearSem, sampleTransition, samuelCahnRule, sanitizeMemoryStore, saturatingSource, saturationScore, scalarAgreementSheaf, scarcityOptimalValue, scarcityPricing, scheduleTemperature, scoreModelWithPolicy, seasonalFactor, secondPrice, secretarySkipCount, segment, selectFileEvidencePlan, selectKth, selectRank, selectRiskControlledThreshold, sentinelModuleUpgradeConfig, serializeError, setChineseTokenizer, shamirCombine, shamirSplit, shannonEntropyBits, shapleyExact, shapleyValues, shouldAsk, shouldAskAdvice, shouldRetry, shrinkageCovariance, simulate, simulateChain, simulateClosedLoop, simulateCrowd, simulateDebate, simulateEnv, simulateHandoff, simulateLearner, simulateMetacognition, simulateMultivariate, simulateOtherAgent, simulatePolicy, simulatePreferences, simulateRankings, simulateRounds, simulateTreeRounds, singleLinkage, singleLinkageFast, singularityLipschitz, sinkhorn, sinkhornDivergence, sleepConsolidation, smdpQLearning, smokeTestPolicy, softThreshold, solveAssignment, solveAssignmentMax, solveAssignmentSparse, solveCholesky, solveLP, solveSmdpExact, solveSubsidy, solveWhittleIndex, sourceAlignmentView, spearmanRho, spectralRadius, speculativeEconomy, speedup, speedupTree, splitByDim, sqliteAvailable, sqlitePathFor, stableExtensions, stateBetweenness, staticEtaFor, staticRegretBound, stationaryRate, stdNormalCdf, steadyStateAvailability, stitchedCsRadius, strategyBehaviorDescriptor, streamingOPE, structuralHammingDistance, submodularityCheck, successiveHalving, successiveHalvingBatched, successiveHalvingUnit, successorFeatures, svdHardThresholdDenoise, swissRoll, switchDREstimate, switchDRStepStats, switchDrPerEpisode, symbiosisMonetaryUpgradeConfig, symmetricEigen, symmetryClasses, syncFileTrajectorySnapshot, synthesizeEvidence, systemAvailability, tabularPolicy, takeoverThreshold, tandemNetwork, temperatureOf, thompsonCurriculum, thompsonPricing, threePointIdentityCheck, thurstoneProbability, tigerPomdp, timeVaryingEta, toSparseVector, tokenizeChinese, topInfluential, topTradingCycles, topographyInsight, trackingRegretBound, tracyWidom1Cdf, tracyWidom1Quantile, tracyWidom2Cdf, transitivityCheck, transposeMatrix, truncateWeights, tspAdjacentSwapNeighbor, tspExactOptimum, tspInstance, tspTourLength, tspTwoOptNeighbor, tuneStep, twoMoons, typeOneDprime, ucbPricing, ula, unbrandId, underdampedMala, uniformAllocation, uniformBudgetAllocation, uniformPolicy, uniformUnitGrid, unitDemandSource, unitPropagate, unregisterRetryPolicy, unwrapOr, unwrapResult, utilityToEloScale, vStructuresOf, validate, validateBatch, validateBelief, validateFileFiniteProgram, validateMultimodalContent, validateObservation, validateOrThrow, validatePomdp, validateToolInput, valueAcceptance, valueFramework, valueIteration, valueOf, vcgAllocate, verifiableShamirSplit, verifyFeldmanShare, verifySketches, violationReport, virtualValue, virtualValueCurve, voteAccuracyCeiling, voteEffectiveSampleSize, w2Gaussian, wasserstein1D, wassersteinBarycenter1D, wassersteinExact1D, wassersteinRobustMean, waterfillBudget, weibullCoefficientOfVariation, weibullDiagnostics, weibullHazard, weibullLogSurvival, weibullMean, weibullSurvival, weibullVariance, weightedBootstrap, weightedHammingPoint, weightedHammingRD, weightedMajority, weightedMajorityAccuracy, weightedMajorityNormal, weightedMaxMinFair, weightedMmd2, wellDepth, whiten, whittleSchedule, whittleScheduler, wilsonLowerBound, wilsonUpperBound, windTunnelAudit, windowedIsotonic, wis, wolfLyapunov, workNormalizedWeights, wrapError, zeroHeuristic };

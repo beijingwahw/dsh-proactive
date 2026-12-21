@@ -1,0 +1,18 @@
+{
+  "suite": "file-finite-release",
+  "results": [
+    {
+      "name": "candidate deployment and rollback change actual future queries and retain executed versions",
+      "passed": true
+    },
+    {
+      "name": "operation ownership cannot be reissued after rollback or restart",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /identity/. Input:\n\n'Error: invalid finite run binding'\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-release.mjs:25:175)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-release.mjs:16:4)\n    at async check (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-release.mjs:18:35)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-release.mjs:24:1)"
+    },
+    {
+      "name": "trial execution is labelled and cannot change the active deployment",
+      "passed": true
+    }
+  ]
+}

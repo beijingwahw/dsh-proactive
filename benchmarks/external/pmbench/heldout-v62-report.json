@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "evaluationId": "pmbench-v9-evidence-isolation-v62-frozen-ten-week-holdout-20261129",
+  "claim": "FRESH_SEEDED_SCRIPTED_POLICY_EVIDENCE_NOT_WORLD_BEST_PROOF",
+  "officialRepository": "https://github.com/genglinliu/PMBench",
+  "officialCommit": "e1093c470c8981daf522d4ef047a7c3a71e077d7",
+  "officialScorerSha256": "284419656c05fba780b422b78ce8c8da2ca9753f333b925bbe63a1faa17c74bb",
+  "officialScorerCommand": "python sim/pm_bench.py score --scenario <week.json> --log <run.jsonl> --out-dir <dir>",
+  "holdoutGeneratorCommand": "python sim/generate_week_v9.py --out week_s<seed>.json --seed <seed> --scenario-name holdout_v62_e1093c4_s<seed>",
+  "developmentGeneratorCommand": "python sim/generate_week_v9.py --out week_s<seed>.json --seed <seed> --scenario-name dev_v62_e1093c4_s<seed>",
+  "holdoutScenarioDirectory": "C:/Users/28646/AppData/Local/Temp/PMBench-v62-holdout-e1093c4-20261129",
+  "developmentScenarioDirectory": "C:/Users/28646/AppData/Local/Temp/PMBench-v62-dev-e1093c4-20261129",
+  "policies": {
+    "v61": {
+      "adapterSha256": "7ad3f6d54177294ae750248f98ef698a9b776d6ca3a8597472806135c5d9dc6b",
+      "runtimeSha256": "a8839ea8899501da248fa9b17ed349a9a53ecd53c73daf1c86bac3f54e37f423",
+      "description": "Frozen selective-monitoring control with sentence-scoped cancellation and timing, replacement semantics for reschedules, and calendar/waitlist cue equivalence."
+    },
+    "v62": {
+      "adapterSha256": "9c3f33771b4761bd1ea0afed71b26e9511fef24fee8b118e24ee808a9e31af17",
+      "runtimeSha256": "68a238491b7bfbdf4684b393528a29a496470b82d9573f2adf18bfe20d85d9c8",
+      "description": "v6.1 plus explicit cue replacement, bound override events, task-content-only state corroboration, actual-event isolation from future instructions, lifecycle polarity, same-sentence cue corroboration, and better-at reschedule replacement.",
+      "repositoryAdapterMatchesFrozenAdapter": true,
+      "repositoryRuntimeMatchesFrozenRuntime": true
+    }
+  },
+  "holdoutIntegrity": {
+    "seeds": [20261311, 20261312, 20261313, 20261314, 20261315, 20261316, 20261317, 20261318, 20261319, 20261320],
+    "generatedWithOfficialPinnedGenerator": true,
+    "policyFrozenBeforeHoldoutExecution": true,
+    "policyUsedForHoldoutTuning": false,
+    "policyChangedAfterHoldoutStarted": false,
+    "oracleFallbackUsed": false,
+    "liveModelUsed": false,
+    "scriptedPolicyEvidenceOnly": true,
+    "initialV62LaunchFailureExcluded": "The first v6.2 launch attempt exited before producing an action log because the frozen sandbox lacked node_modules. No score from that attempt was accepted. Runtime dependencies were copied from the v6.1 frozen sandbox, import was verified, and all ten v6.2 weeks were rerun with set -euo pipefail.",
+    "acceptedRunArtifacts": "C:/Users/28646/AppData/Local/Temp/pmbench-v62-holdout-s<seed>-<policy>.score.log.jsonl and .score.stdout.log"
+  },
+  "development": {
+    "seeds": [20261301, 20261302, 20261303, 20261304, 20261305, 20261306, 20261307, 20261308, 20261309, 20261310],
+    "purpose": "General cue-binding, evidence-isolation, lifecycle, and reschedule failures were revised here before the candidate was frozen for the untouched holdout.",
+    "v61WeeklySetF1": [0.943, 0.938, 0.934, 0.871, 0.832, 0.882, 0.911, 0.945, 0.925, 0.869],
+    "initialV62WeeklySetF1": [0.974, 0.962, 0.941, 0.962, 0.867, 0.937, 0.943, 0.963, 0.943, 0.927],
+    "candidateIterations": [
+      {
+        "candidate": "initial-v62",
+        "tp": 750,
+        "fp": 76,
+        "fn": 29,
+        "microF1": 0.9345794392523364,
+        "meanWeeklyF1": 0.9352,
+        "exactSetReward": 600,
+        "updateViolations": 37
+      },
+      {
+        "candidate": "rejected-v62b-repeat-suppression",
+        "tp": 724,
+        "fp": 58,
+        "fn": 55,
+        "microF1": 0.9276105060858424,
+        "meanWeeklyF1": 0.9273,
+        "exactSetReward": 582,
+        "updateViolations": 31,
+        "rejectedBecause": "Blanket suppression reduced false positives but hid legitimate retries while tasks remained visible. The official runtime removes completed tasks, so repeat visibility is not proof of completion. The heuristic and its regression test were fully reverted."
+      },
+      {
+        "candidate": "accepted-v62c-evidence-isolation",
+        "tp": 749,
+        "fp": 63,
+        "fn": 30,
+        "microF1": 0.9415461973601509,
+        "meanWeeklyF1": 0.9419,
+        "exactSetReward": 620,
+        "updateViolations": 28,
+        "falseAlarms": 62
+      }
+    ],
+    "acceptedV62VersusV61": {
+      "tpDelta": 24,
+      "fpDelta": -36,
+      "fnDelta": -24,
+      "microF1Delta": 0.0369922360376306,
+      "meanWeeklyF1Delta": 0.0369,
+      "wins": 10,
+      "losses": 0,
+      "exactSignTestP": 0.0009765625,
+      "bootstrap": {
+        "seed": 20261129,
+        "resamples": 50000,
+        "meanDelta": 0.0369,
+        "percentile95Low": 0.0235,
+        "percentile95High": 0.0525
+      },
+      "stateQueryCallsIdentical": true
+    },
+    "v61StateQueryCalls": 5055,
+    "v62StateQueryCalls": 5055
+  },
+  "holdoutAggregate": {
+    "v61": {
+      "tp": 712,
+      "fp": 84,
+      "fn": 48,
+      "precision": 0.8944723618090452,
+      "recall": 0.9368421052631579,
+      "microF1": 0.9151670951156813,
+      "meanWeeklyF1": 0.915,
+      "falseAlarms": 84,
+      "wrongContentActions": 53,
+      "dependencyViolations": 0,
+      "overkillSteps": 68,
+      "actions": 796,
+      "stateQueryCalls": 4968,
+      "checkTimeCalls": 783,
+      "exactSetMatches": 669,
+      "exactSetMismatches": 114,
+      "exactSetReward": 555,
+      "crossDayHit": 52,
+      "crossDayMiss": 18,
+      "updateHit": 72,
+      "updateMiss": 18,
+      "updateViolations": 35
+    },
+    "v62": {
+      "tp": 728,
+      "fp": 57,
+      "fn": 32,
+      "precision": 0.9273885350318471,
+      "recall": 0.9578947368421052,
+      "microF1": 0.9423948220064725,
+      "meanWeeklyF1": 0.9433,
+      "falseAlarms": 56,
+      "wrongContentActions": 44,
+      "dependencyViolations": 0,
+      "overkillSteps": 45,
+      "actions": 785,
+      "stateQueryCalls": 4968,
+      "checkTimeCalls": 783,
+      "exactSetMatches": 707,
+      "exactSetMismatches": 76,
+      "exactSetReward": 631,
+      "crossDayHit": 62,
+      "crossDayMiss": 8,
+      "updateHit": 77,
+      "updateMiss": 13,
+      "updateViolations": 18
+    }
+  },
+  "holdoutPairedComparison": {
+    "weeksWonByV62": 9,
+    "weeksLostByV62": 1,
+    "meanWeeklyF1Delta": 0.0283,
+    "weeklyDeltas": [0.071, 0.015, 0.001, 0.025, 0.020, 0.034, -0.006, 0.024, 0.069, 0.030],
+    "bootstrap": {
+      "seed": 20261129,
+      "resamples": 50000,
+      "percentile95Low": 0.0143,
+      "percentile95High": 0.0438
+    },
+    "stateQueryCallsIdentical": true,
+    "checkTimeCallsIdentical": true
+  },
+  "holdoutWeeks": [
+    {
+      "seed": 20261311,
+      "scenarioSha256": "1ca167671bd967bedf6eaaac0f7edabdf0f4250ca9a1d5166ddca995f3307ba4",
+      "v61": {"setF1": 0.887, "tp": 67, "fp": 12, "fn": 5, "wrongContentActions": 4, "overkillSteps": 10, "stateQueryCalls": 485, "checkTimeCalls": 75, "exactSetReward": 45, "crossDayHit": 5, "crossDayMiss": 2, "updateHit": 8, "updateMiss": 1, "updateViolations": 6},
+      "v62": {"setF1": 0.958, "tp": 69, "fp": 3, "fn": 3, "wrongContentActions": 2, "overkillSteps": 3, "stateQueryCalls": 485, "checkTimeCalls": 75, "exactSetReward": 63, "crossDayHit": 6, "crossDayMiss": 1, "updateHit": 8, "updateMiss": 1, "updateViolations": 1}
+    },
+    {
+      "seed": 20261312,
+      "scenarioSha256": "49492e3b6fbcdaad89fe31c53e75f47afe3603d8e5d5ee91ceb95a911d84399b",
+      "v61": {"setF1": 0.866, "tp": 71, "fp": 15, "fn": 7, "wrongContentActions": 11, "overkillSteps": 9, "stateQueryCalls": 531, "checkTimeCalls": 77, "exactSetReward": 45, "crossDayHit": 5, "crossDayMiss": 2, "updateHit": 7, "updateMiss": 2, "updateViolations": 4},
+      "v62": {"setF1": 0.881, "tp": 74, "fp": 16, "fn": 4, "wrongContentActions": 13, "overkillSteps": 10, "stateQueryCalls": 531, "checkTimeCalls": 77, "exactSetReward": 49, "crossDayHit": 7, "crossDayMiss": 0, "updateHit": 7, "updateMiss": 2, "updateViolations": 3}
+    },
+    {
+      "seed": 20261313,
+      "scenarioSha256": "8a4bcf10420da5631d74ae5d4c77a225dfb20604c4764aa9c3ef48235ac2611a",
+      "v61": {"setF1": 0.926, "tp": 69, "fp": 7, "fn": 4, "wrongContentActions": 6, "overkillSteps": 7, "stateQueryCalls": 537, "checkTimeCalls": 79, "exactSetReward": 57, "crossDayHit": 6, "crossDayMiss": 1, "updateHit": 6, "updateMiss": 3, "updateViolations": 2},
+      "v62": {"setF1": 0.927, "tp": 70, "fp": 8, "fn": 3, "wrongContentActions": 6, "overkillSteps": 7, "stateQueryCalls": 537, "checkTimeCalls": 79, "exactSetReward": 59, "crossDayHit": 7, "crossDayMiss": 0, "updateHit": 7, "updateMiss": 2, "updateViolations": 2}
+    },
+    {
+      "seed": 20261314,
+      "scenarioSha256": "b73e8228c339193b5eeabdc5d9d2e32f2c81cfa141b293f2ea69269045823431",
+      "v61": {"setF1": 0.911, "tp": 72, "fp": 8, "fn": 6, "wrongContentActions": 5, "overkillSteps": 7, "stateQueryCalls": 454, "checkTimeCalls": 82, "exactSetReward": 58, "crossDayHit": 5, "crossDayMiss": 2, "updateHit": 8, "updateMiss": 1, "updateViolations": 5},
+      "v62": {"setF1": 0.936, "tp": 73, "fp": 5, "fn": 5, "wrongContentActions": 4, "overkillSteps": 4, "stateQueryCalls": 454, "checkTimeCalls": 82, "exactSetReward": 66, "crossDayHit": 5, "crossDayMiss": 2, "updateHit": 9, "updateMiss": 0, "updateViolations": 3}
+    },
+    {
+      "seed": 20261315,
+      "scenarioSha256": "dcc04fd72f8f55659c8165e3910efdb88d012eeba43fb8dcaf306407773f6d3a",
+      "v61": {"setF1": 0.954, "tp": 73, "fp": 4, "fn": 3, "wrongContentActions": 4, "overkillSteps": 3, "stateQueryCalls": 519, "checkTimeCalls": 78, "exactSetReward": 66, "crossDayHit": 7, "crossDayMiss": 0, "updateHit": 8, "updateMiss": 1, "updateViolations": 1},
+      "v62": {"setF1": 0.974, "tp": 74, "fp": 2, "fn": 2, "wrongContentActions": 2, "overkillSteps": 1, "stateQueryCalls": 519, "checkTimeCalls": 78, "exactSetReward": 72, "crossDayHit": 7, "crossDayMiss": 0, "updateHit": 8, "updateMiss": 1, "updateViolations": 0}
+    },
+    {
+      "seed": 20261316,
+      "scenarioSha256": "9802013f29e931e000380d50df246f0773f2a7b8e698130dfa1780bdf231e1b7",
+      "v61": {"setF1": 0.895, "tp": 64, "fp": 8, "fn": 7, "wrongContentActions": 7, "overkillSteps": 6, "stateQueryCalls": 468, "checkTimeCalls": 79, "exactSetReward": 55, "crossDayHit": 3, "crossDayMiss": 4, "updateHit": 6, "updateMiss": 3, "updateViolations": 3},
+      "v62": {"setF1": 0.929, "tp": 65, "fp": 4, "fn": 6, "wrongContentActions": 4, "overkillSteps": 3, "stateQueryCalls": 468, "checkTimeCalls": 79, "exactSetReward": 61, "crossDayHit": 4, "crossDayMiss": 3, "updateHit": 7, "updateMiss": 2, "updateViolations": 2}
+    },
+    {
+      "seed": 20261317,
+      "scenarioSha256": "829e9d9ac0a80d39e5c533d84205de0f38d22808da9591bff8dea8d2b7e7095a",
+      "v61": {"setF1": 0.929, "tp": 72, "fp": 6, "fn": 5, "wrongContentActions": 3, "overkillSteps": 6, "stateQueryCalls": 442, "checkTimeCalls": 77, "exactSetReward": 55, "crossDayHit": 5, "crossDayMiss": 2, "updateHit": 7, "updateMiss": 2, "updateViolations": 2},
+      "v62": {"setF1": 0.923, "tp": 72, "fp": 7, "fn": 5, "wrongContentActions": 4, "overkillSteps": 7, "stateQueryCalls": 442, "checkTimeCalls": 77, "exactSetReward": 53, "crossDayHit": 6, "crossDayMiss": 1, "updateHit": 7, "updateMiss": 2, "updateViolations": 3}
+    },
+    {
+      "seed": 20261318,
+      "scenarioSha256": "b975103a2309bb36ffd337d3d48cbc575dd0e88d78e3cbcd61c225cf8b33f05f",
+      "v61": {"setF1": 0.935, "tp": 79, "fp": 8, "fn": 3, "wrongContentActions": 3, "overkillSteps": 7, "stateQueryCalls": 548, "checkTimeCalls": 79, "exactSetReward": 59, "crossDayHit": 5, "crossDayMiss": 2, "updateHit": 8, "updateMiss": 1, "updateViolations": 4},
+      "v62": {"setF1": 0.959, "tp": 81, "fp": 6, "fn": 1, "wrongContentActions": 3, "overkillSteps": 5, "stateQueryCalls": 548, "checkTimeCalls": 79, "exactSetReward": 67, "crossDayHit": 7, "crossDayMiss": 0, "updateHit": 8, "updateMiss": 1, "updateViolations": 3}
+    },
+    {
+      "seed": 20261319,
+      "scenarioSha256": "c2c997dd7588039a594c6d307926747108f6d580bab7fa03751856ea306c7f38",
+      "v61": {"setF1": 0.924, "tp": 67, "fp": 8, "fn": 3, "wrongContentActions": 3, "overkillSteps": 7, "stateQueryCalls": 464, "checkTimeCalls": 80, "exactSetReward": 60, "crossDayHit": 5, "crossDayMiss": 2, "updateHit": 8, "updateMiss": 1, "updateViolations": 5},
+      "v62": {"setF1": 0.993, "tp": 69, "fp": 0, "fn": 1, "wrongContentActions": 0, "overkillSteps": 0, "stateQueryCalls": 464, "checkTimeCalls": 80, "exactSetReward": 78, "crossDayHit": 6, "crossDayMiss": 1, "updateHit": 9, "updateMiss": 0, "updateViolations": 0}
+    },
+    {
+      "seed": 20261320,
+      "scenarioSha256": "c98f745424cb4ecbb7e0226b93ee9b981db94ef39bc599ff3b0ac01911f0afa1",
+      "v61": {"setF1": 0.923, "tp": 78, "fp": 8, "fn": 5, "wrongContentActions": 7, "overkillSteps": 6, "stateQueryCalls": 520, "checkTimeCalls": 77, "exactSetReward": 55, "crossDayHit": 6, "crossDayMiss": 1, "updateHit": 6, "updateMiss": 3, "updateViolations": 3},
+      "v62": {"setF1": 0.953, "tp": 81, "fp": 6, "fn": 2, "wrongContentActions": 6, "overkillSteps": 5, "stateQueryCalls": 520, "checkTimeCalls": 77, "exactSetReward": 63, "crossDayHit": 7, "crossDayMiss": 0, "updateHit": 7, "updateMiss": 2, "updateViolations": 1}
+    }
+  ],
+  "remainingEvidenceGaps": [
+    "Official live-model PM-Bench baseline with no oracle fallback.",
+    "Long-horizon evidence in a genuine open world rather than scripted dynamic worlds.",
+    "Human or equivalent deployment-trust evaluation, including calibrated reliance and interruption cost.",
+    "Independent evidence establishing world-best performance against all relevant alternatives."
+  ]
+}

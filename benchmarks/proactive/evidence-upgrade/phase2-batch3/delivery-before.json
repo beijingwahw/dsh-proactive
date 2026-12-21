@@ -1,0 +1,35 @@
+{
+  "suite": "attempt-learning-delivery",
+  "results": [
+    {
+      "name": "unacknowledged outcomes survive audit trimming and restart at high throughput",
+      "passed": false,
+      "error": "restored.drain is not a function"
+    },
+    {
+      "name": "crash after durable learning but before acknowledgement replays without retraining",
+      "passed": false,
+      "error": "ledger.drain is not a function"
+    },
+    {
+      "name": "failed acknowledgement keeps the delivery pending in memory",
+      "passed": false,
+      "error": "ledger.drain is not a function"
+    },
+    {
+      "name": "unknown attempt result does not train a false failure; later confirmation can settle it",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n0 !== null\n"
+    },
+    {
+      "name": "real retry and model switch emit separate outcomes with actual-model costs",
+      "passed": false,
+      "error": "executor.attachDecisionOutcomeRecorder is not a function"
+    },
+    {
+      "name": "accounting failure cannot trigger a new model attempt or rewrite its successful result",
+      "passed": false,
+      "error": "executor.attachDecisionOutcomeRecorder is not a function"
+    }
+  ]
+}

@@ -70,6 +70,7 @@ import { TimeoutError } from './errors.js';
 import type { LLMClient } from './llm-client.js';
 import { parseJSONLoose } from './llm-client.js';
 import type { ModelScheduler } from './model-scheduler.js';
+import type { CounterfactualDecisionInput, DecisionOutcomeInput, AttemptCosts } from './runtime/counterfactual-decision-ledger.js';
 import type { ProgressBroadcaster } from './progress-ws.js';
 import type { ReflectionEngine } from './reflection-engine.js';
 import type { Signal } from './sentinel.js';
@@ -321,6 +322,7 @@ export interface ExecutorAuditEvent {
     | 'node-start'
     | 'node-complete'
     | 'node-error'
+    | 'node-blocked'
     | 'node-retry'
     | 'node-hedge'
     | 'hedge-win'
@@ -350,6 +352,8 @@ export interface PlanExecutionOptions {
 /** A4-4：部分检查点（取消/中止/失败时已完成节点的结果，续跑可复用） */
 export interface PlanCheckpoint {
   planId: string;
+  /** Binds new checkpoints to the meaning of the original plan. */
+  planDigest?: string;
   objective: string;
   savedAt: number;
   completed: NodeResult[];
@@ -357,6 +361,8 @@ export interface PlanCheckpoint {
 
 /** A4：计划执行报告（PlanExecutionResult 的超集——旧消费面按子集读取，兼容） */
 export interface PlanExecutionReport extends PlanExecutionResult {
+  /** Unattempted nodes, with the direct prerequisites whose output was unavailable. */
+  blockedNodes?: Array<{nodeId:string;missing:string[]}>;
   /** 计划终态：跑完 = 'completed'（缺席同义）；取消/中止后部分完成 = 'cancelled' */
   status?: 'completed' | 'cancelled';
   /** 同层调度口径：'edf'（挂载 EDF 且传入 deadlines）/ 'fifo'（缺省原序） */
@@ -394,8 +400,32 @@ interface AttemptOutcome {
   output: string;
   quality: number;
   tokensUsed?: number;
+  /** False when a flight did not report its bill; tokensUsed is only a lower bound. */
+  tokensComplete?: boolean;
   completedAt?: number;
+  /** 对冲途中存在副作用不明的超时副本：胜者仍可结算，但失败后禁止重试 */
+  retryForbidden?: boolean;
 }
+
+/** 实际 runner 调用超时；仅 runner 以 AbortError 确认取消时才允许重试 */
+class NodeAttemptTimeoutError extends TimeoutError {
+  constructor(message: string, nodeId: string, readonly retryable: boolean) {
+    super(message, { nodeId, retryable });
+    this.name = 'NodeAttemptTimeoutError';
+  }
+}
+
+/** 计划级取消先于节点超时触发；永不进入节点重试路径 */
+class AttemptAbortedError extends ExecutionError {
+  constructor(message: string) {
+    super(message);
+    this.name = 'AttemptAbortedError';
+  }
+}
+
+type RunnerSettlement =
+  | { kind: 'fulfilled'; value: AttemptOutcome }
+  | { kind: 'rejected'; error: unknown };
 
 /** 对冲飞行记录（label 区分主请求 / 对冲副本；completedAt 为虚拟到达时刻） */
 interface HedgeFlightRecord {
@@ -584,6 +614,11 @@ export interface TaskExecutorConfig {
   globalTimeout: number;
   /** 单节点默认超时（毫秒） */
   nodeTimeout: number;
+  /**
+   * 节点超时后等待 runner 确认取消的最长时间（毫秒，缺省 1000）。
+   * 超时内仅 AbortError 取消确认代表无未知副作用；其余结算/不结算均禁止重试。
+   */
+  timeoutCancellationGraceMs?: number;
   /** 是否广播进度事件 */
   enableProgress: boolean;
   verbose: boolean;
@@ -646,7 +681,9 @@ export class TaskExecutor {
     predictedConfidence: number;
     exploration: boolean;
     success: boolean;
+    calibrationEligible?: boolean;
   }> = [];
+  private confidenceCorrector?: (predicted: number) => number;
   /** 32.0：批内全局最优指派（匈牙利算法；未挂载时逐节点选型原样） */
   private batchAssignmentEnabled = false;
   /** 32.0：批内指派的候选池上限（每任务类型取评分前 K） */
@@ -1243,6 +1280,20 @@ export class TaskExecutor {
     return assignment.size > 0 ? assignment : undefined;
   }
 
+  attachConfidenceCorrector(corrector: (predicted: number) => number): void {
+    this.confidenceCorrector = corrector;
+  }
+  private decisionRecorder?: (input: CounterfactualDecisionInput) => string | undefined;
+  private decisionVersion?: () => string;
+  private decisionOutcomeRecorder?: (outcome: DecisionOutcomeInput & { decisionId: string; taskType: string }) => void;
+  attachDecisionRecorder(recorder: (input: CounterfactualDecisionInput) => string | undefined, version?: () => string): void {
+    this.decisionRecorder = recorder;
+    this.decisionVersion = version;
+  }
+  attachDecisionOutcomeRecorder(recorder: (outcome: DecisionOutcomeInput & { decisionId: string; taskType: string }) => void): void {
+    this.decisionOutcomeRecorder = recorder;
+  }
+
   /**
    * 取走最近一次计划执行的调度决策洞察（2.0：校准闭环桥接）
    *
@@ -1259,7 +1310,7 @@ export class TaskExecutor {
     exploration: boolean;
     success: boolean;
   }> {
-    const insights = this.decisionInsights;
+    const insights = this.decisionInsights.filter(insight=>insight.calibrationEligible);
     this.decisionInsights = [];
     return insights;
   }
@@ -1358,17 +1409,28 @@ export class TaskExecutor {
     this.lastAuditTrail = ctx.audit;
     const nodeResults: NodeResult[] = [];
     const outputs = new Map<string, string>();
+    const blockedNodes: NonNullable<PlanExecutionReport['blockedNodes']> = [];
+    const planDigest = () => crypto.createHash('sha256').update(JSON.stringify([
+      'execution-plan.v1',plan.objective,plan.parallelismStrategy,
+      plan.nodes.map(n=>[n.id,n.type,n.description,n.dependsOn,n.modelId??null,n.timeout??null,
+        n.cascade?.map(c=>[c.type,c.description])??null]),
+    ])).digest('hex');
 
     // A4-4：检查点续跑——已成功节点复用结果与产出，剩余节点照常执行
     const resumedIds = new Set<string>();
     if (resumeFrom) {
+      if(resumeFrom.objective!==plan.objective || resumeFrom.planDigest!==undefined && resumeFrom.planDigest!==planDigest())
+        throw new ExecutionError('checkpoint plan mismatch');
       const planIds = new Set(plan.nodes.map((n) => n.id));
       for (const entry of resumeFrom.completed) {
-        if (!planIds.has(entry.nodeId) || !entry.success || !entry.output) continue; // 失配条目诚实丢弃
+        if (!planIds.has(entry.nodeId) || !entry.success || typeof entry.output!=='string') continue;
+        if(resumedIds.has(entry.nodeId))throw new ExecutionError('duplicate checkpoint result');
         resumedIds.add(entry.nodeId);
         nodeResults.push(entry);
         outputs.set(entry.nodeId, entry.output);
       }
+      if(plan.nodes.some(n=>resumedIds.has(n.id)&&n.dependsOn.some(id=>!resumedIds.has(id))))
+        throw new ExecutionError('checkpoint result is missing its prerequisite');
     }
 
     // 截止时间感知：收紧全局超时（A4-6：虚拟时钟模式下以虚拟时刻为准）
@@ -1430,7 +1492,14 @@ export class TaskExecutor {
         while (cursor < orderedLayer.length) {
           if (controller.signal.aborted) break;
           const width = adaptiveCtrl ? adaptiveCtrl.currentWidth() : parallelism;
-          const chunk = orderedLayer.slice(cursor, cursor + width).filter((node) => !resumedIds.has(node.id));
+          const chunk = orderedLayer.slice(cursor, cursor + width).filter(node=>{
+            if(resumedIds.has(node.id))return false;
+            const missing=node.dependsOn.filter(id=>!outputs.has(id));
+            if(!missing.length)return true;
+            blockedNodes.push({nodeId:node.id,missing});
+            this.audit(ctx,{type:'node-blocked',planId,nodeId:node.id,detail:missing.join(', ')});
+            return false;
+          });
           cursor += width;
           if (chunk.length === 0) continue;
           ctx.dispatchWidth = adaptiveCtrl ? width : undefined; // R4-1：批宽透出（仅挂载自适应时；旧 runner 契约面不变）
@@ -1456,7 +1525,7 @@ export class TaskExecutor {
           );
           for (const result of layerResults) {
             nodeResults.push(result);
-            if (result.success && result.output) outputs.set(result.nodeId, result.output);
+            if (result.success && typeof result.output==='string') outputs.set(result.nodeId, result.output);
           }
           // R4-1：完整批（派发数 = 批宽）观测吞吐并调宽（部分批吞吐口径失真，诚实弃样）
           if (adaptiveCtrl && chunk.length === width) {
@@ -1519,12 +1588,14 @@ export class TaskExecutor {
 
     // A4：报告组装（新字段全部为 PlanExecutionResult 的增量超集，旧消费面零影响）
     const report: PlanExecutionReport = {
+      ...(blockedNodes.length?{blockedNodes}:{}),
       planId,
       success,
       nodeResults,
       totalTime,
       successCount,
       totalTokens,
+      ...(nodeResults.some(result => result.tokensComplete === false) ? {tokensComplete: false as const} : {}),
       avgQuality,
       error: success ? undefined : nodeResults.find((r) => !r.success)?.error,
       scheduling,
@@ -1551,9 +1622,9 @@ export class TaskExecutor {
         targetCoverage: this.eta.highQ - this.eta.lowQ,
       };
     }
-    const checkpointNodes = nodeResults.filter((r) => r.success && r.output);
+    const checkpointNodes = nodeResults.filter((r) => r.success && typeof r.output==='string');
     if (!success && checkpointNodes.length > 0) {
-      report.checkpoint = { planId, objective: plan.objective, savedAt: this.now(), completed: checkpointNodes };
+      report.checkpoint = { planId, planDigest:planDigest(), objective: plan.objective, savedAt: this.now(), completed: checkpointNodes };
       this.audit(ctx, { type: 'plan-checkpoint', planId, detail: `部分检查点保留 ${checkpointNodes.length}/${plan.nodes.length} 节点（resumePlan 续跑可复用）` });
     }
     if (report.status === 'cancelled') {
@@ -1718,7 +1789,7 @@ export class TaskExecutor {
     const context: Record<string, string> = {};
     for (const dep of node.dependsOn) {
       const depOutput = outputs.get(dep);
-      if (depOutput) context[dep] = depOutput;
+      if (depOutput!==undefined) context[dep] = depOutput;
     }
 
     // 经验驱动选型：优化器推荐模型（按节点类型）优先，其次计划指定，最后模型调度动态评分
@@ -1738,30 +1809,24 @@ export class TaskExecutor {
     if (plannedModel && (avoidSet.has(plannedModel) || !this.modelExecutable(plannedModel, node.type))) plannedModel = undefined;
     // 32.0：批内全局指派优先于逐节点动态评分（约束（指定/推荐）仍最高）
     const forced = forcedModel && !avoidSet.has(forcedModel) && this.modelExecutable(forcedModel, node.type) ? forcedModel : undefined;
+    const assignmentVersion = this.decisionVersion?.() ?? 'unrecorded-routing-version';
     const assignment = plannedModel
       ? this.modelScheduler.modelInsight(node.type, plannedModel)
       : forced
         ? this.modelScheduler.modelInsight(node.type, forced)
         : this.modelScheduler.assignModelWithInsight(node.type, preferred, undefined, { avoidModels });
     let modelId = assignment.modelId;
-    // 2.0：决策洞察持有对象引用而非位置索引——数组是跨任务共享的，
-    // 并发任务的反思步骤会清空它（getAndClearDecisionInsights），
-    // 位置索引届时指向不存在的槽位，成功回填将抛错并**把成功的执行
-    // 误报为失败**（毒化校准与学习信号）；对象引用在清空后依然有效。
-    const nodeInsight: (typeof this.decisionInsights)[number] = {
-      nodeId: node.id,
-      taskType: node.type,
-      modelId,
-      predictedConfidence: assignment.confidence,
-      exploration: assignment.exploration,
-      success: false,
-    };
-    this.decisionInsights.push(nodeInsight);
     const maxAttempts = this.config.maxRetries + 1;
     let lastError: string | undefined;
+    let totalTokens = 0;
+    let tokensComplete = true;
     /** 实际执行的尝试数（预算耗尽 / 致命错误 / 取消提前 break 时 < maxAttempts——失败结果如实上报） */
     let executedAttempts = 0;
+    let decisionReceiptId: string | undefined;
+    let lastAttemptModel: string | undefined;
+    let lastAttemptRated = false;
     const nodeStartedAt = this.now();
+    let lastAttemptFinishedAt = nodeStartedAt;
 
     this.broadcast({ type: 'node-start', planId, nodeId: node.id, modelId, taskType: node.type });
     this.audit(ctx, { type: 'node-start', planId, nodeId: node.id, detail: `模型 ${modelId} · 依赖 [${node.dependsOn.join(', ')}]` });
@@ -1794,10 +1859,6 @@ export class TaskExecutor {
           if (healthy) {
             this.broadcast({ type: 'node-reflect', planId, nodeId: node.id, verdict: 'switch-model', reason: `失败域 ${domainKey} 降温中 → ${healthy}` });
             modelId = healthy;
-            const refreshed = this.modelScheduler.modelInsight(node.type, healthy);
-            nodeInsight.modelId = healthy;
-            nodeInsight.predictedConfidence = refreshed.confidence;
-            nodeInsight.exploration = false;
           } else {
             this.audit(ctx, { type: 'domain-wait', planId, nodeId: node.id, attempt, detail: `失败域 ${domainKey} 全候选降温中，等待冷却 ${gate.retryInMs}ms 后试探` });
             const slept = await this.waitAbortable(gate.retryInMs, abortSignal);
@@ -1817,10 +1878,6 @@ export class TaskExecutor {
         }
         this.broadcast({ type: 'node-reflect', planId, nodeId: node.id, verdict: 'switch-model', reason: `${modelId} 熔断 → ${healthy}` });
         modelId = healthy;
-        const refreshed = this.modelScheduler.modelInsight(node.type, healthy);
-        nodeInsight.modelId = healthy;
-        nodeInsight.predictedConfidence = refreshed.confidence;
-        nodeInsight.exploration = false;
       }
 
       // 4.0：获取执行资格——half-open 态占用探测名额（须与下方 record 成对释放）
@@ -1830,23 +1887,74 @@ export class TaskExecutor {
         if (!probe.allowed) continue; // 并发探测互斥：本轮让位，下轮重评
       }
 
+      const attemptInsight = attempt === 1 && modelId === assignment.modelId
+        ? assignment
+        : this.modelScheduler.modelInsight(node.type, modelId);
+      const nodeInsight: (typeof this.decisionInsights)[number] = {
+        nodeId: node.id,
+        taskType: node.type,
+        modelId,
+        predictedConfidence: this.confidenceCorrector?.(attemptInsight.confidence) ?? attemptInsight.confidence,
+        exploration: attempt === 1 && attemptInsight.exploration,
+        success: false,
+      };
+      this.decisionInsights.push(nodeInsight);
+      decisionReceiptId = this.decisionRecorder?.({
+        nodeId: node.id, taskType: node.type, chosenModel: modelId,
+        policyVersion: attempt === 1 && modelId === assignment.modelId ? assignmentVersion : this.decisionVersion?.() ?? 'unrecorded-routing-version',
+        candidates: attemptInsight.candidates ?? null,
+        context: { planId, signalId: signal.id, signalType: signal.type, attempt, dependencies: { ...context } },
+        predictions: { [modelId]: attemptInsight.confidence }, behaviorProbabilities: null,
+        budget: { tokens: null, cost: null, wallClockMs: node.timeout ?? this.config.nodeTimeout },
+      });
       executedAttempts += 1;
+      lastAttemptModel = modelId;
+      lastAttemptRated = false;
+      let retryForbidden = false;
+      const attemptModel = modelId, attemptDecision = decisionReceiptId, attemptStartedAt = this.now();
+      const costs: AttemptCosts = {tokens:null,money:null,actionMs:null,waitingMs:Math.max(0,attemptStartedAt-lastAttemptFinishedAt),reasoningMs:null};
+      let outcomeRecorded = false;
+      const recordOutcome = (outcome: Omit<DecisionOutcomeInput,'nodeId'|'modelId'|'costs'>): void => {
+        if(outcomeRecorded)return;
+        outcomeRecorded=true;
+        lastAttemptFinishedAt=this.now();
+        if(!attemptDecision || !this.decisionOutcomeRecorder)return;
+        // Bookkeeping failure cannot enter the model retry catch. The durable
+        // result outbox retains any unacknowledged learning delivery.
+        try { this.decisionOutcomeRecorder({...outcome,nodeId:node.id,modelId:attemptModel,decisionId:attemptDecision,taskType:node.type,costs:{...costs}}); }
+        catch(error) { this.audit(ctx,{type:'node-error',planId,nodeId:node.id,attempt,detail:`结果记账待恢复：${error instanceof Error?error.message:String(error)}`}); }
+      };
       try {
-        // A4-2：挂载对冲后走对冲路径（先到先得 + 成本记账）；否则原超时路径（零漂移）
+        // A4-2：挂载对冲后走对冲路径（先到先得 + 成本记账）；否则原超时路径
         const runOutcome = this.hedgingOptions
           ? await this.runWithHedging(node, modelId, context, signal, attempt, abortSignal, ctx)
           : await this.runWithTimeout(node, modelId, context, signal, attempt, abortSignal, ctx);
+        retryForbidden = runOutcome.retryForbidden === true;
         const { output, quality, tokensUsed } = runOutcome;
+        totalTokens += tokensUsed ?? 0;
+        if (tokensUsed === undefined || runOutcome.tokensComplete === false || this.reflection) tokensComplete = false;
+        costs.actionMs=Math.max(0,this.now()-attemptStartedAt);
+        costs.tokens=runOutcome.tokensComplete===false ? null : tokensUsed ?? null;
+        if(runOutcome.tokensComplete===false && tokensUsed!==undefined)costs.knownTokens=tokensUsed;
         // A4-6：节点延迟优先取注入 runner 自报的完成时刻（虚拟时钟口径），否则当前时刻
         const finishAt = readCompletedAt(runOutcome) ?? this.now();
 
         // 质量反思（深度优化：反思引擎动态阈值 + LLM-as-judge + 重试建议）
         const threshold = this.reflection?.getCurrentThreshold() ?? this.config.qualityThreshold;
+        const reflectionStartedAt=this.now();
         let verdict = { quality, passed: quality >= threshold, retryAdvice: 'retry-same' as 'retry-same' | 'retry-switch' | 'no-retry', reason: '' };
         if (this.reflection) {
+          // The judge does not expose its token bill. Keep the known action
+          // tokens as a lower bound instead of inventing a total cost of zero.
+          if(tokensUsed!==undefined)costs.knownTokens=tokensUsed;
+          costs.tokens=null;
           const reflected = await this.reflection.reflect({ node, output, baseQuality: quality, signal });
           verdict = { quality: reflected.quality, passed: reflected.passed, retryAdvice: reflected.retryAdvice, reason: reflected.reason };
         }
+        costs.reasoningMs=Math.max(0,this.now()-reflectionStartedAt);
+        nodeInsight.calibrationEligible=true;
+        lastAttemptRated=true;
+        recordOutcome({success:verdict.passed,quality:verdict.quality,evidenceKind:verdict.passed?'tool-completed':'capability-failure',...(verdict.passed?{}:{failureMode:'quality' as const})});
 
         if (verdict.passed) {
           if (this.failureDomains) this.failureDomains.recordSuccess(FailureDomainRegistry.keyOf(modelId, node.type));
@@ -1864,19 +1972,27 @@ export class TaskExecutor {
 
           return {
             nodeId: node.id,
+            ...(decisionReceiptId ? { decisionReceiptId } : {}),
             modelId,
             success: true,
             output,
             quality: verdict.quality,
             latency: finishAt - nodeStartedAt,
-            attempts: attempt,
-            tokensUsed: tokensUsed ?? 0,
+            attempts: executedAttempts,
+            tokensUsed: totalTokens,
+            ...(!tokensComplete ? {tokensComplete: false as const} : {}),
           };
         }
 
         // 4.0：质量不达标 ≠ 不可用（模型响应正常）——不计入熔断，走换模型路径
         // R4-2：失败域登记无探测互斥，无需释放
         if (!this.failureDomains) this.breakers?.releaseProbe(modelId);
+        if (retryForbidden) {
+          lastError = `${lastError ?? '质量不达标'}；在途请求超时且取消未确认，副作用不明，禁止重试`;
+          this.broadcast({ type: 'node-error', planId, nodeId: node.id, error: lastError, attempt });
+          this.audit(ctx, { type: 'node-error', planId, nodeId: node.id, attempt, detail: lastError });
+          break;
+        }
         this.broadcast({
           type: 'node-reflect',
           planId,
@@ -1894,15 +2010,11 @@ export class TaskExecutor {
             if (fallback) {
               this.broadcast({ type: 'node-reflect', planId, nodeId: node.id, verdict: 'switch-model', reason: `${modelId} → ${fallback}` });
               modelId = fallback;
-              // 2.0：切换后刷新该节点的决策洞察（最终实际使用的模型才是校准对象）
-              const refreshed = this.modelScheduler.modelInsight(node.type, fallback);
-              nodeInsight.modelId = fallback;
-              nodeInsight.predictedConfidence = refreshed.confidence;
-              nodeInsight.exploration = false;
             }
           }
         }
       } catch (err) {
+        if (costs.tokens === null) tokensComplete = false;
         lastError = err instanceof Error ? err.message : String(err);
         this.broadcast({ type: 'node-error', planId, nodeId: node.id, error: lastError, attempt });
         this.audit(ctx, { type: 'node-error', planId, nodeId: node.id, attempt, detail: lastError });
@@ -1910,6 +2022,11 @@ export class TaskExecutor {
         // 4.0：错误分型——差异化重试策略（取代「仅超时重试、其余放弃」的粗路径）
         // R4-2：可用性失败按「模型×任务类型」失败域记账（仅熔断该簇）
         const classification = classifyError(err);
+        if(costs.actionMs===null)costs.actionMs=Math.max(0,this.now()-attemptStartedAt);
+        // Timeout/cancellation without confirmation is missing evidence, never
+        // a capability failure. Other execution exceptions belong to infrastructure.
+        const unknown=(err instanceof NodeAttemptTimeoutError && !err.retryable) || err instanceof AttemptAbortedError || abortSignal.aborted;
+        recordOutcome({success:false,quality:0,evidenceKind:unknown?'outcome-unknown':'infrastructure-failure',failureMode:classification.kind==='timeout'?'timeout':classification.kind==='network'||classification.kind==='server'?'network':classification.kind==='client'?'auth':'integrity'});
         if (classification.kind === 'timeout' || classification.kind === 'network' || classification.kind === 'rate-limit' || classification.kind === 'server') {
           if (this.failureDomains) {
             const domainKey = FailureDomainRegistry.keyOf(modelId, node.type);
@@ -1932,6 +2049,8 @@ export class TaskExecutor {
           if (!this.failureDomains) this.breakers?.releaseProbe(modelId);
         }
 
+        // 真实 runner 超时后只有显式 AbortError 取消确认才可重试；计划取消同样不重试。
+        if ((err instanceof NodeAttemptTimeoutError && !err.retryable) || abortSignal.aborted) break;
         if (attempt >= maxAttempts) break;
         if (classification.class === 'retryable-backoff') {
           const delay = backoffDelayMs(attempt, {
@@ -1958,17 +2077,23 @@ export class TaskExecutor {
       this.audit(ctx, { type: 'node-cancel', planId, nodeId: node.id, detail: `外部取消传播：${lastError}` });
     }
 
-    this.modelScheduler.reportHedgeOutcome(modelId, 0); // 31.0：最终失败的部分反馈（未挂载为空操作）
-    this.ttcPlanner?.note(node.type, false); // 52.0：p̂ 遥测回填（未挂载为空操作）
+    // A proposed fallback can lose its retry slot before dispatch. Attribute
+    // only observed quality to the last attempted model, never a timeout.
+    if (lastAttemptModel && lastAttemptRated) {
+      this.modelScheduler.reportHedgeOutcome(lastAttemptModel, 0);
+      this.ttcPlanner?.note(node.type, false);
+    }
     return {
       nodeId: node.id,
-      modelId,
+      ...(decisionReceiptId ? { decisionReceiptId } : {}),
+      modelId: lastAttemptModel ?? modelId,
       success: false,
       quality: 0,
       latency: this.now() - nodeStartedAt,
       attempts: executedAttempts,
       error: lastError ?? '未知错误',
-      tokensUsed: 0,
+      tokensUsed: totalTokens,
+      ...(!tokensComplete ? {tokensComplete: false as const} : {}),
     };
   }
 
@@ -2044,7 +2169,10 @@ export class TaskExecutor {
       const primary = records[0];
       const successes = records.filter((r) => r.ok);
       if (successes.length === 0) {
-        // 全部落空：抛主请求错误——重试/熔断语义与无对冲路径逐位一致
+        // 任一副本超时且副作用不明时 fail closed，不能因主副本“可重试”而忽略它。
+        const unknownEffect = records.find((r) => !r.ok && r.failure instanceof NodeAttemptTimeoutError && !r.failure.retryable)?.failure;
+        if (unknownEffect !== undefined) throw unknownEffect;
+        // 全部落空且无未知副作用：抛主请求错误，沿用既有重试/熔断分型。
         throw primary.failure instanceof Error ? primary.failure : new Error(String(primary.failure));
       }
       // 先到先得：completedAt 升序，同刻按结算序（真实时钟下 completedAt 同为结算时刻 → 退化为结算序）
@@ -2073,8 +2201,10 @@ export class TaskExecutor {
       return {
         output: winner.value!.output,
         quality: winner.value!.quality,
-        tokensUsed: (winner.value!.tokensUsed ?? 0) + extraTokens,
+        tokensUsed: records.reduce((sum,r)=>sum+(r.value?.tokensUsed??0),0),
+        tokensComplete: records.every(r=>r.ok && r.value?.tokensUsed!==undefined),
         completedAt: winner.completedAt,
+        retryForbidden: records.some((r) => !r.ok && r.failure instanceof NodeAttemptTimeoutError && !r.failure.retryable),
         hedgeMeta: { fired: hedgesFired, extraTokens, canceled: loserHedges.length, savedMs, winner: winner.label },
       };
     } finally {
@@ -2116,9 +2246,31 @@ export class TaskExecutor {
       }
       return { output: `chaos:${node.id}`, quality: 0.05, tokensUsed: 1, completedAt: this.now() };
     }
+    // 每次 runner 调用拥有独立控制器，并级联计划/对冲控制器；节点超时只中止本次调用。
+    const attemptController = new AbortController();
+    let planAborted = false;
+    let resolvePlanAbort: (() => void) | undefined;
+    const planAbortPromise = new Promise<{ kind: 'abort' }>((resolve) => {
+      resolvePlanAbort = () => resolve({ kind: 'abort' });
+    });
+    const onPlanAbort = () => {
+      if (planAborted) return;
+      planAborted = true;
+      attemptController.abort();
+      resolvePlanAbort?.();
+    };
+    if (abortSignal?.aborted) onPlanAbort();
+    else abortSignal?.addEventListener('abort', onPlanAbort, { once: true });
+
+    let nodeTimedOut = false;
     let timer: ExecutorTimerHandle | undefined;
-    const timeoutPromise = new Promise<never>((_resolve, reject) => {
-      timer = this.armTimer(() => reject(new TimeoutError(`节点 ${node.id} 执行超时（${timeout}ms）`, { nodeId: node.id })), timeout);
+    const timeoutMessage = `节点 ${node.id} 执行超时（${timeout}ms）`;
+    const timeoutPromise = new Promise<{ kind: 'timeout' }>((resolve) => {
+      timer = this.armTimer(() => {
+        nodeTimedOut = true;
+        attemptController.abort();
+        resolve({ kind: 'timeout' });
+      }, timeout);
     });
     // R4-1：批宽经可选字段透出（非新鲜字面量赋值——结构化兼容，不扩 NodeRunner 契约）
     const runnerParams: {
@@ -2129,18 +2281,55 @@ export class TaskExecutor {
       abortSignal?: AbortSignal;
       attempt: number;
       batchWidth?: number;
-    } = { node, modelId, context, signal, attempt, abortSignal };
+    } = { node, modelId, context, signal, attempt, abortSignal: attemptController.signal };
     if (ctx?.dispatchWidth !== undefined) runnerParams.batchWidth = ctx.dispatchWidth;
-    const exec = this.nodeRunner(runnerParams);
-    // 旁路 handler：超时先决出胜者后，执行 Promise 后续 reject 在此被吞掉，
-    // 避免 unhandled rejection；race 自身仍完整感知两者的第一落点
-    exec.then(() => {}, () => {});
+
     try {
-      const raced = await Promise.race([exec, timeoutPromise]);
-      // 注入 runner 可自报 completedAt（虚拟时钟口径的完成时刻）——原样透传供上层裁定
-      return raced as AttemptOutcome;
+      const exec = this.nodeRunner(runnerParams);
+      // 旁路 handler：超时先决出胜者后，执行 Promise 后续 reject 在此被吞掉，
+      // 避免 unhandled rejection；race 自身仍完整感知两者的第一落点。
+      const settlement: Promise<RunnerSettlement> = exec.then(
+        (value) => ({ kind: 'fulfilled', value }),
+        (error: unknown) => ({ kind: 'rejected', error }),
+      );
+      const raced = await Promise.race([settlement, timeoutPromise, planAbortPromise]);
+      if (!nodeTimedOut && !planAborted && raced.kind === 'fulfilled') {
+        // 注入 runner 可自报 completedAt（虚拟时钟口径的完成时刻）——原样透传供上层裁定
+        return raced.value;
+      }
+      if (!nodeTimedOut && !planAborted && raced.kind === 'rejected') throw raced.error;
+
+      // 超时/取消后只等待有界确认，不把 race 的胜出误当成 runner 已停止执行。
+      const configuredGrace = this.config.timeoutCancellationGraceMs ?? 1000;
+      const graceMs = Number.isFinite(configuredGrace) ? Math.max(0, configuredGrace) : 1000;
+      let graceTimer: ExecutorTimerHandle | undefined;
+      try {
+        const acknowledgment = await Promise.race([
+          settlement,
+          new Promise<undefined>((resolve) => {
+            if (graceMs === 0) resolve(undefined);
+            else graceTimer = this.armTimer(() => resolve(undefined), graceMs);
+          }),
+        ]);
+        if (nodeTimedOut) {
+          // 契约：runner 接收 abortSignal 后以 AbortError（含 signal.reason）结算，
+          // 才表示取消已确认；超时后 resolve、普通 reject 或永不结算都可能有未知副作用。
+          const cooperative = acknowledgment?.kind === 'rejected'
+            && ((acknowledgment.error as { name?: unknown } | null)?.name === 'AbortError'
+              || acknowledgment.error === attemptController.signal.reason);
+          throw new NodeAttemptTimeoutError(
+            cooperative ? timeoutMessage : `${timeoutMessage}；取消未获确认，副作用不明，禁止重试`,
+            node.id,
+            cooperative,
+          );
+        }
+        throw new AttemptAbortedError(`${ctx?.externalCancel ? '计划取消' : '全局超时'}，节点 ${node.id} 中止`);
+      } finally {
+        graceTimer?.cancel();
+      }
     } finally {
       timer?.cancel();
+      abortSignal?.removeEventListener('abort', onPlanAbort);
     }
   }
 
@@ -2219,6 +2408,7 @@ export class TaskExecutor {
   /** 拓扑分层（Kahn 算法），检测环 */
   private topologicalLayers(nodes: PlanNode[]): PlanNode[][] {
     const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+    if(nodeMap.size!==nodes.length)throw new ExecutionError('duplicate plan node identity');
     const inDegree = new Map<string, number>();
     for (const node of nodes) {
       inDegree.set(node.id, 0);

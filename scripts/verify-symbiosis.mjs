@@ -388,10 +388,11 @@ section('F 监管否决：熔断态一票否决（能量经济 × 安全治理�
   const listingsBefore = rt.market.listingViews().length;
 
   const blocked = await rt.tick();
-  ok(blocked.vetoes.length > 0, `熔断态：${blocked.vetoes.length} 项提案被一票否决（${blocked.vetoes[0].reason}）`);
-  ok(blocked.trades === 0 && blocked.burnedThisTick === 0, '否决轮零成交零燃烧（evolution/maintenance 全部拦截）');
+  ok(blocked.governance?.blocked === true && blocked.governance.reason === 'circuit-breaker', '熔断态：治理门明确拒绝整轮（fail-closed）');
+  ok(blocked.proposals.length === 0 && blocked.vetoes.length === 0 && blocked.futarchyDecisions.length === 0, '熔断轮零提案、零事后否决、零市场决议');
+  ok(blocked.trades === 0 && blocked.burnedThisTick === 0 && blocked.grants.length === 0, '否决轮零成交零燃烧零资助');
   ok(rt.market.listingViews().length === listingsBefore, '熔断期无新挂单（市场类提案同受监管）');
-  ok(rt.ledger.balance('agent-e2') === 100, '被否决的进化提案零成本（未预扣即否决）');
+  ok(rt.ledger.balance('agent-e2') === 100 && rt.ledger.verifyConservation() && rt.ledger.verifyChain(), '被拒绝的进化零成本且账本守恒、链完整');
 }
 
 // ═══════════════════ G 生态健康与原有功能兼容 ═══════════════════

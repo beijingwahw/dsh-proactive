@@ -1,0 +1,132 @@
+{
+  "version": "file-diagnostic-native-validation.v1",
+  "status": "registered-native-trial-complete",
+  "registration": {
+    "at": 1796477833473,
+    "runtime": "v22.22.1",
+    "blocks": 6,
+    "runs": 48,
+    "independentTaskTapes": 6,
+    "sourceFiles": 241,
+    "planSha256": "3452c839cd92b542bee5c17fb0b2a9a648794c69a91b7e645071687f13b7c115",
+    "registeredSourcesUnchanged": true,
+    "runOrderPreserved": true,
+    "reruns": 0
+  },
+  "preflightChecksPerRuntime": 5,
+  "scorerTamperChecks": 8,
+  "sourceAndBuiltRuntimeUnchangedFromBatch37": true,
+  "fullCostScoreAcrossNode22And24ExactlyEqual": true,
+  "native": {
+    "completed": 48,
+    "failed": 0,
+    "budgetsMatched": true,
+    "taskRecords": 1728,
+    "modelTokens": 0,
+    "allProcessLifetimesObserved": true,
+    "completeProcessCost": 735.75511544
+  },
+  "recovery": [
+    {
+      "node": "v24.22.3",
+      "snapshots": 48,
+      "records": 1728,
+      "exactFullState": true
+    },
+    {
+      "node": "v22.22.1",
+      "snapshots": 48,
+      "records": 1728,
+      "exactFullState": true
+    }
+  ],
+  "verifierRegistry": 302,
+  "fullRegistryExecuted": false,
+  "independentScore": "native-score-node24.json",
+  "analysis": "descriptive-analysis.json",
+  "comparisons": [
+    {
+      "against": "v4-frozen",
+      "pairedTrials": 6,
+      "better": 3,
+      "worse": 3,
+      "tied": 0,
+      "meanNetAcrossDeclaredEqualWeightRegimes": 6.904576831666667,
+      "meanGoalDelta": 0.6666666666666666,
+      "populationConfidenceInterval": null
+    },
+    {
+      "against": "v4-reset",
+      "pairedTrials": 6,
+      "better": 2,
+      "worse": 4,
+      "tied": 0,
+      "meanNetAcrossDeclaredEqualWeightRegimes": 4.316622209999999,
+      "meanGoalDelta": 0.6666666666666666,
+      "populationConfidenceInterval": null
+    },
+    {
+      "against": "v4-shuffled",
+      "pairedTrials": 6,
+      "better": 4,
+      "worse": 2,
+      "tied": 0,
+      "meanNetAcrossDeclaredEqualWeightRegimes": 3.559205608333333,
+      "meanGoalDelta": 0.3333333333333333,
+      "populationConfidenceInterval": null
+    },
+    {
+      "against": "v4-static",
+      "pairedTrials": 6,
+      "better": 1,
+      "worse": 5,
+      "tied": 0,
+      "meanNetAcrossDeclaredEqualWeightRegimes": -25.19968164166666,
+      "meanGoalDelta": -1.8333333333333333,
+      "populationConfidenceInterval": null
+    },
+    {
+      "against": "v4-no-query",
+      "pairedTrials": 6,
+      "better": 1,
+      "worse": 5,
+      "tied": 0,
+      "meanNetAcrossDeclaredEqualWeightRegimes": -25.041046363333333,
+      "meanGoalDelta": -1.8333333333333333,
+      "populationConfidenceInterval": null
+    },
+    {
+      "against": "v3-full",
+      "pairedTrials": 6,
+      "better": 1,
+      "worse": 5,
+      "tied": 0,
+      "meanNetAcrossDeclaredEqualWeightRegimes": -0.6033681533333285,
+      "meanGoalDelta": 0.16666666666666666,
+      "populationConfidenceInterval": null
+    },
+    {
+      "against": "v2-full",
+      "pairedTrials": 6,
+      "better": 2,
+      "worse": 4,
+      "tied": 0,
+      "meanNetAcrossDeclaredEqualWeightRegimes": -3.975412345000002,
+      "meanGoalDelta": -0.3333333333333333,
+      "populationConfidenceInterval": null
+    }
+  ],
+  "populationAdvantageIdentified": false,
+  "automaticPromotion": false,
+  "productionEnabled": false,
+  "limitations": [
+    "Two independent random tapes per regime are a small stress trial, not natural population inference.",
+    "The deliberately concentrated prior is not an estimate of task prevalence.",
+    "Shift and recovery violate model stationarity; these are negative tests of its boundary.",
+    "Query support alone does not identify learned trajectory OPE.",
+    "Budget failure or incomplete execution blocks matched aggregate comparisons.",
+    "Small read-only audits ran on the same host during the trial; supervisor and audit costs are excluded uniformly, while worker wall time remains measured."
+  ],
+  "backup": ".verifier-tmp/evidence-upgrade-batch47",
+  "activeGoalComplete": false
+}

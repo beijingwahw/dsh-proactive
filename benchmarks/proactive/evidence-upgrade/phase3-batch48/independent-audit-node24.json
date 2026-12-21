@@ -1,0 +1,214 @@
+{
+  "score": {
+    "version": "failed-collection-independent-score.v1",
+    "score": {
+      "version": "budgeted-series-independent-score.v1",
+      "scope": "closed synthetic file collections with prelaunch authority; costs joined once across both ledgers",
+      "series": {
+        "version": "finite-series-independent-score.v1",
+        "classification": "fixed synthetic continuation with prelaunch budget authority and genuine process costs; no continual-learning advantage claim",
+        "rows": [
+          {
+            "id": "native-failed-complete-v1",
+            "status": "rejected",
+            "runs": [
+              {
+                "role": "baseline",
+                "goals": 1,
+                "pairs": 2,
+                "queries": 0,
+                "brier": 0.25
+              },
+              {
+                "role": "candidate",
+                "goals": 1,
+                "pairs": 2,
+                "queries": 2,
+                "brier": 0.011133390004899504
+              }
+            ],
+            "totals": {
+              "baseline": {
+                "benefit": 10,
+                "tariff": 6.300000000000001,
+                "cpuMs": 9601.5625,
+                "wallMs": 24643.88555,
+                "queries": 1,
+                "actions": 3
+              },
+              "candidate": {
+                "benefit": 10,
+                "tariff": 7.1,
+                "cpuMs": 9789.0625,
+                "wallMs": 31641.501849999997,
+                "queries": 3,
+                "actions": 3
+              }
+            },
+            "net": {
+              "baseline": -8.365951055,
+              "candidate": -10.053212685000002
+            },
+            "difference": -1.6872616300000018,
+            "actual": {
+              "cpuMs": 19390.625,
+              "wallMs": 56285.38739999999,
+              "credits": 38.41916374,
+              "queries": 4,
+              "actions": 6,
+              "modelTokens": 0
+            },
+            "collectorFailed": true
+          }
+        ],
+        "cumulative": {
+          "cpuMs": 19390.625,
+          "wallMs": 56285.38739999999,
+          "credits": 38.41916374,
+          "queries": 4,
+          "actions": 6,
+          "modelTokens": 0
+        },
+        "unit": "work-credit",
+        "sourceCostsOwnedOnce": true,
+        "fullSystemCostsMeasured": false,
+        "continualLearningAdvantage": null,
+        "populationConfidenceInterval": null
+      },
+      "attempts": [
+        {
+          "id": "native-failed-complete-v1",
+          "sequence": 0,
+          "state": "closed",
+          "authorizationAt": 1796503364918,
+          "launchAt": 1796503364963,
+          "processStart": 1796503365519,
+          "registrationAt": 1796503383725,
+          "cpuMs": 19390.625,
+          "wallMs": 56285.3874,
+          "tariff": 13.4
+        }
+      ],
+      "total": {
+        "cpuMs": 19390.625,
+        "wallMs": 56285.38739999999,
+        "credits": 38.41916374,
+        "queries": 4,
+        "actions": 6,
+        "modelTokens": 0
+      },
+      "fullSystemCostsMeasured": false,
+      "continualLearningAdvantage": null
+    },
+    "operations": [
+      {
+        "id": "op1.4fb78df1e49ca27a68d3669c5f54f413906170e133f4901651ef751a6ad9fdc2",
+        "state": "effect-confirmed",
+        "artifactEffectVerified": true,
+        "goalVerified": null,
+        "attempts": 1,
+        "kind": "inspection",
+        "taskId": "source-q0"
+      },
+      {
+        "id": "op1.8befb6be1c936ed8860ec2dc4c1c1fbfcf195b306fb6cf5a0095c63086c9ff0c",
+        "state": "goal-verified",
+        "artifactEffectVerified": true,
+        "goalVerified": true,
+        "attempts": 1,
+        "kind": "business",
+        "taskId": "source-g0"
+      },
+      {
+        "id": "op1.4cf4afbdc79f65cb091c8b80f8ca02873bc10faf61e52d7bbebe71e44a7beb2b",
+        "state": "effect-confirmed",
+        "artifactEffectVerified": true,
+        "goalVerified": null,
+        "attempts": 1,
+        "kind": "inspection",
+        "taskId": "source-q1"
+      },
+      {
+        "id": "op1.a5e4914d91a120762c327aa188f0cbaf1a8660bf2b92664201a908670432d95b",
+        "state": "goal-verified",
+        "artifactEffectVerified": true,
+        "goalVerified": true,
+        "attempts": 1,
+        "kind": "business",
+        "taskId": "source-g1"
+      },
+      {
+        "id": "op1.72412215748c8eb874bfa7813fc76836da75abed5a525accb16f30a77eb57963",
+        "state": "tool-completed",
+        "artifactEffectVerified": true,
+        "goalVerified": false,
+        "attempts": 1,
+        "kind": "business",
+        "taskId": "native-failed-complete-v1-baseline-g0"
+      },
+      {
+        "id": "op1.13946d11e25c7b755f2db35d8770e571e0b73beb231fffa54a3b57b356b91d64",
+        "state": "goal-verified",
+        "artifactEffectVerified": true,
+        "goalVerified": true,
+        "attempts": 1,
+        "kind": "business",
+        "taskId": "native-failed-complete-v1-baseline-g1"
+      },
+      {
+        "id": "op1.db5ccfaafd068c2eb0e4eca222dcf5a78826f007f20d85c47805890f499ff9bd",
+        "state": "effect-confirmed",
+        "artifactEffectVerified": true,
+        "goalVerified": null,
+        "attempts": 1,
+        "kind": "inspection",
+        "taskId": "native-failed-complete-v1-candidate-q0"
+      },
+      {
+        "id": "op1.abaa4f7fb3748a8c3b0e8c6e33ea9e4178a8fe9bf982bc4fa0e7f5244bdaec64",
+        "state": "goal-verified",
+        "artifactEffectVerified": true,
+        "goalVerified": true,
+        "attempts": 1,
+        "kind": "business",
+        "taskId": "native-failed-complete-v1-candidate-g0"
+      },
+      {
+        "id": "op1.e954d0abdeecd14e8bebaee651601eda39942ec0f5bdcf8be2de65bff7eed5c5",
+        "state": "effect-confirmed",
+        "artifactEffectVerified": true,
+        "goalVerified": null,
+        "attempts": 1,
+        "kind": "inspection",
+        "taskId": "native-failed-complete-v1-candidate-q1"
+      },
+      {
+        "id": "op1.581cf7169144bdf5fc94f0eae73a209dd86437e4b52a54b1e84fd641dbc14213",
+        "state": "tool-completed",
+        "artifactEffectVerified": true,
+        "goalVerified": false,
+        "attempts": 1,
+        "kind": "business",
+        "taskId": "native-failed-complete-v1-candidate-g1"
+      }
+    ],
+    "collectorExitCode": 7,
+    "policyAdmissible": false,
+    "classification": "complete synthetic file business facts despite genuine or explicitly synthetic outer process failure; see original OS report",
+    "fullSystemCostsMeasured": false,
+    "continualLearningAdvantage": null
+  },
+  "rejectedSemanticForgeries": [
+    "failed process falsely eligible for promotion",
+    "zero actual CPU after failure",
+    "zero tools despite completed effects",
+    "deleted reconciliation disposition",
+    "different reconciled suite",
+    "rewritten effect evidence binding",
+    "invented collector success",
+    "unearned policy comparison",
+    "missing child from final completion",
+    "changed physical effect artifact"
+  ],
+  "passed": true
+}

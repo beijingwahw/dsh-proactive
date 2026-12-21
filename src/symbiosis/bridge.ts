@@ -51,8 +51,8 @@ import { TREASURY } from './ledger.js';
 import type { ContractAuditReport, ContractSettlementReport, DeliveryContractView } from './market.js';
 import { EvolverAgent, MemoryAgent, OptimizerAgent, type EvolutionCycleOutcome, type MemoryAgentConfig, type OptimizerAgentConfig } from './wrappers.js';
 import { buildEnergySankey, renderSankeyHtml, type EnergySankeyReport } from './observability.js';
-import type { PlasticityLoop, FailureMode } from '../plasticity/loop.js';
-import { classifyFailure, INFRA_MODES } from '../plasticity/loop.js';
+import type { PlasticityLoop } from '../plasticity/loop.js';
+import { classifyFailure } from '../plasticity/loop.js';
 // 创世纪 61.0/62.0/63.0/64.0/65.0：共生市场的稳定撮合 / 机制设计 / 核仁 /
 // 相关均衡 / 动态定价（全部影子口径——不改变主链路铸币与结算数值）
 import { deferredAcceptance, isStable, type StableMatchingProblem, type StabilityCheck } from '../core/stable-matching.js';
@@ -262,8 +262,6 @@ export class SymbiosisBridge {
   private conditionalSettlementMounted = false;
   /** E 路线：τ1 可塑性学习闭环（未挂载零介入——影子口径） */
   private plasticity?: PlasticityLoop;
-  /** 可塑性事件序号（taskId 唯一性） */
-  private plasticitySeq = 0;
   /** τ2 固化器（未挂载零介入；onEvent 驱动固化节奏） */
   private consolidation?: { onEvent(): boolean };
   private readonly cfg: Required<Pick<SymbiosisBridgeConfig, 'beliefHorizonTicks' | 'globalSuccessThreshold' | 'modelSuccessThreshold' | 'modelBetBudget' | 'modelReserveBalance' | 'divergenceMargin' | 'maxDriftInsightsPerTick'>> & {
@@ -676,19 +674,11 @@ export class SymbiosisBridge {
   settleTask(
     result: {
       success: boolean;
-      nodeResults: ReadonlyArray<{ modelId: string; success: boolean; quality: number; tokensUsed?: number; error?: string }>;
+      nodeResults: ReadonlyArray<{ nodeId?: string; decisionReceiptId?: string; attempts?: number; modelId: string; success: boolean; quality: number; tokensUsed?: number; error?: string }>;
     },
-    opts?: { taskContext?: string },
+    opts?: { taskContext?: string; learningAlreadyDelivered?: boolean },
   ): DistributionReport {
     if (this.runtime.isDisposed()) return { totalDistributed: 0, shares: [] };
-    // τ1 结算前预报：当前后验的混合信念（在本结局进入学习流之前采样——
-    // 校准器学「当时的预报 vs 之后的现实」，事后预报是作弊）
-    const plasticForecast = this.plasticity
-      ? (() => {
-          const arms = [...new Set(result.nodeResults.filter((n) => this.modelAgents.has(n.modelId)).map((n) => modelAgentId(n.modelId)))];
-          return arms.length > 0 ? this.plasticity!.forecast(arms, Date.now()) : undefined;
-        })()
-      : undefined;
     const weights = new Map<string, number>();
     for (const node of result.nodeResults) {
       if (!this.modelAgents.has(node.modelId)) continue;
@@ -718,47 +708,14 @@ export class SymbiosisBridge {
         this.runtime.reportAssetUsage(purchase.assetId, result.success);
       }
     }
-    // τ1 学习信号：结算后的结局回填（逐节点真值 + 逐臂 token 消耗——
-    // 赌徒路由的消耗画像用真值而非缺省估计；遗忘门控在 loop 内自理）。
-    // 创世纪 G1 分账：失败节点按 error 分型（auth/network/timeout/
-    // integrity 只入可用性科目，能力后验零污染——key 死了 ≠ 模型差了）
-    if (this.plasticity && plasticForecast !== undefined) {
-      const byArm = new Map<string, boolean>();
-      const armTokens = new Map<string, number>();
-      const armMode = new Map<string, FailureMode>();
-      for (const node of result.nodeResults) {
-        if (!this.modelAgents.has(node.modelId)) continue;
-        const armId = modelAgentId(node.modelId);
-        const nodeOk = (byArm.get(armId) ?? false) || node.success;
-        byArm.set(armId, nodeOk);
-        // tokensUsed 缺席 = 未上报（跳过），非零消耗——零观测会稀释均值
-        if (node.tokensUsed !== undefined) armTokens.set(armId, (armTokens.get(armId) ?? 0) + Math.max(0, node.tokensUsed));
-        if (!node.success) {
-          const mode = classifyFailure(node.error);
-          // 严重度取高：infra（auth/network/timeout/integrity）优先记名
-          const prev = armMode.get(armId);
-          if (prev === undefined || INFRA_MODES.has(mode)) armMode.set(armId, mode);
-        }
+    // Learn only from the original action-before receipt. A node aggregate with
+    // multiple attempts cannot assign all tokens and outcomes to its final model.
+    if(this.plasticity){
+      for(const node of opts?.learningAlreadyDelivered?[]:result.nodeResults){
+        if(!node.decisionReceiptId || !node.nodeId || (node.attempts !== undefined && node.attempts !== 1) || !this.modelAgents.has(node.modelId))continue;
+        this.plasticity.observeDecisionOutcome(node.decisionReceiptId,{modelId:node.modelId,nodeId:node.nodeId,success:node.success,at:Date.now(),tokens:node.tokensUsed,failureMode:node.success?undefined:classifyFailure(node.error)});
       }
-      if (byArm.size > 0) {
-        this.plasticitySeq += 1;
-        this.plasticity.observeTask({
-          taskId: `settle-${Date.now()}-${this.plasticitySeq}`,
-          success: result.success,
-          contributors: [...byArm].map(([agentId, nodeSuccess]) => ({
-            agentId,
-            success: nodeSuccess,
-            tokens: armTokens.get(agentId),
-            failureMode: nodeSuccess ? undefined : armMode.get(agentId),
-          })),
-          forecastP: plasticForecast,
-          at: Date.now(),
-          taskContext: opts?.taskContext,
-          source: 'direct',
-        });
-        // τ2 固化节奏：结算事件驱动（未挂载零介入）
-        this.consolidation?.onEvent();
-      }
+      this.consolidation?.onEvent();
     }
     return report;
   }

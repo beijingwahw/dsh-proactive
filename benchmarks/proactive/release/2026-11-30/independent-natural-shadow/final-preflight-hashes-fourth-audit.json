@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1.0.0-independent-natural-shadow-preflight-hashes",
+  "recordedAt": "2026-11-30T02:42:45Z",
+  "phase": "PRE_FINAL_AUDIT",
+  "fullAuditStatus": "NOT_RUN",
+  "fourthIndependentAuditFindingStatus": "REMEDIATED",
+  "objectiveStatus": "NOT_ACHIEVED",
+  "worldBestEstablished": false,
+  "inputs": {
+    "benchmarks/proactive/independent-natural-shadow-deployment-protocol.json": "62d237e6c573046fe04f64fea36a817cba6c8f000c3b3ee831a5f7ec2c641b11",
+    "benchmarks/proactive/forecast-power-calibration-candidate.mjs": "006d55f80be37fe666ed73b61aac91c1cbd5b95a224187e53aaab1c01237784c",
+    "benchmarks/proactive/forecast-power-calibration-replication.protocol.json": "571473287849e2a52cb722d132486c23f7c2aa67a2cab4ec2120b69bffed87cf",
+    "benchmarks/proactive/independent-natural-shadow-verifier.mjs": "46423bdabbd9ead6d724fe45c30b8fe55c7bf5477a91c483e86e42356a6d8ce7",
+    "scripts/verify-independent-natural-shadow.mjs": "561f2bc9b197ddc021c790d8af2682052e86998c7e574e3c5d86a0412992808c"
+  },
+  "remediation": {
+    "finding": "Generic machine-token and uppercase-code grammars accepted alice1, alice2, and ALICE3 in technical metadata.",
+    "platform": "Enumerated operating-system platform and optional x64 or arm64 architecture grammar.",
+    "runtimeVersion": "Supported node, bun, or deno vendor with numeric release version grammar.",
+    "downtimeReasonCode": "Enumerated SCHEDULED_MAINTENANCE, SAFETY_INCIDENT_PAUSE, OBSERVER_FAILURE, TECHNICAL_FAILURE, or RESOURCE_EXHAUSTION codes.",
+    "regressions": "Digit-bearing lowercase and uppercase identity cases plus a valid alternate platform/runtime metadata case."
+  },
+  "selectedVerifier": {
+    "status": "PASS",
+    "scriptCount": 198,
+    "executedScriptCount": 1,
+    "passCount": 1,
+    "failCount": 0,
+    "timeoutCount": 0,
+    "skippedCount": 0,
+    "workspaceDrift": [],
+    "tempCopyRemoved": true,
+    "workspaceTreeSha256": "f2bbc2d512dfd598ae5ba35fc22cf81f06953a8590f0c6d393b87f0da3011b0d",
+    "canonicalInventorySha256": "2e770a83a2d1c34c5efc01a5260cd90d41f04fa562df8cc391bb8db6ead861c5"
+  },
+  "evidence": {
+    "direct-test-fourth-audit.log": {
+      "sha256": "ccfdfbba21b91cc788bb49e275e53f4c94ffa55f02fdc782a0c3f0805b199bd4",
+      "status": "PASS",
+      "passed": 184,
+      "failed": 0,
+      "evidenceClass": "SYNTHETIC_INTEGRITY_TEST_NOT_NATURAL_DEPLOYMENT_OR_WORLD_BEST_PROOF"
+    },
+    "selected-verifier-fourth-audit.log": {
+      "sha256": "176e39353381be6cd616caf34d1f4dcadcb9f4bb93253f34814c8f39ce1797b1",
+      "status": "PASS",
+      "workspaceDrift": [],
+      "evidenceClass": "ISOLATED_SELECTED_VERIFIER_NOT_FULL_RELEASE_PROOF"
+    },
+    "verifier-registry-fourth-audit.json": {
+      "sha256": "539d3973b0db4490262534440ae9a935b3070962820b379673f20f1a6114ecfc",
+      "status": "PASS",
+      "scriptCount": 198,
+      "expectedVerifierCount": 198
+    },
+    "typecheck-fourth-audit.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "PASS"
+    },
+    "pack-dry-run-fourth-audit.log": {
+      "sha256": "89c7792cdeeaf94cd01bbf62cc772548822f8660d697520173c662be9df79653",
+      "status": "PASS",
+      "totalFiles": 17,
+      "shasum": "1aa7a1fd8161e4123a4fb9f61ec000e3643ba962"
+    }
+  },
+  "limits": [
+    "No recruitment, consent, deployment, or natural data collection is authorized or executed.",
+    "Synthetic integrity PASS and selected-verifier PASS are not full-release, natural-deployment, human-trust, independent-superiority, or world-best proof.",
+    "Any later source or verifier change invalidates these input hashes and requires fresh preflight and full frozen-tree audit.",
+    "The selected verifier runs in a temporary repository copy with a shared node_modules junction and is not network-isolated or an OS sandbox.",
+    "The earlier full-audit attempt was stopped after an independent audit found a privacy blocker and is not PASS or FAIL evidence."
+  ]
+}

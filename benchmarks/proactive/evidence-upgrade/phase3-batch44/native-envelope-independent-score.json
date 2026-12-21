@@ -1,0 +1,44 @@
+{
+  "version": "file-finite-lifecycle-independent-score.v1",
+  "classification": "fixed synthetic task lifecycle; genuine OS process measurement; no population learning claim",
+  "runs": [
+    {
+      "id": "baseline-trial",
+      "role": "baseline",
+      "goals": 1,
+      "queries": 0,
+      "originalBrier": 0.25
+    },
+    {
+      "id": "candidate-trial",
+      "role": "candidate",
+      "goals": 2,
+      "queries": 2,
+      "originalBrier": 0.011133390004899503
+    }
+  ],
+  "totals": {
+    "baseline": {
+      "benefit": 10,
+      "tariff": 6.300000000000001,
+      "cpuMs": 9289.0625,
+      "wallMs": 24572.760049999997
+    },
+    "candidate": {
+      "benefit": 20,
+      "tariff": 6.6,
+      "cpuMs": 9085.9375,
+      "wallMs": 31516.970449999997
+    }
+  },
+  "net": {
+    "baseline": -8.046338505000001,
+    "candidate": 1.1623654550000007
+  },
+  "difference": 9.208703960000001,
+  "units": "work-credit",
+  "costScope": "complete outer collection process tree including all lifecycle workers and nested measurement helpers; outer meter and final host certification excluded",
+  "populationConfidenceInterval": null,
+  "continualLearningAdvantage": null,
+  "fullSystemCostsMeasured": false
+}

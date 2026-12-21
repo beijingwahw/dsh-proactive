@@ -1,0 +1,22 @@
+import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
+import {scoreFiniteSeries} from './score-file-finite-series.mjs';
+import {digest} from './lib/finite-continuing-fixture.mjs';
+const [root,output]=process.argv.slice(2);assert.ok(root&&output&&!fs.existsSync(output));
+const read=f=>JSON.parse(fs.readFileSync(f)),plan=read(path.join(root,'plan.json')),ledgerFile=path.join(plan.series.root,'costs.json'),ledger=read(ledgerFile),next=ledger.entries[1],p=read(path.join(next.root,'plan.json'));
+const score=scoreFiniteSeries(root);assert.equal(score.rows.length,2);const results=[];
+function corrupt(name,file,fn){const overrides=new Map(),v=read(file);fn(v);overrides.set(path.resolve(file),Buffer.from(JSON.stringify(v)));assert.throws(()=>scoreFiniteSeries(root,{bytes:f=>overrides.get(path.resolve(f))??fs.readFileSync(f)}));results.push(name);}
+corrupt('self-reported advantage',ledgerFile,x=>x.entries[1].receipt.verdict.comparison.candidate+=1);
+corrupt('missing cumulative expense',ledgerFile,x=>x.entries[0].actual.credits=0);
+corrupt('source training reward credited as evaluation benefit',ledgerFile,x=>{const v=x.entries[0].receipt.verdict.comparison;v.candidate+=20;v.difference+=20;});
+const candidate=path.join(p.series.releaseRoot,'run-'+digest(p.runs.find(r=>r.role==='candidate').id),'state.json'),baseline=path.join(p.series.releaseRoot,'run-'+digest(p.runs.find(r=>r.role==='baseline').id),'state.json');
+corrupt('rewritten original forecast',candidate,x=>x.records[1].decision.predictions.s0=.333);
+corrupt('invented uniform behavior probability',candidate,x=>x.records[1].decision.behaviorProbabilities={s0:.5,s1:.5});
+corrupt('invented successful goal',baseline,x=>x.records.find(r=>r.verdict&&!r.verdict.goalAchieved&&r.task.purpose!=='observation-only').verdict.goalAchieved=true);
+corrupt('unknown result counted as zero',candidate,x=>delete x.records[1].observation);
+corrupt('zero declared CPU with nonzero raw counters',path.join(next.root,'costs',p.costStages[0].id,'report.json'),x=>x.measurement.cpuMs=0);
+corrupt('duplicate historical process identity',path.join(next.root,'costs',p.costStages[0].id,'report.json'),x=>x.runId='fixture-baseline-trial');
+corrupt('accepted suite beyond its reservation',ledgerFile,x=>x.entries[1].reserved.cpuMs=1);
+corrupt('silently expanded original reservation',ledgerFile,x=>x.entries[1].reserved.credits+=1);
+corrupt('omitted cost ownership claims',ledgerFile,x=>x.entries[1].receipt.claims=[]);
+corrupt('changed total budget',ledgerFile,x=>x.limits.credits=100000);
+fs.writeFileSync(output,JSON.stringify({classification:'independent synthetic lifecycle score fault audit',baselineScore:score,rejectedForgeries:results,passed:true},null,2),{flag:'wx'});console.log(JSON.stringify({rejected:results.length,passed:true}));

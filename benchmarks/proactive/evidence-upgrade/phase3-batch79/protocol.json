@@ -1,0 +1,66 @@
+{
+  "version": "dependent-provider-arrivals.v1",
+  "registeredAt": "2026-12-08T03:14:37.670Z",
+  "panels": [
+    {
+      "consumer": "webpack",
+      "provider": "enhanced-resolve",
+      "previous": "phase3-batch76",
+      "panel": "weekly-webpack-late",
+      "file": "phase3-batch76/inputs/weekly-webpack-late.json.gz",
+      "sha256": "6dc82046236a7e12322825c1acc41c379f0d5a24d5fa6fb85d4e39295ffa67af"
+    },
+    {
+      "consumer": "stylelint",
+      "provider": "postcss",
+      "previous": "phase3-batch76",
+      "panel": "weekly-webpack-late",
+      "file": "phase3-batch76/inputs/weekly-webpack-late.json.gz",
+      "sha256": "6dc82046236a7e12322825c1acc41c379f0d5a24d5fa6fb85d4e39295ffa67af"
+    },
+    {
+      "consumer": "mocha",
+      "provider": "chokidar",
+      "previous": "phase3-batch78/transfer",
+      "panel": "weekly-jest-mocha",
+      "file": "phase3-batch78/transfer/inputs/weekly-jest-mocha.json.gz",
+      "sha256": "225cec28ebaa1fb7cdfbcf4b9673d7e1968db962fdc007fc7c7f216df33a0524"
+    },
+    {
+      "consumer": "sass",
+      "provider": "chokidar",
+      "previous": "phase3-batch78/transfer",
+      "panel": "weekly-sass-less",
+      "file": "phase3-batch78/transfer/inputs/weekly-sass-less.json.gz",
+      "sha256": "bb7c17b735625504978c8f6fe11bd32b112a87ac971d16d1d5c099a76e63dd06"
+    }
+  ],
+  "train": 21,
+  "eval": 42,
+  "readsPerPhase": 63,
+  "arms": [
+    "adaptive",
+    "frozen",
+    "reset",
+    "shuffled",
+    "prefetch",
+    "reactive",
+    "per-offer"
+  ],
+  "forecast": {
+    "history": 8,
+    "decay": 0.75,
+    "priorSuccess": 1,
+    "priorFailure": 1,
+    "decision": "strictly above 0.5. All arms train with reactive range caching. At the boundary per-offer discards reusable facts. In evaluation reset removes predictive history each week. Shuffled reverses each fully observed consecutive four-week block, without using future feedback."
+  },
+  "workload": "Local offline observation task. At each UTC week boundary the host supplies the identity of an immutable published consumer revision, and at the actual publication times in (start,end] supplies every stable three-number provider release. Determine whether that offered version satisfies the consumer direct dependency declaration. Exclude prereleases from the estimand. There is no installation or deployment claim. Unknown declarations remain unscored. No provider names, package schedules, or future offer counts as predictive features; no incoming offer is invented in empty weeks.",
+  "access": "All arms get the same content-identified release reference and may read the same bytes at the window start or on a later offer. A range result is reusable only with the original consumer name, version, manifest digest, source integrity, target dependency and original read receipt. For this immutable-object task exact-identity checks inspect collector-supplied metadata. This will not save a mutable-file full-byte guard. Per-offer materializes a fresh read for each incoming offer.",
+  "costs": "Primary price: one unit per manifest read plus one additional unit per read on an incoming offer (waiting premium). Report sensitivity at waiting premiums 0, 0.5, 1, 2, guard count, data bytes, CPU and wall ms separately. No conversion of CPU or waits into observed financial savings. Report completed vs missing, checked affirmative/negative decisions and failed judgments.",
+  "gates": {
+    "reuse": "Reactive exact declaration reuse must answer every supported offer identically and use strictly fewer eval reads than per-offer on each panel with any eval offers.",
+    "learning": "At waiting premium 1, adaptive must answer every offered task correctly and incur strictly lower eval cost than frozen, reset, shuffled, prefetch and reactive on every panel. Empty panels give no information. Ties fail; no pooling or replacement.",
+    "timing": "Compare where early vs on-arrival reads move work, absent demand and subsequently unused acquisitions. No generalization or deployment promotion from these four existing consumer histories."
+  },
+  "source": "Consumer manifest inputs were examined previously. Provider event sequences have not yet been acquired for this experiment. Publication dates are registry assertions. The scripted consumer-followup workflow is a mechanism test on published release bytes."
+}

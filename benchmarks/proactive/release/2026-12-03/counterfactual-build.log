@@ -1,0 +1,27 @@
+
+> dsh-proactive@1.0.0 build
+> tsdown src/index.ts --format esm --dts
+
+ℹ tsdown v0.22.14 powered by rolldown v1.2.4
+ℹ config file: C:\s\dsh-proactive\package.json 
+ℹ entry: src/index.ts
+ℹ target: node22.18.0
+ℹ tsconfig: tsconfig.json
+ℹ Build start
+ℹ Cleaning 3 files
+
+ WARN  TypeScript 7.0 does not yet have a stable API and is experimental. Some options will be unavailable.
+
+ℹ Emit types with typescript@7.0.2
+ℹ dist\index.mjs    4.77 MB
+ℹ dist\index.d.mts  2.47 MB
+ℹ 2 files, total: 7.25 MB
+[33m[PLUGIN_TIMINGS] [0mYour build spent 91% of 3.4s inside plugin hooks (3.1s).
+Not measurable — 4 hooks whose calls overlap, so elapsed time covers work other calls were doing. Profile with `node --cpu-prof`:
+  - rolldown-plugin-dts:resolver resolveId (1310 calls)
+  - rolldown-plugin-dts:generate load (166 calls)
+  - tsdown:deps resolveId (201 calls)
+  … and 1 more
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+✔ Build complete in 3484ms

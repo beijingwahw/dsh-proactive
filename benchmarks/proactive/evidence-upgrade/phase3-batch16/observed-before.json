@@ -1,0 +1,53 @@
+{
+  "suite": "file-observed-feedback",
+  "results": [
+    {
+      "name": "legacy oracle rotation changes learned state when only an unqueried unexecuted label changes",
+      "passed": true
+    },
+    {
+      "name": "observed-only ablation is invariant to hidden acceptance labels",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    lastEvidenceAt: 1796415887617,\n    plasticity: {\n      autoWindowCount: 0,\n      chainAnchor: '0000000000000000000000000000000000000000000000000000000000000000',\n+     chainHead: '97c966ce3df4d73a963a026b7d9a06c6f0f59627766fd7324586404fe3727ee8',\n-     chainHead: '76d746cdf26224c85de6e3a20379fb2a177d4bc43e6992df9d61d8f8808c9b3b',\n      decisions: [\n        {\n          at: 1796415885883,\n          behaviorProbabilities: {\n            s0: 0.9500000000000001,\n...\n              agentId: 'model:s0',\n+             success: false,\n-             success: true,\n              tokens: 0\n            }\n          ],\n          decisionId: 'decision.ccd2c862-a101-496b-bf3c-053197a6acc3/conditional-goal/s0',\n          evidenceKind: 'synthetic-feedback',\n          forecastP: 0.5,\n+         hash: '97c966ce3df4d73a963a026b7d9a06c6f0f59627766fd7324586404fe3727ee8',\n-         hash: '76d746cdf26224c85de6e3a20379fb2a177d4bc43e6992df9d61d8f8808c9b3b',\n          source: 'direct',\n+         success: false,\n-         success: true,\n          taskContext: 'file-goal-given-change',\n          taskId: 'decision:decision.ccd2c862-a101-496b-bf3c-053197a6acc3/conditional-goal/s0'\n        }\n      ],\n      learner: {\n...\n                lastDecayedAt: 1796415887617,\n+               weightedFailures: 1.5,\n+               weightedSuccesses: 0.5\n-               weightedFailures: 0.5,\n-               weightedSuccesses: 1.5\n              },\n              lastInfraAt: 0,\n              tokensM2: 0,\n              tokensMean: 0,\n              tokensN: 1\n...\n              0,\n-             1,\n              0,\n              0,\n              0,\n              0,\n+             0\n            ],\n            thresholdK: 4,\n            total: 1\n          },\n          iso: {\n...\n                p: 0.5,\n+               y: 0\n-               y: 1\n              }\n            ],\n            minPoints: 30,\n            window: 300\n          },\n          platt: {\n            a: 1,\n+           b: -0.025,\n-           b: 0.025,\n            lr: 0.05,\n            steps: 1\n          },\n          strategy: 'platt',\n          version: 1\n...\n          'decision:decision.ccd2c862-a101-496b-bf3c-053197a6acc3/conditional-goal/s0',\n+         '2c550b4286c021982431a5e3da6ad6aba514cbe53a7c59ef35da99f9a26ca308'\n-         '686efcb5d6dfe8b752e2a2969f6820c333cea4a7f74b6ec7d23f8fdf45da8061'\n        ]\n      ],\n      rejections: 0,\n      version: 2\n    },\n"
+    },
+    {
+      "name": "unavailable acceptance is not read even through a hostile getter",
+      "passed": false,
+      "error": "unavailable semantic label accessed"
+    },
+    {
+      "name": "one actual label trains exactly one permuted scope and is marked synthetic",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'model:s0'\n- 'model:s1'\n          ^\n"
+    },
+    {
+      "name": "query-action duplicates remain one label after the permutation",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'model:s0'\n- 'model:s1'\n          ^\n"
+    },
+    {
+      "name": "two actually obtained labels preserve their multiset and query-then-action order",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'model:s1',\n    'model:s0',\n-   'model:s1'\n  ]\n"
+    },
+    {
+      "name": "isolated planning also ignores acceptance outside its observed scope set",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    predictions: {\n+     s0: 0.41666664438184214,\n-     s0: 0.2500000222848245,\n      s1: 0.3333333333333333\n    },\n    probabilities: {\n+     s0: 0.9500000000000001,\n+     s1: 0.05\n-     s0: 0.05,\n-     s1: 0.9500000000000001\n    }\n  }\n"
+    },
+    {
+      "name": "ablation version is bound to config original policy and context; unsupported modes reject",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'observed-scope-permutation.v1'\n"
+    },
+    {
+      "name": "clipped learning history restores exact synthetic assignment without changing verified goals",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'observed-scope-permutation.v1'\n"
+    },
+    {
+      "name": "failed application rolls back synthetic model changes while preserving actual operation facts",
+      "passed": true
+    }
+  ]
+}

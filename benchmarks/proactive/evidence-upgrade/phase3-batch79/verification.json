@@ -1,0 +1,63 @@
+{
+  "schema": "dependency-arrival-verification.v1",
+  "node": "v24.22.3",
+  "protocol": "c883b848ff78debb6c003157670527dbe3fc13fe189781cde2c1dfc2a2677bb4",
+  "runBinding": "7c3a0d9d0ca13e7054e96575d78bb40d417b250ee7118936911722b26d1d2479",
+  "registeredVerifierCount": 329,
+  "verificationScope": "Targeted regression, 13 existing real-file cases, independent scoring, two complete fresh 28-run trials, TypeScript, ESM and isolated real Cordis apply. A new full registry run was not performed.",
+  "previousFullRegistry": {
+    "source": "../phase3-batch78/verification.json",
+    "passed": 319,
+    "total": 328
+  },
+  "failureBeforeFix": "Old runtime accepted changed taskId on same operation and original receipt. Same independent counterexample failed again after reversal.",
+  "fileCacheScenarioCount": 13,
+  "archives": {
+    "registryEntries": 571,
+    "originalTarballs": 57,
+    "providerCount": 3
+  },
+  "replay": {
+    "arms": 7,
+    "panels": 4,
+    "trainWeeks": 21,
+    "evalWeeks": 42,
+    "uniqueReceiptsPerPass": 2177,
+    "passes": 2,
+    "allIdsFresh": true,
+    "semanticMetricsEqual": true,
+    "excludedMachineMetrics": [
+      "wholeRunCpuMs",
+      "wholeRunWallMs"
+    ],
+    "mutationsRejected": [
+      "forecast",
+      "propensity",
+      "choiceTime",
+      "fabricatedOffer",
+      "missingOffer",
+      "evidence",
+      "artifact",
+      "missingArtifact",
+      "ledger"
+    ]
+  },
+  "rollback": {
+    "esmBefore": "b4de5bd00962286dc4ea692bc247bbd7dec41d3059184b92d38594dce14e9924",
+    "esmAfter": "6a2e93596d191e1472d7e0062e81d6a86aa64ef24f3ef22a3a5d472c3070e162",
+    "sameDeclaration": "07289eb1aed0f70f7108c8673309a128f59bf3ce1f288486d78965f93f59b287",
+    "reversedSourceCompared": true,
+    "patch": "fcd3c1901c9c3271d9083244105c4bb08843f555fa07f89b189deff9db66e173"
+  },
+  "publicABI": {
+    "hash": "cb23151bf76d2e49dd3ea4fbeeac0c773405d5927b77c778db2cd556993f5c33",
+    "fixtures": "1687d0b89fb18a896f30cf175c9d6de953b5be14e48ac7521244e5d76f25c84f",
+    "isolatedCordisApply": true
+  },
+  "additionalTargetedPasses": [
+    "verify-all.mjs --only=verify-inspection-receipt-retries.mjs (isolated rebuild, tsx mode)",
+    "verify-evidence-numerics.mjs",
+    "verify-learning-recovery.mjs",
+    "verify-prospective-execution-facts.mjs"
+  ]
+}

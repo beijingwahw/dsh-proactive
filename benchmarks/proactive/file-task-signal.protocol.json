@@ -1,0 +1,161 @@
+{
+  "id": "file-task-signal-native-v1",
+  "classification": "synthetic-separated-marginal-and-dependence-task-pilot",
+  "trainingPairs": 16,
+  "evaluationPairs": 48,
+  "contexts": 4,
+  "labelLaw": "Four opaque contexts. First two: Q/Y independent; training goal marginal 1/2, evaluation 5/6 and 1/6. Last two: balanced persistent and inverted Q/Y dependence, unchanged from training. Context meanings and the registered permutation are host-only.",
+  "trainingAcquisition": "query-matched-preference.v1; actual epsilon actions",
+  "primary": "full minus no-goal-marginal-updates: goal difference in the two marginal contexts and aggregate full-cost net; do not allocate whole-process cost to strata",
+  "cadenceMs": 3000,
+  "policySeed": 17,
+  "entropySource": "registered-crypto48-task-signal.v1",
+  "informationEntropySource": "registered-crypto48-task-signal-query.v1",
+  "conditionalMemory": {
+    "version": "discounted-task-evidence.v1",
+    "halfLifeTasks": 4
+  },
+  "evidencePersistence": {
+    "version": "acquired-transition.v1",
+    "maxLagMs": 3000,
+    "minimumPairs": 1
+  },
+  "taskBudget": {
+    "cpuMs": 1500,
+    "wallMs": 3500
+  },
+  "trainingProcessBudget": {
+    "cpuMs": 24000,
+    "wallMs": 104000
+  },
+  "evaluationProcessBudget": {
+    "cpuMs": 72000,
+    "wallMs": 296000
+  },
+  "cases": [
+    {
+      "id": "full",
+      "mode": "full",
+      "information": "value",
+      "evidenceIntervention": {
+        "version": "factorial-evidence.v1",
+        "acquisition": "half-uniform-two-scope.v1",
+        "directUse": true,
+        "labelUpdates": true,
+        "transitionUpdates": true,
+        "experimentalPreference": "alternating"
+      }
+    },
+    {
+      "id": "no-goal-marginal-updates",
+      "mode": "full",
+      "information": "value",
+      "evidenceIntervention": {
+        "version": "factorial-evidence.v1",
+        "acquisition": "half-uniform-two-scope.v1",
+        "directUse": true,
+        "labelUpdates": true,
+        "transitionUpdates": true,
+        "experimentalPreference": "alternating",
+        "goalMarginalUpdates": false
+      }
+    },
+    {
+      "id": "no-query-updates",
+      "mode": "full",
+      "information": "value",
+      "evidenceIntervention": {
+        "version": "factorial-evidence.v1",
+        "acquisition": "half-uniform-two-scope.v1",
+        "directUse": true,
+        "labelUpdates": false,
+        "transitionUpdates": false,
+        "experimentalPreference": "alternating"
+      }
+    },
+    {
+      "id": "frozen",
+      "mode": "frozen",
+      "information": "value",
+      "evidenceIntervention": {
+        "version": "factorial-evidence.v1",
+        "acquisition": "half-uniform-two-scope.v1",
+        "directUse": true,
+        "labelUpdates": true,
+        "transitionUpdates": true,
+        "experimentalPreference": "alternating"
+      }
+    },
+    {
+      "id": "reset",
+      "mode": "reset",
+      "information": "value",
+      "evidenceIntervention": {
+        "version": "factorial-evidence.v1",
+        "acquisition": "half-uniform-two-scope.v1",
+        "directUse": true,
+        "labelUpdates": true,
+        "transitionUpdates": true,
+        "experimentalPreference": "alternating"
+      }
+    },
+    {
+      "id": "shuffled",
+      "mode": "shuffled",
+      "information": "value",
+      "evidenceIntervention": {
+        "version": "factorial-evidence.v1",
+        "acquisition": "half-uniform-two-scope.v1",
+        "directUse": true,
+        "labelUpdates": true,
+        "transitionUpdates": true,
+        "experimentalPreference": "alternating"
+      },
+      "feedbackAblation": "observed-scope-permutation.v1"
+    },
+    {
+      "id": "value",
+      "mode": "full",
+      "information": "value"
+    },
+    {
+      "id": "no-observation",
+      "mode": "full",
+      "information": "none"
+    },
+    {
+      "id": "frozen-value",
+      "mode": "frozen",
+      "information": "value"
+    },
+    {
+      "id": "static-cheap",
+      "mode": "static",
+      "information": "none"
+    }
+  ],
+  "decisionLog": "fsync original receipts before input mutation and actual action before dispatch",
+  "sampling": "single preregistered balanced permutation; independent crypto48 action and review cells paired by task across conditions; no outcome-based selection",
+  "costScope": "each condition charged complete source and evaluation Windows job tree; supervisors/scorer excluded",
+  "confidenceInterval": null,
+  "automaticPromotion": false,
+  "intervention": "Only the six component controls share the external half-query, alternating-experiment arrangement. Value and frozen-value choose using original model value without external experimental preferences; no-observation/static-cheap pay no unused query fees.",
+  "identification": "Prespecified marginal and dependence strata; fixed-exposure component contrasts and separate total-policy contrasts. Original probabilities/costs retained; no trajectory OPE or population CI.",
+  "evidenceMarginal": "query-goal-joint.v1",
+  "model": "Queries update Q only. All eligible selected verified goals update a prior-smoothed inverse-propensity marginal Y estimate. Acquired pairs supply conditional contrasts, projected to feasible coherent Q/Y marginals. Original joint predictions freeze before the query; no causal, calibration or long-term information-value guarantee.",
+  "crossBatchComparison": "No matched comparison with batch28; this new task design tests declared signals with unchanged production models.",
+  "taskDesign": "marginal-and-dependence.v1",
+  "secondary": [
+    "full minus no-query-updates in dependence contexts",
+    "value versus no-observation and static-cheap on full-cost aggregate",
+    "value versus frozen-value to test online learning contribution"
+  ],
+  "matchedExposureCases": [
+    "full",
+    "no-goal-marginal-updates",
+    "no-query-updates",
+    "frozen",
+    "reset",
+    "shuffled"
+  ]
+}

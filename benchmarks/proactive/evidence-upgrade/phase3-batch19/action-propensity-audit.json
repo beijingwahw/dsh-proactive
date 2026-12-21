@@ -1,0 +1,34 @@
+{
+  "classification": "independent-discrete-boundary-audit; not an OPE estimate",
+  "scope": "FileChangeLearner choose/chooseAfterInformation legacy LCG32 epsilon sampling",
+  "grid": 4294967296,
+  "rows": [
+    {
+      "best": "s0",
+      "logged": {
+        "s0": 0.9500000000000001,
+        "s1": 0.05
+      },
+      "probabilitiesIfDrawWereUniform32": {
+        "s0": 0.9500000001862645,
+        "s1": 0.049999999813735485
+      },
+      "equal": false
+    },
+    {
+      "best": "s1",
+      "logged": {
+        "s0": 0.05,
+        "s1": 0.9500000000000001
+      },
+      "probabilitiesIfDrawWereUniform32": {
+        "s0": 0.05000000004656613,
+        "s1": 0.9499999999534339
+      },
+      "equal": false
+    }
+  ],
+  "additionalIssue": "A fixed seeded LCG is not a host contract for conditionally independent uniform draws. This arithmetic audit alone does not establish such a contract.",
+  "implication": "Logged ideal epsilon probabilities are not the exact finite-grid law. Do not use them for a new identified OPE claim. Raw executed goals and costs remain directly scored.",
+  "next": "Version and freeze a host-owned action randomization source and exact discrete thresholds; preserve old receipts as legacy and do not rewrite them."
+}

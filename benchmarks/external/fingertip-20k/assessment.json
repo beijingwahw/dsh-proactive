@@ -1,0 +1,190 @@
+{
+  "schemaVersion": "1.0.0-external-proactive-benchmark-assessment",
+  "assessmentId": "fingertip-20k-2026-11-29",
+  "generatedAt": "2026-11-29T22:22:00Z",
+  "title": "FingerTip 20K",
+  "paperTitle": "FingerTip 20K: A Benchmark for Proactive and Personalized Mobile LLM Agents",
+  "claimClass": "PUBLISHED_EXTERNAL_REFERENCE_NOT_INDEPENDENTLY_REPRODUCED",
+  "comparability": {
+    "toAmbientDesktopProactiveIntelligence": "NOT_COMPARABLE",
+    "toShadowNaturalDeployment": "NOT_COMPARABLE",
+    "reasons": [
+      "The collection app records interactions only while the participant actively uses it and does not collect ambient data at other times.",
+      "The suggestion track predicts an intent from profile, time, scenario, historical intents, and optional screenshots; the main suggestion results use zero current screenshots.",
+      "Execution starts from an explicit intent and imitates action preferences, rather than autonomously noticing and intervening in an ongoing desktop task.",
+      "The paper does not measure intervention timing, false-alert rate, acceptance, dismissal, interruption burden, annoyance, trust, longitudinal outcomes, or harm."
+    ]
+  },
+  "sources": [
+    {
+      "id": "paper-arxiv-v2",
+      "kind": "PRIMARY_PAPER",
+      "url": "https://arxiv.org/abs/2507.21071v2",
+      "version": "2507.21071v2",
+      "revisionDate": "2026-03-16",
+      "license": "CC BY 4.0",
+      "localSnapshotSha256": "3c95a0e44473bcbc6a85b7889e1d93d6e17e9705b20d01781b17de6d50639342"
+    },
+    {
+      "id": "openreview",
+      "kind": "PRIMARY_REVIEW_RECORD",
+      "url": "https://openreview.net/forum?id=n3iFV0gLcM",
+      "openReviewId": "n3iFV0gLcM",
+      "reviewStatus": "Not independently rated; OpenReview displayed a median recommendation score of 4 across six reviews and an average of 4.0"
+    },
+    {
+      "id": "repository-readme",
+      "kind": "PRIMARY_CODE_README",
+      "url": "https://github.com/tsinghua-fib-lab/FingerTip-20K",
+      "pinnedCommit": "e73a4dac3bd13ea32b7836525ff074a69cb047ea",
+      "readmeSha256": "2c67c8b181e7196f3ca1e88888ffc5d6b32afca686a0e5c4353ad3f5af51ff9e",
+      "commitVerification": "Read-only git ls-remote confirmed the commit exists and is refs/heads/main and symbolic HEAD; no remote refs were modified.",
+      "repositoryTreeInventory": "Not independently inventoried in this assessment; the full repository and benchmark were not executed.",
+      "codeLicense": "UNVERIFIED_ROOT_LICENSE_NOT_FOUND"
+    },
+    {
+      "id": "dataset-kaggle",
+      "kind": "PRIMARY_DATASET_METADATA",
+      "url": "https://www.kaggle.com/datasets/salmanmalikfiverr/fingertip-20k-dataset",
+      "version": 2,
+      "license": "CC BY 4.0",
+      "modifiedAt": "2025-05-16T09:55:37.36Z",
+      "reportedZipContentBytes": 28569252370,
+      "snapshotSha256": "d26f1ea8c9d3a852468e317ba8988d6dfa9ba17ff0a03d9b4df909b0da7f7aa2",
+      "datasetDownloaded": false,
+      "checksumVerified": false,
+      "immutabilityVerified": false
+    }
+  ],
+  "dataset": {
+    "users": 95,
+    "apps": 506,
+    "episodes": 21437,
+    "averageStepsPerEpisode": 11.1,
+    "collectionScope": "Chinese-language Android interactions with relevant apps and account states",
+    "collectionTrigger": "USER_TRIGGERED_ACTIVE_APP_USE_ONLY",
+    "ambientCollection": false
+  },
+  "tracks": [
+    {
+      "id": "suggestion",
+      "name": "Proactive suggestion",
+      "input": ["user profile", "current time", "scenario", "historical intents", "optional screenshot"],
+      "mainEvaluationScreenshots": 0,
+      "output": "Predicted current intent"
+    },
+    {
+      "id": "execution",
+      "name": "Personalized execution",
+      "input": ["explicit intent", "user action preferences"],
+      "output": "Task execution trajectory"
+    }
+  ],
+  "splits": {
+    "trainEpisodes": 16000,
+    "validationEpisodes": 4411,
+    "suggestionTestEpisodes": 1000,
+    "executionTestEpisodes": 200,
+    "temporalAllocation": "Test episodes are sampled from each user's latest 20%; training uses the earliest 60%.",
+    "disjointness": "Within-user temporal separation, but the main tests are not user-, app-, or intent-disjoint and the suggestion and execution test sets partially overlap.",
+    "predefinedSplitUsed": false,
+    "predefinedSplitNote": "The inspected README lists the protocol but does not publish exact split assignments."
+  },
+  "metrics": [
+    {
+      "id": "Sim1",
+      "definition": "Average of MiniLM cosine similarity and Levenshtein similarity between predicted and gold intents"
+    },
+    {
+      "id": "SR1",
+      "definition": "DeepSeek-V3 binary judgment of whether predicted and gold intents match"
+    },
+    {
+      "id": "SR2",
+      "definition": "Manually checked final-state execution success; failure when the agent exceeds 2.5 times the golden action steps"
+    },
+    {
+      "id": "Sim2",
+      "definition": "SI / SII: mean action similarity to the target user's trajectory divided by similarity to another-type user's trajectory"
+    }
+  ],
+  "authorReportedResults": [
+    {
+      "system": "Best off-the-shelf suggestion model",
+      "model": "Qwen-QVQ-Max",
+      "metric": "SR1",
+      "value": 0.128
+    },
+    {
+      "system": "Human annotators",
+      "sampleSize": 400,
+      "metric": "SR1",
+      "value": 0.303
+    },
+    {
+      "system": "Fine-tuned Qwen-2.5-VL-7B FT all-r64",
+      "metrics": {
+        "SR1": 0.26,
+        "SR2": 0.155,
+        "Sim2": 1.42
+      }
+    },
+    {
+      "system": "UI-TARS-1.5-7B",
+      "metrics": {
+        "SR2": 0.385,
+        "Sim2": 1.06
+      }
+    }
+  ],
+  "reproduction": {
+    "requirements": [
+      "Python dependencies",
+      "LLM API or local model access",
+      "Android Debug Bridge",
+      "Preferably a physical Android device with relevant Chinese-language apps and account states"
+    ],
+    "publicRepositoryExecution": "NOT_RUN",
+    "datasetDownload": "NOT_PERFORMED",
+    "modelExecution": "NOT_PERFORMED",
+    "independentResult": null,
+    "versionAlignmentWarning": "Code and dataset artifacts predate paper v2; their equivalence to the v2 claims was not independently established.",
+    "pinnedCodeCommitExists": true,
+    "pinnedDatasetChecksum": null
+  },
+  "strictReproductionGates": [
+    "Resolve and record code licensing or obtain explicit permission before redistribution or derivative execution.",
+    "Verify an immutable dataset revision and checksum without downloading the full 28.57 GB archive.",
+    "Pin model and judge versions or record immutable provider fingerprints.",
+    "Publish or derive exact predefined train/validation/test assignments.",
+    "Establish within-user temporal separation and report user/app/intent overlap explicitly.",
+    "Recompute Sim1, SR1, SR2, and Sim2 with independently reviewed code and labels.",
+    "Audit DeepSeek-V3 judge agreement and manually review SR2 annotations.",
+    "Test zero-screenshot and screenshot-enabled suggestion conditions separately.",
+    "Verify the 2.5-times-golden-step execution failure boundary and final-state labels.",
+    "Document API costs, latency, device/app/account versions, retries, and failed episodes.",
+    "Require independent reproduction before treating author-reported numbers as established results."
+  ],
+  "limitations": [
+    "The benchmark measures offline intent prediction and preference-conditioned execution, not autonomous timing of help in a live task.",
+    "No intervention delay, false-alert, interruption, burden, acceptance, trust, longitudinal, or harm metric is reported.",
+    "User-triggered collection can condition the sample on active app use and does not represent inactive or ambient periods.",
+    "Fine-tuned, off-the-shelf, and human figures use different samples and protocols and are not direct head-to-head world-best evidence.",
+    "The main evaluation is not user-, app-, or intent-disjoint.",
+    "The repository has no verified release tag or immutable dataset checksum in this assessment."
+  ],
+  "relevanceToObjective": "Useful for personalized mobile intent and action-preference evaluation. It does not supply evidence that this system is proactive in an ambient desktop environment or superior to other proactive systems under comparable conditions.",
+  "completionAudit": {
+    "status": "NOT_ACHIEVED",
+    "worldBestEstablished": false,
+    "independentReproductionEstablished": false,
+    "ambientDeploymentEvidenceEstablished": false,
+    "missing": [
+      "Authorized and reproducible execution environment",
+      "Verified immutable dataset and split artifacts",
+      "Independent benchmark reproduction",
+      "Intervention timing, false alerts, burden, trust, and longitudinal outcomes",
+      "Comparable independent ambient-desktop evaluation"
+    ]
+  }
+}

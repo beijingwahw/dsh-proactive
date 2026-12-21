@@ -1,0 +1,35 @@
+{
+  "suite": "shared-operations",
+  "results": [
+    {
+      "name": "ordinary tool completion prevents a prospective duplicate of the same business occurrence",
+      "passed": false,
+      "error": "action contains unknown field operation"
+    },
+    {
+      "name": "prospective execution claims one shared attempt and blocks a concurrent ordinary duplicate",
+      "passed": false,
+      "error": "action contains unknown field operation"
+    },
+    {
+      "name": "ordinary unknown failure retains its request reservation and blocks blind retry",
+      "passed": false,
+      "error": "Missing expected rejection."
+    },
+    {
+      "name": "effectCommitted handler errors are recorded as effects, not failures that permit another attempt",
+      "passed": false,
+      "error": "Missing expected rejection."
+    },
+    {
+      "name": "sync Promise refusal reports uncertainty until actual completion",
+      "passed": false,
+      "error": "The validation function is expected to return \"true\". Received false\n\nCaught error:\n\nInvocationDeniedError: 同步入口的 handler 返回了 Promise"
+    },
+    {
+      "name": "same payload may execute for distinct legal occurrences but not across tenant spoofing",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n1 !== 2\n"
+    }
+  ]
+}

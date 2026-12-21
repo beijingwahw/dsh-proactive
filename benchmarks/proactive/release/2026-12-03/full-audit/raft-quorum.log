@@ -1,0 +1,68 @@
+
+■ 认证信封与配置边界
+  ✓ 合法 peer 信封恢复可信身份与 raft:rpc 能力
+  ✓ 重算无密钥摘要不能伪造已捕获凭据的正文绑定
+  ✓ 更换 envelope nonce 不能复用旧签名凭据
+  ✓ 凭据 jti 必须与 envelope nonce 逐字一致
+  ✓ 已签名正文篡改被拒绝
+  ✓ 超时窗信封被拒绝
+  ✓ 非配置成员 peer 被拒绝
+  ✓ 宿主管理信封使用独立 host 身份与 raft:admin 能力
+  ✓ 缺失宿主管理凭据拒绝
+  ✓ 请求/响应方法错配拒绝
+  ✓ 重复 peer 凭据在构造期拒绝
+  ✓ 本地节点不在配置成员时拒绝
+  ✓ 重复配置成员拒绝
+  ✓ 非 loopback 监听必须显式开放
+  ✓ 认证配置拒绝未认证注入传输
+
+■ 真实认证 HTTP：管理成功、重放、伪造与状态保持
+  ✓ 认证三节点集群选出 leader
+  ✓ 未签名 RPC 在 HTTP 边界拒绝
+  ✓ 已认证 peer 伪造 leaderId 在分发前拒绝
+  ✓ 非法 AppendEntries 不改变任期、日志、应用或成员状态
+  ✓ HTTP 正文摘要篡改拒绝且不回显正文
+  ✓ 合法宿主管理 Status 返回签名响应
+  ✓ 正文接收后的 RPC 处理仍受 requestTimeoutMs 限制
+  ✓ 同一管理请求 nonce 重放拒绝
+  ✓ 宿主管理身份与目标节点错配拒绝
+  ✓ 已签名响应内容篡改拒绝
+  ✓ peer 能力不能调用宿主 Status
+  ✓ 显式 raft:admin 可执行管理提案
+  ✓ 管理提案等待本地持久应用
+
+■ 五节点 2/5 不可提交；隔离仅检测，真实第三票恢复提交
+  ✓ 伪造 ACK 端点收到认证复制心跳
+  ✓ 两个 false quarantine 后法定人数仍为五节点三票
+  ✓ leader + 单个伪造 ACK 只有 2/5，不能提交
+  ✓ 伪造 ACK 确实到达认证复制路径且未伪造落盘
+  ✓ 恢复节点在多数派提案前追上领导者日志
+  ✓ 真实第三票恢复后 3/5 提交，合法成员继续工作
+  ✓ 真实 follower 持久应用已提交前缀
+  ✓ 先前未提交条目在后续多数派提交时按日志顺序应用
+
+■ 真实 Cordis 组合：管理工具与服务旁路负矩阵
+  ✓ 组合工具无可信上下文 → MISSING_CONTEXT
+  ✓ 租户作用域不能读取系统共识状态
+  ✓ 系统作用域仍显式需要 consensus:status
+  ✓ 畸形提案在原始 handler 前拒绝
+  ✓ 默认宿主桥接不隐式授予共识能力
+  ✓ scheduler.raft.config 不暴露原始属性
+  ✓ scheduler.raft.log 不暴露原始属性
+  ✓ scheduler.raft.security 不暴露原始属性
+  ✓ scheduler.raft.commitIndex 不暴露原始属性
+  ✓ scheduler.raft.currentTerm 不暴露原始属性
+  ✓ scheduler.raft.votedFor 不暴露原始属性
+  ✓ 服务属性描述符只返回门面且不泄漏引擎状态
+  ✓ 引擎属性描述符不泄漏 secret-bearing 字段
+  ✓ 门面拒绝直接修改 Raft 运行时字段
+  ✓ 服务门面拒绝替换受保护引擎属性
+  ✓ scheduler.raft 原始变更调用不能绕过服务能力门
+  ✓ 全部组合拒绝保持 Raft 持久状态逐位不变
+  ✓ 显式系统能力经官方宿主桥接可读取状态
+  ✓ 合法组合提案等待本地持久应用后返回 committed
+  ✓ 组合根重复 commandId 提交两条日志但只持久应用一次
+(node:11772) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Raft 认证与法定人数验证：56 通过 / 0 失败

@@ -1,0 +1,33 @@
+{
+  "suite": "file-process-cost",
+  "results": [
+    {
+      "name": "complete worker lifetimes are identified separately from legacy partial intervals",
+      "passed": true
+    },
+    {
+      "name": "every remaining process cost is allocated once using the fixed scheduled-job rule",
+      "passed": true
+    },
+    {
+      "name": "agent supplied process totals cannot replace raw OS clock evidence",
+      "passed": true
+    },
+    {
+      "name": "changing the registered process budget or planned-job denominator is rejected",
+      "passed": true
+    },
+    {
+      "name": "missing lifetime evidence reports unidentifiable rather than zero overhead",
+      "passed": true
+    },
+    {
+      "name": "omitting a committed chunk or replacing its task manifest breaks the evidence chain",
+      "passed": true
+    },
+    {
+      "name": "old experiments retain their component scores without invented lifetime precision",
+      "passed": true
+    }
+  ]
+}

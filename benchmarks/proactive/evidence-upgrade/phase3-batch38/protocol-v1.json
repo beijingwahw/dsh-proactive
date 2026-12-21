@@ -1,0 +1,42 @@
+{
+  "id": "file-diagnostic-native-v1",
+  "classification": "registered synthetic mechanism stress trial with real file operations and native full-process costs; not natural-project generalization",
+  "trainingPairs": 4,
+  "evaluationPairs": 14,
+  "repetitions": 2,
+  "regimes": ["stationary-inverse", "shift-after-training", "recovery-after-eleven"],
+  "queryBudget": 18,
+  "tariffBudget": 59.4,
+  "maxPlanningNodes": 40000,
+  "horizon": 1,
+  "pairPeriodMs": 4000,
+  "processBudget": {"cpuMs": 45000, "wallMs": 85000},
+  "taskBudget": {"cpuMs": 2000, "wallMs": 4000},
+  "totalCreditCap": 102.1,
+  "guard": {"version": "conditional-goal-claim.v1", "alpha": 0.05, "bet": 0.5},
+  "diagnostic": {"version": "bounded-value-probe.v1", "maxQueries": 6, "maxCost": 2.4},
+  "actionEntropySource": "registered-host-action-tape-v1",
+  "feedbackEntropySource": "registered-host-feedback-tape-v1",
+  "controls": [
+    {"id": "v4-full", "version": "file-finite-policy.v4", "mode": "full", "queryControl": "value"},
+    {"id": "v4-frozen", "version": "file-finite-policy.v4", "mode": "frozen", "queryControl": "value"},
+    {"id": "v4-reset", "version": "file-finite-policy.v4", "mode": "reset", "queryControl": "value"},
+    {"id": "v4-shuffled", "version": "file-finite-policy.v4", "mode": "shuffled", "queryControl": "value"},
+    {"id": "v4-static", "version": "file-finite-policy.v4", "mode": "static", "queryControl": "value"},
+    {"id": "v4-no-query", "version": "file-finite-policy.v4", "mode": "full", "queryControl": "none"},
+    {"id": "v3-full", "version": "file-finite-policy.v3", "mode": "full", "queryControl": "value"},
+    {"id": "v2-full", "version": "file-finite-policy.v2", "mode": "full", "queryControl": "value"}
+  ],
+  "inference": {
+    "primary": "paired whole-run net including each condition's training, preparation, all OS process lifetime, query/action/verification/failure tariffs",
+    "secondary": ["prequential held-out goal rate", "original forecast Brier", "diagnostic attempts", "budget violations", "training vs evaluation costs"],
+    "modelMembership": "stationary-inverse is in the declared family; shifting and recovering mechanisms intentionally violate its stationarity assumption",
+    "prior": "the correct inverse mechanism has prior 1e-10, deliberately stressing concentrated wrong beliefs; not an estimate of natural task prevalence",
+    "selection": "independent host random tapes, shared across controls within each block; run order randomly permuted before dispatch",
+    "generalization": "fresh task draws and time-ordered evaluation; same opaque context requires historical relation learning; no unseen-context transfer claim",
+    "ope": "retain original context and behavior probabilities; query overlap does not identify learned trajectory returns",
+    "populationConfidenceInterval": null,
+    "automaticPromotion": false,
+    "failedRuns": "retain spent process costs and failure evidence; block matched comparisons when any condition is incomplete or over budget; never silently rerun or drop a failed condition"
+  }
+}

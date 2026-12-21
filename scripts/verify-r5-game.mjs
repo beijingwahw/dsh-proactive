@@ -149,6 +149,10 @@ function timeMs(fn, reps) {
   const t1 = process.hrtime.bigint();
   return Number(t1 - t0) / 1e6;
 }
+function median(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)];
+}
 function canon(m) {
   return Object.keys(m).sort().map((k) => `${k}:${m[k]}`).join(',');
 }
@@ -582,11 +586,22 @@ section('64.0-R5 性能轴: learnCEFast ≡ learnCE（50 博弈逐位）+ 耗时
     const J = 120;
     return [0, 1, 2].map(() => Array.from({ length: J }, () => r2() * 2 - 1));
   })());
-  const learnMs = timeMs(() => learnCE(gBig, 3000, 42), 10);
-  const fastMs = timeMs(() => learnCEFast(gBig, 3000, 42), 10);
+  const learnSamples = [];
+  const fastSamples = [];
+  for (let round = 0; round < 7; round += 1) {
+    if (round % 2 === 0) {
+      learnSamples.push(timeMs(() => learnCE(gBig, 3000, 42), 10));
+      fastSamples.push(timeMs(() => learnCEFast(gBig, 3000, 42), 10));
+    } else {
+      fastSamples.push(timeMs(() => learnCEFast(gBig, 3000, 42), 10));
+      learnSamples.push(timeMs(() => learnCE(gBig, 3000, 42), 10));
+    }
+  }
+  const learnMs = median(learnSamples);
+  const fastMs = median(fastSamples);
   ok(
     fastMs <= learnMs * 1.5,
-    `耗时对照 [4,5,6] 行动博弈 × 3000 步 × 10 次: learnCE ${learnMs.toFixed(2)}ms vs learnCEFast ${fastMs.toFixed(2)}ms（比值 ${(learnMs / fastMs).toFixed(2)}×——每步每玩家省一次分布数组分配与反事实分配）`,
+    `耗时对照 [4,5,6] 行动博弈 × 3000 步 × 10 次（7 轮交替中位数）: learnCE ${learnMs.toFixed(2)}ms vs learnCEFast ${fastMs.toFixed(2)}ms（比值 ${(learnMs / fastMs).toFixed(2)}×——每步每玩家省一次分布数组分配与反事实分配）`,
   );
   throws(() => learnCEFast(traffic, 0, 1), 'learnCEFast 零步数显式 throw');
 }

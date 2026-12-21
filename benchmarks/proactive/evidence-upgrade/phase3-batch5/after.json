@@ -1,0 +1,53 @@
+{
+  "suite": "consolidation-recovery",
+  "results": [
+    {
+      "name": "restart preserves actual bank state, last outcome and next consolidation boundary",
+      "passed": true
+    },
+    {
+      "name": "an intact archive cannot authorize altered numerical rule influence",
+      "passed": true
+    },
+    {
+      "name": "archive corruption and orphan active rules fail atomically before affecting scheduling",
+      "passed": true
+    },
+    {
+      "name": "consolidation timing persists even when no rule or archive entry is produced",
+      "passed": true
+    },
+    {
+      "name": "new recovery rejects incompatible rules configuration rather than changing influence silently",
+      "passed": true
+    },
+    {
+      "name": "legacy snapshot remains readable and explicitly reports missing trigger and evidence state",
+      "passed": true
+    },
+    {
+      "name": "re-signing the complete chain does not validate a margin that contradicts success and failure counts",
+      "passed": true
+    },
+    {
+      "name": "retirement retains its context and restart cannot reactivate a previously retired rule",
+      "passed": true
+    },
+    {
+      "name": "failed durable consolidation rolls back rule publication and remains retryable",
+      "passed": true
+    },
+    {
+      "name": "legacy archive hashes without embedded rule data remain readable with explicit limitations",
+      "passed": true
+    },
+    {
+      "name": "failed post-settlement notification preserves the boundary without reclassifying completed work",
+      "passed": true
+    },
+    {
+      "name": "corrupt durable state is rejected instead of silently re-enabling an empty learner",
+      "passed": true
+    }
+  ]
+}

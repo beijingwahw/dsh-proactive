@@ -1,0 +1,4835 @@
+{
+  "version": "file-paced-acquisition-support.v1",
+  "classification": "post-hoc-observed-history-diagnostic",
+  "independentEpisodes": 1,
+  "rows": [
+    {
+      "index": 0,
+      "originalDecision": {
+        "nodeId": "full-two-0",
+        "taskType": "file-information-choice",
+        "chosenModel": "none",
+        "candidates": [
+          "none",
+          "inspect:s0",
+          "inspect:s1"
+        ],
+        "policyVersion": "file-information.v1/always/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "none": 0.7194278549950782,
+          "inspect:s0": 0.8075641394325948,
+          "inspect:s1": 0.8075641394325948
+        },
+        "behaviorProbabilities": {
+          "none": 0.875,
+          "inspect:s0": 0.125,
+          "inspect:s1": 0
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.58b0be6d-1341-4ceb-9167-2abcfbf97fd1",
+          "priorPredictions": {
+            "s0": 0.7376465803400748,
+            "s1": 0.37327207344014873
+          },
+          "predictedGain": {
+            "none": 0,
+            "inspect:s0": 0.48621004798392065,
+            "inspect:s1": 0.4764940337026893
+          },
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "assumption": "bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 0,
+            "remaining": 2
+          },
+          "learningRollout": {
+            "version": "file-learning-rollout.v1",
+            "effectiveHorizon": 2,
+            "remainingTasks": 16,
+            "projectionCount": 25,
+            "projectionLimit": 27,
+            "actionSampling": "epsilon-uniform-48.v1",
+            "continuation": "one-step-policy-with-remaining-query-budget",
+            "worldAssumption": "independent scope change and conditional acceptance, fixed verification availability",
+            "continuationGoal": {
+              "none": 0.7172475334852538,
+              "inspect:s0": 0.7109725234589044,
+              "inspect:s1": 0.7100471887654536
+            },
+            "currentNet": {
+              "none": 5.353992477448321,
+              "inspect:s0": 5.879423464042245,
+              "inspect:s1": 5.879423464042245
+            },
+            "continuationNet": {
+              "none": 5.277765768261832,
+              "inspect:s0": 5.238544829651829,
+              "inspect:s1": 5.228828815370596
+            },
+            "totalNet": {
+              "none": 10.631758245710152,
+              "inspect:s0": 11.117968293694073,
+              "inspect:s1": 11.108252279412842
+            },
+            "returnBoundClaimed": false,
+            "pacing": {
+              "version": "budget-paced.v1",
+              "remainingTasks": 16,
+              "remainingQueries": 2,
+              "bestQuery": "inspect:s0",
+              "gatePassed": true,
+              "threshold": 35184372088832,
+              "grid": 281474976710656,
+              "queryProbability": 0.125,
+              "tieTolerance": 1e-12,
+              "optimalityClaimed": false
+            },
+            "evidence": {
+              "version": "file-marginal-evidence.v1",
+              "scope": "same-world-and-selected-action; extra-query-label-only",
+              "additionalLabelProbability": {
+                "none": 0,
+                "inspect:s0": 0.19111807769393374,
+                "inspect:s1": 0.5190551339038648
+              },
+              "nextNoQueryPolicyTVFromAdditionalLabel": {
+                "none": 0,
+                "inspect:s0": 0,
+                "inspect:s1": 0
+              },
+              "nextNoQueryForecastMeanAbsoluteChange": {
+                "none": 0,
+                "inspect:s0": 0.008580786528072525,
+                "inspect:s1": 0.021059978648514974
+              },
+              "nextNoQueryActionProbabilities": {
+                "none": {
+                  "s0": 0.9499999999999993,
+                  "s1": 0.050000000000000704
+                },
+                "inspect:s0": {
+                  "s0": 0.9499999999999993,
+                  "s1": 0.05000000000000071
+                },
+                "inspect:s1": {
+                  "s0": 0.9499999999999994,
+                  "s1": 0.05000000000000071
+                }
+              },
+              "policyBenefitClaimed": false
+            },
+            "informationRemaining": 2,
+            "continuationQueries": {
+              "none": 0.13333333333333286,
+              "inspect:s0": 0.06666666666666643,
+              "inspect:s1": 0.06666666666666643
+            },
+            "planningScope": "at-most-two-tasks-with-a-myopic-terminal-policy",
+            "nextTaskAt": 1796426206872,
+            "learningAt": 1796426204872
+          },
+          "randomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0",
+            "numerator": 37955085725914
+          }
+        },
+        "id": "decision.739776c3-11c6-42ba-9611-ae3509a8a5d1",
+        "at": 1796426203297
+      },
+      "originalActionDecision": {
+        "nodeId": "full-two-0",
+        "taskType": "verified-file-change",
+        "chosenModel": "s0",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/skill.916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "s0": 0.7376465803400748,
+          "s1": 0.37327207344014873
+        },
+        "behaviorProbabilities": {
+          "s0": 0.9499999999999993,
+          "s1": 0.05000000000000071
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "windowStart": 1796426203872,
+          "windowEnd": 1796426204872,
+          "deadlineAt": 1796426205872,
+          "baselineDigests": {
+            "s0": "2867e02a86914f2ad84f20edfddaca3c791fcdea8f58cca4c542d5c20aa3e089",
+            "s1": "2867e02a86914f2ad84f20edfddaca3c791fcdea8f58cca4c542d5c20aa3e089"
+          },
+          "rawPredictions": {
+            "s0": 0.9,
+            "s1": 0.9
+          },
+          "conditionalPredictions": {
+            "s0": 0.8196073114889719,
+            "s1": 0.41474674826683194
+          },
+          "expectedNetValue": {
+            "s0": 5.545289093570785,
+            "s1": 1.7193567711215614
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796426203872,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.9,
+              "s1": 0.9
+            },
+            "samples": {
+              "s0": 8,
+              "s1": 8
+            }
+          },
+          "parameterAt": 1796426203872,
+          "informationPolicy": "always",
+          "informationLookahead": "two-task-learning.v1",
+          "remainingTasks": 16,
+          "nextTaskAt": 1796426206872,
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 0,
+            "remaining": 2
+          },
+          "informationDiagnostics": "marginal-learning.v1",
+          "informationTiming": "budget-paced.v1",
+          "informationEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0"
+          },
+          "skill": {
+            "id": "exact-action-source-0",
+            "digest": "916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152",
+            "sourceTenant": "file-exact-action-pilot.v1/common-source",
+            "sourceCutoff": 1796426201357,
+            "resourceBudget": {
+              "cpuMs": 1500,
+              "wallMs": 3500
+            }
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 9,
+            "taskAt": 1796426203872,
+            "arms": {
+              "s0": {
+                "successes": 3.543461923285578,
+                "failures": 0
+              },
+              "s1": {
+                "successes": 0.4204482076268575,
+                "failures": 1.004408559937228
+              }
+            },
+            "observed": {}
+          },
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s0",
+            "thresholds": {
+              "s0": 267401227875123,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0",
+            "stage": "action",
+            "numerator": 146086125629617
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "priorDecisionId": "decision.58b0be6d-1341-4ceb-9167-2abcfbf97fd1",
+          "informationDecisionId": "decision.739776c3-11c6-42ba-9611-ae3509a8a5d1",
+          "observedRevision": null
+        },
+        "id": "decision.05ca52b0-c936-41d2-a32b-18d489198832",
+        "at": 1796426204885
+      },
+      "behavior": [
+        0.875,
+        0.125,
+        0
+      ],
+      "targetNoQuery": [
+        1,
+        0,
+        0
+      ],
+      "action": 0,
+      "observedTariffNet": -2.2,
+      "observedStepRatio": 1.1428571428571428,
+      "observedPrefixWeight": 1.1428571428571428,
+      "noQuerySupportedAtLoggedHistory": true
+    },
+    {
+      "index": 1,
+      "originalDecision": {
+        "nodeId": "full-two-1",
+        "taskType": "file-information-choice",
+        "chosenModel": "none",
+        "candidates": [
+          "none",
+          "inspect:s0",
+          "inspect:s1"
+        ],
+        "policyVersion": "file-information.v1/always/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "none": 0.609728619441819,
+          "inspect:s0": 0.7407709747825186,
+          "inspect:s1": 0.7407709747825186
+        },
+        "behaviorProbabilities": {
+          "none": 0.8666666666666671,
+          "inspect:s0": 0.13333333333333286,
+          "inspect:s1": 0
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.c2cb68fd-c78e-49cb-852d-3e5116bdb824",
+          "priorPredictions": {
+            "s0": 0.6215693986952238,
+            "s1": 0.3847538136271324
+          },
+          "predictedGain": {
+            "none": 0,
+            "inspect:s0": 0.9022040672250071,
+            "inspect:s1": 0.8965603963295639
+          },
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "assumption": "bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 0,
+            "remaining": 2
+          },
+          "learningRollout": {
+            "version": "file-learning-rollout.v1",
+            "effectiveHorizon": 2,
+            "remainingTasks": 15,
+            "projectionCount": 25,
+            "projectionLimit": 27,
+            "actionSampling": "epsilon-uniform-48.v1",
+            "continuation": "one-step-policy-with-remaining-query-budget",
+            "worldAssumption": "independent scope change and conditional acceptance, fixed verification availability",
+            "continuationGoal": {
+              "none": 0.6211075226623837,
+              "inspect:s0": 0.6113635138601201,
+              "inspect:s1": 0.6108260213938874
+            },
+            "currentNet": {
+              "none": 4.202150504139099,
+              "inspect:s0": 5.178095235216445,
+              "inspect:s1": 5.178095235216445
+            },
+            "continuationNet": {
+              "none": 4.2644861308121715,
+              "inspect:s0": 4.190745466959833,
+              "inspect:s1": 4.18510179606439
+            },
+            "totalNet": {
+              "none": 8.466636634951271,
+              "inspect:s0": 9.368840702176279,
+              "inspect:s1": 9.363197031280835
+            },
+            "returnBoundClaimed": false,
+            "pacing": {
+              "version": "budget-paced.v1",
+              "remainingTasks": 15,
+              "remainingQueries": 2,
+              "bestQuery": "inspect:s0",
+              "gatePassed": true,
+              "threshold": 37529996894754,
+              "grid": 281474976710656,
+              "queryProbability": 0.13333333333333286,
+              "tieTolerance": 1e-12,
+              "optimalityClaimed": false
+            },
+            "evidence": {
+              "version": "file-marginal-evidence.v1",
+              "scope": "same-world-and-selected-action; extra-query-label-only",
+              "additionalLabelProbability": {
+                "none": 0,
+                "inspect:s0": 0.3042239048106634,
+                "inspect:s1": 0.517357931371943
+              },
+              "nextNoQueryPolicyTVFromAdditionalLabel": {
+                "none": 0,
+                "inspect:s0": 0,
+                "inspect:s1": 0
+              },
+              "nextNoQueryForecastMeanAbsoluteChange": {
+                "none": 0,
+                "inspect:s0": 0.012343056525099311,
+                "inspect:s1": 0.022613819229274607
+              },
+              "nextNoQueryActionProbabilities": {
+                "none": {
+                  "s0": 0.9499999999999991,
+                  "s1": 0.050000000000000704
+                },
+                "inspect:s0": {
+                  "s0": 0.9499999999999991,
+                  "s1": 0.050000000000000704
+                },
+                "inspect:s1": {
+                  "s0": 0.9499999999999992,
+                  "s1": 0.05000000000000071
+                }
+              },
+              "policyBenefitClaimed": false
+            },
+            "informationRemaining": 2,
+            "continuationQueries": {
+              "none": 0.14285714285714235,
+              "inspect:s0": 0.0714285714285694,
+              "inspect:s1": 0.0714285714285694
+            },
+            "planningScope": "at-most-two-tasks-with-a-myopic-terminal-policy",
+            "nextTaskAt": 1796426209872,
+            "learningAt": 1796426207872
+          },
+          "randomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0",
+            "numerator": 277426698480280
+          }
+        },
+        "id": "decision.7c8519e8-c16a-4069-b547-6ab3a5597cea",
+        "at": 1796426206271
+      },
+      "originalActionDecision": {
+        "nodeId": "full-two-1",
+        "taskType": "verified-file-change",
+        "chosenModel": "s0",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/skill.916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "s0": 0.6215693986952238,
+          "s1": 0.3847538136271324
+        },
+        "behaviorProbabilities": {
+          "s0": 0.9499999999999993,
+          "s1": 0.05000000000000071
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "windowStart": 1796426206872,
+          "windowEnd": 1796426207872,
+          "deadlineAt": 1796426208872,
+          "baselineDigests": {
+            "s0": "96b06ae81d53536d897c20ad66717db01d4434ef4e487af27f4161ac5b8a1c55",
+            "s1": "6821ff6ada76dc97743886e92550caea91ff95c6e01365d0612b6b3b5c99f498"
+          },
+          "rawPredictions": {
+            "s0": 0.9090909090909091,
+            "s1": 0.9090909090909091
+          },
+          "conditionalPredictions": {
+            "s0": 0.6837263385647462,
+            "s1": 0.4232291949898457
+          },
+          "expectedNetValue": {
+            "s0": 4.326478686299849,
+            "s1": 1.8399150430848903
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796426206872,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.9090909090909091,
+              "s1": 0.9090909090909091
+            },
+            "samples": {
+              "s0": 9,
+              "s1": 9
+            }
+          },
+          "parameterAt": 1796426206872,
+          "informationPolicy": "always",
+          "informationLookahead": "two-task-learning.v1",
+          "remainingTasks": 15,
+          "nextTaskAt": 1796426209872,
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 0,
+            "remaining": 2
+          },
+          "informationDiagnostics": "marginal-learning.v1",
+          "informationTiming": "budget-paced.v1",
+          "informationEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0"
+          },
+          "skill": {
+            "id": "exact-action-source-0",
+            "digest": "916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152",
+            "sourceTenant": "file-exact-action-pilot.v1/common-source",
+            "sourceCutoff": 1796426201357,
+            "resourceBudget": {
+              "cpuMs": 1500,
+              "wallMs": 3500
+            }
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 10,
+            "taskAt": 1796426206872,
+            "arms": {
+              "s0": {
+                "successes": 2.9796844288788757,
+                "failures": 0.8408964152537146
+              },
+              "s1": {
+                "successes": 0.35355339059327395,
+                "failures": 0.8446035575013608
+              }
+            },
+            "observed": {}
+          },
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s0",
+            "thresholds": {
+              "s0": 267401227875123,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0",
+            "stage": "action",
+            "numerator": 77492398492011
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "priorDecisionId": "decision.c2cb68fd-c78e-49cb-852d-3e5116bdb824",
+          "informationDecisionId": "decision.7c8519e8-c16a-4069-b547-6ab3a5597cea",
+          "observedRevision": null
+        },
+        "id": "decision.feac6a2e-34de-4ce3-aa66-3f3e44f39098",
+        "at": 1796426207885
+      },
+      "behavior": [
+        0.8666666666666671,
+        0.13333333333333286,
+        0
+      ],
+      "targetNoQuery": [
+        1,
+        0,
+        0
+      ],
+      "action": 0,
+      "observedTariffNet": 8.3,
+      "observedStepRatio": 1.1538461538461533,
+      "observedPrefixWeight": 1.318681318681318,
+      "noQuerySupportedAtLoggedHistory": true
+    },
+    {
+      "index": 2,
+      "originalDecision": {
+        "nodeId": "full-two-2",
+        "taskType": "file-information-choice",
+        "chosenModel": "inspect:s0",
+        "candidates": [
+          "none",
+          "inspect:s0",
+          "inspect:s1"
+        ],
+        "policyVersion": "file-information.v1/always/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "none": 0.6450302076346289,
+          "inspect:s0": 0.7666762215093669,
+          "inspect:s1": 0.766676221509367
+        },
+        "behaviorProbabilities": {
+          "none": 0.8571428571428577,
+          "inspect:s0": 0.14285714285714235,
+          "inspect:s1": 0
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.b62cacb7-8a47-435e-9908-ffe479017144",
+          "priorPredictions": {
+            "s0": 0.6581683322597333,
+            "s1": 0.3954058397576482
+          },
+          "predictedGain": {
+            "none": 0,
+            "inspect:s0": 0.8053638422295109,
+            "inspect:s1": 0.7989538027805061
+          },
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "assumption": "bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 0,
+            "remaining": 2
+          },
+          "learningRollout": {
+            "version": "file-learning-rollout.v1",
+            "effectiveHorizon": 2,
+            "remainingTasks": 14,
+            "projectionCount": 25,
+            "projectionLimit": 27,
+            "actionSampling": "epsilon-uniform-48.v1",
+            "continuation": "one-step-policy-with-remaining-query-budget",
+            "worldAssumption": "independent scope change and conditional acceptance, fixed verification availability",
+            "continuationGoal": {
+              "none": 0.6551488242228638,
+              "inspect:s0": 0.6453689638205334,
+              "inspect:s1": 0.6447584838730092
+            },
+            "currentNet": {
+              "none": 4.572817180163604,
+              "inspect:s0": 5.450100325848351,
+              "inspect:s1": 5.450100325848353
+            },
+            "continuationNet": {
+              "none": 4.617524192801608,
+              "inspect:s0": 4.54560488934637,
+              "inspect:s1": 4.539194849897365
+            },
+            "totalNet": {
+              "none": 9.19034137296521,
+              "inspect:s0": 9.995705215194722,
+              "inspect:s1": 9.989295175745717
+            },
+            "returnBoundClaimed": false,
+            "pacing": {
+              "version": "budget-paced.v1",
+              "remainingTasks": 14,
+              "remainingQueries": 2,
+              "bestQuery": "inspect:s0",
+              "gatePassed": true,
+              "threshold": 40210710958665,
+              "grid": 281474976710656,
+              "queryProbability": 0.14285714285714235,
+              "tieTolerance": 1e-12,
+              "optimalityClaimed": false
+            },
+            "evidence": {
+              "version": "file-marginal-evidence.v1",
+              "scope": "same-world-and-selected-action; extra-query-label-only",
+              "additionalLabelProbability": {
+                "none": 0,
+                "inspect:s0": 0.2784818342995745,
+                "inspect:s1": 0.5149680775514485
+              },
+              "nextNoQueryPolicyTVFromAdditionalLabel": {
+                "none": 0,
+                "inspect:s0": 0,
+                "inspect:s1": 0
+              },
+              "nextNoQueryForecastMeanAbsoluteChange": {
+                "none": 0,
+                "inspect:s0": 0.011356760453441736,
+                "inspect:s1": 0.024044773324147315
+              },
+              "nextNoQueryActionProbabilities": {
+                "none": {
+                  "s0": 0.9499999999999992,
+                  "s1": 0.05000000000000071
+                },
+                "inspect:s0": {
+                  "s0": 0.9499999999999992,
+                  "s1": 0.05000000000000071
+                },
+                "inspect:s1": {
+                  "s0": 0.9499999999999993,
+                  "s1": 0.05000000000000071
+                }
+              },
+              "policyBenefitClaimed": false
+            },
+            "informationRemaining": 2,
+            "continuationQueries": {
+              "none": 0.1538461538461533,
+              "inspect:s0": 0.07692307692307666,
+              "inspect:s1": 0.07692307692307665
+            },
+            "planningScope": "at-most-two-tasks-with-a-myopic-terminal-policy",
+            "nextTaskAt": 1796426212872,
+            "learningAt": 1796426210872
+          },
+          "randomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0",
+            "numerator": 36537388896850
+          }
+        },
+        "id": "decision.06927adc-5fa9-4d92-a45a-f1ab8a320f78",
+        "at": 1796426209284
+      },
+      "originalActionDecision": {
+        "nodeId": "full-two-2",
+        "taskType": "verified-file-change",
+        "chosenModel": "s0",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/skill.916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "s0": 1,
+          "s1": 0.3954058397576482
+        },
+        "behaviorProbabilities": {
+          "s0": 0.9499999999999993,
+          "s1": 0.05000000000000071
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "windowStart": 1796426209872,
+          "windowEnd": 1796426210872,
+          "deadlineAt": 1796426211872,
+          "baselineDigests": {
+            "s0": "66d8dcd046de933cfce86875fee62f1d8500ecf97ad67b82acaf69fb56949e57",
+            "s1": "20eb7e56e1486921215e2c63cdef8dffc9171467491ccc837f93bd087c937888"
+          },
+          "rawPredictions": {
+            "s0": 0.9166666666666666,
+            "s1": 0.9166666666666666
+          },
+          "conditionalPredictions": {
+            "s0": 0.7180018170106182,
+            "s1": 0.4313518251901617
+          },
+          "expectedNetValue": {
+            "s0": 7.9,
+            "s1": 1.5517613174553055
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796426209872,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.9166666666666666,
+              "s1": 0.9166666666666666
+            },
+            "samples": {
+              "s0": 10,
+              "s1": 10
+            }
+          },
+          "parameterAt": 1796426209872,
+          "informationPolicy": "always",
+          "informationLookahead": "two-task-learning.v1",
+          "remainingTasks": 14,
+          "nextTaskAt": 1796426212872,
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 0,
+            "remaining": 2
+          },
+          "informationDiagnostics": "marginal-learning.v1",
+          "informationTiming": "budget-paced.v1",
+          "informationEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0"
+          },
+          "skill": {
+            "id": "exact-action-source-0",
+            "digest": "916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152",
+            "sourceTenant": "file-exact-action-pilot.v1/common-source",
+            "sourceCutoff": 1796426201357,
+            "resourceBudget": {
+              "cpuMs": 1500,
+              "wallMs": 3500
+            }
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 11,
+            "taskAt": 1796426209872,
+            "arms": {
+              "s0": {
+                "successes": 3.346502370085273,
+                "failures": 0.7071067811865477
+              },
+              "s1": {
+                "successes": 0.2973017787506805,
+                "failures": 0.7102241038134289
+              }
+            },
+            "observed": {}
+          },
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s0",
+            "thresholds": {
+              "s0": 267401227875123,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0",
+            "stage": "action",
+            "numerator": 250132077420794
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "priorDecisionId": "decision.b62cacb7-8a47-435e-9908-ffe479017144",
+          "informationDecisionId": "decision.06927adc-5fa9-4d92-a45a-f1ab8a320f78",
+          "observedRevision": {
+            "scope": "s0",
+            "digest": "7ff1a6040f21f24ae6112c4b90c98d02ef917e1c84605fe4a1e81cc707cdd691",
+            "at": 1796426210889,
+            "qualifies": true
+          }
+        },
+        "id": "decision.8583b3a9-3e2b-44b7-ac9a-4890a15857a4",
+        "at": 1796426210910
+      },
+      "behavior": [
+        0.8571428571428577,
+        0.14285714285714235,
+        0
+      ],
+      "targetNoQuery": [
+        1,
+        0,
+        0
+      ],
+      "action": 1,
+      "observedTariffNet": 7.9,
+      "observedStepRatio": 0,
+      "observedPrefixWeight": 0,
+      "noQuerySupportedAtLoggedHistory": true
+    },
+    {
+      "index": 3,
+      "originalDecision": {
+        "nodeId": "full-two-3",
+        "taskType": "file-information-choice",
+        "chosenModel": "none",
+        "candidates": [
+          "none",
+          "inspect:s0",
+          "inspect:s1"
+        ],
+        "policyVersion": "file-information.v1/always/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "none": 0.6734348897880479,
+          "inspect:s0": 0.7873941300403561,
+          "inspect:s1": 0.7873941300403562
+        },
+        "behaviorProbabilities": {
+          "none": 0.9230769230769234,
+          "inspect:s0": 0.07692307692307665,
+          "inspect:s1": 0
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.56e1b8a6-15da-4c75-a846-1bd55ca0d4eb",
+          "priorPredictions": {
+            "s0": 0.6875497312637063,
+            "s1": 0.40525290175054296
+          },
+          "predictedGain": {
+            "none": 0,
+            "inspect:s0": 0.7254529371973071,
+            "inspect:s1": 0.7184451803645366
+          },
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "assumption": "bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 1,
+            "remaining": 1
+          },
+          "learningRollout": {
+            "version": "file-learning-rollout.v1",
+            "effectiveHorizon": 2,
+            "remainingTasks": 13,
+            "projectionCount": 25,
+            "projectionLimit": 27,
+            "actionSampling": "epsilon-uniform-48.v1",
+            "continuation": "one-step-policy-with-remaining-query-budget",
+            "worldAssumption": "independent scope change and conditional acceptance, fixed verification availability",
+            "continuationGoal": {
+              "none": 0.6729225497645772,
+              "inspect:s0": 0.6629747003564572,
+              "inspect:s1": 0.6623072949438124
+            },
+            "currentNet": {
+              "none": 4.871066342774503,
+              "inspect:s0": 5.6676383654237386,
+              "inspect:s1": 5.6676383654237386
+            },
+            "continuationNet": {
+              "none": 4.832353439194727,
+              "inspect:s0": 4.7612343537428,
+              "inspect:s1": 4.75422659691003
+            },
+            "totalNet": {
+              "none": 9.703419781969231,
+              "inspect:s0": 10.428872719166538,
+              "inspect:s1": 10.421864962333768
+            },
+            "returnBoundClaimed": false,
+            "pacing": {
+              "version": "budget-paced.v1",
+              "remainingTasks": 13,
+              "remainingQueries": 1,
+              "bestQuery": "inspect:s0",
+              "gatePassed": true,
+              "threshold": 21651921285435,
+              "grid": 281474976710656,
+              "queryProbability": 0.07692307692307665,
+              "tieTolerance": 1e-12,
+              "optimalityClaimed": false
+            },
+            "evidence": {
+              "version": "file-marginal-evidence.v1",
+              "scope": "same-world-and-selected-action; extra-query-label-only",
+              "additionalLabelProbability": {
+                "none": 0,
+                "inspect:s0": 0.2581283187857425,
+                "inspect:s1": 0.5121954653475868
+              },
+              "nextNoQueryPolicyTVFromAdditionalLabel": {
+                "none": 0,
+                "inspect:s0": 0,
+                "inspect:s1": 0
+              },
+              "nextNoQueryForecastMeanAbsoluteChange": {
+                "none": 0,
+                "inspect:s0": 0.010516707806795148,
+                "inspect:s1": 0.025349043713328856
+              },
+              "nextNoQueryActionProbabilities": {
+                "none": {
+                  "s0": 0.9499999999999993,
+                  "s1": 0.05000000000000071
+                },
+                "inspect:s0": {
+                  "s0": 0.9499999999999995,
+                  "s1": 0.05000000000000071
+                },
+                "inspect:s1": {
+                  "s0": 0.9499999999999995,
+                  "s1": 0.05000000000000071
+                }
+              },
+              "policyBenefitClaimed": false
+            },
+            "informationRemaining": 1,
+            "continuationQueries": {
+              "none": 0.08333333333333215,
+              "inspect:s0": 0,
+              "inspect:s1": 0
+            },
+            "planningScope": "at-most-two-tasks-with-a-myopic-terminal-policy",
+            "nextTaskAt": 1796426215872,
+            "learningAt": 1796426213872
+          },
+          "randomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0",
+            "numerator": 92975089032868
+          }
+        },
+        "id": "decision.ba875391-9c31-43e9-8ea4-3a17c63a16af",
+        "at": 1796426212273
+      },
+      "originalActionDecision": {
+        "nodeId": "full-two-3",
+        "taskType": "verified-file-change",
+        "chosenModel": "s0",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/skill.916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "s0": 0.6875497312637063,
+          "s1": 0.40525290175054296
+        },
+        "behaviorProbabilities": {
+          "s0": 0.9499999999999993,
+          "s1": 0.05000000000000071
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "windowStart": 1796426212872,
+          "windowEnd": 1796426213872,
+          "deadlineAt": 1796426214872,
+          "baselineDigests": {
+            "s0": "7ff1a6040f21f24ae6112c4b90c98d02ef917e1c84605fe4a1e81cc707cdd691",
+            "s1": "6d7661ac34c7092255402554b443f1f6b657cdd4fbb977d335c3ca77284c73de"
+          },
+          "rawPredictions": {
+            "s0": 0.9230769230769231,
+            "s1": 0.9230769230769231
+          },
+          "conditionalPredictions": {
+            "s0": 0.7448455422023484,
+            "s1": 0.43902397689642153
+          },
+          "expectedNetValue": {
+            "s0": 5.019272178268916,
+            "s1": 2.055155468380701
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796426212872,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.9230769230769231,
+              "s1": 0.9230769230769231
+            },
+            "samples": {
+              "s0": 11,
+              "s1": 11
+            }
+          },
+          "parameterAt": 1796426212872,
+          "informationPolicy": "always",
+          "informationLookahead": "two-task-learning.v1",
+          "remainingTasks": 13,
+          "nextTaskAt": 1796426215872,
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 1,
+            "remaining": 1
+          },
+          "informationDiagnostics": "marginal-learning.v1",
+          "informationTiming": "budget-paced.v1",
+          "informationEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0"
+          },
+          "skill": {
+            "id": "exact-action-source-0",
+            "digest": "916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152",
+            "sourceTenant": "file-exact-action-pilot.v1/common-source",
+            "sourceCutoff": 1796426201357,
+            "resourceBudget": {
+              "cpuMs": 1500,
+              "wallMs": 3500
+            }
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 12,
+            "taskAt": 1796426212872,
+            "arms": {
+              "s0": {
+                "successes": 3.654958261896481,
+                "failures": 0.5946035575013607
+              },
+              "s1": {
+                "successes": 0.2500000000000002,
+                "failures": 0.5972249029234945
+              }
+            },
+            "observed": {}
+          },
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s0",
+            "thresholds": {
+              "s0": 267401227875123,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0",
+            "stage": "action",
+            "numerator": 248983886765479
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "priorDecisionId": "decision.56e1b8a6-15da-4c75-a846-1bd55ca0d4eb",
+          "informationDecisionId": "decision.ba875391-9c31-43e9-8ea4-3a17c63a16af",
+          "observedRevision": null
+        },
+        "id": "decision.50cc751f-e0d2-4469-a716-0ddeff928cd7",
+        "at": 1796426213895
+      },
+      "behavior": [
+        0.9230769230769234,
+        0.07692307692307665,
+        0
+      ],
+      "targetNoQuery": [
+        1,
+        0,
+        0
+      ],
+      "action": 0,
+      "observedTariffNet": 8.3,
+      "observedStepRatio": 1.083333333333333,
+      "observedPrefixWeight": 0,
+      "noQuerySupportedAtLoggedHistory": true
+    },
+    {
+      "index": 4,
+      "originalDecision": {
+        "nodeId": "full-two-4",
+        "taskType": "file-information-choice",
+        "chosenModel": "none",
+        "candidates": [
+          "none",
+          "inspect:s0",
+          "inspect:s1"
+        ],
+        "policyVersion": "file-information.v1/always/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "none": 0.6965681469799184,
+          "inspect:s0": 0.8041714495271218,
+          "inspect:s1": 0.8041714495271219
+        },
+        "behaviorProbabilities": {
+          "none": 0.9166666666666679,
+          "inspect:s0": 0.08333333333333215,
+          "inspect:s1": 0
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.933c6d74-5578-4806-b825-e558115e026d",
+          "priorPredictions": {
+            "s0": 0.7114239685190794,
+            "s1": 0.4143075377358659
+          },
+          "predictedGain": {
+            "none": 0,
+            "inspect:s0": 0.658212428915931,
+            "inspect:s1": 0.6507509143973138
+          },
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "assumption": "bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 1,
+            "remaining": 1
+          },
+          "learningRollout": {
+            "version": "file-learning-rollout.v1",
+            "effectiveHorizon": 2,
+            "remainingTasks": 12,
+            "projectionCount": 25,
+            "projectionLimit": 27,
+            "actionSampling": "epsilon-uniform-48.v1",
+            "continuation": "one-step-policy-with-remaining-query-budget",
+            "worldAssumption": "independent scope change and conditional acceptance, fixed verification availability",
+            "continuationGoal": {
+              "none": 0.6956240207593302,
+              "inspect:s0": 0.6853396508361547,
+              "inspect:s1": 0.6846290304058101
+            },
+            "currentNet": {
+              "none": 5.113965543289143,
+              "inspect:s0": 5.843800220034779,
+              "inspect:s1": 5.8438002200347805
+            },
+            "continuationNet": {
+              "none": 5.06768858160933,
+              "inspect:s0": 4.996066333779624,
+              "inspect:s1": 4.988604819261006
+            },
+            "totalNet": {
+              "none": 10.181654124898472,
+              "inspect:s0": 10.839866553814403,
+              "inspect:s1": 10.832405039295786
+            },
+            "returnBoundClaimed": false,
+            "pacing": {
+              "version": "budget-paced.v1",
+              "remainingTasks": 12,
+              "remainingQueries": 1,
+              "bestQuery": "inspect:s0",
+              "gatePassed": true,
+              "threshold": 23456248059221,
+              "grid": 281474976710656,
+              "queryProbability": 0.08333333333333215,
+              "tieTolerance": 1e-12,
+              "optimalityClaimed": false
+            },
+            "evidence": {
+              "version": "file-marginal-evidence.v1",
+              "scope": "same-world-and-selected-action; extra-query-label-only",
+              "additionalLabelProbability": {
+                "none": 0,
+                "inspect:s0": 0.24186128547568683,
+                "inspect:s1": 0.5092660731805763
+              },
+              "nextNoQueryPolicyTVFromAdditionalLabel": {
+                "none": 0,
+                "inspect:s0": 0,
+                "inspect:s1": 0
+              },
+              "nextNoQueryForecastMeanAbsoluteChange": {
+                "none": 0,
+                "inspect:s0": 0.009811275443149409,
+                "inspect:s1": 0.026526728312152522
+              },
+              "nextNoQueryActionProbabilities": {
+                "none": {
+                  "s0": 0.9499999999999991,
+                  "s1": 0.05000000000000071
+                },
+                "inspect:s0": {
+                  "s0": 0.9499999999999991,
+                  "s1": 0.05000000000000071
+                },
+                "inspect:s1": {
+                  "s0": 0.9499999999999993,
+                  "s1": 0.05000000000000071
+                }
+              },
+              "policyBenefitClaimed": false
+            },
+            "informationRemaining": 1,
+            "continuationQueries": {
+              "none": 0.09090909090908993,
+              "inspect:s0": 0,
+              "inspect:s1": 0
+            },
+            "planningScope": "at-most-two-tasks-with-a-myopic-terminal-policy",
+            "nextTaskAt": 1796426218872,
+            "learningAt": 1796426216872
+          },
+          "randomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0",
+            "numerator": 80009568005051
+          }
+        },
+        "id": "decision.a8a9cf8c-8715-4630-bcab-cd8f689c4979",
+        "at": 1796426215289
+      },
+      "originalActionDecision": {
+        "nodeId": "full-two-4",
+        "taskType": "verified-file-change",
+        "chosenModel": "s0",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/skill.916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "s0": 0.7114239685190794,
+          "s1": 0.4143075377358659
+        },
+        "behaviorProbabilities": {
+          "s0": 0.9499999999999993,
+          "s1": 0.05000000000000071
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "windowStart": 1796426215872,
+          "windowEnd": 1796426216872,
+          "deadlineAt": 1796426217872,
+          "baselineDigests": {
+            "s0": "19259e8bf60742efd5af740e723c65717e49f7809dc5e249d8c06faf996a9a63",
+            "s1": "c1eccc935aca926b3f2f260c3018c921bf71acfa50d169f00d562cabffb467ab"
+          },
+          "rawPredictions": {
+            "s0": 0.9285714285714286,
+            "s1": 0.9285714285714286
+          },
+          "conditionalPredictions": {
+            "s0": 0.7661488891743932,
+            "s1": 0.44617734833093253
+          },
+          "expectedNetValue": {
+            "s0": 5.269951669450334,
+            "s1": 2.150229146226592
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796426215872,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.9285714285714286,
+              "s1": 0.9285714285714286
+            },
+            "samples": {
+              "s0": 12,
+              "s1": 12
+            }
+          },
+          "parameterAt": 1796426215872,
+          "informationPolicy": "always",
+          "informationLookahead": "two-task-learning.v1",
+          "remainingTasks": 12,
+          "nextTaskAt": 1796426218872,
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 1,
+            "remaining": 1
+          },
+          "informationDiagnostics": "marginal-learning.v1",
+          "informationTiming": "budget-paced.v1",
+          "informationEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0"
+          },
+          "skill": {
+            "id": "exact-action-source-0",
+            "digest": "916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152",
+            "sourceTenant": "file-exact-action-pilot.v1/common-source",
+            "sourceCutoff": 1796426201357,
+            "resourceBudget": {
+              "cpuMs": 1500,
+              "wallMs": 3500
+            }
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 13,
+            "taskAt": 1796426215872,
+            "arms": {
+              "s0": {
+                "successes": 3.914337715584413,
+                "failures": 0.5000000000000002
+              },
+              "s1": {
+                "successes": 0.21022410381342885,
+                "failures": 0.5022042799686143
+              }
+            },
+            "observed": {}
+          },
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s0",
+            "thresholds": {
+              "s0": 267401227875123,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0",
+            "stage": "action",
+            "numerator": 141464517939997
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "priorDecisionId": "decision.933c6d74-5578-4806-b825-e558115e026d",
+          "informationDecisionId": "decision.a8a9cf8c-8715-4630-bcab-cd8f689c4979",
+          "observedRevision": null
+        },
+        "id": "decision.0d164626-4c5d-4701-bce0-405b9139daac",
+        "at": 1796426216898
+      },
+      "behavior": [
+        0.9166666666666679,
+        0.08333333333333215,
+        0
+      ],
+      "targetNoQuery": [
+        1,
+        0,
+        0
+      ],
+      "action": 0,
+      "observedTariffNet": 8.3,
+      "observedStepRatio": 1.0909090909090895,
+      "observedPrefixWeight": 0,
+      "noQuerySupportedAtLoggedHistory": true
+    },
+    {
+      "index": 5,
+      "originalDecision": {
+        "nodeId": "full-two-5",
+        "taskType": "file-information-choice",
+        "chosenModel": "none",
+        "candidates": [
+          "none",
+          "inspect:s0",
+          "inspect:s1"
+        ],
+        "policyVersion": "file-information.v1/always/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "none": 0.715596209675618,
+          "inspect:s0": 0.8178965767211284,
+          "inspect:s1": 0.8178965767211284
+        },
+        "behaviorProbabilities": {
+          "none": 0.9090909090909101,
+          "inspect:s0": 0.09090909090908994,
+          "inspect:s1": 0
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.e692a62f-3f74-44ab-8eac-e58b371d1285",
+          "priorPredictions": {
+            "s0": 0.7310179871829772,
+            "s1": 0.4225824370357965
+          },
+          "predictedGain": {
+            "none": 0,
+            "inspect:s0": 0.6008309746216192,
+            "inspect:s1": 0.5930175229918451
+          },
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "assumption": "bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 1,
+            "remaining": 1
+          },
+          "learningRollout": {
+            "version": "file-learning-rollout.v1",
+            "effectiveHorizon": 2,
+            "remainingTasks": 11,
+            "projectionCount": 25,
+            "projectionLimit": 27,
+            "actionSampling": "epsilon-uniform-48.v1",
+            "continuation": "one-step-policy-with-remaining-query-budget",
+            "worldAssumption": "independent scope change and conditional acceptance, fixed verification availability",
+            "continuationGoal": {
+              "none": 0.7145597225794668,
+              "inspect:s0": 0.7037670674026824,
+              "inspect:s1": 0.7030229291522276
+            },
+            "currentNet": {
+              "none": 5.313760201593989,
+              "inspect:s0": 5.987914055571847,
+              "inspect:s1": 5.987914055571847
+            },
+            "continuationNet": {
+              "none": 5.2628770870844015,
+              "inspect:s0": 5.189554207728165,
+              "inspect:s1": 5.18174075609839
+            },
+            "totalNet": {
+              "none": 10.576637288678391,
+              "inspect:s0": 11.17746826330001,
+              "inspect:s1": 11.169654811670236
+            },
+            "returnBoundClaimed": false,
+            "pacing": {
+              "version": "budget-paced.v1",
+              "remainingTasks": 11,
+              "remainingQueries": 1,
+              "bestQuery": "inspect:s0",
+              "gatePassed": true,
+              "threshold": 25588634246423,
+              "grid": 281474976710656,
+              "queryProbability": 0.09090909090908994,
+              "tieTolerance": 1e-12,
+              "optimalityClaimed": false
+            },
+            "evidence": {
+              "version": "file-marginal-evidence.v1",
+              "scope": "same-world-and-selected-action; extra-query-label-only",
+              "additionalLabelProbability": {
+                "none": 0,
+                "inspect:s0": 0.22875047820198835,
+                "inspect:s1": 0.5063424733344483
+              },
+              "nextNoQueryPolicyTVFromAdditionalLabel": {
+                "none": 0,
+                "inspect:s0": 0,
+                "inspect:s1": 0
+              },
+              "nextNoQueryForecastMeanAbsoluteChange": {
+                "none": 0,
+                "inspect:s0": 0.009222940188220582,
+                "inspect:s1": 0.0275814023227973
+              },
+              "nextNoQueryActionProbabilities": {
+                "none": {
+                  "s0": 0.9499999999999992,
+                  "s1": 0.050000000000000704
+                },
+                "inspect:s0": {
+                  "s0": 0.9499999999999993,
+                  "s1": 0.05000000000000071
+                },
+                "inspect:s1": {
+                  "s0": 0.9499999999999993,
+                  "s1": 0.05000000000000071
+                }
+              },
+              "policyBenefitClaimed": false
+            },
+            "informationRemaining": 1,
+            "continuationQueries": {
+              "none": 0.09999999999999787,
+              "inspect:s0": 0,
+              "inspect:s1": 0
+            },
+            "planningScope": "at-most-two-tasks-with-a-myopic-terminal-policy",
+            "nextTaskAt": 1796426221872,
+            "learningAt": 1796426219872
+          },
+          "randomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0",
+            "numerator": 120503997883208
+          }
+        },
+        "id": "decision.cf4ebd55-0795-4895-883d-43811971e7da",
+        "at": 1796426218275
+      },
+      "originalActionDecision": {
+        "nodeId": "full-two-5",
+        "taskType": "verified-file-change",
+        "chosenModel": "s1",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/skill.916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "s0": 0.7310179871829772,
+          "s1": 0.4225824370357965
+        },
+        "behaviorProbabilities": {
+          "s0": 0.9499999999999993,
+          "s1": 0.05000000000000071
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "windowStart": 1796426218872,
+          "windowEnd": 1796426219872,
+          "deadlineAt": 1796426220872,
+          "baselineDigests": {
+            "s0": "ce4608aaece2f80817e0708e2e361cb9eb0f53b0c50c396ee37d231bb999ae36",
+            "s1": "a198092f750b6e946c41e0892a0e08aee34666e444d03ac95aaeb1a2b9b2350e"
+          },
+          "rawPredictions": {
+            "s0": 0.9333333333333333,
+            "s1": 0.9333333333333333
+          },
+          "conditionalPredictions": {
+            "s0": 0.783233557696047,
+            "s1": 0.4527668968240677
+          },
+          "expectedNetValue": {
+            "s0": 5.47568886542126,
+            "s1": 2.237115588875863
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796426218872,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.9333333333333333,
+              "s1": 0.9333333333333333
+            },
+            "samples": {
+              "s0": 13,
+              "s1": 13
+            }
+          },
+          "parameterAt": 1796426218872,
+          "informationPolicy": "always",
+          "informationLookahead": "two-task-learning.v1",
+          "remainingTasks": 11,
+          "nextTaskAt": 1796426221872,
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 1,
+            "remaining": 1
+          },
+          "informationDiagnostics": "marginal-learning.v1",
+          "informationTiming": "budget-paced.v1",
+          "informationEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0"
+          },
+          "skill": {
+            "id": "exact-action-source-0",
+            "digest": "916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152",
+            "sourceTenant": "file-exact-action-pilot.v1/common-source",
+            "sourceCutoff": 1796426201357,
+            "resourceBudget": {
+              "cpuMs": 1500,
+              "wallMs": 3500
+            }
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 14,
+            "taskAt": 1796426218872,
+            "arms": {
+              "s0": {
+                "successes": 4.132448968381062,
+                "failures": 0.4204482076268575
+              },
+              "s1": {
+                "successes": 0.1767766952966371,
+                "failures": 0.42230177875068065
+              }
+            },
+            "observed": {}
+          },
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s0",
+            "thresholds": {
+              "s0": 267401227875123,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0",
+            "stage": "action",
+            "numerator": 269201026689131
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "priorDecisionId": "decision.e692a62f-3f74-44ab-8eac-e58b371d1285",
+          "informationDecisionId": "decision.cf4ebd55-0795-4895-883d-43811971e7da",
+          "observedRevision": null
+        },
+        "id": "decision.42c250d0-3076-45f9-b0f7-c755150a44e2",
+        "at": 1796426219899
+      },
+      "behavior": [
+        0.9090909090909101,
+        0.09090909090908994,
+        0
+      ],
+      "targetNoQuery": [
+        1,
+        0,
+        0
+      ],
+      "action": 0,
+      "observedTariffNet": -2.2,
+      "observedStepRatio": 1.0999999999999988,
+      "observedPrefixWeight": 0,
+      "noQuerySupportedAtLoggedHistory": true
+    },
+    {
+      "index": 6,
+      "originalDecision": {
+        "nodeId": "full-two-6",
+        "taskType": "file-information-choice",
+        "chosenModel": "none",
+        "candidates": [
+          "none",
+          "inspect:s0",
+          "inspect:s1"
+        ],
+        "policyVersion": "file-information.v1/always/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "none": 0.6998937623552973,
+          "inspect:s0": 0.7810910719105079,
+          "inspect:s1": 0.7810910719105079
+        },
+        "behaviorProbabilities": {
+          "none": 0.9000000000000021,
+          "inspect:s0": 0.09999999999999787,
+          "inspect:s1": 0
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.9a2ab469-3964-4aed-bde7-86d5e855b5a6",
+          "priorPredictions": {
+            "s0": 0.7197847976998942,
+            "s1": 0.3219640908079618
+          },
+          "predictedGain": {
+            "none": 0,
+            "inspect:s0": 0.3938036274702803,
+            "inspect:s1": 0.38594054488234697
+          },
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "assumption": "bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 1,
+            "remaining": 1
+          },
+          "learningRollout": {
+            "version": "file-learning-rollout.v1",
+            "effectiveHorizon": 2,
+            "remainingTasks": 10,
+            "projectionCount": 25,
+            "projectionLimit": 27,
+            "actionSampling": "epsilon-uniform-48.v1",
+            "continuation": "one-step-policy-with-remaining-query-budget",
+            "worldAssumption": "independent scope change and conditional acceptance, fixed verification availability",
+            "continuationGoal": {
+              "none": 0.6977838752574286,
+              "inspect:s0": 0.6879541069427739,
+              "inspect:s1": 0.6872052419343992
+            },
+            "currentNet": {
+              "none": 5.1488845047306215,
+              "inspect:s0": 5.601456255060332,
+              "inspect:s1": 5.601456255060332
+            },
+            "continuationNet": {
+              "none": 5.082286245758556,
+              "inspect:s0": 5.023518122899126,
+              "inspect:s1": 5.015655040311192
+            },
+            "totalNet": {
+              "none": 10.231170750489177,
+              "inspect:s0": 10.624974377959457,
+              "inspect:s1": 10.617111295371524
+            },
+            "returnBoundClaimed": false,
+            "pacing": {
+              "version": "budget-paced.v1",
+              "remainingTasks": 10,
+              "remainingQueries": 1,
+              "bestQuery": "inspect:s0",
+              "gatePassed": true,
+              "threshold": 28147497671065,
+              "grid": 281474976710656,
+              "queryProbability": 0.09999999999999787,
+              "tieTolerance": 1e-12,
+              "optimalityClaimed": false
+            },
+            "evidence": {
+              "version": "file-marginal-evidence.v1",
+              "scope": "same-world-and-selected-action; extra-query-label-only",
+              "additionalLabelProbability": {
+                "none": 0,
+                "inspect:s0": 0.24281868207009633,
+                "inspect:s1": 0.600857318272833
+              },
+              "nextNoQueryPolicyTVFromAdditionalLabel": {
+                "none": 0,
+                "inspect:s0": 0,
+                "inspect:s1": 0
+              },
+              "nextNoQueryForecastMeanAbsoluteChange": {
+                "none": 0,
+                "inspect:s0": 0.010732568686996046,
+                "inspect:s1": 0.02196397766418772
+              },
+              "nextNoQueryActionProbabilities": {
+                "none": {
+                  "s0": 0.9499999999999993,
+                  "s1": 0.050000000000000704
+                },
+                "inspect:s0": {
+                  "s0": 0.9499999999999992,
+                  "s1": 0.05000000000000071
+                },
+                "inspect:s1": {
+                  "s0": 0.9499999999999992,
+                  "s1": 0.05000000000000071
+                }
+              },
+              "policyBenefitClaimed": false
+            },
+            "informationRemaining": 1,
+            "continuationQueries": {
+              "none": 0.11111111111111072,
+              "inspect:s0": 0,
+              "inspect:s1": 0
+            },
+            "planningScope": "at-most-two-tasks-with-a-myopic-terminal-policy",
+            "nextTaskAt": 1796426224872,
+            "learningAt": 1796426222872
+          },
+          "randomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0",
+            "numerator": 233705672503743
+          }
+        },
+        "id": "decision.cd90a8a5-3019-427e-b357-f6b3213447c5",
+        "at": 1796426221310
+      },
+      "originalActionDecision": {
+        "nodeId": "full-two-6",
+        "taskType": "verified-file-change",
+        "chosenModel": "s0",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/skill.916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "s0": 0.7197847976998942,
+          "s1": 0.3219640908079618
+        },
+        "behaviorProbabilities": {
+          "s0": 0.9499999999999993,
+          "s1": 0.05000000000000071
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "windowStart": 1796426221872,
+          "windowEnd": 1796426222872,
+          "deadlineAt": 1796426223872,
+          "baselineDigests": {
+            "s0": "f6b79f8711f51bbcd4265ff26a77100d2d37e1e7e70b09818b0b2e10088faddb",
+            "s1": "f6b79f8711f51bbcd4265ff26a77100d2d37e1e7e70b09818b0b2e10088faddb"
+          },
+          "rawPredictions": {
+            "s0": 0.9375,
+            "s1": 0.9375
+          },
+          "conditionalPredictions": {
+            "s0": 0.7677704508798872,
+            "s1": 0.3434283635284926
+          },
+          "expectedNetValue": {
+            "s0": 5.3577403758488895,
+            "s1": 1.1806229534835984
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796426221872,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.9375,
+              "s1": 0.9375
+            },
+            "samples": {
+              "s0": 14,
+              "s1": 14
+            }
+          },
+          "parameterAt": 1796426221872,
+          "informationPolicy": "always",
+          "informationLookahead": "two-task-learning.v1",
+          "remainingTasks": 10,
+          "nextTaskAt": 1796426224872,
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 1,
+            "remaining": 1
+          },
+          "informationDiagnostics": "marginal-learning.v1",
+          "informationTiming": "budget-paced.v1",
+          "informationEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0"
+          },
+          "skill": {
+            "id": "exact-action-source-0",
+            "digest": "916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152",
+            "sourceTenant": "file-exact-action-pilot.v1/common-source",
+            "sourceCutoff": 1796426201357,
+            "resourceBudget": {
+              "cpuMs": 1500,
+              "wallMs": 3500
+            }
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 15,
+            "taskAt": 1796426221872,
+            "arms": {
+              "s0": {
+                "successes": 3.474961523730546,
+                "failures": 0.35355339059327395
+              },
+              "s1": {
+                "successes": 0.14865088937534032,
+                "failures": 1.1960084671604292
+              }
+            },
+            "observed": {}
+          },
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s0",
+            "thresholds": {
+              "s0": 267401227875123,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0",
+            "stage": "action",
+            "numerator": 261916091571620
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "priorDecisionId": "decision.9a2ab469-3964-4aed-bde7-86d5e855b5a6",
+          "informationDecisionId": "decision.cd90a8a5-3019-427e-b357-f6b3213447c5",
+          "observedRevision": null
+        },
+        "id": "decision.bdd3b16f-b0c4-4001-94ac-759af3f9ae31",
+        "at": 1796426222892
+      },
+      "behavior": [
+        0.9000000000000021,
+        0.09999999999999787,
+        0
+      ],
+      "targetNoQuery": [
+        1,
+        0,
+        0
+      ],
+      "action": 0,
+      "observedTariffNet": 8.3,
+      "observedStepRatio": 1.1111111111111085,
+      "observedPrefixWeight": 0,
+      "noQuerySupportedAtLoggedHistory": true
+    },
+    {
+      "index": 7,
+      "originalDecision": {
+        "nodeId": "full-two-7",
+        "taskType": "file-information-choice",
+        "chosenModel": "none",
+        "candidates": [
+          "none",
+          "inspect:s0",
+          "inspect:s1"
+        ],
+        "policyVersion": "file-information.v1/always/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "none": 0.7196274374250676,
+          "inspect:s0": 0.7988579124944852,
+          "inspect:s1": 0.7988579124944852
+        },
+        "behaviorProbabilities": {
+          "none": 0.8888888888888893,
+          "inspect:s0": 0.11111111111111072,
+          "inspect:s1": 0
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.e9e49d3b-2177-4d5b-a67e-f9118e39f571",
+          "priorPredictions": {
+            "s0": 0.7397023255618106,
+            "s1": 0.33820456282695766
+          },
+          "predictedGain": {
+            "none": 0,
+            "inspect:s0": 0.3684319408067296,
+            "inspect:s1": 0.3602097816695178
+          },
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "assumption": "bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 1,
+            "remaining": 1
+          },
+          "learningRollout": {
+            "version": "file-learning-rollout.v1",
+            "effectiveHorizon": 2,
+            "remainingTasks": 9,
+            "projectionCount": 25,
+            "projectionLimit": 27,
+            "actionSampling": "epsilon-uniform-48.v1",
+            "continuation": "one-step-policy-with-remaining-query-budget",
+            "worldAssumption": "independent scope change and conditional acceptance, fixed verification availability",
+            "continuationGoal": {
+              "none": 0.7179892880589543,
+              "inspect:s0": 0.7071809025901779,
+              "inspect:s1": 0.7063978398152053
+            },
+            "currentNet": {
+              "none": 5.35608809296321,
+              "inspect:s0": 5.7880080811920935,
+              "inspect:s1": 5.7880080811920935
+            },
+            "continuationNet": {
+              "none": 5.288887524619021,
+              "inspect:s0": 5.225399477196867,
+              "inspect:s1": 5.2171773180596555
+            },
+            "totalNet": {
+              "none": 10.644975617582231,
+              "inspect:s0": 11.01340755838896,
+              "inspect:s1": 11.005185399251749
+            },
+            "returnBoundClaimed": false,
+            "pacing": {
+              "version": "budget-paced.v1",
+              "remainingTasks": 9,
+              "remainingQueries": 1,
+              "bestQuery": "inspect:s0",
+              "gatePassed": true,
+              "threshold": 31274997412295,
+              "grid": 281474976710656,
+              "queryProbability": 0.11111111111111072,
+              "tieTolerance": 1e-12,
+              "optimalityClaimed": false
+            },
+            "evidence": {
+              "version": "file-marginal-evidence.v1",
+              "scope": "same-world-and-selected-action; extra-query-label-only",
+              "additionalLabelProbability": {
+                "none": 0,
+                "inspect:s0": 0.22838555405319502,
+                "inspect:s1": 0.5897335405145602
+              },
+              "nextNoQueryPolicyTVFromAdditionalLabel": {
+                "none": 0,
+                "inspect:s0": 0,
+                "inspect:s1": 0
+              },
+              "nextNoQueryForecastMeanAbsoluteChange": {
+                "none": 0,
+                "inspect:s0": 0.009887325273112202,
+                "inspect:s1": 0.023574332325340085
+              },
+              "nextNoQueryActionProbabilities": {
+                "none": {
+                  "s0": 0.9499999999999992,
+                  "s1": 0.05000000000000071
+                },
+                "inspect:s0": {
+                  "s0": 0.9499999999999991,
+                  "s1": 0.05000000000000072
+                },
+                "inspect:s1": {
+                  "s0": 0.9499999999999991,
+                  "s1": 0.05000000000000071
+                }
+              },
+              "policyBenefitClaimed": false
+            },
+            "informationRemaining": 1,
+            "continuationQueries": {
+              "none": 0.12499999999999997,
+              "inspect:s0": 0,
+              "inspect:s1": 0
+            },
+            "planningScope": "at-most-two-tasks-with-a-myopic-terminal-policy",
+            "nextTaskAt": 1796426227872,
+            "learningAt": 1796426225872
+          },
+          "randomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0",
+            "numerator": 45773368879419
+          }
+        },
+        "id": "decision.fe8d0c12-b747-434e-91cd-ee2a3f0c5897",
+        "at": 1796426224292
+      },
+      "originalActionDecision": {
+        "nodeId": "full-two-7",
+        "taskType": "verified-file-change",
+        "chosenModel": "s0",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/skill.916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "s0": 0.7397023255618106,
+          "s1": 0.33820456282695766
+        },
+        "behaviorProbabilities": {
+          "s0": 0.9499999999999993,
+          "s1": 0.05000000000000071
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "windowStart": 1796426224872,
+          "windowEnd": 1796426225872,
+          "deadlineAt": 1796426226872,
+          "baselineDigests": {
+            "s0": "d73e116b212f678b3f9ce7d27fdc6a0bc47afcf9acb58f12a92af8127372342d",
+            "s1": "983cfd364c75fdf664f974aedd7d70020fa1c4f44d5861b7977ce6f3aa5f4c55"
+          },
+          "rawPredictions": {
+            "s0": 0.9411764705882353,
+            "s1": 0.9411764705882353
+          },
+          "conditionalPredictions": {
+            "s0": 0.7859337209094238,
+            "s1": 0.3593423480036425
+          },
+          "expectedNetValue": {
+            "s0": 5.566874418399011,
+            "s1": 1.3511479096830552
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796426224872,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.9411764705882353,
+              "s1": 0.9411764705882353
+            },
+            "samples": {
+              "s0": 15,
+              "s1": 15
+            }
+          },
+          "parameterAt": 1796426224872,
+          "informationPolicy": "always",
+          "informationLookahead": "two-task-learning.v1",
+          "remainingTasks": 9,
+          "nextTaskAt": 1796426227872,
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 1,
+            "remaining": 1
+          },
+          "informationDiagnostics": "marginal-learning.v1",
+          "informationTiming": "budget-paced.v1",
+          "informationEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0"
+          },
+          "skill": {
+            "id": "exact-action-source-0",
+            "digest": "916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152",
+            "sourceTenant": "file-exact-action-pilot.v1/common-source",
+            "sourceCutoff": 1796426201357,
+            "resourceBudget": {
+              "cpuMs": 1500,
+              "wallMs": 3500
+            }
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 16,
+            "taskAt": 1796426224872,
+            "arms": {
+              "s0": {
+                "successes": 3.7629791037033162,
+                "failures": 0.2973017787506805
+              },
+              "s1": {
+                "successes": 0.12500000000000017,
+                "failures": 1.0057192326482949
+              }
+            },
+            "observed": {}
+          },
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s0",
+            "thresholds": {
+              "s0": 267401227875123,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0",
+            "stage": "action",
+            "numerator": 223181902282875
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "priorDecisionId": "decision.e9e49d3b-2177-4d5b-a67e-f9118e39f571",
+          "informationDecisionId": "decision.fe8d0c12-b747-434e-91cd-ee2a3f0c5897",
+          "observedRevision": null
+        },
+        "id": "decision.9c961488-e837-4dd8-afa7-10a32bfeaab7",
+        "at": 1796426225897
+      },
+      "behavior": [
+        0.8888888888888893,
+        0.11111111111111072,
+        0
+      ],
+      "targetNoQuery": [
+        1,
+        0,
+        0
+      ],
+      "action": 0,
+      "observedTariffNet": -2.2,
+      "observedStepRatio": 1.1249999999999996,
+      "observedPrefixWeight": 0,
+      "noQuerySupportedAtLoggedHistory": true
+    },
+    {
+      "index": 8,
+      "originalDecision": {
+        "nodeId": "full-two-8",
+        "taskType": "file-information-choice",
+        "chosenModel": "none",
+        "candidates": [
+          "none",
+          "inspect:s0",
+          "inspect:s1"
+        ],
+        "policyVersion": "file-information.v1/always/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "none": 0.6149958263738847,
+          "inspect:s0": 0.7331779098276613,
+          "inspect:s1": 0.7331779098276613
+        },
+        "behaviorProbabilities": {
+          "none": 0.875,
+          "inspect:s0": 0.125,
+          "inspect:s1": 0
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.6933c020-2b21-4ce9-8774-353e8ee1b980",
+          "priorPredictions": {
+            "s0": 0.6287480117685439,
+            "s1": 0.35370430387536267
+          },
+          "predictedGain": {
+            "none": 0,
+            "inspect:s0": 0.7102369952406669,
+            "inspect:s1": 0.7052123778570625
+          },
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "assumption": "bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 1,
+            "remaining": 1
+          },
+          "learningRollout": {
+            "version": "file-learning-rollout.v1",
+            "effectiveHorizon": 2,
+            "remainingTasks": 8,
+            "projectionCount": 25,
+            "projectionLimit": 27,
+            "actionSampling": "epsilon-uniform-48.v1",
+            "continuation": "one-step-policy-with-remaining-query-budget",
+            "worldAssumption": "independent scope change and conditional acceptance, fixed verification availability",
+            "continuationGoal": {
+              "none": 0.626070315447434,
+              "inspect:s0": 0.6081829118124964,
+              "inspect:s1": 0.6077043768235819
+            },
+            "currentNet": {
+              "none": 4.257456176925789,
+              "inspect:s0": 5.098368053190443,
+              "inspect:s1": 5.098368053190443
+            },
+            "continuationNet": {
+              "none": 4.316595455055199,
+              "inspect:s0": 4.185920574031212,
+              "inspect:s1": 4.18089595664761
+            },
+            "totalNet": {
+              "none": 8.57405163198099,
+              "inspect:s0": 9.284288627221656,
+              "inspect:s1": 9.279264009838052
+            },
+            "returnBoundClaimed": false,
+            "pacing": {
+              "version": "budget-paced.v1",
+              "remainingTasks": 8,
+              "remainingQueries": 1,
+              "bestQuery": "inspect:s0",
+              "gatePassed": true,
+              "threshold": 35184372088832,
+              "grid": 281474976710656,
+              "queryProbability": 0.125,
+              "tieTolerance": 1e-12,
+              "optimalityClaimed": false
+            },
+            "evidence": {
+              "version": "file-marginal-evidence.v1",
+              "scope": "same-world-and-selected-action; extra-query-label-only",
+              "additionalLabelProbability": {
+                "none": 0,
+                "inspect:s0": 0.3313490116305341,
+                "inspect:s1": 0.5788883487343944
+              },
+              "nextNoQueryPolicyTVFromAdditionalLabel": {
+                "none": 0,
+                "inspect:s0": 0,
+                "inspect:s1": 0
+              },
+              "nextNoQueryForecastMeanAbsoluteChange": {
+                "none": 0,
+                "inspect:s0": 0.012884074939132486,
+                "inspect:s1": 0.02505510826756444
+              },
+              "nextNoQueryActionProbabilities": {
+                "none": {
+                  "s0": 0.9499999999999995,
+                  "s1": 0.05000000000000071
+                },
+                "inspect:s0": {
+                  "s0": 0.9499999999999994,
+                  "s1": 0.05000000000000071
+                },
+                "inspect:s1": {
+                  "s0": 0.9499999999999994,
+                  "s1": 0.05000000000000071
+                }
+              },
+              "policyBenefitClaimed": false
+            },
+            "informationRemaining": 1,
+            "continuationQueries": {
+              "none": 0.14285714285714238,
+              "inspect:s0": 0,
+              "inspect:s1": 0
+            },
+            "planningScope": "at-most-two-tasks-with-a-myopic-terminal-policy",
+            "nextTaskAt": 1796426230872,
+            "learningAt": 1796426228872
+          },
+          "randomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0",
+            "numerator": 273011093528050
+          }
+        },
+        "id": "decision.e1d70875-4b59-4a86-97b8-3b1d2eb04c2f",
+        "at": 1796426227290
+      },
+      "originalActionDecision": {
+        "nodeId": "full-two-8",
+        "taskType": "verified-file-change",
+        "chosenModel": "s0",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/skill.916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "s0": 0.6287480117685439,
+          "s1": 0.35370430387536267
+        },
+        "behaviorProbabilities": {
+          "s0": 0.9499999999999993,
+          "s1": 0.05000000000000071
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "windowStart": 1796426227872,
+          "windowEnd": 1796426228872,
+          "deadlineAt": 1796426229872,
+          "baselineDigests": {
+            "s0": "c0d2c67b07d3421accca8ac506ae4b9ad1fa1f2b83dc21f7b5a278cbd493c543",
+            "s1": "388c637eb1eb9abb3f75d84cb1cd30f93b6f371f623cd900eeaecda424e8c12b"
+          },
+          "rawPredictions": {
+            "s0": 0.9444444444444444,
+            "s1": 0.9444444444444444
+          },
+          "conditionalPredictions": {
+            "s0": 0.6657331889313994,
+            "s1": 0.37451043939744283
+          },
+          "expectedNetValue": {
+            "s0": 4.40185412356971,
+            "s1": 1.5138951906913078
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796426227872,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.9444444444444444,
+              "s1": 0.9444444444444444
+            },
+            "samples": {
+              "s0": 16,
+              "s1": 16
+            }
+          },
+          "parameterAt": 1796426227872,
+          "informationPolicy": "always",
+          "informationLookahead": "two-task-learning.v1",
+          "remainingTasks": 8,
+          "nextTaskAt": 1796426230872,
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 1,
+            "remaining": 1
+          },
+          "informationDiagnostics": "marginal-learning.v1",
+          "informationTiming": "budget-paced.v1",
+          "informationEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0"
+          },
+          "skill": {
+            "id": "exact-action-source-0",
+            "digest": "916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152",
+            "sourceTenant": "file-exact-action-pilot.v1/common-source",
+            "sourceCutoff": 1796426201357,
+            "resourceBudget": {
+              "cpuMs": 1500,
+              "wallMs": 3500
+            }
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 17,
+            "taskAt": 1796426227872,
+            "arms": {
+              "s0": {
+                "successes": 3.1642756389787547,
+                "failures": 1.0908964152537148
+              },
+              "s1": {
+                "successes": 0.10511205190671447,
+                "failures": 0.8457056974856678
+              }
+            },
+            "observed": {}
+          },
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s0",
+            "thresholds": {
+              "s0": 267401227875123,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0",
+            "stage": "action",
+            "numerator": 97806581062108
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "priorDecisionId": "decision.6933c020-2b21-4ce9-8774-353e8ee1b980",
+          "informationDecisionId": "decision.e1d70875-4b59-4a86-97b8-3b1d2eb04c2f",
+          "observedRevision": null
+        },
+        "id": "decision.19ff6b0c-a547-47af-9b8d-005f34af99ba",
+        "at": 1796426228886
+      },
+      "behavior": [
+        0.875,
+        0.125,
+        0
+      ],
+      "targetNoQuery": [
+        1,
+        0,
+        0
+      ],
+      "action": 0,
+      "observedTariffNet": 8.3,
+      "observedStepRatio": 1.1428571428571428,
+      "observedPrefixWeight": 0,
+      "noQuerySupportedAtLoggedHistory": true
+    },
+    {
+      "index": 9,
+      "originalDecision": {
+        "nodeId": "full-two-9",
+        "taskType": "file-information-choice",
+        "chosenModel": "none",
+        "candidates": [
+          "none",
+          "inspect:s0",
+          "inspect:s1"
+        ],
+        "policyVersion": "file-information.v1/always/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "none": 0.6495913561568505,
+          "inspect:s0": 0.7608378909965213,
+          "inspect:s1": 0.7608378909965214
+        },
+        "behaviorProbabilities": {
+          "none": 0.8571428571428577,
+          "inspect:s0": 0.14285714285714235,
+          "inspect:s1": 0
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.05658937-b452-485c-b7f6-f9950be4d047",
+          "priorPredictions": {
+            "s0": 0.6643955167237954,
+            "s1": 0.3683123053849008
+          },
+          "predictedGain": {
+            "none": 0,
+            "inspect:s0": 0.6280807698291948,
+            "inspect:s1": 0.6221881156760674
+          },
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "assumption": "bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 1,
+            "remaining": 1
+          },
+          "learningRollout": {
+            "version": "file-learning-rollout.v1",
+            "effectiveHorizon": 2,
+            "remainingTasks": 7,
+            "projectionCount": 25,
+            "projectionLimit": 27,
+            "actionSampling": "epsilon-uniform-48.v1",
+            "continuation": "one-step-policy-with-remaining-query-budget",
+            "worldAssumption": "independent scope change and conditional acceptance, fixed verification availability",
+            "continuationGoal": {
+              "none": 0.6609945765053036,
+              "inspect:s0": 0.6413112895858736,
+              "inspect:s1": 0.6407500844284327
+            },
+            "currentNet": {
+              "none": 4.62070923964693,
+              "inspect:s0": 5.388797855463474,
+              "inspect:s1": 5.388797855463475
+            },
+            "continuationNet": {
+              "none": 4.673776386639021,
+              "inspect:s0": 4.533768540651672,
+              "inspect:s1": 4.527875886498544
+            },
+            "totalNet": {
+              "none": 9.294485626285951,
+              "inspect:s0": 9.922566396115146,
+              "inspect:s1": 9.916673741962018
+            },
+            "returnBoundClaimed": false,
+            "pacing": {
+              "version": "budget-paced.v1",
+              "remainingTasks": 7,
+              "remainingQueries": 1,
+              "bestQuery": "inspect:s0",
+              "gatePassed": true,
+              "threshold": 40210710958665,
+              "grid": 281474976710656,
+              "queryProbability": 0.14285714285714235,
+              "tieTolerance": 1e-12,
+              "optimalityClaimed": false
+            },
+            "evidence": {
+              "version": "file-marginal-evidence.v1",
+              "scope": "same-world-and-selected-action; extra-query-label-only",
+              "additionalLabelProbability": {
+                "none": 0,
+                "inspect:s0": 0.30204403494858545,
+                "inspect:s1": 0.5685189251535879
+              },
+              "nextNoQueryPolicyTVFromAdditionalLabel": {
+                "none": 0,
+                "inspect:s0": 0,
+                "inspect:s1": 0
+              },
+              "nextNoQueryForecastMeanAbsoluteChange": {
+                "none": 0,
+                "inspect:s0": 0.011928218171970465,
+                "inspect:s1": 0.026395173160065913
+              },
+              "nextNoQueryActionProbabilities": {
+                "none": {
+                  "s0": 0.9499999999999994,
+                  "s1": 0.050000000000000724
+                },
+                "inspect:s0": {
+                  "s0": 0.9499999999999994,
+                  "s1": 0.050000000000000724
+                },
+                "inspect:s1": {
+                  "s0": 0.9499999999999995,
+                  "s1": 0.050000000000000724
+                }
+              },
+              "policyBenefitClaimed": false
+            },
+            "informationRemaining": 1,
+            "continuationQueries": {
+              "none": 0.16666666666666433,
+              "inspect:s0": 0,
+              "inspect:s1": 0
+            },
+            "planningScope": "at-most-two-tasks-with-a-myopic-terminal-policy",
+            "nextTaskAt": 1796426233872,
+            "learningAt": 1796426231872
+          },
+          "randomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0",
+            "numerator": 199420255616949
+          }
+        },
+        "id": "decision.af3a82ed-0007-468c-8c3c-bd66689c4818",
+        "at": 1796426230317
+      },
+      "originalActionDecision": {
+        "nodeId": "full-two-9",
+        "taskType": "verified-file-change",
+        "chosenModel": "s0",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/skill.916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "s0": 0.6643955167237954,
+          "s1": 0.3683123053849008
+        },
+        "behaviorProbabilities": {
+          "s0": 0.9499999999999993,
+          "s1": 0.05000000000000071
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "windowStart": 1796426230872,
+          "windowEnd": 1796426231872,
+          "deadlineAt": 1796426232872,
+          "baselineDigests": {
+            "s0": "ff389675260f1dffdbeba6ee4a9dd027b9182d2167667740e12f1304d99afc2d",
+            "s1": "79bbe8845fdb14ab9b30baa8ff678295321aa991560204686f0d9f5a542c2b37"
+          },
+          "rawPredictions": {
+            "s0": 0.9473684210526315,
+            "s1": 0.9473684210526315
+          },
+          "conditionalPredictions": {
+            "s0": 0.7013063787640063,
+            "s1": 0.3887741001285064
+          },
+          "expectedNetValue": {
+            "s0": 4.776152925599851,
+            "s1": 1.6672792065414583
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796426230872,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.9473684210526315,
+              "s1": 0.9473684210526315
+            },
+            "samples": {
+              "s0": 17,
+              "s1": 17
+            }
+          },
+          "parameterAt": 1796426230872,
+          "informationPolicy": "always",
+          "informationLookahead": "two-task-learning.v1",
+          "remainingTasks": 7,
+          "nextTaskAt": 1796426233872,
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 1,
+            "remaining": 1
+          },
+          "informationDiagnostics": "marginal-learning.v1",
+          "informationTiming": "budget-paced.v1",
+          "informationEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0"
+          },
+          "skill": {
+            "id": "exact-action-source-0",
+            "digest": "916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152",
+            "sourceTenant": "file-exact-action-pilot.v1/common-source",
+            "sourceCutoff": 1796426201357,
+            "resourceBudget": {
+              "cpuMs": 1500,
+              "wallMs": 3500
+            }
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 18,
+            "taskAt": 1796426230872,
+            "arms": {
+              "s0": {
+                "successes": 3.5017244569456065,
+                "failures": 0.9173308849999765
+              },
+              "s1": {
+                "successes": 0.08838834764831857,
+                "failures": 0.7111508893753404
+              }
+            },
+            "observed": {}
+          },
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s0",
+            "thresholds": {
+              "s0": 267401227875123,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0",
+            "stage": "action",
+            "numerator": 185497985524046
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "priorDecisionId": "decision.05658937-b452-485c-b7f6-f9950be4d047",
+          "informationDecisionId": "decision.af3a82ed-0007-468c-8c3c-bd66689c4818",
+          "observedRevision": null
+        },
+        "id": "decision.dcbb05bc-f505-42d3-8d1f-0c843b7c93f6",
+        "at": 1796426231887
+      },
+      "behavior": [
+        0.8571428571428577,
+        0.14285714285714235,
+        0
+      ],
+      "targetNoQuery": [
+        1,
+        0,
+        0
+      ],
+      "action": 0,
+      "observedTariffNet": -2.2,
+      "observedStepRatio": 1.166666666666666,
+      "observedPrefixWeight": 0,
+      "noQuerySupportedAtLoggedHistory": true
+    },
+    {
+      "index": 10,
+      "originalDecision": {
+        "nodeId": "full-two-10",
+        "taskType": "file-information-choice",
+        "chosenModel": "inspect:s0",
+        "candidates": [
+          "none",
+          "inspect:s0",
+          "inspect:s1"
+        ],
+        "policyVersion": "file-information.v1/always/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "none": 0.5620368459422921,
+          "inspect:s0": 0.7093175063284584,
+          "inspect:s1": 0.7093175063284582
+        },
+        "behaviorProbabilities": {
+          "none": 0.8333333333333357,
+          "inspect:s0": 0.1666666666666643,
+          "inspect:s1": 0
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.856d317e-4a78-44de-9429-62c49123e3c6",
+          "priorPredictions": {
+            "s0": 0.5715168173764181,
+            "s1": 0.3819173886939023
+          },
+          "predictedGain": {
+            "none": 0,
+            "inspect:s0": 0.9509998413542817,
+            "inspect:s1": 0.9033901427687301
+          },
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "assumption": "bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 1,
+            "remaining": 1
+          },
+          "learningRollout": {
+            "version": "file-learning-rollout.v1",
+            "effectiveHorizon": 2,
+            "remainingTasks": 6,
+            "projectionCount": 25,
+            "projectionLimit": 27,
+            "actionSampling": "epsilon-uniform-48.v1",
+            "continuation": "one-step-policy-with-remaining-query-budget",
+            "worldAssumption": "independent scope change and conditional acceptance, fixed verification availability",
+            "continuationGoal": {
+              "none": 0.5888412840086205,
+              "inspect:s0": 0.5626082275609572,
+              "inspect:s1": 0.5580739705528095
+            },
+            "currentNet": {
+              "none": 3.7013868823940665,
+              "inspect:s0": 4.847833816448812,
+              "inspect:s1": 4.847833816448811
+            },
+            "continuationNet": {
+              "none": 3.902833482090515,
+              "inspect:s0": 3.7073863893900505,
+              "inspect:s1": 3.6597766908044997
+            },
+            "totalNet": {
+              "none": 7.604220364484581,
+              "inspect:s0": 8.555220205838863,
+              "inspect:s1": 8.507610507253311
+            },
+            "returnBoundClaimed": false,
+            "pacing": {
+              "version": "budget-paced.v1",
+              "remainingTasks": 6,
+              "remainingQueries": 1,
+              "bestQuery": "inspect:s0",
+              "gatePassed": true,
+              "threshold": 46912496118442,
+              "grid": 281474976710656,
+              "queryProbability": 0.1666666666666643,
+              "tieTolerance": 1e-12,
+              "optimalityClaimed": false
+            },
+            "evidence": {
+              "version": "file-marginal-evidence.v1",
+              "scope": "same-world-and-selected-action; extra-query-label-only",
+              "additionalLabelProbability": {
+                "none": 0,
+                "inspect:s0": 0.3881348643612251,
+                "inspect:s1": 0.5587743501754863
+              },
+              "nextNoQueryPolicyTVFromAdditionalLabel": {
+                "none": 0,
+                "inspect:s0": 0.12358965900019378,
+                "inspect:s1": 0.006504718894746651
+              },
+              "nextNoQueryForecastMeanAbsoluteChange": {
+                "none": 0,
+                "inspect:s0": 0.013553664531364779,
+                "inspect:s1": 0.027591238392228316
+              },
+              "nextNoQueryActionProbabilities": {
+                "none": {
+                  "s0": 0.949999999999999,
+                  "s1": 0.05000000000000071
+                },
+                "inspect:s0": {
+                  "s0": 0.8264103409998053,
+                  "s1": 0.1735896590001945
+                },
+                "inspect:s1": {
+                  "s0": 0.9434952811052524,
+                  "s1": 0.056504718894747355
+                }
+              },
+              "policyBenefitClaimed": false
+            },
+            "informationRemaining": 1,
+            "continuationQueries": {
+              "none": 0.19999999999999926,
+              "inspect:s0": 0,
+              "inspect:s1": 0
+            },
+            "planningScope": "at-most-two-tasks-with-a-myopic-terminal-policy",
+            "nextTaskAt": 1796426236872,
+            "learningAt": 1796426234872
+          },
+          "randomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0",
+            "numerator": 13615253887016
+          }
+        },
+        "id": "decision.9b50c090-8b7f-4fab-8210-6aa9fe6366ea",
+        "at": 1796426233320
+      },
+      "originalActionDecision": {
+        "nodeId": "full-two-10",
+        "taskType": "verified-file-change",
+        "chosenModel": "s1",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/skill.916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "s0": 0,
+          "s1": 0.3819173886939023
+        },
+        "behaviorProbabilities": {
+          "s0": 0.04999999999999716,
+          "s1": 0.9500000000000028
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "windowStart": 1796426233872,
+          "windowEnd": 1796426234872,
+          "deadlineAt": 1796426235872,
+          "baselineDigests": {
+            "s0": "3da972e964ec7dbbbec5cb4aa9286c3be54a3f8c7397366911db0a9c1ead1ece",
+            "s1": "a9683f83e57a428121a2197dbf21789493a0c52a4693005d41adf1488a3a10d8"
+          },
+          "rawPredictions": {
+            "s0": 0.95,
+            "s1": 0.95
+          },
+          "conditionalPredictions": {
+            "s0": 0.6015966498699139,
+            "s1": 0.4020183038883182
+          },
+          "expectedNetValue": {
+            "s0": -2.6,
+            "s1": 1.410132581285974
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796426233872,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.95,
+              "s1": 0.95
+            },
+            "samples": {
+              "s0": 18,
+              "s1": 18
+            }
+          },
+          "parameterAt": 1796426233872,
+          "informationPolicy": "always",
+          "informationLookahead": "two-task-learning.v1",
+          "remainingTasks": 6,
+          "nextTaskAt": 1796426236872,
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 1,
+            "remaining": 1
+          },
+          "informationDiagnostics": "marginal-learning.v1",
+          "informationTiming": "budget-paced.v1",
+          "informationEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0"
+          },
+          "skill": {
+            "id": "exact-action-source-0",
+            "digest": "916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152",
+            "sourceTenant": "file-exact-action-pilot.v1/common-source",
+            "sourceCutoff": 1796426201357,
+            "resourceBudget": {
+              "cpuMs": 1500,
+              "wallMs": 3500
+            }
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 19,
+            "taskAt": 1796426233872,
+            "arms": {
+              "s0": {
+                "successes": 2.944587543051821,
+                "failures": 1.6122766680517124
+              },
+              "s1": {
+                "successes": 0.07432544468767019,
+                "failures": 0.5980042335802147
+              }
+            },
+            "observed": {}
+          },
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s1",
+            "thresholds": {
+              "s0": 14073748835532,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0",
+            "stage": "action",
+            "numerator": 174264718566554
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.6,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 1
+          },
+          "priorDecisionId": "decision.856d317e-4a78-44de-9429-62c49123e3c6",
+          "informationDecisionId": "decision.9b50c090-8b7f-4fab-8210-6aa9fe6366ea",
+          "observedRevision": {
+            "scope": "s0",
+            "digest": "8e2a5bb96a773facdb6695d3c0bdffd39ad995ae40768fbc3ca15c4fc5081214",
+            "at": 1796426234895,
+            "qualifies": false
+          }
+        },
+        "id": "decision.b8d09692-6b84-4d71-b436-4a17133ed8d9",
+        "at": 1796426234918
+      },
+      "behavior": [
+        0.8333333333333357,
+        0.1666666666666643,
+        0
+      ],
+      "targetNoQuery": [
+        1,
+        0,
+        0
+      ],
+      "action": 1,
+      "observedTariffNet": 7.9,
+      "observedStepRatio": 0,
+      "observedPrefixWeight": 0,
+      "noQuerySupportedAtLoggedHistory": true
+    },
+    {
+      "index": 11,
+      "originalDecision": {
+        "nodeId": "full-two-11",
+        "taskType": "file-information-choice",
+        "chosenModel": "none",
+        "candidates": [
+          "none"
+        ],
+        "policyVersion": "file-information.v1/always/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "none": 0.5303823956372198
+        },
+        "behaviorProbabilities": {
+          "none": 1
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.25cb64ad-8086-4ceb-856d-6f9896bee8f4",
+          "priorPredictions": {
+            "s0": 0.4961322179937368,
+            "s1": 0.532185036565824
+          },
+          "predictedGain": {
+            "none": 0
+          },
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "assumption": "bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.2,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 0
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 2,
+            "remaining": 0
+          },
+          "learningRollout": {
+            "version": "file-learning-rollout.v1",
+            "effectiveHorizon": 1,
+            "remainingTasks": 5,
+            "projectionCount": 0,
+            "projectionLimit": 27,
+            "actionSampling": "epsilon-uniform-48.v1",
+            "continuation": "one-step-policy-with-remaining-query-budget",
+            "worldAssumption": "independent scope change and conditional acceptance, fixed verification availability",
+            "continuationGoal": {
+              "none": 0
+            },
+            "currentNet": {
+              "none": 3.3690151541908078
+            },
+            "continuationNet": {
+              "none": 0
+            },
+            "totalNet": {
+              "none": 3.3690151541908078
+            },
+            "returnBoundClaimed": false,
+            "pacing": {
+              "version": "budget-paced.v1",
+              "remainingTasks": 5,
+              "remainingQueries": 0,
+              "bestQuery": "none",
+              "gatePassed": false,
+              "threshold": 0,
+              "grid": 281474976710656,
+              "queryProbability": 0,
+              "tieTolerance": 1e-12,
+              "optimalityClaimed": false
+            },
+            "evidence": {
+              "version": "file-marginal-evidence.v1",
+              "scope": "same-world-and-selected-action; extra-query-label-only",
+              "additionalLabelProbability": {
+                "none": 0
+              },
+              "nextNoQueryPolicyTVFromAdditionalLabel": null,
+              "nextNoQueryForecastMeanAbsoluteChange": null,
+              "nextNoQueryActionProbabilities": null,
+              "policyBenefitClaimed": false
+            },
+            "informationRemaining": 0,
+            "continuationQueries": {
+              "none": 0
+            },
+            "planningScope": "at-most-two-tasks-with-a-myopic-terminal-policy",
+            "nextTaskAt": 1796426239872,
+            "learningAt": 1796426237872
+          },
+          "randomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0",
+            "numerator": 211385049811673
+          }
+        },
+        "id": "decision.8dd8929c-cd83-4000-aad1-c31decdc6e53",
+        "at": 1796426236186
+      },
+      "originalActionDecision": {
+        "nodeId": "full-two-11",
+        "taskType": "verified-file-change",
+        "chosenModel": "s0",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/skill.916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "s0": 0.4961322179937368,
+          "s1": 0.532185036565824
+        },
+        "behaviorProbabilities": {
+          "s0": 0.04999999999999716,
+          "s1": 0.9500000000000028
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "windowStart": 1796426236872,
+          "windowEnd": 1796426237872,
+          "deadlineAt": 1796426238872,
+          "baselineDigests": {
+            "s0": "8e2a5bb96a773facdb6695d3c0bdffd39ad995ae40768fbc3ca15c4fc5081214",
+            "s1": "e5105f53140b9be8f56fdbaf321c60c4c2b8e300b24f01e926431645fcf431b7"
+          },
+          "rawPredictions": {
+            "s0": 0.9523809523809523,
+            "s1": 0.9523809523809523
+          },
+          "conditionalPredictions": {
+            "s0": 0.5209388288934237,
+            "s1": 0.5587942883941153
+          },
+          "expectedNetValue": {
+            "s0": 3.009388288934237,
+            "s1": 3.3879428839411534
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796426236872,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.9523809523809523,
+              "s1": 0.9523809523809523
+            },
+            "samples": {
+              "s0": 19,
+              "s1": 19
+            }
+          },
+          "parameterAt": 1796426236872,
+          "informationPolicy": "always",
+          "informationLookahead": "two-task-learning.v1",
+          "remainingTasks": 5,
+          "nextTaskAt": 1796426239872,
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 2,
+            "remaining": 0
+          },
+          "informationDiagnostics": "marginal-learning.v1",
+          "informationTiming": "budget-paced.v1",
+          "informationEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0"
+          },
+          "skill": {
+            "id": "exact-action-source-0",
+            "digest": "916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152",
+            "sourceTenant": "file-exact-action-pilot.v1/common-source",
+            "sourceCutoff": 1796426201357,
+            "resourceBudget": {
+              "cpuMs": 1500,
+              "wallMs": 3500
+            }
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 20,
+            "taskAt": 1796426236872,
+            "arms": {
+              "s0": {
+                "successes": 2.4760931093530196,
+                "failures": 2.1966540858156027
+              },
+              "s1": {
+                "successes": 0.9033964152537147,
+                "failures": 0.5028596163241476
+              }
+            },
+            "observed": {}
+          },
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s1",
+            "thresholds": {
+              "s0": 14073748835532,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0",
+            "stage": "action",
+            "numerator": 4924985820509
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.2,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 0
+          },
+          "priorDecisionId": "decision.25cb64ad-8086-4ceb-856d-6f9896bee8f4",
+          "informationDecisionId": "decision.8dd8929c-cd83-4000-aad1-c31decdc6e53",
+          "observedRevision": null
+        },
+        "id": "decision.4624838f-5bc3-49ef-a706-e922043d5350",
+        "at": 1796426237898
+      },
+      "behavior": [
+        1,
+        0,
+        0
+      ],
+      "targetNoQuery": [
+        1,
+        0,
+        0
+      ],
+      "action": 0,
+      "observedTariffNet": -2.2,
+      "observedStepRatio": 1,
+      "observedPrefixWeight": 0,
+      "noQuerySupportedAtLoggedHistory": true
+    },
+    {
+      "index": 12,
+      "originalDecision": {
+        "nodeId": "full-two-12",
+        "taskType": "file-information-choice",
+        "chosenModel": "none",
+        "candidates": [
+          "none"
+        ],
+        "policyVersion": "file-information.v1/always/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "none": 0.5231218855715096
+        },
+        "behaviorProbabilities": {
+          "none": 1
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.6b9315fb-61b4-4eca-ad48-185c61bf32ad",
+          "priorPredictions": {
+            "s0": 0.43455788350779045,
+            "s1": 0.5277831488380208
+          },
+          "predictedGain": {
+            "none": 0
+          },
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "assumption": "bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.2,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 0
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 2,
+            "remaining": 0
+          },
+          "learningRollout": {
+            "version": "file-learning-rollout.v1",
+            "effectiveHorizon": 1,
+            "remainingTasks": 4,
+            "projectionCount": 0,
+            "projectionLimit": 27,
+            "actionSampling": "epsilon-uniform-48.v1",
+            "continuation": "one-step-policy-with-remaining-query-budget",
+            "worldAssumption": "independent scope change and conditional acceptance, fixed verification availability",
+            "continuationGoal": {
+              "none": 0
+            },
+            "currentNet": {
+              "none": 3.2927797985008507
+            },
+            "continuationNet": {
+              "none": 0
+            },
+            "totalNet": {
+              "none": 3.2927797985008507
+            },
+            "returnBoundClaimed": false,
+            "pacing": {
+              "version": "budget-paced.v1",
+              "remainingTasks": 4,
+              "remainingQueries": 0,
+              "bestQuery": "none",
+              "gatePassed": false,
+              "threshold": 0,
+              "grid": 281474976710656,
+              "queryProbability": 0,
+              "tieTolerance": 1e-12,
+              "optimalityClaimed": false
+            },
+            "evidence": {
+              "version": "file-marginal-evidence.v1",
+              "scope": "same-world-and-selected-action; extra-query-label-only",
+              "additionalLabelProbability": {
+                "none": 0
+              },
+              "nextNoQueryPolicyTVFromAdditionalLabel": null,
+              "nextNoQueryForecastMeanAbsoluteChange": null,
+              "nextNoQueryActionProbabilities": null,
+              "policyBenefitClaimed": false
+            },
+            "informationRemaining": 0,
+            "continuationQueries": {
+              "none": 0
+            },
+            "planningScope": "at-most-two-tasks-with-a-myopic-terminal-policy",
+            "nextTaskAt": 1796426242872,
+            "learningAt": 1796426240872
+          },
+          "randomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0",
+            "numerator": 262464835330047
+          }
+        },
+        "id": "decision.d6ac8034-54dd-40b6-a1a0-f882fe91f5d4",
+        "at": 1796426239189
+      },
+      "originalActionDecision": {
+        "nodeId": "full-two-12",
+        "taskType": "verified-file-change",
+        "chosenModel": "s1",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/skill.916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "s0": 0.43455788350779045,
+          "s1": 0.5277831488380208
+        },
+        "behaviorProbabilities": {
+          "s0": 0.04999999999999716,
+          "s1": 0.9500000000000028
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "windowStart": 1796426239872,
+          "windowEnd": 1796426240872,
+          "deadlineAt": 1796426241872,
+          "baselineDigests": {
+            "s0": "f2093730494434376c9ff750b7aa074095d7b9927cf675bd3b23ce8091c33ee2",
+            "s1": "b62cc0e487cd9a155049efa444d9c215d8ad1fdd0cc509172c4a98612c38d31c"
+          },
+          "rawPredictions": {
+            "s0": 0.9545454545454546,
+            "s1": 0.9545454545454546
+          },
+          "conditionalPredictions": {
+            "s0": 0.45525111605578045,
+            "s1": 0.5529156797350694
+          },
+          "expectedNetValue": {
+            "s0": 2.3628577768317998,
+            "s1": 3.3417230627992187
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796426239872,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.9545454545454546,
+              "s1": 0.9545454545454546
+            },
+            "samples": {
+              "s0": 20,
+              "s1": 20
+            }
+          },
+          "parameterAt": 1796426239872,
+          "informationPolicy": "always",
+          "informationLookahead": "two-task-learning.v1",
+          "remainingTasks": 4,
+          "nextTaskAt": 1796426242872,
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 2,
+            "remaining": 0
+          },
+          "informationDiagnostics": "marginal-learning.v1",
+          "informationTiming": "budget-paced.v1",
+          "informationEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0"
+          },
+          "skill": {
+            "id": "exact-action-source-0",
+            "digest": "916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152",
+            "sourceTenant": "file-exact-action-pilot.v1/common-source",
+            "sourceCutoff": 1796426201357,
+            "resourceBudget": {
+              "cpuMs": 1500,
+              "wallMs": 3500
+            }
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 21,
+            "taskAt": 1796426239872,
+            "arms": {
+              "s0": {
+                "successes": 2.082137819489378,
+                "failures": 2.6880549615684806
+              },
+              "s1": {
+                "successes": 0.7596628071399049,
+                "failures": 0.42285284874283396
+              }
+            },
+            "observed": {}
+          },
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s1",
+            "thresholds": {
+              "s0": 14073748835532,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0",
+            "stage": "action",
+            "numerator": 258924001658172
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.2,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 0
+          },
+          "priorDecisionId": "decision.6b9315fb-61b4-4eca-ad48-185c61bf32ad",
+          "informationDecisionId": "decision.d6ac8034-54dd-40b6-a1a0-f882fe91f5d4",
+          "observedRevision": null
+        },
+        "id": "decision.ebf2fad3-ac77-4256-8442-ec649e1f1587",
+        "at": 1796426240898
+      },
+      "behavior": [
+        1,
+        0,
+        0
+      ],
+      "targetNoQuery": [
+        1,
+        0,
+        0
+      ],
+      "action": 0,
+      "observedTariffNet": -2.2,
+      "observedStepRatio": 1,
+      "observedPrefixWeight": 0,
+      "noQuerySupportedAtLoggedHistory": true
+    },
+    {
+      "index": 13,
+      "originalDecision": {
+        "nodeId": "full-two-13",
+        "taskType": "file-information-choice",
+        "chosenModel": "none",
+        "candidates": [
+          "none"
+        ],
+        "policyVersion": "file-information.v1/always/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "none": 0.4362731526092058
+        },
+        "behaviorProbabilities": {
+          "none": 1
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.2af9e887-9351-4c78-9d11-e7211490f9a9",
+          "priorPredictions": {
+            "s0": 0.43772339718678827,
+            "s1": 0.40871850563513834
+          },
+          "predictedGain": {
+            "none": 0
+          },
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "assumption": "bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.2,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 0
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 2,
+            "remaining": 0
+          },
+          "learningRollout": {
+            "version": "file-learning-rollout.v1",
+            "effectiveHorizon": 1,
+            "remainingTasks": 3,
+            "projectionCount": 0,
+            "projectionLimit": 27,
+            "actionSampling": "epsilon-uniform-48.v1",
+            "continuation": "one-step-policy-with-remaining-query-budget",
+            "worldAssumption": "independent scope change and conditional acceptance, fixed verification availability",
+            "continuationGoal": {
+              "none": 0
+            },
+            "currentNet": {
+              "none": 2.3808681023966605
+            },
+            "continuationNet": {
+              "none": 0
+            },
+            "totalNet": {
+              "none": 2.3808681023966605
+            },
+            "returnBoundClaimed": false,
+            "pacing": {
+              "version": "budget-paced.v1",
+              "remainingTasks": 3,
+              "remainingQueries": 0,
+              "bestQuery": "none",
+              "gatePassed": false,
+              "threshold": 0,
+              "grid": 281474976710656,
+              "queryProbability": 0,
+              "tieTolerance": 1e-12,
+              "optimalityClaimed": false
+            },
+            "evidence": {
+              "version": "file-marginal-evidence.v1",
+              "scope": "same-world-and-selected-action; extra-query-label-only",
+              "additionalLabelProbability": {
+                "none": 0
+              },
+              "nextNoQueryPolicyTVFromAdditionalLabel": null,
+              "nextNoQueryForecastMeanAbsoluteChange": null,
+              "nextNoQueryActionProbabilities": null,
+              "policyBenefitClaimed": false
+            },
+            "informationRemaining": 0,
+            "continuationQueries": {
+              "none": 0
+            },
+            "planningScope": "at-most-two-tasks-with-a-myopic-terminal-policy",
+            "nextTaskAt": 1796426245872,
+            "learningAt": 1796426243872
+          },
+          "randomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0",
+            "numerator": 148366122437203
+          }
+        },
+        "id": "decision.726a7eaa-9719-4de5-9707-1f5ef33b28e9",
+        "at": 1796426242190
+      },
+      "originalActionDecision": {
+        "nodeId": "full-two-13",
+        "taskType": "verified-file-change",
+        "chosenModel": "s0",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/skill.916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "s0": 0.43772339718678827,
+          "s1": 0.40871850563513834
+        },
+        "behaviorProbabilities": {
+          "s0": 0.9499999999999993,
+          "s1": 0.05000000000000071
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "windowStart": 1796426242872,
+          "windowEnd": 1796426243872,
+          "deadlineAt": 1796426244872,
+          "baselineDigests": {
+            "s0": "d045dde559b8615007cf18708a1be63911f60985522028ab641d492c3b6d777c",
+            "s1": "5ca33613ccf099e1aa1d10c25075173b30daf130443f2c4bc5e6fe2a3d214968"
+          },
+          "rawPredictions": {
+            "s0": 0.9565217391304348,
+            "s1": 0.9565217391304348
+          },
+          "conditionalPredictions": {
+            "s0": 0.4576199152407332,
+            "s1": 0.42729661952764464
+          },
+          "expectedNetValue": {
+            "s0": 2.396095670461277,
+            "s1": 2.091544309168953
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796426242872,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.9565217391304348,
+              "s1": 0.9565217391304348
+            },
+            "samples": {
+              "s0": 21,
+              "s1": 21
+            }
+          },
+          "parameterAt": 1796426242872,
+          "informationPolicy": "always",
+          "informationLookahead": "two-task-learning.v1",
+          "remainingTasks": 3,
+          "nextTaskAt": 1796426245872,
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 2,
+            "remaining": 0
+          },
+          "informationDiagnostics": "marginal-learning.v1",
+          "informationTiming": "budget-paced.v1",
+          "informationEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0"
+          },
+          "skill": {
+            "id": "exact-action-source-0",
+            "digest": "916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152",
+            "sourceTenant": "file-exact-action-pilot.v1/common-source",
+            "sourceCutoff": 1796426201357,
+            "resourceBudget": {
+              "cpuMs": 1500,
+              "wallMs": 3500
+            }
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 22,
+            "taskAt": 1796426242872,
+            "arms": {
+              "s0": {
+                "successes": 1.750862228472804,
+                "failures": 2.260375781187897
+              },
+              "s1": {
+                "successes": 0.63879773132552,
+                "failures": 1.196471859941385
+              }
+            },
+            "observed": {}
+          },
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s0",
+            "thresholds": {
+              "s0": 267401227875123,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0",
+            "stage": "action",
+            "numerator": 2682842849487
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.2,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 0
+          },
+          "priorDecisionId": "decision.2af9e887-9351-4c78-9d11-e7211490f9a9",
+          "informationDecisionId": "decision.726a7eaa-9719-4de5-9707-1f5ef33b28e9",
+          "observedRevision": null
+        },
+        "id": "decision.8f574b33-a57e-45b6-ad75-6298b6a31354",
+        "at": 1796426243905
+      },
+      "behavior": [
+        1,
+        0,
+        0
+      ],
+      "targetNoQuery": [
+        1,
+        0,
+        0
+      ],
+      "action": 0,
+      "observedTariffNet": 8.3,
+      "observedStepRatio": 1,
+      "observedPrefixWeight": 0,
+      "noQuerySupportedAtLoggedHistory": true
+    },
+    {
+      "index": 14,
+      "originalDecision": {
+        "nodeId": "full-two-14",
+        "taskType": "file-information-choice",
+        "chosenModel": "none",
+        "candidates": [
+          "none"
+        ],
+        "policyVersion": "file-information.v1/always/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "none": 0.5062101677892683
+        },
+        "behaviorProbabilities": {
+          "none": 1
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.af849fe5-95f4-4c73-b7ee-d5dce43e78d1",
+          "priorPredictions": {
+            "s0": 0.5109712426288643,
+            "s1": 0.4157497458369463
+          },
+          "predictedGain": {
+            "none": 0
+          },
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "assumption": "bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.2,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 0
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 2,
+            "remaining": 0
+          },
+          "learningRollout": {
+            "version": "file-learning-rollout.v1",
+            "effectiveHorizon": 1,
+            "remainingTasks": 2,
+            "projectionCount": 0,
+            "projectionLimit": 27,
+            "actionSampling": "epsilon-uniform-48.v1",
+            "continuation": "one-step-policy-with-remaining-query-budget",
+            "worldAssumption": "independent scope change and conditional acceptance, fixed verification availability",
+            "continuationGoal": {
+              "none": 0
+            },
+            "currentNet": {
+              "none": 3.1152067617873174
+            },
+            "continuationNet": {
+              "none": 0
+            },
+            "totalNet": {
+              "none": 3.1152067617873174
+            },
+            "returnBoundClaimed": false,
+            "pacing": {
+              "version": "budget-paced.v1",
+              "remainingTasks": 2,
+              "remainingQueries": 0,
+              "bestQuery": "none",
+              "gatePassed": false,
+              "threshold": 0,
+              "grid": 281474976710656,
+              "queryProbability": 0,
+              "tieTolerance": 1e-12,
+              "optimalityClaimed": false
+            },
+            "evidence": {
+              "version": "file-marginal-evidence.v1",
+              "scope": "same-world-and-selected-action; extra-query-label-only",
+              "additionalLabelProbability": {
+                "none": 0
+              },
+              "nextNoQueryPolicyTVFromAdditionalLabel": null,
+              "nextNoQueryForecastMeanAbsoluteChange": null,
+              "nextNoQueryActionProbabilities": null,
+              "policyBenefitClaimed": false
+            },
+            "informationRemaining": 0,
+            "continuationQueries": {
+              "none": 0
+            },
+            "planningScope": "at-most-two-tasks-with-a-myopic-terminal-policy",
+            "nextTaskAt": 1796426248872,
+            "learningAt": 1796426246872
+          },
+          "randomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0",
+            "numerator": 157174093566414
+          }
+        },
+        "id": "decision.6ecf0ea6-9b17-406d-be91-cd884811f243",
+        "at": 1796426245188
+      },
+      "originalActionDecision": {
+        "nodeId": "full-two-14",
+        "taskType": "verified-file-change",
+        "chosenModel": "s0",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/skill.916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "s0": 0.5109712426288643,
+          "s1": 0.4157497458369463
+        },
+        "behaviorProbabilities": {
+          "s0": 0.9499999999999993,
+          "s1": 0.05000000000000071
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "windowStart": 1796426245872,
+          "windowEnd": 1796426246872,
+          "deadlineAt": 1796426247872,
+          "baselineDigests": {
+            "s0": "1e4d883f1a673d588904b5c3a8e777ab12fae83ab33254304304cc2e58585d95",
+            "s1": "9f18c51863b17437c83fda003cccf888332800c8d7f4df9e4da7c068afb64c7b"
+          },
+          "rawPredictions": {
+            "s0": 0.9583333333333334,
+            "s1": 0.9583333333333334
+          },
+          "conditionalPredictions": {
+            "s0": 0.5331873836127279,
+            "s1": 0.43382582174290046
+          },
+          "expectedNetValue": {
+            "s0": 3.165198047603075,
+            "s1": 2.1653723312879354
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796426245872,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.9583333333333334,
+              "s1": 0.9583333333333334
+            },
+            "samples": {
+              "s0": 22,
+              "s1": 22
+            }
+          },
+          "parameterAt": 1796426245872,
+          "informationPolicy": "always",
+          "informationLookahead": "two-task-learning.v1",
+          "remainingTasks": 2,
+          "nextTaskAt": 1796426248872,
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 2,
+            "remaining": 0
+          },
+          "informationDiagnostics": "marginal-learning.v1",
+          "informationTiming": "budget-paced.v1",
+          "informationEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0"
+          },
+          "skill": {
+            "id": "exact-action-source-0",
+            "digest": "916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152",
+            "sourceTenant": "file-exact-action-pilot.v1/common-source",
+            "sourceCutoff": 1796426201357,
+            "resourceBudget": {
+              "cpuMs": 1500,
+              "wallMs": 3500
+            }
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 23,
+            "taskAt": 1796426245872,
+            "arms": {
+              "s0": {
+                "successes": 2.3131901867796256,
+                "failures": 1.9007418915272172
+              },
+              "s1": {
+                "successes": 0.5371627223438352,
+                "failures": 1.0061088979766553
+              }
+            },
+            "observed": {}
+          },
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s0",
+            "thresholds": {
+              "s0": 267401227875123,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0",
+            "stage": "action",
+            "numerator": 179940410074395
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.2,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 0
+          },
+          "priorDecisionId": "decision.af849fe5-95f4-4c73-b7ee-d5dce43e78d1",
+          "informationDecisionId": "decision.6ecf0ea6-9b17-406d-be91-cd884811f243",
+          "observedRevision": null
+        },
+        "id": "decision.daf5b2f9-16c5-4ba3-b810-c81ece2f93fd",
+        "at": 1796426246903
+      },
+      "behavior": [
+        1,
+        0,
+        0
+      ],
+      "targetNoQuery": [
+        1,
+        0,
+        0
+      ],
+      "action": 0,
+      "observedTariffNet": 8.3,
+      "observedStepRatio": 1,
+      "observedPrefixWeight": 0,
+      "noQuerySupportedAtLoggedHistory": true
+    },
+    {
+      "index": 15,
+      "originalDecision": {
+        "nodeId": "full-two-15",
+        "taskType": "file-information-choice",
+        "chosenModel": "none",
+        "candidates": [
+          "none"
+        ],
+        "policyVersion": "file-information.v1/always/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "none": 0.5619624645497474
+        },
+        "behaviorProbabilities": {
+          "none": 1
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.97e8ce3d-5b28-4413-adc2-4ab2958660a0",
+          "priorPredictions": {
+            "s0": 0.5692971887990531,
+            "s1": 0.4226027038129415
+          },
+          "predictedGain": {
+            "none": 0
+          },
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "assumption": "bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.2,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 0
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 2,
+            "remaining": 0
+          },
+          "learningRollout": {
+            "version": "file-learning-rollout.v1",
+            "effectiveHorizon": 1,
+            "remainingTasks": 1,
+            "projectionCount": 0,
+            "projectionLimit": 27,
+            "actionSampling": "epsilon-uniform-48.v1",
+            "continuation": "one-step-policy-with-remaining-query-budget",
+            "worldAssumption": "independent scope change and conditional acceptance, fixed verification availability",
+            "continuationGoal": {
+              "none": 0
+            },
+            "currentNet": {
+              "none": 3.7006058777723476
+            },
+            "continuationNet": {
+              "none": 0
+            },
+            "totalNet": {
+              "none": 3.7006058777723476
+            },
+            "returnBoundClaimed": false,
+            "pacing": {
+              "version": "budget-paced.v1",
+              "remainingTasks": 1,
+              "remainingQueries": 0,
+              "bestQuery": "none",
+              "gatePassed": false,
+              "threshold": 0,
+              "grid": 281474976710656,
+              "queryProbability": 0,
+              "tieTolerance": 1e-12,
+              "optimalityClaimed": false
+            },
+            "evidence": {
+              "version": "file-marginal-evidence.v1",
+              "scope": "same-world-and-selected-action; extra-query-label-only",
+              "additionalLabelProbability": {
+                "none": 0
+              },
+              "nextNoQueryPolicyTVFromAdditionalLabel": null,
+              "nextNoQueryForecastMeanAbsoluteChange": null,
+              "nextNoQueryActionProbabilities": null,
+              "policyBenefitClaimed": false
+            },
+            "informationRemaining": 0,
+            "continuationQueries": {
+              "none": 0
+            },
+            "planningScope": "at-most-two-tasks-with-a-myopic-terminal-policy",
+            "nextTaskAt": 1796426251872,
+            "learningAt": 1796426249872
+          },
+          "randomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0",
+            "numerator": 94993385465180
+          }
+        },
+        "id": "decision.9fa6d885-9c0b-4761-9ef2-eb7ed4f8ec9f",
+        "at": 1796426248184
+      },
+      "originalActionDecision": {
+        "nodeId": "full-two-15",
+        "taskType": "verified-file-change",
+        "chosenModel": "s0",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/skill.916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152/two-task-learning.v1/query-budget.2/marginal-learning.v1/budget-paced.v1/entropy.exact-action/queries/0/discounted-task-evidence.v1/half-life.4/epsilon-uniform-48.v1/action-entropy.exact-action/actions/0",
+        "predictions": {
+          "s0": 0.5692971887990531,
+          "s1": 0.4226027038129415
+        },
+        "behaviorProbabilities": {
+          "s0": 0.9499999999999993,
+          "s1": 0.05000000000000071
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "windowStart": 1796426248872,
+          "windowEnd": 1796426249872,
+          "deadlineAt": 1796426250872,
+          "baselineDigests": {
+            "s0": "b3d8ebe628c26f9b55a0fded45620859aeb537285112e353a504a47477e5062c",
+            "s1": "bfcdf076547b251a8e4c584a0e588c7af267535e054bd8a13611b893cf4757df"
+          },
+          "rawPredictions": {
+            "s0": 0.96,
+            "s1": 0.96
+          },
+          "conditionalPredictions": {
+            "s0": 0.5930179049990136,
+            "s1": 0.4402111498051474
+          },
+          "expectedNetValue": {
+            "s0": 3.777620482390058,
+            "s1": 2.237328390035886
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796426248872,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.96,
+              "s1": 0.96
+            },
+            "samples": {
+              "s0": 23,
+              "s1": 23
+            }
+          },
+          "parameterAt": 1796426248872,
+          "informationPolicy": "always",
+          "informationLookahead": "two-task-learning.v1",
+          "remainingTasks": 1,
+          "nextTaskAt": 1796426251872,
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 2,
+            "spent": 2,
+            "remaining": 0
+          },
+          "informationDiagnostics": "marginal-learning.v1",
+          "informationTiming": "budget-paced.v1",
+          "informationEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/queries/0"
+          },
+          "skill": {
+            "id": "exact-action-source-0",
+            "digest": "916a01d5b6d7bc7f4aa22d40a073b36083e40d8b327d725d79f8478176e41152",
+            "sourceTenant": "file-exact-action-pilot.v1/common-source",
+            "sourceCutoff": 1796426201357,
+            "resourceBudget": {
+              "cpuMs": 1500,
+              "wallMs": 3500
+            }
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 24,
+            "taskAt": 1796426248872,
+            "arms": {
+              "s0": {
+                "successes": 2.7860497511167726,
+                "failures": 1.5983270429078018
+              },
+              "s1": {
+                "successes": 0.4516982076268575,
+                "failures": 0.8460333656634347
+              }
+            },
+            "observed": {}
+          },
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s0",
+            "thresholds": {
+              "s0": 267401227875123,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0",
+            "stage": "action",
+            "numerator": 191450428291832
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "exact-action/actions/0"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.2,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 0
+          },
+          "priorDecisionId": "decision.97e8ce3d-5b28-4413-adc2-4ab2958660a0",
+          "informationDecisionId": "decision.9fa6d885-9c0b-4761-9ef2-eb7ed4f8ec9f",
+          "observedRevision": null
+        },
+        "id": "decision.4a291045-3601-48e1-9347-9bcea0fc5785",
+        "at": 1796426249897
+      },
+      "behavior": [
+        1,
+        0,
+        0
+      ],
+      "targetNoQuery": [
+        1,
+        0,
+        0
+      ],
+      "action": 0,
+      "observedTariffNet": -2.2,
+      "observedStepRatio": 1,
+      "observedPrefixWeight": 0,
+      "noQuerySupportedAtLoggedHistory": true
+    }
+  ],
+  "observedHistorySupportGaps": [],
+  "offPathSupportEstablished": false,
+  "acquisitionTrace": {
+    "stepRatios": [
+      1.1428571428571428,
+      1.1538461538461533,
+      0,
+      1.083333333333333,
+      1.0909090909090895,
+      1.0999999999999988,
+      1.1111111111111085,
+      1.1249999999999996,
+      1.1428571428571428,
+      1.166666666666666,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "cumulative": [
+      1.1428571428571428,
+      1.318681318681318,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "trajectory": 0,
+    "discountedReturn": 58.499999999999986
+  },
+  "supportError": null,
+  "observedAcquisitionTrajectoryWeight": 0,
+  "observedWeightESS": 0,
+  "maxObservedWeight": 0,
+  "tariffReturnBounds": {
+    "lower": -41.6,
+    "upper": 132.8,
+    "unit": "work-credit; fixed task tariff only"
+  },
+  "fullLifecycleReturnBounds": null,
+  "sequentialValue": null,
+  "confidenceInterval": null,
+  "policyImprovementIdentifiable": false,
+  "automaticPromotion": false,
+  "reasons": [
+    "One adaptive episode is not sixteen independent episodes.",
+    "Only original acquisition propensities are evaluated; no complete counterfactual downstream learner policy is supplied.",
+    "Observed-history checks do not establish support on unvisited target histories.",
+    "Whole worker-tree costs cannot be allocated to hypothetical trajectories from this log.",
+    "Zero observed trajectory weight is a support/precision diagnostic, not a zero-valued target policy."
+  ]
+}

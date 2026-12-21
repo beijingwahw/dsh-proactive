@@ -1,0 +1,603 @@
+{
+  "postHoc": true,
+  "logicalTariffOnly": true,
+  "batch": 180,
+  "rows": [
+    {
+      "source": 1,
+      "bits": 13,
+      "actual": -0.8,
+      "bySize": [
+        {
+          "total": 1,
+          "strict": 0,
+          "covered": 0
+        },
+        {
+          "total": 13,
+          "strict": 1,
+          "covered": 1
+        },
+        {
+          "total": 78,
+          "strict": 12,
+          "covered": 0
+        },
+        {
+          "total": 286,
+          "strict": 66,
+          "covered": 0
+        },
+        {
+          "total": 715,
+          "strict": 220,
+          "covered": 0
+        },
+        {
+          "total": 1287,
+          "strict": 495,
+          "covered": 0
+        },
+        {
+          "total": 1716,
+          "strict": 792,
+          "covered": 0
+        },
+        {
+          "total": 1716,
+          "strict": 924,
+          "covered": 0
+        },
+        {
+          "total": 1287,
+          "strict": 792,
+          "covered": 0
+        },
+        {
+          "total": 715,
+          "strict": 495,
+          "covered": 0
+        },
+        {
+          "total": 286,
+          "strict": 220,
+          "covered": 0
+        },
+        {
+          "total": 78,
+          "strict": 66,
+          "covered": 0
+        },
+        {
+          "total": 13,
+          "strict": 12,
+          "covered": 0
+        },
+        {
+          "total": 1,
+          "strict": 1,
+          "covered": 0
+        }
+      ],
+      "strict": 1,
+      "covered": 1,
+      "withinFour": true,
+      "witness": {
+        "lo": -0.8,
+        "hi": -0.8,
+        "answers": [
+          {
+            "revision": "9ad3b794fae77446d0f44330946d8815ef5203065ea1ada93705f09d6cfd373d",
+            "site": 1,
+            "day": 65,
+            "hit": false
+          }
+        ]
+      },
+      "policies": {
+        "tree": {
+          "days": [
+            65
+          ],
+          "choice": "never",
+          "lo": -0.8,
+          "hi": -0.8,
+          "covered": true
+        },
+        "one": {
+          "days": [
+            65
+          ],
+          "choice": "never",
+          "lo": -0.8,
+          "hi": -0.8,
+          "covered": true
+        },
+        "flat": {
+          "days": [
+            65
+          ],
+          "choice": "never",
+          "lo": -0.8,
+          "hi": -0.8,
+          "covered": true
+        },
+        "width": {
+          "days": [
+            65
+          ],
+          "choice": "never",
+          "lo": -0.8,
+          "hi": -0.8,
+          "covered": true
+        },
+        "regret": {
+          "days": [
+            65
+          ],
+          "choice": "never",
+          "lo": -0.8,
+          "hi": -0.8,
+          "covered": true
+        },
+        "oldest": {
+          "days": [
+            65
+          ],
+          "choice": "never",
+          "lo": -0.8,
+          "hi": -0.8,
+          "covered": true
+        },
+        "latest": {
+          "days": [
+            95,
+            91,
+            89,
+            87
+          ],
+          "choice": "never",
+          "lo": -0.8,
+          "hi": 4.1,
+          "covered": false
+        },
+        "zero": {
+          "days": [],
+          "choice": "never",
+          "lo": -0.8,
+          "hi": 4.1,
+          "covered": false
+        }
+      }
+    },
+    {
+      "source": 3,
+      "bits": 5,
+      "actual": 127.8,
+      "bySize": [
+        {
+          "total": 1,
+          "strict": 1,
+          "covered": 1
+        },
+        {
+          "total": 5,
+          "strict": 5,
+          "covered": 5
+        },
+        {
+          "total": 10,
+          "strict": 10,
+          "covered": 10
+        },
+        {
+          "total": 10,
+          "strict": 10,
+          "covered": 10
+        },
+        {
+          "total": 5,
+          "strict": 5,
+          "covered": 5
+        },
+        {
+          "total": 1,
+          "strict": 1,
+          "covered": 1
+        }
+      ],
+      "strict": 0,
+      "covered": 0,
+      "withinFour": true,
+      "witness": {
+        "lo": 16.3,
+        "hi": 169.8,
+        "answers": []
+      },
+      "policies": {
+        "one": {
+          "days": [],
+          "choice": "support",
+          "lo": 16.3,
+          "hi": 169.8,
+          "covered": true
+        },
+        "flat": {
+          "days": [],
+          "choice": "support",
+          "lo": 16.3,
+          "hi": 169.8,
+          "covered": true
+        },
+        "width": {
+          "days": [],
+          "choice": "support",
+          "lo": 16.3,
+          "hi": 169.8,
+          "covered": true
+        },
+        "regret": {
+          "days": [],
+          "choice": "support",
+          "lo": 16.3,
+          "hi": 169.8,
+          "covered": true
+        },
+        "oldest": {
+          "days": [],
+          "choice": "support",
+          "lo": 16.3,
+          "hi": 169.8,
+          "covered": true
+        },
+        "latest": {
+          "days": [],
+          "choice": "support",
+          "lo": 16.3,
+          "hi": 169.8,
+          "covered": true
+        },
+        "zero": {
+          "days": [],
+          "choice": "support",
+          "lo": 16.3,
+          "hi": 169.8,
+          "covered": true
+        },
+        "tree": {
+          "days": [],
+          "choice": "support",
+          "lo": 16.3,
+          "hi": 169.8,
+          "covered": true
+        }
+      }
+    },
+    {
+      "source": 4,
+      "bits": 0,
+      "actual": 23.6,
+      "bySize": [
+        {
+          "total": 1,
+          "strict": 1,
+          "covered": 1
+        }
+      ],
+      "strict": 0,
+      "covered": 0,
+      "withinFour": true,
+      "witness": {
+        "lo": 23.6,
+        "hi": 23.6,
+        "answers": []
+      },
+      "policies": {
+        "flat": {
+          "days": [],
+          "choice": "support",
+          "lo": 23.6,
+          "hi": 23.6,
+          "covered": true
+        },
+        "width": {
+          "days": [],
+          "choice": "support",
+          "lo": 23.6,
+          "hi": 23.6,
+          "covered": true
+        },
+        "regret": {
+          "days": [],
+          "choice": "support",
+          "lo": 23.6,
+          "hi": 23.6,
+          "covered": true
+        },
+        "oldest": {
+          "days": [],
+          "choice": "support",
+          "lo": 23.6,
+          "hi": 23.6,
+          "covered": true
+        },
+        "latest": {
+          "days": [],
+          "choice": "support",
+          "lo": 23.6,
+          "hi": 23.6,
+          "covered": true
+        },
+        "zero": {
+          "days": [],
+          "choice": "support",
+          "lo": 23.6,
+          "hi": 23.6,
+          "covered": true
+        },
+        "tree": {
+          "days": [],
+          "choice": "support",
+          "lo": 23.6,
+          "hi": 23.6,
+          "covered": true
+        },
+        "one": {
+          "days": [],
+          "choice": "support",
+          "lo": 23.6,
+          "hi": 23.6,
+          "covered": true
+        }
+      }
+    },
+    {
+      "source": 5,
+      "bits": 12,
+      "actual": 58.4,
+      "bySize": [
+        {
+          "total": 1,
+          "strict": 0,
+          "covered": 0
+        },
+        {
+          "total": 12,
+          "strict": 2,
+          "covered": 2
+        },
+        {
+          "total": 66,
+          "strict": 21,
+          "covered": 21
+        },
+        {
+          "total": 220,
+          "strict": 100,
+          "covered": 100
+        },
+        {
+          "total": 495,
+          "strict": 285,
+          "covered": 285
+        },
+        {
+          "total": 792,
+          "strict": 540,
+          "covered": 540
+        },
+        {
+          "total": 924,
+          "strict": 714,
+          "covered": 714
+        },
+        {
+          "total": 792,
+          "strict": 672,
+          "covered": 672
+        },
+        {
+          "total": 495,
+          "strict": 450,
+          "covered": 450
+        },
+        {
+          "total": 220,
+          "strict": 210,
+          "covered": 210
+        },
+        {
+          "total": 66,
+          "strict": 65,
+          "covered": 65
+        },
+        {
+          "total": 12,
+          "strict": 12,
+          "covered": 12
+        },
+        {
+          "total": 1,
+          "strict": 1,
+          "covered": 1
+        }
+      ],
+      "strict": 1,
+      "covered": 1,
+      "withinFour": true,
+      "witness": {
+        "lo": 16.4,
+        "hi": 184.4,
+        "answers": [
+          {
+            "revision": "86498b7c11fa5451d06ce92455229579c0c3050df37a984588e5ab3c0d975603",
+            "site": 0,
+            "day": 77,
+            "hit": true
+          }
+        ]
+      },
+      "policies": {
+        "width": {
+          "days": [
+            73,
+            77
+          ],
+          "choice": "support",
+          "lo": 16.4,
+          "hi": 142.4,
+          "covered": true
+        },
+        "regret": {
+          "days": [
+            73,
+            77
+          ],
+          "choice": "support",
+          "lo": 16.4,
+          "hi": 142.4,
+          "covered": true
+        },
+        "oldest": {
+          "days": [
+            65,
+            73,
+            75,
+            77
+          ],
+          "choice": "support",
+          "lo": 16.4,
+          "hi": 142.4,
+          "covered": true
+        },
+        "latest": {
+          "days": [
+            95,
+            91,
+            89,
+            87
+          ],
+          "choice": "support",
+          "lo": 8.3,
+          "hi": 142.4,
+          "covered": true
+        },
+        "zero": {
+          "days": [],
+          "choice": "never",
+          "lo": -23.2,
+          "hi": 184.4,
+          "covered": false
+        },
+        "tree": {
+          "days": [
+            73,
+            77
+          ],
+          "choice": "support",
+          "lo": 16.4,
+          "hi": 142.4,
+          "covered": true
+        },
+        "one": {
+          "days": [
+            73,
+            77
+          ],
+          "choice": "support",
+          "lo": 16.4,
+          "hi": 142.4,
+          "covered": true
+        },
+        "flat": {
+          "days": [
+            73,
+            77
+          ],
+          "choice": "support",
+          "lo": 16.4,
+          "hi": 142.4,
+          "covered": true
+        }
+      }
+    },
+    {
+      "source": 6,
+      "bits": 0,
+      "actual": 18.7,
+      "bySize": [
+        {
+          "total": 1,
+          "strict": 1,
+          "covered": 1
+        }
+      ],
+      "strict": 0,
+      "covered": 0,
+      "withinFour": true,
+      "witness": {
+        "lo": 18.7,
+        "hi": 18.7,
+        "answers": []
+      },
+      "policies": {
+        "regret": {
+          "days": [],
+          "choice": "support",
+          "lo": 18.7,
+          "hi": 18.7,
+          "covered": true
+        },
+        "oldest": {
+          "days": [],
+          "choice": "support",
+          "lo": 18.7,
+          "hi": 18.7,
+          "covered": true
+        },
+        "latest": {
+          "days": [],
+          "choice": "support",
+          "lo": 18.7,
+          "hi": 18.7,
+          "covered": true
+        },
+        "zero": {
+          "days": [],
+          "choice": "support",
+          "lo": 18.7,
+          "hi": 18.7,
+          "covered": true
+        },
+        "tree": {
+          "days": [],
+          "choice": "support",
+          "lo": 18.7,
+          "hi": 18.7,
+          "covered": true
+        },
+        "one": {
+          "days": [],
+          "choice": "support",
+          "lo": 18.7,
+          "hi": 18.7,
+          "covered": true
+        },
+        "flat": {
+          "days": [],
+          "choice": "support",
+          "lo": 18.7,
+          "hi": 18.7,
+          "covered": true
+        },
+        "width": {
+          "days": [],
+          "choice": "support",
+          "lo": 18.7,
+          "hi": 18.7,
+          "covered": true
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "protocol": "6e562b8bf863d0adca6e615b6175456567d51b0d6bddc8c74d19862b7c9075fd",
+  "reason": "At the symmetric prior even the best two-successor offer is below cost. No evaluation trajectories or test outcomes reviewed. Preserve registered primary.",
+  "priorGross": [
+    0.004151829574672168,
+    0.0788847619187699
+  ],
+  "arms": [
+    "active",
+    "masked",
+    "passive",
+    "first",
+    "binary",
+    "frozen",
+    "reset",
+    "shuffled",
+    "static",
+    "responsive",
+    "long",
+    "longmasked"
+  ],
+  "method": "Independent static latent classes and greedy epsilon actions as before. Approximate all remaining no-read continuation values on a 65x65 equally spaced posterior grid with linear interpolation on each axis. Integrate each immediate paid or free label exactly. Compare spending now to never buying. No optimal stopping or performance guarantee.",
+  "check": "Secondary distinct test vs longmasked, passive, first, short and static. Report later net, both orders, deletion of each block, prior Brier and actual execution costs. No primary substitution and no promotion."
+}

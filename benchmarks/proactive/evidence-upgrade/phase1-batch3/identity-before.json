@@ -1,0 +1,71 @@
+{
+  "suite": "shared-operations",
+  "results": [
+    {
+      "name": "ordinary tool completion prevents a prospective duplicate of the same business occurrence",
+      "passed": true
+    },
+    {
+      "name": "prospective execution claims one shared attempt and blocks a concurrent ordinary duplicate",
+      "passed": true
+    },
+    {
+      "name": "ordinary unknown failure retains its request reservation and blocks blind retry",
+      "passed": true
+    },
+    {
+      "name": "effectCommitted handler errors are recorded as effects, not failures that permit another attempt",
+      "passed": true
+    },
+    {
+      "name": "sync Promise refusal reports uncertainty until actual completion",
+      "passed": true
+    },
+    {
+      "name": "executor receives the stable operation key and independent attempt ID",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'op1.917dc572220b5a6089a6ff5fc0afd262012b9a8b6cf0a520ac7e92d22c51a899'\n"
+    },
+    {
+      "name": "a different explicit identity cannot claim an ambient prospective attempt",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'tool-completed'\n- 'in-flight'\n"
+    },
+    {
+      "name": "same payload may execute for distinct legal occurrences but not across tenant spoofing",
+      "passed": true
+    },
+    {
+      "name": "legacy persisted raw keys are not bypassed by key migration",
+      "passed": true
+    },
+    {
+      "name": "legacy same-key calls cannot replay another tenant result",
+      "passed": true
+    },
+    {
+      "name": "legacy request-hash journal entries also remain blocking after tenant binding",
+      "passed": true
+    },
+    {
+      "name": "recovery queries before retry and refuses nonterminal absence or failed queries",
+      "passed": true
+    },
+    {
+      "name": "terminal no-effect query permits exactly one new attempt",
+      "passed": true
+    },
+    {
+      "name": "unknown retry requires a live remote operation-key guarantee and preserves its stable key",
+      "passed": true
+    },
+    {
+      "name": "positive reconciliation never invents which unknown attempt produced the effect",
+      "passed": true
+    },
+    {
+      "name": "cancellation requests do not erase effects and compensation is separately recorded",
+      "passed": true
+    }
+  ]
+}

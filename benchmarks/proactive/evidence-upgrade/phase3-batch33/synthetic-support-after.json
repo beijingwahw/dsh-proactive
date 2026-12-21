@@ -1,0 +1,35 @@
+{
+  "suite": "file-finite-controls",
+  "classification": "synthetic control semantics and independently enumerated conditional values; no empirical policy advantage",
+  "results": [
+    {
+      "name": "empty historical bank suppresses only synthetic goal learning; actual evidence remains true",
+      "passed": true
+    },
+    {
+      "name": "resampling references a previous selected result and cannot rewrite the current failure or propensity",
+      "passed": true
+    },
+    {
+      "name": "unknown draws, alias draws and unknown original probabilities fail atomically",
+      "passed": true
+    },
+    {
+      "name": "training ignores evaluation ablations and its finite plans agree with full factual learning",
+      "passed": true
+    },
+    {
+      "name": "the shuffled two-pair plan cannot silently retain full learning value",
+      "passed": true
+    },
+    {
+      "name": "synthetic belief elimination cannot erase a still-possible true mechanism from continuation value",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: -0.7999999999999989 != -0.4\n    at near (file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:4:37)\n    at file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:35:39\n    at test (file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:5:28)\n    at file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:32:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)"
+    },
+    {
+      "name": "independent full trajectories reproduce shuffled values with unequal priors and historical label frequencies",
+      "passed": true
+    }
+  ]
+}

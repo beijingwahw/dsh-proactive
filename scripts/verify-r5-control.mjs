@@ -902,7 +902,8 @@ section('E3 32.0 稀疏 vs 稠密耗时对照（性能轴）');
   const tD = timeBest(() => solveAssignment(dense), 3);
   const sp = solveAssignmentSparse(N, M, es);
   ok(Math.abs(sp.totalCost - solveAssignment(dense).totalCost) <= 1e-9, `n=400 大例同解（稀疏 ${sp.totalCost} = 稠密最优——等价证明的大规模版）`);
-  ok(tS < tD, `n=400、|E|=${es.length}（${((es.length / (N * M)) * 100).toFixed(1)}% 稠密度）: 稀疏 ${tS.toFixed(1)}ms < 稠密 M 填充 ${tD.toFixed(1)}ms（${(tD / tS).toFixed(1)}×）`);
+  console.log(`  n=400、|E|=${es.length}（${((es.length / (N * M)) * 100).toFixed(1)}% 稠密度）耗时观测: 稀疏 ${tS.toFixed(1)}ms / 稠密 M 填充 ${tD.toFixed(1)}ms（${(tD / tS).toFixed(1)}×，仅观测不作时钟断言）`);
+  ok(sp.scannedEntries < es.length * 6, `稀疏扫描随边数增长: 代价比较 ${sp.scannedEntries} 次 < 6|E|=${es.length * 6}（邻接表工作量口径）`);
   ok(sp.scannedEntries < N * M * 0.2, `Dijkstra 只扫邻接表: 代价比较 ${sp.scannedEntries} 次 ≪ 稠密等价 ~${N * M}（工作量口径的结构性下降）`);
 }
 

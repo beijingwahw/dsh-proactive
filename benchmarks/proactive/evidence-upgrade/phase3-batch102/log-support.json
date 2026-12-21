@@ -1,0 +1,83 @@
+{
+  "primary": {
+    "behavior": "rotation",
+    "target": "rotation-scope",
+    "streams": {
+      "@opentelemetry/core": {
+        "firstUnsupported": null,
+        "matchedPrefix": 71,
+        "matchedEvaluation": 45,
+        "knownEvaluationNet": 0.0,
+        "unidentifiedMaxPurchases": 0,
+        "realizedEvaluationBounds": [
+          0.0,
+          0.0
+        ],
+        "terminalWeight": 1,
+        "exactLoggedEvaluationNet": 0.0
+      },
+      "@sentry/core": {
+        "firstUnsupported": null,
+        "matchedPrefix": 219,
+        "matchedEvaluation": 134,
+        "knownEvaluationNet": 0.0,
+        "unidentifiedMaxPurchases": 0,
+        "realizedEvaluationBounds": [
+          0.0,
+          0.0
+        ],
+        "terminalWeight": 1,
+        "exactLoggedEvaluationNet": 0.0
+      }
+    },
+    "terminalWeights": [
+      1,
+      1
+    ],
+    "terminalESS": 2.0,
+    "allStreamNet": 0.0
+  },
+  "development": {
+    "behavior": "rotation",
+    "target": "rotation-scope",
+    "streams": {
+      "@babel/parser": {
+        "firstUnsupported": {
+          "reason": "target-action-has-zero-support",
+          "at": 1782000000000,
+          "action": "@skip",
+          "logged": "@babel/core"
+        },
+        "matchedPrefix": 143,
+        "matchedEvaluation": 76,
+        "knownEvaluationNet": 0.0,
+        "unidentifiedMaxPurchases": 8,
+        "realizedEvaluationBounds": [
+          -2.0,
+          6.0
+        ],
+        "terminalWeight": 0,
+        "exactLoggedEvaluationNet": null
+      },
+      "acorn": {
+        "firstUnsupported": null,
+        "matchedPrefix": 90,
+        "matchedEvaluation": 48,
+        "knownEvaluationNet": 0.0,
+        "unidentifiedMaxPurchases": 0,
+        "realizedEvaluationBounds": [
+          0.0,
+          0.0
+        ],
+        "terminalWeight": 1,
+        "exactLoggedEvaluationNet": 0.0
+      }
+    },
+    "terminalWeights": [
+      0,
+      1
+    ],
+    "terminalESS": 1.0,
+    "allStreamNet": null
+  }
+}

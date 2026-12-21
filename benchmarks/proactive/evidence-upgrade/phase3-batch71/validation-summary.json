@@ -1,0 +1,309 @@
+{
+  "experiment": "Native file inspection using verified action-conditional returns",
+  "protocolSha256": {
+    "protocol.json": "44f0c025740b9b0983144e39e5824d8249a9bd68a9542759cd180465b43dab3a",
+    "transfer-protocol.json": "1e5a43e7111e1513aa92404ec3905e1f9c90193909805c49783f6c9c8217a21b"
+  },
+  "registeredLocallyBeforeEachCollection": true,
+  "independentlyTimestamped": false,
+  "runtimeTrajectories": 34,
+  "businessReplays": 2142,
+  "distinctPackagePairWeekHoldouts": 168,
+  "modelTokensPerTask": 0,
+  "maxWorkCreditsPerTask": 2.6,
+  "panels": [
+    {
+      "id": "weekly-earlier",
+      "packages": [
+        "typescript/package.json",
+        "esbuild/package.json"
+      ],
+      "train": 21,
+      "eval": 42,
+      "goals": 14,
+      "reads": 28,
+      "net": 43.4,
+      "gridIntegrated": 36.575,
+      "originalRule": {
+        "realized": 5.6,
+        "integrated": 5.6
+      },
+      "disabled": {
+        "realized": 41.3,
+        "integrated": 36.05
+      },
+      "frozen": {
+        "realized": 10.5,
+        "integrated": 9.45
+      },
+      "earnedPassed": true,
+      "transferredPassed": null,
+      "fullRunCpuMs": 7391,
+      "originalRuleFullRunCpuMs": 7312
+    },
+    {
+      "id": "weekly-later",
+      "packages": [
+        "typescript/package.json",
+        "esbuild/package.json"
+      ],
+      "train": 21,
+      "eval": 42,
+      "goals": 7,
+      "reads": 39,
+      "net": -34.5,
+      "gridIntegrated": -38.175,
+      "originalRule": {
+        "realized": 1.2,
+        "integrated": 1.2
+      },
+      "disabled": {
+        "realized": 15.9,
+        "integrated": 12.75
+      },
+      "frozen": {
+        "realized": 1.2,
+        "integrated": 1.2
+      },
+      "earnedPassed": true,
+      "transferredPassed": null,
+      "fullRunCpuMs": 8062,
+      "originalRuleFullRunCpuMs": 7250
+    },
+    {
+      "id": "weekly-transfer-early",
+      "packages": [
+        "prettier/package.json",
+        "eslint/package.json"
+      ],
+      "train": 21,
+      "eval": 42,
+      "goals": 22,
+      "reads": 27,
+      "net": 127.8,
+      "gridIntegrated": 138.825,
+      "originalRule": {
+        "realized": 12.5,
+        "integrated": 11.45
+      },
+      "disabled": {
+        "realized": -0.3,
+        "integrated": -1.35
+      },
+      "frozen": {
+        "realized": 6,
+        "integrated": 6
+      },
+      "earnedPassed": false,
+      "transferredPassed": false,
+      "fullRunCpuMs": 8673,
+      "originalRuleFullRunCpuMs": 7968
+    },
+    {
+      "id": "weekly-transfer-late",
+      "packages": [
+        "prettier/package.json",
+        "eslint/package.json"
+      ],
+      "train": 21,
+      "eval": 42,
+      "goals": 26,
+      "reads": 38,
+      "net": 165.4,
+      "gridIntegrated": 165.4,
+      "originalRule": {
+        "realized": 1.6,
+        "integrated": 1.6
+      },
+      "disabled": {
+        "realized": 5.8,
+        "integrated": 22.6
+      },
+      "frozen": {
+        "realized": 1.6,
+        "integrated": 1.6
+      },
+      "earnedPassed": true,
+      "transferredPassed": false,
+      "fullRunCpuMs": 9296,
+      "originalRuleFullRunCpuMs": 8500
+    }
+  ],
+  "sourceRuleClaim": "Passed both registered comparisons on the source pair. A post-hoc fixed rule ties then exceeds it.",
+  "transferClaim": "Fixed source rule fails both new package holdouts. Online rule loses to disabled in early transfer.",
+  "historicalProductionOPE": "unidentified",
+  "productionPromotion": false,
+  "testCatalogSize": 322,
+  "fullCatalogExecuted": false,
+  "typecheck": "passed",
+  "esmDeclarations": "built",
+  "unchangedNamedRootExports": 1270,
+  "dedicatedRegressionCases": {
+    "regression-evidence-numerics": 13,
+    "regression-file-policy-revisions": 5,
+    "regression-learning-recovery": 6,
+    "regression-ope-identifiability": 9,
+    "regression-prospective-execution-facts": 12
+  },
+  "newSourceAndDistNativeVerifier": "passed",
+  "archiveAudits": [
+    {
+      "snapshots": 128,
+      "uniqueVerifiedArchives": 39,
+      "verifiedInputs": 256,
+      "catalogEntries": {
+        "esbuild": 482,
+        "typescript": 169
+      }
+    },
+    {
+      "snapshots": 128,
+      "uniqueVerifiedArchives": 89,
+      "verifiedInputs": 256,
+      "catalogEntries": {
+        "eslint": 383,
+        "prettier": 172
+      }
+    }
+  ],
+  "independentScorerForgeriesRejected": 26,
+  "recovery": {
+    "semantic-recovery-node22": {
+      "node": "v22.22.1",
+      "checkpoints": 34,
+      "tasks": 2142,
+      "coherentAcquisitionReceiptForgeriesRejected": 18
+    },
+    "semantic-recovery-node24": {
+      "node": "v24.22.3",
+      "checkpoints": 34,
+      "tasks": 2142,
+      "coherentAcquisitionReceiptForgeriesRejected": 18
+    },
+    "legacy-recovery-node24": {
+      "node": "v24.22.3",
+      "checkpoints": 52,
+      "tasks": 3276,
+      "coherentAcquisitionReceiptForgeriesRejected": 0
+    }
+  },
+  "rollbackBuildSha256": {
+    "index.d.mts": "3e5e8dc9ab4a78ec9ede1f9646b838a3aa0b6972c799113e4ed14e22fedd92eb",
+    "index.mjs": "b9b1b036342a627313e00a92048b765d57776823f7d31e9ac451e7745b0decac"
+  },
+  "legacyIndependentScoreByteIdentical": "batch70/weekly-earlier-joint-pair.v1-score.json",
+  "implementationSha256": {
+    "src/runtime/file-acquisition-return.ts": "2c0b814faad968680fbe511cd3accbc2e8a872dc57f7f71641727e8451a8f294",
+    "src/runtime/file-change-domain.ts": "9d4af16e7933e7c68adcd3ac0ddac45d6a01223282d15e4267569ec64811691e",
+    "scripts/run-native-file-history.mjs": "63a5253b621674b2bb1db15d234955fdcf81cafa593cfd3b0063f15068093a59",
+    "scripts/lib/native-file-history-actor.mjs": "8a88f50f61bf06b2d307e6360de85c43946982e31c10e57676c5bf1e2e8ed0ac",
+    "scripts/score-native-file-history.mjs": "74ff363220ce7b88826813307a7113d541d77af9a333a749996bd55217467bdf",
+    "scripts/check-native-rule-audits.mjs": "70b760b1634d63cd7ff9fe174af0490f22c14f4bdf28b2fc4e1aaa0adc22350c",
+    "scripts/check-native-file-recovery.mjs": "0e5dd839ed1d319d3c9c3b5378d4960a6ae7e2783b2a6b5e9f1947d6d81c1292",
+    "scripts/check-file-acquisition-return.mjs": "22469a4c7f0723e6309848e50f75b9bf9674f10e2134885857b5b5176fc956dc",
+    "scripts/verify-native-file-observation.mjs": "5a2060a186f36aa16679828abd7cf9ce1f318b39fb142afdfc20927e477c821b",
+    "scripts/collect-native-release-weeks.py": "5a33321d37c41c78dadfb191f676e5df1634e8663a3f85247584acac5c0a3c4c",
+    "scripts/check-native-release-archives.py": "4b455c3c5901985d8e4f936895f8fe7bfd09b8f1c7c3a29b6af32c98cae0a189",
+    "scripts/lib/audit-release-week-index.mjs": "ff8d8c4be8a96724a0309715532b347a4b0613603faa21a318d86e8323ee36de",
+    "dist/index.mjs": "dbe22cc973aec62c8215f3ecc8dcb613a4c0682594ae4a636ebd50686a354add",
+    "dist/index.d.mts": "6b3558306ac2051c23624d6080e531c4bec902644b74cebf9391978445f6bd46"
+  },
+  "evidenceSha256": {
+    "archive-audit.json": "5181f35d12fc2dbe846ded1eff1b27c41dfc5befb000ff92d76e2dbdbf997c01",
+    "identity-replay.json": "9e743ffe50106509d1569f8037e02f924ceccbc4e8b096738e6b97b6a9e41f3a",
+    "legacy-recovery-node24.json": "b9f0029b5040267130796404297eb5caa9bfe3ac2df331eda4e7015727e4c96f",
+    "protocol.json": "44f0c025740b9b0983144e39e5824d8249a9bd68a9542759cd180465b43dab3a",
+    "recovery-node22.json": "080b5457ac7c41224905562bfaa7d4a0ecee392f96188daa3d37739f2ea74d1b",
+    "recovery-node24.json": "9980a04505469aff6d69f58f812a1cae1786d0fb996e3391686147cfc143e8a9",
+    "regression-evidence-numerics.json": "5f01b080cd62bacc72b1a285715d09f79399a729cbd964a420fe58400503d368",
+    "regression-file-policy-revisions.json": "a41c3b55f6c17ab93d14e7e229d0451c9b5184672e07679fa20dfdfb54bf915c",
+    "regression-learning-recovery.json": "716cb4a425d920f1332eb7e5c05f4a56613129d0c65826fd19f00203041867e7",
+    "regression-ope-identifiability.json": "b6eb5d45c379de88e4fb1ecc8ffd55a0856bec236568c7069b90d07e155530ee",
+    "regression-prospective-execution-facts.json": "8e2bd7a29f937368ce7265eed914cb365a4652855a22972a5f986b7605b23d44",
+    "rollback.patch": "1e685d3e6012a5bd2b849f6e68714943a9c38c2491b5a37737e13cb27b575b98",
+    "semantic-recovery-node22.json": "bf88c78ed85768be0aceba30c4313be5057170b032bd6547470bd49107ddb776",
+    "semantic-recovery-node24.json": "3ba7ae330bf1dac22167ab8d95f8a93f27968f36f581f9fc9cd48df06b9dd417",
+    "source-falsification.json": "14e7a5b59016e411e0e0703469071bbcf9af8c8a0097bc14a98af3ffc6825b87",
+    "study-inputs.zip": "15547ead0c6573e3cc841f669fdb077778a21eeb929c4cd7ad0b68714dc8891e",
+    "transfer-archive-audit.json": "12bffa47b6ed650cc25de769296103d6789b413576b060ad1d62e699bc0795ad",
+    "transfer-falsification.json": "45620880ab90d57bf108cc6f8f9b74709d6822184892c9b8bb1c2e36dbb4dfdf",
+    "transfer-protocol.json": "1e5a43e7111e1513aa92404ec3905e1f9c90193909805c49783f6c9c8217a21b",
+    "weekly-earlier-audit.json": "63e83fe93b4eea80211f0746286f92eca8d75b49cad8a21dd228a5b6d36933bb",
+    "weekly-earlier-frozen-earned-joint-pair.v1.checkpoint.json.gz": "148e83fe1015bb2287626830273fe1434c7c595d5c64077860d0fa65c253025c",
+    "weekly-earlier-frozen-earned-joint-pair.v1.json.gz": "be46b727d7cd9efd4d053bce74149079e2f51e8f6f76ecf036fbe50fdcba40d2",
+    "weekly-earlier-full-earned-joint-pair.v1.checkpoint.json.gz": "6638651c4f19d968c900a1b0b7b39b2de43215b50991dae3a62f4c8ba9742712",
+    "weekly-earlier-full-earned-joint-pair.v1.json.gz": "d34d3038b59ad0a6bbaa3690f4d3c247bab42e5193578df7e5f4ff2876bd713f",
+    "weekly-earlier-full-none-joint-pair.v1.checkpoint.json.gz": "7d48a45b5c404982b3064a1d2be6a41524bd9f24abd7807e775817dd635d4e7f",
+    "weekly-earlier-full-none-joint-pair.v1.json.gz": "f44aa64c702f6da0b62ee50ea18ba01d423d214d0a7854d6c18f6f3421b5a368",
+    "weekly-earlier-full-value-joint-pair.v1.checkpoint.json.gz": "d189c3ae7c1e8a05889cf553cba0896b26ac60e0bd6d5f1eef43df652a8c9c96",
+    "weekly-earlier-full-value-joint-pair.v1.json.gz": "3a09704c9834502fe213c179caf2800cb2c6621162fefd92edff0fa765d6ce98",
+    "weekly-earlier-reset-earned-joint-pair.v1.checkpoint.json.gz": "f82c03e97203553a6181860787cfff6846da9158a8ba397c25497f25f2cd43a4",
+    "weekly-earlier-reset-earned-joint-pair.v1.json.gz": "5492739d9e060fe85efbcb2780ad50455e79d89f46fadb7468df43950988c1bc",
+    "weekly-earlier-shuffled-earned-joint-pair.v1.checkpoint.json.gz": "81adb9e70e891ead357b4d246f8d28320e3ba5cfa37f2a7abe7346e2a9542831",
+    "weekly-earlier-shuffled-earned-joint-pair.v1.json.gz": "2265d7714176c69c5c7c7b2479b928a1b86bb34a7a38c566b2fa21afe322be35",
+    "weekly-earlier-static-always-joint-pair.v1.checkpoint.json.gz": "a0ba709e43133ab469b3b64c7c69609a065e345f04f514bec9cd4447d619e6d8",
+    "weekly-earlier-static-always-joint-pair.v1.json.gz": "1922564faba2755feaf6142695792cfda04d5846384ef9925fb3b237f4410736",
+    "weekly-earlier-static-none-joint-pair.v1.checkpoint.json.gz": "357ec6524e9a18e42dd27c32d6baafe339aa8dd797343f08777c4be7da1face3",
+    "weekly-earlier-static-none-joint-pair.v1.json.gz": "5ce9fb26e3b49975490bddbe1fddb8e50b46be97fa5343b9eecf0b6315e2f9ff",
+    "weekly-earlier-tape.json": "1b2ddf655a1bc65bee7795aec003908de5dcb9f9824ac152d9d47142267850fb",
+    "weekly-later-audit.json": "fbae6f79ff13fac15b49b25c30bd20408a7229c04d1a7e6ab4cead13b28e1c9d",
+    "weekly-later-frozen-earned-joint-pair.v1.checkpoint.json.gz": "f9e914668c1c31893ab441b0e02b711888ed8396783343dd621734c162578541",
+    "weekly-later-frozen-earned-joint-pair.v1.json.gz": "14df4db46f7b25fc6e6ba376b896594ba7fa50d1ee45be9f7b06a71c886dd64f",
+    "weekly-later-full-earned-joint-pair.v1.checkpoint.json.gz": "d75c0af5dd744303f0876bc43d395abd39875bb4a4aece84e450f121655716f8",
+    "weekly-later-full-earned-joint-pair.v1.json.gz": "57c5a87ab68b5c7d5988f079a0137a0bce2eeab3ceb9b8106353aebea40e02ed",
+    "weekly-later-full-none-joint-pair.v1.checkpoint.json.gz": "efe5d4d804f96cef9d89778d5b60acd55bb47908de9247ddd33f1802466e5f2e",
+    "weekly-later-full-none-joint-pair.v1.json.gz": "5c66ac6615fd78e1dfec803829c21cba7e238d97abd13962ab1683bd1c78ceb0",
+    "weekly-later-full-value-joint-pair.v1.checkpoint.json.gz": "f68a7b30fc621e9272b040437397d0132fdcbe5194386b1048bf6a31cafedc40",
+    "weekly-later-full-value-joint-pair.v1.json.gz": "68bb5b7094a64e3e458b2d804086ce6ea40fb3abd0de1ad7d97a6d61e12fba32",
+    "weekly-later-reset-earned-joint-pair.v1.checkpoint.json.gz": "fe4e1deef7a41f8339d69d9ef8f85a88c38381b7d3179c7e1e766aeffd745c4c",
+    "weekly-later-reset-earned-joint-pair.v1.json.gz": "d6476807aba3ca19ed99b02b9848d3d07b0846589e7aed0dc0715c2010b03c5d",
+    "weekly-later-shuffled-earned-joint-pair.v1.checkpoint.json.gz": "4c6ed52a7e8f6a48501c26920fd269967cae08dc017e4cadc6e8f46f3552652e",
+    "weekly-later-shuffled-earned-joint-pair.v1.json.gz": "a98c0a4822cf22c0f92548c2814b4256f764063e7cc8faad5632055d2f541614",
+    "weekly-later-static-always-joint-pair.v1.checkpoint.json.gz": "81d9fecd1678ff7972c491d68fcc2f396ee5bcfcb22130c118c94347055ba0ae",
+    "weekly-later-static-always-joint-pair.v1.json.gz": "267b4aa9f3e9c3ade77c98db51ec8a7820442e00c9c053d64e6d7e8be303a26e",
+    "weekly-later-static-none-joint-pair.v1.checkpoint.json.gz": "9e2cc2adfdfd54ef44b475192de56c58f085f90e85b83837e8184d7bf4c25a02",
+    "weekly-later-static-none-joint-pair.v1.json.gz": "d79dd455541c2786896b380df4db38a41049de0f14cb94396651b8392eda4018",
+    "weekly-later-tape.json": "acfbb24cd05cb0e081bc82751a37407064b5c0acb80f11489c11ee16f36dad81",
+    "weekly-transfer-early-audit.json": "a6801442b2a20a8c856d3bb9422b1f99c35e96a1acb42a54b0f7805eb22c224f",
+    "weekly-transfer-early-frozen-earned-joint-pair.v1.checkpoint.json.gz": "591364eb55889004dbda942d69be4c1fbc1f7e0ae510e8853227a011f92ac059",
+    "weekly-transfer-early-frozen-earned-joint-pair.v1.json.gz": "4e65291cabcfb34b0c63c2f3373f52b48a63b15546887b0ca2d1ff4d81d04b32",
+    "weekly-transfer-early-full-earned-joint-pair.v1.checkpoint.json.gz": "172b0f5043b5446944941823a191dbde7957644b47a9e305e4e43e5982137c21",
+    "weekly-transfer-early-full-earned-joint-pair.v1.json.gz": "2e0dab6f8486b0d2f83dec7e4a840c9930794ebd789bb23a318088931609285a",
+    "weekly-transfer-early-full-none-joint-pair.v1.checkpoint.json.gz": "b21263d4c9df49b2df87e5ac9b5911d437064b2082eddbee2aead3cd8d594ca6",
+    "weekly-transfer-early-full-none-joint-pair.v1.json.gz": "1a46a668ab0708cc0b7279ef8be2c0cbdd95284142084411cf6348197cf2b37b",
+    "weekly-transfer-early-full-quiet-joint-pair.v1.checkpoint.json.gz": "eb360f8ec8ceb0b95d10ad99edb4e0308cf1489bd5ed72bb412475d3fcfee2e2",
+    "weekly-transfer-early-full-quiet-joint-pair.v1.json.gz": "6edadd1f06ce3b2c6a2562a879becdc5c626b8e6eae8666d344fa653c63dac24",
+    "weekly-transfer-early-full-value-joint-pair.v1.checkpoint.json.gz": "b94094e0684e56346b267b7b863e3e7c7baec0b4eb09cc43cff597b7c9c81bee",
+    "weekly-transfer-early-full-value-joint-pair.v1.json.gz": "614f4662379aa5e473742d175989e931cf7c5f163930af0cf925541ff668a366",
+    "weekly-transfer-early-reset-earned-joint-pair.v1.checkpoint.json.gz": "09b9d42b63117c0ba9dbb2cb9f5f35db76a1f2cef610a8d34512509dfafd0f1c",
+    "weekly-transfer-early-reset-earned-joint-pair.v1.json.gz": "f3231590c4f8b4c7deb98ca6b95aa7b62ae58ae998f350ab00270e2b66418c68",
+    "weekly-transfer-early-shuffled-earned-joint-pair.v1.checkpoint.json.gz": "96f4ea08ec2747bdf8e4ba9eac72a4b9a7e5821899bf2563b03c6f65105e5074",
+    "weekly-transfer-early-shuffled-earned-joint-pair.v1.json.gz": "bcacb27d61582893b3ea19f24ffd26710664f2859f3e4b5fe41a4ec4dd08080e",
+    "weekly-transfer-early-static-always-joint-pair.v1.checkpoint.json.gz": "a2b345fc54e8912c568a102cbe9f93bf8924c6aff5ca190e47d2ba606f85c7eb",
+    "weekly-transfer-early-static-always-joint-pair.v1.json.gz": "d4a5b85bf1489423c63510b85aed330b68650e160632c095eb859b28a3333dff",
+    "weekly-transfer-early-static-none-joint-pair.v1.checkpoint.json.gz": "71f4bc2b4cf2ad145976a8fc3bd7e835b9118326936c4018618f232eeeeb41c5",
+    "weekly-transfer-early-static-none-joint-pair.v1.json.gz": "3bb0c7a3fc26a993a087b80783117382e01ee62327e6acbe888e2434f71555bd",
+    "weekly-transfer-early-tape.json": "216d3244c33ea0390a29b0e1123af549e55fdca8316dbc54edba4eae41611db3",
+    "weekly-transfer-late-audit.json": "061760774b50db75f03c5ec165aae851371eadddd6f83d8e4697196641349f00",
+    "weekly-transfer-late-frozen-earned-joint-pair.v1.checkpoint.json.gz": "420683a558a6f69b30fc2c4bf670d9171ebc416694ccb39ca35096e58871ea8a",
+    "weekly-transfer-late-frozen-earned-joint-pair.v1.json.gz": "80a386a65e11a20a770f25dde75527e7d0af4ef26965c3f1e756c4f0346527dc",
+    "weekly-transfer-late-full-earned-joint-pair.v1.checkpoint.json.gz": "bc866233fb4b7a52ab37991ed3c14368f83b20cc4cf7383ca8a4965bb9973c07",
+    "weekly-transfer-late-full-earned-joint-pair.v1.json.gz": "2cf9a07f4de31c5a4ddfecb6d992b3f0697adcd1591511692fdf9261e1ad5583",
+    "weekly-transfer-late-full-none-joint-pair.v1.checkpoint.json.gz": "8ed3af8b25596cc743a0729b59d934804d1572fafb82bac91740b3d01e6841ef",
+    "weekly-transfer-late-full-none-joint-pair.v1.json.gz": "61f8a199d84ed9945f957ca53b806ed202a5486f94344d487fa977ead9c5e9f4",
+    "weekly-transfer-late-full-quiet-joint-pair.v1.checkpoint.json.gz": "af077dfc0aed2e896a43501ecc5d67415f3f0eb4e0bbe767da392d20651ee032",
+    "weekly-transfer-late-full-quiet-joint-pair.v1.json.gz": "368814e3c7337478e165bdf91ed5b359534824f945d1bd3767db233803def2ce",
+    "weekly-transfer-late-full-value-joint-pair.v1.checkpoint.json.gz": "7585bda837a39385ed6520b72ddfabebe9b20a93c535bf2697df73eb72d45ed8",
+    "weekly-transfer-late-full-value-joint-pair.v1.json.gz": "9f137f4b8e7adfab945413782876bf29cdd3d815f075bafd7a4a3ee11361e8a5",
+    "weekly-transfer-late-reset-earned-joint-pair.v1.checkpoint.json.gz": "c346a3ff3d7afa73462f7287a6dc808fa562e1d5eb1c58a844a6bbc586027f9b",
+    "weekly-transfer-late-reset-earned-joint-pair.v1.json.gz": "d3d48181fa60fa19566355ffd04471f9a629a878b82a01df3a883296cc6e2a64",
+    "weekly-transfer-late-shuffled-earned-joint-pair.v1.checkpoint.json.gz": "f60a3393f76d1ca11879614f36ec2ddae141887676ae2e0d9f1b1bdf75472f3f",
+    "weekly-transfer-late-shuffled-earned-joint-pair.v1.json.gz": "12b7078807463c5254fea5e3fd18045e039b02f1e571e92170a31ec94732334a",
+    "weekly-transfer-late-static-always-joint-pair.v1.checkpoint.json.gz": "bf813627476bd805d6776a7232d65d7010e21fca624de5fda8afd059a1afa034",
+    "weekly-transfer-late-static-always-joint-pair.v1.json.gz": "83d5dddeec3705e75d6a00b7046d8091e04498a76c43c908f751bafbd48ecad8",
+    "weekly-transfer-late-static-none-joint-pair.v1.checkpoint.json.gz": "95b1606b6f0b8f907788c7ccaf6706c12c06b342c728b32d3a82965351e357c9",
+    "weekly-transfer-late-static-none-joint-pair.v1.json.gz": "8bbebadf4e7eca2ba3c47fdd21f483612eb76f2e4921a30889c8b4354f5d9cff",
+    "weekly-transfer-late-tape.json": "0dcc8be3d059911fa3d6c933c4b78c74439ab34d52e2a4dbba2f43cc7f4a8957"
+  },
+  "officialIntegrityMatchedViaMirror": 7
+}

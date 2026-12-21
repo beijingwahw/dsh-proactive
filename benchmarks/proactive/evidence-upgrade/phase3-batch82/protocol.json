@@ -1,0 +1,84 @@
+{
+  "sourceKind": "npm-release-weeks.v1",
+  "train": 40,
+  "evaluation": 40,
+  "readsPerPhase": 80,
+  "horizon": 8,
+  "readCost": 1,
+  "coldPremium": 1,
+  "tasks": "Every numeric canonical stable provider release strictly after the start and at or before the next UTC Sunday is a separate task. Use consumer revision of greatest stable numeric version published as of that start. Score direct dependencies only. Answer supported exact, caret or tilde complete three-part ranges. Unsupported/absent declarations abstain, count as missing. No replacement panel. No runtime-install claims.",
+  "information": "Open each week with current immutable consumer metadata, week index, and known study horizon. Require an immutable read decision before supplying real archived bytes. Train every arm with reactive cache; keep exact-identity evidence across the boundary except per-offer evaluation. Nothing is spent for merely observing exogenous publication events. All execution legs receive identical bytes and budget. Record actual read bytes and exclusive durable judgment artifacts. No model API calls.",
+  "version": "world-read.v1",
+  "registeredAt": "2026-12-08T05:19:29.974323+00:00",
+  "panels": [
+    {
+      "id": "postcss-loader",
+      "consumer": "postcss-loader",
+      "provider": "cosmiconfig",
+      "paths": [
+        "postcss-loader/package.json",
+        "cosmiconfig/package.json"
+      ],
+      "first": "2025-05-25",
+      "last": "2026-12-06",
+      "parents": 80,
+      "tip": "week-2026-12-06"
+    },
+    {
+      "id": "css-loader",
+      "consumer": "css-loader",
+      "provider": "postcss",
+      "paths": [
+        "css-loader/package.json",
+        "postcss/package.json"
+      ],
+      "first": "2025-05-25",
+      "last": "2026-12-06",
+      "parents": 80,
+      "tip": "week-2026-12-06"
+    },
+    {
+      "id": "eslint-webpack-plugin",
+      "consumer": "eslint-webpack-plugin",
+      "provider": "jest-worker",
+      "paths": [
+        "eslint-webpack-plugin/package.json",
+        "jest-worker/package.json"
+      ],
+      "first": "2025-05-25",
+      "last": "2026-12-06",
+      "parents": 80,
+      "tip": "week-2026-12-06"
+    },
+    {
+      "id": "postcss-preset-env",
+      "consumer": "postcss-preset-env",
+      "provider": "autoprefixer",
+      "paths": [
+        "postcss-preset-env/package.json",
+        "autoprefixer/package.json"
+      ],
+      "first": "2025-05-25",
+      "last": "2026-12-06",
+      "parents": 80,
+      "tip": "week-2026-12-06"
+    }
+  ],
+  "arms": [
+    "world",
+    "frozen",
+    "reset",
+    "shuffled",
+    "shallow",
+    "pooled",
+    "lifetime",
+    "weekly",
+    "prefetch",
+    "reactive"
+  ],
+  "model": "Only earlier completed at-risk weeks. Current context is previous calendar week public demand (active, quiet, or unavailable). Last 32 at-risk windows retained from eligible history. Use WorldModel.forecastScopeWindow joint-pair.v1 for (demand, consumer replaced), both group and pooled. Pooled cells use half-count each. Group probabilities shrink empirical cells by three pooled pseudocounts. Current demand has priority over end-of-week replacement. After neither event next group is quiet. Same fitted probabilities throughout plan, max eight weeks. No event after trial endpoint can yield utility.",
+  "controls": "Frozen stops parameter updates after training but observes the previous demand as context. Reset uses empty historical window. Shuffled reverses the outcome pairs in each completed four-row block of evaluation risk rows in chronological order before truncating to 32. Labels and their originating evidence move together, group stays fixed. Shallow buys only on one-week wait cost while logging full-horizon demand prediction. Pooled omits group conditioning. Prior lifetime, weekly and static baselines follow batch80. Training uses reactive cache for all. Strict buy above read cost; numerical ties within 1e-12 wait.",
+  "budget": "All arms: zero external inference, identical read access and 80 reads per phase, price 1 per read and 1 per cold read. Audit host elapsed and process CPU separately. Each actor including training/eval must use <=5 CPU seconds, <=60 wall seconds, <=6000 WorldModel observation updates. Model replay fits are explicitly included. Direct replay, not OPE.",
+  "gate": "Panel success requires every actual eligible offer answered from verified source with correct verdict, budget compliance and strictly lower reads+cold reads than all nine controls. Ties fail, empty panels supply no evidence. Overall success requires all informative panels to pass; disclose empty panels and never replace them. Also report supported/missing and action changes, all scores for all panels. No promotion from this study alone.",
+  "sources": "Consumer identities not used in previous declared-range study. Fixed before acquiring any of these pairs for this study. Some upstream names occurred in other studies. Real publication times within a scripted review task. No claim about installed package compatibility."
+}

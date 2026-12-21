@@ -1,0 +1,150 @@
+{
+  "version": "file-finite-diagnostic-validation.v1",
+  "status": "bounded-actual-entry-implementation-verified",
+  "checked": {
+    "node24": {
+      "reports": [
+        "expanded-node24.json",
+        "horizon-corrected-node24.json",
+        "unexecuted-node24.json"
+      ],
+      "semanticCases": 11,
+      "passed": true
+    },
+    "node22": {
+      "reports": [
+        "expanded-node22-dist.json",
+        "horizon-node22.json",
+        "unexecuted-node22.json"
+      ],
+      "semanticCases": 11,
+      "passed": true
+    }
+  },
+  "recovery": {
+    "node24": {
+      "snapshots": 38,
+      "records": 2095
+    },
+    "node22": {
+      "snapshots": 38,
+      "records": 2095
+    }
+  },
+  "typecheck": {
+    "command": "node node_modules/typescript/bin/tsc --noEmit",
+    "passed": true
+  },
+  "build": {
+    "command": "node node_modules/tsdown/dist/run.mjs src/index.ts --format esm --dts",
+    "passed": true,
+    "warning": "experimental TypeScript 7 API"
+  },
+  "relatedChecks": {
+    "total": 45,
+    "suites": [
+      {
+        "name": "forecast-guard",
+        "count": 13,
+        "report": "legacy-guard-node24.json"
+      },
+      {
+        "name": "finite-controls",
+        "count": 8,
+        "evidence": "successful command output in task transcript"
+      },
+      {
+        "name": "finite-policy",
+        "count": 11,
+        "evidence": "successful command output in task transcript"
+      },
+      {
+        "name": "forecast-claim-monitor",
+        "count": 9,
+        "evidence": "successful command output in task transcript"
+      },
+      {
+        "name": "finite-native-score",
+        "count": 4,
+        "evidence": "successful command output in task transcript"
+      }
+    ]
+  },
+  "exports": 1263,
+  "publicRuntimeExportsUnchanged": true,
+  "verifierRegistry": 301,
+  "fullRegistryExecuted": false,
+  "independentScore": "independent-score.json",
+  "costScope": "fixed tariff only; process net advantage is not identified",
+  "productionPromotion": false,
+  "preservedFailures": [
+    {
+      "report": "before.json",
+      "meaning": "expected v3 behavioral counterexample, 9 queries and 5 goals instead of new behavior"
+    },
+    {
+      "report": "first-implementation.json",
+      "meaning": "runtime produced 15 queries and 6 goals; independent scorer had not yet been extended to v4"
+    },
+    {
+      "report": "core-node24.json",
+      "meaning": "test kept the recovery-only no-entropy callback active during subsequent new work; corrected the fixture after successful recovery"
+    },
+    {
+      "report": "horizon-node24.json",
+      "meaning": "test assumed the last query must be immediate; two-pair planning may defer it; corrected to verify budgets and the actual chosen diagnostic"
+    }
+  ],
+  "backup": ".verifier-tmp/evidence-upgrade-batch46",
+  "files": [
+    {
+      "path": "src/runtime/file-finite-policy.ts",
+      "sha256": "a0f0af3b5d1bb2feac48b31fc01152b4ca529be39927c1953788d861c14e4923"
+    },
+    {
+      "path": "src/runtime/file-change-domain.ts",
+      "sha256": "f812885e316148dac426139c387a8b8d84813ab13921a463ca8f5463beb3fe38"
+    },
+    {
+      "path": "scripts/lib/file-finite-control-audit.mjs",
+      "sha256": "a0cbbece7ed3a130afe30c4c060302178a3cf3c8543159a0e32aa1fdd1772615"
+    },
+    {
+      "path": "scripts/verify-all.mjs",
+      "sha256": "5fc972edbb237c3b48e23e5235a6e2327ae66639521575998f6c3b1c1119408f"
+    },
+    {
+      "path": "scripts/verify-file-finite-diagnostic.mjs",
+      "sha256": "700215a8ba34a5a31a84614e8786eaa218d59e9d06b2479b18faff3bb68a1598"
+    },
+    {
+      "path": "scripts/score-file-finite-diagnostic.mjs",
+      "sha256": "112c0cbcb0f426a795ec87015e75100056c2bc9aaa01512aaf52b5609dc870d2"
+    },
+    {
+      "path": "scripts/replay-file-finite-diagnostic.mjs",
+      "sha256": "067be8cc8fd690aeea0f403c4baab6eb28bf1a2278fc011fa978ab8901bc38f4"
+    },
+    {
+      "path": "dist/index.mjs",
+      "sha256": "6722b112609dcdf1aef03fd5bb7046b0c0f43fe41f3f7b2f845ad3c54a0e3430"
+    },
+    {
+      "path": "dist/index.d.mts",
+      "sha256": "cf5d3bc791ecb4c6255ca9652a84336cea4c81e8f6ff70b44142637f52f97ea9"
+    },
+    {
+      "path": "docs/evidence-learning-upgrade.md",
+      "sha256": "396c26eb2118356b15e2a0d768f99ce96a7acffc65240bd3c9871f5cddbf8719"
+    },
+    {
+      "path": "docs/evidence-governed-architecture.md",
+      "sha256": "f6e010b4709996c586acaa496f3ff2b2f4dddc1e797fe5b7c22268e89a8774ba"
+    }
+  ],
+  "remaining": [
+    "Predeclare a native full-process-cost trial with independent task/time splits and learning controls.",
+    "Validate model omissions and post-diagnostic time-held-out performance.",
+    "Integrate candidate version promotion and rollback without restoring the rejected family or creating unbudgeted alpha restarts."
+  ]
+}

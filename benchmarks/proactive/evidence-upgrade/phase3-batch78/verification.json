@@ -1,0 +1,271 @@
+{
+  "schema": "research-validation.v1",
+  "previousRegistry": {
+    "total": 327,
+    "passed": 318,
+    "failed": [
+      "scripts/verify-counterfactual-intervention-value-e4.mjs",
+      "scripts/verify-forecast-power-calibration-replication.mjs",
+      "scripts/verify-forecast-power-calibration.mjs",
+      "scripts/verify-independent-safety-evidence-audit.mjs",
+      "scripts/verify-long-horizon.mjs",
+      "scripts/verify-mutable-filesystem.mjs",
+      "scripts/verify-proactive-core-regressions.mjs",
+      "scripts/verify-synthetic-natural-shadow-pilot.mjs",
+      "scripts/verify-trust-aware-arbitration.mjs"
+    ]
+  },
+  "currentScope": "All 328 registered verifiers on the frozen implementation. Additional held-out package runs and archive replays scored separately.",
+  "study": {
+    "panels": 2,
+    "trainWindowsPerPanel": 21,
+    "evaluationWindowsPerPanel": 42,
+    "primaryRuns": 16,
+    "addedNoReadRuns": 4,
+    "taskExecutions": 1260,
+    "freeze": "b4de5bd00962286dc4ea692bc247bbd7dec41d3059184b92d38594dce14e9924",
+    "decisionsAndCostsIndependentlyReconstructed": true,
+    "readUtilityObservation": "post hoc direct controls on previously examined release windows",
+    "outOfSampleModelGainEstablished": false,
+    "liveModelRequests": 0,
+    "artifactHashes": {
+      "protocol.json": "ec1dee915ea5f10c130763309afd12b99c38a6404216e3928df29df00d7e11d1",
+      "study-results.json": "f4123ebd3c04da2157c26be472545bda272eb65e4a6fbc4b4cc325a864f9fc10",
+      "no-read/protocol.json": "0b1d38e056983d1f954fab4cffe6bc357aa36485549376924ef3a6fed5ee93b1",
+      "no-read/results.json": "6a25db28acff25cb1a010cc0e22ceb54bf0323da36db7f42e2fbd08561ef566c",
+      "weekly-eslint-late-tape.json": "3279c831b90b38fe99ad389fb8919245b809e12e38d36ad9351fcc938f549647",
+      "weekly-webpack-late-tape.json": "a58623ad9abe0e78b5c1ced10d84b9f8481553cb7d837fdb446dbde57787f119"
+    }
+  },
+  "controlledReplays": {
+    "checks": {
+      "archived/forecast-power-calibration": 32727,
+      "archived/forecast-power-calibration-replication": 32727,
+      "archived/mutable-filesystem": "MUTABLE_FILESYSTEM_VERIFY PASS 110794 / 0",
+      "archived/trust-aware-arbitration": 20,
+      "fresh/counterfactual-intervention-value-e4": 15,
+      "fresh/trust-aware-arbitration": 20,
+      "fresh/long-horizon": "Long-horizon verification: PASS 531 / FAIL 0",
+      "archived/objective-index-members": 449,
+      "archived/objective-audit": 7
+    },
+    "currentBuildSha256": "b4de5bd00962286dc4ea692bc247bbd7dec41d3059184b92d38594dce14e9924"
+  },
+  "pilot": {
+    "originalNoOpCountedAsRejection": true,
+    "archive": {
+      "checks": 18,
+      "status": "PASS",
+      "checkpoints": {
+        "total": 16132,
+        "completed": 16126,
+        "censored": 3,
+        "unreconciled": 3
+      },
+      "recorded": {
+        "node": "v22.18.0",
+        "platform": "win32",
+        "arch": "x64"
+      },
+      "replayed": {
+        "node": "v22.18.0",
+        "platform": "win32",
+        "arch": "x64"
+      }
+    },
+    "current": {
+      "checks": 18,
+      "status": "PASS",
+      "checkpoints": {
+        "total": 16132,
+        "completed": 16126,
+        "censored": 3,
+        "unreconciled": 3
+      },
+      "recorded": {
+        "node": "v24.22.3",
+        "platform": "win32",
+        "arch": "x64"
+      },
+      "replayed": {
+        "node": "v24.22.3",
+        "platform": "win32",
+        "arch": "x64"
+      }
+    },
+    "archiveRuntimeExecutableSha256": "c22d1c59a1f767a1ed0178445a027f2257d318c55430fc819d48f269586822b7",
+    "oldArtifact": {
+      "evidence.json.gz": {
+        "sha256": "536a1dc422883419892d2ea818f0d9d0cc62695032524afa22cda05a7cd6a7ce",
+        "uncompressedSha256": "2b474d577c877618d7b9a9f68e99fd51cbce7a76e458c0600bb23f1482719b74",
+        "uncompressedBytes": 27438395,
+        "compressedBytes": 3438505
+      },
+      "report.json.gz": {
+        "sha256": "d6fdecc073191660c385b38d750e8090c444788f6d2ff8cd805a930f5e4d3b6b",
+        "uncompressedSha256": "9eb7465d9dbd5c0b8498dfd2a7bfec7a14f65e7ab03226c47a9cb708e96748b4",
+        "uncompressedBytes": 2588239,
+        "compressedBytes": 242491
+      }
+    },
+    "freshArtifact": {
+      "evidence.json.gz": {
+        "sha256": "6e02376f19148f2c36c3b92cd4ef94bc0cf8b69d4cf2155c477cffc98844a2f5",
+        "uncompressedSha256": "8629c3bd9d96fc4b2c8d921e7481439f247296e4d42a426ae38108ac5d0e7a20",
+        "uncompressedBytes": 27438423,
+        "compressedBytes": 3438695
+      },
+      "report.json.gz": {
+        "sha256": "f3a5be00b2f2db1fd7385c470fb5bf8ba2686b8ea37e2ecc551669fb4a3888bd",
+        "uncompressedSha256": "dcdebe51f277b651679da3d5a65215b7ed7de3ef632b7f5c1d86d9dc71585b21",
+        "uncompressedBytes": 2588241,
+        "compressedBytes": 242493
+      }
+    },
+    "firstSiteReplayUnderNode24": {
+      "firstMismatch": {
+        "sequence": 6,
+        "model": "candidate",
+        "scope": ".md",
+        "archived": 1.972852387906357e-17,
+        "replayed": 1.9728523879063567e-17
+      },
+      "affectedCheckpoints": 1203,
+      "numericFields": 1320,
+      "largestAbsoluteDifference": 6.938893903907228e-18
+    }
+  },
+  "metaAudit": {
+    "summary": {
+      "total": 12,
+      "passCount": 11,
+      "failCount": 1,
+      "status": "FAIL"
+    },
+    "registry": {
+      "id": "verifier-registry-consistency",
+      "status": "PASS",
+      "severity": "HIGH",
+      "details": "Verified 328 default scripts and 10 archive scripts against disk",
+      "evidence": [
+        "scripts/verify-all.mjs"
+      ]
+    },
+    "failed": [
+      {
+        "id": "objective-artifact-index-integrity",
+        "status": "FAIL",
+        "severity": "HIGH",
+        "details": "Artifact hash mismatch: benchmarks/proactive/clarification-timing.mjs",
+        "evidence": [
+          "benchmarks/proactive/objective-completion-audit.json"
+        ]
+      }
+    ],
+    "objectiveInputSha256": "5439da1e82369a9bb163d4176041dd3d5d27b33ba47453986cc510f87316ba6d",
+    "historicalIndexDifferences": 25,
+    "historicalMembersRestored": 25,
+    "archivedObjectiveVerified": 449,
+    "historicalIndexFilesStillMissing": [],
+    "originalRegistryHashInSafetyReport": "ffee1de701222963e12623b2d9a0c75bc851f3f132349ee35872f35084b2eecb",
+    "registryHashInLaterObjectiveIndex": "b1a0da20e5319dc81863bdcc9cafe2b925c8381ddd5373edc445f82def7c9031",
+    "originalSafetyStudyRegistrySize": 212
+  },
+  "checks": {
+    "typecheck": true,
+    "publicAbiMatches": true,
+    "cordisProspective": 35,
+    "benchmarkWiring": 10,
+    "memoryQueryCases": 30,
+    "migrationAssertions": 51,
+    "batch76ArchiveSemantics": true,
+    "newBoundaryAndProbabilityTamperChecks": true,
+    "objectiveAuditSelfTests": 26,
+    "zeroBudgetCachedRerun": {
+      "beforeSecondOpen": "raised assertion",
+      "after": "no timing draw, zero read attempts and identical saved trajectory"
+    }
+  },
+  "rollback": {
+    "filesRestored": 10,
+    "addedFilesRemoved": 2,
+    "patchSha256": "695dcced25ff53a4c5c6394a9020714f8d569c9e0b8c132c2fe5cfaaa6bc4c8b",
+    "rebuiltSha256": "4c6e577f471b4a97132d53ea499265a1b046d226ef95f7bf65df0424c8c98279",
+    "fixedRulePreparedStateReadAfterUpgrade": true,
+    "secondSlotReturnedToPriorBuild": true,
+    "totalPaidAttempts": 1
+  },
+  "fullRegistry": {
+    "status": "FAIL",
+    "scriptCount": 328,
+    "executedScriptCount": 328,
+    "passCount": 319,
+    "failCount": 9,
+    "timeoutCount": 0,
+    "skippedCount": 0,
+    "failedScripts": [
+      "scripts/verify-counterfactual-intervention-value-e4.mjs",
+      "scripts/verify-forecast-power-calibration-replication.mjs",
+      "scripts/verify-forecast-power-calibration.mjs",
+      "scripts/verify-independent-safety-evidence-audit.mjs",
+      "scripts/verify-long-horizon.mjs",
+      "scripts/verify-mutable-filesystem.mjs",
+      "scripts/verify-proactive-core-regressions.mjs",
+      "scripts/verify-synthetic-natural-shadow-pilot.mjs",
+      "scripts/verify-trust-aware-arbitration.mjs"
+    ],
+    "workspaceDrift": [],
+    "tempCopyRemoved": true,
+    "canonicalInventorySha256": "8b8b15a9d6d5f476049205edc843a9a7c9a8b484e2d7e671a6d70d7fa3298c7e",
+    "workspaceTreeSha256": "200352aa0b8cb27d703a808ac17ce8b362aadf35b55c09129444f29df27a999b",
+    "registeredTimingCheck": {
+      "file": "scripts/verify-randomized-read-pairs.mjs",
+      "nodeMode": "default",
+      "label": "scripts/verify-randomized-read-pairs.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 1497,
+      "stdoutBytes": 1810,
+      "stderrBytes": 0,
+      "stdoutSha256": "effe647d2b1b46745195165d7d0a9ac6a228ec8af203c778adf8c5be8529cda4",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "failureSignalCount": 0,
+      "failureSignals": [],
+      "errorClasses": [],
+      "errorCodes": [],
+      "compilerErrorCodes": []
+    }
+  },
+  "transfer": {
+    "protocolSha256": "1e71548f1bd6553c0c7a83873547efe8fd962916c2532de62a7d38e5d1e5179b",
+    "resultsSha256": "4c212d9cdb09cc6263d4adef1d4f9794b9c3967194ece8ca188c466a40e35fab",
+    "scoredAfterRegistrySnapshot": true,
+    "sourceAudit": {
+      "snapshots": 128,
+      "uniqueVerifiedArchives": 52,
+      "verifiedInputs": 256,
+      "catalogEntries": {
+        "jest": 238,
+        "less": 110,
+        "mocha": 212,
+        "sass": 319
+      }
+    },
+    "primaryRuns": 24,
+    "passed": {
+      "evidence": true,
+      "learning": false,
+      "timing": false
+    }
+  },
+  "dependencyHistoryDiagnostic": {
+    "units": "eligible consumer-week proposals with fixed provider manifest",
+    "resultsSha256": "1e4f0fa697b3d73017e6c918f1225a78411b96abcc26eb4e0fceec3778139f79",
+    "strictlyEarlierExactHits": 81,
+    "coldReads": 27,
+    "conflictingUnversionedTransitions": 2,
+    "policyReturnMeasured": false
+  }
+}

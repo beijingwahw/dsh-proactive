@@ -280,6 +280,16 @@ export class OnlinePlatt {
   stats(): PlattStats {
     return { a: this.aValue, b: this.bValue, steps: this.steps };
   }
+
+  snapshotState() {
+    return { ...this.stats(), lr: this.lrValue, lastZ: this.lastZ };
+  }
+
+  static fromState(state: ReturnType<OnlinePlatt['snapshotState']>): OnlinePlatt {
+    const value = new OnlinePlatt({ lr: state.lr });
+    value.aValue = state.a; value.bValue = state.b; value.steps = state.steps; value.lastZ = state.lastZ;
+    return value;
+  }
 }
 
 /** 工厂：在线 Platt 校准器 */
@@ -314,6 +324,16 @@ export class WindowedIsotonic {
   private readonly minPointsValue: number;
   private history: CalibrationPair[] = [];
   private pendingP: number | undefined;
+
+  snapshotState() {
+    return { window: this.windowSize, minPoints: this.minPointsValue, history: this.history.map(p => ({ ...p })), pendingP: this.pendingP };
+  }
+
+  static fromState(state: ReturnType<WindowedIsotonic['snapshotState']>): WindowedIsotonic {
+    const value = new WindowedIsotonic(state);
+    value.history = state.history.map(p => ({ ...p })); value.pendingP = state.pendingP;
+    return value;
+  }
 
   constructor(options: WindowedIsotonicOptions = {}) {
     if (options === null || typeof options !== 'object') throw new Error('WindowedIsotonic: 需要 options 对象');
@@ -464,6 +484,22 @@ export class CalibrationDriftDetector {
   private lastWorstGap = 0;
   private lastWorstBucket = -1;
 
+  snapshotState() {
+    return { bins: this.bins, thresholdK: this.thresholdK, minCount: this.minCount, checkPeriod: this.checkPeriod,
+      consecutive: this.consecutiveNeeded, counts: [...this.counts], sumP: [...this.sumP], sumY: [...this.sumY],
+      total: this.total, checks: this.checks, streak: this.streak, lastWorstZ: this.lastWorstZ,
+      lastWorstGap: this.lastWorstGap, lastWorstBucket: this.lastWorstBucket };
+  }
+
+  static fromState(state: ReturnType<CalibrationDriftDetector['snapshotState']>): CalibrationDriftDetector {
+    const value = new CalibrationDriftDetector(state);
+    value.counts.splice(0, value.bins, ...state.counts);
+    value.sumP.splice(0, value.bins, ...state.sumP); value.sumY.splice(0, value.bins, ...state.sumY);
+    value.total = state.total; value.checks = state.checks; value.streak = state.streak;
+    value.lastWorstZ = state.lastWorstZ; value.lastWorstGap = state.lastWorstGap; value.lastWorstBucket = state.lastWorstBucket;
+    return value;
+  }
+
   constructor(options: DriftDetectorOptions = {}) {
     if (options === null || typeof options !== 'object') throw new Error('CalibrationDriftDetector: 需要 options 对象');
     const bins = options.bins ?? 10;
@@ -597,13 +633,28 @@ export interface GatedStatus {
  * 完美校准的输入：哨兵永不触发 → 输出恒等 → ECE 一分不涨（锚点②）。
  */
 export class GatedCalibrator {
-  private readonly platt: OnlinePlatt;
-  private readonly iso: WindowedIsotonic;
-  private readonly detector: CalibrationDriftDetector;
+  private platt: OnlinePlatt;
+  private iso: WindowedIsotonic;
+  private detector: CalibrationDriftDetector;
   private readonly strategyValue: GatedStrategy;
   private active = false;
   private activatedAtValue: number | undefined;
   private pendingP: number | undefined;
+
+  /** Complete sufficient state, including inactive warmup channels and pending pair. */
+  snapshotState() {
+    return { version: 1 as const, strategy: this.strategyValue, active: this.active, activatedAt: this.activatedAtValue,
+      pendingP: this.pendingP, platt: this.platt.snapshotState(), iso: this.iso.snapshotState(), detector: this.detector.snapshotState() };
+  }
+
+  static fromState(state: ReturnType<GatedCalibrator['snapshotState']>): GatedCalibrator {
+    if (state.version !== 1) throw new Error('GatedCalibrator: unsupported state version');
+    const value = new GatedCalibrator({ strategy: state.strategy });
+    value.platt = OnlinePlatt.fromState(state.platt); value.iso = WindowedIsotonic.fromState(state.iso);
+    value.detector = CalibrationDriftDetector.fromState(state.detector);
+    value.active = state.active; value.activatedAtValue = state.activatedAt; value.pendingP = state.pendingP;
+    return value;
+  }
 
   constructor(options: GatedCalibratorOptions = {}) {
     if (options === null || typeof options !== 'object') throw new Error('GatedCalibrator: 需要 options 对象');

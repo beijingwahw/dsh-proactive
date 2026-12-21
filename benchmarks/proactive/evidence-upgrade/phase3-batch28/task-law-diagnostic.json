@@ -1,0 +1,111 @@
+{
+  "classification": "registered synthetic task-law audit; oracle-only mechanism description",
+  "groups": [
+    {
+      "phase": "training",
+      "context": "rc56f504fe78694f9bf0670a4",
+      "tasks": 8,
+      "queryTrue": 4,
+      "goalTrue": 4,
+      "empiricalQueryMarginal": 0.5,
+      "empiricalGoalMarginals": {
+        "s0": 0.5,
+        "s1": 0.5
+      },
+      "queryConditionedGoal": {
+        "false": {
+          "count": 4,
+          "goalTrue": 0,
+          "empiricalGoalProbability": 0
+        },
+        "true": {
+          "count": 4,
+          "goalTrue": 4,
+          "empiricalGoalProbability": 1
+        }
+      }
+    },
+    {
+      "phase": "training",
+      "context": "r790dfe7b2234c820a8565205",
+      "tasks": 8,
+      "queryTrue": 4,
+      "goalTrue": 4,
+      "empiricalQueryMarginal": 0.5,
+      "empiricalGoalMarginals": {
+        "s0": 0.5,
+        "s1": 0.5
+      },
+      "queryConditionedGoal": {
+        "false": {
+          "count": 4,
+          "goalTrue": 2,
+          "empiricalGoalProbability": 0.5
+        },
+        "true": {
+          "count": 4,
+          "goalTrue": 2,
+          "empiricalGoalProbability": 0.5
+        }
+      }
+    },
+    {
+      "phase": "evaluation",
+      "context": "rc56f504fe78694f9bf0670a4",
+      "tasks": 16,
+      "queryTrue": 8,
+      "goalTrue": 8,
+      "empiricalQueryMarginal": 0.5,
+      "empiricalGoalMarginals": {
+        "s0": 0.5,
+        "s1": 0.5
+      },
+      "queryConditionedGoal": {
+        "false": {
+          "count": 8,
+          "goalTrue": 8,
+          "empiricalGoalProbability": 1
+        },
+        "true": {
+          "count": 8,
+          "goalTrue": 0,
+          "empiricalGoalProbability": 0
+        }
+      }
+    },
+    {
+      "phase": "evaluation",
+      "context": "r790dfe7b2234c820a8565205",
+      "tasks": 16,
+      "queryTrue": 8,
+      "goalTrue": 8,
+      "empiricalQueryMarginal": 0.5,
+      "empiricalGoalMarginals": {
+        "s0": 0.5,
+        "s1": 0.5
+      },
+      "queryConditionedGoal": {
+        "false": {
+          "count": 8,
+          "goalTrue": 0,
+          "empiricalGoalProbability": 0
+        },
+        "true": {
+          "count": 8,
+          "goalTrue": 8,
+          "empiricalGoalProbability": 1
+        }
+      }
+    }
+  ],
+  "marginalShiftPresent": false,
+  "queryGoalRelationshipShiftPresent": true,
+  "interpretation": "The registered cohort changes query/goal dependence while keeping each context/action marginal balanced. It tests sensitivity to dependence change, but contains no persistent context-level marginal preference for the added goal-stage estimator to learn.",
+  "limitations": [
+    "Balanced totals are a feature of this fixed task generator, not a claim that each temporal prefix has equal outcome probabilities.",
+    "The learner receives neither these mechanism labels nor the schedule, its aliases or remaining label counts.",
+    "Realized sampling differences among static, frozen and adaptive conditions remain valid finite-trace results, not population advantages.",
+    "A future marginal-learning claim needs independently registered tasks with a declared marginal signal and suitable controls; this cohort cannot be relabeled after seeing outcomes."
+  ],
+  "automaticPromotion": false
+}

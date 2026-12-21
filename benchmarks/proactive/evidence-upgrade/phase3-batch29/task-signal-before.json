@@ -1,0 +1,70 @@
+{
+  "suite": "file-task-signals",
+  "results": [
+    {
+      "name": "the evaluation must contain distinct persistent marginal preferences to positively test marginal learning",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n0 !== 2\n"
+    }
+  ],
+  "diagnosis": [
+    {
+      "context": "r790dfe7b2234c820a8565205",
+      "tasks": 16,
+      "table": [
+        [
+          8,
+          0
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      "goalMarginal": 0.5,
+      "goalMarginalPreference": null,
+      "queryConditionalGoal": [
+        0,
+        1
+      ],
+      "absoluteConditionalDifference": 1,
+      "mechanismOracle": {
+        "withoutQuerySuccess": 0.5,
+        "withQuerySuccess": 1,
+        "informationSuccessIncrement": 0.5,
+        "queryCost": 0.4,
+        "oneTaskNetIncrement": 4.85
+      },
+      "learnerMayUseMechanism": false
+    },
+    {
+      "context": "rc56f504fe78694f9bf0670a4",
+      "tasks": 16,
+      "table": [
+        [
+          0,
+          8
+        ],
+        [
+          8,
+          0
+        ]
+      ],
+      "goalMarginal": 0.5,
+      "goalMarginalPreference": null,
+      "queryConditionalGoal": [
+        1,
+        0
+      ],
+      "absoluteConditionalDifference": 1,
+      "mechanismOracle": {
+        "withoutQuerySuccess": 0.5,
+        "withQuerySuccess": 1,
+        "informationSuccessIncrement": 0.5,
+        "queryCost": 0.4,
+        "oneTaskNetIncrement": 4.85
+      },
+      "learnerMayUseMechanism": false
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "suite": "learning-provenance",
+  "results": [
+    {
+      "name": "same learning event is applied once, including after bounded log trimming and restart",
+      "passed": true
+    },
+    {
+      "name": "same learning identity cannot carry a conflicting result",
+      "passed": true
+    },
+    {
+      "name": "rejected batch cannot be reapplied by redelivering the same events",
+      "passed": true
+    },
+    {
+      "name": "legacy settlement wrapper does not invent an action-before prediction",
+      "passed": true
+    },
+    {
+      "name": "bridge without original receipt does not postdict a learning forecast",
+      "passed": true
+    },
+    {
+      "name": "bridge consumes frozen prediction after posterior changes and does not retrain a duplicate",
+      "passed": true
+    },
+    {
+      "name": "restart restores unsettled decision and exact raw probability endpoints",
+      "passed": true
+    },
+    {
+      "name": "invalid snapshot counters and event provenance fail before changing live learning state",
+      "passed": true
+    },
+    {
+      "name": "capture persistence failure prevents a new learning receipt and corrupt restart does not silently reset",
+      "passed": true
+    },
+    {
+      "name": "settlement wrapper learns only from its explicit previously captured decision",
+      "passed": true
+    },
+    {
+      "name": "multi-attempt aggregate cannot charge all historical tokens to the final model",
+      "passed": true
+    }
+  ]
+}

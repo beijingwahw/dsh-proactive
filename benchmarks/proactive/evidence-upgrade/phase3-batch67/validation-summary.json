@@ -1,0 +1,97 @@
+{
+  "version": "file-transition-family-validation.v1",
+  "registeredProtocol": "0ed3d0f18a44b16f8331dd0093ce24a9448dd073e8204bfb236bdb215053d1cd",
+  "measuredEngine": "6e0e75dc4e19cd8e3a3b1425b6454cd90c455b1660b741f2dfaeef2876fa2e38",
+  "finalEngine": "d6236b596fcb5d5fb37c416a0989cb803238dc3bb2a2240110969ed04a35f2e0",
+  "engineDifference": "Independent-trajectory release compilation and source validation were added after registration. The measured controller ran its pinned engine. The final engine reopened every recorded trajectory and ran separate release trials.",
+  "typescript": "tsc --noEmit and ESM/declarations built",
+  "publicRuntimeExports": 1270,
+  "registeredJobs": 96,
+  "lifetimes": 48,
+  "trainingGoalsScored": 384,
+  "heldoutGoalsScored": 384,
+  "testsBySuite": {
+    "legacy-evidence-numerics": 13,
+    "legacy-learning-provenance": 11,
+    "legacy-learning-recovery": 6,
+    "legacy-prospective-facts": 12,
+    "legacy-temporal-release": 2,
+    "regression-finite-control-domain": 5,
+    "regression-finite-controls": 8,
+    "regression-finite-evidence-domain": 6,
+    "regression-finite-forecast-guard": 13,
+    "regression-finite-generations": 14,
+    "regression-finite-misspecification": 2,
+    "regression-finite-process-cost": 11,
+    "regression-finite-release": 16,
+    "regression-inspection-cache": 13
+  },
+  "plasticitySmokePassed": 70,
+  "exactPlanningCandidates": 78,
+  "latentPathsEnumerated": 128,
+  "additionalStaticStimulusTapes": 70,
+  "readers": [
+    "v22.22.1",
+    "v24.22.3"
+  ],
+  "replay": {
+    "independentArchiveScoreMatches": true,
+    "archiveContrastsMatch": true,
+    "restoredLifetimesPerReader": 48,
+    "restoredPairsPerReader": 768
+  },
+  "unidentified": [
+    "population performance",
+    "production net benefit",
+    "shared law across unrelated domains"
+  ],
+  "policyPromoted": false,
+  "rollback": {
+    "checked": true,
+    "rebuildMatchesBefore": {
+      "dist/index.d.mts": "1e55d13ccc44d182a292da6529cf6ed87fec376351d55bc0c1373cb092ee5ca6",
+      "dist/index.mjs": "c9435d9d69e365990e117feaa6d351c5db366e0452ef39d086241f5afe70eb78"
+    }
+  },
+  "sourceHashes": {
+    "dist/index.d.mts": "fc08277d38464b2ec1a61d183fdbb46cae0315485033d971fb02bb7979ea876d",
+    "dist/index.mjs": "d6236b596fcb5d5fb37c416a0989cb803238dc3bb2a2240110969ed04a35f2e0",
+    "scripts/run-file-history-intervention.mjs": "f527659c8724edc9a42b2647d43f1f46d0ca1aeda9366e9855303ae0eccc21c8",
+    "scripts/score-file-history-intervention.mjs": "b8a0a04fbe78cf4658fea6bdd603b8f1d30081834e97c8a218f774b84ab5e41c",
+    "src/runtime/file-finite-evidence.ts": "b003666451c80c753a8df7485ae48629ea5f10ef72469b2178801933ce05347f",
+    "src/runtime/file-finite-release.ts": "171534c415fd79ad0ea8060e9c506aa4662df4d44a9db08275440917bdc2c713",
+    "src/runtime/finite-evidence-audit/file-finite-control-audit.mjs": "2f5d9391f4519694096fc4fc930b3fbdb838c5770c8284c4fe0ca07704780c49",
+    "src/runtime/finite-evidence-audit/file-finite-reference.mjs": "75b3180b6e3b0c9ee2c2d14030bf55fdb343c7334265d4a2b0ae2d8f91f31264",
+    "scripts/lib/file-history-design.mjs": "c166125479b67bb1a427873bd9a8315493a2295e32632e6bfb3149269136ecfe",
+    "scripts/verify-file-family-cases.mjs": "44d70ea2f8666f23d12ccdf8b0631906a56c101cc2871742c216f9b3400cb9d6",
+    "scripts/verify-file-family-transfer.mjs": "c987c5697d71d554199ce2fef5385ec7070369fc3d384419fb49bece653530a2",
+    "scripts/verify-file-transition-families.mjs": "e3d3da2242ac6f120189356cb873ec6f77361d0238dbb667cb760c9903b15cd5"
+  },
+  "artifactHashes": {
+    "contrasts.json": "a4c0698bae81a369e53121e15ab183b7707fdae4e476829ff6b61a4d9dda240c",
+    "family-node22.json": "33431d50fa23e8252acb760f00edc92777c0c24ee3c03fe3822981b5b0786b73",
+    "family-node24.json": "c1c76a3e2b8f7dc64c638343a09af157759a15e728aa49be0e27f3e06936b58d",
+    "legacy-evidence-numerics.json": "5f01b080cd62bacc72b1a285715d09f79399a729cbd964a420fe58400503d368",
+    "legacy-learning-provenance.json": "2cfd7b52db4c7aca32272886c1b245807b8f3e04a0eedd70b912aa79bbb022ba",
+    "legacy-learning-recovery.json": "716cb4a425d920f1332eb7e5c05f4a56613129d0c65826fd19f00203041867e7",
+    "legacy-prospective-facts.json": "8e2bd7a29f937368ce7265eed914cb365a4652855a22972a5f986b7605b23d44",
+    "legacy-temporal-release.json": "b4b895b8ace63c2e95737bfe649904fab4bcc46f5a6e77da917f2a8dc244f71a",
+    "recovery-node22.json": "7a47a4324d5f84d13b48a3daca6ee13446d15ac602f872161e31961610be95d2",
+    "recovery-node24.json": "7ba78106f8545dc3c427d936921140982fa8c96d1a2c305ea1f72950ccf89106",
+    "registered-family-evidence.zip": "cf72d67ae627063d2c28aaf2ad44ed9a1653da2777ce9a2448253b5fc05def4f",
+    "regression-finite-control-domain.json": "01230e76dbdae0f6eeeb0e07711f06cd01dd17bbb44161466c378443ba2d3309",
+    "regression-finite-controls.json": "9566a9770add3fd0c504c1c7f0d4bae965902f223410e1cbc82a7a3864929708",
+    "regression-finite-evidence-domain.json": "6c6f7fcf1506551f254062849fe47dbfef8e25cfe2f22ca161cbe1baf95ed181",
+    "regression-finite-forecast-guard.json": "791205067df6fa9a5196d5b58873fb2bf7e75d9fd171663412f794032ab24970",
+    "regression-finite-generations.json": "1b349ac4dc61f39816000c5fbf649b088a3f4f4d03ac11710b0dbf15846c9ff9",
+    "regression-finite-misspecification.json": "8310dbe9d76b8d56bb5eb1bd152639d2fb9078a5368425c36c3b755d1b5a0e31",
+    "regression-finite-process-cost.json": "c5d1ea1b166a22fe22a2919fa5b70a183c94c47ff4f8d8e7c34c4e636ad4366b",
+    "regression-finite-release.json": "260be44f824951100587f7e7c83970d3a3b8804e494b665f2f0530ee8be70303",
+    "regression-inspection-cache.json": "11d1d430466dd43d105539cf7e8d58397e3728b49256f0420238904ede22997d",
+    "rollback.patch": "043fac60cb54d4bd047b70dcf781b66908d21502e21330e68f2bf067177bdd48",
+    "score.json": "89b48a3bbe4068741449416ddbb0510caa1250c9aa61ce1770edc9207f7f64e1",
+    "transfer-node22.json": "f7ecf6fd99120d90cdcec51655446fbb17787963c2cceb1792079dd1a0d7a8d4",
+    "transfer-node24.json": "a456d1bdaf24fdc16eee41b4e3c25614ccb6378581d121ea8f851ab9b872f576",
+    "transfer-original-failure.json": "7bc5c296302bdd2b4f2b753838ca151c4721383675ca8ab51260a36554ab293e"
+  }
+}

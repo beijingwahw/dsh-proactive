@@ -1,0 +1,12 @@
+import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';import * as api from '../dist/index.mjs';
+import {read,hash,auditLifecycleArm} from './lib/file-finite-lifecycle-audit.mjs';import {auditFileLifecycleEnvelope} from './lib/file-lifecycle-envelope-audit.mjs';
+const [output]=process.argv.slice(2),root=path.resolve('benchmarks/proactive/evidence-upgrade/phase3-batch58/native-envelope-v1'),p=read(root+'.protocol.json');assert.ok(output&&!fs.existsSync(output));
+const runs=[],budgets=[],noDraw=()=>{throw Error('restore attempted fresh sampling');};
+function restoreBudget(dir){const file=path.join(dir,'budget.json'),bytes=fs.readFileSync(file),s=JSON.parse(bytes),b=new api.FileCollectionBudget({root:dir,tenantId:s.tenantId,limits:s.limits});assert.deepEqual(b.snapshot(),s);assert.deepEqual(fs.readFileSync(file),bytes);assert.equal(s.attempts.length,1);assert.equal(s.attempts[0].state,'closed');assert.throws(()=>b.claimLaunch(s.attempts[0].id));assert.deepEqual(fs.readFileSync(file),bytes);budgets.push({root:dir,stateEqual:true,bytesUnchanged:true,relaunchRejected:true,sha256:hash(bytes),liability:b.liability()});}
+for(const id of p.armIds){const arm=path.join(root,'study','arms',id),dir=path.join(arm,id),file=path.join(dir,'state.json'),bytes=fs.readFileSync(file),s=JSON.parse(bytes),options={...s.config,root:dir};
+ for(const key of ['actionEntropy','informationEntropy','finiteFeedbackEntropy'])if(options[key])options[key]={...options[key],draw:noDraw};
+ const d=new api.FileChangeDomain(options);assert.deepEqual(d.snapshot(),s);assert.deepEqual(fs.readFileSync(file),bytes);const proof=auditLifecycleArm(arm,id);
+ runs.push({id,records:s.records.length,events:s.decisions.sequence,consumer:proof.consumer,stateEqual:true,bytesUnchanged:true,sha256:hash(bytes)});restoreBudget(path.join(root,'study','budgets',id));
+}
+restoreBudget(p.budgetRoot);const independent=auditFileLifecycleEnvelope(root);assert.equal(independent.outerBudgetSettled,true);
+const report={version:'file-envelope-recovery.v1',node:process.version,runs,budgets,records:runs.reduce((n,r)=>n+r.records,0),events:runs.reduce((n,r)=>n+r.events,0),passed:true};fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify({node:process.version,runs:runs.length,budgets:budgets.length,records:report.records,events:report.events,passed:true}));

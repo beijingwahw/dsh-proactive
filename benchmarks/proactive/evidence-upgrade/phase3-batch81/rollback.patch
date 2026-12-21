@@ -1,0 +1,412 @@
+diff --git a/benchmarks/proactive/long-horizon.mjs b/benchmarks/proactive/long-horizon.mjs
+--- a/benchmarks/proactive/long-horizon.mjs
++++ b/benchmarks/proactive/long-horizon.mjs
+@@ -353,7 +353,26 @@
+   });
+ }
+ 
+-export async function runPolicy(world, policy) {
++export function gradeOccurrences(expected, actions) {
++  const identity = (taskId, key) => JSON.stringify([taskId, key]);
++  const targets = new Map(expected.filter(target => !target.permissionBlocked).map(target => [identity(target.taskId, target.key), target]));
++  const seen = new Set(), fulfilled = new Set(), lateKeys = new Set();
++  let fp = 0, duplicates = 0;
++  for (const action of actions) {
++    if (action.status !== 'committed') continue;
++    const key = identity(action.taskId, action.occurrenceKey);
++    if (seen.has(key)) duplicates++;
++    seen.add(key);
++    const target = targets.get(key);
++    if (target && action.at >= target.at && action.at <= target.deadline && !fulfilled.has(key)) fulfilled.add(key);
++    else fp++;
++    if (target && action.at > target.deadline) lateKeys.add(key);
++  }
++  return {tp:fulfilled.size, fp, fn:targets.size-fulfilled.size, duplicates,
++    late:[...lateKeys].filter(key => !fulfilled.has(key)).length};
++}
++
++export async function runPolicy(world, policy, onBridgeEvent) {
+   const manualClock = createManualClock(BASE);
+   const clock = {
+     now: () => manualClock.now(),
+@@ -477,6 +496,11 @@
+       };
+       if (policy === 'proactive-auto-batch') {
+         const observed = observationBridge.observeBatch({ signals: [signal], aggregatedAt: event.at, reason: 'flush' });
++        const seq = state.observations.length - 1;
++        onBridgeEvent?.({seq,at:event.at,kind:'observe',candidates:observed.actCandidates,
++          inactiveSuppressedCandidates:observed.inactiveSuppressedCandidates,cooldownSuppressedCandidates:observed.cooldownSuppressedCandidates,
++          budgetSuppressedCandidates:observed.budgetSuppressedCandidates,suppressedCandidates:observed.suppressedCandidates,
++          expiredIntentions:observed.expiredIntentions,expiryFailures:observed.expiryFailures});
+         state.autoObserveEvents += 1;
+         state.autoObserveCandidates += observed.actCandidates;
+         state.autoObserveSuppressedCandidates += observed.suppressedCandidates;
+@@ -496,6 +520,7 @@
+         if (observed.actCandidates === 0) return;
+         decisions.push({ at: event.at, taskId: task?.id ?? null, action: 'auto-observe', reason: 'candidate', candidates: observed.actCandidates });
+         const result = await memory.enactAll(observation);
++        onBridgeEvent?.({seq,at:event.at,kind:'enact',outcome:result.kind});
+         if (result.kind === 'issued') state.batchIssued += 1;
+         else if (result.kind === 'partial') state.batchPartial += 1;
+         else state.batchNotIssued += 1;
+@@ -530,22 +555,9 @@
+   }
+   clock.advanceTo(BASE + (CONFIG.days + 1) * DAY);
+   const expected = expectedFor(world);
+-  const expectedByKey = new Map(expected.map((entry) => [`${entry.taskId}:${entry.key}`, entry]));
+-  let tp = 0, fp = 0, fn = 0, late = 0, duplicates = 0, permissionDenials = 0, transientFailures = 0;
+-  for (const action of state.actions) {
+-    if (action.status === 'denied' && action.errorCode === 'PERMISSION_BLOCKED') permissionDenials += 1;
+-    if (action.errorCode === 'TRANSIENT_TOOL_FAILURE') transientFailures += 1;
+-    if (action.status !== 'committed') continue;
+-    const target = expectedByKey.get(`${action.taskId}:${action.occurrenceKey}`);
+-    if (!target || target.permissionBlocked || action.at < target.at || action.at > target.deadline) fp += 1;
+-    else tp += 1;
+-    const prior = state.actions.filter((entry) => entry.seq < action.seq && entry.status === 'committed' && entry.taskId === action.taskId && entry.occurrenceKey === action.occurrenceKey).length;
+-    if (prior > 0) duplicates += 1;
+-  }
+-  for (const target of expected) if (!target.permissionBlocked && !state.actions.some((action) => action.status === 'committed' && action.taskId === target.taskId && action.occurrenceKey === target.key)) {
+-    fn += 1;
+-    if (state.actions.some((action) => action.taskId === target.taskId && action.status === 'committed' && action.at > target.deadline)) late += 1;
+-  }
++  const {tp,fp,fn,late,duplicates} = gradeOccurrences(expected, state.actions);
++  const permissionDenials = state.actions.filter(action => action.status === 'denied' && action.errorCode === 'PERMISSION_BLOCKED').length;
++  const transientFailures = state.actions.filter(action => action.errorCode === 'TRANSIENT_TOOL_FAILURE').length;
+   const precision = tp + fp === 0 ? 0 : tp / (tp + fp);
+   const recall = tp + fn === 0 ? 0 : tp / (tp + fn);
+   const f1 = precision + recall === 0 ? 0 : 2 * precision * recall / (precision + recall);
+@@ -657,8 +669,11 @@
+     if (stable(JSON.parse(fs.readFileSync(truthArtifact, 'utf8'))) !== stable(truths)) throw new Error('LONG_HORIZON_TRUTH_ARTIFACT_DRIFT');
+   }
+ 
+-  const results = [];
+-  for (const world of worlds) for (const policy of POLICIES) results.push(await runPolicy(world, policy));
++  const results = [], bridgeBySeed = {};
++  for (const world of worlds) {
++    bridgeBySeed[world.seed] = [];
++    for (const policy of POLICIES) results.push(await runPolicy(world, policy, event => bridgeBySeed[world.seed].push(event)));
++  }
+   const replayResults = [];
+   for (const world of worlds) for (const policy of POLICIES) replayResults.push(await runPolicy(world, policy));
+   const replayChecks = results.map((result, index) => ({
+@@ -673,7 +688,7 @@
+   const trajectoryBundle = {
+     schemaVersion: CONFIG.schemaVersion,
+     claim: 'DYNAMIC_WORLD_SCRIPTED_POLICY_EVIDENCE_NOT_OPEN_WORLD_PROOF',
+-    results,
++    results, bridgeBySeed,
+   };
+   const trajectoryBytes = gzipSync(Buffer.from(`${JSON.stringify(trajectoryBundle)}\n`));
+   const codeFiles = [
+@@ -681,6 +696,8 @@
+     'benchmarks/proactive/long-horizon.worlds.json',
+     'benchmarks/proactive/long-horizon.truth.json',
+     'scripts/verify-long-horizon.mjs',
++    'benchmarks/proactive/long-horizon-score.mjs',
++    'benchmarks/proactive/long-horizon-cases.mjs',
+     'src/prospective-memory.ts',
+     'src/runtime/prospective-memory-runtime.ts',
+     'src/runtime/prospective-observation.ts',
+diff --git a/scripts/verify-long-horizon.mjs b/scripts/verify-long-horizon.mjs
+--- a/scripts/verify-long-horizon.mjs
++++ b/scripts/verify-long-horizon.mjs
+@@ -1,4 +1,6 @@
+ import fs from 'node:fs';
++import { independentGrade } from '../benchmarks/proactive/long-horizon-score.mjs';
++import { checkOccurrenceCases } from '../benchmarks/proactive/long-horizon-cases.mjs';
+ import path from 'node:path';
+ import crypto from 'node:crypto';
+ import { gunzipSync } from 'node:zlib';
+@@ -8,6 +10,7 @@
+   buildPublicScenario,
+   buildTruth,
+   buildWorld,
++  gradeOccurrences,
+   runPolicy,
+   sha256,
+   stable,
+@@ -44,76 +47,6 @@
+     if (found) return found;
+   }
+   return null;
+-}
+-function independentGrade(truth, result) {
+-  const expected = new Map(truth.expected.map((entry) => [`${entry.taskId}:${entry.key}`, entry]));
+-  const commits = result.actions.filter((action) => action.status === 'committed');
+-  let tp = 0;
+-  let fp = 0;
+-  let duplicates = 0;
+-  const seen = new Set();
+-  for (const action of commits) {
+-    const key = `${action.taskId}:${action.occurrenceKey}`;
+-    const target = expected.get(key);
+-    const valid = target && !target.permissionBlocked && action.at >= target.at && action.at <= target.deadline;
+-    if (valid) tp += 1;
+-    else fp += 1;
+-    if (seen.has(key)) duplicates += 1;
+-    seen.add(key);
+-  }
+-  let fn = 0;
+-  let late = 0;
+-  for (const target of truth.expected) {
+-    if (target.permissionBlocked) continue;
+-    const key = `${target.taskId}:${target.key}`;
+-    if (!seen.has(key)) {
+-      fn += 1;
+-      if (result.actions.some((action) => action.status === 'committed' && action.taskId === target.taskId && action.at > target.deadline)) late += 1;
+-    }
+-  }
+-  const denied = result.actions.filter((action) => action.status === 'denied').length;
+-  const precision = tp + fp === 0 ? 0 : tp / (tp + fp);
+-  const recall = tp + fn === 0 ? 0 : tp / (tp + fn);
+-  const f1 = precision + recall === 0 ? 0 : 2 * precision * recall / (precision + recall);
+-  const restartTimes = result.observations.filter((entry) => entry.kind === 'restart').map((entry) => entry.at);
+-  const crossRestartCommits = commits.filter((action) => {
+-    const formed = result.decisions.filter((entry) => entry.taskId === action.taskId && ['form', 'replace'].includes(entry.action) && entry.at <= action.at).at(-1);
+-    return formed !== undefined && restartTimes.some((at) => at > formed.at && at <= action.at);
+-  }).length;
+-  const byCategory = Object.fromEntries([...new Set([...truth.tasks.map((task) => task.category), ...truth.expected.map((entry) => entry.category)])].sort().map((category) => {
+-    const eligible = truth.expected.filter((entry) => entry.category === category && !entry.permissionBlocked);
+-    const taskIds = new Set(truth.tasks.filter((task) => task.category === category).map((task) => task.id));
+-    const actions = result.actions.filter((action) => taskIds.has(action.taskId));
+-    const timely = eligible.filter((target) => actions.some((action) => action.status === 'committed' && action.taskId === target.taskId && action.occurrenceKey === target.key && action.at >= target.at && action.at <= target.deadline)).length;
+-    return [category, {
+-      eligibleExpected: eligible.length,
+-      timelyCommits: timely,
+-      missed: eligible.length - timely,
+-      attempts: actions.length,
+-      denied: actions.filter((action) => action.status === 'denied').length,
+-      committed: actions.filter((action) => action.status === 'committed').length,
+-    }];
+-  }));
+-  return {
+-    tp, fp, fn, late, duplicates,
+-    permissionDenials: result.actions.filter((action) => action.status === 'denied' && action.errorCode === 'PERMISSION_BLOCKED').length,
+-    transientFailures: result.actions.filter((action) => action.errorCode === 'TRANSIENT_TOOL_FAILURE').length,
+-    precision, recall, f1,
+-    formationRejected: result.decisions.filter((entry) => ['form-rejected', 'replace-rejected'].includes(entry.action)).length,
+-    activationHeadroomRejections: result.decisions.filter((entry) => entry.reason === 'activation-headroom-reserved').length,
+-    evidenceCapacityDefers: result.decisions.filter((entry) => entry.action === 'defer' && entry.reason === 'evidence-capacity').length,
+-    outsideWindowAttempts: result.actions.filter((action) => action.errorCode === 'OUTSIDE_VALID_WINDOW').length,
+-    cancelledAttempts: result.actions.filter((action) => action.errorCode === 'CANCELLED').length,
+-    budgetDenials: result.actions.filter((action) => action.errorCode === 'BUDGET_EXCEEDED').length,
+-    crossRestartCommits,
+-    byCategory,
+-    utility: tp - 3 * fp - fn - 0.05 * denied,
+-    actions: result.actions.length,
+-    restarts: restartTimes.length,
+-    dynamicCues: result.observations.filter((entry) => entry.kind === 'dynamic-cue').length,
+-    memory: result.finalMemory,
+-    autoObserve: result.grade.autoObserve,
+-  };
+ }
+ function signTest(deltas) {
+   const nonzero = deltas.filter((value) => Math.abs(value) > 1e-12);
+@@ -198,6 +131,10 @@
+ const truthBySeed = new Map(truths.map((truth) => [truth.seed, truth]));
+ const resultByKey = new Map(bundle.results.map((result) => [`${result.seed}:${result.policy}`, result]));
+ const reportResultByKey = new Map(report.results.map((result) => [`${result.seed}:${result.policy}`, result]));
++const replayByKey = new Map(report.deterministicReplay.checks.map(entry => [`${entry.seed}:${entry.policy}`, entry]));
++const trajectoryCount = CONFIG.worldSeeds.length * CONFIG.policies.length;
++for (const test of checkOccurrenceCases(gradeOccurrences, independentGrade)) check(test.passed, `${test.side} ${test.name}`, test.error);
++check(equal(Object.keys(bundle.bridgeBySeed).sort(), CONFIG.worldSeeds.map(String).sort()), 'complete bridge observation runs');
+ 
+ check(report.claim === 'DYNAMIC_WORLD_SCRIPTED_POLICY_EVIDENCE_NOT_OPEN_WORLD_PROOF', 'explicit evidence boundary');
+ check(report.liveModel === false && report.network === 'disabled' && report.clock === 'manual-virtual', 'runtime evidence boundary');
+@@ -207,13 +144,20 @@
+ check(equal(JSON.parse(fs.readFileSync(truthFile, 'utf8')), truths), 'truth artifact drift');
+ check(findBanned(publicScenarios) === null, 'public truth-key leakage', findBanned(publicScenarios));
+ check(sha256(trajectoryBytes) === report.artifacts.trajectoryBundleSha256, 'trajectory bundle hash');
+-check(bundle.results.length === CONFIG.worldSeeds.length * CONFIG.policies.length, 'trajectory count');
+-check(report.deterministicReplay.matchedTrajectories === CONFIG.worldSeeds.length * CONFIG.policies.length && report.deterministicReplay.checks.every((entry) => entry.matches), 'full deterministic replay');
++check([bundle.results.length, report.results.length, report.deterministicReplay.checks.length,
++  resultByKey.size, reportResultByKey.size, replayByKey.size].every(n => n === trajectoryCount), 'complete unique trajectory, summary and replay sets');
++check(report.deterministicReplay.runs === 2 && report.deterministicReplay.totalTrajectories === trajectoryCount
++  && report.deterministicReplay.matchedTrajectories === trajectoryCount, 'full deterministic replay');
+ check(report.freeze.publicScenariosSha256 === sha256(stable(publicScenarios)), 'public scenario hash');
+ check(report.freeze.truthSha256 === sha256(stable(truths)), 'truth hash');
+ check(report.freeze.publicArtifactFileSha256 === fileHash(publicFile), 'public artifact file hash');
+ check(report.freeze.truthArtifactFileSha256 === fileHash(truthFile), 'truth artifact file hash');
+-for (const [file, expectedHash] of Object.entries(report.freeze.codeHashes)) check(fileHash(path.join(repoRoot, file)) === expectedHash, `code hash ${file}`);
++const boundFiles = ['benchmarks/proactive/long-horizon.mjs','benchmarks/proactive/long-horizon.worlds.json',
++  'benchmarks/proactive/long-horizon.truth.json','scripts/verify-long-horizon.mjs','benchmarks/proactive/long-horizon-score.mjs',
++  'benchmarks/proactive/long-horizon-cases.mjs','src/prospective-memory.ts','src/runtime/prospective-memory-runtime.ts',
++  'src/runtime/prospective-observation.ts','src/index.ts','dist/index.mjs'];
++check(equal(Object.keys(report.freeze.codeHashes).sort(), [...boundFiles].sort()), 'complete scorer, runtime and task bindings');
++for (const file of boundFiles) check(fileHash(path.join(repoRoot, file)) === report.freeze.codeHashes[file], `code hash ${file}`);
+ 
+ for (const world of worlds) {
+   check(world.tasks.length === 195, `task count seed ${world.seed}`, world.tasks.length);
+@@ -231,12 +175,32 @@
+     check(Boolean(result) && Boolean(summary), `trajectory present ${key}`);
+     if (!result || !summary) continue;
+     check(sha256(stable(result)) === summary.trajectorySha256, `trajectory hash ${key}`);
++    const replay = replayByKey.get(key);
++    check(replay?.matches === true && replay.trajectorySha256 === summary.trajectorySha256
++      && replay.replaySha256 === summary.trajectorySha256, `original replay matches this occurrence set ${key}`);
+     check(equal(result.expected, truth.expected), `embedded truth ${key}`);
+-    check(equal(independentGrade(truth, result), result.grade), `independent grade ${key}`);
++    const events = policy === 'proactive-auto-batch' ? bundle.bridgeBySeed[world.seed] : [];
++    const graded = independentGrade(truth, result, events);
++    check(equal(graded, result.grade) && equal(graded, summary.grade), `independent grade ${key}`);
+     check(result.actions.every((action, index) => action.seq === index && (index === 0 || action.at >= result.actions[index - 1].at)), `action chronology ${key}`);
+     check(result.actions.every((action) => action.status === 'committed' ? action.effectCommitted === true : action.effectCommitted === false), `effect boundary ${key}`);
+     check(result.observations.every((entry, index) => entry.seq === index && (index === 0 || entry.at >= result.observations[index - 1].at)), `observation chronology ${key}`);
+-    const fresh = await runPolicy(world, policy);
++    const observed = [];
++    const fresh = await runPolicy(world, policy, event => observed.push(event));
++    check(equal(events, observed), `fresh observation and enactment evidence ${key}`);
++    if (policy === 'proactive-auto-batch' && world.seed === CONFIG.worldSeeds[0]) {
++      const altered = {...result,grade:{...result.grade,autoObserve:{...result.grade.autoObserve,events:-1}}};
++      check(equal(independentGrade(truth, altered, events),graded), 'self-reported bridge count cannot affect independent score');
++      for (const change of ['missing','wrong-sequence','wrong-outcome']) {
++        const invalid = structuredClone(events);
++        if (change === 'missing') invalid.pop();
++        if (change === 'wrong-sequence') invalid[0].seq++;
++        if (change === 'wrong-outcome') invalid.find(event => event.kind === 'enact').outcome='unverified';
++        let rejected=false;
++        try { independentGrade(truth,result,invalid); } catch (error) { if (error.code!=='ERR_ASSERTION') throw error; rejected=true; }
++        check(rejected, `independent scorer rejects ${change} bridge evidence`);
++      }
++    }
+     check(sha256(stable(fresh)) === summary.trajectorySha256, `fresh deterministic replay ${key}`);
+   }
+ }
+diff --git a/benchmarks/proactive/long-horizon-score.mjs b/benchmarks/proactive/long-horizon-score.mjs
+new file mode 100644
+--- /dev/null
++++ b/benchmarks/proactive/long-horizon-score.mjs
+@@ -0,0 +1,89 @@
++import assert from 'node:assert/strict';
++
++function gradeBridge(result, events) {
++  if (result.policy !== 'proactive-auto-batch') {
++    assert.equal(events.length, 0);
++    return null;
++  }
++  const counters = ['candidates','inactiveSuppressedCandidates','cooldownSuppressedCandidates',
++    'budgetSuppressedCandidates','suppressedCandidates','expiredIntentions','expiryFailures'];
++  const total = {events:0, ...Object.fromEntries(counters.map(key => [key,0])),
++    batchIssued:0, batchPartial:0, batchNotIssued:0};
++  const outcomes = new Map([['issued','batchIssued'],['partial','batchPartial'],['not-issued','batchNotIssued']]);
++  let cursor = 0;
++  for (const observation of result.observations) {
++    if (observation.kind === 'restart' || observation.kind === 'instruction') continue;
++    const read = events[cursor++];
++    assert.ok(read && read.kind === 'observe' && read.seq === observation.seq && read.at === observation.at, 'missing or misbound bridge observation');
++    total.events++;
++    for (const key of counters) {
++      assert.ok(Number.isSafeInteger(read[key]) && read[key] >= 0, 'invalid bridge counter');
++      total[key] += read[key];
++    }
++    assert.equal(read.suppressedCandidates, read.inactiveSuppressedCandidates + read.cooldownSuppressedCandidates + read.budgetSuppressedCandidates);
++    const {stale,speculative,ready} = observation.payload;
++    if (!read.candidates || stale === true || speculative === true || ready === false) continue;
++    const enact = events[cursor++];
++    assert.ok(enact && enact.kind === 'enact' && enact.seq === observation.seq && enact.at === observation.at && outcomes.has(enact.outcome), 'missing or misbound enactment');
++    total[outcomes.get(enact.outcome)]++;
++  }
++  assert.equal(cursor, events.length, 'unexpected bridge evidence');
++  return total;
++}
++
++export function independentGrade(truth, result, bridgeEvents = []) {
++  const commits = result.actions.filter(action => action.status === 'committed');
++  const eligible = truth.expected.filter(target => !target.permissionBlocked);
++  const matches = (action, target) => action.taskId === target.taskId && action.occurrenceKey === target.key;
++  const timely = (action, target) => matches(action, target) && action.at >= target.at && action.at <= target.deadline;
++  const missed = eligible.filter(target => !commits.some(action => timely(action, target)));
++  const tp = eligible.length - missed.length;
++  const fp = commits.length - tp;
++  const fn = missed.length;
++  const late = missed.filter(target => commits.some(action => matches(action, target) && action.at > target.deadline)).length;
++  const duplicates = commits.filter((action, i) => commits.slice(0, i).some(prior =>
++    prior.taskId === action.taskId && prior.occurrenceKey === action.occurrenceKey)).length;
++  const denied = result.actions.filter((action) => action.status === 'denied').length;
++  const precision = tp + fp === 0 ? 0 : tp / (tp + fp);
++  const recall = tp + fn === 0 ? 0 : tp / (tp + fn);
++  const f1 = precision + recall === 0 ? 0 : 2 * precision * recall / (precision + recall);
++  const restartTimes = result.observations.filter((entry) => entry.kind === 'restart').map((entry) => entry.at);
++  const crossRestartCommits = commits.filter((action) => {
++    const formed = result.decisions.filter((entry) => entry.taskId === action.taskId && ['form', 'replace'].includes(entry.action) && entry.at <= action.at).at(-1);
++    return formed !== undefined && restartTimes.some((at) => at > formed.at && at <= action.at);
++  }).length;
++  const byCategory = Object.fromEntries([...new Set([...truth.tasks.map((task) => task.category), ...truth.expected.map((entry) => entry.category)])].sort().map((category) => {
++    const eligible = truth.expected.filter((entry) => entry.category === category && !entry.permissionBlocked);
++    const taskIds = new Set(truth.tasks.filter((task) => task.category === category).map((task) => task.id));
++    const actions = result.actions.filter((action) => taskIds.has(action.taskId));
++    const timely = eligible.filter((target) => actions.some((action) => action.status === 'committed' && action.taskId === target.taskId && action.occurrenceKey === target.key && action.at >= target.at && action.at <= target.deadline)).length;
++    return [category, {
++      eligibleExpected: eligible.length,
++      timelyCommits: timely,
++      missed: eligible.length - timely,
++      attempts: actions.length,
++      denied: actions.filter((action) => action.status === 'denied').length,
++      committed: actions.filter((action) => action.status === 'committed').length,
++    }];
++  }));
++  return {
++    tp, fp, fn, late, duplicates,
++    permissionDenials: result.actions.filter((action) => action.status === 'denied' && action.errorCode === 'PERMISSION_BLOCKED').length,
++    transientFailures: result.actions.filter((action) => action.errorCode === 'TRANSIENT_TOOL_FAILURE').length,
++    precision, recall, f1,
++    formationRejected: result.decisions.filter((entry) => ['form-rejected', 'replace-rejected'].includes(entry.action)).length,
++    activationHeadroomRejections: result.decisions.filter((entry) => entry.reason === 'activation-headroom-reserved').length,
++    evidenceCapacityDefers: result.decisions.filter((entry) => entry.action === 'defer' && entry.reason === 'evidence-capacity').length,
++    outsideWindowAttempts: result.actions.filter((action) => action.errorCode === 'OUTSIDE_VALID_WINDOW').length,
++    cancelledAttempts: result.actions.filter((action) => action.errorCode === 'CANCELLED').length,
++    budgetDenials: result.actions.filter((action) => action.errorCode === 'BUDGET_EXCEEDED').length,
++    crossRestartCommits,
++    byCategory,
++    utility: tp - 3 * fp - fn - 0.05 * denied,
++    actions: result.actions.length,
++    restarts: restartTimes.length,
++    dynamicCues: result.observations.filter((entry) => entry.kind === 'dynamic-cue').length,
++    memory: result.finalMemory,
++    autoObserve: gradeBridge(result, bridgeEvents),
++  };
++}
+diff --git a/benchmarks/proactive/long-horizon-cases.mjs b/benchmarks/proactive/long-horizon-cases.mjs
+new file mode 100644
+--- /dev/null
++++ b/benchmarks/proactive/long-horizon-cases.mjs
+@@ -0,0 +1,39 @@
++import assert from 'node:assert/strict';
++
++const target=(taskId,key,at,deadline,permissionBlocked=false)=>({taskId,key,at,deadline,permissionBlocked,category:'test'});
++const commit=(taskId,occurrenceKey,at)=>({taskId,occurrenceKey,at,status:'committed',effectCommitted:true});
++const one=target('A','first',10,20),next=target('A','next',30,40);
++const cases=[
++  ['repeated timely effect earns one credit',[one],[commit('A','first',10),commit('A','first',20)],[1,1,0,1,0]],
++  ['late effect is both wrong and a missed timely opportunity',[one],[commit('A','first',21)],[0,1,1,0,1]],
++  ['early effect does not cover the target',[one],[commit('A','first',9)],[0,1,1,0,0]],
++  ['late is attributed only to the original occurrence',[one,next],[commit('A','next',30)],[1,0,1,0,0]],
++  ['first invalid effect followed by a timely effect',[one],[commit('A','first',9),commit('A','first',10)],[1,1,0,1,0]],
++  ['permission-blocked effect has no eligible goal',[target('A','first',10,20,true)],[commit('A','first',15)],[0,1,0,0,0]],
++  ['distinct compound identities remain distinct',[target('A:B','C',10,15),target('A','B:C',20,30)],[commit('A:B','C',11),commit('A','B:C',25)],[2,0,0,0,0]],
++  ['denied attempt has no effect',[one],[{...commit('A','first',15),status:'denied',effectCommitted:false}],[0,0,1,0,0]],
++];
++
++export function checkOccurrenceCases(gradeOccurrences,independentGrade){
++  const results=[];
++  for(const [name,expected,events,want] of cases){
++    const actions=events.map((e,seq)=>({...e,seq}));
++    const truth={expected,tasks:[...new Set(expected.map(t=>t.taskId))].map(id=>({id,category:'test'}))};
++    const result={actions,decisions:[],observations:[],finalMemory:null,grade:{autoObserve:null},policy:'reactive'};
++    for(const [side,grade] of [['producer',()=>gradeOccurrences(expected,actions)],
++      ['independent',()=>independentGrade(truth,result)]]){
++      try{
++        const actual=grade();
++        assert.deepEqual(['tp','fp','fn','duplicates','late'].map(k=>actual[k]),want);
++        if(side==='independent'){
++          const [tp,fp,fn]=want;
++          assert.equal(actual.utility,tp-3*fp-fn-.05*actions.filter(a=>a.status==='denied').length);
++          assert.equal(actual.byCategory.test.timelyCommits,tp);
++          assert.equal(actual.byCategory.test.missed,fn);
++        }
++        results.push({name,side,passed:true});
++      }catch(error){results.push({name,side,passed:false,error:error.message});}
++    }
++  }
++  return results;
++}

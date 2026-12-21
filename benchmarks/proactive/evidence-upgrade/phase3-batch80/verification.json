@@ -1,0 +1,111 @@
+{
+  "schema": "phase3-batch80-verification.v1",
+  "protocol": "0fd8352c1f85b3590a148279408008e279d6cd8a3484b018d710efc2e23537bd",
+  "binding": "45c1ca4393f0db40dd5792d3794b96eb30884193314e31e36d752ca63194b271",
+  "repairedBinding": "e47ab8f71fac1e9e8956de588fccbbec483ed86a8825d64f82d500eb8b4763b9",
+  "recordings": {
+    "panels": 4,
+    "arms": 8,
+    "files": 32,
+    "decisionsPerTrial": 3320,
+    "independentTrials": 3,
+    "semanticMetricsEqual": true,
+    "allDecisionIdsFresh": true
+  },
+  "archiveAudit": {
+    "registryEntries": 2426,
+    "packages": 8,
+    "uniqueArchives": 156,
+    "sha512MembersVerified": true
+  },
+  "planner": {
+    "analyticCounterexamples": true,
+    "exhaustiveHorizons": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "sameRevisionExpiryModel": true
+  },
+  "worldModel": {
+    "source": "world-scores.json",
+    "rawForecasts": "world-predictions.json.gz",
+    "implementation": "world-holdout.mjs",
+    "independentScorer": "score-world.py",
+    "esm": "c0de355be7775ecb69b8370cb6303bd926524c71356b0c9ab9d73c7855c27bbe",
+    "restartBoundaries": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70
+    ],
+    "heldOutRiskWeeks": 80,
+    "tamperChecks": [
+      "forecast",
+      "futureReference",
+      "count",
+      "timestamp"
+    ],
+    "verdict": "Held-out predictive diagnostic only. Continuous updates beat frozen demand probability on one of three panels with observable risk weeks."
+  },
+  "delivery": {
+    "tests": 18,
+    "passed": 18,
+    "failureBeforeFix": true,
+    "processCrashReplay": true,
+    "asyncCheckpointRejected": true
+  },
+  "publicAbi": {
+    "rootRuntimeExportCount": 1271,
+    "abiSha256": "cb23151bf76d2e49dd3ea4fbeeac0c773405d5927b77c778db2cd556993f5c33",
+    "snapshotSha256": "f75d4898f42aa447fbe14eda69c8e4b6acb4940d77522c1849dce975827aaf88",
+    "runtimeFixtureSha256": "1687d0b89fb18a896f30cf175c9d6de953b5be14e48ac7521244e5d76f25c84f",
+    "isolatedRealApply": true
+  },
+  "fullRegistry": {
+    "status": "FAIL",
+    "verificationStatus": "FAIL",
+    "total": 329,
+    "passed": 320,
+    "knownHistoricalFailures": [
+      "scripts/verify-counterfactual-intervention-value-e4.mjs",
+      "scripts/verify-forecast-power-calibration-replication.mjs",
+      "scripts/verify-forecast-power-calibration.mjs",
+      "scripts/verify-independent-safety-evidence-audit.mjs",
+      "scripts/verify-long-horizon.mjs",
+      "scripts/verify-mutable-filesystem.mjs",
+      "scripts/verify-proactive-core-regressions.mjs",
+      "scripts/verify-synthetic-natural-shadow-pilot.mjs",
+      "scripts/verify-trust-aware-arbitration.mjs"
+    ],
+    "newTargetedVerifierPassed": true,
+    "distFresh": true,
+    "previousBatch78SameFailureFiles": true,
+    "timeOuts": 0,
+    "workspaceDrift": [],
+    "coverage": "Complete run before batch 81 scoring corrections",
+    "controlledReplays": "controlled-replays.json",
+    "rawLogSha256": "9be793586295d6ad2af43d16cb25ec4637f068b4191f0cb4b53be9de2e11d49c",
+    "rawLog": "full-registry.json.gz"
+  },
+  "gates": {
+    "phase80Promotion": false,
+    "phase79Reuse": false,
+    "phase79Learning": false
+  },
+  "hindsightDiagnostics": {
+    "source": "opportunities.json",
+    "independentScorer": "opportunities.py",
+    "scope": "post-hoc exact cost decomposition on fully verifiable panels"
+  },
+  "rollback": {
+    "patch": "e9182c1bf48bae5f60cd674ee4dc784eb87a02af8de2d8057add77a210360dc6",
+    "reverseCheck": true,
+    "isolatedOldEsm": "6a2e93596d191e1472d7e0062e81d6a86aa64ef24f3ef22a3a5d472c3070e162",
+    "oldFailureCount": 5
+  }
+}

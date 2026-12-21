@@ -1,0 +1,563 @@
+{
+  "protocol": "0ed3d0f18a44b16f8331dd0093ce24a9448dd073e8204bfb236bdb215053d1cd",
+  "taskDomain": "synthetic file manifestations",
+  "unit": "work-credit",
+  "design": "Paired schedules, training counts and final files; identical held-out files and original public tasks across histories.",
+  "totals": {
+    "joint/full/value": {
+      "tasks": 48,
+      "goals": 28,
+      "queries": 45,
+      "brier": 0.25590372386062077,
+      "evalNet": 101.51664659000002,
+      "lifetimeNet": 365.5373766100001
+    },
+    "joint/full/none": {
+      "tasks": 48,
+      "goals": 32,
+      "queries": 0,
+      "brier": 0.25,
+      "evalNet": 163.79727137000003,
+      "lifetimeNet": 428.1799678800001
+    },
+    "joint/frozen/value": {
+      "tasks": 48,
+      "goals": 24,
+      "queries": 48,
+      "brier": 0.33263620800844357,
+      "evalNet": 57.12507494000001,
+      "lifetimeNet": 321.44627046000005
+    },
+    "joint/reset/value": {
+      "tasks": 48,
+      "goals": 16,
+      "queries": 48,
+      "brier": 0.2933333333333333,
+      "evalNet": -15.004435369999996,
+      "lifetimeNet": 249.77529460000005
+    },
+    "joint/static/value": {
+      "tasks": 48,
+      "goals": 32,
+      "queries": 0,
+      "brier": 0.25,
+      "evalNet": 163.73826856,
+      "lifetimeNet": 427.7992752400001
+    },
+    "joint/shuffled/value": {
+      "tasks": 48,
+      "goals": 30,
+      "queries": 33,
+      "brier": 0.2571824278250753,
+      "evalNet": 126.50578974999999,
+      "lifetimeNet": 390.96789123
+    },
+    "reference/full/value": {
+      "tasks": 48,
+      "goals": 27,
+      "queries": 45,
+      "brier": 0.2770236203415561,
+      "evalNet": 90.10104006000003,
+      "lifetimeNet": 165.33425038000004
+    },
+    "last-pair/full/value": {
+      "tasks": 48,
+      "goals": 29,
+      "queries": 42,
+      "brier": 0.31376302083333335,
+      "evalNet": 111.83363007000003,
+      "lifetimeNet": 187.91476280000006
+    }
+  },
+  "details": [
+    {
+      "history": "blocks",
+      "future": "hold",
+      "firstLawProbability": {
+        "f0": 0.9909236159257712,
+        "f1": 0.009076384074228873
+      },
+      "lastDecisionLawProbability": {
+        "f0": 0.9999784715642847,
+        "f1": 0.000021528435715256397
+      },
+      "goals": 8,
+      "queries": 8,
+      "net": 51.37456430000001,
+      "deltas": [
+        {
+          "baseline": "joint/frozen/value",
+          "goals": 0,
+          "net": -0.15590800999999743,
+          "lifetimeNet": -0.21221082999998941
+        },
+        {
+          "baseline": "joint/reset/value",
+          "goals": 8,
+          "net": 81.84356753000002,
+          "lifetimeNet": 81.59539208000002
+        },
+        {
+          "baseline": "last-pair/full/value",
+          "goals": 0,
+          "net": -0.1758911000000012,
+          "lifetimeNet": -0.5172362799999917
+        },
+        {
+          "baseline": "joint/static/value",
+          "goals": 4,
+          "net": 38.504354180000014,
+          "lifetimeNet": 38.48467041000002
+        },
+        {
+          "baseline": "reference/full/value",
+          "goals": 0,
+          "net": -0.03069564999999841,
+          "lifetimeNet": -0.13750064999999267
+        },
+        {
+          "baseline": "joint/shuffled/value",
+          "goals": 0,
+          "net": 0.6812893700000018,
+          "lifetimeNet": 0.4245488200000125
+        },
+        {
+          "baseline": "joint/full/none",
+          "goals": 4,
+          "net": 38.09247326000001,
+          "lifetimeNet": 38.00572584000002
+        }
+      ]
+    },
+    {
+      "history": "interleaved",
+      "future": "hold",
+      "firstLawProbability": {
+        "f0": 0.0031441852111608855,
+        "f1": 0.9968558147888392
+      },
+      "lastDecisionLawProbability": {
+        "f0": 0.38310768433177234,
+        "f1": 0.6168923156682278
+      },
+      "goals": 1,
+      "queries": 7,
+      "net": -21.39764941,
+      "deltas": [
+        {
+          "baseline": "reference/full/value",
+          "goals": -7,
+          "net": -72.86513481,
+          "lifetimeNet": -10.06150812
+        },
+        {
+          "baseline": "joint/frozen/value",
+          "goals": 1,
+          "net": 11.137087570000006,
+          "lifetimeNet": 10.939091850000004
+        },
+        {
+          "baseline": "joint/full/none",
+          "goals": -3,
+          "net": -34.76049603999999,
+          "lifetimeNet": -34.98628619999999
+        },
+        {
+          "baseline": "joint/static/value",
+          "goals": -3,
+          "net": -35.06042653,
+          "lifetimeNet": -34.72552846999999
+        },
+        {
+          "baseline": "last-pair/full/value",
+          "goals": -7,
+          "net": -72.94077897000001,
+          "lifetimeNet": -9.949250020000001
+        },
+        {
+          "baseline": "joint/shuffled/value",
+          "goals": -3,
+          "net": -32.044274529999996,
+          "lifetimeNet": -32.12490180999999
+        },
+        {
+          "baseline": "joint/reset/value",
+          "goals": 1,
+          "net": 9.124646000000002,
+          "lifetimeNet": 9.047428770000007
+        }
+      ]
+    },
+    {
+      "history": "blocks",
+      "future": "flip",
+      "firstLawProbability": {
+        "f0": 0.9909236159257712,
+        "f1": 0.009076384074228873
+      },
+      "lastDecisionLawProbability": {
+        "f0": 0.534568778100225,
+        "f1": 0.4654312218997749
+      },
+      "goals": 3,
+      "queries": 6,
+      "net": 0.8392328299999994,
+      "deltas": [
+        {
+          "baseline": "reference/full/value",
+          "goals": 3,
+          "net": 33.12768869,
+          "lifetimeNet": 32.93450488
+        },
+        {
+          "baseline": "joint/static/value",
+          "goals": -3,
+          "net": -33.54361603,
+          "lifetimeNet": -33.76066580000001
+        },
+        {
+          "baseline": "joint/reset/value",
+          "goals": -1,
+          "net": -10.730936190000001,
+          "lifetimeNet": -10.927292880000003
+        },
+        {
+          "baseline": "joint/full/none",
+          "goals": -3,
+          "net": -33.60633416,
+          "lifetimeNet": -33.795517860000004
+        },
+        {
+          "baseline": "joint/frozen/value",
+          "goals": -1,
+          "net": -9.00223381,
+          "lifetimeNet": -9.03882041
+        },
+        {
+          "baseline": "joint/shuffled/value",
+          "goals": -2,
+          "net": -19.709225789999998,
+          "lifetimeNet": -19.682337259999997
+        },
+        {
+          "baseline": "last-pair/full/value",
+          "goals": 3,
+          "net": 33.61435058,
+          "lifetimeNet": 33.29574493
+        }
+      ]
+    },
+    {
+      "history": "interleaved",
+      "future": "flip",
+      "firstLawProbability": {
+        "f0": 0.0031441852111608855,
+        "f1": 0.9968558147888392
+      },
+      "lastDecisionLawProbability": {
+        "f0": 0.000007042970877453129,
+        "f1": 0.9999929570291226
+      },
+      "goals": 8,
+      "queries": 8,
+      "net": 51.83585613000001,
+      "deltas": [
+        {
+          "baseline": "joint/static/value",
+          "goals": 2,
+          "net": 17.643760040000004,
+          "lifetimeNet": 17.98226041000001
+        },
+        {
+          "baseline": "reference/full/value",
+          "goals": 5,
+          "net": 51.23821691000001,
+          "lifetimeNet": 114.51373387000002
+        },
+        {
+          "baseline": "joint/reset/value",
+          "goals": 4,
+          "net": 40.36434724000001,
+          "lifetimeNet": 40.58962471000002
+        },
+        {
+          "baseline": "joint/frozen/value",
+          "goals": 4,
+          "net": 42.25759142000001,
+          "lifetimeNet": 42.70410707000002
+        },
+        {
+          "baseline": "last-pair/full/value",
+          "goals": 3,
+          "net": 29.39002166000001,
+          "lifetimeNet": 92.68856571000002
+        },
+        {
+          "baseline": "joint/full/none",
+          "goals": 2,
+          "net": 17.926707280000002,
+          "lifetimeNet": 18.140643440000005
+        },
+        {
+          "baseline": "joint/shuffled/value",
+          "goals": 3,
+          "net": 32.048319680000006,
+          "lifetimeNet": 32.31725801000002
+        }
+      ]
+    },
+    {
+      "history": "blocks",
+      "future": "doublets",
+      "firstLawProbability": {
+        "f0": 0.9909236159257712,
+        "f1": 0.009076384074228873
+      },
+      "lastDecisionLawProbability": {
+        "f0": 0.9734025059028313,
+        "f1": 0.026597494097168686
+      },
+      "goals": 4,
+      "queries": 8,
+      "net": 9.400209710000002,
+      "deltas": [
+        {
+          "baseline": "joint/static/value",
+          "goals": -2,
+          "net": -24.988452500000005,
+          "lifetimeNet": -25.18310197000001
+        },
+        {
+          "baseline": "joint/full/none",
+          "goals": -2,
+          "net": -25.06900939,
+          "lifetimeNet": -25.29014943
+        },
+        {
+          "baseline": "joint/reset/value",
+          "goals": 0,
+          "net": -2.12813813,
+          "lifetimeNet": -2.635234810000007
+        },
+        {
+          "baseline": "reference/full/value",
+          "goals": 0,
+          "net": -0.04167494000000005,
+          "lifetimeNet": -0.35802531000000215
+        },
+        {
+          "baseline": "joint/frozen/value",
+          "goals": 0,
+          "net": 0.055318640000001196,
+          "lifetimeNet": -0.22629100000000335
+        },
+        {
+          "baseline": "last-pair/full/value",
+          "goals": 0,
+          "net": 0.0383230800000014,
+          "lifetimeNet": -0.680953180000003
+        },
+        {
+          "baseline": "joint/shuffled/value",
+          "goals": 0,
+          "net": -2.2524757999999956,
+          "lifetimeNet": -2.2700723000000025
+        }
+      ]
+    },
+    {
+      "history": "interleaved",
+      "future": "doublets",
+      "firstLawProbability": {
+        "f0": 0.0031441852111608855,
+        "f1": 0.9968558147888392
+      },
+      "lastDecisionLawProbability": {
+        "f0": 0.0016473839898622166,
+        "f1": 0.9983526160101378
+      },
+      "goals": 4,
+      "queries": 8,
+      "net": 9.464433030000002,
+      "deltas": [
+        {
+          "baseline": "joint/full/none",
+          "goals": -2,
+          "net": -24.863965730000004,
+          "lifetimeNet": -24.71700706
+        },
+        {
+          "baseline": "reference/full/value",
+          "goals": 0,
+          "net": -0.012793669999998869,
+          "lifetimeNet": 63.31192156000001
+        },
+        {
+          "baseline": "joint/shuffled/value",
+          "goals": 0,
+          "net": -3.712776089999995,
+          "lifetimeNet": -4.0950100799999944
+        },
+        {
+          "baseline": "joint/frozen/value",
+          "goals": 0,
+          "net": 0.09971584000000178,
+          "lifetimeNet": -0.074770529999995
+        },
+        {
+          "baseline": "joint/static/value",
+          "goals": -2,
+          "net": -24.77724113,
+          "lifetimeNet": -25.059533209999998
+        },
+        {
+          "baseline": "joint/reset/value",
+          "goals": 0,
+          "net": -1.9524044899999993,
+          "lifetimeNet": -1.9078358599999987
+        },
+        {
+          "baseline": "last-pair/full/value",
+          "goals": 0,
+          "net": -0.2430087299999979,
+          "lifetimeNet": 62.78574265000001
+        }
+      ]
+    }
+  ],
+  "staticSensitivity": [
+    {
+      "history": "blocks",
+      "future": "hold",
+      "realizedGoals": 4,
+      "targetZero": 4,
+      "staticActions": [
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0"
+      ],
+      "designMeanGoals": 4,
+      "designTapes": 70,
+      "range": [
+        4,
+        4
+      ]
+    },
+    {
+      "history": "interleaved",
+      "future": "hold",
+      "realizedGoals": 4,
+      "targetZero": 4,
+      "staticActions": [
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0"
+      ],
+      "designMeanGoals": 4,
+      "designTapes": 70,
+      "range": [
+        4,
+        4
+      ]
+    },
+    {
+      "history": "blocks",
+      "future": "flip",
+      "realizedGoals": 6,
+      "targetZero": 6,
+      "staticActions": [
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0"
+      ],
+      "designMeanGoals": 4,
+      "designTapes": 70,
+      "range": [
+        0,
+        8
+      ]
+    },
+    {
+      "history": "interleaved",
+      "future": "flip",
+      "realizedGoals": 6,
+      "targetZero": 6,
+      "staticActions": [
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0"
+      ],
+      "designMeanGoals": 4,
+      "designTapes": 70,
+      "range": [
+        0,
+        8
+      ]
+    },
+    {
+      "history": "blocks",
+      "future": "doublets",
+      "realizedGoals": 6,
+      "targetZero": 6,
+      "staticActions": [
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0"
+      ],
+      "designMeanGoals": 4,
+      "designTapes": 70,
+      "range": [
+        0,
+        8
+      ]
+    },
+    {
+      "history": "interleaved",
+      "future": "doublets",
+      "realizedGoals": 6,
+      "targetZero": 6,
+      "staticActions": [
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0"
+      ],
+      "designMeanGoals": 4,
+      "designTapes": 70,
+      "range": [
+        0,
+        8
+      ]
+    }
+  ],
+  "populationConfidence": null
+}

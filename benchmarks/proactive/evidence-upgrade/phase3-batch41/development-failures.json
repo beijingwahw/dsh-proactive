@@ -1,0 +1,20 @@
+{
+  "version": "candidate-transfer-development-failures.v1",
+  "failures": [
+    {
+      "attempt": 1,
+      "stage": "before output directory creation",
+      "reason": "readFileFiniteEvidenceEvents is not a public package export",
+      "businessEffects": 0
+    },
+    {
+      "attempt": 2,
+      "stage": "source-runs contains plan only",
+      "reason": "FileFiniteEvidence is not a public package export",
+      "businessEffects": 0
+    }
+  ],
+  "resolution": "Use the existing restored FileChangeDomain.evidenceModelStudy port; no public ABI change.",
+  "partialDirectory": "source-runs",
+  "canonicalDirectory": "source-runs-v2"
+}

@@ -1,0 +1,146 @@
+{
+  "schemaVersion": "1.0.0-external-sota-reproduction-package",
+  "packageId": "omni-life-strict-reproduction-2026-12-02",
+  "status": "NOT_AUTHORIZED_NOT_READY",
+  "objective": "世界上最好的主动智能",
+  "benchmark": {
+    "name": "Omni-Life",
+    "repositoryUrl": "https://github.com/todayai-labs/omni-life",
+    "repositoryCommit": "ef2469816cf7f242364a09ece2d3d4be70d07ca5",
+    "sourceArchiveUrl": "https://codeload.github.com/todayai-labs/omni-life/zip/ef2469816cf7f242364a09ece2d3d4be70d07ca5",
+    "sourceArchiveSha256": "5d08e654bfb2c431b0a79cc9c21208f3ec4e85b1f31746acf08afda144a51028",
+    "datasetUrl": "https://huggingface.co/datasets/mengze-hong/omni-life",
+    "publishedDatasetRevision": "5f776e25cb1f1eb51b42bc2ddf82eab795544755",
+    "latestDatasetRevision": "5deda5205700b978f2c00fcc0475988379cb8cdc",
+    "paperUrl": "https://arxiv.org/abs/2611.02835",
+    "codeLicense": "Apache-2.0",
+    "codeLicenseSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "verifiedInputs": [
+    {
+      "path": "benchmarks/external/comparator-refresh-2026-11-30/verified-candidates-2026-11-30/sources/omni-life/README.md",
+      "sha256": "0a6cb899eead9921f0c17d3a362bbb639a34227f6462a20d9db41f2409f9be64"
+    },
+    {
+      "path": "benchmarks/external/comparator-refresh-2026-11-30/verified-candidates-2026-11-30/sources/omni-life/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "benchmarks/external/comparator-refresh-2026-11-30/verified-candidates-2026-11-30/sources/omni-life/evaluation/README.md",
+      "sha256": "e5c8c5a5e323c0612f07555a4d4e2fbd47f8b93d2f47865219c34fecdb4b796e"
+    },
+    {
+      "path": "benchmarks/external/comparator-refresh-2026-11-30/verified-candidates-2026-11-30/sources/omni-life/evaluation/reproduce.py",
+      "sha256": "92e8e05aa2fe05ff290ce362b81332341e93c42cf6a748dbecb50564c8301ac6"
+    },
+    {
+      "path": "benchmarks/external/comparator-refresh-2026-11-30/verified-candidates-2026-11-30/omni-life-aggregate-recomputation.json",
+      "sha256": "c780f2cfe259bd0201ad814e01b1d15b77fd68b91dcdf56eb3d87c7097d1f532"
+    }
+  ],
+  "environment": {
+    "python": "3.10-3.12",
+    "pythonExact": null,
+    "dependencyLockSha256": null,
+    "os": null,
+    "arch": null,
+    "networkEnabled": false,
+    "credentialsInspected": false,
+    "datasetDownloaded": false,
+    "modelInferenceExecuted": false
+  },
+  "model": {
+    "id": null,
+    "revision": null,
+    "backend": null,
+    "endpoint": null,
+    "credentialEnvVar": null,
+    "temperature": null,
+    "topP": null,
+    "maxTokens": null,
+    "seed": null,
+    "preparedInputCachePath": null,
+    "preparedInputCacheSha256": null
+  },
+  "phases": [
+    {
+      "id": "source-and-license",
+      "command": "python3 scripts/verify-omni-life-reproduction-package.mjs --phase source-and-license",
+      "requires": ["Full pinned source archive", "Dataset card and license", "Media and result terms", "Missing attribution review"],
+      "expectedArtifacts": ["source-archive.sha256", "license-review.json", "dataset-card.json", "rights-approval.json"]
+    },
+    {
+      "id": "dataset",
+      "command": "hf download mengze-hong/omni-life --repo-type dataset --revision 5f776e25cb1f1eb51b42bc2ddf82eab795544755 --include 'scenes.csv' --include 'qa/*' --include 'protocol/*' --include 'streaming-labels/*' --include 'media.zip' --include 'media.zip.sha256' --local-dir ./omni-life-data",
+      "requires": ["Written dataset acquisition authorization", "Verified dataset/media/results licenses", "Pinned revision", "Storage and retention approval"],
+      "expectedArtifacts": ["dataset-inventory.json", "media.zip.sha256", "download.stdout.log", "download.stderr.log"]
+    },
+    {
+      "id": "validate-data",
+      "command": "python3 -m evaluation validate-data --dataset ./omni-life-data --media-archive ./omni-life-data/media.zip",
+      "requires": ["Completed dataset phase", "Supported Python environment", "Pinned dependency lock"],
+      "expectedArtifacts": ["validate-data.stdout.log", "validate-data.stderr.log", "dataset-validation.json"]
+    },
+    {
+      "id": "official-reproduce",
+      "command": "python3 -m evaluation reproduce --dataset ./omni-life-data --results ./results --check",
+      "requires": ["Completed validate-data phase", "Pinned released result tree", "No modified scorer or result files"],
+      "expectedOutput": "Verified 8,800 QA answers, 4,400 Streaming scenes, 7,200 input-ablation scenes and 1,600 judge-panel rows.",
+      "expectedArtifacts": ["reproduce.stdout.log", "reproduce.stderr.log", "reproduced-summary.csv", "reproduced-ablations.csv", "reproduced-paper.json"]
+    },
+    {
+      "id": "author-baseline-inference",
+      "command": "python3 -m evaluation api-run --model <approved-model-id> --all --config ./approved-model.json --execute --output ./runs/author-baseline",
+      "requires": ["Approved model ID/revision", "Approved endpoint and credential handling", "Approved compute and spend", "OMNI_LIFE_HANDOFF prepared-input cache", "Frozen prompts/decoding/judge settings"],
+      "expectedArtifacts": ["raw-captures.jsonl", "request-metadata.jsonl", "latency.jsonl", "parse-failures.jsonl", "adjudications.jsonl", "per-record-scores.jsonl"]
+    },
+    {
+      "id": "matched-project-comparison",
+      "command": "python3 -m evaluation api-run --model <approved-project-adapter> --all --config ./approved-project-adapter.json --execute --output ./runs/project",
+      "requires": ["Completed author baseline", "Identical inputs/timing/tools/prompts/decoding/judge settings", "Independent scorer review", " preregistered comparison plan"],
+      "expectedArtifacts": ["raw-captures.jsonl", "request-metadata.jsonl", "latency.jsonl", "parse-failures.jsonl", "adjudications.jsonl", "per-record-scores.jsonl", "paired-comparison.json"]
+    }
+  ],
+  "scoring": {
+    "officialScorer": "python3 -m evaluation",
+    "qa": "python3 -m evaluation qa --dataset ./omni-life-data --responses ./responses.csv",
+    "streaming": "python3 -m evaluation streaming ./omni-life-data/protocol/streaming-scoring.json ./captures.json",
+    "ablation": "python3 -m evaluation ablation --protocol ./omni-life-data/protocol/streaming-scoring.json --baseline ./B0.json --condition R5=./R5.json",
+    "missingOutcomePolicy": "Preserve pending/undetermined outcomes; never impute silence or success.",
+    "latencyPolicy": "Preserve per-attempt wall-clock latency and technical failures; never convert failures to silence."
+  },
+  "authorization": {
+    "status": "NOT_GRANTED",
+    "datasetAcquisition": null,
+    "mediaRights": null,
+    "resultRights": null,
+    "modelEndpoint": null,
+    "credentialHandling": null,
+    "compute": null,
+    "spend": null,
+    "preparedInputCache": null,
+    "approvalReference": null
+  },
+  "prohibitions": [
+    "No dataset or media acquisition before license and written authorization are verified.",
+    "No credential value may be written to the package, logs, metadata, or command line.",
+    "No mutable dataset revision, model alias, dependency, prompt, decoder, judge, or scorer may be used.",
+    "No oracle, scripted, cached, or fallback output may substitute for model inference.",
+    "No missing or pending outcome may be imputed as success or silence.",
+    "No raw capture, adjudication, timestamp, parse failure, latency, or per-record score may be discarded.",
+    "No matched comparison or superiority claim may be made before the official scorer and author baseline are independently reproduced."
+  ],
+  "readiness": {
+    "readyForExecution": false,
+    "missing": [
+      "Verified full source archive and dependency lock",
+      "Verified dataset card, dataset/media/results licenses, and attribution",
+      "Authorized pinned dataset and media acquisition",
+      "Supported Python 3.10-3.12 environment",
+      "Official validate-data and reproduce/check execution",
+      "Approved model ID/revision, endpoint, credential handling, compute, and spend",
+      "OMNI_LIFE_HANDOFF prepared-input cache and hash",
+      "Independent author-baseline and matched-comparison review"
+    ]
+  }
+}

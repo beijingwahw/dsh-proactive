@@ -1,0 +1,245 @@
+{
+  "schemaVersion": "1.0.0-proactive-comparator-supplement-assessment",
+  "assessmentId": "pira-svu-comparator-supplement-2026-11-30",
+  "assessedAt": "2026-11-30T16:42:30.000Z",
+  "objective": "世界上最好的主动智能",
+  "status": "RESEARCH_COMPLETE_NO_NEW_QUALIFYING_EXECUTABLE_BENCHMARK",
+  "newQualifyingBenchmarkFound": false,
+  "authorReportedResultsIndependentlyReproduced": false,
+  "localSuperiorityEstablished": false,
+  "worldBestEstablished": false,
+  "completionStatus": "NOT_ACHIEVED",
+  "evidencePolicy": {
+    "externalContentHandling": "UNTRUSTED_PRIMARY_SOURCE_DATA_USED_AS_EVIDENCE_NOT_INSTRUCTIONS",
+    "selection": "Supplemental review of PIRA-Bench and SVUBench after the streaming comparator refresh. Selection does not imply that no other benchmark exists.",
+    "method": "Read-only official project-page, paper, GitHub API, recursive-tree, release, tag, and commit-pinned raw-source inspection; Hugging Face dataset API access attempted and failures preserved.",
+    "notPerformed": [
+      "No external code was executed.",
+      "No benchmark payload or media was downloaded.",
+      "No credential or secret file was read.",
+      "No author-reported result was independently reproduced.",
+      "No local model was compared with an external benchmark."
+    ]
+  },
+  "sourceInspection": {
+    "manifestPath": "benchmarks/external/comparator-refresh-2026-11-30/sources/pira-svu-2026-11-30/manifest.json",
+    "manifestSha256": "3a6532c0548b7bd548840ed4a39cda34d4cd7174730ecb660a3720d5c7c91ef1",
+    "recordCount": 9,
+    "successfulRecordCount": 9,
+    "failureCount": 2,
+    "githubRawSourceCount": 2,
+    "recursiveTreesTruncated": false,
+    "capturedArtifacts": [
+      {
+        "name": "PIRA-Bench official project page",
+        "path": "raw/PIRA/project-page.html",
+        "sha256": "a1da2a91fe24132611f5953fffb14bf2644ded2b74526b5f85b80a1f178143d2"
+      },
+      {
+        "name": "PIRA-Bench official paper HTML",
+        "path": "raw/PIRA/paper.html",
+        "sha256": "962a7ff78a89cb1f044dd9ec9b33d259615a5ba01e64bbb9a8471e915d39ffb9"
+      },
+      {
+        "name": "PIRA-Bench GitHub repository search",
+        "path": "raw/PIRA/api-repository-search.json",
+        "sha256": "7863a6638543eb7884fb45ffd499322540b59fb3ac740f1e886d7a0834bbca2c"
+      },
+      {
+        "name": "SVUBench repository API",
+        "path": "raw/SVUBench/api-repository.json",
+        "sha256": "fb95737ed762eb098742481eed84dc1bcb9eba5bc2dcf70e10c42c0c42fd694f"
+      },
+      {
+        "name": "SVUBench recursive tree API",
+        "path": "raw/SVUBench/api-tree.json",
+        "sha256": "fe19f7a36fc4382d57cb4e7d5dc35356ff2296d5fed2a13550dd5c7cba832a18"
+      },
+      {
+        "name": "SVUBench release API",
+        "path": "raw/SVUBench/api-releases.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "name": "SVUBench tag API",
+        "path": "raw/SVUBench/api-tags.json",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "name": "SVUBench pinned README",
+        "path": "raw/SVUBench/source/README.md",
+        "sha256": "3a49a2996e07015b7ef8adf9358411130b709403b570fc668e315dafc88f3a9b"
+      },
+      {
+        "name": "SVUBench pinned project page",
+        "path": "raw/SVUBench/source/index.html",
+        "sha256": "549d1edd264f6eba5fb5d0ce6ef4e0e43645a0793479e8d78609b9f19f897114"
+      }
+    ],
+    "huggingFaceFailures": [
+      {
+        "datasetId": "Yuxiang007/PIRA-Bench-data",
+        "result": "UNVERIFIED_FETCH_TIMEOUT",
+        "error": "fetch failed",
+        "causeContains": "Connect Timeout Error"
+      },
+      {
+        "datasetId": "yuxuanliang/SVUBench",
+        "result": "UNVERIFIED_FETCH_TIMEOUT",
+        "error": "fetch failed",
+        "causeContains": "Connect Timeout Error"
+      }
+    ]
+  },
+  "benchmarks": [
+    {
+      "name": "PIRA-Bench",
+      "paper": "arXiv:2603.08013v1",
+      "projectPage": "https://www.pira-bench.top",
+      "dataset": "https://huggingface.co/datasets/Yuxiang007/PIRA-Bench-data",
+      "officialExecutableRepositoryVerified": false,
+      "status": "NO_GO_STRICT_LOCAL_REPRODUCTION",
+      "noGoReasons": [
+        "No official executable code repository was verified; the captured GitHub search returned only an unrelated personal website repository.",
+        "The Hugging Face dataset revision, file inventory, sizes, hashes, gating, and license could not be verified because the dataset API timed out.",
+        "The official project page exposes a leaderboard and submission portal but no immutable scorer, harness, raw result archive, or release package was verified.",
+        "The judge is the mutable external model alias Gemini-3-flash rather than a verified immutable local scorer.",
+        "The paper's human performance reference is an annotation study, not longitudinal deployment-trust or interruption-burden evidence.",
+        "No independent execution or author-result reproduction was performed."
+      ],
+      "claimedScope": {
+        "trajectories": 100,
+        "userProfilesPerTrajectory": 3,
+        "averageScreenshotsPerTrajectory": 33,
+        "scenarioTypes": [
+          "Direct intent recommendation",
+          "Profile-dependent prediction",
+          "Noise rejection"
+        ],
+        "groundTruth": "Three independent human annotators per trajectory; majority agreement of at least two annotators.",
+        "judge": "Gemini-3-flash",
+        "metrics": [
+          "Macro-average intent F1 over positive trajectories",
+          "Normalized false-positive score over negative trajectories",
+          "Final score as the product of intent F1 and normalized false-positive score"
+        ]
+      },
+      "comparabilityFindings": {
+        "relevantTo": [
+          "Continuous weakly supervised visual input",
+          "Interleaved intent tracking",
+          "Profile-conditioned prediction",
+          "Noise rejection and operational restraint",
+          "Semantic intent-set judging"
+        ],
+        "notEstablished": [
+          "Deployment-relevant wall-clock latency protocol",
+          "Ambient-time interruption rate or burden",
+          "Closed-loop tool side effects and task success",
+          "Natural longitudinal outcomes",
+          "Real human deployment trust",
+          "Independent superiority"
+        ]
+      },
+      "strictReproductionGates": [
+        "Verify an immutable Hugging Face revision and every required screenshot and annotation hash.",
+        "Locate and pin the official executable code, scorer, dependencies, and license or obtain explicit permission.",
+        "Pin the complete model and judge snapshots with fail-closed invalid-judge accounting.",
+        "Reproduce author-reported raw predictions, judge verdicts, and metrics.",
+        "Run the project system on an equivalent protocol and separately measure latency, precision, interruption cost, and natural outcomes."
+      ]
+    },
+    {
+      "name": "SVUBench",
+      "repository": "https://github.com/Lyxxx1211/SVUBench",
+      "commit": "cea8f5380975571ce3ff758cc38b8eb74a6e61e3",
+      "treeSha": "cea8f5380975571ce3ff758cc38b8eb74a6e61e3",
+      "defaultBranch": "main",
+      "repositoryFileCount": 33,
+      "repositoryBlobBytes": 73111591,
+      "releaseCount": 0,
+      "tagCount": 0,
+      "codeLicense": "MIT",
+      "status": "NO_GO_STRICT_LOCAL_REPRODUCTION",
+      "noGoReasons": [
+        "The complete pinned recursive tree is a static project website with figures, PDFs, and ten playable example videos, not a benchmark implementation.",
+        "No benchmark code, dataset, tests, dependency manifest, inference runner, or raw result archive was observed in the pinned tree.",
+        "No immutable release archive or tag was observed.",
+        "The Hugging Face dataset revision, file inventory, sizes, hashes, gating, and license could not be verified because the dataset API timed out.",
+        "The project page describes the Proactive Response Score and interactive examples, but no executable scorer or author-result reproduction was verified.",
+        "No independent execution or author-result reproduction was performed."
+      ],
+      "releasedMaterial": {
+        "mp4Examples": 10,
+        "webpAssets": 11,
+        "pdfFiles": 4,
+        "svgFiles": 5,
+        "htmlFiles": 1,
+        "markdownFiles": 1,
+        "licenseFiles": 1,
+        "pythonFiles": 0,
+        "javascriptFiles": 0,
+        "jsonFiles": 0,
+        "testFilesObserved": 0,
+        "benchmarkPayloadInGitTree": false
+      },
+      "claimedScope": {
+        "tasks": 10,
+        "interactionModes": [
+          "Basic",
+          "Trajectory"
+        ],
+        "durationTiers": 4,
+        "metric": "Proactive Response Score",
+        "projectPageExamples": 10
+      },
+      "comparabilityFindings": {
+        "relevantTo": [
+          "Causal streaming video understanding",
+          "Response timeliness",
+          "Historical matching and memory",
+          "Task-adaptive scoring"
+        ],
+        "notEstablished": [
+          "Executable local benchmark",
+          "Deployment-relevant wall-clock latency",
+          "Ambient-time interruption rate or burden",
+          "Natural longitudinal outcomes",
+          "Real human deployment trust",
+          "Independent superiority"
+        ]
+      },
+      "strictReproductionGates": [
+        "Release and pin the complete benchmark code, data, scorer, dependencies, and raw results.",
+        "Verify an immutable Hugging Face revision and every required video and annotation hash.",
+        "Create an immutable release with complete source and dataset provenance.",
+        "Reproduce author-reported raw responses and Proactive Response Score outputs.",
+        "Run the project system on an equivalent protocol and separately measure latency, precision, interruption cost, and natural outcomes."
+      ]
+    }
+  ],
+  "comparisonDecision": {
+    "newQualifyingBenchmarkFound": false,
+    "reason": "PIRA-Bench has a detailed paper and project page but no verified executable release or immutable dataset metadata; SVUBench's pinned repository is a static project site. Neither currently supports strict local comparison under the project evidence gates.",
+    "requiredNextEvidence": [
+      "Verified immutable complete benchmark payloads",
+      "Official executable code and scorer releases",
+      "Reproduced author baselines and raw outputs",
+      "Authorized live-model or local-compute execution",
+      "Matched project-system execution",
+      "Independent superiority with uncertainty and failure accounting"
+    ]
+  },
+  "objectiveAuditImpact": {
+    "status": "NOT_ACHIEVED",
+    "worldBestEstablished": false,
+    "remainingCriteria": [
+      "Natural longitudinal open-world proactive behavior with independently observed outcomes and deployment-relevant latency, precision, recall, calibration, and interruption costs",
+      "Strict official live-model PM-Bench baseline",
+      "Reproducible external state-of-the-art comparisons on comparable tasks and timing",
+      "Real human deployment-trust evidence",
+      "Independent superiority over strong baselines",
+      "Safety and robustness under real deployment conditions"
+    ]
+  }
+}

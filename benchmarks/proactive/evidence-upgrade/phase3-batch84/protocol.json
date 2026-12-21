@@ -1,0 +1,25 @@
+{
+  "registeredAt": "2026-12-08T11:07:45.517389+00:00",
+  "classification": "Controlled change of waiting price on previously inspected historical release cohorts; exploratory external-validity audit.",
+  "sourceBatches": [
+    82,
+    83
+  ],
+  "train": 40,
+  "evaluation": 40,
+  "readCost": 1,
+  "coldPremiums": [
+    0.5,
+    2
+  ],
+  "arms": [
+    "yield",
+    "frozen",
+    "shuffled",
+    "public",
+    "prefetch",
+    "reactive"
+  ],
+  "taskRule": "Use every panel of both archived cohorts. Preserve action limits and re-run training then evaluation from scratch at each price. Same permissions and zero external calls. Freeze each action forecast. Every policy must verify every goal and fit original caps. Empty panels insufficient.",
+  "claim": "Each informative panel and price must have positive net savings relative to every listed control, including frozen, for an incremental learning claim. Report the weakest comparison, all missing outcomes, every tie and reversal. Report descriptive totals, no statistical population or OPE claim."
+}

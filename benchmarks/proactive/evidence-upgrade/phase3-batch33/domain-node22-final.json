@@ -1,0 +1,88 @@
+{
+  "suite": "file-finite-control-domain",
+  "classification": "causal feedback control and split execution regressions, not randomized performance",
+  "training": [
+    {
+      "mode": "full",
+      "control": "value",
+      "weights": [
+        0.5,
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "mode": "frozen",
+      "control": "value",
+      "weights": [
+        0.5,
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "mode": "reset",
+      "control": "value",
+      "weights": [
+        0.5,
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "mode": "shuffled",
+      "control": "value",
+      "weights": [
+        0.5,
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "mode": "static",
+      "control": "value",
+      "weights": [
+        0.5,
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "mode": "full",
+      "control": "none",
+      "weights": [
+        0.5,
+        0,
+        0.5,
+        0
+      ]
+    }
+  ],
+  "results": [
+    {
+      "name": "all controls learn the same source mechanism while the future task mechanism remains unresolved",
+      "passed": true
+    },
+    {
+      "name": "the new no-query control changes only evaluation acquisition and keeps the learned source state",
+      "passed": true
+    },
+    {
+      "name": "feedback draws are frozen in the executed goal receipt and resampling refers only to past matching-context targets",
+      "passed": true
+    },
+    {
+      "name": "verified feedback and synthetic attribution roll back together on goal bookkeeping failure",
+      "passed": true
+    },
+    {
+      "name": "noisy four-mechanism execution, original predictions and shuffled updates match the independent scorer",
+      "passed": true
+    }
+  ]
+}

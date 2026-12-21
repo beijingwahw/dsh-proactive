@@ -1,0 +1,85 @@
+{
+  "sourceKind": "npm-release-weeks.v1",
+  "train": 40,
+  "evaluation": 40,
+  "readsPerPhase": 80,
+  "horizon": 8,
+  "readCost": 1,
+  "coldPremium": 1,
+  "tasks": "Every numeric canonical stable provider release strictly after the start and at or before the next UTC Sunday is a separate task. Use consumer revision of greatest stable numeric version published as of that start. Score direct dependencies only. Answer supported exact, caret or tilde complete three-part ranges. Unsupported/absent declarations abstain, count as missing. No replacement panel. No runtime-install claims.",
+  "information": "Open each week with current immutable consumer metadata, week index, and known study horizon. Require an immutable read decision before supplying real archived bytes. Train every arm with reactive cache; keep exact-identity evidence across the boundary except per-offer evaluation. Nothing is spent for merely observing exogenous publication events. All execution legs receive identical bytes and budget. Record actual read bytes and exclusive durable judgment artifacts. No model API calls.",
+  "version": "revision-yield.v1",
+  "registeredAt": "2026-12-08T06:35:56.685244+00:00",
+  "panels": [
+    {
+      "id": "css-minimizer-webpack-plugin",
+      "consumer": "css-minimizer-webpack-plugin",
+      "provider": "cssnano",
+      "paths": [
+        "css-minimizer-webpack-plugin/package.json",
+        "cssnano/package.json"
+      ],
+      "first": "2023-11-12",
+      "last": "2025-05-25",
+      "parents": 80,
+      "tip": "week-2025-05-25"
+    },
+    {
+      "id": "webpack-dev-middleware",
+      "consumer": "webpack-dev-middleware",
+      "provider": "memfs",
+      "paths": [
+        "webpack-dev-middleware/package.json",
+        "memfs/package.json"
+      ],
+      "first": "2023-11-12",
+      "last": "2025-05-25",
+      "parents": 80,
+      "tip": "week-2025-05-25"
+    },
+    {
+      "id": "terser-webpack-plugin",
+      "consumer": "terser-webpack-plugin",
+      "provider": "terser",
+      "paths": [
+        "terser-webpack-plugin/package.json",
+        "terser/package.json"
+      ],
+      "first": "2023-11-12",
+      "last": "2025-05-25",
+      "parents": 80,
+      "tip": "week-2025-05-25"
+    },
+    {
+      "id": "copy-webpack-plugin",
+      "consumer": "copy-webpack-plugin",
+      "provider": "globby",
+      "paths": [
+        "copy-webpack-plugin/package.json",
+        "globby/package.json"
+      ],
+      "first": "2023-11-12",
+      "last": "2025-05-25",
+      "parents": 80,
+      "tip": "week-2025-05-25"
+    }
+  ],
+  "arms": [
+    "yield",
+    "public",
+    "age",
+    "frozen",
+    "reset",
+    "shuffled",
+    "volume",
+    "world",
+    "lifetime",
+    "prefetch",
+    "reactive"
+  ],
+  "model": "Each historical origin is an at-risk revision at the week start. Use only origins with a full H-week observation lag, even if superseded earlier. H=min(8, weeks remaining). Keep last 32 eligible origins. Truncate each path at replacement or H. Count verified goals (positive and negative verdicts), missing goals, the first actual offer offset, and revision survival. Context is age 0, 1-3, 4+ and previous calendar week verified verdict count (unavailable, 0, 1, 2+). Pool paths with two pseudo-paths (entire H no offer/no goal; entire H first-week offer with one verified goal). Shrink the matching context toward the pool by three pooled pseudo-paths. Record E[verified], E[missing], P(any first offer), one-week incidence, evidence and wait cost at capture. Cost of choosing delay k=1..H (H means never prefetch): if first demand earlier than k pay c+w, otherwise if k<H and revision survives to k pay c, else zero. Average each fixed delay cost, choose least. Buy now only if least wait cost > c+1e-12. Multiple verdicts on one immutable read incur the cold premium at most once.",
+  "controls": "Public replaces lagged verified count with public offer count; age omits lagged activity. Frozen history ends at 40, reset empty in evaluation. Shuffled reverses whole path labels with their provenance within completed four-origin blocks that first mature after training, before truncation. Volume uses identical yield distribution but buys when expected verified count times wait premium exceeds read cost, a diagnostic multiplicity proxy. Previous world, lifetime, constant prefetch and reactive run unmodified. Train reactive for every arm. No outcome lookup for future or unread declarations.",
+  "budget": "Same 80 reads per phase, 0 external model calls, 5 actor CPU seconds and 60 host wall seconds per 80-week run. At most 6000 historical path inclusions per run (world control: 6000 WorldModel observation updates); report counters separately. Primary cost reads plus cold premiums. Distinct independent verdict artifacts required for gains. Unavailable declarations count missing; all offers enumerated.",
+  "gate": "Every nonempty panel must verify all actual offers, meet resource caps, and yield must strictly beat public, age, frozen, reset, shuffled, volume, world, lifetime, prefetch and reactive in primary cost. Empty panels excluded and disclosed. No tuning or task substitution. Pre-action verified-count MAE at at-risk evaluation weeks is secondary and uses the actual remaining horizon.",
+  "sources": "Four new consumer identities relative to batches 80 and 82. The calendar precedes their study and meets it at one cutoff; chronological training precedes evaluation within the new panels. This is historical scripted release review, not a prospective field trial."
+}

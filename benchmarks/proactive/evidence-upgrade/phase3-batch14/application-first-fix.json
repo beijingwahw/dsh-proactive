@@ -1,0 +1,45 @@
+{
+  "suite": "file-application-atomicity",
+  "results": [
+    {
+      "name": "goal bookkeeping failure before its mutation rolls back the model and goal together",
+      "passed": true
+    },
+    {
+      "name": "goal bookkeeping failure after its mutation rolls back the model and goal together",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      acceptance: {\n        criteria: [\n          {\n...\n      },\n+     acceptanceStatus: 'met',\n-     acceptanceStatus: 'pending',\n      confidence: 0.7,\n      createdAt: 1796415239670,\n      description: 'task。改进方向：Verify a changed file before its deadline',\n      estimatedCost: 1,\n      id: 'goal-1',\n      impact: 1,\n      insightRef: 'task',\n+     kpis: {\n+       verifiedChangedFile: 1\n+     },\n+     lastProgressAt: 1796415239717,\n-     lastProgressAt: 1796415239670,\n      origin: 'user',\n      outcomes: {\n        failures: 0,\n+       successes: 1\n-       successes: 0\n      },\n      startedAt: 1796415239697,\n+     status: 'completed',\n-     status: 'in-progress',\n      subtasks: [\n        {\n          attempts: 1,\n          description: 'task。改进方向：Verify a changed file before its deadline',\n          id: 'subtask-1',\n+         result: 'verified-valid-configuration-change',\n          signalId: 'decision.8bed206c-cf05-4b6b-87d7-e121e9d749ff',\n+         status: 'done',\n-         status: 'dispatched',\n          taskType: 'verified-file-change'\n        }\n      ],\n      taskType: 'verified-file-change',\n      title: '[verified-file-change] Verify a changed file before its deadline',\n+     updatedAt: 1796415239717,\n-     updatedAt: 1796415239697,\n      valueScore: 0.7\n    }\n  ]\n"
+    },
+    {
+      "name": "a nonterminal goal result cannot acknowledge application of success evidence",
+      "passed": true
+    },
+    {
+      "name": "a nonterminal goal result cannot acknowledge application of failure evidence",
+      "passed": true
+    },
+    {
+      "name": "operation acknowledgment failure before goal confirmation retains facts but rolls back model application",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      acceptance: {\n        criteria: [\n          {\n...\n      },\n+     acceptanceStatus: 'met',\n-     acceptanceStatus: 'pending',\n      confidence: 0.7,\n      createdAt: 1796415239918,\n      description: 'task。改进方向：Verify a changed file before its deadline',\n      estimatedCost: 1,\n      id: 'goal-1',\n      impact: 1,\n      insightRef: 'task',\n+     kpis: {\n+       verifiedChangedFile: 1\n+     },\n+     lastProgressAt: 1796415239959,\n-     lastProgressAt: 1796415239918,\n      origin: 'user',\n      outcomes: {\n        failures: 0,\n+       successes: 1\n-       successes: 0\n      },\n      startedAt: 1796415239938,\n+     status: 'completed',\n-     status: 'in-progress',\n      subtasks: [\n        {\n          attempts: 1,\n          description: 'task。改进方向：Verify a changed file before its deadline',\n          id: 'subtask-1',\n+         result: 'verified-valid-configuration-change',\n          signalId: 'decision.03cd456c-64ae-4cc4-986f-e06a3557058d',\n+         status: 'done',\n-         status: 'dispatched',\n          taskType: 'verified-file-change'\n        }\n      ],\n      taskType: 'verified-file-change',\n      title: '[verified-file-change] Verify a changed file before its deadline',\n+     updatedAt: 1796415239959,\n-     updatedAt: 1796415239938,\n      valueScore: 0.7\n    }\n  ]\n"
+    },
+    {
+      "name": "operation acknowledgment failure after goal confirmation retains facts but rolls back model application",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      acceptance: {\n        criteria: [\n          {\n...\n      },\n+     acceptanceStatus: 'met',\n-     acceptanceStatus: 'pending',\n      confidence: 0.7,\n      createdAt: 1796415239970,\n      description: 'task。改进方向：Verify a changed file before its deadline',\n      estimatedCost: 1,\n      id: 'goal-1',\n      impact: 1,\n      insightRef: 'task',\n+     kpis: {\n+       verifiedChangedFile: 1\n+     },\n+     lastProgressAt: 1796415240009,\n-     lastProgressAt: 1796415239970,\n      origin: 'user',\n      outcomes: {\n        failures: 0,\n+       successes: 1\n-       successes: 0\n      },\n      startedAt: 1796415239991,\n+     status: 'completed',\n-     status: 'in-progress',\n      subtasks: [\n        {\n          attempts: 1,\n          description: 'task。改进方向：Verify a changed file before its deadline',\n          id: 'subtask-1',\n+         result: 'verified-valid-configuration-change',\n          signalId: 'decision.be92a782-0afe-4768-a740-aedf82ae82c8',\n+         status: 'done',\n-         status: 'dispatched',\n          taskType: 'verified-file-change'\n        }\n      ],\n      taskType: 'verified-file-change',\n      title: '[verified-file-change] Verify a changed file before its deadline',\n+     updatedAt: 1796415240009,\n-     updatedAt: 1796415239991,\n      valueScore: 0.7\n    }\n  ]\n"
+    },
+    {
+      "name": "failed model batch cannot erase a previously verified operation fact or cancellation",
+      "passed": true
+    },
+    {
+      "name": "lost final checkpoint acknowledgment retains one applied model and one goal count",
+      "passed": true
+    },
+    {
+      "name": "failed fact checkpoint after internal application error preserves monotone in-memory facts and the earlier durable evidence",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      acceptance: {\n        criteria: [\n          {\n...\n      },\n+     acceptanceStatus: 'met',\n-     acceptanceStatus: 'pending',\n      confidence: 0.7,\n      createdAt: 1796415240247,\n      description: 'task。改进方向：Verify a changed file before its deadline',\n      estimatedCost: 1,\n      id: 'goal-1',\n      impact: 1,\n      insightRef: 'task',\n+     kpis: {\n+       verifiedChangedFile: 1\n+     },\n+     lastProgressAt: 1796415240301,\n-     lastProgressAt: 1796415240247,\n      origin: 'user',\n      outcomes: {\n        failures: 0,\n+       successes: 1\n-       successes: 0\n      },\n      startedAt: 1796415240280,\n+     status: 'completed',\n-     status: 'in-progress',\n      subtasks: [\n        {\n          attempts: 1,\n          description: 'task。改进方向：Verify a changed file before its deadline',\n          id: 'subtask-1',\n+         result: 'verified-valid-configuration-change',\n          signalId: 'decision.98103aca-1694-4ebd-94b6-3b66463569a4',\n+         status: 'done',\n-         status: 'dispatched',\n          taskType: 'verified-file-change'\n        }\n      ],\n      taskType: 'verified-file-change',\n      title: '[verified-file-change] Verify a changed file before its deadline',\n+     updatedAt: 1796415240301,\n-     updatedAt: 1796415240280,\n      valueScore: 0.7\n    }\n  ]\n"
+    }
+  ]
+}

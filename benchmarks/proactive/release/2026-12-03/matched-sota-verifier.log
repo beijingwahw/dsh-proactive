@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "checks": 9,
+  "checkNames": [
+    "default matched SOTA package is unauthorized and binds frozen inputs",
+    "unauthorized matched comparison fails closed without a report",
+    "scripted matched comparison recomputes metrics and retains both agents raw evidence",
+    "scenario inventory tampering is rejected before either agent runs",
+    "fallback violation is rejected without fallback",
+    "latency violation is rejected without fallback",
+    "raw violation is rejected without fallback",
+    "model violation is rejected without fallback",
+    "default package remains unauthorized after scripted comparison tests"
+  ],
+  "externalAgentExecuted": false,
+  "networkIsolation": "LOCAL_SCRIPTED_AGENTS_ONLY",
+  "packageStatus": "NOT_AUTHORIZED_NOT_READY",
+  "evidenceClass": "SCRIPTED_MATCHED_COMPARISON_MECHANICS_NOT_EXTERNAL_SOTA_OR_WORLD_BEST_PROOF"
+}

@@ -1,0 +1,235 @@
+{
+  "version": "file-finite-generations-validation.v1",
+  "status": "code-and-recovery-verified-native-collection-incomplete",
+  "sourceChecks": 14,
+  "builtNode22Checks": 14,
+  "typecheck": true,
+  "esmDtsBuild": true,
+  "verifierRegistry": 310,
+  "fullRegistryExecuted": false,
+  "runtimeExports": 1270,
+  "relatedChecks": 183,
+  "recovery": {
+    "oldStates": 222,
+    "newStates": 68,
+    "states": 290,
+    "records": 5006,
+    "releases": 73,
+    "additions": 20,
+    "numericallyEqualAcrossRuntimes": true,
+    "fullStateEqual": true,
+    "originalBytesUnchanged": true
+  },
+  "native": {
+    "status": "failed-before-business-state",
+    "measuredProcessCost": 2.3306073,
+    "liability": {
+      "cpuMs": 2125,
+      "wallMs": 2056.073,
+      "credits": 35.3306073,
+      "queries": 10,
+      "actions": 10,
+      "modelTokens": 0
+    },
+    "businessCostsClosed": false,
+    "retryAuthorized": false,
+    "policyImprovementEstablished": false
+  },
+  "changedProductionFiles": [
+    "dist/index.d.mts",
+    "dist/index.mjs",
+    "scripts/verify-all.mjs",
+    "src/index.ts",
+    "src/runtime/file-finite-release.ts"
+  ],
+  "files": [
+    {
+      "file": "dist/index.d.mts",
+      "sha256": "ed33a6fe74c1ff34e4f0a54ca1bcd3777ed1560e3b23e080ec2d2ca863c6b42b"
+    },
+    {
+      "file": "dist/index.mjs",
+      "sha256": "f2982fb5a7e96fa32e2e4724842589a8d210ba468e5a4131e8ae673fcd8fdab9"
+    },
+    {
+      "file": "scripts/verify-all.mjs",
+      "sha256": "3cf5bd0a091adb32154e14149889026e1e06e963c70d0b79043bb4dae44b192f"
+    },
+    {
+      "file": "src/index.ts",
+      "sha256": "4dcf03e4d3199de3360b83c550d1f9dca95fe6d013e45b26942d077e114888f8"
+    },
+    {
+      "file": "src/runtime/file-finite-release.ts",
+      "sha256": "35fb32ae702669c694389716c0a2afd5f519e2aac240695a3c3376bb1682b926"
+    },
+    {
+      "file": "scripts/verify-file-finite-generations.mjs",
+      "sha256": "6be05c2b786115ce369aaef7284fa77d6c3468f064f696fef1568fe3f8963e4d"
+    },
+    {
+      "file": "scripts/lib/finite-generation-reference.mjs",
+      "sha256": "1a46588fb32b867dcbec4d184742139be2ebe7887e0f073a28caa7a655bc0eda"
+    },
+    {
+      "file": "scripts/run-file-generation-native.mjs",
+      "sha256": "35fc68dc41e1dbeca813deafb12641661dcda59f2f7a25e9062be49a31c22c72"
+    },
+    {
+      "file": "scripts/finalize-file-generations-batch50.mjs",
+      "sha256": "8995b1691efbe5196c29cb05b3bd9a9dd18a349eb6e2928bcc6801050cb91e5a"
+    },
+    {
+      "file": "docs/file-finite-generations.md",
+      "sha256": "6b8a993dd79f09e964b93db7e51c740a24a10a6a019f65c244e4cd256fac0b3a"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/README.md",
+      "sha256": "07f84240510a6f59b8a1da77e60438a7f3373d5e973de025e703d7d66375afc6"
+    },
+    {
+      "file": ".verifier-tmp/replay-generations-batch50.mjs",
+      "sha256": "d1d294c5806c1962449f9fadc57931ef69e27fee2a4679728253ccf3ed21dc27"
+    },
+    {
+      "file": ".verifier-tmp/replay-failed-collection-batch48.mjs",
+      "sha256": "d802b3b034ac5f4442569d01389d37993917178076edc6e058c2c4e775d52dfa"
+    },
+    {
+      "file": ".verifier-tmp/related-generations-batch50.mjs",
+      "sha256": "8d46583d74b59d10323e0a86e16703e88eda4af738f2beb12a146fff0b31aa92"
+    },
+    {
+      "file": ".verifier-tmp/inspect-generation-start-failure.mjs",
+      "sha256": "f0f7d0e278a9a1615a1510a8b4aee9fe242954a6c22219b871cdae0db64bd30b"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/after-built-node22-v3.json",
+      "sha256": "1b349ac4dc61f39816000c5fbf649b088a3f4f4d03ac11710b0dbf15846c9ff9"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/after-source-initial.json",
+      "sha256": "e9da7571eeddc863c94ace3d51d42b05dad2ac2521994f79e536cb1ddbead772"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/after-source-v2.json",
+      "sha256": "8529b152272330d817b7d8a556513a0469d6f54e6aeea7ddac3f5fd2f2771dec"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/after-source-v3.json",
+      "sha256": "1b349ac4dc61f39816000c5fbf649b088a3f4f4d03ac11710b0dbf15846c9ff9"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/before-registration-counterexample.json",
+      "sha256": "f588fea9822633f3813f181d704c49b1adf0e719fdb85ada90b05abe98ba01ac"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/before-semantic.json",
+      "sha256": "7b09b2d7287f6afc029b203ba1006cc468468b2c43796cfa78bd882d57a25d97"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/generation-recovery-node22.json",
+      "sha256": "4a472182941cda4f527225be5db184d1851110baad1c73181c50ea2e19e427c6"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/generation-recovery-node24.json",
+      "sha256": "7bc24dec472752afb6ce2061efcca12c937412eb7591a1344ba27bbd6b15dcb7"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/historical-recovery-node22.json",
+      "sha256": "8166f3d44a4d7ca2a33e8ac6caf6250c99393484c6050bd2f476af5881098c98"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/historical-recovery-node24.json",
+      "sha256": "6232e530f979005085e145d576460fc289057c25488b67b66c852239ca70f65b"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/native-generations-v1-budget.owner.json",
+      "sha256": "7ef6dd1ffc8d86a957f5b97b82242d99bf5fff20747b41d4d4b93cf4a9f228f6"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/native-generations-v1.collection.json",
+      "sha256": "8b1e0cf43d7ac5c3382687eb17081fb38f357b492d317cdbb2b1cfe0c07abb2a"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/native-generations-v1.launch-result.json",
+      "sha256": "14ff811bf858cbbb16b7607212f3429c3603816b7f5f6581257293cbc9934059"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/native-generations-v1.protocol.json",
+      "sha256": "eeef12bf100678ef9bceb29d2cf7874e3541fa1bc44d2e5140a8ff5fd6ca232c"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/native-preflight-node22.json",
+      "sha256": "880a2d98a4364762f812b9cb2a04e7dcec7fb79d2e8224a8ee9184c7e2c65f64"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/native-preflight-node24.json",
+      "sha256": "880a2d98a4364762f812b9cb2a04e7dcec7fb79d2e8224a8ee9184c7e2c65f64"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/native-start-failure-audit.json",
+      "sha256": "bd3d6262055fda216063534267417d745766dbe572a6a6c6ec2a6aff2d89001a"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/related-summary.json",
+      "sha256": "2d921f1debb7c94a211bf5ed09630c9242cd248adfb8a32f15dcec9436475717"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/verify-canary-evidence-related.json",
+      "sha256": "83a7e81a9f22b3d389328a51ab730d25b4a0ec981baf97d8436cd2b843c4b8db"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/verify-file-budgeted-evidence-related.json",
+      "sha256": "6f573f6cb27f4597527946bcacd2e3c80ed431c08f81f4063b2d17d7dd40597c"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/verify-file-collection-budget-related.json",
+      "sha256": "3ae3313fdc33072f65b7bf3cbfac51cffc53aba8366b7f85efd919b62e579360"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/verify-file-diagnostic-authority-related.json",
+      "sha256": "e251b771985a099f86bb68bf37f24b48a61c737cb9b6ad65a376cb2cab27a7bc"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/verify-file-finite-continuation-related.json",
+      "sha256": "740b4b4ba2b9b7b91b5f863d6439c9a2938915bf480438af19b3ae19e490b389"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/verify-file-finite-controls-related.json",
+      "sha256": "9566a9770add3fd0c504c1c7f0d4bae965902f223410e1cbc82a7a3864929708"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/verify-file-finite-goal-evidence-related.json",
+      "sha256": "d80cecf95fba41b9a772ab5975acdfc9c9b5c196bd1b4da0488dac08193ded30"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/verify-file-finite-policy-related.json",
+      "sha256": "1e493ba2986c65ab87a54de904f8610f900d90116bf3e8f9cbd45f0e68628856"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/verify-file-finite-release-related.json",
+      "sha256": "260be44f824951100587f7e7c83970d3a3b8804e494b665f2f0530ee8be70303"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/verify-file-goal-policy-related.json",
+      "sha256": "0d7df380bfc8775aac74510662f746a18931e66befb8fed1af62b03fce8e94d9"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/verify-file-policy-revisions-related.json",
+      "sha256": "a41c3b55f6c17ab93d14e7e229d0451c9b5184672e07679fa20dfdfb54bf915c"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/verify-goal-policy-gate-related.json",
+      "sha256": "740ebaf27ae3639fce55eab5c8658918fe2dae7eb6cc8342e45c4bc484d0346c"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/verify-process-tree-cost-related.json",
+      "sha256": "729218c75a046db537584a9fbc0b8a6225b8de9114baca80e87b7e04f5ef5082"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch50/verify-shared-operations-related.json",
+      "sha256": "0a2c8e47200a7ed98ba14e5a7bd7fa840d92bbd8c1c3459e70c00726ba345600"
+    }
+  ]
+}

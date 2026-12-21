@@ -1,0 +1,137 @@
+{
+  "version": "file-outcome-batch-validation.v1",
+  "status": "batch-delivery-fault-recovery-and-native-probe-verified",
+  "checks": {
+    "source-v2": 12,
+    "built-node22": 12,
+    "built-node24": 12,
+    "score-faults-node22": 11,
+    "score-faults-node24": 11
+  },
+  "relatedScripts": 17,
+  "relatedChecks": 206,
+  "nativeRuns": 6,
+  "nativeNumericFields": 51,
+  "nativeMaxAbsoluteDifferenceAcrossNodeVersions": 0,
+  "checkpointCommitsFor12Events": {
+    "priorSingle": 36,
+    "currentSingle": 24,
+    "currentBatch": 2
+  },
+  "nativeMeans": {
+    "old-single": {
+      "cpuMs": 414.0625,
+      "wallMs": 491.24805,
+      "cost": 0.46318730500000005
+    },
+    "new-single": {
+      "cpuMs": 421.875,
+      "wallMs": 465.2545,
+      "cost": 0.46840045
+    },
+    "new-batch": {
+      "cpuMs": 335.9375,
+      "wallMs": 308.39390000000003,
+      "cost": 0.36677689
+    }
+  },
+  "observedBatchCostFractionSavedAgainstOldSingle": 0.20814563343872305,
+  "nativeScope": "process import, recovery, durable consumer delivery, producer acknowledgements and final recovery",
+  "nativeExcluded": [
+    "task generation and business execution",
+    "measurement supervisor",
+    "post-hoc independent scoring"
+  ],
+  "populationConfidenceClaimed": false,
+  "recoveries": [
+    {
+      "name": "historical-recovery",
+      "states": 222,
+      "records": 4738,
+      "releases": 43,
+      "passed": true
+    },
+    {
+      "name": "generation-recovery",
+      "states": 68,
+      "records": 268,
+      "releases": 30,
+      "passed": true
+    },
+    {
+      "name": "nonexecution-recovery",
+      "states": 4,
+      "records": 20,
+      "releases": 1,
+      "passed": true
+    },
+    {
+      "name": "delivery-recovery",
+      "states": 114,
+      "records": 487,
+      "releases": 23,
+      "passed": true
+    },
+    {
+      "name": "batch-recovery",
+      "states": 94,
+      "records": 478,
+      "releases": 12,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-recovery",
+      "states": 6,
+      "records": 240,
+      "releases": 0,
+      "passed": true
+    },
+    {
+      "name": "envelope-recovery",
+      "states": 6,
+      "records": 240,
+      "releases": 0,
+      "passed": true
+    }
+  ],
+  "recoveryPerRuntime": {
+    "states": 514,
+    "records": 6471,
+    "releases": 109
+  },
+  "legacyReaderStates": 94,
+  "exportsUnchanged": 1270,
+  "actualVersionCanaryConsumersRecovered": 5,
+  "typecheckPassed": true,
+  "esmAndDeclarationsBuilt": true,
+  "fullVerifierRegistryExecuted": false,
+  "registryCount": 315,
+  "existingFilesChanged": [
+    "dist/index.d.mts",
+    "dist/index.mjs",
+    "scripts/verify-all.mjs",
+    "src/runtime/counterfactual-decision-ledger.ts",
+    "src/runtime/file-change-domain.ts",
+    "src/runtime/file-finite-release.ts"
+  ],
+  "backup": ".verifier-tmp/evidence-upgrade-batch62",
+  "checkedLocalLinks": 10,
+  "codeDigests": {
+    "dist/index.d.mts": "2c09aef546fd589f3328801561ba7065b6d9be25b718bea9899a68b2b1ba68e3",
+    "dist/index.mjs": "9f8b71cb77f54f182a16c3754c352fbcecdbbabf929173b23e47b7c29a1b7903",
+    "scripts/verify-all.mjs": "476bfdfa40727d9cb9e522ae648c3199f68220494330b1d16a31df7925998e62",
+    "src/runtime/counterfactual-decision-ledger.ts": "9f6222a85eb1147f50f0f40cf0309dda376f796af709b081fb23de88b9c20008",
+    "src/runtime/file-change-domain.ts": "a25186c43c48af9a7231d58a2457cffc1777049ba5b6bb3aa92277e7ede4c70e",
+    "src/runtime/file-finite-release.ts": "aa67abf8e294270126f21d39cf82f8bee2dff35073dce2f94766aa758602c8e0"
+  },
+  "llmCalls": 0,
+  "policyPromoted": false,
+  "learningGainClaimed": false,
+  "fullSystemCostsMeasured": false,
+  "limitations": [
+    "Two native delivery runs per method; no population performance claim.",
+    "Synthetic task clocks, real file artifacts and real native process counters.",
+    "At-least-once delivery requires a durably idempotent consumer.",
+    "Full lifecycle learning benefit and cache controls remain to be evaluated."
+  ]
+}

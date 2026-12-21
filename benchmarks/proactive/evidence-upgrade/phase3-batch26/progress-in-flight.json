@@ -1,0 +1,57 @@
+{
+  "version": "phase3-batch26-progress.v1",
+  "status": "implementation-and-preflight-verified; native-collection-running",
+  "checkedAt": 1796442088034,
+  "execSession": 76391,
+  "sessionMustBePolledBeforeAssumingLiveness": true,
+  "runRoot": "benchmarks/proactive/evidence-upgrade/phase3-batch26/experiment-v1",
+  "checks": [
+    {
+      "file": "intervention-dist.json",
+      "count": 11,
+      "passed": true
+    },
+    {
+      "file": "intervention-node22.json",
+      "count": 11,
+      "passed": true
+    },
+    {
+      "file": "intervention-controls.json",
+      "count": 1,
+      "passed": true
+    },
+    {
+      "file": "prior-shift-score.json",
+      "count": 10,
+      "passed": true
+    }
+  ],
+  "relatedChecks": 139,
+  "typecheck": true,
+  "esmDeclarationBuild": true,
+  "legacyCompatibility": {
+    "node24": 341,
+    "node22": 76,
+    "passed": true
+  },
+  "exports": 1263,
+  "fullSuiteRun": false,
+  "registeredSourceIntegrity": {
+    "at": 1796442088034,
+    "registeredFiles": 212,
+    "unchanged": true,
+    "changed": []
+  },
+  "rollback": ".verifier-tmp/evidence-upgrade-batch36/",
+  "populationBenefitIdentifiable": false,
+  "goalComplete": false,
+  "next": [
+    "Poll exec session 76391; an output timeout is not terminal and does not authorize a restart.",
+    "Keep registered runtime and scorer frozen until all native processes finish.",
+    "Preserve an original registered-scorer result, then run the 12 new native fault checks.",
+    "The task CPU-budget fault check is expected to expose a missing contrast gate; reproduce before modifying the scorer after collection, preserve old result/source and record an explicit scoring amendment.",
+    "Independently score all conditions, inspect matched exposure and negative controls, and retain unknown trajectory OPE values.",
+    "Run final native snapshot recovery in Node 24 and Node 22 and update the complete validation summary and documentation."
+  ]
+}

@@ -1,0 +1,327 @@
+--- a/scripts/score-file-evidence-factorial-pilot.mjs
++++ b/scripts/score-file-evidence-factorial-pilot.mjs
+@@ -1,5 +1,5 @@
+ // Independent original-receipt, semantic result and OS-cost scorer.
+-import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import assert from 'node:assert/strict';import {pathToFileURL} from 'node:url';import {auditFilePersistence} from './lib/file-persistence-audit.mjs';import {auditFileActions} from './lib/file-action-audit.mjs';import {scoreProcessTree} from './lib/process-tree-cost.mjs';
++import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import assert from 'node:assert/strict';import {pathToFileURL} from 'node:url';import {auditFilePersistence} from './lib/file-persistence-audit.mjs';import {auditFileActions} from './lib/file-action-audit.mjs';import {assertArchiveWorker,scoreProcessTree} from './lib/process-tree-cost.mjs';
+ const read=f=>JSON.parse(fs.readFileSync(f)),hash=x=>crypto.createHash('sha256').update(x).digest('hex'),close=(a,b)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<1e-8),scopes=['s0','s1'],lines=f=>fs.readFileSync(f,'utf8').trim().split('\n').filter(Boolean).map(JSON.parse);
+ const bytes=(revision,good)=>Object.fromEntries(scopes.map((s,i)=>[s,Buffer.from(JSON.stringify({schema:'config.v1',revision,value:i===0?good?42:-1:good?-1:42,unit:'ms'})).toString('base64')]));
+ export function scoreFileEvidenceFactorialPilot(root){
+@@ -7,7 +7,7 @@
+  for(const [rows,n,phase]of [[plan.training,16,'train'],[plan.evaluation,32,'eval']]){assert.equal(rows.length,n);for(const r of rows){assert.match(r.id,/^e[0-9a-f]{24}$/);assert.ok(!identities.has(r.id));identities.add(r.id);assert.equal(r.phase,phase);assert.ok(plan.contexts.includes(r.context));assert.equal(typeof r.q,'boolean');assert.equal(typeof r.y,'boolean');for(const d of r.draws)for(const v of Object.values(d))assert.ok(Number.isSafeInteger(v)&&v>=0&&v<2**48);}for(const [k,context]of plan.contexts.entries()){const same=rows.filter(r=>r.context===context);assert.equal(same.length,n/2);if(phase==='eval'){assert.ok(same.every(r=>k===0?r.q!==r.y:r.q===r.y));assert.equal(same.filter(r=>r.q).length,n/4);}else if(k===0){assert.ok(same.every(r=>r.q===r.y));assert.equal(same.filter(r=>r.q).length,n/4);}else for(const q of [false,true])for(const y of [false,true])assert.equal(same.filter(r=>r.q===q&&r.y===y).length,n/8);}}
+  for(const [f,h]of Object.entries(plan.sources))assert.equal(hash(fs.readFileSync(path.join(root,'source-snapshot',f))),h);
+  const missing=[],runs=[];let sourceState,sourceRows,sourceCost,sourceTariff;
+- for(const id of ['source',...p.cases.map(c=>c.id)]){const isSource=id==='source',dir=path.join(root,id),stem=path.join(root,'process-lifetimes',id),tasks=isSource?plan.training:plan.evaluation;if(!fs.existsSync(stem+'.report.json')){missing.push({caseId:id,reason:'missing process report',cost:null});continue;}const raw=fs.readFileSync(stem+'.request.json','utf8'),request=JSON.parse(raw),process=scoreProcessTree(read(stem+'.report.json'),raw);assert.deepEqual(request.budget,isSource?p.trainingProcessBudget:p.evaluationProcessBudget);assert.deepEqual(request.args,['--import','tsx','scripts/run-file-evidence-shift-worker.mjs',root,id]);if(!process.success||!fs.existsSync(path.join(dir,'completion.json'))||read(path.join(dir,'completion.json')).completed!==tasks.length*2){missing.push({caseId:id,reason:'incomplete worker',cost:process});continue;}if(!isSource&&!sourceState){missing.push({caseId:id,reason:'common source not verifiable',cost:process});continue;}
++ for(const id of ['source',...p.cases.map(c=>c.id)]){const isSource=id==='source',dir=path.join(root,id),stem=path.join(root,'process-lifetimes',id),tasks=isSource?plan.training:plan.evaluation;if(!fs.existsSync(stem+'.report.json')){missing.push({caseId:id,reason:'missing process report',cost:null});continue;}const raw=fs.readFileSync(stem+'.request.json','utf8'),request=JSON.parse(raw),process=scoreProcessTree(read(stem+'.report.json'),raw);assert.deepEqual(request.budget,isSource?p.trainingProcessBudget:p.evaluationProcessBudget);assertArchiveWorker(request,root,'scripts/run-file-evidence-shift-worker.mjs',id);if(!process.success||!fs.existsSync(path.join(dir,'completion.json'))||read(path.join(dir,'completion.json')).completed!==tasks.length*2){missing.push({caseId:id,reason:'incomplete worker',cost:process});continue;}if(!isSource&&!sourceState){missing.push({caseId:id,reason:'common source not verifiable',cost:process});continue;}
+   const s=read(path.join(dir,'state.json')),before=lines(path.join(dir,'before.jsonl')),actions=lines(path.join(dir,'actions.jsonl')),out=lines(path.join(dir,'results.jsonl')),binding=read(path.join(dir,'run-binding.json')),offset=isSource?0:sourceState.records.length,c=isSource?{mode:'full',information:'value'}:p.cases.find(c=>c.id===id);assert.equal(binding.planHash,hash(fs.readFileSync(path.join(root,'registered-plan.json'))));assert.equal(before.length,tasks.length*2);assert.equal(out.length,tasks.length*2);assert.equal(actions.length,tasks.length);assert.equal(s.records.length,offset+tasks.length*2);assert.deepEqual(s.config,{tenantId:p.id,scopes,seed:p.policySeed,mode:c.mode,objective:'valid-config',information:c.information,forecast:'task-window',trainingInformation:'always',informationEntropy:{method:'host-uniform-48.v1',sourceId:p.informationEntropySource},conditionalMemory:p.conditionalMemory,...(c.evidenceIntervention?{evidenceIntervention:c.evidenceIntervention}:{}),...(c.evidenceReview?{evidenceReview:c.evidenceReview}:{}),...(c.evidenceResponse?{evidenceResponse:c.evidenceResponse}:{}),evidenceTraining:'query-matched-preference.v1',evidencePersistence:p.evidencePersistence,observationLearning:'verified-query-closure.v1',actionSampling:'epsilon-uniform-48.v1',actionEntropy:{method:'host-uniform-48.v1',sourceId:p.entropySource},...(c.feedbackAblation?{feedbackAblation:c.feedbackAblation}:{}),...(c.informationLearning?{informationLearning:c.informationLearning}:{})});
+   if(!isSource){assert.deepEqual(s.records.slice(0,offset),sourceState.records);assert.deepEqual(s.operations.records.slice(0,sourceState.operations.records.length),sourceState.operations.records);}let previous=isSource?bytes(0,false):sourceState.records.at(-1).observation.files,tariff=0,goals=0,brier=0,queries=0,within=true;const details=[];
+   for(const [i,x]of tasks.entries()){const key=x.id+(isSource?'':'-'+id),pair=s.records.slice(offset+2*i,offset+2*i+2);for(const [stage,r]of pair.entries()){const row=out[i*2+stage],pre=before[i*2+stage],d=r.priorDecision??r.decision;assert.deepEqual(row.record,r);assert.equal(row.error,undefined);assert.equal(pre.index,i);assert.equal(pre.stage,stage);assert.ok(pre.loggedAt<=r.task.windowStart);assert.deepEqual(pre.record.decision,d);assert.deepEqual(pre.record.information.decision,r.information.decision);assert.equal(r.task.id,key+(stage?'-g':'-q'));assert.equal(r.task.phase,isSource?'train':'eval');assert.equal(r.task.windowStart,binding.base+(2*i+stage)*3000);assert.equal(r.task.windowEnd,r.task.windowStart+1000);assert.equal(r.task.deadlineAt,r.task.windowStart+2000);assert.deepEqual(r.baseline,previous);previous=bytes(offset+2*i+stage+1,stage?x.y:x.q);assert.deepEqual(r.observation.files,previous);assert.equal(d.context.actionRandomization.numerator,x.draws[stage].prior);if(stage){assert.equal(r.decision.context.actionRandomization.numerator,x.draws[stage].action);assert.deepEqual(actions[i].record.decision,r.decision);const op=s.operations.records.find(o=>o.id===r.operationId);assert.ok(actions[i].loggedAt<=op.attempts[0].startedAt);assert.equal(fs.readFileSync(path.join(dir,'artifacts',r.operationId+'.json'),'utf8'),r.observation.artifact);const success=r.decision.chosenModel===(x.y?'s0':'s1');assert.equal(r.verdict.goalAchieved,success);goals+=Number(success);for(const scope of scopes)brier+=(d.predictions[scope]-Number(scope===(x.y?'s0':'s1')))**2;}else{assert.equal(r.task.evidencePlan.context,x.context);if(c.evidenceIntervention){assert.equal(r.information.decision.context.randomization.numerator,x.review);}else assert.equal(r.information.decision.context.review,undefined);if(r.information.observation){queries++;assert.deepEqual(read(path.join(dir,'artifacts',r.information.operationId+'.json')),r.information.observation);}}
+--- a/scripts/score-file-evidence-shift-pilot.mjs
++++ b/scripts/score-file-evidence-shift-pilot.mjs
+@@ -1,5 +1,5 @@
+ // Independent original-receipt, semantic result and OS-cost scorer.
+-import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import assert from 'node:assert/strict';import {pathToFileURL} from 'node:url';import {auditFilePersistence} from './lib/file-persistence-audit.mjs';import {auditFileActions} from './lib/file-action-audit.mjs';import {scoreProcessTree} from './lib/process-tree-cost.mjs';
++import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import assert from 'node:assert/strict';import {pathToFileURL} from 'node:url';import {auditFilePersistence} from './lib/file-persistence-audit.mjs';import {auditFileActions} from './lib/file-action-audit.mjs';import {assertArchiveWorker,scoreProcessTree} from './lib/process-tree-cost.mjs';
+ const read=f=>JSON.parse(fs.readFileSync(f)),hash=x=>crypto.createHash('sha256').update(x).digest('hex'),close=(a,b)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<1e-8),scopes=['s0','s1'],lines=f=>fs.readFileSync(f,'utf8').trim().split('\n').filter(Boolean).map(JSON.parse);
+ const bytes=(revision,good)=>Object.fromEntries(scopes.map((s,i)=>[s,Buffer.from(JSON.stringify({schema:'config.v1',revision,value:i===0?good?42:-1:good?-1:42,unit:'ms'})).toString('base64')]));
+ export function scoreFileEvidenceShiftPilot(root){
+@@ -7,7 +7,7 @@
+  for(const [rows,n,phase]of [[plan.training,16,'train'],[plan.evaluation,16,'eval']]){assert.equal(rows.length,n);for(const r of rows){assert.match(r.id,/^e[0-9a-f]{24}$/);assert.ok(!identities.has(r.id));identities.add(r.id);assert.equal(r.phase,phase);assert.ok(plan.contexts.includes(r.context));assert.equal(typeof r.q,'boolean');assert.equal(typeof r.y,'boolean');for(const d of r.draws)for(const v of Object.values(d))assert.ok(Number.isSafeInteger(v)&&v>=0&&v<2**48);}for(const [k,context]of plan.contexts.entries()){const same=rows.filter(r=>r.context===context);assert.equal(same.length,n/2);if(phase==='eval'){assert.ok(same.every(r=>k===0?r.q!==r.y:r.q===r.y));assert.equal(same.filter(r=>r.q).length,n/4);}else if(k===0){assert.ok(same.every(r=>r.q===r.y));assert.equal(same.filter(r=>r.q).length,n/4);}else for(const q of [false,true])for(const y of [false,true])assert.equal(same.filter(r=>r.q===q&&r.y===y).length,n/8);}}
+  for(const [f,h]of Object.entries(plan.sources))assert.equal(hash(fs.readFileSync(path.join(root,'source-snapshot',f))),h);
+  const missing=[],runs=[];let sourceState,sourceRows,sourceCost,sourceTariff;
+- for(const id of ['source',...p.cases.map(c=>c.id)]){const isSource=id==='source',dir=path.join(root,id),stem=path.join(root,'process-lifetimes',id),tasks=isSource?plan.training:plan.evaluation;if(!fs.existsSync(stem+'.report.json')){missing.push({caseId:id,reason:'missing process report',cost:null});continue;}const raw=fs.readFileSync(stem+'.request.json','utf8'),request=JSON.parse(raw),process=scoreProcessTree(read(stem+'.report.json'),raw);assert.deepEqual(request.budget,isSource?p.trainingProcessBudget:p.evaluationProcessBudget);assert.deepEqual(request.args,['--import','tsx','scripts/run-file-evidence-shift-worker.mjs',root,id]);if(!process.success||!fs.existsSync(path.join(dir,'completion.json'))||read(path.join(dir,'completion.json')).completed!==tasks.length*2){missing.push({caseId:id,reason:'incomplete worker',cost:process});continue;}if(!isSource&&!sourceState){missing.push({caseId:id,reason:'common source not verifiable',cost:process});continue;}
++ for(const id of ['source',...p.cases.map(c=>c.id)]){const isSource=id==='source',dir=path.join(root,id),stem=path.join(root,'process-lifetimes',id),tasks=isSource?plan.training:plan.evaluation;if(!fs.existsSync(stem+'.report.json')){missing.push({caseId:id,reason:'missing process report',cost:null});continue;}const raw=fs.readFileSync(stem+'.request.json','utf8'),request=JSON.parse(raw),process=scoreProcessTree(read(stem+'.report.json'),raw);assert.deepEqual(request.budget,isSource?p.trainingProcessBudget:p.evaluationProcessBudget);assertArchiveWorker(request,root,'scripts/run-file-evidence-shift-worker.mjs',id);if(!process.success||!fs.existsSync(path.join(dir,'completion.json'))||read(path.join(dir,'completion.json')).completed!==tasks.length*2){missing.push({caseId:id,reason:'incomplete worker',cost:process});continue;}if(!isSource&&!sourceState){missing.push({caseId:id,reason:'common source not verifiable',cost:process});continue;}
+   const s=read(path.join(dir,'state.json')),before=lines(path.join(dir,'before.jsonl')),actions=lines(path.join(dir,'actions.jsonl')),out=lines(path.join(dir,'results.jsonl')),binding=read(path.join(dir,'run-binding.json')),offset=isSource?0:sourceState.records.length,c=isSource?{mode:'full',information:'value'}:p.cases.find(c=>c.id===id);assert.equal(binding.planHash,hash(fs.readFileSync(path.join(root,'registered-plan.json'))));assert.equal(before.length,tasks.length*2);assert.equal(out.length,tasks.length*2);assert.equal(actions.length,tasks.length);assert.equal(s.records.length,offset+tasks.length*2);assert.deepEqual(s.config,{tenantId:p.id,scopes,seed:p.policySeed,mode:c.mode,objective:'valid-config',information:c.information,forecast:'task-window',trainingInformation:'always',informationEntropy:{method:'host-uniform-48.v1',sourceId:p.informationEntropySource},conditionalMemory:p.conditionalMemory,...(c.evidenceReview?{evidenceReview:c.evidenceReview}:{}),...(c.evidenceResponse?{evidenceResponse:c.evidenceResponse}:{}),evidenceTraining:'query-matched-preference.v1',evidencePersistence:p.evidencePersistence,observationLearning:'verified-query-closure.v1',actionSampling:'epsilon-uniform-48.v1',actionEntropy:{method:'host-uniform-48.v1',sourceId:p.entropySource},...(c.feedbackAblation?{feedbackAblation:c.feedbackAblation}:{}),...(c.informationLearning?{informationLearning:c.informationLearning}:{})});
+   if(!isSource){assert.deepEqual(s.records.slice(0,offset),sourceState.records);assert.deepEqual(s.operations.records.slice(0,sourceState.operations.records.length),sourceState.operations.records);}let previous=isSource?bytes(0,false):sourceState.records.at(-1).observation.files,tariff=0,goals=0,brier=0,queries=0,within=true;const details=[];
+   for(const [i,x]of tasks.entries()){const key=x.id+(isSource?'':'-'+id),pair=s.records.slice(offset+2*i,offset+2*i+2);for(const [stage,r]of pair.entries()){const row=out[i*2+stage],pre=before[i*2+stage],d=r.priorDecision??r.decision;assert.deepEqual(row.record,r);assert.equal(row.error,undefined);assert.equal(pre.index,i);assert.equal(pre.stage,stage);assert.ok(pre.loggedAt<=r.task.windowStart);assert.deepEqual(pre.record.decision,d);assert.deepEqual(pre.record.information.decision,r.information.decision);assert.equal(r.task.id,key+(stage?'-g':'-q'));assert.equal(r.task.phase,isSource?'train':'eval');assert.equal(r.task.windowStart,binding.base+(2*i+stage)*3000);assert.equal(r.task.windowEnd,r.task.windowStart+1000);assert.equal(r.task.deadlineAt,r.task.windowStart+2000);assert.deepEqual(r.baseline,previous);previous=bytes(offset+2*i+stage+1,stage?x.y:x.q);assert.deepEqual(r.observation.files,previous);assert.equal(d.context.actionRandomization.numerator,x.draws[stage].prior);if(stage){assert.equal(r.decision.context.actionRandomization.numerator,x.draws[stage].action);assert.deepEqual(actions[i].record.decision,r.decision);const op=s.operations.records.find(o=>o.id===r.operationId);assert.ok(actions[i].loggedAt<=op.attempts[0].startedAt);assert.equal(fs.readFileSync(path.join(dir,'artifacts',r.operationId+'.json'),'utf8'),r.observation.artifact);const success=r.decision.chosenModel===(x.y?'s0':'s1');assert.equal(r.verdict.goalAchieved,success);goals+=Number(success);for(const scope of scopes)brier+=(d.predictions[scope]-Number(scope===(x.y?'s0':'s1')))**2;}else{assert.equal(r.task.evidencePlan.context,x.context);if(c.evidenceReview){assert.equal(r.information.decision.context.randomization.numerator,x.review);}else assert.equal(r.information.decision.context.review,undefined);if(r.information.observation){queries++;assert.deepEqual(read(path.join(dir,'artifacts',r.information.operationId+'.json')),r.information.observation);}}
+--- a/scripts/score-file-evidence-value-pilot.mjs
++++ b/scripts/score-file-evidence-value-pilot.mjs
+@@ -1,5 +1,5 @@
+ // Independent original-receipt, semantic result and OS-cost scorer.
+-import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import assert from 'node:assert/strict';import {pathToFileURL} from 'node:url';import {auditFilePersistence} from './lib/file-persistence-audit.mjs';import {auditFileActions} from './lib/file-action-audit.mjs';import {scoreProcessTree} from './lib/process-tree-cost.mjs';
++import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import assert from 'node:assert/strict';import {pathToFileURL} from 'node:url';import {auditFilePersistence} from './lib/file-persistence-audit.mjs';import {auditFileActions} from './lib/file-action-audit.mjs';import {assertArchiveWorker,scoreProcessTree} from './lib/process-tree-cost.mjs';
+ const read=f=>JSON.parse(fs.readFileSync(f)),hash=x=>crypto.createHash('sha256').update(x).digest('hex'),close=(a,b)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<1e-8),scopes=['s0','s1'],lines=f=>fs.readFileSync(f,'utf8').trim().split('\n').filter(Boolean).map(JSON.parse);
+ const bytes=(revision,good)=>Object.fromEntries(scopes.map((s,i)=>[s,Buffer.from(JSON.stringify({schema:'config.v1',revision,value:i===0?good?42:-1:good?-1:42,unit:'ms'})).toString('base64')]));
+ export function scoreFileEvidenceValuePilot(root){
+@@ -7,7 +7,7 @@
+  for(const [rows,n,phase]of [[plan.training,16,'train'],[plan.evaluation,8,'eval']]){assert.equal(rows.length,n);for(const r of rows){assert.match(r.id,/^e[0-9a-f]{24}$/);assert.ok(!identities.has(r.id));identities.add(r.id);assert.equal(r.phase,phase);assert.ok(plan.contexts.includes(r.context));assert.equal(typeof r.q,'boolean');assert.equal(typeof r.y,'boolean');for(const d of r.draws)for(const v of Object.values(d))assert.ok(Number.isSafeInteger(v)&&v>=0&&v<2**48);}for(const [k,context]of plan.contexts.entries()){const same=rows.filter(r=>r.context===context);assert.equal(same.length,n/2);if(k===0){assert.ok(same.every(r=>r.q===r.y));assert.equal(same.filter(r=>r.q).length,n/4);}else for(const q of [false,true])for(const y of [false,true])assert.equal(same.filter(r=>r.q===q&&r.y===y).length,n/8);}}
+  for(const [f,h]of Object.entries(plan.sources))assert.equal(hash(fs.readFileSync(path.join(root,'source-snapshot',f))),h);
+  const missing=[],runs=[];let sourceState,sourceRows,sourceCost,sourceTariff;
+- for(const id of ['source',...p.cases.map(c=>c.id)]){const isSource=id==='source',dir=path.join(root,id),stem=path.join(root,'process-lifetimes',id),tasks=isSource?plan.training:plan.evaluation;if(!fs.existsSync(stem+'.report.json')){missing.push({caseId:id,reason:'missing process report',cost:null});continue;}const raw=fs.readFileSync(stem+'.request.json','utf8'),request=JSON.parse(raw),process=scoreProcessTree(read(stem+'.report.json'),raw);assert.deepEqual(request.budget,isSource?p.trainingProcessBudget:p.evaluationProcessBudget);assert.deepEqual(request.args,['--import','tsx','scripts/run-file-evidence-value-worker.mjs',root,id]);if(!process.success||!fs.existsSync(path.join(dir,'completion.json'))||read(path.join(dir,'completion.json')).completed!==tasks.length*2){missing.push({caseId:id,reason:'incomplete worker',cost:process});continue;}if(!isSource&&!sourceState){missing.push({caseId:id,reason:'common source not verifiable',cost:process});continue;}
++ for(const id of ['source',...p.cases.map(c=>c.id)]){const isSource=id==='source',dir=path.join(root,id),stem=path.join(root,'process-lifetimes',id),tasks=isSource?plan.training:plan.evaluation;if(!fs.existsSync(stem+'.report.json')){missing.push({caseId:id,reason:'missing process report',cost:null});continue;}const raw=fs.readFileSync(stem+'.request.json','utf8'),request=JSON.parse(raw),process=scoreProcessTree(read(stem+'.report.json'),raw);assert.deepEqual(request.budget,isSource?p.trainingProcessBudget:p.evaluationProcessBudget);assertArchiveWorker(request,root,'scripts/run-file-evidence-value-worker.mjs',id);if(!process.success||!fs.existsSync(path.join(dir,'completion.json'))||read(path.join(dir,'completion.json')).completed!==tasks.length*2){missing.push({caseId:id,reason:'incomplete worker',cost:process});continue;}if(!isSource&&!sourceState){missing.push({caseId:id,reason:'common source not verifiable',cost:process});continue;}
+   const s=read(path.join(dir,'state.json')),before=lines(path.join(dir,'before.jsonl')),actions=lines(path.join(dir,'actions.jsonl')),out=lines(path.join(dir,'results.jsonl')),binding=read(path.join(dir,'run-binding.json')),offset=isSource?0:sourceState.records.length,c=isSource?{mode:'full',information:'value'}:p.cases.find(c=>c.id===id);assert.equal(binding.planHash,hash(fs.readFileSync(path.join(root,'registered-plan.json'))));assert.equal(before.length,tasks.length*2);assert.equal(out.length,tasks.length*2);assert.equal(actions.length,tasks.length);assert.equal(s.records.length,offset+tasks.length*2);assert.deepEqual(s.config,{tenantId:p.id,scopes,seed:p.policySeed,mode:c.mode,objective:'valid-config',information:c.information,forecast:'task-window',trainingInformation:'always',conditionalMemory:p.conditionalMemory,evidenceTraining:'query-matched-preference.v1',evidencePersistence:p.evidencePersistence,observationLearning:'verified-query-closure.v1',actionSampling:'epsilon-uniform-48.v1',actionEntropy:{method:'host-uniform-48.v1',sourceId:p.entropySource},...(c.feedbackAblation?{feedbackAblation:c.feedbackAblation}:{}),...(c.informationLearning?{informationLearning:c.informationLearning}:{})});
+   if(!isSource){assert.deepEqual(s.records.slice(0,offset),sourceState.records);assert.deepEqual(s.operations.records.slice(0,sourceState.operations.records.length),sourceState.operations.records);}let previous=isSource?bytes(0,false):sourceState.records.at(-1).observation.files,tariff=0,goals=0,brier=0,queries=0,within=true;const details=[];
+   for(const [i,x]of tasks.entries()){const key=x.id+(isSource?'':'-'+id),pair=s.records.slice(offset+2*i,offset+2*i+2);for(const [stage,r]of pair.entries()){const row=out[i*2+stage],pre=before[i*2+stage],d=r.priorDecision??r.decision;assert.deepEqual(row.record,r);assert.equal(row.error,undefined);assert.equal(pre.index,i);assert.equal(pre.stage,stage);assert.ok(pre.loggedAt<=r.task.windowStart);assert.deepEqual(pre.record.decision,d);assert.deepEqual(pre.record.information.decision,r.information.decision);assert.equal(r.task.id,key+(stage?'-g':'-q'));assert.equal(r.task.phase,isSource?'train':'eval');assert.equal(r.task.windowStart,binding.base+(2*i+stage)*3000);assert.equal(r.task.windowEnd,r.task.windowStart+1000);assert.equal(r.task.deadlineAt,r.task.windowStart+2000);assert.deepEqual(r.baseline,previous);previous=bytes(offset+2*i+stage+1,stage?x.y:x.q);assert.deepEqual(r.observation.files,previous);assert.equal(d.context.actionRandomization.numerator,x.draws[stage].prior);if(stage){assert.equal(r.decision.context.actionRandomization.numerator,x.draws[stage].action);assert.deepEqual(actions[i].record.decision,r.decision);const op=s.operations.records.find(o=>o.id===r.operationId);assert.ok(actions[i].loggedAt<=op.attempts[0].startedAt);assert.equal(fs.readFileSync(path.join(dir,'artifacts',r.operationId+'.json'),'utf8'),r.observation.artifact);const success=r.decision.chosenModel===(x.y?'s0':'s1');assert.equal(r.verdict.goalAchieved,success);goals+=Number(success);for(const scope of scopes)brier+=(d.predictions[scope]-Number(scope===(x.y?'s0':'s1')))**2;}else{assert.equal(r.task.evidencePlan.context,x.context);if(r.information.observation){queries++;assert.deepEqual(read(path.join(dir,'artifacts',r.information.operationId+'.json')),r.information.observation);}}
+--- a/scripts/score-file-history-pilot.mjs
++++ b/scripts/score-file-history-pilot.mjs
+@@ -1,7 +1,7 @@
+ // Independent scoring of original pre-action forecasts, raw bytes, actual
+ // artifacts, learned labels and whole worker cost. No runtime model imports.
+ import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import assert from 'node:assert/strict';import {pathToFileURL} from 'node:url';
+-import {scoreProcessTree} from './lib/process-tree-cost.mjs';import {auditFileActionReceipt,independentActionLaw} from './lib/file-action-audit.mjs';import {fileHistoryReference} from './lib/file-history-reference.mjs';
++import {assertArchiveWorker,scoreProcessTree} from './lib/process-tree-cost.mjs';import {auditFileActionReceipt,independentActionLaw} from './lib/file-action-audit.mjs';import {fileHistoryReference} from './lib/file-history-reference.mjs';
+ const read=f=>JSON.parse(fs.readFileSync(f)),lines=f=>fs.readFileSync(f,'utf8').trim().split('\n').filter(Boolean).map(x=>JSON.parse(x)),hash=x=>crypto.createHash('sha256').update(x).digest('hex'),close=(a,b)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<1e-10,`${a} != ${b}`),scopes=['s0','s1'];
+ const bytes=(revision,good)=>Object.fromEntries(scopes.map((s,j)=>[s,Buffer.from(JSON.stringify({schema:'config.v1',revision,value:revision===0||j===good?42:-1,unit:'ms'})).toString('base64')]));
+ function auditLearning(state,c,episode){
+@@ -23,7 +23,7 @@
+  const plan=read(path.join(root,'registered-plan.json')),p=plan.protocol,reference=fileHistoryReference(p);assert.equal(p.episodes,8);assert.equal(plan.episodes.length,8);assert.equal(plan.episodes.filter(x=>x.goodScope===0).length,4);assert.deepEqual(p.conditionalMemory,{version:'discounted-task-evidence.v1',halfLifeTasks:4});assert.deepEqual(p.taskBudget,{cpuMs:1500,wallMs:3500});assert.deepEqual(p.processBudget,{cpuMs:16000,wallMs:53000});
+  const names=new Set();for(const e of plan.episodes){assert.match(e.id,/^e[0-9a-f]{24}$/);assert.ok(!names.has(e.id));names.add(e.id);assert.ok([0,1].includes(e.goodScope));for(const ds of e.draws)for(const v of Object.values(ds))assert.ok(Number.isSafeInteger(v)&&v>=0&&v<2**48);}
+  for(const [f,h]of Object.entries(plan.sources))assert.equal(hash(fs.readFileSync(path.join(root,'source-snapshot',f))),h);
+- const runs=[],missing=[];for(const c of p.cases){const dir=path.join(root,c.id),stem=path.join(root,'process-lifetimes',c.id);if(!fs.existsSync(stem+'.report.json')){missing.push({caseId:c.id,cost:null,reason:'missing worker report'});continue;}const raw=fs.readFileSync(stem+'.request.json','utf8'),request=JSON.parse(raw),process=scoreProcessTree(read(stem+'.report.json'),raw);assert.deepEqual(request.budget,p.processBudget);assert.deepEqual(request.args,['--import','tsx','scripts/run-file-history-worker.mjs',root,c.id]);if(!process.identifiable||!process.success||!fs.existsSync(path.join(dir,'completion.json'))||read(path.join(dir,'completion.json')).completed!==16){missing.push({caseId:c.id,cost:process,reason:'incomplete worker'});continue;}
++ const runs=[],missing=[];for(const c of p.cases){const dir=path.join(root,c.id),stem=path.join(root,'process-lifetimes',c.id);if(!fs.existsSync(stem+'.report.json')){missing.push({caseId:c.id,cost:null,reason:'missing worker report'});continue;}const raw=fs.readFileSync(stem+'.request.json','utf8'),request=JSON.parse(raw),process=scoreProcessTree(read(stem+'.report.json'),raw);assert.deepEqual(request.budget,p.processBudget);assertArchiveWorker(request,root,'scripts/run-file-history-worker.mjs',c.id);if(!process.identifiable||!process.success||!fs.existsSync(path.join(dir,'completion.json'))||read(path.join(dir,'completion.json')).completed!==16){missing.push({caseId:c.id,cost:process,reason:'incomplete worker'});continue;}
+   const binding=read(path.join(dir,'run-binding.json'));assert.equal(binding.planHash,hash(fs.readFileSync(path.join(root,'registered-plan.json'))));const pre=lines(path.join(dir,'before.jsonl')),act=lines(path.join(dir,'actions.jsonl')),out=lines(path.join(dir,'results.jsonl'));assert.equal(pre.length,16);assert.equal(act.length,8);assert.equal(out.length,16);
+   let goals=0,tariff=0,brier=0,queryBrier=0,queries=0,within=true;const episodes=[];
+   for(const [i,e]of plan.episodes.entries()){
+--- a/scripts/score-file-lookahead-pilot.mjs
++++ b/scripts/score-file-lookahead-pilot.mjs
+@@ -1,6 +1,6 @@
+ // Independent fixed-task score: no production domain, model, planning or verifier
+ // imports. Frozen predictions are scored as recorded, never retrospectively fit.
+-import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import assert from 'node:assert/strict';import {pathToFileURL} from 'node:url';import {scoreProcessTree} from './lib/process-tree-cost.mjs';
++import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import assert from 'node:assert/strict';import {pathToFileURL} from 'node:url';import {assertArchiveWorker,scoreProcessTree} from './lib/process-tree-cost.mjs';
+ import {auditFileActions,independentActionLaw} from './lib/file-action-audit.mjs';
+ import {auditFileTaskMemory} from './lib/file-task-memory-audit.mjs';
+ import {auditFileFeedback} from './lib/file-feedback-audit.mjs';
+@@ -10,7 +10,7 @@
+ export function scoreFileLookaheadPilot(root){const plan=read(path.join(root,'registered-plan.json')),p=plan.protocol;assert.ok(['file-learning-rollout-pilot.v1','file-learning-rollout-budget-pilot.v1','file-marginal-evidence-pilot.v1','file-observed-feedback-pilot.v1','file-query-pacing-pilot.v1','file-common-pacing-pilot.v1','file-task-memory-pilot.v1','file-exact-action-pilot.v1','file-information-learning-pilot.v1'].includes(p.id));assert.equal(p.tasks,16);assert.deepEqual(p.scopes,['s0','s1']);assert.equal(p.cadenceMs,3000);assert.deepEqual(p.cost,{cpuMs:.001,wallMs:.0001});const bounded=p.id!=='file-learning-rollout-pilot.v1';assert.equal(p.informationBudget,bounded?2:undefined);
+  for(const [file,h]of Object.entries(plan.sources))assert.equal(hash(fs.readFileSync(path.join(root,'source-snapshot',file))),h);
+  let rng=p.worldSeed>>>0;const draw=()=>{rng=(Math.imul(1664525,rng)+1013904223)>>>0;return rng/2**32;};const labels=Array.from({length:p.tasks},(_,i)=>p.scopes.map((_,j)=>draw()<(i<p.switchAt?p.earlyAcceptance:p.lateAcceptance)[j]));assert.deepEqual(plan.labels,labels);
+- const runs=[],missing=[];for(const c of p.cases){const dir=path.join(root,c.id),stem=path.join(root,'process-lifetimes',c.id);if(!fs.existsSync(stem+'.report.json')){missing.push({caseId:c.id,reason:'missing process evidence',cost:null});continue;}const raw=fs.readFileSync(stem+'.request.json','utf8'),q=JSON.parse(raw),cost=scoreProcessTree(read(stem+'.report.json'),raw);assert.deepEqual(q.budget,p.processBudget);assert.deepEqual(q.args,['--import','tsx','scripts/run-file-lookahead-worker.mjs',root,c.id]);
++ const runs=[],missing=[];for(const c of p.cases){const dir=path.join(root,c.id),stem=path.join(root,'process-lifetimes',c.id);if(!fs.existsSync(stem+'.report.json')){missing.push({caseId:c.id,reason:'missing process evidence',cost:null});continue;}const raw=fs.readFileSync(stem+'.request.json','utf8'),q=JSON.parse(raw),cost=scoreProcessTree(read(stem+'.report.json'),raw);assert.deepEqual(q.budget,p.processBudget);assertArchiveWorker(q,root,'scripts/run-file-lookahead-worker.mjs',c.id);
+  if(!cost.identifiable||!cost.success||!fs.existsSync(path.join(dir,'completion.json'))||read(path.join(dir,'completion.json')).completed!==p.tasks){missing.push({caseId:c.id,reason:'incomplete worker or unresolved tasks',cost});continue;}
+  const s=read(path.join(dir,'state.json')),pre=rows(path.join(dir,'before-information.jsonl')),act=rows(path.join(dir,'before-action.jsonl')),out=rows(path.join(dir,'results.jsonl')),binding=read(path.join(dir,'run-binding.json'));assert.equal(binding.planHash,hash(fs.readFileSync(path.join(root,'registered-plan.json'))));assert.equal(s.records.length,p.tasks);for(const xs of [pre,act,out])assert.equal(xs.length,p.tasks);assert.equal(s.config.mode,c.mode);assert.equal(s.config.information,c.information);assert.equal(s.config.informationLookahead,c.lookahead?'two-task-learning.v1':undefined);assert.equal(s.config.seed,p.policySeed);assert.equal(s.config.tenantId,p.id+'/'+c.id);
+  if(p.commonTraining){const skill=read(path.join(root,'common-source','skill.json')),start=read(path.join(dir,'target-start.json'));assert.deepEqual(s.skill,skill);assert.deepEqual(start.skill,skill);assert.deepEqual(start.records,[]);assert.deepEqual(start.goals,[]);assert.deepEqual(start.operations.records,[]);assert.deepEqual(start.learner,{...skill.source.learner,randomState:p.policySeed,staticArm:null});assert.equal(start.config.tenantId,s.config.tenantId);}
+--- a/scripts/verify-all.mjs
++++ b/scripts/verify-all.mjs
+@@ -97,6 +97,7 @@
+     windowsHide: true,
+     env: {
+       ...process.env,
++      DSH_VERIFIER_ORIGINAL_REPO: repoRoot,
+       CI: '1',
+       NO_COLOR: '1',
+       FORCE_COLOR: '0',
+--- a/scripts/verify-file-action-score.mjs
++++ b/scripts/verify-file-action-score.mjs
+@@ -1,4 +1,5 @@
+ import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';import {scoreFileCommonPacing} from './score-file-common-pacing.mjs';
++import { createHash } from 'node:crypto';
+ const flag=process.argv.indexOf('--input'),root=path.resolve(flag<0?'benchmarks/proactive/evidence-upgrade/phase3-batch20/experiment-0':process.argv[flag+1]),results=[];
+ async function test(name,fn){try{await fn();results.push({name,passed:true});}catch(e){results.push({name,passed:false,error:e.message});}}
+ function overlay(mutate,fn){const read=fs.readFileSync;fs.readFileSync=function(file,...args){const raw=read.call(this,file,...args),name=String(file).replaceAll('\\','/');if(!name.startsWith(root.replaceAll('\\','/')+'/')||!name.includes('/full-two/')||!/\.jsonl?$/.test(name))return raw;const lines=raw.toString().trim().split(name.endsWith('.jsonl')?'\n':/$(?!.)/),xs=lines.map(line=>JSON.parse(line)),before=JSON.stringify(xs);for(const x of xs)visit(x);if(JSON.stringify(xs)===before)return raw;const text=xs.map(x=>JSON.stringify(x)).join(name.endsWith('.jsonl')?'\n':'')+(name.endsWith('.jsonl')?'\n':'');return typeof raw==='string'?text:Buffer.from(text);};function visit(x){if(!x||typeof x!=='object')return;if(x.taskType==='verified-file-change'&&x.context?.actionSampling)mutate(x);for(const [key,v]of Object.entries(x))if(key!=='skill')visit(v);}try{return fn();}finally{fs.readFileSync=read;}}
+@@ -9,4 +10,25 @@
+ await test('renaming every original action stage as prior cannot make reused entropy legitimate',()=>overlay(d=>{if(d.context.priorDecisionId)d.context.actionRandomization.stage='prior';},()=>assert.throws(()=>scoreFileCommonPacing(root))));
+ await test('a consistently forged source identity cannot replace the registered action source',()=>overlay(d=>{d.context.actionRandomization.sourceId='forged';},()=>assert.throws(()=>scoreFileCommonPacing(root))));
+ await test('missing an exact-action worker reports missing cost and prevents suite advantage',()=>{const exists=fs.existsSync;fs.existsSync=function(file){return String(file).replaceAll('\\','/').endsWith('/process-lifetimes/full-two.report.json')?false:exists.call(this,file);};try{const s=scoreFileCommonPacing(root);assert.equal(s.identifiable,false);assert.equal(s.comparisons,null);assert.equal(s.goal.missing[0].cost,null);}finally{fs.existsSync=exists;}});
++await test('a self-consistent process report for a sibling experiment cannot supply its costs', () => {
++  const stem = path.join(root, 'process-lifetimes', 'full-two');
++  const requestFile = stem + '.request.json', reportFile = stem + '.report.json';
++  const request = JSON.parse(fs.readFileSync(requestFile));
++  const report = JSON.parse(fs.readFileSync(reportFile));
++  request.args[3] = path.join(path.dirname(request.args[3]), 'wrong-experiment');
++  const bytes = JSON.stringify(request);
++  report.request = request;
++  report.requestSha256 = createHash('sha256').update(bytes).digest('hex');
++  const read = fs.readFileSync;
++  fs.readFileSync = function (file, ...args) {
++    if (file === requestFile) return args[0] ? bytes : Buffer.from(bytes);
++    if (file === reportFile) return args[0] ? JSON.stringify(report) : Buffer.from(JSON.stringify(report));
++    return read.call(this, file, ...args);
++  };
++  try {
++    assert.throws(() => scoreFileCommonPacing(root), { code: 'ERR_ASSERTION' });
++  } finally {
++    fs.readFileSync = read;
++  }
++});
+ const report={suite:'file-action-independent-score',results},arg=process.argv.indexOf('--report');if(arg>=0)fs.writeFileSync(process.argv[arg+1],JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));if(results.some(r=>!r.passed))process.exitCode=1;
+--- a/scripts/verify-file-budgeted-evidence.mjs
++++ b/scripts/verify-file-budgeted-evidence.mjs
+@@ -1,3 +1,4 @@
++// Run: node --import tsx scripts/verify-file-budgeted-evidence.mjs
+ import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import assert from 'node:assert/strict';
+ import {budgetedContinuingFixture} from './lib/budgeted-continuing-fixture.mjs';
+ const api=await import(process.argv.includes('--dist')?'../dist/index.mjs':'../src/index.ts'),results=[];
+--- a/scripts/verify-file-collection-budget.mjs
++++ b/scripts/verify-file-collection-budget.mjs
+@@ -1,3 +1,4 @@
++// Run: node --import tsx scripts/verify-file-collection-budget.mjs
+ import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import assert from 'node:assert/strict';import crypto from 'node:crypto';
+ const api=await import(process.argv.includes('--dist')?'../dist/index.mjs':'../src/index.ts'),results=[];
+ const hash=x=>crypto.createHash('sha256').update(x).digest('hex');
+--- a/scripts/verify-file-failed-collection.mjs
++++ b/scripts/verify-file-failed-collection.mjs
+@@ -1,3 +1,4 @@
++// Run: node --import tsx scripts/verify-file-failed-collection.mjs
+ import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import assert from 'node:assert/strict';
+ import {budgetedContinuingFixture} from './lib/budgeted-continuing-fixture.mjs';
+ const api=await import(process.argv.includes('--dist')?'../dist/index.mjs':'../src/index.ts'),results=[];
+--- a/scripts/verify-file-finite-continuation.mjs
++++ b/scripts/verify-file-finite-continuation.mjs
+@@ -1,3 +1,4 @@
++// Run: node --import tsx scripts/verify-file-finite-continuation.mjs
+ import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import assert from 'node:assert/strict';
+ import {continuingFixture,hash,digest} from './lib/finite-continuing-fixture.mjs';
+ const api=await import(process.argv.includes('--dist')?'../dist/index.mjs':'../src/index.ts');
+--- a/scripts/verify-file-finite-generations.mjs
++++ b/scripts/verify-file-finite-generations.mjs
+@@ -1,3 +1,4 @@
++// Run: node --import tsx scripts/verify-file-finite-generations.mjs
+ // Synthetic clock/OS-cost fixtures; actual local operations and original receipts.
+ import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
+ import {finiteGoalFixture} from './lib/finite-goal-fixture.mjs';
+--- a/scripts/verify-file-finite-goal-evidence.mjs
++++ b/scripts/verify-file-finite-goal-evidence.mjs
+@@ -1,3 +1,4 @@
++// Run: node --import tsx scripts/verify-file-finite-goal-evidence.mjs
+ // Integration counterexamples are added here before the production provider.
+ import fs from 'node:fs';import assert from 'node:assert/strict';import os from 'node:os';import path from 'node:path';import crypto from 'node:crypto';
+ import {finiteGoalFixture} from './lib/finite-goal-fixture.mjs';
+--- a/scripts/verify-file-finite-process-cost.mjs
++++ b/scripts/verify-file-finite-process-cost.mjs
+@@ -1,3 +1,4 @@
++// Run: node --import tsx scripts/verify-file-finite-process-cost.mjs
+ import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
+ import {auditFileFiniteControlState as auditFileFiniteControls} from './lib/file-finite-control-audit.mjs';
+ const api=await import(process.argv.includes('--dist')?'../dist/index.mjs':'../src/index.ts');
+--- a/scripts/verify-file-hypothesis-control.mjs
++++ b/scripts/verify-file-hypothesis-control.mjs
+@@ -1,3 +1,4 @@
++// Run: node --import tsx scripts/verify-file-hypothesis-control.mjs
+ import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import assert from 'node:assert/strict';
+ const api=await import('../src/runtime/file-hypothesis-policy.ts').catch(()=>({}));
+ const dist=process.argv.includes('--dist'),{FileChangeDomain}=await import(dist?'../dist/index.mjs':'../src/runtime/file-change-domain.ts'),{compileFileChangeSkill}=await import(dist?'../dist/index.mjs':'../src/runtime/file-change-skill.ts');
+--- a/scripts/verify-file-hypothesis-shadow.mjs
++++ b/scripts/verify-file-hypothesis-shadow.mjs
+@@ -1,3 +1,4 @@
++// Run: node --import tsx scripts/verify-file-hypothesis-shadow.mjs
+ import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import assert from 'node:assert/strict';
+ const dist=process.argv.includes('--dist'),{FileChangeDomain}=await import(dist?'../dist/index.mjs':'../src/runtime/file-change-domain.ts');
+ const {compileFileChangeSkill,executeFileChangeSkill}=await import(dist?'../dist/index.mjs':'../src/runtime/file-change-skill.ts');
+--- a/scripts/verify-file-inspection-cache.mjs
++++ b/scripts/verify-file-inspection-cache.mjs
+@@ -1,3 +1,4 @@
++// Run: node --import tsx scripts/verify-file-inspection-cache.mjs
+ import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
+ const api=await import(process.argv.includes('--dist')?'../dist/index.mjs':'../src/index.ts');
+ const arg=k=>{const i=process.argv.indexOf(k);return i<0?undefined:process.argv[i+1];},root=path.resolve(arg('--fixtures')??'.verifier-tmp/inspection-cache-'+Date.now());
+--- a/scripts/verify-file-nonexecution-budget.mjs
++++ b/scripts/verify-file-nonexecution-budget.mjs
+@@ -1,3 +1,4 @@
++// Run: node --import tsx scripts/verify-file-nonexecution-budget.mjs
+ import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import crypto from 'node:crypto';import assert from 'node:assert/strict';
+ const api=await import(process.argv.includes('--dist')?'../dist/index.mjs':'../src/index.ts');
+ const {finiteDigest}=await import('../src/runtime/file-finite-binding.ts');
+--- a/scripts/verify-file-outcome-batch.mjs
++++ b/scripts/verify-file-outcome-batch.mjs
+@@ -1,3 +1,4 @@
++// Run: node --import tsx scripts/verify-file-outcome-batch.mjs
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import assert from 'node:assert/strict';
+--- a/scripts/verify-file-outcome-delivery.mjs
++++ b/scripts/verify-file-outcome-delivery.mjs
+@@ -1,3 +1,4 @@
++// Run: node --import tsx scripts/verify-file-outcome-delivery.mjs
+ import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
+ import {finiteGoalFixture} from './lib/finite-goal-fixture.mjs';
+ import {digest} from './lib/finite-continuing-fixture.mjs';
+--- a/scripts/lib/file-common-training-audit.mjs
++++ b/scripts/lib/file-common-training-audit.mjs
+@@ -1,13 +1,13 @@
+ // Independent source-task verification and full worker-tree cost reconstruction.
+ import {auditFileActions,independentActionLaw} from './file-action-audit.mjs';
+ import {auditFileTaskMemory} from './file-task-memory-audit.mjs';
+-import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import assert from 'node:assert/strict';import {scoreProcessTree} from './process-tree-cost.mjs';
++import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import assert from 'node:assert/strict';import {assertArchiveWorker,scoreProcessTree} from './process-tree-cost.mjs';
+ const read=f=>JSON.parse(fs.readFileSync(f)),lines=f=>fs.readFileSync(f,'utf8').trim().split('\n').map(x=>JSON.parse(x)),hash=x=>crypto.createHash('sha256').update(x).digest('hex');
+ const encoded=(i,yes,j)=>Buffer.from(JSON.stringify({schema:'config.v1',revision:i,value:i===0?1:yes?42+j:-1,unit:'ms'})).toString('base64');
+ export function auditCommonTraining(root){
+  const plan=read(path.join(root,'registered-plan.json')),p=plan.protocol,dir=path.join(root,'common-source'),stem=path.join(root,'process-lifetimes','common-source');assert.ok(['file-common-pacing-pilot.v1','file-task-memory-pilot.v1','file-exact-action-pilot.v1','file-information-learning-pilot.v1'].includes(p.id));
+  if(!fs.existsSync(stem+'.report.json'))return {identifiable:false,reason:'missing common source lifetime',cost:null};
+- const raw=fs.readFileSync(stem+'.request.json','utf8'),request=JSON.parse(raw),cost=scoreProcessTree(read(stem+'.report.json'),raw);assert.deepEqual(request.budget,p.processBudget);assert.deepEqual(request.args,['--import','tsx','scripts/run-file-lookahead-worker.mjs',root,'common-source']);
++ const raw=fs.readFileSync(stem+'.request.json','utf8'),request=JSON.parse(raw),cost=scoreProcessTree(read(stem+'.report.json'),raw);assert.deepEqual(request.budget,p.processBudget);assertArchiveWorker(request,root,'scripts/run-file-lookahead-worker.mjs','common-source');
+  if(!cost.success||!cost.identifiable||!fs.existsSync(path.join(dir,'skill.json')))return {identifiable:false,reason:'incomplete common training or skill compilation',cost};
+  assert.equal(read(path.join(dir,'completion.json')).completed,p.commonTraining.tasks);const s=read(path.join(dir,'state.json')),skill=read(path.join(dir,'skill.json')),pre=lines(path.join(dir,'before-information.jsonl')),act=lines(path.join(dir,'before-action.jsonl')),out=lines(path.join(dir,'results.jsonl')),binding=read(path.join(dir,'run-binding.json'));
+  assert.equal(binding.planHash,hash(fs.readFileSync(path.join(root,'registered-plan.json'))));assert.equal(s.records.length,p.commonTraining.tasks);for(const xs of [pre,act,out])assert.equal(xs.length,s.records.length);
+--- a/scripts/lib/file-diagnostic-native-audit.mjs
++++ b/scripts/lib/file-diagnostic-native-audit.mjs
+@@ -1,6 +1,6 @@
+ // Independent host-side plan, outcome and full cost audit. No runtime imports.
+ import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import assert from 'node:assert/strict';
+-import {auditFileFiniteControlState} from './file-finite-control-audit.mjs';import {scoreProcessTree} from './process-tree-cost.mjs';import {finiteNativeNet,finiteQuerySupport} from './file-finite-native-audit.mjs';
++import {auditFileFiniteControlState} from './file-finite-control-audit.mjs';import {assertArchiveWorker,scoreProcessTree} from './process-tree-cost.mjs';import {finiteNativeNet,finiteQuerySupport} from './file-finite-native-audit.mjs';
+ const near=(a,b)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<1e-8,`${a} != ${b}`),hash=x=>crypto.createHash('sha256').update(x).digest('hex'),read=f=>JSON.parse(fs.readFileSync(f));
+ const keys=(x,k)=>assert.deepEqual(Object.keys(x).sort(),k.slice().sort()),lines=f=>fs.readFileSync(f,'utf8').trim().split('\n').filter(Boolean).map(JSON.parse),grid=2**48;
+ export function auditDiagnosticNativePlan(plan){
+@@ -26,7 +26,7 @@
+  const bytes=(revision,good)=>Object.fromEntries(['s0','s1'].map((s,i)=>[s,Buffer.from(JSON.stringify({schema:'config.v1',revision,value:(i===0)===good?42:-1,unit:'ms'})).toString('base64')]));
+  for(const c of plan.runs){const b=plan.blocks.find(b=>b.id===c.blockId),dir=path.join(root,c.id),stem=path.join(root,'process-lifetimes',c.id);
+   if(!fs.existsSync(stem+'.completion.json')){missing.push({caseId:c.id,control:c.controlId,blockId:b.id,reason:'not completed by supervisor',knownProcessCost:null});continue;}
+-  const raw=fs.readFileSync(stem+'.request.json','utf8'),request=JSON.parse(raw),proc=scoreProcessTree(read(stem+'.report.json'),raw);assert.deepEqual(request.budget,p.processBudget);assert.deepEqual(request.args,['--import','tsx','scripts/run-file-diagnostic-native-worker.mjs',root,c.id]);
++  const raw=fs.readFileSync(stem+'.request.json','utf8'),request=JSON.parse(raw),proc=scoreProcessTree(read(stem+'.report.json'),raw);assert.deepEqual(request.budget,p.processBudget);assertArchiveWorker(request,root,'scripts/run-file-diagnostic-native-worker.mjs',c.id);
+   if(!proc.success||!fs.existsSync(path.join(dir,'completion.json'))||read(path.join(dir,'completion.json')).completed!==36){missing.push({caseId:c.id,control:c.controlId,blockId:b.id,reason:'failed or incomplete execution; no automatic retry',process:proc,knownProcessCost:proc.cost??null});continue;}
+   const s=read(path.join(dir,'state.json')),before=lines(path.join(dir,'before.jsonl')),actions=lines(path.join(dir,'actions.jsonl')),results=lines(path.join(dir,'results.jsonl')),binding=read(path.join(dir,'run-binding.json'));
+   assert.equal(binding.planHash,hash(fs.readFileSync(path.join(root,'registered-plan.json'))));assert.equal(s.records.length,36);assert.equal(before.length,36);assert.equal(actions.length,18);assert.equal(results.length,36);
+--- a/scripts/lib/file-evidence-run-score.mjs
++++ b/scripts/lib/file-evidence-run-score.mjs
+@@ -1,13 +1,13 @@
+ // Shared independent byte, receipt, state and OS-cost scoring after each caller
+ // verifies its exact task-design contract. No production model imports.
+-import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import assert from 'node:assert/strict';import {auditFilePersistence} from './file-persistence-audit.mjs';import {auditFileActions} from './file-action-audit.mjs';import {scoreProcessTree} from './process-tree-cost.mjs';
++import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import assert from 'node:assert/strict';import {auditFilePersistence} from './file-persistence-audit.mjs';import {auditFileActions} from './file-action-audit.mjs';import {assertArchiveWorker,scoreProcessTree} from './process-tree-cost.mjs';
+ const read=f=>JSON.parse(fs.readFileSync(f)),hash=x=>crypto.createHash('sha256').update(x).digest('hex'),close=(a,b)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<1e-8),scopes=['s0','s1'],lines=f=>fs.readFileSync(f,'utf8').trim().split('\n').filter(Boolean).map(JSON.parse);
+ const bytes=(revision,good)=>Object.fromEntries(scopes.map((s,i)=>[s,Buffer.from(JSON.stringify({schema:'config.v1',revision,value:i===0?good?42:-1:good?-1:42,unit:'ms'})).toString('base64')]));
+ 
+ export function scoreFileEvidenceRuns(root,plan,options={}){const p=plan.protocol,target=options.target??'query-stage.v1';
+  for(const [f,h]of Object.entries(plan.sources))assert.equal(hash(fs.readFileSync(path.join(root,'source-snapshot',f))),h);
+  const missing=[],runs=[];let sourceState,sourceRows,sourceCost,sourceTariff;
+- for(const id of ['source',...p.cases.map(c=>c.id)]){const isSource=id==='source',dir=path.join(root,id),stem=path.join(root,'process-lifetimes',id),tasks=isSource?plan.training:plan.evaluation;if(!fs.existsSync(stem+'.report.json')){missing.push({caseId:id,reason:'missing process report',cost:null});continue;}const raw=fs.readFileSync(stem+'.request.json','utf8'),request=JSON.parse(raw),process=scoreProcessTree(read(stem+'.report.json'),raw);assert.deepEqual(request.budget,isSource?p.trainingProcessBudget:p.evaluationProcessBudget);assert.deepEqual(request.args,['--import','tsx','scripts/run-file-query-stage-worker.mjs',root,id]);if(!process.success||!fs.existsSync(path.join(dir,'completion.json'))||read(path.join(dir,'completion.json')).completed!==tasks.length*2){missing.push({caseId:id,reason:'incomplete worker',cost:process});continue;}if(!isSource&&!sourceState){missing.push({caseId:id,reason:'common source not verifiable',cost:process});continue;}
++ for(const id of ['source',...p.cases.map(c=>c.id)]){const isSource=id==='source',dir=path.join(root,id),stem=path.join(root,'process-lifetimes',id),tasks=isSource?plan.training:plan.evaluation;if(!fs.existsSync(stem+'.report.json')){missing.push({caseId:id,reason:'missing process report',cost:null});continue;}const raw=fs.readFileSync(stem+'.request.json','utf8'),request=JSON.parse(raw),process=scoreProcessTree(read(stem+'.report.json'),raw);assert.deepEqual(request.budget,isSource?p.trainingProcessBudget:p.evaluationProcessBudget);assertArchiveWorker(request,root,'scripts/run-file-query-stage-worker.mjs',id);if(!process.success||!fs.existsSync(path.join(dir,'completion.json'))||read(path.join(dir,'completion.json')).completed!==tasks.length*2){missing.push({caseId:id,reason:'incomplete worker',cost:process});continue;}if(!isSource&&!sourceState){missing.push({caseId:id,reason:'common source not verifiable',cost:process});continue;}
+   const s=read(path.join(dir,'state.json')),before=lines(path.join(dir,'before.jsonl')),actions=lines(path.join(dir,'actions.jsonl')),out=lines(path.join(dir,'results.jsonl')),binding=read(path.join(dir,'run-binding.json')),offset=isSource?0:sourceState.records.length,c=isSource?{mode:'full',information:'value'}:p.cases.find(c=>c.id===id);assert.equal(binding.planHash,hash(fs.readFileSync(path.join(root,'registered-plan.json'))));assert.equal(before.length,tasks.length*2);assert.equal(out.length,tasks.length*2);assert.equal(actions.length,tasks.length);assert.equal(s.records.length,offset+tasks.length*2);assert.deepEqual(s.config,{tenantId:p.id,scopes,seed:p.policySeed,mode:c.mode,objective:'valid-config',information:c.information,forecast:'task-window',trainingInformation:'always',informationEntropy:{method:'host-uniform-48.v1',sourceId:p.informationEntropySource},conditionalMemory:p.conditionalMemory,...(c.evidenceIntervention?{evidenceIntervention:c.evidenceIntervention}:{}),...(c.evidenceReview?{evidenceReview:c.evidenceReview}:{}),...(c.evidenceResponse?{evidenceResponse:c.evidenceResponse}:{}),evidenceTraining:'query-matched-preference.v1',evidencePersistence:p.evidencePersistence,evidenceMarginal:p.evidenceMarginal,observationLearning:'verified-query-closure.v1',actionSampling:'epsilon-uniform-48.v1',actionEntropy:{method:'host-uniform-48.v1',sourceId:p.entropySource},...(c.feedbackAblation?{feedbackAblation:c.feedbackAblation}:{}),...(c.informationLearning?{informationLearning:c.informationLearning}:{})});
+   if(!isSource){assert.deepEqual(s.records.slice(0,offset),sourceState.records);assert.deepEqual(s.operations.records.slice(0,sourceState.operations.records.length),sourceState.operations.records);}let previous=isSource?bytes(0,false):sourceState.records.at(-1).observation.files,tariff=0,goals=0,brier=0,queries=0,within=true;const details=[];
+   for(const [i,x]of tasks.entries()){const key=x.id+(isSource?'':'-'+id),pair=s.records.slice(offset+2*i,offset+2*i+2);for(const [stage,r]of pair.entries()){const row=out[i*2+stage],pre=before[i*2+stage],d=r.priorDecision??r.decision;assert.deepEqual(row.record,r);assert.equal(row.error,undefined);assert.equal(pre.index,i);assert.equal(pre.stage,stage);assert.ok(pre.loggedAt<=r.task.windowStart);assert.deepEqual(pre.record.decision,d);assert.deepEqual(pre.record.information.decision,r.information.decision);assert.equal(r.task.id,key+(stage?'-g':'-q'));assert.equal(r.task.phase,isSource?'train':'eval');assert.equal(r.task.windowStart,binding.base+(2*i+stage)*3000);assert.equal(r.task.windowEnd,r.task.windowStart+1000);assert.equal(r.task.deadlineAt,r.task.windowStart+2000);assert.deepEqual(r.baseline,previous);previous=bytes(offset+2*i+stage+1,stage?x.y:x.q);assert.deepEqual(r.observation.files,previous);assert.equal(d.context.actionRandomization.numerator,x.draws[stage].prior);if(stage){assert.equal(r.decision.context.actionRandomization.numerator,x.draws[stage].action);assert.deepEqual(actions[i].record.decision,r.decision);const op=s.operations.records.find(o=>o.id===r.operationId);assert.ok(actions[i].loggedAt<=op.attempts[0].startedAt);assert.equal(fs.readFileSync(path.join(dir,'artifacts',r.operationId+'.json'),'utf8'),r.observation.artifact);const success=r.decision.chosenModel===(x.y?'s0':'s1');assert.equal(r.verdict.goalAchieved,success);goals+=Number(success);for(const scope of scopes)brier+=(d.predictions[scope]-Number(scope===(x.y?'s0':'s1')))**2;}else{assert.equal(r.task.evidencePlan.context,x.context);if(c.evidenceIntervention){assert.equal(r.information.decision.context.randomization.numerator,x.review);}else assert.equal(r.information.decision.context.review,undefined);if(r.information.observation){queries++;assert.deepEqual(read(path.join(dir,'artifacts',r.information.operationId+'.json')),r.information.observation);}}
+--- a/scripts/lib/file-finite-native-audit.mjs
++++ b/scripts/lib/file-finite-native-audit.mjs
+@@ -1,6 +1,6 @@
+ // Host-side independent results and cost scorer. No production domain/model imports.
+ import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import assert from 'node:assert/strict';
+-import {auditFileFiniteControlState} from './file-finite-control-audit.mjs';import {scoreProcessTree} from './process-tree-cost.mjs';
++import {auditFileFiniteControlState} from './file-finite-control-audit.mjs';import {assertArchiveWorker,scoreProcessTree} from './process-tree-cost.mjs';
+ const near=(a,b)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<1e-8,`${a} != ${b}`),read=f=>JSON.parse(fs.readFileSync(f)),hash=x=>crypto.createHash('sha256').update(x).digest('hex');
+ const lines=f=>fs.readFileSync(f,'utf8').trim().split('\n').filter(Boolean).map(JSON.parse),grid=2**48;
+ export function auditFileFiniteNativePlan(plan){
+@@ -40,7 +40,7 @@
+  for(const [file,h]of Object.entries(plan.sources))assert.equal(hash(fs.readFileSync(path.join(root,'source-snapshot',file))),h);
+  const bytes=(revision,good)=>Object.fromEntries(['s0','s1'].map((s,i)=>[s,Buffer.from(JSON.stringify({schema:'config.v1',revision,value:(i===0)===good?42:-1,unit:'ms'})).toString('base64')]));
+  for(const c of p.cases){const dir=path.join(root,c.id),stem=path.join(root,'process-lifetimes',c.id);if(!fs.existsSync(stem+'.report.json')){missing.push({caseId:c.id,reason:'missing process report',knownCost:null});continue;}
+-  const raw=fs.readFileSync(stem+'.request.json','utf8'),request=JSON.parse(raw),process=scoreProcessTree(read(stem+'.report.json'),raw);assert.deepEqual(request.budget,p.processBudget);assert.deepEqual(request.args,['--import','tsx','scripts/run-file-finite-native-worker.mjs',root,c.id]);
++  const raw=fs.readFileSync(stem+'.request.json','utf8'),request=JSON.parse(raw),process=scoreProcessTree(read(stem+'.report.json'),raw);assert.deepEqual(request.budget,p.processBudget);assertArchiveWorker(request,root,'scripts/run-file-finite-native-worker.mjs',c.id);
+   if(!process.success||!fs.existsSync(path.join(dir,'completion.json'))||read(path.join(dir,'completion.json')).completed!==40){missing.push({caseId:c.id,reason:'incomplete or failed worker',knownCost:process});continue;}
+   const s=read(path.join(dir,'state.json')),before=lines(path.join(dir,'before.jsonl')),actions=lines(path.join(dir,'actions.jsonl')),results=lines(path.join(dir,'results.jsonl')),binding=read(path.join(dir,'run-binding.json'));
+   assert.equal(binding.planHash,hash(fs.readFileSync(path.join(root,'registered-plan.json'))));assert.equal(s.config.mode,c.mode);assert.equal(s.config.finiteEvidence.queryControl,c.queryControl);assert.deepEqual(s.config.finiteEvidence.world,plan.world);assert.equal(s.records.length,40);assert.equal(before.length,40);assert.equal(actions.length,20);assert.equal(results.length,40);
+--- a/scripts/lib/process-tree-cost.mjs
++++ b/scripts/lib/process-tree-cost.mjs
+@@ -1,2 +1,22 @@
+ // Shared independent verifier; imports no production model, planner or learner.
+ export * from '../../src/runtime/finite-evidence-audit/process-tree-cost.mjs';
++
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const replayRepo = fileURLToPath(new URL('../../', import.meta.url));
++const evidenceDirectory = path.join('benchmarks', 'proactive', 'evidence-upgrade');
++
++/** Check the recorded launch while reading all evidence from the replay copy. */
++export function assertArchiveWorker(request, root, script, caseId) {
++  let expectedRoot = path.resolve(root);
++  const originalRepo = process.env.DSH_VERIFIER_ORIGINAL_REPO;
++  const relative = path.relative(path.join(replayRepo, evidenceDirectory), expectedRoot);
++  if (originalRepo && relative && relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative)) {
++    assert.ok(path.isAbsolute(originalRepo), 'absolute original repository required');
++    assert.equal(request.cwd, originalRepo);
++    expectedRoot = path.join(originalRepo, evidenceDirectory, relative);
++  }
++  assert.deepEqual(request.args, ['--import', 'tsx', script, expectedRoot, caseId]);
++}

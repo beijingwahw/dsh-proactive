@@ -1,0 +1,60 @@
+{
+  "suite": "file-information-budget",
+  "results": [
+    {
+      "name": "one shared query has opportunity cost: reserve it when the future conditional decision is more valuable",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'inspect:b'\n- 'none'\n"
+    },
+    {
+      "name": "zero remaining queries removes infeasible candidates without hypothetical updates or invented probability support",
+      "passed": false,
+      "error": "no choice needs no projection"
+    },
+    {
+      "name": "invalid query budgets cannot enter the planning state",
+      "passed": false,
+      "error": "Missing expected exception."
+    },
+    {
+      "name": "host configuration rejects invalid or unsupported budget declarations",
+      "passed": false,
+      "error": "Missing expected exception."
+    },
+    {
+      "name": "a zero budget still executes the business task using a real no-query receipt",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'inspect:s0'\n- 'none'\n"
+    },
+    {
+      "name": "ordinary and prospective tasks consume one shared durable allowance and preserve original quotas",
+      "passed": false,
+      "error": "Cannot read properties of undefined (reading 'remaining')"
+    },
+    {
+      "name": "unknown query result consumes its attempt through restart and never authorizes another read",
+      "passed": false,
+      "error": "restored.informationAllowance is not a function"
+    },
+    {
+      "name": "cancel and post-effect persistence failure retain both the consumed allowance and query fact",
+      "passed": false,
+      "error": "restored.informationAllowance is not a function"
+    },
+    {
+      "name": "pre-execution persistence failure prevents the query effect while retaining a conservative reservation",
+      "passed": false,
+      "error": "f.domain.informationAllowance is not a function"
+    },
+    {
+      "name": "bounded lookahead freezes the shared quota and never spends it twice across its horizon",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\nundefined !== 1\n"
+    },
+    {
+      "name": "restart refuses a replenished quota or changed budget configuration",
+      "passed": false,
+      "error": "Missing expected exception."
+    }
+  ]
+}

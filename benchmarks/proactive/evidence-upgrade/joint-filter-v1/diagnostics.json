@@ -1,0 +1,528 @@
+{
+  "postHoc": false,
+  "causalEffectIdentified": false,
+  "readOptions": [
+    {
+      "tick": 1,
+      "offers": 768,
+      "positive": 0,
+      "closest": {
+        "id": "holdout-07",
+        "window": 34,
+        "tick": 1,
+        "alternative": "inspect:b",
+        "quotedNet": -0.191613,
+        "batch": 2,
+        "withoutCurrentFee": 0.208387
+      }
+    },
+    {
+      "tick": 2,
+      "offers": 765,
+      "positive": 0,
+      "closest": {
+        "id": "holdout-06",
+        "window": 32,
+        "tick": 2,
+        "alternative": "inspect:b",
+        "quotedNet": -0.119485,
+        "batch": 5,
+        "withoutCurrentFee": 0.280515
+      }
+    }
+  ],
+  "contrasts": {
+    "primary": {
+      "net": 83.6,
+      "ticks": [
+        {
+          "tick": 1,
+          "disagreements": 21,
+          "wins": 7,
+          "losses": 3,
+          "extraReads": 0
+        },
+        {
+          "tick": 2,
+          "disagreements": 20,
+          "wins": 7,
+          "losses": 3,
+          "extraReads": 1
+        },
+        {
+          "tick": 3,
+          "disagreements": 30,
+          "wins": 10,
+          "losses": 10,
+          "extraReads": 0
+        }
+      ],
+      "firstWin": {
+        "batch": 1,
+        "id": "holdout-08",
+        "window": 3,
+        "filter": [
+          0.48001581875047056,
+          0.4807092175855588,
+          "b",
+          "-"
+        ],
+        "baseline": [
+          0.4807519721380588,
+          0.47960778892755884,
+          "a",
+          "-"
+        ],
+        "labels": [
+          0,
+          1
+        ]
+      },
+      "firstLoss": {
+        "batch": 1,
+        "id": "holdout-07",
+        "window": 27,
+        "filter": [
+          0.494904988632353,
+          0.4975065077720294,
+          "b",
+          "-"
+        ],
+        "baseline": [
+          0.49638521590350004,
+          0.4947840916570589,
+          "a",
+          "-"
+        ],
+        "labels": [
+          1,
+          0
+        ]
+      }
+    },
+    "transfer": {
+      "net": 19.8,
+      "ticks": [
+        {
+          "tick": 1,
+          "disagreements": 154,
+          "wins": 57,
+          "losses": 43,
+          "extraReads": 0
+        },
+        {
+          "tick": 2,
+          "disagreements": 184,
+          "wins": 51,
+          "losses": 51,
+          "extraReads": 3
+        },
+        {
+          "tick": 3,
+          "disagreements": 167,
+          "wins": 41,
+          "losses": 53,
+          "extraReads": 0
+        }
+      ],
+      "firstWin": {
+        "batch": 1,
+        "id": "holdout-01",
+        "window": 20,
+        "filter": [
+          0.48301043864311766,
+          0.48677476354649996,
+          "b",
+          "-"
+        ],
+        "prior": [
+          0.4852941176470588,
+          0.4816806543294706,
+          "a",
+          "-"
+        ],
+        "labels": [
+          0,
+          1
+        ]
+      },
+      "firstLoss": {
+        "batch": 1,
+        "id": "holdout-01",
+        "window": 23,
+        "filter": [
+          0.48740378746561763,
+          0.4790963528592353,
+          "a",
+          "-"
+        ],
+        "prior": [
+          0.4852941176470588,
+          0.4887269077980882,
+          "b",
+          "-"
+        ],
+        "labels": [
+          0,
+          1
+        ]
+      }
+    },
+    "acquisition": {
+      "net": -1.2,
+      "ticks": [
+        {
+          "tick": 1,
+          "disagreements": 0,
+          "wins": 0,
+          "losses": 0,
+          "extraReads": 0
+        },
+        {
+          "tick": 2,
+          "disagreements": 0,
+          "wins": 0,
+          "losses": 0,
+          "extraReads": 3
+        },
+        {
+          "tick": 3,
+          "disagreements": 0,
+          "wins": 0,
+          "losses": 0,
+          "extraReads": 0
+        }
+      ],
+      "firstWin": null,
+      "firstLoss": null
+    },
+    "online": {
+      "net": -148.2,
+      "ticks": [
+        {
+          "tick": 1,
+          "disagreements": 122,
+          "wins": 30,
+          "losses": 33,
+          "extraReads": 0
+        },
+        {
+          "tick": 2,
+          "disagreements": 133,
+          "wins": 40,
+          "losses": 42,
+          "extraReads": 3
+        },
+        {
+          "tick": 3,
+          "disagreements": 160,
+          "wins": 49,
+          "losses": 58,
+          "extraReads": 0
+        }
+      ],
+      "firstWin": {
+        "batch": 1,
+        "id": "holdout-01",
+        "window": 20,
+        "filter": [
+          0.48301043864311766,
+          0.48677476354649996,
+          "b",
+          "-"
+        ],
+        "frozen": [
+          0.4930869422325,
+          0.48359197970761764,
+          "a",
+          "-"
+        ],
+        "labels": [
+          0,
+          1
+        ]
+      },
+      "firstLoss": {
+        "batch": 1,
+        "id": "holdout-01",
+        "window": 23,
+        "filter": [
+          0.48740378746561763,
+          0.4790963528592353,
+          "a",
+          "-"
+        ],
+        "frozen": [
+          0.47750129306161765,
+          0.48699625558649995,
+          "b",
+          "-"
+        ],
+        "labels": [
+          0,
+          1
+        ]
+      }
+    },
+    "restriction": {
+      "net": 19.8,
+      "ticks": [
+        {
+          "tick": 1,
+          "disagreements": 154,
+          "wins": 57,
+          "losses": 43,
+          "extraReads": 0
+        },
+        {
+          "tick": 2,
+          "disagreements": 184,
+          "wins": 51,
+          "losses": 51,
+          "extraReads": 3
+        },
+        {
+          "tick": 3,
+          "disagreements": 167,
+          "wins": 41,
+          "losses": 53,
+          "extraReads": 0
+        }
+      ],
+      "firstWin": {
+        "batch": 1,
+        "id": "holdout-01",
+        "window": 20,
+        "filter": [
+          0.48301043864311766,
+          0.48677476354649996,
+          "b",
+          "-"
+        ],
+        "local": [
+          0.4852941176470588,
+          0.4816806543294706,
+          "a",
+          "-"
+        ],
+        "labels": [
+          0,
+          1
+        ]
+      },
+      "firstLoss": {
+        "batch": 1,
+        "id": "holdout-01",
+        "window": 23,
+        "filter": [
+          0.48740378746561763,
+          0.4790963528592353,
+          "a",
+          "-"
+        ],
+        "local": [
+          0.4852941176470588,
+          0.4887269077980882,
+          "b",
+          "-"
+        ],
+        "labels": [
+          0,
+          1
+        ]
+      }
+    },
+    "precision": {
+      "net": 0,
+      "ticks": [
+        {
+          "tick": 1,
+          "disagreements": 0,
+          "wins": 0,
+          "losses": 0,
+          "extraReads": 0
+        },
+        {
+          "tick": 2,
+          "disagreements": 0,
+          "wins": 0,
+          "losses": 0,
+          "extraReads": 0
+        },
+        {
+          "tick": 3,
+          "disagreements": 0,
+          "wins": 0,
+          "losses": 0,
+          "extraReads": 0
+        }
+      ],
+      "firstWin": null,
+      "firstLoss": null
+    },
+    "shrinkage": {
+      "net": 200.7,
+      "ticks": [
+        {
+          "tick": 1,
+          "disagreements": 125,
+          "wins": 41,
+          "losses": 42,
+          "extraReads": 0
+        },
+        {
+          "tick": 2,
+          "disagreements": 145,
+          "wins": 43,
+          "losses": 37,
+          "extraReads": -3
+        },
+        {
+          "tick": 3,
+          "disagreements": 128,
+          "wins": 42,
+          "losses": 28,
+          "extraReads": 0
+        }
+      ],
+      "firstWin": {
+        "batch": 1,
+        "id": "holdout-01",
+        "window": 23,
+        "sparse": [
+          0.4861523911627059,
+          0.48843619473388233,
+          "b",
+          "-"
+        ],
+        "filter": [
+          0.48740378746561763,
+          0.4790963528592353,
+          "a",
+          "-"
+        ],
+        "labels": [
+          0,
+          1
+        ]
+      },
+      "firstLoss": {
+        "batch": 1,
+        "id": "holdout-01",
+        "window": 20,
+        "sparse": [
+          0.48620804697202946,
+          0.4819481634630882,
+          "a",
+          "-"
+        ],
+        "filter": [
+          0.48301043864311766,
+          0.48677476354649996,
+          "b",
+          "-"
+        ],
+        "labels": [
+          0,
+          1
+        ]
+      }
+    },
+    "sparseTransfer": {
+      "net": 220.5,
+      "ticks": [
+        {
+          "tick": 1,
+          "disagreements": 51,
+          "wins": 22,
+          "losses": 9,
+          "extraReads": 0
+        },
+        {
+          "tick": 2,
+          "disagreements": 79,
+          "wins": 26,
+          "losses": 20,
+          "extraReads": 0
+        },
+        {
+          "tick": 3,
+          "disagreements": 73,
+          "wins": 22,
+          "losses": 20,
+          "extraReads": 0
+        }
+      ],
+      "firstWin": {
+        "batch": 1,
+        "id": "holdout-02",
+        "window": 13,
+        "sparse": [
+          0.4852941176470588,
+          0.4852941176470588,
+          "a",
+          "-"
+        ],
+        "prior": [
+          0.4852941176470588,
+          0.4852941176470588,
+          "b",
+          "-"
+        ],
+        "labels": [
+          1,
+          0
+        ]
+      },
+      "firstLoss": {
+        "batch": 1,
+        "id": "holdout-02",
+        "window": 19,
+        "sparse": [
+          0.4852941176470588,
+          0.4852941176470588,
+          "a",
+          "-"
+        ],
+        "prior": [
+          0.4852941176470588,
+          0.4852941176470588,
+          "b",
+          "-"
+        ],
+        "labels": [
+          0,
+          1
+        ]
+      }
+    },
+    "sparseAcquisition": {
+      "net": 0,
+      "ticks": [
+        {
+          "tick": 1,
+          "disagreements": 0,
+          "wins": 0,
+          "losses": 0,
+          "extraReads": 0
+        },
+        {
+          "tick": 2,
+          "disagreements": 0,
+          "wins": 0,
+          "losses": 0,
+          "extraReads": 0
+        },
+        {
+          "tick": 3,
+          "disagreements": 0,
+          "wins": 0,
+          "losses": 0,
+          "extraReads": 0
+        }
+      ],
+      "firstWin": null,
+      "firstLoss": null
+    }
+  }
+}

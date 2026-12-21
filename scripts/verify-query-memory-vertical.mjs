@@ -14,6 +14,7 @@
  */
 
 import fs from 'node:fs';
+import {hasApprovedRootExports} from './lib/approved-root-exports.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -161,7 +162,9 @@ try {
 
   section('① 公开 ABI 与插件元数据（兼容性）');
   const exportNames = Object.keys(plugin);
-  ok(exportNames.length === 1221, `根运行时导出名保持 1221（实测 ${exportNames.length}）`);
+  ok(hasApprovedRootExports(plugin), `根运行时导出名逐项匹配既有 ABI（实测 ${exportNames.length}）`);
+  ok(['ContinuousMultimodalLifecycle', 'validateMultimodalContent', 'validateObservation', 'validateBatch', 'observationDigest', 'evaluateInterventionValue', 'isInterventionValue', 'isDecisionEvidence'].every((name) => typeof plugin[name] === 'function'), '连续多模态与干预价值根入口可用');
+  ok(typeof plugin.ProspectiveMemoryRuntime === 'function', '前瞻意向运行时公开入口可用');
   ok(plugin.default === plugin.apply, '默认导出即 apply');
   ok(plugin.default?.name === 'dsh-proactive', '插件 name 保持 dsh-proactive');
 

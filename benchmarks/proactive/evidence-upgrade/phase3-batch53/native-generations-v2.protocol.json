@@ -1,0 +1,436 @@
+{
+  "version": "file-generation-native.v2",
+  "classification": "fixed synthetic law shift; exploratory mechanism, not general learning superiority",
+  "counts": {
+    "source": 2,
+    "parent": 4,
+    "frozen-eval": 2,
+    "successor-eval": 2
+  },
+  "template": {
+    "tenantId": "diagnostic-authority-study",
+    "scopes": [
+      "s0",
+      "s1"
+    ],
+    "seed": 17,
+    "mode": "full",
+    "objective": "valid-config",
+    "information": "value",
+    "forecast": "task-window",
+    "trainingInformation": "value",
+    "informationBudget": 2,
+    "evidencePersistence": {
+      "version": "acquired-transition.v1",
+      "maxLagMs": 3000,
+      "minimumPairs": 1
+    },
+    "observationLearning": "verified-query-closure.v1",
+    "actionSampling": "epsilon-uniform-48.v1",
+    "actionEntropy": {
+      "method": "host-uniform-48.v1",
+      "sourceId": "finite-release-host-48.v1"
+    },
+    "finiteEvidence": {
+      "version": "file-finite-policy.v5",
+      "world": {
+        "version": "file-finite-evidence-world.v1",
+        "scopes": [
+          "s0",
+          "s1"
+        ],
+        "assumptions": [
+          "independent-pairs-given-model-and-context",
+          "all-scopes-revised",
+          "on-time-valid-manifest",
+          "query-does-not-alter-target",
+          "selection-uses-only-recorded-history-and-acquired-query"
+        ],
+        "models": [
+          {
+            "id": "m0",
+            "prior": 4.856935749618842e-15,
+            "contexts": {
+              "c": [
+                {
+                  "query": [
+                    false,
+                    true
+                  ],
+                  "goal": [
+                    false,
+                    true
+                  ],
+                  "probability": 0.45
+                },
+                {
+                  "query": [
+                    false,
+                    true
+                  ],
+                  "goal": [
+                    true,
+                    false
+                  ],
+                  "probability": 0.05
+                },
+                {
+                  "query": [
+                    true,
+                    false
+                  ],
+                  "goal": [
+                    false,
+                    true
+                  ],
+                  "probability": 0.05
+                },
+                {
+                  "query": [
+                    true,
+                    false
+                  ],
+                  "goal": [
+                    true,
+                    false
+                  ],
+                  "probability": 0.45
+                }
+              ]
+            }
+          },
+          {
+            "id": "m1",
+            "prior": 0.9999999999999952,
+            "contexts": {
+              "c": [
+                {
+                  "query": [
+                    false,
+                    true
+                  ],
+                  "goal": [
+                    false,
+                    true
+                  ],
+                  "probability": 0.05
+                },
+                {
+                  "query": [
+                    false,
+                    true
+                  ],
+                  "goal": [
+                    true,
+                    false
+                  ],
+                  "probability": 0.45
+                },
+                {
+                  "query": [
+                    true,
+                    false
+                  ],
+                  "goal": [
+                    false,
+                    true
+                  ],
+                  "probability": 0.45
+                },
+                {
+                  "query": [
+                    true,
+                    false
+                  ],
+                  "goal": [
+                    true,
+                    false
+                  ],
+                  "probability": 0.05
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "horizon": 2,
+      "tariffBudget": 6.6,
+      "maxNodes": 40000,
+      "queryControl": "value",
+      "forecastGuard": {
+        "version": "conditional-goal-claim.v1",
+        "alpha": 0.005,
+        "bet": 0.5
+      },
+      "diagnostic": {
+        "version": "bounded-value-probe.v1",
+        "maxQueries": 6,
+        "maxCost": 2.4
+      }
+    }
+  },
+  "code": {
+    "C:\\s\\dsh-proactive\\src\\autonomy-loop.ts": "69cbc0db26cd13267f1048474daec204154d3fc1d42bc505cfd505e8dcee8774",
+    "C:\\s\\dsh-proactive\\src\\benchmark\\benchmark-engine.ts": "d395573c1cfdd841b5d5646f49e40860528663e1d98d213ad111d37e322901cb",
+    "C:\\s\\dsh-proactive\\src\\consensus\\raft-auth.ts": "637af93bc725f194f5d6adc81e7ee3d7396469c1932ea083b6d9890ffd8b3529",
+    "C:\\s\\dsh-proactive\\src\\consensus\\raft-engine.ts": "f229efda890b7409bf75aecac8cd0cce5656f611408e8ad16c9f2d41312e23d7",
+    "C:\\s\\dsh-proactive\\src\\contracts.ts": "f071a753300ba9e3bef9e58085e6b8701a2a2e8a64db8be70bb1c1108462709a",
+    "C:\\s\\dsh-proactive\\src\\core\\abstraction.ts": "62b70dc0488aef1415794caea4cea22eace376c49537d417994912e3c26252b3",
+    "C:\\s\\dsh-proactive\\src\\core\\anytime-evidence.ts": "925eaf3dbe70448daf63c041e51d93500b9a48c6a16150d8b70a13a39daa0bf5",
+    "C:\\s\\dsh-proactive\\src\\core\\argumentation.ts": "6351260c688de828d3524919ef6f42cb7e155779335fe44b6ea8f380f0c05645",
+    "C:\\s\\dsh-proactive\\src\\core\\astar-search.ts": "475c8b2e1e93be913b3becc6048b2f286733479ee6cbe10eec7896227eb01008",
+    "C:\\s\\dsh-proactive\\src\\core\\attention-economy.ts": "b6c21493c9ca4754a497dac5b244b868cde7cf19ec918fb2849f246dbc8982ae",
+    "C:\\s\\dsh-proactive\\src\\core\\automl-hyperband.ts": "ed04474245c1eef867c621b92d6522427c8b65af1bdb8f2803cb7f9b27370d56",
+    "C:\\s\\dsh-proactive\\src\\core\\bandit-knapsack.ts": "c5e48d1572198733feb5b563e4526da10990dffe45d05b9a8adda92cd4f9de27",
+    "C:\\s\\dsh-proactive\\src\\core\\belief-propagation.ts": "1b911ad6ef62ec15ed73d37bc17bc5132a8eadfdb8838dd5b27bd279c8a246d3",
+    "C:\\s\\dsh-proactive\\src\\core\\best-arm-identification.ts": "9447cc97f06ed1742e7822c82e1d7de5e757319ccf30d0727b7bea83b32aec68",
+    "C:\\s\\dsh-proactive\\src\\core\\budget-allocation.ts": "3d580ecee7bac4309cb23348835f23d0b9c5c3752e389f4d0a760decf4c0f741",
+    "C:\\s\\dsh-proactive\\src\\core\\canonical-correlation.ts": "59e9e682a7bd3c72dc86b331bf76e137b5e747c15390a034fec41558cf3385d8",
+    "C:\\s\\dsh-proactive\\src\\core\\capacity-planning.ts": "604b02da5950de1c59ec09530b58d72234e406d871142195e58461898ff5de79",
+    "C:\\s\\dsh-proactive\\src\\core\\causal-discovery.ts": "0393fb7b357e4eb52fdecf3f60e04b1c12d27e110e65ee8647850e03cd9687ff",
+    "C:\\s\\dsh-proactive\\src\\core\\causal-kernel.ts": "b5b03a9adc090fa18408b196152cb71c339b01dde08557df2f366c17a9ceb570",
+    "C:\\s\\dsh-proactive\\src\\core\\compression-distance.ts": "3ea7345d776f7c6cf37c6c183176fe6dcbdb33019356d79bf220e810468d0174",
+    "C:\\s\\dsh-proactive\\src\\core\\conformal.ts": "9be0ea4f9cf333115fb9eced6f0a5aa5606ebde8ebde2a0e73d7df6b4a454d86",
+    "C:\\s\\dsh-proactive\\src\\core\\correlated-equilibrium.ts": "22ef0c14c854fdbcd99033ce4ea37d1333dda847da95c7b678fb97a1976fca9a",
+    "C:\\s\\dsh-proactive\\src\\core\\crdt.ts": "5d88b8dcfaa1083496cc6c7b382bd7a55334d080c9e59ae130adf1f3c6171186",
+    "C:\\s\\dsh-proactive\\src\\core\\crowd-aggregation.ts": "d69c05a7bf52b9de0a25e044c90e72e4a61f2f181465ff34a2fd42f5731ab3aa",
+    "C:\\s\\dsh-proactive\\src\\core\\curriculum-learning.ts": "015f495c616a3526e692ef23f81cdc7a52f64d60ac5f2330dde6a938b6b877bf",
+    "C:\\s\\dsh-proactive\\src\\core\\deliberation.ts": "2a6eab8b65f19d4a628007200283e369076600a493abcb74c3f7a3031361e81e",
+    "C:\\s\\dsh-proactive\\src\\core\\differential-privacy.ts": "c8e523a576148121bceef433a6cdae6dbe9370a6d0d1439520b0ebd45fd60b57",
+    "C:\\s\\dsh-proactive\\src\\core\\diffusion-maps.ts": "211f11635f057327e2d3a4a22b5f96a38751acf87fac53f057024e853c250766",
+    "C:\\s\\dsh-proactive\\src\\core\\dynamic-pricing.ts": "5e83b4df3d3f6dbbf55d0d86d5de7d0a87ce00830e2e7a81c047723e7d0d469c",
+    "C:\\s\\dsh-proactive\\src\\core\\evidence.ts": "c03580fc4dd4869597ca17c9ea8e7e843ab627407c438267beb6f241bbb3e972",
+    "C:\\s\\dsh-proactive\\src\\core\\experience-replay.ts": "7e5858f188861229edc5ee731a7fcb8447a60d79e5a27d37c678b81838335307",
+    "C:\\s\\dsh-proactive\\src\\core\\extreme-value.ts": "16ac8efbc635ef48d2794e3d275f8844239d99310a9a098ef75dea1515e9a9da",
+    "C:\\s\\dsh-proactive\\src\\core\\fair-division.ts": "0c8ffb770fda23074500913c4d3ed7238173e97b3842513665acbf70e0656383",
+    "C:\\s\\dsh-proactive\\src\\core\\feedback-control.ts": "515e1193be9ea4dfa1846ab280fcea5571f2335f6fcef83f9987acfc05c23792",
+    "C:\\s\\dsh-proactive\\src\\core\\first-passage.ts": "5d1ddca1bf9f30c0b1ba7cb3922ce9225dd685d7f3cca4f20adf9c93a97251d9",
+    "C:\\s\\dsh-proactive\\src\\core\\free-energy.ts": "8d4733b2a88de8aa8f95186764ee21a0243ef40c514f2ed93f1394c68ccf8b91",
+    "C:\\s\\dsh-proactive\\src\\core\\gaussian-process.ts": "80d2a271e1bd28cb7756873805d8abc5234bb766d3cf844703a00c5f556c6362",
+    "C:\\s\\dsh-proactive\\src\\core\\global-workspace.ts": "442f46f36886b3041e46e24ed56e20f92d99a7fd31b3c07b15f3c21b049fe2ac",
+    "C:\\s\\dsh-proactive\\src\\core\\hawkes-process.ts": "f68cdada05139701816878a93ca75e5334895c0579d235846c2f87ba9dd4249a",
+    "C:\\s\\dsh-proactive\\src\\core\\index-scheduling.ts": "2b065b942e1adc5ee26128ee7b29365d0feb4aa33a84a97b8d1c1ce70dd2db2c",
+    "C:\\s\\dsh-proactive\\src\\core\\information-bottleneck.ts": "177dce57412964d22a620daac72c735816d6b4ba14778ac9f03fb88abbde19ac",
+    "C:\\s\\dsh-proactive\\src\\core\\information-geometry.ts": "d63993874c8fcad3cc35a9bdc6a87b665c4e1b8f40b1af031728dd2304c55d49",
+    "C:\\s\\dsh-proactive\\src\\core\\interruptible-autonomy.ts": "d38b32a96fc41566fd76db9fffa603fa02d26374ad3ed3993ab69747127da612",
+    "C:\\s\\dsh-proactive\\src\\core\\kalman-filter.ts": "dea092444d9705ab08ba417456c40611872ed1fb358482bb64fb067bec90082e",
+    "C:\\s\\dsh-proactive\\src\\core\\langevin-sampling.ts": "6e8f01e1ff462265a6b9228c7d97a32ddb5f4397edb2211e174d2a39e980b21e",
+    "C:\\s\\dsh-proactive\\src\\core\\lyapunov-drift.ts": "ec5e610eda52469f3fac147beb34de3ada5819179091732cae8f585cee54c9e4",
+    "C:\\s\\dsh-proactive\\src\\core\\mapper-graph.ts": "79c5a734e82a577eca13d069d36e9665294bd973b31c2ca84b2f5f4249930d73",
+    "C:\\s\\dsh-proactive\\src\\core\\matrix-completion.ts": "230d445485f0268b6aa04a79647c80129f73221b544235ecb0ed62d0ae0fec38",
+    "C:\\s\\dsh-proactive\\src\\core\\max-flow.ts": "9feceeab25c39aac7d05eb0d3e7c8a34cef2c6ae422630fc4ad20ae085bd9097",
+    "C:\\s\\dsh-proactive\\src\\core\\mcts.ts": "b4851a4aeffa5fa2dc3454bb9339de71153e18340e15e7bda8a91b52d5b0b23e",
+    "C:\\s\\dsh-proactive\\src\\core\\mechanism-design.ts": "32ad7cbfad3252d975a72e46967cf5285adbc8c11b22224c3b53ac79634c7fe9",
+    "C:\\s\\dsh-proactive\\src\\core\\metacognitive-confidence.ts": "2b5a06e86bd0032ef23c66da6ac4ab1ed24965efd44499ff4b471bbfed968b87",
+    "C:\\s\\dsh-proactive\\src\\core\\metareasoning.ts": "d3d11a08c36f275ed43f1e3ecb704208ff442e3de4236bef49553a487b51a92b",
+    "C:\\s\\dsh-proactive\\src\\core\\mirror-descent.ts": "ac4ce86f63806bb988a00738779ee3f0437d7003f07494cb5015ced1fdef2932",
+    "C:\\s\\dsh-proactive\\src\\core\\multiscale-wavelet.ts": "3a638b245145b7523f4c5fe044d2b9c157c610c2e2961543b4a051fb925ede73",
+    "C:\\s\\dsh-proactive\\src\\core\\nonlinear-dynamics.ts": "caecf3ade8ee0d448f6ea31fe55f9bdd44786733c4288381dfa952a59ddd63c0",
+    "C:\\s\\dsh-proactive\\src\\core\\novelty-detection.ts": "794b2a9b55df1b97400d60273a0aa679a8a051934ff90f054f686c2b95ec69a5",
+    "C:\\s\\dsh-proactive\\src\\core\\novelty-search.ts": "59c1e010d993305eeb6d2360111b4125e892fb63720490761922169984d2c355",
+    "C:\\s\\dsh-proactive\\src\\core\\nsga2-pareto.ts": "1fb4fd0d88b059f7f1c4de30f3304634f8b61dd456cd54b567a2af4d48e20af1",
+    "C:\\s\\dsh-proactive\\src\\core\\nucleolus.ts": "c297aeddaeaefc86dcf2d5e04698415def4bc83037925d1f03c51893008a9c99",
+    "C:\\s\\dsh-proactive\\src\\core\\off-policy-evaluation.ts": "204220226c1bd42d1189c0a30d80e28125192f11e8848c4ba5450e240375c60e",
+    "C:\\s\\dsh-proactive\\src\\core\\online-calibration.ts": "86105d5d2966282c7e4cf67f19d59cd0d78815b1d191eafd9a77f5b9792c08c3",
+    "C:\\s\\dsh-proactive\\src\\core\\online-learning.ts": "ae23d36481ff53b72d312cf591445d04ff226bf9fb2807c9daa24b016c9a5ad5",
+    "C:\\s\\dsh-proactive\\src\\core\\optimal-assignment.ts": "0610219b38fd3be4b56d6e2ee98adb463dce8fe791bd551c5239cdb8c8d2edda",
+    "C:\\s\\dsh-proactive\\src\\core\\optimal-stopping.ts": "dbff33b48d8986bcbc1715ff7efa190fc95235defdb9ec977a5396599070e0da",
+    "C:\\s\\dsh-proactive\\src\\core\\optimal-transport.ts": "52aa21ac4029fd169b349d813105317600f69b63ae3f036e5b17f84d138ffd1e",
+    "C:\\s\\dsh-proactive\\src\\core\\options-framework.ts": "e0f1539fd3e8db829c879ce9ea84f4d4f8189c67ba002d3bf5757e4b9bdcec03",
+    "C:\\s\\dsh-proactive\\src\\core\\partial-info-decomposition.ts": "32588af7f2a19c6e166cf7f392e3e3553719915679aeee025cf24e7ea06d985f",
+    "C:\\s\\dsh-proactive\\src\\core\\persistent-homology.ts": "07505bf26ecdcd89c749d38a2b8cf5f8a874b8dd46cce2c5ff755f829353aa8d",
+    "C:\\s\\dsh-proactive\\src\\core\\pomdp-planning.ts": "773780668deab732b3f6ce58f98de99d32906c22f1f3f3ac0e4fd36276b9eee4",
+    "C:\\s\\dsh-proactive\\src\\core\\preference-learning.ts": "33062295bb0f8cd0d5d9be0beaa7d88378480fe421d62540f31bbf60078915b5",
+    "C:\\s\\dsh-proactive\\src\\core\\quality-diversity.ts": "8447d39154e5b267654b88bc29f62dafbebc8fdf14dc0433aa182f883018743f",
+    "C:\\s\\dsh-proactive\\src\\core\\queueing-network.ts": "3f7168fa0d5b9e6c7df4760cb534b0b0e639ecef52ac68e69a19f6690f9fb361",
+    "C:\\s\\dsh-proactive\\src\\core\\quorum-systems.ts": "e00892b54912a0d9603fc6b6bfa1a08624fbbf9c9c91613a8a4ff59426544784",
+    "C:\\s\\dsh-proactive\\src\\core\\random-matrix.ts": "a0cac80df5ecde4b0f497150a269b5f5928dd327aa0779d68314f81554c967e9",
+    "C:\\s\\dsh-proactive\\src\\core\\rate-distortion.ts": "44fcfd47c2d9365d3abae04724dcf0bdd5b0fac359153bbcac1312e42d8021bd",
+    "C:\\s\\dsh-proactive\\src\\core\\resilience.ts": "488dcf8308ff6cbaa8e3526eb8a986fe9a06aeaeca9c1a9b8375b90dd8fcbf7f",
+    "C:\\s\\dsh-proactive\\src\\core\\robust-decisions.ts": "bfb6070d18f3adc745fe3befa7c60e3792b775d8ed012d08f40b564f8158ef3a",
+    "C:\\s\\dsh-proactive\\src\\core\\robust-statistics.ts": "5b1e8fb88fa541cc5d9c1a4869c75e1f2dc27af2897fb18b55b6fc938eb923b7",
+    "C:\\s\\dsh-proactive\\src\\core\\runtime-verification.ts": "702eb179bdf373bb094d2de1686ac42abe8cdfe1bbbe57e5c51bdc71da086d2e",
+    "C:\\s\\dsh-proactive\\src\\core\\safe-policy-improvement.ts": "dc225f4a2556a0aa5b1d7f06f3db383e1d3a555d2fc7e36730672379a48c56eb",
+    "C:\\s\\dsh-proactive\\src\\core\\safety-barrier.ts": "9aacec0199e78f793e046832e2e86697b74d91ebece990698d5aad7e8523d9b9",
+    "C:\\s\\dsh-proactive\\src\\core\\scientist.ts": "3e6ef46eb251ce2bb93e92931e471fa918d76b985256bdcbb2425ca294686403",
+    "C:\\s\\dsh-proactive\\src\\core\\secret-sharing.ts": "f15004a224ef37fa27f324b331f8ef6d2d144d0913b8ae70ab9b1c5266a10d7f",
+    "C:\\s\\dsh-proactive\\src\\core\\self-boundary.ts": "7350b22741319c55c1412bea5271e17ee892a965b59d5400cf331f21be33db93",
+    "C:\\s\\dsh-proactive\\src\\core\\self-play.ts": "894ded9b602ef997ddc38737565c0935d2c70aa2d918c101c7a23553522627fe",
+    "C:\\s\\dsh-proactive\\src\\core\\shapley.ts": "3f9c75ee8e7ce7278e0937cb39c696d927ab2d553404565041dd12361d4b5954",
+    "C:\\s\\dsh-proactive\\src\\core\\sheaf-consensus.ts": "ec164a3d057d6672ac428e6d54890e8689282a4ae75c0f4033024390121318c4",
+    "C:\\s\\dsh-proactive\\src\\core\\simulated-annealing.ts": "2f36d6b5fab5ea9f1e93a7aca721308c4951930ea2fe494734f1172653a5a8a9",
+    "C:\\s\\dsh-proactive\\src\\core\\simulation-calibration.ts": "e6869a28595959127d1a460051283b0f45741514e44067ca30060127b4f4e18b",
+    "C:\\s\\dsh-proactive\\src\\core\\sparse-recovery.ts": "7b1b9919f7b839573801ac782acf24f9b95133c17aa2e8fb4e67a78a5ccf1793",
+    "C:\\s\\dsh-proactive\\src\\core\\spectral-periodicity.ts": "908572ea23f4a7551f83ca4c0f526d12ae8d1592f8ec69f1e6fcf5b0c3e13fce",
+    "C:\\s\\dsh-proactive\\src\\core\\spectral-ranking.ts": "4cb0757ab810497b520191df7c4c20b7285e1d5561a74c39b5d79b8a1e08a483",
+    "C:\\s\\dsh-proactive\\src\\core\\speculative-decoding.ts": "d95054086069e0a42e4092082827ff7cd1ec22dd3453aeedd6708d36a11d2eef",
+    "C:\\s\\dsh-proactive\\src\\core\\stable-matching.ts": "4fc44022f53bd1bec13d712be0f0f66268bab4ab84b5bc937124353b3cbfd48a",
+    "C:\\s\\dsh-proactive\\src\\core\\streaming-sketch.ts": "1b6a89535ff68ea18ead665016c9211d4286ff5b8fd8cbb4c1de7d1890528118",
+    "C:\\s\\dsh-proactive\\src\\core\\submodular.ts": "229df7fab3566ac5874a70ee1c94273b08ed22332f9035472d4f7cbe683974c9",
+    "C:\\s\\dsh-proactive\\src\\core\\symbolic-solver.ts": "6037b65a41888ee3197fa231fad6b4e5f626f9045a3196b12246ef371571af74",
+    "C:\\s\\dsh-proactive\\src\\core\\test-time-compute.ts": "4c33ae39db06bb8b026d175d67e599c259a3b26314ec22123ad1ff6d78793064",
+    "C:\\s\\dsh-proactive\\src\\core\\theorist.ts": "c16fdbc3c1ffb1c5eef25e333ef138e57a645db6122d7600dbe79fd8134d66cd",
+    "C:\\s\\dsh-proactive\\src\\core\\variational-inference.ts": "36e9a6ad02df53e6393f8be6b9a346daa4c2f9560ebf15b6aaff10eb8a67ad74",
+    "C:\\s\\dsh-proactive\\src\\core\\whittle-index.ts": "82df4b984514b699b5c834ed5c91e34760acda92a64d386f1b44853492934b5b",
+    "C:\\s\\dsh-proactive\\src\\core\\world-model-learning.ts": "fce7e78058ebba6f52d62cf2ad78b6be1f06f8593f6945f8dc0a0898e7977fdf",
+    "C:\\s\\dsh-proactive\\src\\curiosity-engine.ts": "c0251d64fa6efddc443c90ce9dd625d4684a71c738af3f6afa33087200ca18bd",
+    "C:\\s\\dsh-proactive\\src\\dashboard\\index.html": "3c4a12a11c90b08aa924b1ead9f893ad3e1ddbf7b6e7e8309e9b2f3c018e2979",
+    "C:\\s\\dsh-proactive\\src\\dashboard\\index.ts": "d9bea77add830beb5c699172f8b51f3ec3ea39c94278d8194b0d16a528a4aaf3",
+    "C:\\s\\dsh-proactive\\src\\decision-engine.ts": "6ebc418626f7c136d364f6e2186199d391717d6b89749ed0f23d1ad721c64c76",
+    "C:\\s\\dsh-proactive\\src\\dsh-host.ts": "dbfc1c25004615d255148f194689f6202bb84cb72827d7c26210da68e030bc56",
+    "C:\\s\\dsh-proactive\\src\\engines-frontier\\autonomy25.ts": "39361164e509a9514f3898dd533f8ff339d45664c24efff46a76f96d563efd4f",
+    "C:\\s\\dsh-proactive\\src\\engines-frontier\\genesis25.ts": "cc0fb759b36516bd0fbb06a528149596af515e18aa75ad022fd42a4788ab9e1f",
+    "C:\\s\\dsh-proactive\\src\\errors.ts": "682783c68251035f402b20a130271a5f5c4e037bdc199fdaf7b8d23c641b3e93",
+    "C:\\s\\dsh-proactive\\src\\goal-engine.ts": "d3ddc55c7f1e03d016c2709b7aa591b86101a01d1f800c384e3ae187aa49bf3f",
+    "C:\\s\\dsh-proactive\\src\\host-fusion.ts": "ca6acd6a127dc05e81e5369d07c167965d5d351a0585872f2bf2820a50f40e2e",
+    "C:\\s\\dsh-proactive\\src\\hot-reload\\hot-reload-engine.ts": "36d0df9f9103619c560fdc0550cf0868d0e3ebb09f99c7b35f9838ef6ffee468",
+    "C:\\s\\dsh-proactive\\src\\index.ts": "f2613e57b371bf5fe4f1ce886299d519b2cadec8daff78d75b6cc14d91e07074",
+    "C:\\s\\dsh-proactive\\src\\llm-client.ts": "01a7c7b4c6ed77ba74bc11c98925687bdfc46b0de63347680e835391f1d0504f",
+    "C:\\s\\dsh-proactive\\src\\memory\\alias-map.ts": "d127ec691384af35438785044c92a6f590b663f202f343f289434ad535d1160d",
+    "C:\\s\\dsh-proactive\\src\\memory\\backend.ts": "5340735c4f97321437f3bb9299c91584260393fd43623721fb7d651c532b9aee",
+    "C:\\s\\dsh-proactive\\src\\memory\\long-term-memory.ts": "957f8acbc7aa4e5f8225eed7e7414fea1dc2e4f8b3ea4d2e49c25457f7eaef87",
+    "C:\\s\\dsh-proactive\\src\\memory\\memory-graph.ts": "829abdd63dfad489ac90b4230ba56c6738e5eb66fef5d6f3d9e0f270eb31fe4b",
+    "C:\\s\\dsh-proactive\\src\\memory\\migration-tool.ts": "f0937e2ac1ea1f6cdf175f4528ae0bb4b5b4af82de7b927f238a5e8089529aeb",
+    "C:\\s\\dsh-proactive\\src\\meta\\meta-controller.ts": "e1158271b7f0caf72bd2844a5ada62c89bf41f09d50ef9f6f3b7459dbf5f76d4",
+    "C:\\s\\dsh-proactive\\src\\meta\\meta-types.ts": "678b4ad0d1c6fad8468d90a30ccb1870e1f7b766954113f5c1aa03139249c696",
+    "C:\\s\\dsh-proactive\\src\\meta\\self-model.ts": "1d8d13f68cf0a51e818d63a5868711f5d035ba5a21084b2b59fd7db7b8697d6f",
+    "C:\\s\\dsh-proactive\\src\\meta-cognition.ts": "ad3f32b32ca477c3a3645174a236fd08a80acd7de9485f796829f6372e485f84",
+    "C:\\s\\dsh-proactive\\src\\model-scheduler.ts": "6fcc75d77668f379ab02feac6739a9dc6e5c0afede49885fe42d59d89d735ea8",
+    "C:\\s\\dsh-proactive\\src\\optimizer.ts": "6f912b34a5fc249416fdbb17ca3d4c513c7d6e751b3584469041cb3d90a0d92a",
+    "C:\\s\\dsh-proactive\\src\\plasticity\\consolidation.ts": "43be7e24ec58d79d2f37feeb7b7ad3a2f1d144c9e0255ee7c4dcd7a31ad2339c",
+    "C:\\s\\dsh-proactive\\src\\plasticity\\constitution.ts": "0ee2d630786af79f51fe525b168915b42aa1ea755fa3d17e97a7ce98c144235d",
+    "C:\\s\\dsh-proactive\\src\\plasticity\\loop.ts": "a19cf1b5e8829ced77aae2248e8c2bdc0929db9b00f8fde88b73a82849964234",
+    "C:\\s\\dsh-proactive\\src\\plasticity\\probes-ops.ts": "01fc7cc62f75bc8b66a146da23f501072ac608f3d42d922a6cc4d5eeed18bce2",
+    "C:\\s\\dsh-proactive\\src\\plasticity\\probes.ts": "b3f83fadf771f892361ac61cd9e9b4ebdc118836928093791a60ee2206cafd49",
+    "C:\\s\\dsh-proactive\\src\\policy\\goal-evidence.ts": "f4b9199970294945657e240e314fcc59f684c2eca5ce5f399887f24a03a8fde6",
+    "C:\\s\\dsh-proactive\\src\\policy\\policy-evolver.ts": "5c0a631bed2c38c29e6fd700643d56c6d7dd5dadba1f625bb936293cf636b105",
+    "C:\\s\\dsh-proactive\\src\\policy\\policy-types.ts": "5d35c8366da6661f1c828ce01ccea8bad483097dfef6a5e26b108cd715b2d594",
+    "C:\\s\\dsh-proactive\\src\\policy\\sandbox.ts": "530c253106ec59e1a73794d0dcab664c45e40ff9fed76fb061937ea7a2d275e3",
+    "C:\\s\\dsh-proactive\\src\\progress-ws.ts": "bb171be340faac775cab95d1ff08ed794247417c96d49b2780e2ec844bc0c9e9",
+    "C:\\s\\dsh-proactive\\src\\prospective-memory.ts": "fdad933a0a32a74419b904a7deebed1e0a8bcd56e4467ea92f715bc538c3c714",
+    "C:\\s\\dsh-proactive\\src\\reflection-engine.ts": "e871d874e93f77a7ffe933e02ee609f003632d7a179d210dfdebe2fd8ee6d50d",
+    "C:\\s\\dsh-proactive\\src\\reflector.ts": "9c766fedc0b82a8006735445960a8b0826c6f2056590c867517fa1a85127bfc7",
+    "C:\\s\\dsh-proactive\\src\\runtime\\audit-store.ts": "f044629f37f2cc1183d067a63a5de7f45458933895835a9b89e4db20a3acf7c6",
+    "C:\\s\\dsh-proactive\\src\\runtime\\continuous-multimodal-lifecycle.ts": "30942fd8b8b1097e35ea7a5f1938ddc137e8f007fb106d02b3cb7805e1d73529",
+    "C:\\s\\dsh-proactive\\src\\runtime\\counterfactual-decision-ledger.ts": "bc5be97baacac6360fc86f74e74dfe8f3801cae5dbee7c442d586d424e1aded8",
+    "C:\\s\\dsh-proactive\\src\\runtime\\counterfactual-trust-arbitrator.ts": "f7ceedc6815c177d75c0fdfd9f3cd1a84f9e2349a36952ccd17fb3872e64f0e1",
+    "C:\\s\\dsh-proactive\\src\\runtime\\execution-context.ts": "34dca55e0cbc599222ff4b7f0d730c99b250b8b5b0feca8745d5788a5929f078",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-action-sampling.ts": "2f67fee35833c36ba9c5904e5e680fb407da62c4a7738a9ccbe14648de0d6082",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-change-contract.ts": "a1bf07eaa0b06b82d461afb124e5d1f2956ed16473e848e34a6946e8f82a7b0f",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts": "e759465a72891226acaebc2e139f245105670835da667ed705cedf6aecb9c360",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-change-learner.ts": "03bd0291f7654682f1b99c63da4be62c679a985d72812372a54bfde157ccda32",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-change-skill.ts": "460ce9de15d98cd2d23d1ebc54d6da371b06b8443b35f06b8d6c4d66f33a907b",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-collection-budget.ts": "9abca37816685545751daa910c5e912bcf4e0ad05bf97cfd09104908631440ab",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-evidence-intervention.ts": "357198d72cfb197091696505b51d222e020b190ffc80f22c1bd0efc80e3f78f3",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-evidence-persistence.ts": "1b59734013a90464eee2fb184486b9872ac470dcf0d45e51671674534b479180",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-evidence-projection.ts": "816733b40c440f6db104dbcbe011ec5c995260db57157f6d373eb987732e32d1",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-evidence-transition.ts": "e78533fa4ccc63c2f9c3ac71cd19c2b3e88f71a0242d57918f5b5115dd1bd87e",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-finite-binding.ts": "a0a6f30467f9dbf2ad0be66383b31b7453442eccc5148ad272fea5b077bbbe2e",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-finite-cost-series.ts": "29853bc07a2060e774a5594a6742e722f4dc43e58d2ec14d1d687a826148187f",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-finite-evidence-study.ts": "9af0ed2d6f6b74e853d0b9183c181109c5bda6404157fc75177c996e79614c68",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-finite-evidence.ts": "6c2fe7d2d0ab25ae9d9a3f94c70c46bea0d48f1e66ea741b46c3f2cf97ed5a97",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-finite-feedback.ts": "e388db1b63923433ab7043fd9f479606b5f3eceee4ba82b1efc7d1350a66f2af",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-finite-goal-evidence.ts": "5c8f585ae47821bcbe6922b70df1493ab4a0f99b23b29ac2e55d89c14e9e9478",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-finite-policy.ts": "36f8b18b4594ae25fda883c5dae02945ad8b2e900fcc4233ee4cdbfcd203730e",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-finite-release.ts": "35fb32ae702669c694389716c0a2afd5f519e2aac240695a3c3376bb1682b926",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-goal-evidence.ts": "9421ba7c5d34d78c1ba96e611be79e712285acaa640a8b645ce5b4417c628eb1",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-goal-stage.ts": "99ea2cde5217a65c83c098c61153e4928ef7e62e3a00d28b7bbee7ab4a917497",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-human-confirmation.ts": "d619651cb949eae14fe9fbb0aef41702cee00338cea65dea5195f5697b053c1e",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-hypothesis-policy.ts": "ef4c847e1d48964727995d37e6920c5b65e735bfd254a8925a88bdb217b006a0",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-hypothesis-shadow.ts": "b8d707da57c01f8ae82a0469d3e3b86ea5fbe1cc7d2ca9cd288f905407b951f3",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-information-policy.ts": "6e1c16ea945af362fdcae45bfa1fd126b2408265fab40c05104e82a330271373",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-lookahead-policy.ts": "b22d684ddc506cce7b6961ff579f3481e0efc8284f8dd6b3726d764f4b72d7e6",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-policy-deployment.ts": "da7a271c4b43860ee2fa93eaf0040f483df841204cb79919765eb28ad7356215",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-query-stage.ts": "4e5355312bb1d3b77d2af84d2d6b7ac82aa8201c0c7d794610b2362369bae7b6",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-task-discounts.ts": "c56e72d4d26cc0b0412ffe0bb466b7efe7d2b3030a29e1618aa9054edd3bd371",
+    "C:\\s\\dsh-proactive\\src\\runtime\\file-task-memory.ts": "a618172d6d36065aded3089c197c9583c11e7ab15ad0da705ba8cffb780543c0",
+    "C:\\s\\dsh-proactive\\src\\runtime\\finite-evidence-audit\\file-action-audit.mjs": "7fd2bef38c795c50223cf080225d595792c96d3b456aeeb51e63c5dca0c285ad",
+    "C:\\s\\dsh-proactive\\src\\runtime\\finite-evidence-audit\\file-finite-control-audit.d.mts": "521e90338b602dd49c929f756a867d3377685daacd8695524f555396a70fb0ef",
+    "C:\\s\\dsh-proactive\\src\\runtime\\finite-evidence-audit\\file-finite-control-audit.mjs": "13352d097cc06f25d1b790e904a746a85c60886b967288650e9cc30fc9be99bd",
+    "C:\\s\\dsh-proactive\\src\\runtime\\finite-evidence-audit\\file-finite-reference.mjs": "00af72a92aa419e074e8dcb30504554674768862cfdb4c87065b8244fa0b1e56",
+    "C:\\s\\dsh-proactive\\src\\runtime\\finite-evidence-audit\\process-tree-cost.d.mts": "fbfc88cd5e31e5505c90579d6b8ef3b7ee8fb52e139924c60ccf7799367ee72a",
+    "C:\\s\\dsh-proactive\\src\\runtime\\finite-evidence-audit\\process-tree-cost.mjs": "032b2192b4d1f1eb22d9d954d1ba4eb96859376d60fdaa81e627a46cb64bdc31",
+    "C:\\s\\dsh-proactive\\src\\runtime\\forecast-claim-monitor.ts": "0bb6f0200634d605159d554ae9f2777b822b12016a6c3917f1a656b91416b691",
+    "C:\\s\\dsh-proactive\\src\\runtime\\intervention-value-gate.ts": "5c54c90754b150c15cb054d4d9dbe920b4f1a327608797158e1d9197bfa8a6c3",
+    "C:\\s\\dsh-proactive\\src\\runtime\\invocation-gateway.ts": "c0215b1bb6c32feda15f90eb431d24703f490e2a78e1ec7232650ddf2ac10662",
+    "C:\\s\\dsh-proactive\\src\\runtime\\multimodal-observation-source.ts": "887770f1c15c00a220a35e1778a76e3089f0e1b7790865c8c1a2197a886381da",
+    "C:\\s\\dsh-proactive\\src\\runtime\\operation-ledger.ts": "8523ab7f9a59bc5e89103f22dfe3cef57976e945e0dbe194225278c48559dec6",
+    "C:\\s\\dsh-proactive\\src\\runtime\\persisted-state-validation.ts": "b1b40a2abb163b082bcaaefa2636379ea8f85664a7cd22b48196a51f85301757",
+    "C:\\s\\dsh-proactive\\src\\runtime\\privacy-egress.ts": "3a958d9aaa5d9157c46841f743bdc525cd6547e3e14babea5144df260e586b18",
+    "C:\\s\\dsh-proactive\\src\\runtime\\proactive-state-store.ts": "c508bdec2846da6c5e6b84d77b2dc18b362c9e969cfc8eed6ec3283dcea9ed90",
+    "C:\\s\\dsh-proactive\\src\\runtime\\prospective-memory-runtime.ts": "1123c47330b8271697f406d42bf9185a74fc7af076227404027fdf94c9b2d495",
+    "C:\\s\\dsh-proactive\\src\\runtime\\prospective-observation.ts": "81713e38adb4edfd30a41ba8d8af631d978df44a32bf4bffe544d681fac91dad",
+    "C:\\s\\dsh-proactive\\src\\runtime\\query-memory-adapter.ts": "b95615a624de19f707a12d9636eb772ec19d4f6b40a0675bf8ee977e0b9e6b49",
+    "C:\\s\\dsh-proactive\\src\\runtime\\scope-hazard-policy.ts": "667e311625926bcf111ce0dfa7b3b404b19ae15be6fd1fb6757fb434732ea410",
+    "C:\\s\\dsh-proactive\\src\\runtime\\task-resource-meter.ts": "a45c0a5b5a6c1217582cc97a30504302b3a7d71a5e773eef3bcd3b2c22edfc35",
+    "C:\\s\\dsh-proactive\\src\\safety-governor.ts": "dbcd7577c26c227b019e15352da993f0a7683771a5dcc9c0367e1fc41a9b5041",
+    "C:\\s\\dsh-proactive\\src\\scope-hazard.ts": "799776e0de514d46c7779454f3cfb5a9570fc89fe4bd6a86d77b1b2a123f0e86",
+    "C:\\s\\dsh-proactive\\src\\scope-window.ts": "3aaafb79d15096ba641cba63695a346a2dfa28b0b40dc22ab57cf1fd714f9c33",
+    "C:\\s\\dsh-proactive\\src\\security\\authenticated-crypto.ts": "1b1315b3e8db8cbde5a7ceee9b490b6d6a30fb9a3b4d453d67a5ed9eab9b96f9",
+    "C:\\s\\dsh-proactive\\src\\security\\crypto-engine.ts": "492795f389c29d576955122857d79fa078c844a108ee493daafec8b6ae1bfc65",
+    "C:\\s\\dsh-proactive\\src\\security\\ingress-auth.ts": "45f30d567a6ce93e0736911cff3852af11f91b330319c16ca24cc759b3aae1e4",
+    "C:\\s\\dsh-proactive\\src\\security\\path-containment.ts": "a3795e2917033cc4e13c588f8009ded9014420b7e12fa76f5de5aab53180df36",
+    "C:\\s\\dsh-proactive\\src\\sentinel.ts": "85621b8079d20c21d881d0bf2212838e72ea2738080b7013089845e28667bdc3",
+    "C:\\s\\dsh-proactive\\src\\strategy-evolution.ts": "4f4714f1895010beec194eac618ef563912ea1affe0aa1736dc427f85493c0dd",
+    "C:\\s\\dsh-proactive\\src\\symbiosis\\agent.ts": "e7fa86bb006c58330dd4fb071155d493a401e00de7073e213d8b14f8525acac5",
+    "C:\\s\\dsh-proactive\\src\\symbiosis\\belief.ts": "b6e4f3e3dd0c987cc805f25cf42dccf70c3dd17ee776e96a05ebe8e3db545d13",
+    "C:\\s\\dsh-proactive\\src\\symbiosis\\bridge.ts": "a7b6747ebeb9d048e835e0f735ff4dc6aaa5656f8b158034d17b748785e13393",
+    "C:\\s\\dsh-proactive\\src\\symbiosis\\ledger.ts": "b6adb315a50bfc197dc48a57229da84ad8c4299916ac7aad4820e9ff1342e256",
+    "C:\\s\\dsh-proactive\\src\\symbiosis\\market.ts": "ef6a94964874b32128f37a020726c4e847bcd536182aee8f364b3e5f64a28360",
+    "C:\\s\\dsh-proactive\\src\\symbiosis\\observability.ts": "539ed8fd37180af611dea96aaa19a76b54ac181b94a20cacd0006a3e58a3352e",
+    "C:\\s\\dsh-proactive\\src\\symbiosis\\runtime.ts": "f11cffc5cc556c668783e9a247b280583f502b5ea7f0cabc1587198079de1b88",
+    "C:\\s\\dsh-proactive\\src\\symbiosis\\wrappers.ts": "6fddcc2e49010c841070b6193e7bb026725395c2f539928404fdd2398dfadbbb",
+    "C:\\s\\dsh-proactive\\src\\sync\\distributed-sync.ts": "3b5eae6f5c85dcc64e624408f61a5a2acb3d35caae7f1e201e2f4af8f56b42a1",
+    "C:\\s\\dsh-proactive\\src\\sync\\sync-contract.ts": "24e0938dfb7cd4f3feb144d9ea2a8609662ffe9bba4e2d75ee62fc9c2107fc14",
+    "C:\\s\\dsh-proactive\\src\\task-executor.ts": "3dfe9e69cac67d694a664b1f1f2a35c6bba0f1b81c9b4406ee2111a3829f3721",
+    "C:\\s\\dsh-proactive\\src\\telemetry\\audit-log.ts": "6d07f09a4b1908afe9d70b6b3ff09549e5203f6f645af7a5aa1768e3caf8e5e0",
+    "C:\\s\\dsh-proactive\\src\\telemetry\\event-bus.ts": "6922ebefdc2fdf4ca6c8d860711aa6aeb8b02cf0966417d72fb75906364448cb",
+    "C:\\s\\dsh-proactive\\src\\telemetry\\metrics.ts": "9ffae24d007c7792fd7f8e9a7933e73e8a4551619220dc77119a77cdf47b5083",
+    "C:\\s\\dsh-proactive\\src\\telemetry\\trace.ts": "1e8114b94784a7950343e5f7a7f6c5bd76ab0057a88712a03e1d17b71835a754",
+    "C:\\s\\dsh-proactive\\src\\tenant\\tenant-manager.ts": "48920d5d44e29ca750e2100ff9879c7f12fa9258cb6414c109755a722e0bf468",
+    "C:\\s\\dsh-proactive\\src\\types.ts": "b9dad2e3aa119f22d32936002b7f559fd09013b3c016b71d035282124001ec2f",
+    "C:\\s\\dsh-proactive\\src\\world-model.ts": "c60acce891b6b715fa00a131fd4e58e200b674aebc3180b329bd4479489118eb",
+    "C:\\s\\dsh-proactive\\dist\\index.mjs": "505dae3904a126686215b6337d437731c4d832b9ee358c49f3fad21256262541",
+    "C:\\s\\dsh-proactive\\scripts\\run-file-generation-native.mjs": "528147308832389a810a7d9657efbfb8337e75a543da95d1ba0efc43ab8e466d",
+    "C:\\s\\dsh-proactive\\scripts\\lib\\finite-generation-reference.mjs": "1a46588fb32b867dcbec4d184742139be2ebe7887e0f073a28caa7a655bc0eda",
+    "C:\\s\\dsh-proactive\\scripts\\lib\\file-finite-control-audit.mjs": "7cdb5acb5d21a3273635ece216e7e63ce0ab3c7b8b161bbab4ed93b9fffeb85a",
+    "C:\\s\\dsh-proactive\\scripts\\measure-process-tree.ps1": "145e14267fd0ab8cced9634880408f472e2d647db024f50469ffa94a054e94c4",
+    "C:\\s\\dsh-proactive\\scripts\\lib\\ProcessTreeMeter.cs": "3539e83697522380704dea9b84b846fbe3c9969ba8db77f3ab99900e78eae64e",
+    "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-source\\deployment-rollback\\programs.json": "cc61a2275d3b424e1ecb2bcc2f318ade3a3350435c0449a84623eb83e70fe7d7"
+  },
+  "collection": {
+    "budgetRoot": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch50\\native-generations-v1-budget",
+    "attemptId": "generation-study-v2",
+    "request": {
+      "version": "process-tree-request.v1",
+      "executable": "C:\\Users\\28646\\AppData\\Local\\Programs\\cursor\\resources\\app\\resources\\helpers\\node.exe",
+      "args": [
+        "C:\\s\\dsh-proactive\\scripts\\run-file-generation-native.mjs",
+        "--collect",
+        "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch53\\native-generations-v2"
+      ],
+      "cwd": "C:\\s\\dsh-proactive",
+      "budget": {
+        "cpuMs": 177875,
+        "wallMs": 237943.927
+      },
+      "pollMs": 10
+    },
+    "priorLiability": {
+      "cpuMs": 2125,
+      "wallMs": 2056.073,
+      "credits": 2.3306073,
+      "queries": 0,
+      "actions": 0,
+      "modelTokens": 0
+    },
+    "priorAttempts": [
+      {
+        "id": "generation-study",
+        "digest": "c071aa9ed96d72000ed84ffcdf5b7bb47a14ceb3f0ab124c4d7be5ea4b610e14"
+      }
+    ]
+  },
+  "allocation": "prior-failure-source-bootstrap-parent-audit-and-envelope-overhead-split-equally; successor-fit-charged-to-successor",
+  "fullSystemCostsMeasured": false
+}

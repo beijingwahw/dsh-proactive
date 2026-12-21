@@ -1,0 +1,18 @@
+{
+  "results": [
+    {
+      "name": "complete nonzero collector settles actual costs and retains all effects without admitting policy",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'unidentifiable'\n- 'rejected'\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-failed-collection.mjs:12:59)\n    at check (C:\\s\\dsh-proactive\\scripts\\verify-file-failed-collection.mjs:10:295)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-failed-collection.mjs:11:1)"
+    },
+    {
+      "name": "complete failed collection costs survive expiry without becoming fresh goal evidence",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'unidentifiable'\n- 'rejected'\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-failed-collection.mjs:19:80)\n    at check (C:\\s\\dsh-proactive\\scripts\\verify-file-failed-collection.mjs:10:295)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-failed-collection.mjs:18:1)"
+    },
+    {
+      "name": "failed child is not inferred complete from coordinator and artifacts",
+      "passed": true
+    }
+  ]
+}

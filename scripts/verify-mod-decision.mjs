@@ -87,7 +87,7 @@ function countFlips(actions) {
 
 // ═══════════════════ §0 零漂移基线 ═══════════════════
 
-section('§0 零漂移：不挂载任何 R3 组件 → 行为与升级前逐位一致');
+section('§0 基线契约：不挂载任何 R3 组件 → 规则路径与失败关闭兜底');
 
 {
   const engine = new DecisionEngine();
@@ -113,10 +113,12 @@ section('§0 零漂移：不挂载任何 R3 组件 → 行为与升级前逐位�
     `低置信升级旧规则：confidence 0.65 < 0.7 → ask-user，reason 无门标记（零漂移）`,
   );
 
-  // 启发式兜底原口径
   const bare = new DecisionEngine();
-  const fallback = await decideOne(bare, mkSignal({ type: 'nostrat', urgency: 0.4 }));
-  ok(fallback.action === 'execute' && fallback.confidence === 0.5 && fallback.source === 'heuristic', '启发式兜底原口径：execute / confidence 0.5');
+  const fallbackSignal = mkSignal({ type: 'nostrat', urgency: 0.4 });
+  const fallback = await decideOne(bare, fallbackSignal);
+  const escalated = await decideOne(bare, fallbackSignal);
+  ok(fallback.action === 'defer' && fallback.confidence === 0 && fallback.source === 'heuristic', '启发式首次兜底失败关闭：defer / confidence 0');
+  ok(escalated.action === 'ask-user' && escalated.confidence === 0.5 && escalated.source === 'heuristic', '重复兜底升级求助：ask-user / confidence 0.5');
 }
 
 // ═══════════════════ §1 R3-1 决策滞后状态机 ═══════════════════
@@ -185,9 +187,9 @@ section('§2 反事实台账：假想臂 × 滚动后悔（Wilson 区间）收�
 {
   // 构造真值：cf-good 桶 execute 臂 = 0.7×1.0 + 0.3×0.8 = 0.94；
   //            cf-bad 桶 execute 臂 = 0.6×0.3 + 0.4×0.0 = 0.18；差距 0.76
-  // 引擎固定 execute（strategist 缺省），结局按桶回填——台账无从得知
+  // 引擎固定 execute（注入确定性 strategist），结局按桶回填——台账无从得知
   // 桶标签，只能从观测收敛
-  const engine = new DecisionEngine({ failureEscalationThreshold: 999 }); // 禁规则 B（cf-bad 桶连续失败会触发止损升级，污染构造前提）
+  const engine = new DecisionEngine({ failureEscalationThreshold: 999, strategist: scriptedStrategist(Array.from({ length: 240 }, () => ({ urgency: 0.5, decision: 'execute', reason: 'counterfactual-fixture' }))) }); // 禁规则 B（cf-bad 桶连续失败会触发止损升级，污染构造前提）
   engine.attachCounterfactualLedger();
   const rand = mulberry32(20261003);
   const N = 240;

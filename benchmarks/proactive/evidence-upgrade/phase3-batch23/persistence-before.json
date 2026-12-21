@@ -1,0 +1,30 @@
+{
+  "suite": "file-evidence-persistence",
+  "results": [
+    {
+      "name": "actual same-scope receipts create a deduplicated conditional persistence observation",
+      "passed": false,
+      "error": "Cannot read properties of undefined (reading 'events')"
+    },
+    {
+      "name": "value admission with unknown persistence is recorded as unidentified, not fabricated gain",
+      "passed": false,
+      "error": "invalid observation-only task contract"
+    },
+    {
+      "name": "predictive context isolates roles and freezes the original transition model",
+      "passed": false,
+      "error": "Cannot read properties of undefined (reading 'model')"
+    },
+    {
+      "name": "only the preregistered next task can consume a source observation",
+      "passed": false,
+      "error": "Missing expected rejection."
+    },
+    {
+      "name": "the explicit persistence configuration cannot be silently ignored or mutated",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ undefined\n- {\n-   maxLagMs: 3000,\n-   minimumPairs: 1,\n-   version: 'acquired-transition.v1'\n- }\n"
+    }
+  ]
+}

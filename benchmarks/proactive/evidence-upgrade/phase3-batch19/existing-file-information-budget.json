@@ -1,0 +1,69 @@
+{
+  "suite": "file-information-budget",
+  "results": [
+    {
+      "name": "one shared query has opportunity cost: reserve it when the future conditional decision is more valuable",
+      "passed": true
+    },
+    {
+      "name": "zero remaining queries removes infeasible candidates without hypothetical updates or invented probability support",
+      "passed": true
+    },
+    {
+      "name": "invalid query budgets cannot enter the planning state",
+      "passed": true
+    },
+    {
+      "name": "host configuration rejects invalid or unsupported budget declarations",
+      "passed": true
+    },
+    {
+      "name": "a zero budget still executes the business task using a real no-query receipt",
+      "passed": true
+    },
+    {
+      "name": "ordinary and prospective tasks consume one shared durable allowance and preserve original quotas",
+      "passed": true
+    },
+    {
+      "name": "unknown query result consumes its attempt through restart and never authorizes another read",
+      "passed": true
+    },
+    {
+      "name": "cancel and post-effect persistence failure retain both the consumed allowance and query fact",
+      "passed": true
+    },
+    {
+      "name": "failed reservation before any write or dispatch proves no attempt consumed the allowance",
+      "passed": true
+    },
+    {
+      "name": "lost reservation acknowledgment conservatively consumes the durable unknown attempt after restart",
+      "passed": true
+    },
+    {
+      "name": "bounded lookahead freezes the shared quota and never spends it twice across its horizon",
+      "passed": true
+    },
+    {
+      "name": "restart refuses a replenished quota or changed budget configuration",
+      "passed": true
+    },
+    {
+      "name": "closing unexecuted business work does not refund its unknown inspection",
+      "passed": true
+    },
+    {
+      "name": "a plan closed before any inspection does not consume an attempt or fabricate learning",
+      "passed": true
+    },
+    {
+      "name": "learning failure rolls back all model state while retaining query consumption and verified raw facts",
+      "passed": true
+    },
+    {
+      "name": "the atomic learning boundary restores clipped logs calibration costs world exposures and audit anchors",
+      "passed": true
+    }
+  ]
+}

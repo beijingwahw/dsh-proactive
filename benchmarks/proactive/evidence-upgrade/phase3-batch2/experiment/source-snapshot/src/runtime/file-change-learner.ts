@@ -1,0 +1,140 @@
+import { WorldModel } from '../world-model.js';
+import { PlasticityLoop } from '../plasticity/loop.js';
+import type { CounterfactualDecisionReceipt } from './counterfactual-decision-ledger.js';
+import {fileChangeContract, fileDigest, acceptsFileConfiguration, type FileChangeObjective, type FileChangeRecord, type FileLearningMode} from './file-change-contract.js';
+export type FileChangeForecast='calendar'|'task-window';
+
+/** Learner has no filesystem, task generator, future labels, paths or outcome oracle. */
+export class FileChangeLearner {
+  private world=new WorldModel();
+  private plasticity=new PlasticityLoop({eventLimit:10});
+  private randomState:number;
+  private staticArm:string|undefined;
+  private lastEvidenceAt:number|undefined;
+  constructor(readonly scopes:readonly string[],readonly mode:FileLearningMode,seed:number,readonly objective:FileChangeObjective='change',readonly forecast:FileChangeForecast='calendar'){
+    if(!['calendar','task-window'].includes(forecast))throw new Error('unknown file forecast target');this.scopes=[...scopes];this.randomState=seed>>>0;this.initialize();
+  }
+  private initialize(){this.world=new WorldModel();this.world.attachScopeHazard({clusterGapMs:0,forecastHorizonMs:1000,topK:this.scopes.length,hazardPriorAlpha:0.01,maxEvents:32});this.plasticity=new PlasticityLoop({eventLimit:10});this.lastEvidenceAt=undefined;}
+  private draw(){this.randomState=(Math.imul(1664525,this.randomState)+1013904223)>>>0;return this.randomState/4294967296;}
+  choose(at:number,phase:'train'|'eval') {
+    if(phase==='eval'&&this.mode==='reset')this.initialize();
+    const windowForecast=this.forecast==='task-window'?this.world.forecastScopeWindow('file-task/1000',this.scopes,1000,at):undefined;
+    const raw=windowForecast?{...windowForecast.predictions}:Object.fromEntries(this.scopes.map(s=>[s,0.25]));
+    if(!windowForecast)for(const f of this.world.forecastScopeChanges(at)!.forecasts)raw[f.scope]=f.probability;
+    // A frozen ablation freezes time-dependent parameter decay too. Actual
+    // decision/observation timestamps remain the real host timestamps.
+    const parameterAt=windowForecast&&phase==='eval'&&['frozen','static'].includes(this.mode)?this.lastEvidenceAt??at:at;
+    const conditionalPredictions=this.objective==='valid-config'
+      ?Object.fromEntries(this.scopes.map(s=>[s,this.plasticity.calibrated(this.plasticity.armProfile(`model:${s}`,parameterAt)?.posteriorMean??0.5)])):undefined;
+    const predictions=Object.fromEntries(this.scopes.map(s=>[s,conditionalPredictions?raw[s]*conditionalPredictions[s]:this.plasticity.calibrated(raw[s])]));
+    const c=fileChangeContract(this.objective);
+    const expectedNetValue=Object.fromEntries(this.scopes.map(s=>[s,c.benefit*predictions[s]-c.reasoning-1000*c.waitPerMs-c.action-c.verification-c.failedGoal*(1-predictions[s])]));
+    const scores=conditionalPredictions?expectedNetValue:predictions;
+    let best=this.scopes.reduce((a,b)=>scores[b]>scores[a]?b:a);
+    if(phase==='eval'&&this.mode==='static'){this.staticArm??=best;best=this.staticArm;}
+    // This is the actual sampling distribution, including tie breaking. Never 1/K imputation.
+    const probabilities=Object.fromEntries(this.scopes.map(s=>[s,0.1/this.scopes.length+(s===best?0.9:0)]));
+    const u=this.draw();let sum=0,chosen=this.scopes.at(-1)!;
+    for(const s of this.scopes){sum+=probabilities[s];if(u<sum){chosen=s;break;}}
+    return {predictions,rawPredictions:raw,probabilities,chosen,...(conditionalPredictions?{conditionalPredictions,expectedNetValue}:{}),...(windowForecast?{windowForecast,parameterAt}:{})};
+  }
+  private conditionalDecision(d:CounterfactualDecisionReceipt):CounterfactualDecisionReceipt{
+    const ps=d.context.conditionalPredictions as Record<string,number>|undefined;
+    if(!ps||Object.keys(ps).length!==this.scopes.length||this.scopes.some(s=>!Number.isFinite(ps[s])||ps[s]<0||ps[s]>1))throw new Error('missing frozen conditional forecasts');
+    return {...structuredClone(d),id:`${d.id}/conditional-goal`,taskType:'file-goal-given-change',predictions:{...ps},
+      context:{...structuredClone(d.context),parentDecisionId:d.id,predictionTarget:'goal-acceptance-given-change-and-valid-execution',measurementOnly:true}};
+  }
+  /** Fresh draw from the actual post-observation distribution; never reuse a
+   * draw that already helped select the observation. No posterior is recomputed. */
+  chooseAfterInformation(predictions:Record<string,number>,unchangedPolicy?:Record<string,number>){
+    if(Object.keys(predictions).length!==this.scopes.length||this.scopes.some(s=>!Number.isFinite(predictions[s])||predictions[s]<0||predictions[s]>1))throw new Error('invalid action forecasts');
+    const best=this.scopes.reduce((a,b)=>predictions[b]>predictions[a]?b:a);
+    const probabilities=unchangedPolicy?{...unchangedPolicy}:Object.fromEntries(this.scopes.map(s=>[s,.1/this.scopes.length+(s===best ? .9 : 0)]));
+    if(Object.keys(probabilities).length!==this.scopes.length||this.scopes.some(s=>!Number.isFinite(probabilities[s])||probabilities[s]<0||probabilities[s]>1)
+      ||Math.abs(Object.values(probabilities).reduce((a,b)=>a+b,0)-1)>1e-12)throw new Error('invalid unchanged action policy');
+    const u=this.draw();let sum=0,chosen=this.scopes.at(-1)!;
+    for(const s of this.scopes){sum+=probabilities[s];if(u<sum){chosen=s;break;}}
+    return {predictions:{...predictions},probabilities,chosen};
+  }
+  private measurement(d:CounterfactualDecisionReceipt,scope:string):CounterfactualDecisionReceipt{
+    return {...this.conditionalDecision(d),id:`${d.id}/conditional-goal/${scope}`,chosenModel:scope,behaviorProbabilities:null};
+  }
+  capture(d:CounterfactualDecisionReceipt){
+    const conditional=this.objective==='valid-config'?this.conditionalDecision(d):undefined;
+    this.plasticity.captureDecision(d);if(conditional)this.plasticity.captureDecision(conditional);
+    if(d.context.informationPolicy!==undefined&&d.context.priorDecisionId===undefined)for(const s of this.scopes)this.plasticity.captureDecision(this.measurement(d,s));
+  }
+  learn(record:FileChangeRecord){
+    const {task,decision:d,verdict:v}=record;if(!v||v.goalAchieved===null)throw new Error('unverified learning input');
+    if(this.objective==='valid-config'){this.learnConditional(record);return;}
+    if(task.phase==='eval'&&(this.mode==='frozen'||this.mode==='static'))return;
+    const shuffled=task.phase==='eval'&&this.mode==='shuffled';
+    // Predeclared synthetic ablation: rotate labels by a task-dependent nonzero
+    // offset, never rewrite the real evidence or call the synthetic label verified.
+    const offset=shuffled?1+(Math.floor(task.windowStart/1000)%(this.scopes.length-1)):0;
+    for(let i=0;i<this.scopes.length;i++)if(v.changed[this.scopes[(i+offset)%this.scopes.length]])this.world.observeScopeEvent(this.scopes[i],task.windowEnd);
+    const success=shuffled?v.changed[this.scopes[(this.scopes.indexOf(d.chosenModel)+offset)%this.scopes.length]]:v.goalAchieved;
+    this.plasticity.observeTask({taskId:`decision:${d.id}`,decisionId:d.id,forecastP:d.predictions[d.chosenModel]!,success,at:record.observation!.at,
+      taskContext:d.taskType,source:'direct',evidenceKind:shuffled?'synthetic-feedback':'verified-goal',
+      // Local deterministic code uses no model tokens. Work-credit tariff is NOT currency.
+      contributors:[{agentId:`model:${d.chosenModel}`,success,tokens:0}]});
+  }
+  private learnConditional(record:FileChangeRecord){
+    const {task,decision:d,verdict:v}=record;
+    if(task.phase==='eval'&&(this.mode==='frozen'||this.mode==='static'))return;
+    const conditional=this.conditionalDecision(d);
+    if(v!.conditionalEligible&&(!v!.changed[d.chosenModel]||typeof v!.accepted?.[d.chosenModel]!=='boolean'||v!.accepted[d.chosenModel]!==v!.goalAchieved))throw new Error('inconsistent conditional goal evidence');
+    // World-frozen and value-frozen isolate the two learning channels. Shuffling
+    // changes ONLY goal feedback; its world receives the identical real trajectory.
+    if(!(task.phase==='eval'&&this.mode==='world-frozen')){
+      for(const scope of this.scopes)if(v!.changed[scope])this.world.observeScopeEvent(scope,record.observation!.at);
+      if(this.forecast==='task-window')this.world.observeScopeWindow({id:`${(record.priorDecision??d).id}/window`,context:'file-task/1000',windowStart:task.windowStart,
+        windowEnd:task.windowEnd,observedAt:record.observation!.at,changes:{...v!.changed}});
+    }
+    if(this.forecast==='task-window')this.lastEvidenceAt=record.observation!.at;
+    if(task.phase==='eval'&&this.mode==='value-frozen')return;
+    if(record.information){this.learnInformationLabels(record);return;}
+    if(!v!.conditionalEligible)return;
+    const shuffled=task.phase==='eval'&&this.mode==='shuffled';
+    const offset=1+(Math.floor(task.windowStart/1000)%(this.scopes.length-1));
+    const labelScope=shuffled?this.scopes[(this.scopes.indexOf(d.chosenModel)+offset)%this.scopes.length]:d.chosenModel;
+    const success=v!.accepted![labelScope];if(typeof success!=='boolean')throw new Error('missing conditional acceptance observation');
+    this.plasticity.observeTask({taskId:`decision:${conditional.id}`,decisionId:conditional.id,forecastP:conditional.predictions[d.chosenModel]!,success,at:record.observation!.at,
+      taskContext:conditional.taskType,source:'direct',evidenceKind:shuffled?'synthetic-feedback':'verified-goal',contributors:[{agentId:`model:${d.chosenModel}`,success,tokens:0}]});
+  }
+  private learnInformationLabels(record:FileChangeRecord){
+    const {task,verdict:v,information:info}=record,prior=record.priorDecision??record.decision;
+    const labels=new Map<string,{success:boolean;kind:'verified-goal'|'verified-observation'}>();
+    const o=info!.observation;
+    // A query is evidence about this revision, not goal achievement. Only a
+    // matching independently re-read revision can update the conditional model.
+    if(o&&o.at<=task.deadlineAt&&record.observation!.at<=task.deadlineAt&&o.bytes===record.observation!.files[o.scope]
+      &&fileDigest(o.bytes)!==fileDigest(record.baseline[o.scope]))labels.set(o.scope,{success:acceptsFileConfiguration(o.bytes),kind:'verified-observation'});
+    if(v!.conditionalEligible)labels.set(record.decision.chosenModel,{success:v!.goalAchieved!,kind:'verified-goal'});
+    for(const [scope,label] of labels){
+      const d=this.measurement(prior,scope),shuffled=task.phase==='eval'&&this.mode==='shuffled';
+      const offset=1+(Math.floor(task.windowStart/1000)%(this.scopes.length-1));
+      const success=shuffled?v!.accepted![this.scopes[(this.scopes.indexOf(scope)+offset)%this.scopes.length]]:label.success;
+      this.plasticity.observeTask({taskId:`decision:${d.id}`,decisionId:d.id,forecastP:d.predictions[scope]!,success,at:record.observation!.at,
+        taskContext:d.taskType,source:'direct',evidenceKind:shuffled?'synthetic-feedback':label.kind,contributors:[{agentId:`model:${scope}`,success,tokens:0}]});
+    }
+  }
+  events(){return this.plasticity.eventLog();}
+  snapshot(){
+    const state={world:this.world.serialize(),plasticity:this.plasticity.snapshotState(),randomState:this.randomState,staticArm:this.staticArm??null,
+      ...(this.forecast==='task-window'?{lastEvidenceAt:this.lastEvidenceAt??null}:{})};
+    // Use the persisted JSON representation on both sides of the recovery contract.
+    return JSON.parse(JSON.stringify(state)) as typeof state;
+  }
+  /** In-process preparation rollback. Disk recovery still recomputes this state
+   * from original receipts and independently verified observations in the host. */
+  restore(snapshot:ReturnType<FileChangeLearner['snapshot']>){
+    if(!Number.isSafeInteger(snapshot.randomState)||snapshot.randomState<0||snapshot.randomState>0xffffffff
+      ||snapshot.staticArm!==null&&!this.scopes.includes(snapshot.staticArm))throw new Error('invalid learner preparation checkpoint');
+    const world=new WorldModel();world.deserialize(snapshot.world);
+    const plasticity=new PlasticityLoop({eventLimit:10});plasticity.restoreState(snapshot.plasticity);
+    if(this.forecast==='task-window'&&snapshot.lastEvidenceAt!==null&&(!Number.isSafeInteger(snapshot.lastEvidenceAt)||snapshot.lastEvidenceAt!<0))throw new Error('invalid window evidence cutoff');
+    this.world=world;this.plasticity=plasticity;this.randomState=snapshot.randomState;this.staticArm=snapshot.staticArm??undefined;
+    this.lastEvidenceAt=snapshot.lastEvidenceAt??undefined;
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "study": "release-review-deliverable-evidence.v1",
+  "primary": {
+    "acorn": ["acorn-walk", "acorn-jsx", "acorn-globals", "espree", "terser", "rollup-pluginutils"],
+    "@babel/parser": ["@babel/core", "@babel/traverse", "@babel/template", "@vue/compiler-sfc", "recast", "jscodeshift"]
+  },
+  "rule": "Evaluate both named parser ecosystems irrespective of label coverage, publication counts or sign of gains. Use B98 weekly stable latest-publication calendar. Only names, timestamps and stable versions can determine inclusion. B100 vite and type-fest are known development panels, reported separately. No replacement or retuning.",
+  "firstWeek": "2022-01-09T00:00:00Z",
+  "lastWeek": "2026-12-06T00:00:00Z",
+  "split": "2024-01-07T00:00:00Z",
+  "resource": "All arms use the existing 8-week two-read tenant/provider cap and price 0.25, no LLM, at most one purchase per nonempty offer. One realized alert unit only when a purchased current declaration verifiably excludes the upstream. Score all purchases including failures. Do not impute latent compatibility for an unreadable range.",
+  "forecast": "On each arm's own history estimate retrieval from the last 32 settled grants of this tenant/provider using Beta(9,1); estimate adjudication conditional on retrieval from the last 16 retrieved grants of this candidate on that stream using Beta(3,1). Retrieved invalid or unsupported bytes count as adjudication failures; infrastructure failures update retrieval only. Estimate exclusion conditional on an adjudicable read with the unmodified B100 transported model. Forecast a realized alert as the product of these three probabilities. Save the predecision components and source counts, event cursor and selection probabilities. Skips and unresolved grants yield no observation.",
+  "decision": "Use the B100 finite-horizon opportunity policy with the joint forecast. Its dynamic program uses compatible original bids during the last 24 weeks; a calendar week with no offer has zero bid, an offer with no compatible logged forecast is excluded from the sample. At cold start reliability priors are fixed before collection.",
+  "arms": "Execute unchanged opportunity baseline, fixed delivery priors, full learned delivery and full split-process restart through Cordis. Independently simulate full model, all learning frozen at split, all learning reset each decision, within-block-of-four shuffled post-split outcomes, and static skip on each arm's own trajectory.",
+  "audit": "Validate frozen decisions, joint and conditional forecasts, budgets, real behavior probabilities, charged bytes, attempts, original outcomes and stage-specific Brier denominators. Evaluate the eligible candidate set with an independent archive scorer and report paid-only separately. Synthetic unavailable/invalid tool cases demonstrate mechanism, not performance. No off-policy identification from deterministic receipts outside support.",
+  "gate": "No default promotion unless held-out joint model net is strictly better than both opportunity and fixed priors on each new provider, exceeds always skip on both, lifetime is no worse on either, restart is semantically exact, and there are at least three distinct held-out budget periods with actions changed specifically by learned delivery versus the fixed-prior policy under the same history. Report results regardless of support. No best-panel selection."
+}

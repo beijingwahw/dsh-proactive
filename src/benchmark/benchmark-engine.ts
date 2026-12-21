@@ -64,10 +64,10 @@ import { successiveHalving, hComplexity } from '../core/best-arm-identification.
 import { hyperbandTune } from '../engines-frontier/autonomy25.js';
 import type { HyperbandResult, ConfigSource } from '../core/automl-hyperband.js';
 import type { ChatMessage, ChatOptions, LLMResponse } from '../llm-client.js';
-import { LongTermMemory } from '../memory/long-term-memory.js';
+import type { LongTermMemory } from '../memory/long-term-memory.js';
+import { BenchmarkMemory, isolatedMemoryIteration, memoryIteration } from './benchmark-memory.js';
 import type { CryptoEngine } from '../security/crypto-engine.js';
 import { Sentinel } from '../sentinel.js';
-import { DistributedSync } from '../sync/distributed-sync.js';
 import { RaftEngine } from '../consensus/raft-engine.js';
 import { CircuitBreakerRegistry, backoffDelayMs, classifyError } from '../core/resilience.js';
 
@@ -202,6 +202,118 @@ export interface ModelAdapter {
   ): Promise<LLMResponse>;
 }
 
+export interface BenchmarkResourceRequest {
+  steps?: number;
+  tools?: number;
+  outputTokens?: number;
+  costUsd?: number;
+  wallMs?: number;
+}
+
+export type BenchmarkResourceUsage = BenchmarkResourceRequest;
+
+export interface BenchmarkReservation {
+  readonly id: number;
+  readonly resources: Readonly<Required<BenchmarkResourceRequest>>;
+}
+
+export interface BenchmarkBudgetSnapshot {
+  limits: Required<BenchmarkResourceRequest>;
+  committed: Required<BenchmarkResourceRequest>;
+  held: Required<BenchmarkResourceRequest>;
+  remaining: Required<BenchmarkResourceRequest>;
+  reservationCount: number;
+}
+
+export class BenchmarkBudgetExceededError extends Error {
+  constructor(readonly resource: keyof BenchmarkResourceRequest, readonly requested: number, readonly available: number) {
+    super(`benchmark resource budget exceeded: ${resource} requested=${requested} available=${available}`);
+    this.name = 'BenchmarkBudgetExceededError';
+  }
+}
+
+const ZERO_RESOURCES: Required<BenchmarkResourceRequest> = {
+  steps: 0,
+  tools: 0,
+  outputTokens: 0,
+  costUsd: 0,
+  wallMs: 0,
+};
+
+const RESOURCE_KEYS = Object.keys(ZERO_RESOURCES) as Array<keyof BenchmarkResourceRequest>;
+
+function normalizeResources(request: BenchmarkResourceRequest, label: string): Required<BenchmarkResourceRequest> {
+  const normalized = { ...ZERO_RESOURCES };
+  for (const key of RESOURCE_KEYS) {
+    const value = request[key] ?? 0;
+    if (!Number.isFinite(value) || value < 0) throw new RangeError(`${label}.${key} must be finite and non-negative`);
+    if (key !== 'costUsd' && !Number.isInteger(value)) throw new RangeError(`${label}.${key} must be an integer`);
+    normalized[key] = value;
+  }
+  return normalized;
+}
+
+export class BenchmarkResourceBudget {
+  private readonly limits: Required<BenchmarkResourceRequest>;
+  private committed = { ...ZERO_RESOURCES };
+  private held = { ...ZERO_RESOURCES };
+  private readonly reservations = new Map<BenchmarkReservation, Required<BenchmarkResourceRequest>>();
+  private nextReservationId = 1;
+
+  constructor(limits: BenchmarkResourceRequest) {
+    this.limits = normalizeResources(limits, 'limits');
+  }
+
+  reserve(request: BenchmarkResourceRequest = {}): BenchmarkReservation {
+    const resources = normalizeResources(request, 'request');
+    for (const key of RESOURCE_KEYS) {
+      const available = this.limits[key] - this.committed[key] - this.held[key];
+      if (resources[key] > available + 1e-12) throw new BenchmarkBudgetExceededError(key, resources[key], Math.max(0, available));
+    }
+    const reservation: BenchmarkReservation = Object.freeze({ id: this.nextReservationId++, resources: Object.freeze(resources) });
+    this.reservations.set(reservation, resources);
+    for (const key of RESOURCE_KEYS) this.held[key] += resources[key];
+    return reservation;
+  }
+
+  commit(reservation: BenchmarkReservation, usage: BenchmarkResourceUsage): void {
+    const reserved = this.take(reservation);
+    const actual = normalizeResources(usage, 'usage');
+    for (const key of RESOURCE_KEYS) {
+      if (actual[key] > reserved[key] + 1e-12) throw new RangeError(`usage.${key} exceeds reservation`);
+    }
+    for (const key of RESOURCE_KEYS) {
+      this.held[key] -= reserved[key];
+      this.committed[key] += actual[key];
+    }
+    this.reservations.delete(reservation);
+  }
+
+  release(reservation: BenchmarkReservation): void {
+    const reserved = this.take(reservation);
+    for (const key of RESOURCE_KEYS) this.held[key] -= reserved[key];
+    this.reservations.delete(reservation);
+  }
+
+  snapshot(): BenchmarkBudgetSnapshot {
+    const remaining = { ...ZERO_RESOURCES };
+    for (const key of RESOURCE_KEYS) remaining[key] = Math.max(0, this.limits[key] - this.committed[key] - this.held[key]);
+    return {
+      limits: { ...this.limits },
+      committed: { ...this.committed },
+      held: { ...this.held },
+      remaining,
+      reservationCount: this.reservations.size,
+    };
+  }
+
+  private take(reservation: BenchmarkReservation): Required<BenchmarkResourceRequest> {
+    const reserved = this.reservations.get(reservation);
+    if (!reserved) throw new Error('benchmark reservation is not active');
+    return reserved;
+  }
+}
+
 /** 在 deadline 到达时中止模型调用，并拒绝适配器忽略信号的迟到完成。 */
 async function callModelWithDeadline(
   adapter: ModelAdapter,
@@ -316,7 +428,8 @@ export class BenchmarkEngine {
    *   缺省时注册为"跳过型"场景（执行时立即标注 skipped 原因）
    */
   registerBuiltinScenarios(context: BuiltinScenarioContext): void {
-    const { memory, cryptoEngine, modelAdapter, models } = context;
+    const { cryptoEngine, modelAdapter, models } = context;
+    const primaryCodec=context.memory.backendKind==='json'?cryptoEngine:undefined;
     const benchStamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
     // ── memory：记忆写入 + 模式检索压测 ──
@@ -328,9 +441,10 @@ export class BenchmarkEngine {
       totalRequests: 500,
       warmupRequests: 50,
       timeout: 5000,
-      execute: async (iteration: number) => {
+      execute: isolatedMemoryIteration(primaryCodec,async (iteration,scope) => {
         const startedAt = Date.now();
         try {
+          const memory=scope.memory();
           if (iteration % 2 === 0) {
             memory.findPattern('code-generation', (iteration % 10) / 10, ['typescript']);
           } else {
@@ -346,7 +460,7 @@ export class BenchmarkEngine {
         } catch (err) {
           return { success: false, latency: Date.now() - startedAt, error: err instanceof Error ? err.message : String(err) };
         }
-      },
+      }),
     });
 
     // ── encryption：字段级加解密回环压测 ──
@@ -446,19 +560,6 @@ export class BenchmarkEngine {
     });
 
     // ── sync：双节点变更登记 + 增量批次 + 对端幂等应用（离线，真实模块） ──
-    const syncNodeA = new DistributedSync(
-      'bench-node-a',
-      memory,
-      path.join(os.tmpdir(), `dsh-bench-sync-a-${benchStamp}.json`),
-      null,
-    );
-    const syncMemB = new LongTermMemory(path.join(os.tmpdir(), `dsh-bench-sync-memb-${benchStamp}.json`));
-    const syncNodeB = new DistributedSync(
-      'bench-node-b',
-      syncMemB,
-      path.join(os.tmpdir(), `dsh-bench-sync-b-${benchStamp}.json`),
-      null,
-    );
     this.registerScenario({
       name: 'sync-batch-roundtrip',
       description: '分布式同步：变更登记 + 增量批次创建 + 对端哈希校验/幂等应用',
@@ -467,9 +568,10 @@ export class BenchmarkEngine {
       totalRequests: 200,
       warmupRequests: 20,
       timeout: 5000,
-      execute: async (iteration: number) => {
+      execute: isolatedMemoryIteration(primaryCodec,async (iteration,scope) => {
         const startedAt = Date.now();
         try {
+          const syncNodeA=scope.node('a'),syncNodeB=scope.node('b');
           syncNodeA.recordChange('feedback-created', `bench-fb-${iteration}`, {
             id: `bench-fb-${iteration}`,
             timestamp: Date.now(),
@@ -491,11 +593,7 @@ export class BenchmarkEngine {
         } catch (err) {
           return { success: false, latency: Date.now() - startedAt, error: err instanceof Error ? err.message : String(err) };
         }
-      },
-      teardown: () => {
-        syncNodeA.stop();
-        syncNodeB.stop();
-      },
+      }),
     });
 
     // ── consensus：认证单节点 Raft 提案-提交压测（离线，真实模块；端口随机防冲突） ──
@@ -591,13 +689,13 @@ export class BenchmarkEngine {
     // ── full-pipeline：端到端链路压测（需要 modelAdapter） ──
     this.registerScenario({
       name: 'full-pipeline-e2e',
-      description: '信号 → 决策 → 计划 → 执行 → 沉淀全链路',
+      description: '模型调用与隔离记忆中的合成反馈写入耗时',
       target: 'full-pipeline',
       concurrency: 1,
       totalRequests: 5,
       warmupRequests: 0,
       timeout: 120000,
-      execute: async (iteration: number) => {
+      execute: isolatedMemoryIteration(primaryCodec,async (iteration,scope) => {
         const startedAt = Date.now();
         if (!modelAdapter || !models[0]) {
           return { success: false, latency: 0, error: 'skipped: modelAdapter 或 models 未提供' };
@@ -610,7 +708,7 @@ export class BenchmarkEngine {
             undefined,
             120_000,
           );
-          memory.recordDecisionFeedback({
+          scope.memory().recordDecisionFeedback({
             signalType: 'benchmark-pipeline',
             signalDescription: `e2e-${iteration}`,
             decision: 'execute',
@@ -621,7 +719,7 @@ export class BenchmarkEngine {
         } catch (err) {
           return { success: false, latency: Date.now() - startedAt, error: err instanceof Error ? err.message : String(err) };
         }
-      },
+      }),
     });
   }
 
@@ -648,6 +746,9 @@ export class BenchmarkEngine {
     let peakMemoryMB = 0;
 
     // 高精度计时：Date.now() 整毫秒在亚毫秒负载下差值为 0，吞吐被误判为 0
+    const scoped=memoryIteration(scenario.execute);
+    const memory=scoped?new BenchmarkMemory(scoped.primaryCodec):undefined;
+    const execute=(i:number)=>scoped&&memory?scoped.run(i,memory):scenario.execute(i);
     const startedAt = performance.now();
     let cursor = 0;
 
@@ -662,7 +763,7 @@ export class BenchmarkEngine {
         let timeoutId: ReturnType<typeof setTimeout> | undefined;
         try {
           result = await Promise.race<BenchmarkResult>([
-            scenario.execute(iteration),
+            execute(iteration),
             new Promise<BenchmarkResult>((_, reject) => {
               timeoutId = setTimeout(() => reject(new Error(`scenario timeout after ${scenario.timeout}ms`)), scenario.timeout);
             }),
@@ -690,14 +791,19 @@ export class BenchmarkEngine {
       }
     };
 
-    await Promise.all(Array.from({ length: Math.max(1, scenario.concurrency) }, () => worker()));
-    const totalDuration = performance.now() - startedAt;
-
-    // 场景资源回收（失败不阻断报告生成）
+    let totalDuration:number;
     try {
-      await scenario.teardown?.();
-    } catch {
-      /* teardown 失败忽略 */
+      const workers=Array.from({length:Math.max(1,scenario.concurrency)},()=>worker().catch(error=>{
+        cursor=total;
+        throw error;
+      }));
+      const results=await Promise.allSettled(workers);
+      const failed=results.find(r=>r.status==='rejected');
+      if(failed)throw failed.reason;
+      totalDuration=performance.now()-startedAt;
+    } finally {
+      try{await scenario.teardown?.();}catch{/* Existing optional user hook. */}
+      memory?.close();
     }
 
     const stats = this.computeStats(latencies, successCount, failCount, errors, totalDuration, peakMemoryMB);

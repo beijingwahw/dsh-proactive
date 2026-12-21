@@ -1,0 +1,131 @@
+{
+  "version": "scarce-native-dispatch.v1",
+  "study": "untouched-native-timing-transfer.v1",
+  "registeredAt": "2026-12-08T01:16:57.335Z",
+  "sourceKind": "npm-release-weeks.v1",
+  "scopes": [
+    "root",
+    "secondary"
+  ],
+  "models": [
+    "joint-pair.v1"
+  ],
+  "informationBudget": 21,
+  "frozenBuildSha256": "b4de5bd00962286dc4ea692bc247bbd7dec41d3059184b92d38594dce14e9924",
+  "metric": "work-credit per unique task. Same 10 benefit, 0.2 reasoning, 0.1 waiting, 0.4 full verification, 1 per attempted business action, 0.5 per unsuccessful executed target, 0.4 per information attempt. Charge 2 for a timely verified changed window without a captured changed file, for either skipped or wrong dispatch. Unknown, late or invalid results cannot score a verified opportunity. Resource charge and missed-opportunity loss are reported separately.",
+  "panels": [
+    {
+      "id": "weekly-jest-mocha",
+      "paths": [
+        "jest/package.json",
+        "mocha/package.json"
+      ],
+      "first": "2025-09-21",
+      "last": "2026-12-06",
+      "tip": "week-2026-12-06",
+      "parents": 63,
+      "train": 21
+    },
+    {
+      "id": "weekly-sass-less",
+      "paths": [
+        "sass/package.json",
+        "less/package.json"
+      ],
+      "first": "2025-09-21",
+      "last": "2026-12-06",
+      "tip": "week-2026-12-06",
+      "parents": 63,
+      "train": 21
+    }
+  ],
+  "arms": [
+    [
+      "full",
+      "value",
+      "observed-value",
+      "paired-random.v1"
+    ],
+    [
+      "frozen",
+      "value",
+      "observed-value",
+      "paired-random.v1"
+    ],
+    [
+      "reset",
+      "value",
+      "observed-value",
+      "paired-random.v1"
+    ],
+    [
+      "shuffled",
+      "value",
+      "observed-value",
+      "paired-random.v1"
+    ],
+    [
+      "static",
+      "value",
+      "observed-value",
+      "paired-random.v1"
+    ],
+    [
+      "static",
+      "none",
+      "observed-value"
+    ],
+    [
+      "full",
+      "none",
+      "observed-value"
+    ],
+    [
+      "full",
+      "value",
+      "observed-value",
+      "paired-first.v1"
+    ],
+    [
+      "full",
+      "value",
+      "observed-value",
+      "paired-second.v1"
+    ],
+    [
+      "static",
+      "value",
+      "observed-value",
+      "paired-first.v1"
+    ],
+    [
+      "static",
+      "value",
+      "observed-value",
+      "paired-second.v1"
+    ],
+    [
+      "full",
+      "value",
+      "observed-value",
+      "paired-age-a1-first.v1"
+    ]
+  ],
+  "gates": {
+    "evidence": "static paired-random must beat static none on both realized and action-integrated net in BOTH panels",
+    "learning": "full paired-random must beat frozen, reset, shuffled and static paired-random AND both static fixed schedules on both net measures in BOTH panels",
+    "timing": "full paired-age-a1-first must strictly beat both fixed full schedules on both net measures in BOTH panels",
+    "failure": "report every arm, ties fail, no revision or replacement of package panels after release retrieval; study results alone do not authorize online promotion"
+  },
+  "sampling": "two distinct, manually selected unscoped testing tools plus two CSS preprocessors, none previously named in registered native-release panels. At the first slot of an evaluation pair the host provides a fresh independent fair 48-bit timing draw; independent draws for prior and final actions in all 63 tasks. The tape is generated from dates before requesting package data. Shared action tape and ceilings across arms. Within each new panel, first 21 windows warm up the model, next 42 score. Different package identities, calendar partly overlaps previous development.",
+  "analysis": "Direct independent byte-based comparison of verified trajectories with all costs. Report acquired/observed value and full vs static/action ablations separately. Pair-level OPE from batch78 is not extrapolated; use actual direct fixed schedules for this transfer.",
+  "runner": {
+    "scripts/run-native-file-history.mjs": "0c0229937138225862ae81bfa5ffad3ecf8c23530aa79589de83b80fc51e9291",
+    "scripts/lib/native-file-history-actor.mjs": "f669a73fa121b24baf144ef3c3b45184cfc8c0d08f9adf91be0e04355895cffb",
+    "scripts/score-optional-native-dispatch.mjs": "16e0cb7d7798f4b4d3c9349d519b0e3537fd0ec744a648a1b4e4861a6bc324bb"
+  },
+  "tapes": {
+    "weekly-jest-mocha": "02d63689f4195208f18ff35c4e0748a73e177482446329cf227ef6b513a8c64f",
+    "weekly-sass-less": "959300af9fb875b48cb7d0d6600284d17d2380ea8c5a9bf39df00040dc86912b"
+  }
+}

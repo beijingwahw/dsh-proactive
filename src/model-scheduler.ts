@@ -150,6 +150,8 @@ export interface ModelSchedulerConfig {
 
 /** 调度决策洞察（2.0：预测置信度 + 探索标记，供反思器校准与反事实分析消费） */
 export interface SchedulingInsight {
+  /** Actual candidates for this routing path, when exposed by the selector. */
+  candidates?: string[];
   taskType: string;
   modelId: string;
   /** 所选模型的贝叶斯后验均值（调度器对成功率的预测；无画像时为中性 0.5） */
@@ -2701,7 +2703,7 @@ export class ModelScheduler {
         );
         this.markHealthProbe(insight.modelId);
         this.recordSchedulingAudit(taskType, [preferred], 'preferred', insight.modelId, insight.rationale, preferred);
-        return insight;
+        return { ...insight, candidates: [preferred] };
       }
     }
 
@@ -2728,7 +2730,7 @@ export class ModelScheduler {
         auditNotes,
         snapshotIds,
       );
-      return kernelInsight;
+      return { ...kernelInsight, candidates: statuses.map(s => s.id) };
     }
 
     // A3-3：成本画像 × Pareto 前沿（绑定画像且挂载 67.0 视图；否则 undefined）
@@ -2775,7 +2777,7 @@ export class ModelScheduler {
       auditNotes,
       snapshotIds,
     );
-    return insight;
+    return { ...insight, candidates: scored.map(s => s.id) };
   }
 
   /**

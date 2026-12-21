@@ -223,6 +223,7 @@ function traceOf(episode: Episode, pi: DiscretePolicy, mu: DiscretePolicy, gamma
   validateGamma(gamma, where);
   validatePolicyShape(pi, `${where}: π`);
   validatePolicyShape(mu, `${where}: μ`);
+  if(pi.numActions!==mu.numActions)throw new Error(`${where}: incompatible action spaces`);
   const checkedPi = new Set<number>();
   const checkedMu = new Set<number>();
   const stepRatios: number[] = [];
@@ -241,6 +242,7 @@ function traceOf(episode: Episode, pi: DiscretePolicy, mu: DiscretePolicy, gamma
     }
     if (!checkedMu.has(s)) {
       validatePolicyAt(mu, s, `${where}: μ`);
+      for(let k=0;k<pi.numActions;k++)if(pi.prob(s,k)>0&&!(mu.prob(s,k)>0))throw new Error(`${where}: target support is not covered by behavior at state ${s}, action ${k}`);
       checkedMu.add(s);
     }
     const pMu = mu.prob(s, a);
@@ -407,7 +409,7 @@ export interface EmpiricalBernsteinCI {
  * 经验伯恩斯坦置信区间（Maurer–Pontil 2009）:
  *   P( μ ∈ [μ̂ − r, μ̂ + r] ) ≥ 1 − δ，双侧每侧 δ/2，
  *   r = σ̂·√(2·ln(3/(δ/2))/n) + 7·(b−a)·ln(3/(δ/2))/(3·(n−1))。
- * [a,b] 缺省用经验 min/max，可用 bounds 显式给已知界。
+ * [a,b] 必须为事先已知的总体界；经验 min/max 不能保证未见结果的范围。
  */
 export function empiricalBernsteinCI(
   samples: number[],
@@ -421,6 +423,7 @@ export function empiricalBernsteinCI(
   if (!Number.isFinite(delta) || delta <= 0 || delta >= 1) {
     throw new Error('empiricalBernsteinCI: δ 必须 ∈ (0, 1)');
   }
+  if(!bounds)throw new Error('empiricalBernsteinCI: known population bounds are required');
   let mean = 0;
   let lo = Infinity;
   let hi = -Infinity;
@@ -438,6 +441,7 @@ export function empiricalBernsteinCI(
     if (!Number.isFinite(bounds.lower) || !Number.isFinite(bounds.upper) || bounds.lower > bounds.upper) {
       throw new Error('empiricalBernsteinCI: bounds 非法（lower ≤ upper 且有限）');
     }
+    if(lo<bounds.lower-1e-12||hi>bounds.upper+1e-12)throw new Error('empiricalBernsteinCI: sample outside claimed population bounds');
     lo = bounds.lower;
     hi = bounds.upper;
   }

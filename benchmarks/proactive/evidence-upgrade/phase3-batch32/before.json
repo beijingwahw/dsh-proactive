@@ -1,0 +1,46 @@
+{
+  "suite": "file-finite-policy",
+  "classification": "deterministic fault and mechanism regressions, not independently randomized performance evidence",
+  "results": [
+    {
+      "name": "two-pair learned query value changes actual acquisition and verified goal bytes",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: long-horizon policy was not executed\n+ actual - expected\n\n+ 'none'\n- 'inspect:s0'\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:23:34)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:20:6)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:10:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:22:1)"
+    },
+    {
+      "name": "frozen/reset/static and one-pair controls cannot book the full policy learning value",
+      "passed": false,
+      "error": "TypeError: Cannot read properties of undefined (reading 'model')\n    at fixture.mode.mode (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:34:123)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:20:6)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:33:48)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:10:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:32:1)"
+    },
+    {
+      "name": "query closure, final receipt and applied model survive restart and duplicate settlement",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(q.finiteEvidence)\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:39:49)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:20:6)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:10:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:38:1)"
+    },
+    {
+      "name": "goal bookkeeping failure rolls back model state but retains the confirmed effect",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(before)\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:47:69)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:20:6)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:10:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:46:1)"
+    },
+    {
+      "name": "checkpoint write failure retains live facts and replays exactly once from the last durable result",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(f.d.snapshot().finiteEvidence)\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:52:26)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:20:6)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:10:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:51:1)"
+    },
+    {
+      "name": "violated all-revised assumptions exclude model feedback without erasing the real failed goal",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(s.finiteEvidence)\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:58:133)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:20:6)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:10:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:57:1)"
+    },
+    {
+      "name": "future task bindings, exhausted query allowance and compute-limit fallback are explicit",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Missing expected rejection.\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:63:128)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:20:6)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:63:2)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:10:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:62:1)"
+    },
+    {
+      "name": "unsupported activation, old projection and shuffled combinations fail explicitly",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /finite/. Input:\n\n'Error: paired projection: unsupported paired projection configuration'\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:68:9)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:20:12)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:67:99)\n    at test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:10:40)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:67:7)"
+    }
+  ]
+}

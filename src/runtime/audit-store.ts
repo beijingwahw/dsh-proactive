@@ -8,7 +8,10 @@
  */
 
 import fs from 'node:fs';
+import { appendJournalRecord } from './durable-jsonl.js';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { OperationPersistenceError, type OperationLedger } from './operation-ledger.js';
 
 export const AUDIT_SCHEMA_VERSION = 'wp01.audit.v1';
 
@@ -175,6 +178,23 @@ export class DurableRedactedAuditSink implements RedactedAuditSink {
   }
 }
 
+export interface CheckpointFact {
+  readonly operationId: string;
+  readonly binding: string;
+  readonly attemptHash: string;
+  readonly state: 'tool-completed' | 'effect-confirmed';
+}
+
+function checkpointFact(value: unknown): CheckpointFact | undefined {
+  if (!value || typeof value !== 'object') return;
+  const f = value as Partial<CheckpointFact>;
+  if (typeof f.operationId !== 'string' || !/^op1\.[a-f0-9]{64}$/.test(f.operationId) ||
+      typeof f.binding !== 'string' || !/^[a-f0-9]{64}$/.test(f.binding) ||
+      typeof f.attemptHash !== 'string' || !/^[a-f0-9]{64}$/.test(f.attemptHash) ||
+      (f.state !== 'tool-completed' && f.state !== 'effect-confirmed')) return;
+  return {operationId: f.operationId, binding: f.binding, attemptHash: f.attemptHash, state: f.state};
+}
+
 export interface ReconciliationEntry {
   readonly schemaVersion: 'wp01.reconciliation.v1';
   readonly decisionId: string;
@@ -183,6 +203,7 @@ export interface ReconciliationEntry {
   readonly action: string;
   readonly requestHash: string;
   readonly effectStatus: 'committed' | 'failed' | 'unknown';
+  readonly checkpointFact?: CheckpointFact;
   readonly reason: string;
 }
 
@@ -196,12 +217,42 @@ export class ClosedReconciliationJournal implements ReconciliationJournal {
   }
 }
 
+function matchesCheckpointEntry(entry: Partial<ReconciliationEntry>, fact: CheckpointFact): boolean {
+  return entry.schemaVersion === 'wp01.reconciliation.v1' && entry.reason === 'OPERATION_PERSIST_FAILED'
+    && entry.effectStatus === (fact.state === 'effect-confirmed' ? 'committed' : 'unknown');
+}
+
 export class DurableReconciliationJournal implements ReconciliationJournal {
   readonly filePath: string;
 
   constructor(filePath: string) {
     if (typeof filePath !== 'string' || filePath.trim().length === 0) throw new AuditUnavailableError('对账文件路径不能为空');
     this.filePath = path.resolve(filePath);
+  }
+
+  /** Positive local evidence applies only to the attempt that produced it. Legacy rows
+   * and incomplete writes cannot authorize either execution or a no-effect transition. */
+  recoverOperationFacts(operations: OperationLedger): void {
+    let raw: string;
+    try { raw = fs.readFileSync(this.filePath, 'utf8'); }
+    catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return; throw error; }
+    for (const line of raw.split('\n')) {
+      if (!line.trim()) continue;
+      let entry: Partial<ReconciliationEntry> | null;
+      try { entry = JSON.parse(line); } catch { continue; }
+      const fact = checkpointFact(entry?.checkpointFact);
+      if (!entry || !fact || !matchesCheckpointEntry(entry, fact)) continue;
+      const record = operations.get(fact.operationId);
+      if (!record || record.binding !== fact.binding) continue;
+      const attempt = record.attempts.find(a => createHash('sha256').update(a.id).digest('hex') === fact.attemptHash);
+      if (!attempt || attempt.state === 'goal-verified' || attempt.state === 'effect-confirmed' || attempt.state === fact.state) continue;
+      try {
+        operations.finish(record.id, attempt.id, fact.state, 'verified-local-checkpoint-journal');
+      } catch (error) {
+        // The journal survives a second unavailable checkpoint; the ledger keeps the fact in memory.
+        if (!(error instanceof OperationPersistenceError)) throw error;
+      }
+    }
   }
 
   record(entry: ReconciliationEntry): void {
@@ -211,6 +262,9 @@ export class DurableReconciliationJournal implements ReconciliationJournal {
     if (entry.effectStatus !== 'committed' && entry.effectStatus !== 'failed' && entry.effectStatus !== 'unknown') {
       throw new AuditUnavailableError('对账记录 effectStatus 非法');
     }
+    const fact = checkpointFact(entry.checkpointFact);
+    if (entry.checkpointFact !== undefined && (!fact || !matchesCheckpointEntry(entry, fact)))
+      throw new AuditUnavailableError('invalid checkpoint fact');
     const sanitized: ReconciliationEntry = Object.freeze({
       schemaVersion: 'wp01.reconciliation.v1',
       decisionId: sanitizeString(entry.decisionId, 'decisionId'),
@@ -220,8 +274,9 @@ export class DurableReconciliationJournal implements ReconciliationJournal {
       requestHash: sanitizeString(entry.requestHash, 'requestHash', /^[a-f0-9]{64}$/),
       effectStatus: entry.effectStatus,
       reason: sanitizeString(entry.reason, 'reason', SAFE_CODE),
+      ...(fact ? { checkpointFact: fact } : {}),
     });
-    fsyncAppend(this.filePath, `${JSON.stringify(sanitized)}\n`);
+    appendJournalRecord(this.filePath, sanitized);
   }
 }
 

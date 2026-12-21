@@ -1,0 +1,5382 @@
+{
+  "protocol": "63767b4feabb8f9570fbe6943f23383fc986617cc9a861cee48ec9572431440d",
+  "classification": "controlled file mechanisms, simulated task clock, real file operations",
+  "primary": "sum of evaluation net credits over all eight fixed paths",
+  "promotion": false,
+  "ope": "unidentified across deterministic acquisition policies; zero support",
+  "train": {
+    "switch-reserve": {
+      "actions": 64,
+      "hits": 50,
+      "reads": 0,
+      "cpuMs": 1905.0,
+      "wallMs": 3488.3543,
+      "credits": 118.05383543,
+      "net": 381.94616457,
+      "logicalNet": 384.2,
+      "brier": 0.20048703,
+      "priorBrier": 0.18946916
+    },
+    "discount": {
+      "actions": 64,
+      "hits": 43,
+      "reads": 0,
+      "cpuMs": 1878.0,
+      "wallMs": 3440.3919,
+      "credits": 121.52203919,
+      "net": 308.47796081,
+      "logicalNet": 310.7,
+      "brier": 0.22715088,
+      "priorBrier": 0.22390142
+    },
+    "discount-reserve": {
+      "actions": 64,
+      "hits": 43,
+      "reads": 0,
+      "cpuMs": 1844.0,
+      "wallMs": 3417.6266,
+      "credits": 121.48576266,
+      "net": 308.51423734,
+      "logicalNet": 310.7,
+      "brier": 0.22715088,
+      "priorBrier": 0.22390142
+    },
+    "greedy": {
+      "actions": 64,
+      "hits": 50,
+      "reads": 0,
+      "cpuMs": 1924.0,
+      "wallMs": 3461.8299,
+      "credits": 118.07018299,
+      "net": 381.92981701,
+      "logicalNet": 384.2,
+      "brier": 0.20048703,
+      "priorBrier": 0.18946916
+    },
+    "frozen": {
+      "actions": 64,
+      "hits": 50,
+      "reads": 0,
+      "cpuMs": 2109.0,
+      "wallMs": 3502.6409,
+      "credits": 118.25926409,
+      "net": 381.74073591,
+      "logicalNet": 384.2,
+      "brier": 0.20048703,
+      "priorBrier": 0.18946916
+    },
+    "reset": {
+      "actions": 64,
+      "hits": 50,
+      "reads": 0,
+      "cpuMs": 2032.0,
+      "wallMs": 3531.0153,
+      "credits": 118.18510153,
+      "net": 381.81489847,
+      "logicalNet": 384.2,
+      "brier": 0.20048703,
+      "priorBrier": 0.18946916
+    },
+    "shuffled": {
+      "actions": 64,
+      "hits": 50,
+      "reads": 0,
+      "cpuMs": 2063.0,
+      "wallMs": 3673.6339,
+      "credits": 118.23036339,
+      "net": 381.76963661,
+      "logicalNet": 384.2,
+      "brier": 0.20048703,
+      "priorBrier": 0.18946916
+    },
+    "static": {
+      "actions": 64,
+      "hits": 50,
+      "reads": 0,
+      "cpuMs": 1938.0,
+      "wallMs": 3355.4175,
+      "credits": 118.07354175,
+      "net": 381.92645825,
+      "logicalNet": 384.2,
+      "brier": 0.20048703,
+      "priorBrier": 0.18946916
+    },
+    "static-early": {
+      "actions": 64,
+      "hits": 50,
+      "reads": 0,
+      "cpuMs": 2111.0,
+      "wallMs": 3551.0569,
+      "credits": 118.26610569,
+      "net": 381.73389431,
+      "logicalNet": 384.2,
+      "brier": 0.20048703,
+      "priorBrier": 0.18946916
+    },
+    "no-query": {
+      "actions": 64,
+      "hits": 50,
+      "reads": 0,
+      "cpuMs": 1907.0,
+      "wallMs": 3581.4726,
+      "credits": 118.06514726,
+      "net": 381.93485274,
+      "logicalNet": 384.2,
+      "brier": 0.20048703,
+      "priorBrier": 0.18946916
+    }
+  },
+  "evaluation": {
+    "switch-reserve": {
+      "actions": 128,
+      "hits": 107,
+      "reads": 20,
+      "cpuMs": 9016.0,
+      "wallMs": 12539.3583,
+      "credits": 246.36993583,
+      "net": 823.63006417,
+      "logicalNet": 833.9,
+      "brier": 0.12546858,
+      "priorBrier": 0.15258851
+    },
+    "discount": {
+      "actions": 128,
+      "hits": 82,
+      "reads": 31,
+      "cpuMs": 8044.0,
+      "wallMs": 12190.8801,
+      "credits": 262.26308801,
+      "net": 557.73691199,
+      "logicalNet": 567.0,
+      "brier": 0.19428291,
+      "priorBrier": 0.22272826
+    },
+    "discount-reserve": {
+      "actions": 128,
+      "hits": 84,
+      "reads": 27,
+      "cpuMs": 8267.0,
+      "wallMs": 11964.6207,
+      "credits": 259.86346207,
+      "net": 580.13653793,
+      "logicalNet": 589.6,
+      "brier": 0.1862491,
+      "priorBrier": 0.22230158
+    },
+    "greedy": {
+      "actions": 128,
+      "hits": 104,
+      "reads": 26,
+      "cpuMs": 8609.0,
+      "wallMs": 12464.1997,
+      "credits": 249.85541997,
+      "net": 790.14458003,
+      "logicalNet": 800.0,
+      "brier": 0.13090353,
+      "priorBrier": 0.15280019
+    },
+    "frozen": {
+      "actions": 128,
+      "hits": 83,
+      "reads": 24,
+      "cpuMs": 9018.0,
+      "wallMs": 12561.8745,
+      "credits": 259.97418745,
+      "net": 570.02581255,
+      "logicalNet": 580.3,
+      "brier": 0.25582335,
+      "priorBrier": 0.24760855
+    },
+    "reset": {
+      "actions": 128,
+      "hits": 78,
+      "reads": 32,
+      "cpuMs": 6562.0,
+      "wallMs": 10266.348,
+      "credits": 262.9886348,
+      "net": 517.0113652,
+      "logicalNet": 524.6,
+      "brier": 0.30078125,
+      "priorBrier": 0.3125
+    },
+    "shuffled": {
+      "actions": 128,
+      "hits": 53,
+      "reads": 21,
+      "cpuMs": 8625.0,
+      "wallMs": 12570.2318,
+      "credits": 273.38202318,
+      "net": 256.61797682,
+      "logicalNet": 266.5,
+      "brier": 0.35040581,
+      "priorBrier": 0.40656115
+    },
+    "static": {
+      "actions": 128,
+      "hits": 74,
+      "reads": 0,
+      "cpuMs": 8296.0,
+      "wallMs": 11725.9067,
+      "credits": 254.06859067,
+      "net": 485.93140933,
+      "logicalNet": 495.4,
+      "brier": 0.2598284,
+      "priorBrier": 0.24760855
+    },
+    "static-early": {
+      "actions": 128,
+      "hits": 85,
+      "reads": 32,
+      "cpuMs": 8325.0,
+      "wallMs": 12182.5454,
+      "credits": 261.44325454,
+      "net": 588.55674546,
+      "logicalNet": 598.1,
+      "brier": 0.24489006,
+      "priorBrier": 0.24760855
+    },
+    "no-query": {
+      "actions": 128,
+      "hits": 98,
+      "reads": 0,
+      "cpuMs": 7984.0,
+      "wallMs": 11471.8496,
+      "credits": 241.73118496,
+      "net": 738.26881504,
+      "logicalNet": 747.4,
+      "brier": 0.1515108,
+      "priorBrier": 0.15682724
+    }
+  },
+  "candidateMinusControl": {
+    "discount": {
+      "delta": 265.89315218,
+      "pathDeltas": [
+        0.84727214,
+        0.45865384,
+        64.0869338,
+        53.98624598,
+        41.71866151,
+        41.817956,
+        21.0330234,
+        41.94440551
+      ],
+      "logicalDelta": 266.9
+    },
+    "discount-reserve": {
+      "delta": 243.49352624,
+      "pathDeltas": [
+        -0.31969171,
+        0.07962969,
+        74.68077087,
+        85.35230438,
+        31.3789784,
+        31.30926103,
+        10.67161228,
+        10.3406613
+      ],
+      "logicalDelta": 244.3
+    },
+    "greedy": {
+      "delta": 33.48548414,
+      "pathDeltas": [
+        0.28576815,
+        -0.4295365,
+        0.8978247,
+        1.60977693,
+        -0.06952843,
+        10.27755147,
+        21.04944105,
+        -0.13581323
+      ],
+      "logicalDelta": 33.9
+    },
+    "frozen": {
+      "delta": 253.60425162,
+      "pathDeltas": [
+        -0.62687365,
+        0.98863025,
+        83.64590324,
+        64.68686496,
+        62.84133297,
+        62.85125458,
+        -10.23177847,
+        -10.55108226
+      ],
+      "logicalDelta": 253.6
+    },
+    "reset": {
+      "delta": 306.61869897,
+      "pathDeltas": [
+        0.61377451,
+        95.04019999,
+        53.40441458,
+        64.27922473,
+        41.74106961,
+        31.06948356,
+        31.2645927,
+        -10.79406071
+      ],
+      "logicalDelta": 309.3
+    },
+    "shuffled": {
+      "delta": 567.01208735,
+      "pathDeltas": [
+        104.62968818,
+        104.90974174,
+        115.90394653,
+        116.36509293,
+        62.7993751,
+        72.9801246,
+        20.95963578,
+        -31.53551751
+      ],
+      "logicalDelta": 567.4
+    },
+    "static": {
+      "delta": 337.69865484,
+      "pathDeltas": [
+        -0.69858554,
+        -0.79188085,
+        83.50168079,
+        83.99782913,
+        61.33477666,
+        61.3241583,
+        19.26300854,
+        29.76766781
+      ],
+      "logicalDelta": 338.5
+    },
+    "static-early": {
+      "delta": 235.07331871,
+      "pathDeltas": [
+        0.92409247,
+        0.98911681,
+        64.16416293,
+        64.46015969,
+        41.91567697,
+        41.7793799,
+        -10.66982177,
+        31.51055171
+      ],
+      "logicalDelta": 235.8
+    },
+    "no-query": {
+      "delta": 85.36124913,
+      "pathDeltas": [
+        -0.8911762,
+        -0.99540279,
+        -0.3812794,
+        9.712e-05,
+        19.1943074,
+        19.14335086,
+        29.9763569,
+        19.31499524
+      ],
+      "logicalDelta": 86.5
+    }
+  },
+  "byFamily": {
+    "alternating": {
+      "switch-reserve": {
+        "actions": 32,
+        "hits": 31,
+        "reads": 1,
+        "cpuMs": 2156.0,
+        "wallMs": 2999.4948,
+        "credits": 57.75594948,
+        "net": 252.24405052,
+        "logicalNet": 254.7,
+        "brier": 0.03455586,
+        "priorBrier": 0.06313411
+      },
+      "discount": {
+        "actions": 32,
+        "hits": 20,
+        "reads": 8,
+        "cpuMs": 1937.0,
+        "wallMs": 2921.2926,
+        "credits": 65.82912926,
+        "net": 134.17087074,
+        "logicalNet": 136.4,
+        "brier": 0.26081892,
+        "priorBrier": 0.27469887
+      },
+      "discount-reserve": {
+        "actions": 32,
+        "hits": 16,
+        "reads": 8,
+        "cpuMs": 1908.0,
+        "wallMs": 2810.2473,
+        "credits": 67.78902473,
+        "net": 92.21097527,
+        "logicalNet": 94.4,
+        "brier": 0.23008131,
+        "priorBrier": 0.28189781
+      },
+      "greedy": {
+        "actions": 32,
+        "hits": 31,
+        "reads": 7,
+        "cpuMs": 2233.0,
+        "wallMs": 3305.5111,
+        "credits": 60.26355111,
+        "net": 249.73644889,
+        "logicalNet": 252.3,
+        "brier": 0.0280431,
+        "priorBrier": 0.05289662
+      },
+      "frozen": {
+        "actions": 32,
+        "hits": 17,
+        "reads": 4,
+        "cpuMs": 2282.0,
+        "wallMs": 3067.1768,
+        "credits": 66.08871768,
+        "net": 103.91128232,
+        "logicalNet": 106.5,
+        "brier": 0.31301232,
+        "priorBrier": 0.31650816
+      },
+      "reset": {
+        "actions": 32,
+        "hits": 20,
+        "reads": 8,
+        "cpuMs": 1593.0,
+        "wallMs": 2465.8879,
+        "credits": 65.43958879,
+        "net": 134.56041121,
+        "logicalNet": 136.4,
+        "brier": 0.3046875,
+        "priorBrier": 0.3125
+      },
+      "shuffled": {
+        "actions": 32,
+        "hits": 9,
+        "reads": 4,
+        "cpuMs": 2202.0,
+        "wallMs": 3229.8894,
+        "credits": 70.02498894,
+        "net": 19.97501106,
+        "logicalNet": 22.5,
+        "brier": 0.44575164,
+        "priorBrier": 0.50616201
+      },
+      "static": {
+        "actions": 32,
+        "hits": 15,
+        "reads": 0,
+        "cpuMs": 2047.0,
+        "wallMs": 3084.594,
+        "credits": 65.2554594,
+        "net": 84.7445406,
+        "logicalNet": 87.1,
+        "brier": 0.33599342,
+        "priorBrier": 0.31650816
+      },
+      "static-early": {
+        "actions": 32,
+        "hits": 19,
+        "reads": 8,
+        "cpuMs": 1983.0,
+        "wallMs": 2972.721,
+        "credits": 66.3802721,
+        "net": 123.6197279,
+        "logicalNet": 125.9,
+        "brier": 0.3140236,
+        "priorBrier": 0.31650816
+      },
+      "no-query": {
+        "actions": 32,
+        "hits": 31,
+        "reads": 0,
+        "cpuMs": 2188.0,
+        "wallMs": 2867.672,
+        "credits": 57.3747672,
+        "net": 252.6252328,
+        "logicalNet": 255.1,
+        "brier": 0.03455586,
+        "priorBrier": 0.07004439
+      }
+    },
+    "breaks": {
+      "switch-reserve": {
+        "actions": 32,
+        "hits": 27,
+        "reads": 8,
+        "cpuMs": 2298.0,
+        "wallMs": 3197.33,
+        "credits": 62.717733,
+        "net": 207.282267,
+        "logicalNet": 209.9,
+        "brier": 0.20738984,
+        "priorBrier": 0.22134
+      },
+      "discount": {
+        "actions": 32,
+        "hits": 19,
+        "reads": 8,
+        "cpuMs": 1859.0,
+        "wallMs": 2953.5051,
+        "credits": 66.25435051,
+        "net": 123.74564949,
+        "logicalNet": 125.9,
+        "brier": 0.25157034,
+        "priorBrier": 0.29080673
+      },
+      "discount-reserve": {
+        "actions": 32,
+        "hits": 21,
+        "reads": 8,
+        "cpuMs": 2015.0,
+        "wallMs": 2909.7243,
+        "credits": 65.40597243,
+        "net": 144.59402757,
+        "logicalNet": 146.9,
+        "brier": 0.2368269,
+        "priorBrier": 0.27337698
+      },
+      "greedy": {
+        "actions": 32,
+        "hits": 26,
+        "reads": 8,
+        "cpuMs": 2032.0,
+        "wallMs": 2937.5604,
+        "credits": 62.92575604,
+        "net": 197.07424396,
+        "logicalNet": 199.4,
+        "brier": 0.19986448,
+        "priorBrier": 0.24048368
+      },
+      "frozen": {
+        "actions": 32,
+        "hits": 15,
+        "reads": 8,
+        "cpuMs": 2000.0,
+        "wallMs": 3103.2055,
+        "credits": 68.41032055,
+        "net": 81.58967945,
+        "logicalNet": 83.9,
+        "brier": 0.38574738,
+        "priorBrier": 0.34391891
+      },
+      "reset": {
+        "actions": 32,
+        "hits": 20,
+        "reads": 8,
+        "cpuMs": 1672.0,
+        "wallMs": 2562.8617,
+        "credits": 65.52828617,
+        "net": 134.47171383,
+        "logicalNet": 136.4,
+        "brier": 0.3046875,
+        "priorBrier": 0.3125
+      },
+      "shuffled": {
+        "actions": 32,
+        "hits": 14,
+        "reads": 7,
+        "cpuMs": 2001.0,
+        "wallMs": 2962.327,
+        "credits": 68.4972327,
+        "net": 71.5027673,
+        "logicalNet": 73.8,
+        "brier": 0.33300887,
+        "priorBrier": 0.36193677
+      },
+      "static": {
+        "actions": 32,
+        "hits": 15,
+        "reads": 0,
+        "cpuMs": 2187.0,
+        "wallMs": 2896.6796,
+        "credits": 65.37666796,
+        "net": 84.62333204,
+        "logicalNet": 87.1,
+        "brier": 0.38830808,
+        "priorBrier": 0.34391891
+      },
+      "static-early": {
+        "actions": 32,
+        "hits": 19,
+        "reads": 8,
+        "cpuMs": 2015.0,
+        "wallMs": 2977.8987,
+        "credits": 66.41278987,
+        "net": 123.58721013,
+        "logicalNet": 125.9,
+        "brier": 0.31927048,
+        "priorBrier": 0.34391891
+      },
+      "no-query": {
+        "actions": 32,
+        "hits": 23,
+        "reads": 0,
+        "cpuMs": 1876.0,
+        "wallMs": 2793.9126,
+        "credits": 61.05539126,
+        "net": 168.94460874,
+        "logicalNet": 171.1,
+        "brier": 0.26472388,
+        "priorBrier": 0.23248903
+      }
+    },
+    "persistent": {
+      "switch-reserve": {
+        "actions": 32,
+        "hits": 28,
+        "reads": 3,
+        "cpuMs": 2375.0,
+        "wallMs": 3260.882,
+        "credits": 60.3010882,
+        "net": 219.6989118,
+        "logicalNet": 222.4,
+        "brier": 0.03352607,
+        "priorBrier": 0.05955869
+      },
+      "discount": {
+        "actions": 32,
+        "hits": 28,
+        "reads": 7,
+        "cpuMs": 2093.0,
+        "wallMs": 3140.1418,
+        "credits": 61.60701418,
+        "net": 218.39298582,
+        "logicalNet": 220.8,
+        "brier": 0.02830878,
+        "priorBrier": 0.05613355
+      },
+      "discount-reserve": {
+        "actions": 32,
+        "hits": 28,
+        "reads": 3,
+        "cpuMs": 2141.0,
+        "wallMs": 3200.2618,
+        "credits": 60.06102618,
+        "net": 219.93897382,
+        "logicalNet": 222.4,
+        "brier": 0.03980532,
+        "priorBrier": 0.06870873
+      },
+      "greedy": {
+        "actions": 32,
+        "hits": 28,
+        "reads": 3,
+        "cpuMs": 2250.0,
+        "wallMs": 3073.1985,
+        "credits": 60.15731985,
+        "net": 219.84268015,
+        "logicalNet": 222.4,
+        "brier": 0.03282869,
+        "priorBrier": 0.05007056
+      },
+      "frozen": {
+        "actions": 32,
+        "hits": 28,
+        "reads": 4,
+        "cpuMs": 2345.0,
+        "wallMs": 3178.448,
+        "credits": 60.6628448,
+        "net": 219.3371552,
+        "logicalNet": 222.0,
+        "brier": 0.0353277,
+        "priorBrier": 0.04878881
+      },
+      "reset": {
+        "actions": 32,
+        "hits": 19,
+        "reads": 8,
+        "cpuMs": 1593.0,
+        "wallMs": 2620.627,
+        "credits": 65.9550627,
+        "net": 124.0449373,
+        "logicalNet": 125.9,
+        "brier": 0.30664062,
+        "priorBrier": 0.3125
+      },
+      "shuffled": {
+        "actions": 32,
+        "hits": 8,
+        "reads": 2,
+        "cpuMs": 2312.0,
+        "wallMs": 3285.1812,
+        "credits": 69.84051812,
+        "net": 10.15948188,
+        "logicalNet": 12.8,
+        "brier": 0.38241093,
+        "priorBrier": 0.49633987
+      },
+      "static": {
+        "actions": 32,
+        "hits": 28,
+        "reads": 0,
+        "cpuMs": 2110.0,
+        "wallMs": 3006.2181,
+        "credits": 58.81062181,
+        "net": 221.18937819,
+        "logicalNet": 223.6,
+        "brier": 0.03811647,
+        "priorBrier": 0.04878881
+      },
+      "static-early": {
+        "actions": 32,
+        "hits": 28,
+        "reads": 8,
+        "cpuMs": 2296.0,
+        "wallMs": 3182.9748,
+        "credits": 62.21429748,
+        "net": 217.78570252,
+        "logicalNet": 220.4,
+        "brier": 0.03446049,
+        "priorBrier": 0.04878881
+      },
+      "no-query": {
+        "actions": 32,
+        "hits": 28,
+        "reads": 0,
+        "cpuMs": 1734.0,
+        "wallMs": 2805.0921,
+        "credits": 58.41450921,
+        "net": 221.58549079,
+        "logicalNet": 223.6,
+        "brier": 0.03505079,
+        "priorBrier": 0.06012349
+      }
+    },
+    "unpredictable": {
+      "switch-reserve": {
+        "actions": 32,
+        "hits": 21,
+        "reads": 8,
+        "cpuMs": 2187.0,
+        "wallMs": 3081.6515,
+        "credits": 65.59516515,
+        "net": 144.40483485,
+        "logicalNet": 146.9,
+        "brier": 0.22640253,
+        "priorBrier": 0.26632126
+      },
+      "discount": {
+        "actions": 32,
+        "hits": 15,
+        "reads": 8,
+        "cpuMs": 2155.0,
+        "wallMs": 3175.9406,
+        "credits": 68.57259406,
+        "net": 81.42740594,
+        "logicalNet": 83.9,
+        "brier": 0.23643362,
+        "priorBrier": 0.26927389
+      },
+      "discount-reserve": {
+        "actions": 32,
+        "hits": 19,
+        "reads": 8,
+        "cpuMs": 2203.0,
+        "wallMs": 3044.3873,
+        "credits": 66.60743873,
+        "net": 123.39256127,
+        "logicalNet": 125.9,
+        "brier": 0.23828286,
+        "priorBrier": 0.26522279
+      },
+      "greedy": {
+        "actions": 32,
+        "hits": 19,
+        "reads": 8,
+        "cpuMs": 2094.0,
+        "wallMs": 3147.9297,
+        "credits": 66.50879297,
+        "net": 123.49120703,
+        "logicalNet": 125.9,
+        "brier": 0.26287785,
+        "priorBrier": 0.26774989
+      },
+      "frozen": {
+        "actions": 32,
+        "hits": 23,
+        "reads": 8,
+        "cpuMs": 2391.0,
+        "wallMs": 3213.0442,
+        "credits": 64.81230442,
+        "net": 165.18769558,
+        "logicalNet": 167.9,
+        "brier": 0.28920599,
+        "priorBrier": 0.28121832
+      },
+      "reset": {
+        "actions": 32,
+        "hits": 19,
+        "reads": 8,
+        "cpuMs": 1704.0,
+        "wallMs": 2616.9714,
+        "credits": 66.06569714,
+        "net": 123.93430286,
+        "logicalNet": 125.9,
+        "brier": 0.28710938,
+        "priorBrier": 0.3125
+      },
+      "shuffled": {
+        "actions": 32,
+        "hits": 22,
+        "reads": 8,
+        "cpuMs": 2110.0,
+        "wallMs": 3092.8342,
+        "credits": 65.01928342,
+        "net": 154.98071658,
+        "logicalNet": 157.4,
+        "brier": 0.2404518,
+        "priorBrier": 0.26180596
+      },
+      "static": {
+        "actions": 32,
+        "hits": 16,
+        "reads": 0,
+        "cpuMs": 1952.0,
+        "wallMs": 2738.415,
+        "credits": 64.6258415,
+        "net": 95.3741585,
+        "logicalNet": 97.6,
+        "brier": 0.27689564,
+        "priorBrier": 0.28121832
+      },
+      "static-early": {
+        "actions": 32,
+        "hits": 19,
+        "reads": 8,
+        "cpuMs": 2031.0,
+        "wallMs": 3048.9509,
+        "credits": 66.43589509,
+        "net": 123.56410491,
+        "logicalNet": 125.9,
+        "brier": 0.31180567,
+        "priorBrier": 0.28121832
+      },
+      "no-query": {
+        "actions": 32,
+        "hits": 16,
+        "reads": 0,
+        "cpuMs": 2186.0,
+        "wallMs": 3005.1729,
+        "credits": 64.88651729,
+        "net": 95.11348271,
+        "logicalNet": 97.6,
+        "brier": 0.27171265,
+        "priorBrier": 0.26465206
+      }
+    }
+  },
+  "paths": [
+    {
+      "key": "c6bbaa8bd77c8a81",
+      "family": "persistent",
+      "arms": {
+        "switch-reserve": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 281.0,
+            "wallMs": 481.03900000000004,
+            "credits": 14.429103900000001,
+            "net": 55.5708961,
+            "logicalNet": 55.89999999999999,
+            "brier": 1.6287711397099645,
+            "priorBrier": 1.3482195571319222
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 14,
+            "reads": 1,
+            "cpuMs": 1375.0,
+            "wallMs": 1709.0443000000002,
+            "credits": 30.145904429999998,
+            "net": 109.85409557,
+            "logicalNet": 111.39999999999999,
+            "brier": 0.6133510304107792,
+            "priorBrier": 0.9019352882728863
+          },
+          "misses": [
+            1,
+            12
+          ],
+          "queries": [
+            12
+          ],
+          "choices": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "discount": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 328.0,
+            "wallMs": 494.08820000000014,
+            "credits": 14.477408820000003,
+            "net": 55.52259117999999,
+            "logicalNet": 55.89999999999999,
+            "brier": 1.6688633884755923,
+            "priorBrier": 1.3304339152625966
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 14,
+            "reads": 4,
+            "cpuMs": 1031.0,
+            "wallMs": 1621.7657,
+            "credits": 30.993176570000003,
+            "net": 109.00682343,
+            "logicalNet": 110.19999999999997,
+            "brier": 0.3971994654925415,
+            "priorBrier": 0.9857462325323761
+          },
+          "misses": [
+            1,
+            12
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "discount-reserve": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 219.0,
+            "wallMs": 400.5483999999997,
+            "credits": 14.359054840000002,
+            "net": 55.640945159999994,
+            "logicalNet": 55.89999999999999,
+            "brier": 1.6688633884755923,
+            "priorBrier": 1.3304339152625966
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 14,
+            "reads": 1,
+            "cpuMs": 1063.0,
+            "wallMs": 1632.1272,
+            "credits": 29.826212720000004,
+            "net": 110.17378728000001,
+            "logicalNet": 111.39999999999999,
+            "brier": 0.6429728521857154,
+            "priorBrier": 0.982724631531675
+          },
+          "misses": [
+            1,
+            12
+          ],
+          "queries": [
+            12
+          ],
+          "choices": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "greedy": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 234.0,
+            "wallMs": 430.58889999999974,
+            "credits": 14.37705889,
+            "net": 55.62294110999999,
+            "logicalNet": 55.89999999999999,
+            "brier": 1.6287711397099645,
+            "priorBrier": 1.3482195571319222
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 14,
+            "reads": 2,
+            "cpuMs": 1265.0,
+            "wallMs": 1666.7258000000002,
+            "credits": 30.431672580000004,
+            "net": 109.56832741999999,
+            "logicalNet": 110.99999999999999,
+            "brier": 0.5930092259180273,
+            "priorBrier": 0.8917623143010037
+          },
+          "misses": [
+            1,
+            12
+          ],
+          "queries": [
+            1,
+            12
+          ],
+          "choices": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "frozen": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 249.0,
+            "wallMs": 491.65560000000005,
+            "credits": 14.398165560000002,
+            "net": 55.60183443999999,
+            "logicalNet": 55.89999999999999,
+            "brier": 1.6287711397099645,
+            "priorBrier": 1.3482195571319222
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 14,
+            "reads": 0,
+            "cpuMs": 1157.0,
+            "wallMs": 1620.3078000000005,
+            "credits": 29.519030779999998,
+            "net": 110.48096921999999,
+            "logicalNet": 111.79999999999998,
+            "brier": 0.6195528204386925,
+            "priorBrier": 0.6063485696405503
+          },
+          "misses": [
+            1,
+            12
+          ],
+          "queries": [],
+          "choices": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "reset": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 251.0,
+            "wallMs": 448.6122000000014,
+            "credits": 14.395861220000002,
+            "net": 55.60413878,
+            "logicalNet": 55.89999999999999,
+            "brier": 1.6287711397099645,
+            "priorBrier": 1.3482195571319222
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 14,
+            "reads": 4,
+            "cpuMs": 828.0,
+            "wallMs": 1316.7893999999997,
+            "credits": 30.75967894,
+            "net": 109.24032106000001,
+            "logicalNet": 110.19999999999997,
+            "brier": 6.3125,
+            "priorBrier": 5.0
+          },
+          "misses": [
+            1,
+            12
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "shuffled": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 281.0,
+            "wallMs": 460.77059999999983,
+            "credits": 14.427077060000002,
+            "net": 55.57292294,
+            "logicalNet": 55.89999999999999,
+            "brier": 1.6287711397099645,
+            "priorBrier": 1.3482195571319222
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 4,
+            "reads": 1,
+            "cpuMs": 1016.0,
+            "wallMs": 1595.9261000000006,
+            "credits": 34.775592610000004,
+            "net": 5.224407389999994,
+            "logicalNet": 6.400000000000001,
+            "brier": 5.7484438372277555,
+            "priorBrier": 7.569300154124693
+          },
+          "misses": [
+            1,
+            3,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "queries": [
+            2
+          ],
+          "choices": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        "static": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 172.0,
+            "wallMs": 429.42269999999917,
+            "credits": 14.314942270000003,
+            "net": 55.685057730000004,
+            "logicalNet": 55.89999999999999,
+            "brier": 1.6287711397099645,
+            "priorBrier": 1.3482195571319222
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 14,
+            "reads": 0,
+            "cpuMs": 1094.0,
+            "wallMs": 1533.1888999999992,
+            "credits": 29.447318890000002,
+            "net": 110.55268111,
+            "logicalNet": 111.79999999999998,
+            "brier": 0.6195528204386925,
+            "priorBrier": 0.6063485696405503
+          },
+          "misses": [
+            1,
+            12
+          ],
+          "queries": [],
+          "choices": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "static-early": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 266.0,
+            "wallMs": 472.0033999999978,
+            "credits": 14.413200340000001,
+            "net": 55.58679965999999,
+            "logicalNet": 55.89999999999999,
+            "brier": 1.6287711397099645,
+            "priorBrier": 1.3482195571319222
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 14,
+            "reads": 4,
+            "cpuMs": 1109.0,
+            "wallMs": 1609.969000000001,
+            "credits": 31.069996900000007,
+            "net": 108.93000310000001,
+            "logicalNet": 110.19999999999997,
+            "brier": 0.5025614009315537,
+            "priorBrier": 0.6063485696405503
+          },
+          "misses": [
+            1,
+            12
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "no-query": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 250.0,
+            "wallMs": 479.7612999999983,
+            "credits": 14.39797613,
+            "net": 55.60202387000001,
+            "logicalNet": 55.89999999999999,
+            "brier": 1.6287711397099645,
+            "priorBrier": 1.3482195571319222
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 14,
+            "reads": 0,
+            "cpuMs": 906.0,
+            "wallMs": 1487.2823000000026,
+            "credits": 29.25472823,
+            "net": 110.74527177,
+            "logicalNet": 111.79999999999998,
+            "brier": 0.6273709357208043,
+            "priorBrier": 0.9089452409278989
+          },
+          "misses": [
+            1,
+            12
+          ],
+          "queries": [],
+          "choices": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "key": "b20267fb52d399e8",
+      "family": "persistent",
+      "arms": {
+        "switch-reserve": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 204.0,
+            "wallMs": 443.21489999999903,
+            "credits": 14.848321490000002,
+            "net": 45.151678509999996,
+            "logicalNet": 45.400000000000006,
+            "brier": 1.2049661644651342,
+            "priorBrier": 1.2511663459402667
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 14,
+            "reads": 2,
+            "cpuMs": 1000.0,
+            "wallMs": 1551.8377000000037,
+            "credits": 30.15518377,
+            "net": 109.84481622999999,
+            "logicalNet": 110.99999999999999,
+            "brier": 0.4594831446815414,
+            "priorBrier": 1.003942649920383
+          },
+          "misses": [
+            7,
+            15
+          ],
+          "queries": [
+            12,
+            14
+          ],
+          "choices": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        "discount": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 173.0,
+            "wallMs": 426.3865000000005,
+            "credits": 14.315638650000002,
+            "net": 55.68436135,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.2880884112911843,
+            "priorBrier": 1.2455305271608017
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 14,
+            "reads": 3,
+            "cpuMs": 1062.0,
+            "wallMs": 1518.3761000000013,
+            "credits": 30.61383761,
+            "net": 109.38616238999998,
+            "logicalNet": 110.59999999999997,
+            "brier": 0.5086815731481221,
+            "priorBrier": 0.8105273321627793
+          },
+          "misses": [
+            7,
+            15
+          ],
+          "queries": [
+            0,
+            1,
+            2
+          ],
+          "choices": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        "discount-reserve": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 297.0,
+            "wallMs": 495.2631999999976,
+            "credits": 14.446526320000002,
+            "net": 55.553473679999996,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.2880884112911843,
+            "priorBrier": 1.2455305271608017
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 14,
+            "reads": 2,
+            "cpuMs": 1078.0,
+            "wallMs": 1568.1346000000012,
+            "credits": 30.234813460000005,
+            "net": 109.76518654,
+            "logicalNet": 110.99999999999999,
+            "brier": 0.6307974847232045,
+            "priorBrier": 1.215954594934829
+          },
+          "misses": [
+            7,
+            15
+          ],
+          "queries": [
+            12,
+            13
+          ],
+          "choices": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        "greedy": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 110.0,
+            "wallMs": 385.28280000000086,
+            "credits": 14.748528280000002,
+            "net": 45.25147172,
+            "logicalNet": 45.400000000000006,
+            "brier": 1.2049661644651342,
+            "priorBrier": 1.2511663459402667
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 14,
+            "reads": 1,
+            "cpuMs": 985.0,
+            "wallMs": 1406.4726999999984,
+            "credits": 29.725647269999996,
+            "net": 110.27435272999999,
+            "logicalNet": 111.39999999999998,
+            "brier": 0.4575088564444296,
+            "priorBrier": 0.7104955073423225
+          },
+          "misses": [
+            7,
+            15
+          ],
+          "queries": [
+            0
+          ],
+          "choices": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        "frozen": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 250.0,
+            "wallMs": 382.9539999999979,
+            "credits": 14.8882954,
+            "net": 45.111704599999996,
+            "logicalNet": 45.400000000000006,
+            "brier": 1.2049661644651342,
+            "priorBrier": 1.2511663459402667
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 14,
+            "reads": 4,
+            "cpuMs": 1188.0,
+            "wallMs": 1558.1402000000016,
+            "credits": 31.14381402,
+            "net": 108.85618597999999,
+            "logicalNet": 110.2,
+            "brier": 0.510933499375437,
+            "priorBrier": 0.9548933358065388
+          },
+          "misses": [
+            7,
+            15
+          ],
+          "queries": [
+            12,
+            13,
+            14,
+            15
+          ],
+          "choices": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        "reset": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 251.0,
+            "wallMs": 429.46099999999933,
+            "credits": 14.8939461,
+            "net": 45.1060539,
+            "logicalNet": 45.400000000000006,
+            "brier": 1.2049661644651342,
+            "priorBrier": 1.2511663459402667
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 5,
+            "reads": 4,
+            "cpuMs": 765.0,
+            "wallMs": 1303.837599999999,
+            "credits": 35.19538376000001,
+            "net": 14.80461623999999,
+            "logicalNet": 15.70000000000001,
+            "brier": 3.5,
+            "priorBrier": 5.0
+          },
+          "misses": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            13,
+            14,
+            15
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "shuffled": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 313.0,
+            "wallMs": 487.4688000000024,
+            "credits": 14.961746880000003,
+            "net": 45.03825312,
+            "logicalNet": 45.400000000000006,
+            "brier": 1.2049661644651342,
+            "priorBrier": 1.2511663459402667
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 4,
+            "reads": 1,
+            "cpuMs": 1296.0,
+            "wallMs": 1689.2550999999949,
+            "credits": 35.064925509999995,
+            "net": 4.935074489999999,
+            "logicalNet": 6.400000000000005,
+            "brier": 6.488705979629271,
+            "priorBrier": 8.313575693147751
+          },
+          "misses": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            13,
+            14,
+            15
+          ],
+          "queries": [
+            2
+          ],
+          "choices": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "static": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 203.0,
+            "wallMs": 415.24930000000313,
+            "credits": 14.844524930000002,
+            "net": 45.155475069999994,
+            "logicalNet": 45.400000000000006,
+            "brier": 1.2049661644651342,
+            "priorBrier": 1.2511663459402667
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 14,
+            "reads": 0,
+            "cpuMs": 1016.0,
+            "wallMs": 1473.0291999999972,
+            "credits": 29.363302920000002,
+            "net": 110.63669707999999,
+            "logicalNet": 111.79999999999997,
+            "brier": 0.6001742561666683,
+            "priorBrier": 0.9548933358065388
+          },
+          "misses": [
+            7,
+            15
+          ],
+          "queries": [],
+          "choices": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        "static-early": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 297.0,
+            "wallMs": 439.1224999999977,
+            "credits": 14.940912250000002,
+            "net": 45.05908775,
+            "logicalNet": 45.400000000000006,
+            "brier": 1.2049661644651342,
+            "priorBrier": 1.2511663459402667
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 14,
+            "reads": 4,
+            "cpuMs": 1187.0,
+            "wallMs": 1573.005799999999,
+            "credits": 31.14430058,
+            "net": 108.85569942000001,
+            "logicalNet": 110.19999999999997,
+            "brier": 0.6001742561666683,
+            "priorBrier": 0.9548933358065388
+          },
+          "misses": [
+            7,
+            15
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        "no-query": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 203.0,
+            "wallMs": 401.5031000000017,
+            "credits": 14.84315031,
+            "net": 45.15684969,
+            "logicalNet": 45.400000000000006,
+            "brier": 1.2049661644651342,
+            "priorBrier": 1.2511663459402667
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 14,
+            "reads": 0,
+            "cpuMs": 828.0,
+            "wallMs": 1317.8098000000027,
+            "credits": 29.159780980000004,
+            "net": 110.84021901999998,
+            "logicalNet": 111.79999999999997,
+            "brier": 0.494254493337405,
+            "priorBrier": 1.0150064361218167
+          },
+          "misses": [
+            7,
+            15
+          ],
+          "queries": [],
+          "choices": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "key": "980d65a2b53feb1f",
+      "family": "alternating",
+      "arms": {
+        "switch-reserve": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 140.0,
+            "wallMs": 419.89510000000155,
+            "credits": 14.281989510000002,
+            "net": 55.71801049,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.360860121274491,
+            "priorBrier": 1.3279252048564767
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 16,
+            "reads": 1,
+            "cpuMs": 1032.0,
+            "wallMs": 1485.2296999999962,
+            "credits": 28.780522970000003,
+            "net": 131.21947703,
+            "logicalNet": 132.39999999999998,
+            "brier": 0.44202847897054304,
+            "priorBrier": 1.1176966574934168
+          },
+          "misses": [],
+          "queries": [
+            11
+          ],
+          "choices": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        "discount": {
+          "train": {
+            "actions": 8,
+            "hits": 2,
+            "reads": 0,
+            "cpuMs": 249.0,
+            "wallMs": 404.9360000000015,
+            "credits": 16.8894936,
+            "net": 3.1105063999999967,
+            "logicalNet": 3.4000000000000004,
+            "brier": 1.8118009359982925,
+            "priorBrier": 2.4950850595844143
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 10,
+            "reads": 4,
+            "cpuMs": 922.0,
+            "wallMs": 1454.5676999999996,
+            "credits": 32.867456770000004,
+            "net": 67.13254323,
+            "logicalNet": 68.19999999999997,
+            "brier": 4.239681762652457,
+            "priorBrier": 4.441074652108009
+          },
+          "misses": [
+            5,
+            7,
+            9,
+            11,
+            13,
+            15
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "discount-reserve": {
+          "train": {
+            "actions": 8,
+            "hits": 2,
+            "reads": 0,
+            "cpuMs": 203.0,
+            "wallMs": 405.2082999999984,
+            "credits": 16.843520830000003,
+            "net": 3.156479169999999,
+            "logicalNet": 3.4000000000000004,
+            "brier": 1.8118009359982925,
+            "priorBrier": 2.4950850595844143
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 9,
+            "reads": 4,
+            "cpuMs": 1016.0,
+            "wallMs": 1452.938399999999,
+            "credits": 33.46129384,
+            "net": 56.53870615999999,
+            "logicalNet": 57.69999999999999,
+            "brier": 4.112699738967348,
+            "priorBrier": 4.584127491638824
+          },
+          "misses": [
+            0,
+            2,
+            4,
+            9,
+            11,
+            13,
+            15
+          ],
+          "queries": [
+            5,
+            7,
+            8,
+            10
+          ],
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "greedy": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 313.0,
+            "wallMs": 422.0553,
+            "credits": 14.455205530000002,
+            "net": 55.54479447,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.360860121274491,
+            "priorBrier": 1.3279252048564767
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 16,
+            "reads": 3,
+            "cpuMs": 1124.0,
+            "wallMs": 1543.4766999999993,
+            "credits": 29.678347670000008,
+            "net": 130.32165232999998,
+            "logicalNet": 131.6,
+            "brier": 0.3694019462223545,
+            "priorBrier": 0.8157126693207928
+          },
+          "misses": [],
+          "queries": [
+            1,
+            3,
+            5
+          ],
+          "choices": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        "frozen": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 140.0,
+            "wallMs": 388.4426999999996,
+            "credits": 14.27884427,
+            "net": 55.72115573,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.360860121274491,
+            "priorBrier": 1.3279252048564767
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 8,
+            "reads": 0,
+            "cpuMs": 1079.0,
+            "wallMs": 1474.2621,
+            "credits": 32.42642621,
+            "net": 47.573573790000005,
+            "logicalNet": 48.8,
+            "brier": 5.231091105085994,
+            "priorBrier": 5.427471220277747
+          },
+          "misses": [
+            1,
+            3,
+            5,
+            7,
+            9,
+            11,
+            13,
+            15
+          ],
+          "queries": [],
+          "choices": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "reset": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 141.0,
+            "wallMs": 389.6197000000029,
+            "credits": 14.279961970000002,
+            "net": 55.720038030000005,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.360860121274491,
+            "priorBrier": 1.3279252048564767
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 11,
+            "reads": 4,
+            "cpuMs": 765.0,
+            "wallMs": 1199.375500000002,
+            "credits": 32.18493755,
+            "net": 77.81506244999999,
+            "logicalNet": 78.69999999999997,
+            "brier": 5.375,
+            "priorBrier": 5.0
+          },
+          "misses": [
+            4,
+            8,
+            10,
+            12,
+            14
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "shuffled": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 204.0,
+            "wallMs": 440.469299999997,
+            "credits": 14.34804693,
+            "net": 55.65195306999999,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.360860121274491,
+            "priorBrier": 1.3279252048564767
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 5,
+            "reads": 2,
+            "cpuMs": 1031.0,
+            "wallMs": 1534.6949999999997,
+            "credits": 34.684469500000006,
+            "net": 15.315530499999996,
+            "logicalNet": 16.5,
+            "brier": 7.60145185311619,
+            "priorBrier": 8.301742467096489
+          },
+          "misses": [
+            4,
+            5,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "queries": [
+            2,
+            3
+          ],
+          "choices": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        "static": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 266.0,
+            "wallMs": 402.059699999998,
+            "credits": 14.406205969999998,
+            "net": 55.59379403,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.360860121274491,
+            "priorBrier": 1.3279252048564767
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 8,
+            "reads": 0,
+            "cpuMs": 938.0,
+            "wallMs": 1442.0376000000033,
+            "credits": 32.28220376,
+            "net": 47.717796240000006,
+            "logicalNet": 48.8,
+            "brier": 5.231091105085994,
+            "priorBrier": 5.427471220277747
+          },
+          "misses": [
+            1,
+            3,
+            5,
+            7,
+            9,
+            11,
+            13,
+            15
+          ],
+          "queries": [],
+          "choices": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "static-early": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 235.0,
+            "wallMs": 431.76199999999517,
+            "credits": 14.378176200000002,
+            "net": 55.621823799999994,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.360860121274491,
+            "priorBrier": 1.3279252048564767
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 10,
+            "reads": 4,
+            "cpuMs": 999.0,
+            "wallMs": 1456.859000000004,
+            "credits": 32.94468590000001,
+            "net": 67.05531409999999,
+            "logicalNet": 68.19999999999997,
+            "brier": 5.263451873475443,
+            "priorBrier": 5.427471220277747
+          },
+          "misses": [
+            5,
+            7,
+            9,
+            11,
+            13,
+            15
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "no-query": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 250.0,
+            "wallMs": 442.6252999999997,
+            "credits": 14.39426253,
+            "net": 55.60573747,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.360860121274491,
+            "priorBrier": 1.3279252048564767
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 16,
+            "reads": 0,
+            "cpuMs": 1063.0,
+            "wallMs": 1362.4357000000018,
+            "credits": 28.399243570000007,
+            "net": 131.60075643,
+            "logicalNet": 132.79999999999998,
+            "brier": 0.4420284789705431,
+            "priorBrier": 1.3388254375850732
+          },
+          "misses": [],
+          "queries": [],
+          "choices": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "key": "67cb79d335c7d3a6",
+      "family": "alternating",
+      "arms": {
+        "switch-reserve": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 313.0,
+            "wallMs": 475.9100000000035,
+            "credits": 14.460591,
+            "net": 55.539409,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.5263567632001902,
+            "priorBrier": 1.2948572344587481
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 15,
+            "reads": 0,
+            "cpuMs": 1124.0,
+            "wallMs": 1514.2650999999896,
+            "credits": 28.97542651,
+            "net": 121.02457349,
+            "logicalNet": 122.29999999999997,
+            "brier": 0.6637591027756777,
+            "priorBrier": 0.9025948856984631
+          },
+          "misses": [
+            6
+          ],
+          "queries": [],
+          "choices": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        "discount": {
+          "train": {
+            "actions": 8,
+            "hits": 3,
+            "reads": 0,
+            "cpuMs": 267.0,
+            "wallMs": 424.71600000000035,
+            "credits": 16.4094716,
+            "net": 13.590528399999998,
+            "logicalNet": 13.900000000000002,
+            "brier": 2.2924014403390354,
+            "priorBrier": 2.41759099812061
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 10,
+            "reads": 4,
+            "cpuMs": 1015.0,
+            "wallMs": 1466.724900000001,
+            "credits": 32.96167249,
+            "net": 67.03832751,
+            "logicalNet": 68.19999999999997,
+            "brier": 4.1065236855656275,
+            "priorBrier": 4.349289304888908
+          },
+          "misses": [
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "discount-reserve": {
+          "train": {
+            "actions": 8,
+            "hits": 3,
+            "reads": 0,
+            "cpuMs": 249.0,
+            "wallMs": 396.1911000000109,
+            "credits": 16.38861911,
+            "net": 13.61138089,
+            "logicalNet": 13.900000000000002,
+            "brier": 2.2924014403390354,
+            "priorBrier": 2.41759099812061
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 7,
+            "reads": 4,
+            "cpuMs": 892.0,
+            "wallMs": 1357.308899999989,
+            "credits": 34.327730890000005,
+            "net": 35.672269109999995,
+            "logicalNet": 36.70000000000001,
+            "brier": 3.2499022654937324,
+            "priorBrier": 4.436602312607699
+          },
+          "misses": [
+            1,
+            3,
+            5,
+            6,
+            7,
+            9,
+            11,
+            13,
+            15
+          ],
+          "queries": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "greedy": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 267.0,
+            "wallMs": 470.4250000000029,
+            "credits": 14.414042500000003,
+            "net": 55.5859575,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.5263567632001902,
+            "priorBrier": 1.2948572344587481
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 15,
+            "reads": 4,
+            "cpuMs": 1109.0,
+            "wallMs": 1762.0343999999968,
+            "credits": 30.585203440000004,
+            "net": 119.41479655999998,
+            "logicalNet": 120.69999999999999,
+            "brier": 0.5279771995089924,
+            "priorBrier": 0.8769793114439303
+          },
+          "misses": [
+            6
+          ],
+          "queries": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "choices": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        "frozen": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 204.0,
+            "wallMs": 435.97879999999714,
+            "credits": 14.34759788,
+            "net": 55.652402120000005,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.5263567632001902,
+            "priorBrier": 1.2948572344587481
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 9,
+            "reads": 4,
+            "cpuMs": 1203.0,
+            "wallMs": 1592.9147000000012,
+            "credits": 33.66229147000001,
+            "net": 56.33770852999999,
+            "logicalNet": 57.70000000000001,
+            "brier": 4.78530320577829,
+            "priorBrier": 4.7007900348229095
+          },
+          "misses": [
+            1,
+            3,
+            5,
+            6,
+            7,
+            9,
+            11
+          ],
+          "queries": [
+            10,
+            12,
+            13,
+            15
+          ],
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        "reset": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 265.0,
+            "wallMs": 459.0625999999902,
+            "credits": 14.410906260000003,
+            "net": 55.589093739999996,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.5263567632001902,
+            "priorBrier": 1.2948572344587481
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 9,
+            "reads": 4,
+            "cpuMs": 828.0,
+            "wallMs": 1266.512400000007,
+            "credits": 33.25465124,
+            "net": 56.74534876,
+            "logicalNet": 57.699999999999974,
+            "brier": 4.375,
+            "priorBrier": 5.0
+          },
+          "misses": [
+            5,
+            6,
+            7,
+            9,
+            11,
+            13,
+            15
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "shuffled": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 266.0,
+            "wallMs": 479.5506999999925,
+            "credits": 14.41395507,
+            "net": 55.58604493,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.5263567632001902,
+            "priorBrier": 1.2948572344587481
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 4,
+            "reads": 2,
+            "cpuMs": 1171.0,
+            "wallMs": 1695.1944000000076,
+            "credits": 35.340519439999994,
+            "net": 4.659480559999993,
+            "logicalNet": 6.000000000000008,
+            "brier": 6.662600716412373,
+            "priorBrier": 7.895441766542455
+          },
+          "misses": [
+            2,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            15
+          ],
+          "queries": [
+            3,
+            14
+          ],
+          "choices": [
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "static": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 234.0,
+            "wallMs": 451.39370000000054,
+            "credits": 14.37913937,
+            "net": 55.620860629999996,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.5263567632001902,
+            "priorBrier": 1.2948572344587481
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 1109.0,
+            "wallMs": 1642.5564000000013,
+            "credits": 32.973255640000005,
+            "net": 37.026744359999995,
+            "logicalNet": 38.3,
+            "brier": 5.520698223189744,
+            "priorBrier": 4.7007900348229095
+          },
+          "misses": [
+            1,
+            3,
+            5,
+            6,
+            7,
+            9,
+            11,
+            13,
+            15
+          ],
+          "queries": [],
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "static-early": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 250.0,
+            "wallMs": 456.40860000000976,
+            "credits": 14.395640860000002,
+            "net": 55.60435914,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.5263567632001902,
+            "priorBrier": 1.2948572344587481
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 9,
+            "reads": 4,
+            "cpuMs": 984.0,
+            "wallMs": 1515.8619999999937,
+            "credits": 33.43558620000001,
+            "net": 56.56441379999999,
+            "logicalNet": 57.699999999999974,
+            "brier": 4.785303205778289,
+            "priorBrier": 4.7007900348229095
+          },
+          "misses": [
+            5,
+            6,
+            7,
+            9,
+            11,
+            13,
+            15
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "no-query": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 297.0,
+            "wallMs": 525.443299999999,
+            "credits": 14.449544330000004,
+            "net": 55.55045566999999,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.5263567632001902,
+            "priorBrier": 1.2948572344587481
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 15,
+            "reads": 0,
+            "cpuMs": 1125.0,
+            "wallMs": 1505.2363000000041,
+            "credits": 28.975523630000005,
+            "net": 121.02447636999999,
+            "logicalNet": 122.29999999999997,
+            "brier": 0.6637591027756777,
+            "priorBrier": 0.9025948856984631
+          },
+          "misses": [
+            6
+          ],
+          "queries": [],
+          "choices": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "key": "1a0201b5a9fb1233",
+      "family": "breaks",
+      "arms": {
+        "switch-reserve": {
+          "train": {
+            "actions": 8,
+            "hits": 8,
+            "reads": 0,
+            "cpuMs": 187.0,
+            "wallMs": 364.70430000001215,
+            "credits": 13.823470430000002,
+            "net": 66.17652957,
+            "logicalNet": 66.39999999999999,
+            "brier": 1.4662743463920753,
+            "priorBrier": 1.3433660760997914
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 14,
+            "reads": 4,
+            "cpuMs": 1126.0,
+            "wallMs": 1552.1059999999998,
+            "credits": 31.0812106,
+            "net": 108.9187894,
+            "logicalNet": 110.2,
+            "brier": 3.019587964346425,
+            "priorBrier": 3.526855624997351
+          },
+          "misses": [
+            2,
+            10
+          ],
+          "queries": [
+            3,
+            11,
+            12,
+            13
+          ],
+          "choices": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "discount": {
+          "train": {
+            "actions": 8,
+            "hits": 8,
+            "reads": 0,
+            "cpuMs": 219.0,
+            "wallMs": 389.4100000000035,
+            "credits": 13.857941,
+            "net": 66.14205899999999,
+            "logicalNet": 66.39999999999999,
+            "brier": 1.5356906631579552,
+            "priorBrier": 1.3780742344827317
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 10,
+            "reads": 4,
+            "cpuMs": 859.0,
+            "wallMs": 1408.7210999999952,
+            "credits": 32.79987211,
+            "net": 67.20012788999999,
+            "logicalNet": 68.19999999999999,
+            "brier": 4.058007910963452,
+            "priorBrier": 4.651783077822078
+          },
+          "misses": [
+            4,
+            5,
+            6,
+            7,
+            10,
+            11
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "discount-reserve": {
+          "train": {
+            "actions": 8,
+            "hits": 8,
+            "reads": 0,
+            "cpuMs": 297.0,
+            "wallMs": 427.60220000000845,
+            "credits": 13.93976022,
+            "net": 66.06023978,
+            "logicalNet": 66.39999999999999,
+            "brier": 1.5356906631579552,
+            "priorBrier": 1.3780742344827317
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 11,
+            "reads": 4,
+            "cpuMs": 1015.0,
+            "wallMs": 1451.8899999999994,
+            "credits": 32.460189,
+            "net": 77.53981099999999,
+            "logicalNet": 78.69999999999999,
+            "brier": 3.5716760451108245,
+            "priorBrier": 4.370484384235004
+          },
+          "misses": [
+            2,
+            3,
+            10,
+            11,
+            13
+          ],
+          "queries": [
+            4,
+            5,
+            6,
+            12
+          ],
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        "greedy": {
+          "train": {
+            "actions": 8,
+            "hits": 8,
+            "reads": 0,
+            "cpuMs": 156.0,
+            "wallMs": 392.5482999999949,
+            "credits": 13.795254830000001,
+            "net": 66.20474517,
+            "logicalNet": 66.39999999999999,
+            "brier": 1.4662743463920753,
+            "priorBrier": 1.3433660760997914
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 14,
+            "reads": 4,
+            "cpuMs": 1063.0,
+            "wallMs": 1486.8217000000004,
+            "credits": 31.011682170000007,
+            "net": 108.98831782999999,
+            "logicalNet": 110.19999999999997,
+            "brier": 2.8465183244562624,
+            "priorBrier": 3.7155967367838434
+          },
+          "misses": [
+            10,
+            11
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "frozen": {
+          "train": {
+            "actions": 8,
+            "hits": 8,
+            "reads": 0,
+            "cpuMs": 344.0,
+            "wallMs": 453.4334999999992,
+            "credits": 13.989343350000002,
+            "net": 66.01065665,
+            "logicalNet": 66.39999999999999,
+            "brier": 1.4662743463920753,
+            "priorBrier": 1.3433660760997914
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 8,
+            "reads": 4,
+            "cpuMs": 969.0,
+            "wallMs": 1535.4357000000018,
+            "credits": 33.92254357000001,
+            "net": 46.07745643,
+            "logicalNet": 47.2,
+            "brier": 5.985949351985071,
+            "priorBrier": 5.301083001434704
+          },
+          "misses": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "queries": [
+            12,
+            13,
+            14,
+            15
+          ],
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "reset": {
+          "train": {
+            "actions": 8,
+            "hits": 8,
+            "reads": 0,
+            "cpuMs": 328.0,
+            "wallMs": 462.7697999999946,
+            "credits": 13.974276979999999,
+            "net": 66.02572302,
+            "logicalNet": 66.39999999999999,
+            "brier": 1.4662743463920753,
+            "priorBrier": 1.3433660760997914
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 10,
+            "reads": 4,
+            "cpuMs": 891.0,
+            "wallMs": 1312.8021000000008,
+            "credits": 32.82228021,
+            "net": 67.17771979000001,
+            "logicalNet": 68.2,
+            "brier": 4.875,
+            "priorBrier": 5.0
+          },
+          "misses": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "shuffled": {
+          "train": {
+            "actions": 8,
+            "hits": 8,
+            "reads": 0,
+            "cpuMs": 172.0,
+            "wallMs": 411.2933000000048,
+            "credits": 13.813129330000002,
+            "net": 66.18687067,
+            "logicalNet": 66.39999999999999,
+            "brier": 1.4662743463920753,
+            "priorBrier": 1.3433660760997914
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 8,
+            "reads": 4,
+            "cpuMs": 938.0,
+            "wallMs": 1425.8570000000036,
+            "credits": 33.880585700000005,
+            "net": 46.1194143,
+            "logicalNet": 47.2,
+            "brier": 5.122097424187792,
+            "priorBrier": 5.713806182049084
+          },
+          "misses": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            14
+          ],
+          "queries": [
+            2,
+            11,
+            12,
+            13
+          ],
+          "choices": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        "static": {
+          "train": {
+            "actions": 8,
+            "hits": 8,
+            "reads": 0,
+            "cpuMs": 218.0,
+            "wallMs": 374.7548000000097,
+            "credits": 13.855475480000003,
+            "net": 66.14452451999999,
+            "logicalNet": 66.39999999999999,
+            "brier": 1.4662743463920753,
+            "priorBrier": 1.3433660760997914
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 8,
+            "reads": 0,
+            "cpuMs": 1078.0,
+            "wallMs": 1379.8726000000024,
+            "credits": 32.41598726000001,
+            "net": 47.58401274,
+            "logicalNet": 48.8,
+            "brier": 6.067891930248518,
+            "priorBrier": 5.301083001434704
+          },
+          "misses": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "queries": [],
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "static-early": {
+          "train": {
+            "actions": 8,
+            "hits": 8,
+            "reads": 0,
+            "cpuMs": 359.0,
+            "wallMs": 451.79069999999774,
+            "credits": 14.004179070000003,
+            "net": 65.99582093,
+            "logicalNet": 66.39999999999999,
+            "brier": 1.4662743463920753,
+            "priorBrier": 1.3433660760997914
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 10,
+            "reads": 4,
+            "cpuMs": 1047.0,
+            "wallMs": 1498.8757000000041,
+            "credits": 32.996887570000005,
+            "net": 67.00311243,
+            "logicalNet": 68.2,
+            "brier": 5.224715399497768,
+            "priorBrier": 5.301083001434704
+          },
+          "misses": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "no-query": {
+          "train": {
+            "actions": 8,
+            "hits": 8,
+            "reads": 0,
+            "cpuMs": 234.0,
+            "wallMs": 421.7945000000036,
+            "credits": 13.876179450000002,
+            "net": 66.12382054999999,
+            "logicalNet": 66.39999999999999,
+            "brier": 1.4662743463920753,
+            "priorBrier": 1.3433660760997914
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 12,
+            "reads": 0,
+            "cpuMs": 938.0,
+            "wallMs": 1375.1800000000076,
+            "credits": 30.27551800000001,
+            "net": 89.724482,
+            "logicalNet": 90.79999999999998,
+            "brier": 4.098066998435217,
+            "priorBrier": 3.6530619296199744
+          },
+          "misses": [
+            2,
+            3,
+            10,
+            11
+          ],
+          "queries": [],
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "key": "3423353c85c5b131",
+      "family": "breaks",
+      "arms": {
+        "switch-reserve": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 218.0,
+            "wallMs": 447.9036999999953,
+            "credits": 14.86279037,
+            "net": 45.13720963,
+            "logicalNet": 45.400000000000006,
+            "brier": 1.2049661644651342,
+            "priorBrier": 1.2511663459402667
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 13,
+            "reads": 4,
+            "cpuMs": 1172.0,
+            "wallMs": 1645.224000000002,
+            "credits": 31.636522400000008,
+            "net": 98.3634776,
+            "logicalNet": 99.7,
+            "brier": 3.6168869891415314,
+            "priorBrier": 3.5560242519533967
+          },
+          "misses": [
+            2,
+            10,
+            15
+          ],
+          "queries": [
+            3,
+            5,
+            11,
+            12
+          ],
+          "choices": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "discount": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 203.0,
+            "wallMs": 431.9792000000016,
+            "credits": 14.34619792,
+            "net": 55.65380208,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.2880884112911843,
+            "priorBrier": 1.2455305271608017
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 9,
+            "reads": 4,
+            "cpuMs": 1000.0,
+            "wallMs": 1544.7839999999997,
+            "credits": 33.454478400000006,
+            "net": 56.5455216,
+            "logicalNet": 57.69999999999999,
+            "brier": 3.992243019532134,
+            "priorBrier": 4.654032424250457
+          },
+          "misses": [
+            4,
+            5,
+            6,
+            7,
+            10,
+            11,
+            15
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "discount-reserve": {
+          "train": {
+            "actions": 8,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 188.0,
+            "wallMs": 460.3402999999962,
+            "credits": 14.334034030000003,
+            "net": 55.66596597,
+            "logicalNet": 55.900000000000006,
+            "brier": 1.2880884112911843,
+            "priorBrier": 1.2455305271608017
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 10,
+            "reads": 4,
+            "cpuMs": 1000.0,
+            "wallMs": 1457.8343000000023,
+            "credits": 32.945783430000006,
+            "net": 67.05421657,
+            "logicalNet": 68.19999999999999,
+            "brier": 4.0067849012413665,
+            "priorBrier": 4.377579078411886
+          },
+          "misses": [
+            2,
+            3,
+            10,
+            12,
+            13,
+            15
+          ],
+          "queries": [
+            4,
+            5,
+            6,
+            11
+          ],
+          "choices": [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        "greedy": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 297.0,
+            "wallMs": 452.8755999999994,
+            "credits": 14.942287560000002,
+            "net": 45.057712439999996,
+            "logicalNet": 45.400000000000006,
+            "brier": 1.2049661644651342,
+            "priorBrier": 1.2511663459402667
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 12,
+            "reads": 4,
+            "cpuMs": 969.0,
+            "wallMs": 1450.7387000000017,
+            "credits": 31.91407387,
+            "net": 88.08592612999999,
+            "logicalNet": 89.19999999999997,
+            "brier": 3.5491451448915554,
+            "priorBrier": 3.9798811022647205
+          },
+          "misses": [
+            2,
+            10,
+            11,
+            15
+          ],
+          "queries": [
+            0,
+            3,
+            4,
+            5
+          ],
+          "choices": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "frozen": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 235.0,
+            "wallMs": 379.0951999999961,
+            "credits": 14.87290952,
+            "net": 45.12709048,
+            "logicalNet": 45.400000000000006,
+            "brier": 1.2049661644651342,
+            "priorBrier": 1.2511663459402667
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 7,
+            "reads": 4,
+            "cpuMs": 1031.0,
+            "wallMs": 1567.7698000000091,
+            "credits": 34.48777698,
+            "net": 35.51222302,
+            "logicalNet": 36.7,
+            "brier": 6.357966749449869,
+            "priorBrier": 5.704322197795635
+          },
+          "misses": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            15
+          ],
+          "queries": [
+            12,
+            13,
+            14,
+            15
+          ],
+          "choices": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "reset": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 297.0,
+            "wallMs": 454.0480000000098,
+            "credits": 14.942404800000002,
+            "net": 45.0575952,
+            "logicalNet": 45.400000000000006,
+            "brier": 1.2049661644651342,
+            "priorBrier": 1.2511663459402667
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 10,
+            "reads": 4,
+            "cpuMs": 781.0,
+            "wallMs": 1250.0595999999932,
+            "credits": 32.70600596,
+            "net": 67.29399403999999,
+            "logicalNet": 68.19999999999997,
+            "brier": 4.875,
+            "priorBrier": 5.0
+          },
+          "misses": [
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "shuffled": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 344.0,
+            "wallMs": 521.7934999999998,
+            "credits": 14.996179350000002,
+            "net": 45.00382065,
+            "logicalNet": 45.400000000000006,
+            "brier": 1.2049661644651342,
+            "priorBrier": 1.2511663459402667
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 6,
+            "reads": 3,
+            "cpuMs": 1063.0,
+            "wallMs": 1536.4700000000012,
+            "credits": 34.61664700000001,
+            "net": 25.383353,
+            "logicalNet": 26.600000000000005,
+            "brier": 5.534186378219871,
+            "priorBrier": 5.868170552641991
+          },
+          "misses": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            13,
+            14,
+            15
+          ],
+          "queries": [
+            2,
+            11,
+            12
+          ],
+          "choices": [
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1
+          ]
+        },
+        "static": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 266.0,
+            "wallMs": 421.6217999999935,
+            "credits": 14.908162180000001,
+            "net": 45.091837819999995,
+            "logicalNet": 45.400000000000006,
+            "brier": 1.2049661644651342,
+            "priorBrier": 1.2511663459402667
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 1109.0,
+            "wallMs": 1516.8070000000007,
+            "credits": 32.96068070000001,
+            "net": 37.039319299999995,
+            "logicalNet": 38.3,
+            "brier": 6.357966749449869,
+            "priorBrier": 5.704322197795635
+          },
+          "misses": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            15
+          ],
+          "queries": [],
+          "choices": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "static-early": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 203.0,
+            "wallMs": 407.79460000000836,
+            "credits": 14.843779460000004,
+            "net": 45.15622053999999,
+            "logicalNet": 45.400000000000006,
+            "brier": 1.2049661644651342,
+            "priorBrier": 1.2511663459402667
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 9,
+            "reads": 4,
+            "cpuMs": 968.0,
+            "wallMs": 1479.023000000001,
+            "credits": 33.415902300000006,
+            "net": 56.58409769999998,
+            "logicalNet": 57.7,
+            "brier": 4.991939998748144,
+            "priorBrier": 5.704322197795635
+          },
+          "misses": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            15
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "no-query": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 218.0,
+            "wallMs": 461.90780000000086,
+            "credits": 14.864190780000001,
+            "net": 45.13580922,
+            "logicalNet": 45.400000000000006,
+            "brier": 1.2049661644651342,
+            "priorBrier": 1.2511663459402667
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 11,
+            "reads": 0,
+            "cpuMs": 938.0,
+            "wallMs": 1418.7325999999885,
+            "credits": 30.779873260000002,
+            "net": 79.22012674,
+            "logicalNet": 80.29999999999998,
+            "brier": 4.373097195621045,
+            "priorBrier": 3.786586943987115
+          },
+          "misses": [
+            2,
+            3,
+            10,
+            11,
+            15
+          ],
+          "queries": [],
+          "choices": [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "key": "7270bfcd798d5109",
+      "family": "unpredictable",
+      "arms": {
+        "switch-reserve": {
+          "train": {
+            "actions": 8,
+            "hits": 3,
+            "reads": 0,
+            "cpuMs": 281.0,
+            "wallMs": 468.7146000000066,
+            "credits": 16.427871460000002,
+            "net": 13.572128539999998,
+            "logicalNet": 13.900000000000002,
+            "brier": 1.9336659970700396,
+            "priorBrier": 2.3650445306957364
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 11,
+            "reads": 4,
+            "cpuMs": 1078.0,
+            "wallMs": 1612.0849999999919,
+            "credits": 32.539208499999994,
+            "net": 77.46079150000001,
+            "logicalNet": 78.69999999999999,
+            "brier": 3.8725989976233746,
+            "priorBrier": 4.278028648274384
+          },
+          "misses": [
+            4,
+            5,
+            8,
+            9,
+            13
+          ],
+          "queries": [
+            0,
+            6,
+            7,
+            10
+          ],
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        "discount": {
+          "train": {
+            "actions": 8,
+            "hits": 4,
+            "reads": 0,
+            "cpuMs": 173.0,
+            "wallMs": 398.13260000001173,
+            "credits": 15.812813260000002,
+            "net": 24.187186739999998,
+            "logicalNet": 24.400000000000006,
+            "brier": 2.1470927944725937,
+            "priorBrier": 2.164917291659294
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 9,
+            "reads": 4,
+            "cpuMs": 1108.0,
+            "wallMs": 1642.3189999999886,
+            "credits": 33.5722319,
+            "net": 56.4277681,
+            "logicalNet": 57.699999999999974,
+            "brier": 3.6097397070338926,
+            "priorBrier": 4.1993839498420105
+          },
+          "misses": [
+            4,
+            5,
+            8,
+            9,
+            10,
+            13,
+            15
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "discount-reserve": {
+          "train": {
+            "actions": 8,
+            "hits": 4,
+            "reads": 0,
+            "cpuMs": 203.0,
+            "wallMs": 429.8969999999972,
+            "credits": 15.845989700000002,
+            "net": 24.1540103,
+            "logicalNet": 24.400000000000006,
+            "brier": 2.1470927944725937,
+            "priorBrier": 2.164917291659294
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 10,
+            "reads": 4,
+            "cpuMs": 1251.0,
+            "wallMs": 1598.2078000000038,
+            "credits": 33.21082078,
+            "net": 66.78917922000001,
+            "logicalNet": 68.19999999999999,
+            "brier": 3.790587628987518,
+            "priorBrier": 4.231680055560294
+          },
+          "misses": [
+            4,
+            8,
+            9,
+            10,
+            13,
+            15
+          ],
+          "queries": [
+            0,
+            1,
+            5,
+            6
+          ],
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "greedy": {
+          "train": {
+            "actions": 8,
+            "hits": 3,
+            "reads": 0,
+            "cpuMs": 203.0,
+            "wallMs": 464.77350000001024,
+            "credits": 16.34947735,
+            "net": 13.650522649999996,
+            "logicalNet": 13.900000000000002,
+            "brier": 1.9336659970700396,
+            "priorBrier": 2.3650445306957364
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 9,
+            "reads": 4,
+            "cpuMs": 1125.0,
+            "wallMs": 1636.49549999999,
+            "credits": 33.58864955,
+            "net": 56.41135045,
+            "logicalNet": 57.699999999999974,
+            "brier": 4.038597329886141,
+            "priorBrier": 4.1991286121191145
+          },
+          "misses": [
+            4,
+            5,
+            8,
+            9,
+            10,
+            11,
+            13
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        "frozen": {
+          "train": {
+            "actions": 8,
+            "hits": 3,
+            "reads": 0,
+            "cpuMs": 406.0,
+            "wallMs": 523.7165000000095,
+            "credits": 16.558371650000005,
+            "net": 13.441628349999997,
+            "logicalNet": 13.900000000000002,
+            "brier": 1.9336659970700396,
+            "priorBrier": 2.3650445306957364
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 12,
+            "reads": 4,
+            "cpuMs": 1344.0,
+            "wallMs": 1634.3003000000026,
+            "credits": 32.307430030000006,
+            "net": 87.69256996999998,
+            "logicalNet": 89.19999999999997,
+            "brier": 6.24028134576608,
+            "priorBrier": 4.641590616020924
+          },
+          "misses": [
+            6,
+            7,
+            13,
+            15
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "reset": {
+          "train": {
+            "actions": 8,
+            "hits": 3,
+            "reads": 0,
+            "cpuMs": 264.0,
+            "wallMs": 451.5439999999944,
+            "credits": 16.4091544,
+            "net": 13.590845599999998,
+            "logicalNet": 13.900000000000002,
+            "brier": 1.9336659970700396,
+            "priorBrier": 2.3650445306957364
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 8,
+            "reads": 4,
+            "cpuMs": 876.0,
+            "wallMs": 1278.011999999988,
+            "credits": 33.8038012,
+            "net": 46.1961988,
+            "logicalNet": 47.199999999999974,
+            "brier": 2.75,
+            "priorBrier": 5.0
+          },
+          "misses": [
+            4,
+            5,
+            8,
+            9,
+            10,
+            11,
+            12,
+            14
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "shuffled": {
+          "train": {
+            "actions": 8,
+            "hits": 3,
+            "reads": 0,
+            "cpuMs": 265.0,
+            "wallMs": 411.9777000000031,
+            "credits": 16.406197770000002,
+            "net": 13.593802229999996,
+            "logicalNet": 13.900000000000002,
+            "brier": 1.9336659970700396,
+            "priorBrier": 2.3650445306957364
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 9,
+            "reads": 4,
+            "cpuMs": 1047.0,
+            "wallMs": 1518.4428000000044,
+            "credits": 33.49884428,
+            "net": 56.50115572,
+            "logicalNet": 57.69999999999999,
+            "brier": 4.952988913690003,
+            "priorBrier": 4.8492254775901715
+          },
+          "misses": [
+            1,
+            3,
+            9,
+            10,
+            11,
+            12,
+            14
+          ],
+          "queries": [
+            0,
+            5,
+            6,
+            8
+          ],
+          "choices": [
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "static": {
+          "train": {
+            "actions": 8,
+            "hits": 3,
+            "reads": 0,
+            "cpuMs": 298.0,
+            "wallMs": 427.4354999999923,
+            "credits": 16.44074355,
+            "net": 13.559256450000001,
+            "logicalNet": 13.900000000000002,
+            "brier": 1.9336659970700396,
+            "priorBrier": 2.3650445306957364
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 9,
+            "reads": 0,
+            "cpuMs": 968.0,
+            "wallMs": 1342.1704000000027,
+            "credits": 31.802217040000002,
+            "net": 58.19778296,
+            "logicalNet": 59.3,
+            "brier": 5.03635015399033,
+            "priorBrier": 4.641590616020924
+          },
+          "misses": [
+            0,
+            1,
+            3,
+            6,
+            7,
+            13,
+            15
+          ],
+          "queries": [],
+          "choices": [
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "static-early": {
+          "train": {
+            "actions": 8,
+            "hits": 3,
+            "reads": 0,
+            "cpuMs": 297.0,
+            "wallMs": 455.3564999999944,
+            "credits": 16.442535650000003,
+            "net": 13.557464349999998,
+            "logicalNet": 13.900000000000002,
+            "brier": 1.9336659970700396,
+            "priorBrier": 2.3650445306957364
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 12,
+            "reads": 4,
+            "cpuMs": 922.0,
+            "wallMs": 1473.867299999998,
+            "credits": 31.86938673,
+            "net": 88.13061327000001,
+            "logicalNet": 89.19999999999997,
+            "brier": 6.24028134576608,
+            "priorBrier": 4.641590616020924
+          },
+          "misses": [
+            6,
+            7,
+            13,
+            15
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "no-query": {
+          "train": {
+            "actions": 8,
+            "hits": 3,
+            "reads": 0,
+            "cpuMs": 266.0,
+            "wallMs": 493.90119999999297,
+            "credits": 16.41539012,
+            "net": 13.584609880000002,
+            "logicalNet": 13.900000000000002,
+            "brier": 1.9336659970700396,
+            "priorBrier": 2.3650445306957364
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 8,
+            "reads": 0,
+            "cpuMs": 1156.0,
+            "wallMs": 1595.6540000000095,
+            "credits": 32.5155654,
+            "net": 47.48443459999999,
+            "logicalNet": 48.8,
+            "brier": 4.418444727411229,
+            "priorBrier": 4.3350348423920515
+          },
+          "misses": [
+            0,
+            4,
+            5,
+            8,
+            9,
+            10,
+            11,
+            13
+          ],
+          "queries": [],
+          "choices": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "key": "64cc6d0528790fd7",
+      "family": "unpredictable",
+      "arms": {
+        "switch-reserve": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 281.0,
+            "wallMs": 386.972700000013,
+            "credits": 14.919697270000004,
+            "net": 45.080302729999985,
+            "logicalNet": 45.39999999999999,
+            "brier": 2.5053094326257543,
+            "priorBrier": 1.944281070188605
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 10,
+            "reads": 4,
+            "cpuMs": 1109.0,
+            "wallMs": 1469.5664999999863,
+            "credits": 33.055956650000006,
+            "net": 66.94404335,
+            "logicalNet": 68.2,
+            "brier": 3.3722820612297157,
+            "priorBrier": 4.244251716614801
+          },
+          "misses": [
+            2,
+            4,
+            5,
+            8,
+            10,
+            13
+          ],
+          "queries": [
+            6,
+            7,
+            9,
+            12
+          ],
+          "choices": [
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "discount": {
+          "train": {
+            "actions": 8,
+            "hits": 5,
+            "reads": 0,
+            "cpuMs": 266.0,
+            "wallMs": 470.74339999997756,
+            "credits": 15.413074340000001,
+            "net": 34.586925660000006,
+            "logicalNet": 34.89999999999999,
+            "brier": 2.5056301553588796,
+            "priorBrier": 2.0525281075673205
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 6,
+            "reads": 4,
+            "cpuMs": 1047.0,
+            "wallMs": 1533.6216000000131,
+            "credits": 35.00036216,
+            "net": 24.999637839999995,
+            "logicalNet": 26.20000000000001,
+            "brier": 3.9561359786924384,
+            "priorBrier": 4.4173805708008125
+          },
+          "misses": [
+            2,
+            4,
+            5,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        "discount-reserve": {
+          "train": {
+            "actions": 8,
+            "hits": 5,
+            "reads": 0,
+            "cpuMs": 188.0,
+            "wallMs": 402.5761000000057,
+            "credits": 15.328257610000001,
+            "net": 34.67174238999999,
+            "logicalNet": 34.89999999999999,
+            "brier": 2.5056301553588796,
+            "priorBrier": 2.0525281075673205
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 9,
+            "reads": 4,
+            "cpuMs": 952.0,
+            "wallMs": 1446.1794999999984,
+            "credits": 33.39661795,
+            "net": 56.60338205000001,
+            "logicalNet": 57.7,
+            "brier": 3.8344637816664395,
+            "priorBrier": 4.255449211854515
+          },
+          "misses": [
+            2,
+            4,
+            5,
+            8,
+            9,
+            13,
+            15
+          ],
+          "queries": [
+            0,
+            6,
+            10,
+            11
+          ],
+          "choices": [
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "greedy": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 344.0,
+            "wallMs": 443.2804999999935,
+            "credits": 14.98832805,
+            "net": 45.01167195000001,
+            "logicalNet": 45.39999999999999,
+            "brier": 2.5053094326257543,
+            "priorBrier": 1.944281070188605
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 10,
+            "reads": 4,
+            "cpuMs": 969.0,
+            "wallMs": 1511.4341999999888,
+            "credits": 32.920143419999995,
+            "net": 67.07985658,
+            "logicalNet": 68.19999999999999,
+            "brier": 4.373493900865098,
+            "priorBrier": 4.368867915231778
+          },
+          "misses": [
+            2,
+            4,
+            7,
+            8,
+            9,
+            13
+          ],
+          "queries": [
+            0,
+            1,
+            5,
+            6
+          ],
+          "choices": [
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "frozen": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 281.0,
+            "wallMs": 447.3646000000008,
+            "credits": 14.925736460000003,
+            "net": 45.074263540000004,
+            "logicalNet": 45.39999999999999,
+            "brier": 2.5053094326257543,
+            "priorBrier": 1.944281070188605
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 11,
+            "reads": 4,
+            "cpuMs": 1047.0,
+            "wallMs": 1578.7439000000013,
+            "credits": 32.504874390000005,
+            "net": 77.49512561,
+            "logicalNet": 78.7,
+            "brier": 3.014310258964804,
+            "priorBrier": 4.3573956130268074
+          },
+          "misses": [
+            2,
+            4,
+            5,
+            9,
+            11
+          ],
+          "queries": [
+            8,
+            10,
+            12,
+            14
+          ],
+          "choices": [
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        "reset": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 235.0,
+            "wallMs": 435.8979999999865,
+            "credits": 14.878589799999999,
+            "net": 45.12141019999999,
+            "logicalNet": 45.39999999999999,
+            "brier": 2.5053094326257543,
+            "priorBrier": 1.944281070188605
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 11,
+            "reads": 4,
+            "cpuMs": 828.0,
+            "wallMs": 1338.9594000000216,
+            "credits": 32.26189594000001,
+            "net": 77.73810406,
+            "logicalNet": 78.69999999999997,
+            "brier": 6.4375,
+            "priorBrier": 5.0
+          },
+          "misses": [
+            2,
+            6,
+            7,
+            13,
+            15
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "shuffled": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 218.0,
+            "wallMs": 460.3099999999977,
+            "credits": 14.864031,
+            "net": 45.135968999999996,
+            "logicalNet": 45.39999999999999,
+            "brier": 2.5053094326257543,
+            "priorBrier": 1.944281070188605
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 13,
+            "reads": 4,
+            "cpuMs": 1063.0,
+            "wallMs": 1574.3913999999932,
+            "credits": 31.520439140000008,
+            "net": 98.47956085999999,
+            "logicalNet": 99.7,
+            "brier": 2.74146876687485,
+            "priorBrier": 3.5285652526943037
+          },
+          "misses": [
+            2,
+            7,
+            15
+          ],
+          "queries": [
+            2,
+            6,
+            11,
+            12
+          ],
+          "choices": [
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        "static": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 281.0,
+            "wallMs": 433.4800000000105,
+            "credits": 14.924348000000004,
+            "net": 45.075652,
+            "logicalNet": 45.39999999999999,
+            "brier": 2.5053094326257543,
+            "priorBrier": 1.944281070188605
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 7,
+            "reads": 0,
+            "cpuMs": 984.0,
+            "wallMs": 1396.2446000000054,
+            "credits": 32.823624460000005,
+            "net": 37.176375539999995,
+            "logicalNet": 38.300000000000004,
+            "brier": 3.8243102589648044,
+            "priorBrier": 4.3573956130268074
+          },
+          "misses": [
+            2,
+            4,
+            5,
+            8,
+            9,
+            10,
+            11,
+            12,
+            14
+          ],
+          "queries": [],
+          "choices": [
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "static-early": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 204.0,
+            "wallMs": 436.8185999999987,
+            "credits": 14.847681860000002,
+            "net": 45.152318140000006,
+            "logicalNet": 45.39999999999999,
+            "brier": 2.5053094326257543,
+            "priorBrier": 1.944281070188605
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 7,
+            "reads": 4,
+            "cpuMs": 1109.0,
+            "wallMs": 1575.0835999999836,
+            "credits": 34.56650836,
+            "net": 35.433491640000014,
+            "logicalNet": 36.70000000000001,
+            "brier": 3.7375000000000016,
+            "priorBrier": 4.3573956130268074
+          },
+          "misses": [
+            2,
+            4,
+            5,
+            8,
+            9,
+            10,
+            11,
+            12,
+            14
+          ],
+          "queries": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "choices": [
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "no-query": {
+          "train": {
+            "actions": 8,
+            "hits": 6,
+            "reads": 0,
+            "cpuMs": 189.0,
+            "wallMs": 354.53609999999753,
+            "credits": 14.824453610000003,
+            "net": 45.175546389999994,
+            "logicalNet": 45.39999999999999,
+            "brier": 2.5053094326257543,
+            "priorBrier": 1.944281070188605
+          },
+          "eval": {
+            "actions": 16,
+            "hits": 8,
+            "reads": 0,
+            "cpuMs": 1030.0,
+            "wallMs": 1409.5188999999955,
+            "credits": 32.37095189,
+            "net": 47.62904811,
+            "logicalNet": 48.8,
+            "brier": 4.27636002133827,
+            "priorBrier": 4.133830970766942
+          },
+          "misses": [
+            2,
+            4,
+            5,
+            8,
+            9,
+            10,
+            11,
+            13
+          ],
+          "queries": [],
+          "choices": [
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

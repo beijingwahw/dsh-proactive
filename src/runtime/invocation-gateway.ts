@@ -11,7 +11,7 @@
 
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import path from 'node:path';
+import { appendJournalRecord } from './durable-jsonl.js';
 import {
   ExecutionContextDeniedError,
   executionContextStorage,
@@ -30,8 +30,10 @@ import type {
   RedactedAuditRecord,
   RedactedAuditSink,
   ReconciliationJournal,
+  CheckpointFact,
 } from './audit-store.js';
 import { ClosedReconciliationJournal } from './audit-store.js';
+import { OperationLedger, OperationPersistenceError, OperationBlockedError, operationBinding, operationId, type OperationIdentity, type OperationLease } from './operation-ledger.js';
 
 export type GatewayDenyCode =
   | 'UNAUTHENTICATED'
@@ -68,13 +70,15 @@ const GATEWAY_DENY_CODES = new Set<GatewayDenyCode>([
 export class InvocationDeniedError extends Error {
   readonly code: GatewayDenyCode;
   readonly effectCommitted: boolean;
+  readonly executionNotStarted: boolean;
   readonly details?: Readonly<Record<string, unknown>>;
 
-  constructor(code: GatewayDenyCode, message: string, options: { effectCommitted?: boolean; details?: Record<string, unknown> } = {}) {
+  constructor(code: GatewayDenyCode, message: string, options: { effectCommitted?: boolean; executionNotStarted?: boolean; details?: Record<string, unknown> } = {}) {
     super(message);
     this.name = 'InvocationDeniedError';
     this.code = code;
     this.effectCommitted = options.effectCommitted === true;
+    this.executionNotStarted = !this.effectCommitted && options.executionNotStarted === true;
     if (options.details !== undefined) this.details = Object.freeze({ ...options.details });
   }
 }
@@ -329,8 +333,9 @@ export class DurableIdempotencyStore implements IdempotencyReservationPort {
     let raw: string;
     try {
       raw = fs.readFileSync(this.journalPath, 'utf8');
-    } catch {
-      return; // 首次运行：无日志
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
+      throw error;
     }
     for (const line of raw.split(/\r?\n/)) {
       if (line.trim().length === 0) continue;
@@ -361,15 +366,7 @@ export class DurableIdempotencyStore implements IdempotencyReservationPort {
   }
 
   private append(entry: IdempotencyJournalEntry): void {
-    fs.mkdirSync(path.dirname(this.journalPath), { recursive: true });
-    const line = `${JSON.stringify(entry)}\n`;
-    const fd = fs.openSync(this.journalPath, 'a');
-    try {
-      fs.writeSync(fd, line, null, 'utf8');
-      fs.fsyncSync(fd);
-    } finally {
-      fs.closeSync(fd);
-    }
+    appendJournalRecord(this.journalPath, entry);
   }
 }
 
@@ -379,6 +376,8 @@ export type GenerationGuard = (tool: string, generation: number) => GenerationSt
 export interface ExecutionControl {
   readonly decisionId: string;
   readonly attemptId: string;
+  /** Stable remote idempotency key when the adapter actually supports it. */
+  readonly operationId?: string;
   readonly context: ExecutionContextSnapshot;
   readonly signal?: AbortSignal;
   readonly deadlineAt?: number;
@@ -390,6 +389,7 @@ export type ToolExecutor<T = unknown> = (
 ) => T | Promise<T>;
 
 export interface InvocationRequest {
+  readonly operation?: OperationIdentity;
   readonly tool: string;
   readonly args: Record<string, unknown>;
   readonly manifest: EffectManifest;
@@ -403,6 +403,8 @@ export interface InvocationRequest {
 }
 
 interface PreparedInvocation {
+  readonly operation?: OperationIdentity;
+  readonly legacyRequestHash: string;
   readonly request: InvocationRequest;
   readonly handle: OpaqueExecutionContext;
   readonly context: ExecutionContextSnapshot;
@@ -414,6 +416,7 @@ interface PreparedInvocation {
 }
 
 interface AllowedInvocation {
+  operationLease?: OperationLease;
   readonly prepared: PreparedInvocation;
   readonly budget: ExecutionBudget;
   readonly idempotencyKey?: string;
@@ -422,6 +425,7 @@ interface AllowedInvocation {
 }
 
 export interface InvocationGatewayOptions {
+  readonly operations?: OperationLedger;
   readonly contexts: ExecutionContextManager;
   readonly policy?: PolicyEngine;
   readonly budget?: BudgetReservationPort;
@@ -436,6 +440,7 @@ export interface InvocationGatewayOptions {
 
 const MAX_DEPTH = 32;
 const MAX_KEYS = 4096;
+const UNSAFE_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 
 function deny(code: GatewayDenyCode, message: string, options: { effectCommitted?: boolean; details?: Record<string, unknown> } = {}): never {
   throw new InvocationDeniedError(code, message, options);
@@ -463,16 +468,29 @@ function canonicalize(value: unknown, depth = 0): unknown {
     return value;
   }
   if (Array.isArray(value)) {
-    return Object.freeze(value.map((item) => (item === undefined ? null : canonicalize(item, depth + 1))));
+    const keys = Reflect.ownKeys(value);
+    if (keys.length !== value.length + 1 || !keys.includes('length')) deny('SCHEMA_INVALID', '入参数组必须为稠密 JSON 数组');
+    const clone: unknown[] = [];
+    for (let index = 0; index < value.length; index += 1) {
+      const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+      if (!descriptor || !('value' in descriptor) || !descriptor.enumerable) deny('SCHEMA_INVALID', '入参数组包含非 JSON 属性');
+      const item = descriptor.value;
+      clone.push(item === undefined ? null : canonicalize(item, depth + 1));
+    }
+    return Object.freeze(clone);
   }
   if (typeof value === 'object') {
     const prototype = Object.getPrototypeOf(value);
     if (prototype !== Object.prototype && prototype !== null) deny('SCHEMA_INVALID', '入参只允许纯 JSON 对象');
-    const keys = Object.keys(value as Record<string, unknown>);
+    const keys = Reflect.ownKeys(value);
     if (keys.length > MAX_KEYS) deny('SCHEMA_INVALID', '入参键数量超限');
     const clone: Record<string, unknown> = {};
     for (const key of keys) {
-      const item = (value as Record<string, unknown>)[key];
+      if (typeof key !== 'string') deny('SCHEMA_INVALID', '入参对象包含符号键');
+      if (UNSAFE_KEYS.has(key)) deny('SCHEMA_INVALID', '入参对象包含不安全键');
+      const descriptor = Object.getOwnPropertyDescriptor(value, key)!;
+      if (!('value' in descriptor) || !descriptor.enumerable) deny('SCHEMA_INVALID', '入参对象包含非 JSON 属性');
+      const item = descriptor.value;
       if (item === undefined) continue;
       clone[key] = canonicalize(item, depth + 1);
     }
@@ -538,6 +556,7 @@ function mapContextDenial(error: unknown): never {
 }
 
 export class InvocationGateway {
+  private readonly operations: OperationLedger;
   private readonly contexts: ExecutionContextManager;
   private readonly policy: PolicyEngine;
   private readonly budgetPort: BudgetReservationPort;
@@ -552,6 +571,7 @@ export class InvocationGateway {
   private closed = false;
 
   constructor(options: InvocationGatewayOptions) {
+    this.operations = options.operations ?? new OperationLedger({ now: options.now });
     this.contexts = options.contexts;
     this.policy = options.policy ?? new ClosedPolicyEngine();
     this.budgetPort = options.budget ?? new ClosedBudgetReservationPort();
@@ -569,13 +589,35 @@ export class InvocationGateway {
   }
 
   async invoke<T = unknown>(request: InvocationRequest, execute: ToolExecutor<T>): Promise<T> {
-    const prepared = this.prepare(request);
-    return this.runAsync(prepared, execute);
+    let started = false;
+    try {
+      const prepared = this.prepare(request);
+      return await this.runAsync(prepared, (args, control) => { started = true; return execute(args, control); });
+    } catch (error) {
+      if (!started && error instanceof InvocationDeniedError) {
+        throw new InvocationDeniedError(error.code, error.message, { effectCommitted: error.effectCommitted, executionNotStarted: true, details: error.details });
+      }
+      if (started && error instanceof InvocationDeniedError && error.executionNotStarted) {
+        throw new InvocationDeniedError(error.code, error.message, { effectCommitted: error.effectCommitted, details: error.details });
+      }
+      throw error;
+    }
   }
 
   invokeSync<T = unknown>(request: InvocationRequest, execute: ToolExecutor<T>): T {
-    const prepared = this.prepare(request);
-    return this.runSync(prepared, execute);
+    let started = false;
+    try {
+      const prepared = this.prepare(request);
+      return this.runSync(prepared, (args, control) => { started = true; return execute(args, control); });
+    } catch (error) {
+      if (!started && error instanceof InvocationDeniedError) {
+        throw new InvocationDeniedError(error.code, error.message, { effectCommitted: error.effectCommitted, executionNotStarted: true, details: error.details });
+      }
+      if (started && error instanceof InvocationDeniedError && error.executionNotStarted) {
+        throw new InvocationDeniedError(error.code, error.message, { effectCommitted: error.effectCommitted, details: error.details });
+      }
+      throw error;
+    }
   }
 
   dispose(): void {
@@ -634,12 +676,26 @@ export class InvocationGateway {
       const rejection = request.validate(frozenArgs);
       if (typeof rejection === 'string') deny('SCHEMA_INVALID', `Tool ${request.tool} 入参校验失败: ${rejection}`);
     }
+    const suppliedOperation = request.operation ?? this.operations.pendingIdentity(operationBinding(request.tool, frozenArgs));
+    const legacyRequestHash = sha256(stableStringify({ tool: request.tool, action: request.manifest.action, version: request.manifest.version, args: frozenArgs }));
     const requestHash = sha256(stableStringify({
       tool: request.tool,
       action: request.manifest.action,
       version: request.manifest.version,
       args: frozenArgs,
+      ...(context.tenantId === undefined ? {} : { tenantId: context.tenantId }),
+      ...(suppliedOperation ? { operation: { ...suppliedOperation, ...(context.tenantId === undefined ? {} : { tenantId: context.tenantId }) } } : {}),
     }));
+    if (suppliedOperation?.tenantId !== undefined && suppliedOperation.tenantId !== context.tenantId) {
+      deny('TENANT_MISMATCH', 'business operation tenant does not match execution context');
+    }
+    const operation = suppliedOperation ? { ...suppliedOperation, ...(context.tenantId === undefined ? {} : { tenantId: context.tenantId }) }
+      : request.manifest.effect === 'read' ? undefined : {
+        ...(context.tenantId === undefined ? {} : { tenantId: context.tenantId }),
+        instanceId: request.idempotencyKey ? `legacy:${request.tool}:${sha256(request.idempotencyKey)}` : `invocation:${crypto.randomUUID()}`,
+        occurrence: 'once',
+      };
+    if (operation) operationId(operation); // Validate before any effect or reservation.
 
     const startedAt = this.now();
     this.sequence += 1;
@@ -648,6 +704,8 @@ export class InvocationGateway {
     const deadlineAt = deadlineMs > 0 ? startedAt + deadlineMs : undefined;
     return {
       request,
+      ...(operation ? { operation } : {}),
+      legacyRequestHash,
       handle: handle!,
       context,
       args: frozenArgs,
@@ -819,17 +877,22 @@ export class InvocationGateway {
       }
     }
 
-    const configuredKey = prepared.request.idempotencyKey ?? decision.idempotencyKey;
+    const explicitOperation = prepared.request.operation ?? this.operations.pendingIdentity(operationBinding(prepared.request.tool, prepared.args));
+    const configuredKey = prepared.request.idempotencyKey ?? decision.idempotencyKey ?? (explicitOperation && prepared.operation ? operationId(prepared.operation) : undefined);
     const mode = prepared.request.manifest.idempotency ?? 'none';
     if (mode === 'required' && (typeof configuredKey !== 'string' || configuredKey.length === 0)) {
       this.denyWithAudit(prepared, 'IDEMPOTENCY_UNAVAILABLE', '该动作要求幂等键');
     }
-    const idempotencyKey = typeof configuredKey === 'string' && configuredKey.length > 0
+    const rawKey = typeof configuredKey === 'string' && configuredKey.length > 0
       ? configuredKey
-      : mode === 'request-hash' ? prepared.requestHash : undefined;
-    if (idempotencyKey !== undefined && idempotencyKey.length > 512) {
+      : mode === 'request-hash' ? prepared.legacyRequestHash : undefined;
+    if (rawKey !== undefined && rawKey.length > 512) {
       this.denyWithAudit(prepared, 'IDEMPOTENCY_UNAVAILABLE', '幂等键过长');
     }
+    // Preserve persisted legacy keys. Renaming them would bypass existing effects.
+    // Tenant/business identity is in requestHash; old unscoped entries conflict
+    // until reconciled. New business keys are already scoped operation IDs.
+    const idempotencyKey = rawKey;
 
     if (idempotencyKey !== undefined) {
       let begin: IdempotencyBegin;
@@ -881,9 +944,11 @@ export class InvocationGateway {
   }
 
   private async executeAsync<T>(prepared: PreparedInvocation, allowed: AllowedInvocation, execute: ToolExecutor<T>): Promise<T> {
+    this.startOperation(prepared, allowed);
     const control: ExecutionControl = {
       decisionId: prepared.decisionId,
-      attemptId: prepared.context.attemptId ?? prepared.decisionId,
+      attemptId: allowed.operationLease?.attemptId ?? prepared.context.attemptId ?? prepared.decisionId,
+      ...(allowed.operationLease ? { operationId: allowed.operationLease.operationId } : {}),
       context: prepared.context,
       ...(prepared.request.signal !== undefined ? { signal: prepared.request.signal } : {}),
       ...(prepared.deadlineAt !== undefined ? { deadlineAt: prepared.deadlineAt } : {}),
@@ -899,38 +964,59 @@ export class InvocationGateway {
   }
 
   private executeSync<T>(prepared: PreparedInvocation, allowed: AllowedInvocation, execute: ToolExecutor<T>): T {
+    this.startOperation(prepared, allowed);
     const control: ExecutionControl = {
       decisionId: prepared.decisionId,
-      attemptId: prepared.context.attemptId ?? prepared.decisionId,
+      attemptId: allowed.operationLease?.attemptId ?? prepared.context.attemptId ?? prepared.decisionId,
+      ...(allowed.operationLease ? { operationId: allowed.operationLease.operationId } : {}),
       context: prepared.context,
       ...(prepared.request.signal !== undefined ? { signal: prepared.request.signal } : {}),
       ...(prepared.deadlineAt !== undefined ? { deadlineAt: prepared.deadlineAt } : {}),
     };
     let result: T;
+    let pendingPromise = false;
     try {
       const raw = executionContextStorage.run(prepared.handle, () => execute(prepared.args, control));
       if (isThenable(raw)) {
-        void Promise.resolve(raw).catch(() => undefined);
-        this.finishFailure(prepared, allowed, new Error('SYNC_PROMISE_RETURNED'));
-        deny('ACTION_NOT_ALLOWED', '同步入口的 handler 返回了 Promise', { effectCommitted: true });
+        pendingPromise = true;
+        // 同步调用者立即收到拒绝，但 handler 的效果尚未结算：幂等预留必须保持 pending，
+        // 直至 Promise 兑现或拒绝，避免同一请求在首次副作用进行中并发重跑。
+        void Promise.resolve(raw).then(
+          (result) => {
+            try {
+              this.finishSuccess(prepared, allowed, result);
+            } catch {
+              // 提交/审计失败已对账；同步调用者已收到结果尚未知的拒绝。
+            }
+          },
+          (error) => {
+            try {
+              this.finishFailure(prepared, allowed, error);
+            } catch {
+              // 结算回调不得产生无人处理的拒绝；原始拒绝已由调用方获知。
+            }
+          },
+        );
+        this.denyWithAudit(prepared, 'ACTION_NOT_ALLOWED', '同步入口的 handler 返回了 Promise；执行结果尚未知', false);
       }
       result = raw as T;
     } catch (error) {
-      if (error instanceof InvocationDeniedError) throw error;
-      this.finishFailure(prepared, allowed, error);
+      if (!pendingPromise) this.finishFailure(prepared, allowed, error);
       throw error;
     }
     return this.finishSuccess(prepared, allowed, result);
   }
 
   private finishSuccess<T>(prepared: PreparedInvocation, allowed: AllowedInvocation, result: T): T {
+    const saved = this.finishOperation(allowed, 'tool-completed', 'handler-returned-success');
+    let cacheFailed = false;
+    let auditFailed = false;
     if (allowed.idempotencyKey !== undefined) {
       try {
         this.idempotencyPort.complete(allowed.idempotencyKey, prepared.requestHash, result);
       } catch {
-        this.reconcile(prepared, 'committed', 'IDEMPOTENCY_COMMIT_FAILED');
-        this.settleBudget(allowed, 'committed');
-        this.denyWithAudit(prepared, 'IDEMPOTENCY_UNAVAILABLE', '幂等完成写入失败（效果已提交）', true);
+        cacheFailed = true;
+        this.reconcile(prepared, 'unknown', 'IDEMPOTENCY_COMMIT_FAILED');
       }
     }
     try {
@@ -940,35 +1026,69 @@ export class InvocationGateway {
         ...(allowed.idempotencyKey !== undefined ? { idempotencyKeyHash: sha256(allowed.idempotencyKey) } : {}),
       }));
     } catch {
-      this.reconcile(prepared, 'committed', 'AUDIT_OUTCOME_FAILED');
-      this.settleBudget(allowed, 'committed');
-      this.denyWithAudit(prepared, 'AUDIT_UNAVAILABLE', '提交后审计写入失败，已记录对账状态', true);
+      auditFailed = true;
+      this.reconcile(prepared, 'unknown', 'AUDIT_OUTCOME_FAILED');
     }
     this.settleBudget(allowed, 'committed');
+    if (cacheFailed) this.denyWithAudit(prepared, 'IDEMPOTENCY_UNAVAILABLE', 'idempotency write unavailable after tool completion');
+    if (auditFailed) this.denyWithAudit(prepared, 'AUDIT_UNAVAILABLE', 'audit unavailable after tool completion');
+    if (!saved) this.denyWithAudit(prepared, 'IDEMPOTENCY_UNAVAILABLE', 'operation checkpoint unavailable after tool completion');
     return result;
   }
 
   private finishFailure(prepared: PreparedInvocation, allowed: AllowedInvocation, error: unknown): void {
-    if (allowed.idempotencyKey !== undefined) this.safeAbortIdempotency(allowed.idempotencyKey, prepared.requestHash);
-    this.settleBudget(allowed, 'failed');
+    const committed = error !== null && typeof error === 'object' && 'effectCommitted' in error && error.effectCommitted === true;
+    const state = committed ? 'effect-confirmed' : prepared.request.manifest.effect === 'read' ? 'not-executed' : 'outcome-unknown';
+    const saved = this.finishOperation(allowed, state, committed ? 'handler-confirmed-effect' : 'handler-threw');
+    if (state === 'not-executed' && allowed.idempotencyKey !== undefined) this.safeAbortIdempotency(allowed.idempotencyKey, prepared.requestHash);
+    this.settleBudget(allowed, committed ? 'committed' : 'failed', committed ? 'committed' : state === 'not-executed' ? 'failed' : 'unknown');
     const redacted = redactError(error);
     try {
-      this.audit.append(this.buildRecord(prepared, 'outcome', 'failed', {
+      this.audit.append(this.buildRecord(prepared, 'outcome', committed ? 'committed' : state === 'outcome-unknown' ? 'indeterminate' : 'failed', {
         budget: allowed.budget,
         errorName: redacted.name,
+        committed,
         ...(redacted.code !== undefined ? { errorCode: redacted.code } : {}),
       }));
     } catch {
-      this.reconcile(prepared, 'failed', 'AUDIT_OUTCOME_FAILED');
+      this.reconcile(prepared, committed ? 'committed' : 'unknown', 'AUDIT_OUTCOME_FAILED');
+    }
+    if (!saved) this.denyWithAudit(prepared, 'IDEMPOTENCY_UNAVAILABLE', 'operation checkpoint unavailable after handler failure', committed);
+  }
+
+  private startOperation(prepared: PreparedInvocation, allowed: AllowedInvocation): void {
+    if (!prepared.operation) return;
+    try {
+      const binding = operationBinding(prepared.request.tool, prepared.args);
+      allowed.operationLease = this.operations.claimInvocation(binding, prepared.operation) ?? this.operations.begin(prepared.operation, binding);
+    } catch (error) {
+      this.abortAllowed(allowed);
+      this.denyWithAudit(prepared, error instanceof OperationBlockedError ? 'IDEMPOTENCY_CONFLICT' : 'IDEMPOTENCY_UNAVAILABLE',
+        error instanceof OperationBlockedError ? error.message : 'operation ledger unavailable or identity conflict');
     }
   }
 
-  private settleBudget(allowed: AllowedInvocation, outcome: 'committed' | 'failed' | 'aborted'): void {
+  private finishOperation(allowed: AllowedInvocation, state: 'tool-completed' | 'effect-confirmed' | 'outcome-unknown' | 'not-executed', evidence: string): boolean {
+    const lease = allowed.operationLease;
+    if (!lease) return true;
+    try {
+      this.operations.finish(lease.operationId, lease.attemptId, state, evidence);
+      return true;
+    } catch (error) {
+      const fact = error instanceof OperationPersistenceError && (state === 'effect-confirmed' || state === 'tool-completed')
+        ? { operationId: lease.operationId, binding: error.record.binding, attemptHash: sha256(lease.attemptId), state } : undefined;
+      this.reconcile(allowed.prepared, state === 'effect-confirmed' ? 'committed' : 'unknown', 'OPERATION_PERSIST_FAILED', fact);
+      return false;
+    }
+  }
+
+  private settleBudget(allowed: AllowedInvocation, outcome: 'committed' | 'failed' | 'aborted',
+    effectStatus: 'committed' | 'unknown' | 'failed' = outcome === 'aborted' ? 'failed' : 'unknown'): void {
     if (allowed.reservation === undefined) return;
     try {
       allowed.reservation.settle(outcome);
     } catch {
-      this.reconcile(allowed.prepared, outcome === 'committed' ? 'committed' : 'failed', 'BUDGET_SETTLE_FAILED');
+      this.reconcile(allowed.prepared, effectStatus, 'BUDGET_SETTLE_FAILED');
     }
   }
 
@@ -985,7 +1105,7 @@ export class InvocationGateway {
     }
   }
 
-  private reconcile(prepared: PreparedInvocation, effectStatus: 'committed' | 'failed', reason: string): void {
+  private reconcile(prepared: PreparedInvocation, effectStatus: 'committed' | 'failed' | 'unknown', reason: string, fact?: CheckpointFact): void {
     try {
       this.reconciliation.record({
         schemaVersion: 'wp01.reconciliation.v1',
@@ -996,9 +1116,10 @@ export class InvocationGateway {
         requestHash: prepared.requestHash,
         effectStatus,
         reason,
+        ...(fact ? { checkpointFact: fact } : {}),
       });
     } catch {
-      // 对账日志也不可用时，调用方收到的拒绝携带 effectCommitted=true 作为最后提示。
+      // The independent settlement paths and caller notification must still run.
     }
   }
 

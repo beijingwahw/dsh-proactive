@@ -1,0 +1,150 @@
+{
+  "classification": "independent-observed-pair-and-model-value-audit; not an OPE estimate",
+  "events": 2,
+  "values": [
+    {
+      "taskId": "q0",
+      "context": "role-a",
+      "policy": "always",
+      "chosen": "inspect:s0",
+      "modelReady": false,
+      "predictedNet": null
+    },
+    {
+      "taskId": "q1",
+      "context": "role-a",
+      "policy": "always",
+      "chosen": "inspect:s1",
+      "modelReady": false,
+      "predictedNet": null
+    },
+    {
+      "taskId": "q2",
+      "context": "role-a",
+      "policy": "always",
+      "chosen": "inspect:s1",
+      "modelReady": false,
+      "predictedNet": null
+    },
+    {
+      "taskId": "q3",
+      "context": "role-a",
+      "policy": "always",
+      "chosen": "inspect:s1",
+      "modelReady": false,
+      "predictedNet": null
+    },
+    {
+      "taskId": "q4",
+      "context": "role-b",
+      "policy": "always",
+      "chosen": "inspect:s0",
+      "modelReady": false,
+      "predictedNet": null
+    },
+    {
+      "taskId": "q5",
+      "context": "role-b",
+      "policy": "always",
+      "chosen": "inspect:s1",
+      "modelReady": false,
+      "predictedNet": null
+    },
+    {
+      "taskId": "q6",
+      "context": "role-b",
+      "policy": "always",
+      "chosen": "inspect:s1",
+      "modelReady": false,
+      "predictedNet": null
+    },
+    {
+      "taskId": "q7",
+      "context": "role-b",
+      "policy": "always",
+      "chosen": "inspect:s1",
+      "modelReady": false,
+      "predictedNet": null
+    },
+    {
+      "taskId": "q8",
+      "context": "role-a",
+      "policy": "value",
+      "chosen": "none",
+      "modelReady": false,
+      "predictedNet": null
+    },
+    {
+      "taskId": "q9",
+      "context": "role-b",
+      "policy": "value",
+      "chosen": "none",
+      "modelReady": false,
+      "predictedNet": null
+    }
+  ],
+  "forecasts": [
+    {
+      "sourceDecisionId": "decision.fde0ef2c-01ac-40ba-bfbe-20bee75d8889",
+      "targetDecisionId": "decision.6a20fa24-2a25-49e7-a024-eaa53977a6ce",
+      "context": "role-a",
+      "scope": "s0",
+      "queryLabel": false,
+      "outcome": false,
+      "originalConditionalPrediction": 0.5,
+      "brier": 0.25
+    },
+    {
+      "sourceDecisionId": "decision.2f7f57ec-39ea-4825-80d4-e2ec626bdb74",
+      "targetDecisionId": "decision.7fc4beb9-4970-4e31-8ce7-09e6d35647e3",
+      "context": "role-b",
+      "scope": "s0",
+      "queryLabel": false,
+      "outcome": false,
+      "originalConditionalPrediction": 0.5,
+      "brier": 0.25
+    }
+  ],
+  "originalConditionalBrier": 0.25,
+  "queryOriginalBrier": 0.24479310026419102,
+  "tariffNet": 20.300000000000004,
+  "queries": 8,
+  "actions": {
+    "applicable": true,
+    "version": "epsilon-uniform-48.v1",
+    "decisions": 30,
+    "exactIntervalLawVerified": true,
+    "hostUniformityAssumed": true,
+    "registeredTapeVerified": false,
+    "policyBenefitClaimed": false
+  },
+  "learning": {
+    "labels": 18,
+    "worldPrefixesVerified": true,
+    "conditionalWeightsVerified": true,
+    "calibrationVerified": true,
+    "costProfilesVerified": true,
+    "consumedIdentitiesVerified": true,
+    "auditAnchorVerified": true,
+    "scope": "full learner, discounted task evidence, fewer than 40 labels and inactive calibration"
+  },
+  "processCost": null,
+  "resourceMatchedBenefitIdentifiable": false,
+  "contemporaneousReceiptLogVerified": false,
+  "policyBenefitIdentifiable": false,
+  "populationTransitionIdentifiable": false,
+  "confidenceInterval": null,
+  "protocolClassification": "synthetic-fake-clock-fixed-cell-contract-mechanism",
+  "trainingTasks": 16,
+  "evaluationTasks": 4,
+  "externalArtifactsVerified": true,
+  "behaviorPropensitiesValidated": false,
+  "hostUniformityAssumptionSatisfied": false,
+  "limitations": [
+    "Fixed entropy cells and a fake clock test contracts, not a randomized resource-matched experiment.",
+    "No contemporaneous external decision log was collected; semantic reconstruction is not a timestamped attestation.",
+    "Only acquired same-object pairs train the conditional model. Selected labels are not population-identified transitions.",
+    "This scorer supports the declared full learner with fewer than 40 labels before calibration can activate.",
+    "Tariff totals exclude unmeasured process cost; policy advantage and confidence intervals remain unidentified."
+  ]
+}

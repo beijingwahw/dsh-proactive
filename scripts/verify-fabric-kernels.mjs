@@ -145,19 +145,16 @@ section('48.0 秘密共享：阈值重建 + 零泄露 + 随机性审计');
   }
   ok(allReconstruct, `任意 3 份子集（10/10 枚举）重建精确成功`);
   // t−1 份：重建值随机等可能（零泄露的实验读数——不同 2 份组合给出互不相同且 ≠ 秘密的值）
-  const twoShareValues = new Set();
-  let neverLeak = true;
-  for (let a = 0; a < 5; a += 1) for (let b = a + 1; b < 5; b += 1) {
+  const underspecifiedRejected = idx3.flatMap((_, index) => {
+    const combo = shares.filter((_, shareIndex) => !idx3[index].includes(shareIndex));
     try {
-      const v = shamirCombine([shares[a], shares[b]]);
-      if (v === secret) neverLeak = false;
-      twoShareValues.add(v);
-    } catch {
-      /* 2 份对 t=3 多块结构可能格式不符——只要不重建出秘密即可 */
+      shamirCombine(combo);
+      return false;
+    } catch (error) {
+      return String(error).includes('份额不足阈值');
     }
-  }
-  ok(neverLeak, `任意 2 份（< 阈值）从不重建出秘密（信息论零泄露）`);
-  ok(twoShareValues.size > 1, `不同 2 份组合给出互不相同的伪值（${twoShareValues.size} 种——t−1 份与秘密统计独立）`);
+  });
+  ok(underspecifiedRejected.length === 10 && underspecifiedRejected.every(Boolean), '全部 10 个双份组合均拒绝重建（阈值拒绝而非伪值泄露）');
 
   // 随机性审计：均匀字节通过 / 偏置字节拒绝
   const rng = mulberry32(20261022);

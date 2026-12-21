@@ -1,0 +1,88 @@
+--- a/src/policy/goal-evidence.ts
++++ b/src/policy/goal-evidence.ts
+@@ -36,5 +36,8 @@
+     ||v.decisionIds.some(id=>typeof id!=='string'||!id||id.length>256))fail();
+   if(v.status==='unidentifiable'){if(v.comparison!==undefined)fail();return;}
+   const c=v.comparison;if(!c||Object.keys(c).sort().join(',')!=='baseline,candidate,difference,minimum'||Object.values(c).some(n=>typeof n!=='number'||!Number.isFinite(n))||c.minimum<0||Math.abs(c.difference-(c.candidate-c.baseline))>1e-8||!v.decisionIds.length)fail();
+-  if(v.status==='accepted'&&(!v.budgetVerified||!(c!.difference>c!.minimum)))fail();
++  // Rounding tolerance only checks that the reported numbers are consistent.
++  // Crossing the admission threshold requires the underlying scores to do so.
++  if(v.status==='accepted' && (!v.budgetVerified || !(c!.difference>c!.minimum) ||
++      !(c!.candidate - c!.baseline > c!.minimum))) fail();
+ }
+--- a/src/policy/policy-evolver.ts
++++ b/src/policy/policy-evolver.ts
+@@ -768,14 +768,24 @@
+     }
+   }
+ 
+-  private confirmDeployment(id:string):void {const actual=this.config.deploymentState?.();if(this.config.goalEvidence&&!actual||actual&&(!actual.confirmed||actual.id!==id))throw new Error('actuator deployment is not confirmed');}
++  private confirmDeployment(id: string): void {
++    if (!this.config.deploymentState && !this.config.goalEvidence) return;
++    const actual = synchronousPolicyReadback(this.config.deploymentState?.());
++    if (!actual || actual.id !== id || synchronousPolicyReadback(actual.confirmed) !== true) {
++      throw new Error('actuator deployment is not confirmed');
++    }
++  }
++  private revalidateGoalEvidence(verdict: GoalEvidenceVerdict, candidate: Policy, baseline: Policy): boolean {
++    const valid = this.config.goalEvidence!.revalidate(structuredClone(verdict), structuredClone(candidate), structuredClone(baseline));
++    return synchronousPolicyReadback(valid) === true;
++  }
+   goalEvidenceHistory():GoalEvidenceAudit[]{return structuredClone(this.goalAudits);}
+   private evaluateGoalEvidence(candidate:Policy,baseline:Policy,phase:GoalEvidenceVerdict['phase']):GoalEvidenceVerdict {
+     const provider=this.config.goalEvidence;if(!provider)throw new Error('independent goal verifier is not configured');
+     for(const audit of this.goalAudits)for(const known of [audit.candidate,audit.baseline])if(known.id===candidate.id&&goalPolicyFingerprint(known)!==goalPolicyFingerprint(candidate))throw new Error('goal policy version definition conflict');
+-    const c=structuredClone(candidate),b=structuredClone(baseline),verdict=structuredClone(provider.evaluate(structuredClone(c),structuredClone(b),phase));
++    const c=structuredClone(candidate),b=structuredClone(baseline),verdict=structuredClone(synchronousPolicyReadback(provider.evaluate(structuredClone(c),structuredClone(b),phase)));
+     validateGoalEvidence(verdict,c,b,provider.metric);if(verdict.phase!==phase||verdict.window.end>Date.now())throw new Error('goal evidence phase or time mismatch');
+-    if(verdict.status==='accepted'&&!provider.revalidate(structuredClone(verdict),structuredClone(c),structuredClone(b)))throw new Error('independent goal evidence revalidation failed');
++    if(verdict.status==='accepted'&&!this.revalidateGoalEvidence(verdict,c,b))throw new Error('independent goal evidence revalidation failed');
+     if(phase==='promotion'&&verdict.status!=='unidentifiable'){
+       const earlier=new Set(this.goalAudits.filter(a=>a.verdict.phase==='admission').flatMap(a=>a.verdict.decisionIds));
+       if(!this.canary||verdict.window.start<this.canary.deployedAt||verdict.decisionIds.some(id=>earlier.has(id)))throw new Error('promotion requires new post-deployment goal evidence');
+@@ -1463,7 +1473,9 @@
+    * @param challenger 挑战者（缺省 = 当前策略的变异体——版本树上的并行分支）
+    */
+   startABBranch(challenger?: Policy): ABBranchReport {
+-    if(this.config.goalEvidence)throw new Error('legacy A/B feedback cannot authorize goal-gated traffic');
++    if (this.config.goalEvidence || this.config.requireOutcomeProvenance) {
++      throw new Error('legacy A/B feedback lacks an executed decision and policy version');
++    }
+     if (!this.abCfg) this.attachABBranching();
+     const cfg = this.abCfg!;
+     const champ = this.getCurrentPolicy();
+@@ -2054,7 +2066,7 @@
+             const deployedAt=Math.max(...deployments.map(p=>p.deployedAt??Infinity));
+             if(!deployments.length||a.verdict.window.start<deployedAt||a.verdict.decisionIds.some(id=>admissionIds.has(id)))throw new Error('persisted promotion lacks new postdeployment evidence');
+           }
+-          if(a.verdict.status==='accepted'&&!this.config.goalEvidence.revalidate(structuredClone(a.verdict),structuredClone(a.candidate),structuredClone(a.baseline)))throw new Error('persisted goal evidence no longer verifies');
++          if(a.verdict.status==='accepted'&&!this.revalidateGoalEvidence(a.verdict,a.candidate,a.baseline))throw new Error('persisted goal evidence no longer verifies');
+         }
+         const allowed=(p:Policy|undefined,phase:'admission'|'promotion')=>!p||goalPolicyFingerprint(p)===this.goalBaselineFingerprint||parsed.goalAudits!.some(a=>a.verdict.status==='accepted'&&a.verdict.phase===phase&&goalPolicyFingerprint(p)===a.verdict.candidateFingerprint);
+         if(!allowed(parsed.currentPolicy,'admission')||!allowed(parsed.stablePolicy,'promotion')||!allowed(parsed.previousPolicy,'promotion')||parsed.abBranch?.status==='active')throw new Error('policy recovery lacks independent goal admission or promotion');
+@@ -2132,6 +2144,10 @@
+           if (!this.abCfg) this.attachABBranching({ challengerTraffic: saved.trafficRatio });
+         }
+         this.abHistory = Array.isArray(parsed.abHistory) ? parsed.abHistory.filter((h) => h?.challengerPolicyId) : [];
++        if (this.config.requireOutcomeProvenance && this.abBranch?.status === 'active') {
++          this.finalizeABBranch('retired', 'Legacy A/B samples do not identify the executed decision and policy version.');
++          this.persist(true);
++        }
+         // 恢复失败回滚时保留待核实状态，不在构造阶段自动触发远端副作用。
+         // 显式的 reportOperationalOutcome、deployPolicy 或 retryFailedRollback
+         // 路径会在恢复对账后重试。同一策略的普通恢复仍立即热切换。
+@@ -2152,3 +2168,14 @@
+ function cloneParams(params: SchedulerPolicyParams): SchedulerPolicyParams {
+   return { ...params, rules: (params.rules ?? []).map((r) => ({ ...r, when: { ...r.when }, action: { ...r.action } })) };
+ }
++
++
++// A later resolution cannot confirm a synchronous deployment or recovery.
++function synchronousPolicyReadback<T>(value: T): T {
++  if (value !== null && (typeof value === 'object' || typeof value === 'function') &&
++      'then' in value && typeof value.then === 'function') {
++    void Promise.resolve(value).catch(() => undefined);
++    throw new Error('policy evidence and actuator readback must be synchronous');
++  }
++  return value;
++}

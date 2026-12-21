@@ -1,0 +1,41 @@
+{
+  "suite": "file-result-reconciliation",
+  "results": [
+    {
+      "name": "late result query preserves original missing evidence, charges the query and learns once without another action",
+      "passed": true
+    },
+    {
+      "name": "late verification after expiry preserves the execution fact and is not a goal or conditional failure label",
+      "passed": true
+    },
+    {
+      "name": "failed result query is retained and charged; repeated cursor cannot silently re-read or create an action",
+      "passed": true
+    },
+    {
+      "name": "query evidence persisted before learning survives restart and repeated cursor",
+      "passed": true
+    },
+    {
+      "name": "recovery refuses a substituted query timestamp or missing original result",
+      "passed": true
+    },
+    {
+      "name": "query reservation failure prevents the read and cannot be silently resumed under the same cursor",
+      "passed": true
+    },
+    {
+      "name": "post-query disk failure retains observed evidence; retry persists and applies it without re-reading",
+      "passed": true
+    },
+    {
+      "name": "bounded explicit queries do not invent missing value or another effect after exhaustion",
+      "passed": true
+    },
+    {
+      "name": "unreserved recovery cannot silently exceed the original decision budget",
+      "passed": true
+    }
+  ]
+}

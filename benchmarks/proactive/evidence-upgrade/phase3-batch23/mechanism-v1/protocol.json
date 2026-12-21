@@ -1,0 +1,64 @@
+{
+  "classification": "synthetic-fake-clock-fixed-cell-contract-mechanism",
+  "training": [
+    {
+      "context": "role-a",
+      "q": false,
+      "y": false
+    },
+    {
+      "context": "role-a",
+      "q": false,
+      "y": false
+    },
+    {
+      "context": "role-a",
+      "q": true,
+      "y": true
+    },
+    {
+      "context": "role-a",
+      "q": true,
+      "y": true
+    },
+    {
+      "context": "role-b",
+      "q": false,
+      "y": false
+    },
+    {
+      "context": "role-b",
+      "q": false,
+      "y": true
+    },
+    {
+      "context": "role-b",
+      "q": true,
+      "y": false
+    },
+    {
+      "context": "role-b",
+      "q": true,
+      "y": true
+    }
+  ],
+  "evaluation": [
+    {
+      "context": "role-a",
+      "q": false,
+      "y": false
+    },
+    {
+      "context": "role-b",
+      "q": false,
+      "y": true
+    }
+  ],
+  "model": {
+    "version": "acquired-transition.v1",
+    "maxLagMs": 3000,
+    "minimumPairs": 1
+  },
+  "uniformSamplingClaimed": false,
+  "wallClockBudgetMeasured": false
+}

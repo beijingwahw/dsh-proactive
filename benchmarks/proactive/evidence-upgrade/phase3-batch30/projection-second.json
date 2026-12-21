@@ -1,0 +1,30 @@
+{
+  "suite": "file-paired-projection",
+  "classification": "synthetic real-update projection equivalence; not a future policy value certificate",
+  "results": [
+    {
+      "name": "a frozen projection reproduces the complete live paired learning state numerically without changing the live learner",
+      "passed": true
+    },
+    {
+      "name": "none, frozen, reset, shuffled and static projections obey the same real update controls",
+      "passed": true
+    },
+    {
+      "name": "branch calls and returned checkpoint mutation cannot contaminate the frozen source or another branch",
+      "passed": true
+    },
+    {
+      "name": "unacquired and unselected semantic labels cannot train projected target models",
+      "passed": true
+    },
+    {
+      "name": "foreign context, changed original forecast, false goal result and unknown attempts are rejected before projection",
+      "passed": true
+    },
+    {
+      "name": "bounded-log and active calibration state are projected exactly and remain restartable",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,562 @@
+{
+  "version": "file-contingent.v1",
+  "generator": "file-evidence-investment-panel.v1",
+  "design": {
+    "kind": "synthetic-mechanism-holdout",
+    "unit": "One row contains a separate 32-window source and one subsequent 36-window evaluation.",
+    "grouping": "Four templates each have two orientations of identical tapes. Score each row separately. Mirrored rows are dependent.",
+    "schedule": "Training uses eight four-window blocks. Evaluation uses twelve three-window groups, continuously without resetting between groups.",
+    "semantics": "1 means a changed valid revision, 0 a changed invalid revision. Use the same revision numbers and costs across arms.",
+    "exposure": "Identifiers, seeds, hidden labels and template names are scorer-only. Release each revision after its action law is locked. Use fresh training and evaluation identities.",
+    "sampling": "Distinct train and eval seeds. Sort input indices by ascending SHA-256 hex of JSON.stringify([seed,column,index]), breaking ties by index. All indices start at zero.",
+    "balance": "Every position in each split is balanced separately for X and Y. The nuisance positions are shuffled separately. Exact balancing induces dependence between groups.",
+    "orientation": "First row per template maps X to A and Y to B. Second row exchanges A and B throughout both splits.",
+    "limitations": "Constructed mechanism tests with fixed counts. No population frequency, policy superiority or causal effect is inferred."
+  },
+  "templates": [
+    {
+      "key": "persistent",
+      "ids": [
+        "holdout-01",
+        "holdout-02"
+      ],
+      "relation": "Within each block or group, position three repeats position one for X and inverts it for Y. First-bit pairs are jointly balanced."
+    },
+    {
+      "key": "reversal",
+      "ids": [
+        "holdout-03",
+        "holdout-04"
+      ],
+      "relation": "X inverts in training and evaluation groups 1–4, repeats in 5–8, then inverts in 9–12. Y has all four first-to-third pairs once per four groups."
+    },
+    {
+      "key": "noisy",
+      "ids": [
+        "holdout-05",
+        "holdout-06"
+      ],
+      "relation": "X repeats and Y inverts, with one exception per role and first-bit value in each split. The error fractions are 2/8 and 2/12."
+    },
+    {
+      "key": "short",
+      "ids": [
+        "holdout-07",
+        "holdout-08"
+      ],
+      "relation": "Both roles repeat the first bit in position two. Within each role, first and third bits have zero empirical association. In positions 1–3, Y complements X, so an observed first action identifies the better second action under this rule."
+    }
+  ],
+  "prefixes": [
+    "file-contingent.v1/test-1",
+    "file-contingent.v1/test-2",
+    "file-contingent.v1/test-3",
+    "file-contingent.v1/test-4",
+    "file-contingent.v1/test-5",
+    "file-contingent.v1/test-6",
+    "file-contingent.v1/test-7",
+    "file-contingent.v1/test-8"
+  ],
+  "retries": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "protocol": {
+    "primary": "contingent minus baseline, evaluation work credits with equal ordinary training and paid read allowance",
+    "transfer": "contingent minus prior",
+    "acquisition": "contingent minus free",
+    "online": "contingent minus frozen",
+    "shrinkage": "sparse minus contingent",
+    "sparseTransfer": "sparse minus prior",
+    "sparseAcquisition": "sparse minus sparseFree",
+    "sparseOnline": "sparse minus sparseFrozen",
+    "policies": [
+      "contingent",
+      "free",
+      "frozen",
+      "prior",
+      "sparse",
+      "sparseFree",
+      "sparseFrozen",
+      "baseline"
+    ],
+    "roles": "contingent, free, frozen, sparse, sparseFree and sparseFrozen lock the action distribution first. Before seeing outcomes they condition the optional inspection on the actual action draw and may inspect only the other file. sparse, sparseFree and sparseFrozen assign one eighth of link prior mass to cross-role links. frozen and sparseFrozen freeze the training posterior between groups and condition on observations within the group. prior runs evidence-marginal-local.v1. baseline runs evidence-joint-filter.v1. All policies allow paid reads except free and sparseFree.",
+    "sampling": "Reject complete tape collisions against all thirty-seven earlier panels and preceding accepted panels. Try the base prefix first, then /retry-1, /retry-2 and so on in ascending order until the first disjoint panel.",
+    "unit": "Eight panels of four mechanism pairs. Mirrors are dependent. Report each panel and all mechanisms.",
+    "verification": "Run the first panel on disk and compare all its decisions to independent sequential simulation. Simulate all eight panels and count the first panel only once in the pooled result.",
+    "thresholds": "Require strictly positive primary, acquisition, transfer and online contrasts both on the first panel run on disk and across all eight pooled panels. No automatic promotion.",
+    "diagnostics": "Report contrasts by panel, mechanism and position in the three-window group. Count disagreements, verified goal wins and losses, paid inspections and inspections duplicating the action. For eligible windows where contingent declines inspection, report the closest rejected quote relative to declining conditional on the action drawn. These diagnostics do not change the acceptance criteria."
+  },
+  "panels": [
+    [
+      {
+        "id": "holdout-01",
+        "trainA": "11111010010010111010000101000101",
+        "trainB": "10000111001100101001110011000111",
+        "evalA": "010000111000000111101010101111101010",
+        "evalB": "011001100001100011110110011110001100"
+      },
+      {
+        "id": "holdout-02",
+        "trainA": "10000111001100101001110011000111",
+        "trainB": "11111010010010111010000101000101",
+        "evalA": "011001100001100011110110011110001100",
+        "evalB": "010000111000000111101010101111101010"
+      },
+      {
+        "id": "holdout-03",
+        "trainA": "01110010110111001101001010010010",
+        "trainB": "00100001110011111110010110010010",
+        "evalA": "011100011100010111111000100100011001",
+        "evalB": "000101001110100010101011111010100011"
+      },
+      {
+        "id": "holdout-04",
+        "trainA": "00100001110011111110010110010010",
+        "trainB": "01110010110111001101001010010010",
+        "evalA": "000101001110100010101011111010100011",
+        "evalB": "011100011100010111111000100100011001"
+      },
+      {
+        "id": "holdout-05",
+        "trainA": "01010000110000011111001010111110",
+        "trainB": "10000101001001101001110101111010",
+        "evalA": "000010101000110101010101111111001010",
+        "evalB": "100001110110001100011010110011101001"
+      },
+      {
+        "id": "holdout-06",
+        "trainA": "10000101001001101001110101111010",
+        "trainB": "01010000110000011111001010111110",
+        "evalA": "100001110110001100011010110011101001",
+        "evalB": "000010101000110101010101111111001010"
+      },
+      {
+        "id": "holdout-07",
+        "trainA": "11110010000011011101000100101110",
+        "trainB": "00001100111000110011111111000001",
+        "evalA": "000110000000001110110111001111001111",
+        "evalB": "111001111111110001001000110000110000"
+      },
+      {
+        "id": "holdout-08",
+        "trainA": "00001100111000110011111111000001",
+        "trainB": "11110010000011011101000100101110",
+        "evalA": "111001111111110001001000110000110000",
+        "evalB": "000110000000001110110111001111001111"
+      }
+    ],
+    [
+      {
+        "id": "holdout-01",
+        "trainA": "01000000000110110101111010111110",
+        "trainB": "00111001100000110110011011001101",
+        "evalA": "111000101101010010010111010101101000",
+        "evalB": "011100110110011001110100001001001110"
+      },
+      {
+        "id": "holdout-02",
+        "trainA": "00111001100000110110011011001101",
+        "trainB": "01000000000110110101111010111110",
+        "evalA": "011100110110011001110100001001001110",
+        "evalB": "111000101101010010010111010101101000"
+      },
+      {
+        "id": "holdout-03",
+        "trainA": "00101001110001110010011110011100",
+        "trainB": "01101010110101001111000110000011",
+        "evalA": "100011001110010101101000011100110011",
+        "evalB": "101010100001001111110000010111110001"
+      },
+      {
+        "id": "holdout-04",
+        "trainA": "01101010110101001111000110000011",
+        "trainB": "00101001110001110010011110011100",
+        "evalA": "101010100001001111110000010111110001",
+        "evalB": "100011001110010101101000011100110011"
+      },
+      {
+        "id": "holdout-05",
+        "trainA": "00001011111100001111001011000101",
+        "trainB": "11010100111001111001100000100011",
+        "evalA": "111001010101111000000000111110000111",
+        "evalB": "001100110001110010011110101100001011"
+      },
+      {
+        "id": "holdout-06",
+        "trainA": "11010100111001111001100000100011",
+        "trainB": "00001011111100001111001011000101",
+        "evalA": "001100110001110010011110101100001011",
+        "evalB": "111001010101111000000000111110000111"
+      },
+      {
+        "id": "holdout-07",
+        "trainA": "00000011001011001111000111111100",
+        "trainB": "11101101110000110001111100000010",
+        "evalA": "001000110111001110000001111000110111",
+        "evalB": "110111001000110001111110000111001000"
+      },
+      {
+        "id": "holdout-08",
+        "trainA": "11101101110000110001111100000010",
+        "trainB": "00000011001011001111000111111100",
+        "evalA": "110111001000110001111110000111001000",
+        "evalB": "001000110111001110000001111000110111"
+      }
+    ],
+    [
+      {
+        "id": "holdout-01",
+        "trainA": "00000100000111100001111110111110",
+        "trainB": "11011100001001110111100100101000",
+        "evalA": "010101111000010010101000111000111101",
+        "evalB": "001011001110100011011011100100110100"
+      },
+      {
+        "id": "holdout-02",
+        "trainA": "11011100001001110111100100101000",
+        "trainB": "00000100000111100001111110111110",
+        "evalA": "001011001110100011011011100100110100",
+        "evalB": "010101111000010010101000111000111101"
+      },
+      {
+        "id": "holdout-03",
+        "trainA": "10000110011110011101100100100110",
+        "trainB": "10100101011110010110110000011010",
+        "evalA": "001100011110101010101010011001100110",
+        "evalB": "100010101011110111000001010001111100"
+      },
+      {
+        "id": "holdout-04",
+        "trainA": "10100101011110010110110000011010",
+        "trainB": "10000110011110011101100100100110",
+        "evalA": "100010101011110111000001010001111100",
+        "evalB": "001100011110101010101010011001100110"
+      },
+      {
+        "id": "holdout-05",
+        "trainA": "10100101000011010001111001101011",
+        "trainB": "00101001011011001110110100010011",
+        "evalA": "011000110101010101010101000111111000",
+        "evalB": "010100110011100110001111100001001011"
+      },
+      {
+        "id": "holdout-06",
+        "trainA": "00101001011011001110110100010011",
+        "trainB": "10100101000011010001111001101011",
+        "evalA": "010100110011100110001111100001001011",
+        "evalB": "011000110101010101010101000111111000"
+      },
+      {
+        "id": "holdout-07",
+        "trainA": "00111111000100001111001011001100",
+        "trainB": "11000001111111100000110100110010",
+        "evalA": "110111111000110110000111000001001001",
+        "evalB": "001000000111001001111000111110110110"
+      },
+      {
+        "id": "holdout-08",
+        "trainA": "11000001111111100000110100110010",
+        "trainB": "00111111000100001111001011001100",
+        "evalA": "001000000111001001111000111110110110",
+        "evalB": "110111111000110110000111000001001001"
+      }
+    ],
+    [
+      {
+        "id": "holdout-01",
+        "trainA": "10111010111001000101000110110100",
+        "trainB": "01101001100110011100011000100111",
+        "evalA": "010111000111101101101000000010010111",
+        "evalB": "011110011011100001100100110011100001"
+      },
+      {
+        "id": "holdout-02",
+        "trainA": "01101001100110011100011000100111",
+        "trainB": "10111010111001000101000110110100",
+        "evalA": "011110011011100001100100110011100001",
+        "evalB": "010111000111101101101000000010010111"
+      },
+      {
+        "id": "holdout-03",
+        "trainA": "01110010110111000011001010001101",
+        "trainB": "11111000010001100001101011010011",
+        "evalA": "011110100001000000101101110110011011",
+        "evalB": "011100000101000001111110111010011100"
+      },
+      {
+        "id": "holdout-04",
+        "trainA": "11111000010001100001101011010011",
+        "trainB": "01110010110111000011001010001101",
+        "evalA": "011100000101000001111110111010011100",
+        "evalB": "011110100001000000101101110110011011"
+      },
+      {
+        "id": "holdout-05",
+        "trainA": "11101011000111011110010000000011",
+        "trainB": "00001101110110000110001110100111",
+        "evalA": "000000011101000101101110010111010111",
+        "evalB": "101001001011110100011100010110110001"
+      },
+      {
+        "id": "holdout-06",
+        "trainA": "00001101110110000110001110100111",
+        "trainB": "11101011000111011110010000000011",
+        "evalA": "101001001011110100011100010110110001",
+        "evalB": "000000011101000101101110010111010111"
+      },
+      {
+        "id": "holdout-07",
+        "trainA": "11100010000011010011110111110000",
+        "trainB": "00001101111100101100001100011110",
+        "evalA": "000110110111001001111000000111110001",
+        "evalB": "111001001000110110000111111000001110"
+      },
+      {
+        "id": "holdout-08",
+        "trainA": "00001101111100101100001100011110",
+        "trainB": "11100010000011010011110111110000",
+        "evalA": "111001001000110110000111111000001110",
+        "evalB": "000110110111001001111000000111110001"
+      }
+    ],
+    [
+      {
+        "id": "holdout-01",
+        "trainA": "01010101010000011010111010111010",
+        "trainB": "10010110001011011000011110000111",
+        "evalA": "111101010000101111000000111111000010",
+        "evalB": "001110011110001001100100110110001011"
+      },
+      {
+        "id": "holdout-02",
+        "trainA": "10010110001011011000011110000111",
+        "trainB": "01010101010000011010111010111010",
+        "evalA": "001110011110001001100100110110001011",
+        "evalB": "111101010000101111000000111111000010"
+      },
+      {
+        "id": "holdout-03",
+        "trainA": "10000110001110001001011001111101",
+        "trainB": "11001011011100000000011010111101",
+        "evalA": "011110001110101000010101001110110001",
+        "evalB": "010100111011000011111100001100010101"
+      },
+      {
+        "id": "holdout-04",
+        "trainA": "11001011011100000000011010111101",
+        "trainB": "10000110001110001001011001111101",
+        "evalA": "010100111011000011111100001100010101",
+        "evalB": "011110001110101000010101001110110001"
+      },
+      {
+        "id": "holdout-05",
+        "trainA": "10010010010011110100101010110101",
+        "trainB": "10110110001111001101001000001101",
+        "evalA": "111010111011111000100000010101101000",
+        "evalB": "000110001011110001100110110011101001"
+      },
+      {
+        "id": "holdout-06",
+        "trainA": "10110110001111001101001000001101",
+        "trainB": "10010010010011110100101010110101",
+        "evalA": "000110001011110001100110110011101001",
+        "evalB": "111010111011111000100000010101101000"
+      },
+      {
+        "id": "holdout-07",
+        "trainA": "11100001110100101110110100010010",
+        "trainB": "00001110001111000001001111101101",
+        "evalA": "000000110001111001000110110001111111",
+        "evalB": "111111001110000110111001001110000000"
+      },
+      {
+        "id": "holdout-08",
+        "trainA": "00001110001111000001001111101101",
+        "trainB": "11100001110100101110110100010010",
+        "evalA": "111111001110000110111001001110000000",
+        "evalB": "000000110001111001000110110001111111"
+      }
+    ],
+    [
+      {
+        "id": "holdout-01",
+        "trainA": "00010100010010100100101110111111",
+        "trainB": "01101000100110010010011101111100",
+        "evalA": "010000101010101010101101101010111010",
+        "evalB": "100001100110110011001011001100110011"
+      },
+      {
+        "id": "holdout-02",
+        "trainA": "01101000100110010010011101111100",
+        "trainB": "00010100010010100100101110111111",
+        "evalA": "100001100110110011001011001100110011",
+        "evalB": "010000101010101010101101101010111010"
+      },
+      {
+        "id": "holdout-03",
+        "trainA": "01111100011110011001100001100010",
+        "trainB": "00001111110000111000101001010111",
+        "evalA": "100011001110111101010000100110011001",
+        "evalB": "000111100011001010110101000110111001"
+      },
+      {
+        "id": "holdout-04",
+        "trainA": "00001111110000111000101001010111",
+        "trainB": "01111100011110011001100001100010",
+        "evalA": "000111100011001010110101000110111001",
+        "evalB": "100011001110111101010000100110011001"
+      },
+      {
+        "id": "holdout-05",
+        "trainA": "11111010000110100101110101000010",
+        "trainB": "00111100010111101000001010010111",
+        "evalA": "111000000111111000101001101010010110",
+        "evalB": "110011001110000110011100001100001111"
+      },
+      {
+        "id": "holdout-06",
+        "trainA": "00111100010111101000001010010111",
+        "trainB": "11111010000110100101110101000010",
+        "evalA": "110011001110000110011100001100001111",
+        "evalB": "111000000111111000101001101010010110"
+      },
+      {
+        "id": "holdout-07",
+        "trainA": "11010010001000001101111111110000",
+        "trainB": "00111101110111110010000000001110",
+        "evalA": "110111001110000000110000111111001001",
+        "evalB": "001000110001111111001111000000110110"
+      },
+      {
+        "id": "holdout-08",
+        "trainA": "00111101110111110010000000001110",
+        "trainB": "11010010001000001101111111110000",
+        "evalA": "001000110001111111001111000000110110",
+        "evalB": "110111001110000000110000111111001001"
+      }
+    ],
+    [
+      {
+        "id": "holdout-01",
+        "trainA": "00001011111011111111000000010100",
+        "trainB": "10000011100101111000011001111100",
+        "evalA": "101000111000101101111010111000010010",
+        "evalB": "011001100100011011110001110100110001"
+      },
+      {
+        "id": "holdout-02",
+        "trainA": "10000011100101111000011001111100",
+        "trainB": "00001011111011111111000000010100",
+        "evalA": "011001100100011011110001110100110001",
+        "evalB": "101000111000101101111010111000010010"
+      },
+      {
+        "id": "holdout-03",
+        "trainA": "00101001110101111000011101101000",
+        "trainB": "00001000111101100111101011010001",
+        "evalA": "100001011110111010000101011011100100",
+        "evalB": "000110101001011100010111000111110001"
+      },
+      {
+        "id": "holdout-04",
+        "trainA": "00001000111101100111101011010001",
+        "trainB": "00101001110101111000011101101000",
+        "evalA": "000110101001011100010111000111110001",
+        "evalB": "100001011110111010000101011011100100"
+      },
+      {
+        "id": "holdout-05",
+        "trainA": "11111001000011110000010000101111",
+        "trainB": "11000111000010011111110000100011",
+        "evalA": "111101000101110011000101111000010010",
+        "evalB": "011100100110110001110011001001101010"
+      },
+      {
+        "id": "holdout-06",
+        "trainA": "11000111000010011111110000100011",
+        "trainB": "11111001000011110000010000101111",
+        "evalA": "011100100110110001110011001001101010",
+        "evalB": "111101000101110011000101111000010010"
+      },
+      {
+        "id": "holdout-07",
+        "trainA": "11011100000011110001111000110010",
+        "trainB": "00100011111000011111000011001101",
+        "evalA": "111000110001001110000110111000111001",
+        "evalB": "000111001110110001111001000111000110"
+      },
+      {
+        "id": "holdout-08",
+        "trainA": "00100011111000011111000011001101",
+        "trainB": "11011100000011110001111000110010",
+        "evalA": "000111001110110001111001000111000110",
+        "evalB": "111000110001001110000110111000111001"
+      }
+    ],
+    [
+      {
+        "id": "holdout-01",
+        "trainA": "01010100101100001110111010110001",
+        "trainB": "10010110011101111100100000111000",
+        "evalA": "010101101010111111000111010000000101",
+        "evalB": "001100100011100011110011100001110011"
+      },
+      {
+        "id": "holdout-02",
+        "trainA": "10010110011101111100100000111000",
+        "trainB": "01010100101100001110111010110001",
+        "evalA": "001100100011100011110011100001110011",
+        "evalB": "010101101010111111000111010000000101"
+      },
+      {
+        "id": "holdout-03",
+        "trainA": "01101101100101111100100000110010",
+        "trainB": "01101011110001000000101101111001",
+        "evalA": "001110100011010111000101011100011100",
+        "evalB": "010111001100000001110101110011101010"
+      },
+      {
+        "id": "holdout-04",
+        "trainA": "01101011110001000000101101111001",
+        "trainB": "01101101100101111100100000110010",
+        "evalA": "010111001100000001110101110011101010",
+        "evalB": "001110100011010111000101011100011100"
+      },
+      {
+        "id": "holdout-05",
+        "trainA": "01011100101000101111111100010000",
+        "trainB": "10010010111001010011110000111100",
+        "evalA": "000010111110101101010001000000111111",
+        "evalB": "101100110001001110100011011010001110"
+      },
+      {
+        "id": "holdout-06",
+        "trainA": "10010010111001010011110000111100",
+        "trainB": "01011100101000101111111100010000",
+        "evalA": "101100110001001110100011011010001110",
+        "evalB": "000010111110101101010001000000111111"
+      },
+      {
+        "id": "holdout-07",
+        "trainA": "00110001001100011100110011101110",
+        "trainB": "11001111110011100010001100010001",
+        "evalA": "110001000110111000001111111110001000",
+        "evalB": "001110111001000111110000000001110111"
+      },
+      {
+        "id": "holdout-08",
+        "trainA": "11001111110011100010001100010001",
+        "trainB": "00110001001100011100110011101110",
+        "evalA": "001110111001000111110000000001110111",
+        "evalB": "110001000110111000001111111110001000"
+      }
+    ]
+  ]
+}

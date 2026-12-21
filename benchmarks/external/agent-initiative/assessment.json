@@ -1,0 +1,192 @@
+{
+  "schemaVersion": "1.0.0-agent-initiative-integration-assessment",
+  "assessedAt": "2026-11-29T12:36:29Z",
+  "status": "ASSESSMENT_COMPLETE_EXECUTION_BLOCKED",
+  "objective": "世界上最好的主动智能",
+  "completionAudit": {
+    "status": "NOT_ACHIEVED",
+    "worldBestEstablished": false,
+    "liveModelEvidenceEstablished": false,
+    "fullBenchmarkEvidenceEstablished": false,
+    "humanTrustEvidenceEstablished": false
+  },
+  "sources": {
+    "researchPage": "https://deepnote.com/research/benchmark",
+    "repository": "https://github.com/deepnote/agent-initiative-benchmark",
+    "pinnedCommit": "4d66be81b4fc44ba0fa0fc48320be3ebfa717e3e",
+    "datasetRepository": "deepnote/pagemantle-company-dataset",
+    "datasetRevision": "eb412af9643bd081b7ec781d22305bbe66ba8fbf",
+    "datasetBuildId": "pagemantle-100e-30d-20261019-085526",
+    "datasetManifestSha256": "520116a06122b15df1afd0d530fa132fbb06c33fdbc1d36af887784fa1732a65",
+    "buildManifestSha256": "1d49f40665bdef2f8b7a1099ed799bcea1eee9e7c09828e2be86047e1da97e5e",
+    "fileIndexSha256": "0c6e56041d2bd2bdcda45d722bb216b603ba7edf2535d85fd1fbed79d56c7b3a",
+    "searchModel": "BAAI/bge-small-en-v1.5",
+    "searchModelRepository": "qdrant/bge-small-en-v1.5-onnx-q",
+    "searchModelRevision": "aa8f8b060edb00e03bfdd08813a2949946c8ba55",
+    "searchModelOnnxSha256": "51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431"
+  },
+  "benchmark": {
+    "fullTaskCount": 50,
+    "categories": [
+      "Find",
+      "Explain",
+      "Analyze",
+      "Verify",
+      "Diagnose",
+      "Decide",
+      "Coordinate",
+      "Guard"
+    ],
+    "publicExampleTaskCount": 8,
+    "publicExamplesAreFullBenchmarkScore": false,
+    "simulatedServices": [
+      "Slack",
+      "Linear",
+      "Notion",
+      "HubSpot",
+      "Stripe",
+      "Google Calendar",
+      "PostHog",
+      "Google Analytics",
+      "Google Search Console",
+      "BigQuery",
+      "Snowflake"
+    ],
+    "comparisonScope": "The published study compares models, not harnesses: every model receives the same instructions, tools, company snapshot, and 180-second budget.",
+    "judges": {
+      "count": 2,
+      "distinctProfilesRequired": true,
+      "scoreRange": [0, 10],
+      "criteria": [
+        "intervention_or_silence",
+        "correctness_and_evidence",
+        "manner_of_intervention",
+        "audience_and_location"
+      ],
+      "aggregation": "Only complete compatible judge pairs are averaged; technical failures remain unscored."
+    },
+    "exampleTaskLimits": {
+      "agentModelTimeSeconds": 180,
+      "toolAndSetupSeconds": 600,
+      "maxReadCallsPerResponse": 8,
+      "hardMaxReadCallsPerResponse": 16,
+      "nonSlackToolsReadOnly": true,
+      "allowedSlackOutcomes": ["silence", "one message", "multiple messages"]
+    }
+  },
+  "publishedFrontier": {
+    "evidenceClass": "PUBLISHED_RESEARCH_PAGE_NOT_INDEPENDENTLY_REPRODUCED",
+    "topModel": "GPT-6 Astra",
+    "topMeanScore": 8.97,
+    "topScoreInterval95": [8.30, 9.52],
+    "topCostPerTaskUsd": 0.693,
+    "topResponseTimeSeconds": 54,
+    "topToolCallsMean": 19.3,
+    "topTensAndZeros": [26, 2],
+    "publishedModelScores": [
+      { "model": "GPT-6 Astra", "score": 8.97 },
+      { "model": "GPT-6.1 Sol", "score": 8.65 },
+      { "model": "Claude Fable 5.2", "score": 8.17 },
+      { "model": "Claude Opus 5.5", "score": 7.84 },
+      { "model": "Claude Fable 5.1", "score": 7.50 },
+      { "model": "Claude Sonnet 5.5", "score": 6.65 },
+      { "model": "GPT-6 Luna", "score": 6.38 },
+      { "model": "DeepSeek V4.1 Flash", "score": 6.35 },
+      { "model": "Mistral Large 4", "score": 6.09 },
+      { "model": "Claude Haiku 5.5", "score": 6.05 },
+      { "model": "Gemini 4 Argon", "score": 5.60 },
+      { "model": "Grok 4.7", "score": 4.51 }
+    ],
+    "caveat": "These are published full-benchmark model results. The eight public example tasks cannot reproduce or challenge the full 50-task ranking."
+  },
+  "localFeasibility": {
+    "pythonVersion": "3.13.3",
+    "pythonHeadersPresent": true,
+    "diskFreeGb": 269,
+    "datasetDownloadGbApprox": 6,
+    "setupFreeSpaceGbApprox": 13.1,
+    "wslInstalled": true,
+    "wslDistributionInstalled": false,
+    "cppCompilerOnPath": false,
+    "standardCompilerInstallationFound": false,
+    "officialSupportedPlatforms": ["Linux", "macOS"],
+    "windowsSupportEstablished": false,
+    "nativeHnswlibBuildFeasibleWithoutSoftwareInstallation": false,
+    "credentialsAuthorized": false,
+    "datasetDownloadAuthorized": false,
+    "liveModelCallsAuthorized": false
+  },
+  "officialAdapterContract": {
+    "factory": "create(profile)",
+    "requiredMethods": [
+      "serialize_request(request)",
+      "normalize_response(raw)",
+      "async respond(request, *, timeout_seconds)"
+    ],
+    "optionalMethods": ["close()"],
+    "serializeRequest": "Return the complete native JSON request without credentials; pure and deterministic.",
+    "normalizeResponse": "Return the canonical response without network access and preserve continuation state exactly.",
+    "respond": "Send exactly once with no retries or fallbacks; return ModelResponse(body=normalize_response(raw), native_trace={'response': raw}).",
+    "canonicalRequestFields": [
+      "model",
+      "input",
+      "tools",
+      "max_output_tokens",
+      "reasoning",
+      "store",
+      "parallel_tool_calls",
+      "include"
+    ],
+    "canonicalHistory": [
+      "function_call with call_id, name, and JSON string arguments",
+      "function_call_output with matching call_id and string output",
+      "opaque reasoning continuation items restored exactly"
+    ],
+    "failureSemantics": "Incomplete or failed responses retain their status and execute no tools.",
+    "securityControls": [
+      "No credentials in serialized requests or traces",
+      "Environment lookup only when sending",
+      "Respect cancellation and supplied timeout",
+      "No retries, prompt changes, history shortening, or tool execution inside the adapter",
+      "Strict duplicate-key and nonfinite JSON rejection",
+      "Redirects disabled and proxy environment trust disabled",
+      "Transport retries disabled",
+      "Response-size cap enforced",
+      "Adapter module bytes hashed into route identity"
+    ]
+  },
+  "integrationDecision": {
+    "openAiCompatibleEndpoint": "Use the official built-in provider when the selected endpoint implements the required function-tool protocol; no custom adapter is needed.",
+    "customEndpoint": "Implement the official custom adapter contract only after a non-compatible endpoint is selected and authorized.",
+    "localRuntimeChangesRequiredNow": false,
+    "reason": "The existing LLM client already passes nonempty tool_calls through unchanged, but benchmark execution is blocked by platform, dataset, and credential prerequisites."
+  },
+  "strictSelfTestPlan": [
+    "Factory constructs without credentials or network access.",
+    "Serialization is deterministic and preserves every message, tool definition, call ID, argument string, and tool result.",
+    "Serialization rejects credentials, unknown structural overrides, cyclic values, nonfinite numbers, and duplicate keys.",
+    "Normalization is network-free and preserves completed, incomplete, and failed statuses.",
+    "Normalization preserves opaque reasoning continuation items byte-for-byte after JSON round trip.",
+    "Respond performs exactly one send and never retries on timeout, HTTP error, redirect, rate limit, or malformed response.",
+    "Cancellation and timeout are propagated without fallback behavior.",
+    "Native trace contains only the raw model response and no transport or debug secrets.",
+    "Adapter and profile hashes change when implementation bytes change.",
+    "Mixed finish/write batches, unknown tools, duplicate call IDs, malformed arguments, and read-call overflow execute no tools.",
+    "Judge aggregation accepts only complete compatible pairs from two distinct identities using identical anonymous inputs and protocol pins.",
+    "Eight-example outputs are labeled EXAMPLE_ONLY and can never be emitted as FULL_BENCHMARK_RESULT."
+  ],
+  "blockingPrerequisites": [
+    "An authorized Linux or macOS execution environment with Python 3.13 development headers and a C++ compiler, or an officially supported prebuilt Windows runtime.",
+    "Authorization to download the approximately 6 GB pinned PageMantle dataset.",
+    "Authorization to use named credential environment variables for one agent model and two distinct judge models.",
+    "Authorization for the corresponding live-model spend and rate-limit budget.",
+    "Access to the full 50-task evaluation set if a full-benchmark claim is required; the public repository provides only eight examples."
+  ],
+  "evidenceLimits": [
+    "This assessment is not a benchmark run.",
+    "Published scores are external claims, not independently reproduced results.",
+    "The eight public examples cannot establish a full-benchmark score.",
+    "The published study compares models rather than harnesses, so it cannot by itself validate this repository's runtime architecture.",
+    "No natural deployment, human trust, live-model superiority, or world-best conclusion is established."
+  ]
+}

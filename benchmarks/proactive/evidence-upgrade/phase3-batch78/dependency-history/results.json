@@ -1,0 +1,76 @@
+{
+  "schema": "native-declared-range-history-diagnostic.v1",
+  "provider": {
+    "name": "chokidar",
+    "version": "5.0.0",
+    "publishedAt": "2025-11-25T23:28:06.854Z",
+    "tarball": "https://registry.npmjs.org/chokidar/-/chokidar-5.0.0.tgz",
+    "integrity": "sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==",
+    "manifestSha256": "cb75ae8c3a8ac02e09efc5886a75a87256474ac8349ceea731ec389c03a70d96",
+    "kind": "registry-pinned-manifest",
+    "nodeRequirement": ">= 20.19.0"
+  },
+  "panels": [
+    {
+      "consumer": "mocha",
+      "eligible": 54,
+      "declaredCompatible": 14,
+      "declaredIncompatible": 40,
+      "distinctConsumerManifests": 7,
+      "exactCacheLookups": 54,
+      "exactCacheHits": 47,
+      "onMissReads": 7,
+      "freshReadsWithoutCache": 54
+    },
+    {
+      "consumer": "sass",
+      "eligible": 54,
+      "declaredCompatible": 29,
+      "declaredIncompatible": 25,
+      "distinctConsumerManifests": 20,
+      "exactCacheLookups": 54,
+      "exactCacheHits": 34,
+      "onMissReads": 20,
+      "freshReadsWithoutCache": 54
+    }
+  ],
+  "conflicts": [
+    {
+      "consumer": "mocha",
+      "offer": "chokidar@5.0.0",
+      "previous": {
+        "window": "week-2026-08-30",
+        "version": "11.8.0",
+        "digest": "c3f918fff06b866ac98dcd1096892d829b898c9961ac39af4b64cc4461b06ed7",
+        "range": "^4.0.1",
+        "accepted": false
+      },
+      "current": {
+        "window": "week-2026-09-06",
+        "version": "12.0.0",
+        "digest": "a80e0323686b13418ce276a41d1f37cf985e0f656061bf71c1cb71fb60728050",
+        "range": "^5.0.0",
+        "accepted": true
+      }
+    },
+    {
+      "consumer": "sass",
+      "offer": "chokidar@5.0.0",
+      "previous": {
+        "window": "week-2026-05-17",
+        "version": "1.99.0",
+        "digest": "694df1a1466337f142ccc4ae231eacffeae1916f4ed95e5a08fa7b22f146aa79",
+        "range": "^4.0.0",
+        "accepted": false
+      },
+      "current": {
+        "window": "week-2026-05-24",
+        "version": "1.100.0",
+        "digest": "93e944aabda9ad95cd809f22c5dc240afd29f6ee789f73de7f9f6a03642d4f2c",
+        "range": "^5.0.0",
+        "accepted": true
+      }
+    }
+  ],
+  "gate": "retrospective cache diagnostic only; no measured net utility, deployed installations or learned-policy performance"
+}

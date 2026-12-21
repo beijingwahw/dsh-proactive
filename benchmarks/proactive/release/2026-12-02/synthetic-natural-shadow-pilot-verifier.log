@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "checks": 14,
+  "checkNames": [
+    "pilot manifest and summary identities are exact",
+    "evidence and report gzip hashes match the manifest",
+    "uncompressed evidence and report hashes and sizes match",
+    "all bound code hashes match the workspace",
+    "four synthetic sites each contain 4,033 checkpoints over at least 14 days",
+    "both exposure arms are present",
+    "technical pilot gates pass with no gate failures",
+    "independent replay exactly matches the archived report",
+    "deployment, recruitment, and real data collection remain unauthorized",
+    "main-study transition remains blocked",
+    "completion audit remains NOT_ACHIEVED",
+    "adversarial pilot tamper rejected",
+    "adversarial pilot tamper rejected",
+    "adversarial pilot tamper rejected"
+  ],
+  "syntheticOnly": true,
+  "naturalCollectionPerformed": false,
+  "siteCount": 4,
+  "checkpointCounts": {
+    "total": 16132,
+    "completed": 16126,
+    "censored": 3,
+    "unreconciled": 3
+  },
+  "technicalPilotGatePassed": true,
+  "evidenceClass": "SCRIPTED_SYNTHETIC_PILOT_VERIFICATION_NOT_NATURAL_OR_HUMAN_EVIDENCE"
+}

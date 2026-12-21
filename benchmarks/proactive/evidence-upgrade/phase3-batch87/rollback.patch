@@ -1,0 +1,53 @@
+--- a/src/runtime/operation-ledger.ts
++++ b/src/runtime/operation-ledger.ts
+@@ -164,16 +164,18 @@
+     if (!['outcome-unknown', 'not-executed', 'tool-completed', 'effect-confirmed', 'goal-verified'].includes(result.state)) throw new Error('invalid reconciliation outcome');
+     requireText(result.evidence, 'reconciliation evidence');
+     if (result.receiptId !== undefined) requireText(result.receiptId, 'receipt');
+-    if (record.state === 'in-flight') throw new Error('operation-still-in-flight');
+     if (known(result.state)) {
+       // An operation query may prove an effect without identifying which attempt
+       // produced it. Preserve attempt uncertainty instead of inventing attribution.
+-      if (!record.reconciled || STATES.indexOf(result.state) >= STATES.indexOf(record.reconciled.state)) {
++      const previous = record.reconciled;
++      if (!previous || STATES.indexOf(result.state) > STATES.indexOf(previous.state)
++        || (result.state === previous.state && previous.receiptId === undefined && result.receiptId !== undefined)) {
+         record.reconciled = { state: result.state as 'tool-completed' | 'effect-confirmed' | 'goal-verified',
+           evidence: result.evidence, ...(result.receiptId ? { receiptId: result.receiptId } : {}), at: this.now() };
+       }
+       record.state = recordState(record); this.persistFact(record); return this.get(id)!;
+     }
++    if (record.attempts.some(a => a.state === 'in-flight')) throw new Error('operation-still-in-flight');
+     const unresolved = record.attempts.filter(a => a.state === 'outcome-unknown');
+     if (unresolved.length === 0) return structuredClone(record);
+     // The adapter query applies to this stable operation key, not just one reply.
+@@ -198,7 +200,7 @@
+         try { result = await adapter.query(this.get(id)!); }
+         catch { result = { state: 'outcome-unknown', evidence: 'result-query-failed' }; }
+         if (result.state === 'not-executed' && result.terminal !== true) result = { state: 'outcome-unknown', evidence: 'nonterminal-no-effect-query' };
+-        if (this.mutable(id).state !== 'in-flight') this.reconcile(id, result);
++        this.applyRemoteObservation(id, result);
+       }
+       const record = this.mutable(id), guarantee = adapter.idempotency;
+       const reliable = guarantee?.guarantee === 'operation-key' && Number.isSafeInteger(guarantee.expiresAt)
+@@ -224,7 +226,7 @@
+     if (!adapter.cancel) return this.get(id)!;
+     const result = await adapter.cancel(this.get(id)!);
+     // Acknowledging a request does not prove cancellation or non-execution.
+-    if (this.mutable(id).state !== 'in-flight' && (result.state !== 'not-executed' || result.terminal === true)) this.reconcile(id, result);
++    if (result.state !== 'not-executed' || result.terminal === true) this.applyRemoteObservation(id, result);
+     return this.get(id)!;
+   }
+ 
+@@ -239,6 +241,11 @@
+       record.compensation = { state: result.confirmed ? 'confirmed' : 'unknown', evidence: result.evidence, at: this.now() };
+     } catch { record.compensation = { state: 'unknown', evidence: 'compensation-result-unknown', at: this.now() }; }
+     this.persistFact(record); return this.get(id)!;
++  }
++  private applyRemoteObservation(id: string, result: RecoveryObservation): void {
++    // An operation-level receipt can arrive before the dispatcher settles its attempt.
++    // A negative or pending reply cannot rule out a concurrently executing attempt.
++    if (known(result.state) || !this.mutable(id).attempts.some(a => a.state === 'in-flight')) this.reconcile(id, result);
+   }
+   private assertAdapter(id: string, adapter: OperationRecoveryAdapter): void {
+     if (this.mutable(id).binding !== adapter.binding) throw new Error('recovery-adapter-binding-mismatch');

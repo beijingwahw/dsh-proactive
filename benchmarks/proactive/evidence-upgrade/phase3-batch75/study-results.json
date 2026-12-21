@@ -1,0 +1,5700 @@
+{
+  "version": "paired-budget-study.v1",
+  "unit": "work credits per 42 holdout tasks",
+  "panels": {
+    "weekly-rollup-early": {
+      "arms": {
+        "full/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 33,
+          "attempts": 42,
+          "net": 245.7,
+          "integrated": 236.95,
+          "brierBeforeRead": 0.16916467341825595,
+          "brierAtDispatch": 0.11797005690233171,
+          "realizedAdvantage": 0,
+          "integratedAdvantage": 0,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 4.5
+          },
+          "missedOpportunityLoss": 0,
+          "cpuMs": 8704,
+          "wallMs": 10227.9273
+        },
+        "full/value/observed-value/paired-first.v1": {
+          "queries": 21,
+          "goals": 31,
+          "attempts": 42,
+          "net": 220.7,
+          "integrated": 225.7,
+          "brierBeforeRead": 0.16916467341825595,
+          "brierAtDispatch": 0.12151460727921094,
+          "realizedAdvantage": 25,
+          "integratedAdvantage": 11.25,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 5.5
+          },
+          "missedOpportunityLoss": 4,
+          "cpuMs": 8421,
+          "wallMs": 12690.0309
+        },
+        "full/value/observed-value/paired-second.v1": {
+          "queries": 21,
+          "goals": 32,
+          "attempts": 42,
+          "net": 233.2,
+          "integrated": 225.075,
+          "brierBeforeRead": 0.16916467341825595,
+          "brierAtDispatch": 0.11836813600052436,
+          "realizedAdvantage": 12.5,
+          "integratedAdvantage": 11.875,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 5
+          },
+          "missedOpportunityLoss": 2,
+          "cpuMs": 8281,
+          "wallMs": 12704.2414
+        },
+        "frozen/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 31,
+          "attempts": 42,
+          "net": 220.7,
+          "integrated": 225.7,
+          "brierBeforeRead": 0.18725807903501673,
+          "brierAtDispatch": 0.1347532972874823,
+          "realizedAdvantage": 25,
+          "integratedAdvantage": 11.25,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 5.5
+          },
+          "missedOpportunityLoss": 4,
+          "cpuMs": 8000,
+          "wallMs": 12440.3604
+        },
+        "reset/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 31,
+          "attempts": 42,
+          "net": 220.7,
+          "integrated": 225.7,
+          "brierBeforeRead": 0.25,
+          "brierAtDispatch": 0.1875,
+          "realizedAdvantage": 25,
+          "integratedAdvantage": 11.25,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 5.5
+          },
+          "missedOpportunityLoss": 4,
+          "cpuMs": 7717,
+          "wallMs": 12851.4254
+        },
+        "shuffled/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 21,
+          "attempts": 42,
+          "net": 95.7,
+          "integrated": 100.7,
+          "brierBeforeRead": 0.3401902253185132,
+          "brierAtDispatch": 0.24517288778227378,
+          "realizedAdvantage": 150,
+          "integratedAdvantage": 136.25,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 10.5
+          },
+          "missedOpportunityLoss": 24,
+          "cpuMs": 9125,
+          "wallMs": 14863.9901
+        },
+        "static/value/observed-value/paired-first.v1": {
+          "queries": 21,
+          "goals": 31,
+          "attempts": 42,
+          "net": 220.7,
+          "integrated": 225.7,
+          "brierBeforeRead": 0.18725807903501673,
+          "brierAtDispatch": 0.1347532972874823,
+          "realizedAdvantage": 25,
+          "integratedAdvantage": 11.25,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 5.5
+          },
+          "missedOpportunityLoss": 4,
+          "cpuMs": 8781,
+          "wallMs": 15249.4099
+        },
+        "static/value/observed-value/paired-second.v1": {
+          "queries": 21,
+          "goals": 32,
+          "attempts": 42,
+          "net": 233.2,
+          "integrated": 225.075,
+          "brierBeforeRead": 0.18725807903501673,
+          "brierAtDispatch": 0.132735760823468,
+          "realizedAdvantage": 12.5,
+          "integratedAdvantage": 11.875,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 5
+          },
+          "missedOpportunityLoss": 2,
+          "cpuMs": 8843,
+          "wallMs": 14521.7422
+        },
+        "full/value/observed-value": {
+          "queries": 21,
+          "goals": 31,
+          "attempts": 42,
+          "net": 220.7,
+          "integrated": 225.7,
+          "brierBeforeRead": 0.16916467341825595,
+          "brierAtDispatch": 0.12059486218262812,
+          "realizedAdvantage": 25,
+          "integratedAdvantage": 11.25,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 5.5
+          },
+          "missedOpportunityLoss": 4,
+          "cpuMs": 9249,
+          "wallMs": 14554.7013
+        },
+        "full/none/observed-value": {
+          "queries": 0,
+          "goals": 30,
+          "attempts": 42,
+          "net": 216.6,
+          "integrated": 213.475,
+          "brierBeforeRead": 0.16916467341825595,
+          "brierAtDispatch": 0.16916467341825595,
+          "realizedAdvantage": 29.1,
+          "integratedAdvantage": 23.475,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 0,
+            "action": 42,
+            "failed": 6
+          },
+          "missedOpportunityLoss": 6,
+          "cpuMs": 7860,
+          "wallMs": 12658.5808
+        }
+      },
+      "selectedFixed": {
+        "slot": 1,
+        "noRead": "root",
+        "fallback": "secondary",
+        "trainingNet": 109.5,
+        "holdoutNet": 233.2
+      },
+      "pairs": [
+        {
+          "tasks": [
+            "week-2024-11-24",
+            "week-2024-12-01"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 1.66521739130435,
+          "predictedReserve": 1.6652173913043502,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2024-12-08",
+            "week-2024-12-15"
+          ],
+          "slot": 1,
+          "net": 5.7,
+          "predictedFirstGain": 1.5500000000000027,
+          "predictedReserve": 1.5500000000000027,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2024-12-22",
+            "week-2024-12-29"
+          ],
+          "slot": 1,
+          "net": 5.7,
+          "predictedFirstGain": 1.4287037037037067,
+          "predictedReserve": 1.4287037037037067,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-01-05",
+            "week-2025-01-12"
+          ],
+          "slot": 1,
+          "net": 5.7,
+          "predictedFirstGain": 1.3241379310344858,
+          "predictedReserve": 1.3241379310344858,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": -0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-01-19",
+            "week-2025-01-26"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 1.2330645161290354,
+          "predictedReserve": 1.2330645161290354,
+          "firstOverSecond": 12.5,
+          "integratedFirstOverSecond": 11.25,
+          "readFirstOverNever": 12.1,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0
+        },
+        {
+          "tasks": [
+            "week-2025-02-02",
+            "week-2025-02-09"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 1.5128787878787908,
+          "predictedReserve": 1.5128787878787908,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-02-16",
+            "week-2025-02-23"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 1.1441176470588272,
+          "predictedReserve": 1.1895328719723222,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-03-02",
+            "week-2025-03-09"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 1.1257352941176504,
+          "predictedReserve": 1.1522275086505223,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-03-16",
+            "week-2025-03-23"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 1.1441176470588272,
+          "predictedReserve": 1.1711505190311453,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": -0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-03-30",
+            "week-2025-04-06"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.7948529411764744,
+          "predictedReserve": 0.8299956747404885,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-04-13",
+            "week-2025-04-20"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 0.8132352941176513,
+          "predictedReserve": 0.8489186851211115,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-04-27",
+            "week-2025-05-04"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 0.48235294117647526,
+          "predictedReserve": 0.5083044982699011,
+          "firstOverSecond": -12.5,
+          "integratedFirstOverSecond": -0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": 12.1,
+          "regretToHindsight": 0
+        },
+        {
+          "tasks": [
+            "week-2025-05-11",
+            "week-2025-05-18"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 0.48235294117647526,
+          "predictedReserve": 0.4899221453287243,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-05-25",
+            "week-2025-06-01"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.4639705882352986,
+          "predictedReserve": 0.48938148788927793,
+          "firstOverSecond": -12.5,
+          "integratedFirstOverSecond": -11.25,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": 12.1,
+          "regretToHindsight": 0
+        },
+        {
+          "tasks": [
+            "week-2025-06-08",
+            "week-2025-06-15"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.831617647058828,
+          "predictedReserve": 0.8678416955017346,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-06-22",
+            "week-2025-06-29"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.831617647058828,
+          "predictedReserve": 0.8494593425605579,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": -0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-07-06",
+            "week-2025-07-13"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.831617647058828,
+          "predictedReserve": 0.8494593425605579,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-07-20",
+            "week-2025-07-27"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.831617647058828,
+          "predictedReserve": 0.8494593425605579,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-08-03",
+            "week-2025-08-10"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 0.8500000000000046,
+          "predictedReserve": 0.868382352941181,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-08-17",
+            "week-2025-08-24"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 0.8500000000000046,
+          "predictedReserve": 0.8867647058823578,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": -0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-08-31",
+            "week-2025-09-07"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 0.8500000000000046,
+          "predictedReserve": 0.5375000000000051,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        }
+      ],
+      "timing": {
+        "betterWeek": 3,
+        "tiedWeeks": 18,
+        "worseWeek": 0,
+        "neitherWeek": 0
+      },
+      "noReadOpe": {
+        "target": "never query",
+        "behavior": "full/value/observed-value/paired-opportunity.v1",
+        "rows": [
+          {
+            "taskId": "week-2024-11-24",
+            "decisionId": "decision.a5d12f3a-2f58-4667-b83a-95f9a7065217",
+            "contextId": "decision.12b9a0fd-b616-4f95-bafb-a08fb8564059",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2024-12-01",
+            "decisionId": "decision.a0392a56-d833-419d-a34e-e5e07cb2fba4",
+            "contextId": "decision.0bb58760-1ebc-46eb-8be4-3fd22cc1db93",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2024-12-08",
+            "decisionId": "decision.b2d3487d-e8eb-454a-be5e-aa9d607b9079",
+            "contextId": "decision.8bfc0909-4286-49d1-8aeb-223ff384ea77",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2024-12-15",
+            "decisionId": "decision.8ed32876-5523-4323-bd06-a6871142e268",
+            "contextId": "decision.f60bf3d5-eb54-431c-bc02-568dbf500c75",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2024-12-22",
+            "decisionId": "decision.bd59b8e7-b256-47c7-a1e1-81614522a203",
+            "contextId": "decision.c644a65a-5952-492f-af87-e839051c8345",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2024-12-29",
+            "decisionId": "decision.212ca9c9-16c1-4ffa-87f1-c8d48726b8a4",
+            "contextId": "decision.99a56149-f3e5-4973-bc4e-33ad5705c111",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-01-05",
+            "decisionId": "decision.095d1aad-9c99-4c25-bce1-e6ab8568bfc7",
+            "contextId": "decision.2e7dca87-9335-47dd-94f3-03b70873912e",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-01-12",
+            "decisionId": "decision.95963bdb-287c-47a1-b499-44aca8acb05a",
+            "contextId": "decision.256b7754-ccab-4479-8de6-1335ec5a022a",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-01-19",
+            "decisionId": "decision.42958b29-fd08-4309-b549-29ce2bfb1b85",
+            "contextId": "decision.8c435d69-b97a-4893-9695-d72d01a5d60a",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-01-26",
+            "decisionId": "decision.48c3a7e7-2fb5-4817-833a-a9efde70d99e",
+            "contextId": "decision.8f653197-b48e-4b42-b8a7-409f8722d612",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-02-02",
+            "decisionId": "decision.903bc1f1-e9cb-419f-8ee4-0c45912d79b1",
+            "contextId": "decision.a4d2fa93-b2f2-48a5-bfbb-bbc7a4514fc2",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-02-09",
+            "decisionId": "decision.da823356-8f38-430d-97a5-15a6c72a2c08",
+            "contextId": "decision.2d5dc806-5c69-4bd7-a23e-446e0d3231c4",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-02-16",
+            "decisionId": "decision.c829248a-6d15-4e96-8d9d-d5bac25ce409",
+            "contextId": "decision.bf06a186-8176-49f8-a49d-1fcbc357832c",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-02-23",
+            "decisionId": "decision.a90a344d-e952-4b99-8644-8d7654dc1418",
+            "contextId": "decision.10d2fed4-4f9c-4ed4-8016-9abfa394aa7f",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-03-02",
+            "decisionId": "decision.43726ffc-54f7-486d-acc4-4c02232b0cc5",
+            "contextId": "decision.e97090ee-d6c2-4ec2-a260-0511b1849800",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-03-09",
+            "decisionId": "decision.14a72d5e-1231-471c-a4b0-1b63973f5e5d",
+            "contextId": "decision.77b1343b-54a2-4da2-8302-4be95aa115b7",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-03-16",
+            "decisionId": "decision.ff8a80fd-cb4d-4a65-9e2e-59051c7a87fb",
+            "contextId": "decision.6b3f6bca-4f92-4ba9-a76d-8e5beae777d9",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-03-23",
+            "decisionId": "decision.8448080d-24eb-499e-9929-9a00c24f96d0",
+            "contextId": "decision.ceb75628-5300-480e-a093-837be7c04fbd",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-03-30",
+            "decisionId": "decision.dbb95187-fc3c-4abf-a6e1-b64a40e80b13",
+            "contextId": "decision.707b660f-686e-4a4b-bd6d-b25300ab0262",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-04-06",
+            "decisionId": "decision.ed78b6cd-7d7d-4d29-8d71-61417aa751bc",
+            "contextId": "decision.3e39d932-418d-4d16-a8e0-869556453ceb",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-04-13",
+            "decisionId": "decision.babca322-bd69-4d8a-8c7c-b2f3b46ee390",
+            "contextId": "decision.ba1f42c3-df3d-4548-8fa0-76ba608ba5d9",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-04-20",
+            "decisionId": "decision.67c8c5da-331e-4a4c-909d-bcd9bd9916ee",
+            "contextId": "decision.07acf506-3974-41fd-9919-0851f3181f1b",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-04-27",
+            "decisionId": "decision.460de981-9b2e-42dc-a6c0-70752273e79d",
+            "contextId": "decision.c31504a2-255b-4544-9225-82b288584b9a",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-05-04",
+            "decisionId": "decision.37b4c04c-5e82-4336-9029-d14f812edf34",
+            "contextId": "decision.ffecdd8c-f717-4329-84bd-2c5088e71440",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-05-11",
+            "decisionId": "decision.e418dd12-7b91-46dd-b3ba-25f15fcd5c03",
+            "contextId": "decision.dd3fd962-d0b3-42d9-acd3-2691cf885a34",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-05-18",
+            "decisionId": "decision.f4788772-23ae-47ac-9c23-a516fda3e876",
+            "contextId": "decision.b6fb4a68-2eac-42aa-9f14-2f19cfd627e1",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-05-25",
+            "decisionId": "decision.c79879d5-33f3-4d59-a86e-b13db69e6658",
+            "contextId": "decision.420c5790-869b-4b98-ae66-0b08a66717e7",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-06-01",
+            "decisionId": "decision.9d316676-986f-409e-b14d-e12c92fd81e6",
+            "contextId": "decision.9964b6da-c373-417c-8fde-e1eb585be61a",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-06-08",
+            "decisionId": "decision.e9b9fe86-79ac-471e-b560-60bf4d2a958e",
+            "contextId": "decision.a698deee-04a0-40ff-8f96-3be3d13eac88",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-06-15",
+            "decisionId": "decision.3b42f58f-79b6-4f71-9cb1-28bcd581d19c",
+            "contextId": "decision.f9d1824f-1b71-4b58-90af-a2a7d3e29b87",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-06-22",
+            "decisionId": "decision.67e010e7-9aa4-4ce5-a5cd-30223d8ecbf1",
+            "contextId": "decision.630c1ff8-0ed0-497a-a370-5f115afd3dec",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-06-29",
+            "decisionId": "decision.8c77e2a6-d8d7-4cb0-b44b-95d563d08711",
+            "contextId": "decision.47e07650-14a4-4a2a-ad5d-8d6de15b461d",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-07-06",
+            "decisionId": "decision.30cb23b9-da2b-4f34-a75a-f1507d0f259f",
+            "contextId": "decision.a548198b-2c38-4e54-a6eb-9a05a4bb033f",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-07-13",
+            "decisionId": "decision.d548dfd1-ea9e-4a16-b632-f68612d715c1",
+            "contextId": "decision.01f5d3be-6297-4b54-91b7-71e7b9727b52",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-07-20",
+            "decisionId": "decision.d2b8f52a-567a-4c70-8707-d76328a46bc6",
+            "contextId": "decision.f93c5915-6daf-4c60-87c0-6627a9527589",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-07-27",
+            "decisionId": "decision.b1aebfe3-4fc6-4de2-b72d-c638db1aaca2",
+            "contextId": "decision.815f9528-3d0c-4260-a314-a4cd7a09072c",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-08-03",
+            "decisionId": "decision.8f0fb3cc-3eb1-482b-8ac1-8afe3b4ddd3f",
+            "contextId": "decision.852d75a5-7416-48a8-bc00-11481775cc0c",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-08-10",
+            "decisionId": "decision.23367333-8054-42db-b57b-d26ccdd4a427",
+            "contextId": "decision.95f14a2f-9d8d-404e-91fa-b0c136c8199a",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-08-17",
+            "decisionId": "decision.f5c7fd8a-a50e-4829-800f-24314af0cce1",
+            "contextId": "decision.394d3dfc-a0b4-449a-97fc-169d7e03a409",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-08-24",
+            "decisionId": "decision.57fd7754-23b9-4dc2-8250-cf626c2f3ad2",
+            "contextId": "decision.5e957bef-6e07-4ac7-8aaf-c34c3144b407",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-08-31",
+            "decisionId": "decision.420acc7e-dcfc-48aa-b330-6e06007c6eac",
+            "contextId": "decision.55284f09-646c-4b7f-a57b-d08fe883047b",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-09-07",
+            "decisionId": "decision.58d70b9e-1118-46e4-a74f-468865eedde3",
+            "contextId": "decision.687c4c20-96b2-4752-a635-aeed145a5a9c",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          }
+        ],
+        "supportGaps": 21,
+        "effectiveSampleSize": 21,
+        "weightSum": 21,
+        "maxWeight": 1,
+        "oneTaskNoQueryNetBounds": [
+          -4.2,
+          8.3
+        ],
+        "trajectoryValue": null,
+        "reason": "unsupported-query-action"
+      },
+      "registeredGatePassed": true
+    },
+    "weekly-rollup-late": {
+      "arms": {
+        "full/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 30,
+          "attempts": 42,
+          "net": 202.2,
+          "integrated": 200.15,
+          "brierBeforeRead": 0.26288812729577477,
+          "brierAtDispatch": 0.20057412021487245,
+          "realizedAdvantage": 0,
+          "integratedAdvantage": 0,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 6
+          },
+          "missedOpportunityLoss": 12,
+          "cpuMs": 8797,
+          "wallMs": 10489.7511
+        },
+        "full/value/observed-value/paired-first.v1": {
+          "queries": 21,
+          "goals": 28,
+          "attempts": 39,
+          "net": 181.7,
+          "integrated": 191.525,
+          "brierBeforeRead": 0.26288812729577477,
+          "brierAtDispatch": 0.20234709980498117,
+          "realizedAdvantage": 20.5,
+          "integratedAdvantage": 8.625,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 39,
+            "failed": 5.5
+          },
+          "missedOpportunityLoss": 16,
+          "cpuMs": 8047,
+          "wallMs": 12819.8391
+        },
+        "full/value/observed-value/paired-second.v1": {
+          "queries": 21,
+          "goals": 31,
+          "attempts": 41,
+          "net": 216.2,
+          "integrated": 212.825,
+          "brierBeforeRead": 0.26288812729577477,
+          "brierAtDispatch": 0.20175589222950113,
+          "realizedAdvantage": -14,
+          "integratedAdvantage": -12.675,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 41,
+            "failed": 5
+          },
+          "missedOpportunityLoss": 10,
+          "cpuMs": 8485,
+          "wallMs": 12918.6152
+        },
+        "frozen/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 24,
+          "attempts": 32,
+          "net": 142.2,
+          "integrated": 157.65,
+          "brierBeforeRead": 0.3301152218921595,
+          "brierAtDispatch": 0.2687682524994832,
+          "realizedAdvantage": 60,
+          "integratedAdvantage": 42.5,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 32,
+            "failed": 4
+          },
+          "missedOpportunityLoss": 24,
+          "cpuMs": 8141,
+          "wallMs": 12268.8871
+        },
+        "reset/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 29,
+          "attempts": 42,
+          "net": 189.7,
+          "integrated": 200.95,
+          "brierBeforeRead": 0.25,
+          "brierAtDispatch": 0.1875,
+          "realizedAdvantage": 12.5,
+          "integratedAdvantage": -0.8,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 6.5
+          },
+          "missedOpportunityLoss": 14,
+          "cpuMs": 7734,
+          "wallMs": 13248.5233
+        },
+        "shuffled/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 30,
+          "attempts": 42,
+          "net": 202.2,
+          "integrated": 191.175,
+          "brierBeforeRead": 0.2549028096312079,
+          "brierAtDispatch": 0.18663425331403763,
+          "realizedAdvantage": 0,
+          "integratedAdvantage": 8.975,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 6
+          },
+          "missedOpportunityLoss": 12,
+          "cpuMs": 9735,
+          "wallMs": 15482.9544
+        },
+        "static/value/observed-value/paired-first.v1": {
+          "queries": 21,
+          "goals": 24,
+          "attempts": 32,
+          "net": 142.2,
+          "integrated": 157.65,
+          "brierBeforeRead": 0.3301152218921595,
+          "brierAtDispatch": 0.2687682524994832,
+          "realizedAdvantage": 60,
+          "integratedAdvantage": 42.5,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 32,
+            "failed": 4
+          },
+          "missedOpportunityLoss": 24,
+          "cpuMs": 8812,
+          "wallMs": 14759.6352
+        },
+        "static/value/observed-value/paired-second.v1": {
+          "queries": 21,
+          "goals": 26,
+          "attempts": 34,
+          "net": 164.2,
+          "integrated": 157.65,
+          "brierBeforeRead": 0.3301152218921595,
+          "brierAtDispatch": 0.26871727690502933,
+          "realizedAdvantage": 38,
+          "integratedAdvantage": 42.5,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 34,
+            "failed": 4
+          },
+          "missedOpportunityLoss": 20,
+          "cpuMs": 9140,
+          "wallMs": 14561.904
+        },
+        "full/value/observed-value": {
+          "queries": 21,
+          "goals": 28,
+          "attempts": 38,
+          "net": 183.2,
+          "integrated": 193.825,
+          "brierBeforeRead": 0.26288812729577477,
+          "brierAtDispatch": 0.19796981331912272,
+          "realizedAdvantage": 19,
+          "integratedAdvantage": 6.325,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 38,
+            "failed": 5
+          },
+          "missedOpportunityLoss": 16,
+          "cpuMs": 8984,
+          "wallMs": 15360.2932
+        },
+        "full/none/observed-value": {
+          "queries": 0,
+          "goals": 25,
+          "attempts": 42,
+          "net": 148.1,
+          "integrated": 154.55,
+          "brierBeforeRead": 0.26288812729577477,
+          "brierAtDispatch": 0.26288812729577477,
+          "realizedAdvantage": 54.1,
+          "integratedAdvantage": 45.6,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 0,
+            "action": 42,
+            "failed": 8.5
+          },
+          "missedOpportunityLoss": 22,
+          "cpuMs": 7828,
+          "wallMs": 12210.384
+        }
+      },
+      "selectedFixed": {
+        "slot": 2,
+        "noRead": "root",
+        "fallback": "skip",
+        "trainingNet": 75,
+        "holdoutNet": 164.2
+      },
+      "pairs": [
+        {
+          "tasks": [
+            "week-2026-02-15",
+            "week-2026-02-22"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 0.5684782608695688,
+          "predictedReserve": 0.5691576086956557,
+          "firstOverSecond": 1.5,
+          "integratedFirstOverSecond": 0.875,
+          "readFirstOverNever": 1.1,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 1.5
+        },
+        {
+          "tasks": [
+            "week-2026-03-01",
+            "week-2026-03-08"
+          ],
+          "slot": 1,
+          "net": 3.7,
+          "predictedFirstGain": 0.5700000000000035,
+          "predictedReserve": 0.5700000000000036,
+          "firstOverSecond": -1.5,
+          "integratedFirstOverSecond": -0.875,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": 1.1,
+          "regretToHindsight": 1.5
+        },
+        {
+          "tasks": [
+            "week-2026-03-15",
+            "week-2026-03-22"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 0.5712962962962999,
+          "predictedReserve": 0.5916335978836014,
+          "firstOverSecond": 1.5,
+          "integratedFirstOverSecond": 0.875,
+          "readFirstOverNever": 1.1,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 1.5
+        },
+        {
+          "tasks": [
+            "week-2026-03-29",
+            "week-2026-04-05"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.5724137931034518,
+          "predictedReserve": 0.5875000000000036,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-04-12",
+            "week-2026-04-19"
+          ],
+          "slot": 2,
+          "net": 3.7,
+          "predictedFirstGain": 0.5451612903225845,
+          "predictedReserve": 0.558392137096778,
+          "firstOverSecond": 1.5,
+          "integratedFirstOverSecond": 0.875,
+          "readFirstOverNever": 1.1,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 1.5
+        },
+        {
+          "tasks": [
+            "week-2026-04-26",
+            "week-2026-05-03"
+          ],
+          "slot": 1,
+          "net": -6.8,
+          "predictedFirstGain": 0.8121212121212159,
+          "predictedReserve": 0.8108288770053513,
+          "firstOverSecond": -12.5,
+          "integratedFirstOverSecond": -12.425,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": 12.1,
+          "regretToHindsight": 12.5
+        },
+        {
+          "tasks": [
+            "week-2026-05-10",
+            "week-2026-05-17"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 1.1073529411764738,
+          "predictedReserve": 1.1333044982698992,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": -0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-05-24",
+            "week-2026-05-31"
+          ],
+          "slot": 2,
+          "net": -6.8,
+          "predictedFirstGain": 1.088970588235297,
+          "predictedReserve": 1.1327638408304528,
+          "firstOverSecond": 12.5,
+          "integratedFirstOverSecond": 11.875,
+          "readFirstOverNever": 12.1,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 12.5
+        },
+        {
+          "tasks": [
+            "week-2026-06-07",
+            "week-2026-06-14"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 1.4198529411764729,
+          "predictedReserve": 1.4733780276816635,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-06-21",
+            "week-2026-06-28"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 1.4566176470588263,
+          "predictedReserve": 1.492841695501733,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-07-05",
+            "week-2026-07-12"
+          ],
+          "slot": 2,
+          "net": 3.7,
+          "predictedFirstGain": 1.4382352941176497,
+          "predictedReserve": 1.4739186851211097,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": 12.1,
+          "readSecondOverNever": 12.1,
+          "regretToHindsight": 0
+        },
+        {
+          "tasks": [
+            "week-2026-07-19",
+            "week-2026-07-26"
+          ],
+          "slot": 2,
+          "net": 3.7,
+          "predictedFirstGain": 2.118382352941178,
+          "predictedReserve": 2.1924524221453305,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": 12.1,
+          "readSecondOverNever": 12.1,
+          "regretToHindsight": 0
+        },
+        {
+          "tasks": [
+            "week-2026-08-02",
+            "week-2026-08-09"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 2.8169117647058837,
+          "predictedReserve": 2.8931444636678214,
+          "firstOverSecond": -12.5,
+          "integratedFirstOverSecond": -11.875,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": 12.1,
+          "regretToHindsight": 0
+        },
+        {
+          "tasks": [
+            "week-2026-08-16",
+            "week-2026-08-23"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 3.1477941176470594,
+          "predictedReserve": 3.252141003460208,
+          "firstOverSecond": -12.5,
+          "integratedFirstOverSecond": -0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": 12.1,
+          "regretToHindsight": 0
+        },
+        {
+          "tasks": [
+            "week-2026-08-30",
+            "week-2026-09-06"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 3.1477941176470594,
+          "predictedReserve": 3.252141003460208,
+          "firstOverSecond": -12.5,
+          "integratedFirstOverSecond": -11.25,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": 12.1,
+          "regretToHindsight": 0
+        },
+        {
+          "tasks": [
+            "week-2026-09-13",
+            "week-2026-09-20"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 3.497058823529412,
+          "predictedReserve": 3.593295847750865,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-09-27",
+            "week-2026-10-04"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 3.515441176470589,
+          "predictedReserve": 3.630601211072665,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-10-11",
+            "week-2026-10-18"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 3.533823529411766,
+          "predictedReserve": 3.6311418685121115,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-10-25",
+            "week-2026-11-01"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 3.1661764705882365,
+          "predictedReserve": 3.2710640138408316,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-11-08",
+            "week-2026-11-15"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 3.1477941176470594,
+          "predictedReserve": 3.233758650519032,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-11-22",
+            "week-2026-11-29"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 3.1294117647058832,
+          "predictedReserve": 2.8839532871972327,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        }
+      ],
+      "timing": {
+        "betterWeek": 3,
+        "tiedWeeks": 12,
+        "worseWeek": 6,
+        "neitherWeek": 0
+      },
+      "noReadOpe": {
+        "target": "never query",
+        "behavior": "full/value/observed-value/paired-opportunity.v1",
+        "rows": [
+          {
+            "taskId": "week-2026-02-15",
+            "decisionId": "decision.94ca76fb-c91e-48fc-9ea4-c99d75579106",
+            "contextId": "decision.986b282b-4939-4660-914a-ebdbd16d149f",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-02-22",
+            "decisionId": "decision.5583152d-f171-4f04-994c-5ec05df1436d",
+            "contextId": "decision.c3398176-3dae-4641-a2d8-d2796484c0a7",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-03-01",
+            "decisionId": "decision.0ca54731-5481-452e-a809-152d97e0c42c",
+            "contextId": "decision.ba42ee42-49b6-4b13-bc0c-f26d927577a3",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-03-08",
+            "decisionId": "decision.f825c00c-8d67-4344-9e07-6ea455ca35b1",
+            "contextId": "decision.b66940a9-bce2-47b7-837a-8589d3056256",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-03-15",
+            "decisionId": "decision.7adc0ae4-4083-49d4-9884-0c56409daf1a",
+            "contextId": "decision.732cc7ad-7604-42af-87ab-b1adf8e99afa",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-03-22",
+            "decisionId": "decision.b62fab50-a9aa-421a-a27d-2fb177d39fd6",
+            "contextId": "decision.9598a2cd-79f4-4b6e-a047-58d7bf415704",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-03-29",
+            "decisionId": "decision.e9be3c34-c948-4b3b-826f-b71eb04c7ffa",
+            "contextId": "decision.f358b7b8-6786-4c8d-8c50-0cb24ca6916d",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-04-05",
+            "decisionId": "decision.9ecde0a9-0b6f-4b7a-b849-44121db9b41e",
+            "contextId": "decision.46a6625d-5c09-4496-80a2-9cb6644305ba",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-04-12",
+            "decisionId": "decision.9f33cf7f-2494-481d-973a-e94de63633ee",
+            "contextId": "decision.492361d5-3bab-4351-8096-51bb53991b97",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-04-19",
+            "decisionId": "decision.1737ccbd-63d9-4e2c-886b-35623072ad0e",
+            "contextId": "decision.95eb4fdd-3a53-4dab-95d2-d79b27bd0134",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-04-26",
+            "decisionId": "decision.f2bd69bb-0b7d-44f8-9f81-bbfc5d0743a1",
+            "contextId": "decision.3a6d2384-8b8f-4d48-85df-ac2733efe3ff",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-05-03",
+            "decisionId": "decision.2ad46b3a-0ba1-4ea3-a7aa-8ace9b4ef70e",
+            "contextId": "decision.ffee2dce-daf7-4326-a734-b5fe03091c46",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-05-10",
+            "decisionId": "decision.44cffca9-fe84-4d4a-8966-e03854e2724e",
+            "contextId": "decision.b2ac3f9d-7ccc-47be-b1f6-5bc7d2b1259e",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-05-17",
+            "decisionId": "decision.5edb2c13-7c8f-4e60-ae9a-7acef4fa69a1",
+            "contextId": "decision.bec16ae0-e29b-4cbd-8aef-163c2f40d9d0",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-05-24",
+            "decisionId": "decision.31ac6424-858c-4149-8cc8-297cef1f4775",
+            "contextId": "decision.3702fcc2-c39a-4692-bc84-b0322b26a9d7",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-05-31",
+            "decisionId": "decision.00d015d0-1a02-4ce4-9c20-c7814c2be43d",
+            "contextId": "decision.16a66dde-ac26-4d01-b736-e11856a4cf7b",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-06-07",
+            "decisionId": "decision.0acdd586-0a40-4ee0-9f03-2bae9c50c6d8",
+            "contextId": "decision.eb2412f9-a3ac-4259-8660-a324d76befa6",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-06-14",
+            "decisionId": "decision.3341e13d-33c7-4ef6-9a03-99f652603c84",
+            "contextId": "decision.7f2d2f36-769b-4995-ba50-e7a47fd954bd",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-06-21",
+            "decisionId": "decision.040ab278-009b-4984-9f78-7295d654998a",
+            "contextId": "decision.d03a1e47-7fe4-4957-98cb-14bf7ed62a6f",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-06-28",
+            "decisionId": "decision.3b2df062-b14e-42f6-acfe-7d24d7125299",
+            "contextId": "decision.9e1f94ca-1eaa-4514-816a-c2aa7771dc2a",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-07-05",
+            "decisionId": "decision.96633711-a0ef-4464-9bc1-587dcf6a38ca",
+            "contextId": "decision.fbe37f76-a916-4844-b6ed-12b127e49b25",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-07-12",
+            "decisionId": "decision.0982777c-510b-4a12-8016-c301cf79fc49",
+            "contextId": "decision.1e8e2864-49d7-483e-a55f-c42b04a82154",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-07-19",
+            "decisionId": "decision.a2e90d83-1492-4488-935e-b4f64bbc2cdb",
+            "contextId": "decision.cde56470-59e6-4dad-8449-b226f47d9a44",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-07-26",
+            "decisionId": "decision.92b2552b-1d8e-43c6-ab3f-a94cab42b427",
+            "contextId": "decision.19b7c5f8-acbc-4a33-a878-a1ba2c4644e4",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-08-02",
+            "decisionId": "decision.c209f3c3-8ff8-43b1-a832-d6a3cc3715d3",
+            "contextId": "decision.cb38defe-b601-4942-9a44-49a0320b5048",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-08-09",
+            "decisionId": "decision.61af613f-301a-4201-b1a4-adf5a92796f9",
+            "contextId": "decision.81f58736-0222-4f8f-97f7-89d9956fc002",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-08-16",
+            "decisionId": "decision.298d4ae5-12f2-4425-b6ee-99d4040ec383",
+            "contextId": "decision.66cd8d25-5f54-4cc4-8207-9e6cab8965fd",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-08-23",
+            "decisionId": "decision.ca8909c7-ca3a-493b-8b9b-5c9243704c59",
+            "contextId": "decision.2d058c9d-9ab9-4c63-b5e1-4349f103cf3a",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-08-30",
+            "decisionId": "decision.efcd2fd9-9948-42df-8bd6-3438d398f9a3",
+            "contextId": "decision.d053b14b-93f6-41ec-8e38-92908dbe91b1",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-09-06",
+            "decisionId": "decision.b430812f-615d-43ad-bb62-8ab26e63b7d7",
+            "contextId": "decision.d17278f0-6a82-4b3e-8cd1-e680ce7aa7e8",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-09-13",
+            "decisionId": "decision.f91d10ad-2591-47d1-941b-a67ca0cc1e6f",
+            "contextId": "decision.25aedc7c-7b57-4bd6-b4e9-4ea9eae669ec",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-09-20",
+            "decisionId": "decision.90ba7f72-dfe3-4581-aefb-dd2f457d8780",
+            "contextId": "decision.668e9f2c-09cb-4158-82ab-ecb866ec0e4b",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-09-27",
+            "decisionId": "decision.4a4efc74-761d-43a1-9523-31480382659d",
+            "contextId": "decision.ba58b216-eeaa-4c1d-a0f4-b4c7232477ab",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-10-04",
+            "decisionId": "decision.5729a98c-26e2-4bde-8477-7cd03bf1d265",
+            "contextId": "decision.98ee62da-4cb3-4f05-ac0a-2c448f70977b",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-10-11",
+            "decisionId": "decision.a254acda-54ea-4e51-a8f0-5bd35a5a9a04",
+            "contextId": "decision.a86ebd70-978d-424e-a230-345628138909",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-10-18",
+            "decisionId": "decision.cad8953c-4f12-471f-800d-c796f97c1a06",
+            "contextId": "decision.c9e9b94b-e290-45c8-a776-c212dfa638f8",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-10-25",
+            "decisionId": "decision.00c56eb9-0ae1-48b1-9cfb-a7ad16f60d1b",
+            "contextId": "decision.4fae8ded-aef1-46f2-8a28-69ff5d494c10",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-11-01",
+            "decisionId": "decision.9fa8f0bb-fd65-4412-8d83-fa605f71f204",
+            "contextId": "decision.2250c1e0-40a2-411c-842c-83ce9d09796f",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-11-08",
+            "decisionId": "decision.bf618da3-892b-4fcb-8d11-c33321a362ca",
+            "contextId": "decision.c7129957-6959-47b7-8809-99147b797c2f",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-11-15",
+            "decisionId": "decision.df70fe0e-1f49-47c1-bb06-c863df2f4f1f",
+            "contextId": "decision.49cd9942-988a-4f81-bbe6-b4e06314de2d",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-11-22",
+            "decisionId": "decision.bce75fd3-3ac6-4b8c-99a6-9fd14a9086da",
+            "contextId": "decision.fb7b712e-cfae-417d-a77f-84701f5caa36",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-11-29",
+            "decisionId": "decision.8f22ddf0-4867-4001-a6c3-96955acb5ef4",
+            "contextId": "decision.855aa30a-b627-4913-bd67-280cd5c2f7b5",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          }
+        ],
+        "supportGaps": 21,
+        "effectiveSampleSize": 21,
+        "weightSum": 21,
+        "maxWeight": 1,
+        "oneTaskNoQueryNetBounds": [
+          -4.2,
+          8.3
+        ],
+        "trajectoryValue": null,
+        "reason": "unsupported-query-action"
+      },
+      "registeredGatePassed": false
+    },
+    "weekly-vite-early": {
+      "arms": {
+        "full/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 30,
+          "attempts": 42,
+          "net": 208.2,
+          "integrated": 193.825,
+          "brierBeforeRead": 0.24093194779732444,
+          "brierAtDispatch": 0.1845038455376867,
+          "realizedAdvantage": 0,
+          "integratedAdvantage": 0,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 6
+          },
+          "missedOpportunityLoss": 6,
+          "cpuMs": 8187,
+          "wallMs": 9391.8161
+        },
+        "full/value/observed-value/paired-first.v1": {
+          "queries": 21,
+          "goals": 31,
+          "attempts": 42,
+          "net": 220.7,
+          "integrated": 216.325,
+          "brierBeforeRead": 0.24093194779732444,
+          "brierAtDispatch": 0.18768959475351393,
+          "realizedAdvantage": -12.5,
+          "integratedAdvantage": -22.5,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 5.5
+          },
+          "missedOpportunityLoss": 4,
+          "cpuMs": 7938,
+          "wallMs": 11647.3343
+        },
+        "full/value/observed-value/paired-second.v1": {
+          "queries": 21,
+          "goals": 30,
+          "attempts": 42,
+          "net": 208.2,
+          "integrated": 193.2,
+          "brierBeforeRead": 0.24093194779732444,
+          "brierAtDispatch": 0.1872799869472121,
+          "realizedAdvantage": 0,
+          "integratedAdvantage": 0.625,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 6
+          },
+          "missedOpportunityLoss": 6,
+          "cpuMs": 7625,
+          "wallMs": 11684.9165
+        },
+        "frozen/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 31,
+          "attempts": 42,
+          "net": 220.7,
+          "integrated": 216.325,
+          "brierBeforeRead": 0.23420199837969222,
+          "brierAtDispatch": 0.17151926717638855,
+          "realizedAdvantage": -12.5,
+          "integratedAdvantage": -22.5,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 5.5
+          },
+          "missedOpportunityLoss": 4,
+          "cpuMs": 7469,
+          "wallMs": 11595.5363
+        },
+        "reset/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 31,
+          "attempts": 42,
+          "net": 220.7,
+          "integrated": 216.325,
+          "brierBeforeRead": 0.25,
+          "brierAtDispatch": 0.1875,
+          "realizedAdvantage": -12.5,
+          "integratedAdvantage": -22.5,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 5.5
+          },
+          "missedOpportunityLoss": 4,
+          "cpuMs": 6766,
+          "wallMs": 10857.7432
+        },
+        "shuffled/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 26,
+          "attempts": 42,
+          "net": 158.2,
+          "integrated": 158.825,
+          "brierBeforeRead": 0.26624102296392815,
+          "brierAtDispatch": 0.20809900039829085,
+          "realizedAdvantage": 50,
+          "integratedAdvantage": 35,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 8
+          },
+          "missedOpportunityLoss": 14,
+          "cpuMs": 8297,
+          "wallMs": 14073.6458
+        },
+        "static/value/observed-value/paired-first.v1": {
+          "queries": 21,
+          "goals": 31,
+          "attempts": 42,
+          "net": 220.7,
+          "integrated": 216.325,
+          "brierBeforeRead": 0.23420199837969222,
+          "brierAtDispatch": 0.17151926717638855,
+          "realizedAdvantage": -12.5,
+          "integratedAdvantage": -22.5,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 5.5
+          },
+          "missedOpportunityLoss": 4,
+          "cpuMs": 7859,
+          "wallMs": 13994.0707
+        },
+        "static/value/observed-value/paired-second.v1": {
+          "queries": 21,
+          "goals": 30,
+          "attempts": 42,
+          "net": 208.2,
+          "integrated": 193.2,
+          "brierBeforeRead": 0.23420199837969222,
+          "brierAtDispatch": 0.18521559330647824,
+          "realizedAdvantage": 0,
+          "integratedAdvantage": 0.625,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 6
+          },
+          "missedOpportunityLoss": 6,
+          "cpuMs": 8250,
+          "wallMs": 14339.4588
+        },
+        "full/value/observed-value": {
+          "queries": 21,
+          "goals": 30,
+          "attempts": 42,
+          "net": 208.2,
+          "integrated": 191.325,
+          "brierBeforeRead": 0.24093194779732444,
+          "brierAtDispatch": 0.18769296596504562,
+          "realizedAdvantage": 0,
+          "integratedAdvantage": 2.5,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 6
+          },
+          "missedOpportunityLoss": 6,
+          "cpuMs": 8328,
+          "wallMs": 13563.3861
+        },
+        "full/none/observed-value": {
+          "queries": 0,
+          "goals": 28,
+          "attempts": 42,
+          "net": 191.6,
+          "integrated": 172.225,
+          "brierBeforeRead": 0.24093194779732444,
+          "brierAtDispatch": 0.24093194779732444,
+          "realizedAdvantage": 16.6,
+          "integratedAdvantage": 21.6,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 0,
+            "action": 42,
+            "failed": 7
+          },
+          "missedOpportunityLoss": 10,
+          "cpuMs": 7875,
+          "wallMs": 13564.9193
+        }
+      },
+      "selectedFixed": {
+        "slot": 1,
+        "noRead": "root",
+        "fallback": "secondary",
+        "trainingNet": 118,
+        "holdoutNet": 220.7
+      },
+      "pairs": [
+        {
+          "tasks": [
+            "week-2024-11-24",
+            "week-2024-12-01"
+          ],
+          "slot": 1,
+          "net": 5.7,
+          "predictedFirstGain": 2.181521739130437,
+          "predictedReserve": 2.181521739130437,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2024-12-08",
+            "week-2024-12-15"
+          ],
+          "slot": 1,
+          "net": 5.7,
+          "predictedFirstGain": 1.9750000000000019,
+          "predictedReserve": 1.9750000000000016,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2024-12-22",
+            "week-2024-12-29"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 1.7990740740740758,
+          "predictedReserve": 1.7990740740740758,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-01-05",
+            "week-2025-01-12"
+          ],
+          "slot": 1,
+          "net": 5.7,
+          "predictedFirstGain": 1.6905172413793126,
+          "predictedReserve": 1.6905172413793124,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-01-19",
+            "week-2025-01-26"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 1.5758064516129053,
+          "predictedReserve": 1.5758064516129053,
+          "firstOverSecond": 12.5,
+          "integratedFirstOverSecond": 11.875,
+          "readFirstOverNever": 12.1,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0
+        },
+        {
+          "tasks": [
+            "week-2025-02-02",
+            "week-2025-02-09"
+          ],
+          "slot": 1,
+          "net": 5.7,
+          "predictedFirstGain": 1.8159090909090927,
+          "predictedReserve": 1.815909090909093,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-02-16",
+            "week-2025-02-23"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 1.7323529411764722,
+          "predictedReserve": 1.7766868512110738,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-03-02",
+            "week-2025-03-09"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 1.3647058823529428,
+          "predictedReserve": 1.4166089965397939,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-03-16",
+            "week-2025-03-23"
+          ],
+          "slot": 1,
+          "net": 3.7,
+          "predictedFirstGain": 1.3647058823529428,
+          "predictedReserve": 1.0673442906574413,
+          "firstOverSecond": -12.5,
+          "integratedFirstOverSecond": -11.25,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": 12.1,
+          "regretToHindsight": 12.5
+        },
+        {
+          "tasks": [
+            "week-2025-03-30",
+            "week-2025-04-06"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 1.3647058823529428,
+          "predictedReserve": 1.3982266435986173,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-04-13",
+            "week-2025-04-20"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 1.3463235294117661,
+          "predictedReserve": 1.397685986159171,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-04-27",
+            "week-2025-05-04"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 1.3647058823529428,
+          "predictedReserve": 1.4166089965397939,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": -0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-05-11",
+            "week-2025-05-18"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 1.3647058823529428,
+          "predictedReserve": 1.3982266435986173,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-05-25",
+            "week-2025-06-01"
+          ],
+          "slot": 2,
+          "net": -6.8,
+          "predictedFirstGain": 0.9970588235294132,
+          "predictedReserve": 1.0381487889273373,
+          "firstOverSecond": 12.5,
+          "integratedFirstOverSecond": 11.875,
+          "readFirstOverNever": 12.1,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 12.5
+        },
+        {
+          "tasks": [
+            "week-2025-06-08",
+            "week-2025-06-15"
+          ],
+          "slot": 2,
+          "net": 3.7,
+          "predictedFirstGain": 1.3463235294117661,
+          "predictedReserve": 1.3793036332179942,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": 12.1,
+          "readSecondOverNever": 12.1,
+          "regretToHindsight": 0
+        },
+        {
+          "tasks": [
+            "week-2025-06-22",
+            "week-2025-06-29"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 1.6772058823529419,
+          "predictedReserve": 1.7383001730103815,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 11.25,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-07-06",
+            "week-2025-07-13"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 2.044852941176471,
+          "predictedReserve": 2.1167603806228383,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-07-20",
+            "week-2025-07-27"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 2.081617647058825,
+          "predictedReserve": 2.1546064013840844,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-08-03",
+            "week-2025-08-10"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 2.118382352941178,
+          "predictedReserve": 2.174070069204154,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": -0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-08-17",
+            "week-2025-08-24"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 2.100000000000002,
+          "predictedReserve": 2.155147058823531,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-08-31",
+            "week-2025-09-07"
+          ],
+          "slot": 1,
+          "net": 5.7,
+          "predictedFirstGain": 2.118382352941178,
+          "predictedReserve": 1.843187716262978,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": -0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        }
+      ],
+      "timing": {
+        "betterWeek": 1,
+        "tiedWeeks": 18,
+        "worseWeek": 2,
+        "neitherWeek": 0
+      },
+      "noReadOpe": {
+        "target": "never query",
+        "behavior": "full/value/observed-value/paired-opportunity.v1",
+        "rows": [
+          {
+            "taskId": "week-2024-11-24",
+            "decisionId": "decision.a0f6b892-b0ef-45b9-9a36-295487d0e8de",
+            "contextId": "decision.197d8f21-232f-4ca8-8e7f-5c866af94a52",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2024-12-01",
+            "decisionId": "decision.44790072-96c3-4580-8d46-71e0035bd339",
+            "contextId": "decision.64b537b3-61eb-4fac-9a9e-8bad7ce05890",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2024-12-08",
+            "decisionId": "decision.3cabf20e-20b7-4d46-b0a3-da3c2ec14f40",
+            "contextId": "decision.4c7dac83-451f-4489-b397-30516d295f84",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2024-12-15",
+            "decisionId": "decision.e05c195b-30fe-4819-85f7-9d5008e14f78",
+            "contextId": "decision.314c387e-4fea-46ed-a659-5a9f6f4aa26e",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2024-12-22",
+            "decisionId": "decision.70fdd842-6dea-4077-b1d8-420a88af6e61",
+            "contextId": "decision.31203e17-a792-45a3-88ad-fa4b689af739",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2024-12-29",
+            "decisionId": "decision.eea5d9a7-3130-461a-b073-29dacefdba9b",
+            "contextId": "decision.59b1343c-81a5-4fad-9607-b9c4df034816",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-01-05",
+            "decisionId": "decision.beb543ff-cb18-4bfc-bbe8-a7fb9749b5da",
+            "contextId": "decision.4b7905d9-2982-458d-bd15-6227ecfc0b71",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-01-12",
+            "decisionId": "decision.763b0c78-dc45-426e-8d09-81fa8a276937",
+            "contextId": "decision.3195dbee-6ad7-4945-9072-7b2760de942a",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-01-19",
+            "decisionId": "decision.66321fd3-8839-43a6-b95b-868dc9fd082f",
+            "contextId": "decision.d2c1874f-92c4-4348-98d2-4b4e47cb5795",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-01-26",
+            "decisionId": "decision.807da0ff-2e14-4f0e-980c-fef1657a810d",
+            "contextId": "decision.34dfd636-9bf9-4257-b263-82fb4e84f4a9",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-02-02",
+            "decisionId": "decision.f42b2688-d33a-4b21-ac4b-622beaac0cef",
+            "contextId": "decision.b92e660b-fd3d-47cb-af16-1724f0d0ad5c",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-02-09",
+            "decisionId": "decision.c8816336-1bcd-4f44-a6b0-3b617d18a6ce",
+            "contextId": "decision.92b76c74-7c8e-4127-b901-a8ef9ae1cbe0",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-02-16",
+            "decisionId": "decision.ee512d16-0106-49c9-9582-07935f228f55",
+            "contextId": "decision.832b52fb-e75f-4852-b503-6e169e47cab6",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-02-23",
+            "decisionId": "decision.b0362007-bfd5-43df-9846-c1606fc15522",
+            "contextId": "decision.46593961-b6e4-4657-b7aa-0671c5802e0f",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-03-02",
+            "decisionId": "decision.c6a35dc3-0eb3-44f6-adf0-4ffda3074780",
+            "contextId": "decision.c1ddb4cb-27c7-40c1-a985-d408de86978c",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-03-09",
+            "decisionId": "decision.06dfb789-8804-4be6-981e-d5e875dbb99a",
+            "contextId": "decision.b741980d-558e-4195-aca0-4bc0a8a69366",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-03-16",
+            "decisionId": "decision.ccb19202-ce0b-4ed4-ae12-83176f7345ac",
+            "contextId": "decision.69d87238-f21e-40b7-bf7c-093fea020e89",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-03-23",
+            "decisionId": "decision.176c498f-3aa7-414e-9f47-52575310b044",
+            "contextId": "decision.49b7a2c0-8d99-4e53-a4dc-2557047e1515",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-03-30",
+            "decisionId": "decision.82886ece-7f40-49a2-9daf-fd799cdc8953",
+            "contextId": "decision.9473eb20-9319-4517-8381-6b36a7437dda",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-04-06",
+            "decisionId": "decision.c50d9be6-2322-46c5-a55c-5b0f777fb3d1",
+            "contextId": "decision.d2e4fe21-bb30-453a-9e16-bc53f47b360f",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-04-13",
+            "decisionId": "decision.92cfbbda-59ec-4b40-9c5b-3c446734c01b",
+            "contextId": "decision.1e9763a5-5144-4879-a680-1cc144fc7c0e",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-04-20",
+            "decisionId": "decision.7f1077a3-c9de-4883-af57-44bc626c5157",
+            "contextId": "decision.3654fc44-8e9c-4437-8476-82d39f9c1f3b",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-04-27",
+            "decisionId": "decision.4dc80b7a-12af-4f6b-a0f9-a0b1db9bc2a4",
+            "contextId": "decision.cb876a6c-4509-4a8d-8e51-290ea8ea57da",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-05-04",
+            "decisionId": "decision.21e59aef-bb02-4bc3-ba51-68a14189b2d8",
+            "contextId": "decision.a1ce9f3e-b3db-4f29-80f5-a0d4f246e27e",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-05-11",
+            "decisionId": "decision.7f6107da-8bc4-4805-8cfc-7484325aeec9",
+            "contextId": "decision.64adc155-1889-435c-af4a-1c144dc8a3f1",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-05-18",
+            "decisionId": "decision.244ca5d8-ce9c-40e3-941d-0f9e1d969869",
+            "contextId": "decision.0e419531-8e50-4261-afd6-3cbc8414eaff",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-05-25",
+            "decisionId": "decision.e35493ea-557d-4535-a9ba-a8008e84273f",
+            "contextId": "decision.10c23dfb-a2ea-4fae-a324-9f929494afe5",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-06-01",
+            "decisionId": "decision.1202ced7-9d56-43c2-a074-ef44293220ec",
+            "contextId": "decision.854fb2be-51e3-41cc-8d8a-b9486ca6c7c4",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-06-08",
+            "decisionId": "decision.fe9ac817-fd0d-4ffc-b5df-4d3775bc2adf",
+            "contextId": "decision.5c0a1a43-0c06-44c4-b910-3cc0ba7deb46",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-06-15",
+            "decisionId": "decision.d44895be-a7d5-4d2b-af3e-1a8f260611a1",
+            "contextId": "decision.33d0983a-751b-4e60-89b5-3ac05b26bed6",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-06-22",
+            "decisionId": "decision.c5e88905-d736-42f4-a69f-e58dc423aca5",
+            "contextId": "decision.a025d7c8-af24-471b-acd1-869d22111479",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-06-29",
+            "decisionId": "decision.8e611aee-eb85-4d46-b4ba-c8850dfe618b",
+            "contextId": "decision.4c2e7de4-3060-4e11-89e6-0c637811694b",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-07-06",
+            "decisionId": "decision.60bfa48f-b88d-414c-8da3-507a2d8ba544",
+            "contextId": "decision.e9efd520-a8f5-4725-9d7d-031fd3e2db12",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-07-13",
+            "decisionId": "decision.d1e968f2-605a-40c8-9a9a-1c724eb11cac",
+            "contextId": "decision.a638c644-178e-437d-86de-c4224c931065",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-07-20",
+            "decisionId": "decision.e09a9a8c-e1e4-4b52-b9de-5254751cce15",
+            "contextId": "decision.306decc4-800e-4e1b-99eb-1650b7196db3",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-07-27",
+            "decisionId": "decision.4f8c9b1b-d83f-4d55-881c-c4f57074b6e2",
+            "contextId": "decision.13ffaf14-568d-410f-abc7-15826a368cd1",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-08-03",
+            "decisionId": "decision.836cd2c1-e1b7-4ba1-a871-0f69a88df110",
+            "contextId": "decision.3a385481-7b69-488b-bfab-ac0a8fdcd0a6",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-08-10",
+            "decisionId": "decision.9ab6ff7e-7e10-4820-b037-8cd9e1feb1d0",
+            "contextId": "decision.3f8b4d88-3b3d-419a-9c3c-dff2d6be1d38",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-08-17",
+            "decisionId": "decision.47abd242-4e2a-4920-a638-b6b99f7a89b7",
+            "contextId": "decision.6031d581-f500-496c-bff8-d0eebb741c79",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-08-24",
+            "decisionId": "decision.46a71237-33d8-46bf-80c9-136e80b4b339",
+            "contextId": "decision.388e618d-3319-4468-8067-9bca3be7652b",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-08-31",
+            "decisionId": "decision.e23adb8a-4795-437a-8f6c-d9f5c3085394",
+            "contextId": "decision.cf0c1803-a079-492a-ab67-d9a228b51291",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-09-07",
+            "decisionId": "decision.7b0c096d-ec9d-4905-9583-21aa84674772",
+            "contextId": "decision.d907e783-fa05-4f01-8950-17d8532990bb",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          }
+        ],
+        "supportGaps": 21,
+        "effectiveSampleSize": 21,
+        "weightSum": 21,
+        "maxWeight": 1,
+        "oneTaskNoQueryNetBounds": [
+          -4.2,
+          8.3
+        ],
+        "trajectoryValue": null,
+        "reason": "unsupported-query-action"
+      },
+      "registeredGatePassed": false
+    },
+    "weekly-vite-late": {
+      "arms": {
+        "full/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 26,
+          "attempts": 42,
+          "net": 166.2,
+          "integrated": 163.7,
+          "brierBeforeRead": 0.2536312158725103,
+          "brierAtDispatch": 0.18452022019955253,
+          "realizedAdvantage": 0,
+          "integratedAdvantage": 0,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 8
+          },
+          "missedOpportunityLoss": 6,
+          "cpuMs": 8329,
+          "wallMs": 9633.7029
+        },
+        "full/value/observed-value/paired-first.v1": {
+          "queries": 21,
+          "goals": 25,
+          "attempts": 42,
+          "net": 153.7,
+          "integrated": 154.325,
+          "brierBeforeRead": 0.2536312158725103,
+          "brierAtDispatch": 0.19671870613509027,
+          "realizedAdvantage": 12.5,
+          "integratedAdvantage": 9.375,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 8.5
+          },
+          "missedOpportunityLoss": 8,
+          "cpuMs": 8280,
+          "wallMs": 11888.1037
+        },
+        "full/value/observed-value/paired-second.v1": {
+          "queries": 21,
+          "goals": 27,
+          "attempts": 42,
+          "net": 178.7,
+          "integrated": 175.575,
+          "brierBeforeRead": 0.2536312158725103,
+          "brierAtDispatch": 0.18868493868568673,
+          "realizedAdvantage": -12.5,
+          "integratedAdvantage": -11.875,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 7.5
+          },
+          "missedOpportunityLoss": 4,
+          "cpuMs": 7952,
+          "wallMs": 11778.9694
+        },
+        "frozen/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 26,
+          "attempts": 42,
+          "net": 166.2,
+          "integrated": 165.575,
+          "brierBeforeRead": 0.24736699972994872,
+          "brierAtDispatch": 0.1880247481396466,
+          "realizedAdvantage": 0,
+          "integratedAdvantage": -1.875,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 8
+          },
+          "missedOpportunityLoss": 6,
+          "cpuMs": 7439,
+          "wallMs": 11827.8181
+        },
+        "reset/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 26,
+          "attempts": 42,
+          "net": 166.2,
+          "integrated": 165.575,
+          "brierBeforeRead": 0.25,
+          "brierAtDispatch": 0.1875,
+          "realizedAdvantage": 0,
+          "integratedAdvantage": -1.875,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 8
+          },
+          "missedOpportunityLoss": 6,
+          "cpuMs": 6781,
+          "wallMs": 11287.4329
+        },
+        "shuffled/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 23,
+          "attempts": 42,
+          "net": 128.7,
+          "integrated": 131.2,
+          "brierBeforeRead": 0.26197170971905437,
+          "brierAtDispatch": 0.19462921214839093,
+          "realizedAdvantage": 37.5,
+          "integratedAdvantage": 32.5,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 9.5
+          },
+          "missedOpportunityLoss": 12,
+          "cpuMs": 8563,
+          "wallMs": 14129.4828
+        },
+        "static/value/observed-value/paired-first.v1": {
+          "queries": 21,
+          "goals": 26,
+          "attempts": 42,
+          "net": 166.2,
+          "integrated": 165.575,
+          "brierBeforeRead": 0.24736699972994872,
+          "brierAtDispatch": 0.1880247481396466,
+          "realizedAdvantage": 0,
+          "integratedAdvantage": -1.875,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 8
+          },
+          "missedOpportunityLoss": 6,
+          "cpuMs": 8312,
+          "wallMs": 14211.284
+        },
+        "static/value/observed-value/paired-second.v1": {
+          "queries": 21,
+          "goals": 27,
+          "attempts": 42,
+          "net": 178.7,
+          "integrated": 175.575,
+          "brierBeforeRead": 0.24736699972994872,
+          "brierAtDispatch": 0.1858303468283974,
+          "realizedAdvantage": -12.5,
+          "integratedAdvantage": -11.875,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 7.5
+          },
+          "missedOpportunityLoss": 4,
+          "cpuMs": 8532,
+          "wallMs": 14648.2968
+        },
+        "full/value/observed-value": {
+          "queries": 21,
+          "goals": 25,
+          "attempts": 42,
+          "net": 153.7,
+          "integrated": 151.825,
+          "brierBeforeRead": 0.2536312158725103,
+          "brierAtDispatch": 0.18415255707193742,
+          "realizedAdvantage": 12.5,
+          "integratedAdvantage": 11.875,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 8.5
+          },
+          "missedOpportunityLoss": 8,
+          "cpuMs": 8484,
+          "wallMs": 13597.2058
+        },
+        "full/none/observed-value": {
+          "queries": 0,
+          "goals": 23,
+          "attempts": 42,
+          "net": 137.1,
+          "integrated": 134.6,
+          "brierBeforeRead": 0.2536312158725103,
+          "brierAtDispatch": 0.2536312158725103,
+          "realizedAdvantage": 29.1,
+          "integratedAdvantage": 29.1,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 0,
+            "action": 42,
+            "failed": 9.5
+          },
+          "missedOpportunityLoss": 12,
+          "cpuMs": 7547,
+          "wallMs": 13188.8553
+        }
+      },
+      "selectedFixed": {
+        "slot": 1,
+        "noRead": "root",
+        "fallback": "secondary",
+        "trainingNet": 107.5,
+        "holdoutNet": 166.2
+      },
+      "pairs": [
+        {
+          "tasks": [
+            "week-2026-02-15",
+            "week-2026-02-22"
+          ],
+          "slot": 1,
+          "net": -4.8,
+          "predictedFirstGain": 2.6163043478260875,
+          "predictedReserve": 2.6163043478260875,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-03-01",
+            "week-2026-03-08"
+          ],
+          "slot": 1,
+          "net": -4.8,
+          "predictedFirstGain": 2.3750000000000004,
+          "predictedReserve": 2.3750000000000004,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-03-15",
+            "week-2026-03-22"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 2.1694444444444447,
+          "predictedReserve": 2.1694444444444447,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": -0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-03-29",
+            "week-2026-04-05"
+          ],
+          "slot": 1,
+          "net": 5.7,
+          "predictedFirstGain": 2.0137931034482768,
+          "predictedReserve": 2.0137931034482763,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-04-12",
+            "week-2026-04-19"
+          ],
+          "slot": 1,
+          "net": 5.7,
+          "predictedFirstGain": 1.858064516129033,
+          "predictedReserve": 1.858064516129033,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-04-26",
+            "week-2026-05-03"
+          ],
+          "slot": 1,
+          "net": 5.7,
+          "predictedFirstGain": 1.7212121212121219,
+          "predictedReserve": 1.7212121212121219,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-05-10",
+            "week-2026-05-17"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 1.6404411764705886,
+          "predictedReserve": 1.6285467128027682,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-05-24",
+            "week-2026-05-31"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 1.6220588235294118,
+          "predictedReserve": 1.6280060553633218,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-06-07",
+            "week-2026-06-14"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 1.2727941176470579,
+          "predictedReserve": 1.321993944636677,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-06-21",
+            "week-2026-06-28"
+          ],
+          "slot": 2,
+          "net": 3.7,
+          "predictedFirstGain": 1.2544117647058823,
+          "predictedReserve": 1.2592776816608995,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": 12.1,
+          "readSecondOverNever": 12.1,
+          "regretToHindsight": 0
+        },
+        {
+          "tasks": [
+            "week-2026-07-05",
+            "week-2026-07-12"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 1.2727941176470592,
+          "predictedReserve": 1.3219939446366784,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-07-19",
+            "week-2026-07-26"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 0.9419117647058832,
+          "predictedReserve": 0.9813797577854679,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-08-02",
+            "week-2026-08-09"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.9419117647058832,
+          "predictedReserve": 0.9813797577854679,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-08-16",
+            "week-2026-08-23"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 0.9786764705882366,
+          "predictedReserve": 1.0192257785467143,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-08-30",
+            "week-2026-09-06"
+          ],
+          "slot": 1,
+          "net": -6.8,
+          "predictedFirstGain": 0.9602941176470599,
+          "predictedReserve": 0.6510380622837384,
+          "firstOverSecond": -12.5,
+          "integratedFirstOverSecond": -11.875,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": 12.1,
+          "regretToHindsight": 12.5
+        },
+        {
+          "tasks": [
+            "week-2026-09-13",
+            "week-2026-09-20"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.6110294117647073,
+          "predictedReserve": 0.6407655709342573,
+          "firstOverSecond": -12.5,
+          "integratedFirstOverSecond": -11.25,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": 12.1,
+          "regretToHindsight": 0
+        },
+        {
+          "tasks": [
+            "week-2026-09-27",
+            "week-2026-10-04"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.9786764705882366,
+          "predictedReserve": 1.0192257785467143,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-10-11",
+            "week-2026-10-18"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.9786764705882366,
+          "predictedReserve": 1.0192257785467143,
+          "firstOverSecond": -12.5,
+          "integratedFirstOverSecond": -11.25,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": 12.1,
+          "regretToHindsight": 0
+        },
+        {
+          "tasks": [
+            "week-2026-10-25",
+            "week-2026-11-01"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 1.3463235294117661,
+          "predictedReserve": 1.397685986159171,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-11-08",
+            "week-2026-11-15"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 1.3463235294117661,
+          "predictedReserve": 1.397685986159171,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": -0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-11-22",
+            "week-2026-11-29"
+          ],
+          "slot": 2,
+          "net": 3.7,
+          "predictedFirstGain": 1.3647058823529428,
+          "predictedReserve": 1.4166089965397939,
+          "firstOverSecond": 12.5,
+          "integratedFirstOverSecond": 11.875,
+          "readFirstOverNever": 12.1,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 12.5
+        }
+      ],
+      "timing": {
+        "betterWeek": 2,
+        "tiedWeeks": 17,
+        "worseWeek": 2,
+        "neitherWeek": 0
+      },
+      "noReadOpe": {
+        "target": "never query",
+        "behavior": "full/value/observed-value/paired-opportunity.v1",
+        "rows": [
+          {
+            "taskId": "week-2026-02-15",
+            "decisionId": "decision.ffb86ddf-f1ee-4c9f-a927-036987804f84",
+            "contextId": "decision.4a104212-a604-44e3-86fa-672d13aeaa28",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-02-22",
+            "decisionId": "decision.25f47d38-19c0-4b6a-8987-093031caa1bc",
+            "contextId": "decision.07b0dfcc-ff45-4e42-9a41-be12968c85a4",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-03-01",
+            "decisionId": "decision.f48777d5-542e-4a10-a9db-eb2d0ca9a6cc",
+            "contextId": "decision.71d7ee25-5e80-45cc-8ece-a74436b1e5d4",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-03-08",
+            "decisionId": "decision.fce0e1d1-d257-4b5a-a46b-06876ec2444a",
+            "contextId": "decision.3cca768d-c977-41ea-8659-c016cad50b9b",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-03-15",
+            "decisionId": "decision.0f935020-3829-4946-ac72-e752574be607",
+            "contextId": "decision.28abf4b0-84cb-4782-85a8-139e6e0b541f",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-03-22",
+            "decisionId": "decision.8857e4df-94d8-4b65-be06-68071de99db0",
+            "contextId": "decision.2ff4f151-6abc-4c9c-a7b1-d5a80d409260",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-03-29",
+            "decisionId": "decision.9f89962b-a4da-4a48-b510-974fb33d3102",
+            "contextId": "decision.38466bf5-cdc1-4d06-ae26-199bd54e184d",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-04-05",
+            "decisionId": "decision.a7939cc0-c0aa-4c9d-91cb-5dc0a59ccb9a",
+            "contextId": "decision.ff68c445-64f3-4f96-b2af-59d422b8c459",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-04-12",
+            "decisionId": "decision.8f797b17-02d6-4b8d-8a23-4e32dc7f4d22",
+            "contextId": "decision.c753ad18-6eb0-4150-a12a-5671c21499e1",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-04-19",
+            "decisionId": "decision.1564d77f-5678-4a94-8b0e-1f7483310986",
+            "contextId": "decision.d607a1ff-8f44-4538-815e-dc2838ef48c8",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-04-26",
+            "decisionId": "decision.cae58ab6-a710-414a-9226-3b057d76a551",
+            "contextId": "decision.78259026-a9bc-47cc-a10d-093a4318e49e",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-05-03",
+            "decisionId": "decision.c167f63a-8e85-4491-a346-7f6b5882680a",
+            "contextId": "decision.79403149-3127-4845-b877-14bac2ae2478",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-05-10",
+            "decisionId": "decision.98e71008-7ebd-4e54-ad89-2cf97411fc22",
+            "contextId": "decision.3508b9ac-a9b9-4b37-99f2-36e2f2e3fce1",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-05-17",
+            "decisionId": "decision.fa64d53f-d1fa-419f-9888-1b3997ece718",
+            "contextId": "decision.108daaf9-29c3-4b6c-b91e-ee7d05b4505a",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-05-24",
+            "decisionId": "decision.5fd6388c-ef52-4b3e-a9f9-7e948af9423b",
+            "contextId": "decision.3387fbf5-b063-4bcd-84c1-5b3ccf13a5c5",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-05-31",
+            "decisionId": "decision.7c848ca9-7b3e-49df-a013-add908e36a10",
+            "contextId": "decision.5d1af55e-a27f-40b8-ab5c-2f544d39bafe",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-06-07",
+            "decisionId": "decision.45327115-91de-4418-87a4-7af033e03ed4",
+            "contextId": "decision.6a837607-1d14-46bd-b48b-2059884bb0c7",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-06-14",
+            "decisionId": "decision.c265892d-2425-4a45-8c3c-87e59aefc73e",
+            "contextId": "decision.f0c73201-776b-4a0d-85e3-8b405fe085c8",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-06-21",
+            "decisionId": "decision.d100af76-8a73-4bfd-8721-95cb0d6883f3",
+            "contextId": "decision.0b02cbfe-5154-439f-8bf7-4038db5774b1",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-06-28",
+            "decisionId": "decision.c8d2072c-28e7-42f3-a0ac-12ed214a49fc",
+            "contextId": "decision.0c091e3a-ace5-4888-84ad-d5bcf0df2a51",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-07-05",
+            "decisionId": "decision.d5050720-d24d-4e85-bcda-1a8a24d58c9b",
+            "contextId": "decision.0734948d-b0de-425f-b101-46af11f16845",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-07-12",
+            "decisionId": "decision.b2429d4d-5152-42cb-b092-b7e43797db1a",
+            "contextId": "decision.a2092ed4-3cdf-4d7f-b20d-4cd2d53187fe",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-07-19",
+            "decisionId": "decision.ad3c03db-9e07-451d-a261-7b32106e85f4",
+            "contextId": "decision.e9200c92-6d73-48e6-8dd6-9ddf87617bd5",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-07-26",
+            "decisionId": "decision.4882bacf-1672-46a6-a26c-392dbeb72fb4",
+            "contextId": "decision.a6b4726f-9db8-4760-aa54-5bf23beb483c",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-08-02",
+            "decisionId": "decision.384dc081-fd40-4e50-a7e4-f4c7f0cfabf7",
+            "contextId": "decision.390bef27-3a93-4e2c-bef8-57d99f152408",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-08-09",
+            "decisionId": "decision.185126ca-fd0f-4ac6-8d2d-1c73098e2af3",
+            "contextId": "decision.4bd02314-2e33-4e5e-8ba5-13320b5743da",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-08-16",
+            "decisionId": "decision.29797f08-57b6-4b46-bf35-e874646e5a5f",
+            "contextId": "decision.3e9cb590-7807-4745-880d-8405ce668186",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-08-23",
+            "decisionId": "decision.456776a1-8d4a-47fa-9bc6-83c6d57164fc",
+            "contextId": "decision.75fa2d36-9777-4df7-80cc-23a735f53a14",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-08-30",
+            "decisionId": "decision.114ba6e7-ca46-4618-a2d8-128e07b08f1d",
+            "contextId": "decision.9616722d-06c3-4d71-ae95-32c6de86891c",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-09-06",
+            "decisionId": "decision.72b37177-20f1-41c3-a7ac-4be5397106ba",
+            "contextId": "decision.29faffbf-76cc-4390-85bb-0536f58958ac",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-09-13",
+            "decisionId": "decision.0c235496-db2f-4a9c-8da3-c7db132a9863",
+            "contextId": "decision.684eafd3-195e-448e-aea8-b52979c72937",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-09-20",
+            "decisionId": "decision.00a62cca-7ac4-4708-afed-8a8552261e0b",
+            "contextId": "decision.bbb561d9-0df8-49e8-b19d-83cfa7549dfb",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-09-27",
+            "decisionId": "decision.15f28c1d-60f9-4cc8-b081-e452c0848fde",
+            "contextId": "decision.d87cbb6a-1ae5-4f8b-b74f-28d9e4c01d1b",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-10-04",
+            "decisionId": "decision.b103967b-2e32-43bf-afea-e1f80055c084",
+            "contextId": "decision.7e71d8fa-39cb-4d24-bd94-923b47a1c15e",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-10-11",
+            "decisionId": "decision.ac5889d7-9a3d-4878-8cdf-b6e3ff4da754",
+            "contextId": "decision.a49a2211-0ddb-470b-8f40-20d6dbcdc0e1",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-10-18",
+            "decisionId": "decision.e0e6fe9d-eae4-481d-854c-a93526a012b0",
+            "contextId": "decision.a7807b07-77a9-45f2-8800-6dbec9e78a33",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-10-25",
+            "decisionId": "decision.d88769ff-6a17-4f57-b3df-2ddc2a67e760",
+            "contextId": "decision.7afe5105-4e61-4506-a2be-0c9f7a3f8307",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-11-01",
+            "decisionId": "decision.fb17ea84-a002-4a3f-bf51-e9d4c3f3696d",
+            "contextId": "decision.8fa5b224-43dd-4217-9f62-b6da02a65138",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-11-08",
+            "decisionId": "decision.ae16494b-e661-449f-95ac-c68dbc70cc04",
+            "contextId": "decision.9fdb8004-391d-47bd-855c-78d0e32f461a",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-11-15",
+            "decisionId": "decision.bd21a2a3-e991-4fa2-9f0f-a4de5292ead9",
+            "contextId": "decision.54937db5-7824-433d-8697-e884dbee4144",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-11-22",
+            "decisionId": "decision.9098d71f-b18a-4f1b-8c4a-dc0dd1d852c4",
+            "contextId": "decision.39915f8e-5e2a-4c19-ac03-9d01149c130b",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-11-29",
+            "decisionId": "decision.6d94e0fd-7d8b-4674-8d16-9748dd5a80d5",
+            "contextId": "decision.dbec9215-3077-475e-b9aa-fef52275aa00",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          }
+        ],
+        "supportGaps": 21,
+        "effectiveSampleSize": 21,
+        "weightSum": 21,
+        "maxWeight": 1,
+        "oneTaskNoQueryNetBounds": [
+          -4.2,
+          8.3
+        ],
+        "trajectoryValue": null,
+        "reason": "unsupported-query-action"
+      },
+      "registeredGatePassed": false
+    },
+    "weekly-vue-early": {
+      "arms": {
+        "full/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 37,
+          "attempts": 42,
+          "net": 281.7,
+          "integrated": 262.775,
+          "brierBeforeRead": 0.19203864120211758,
+          "brierAtDispatch": 0.1165727816430595,
+          "realizedAdvantage": 0,
+          "integratedAdvantage": 0,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 2.5
+          },
+          "missedOpportunityLoss": 6,
+          "cpuMs": 7985,
+          "wallMs": 13708.4501
+        },
+        "full/value/observed-value/paired-first.v1": {
+          "queries": 21,
+          "goals": 37,
+          "attempts": 42,
+          "net": 281.7,
+          "integrated": 263.325,
+          "brierBeforeRead": 0.19203864120211758,
+          "brierAtDispatch": 0.12423205011677364,
+          "realizedAdvantage": 0,
+          "integratedAdvantage": -0.55,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 2.5
+          },
+          "missedOpportunityLoss": 6,
+          "cpuMs": 8547,
+          "wallMs": 13133.7975
+        },
+        "full/value/observed-value/paired-second.v1": {
+          "queries": 21,
+          "goals": 35,
+          "attempts": 42,
+          "net": 256.7,
+          "integrated": 262.7,
+          "brierBeforeRead": 0.19203864120211758,
+          "brierAtDispatch": 0.10732842183086477,
+          "realizedAdvantage": 25,
+          "integratedAdvantage": 0.075,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 3.5
+          },
+          "missedOpportunityLoss": 10,
+          "cpuMs": 7750,
+          "wallMs": 13996.589
+        },
+        "frozen/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 28,
+          "attempts": 42,
+          "net": 169.2,
+          "integrated": 141.075,
+          "brierBeforeRead": 0.39978845980736305,
+          "brierAtDispatch": 0.2518463705099433,
+          "realizedAdvantage": 112.5,
+          "integratedAdvantage": 121.7,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 7
+          },
+          "missedOpportunityLoss": 24,
+          "cpuMs": 7906,
+          "wallMs": 12864.3967
+        },
+        "reset/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 28,
+          "attempts": 42,
+          "net": 169.2,
+          "integrated": 141.075,
+          "brierBeforeRead": 0.25,
+          "brierAtDispatch": 0.1875,
+          "realizedAdvantage": 112.5,
+          "integratedAdvantage": 121.7,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 7
+          },
+          "missedOpportunityLoss": 24,
+          "cpuMs": 6562,
+          "wallMs": 11228.2989
+        },
+        "shuffled/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 21,
+          "attempts": 42,
+          "net": 81.7,
+          "integrated": 92.475,
+          "brierBeforeRead": 0.5707603710314584,
+          "brierAtDispatch": 0.4037889858126966,
+          "realizedAdvantage": 200,
+          "integratedAdvantage": 170.3,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 10.5
+          },
+          "missedOpportunityLoss": 38,
+          "cpuMs": 7390,
+          "wallMs": 13224.3811
+        },
+        "static/value/observed-value/paired-first.v1": {
+          "queries": 21,
+          "goals": 28,
+          "attempts": 42,
+          "net": 169.2,
+          "integrated": 141.075,
+          "brierBeforeRead": 0.39978845980736305,
+          "brierAtDispatch": 0.2518463705099433,
+          "realizedAdvantage": 112.5,
+          "integratedAdvantage": 121.7,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 7
+          },
+          "missedOpportunityLoss": 24,
+          "cpuMs": 6469,
+          "wallMs": 10214.4254
+        },
+        "static/value/observed-value/paired-second.v1": {
+          "queries": 21,
+          "goals": 22,
+          "attempts": 42,
+          "net": 94.2,
+          "integrated": 105.45,
+          "brierBeforeRead": 0.39978845980736305,
+          "brierAtDispatch": 0.28268032100985796,
+          "realizedAdvantage": 187.5,
+          "integratedAdvantage": 157.325,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 10
+          },
+          "missedOpportunityLoss": 36,
+          "cpuMs": 6343,
+          "wallMs": 7955.7859
+        },
+        "full/value/observed-value": {
+          "queries": 21,
+          "goals": 39,
+          "attempts": 42,
+          "net": 306.7,
+          "integrated": 309.95,
+          "brierBeforeRead": 0.19203864120211758,
+          "brierAtDispatch": 0.09662320387581491,
+          "realizedAdvantage": -25,
+          "integratedAdvantage": -47.175,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 1.5
+          },
+          "missedOpportunityLoss": 2,
+          "cpuMs": 6750,
+          "wallMs": 8516.2863
+        },
+        "full/none/observed-value": {
+          "queries": 0,
+          "goals": 32,
+          "attempts": 42,
+          "net": 227.6,
+          "integrated": 215.225,
+          "brierBeforeRead": 0.19203864120211758,
+          "brierAtDispatch": 0.19203864120211758,
+          "realizedAdvantage": 54.1,
+          "integratedAdvantage": 47.55,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 0,
+            "action": 42,
+            "failed": 5
+          },
+          "missedOpportunityLoss": 16,
+          "cpuMs": 6093,
+          "wallMs": 8375.5444
+        }
+      },
+      "selectedFixed": {
+        "slot": 1,
+        "noRead": "root",
+        "fallback": "secondary",
+        "trainingNet": 105.5,
+        "holdoutNet": 131.7
+      },
+      "pairs": [
+        {
+          "tasks": [
+            "week-2024-11-24",
+            "week-2024-12-01"
+          ],
+          "slot": 1,
+          "net": 3.7,
+          "predictedFirstGain": 2.779347826086959,
+          "predictedReserve": 2.7793478260869593,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": 12.1,
+          "readSecondOverNever": 12.1,
+          "regretToHindsight": 0
+        },
+        {
+          "tasks": [
+            "week-2024-12-08",
+            "week-2024-12-15"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 3.475000000000002,
+          "predictedReserve": 3.475000000000002,
+          "firstOverSecond": 12.5,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": 12.1,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0
+        },
+        {
+          "tasks": [
+            "week-2024-12-22",
+            "week-2024-12-29"
+          ],
+          "slot": 1,
+          "net": 3.7,
+          "predictedFirstGain": 4.067592592592593,
+          "predictedReserve": 4.067592592592594,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": 12.1,
+          "readSecondOverNever": 12.1,
+          "regretToHindsight": 0
+        },
+        {
+          "tasks": [
+            "week-2025-01-05",
+            "week-2025-01-12"
+          ],
+          "slot": 1,
+          "net": 3.7,
+          "predictedFirstGain": 4.578448275862069,
+          "predictedReserve": 4.578448275862069,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": 12.1,
+          "readSecondOverNever": 12.1,
+          "regretToHindsight": 0
+        },
+        {
+          "tasks": [
+            "week-2025-01-19",
+            "week-2025-01-26"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 4.660483870967741,
+          "predictedReserve": 4.660483870967741,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-02-02",
+            "week-2025-02-09"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 4.391666666666663,
+          "predictedReserve": 4.391666666666663,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-02-16",
+            "week-2025-02-23"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 3.938235294117641,
+          "predictedReserve": 4.065830449826984,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-03-02",
+            "week-2025-03-09"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 3.974999999999992,
+          "predictedReserve": 3.754411764705873,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-03-16",
+            "week-2025-03-23"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 3.3132352941176344,
+          "predictedReserve": 3.0731833910034463,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-03-30",
+            "week-2025-04-06"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 2.6514705882352776,
+          "predictedReserve": 2.39195501730102,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-04-13",
+            "week-2025-04-20"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 2.3205882352940987,
+          "predictedReserve": 2.4006055363321606,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-04-27",
+            "week-2025-05-04"
+          ],
+          "slot": 1,
+          "net": 5.7,
+          "predictedFirstGain": 2.0080882352940956,
+          "predictedReserve": 1.7296496539792152,
+          "firstOverSecond": 12.5,
+          "integratedFirstOverSecond": 0.625,
+          "readFirstOverNever": 12.1,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0
+        },
+        {
+          "tasks": [
+            "week-2025-05-11",
+            "week-2025-05-18"
+          ],
+          "slot": 1,
+          "net": 5.7,
+          "predictedFirstGain": 1.327941176470563,
+          "predictedReserve": 1.0282439446366514,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": -0.55,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-05-25",
+            "week-2025-06-01"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 0.6279411764705611,
+          "predictedReserve": 0.29273356401381284,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-06-08",
+            "week-2025-06-15"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.27867647058820716,
+          "predictedReserve": 0.2804714532871693,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-06-22",
+            "week-2025-06-29"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.27867647058820716,
+          "predictedReserve": 0.2804714532871693,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": -0.075,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-07-06",
+            "week-2025-07-13"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.27867647058820716,
+          "predictedReserve": 0.2804714532871693,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-07-20",
+            "week-2025-07-27"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.27867647058820716,
+          "predictedReserve": 0.2804714532871693,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-08-03",
+            "week-2025-08-10"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.26176470588232575,
+          "predictedReserve": 0.26284602076121877,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-08-17",
+            "week-2025-08-24"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.26176470588232575,
+          "predictedReserve": 0.26284602076121877,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2025-08-31",
+            "week-2025-09-07"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.24338235294115035,
+          "predictedReserve": 0.243923010380597,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        }
+      ],
+      "timing": {
+        "betterWeek": 2,
+        "tiedWeeks": 19,
+        "worseWeek": 0,
+        "neitherWeek": 0
+      },
+      "noReadOpe": {
+        "target": "never query",
+        "behavior": "full/value/observed-value/paired-opportunity.v1",
+        "rows": [
+          {
+            "taskId": "week-2024-11-24",
+            "decisionId": "decision.e411a0ea-7f0c-41af-9f2a-0876de052ddb",
+            "contextId": "decision.8e5c6ac4-8d63-4240-995c-39835aaa191b",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2024-12-01",
+            "decisionId": "decision.e423dfea-c157-4623-923a-51369f23a6fc",
+            "contextId": "decision.d5d85d8d-0928-40bc-ad0a-bd5adc494e79",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2024-12-08",
+            "decisionId": "decision.7d75025d-f4ef-4e8f-b49f-c4d8447ec322",
+            "contextId": "decision.3d43a2e7-46c0-493a-bf39-bf4416abe7b4",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2024-12-15",
+            "decisionId": "decision.8577e15b-2f7a-457e-9346-4f104b8e43ff",
+            "contextId": "decision.9066447c-5341-4281-a5c3-bb94272edee0",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2024-12-22",
+            "decisionId": "decision.d2f0110e-eaad-459b-acb8-da425b013ea3",
+            "contextId": "decision.3c74010c-38a7-4913-ae7b-6af343e5b225",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2024-12-29",
+            "decisionId": "decision.0136d18a-65c2-4adb-9b09-5f236ff775cd",
+            "contextId": "decision.cbdb4f3c-636f-4463-8073-1d2a29ae1d16",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-01-05",
+            "decisionId": "decision.a09cfb40-085e-4864-90a5-8bac5dfb90b4",
+            "contextId": "decision.267ac050-4023-436f-9b6c-275641e5fd7b",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-01-12",
+            "decisionId": "decision.3a471816-584d-4f87-b86b-cb0be0c24e4e",
+            "contextId": "decision.608cf590-c7c5-475e-bbf3-21d729bd6f0f",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-01-19",
+            "decisionId": "decision.abaed9fa-7291-4c33-baec-5801027d92ac",
+            "contextId": "decision.74f6f420-1f6b-46b1-9061-ecd4b2067369",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-01-26",
+            "decisionId": "decision.097f3319-3723-476e-96ba-bc9d82e60688",
+            "contextId": "decision.5615af13-a19e-4c2d-947d-30eff661adc7",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-02-02",
+            "decisionId": "decision.84cc0001-db95-444a-a18b-90426979cf01",
+            "contextId": "decision.4f4fae86-3050-457d-b8c4-73e0591a36af",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-02-09",
+            "decisionId": "decision.df2ff9a1-9ab3-4e76-b00a-89ae68049ef8",
+            "contextId": "decision.e1bc4ba9-49b4-4d65-af32-9554beb27938",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-02-16",
+            "decisionId": "decision.3d00711d-6ec9-4feb-8ff7-6cd93b001a96",
+            "contextId": "decision.e3fee316-fdf7-40eb-97a6-26d197b0a436",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-02-23",
+            "decisionId": "decision.fc96326a-4744-43de-8d77-dc1ad2dd4fb5",
+            "contextId": "decision.e9ddf6ce-eed7-41b6-b461-4b4a4f49adcc",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-03-02",
+            "decisionId": "decision.438c7b47-b2a8-4d2c-87a8-0098d36f5c1f",
+            "contextId": "decision.0817239e-21d1-4bd7-8f60-45783f1c7c2a",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-03-09",
+            "decisionId": "decision.845533cd-6af0-4e07-8184-7c700bd77d01",
+            "contextId": "decision.7da25031-3e75-45b4-8685-6d0323ec2fe2",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-03-16",
+            "decisionId": "decision.3779f02e-37a9-44a0-b920-40e1ac88a78c",
+            "contextId": "decision.22eebef2-067c-4828-83c6-490882559151",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-03-23",
+            "decisionId": "decision.e621ffad-2188-4bb7-8b53-2a05487e6eb0",
+            "contextId": "decision.166d7918-e22f-4690-bd2c-646307aa4c8b",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-03-30",
+            "decisionId": "decision.bb62a3dd-22c0-46ad-a6ab-55ba559e9ec4",
+            "contextId": "decision.d00e6c0b-1138-4bec-9cd1-5f3cb259cd05",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-04-06",
+            "decisionId": "decision.c91db35f-12a8-40ea-9759-7b1193643253",
+            "contextId": "decision.d3791106-dd4b-4c84-ab75-147ec9a85028",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-04-13",
+            "decisionId": "decision.69ecf84f-731b-4dbe-8cf0-6a967f6e5fea",
+            "contextId": "decision.d06c5f0e-057b-4f08-8953-5b1778459427",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-04-20",
+            "decisionId": "decision.b0ee3410-3b4d-415a-b7f1-5bb0b278f232",
+            "contextId": "decision.699a7084-7f41-4f08-8231-477560c62168",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-04-27",
+            "decisionId": "decision.ed4e72c4-e346-40ba-8323-f199ec621407",
+            "contextId": "decision.b27c8d45-f6eb-4647-9a4b-ed2e9e3c471d",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-05-04",
+            "decisionId": "decision.d1fc2dff-ccf2-4973-b50e-0bdf3d118a37",
+            "contextId": "decision.5341cf40-a6ec-4e71-8cd6-9bbc6e69db94",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-05-11",
+            "decisionId": "decision.90cf71ea-497e-414c-bd6f-5176f4c31c9d",
+            "contextId": "decision.9f9127bc-ae0f-4399-b849-cf75da020f5d",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-05-18",
+            "decisionId": "decision.c8a1b3fd-b769-413d-81e3-05dece7df69d",
+            "contextId": "decision.8f9a02eb-11af-4bbf-b214-e24d8fa0a769",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-05-25",
+            "decisionId": "decision.ffdcbe17-ef75-46f7-93a8-1d15cd8ea34f",
+            "contextId": "decision.8518f391-dbb4-49e2-808a-684ae9dee477",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-06-01",
+            "decisionId": "decision.7c9b0761-085c-4e09-ac69-db66c1e13a80",
+            "contextId": "decision.c76a82dc-8555-4dd4-9d8c-f3c5d9253229",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-06-08",
+            "decisionId": "decision.99a34719-09fe-4ed0-897e-dac4764b6e71",
+            "contextId": "decision.75aa8e08-3e58-4065-9083-bcafbd562248",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-06-15",
+            "decisionId": "decision.721b98ea-4abc-45c4-8355-2560fa3b5188",
+            "contextId": "decision.19c334b2-dbd0-497d-9dbd-e55b0915f6b4",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-06-22",
+            "decisionId": "decision.58e721d6-c91d-4295-89df-96e5eedbdf87",
+            "contextId": "decision.b7a80d09-deec-4455-b422-1b4d01597e39",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-06-29",
+            "decisionId": "decision.507858b0-a5ca-4a13-9a92-f71b9f64e6d1",
+            "contextId": "decision.e3abb389-4b83-4d19-8c28-9507fcb576ef",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-07-06",
+            "decisionId": "decision.24f1b824-5c2e-41d1-9658-3b3e3495dc16",
+            "contextId": "decision.b769a069-1e4b-46a5-9631-4bc5cca9a110",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-07-13",
+            "decisionId": "decision.f1cdc69c-5fc5-43f7-a23c-128e39ee5342",
+            "contextId": "decision.c016b7c4-845f-4d1c-b5dc-14e6248a8b75",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-07-20",
+            "decisionId": "decision.a29afd1f-7b41-44b2-880c-3a63540b02ea",
+            "contextId": "decision.7f202dc8-a27d-422c-9815-d48439e96257",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-07-27",
+            "decisionId": "decision.ff2fbfc2-b80d-482a-bdf0-abd37c2a321c",
+            "contextId": "decision.781292a7-1350-42ff-b19f-e8984aeda545",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-08-03",
+            "decisionId": "decision.2fc00f39-fe2a-4c26-893d-9607ad31751a",
+            "contextId": "decision.ce168537-546d-405f-8d79-89026c2aee97",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-08-10",
+            "decisionId": "decision.a1c2a879-413e-47d2-aafb-dc8dac76bb81",
+            "contextId": "decision.0af75472-a1b9-411b-98db-3adacb258ee3",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-08-17",
+            "decisionId": "decision.9fffa8a0-039f-4cec-9dae-c02a6d2fb530",
+            "contextId": "decision.9ca5e411-7770-47a8-9a03-fadd66cad8b1",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-08-24",
+            "decisionId": "decision.e8dc4eb1-bba1-4602-8287-eb0573775975",
+            "contextId": "decision.25b3eb17-79bd-46a2-aa2b-257451310a43",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2025-08-31",
+            "decisionId": "decision.5906318a-66dd-406d-961f-281da00182df",
+            "contextId": "decision.3aacc90a-c0c5-401f-bbe2-5e46115a0391",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2025-09-07",
+            "decisionId": "decision.b5d915e0-0746-4452-bc9e-a709c16e8298",
+            "contextId": "decision.05c563c8-abbf-4e17-9468-f9184c550835",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          }
+        ],
+        "supportGaps": 21,
+        "effectiveSampleSize": 21,
+        "weightSum": 21,
+        "maxWeight": 1,
+        "oneTaskNoQueryNetBounds": [
+          -4.2,
+          8.3
+        ],
+        "trajectoryValue": null,
+        "reason": "unsupported-query-action"
+      },
+      "registeredGatePassed": false
+    },
+    "weekly-vue-late": {
+      "arms": {
+        "full/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 28,
+          "attempts": 42,
+          "net": 187.2,
+          "integrated": 184.075,
+          "brierBeforeRead": 0.2443960601851958,
+          "brierAtDispatch": 0.17248363507760192,
+          "realizedAdvantage": 0,
+          "integratedAdvantage": 0,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 7
+          },
+          "missedOpportunityLoss": 6,
+          "cpuMs": 8001,
+          "wallMs": 14089.4456
+        },
+        "full/value/observed-value/paired-first.v1": {
+          "queries": 21,
+          "goals": 30,
+          "attempts": 42,
+          "net": 212.2,
+          "integrated": 195.325,
+          "brierBeforeRead": 0.2443960601851958,
+          "brierAtDispatch": 0.1690649453162923,
+          "realizedAdvantage": -25,
+          "integratedAdvantage": -11.25,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 6
+          },
+          "missedOpportunityLoss": 2,
+          "cpuMs": 7594,
+          "wallMs": 13505.4315
+        },
+        "full/value/observed-value/paired-second.v1": {
+          "queries": 21,
+          "goals": 29,
+          "attempts": 42,
+          "net": 199.7,
+          "integrated": 197.825,
+          "brierBeforeRead": 0.2443960601851958,
+          "brierAtDispatch": 0.19236415085301437,
+          "realizedAdvantage": -12.5,
+          "integratedAdvantage": -13.75,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 6.5
+          },
+          "missedOpportunityLoss": 4,
+          "cpuMs": 7703,
+          "wallMs": 14210.5454
+        },
+        "frozen/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 30,
+          "attempts": 42,
+          "net": 212.2,
+          "integrated": 195.325,
+          "brierBeforeRead": 0.26239985597263465,
+          "brierAtDispatch": 0.19137498905933997,
+          "realizedAdvantage": -25,
+          "integratedAdvantage": -11.25,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 6
+          },
+          "missedOpportunityLoss": 2,
+          "cpuMs": 8031,
+          "wallMs": 13300.1331
+        },
+        "reset/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 24,
+          "attempts": 42,
+          "net": 137.2,
+          "integrated": 116.575,
+          "brierBeforeRead": 0.25,
+          "brierAtDispatch": 0.1875,
+          "realizedAdvantage": 50,
+          "integratedAdvantage": 67.5,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 9
+          },
+          "missedOpportunityLoss": 14,
+          "cpuMs": 6437,
+          "wallMs": 11945.4927
+        },
+        "shuffled/value/observed-value/paired-opportunity.v1": {
+          "queries": 21,
+          "goals": 27,
+          "attempts": 42,
+          "net": 174.7,
+          "integrated": 174.7,
+          "brierBeforeRead": 0.24691389195805707,
+          "brierAtDispatch": 0.1941548938301555,
+          "realizedAdvantage": 12.5,
+          "integratedAdvantage": 9.375,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 7.5
+          },
+          "missedOpportunityLoss": 8,
+          "cpuMs": 7421,
+          "wallMs": 12806.5044
+        },
+        "static/value/observed-value/paired-first.v1": {
+          "queries": 21,
+          "goals": 30,
+          "attempts": 42,
+          "net": 212.2,
+          "integrated": 195.325,
+          "brierBeforeRead": 0.26239985597263465,
+          "brierAtDispatch": 0.19137498905933997,
+          "realizedAdvantage": -25,
+          "integratedAdvantage": -11.25,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 6
+          },
+          "missedOpportunityLoss": 2,
+          "cpuMs": 6843,
+          "wallMs": 10258.8296
+        },
+        "static/value/observed-value/paired-second.v1": {
+          "queries": 21,
+          "goals": 29,
+          "attempts": 42,
+          "net": 199.7,
+          "integrated": 197.825,
+          "brierBeforeRead": 0.26239985597263465,
+          "brierAtDispatch": 0.20635657312519137,
+          "realizedAdvantage": -12.5,
+          "integratedAdvantage": -13.75,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 6.5
+          },
+          "missedOpportunityLoss": 4,
+          "cpuMs": 6390,
+          "wallMs": 7765.326
+        },
+        "full/value/observed-value": {
+          "queries": 21,
+          "goals": 29,
+          "attempts": 42,
+          "net": 199.7,
+          "integrated": 185.325,
+          "brierBeforeRead": 0.2443960601851958,
+          "brierAtDispatch": 0.1750086537379494,
+          "realizedAdvantage": -12.5,
+          "integratedAdvantage": -1.25,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 8.4,
+            "action": 42,
+            "failed": 6.5
+          },
+          "missedOpportunityLoss": 4,
+          "cpuMs": 6845,
+          "wallMs": 9011.3681
+        },
+        "full/none/observed-value": {
+          "queries": 0,
+          "goals": 28,
+          "attempts": 42,
+          "net": 195.6,
+          "integrated": 176.85,
+          "brierBeforeRead": 0.2443960601851958,
+          "brierAtDispatch": 0.2443960601851958,
+          "realizedAdvantage": -8.4,
+          "integratedAdvantage": 7.225,
+          "costs": {
+            "reason": 8.4,
+            "wait": 4.2,
+            "verify": 16.8,
+            "inspection": 0,
+            "action": 42,
+            "failed": 7
+          },
+          "missedOpportunityLoss": 6,
+          "cpuMs": 6298,
+          "wallMs": 8543.9316
+        }
+      },
+      "selectedFixed": {
+        "slot": 2,
+        "noRead": "secondary",
+        "fallback": "secondary",
+        "trainingNet": 141,
+        "holdoutNet": 199.7
+      },
+      "pairs": [
+        {
+          "tasks": [
+            "week-2026-02-15",
+            "week-2026-02-22"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 0.7684782608695452,
+          "predictedReserve": 0.7684782608695451,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": -0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-03-01",
+            "week-2026-03-08"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 0.6999999999999801,
+          "predictedReserve": 0.6999999999999801,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": -0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-03-15",
+            "week-2026-03-22"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 0.6416666666666468,
+          "predictedReserve": 0.641666666666647,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": -0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-03-29",
+            "week-2026-04-05"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 0.591379310344808,
+          "predictedReserve": 0.591379310344808,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-04-12",
+            "week-2026-04-19"
+          ],
+          "slot": 1,
+          "net": 16.2,
+          "predictedFirstGain": 0.5274193548386913,
+          "predictedReserve": 0.5274193548386913,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-04-26",
+            "week-2026-05-03"
+          ],
+          "slot": 1,
+          "net": 5.7,
+          "predictedFirstGain": 0.5090909090908897,
+          "predictedReserve": 0.5090909090908897,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-05-10",
+            "week-2026-05-17"
+          ],
+          "slot": 2,
+          "net": 3.7,
+          "predictedFirstGain": 0.46397058823527637,
+          "predictedReserve": 0.4893814878892551,
+          "firstOverSecond": 12.5,
+          "integratedFirstOverSecond": 11.25,
+          "readFirstOverNever": 12.1,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 12.5
+        },
+        {
+          "tasks": [
+            "week-2026-05-24",
+            "week-2026-05-31"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.8132352941176303,
+          "predictedReserve": 0.8305363321799146,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-06-07",
+            "week-2026-06-14"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.7948529411764549,
+          "predictedReserve": 0.8116133217992928,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-06-21",
+            "week-2026-06-28"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 0.7764705882352794,
+          "predictedReserve": 0.8110726643598465,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-07-05",
+            "week-2026-07-12"
+          ],
+          "slot": 2,
+          "net": -4.8,
+          "predictedFirstGain": 0.7580882352941041,
+          "predictedReserve": 0.7737673010380494,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-07-19",
+            "week-2026-07-26"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.7397058823529287,
+          "predictedReserve": 0.7548442906574276,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": -0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-08-02",
+            "week-2026-08-09"
+          ],
+          "slot": 1,
+          "net": -6.8,
+          "predictedFirstGain": 0.7213235294117532,
+          "predictedReserve": 0.40503892733562724,
+          "firstOverSecond": -12.5,
+          "integratedFirstOverSecond": -11.875,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": 12.1,
+          "regretToHindsight": 12.5
+        },
+        {
+          "tasks": [
+            "week-2026-08-16",
+            "week-2026-08-23"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.7029411764705777,
+          "predictedReserve": 0.7353806228373595,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-08-30",
+            "week-2026-09-06"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 0.7397058823529287,
+          "predictedReserve": 0.7548442906574276,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-09-13",
+            "week-2026-09-20"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 0.7213235294117532,
+          "predictedReserve": 0.7359212802768057,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-09-27",
+            "week-2026-10-04"
+          ],
+          "slot": 2,
+          "net": -4.8,
+          "predictedFirstGain": 0.6845588235294024,
+          "predictedReserve": 0.7164576124567377,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": 0,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-10-11",
+            "week-2026-10-18"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 0.6661764705882269,
+          "predictedReserve": 0.697534602076116,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": -11.25,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-10-25",
+            "week-2026-11-01"
+          ],
+          "slot": 2,
+          "net": 5.7,
+          "predictedFirstGain": 1.0154411764705809,
+          "predictedReserve": 1.057071799307951,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": -0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        },
+        {
+          "tasks": [
+            "week-2026-11-08",
+            "week-2026-11-15"
+          ],
+          "slot": 2,
+          "net": -6.8,
+          "predictedFirstGain": 1.0154411764705809,
+          "predictedReserve": 1.057071799307951,
+          "firstOverSecond": 12.5,
+          "integratedFirstOverSecond": 11.875,
+          "readFirstOverNever": 12.1,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 12.5
+        },
+        {
+          "tasks": [
+            "week-2026-11-22",
+            "week-2026-11-29"
+          ],
+          "slot": 2,
+          "net": 16.2,
+          "predictedFirstGain": 1.3647058823529348,
+          "predictedReserve": 1.3982266435986106,
+          "firstOverSecond": 0,
+          "integratedFirstOverSecond": -0.625,
+          "readFirstOverNever": -0.4,
+          "readSecondOverNever": -0.4,
+          "regretToHindsight": 0.4
+        }
+      ],
+      "timing": {
+        "betterWeek": 0,
+        "tiedWeeks": 18,
+        "worseWeek": 3,
+        "neitherWeek": 0
+      },
+      "noReadOpe": {
+        "target": "never query",
+        "behavior": "full/value/observed-value/paired-opportunity.v1",
+        "rows": [
+          {
+            "taskId": "week-2026-02-15",
+            "decisionId": "decision.6e120968-73a5-4463-8100-14e71159956a",
+            "contextId": "decision.00f5676a-dc45-41b1-ba78-6274882e9f59",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-02-22",
+            "decisionId": "decision.638a62c1-c1be-4e8a-954f-ba3c4aa0d8ff",
+            "contextId": "decision.9c62af4a-89d1-491a-878d-6317e1b09f4b",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-03-01",
+            "decisionId": "decision.85be3956-649d-4ddc-a39d-5596ef40b9ae",
+            "contextId": "decision.8cb11ff6-bb66-4f3f-aac8-98d1012d25b0",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-03-08",
+            "decisionId": "decision.7575ce9d-2e36-425f-9723-9e7567d859fd",
+            "contextId": "decision.a6570fa4-6996-49c6-9347-f0d36f915592",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-03-15",
+            "decisionId": "decision.af6db70f-fe2b-46e2-bc21-2c9d8524908b",
+            "contextId": "decision.bbf1e54c-29f5-4f53-8f78-d3c27679e34b",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-03-22",
+            "decisionId": "decision.42f11100-48f7-457f-a8ea-857612b2a8ba",
+            "contextId": "decision.0e2f3521-102d-440c-b39a-8a7cbe1b5baa",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-03-29",
+            "decisionId": "decision.a8c4b802-2c61-4abf-8d43-a67dd977dcaa",
+            "contextId": "decision.648d55a9-9894-44df-ba60-ba4e6649f20e",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-04-05",
+            "decisionId": "decision.ddbad64e-cae5-4aa2-ba17-25132edab19b",
+            "contextId": "decision.616de61e-14b2-40b9-b1ef-2376e45dd87a",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-04-12",
+            "decisionId": "decision.d08b35b8-fb9b-432d-bbba-3f10efc927a2",
+            "contextId": "decision.390c96c2-efbc-4181-8df1-ffd892a469d5",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-04-19",
+            "decisionId": "decision.f84a9582-61f7-442d-9bb1-d3eee0b59d60",
+            "contextId": "decision.f07b8460-e51a-48a9-82e3-d691603d8898",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-04-26",
+            "decisionId": "decision.3aa0fc9a-9be2-44fa-b256-3ae7d07c31ce",
+            "contextId": "decision.066f61b3-77c7-4dba-8a12-7c81f958ad3d",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-05-03",
+            "decisionId": "decision.12ab9c68-26ab-4e72-bc51-2f1c7bc02df5",
+            "contextId": "decision.4353b9a8-238c-4565-a258-91484df82936",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-05-10",
+            "decisionId": "decision.6f36f8d5-66d2-40ca-9f7d-0d381a054929",
+            "contextId": "decision.6dca3569-a432-41b9-82f5-dcb19133ddb9",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-05-17",
+            "decisionId": "decision.518d72d3-5cf3-4dbe-b417-a600a9f0fd7d",
+            "contextId": "decision.c2330bcd-7d1a-40f3-b0b6-5c15cb32d5d9",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-05-24",
+            "decisionId": "decision.9752d49e-4b22-4ca1-8e5f-a4e308b79ea8",
+            "contextId": "decision.d805e60a-58b4-4006-b29d-c75764c227ed",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-05-31",
+            "decisionId": "decision.7bad8475-c03d-460f-afe2-0ea329bc9041",
+            "contextId": "decision.d85bbceb-90cf-452c-8ace-0e5a205bc795",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-06-07",
+            "decisionId": "decision.1dab3459-f241-44ad-ad70-7d448e60539c",
+            "contextId": "decision.240b409b-ea72-4385-aac7-581efffcee30",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-06-14",
+            "decisionId": "decision.1c983034-af6b-4fb8-8cee-cae687ea22b1",
+            "contextId": "decision.d0106433-f47b-441f-8b52-bc4dc20998a4",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-06-21",
+            "decisionId": "decision.92cfdc13-13e4-4c4b-907b-1c10e8ea74a5",
+            "contextId": "decision.abf55cd6-8ead-4d5f-b5a5-2638ba1b0f10",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-06-28",
+            "decisionId": "decision.7d4c6431-05ef-4d92-85fc-37be72698216",
+            "contextId": "decision.0f6b0f67-09a8-4e76-b6ca-fd15f9ba8591",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-07-05",
+            "decisionId": "decision.da6b112b-3aba-4883-ae80-b99158e4f9e6",
+            "contextId": "decision.f708fd96-9377-41af-94a9-baf33fb27da9",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-07-12",
+            "decisionId": "decision.7345bd80-7526-405e-9ec0-07c4fa1e0bdf",
+            "contextId": "decision.a4a87c0d-f07b-48f6-b391-55f1582ed62f",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-07-19",
+            "decisionId": "decision.7cb88786-0a73-4571-bdd2-d1bcaef883df",
+            "contextId": "decision.daaf97ce-31f0-42c8-8513-d07b39c2fe36",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-07-26",
+            "decisionId": "decision.7db41d69-ba3f-4c46-95f3-5a75eb464ff6",
+            "contextId": "decision.b1404ed4-1e2b-4c77-ba71-c402b88f6dd7",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-08-02",
+            "decisionId": "decision.6a4b5e8f-b4c0-4c15-9aed-799440c24fa9",
+            "contextId": "decision.3de39b24-e79e-48ef-af7f-2ea09550d9f6",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-08-09",
+            "decisionId": "decision.87c984f3-c663-4922-8521-1b7da6d994ba",
+            "contextId": "decision.b58070d5-03c4-40af-a6cc-9a54a39fd1b4",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-08-16",
+            "decisionId": "decision.26175d76-afa3-442e-b77f-75299d015bd3",
+            "contextId": "decision.08c5e7c1-ce7f-4d1a-a4e4-2c3cfab54d23",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-08-23",
+            "decisionId": "decision.20a064f8-4dba-412a-a334-5c8aa783d978",
+            "contextId": "decision.a1402108-af4a-44da-9c2b-f74de5e21b35",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-08-30",
+            "decisionId": "decision.78d3251b-f905-4033-8a37-bbd94fafbe23",
+            "contextId": "decision.f70ae252-c075-4872-bc88-119096cd7755",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-09-06",
+            "decisionId": "decision.f77977e0-374d-4e3f-a697-c3050db10316",
+            "contextId": "decision.d4977c67-90d2-44db-bce5-b722cadca24d",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-09-13",
+            "decisionId": "decision.a0abf225-7460-42f1-8cfc-24084d7cd049",
+            "contextId": "decision.66b63741-5513-43c2-bfa1-c199c48ad6ae",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-09-20",
+            "decisionId": "decision.ff9a1e68-864e-4114-970d-0df6e943e995",
+            "contextId": "decision.e9df9ddd-666a-4158-8471-5d9502cc0bc7",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-09-27",
+            "decisionId": "decision.40b76cd6-026e-405e-a85a-9ee9f03c711c",
+            "contextId": "decision.1f87972c-59cc-4132-bd2c-5ddcc66864e4",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-10-04",
+            "decisionId": "decision.a29d10e7-0937-40f9-90c7-50e368aaafae",
+            "contextId": "decision.4129a203-890d-474a-9236-83c690e801a4",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-10-11",
+            "decisionId": "decision.40f78f11-4f74-4942-9dd8-568ecdc222c8",
+            "contextId": "decision.40d22d3d-b683-4445-9a6c-4e9f06d67294",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-10-18",
+            "decisionId": "decision.2583db51-edb8-4eae-ad65-7b75493f259d",
+            "contextId": "decision.084059ba-f86a-4cc7-91f4-a22d1c3cacdc",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-10-25",
+            "decisionId": "decision.706e5630-b08a-4919-9764-2abef91dd244",
+            "contextId": "decision.27c8fe23-1f7d-460f-8bdb-98cebd751c64",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-11-01",
+            "decisionId": "decision.c29e354d-7f90-48bb-96ae-3074de67a175",
+            "contextId": "decision.afc73071-88fe-4066-9ea7-3e1c4f9ba36e",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-11-08",
+            "decisionId": "decision.c22fd2ec-8af7-4681-8b2d-2179e0249422",
+            "contextId": "decision.a0b418fe-805d-4b89-ba24-3ebfc69a7dd3",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-11-15",
+            "decisionId": "decision.555a0e66-ddb8-494b-8f49-1de58a8311d7",
+            "contextId": "decision.692ced6d-386f-4a1c-a6ac-5ad47a6c4f7c",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          },
+          {
+            "taskId": "week-2026-11-22",
+            "decisionId": "decision.582cf31d-19dc-442e-a5e5-dfaa948b02cc",
+            "contextId": "decision.fbb5f386-72b2-4769-baea-25ee72d52459",
+            "chosen": "none",
+            "loggedNoQueryProbability": 1,
+            "supported": true,
+            "weight": 1
+          },
+          {
+            "taskId": "week-2026-11-29",
+            "decisionId": "decision.882dac6d-61fe-4ad4-981e-2a9a8ae2c735",
+            "contextId": "decision.8c400029-3602-46e5-aef0-340033f48b5f",
+            "chosen": "inspect:root",
+            "loggedNoQueryProbability": 0,
+            "supported": false,
+            "weight": 0
+          }
+        ],
+        "supportGaps": 21,
+        "effectiveSampleSize": 21,
+        "weightSum": 21,
+        "maxWeight": 1,
+        "oneTaskNoQueryNetBounds": [
+          -4.2,
+          8.3
+        ],
+        "trajectoryValue": null,
+        "reason": "unsupported-query-action"
+      },
+      "registeredGatePassed": false
+    }
+  }
+}

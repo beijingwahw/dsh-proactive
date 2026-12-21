@@ -1,0 +1,332 @@
+{
+  "version": "evidence-upgrade-phase3-batch25.v1",
+  "status": "verified-local-changing-relation-adaptation-versus-frozen; query-feedback-necessity-and-robust-transfer-unproven",
+  "before": [
+    {
+      "file": "review-before.json",
+      "tests": 4,
+      "failed": 4
+    },
+    {
+      "file": "review-pair-before.json",
+      "tests": 5,
+      "failed": 1
+    }
+  ],
+  "checks": [
+    {
+      "file": "review-after.json",
+      "count": 5,
+      "passed": true
+    },
+    {
+      "file": "review-dist.json",
+      "count": 5,
+      "passed": true
+    },
+    {
+      "file": "review-node22.json",
+      "count": 5,
+      "passed": true
+    },
+    {
+      "file": "evaluation.json",
+      "count": 2,
+      "passed": true
+    },
+    {
+      "file": "evaluation-node22.json",
+      "count": 2,
+      "passed": true
+    },
+    {
+      "file": "training.json",
+      "count": 4,
+      "passed": true
+    },
+    {
+      "file": "prior-native-score.json",
+      "count": 8,
+      "passed": true
+    },
+    {
+      "file": "prior-persistence.json",
+      "count": 16,
+      "passed": true
+    },
+    {
+      "file": "native-score-checks.json",
+      "count": 10,
+      "passed": true
+    }
+  ],
+  "newDistinctChecks": 15,
+  "extendedEvaluationChecks": 2,
+  "relatedChecks": [
+    {
+      "file": "verify-file-evidence-review",
+      "args": [
+        "--dist"
+      ],
+      "exit": 0,
+      "count": 5
+    },
+    {
+      "file": "verify-file-evidence-training",
+      "args": [
+        "--dist"
+      ],
+      "exit": 0,
+      "count": 4
+    },
+    {
+      "file": "verify-file-observation-learning",
+      "args": [
+        "--dist"
+      ],
+      "exit": 0,
+      "count": 14
+    },
+    {
+      "file": "verify-file-window-learning",
+      "args": [],
+      "exit": 0,
+      "count": 10
+    },
+    {
+      "file": "verify-file-action-randomization",
+      "args": [],
+      "exit": 0,
+      "count": 19
+    },
+    {
+      "file": "verify-file-information-learning",
+      "args": [],
+      "exit": 0,
+      "count": 13
+    },
+    {
+      "file": "verify-file-application-atomicity",
+      "args": [],
+      "exit": 0,
+      "count": 9
+    },
+    {
+      "file": "verify-file-lookahead-domain",
+      "args": [],
+      "exit": 0,
+      "count": 12
+    },
+    {
+      "file": "verify-file-task-memory",
+      "args": [],
+      "exit": 0,
+      "count": 18
+    },
+    {
+      "file": "verify-file-skill-transfer",
+      "args": [],
+      "exit": 0,
+      "count": 10
+    },
+    {
+      "file": "verify-file-action-score",
+      "args": [],
+      "exit": 0,
+      "count": 7
+    }
+  ],
+  "typecheck": true,
+  "esmDeclarationBuild": true,
+  "verifierRegistry": 277,
+  "exports": 1263,
+  "fullSuiteRun": false,
+  "compatibility": {
+    "node24": "v24.22.3",
+    "node24Legacy": 331,
+    "node24New": 10,
+    "node24Total": 341,
+    "node22": "v22.22.1",
+    "node22Legacy": 66,
+    "node22New": 10,
+    "node22Total": 76,
+    "passed": true
+  },
+  "registeredSourceIntegrity": {
+    "registeredFiles": 211,
+    "unchanged": true,
+    "changed": []
+  },
+  "experiment": {
+    "classification": "synthetic-changing-relation-review-pilot",
+    "taskRecords": 320,
+    "businessActionAttempts": 160,
+    "queries": 116,
+    "wholeProcessCpuMs": 68859.375,
+    "wholeProcessWallMs": 962138.3521000001,
+    "allWithinBudget": true,
+    "trainingNet": -4.120113259999997,
+    "primary": {
+      "comparison": "full-review minus frozen-review",
+      "goals": 4,
+      "queries": -1,
+      "tariff": 42.400000000000006,
+      "net": 41.87978557
+    },
+    "noReview": {
+      "comparison": "full-review minus full-value",
+      "goals": 3,
+      "queries": 5,
+      "tariff": 29.5,
+      "net": 28.837224799999998
+    },
+    "shuffled": {
+      "comparison": "full-review minus shuffled-review",
+      "goals": 1,
+      "queries": -2,
+      "tariff": 11.300000000000004,
+      "net": 11.242853270000005
+    },
+    "actionOnly": {
+      "comparison": "full-review minus action-only-review",
+      "goals": 0,
+      "queries": 4,
+      "tariff": -1.599999999999966,
+      "net": -1.6667101399999709
+    },
+    "fixedHistory": {
+      "comparison": "full-review minus fixed-history",
+      "goals": 0,
+      "queries": -3,
+      "tariff": 1.2000000000000028,
+      "net": 1.1839836800000043
+    },
+    "frozenChangedActionLaws": 4,
+    "frozenChangedActions": 4,
+    "frozenChangedPredictions": 12,
+    "descriptivePartitions": {
+      "all": {
+        "rows": 16,
+        "fullGoals": 9,
+        "frozenGoals": 5,
+        "goalDifference": 4
+      },
+      "experimental": {
+        "rows": 4,
+        "fullGoals": 3,
+        "frozenGoals": 3,
+        "goalDifference": 0
+      },
+      "other": {
+        "rows": 12,
+        "fullGoals": 6,
+        "frozenGoals": 2,
+        "goalDifference": 4
+      }
+    },
+    "mechanismControlDiagnostics": [
+      {
+        "mechanism": "persistence-to-inversion",
+        "conditions": {
+          "full-review": {
+            "goals": 2,
+            "queries": 6
+          },
+          "frozen-review": {
+            "goals": 1,
+            "queries": 8
+          },
+          "action-only-review": {
+            "goals": 5,
+            "queries": 3
+          },
+          "fixed-history": {
+            "goals": 1,
+            "queries": 8
+          }
+        }
+      },
+      {
+        "mechanism": "uninformative-to-persistence",
+        "conditions": {
+          "full-review": {
+            "goals": 7,
+            "queries": 7
+          },
+          "frozen-review": {
+            "goals": 4,
+            "queries": 6
+          },
+          "action-only-review": {
+            "goals": 4,
+            "queries": 6
+          },
+          "fixed-history": {
+            "goals": 8,
+            "queries": 8
+          }
+        }
+      }
+    ],
+    "observedPairedOnlineAdaptationGainVsFrozen": true,
+    "pureQueryLearningEffectIdentifiable": false,
+    "populationPolicyBenefitIdentifiable": false,
+    "confidenceInterval": null
+  },
+  "ope": {
+    "supportGaps": 0,
+    "effectiveSampleSize": 11.56,
+    "maxWeight": 2,
+    "weightSum": 17,
+    "trajectoryPolicyValueIdentifiable": false,
+    "value": null,
+    "advantage": null,
+    "confidenceInterval": null,
+    "applicableFullCostReturnBounds": null
+  },
+  "rollback": {
+    "path": ".verifier-tmp/evidence-upgrade-batch35/",
+    "files": 9,
+    "backupHashesVerified": true,
+    "newStateDowngradeSupported": false,
+    "retainOperationFacts": true
+  },
+  "productionPromotion": false,
+  "goalComplete": false,
+  "sourceHashes": {
+    "src/runtime/file-change-domain.ts": "8dc444b41caf9ead4abd3b2b345241402a8b346e1399f8087474614c1d7963d6",
+    "src/runtime/file-change-learner.ts": "4c7a5590f04957968eac5adbd9c1ba6e01c4014ae71d31d751ed071b3a4b3cfe",
+    "src/runtime/file-evidence-persistence.ts": "1a930026aaea5794d06bfbaeed36b1b587dccdf1629b44d91d6248b613d86de6",
+    "scripts/lib/file-action-audit.mjs": "7fd2bef38c795c50223cf080225d595792c96d3b456aeeb51e63c5dca0c285ad",
+    "scripts/lib/file-persistence-audit.mjs": "b16daa51e6ccefd45cd4ed3a8a47ca261952413c32be4489f651300f841afe8c",
+    "scripts/run-file-evidence-shift-pilot.mjs": "6e454261901e1b9374872fb11e9bbbd267cd124952bcca04a22d48240f47b1de",
+    "scripts/run-file-evidence-shift-worker.mjs": "9819f33ee19cc72bb0dc16751ce0a3e5b1d236c02c7dd9443489f101d887cf25",
+    "scripts/score-file-evidence-shift-pilot.mjs": "67f0bc044ee0cc4054d4f1ab126053c0ae889fecc4f2c8388483914318258ff7",
+    "scripts/verify-file-evidence-review.mjs": "db2c0a39fdc1e92f3f209dfbb015d858567bccf715789d0d1bf97a27dd57c449",
+    "scripts/verify-file-evidence-evaluation.mjs": "90f9dd7dfc81799fd6dc4064d97b86f49427d1ad9baf1a5eb85699ea300e7523",
+    "scripts/verify-file-evidence-shift-score.mjs": "cf287889a95b68453e9b7a4c64bcb392456fa6fdc220dcb433d86b43edfe5583",
+    "scripts/audit-file-evidence-shift-learning.mjs": "73b4cfba82c62966263bf051291bd402ba2ee6633d021332eb94d301f76483df",
+    "scripts/audit-file-evidence-shift-support.mjs": "aaaeb0885efa5c2e4f545bb059fefb118b0c6eafc8859062576cbbac3738baf8",
+    ".verifier-tmp/diagnose-review-controls.mjs": "130e72e107eb56eb2a49258aa15748faba68ad1185aaf35968b6e1b85439ac45",
+    ".verifier-tmp/replay-review-compat.mjs": "6ee1676181f01a18192a09852484e566f927025669b92e6667fdfc468f652b67",
+    "scripts/verify-all.mjs": "1e376c6701c48711a021172e8de15ff4c4c7f3bbff67d3c743e34d136cc50656",
+    "benchmarks/proactive/file-evidence-shift.protocol.json": "c1d6e68b44bf5b388cb2a54a4962f03f958d601ea31b652b356966ad588dfa27",
+    "docs/evidence-governed-architecture.md": "005666092c4b2a5993f89a8435c746d8302a2fe177a40fa6ceb34216a373502d",
+    "docs/evidence-learning-upgrade.md": "9a262df20ac77a9a7dcf863b4d99fac312ed19e3561f63a8eef94871729e416f",
+    "dist/index.mjs": "907796aebc54dbb5d60cf34281230a08d9b6a72c8623b56a006bebbab6f8a845",
+    "dist/index.d.mts": "16cbeff44e66859c2a59213bda74d22b7fbed764a842e4b9da269695af5d7d05"
+  },
+  "evidenceHashes": {
+    "experiment-v1/registered-plan.json": "3c369fb8039f60f5dfeb43dfcc6b292536e37ce9135ffbf380696b61aa107d64",
+    "independent-score.json": "bcb168987e79b29ec3eb9f8ade9fa749595d971896c6eaa62f9e2a130b588ed1",
+    "learning-diagnostic.json": "809d490c7cfb19eb48f717dd5c83a5fa51a85ea68eec4c358c1929f0eb282f26",
+    "control-attribution.json": "6a4d4bfad9a4e0ff888428826aad9bf35f270c9b808d6376e53cfc71965de049",
+    "ope-support.json": "142d53afd92b91e18605cd381cd487fc6d75a54d1002b822d9aec33b1a56bc11"
+  },
+  "next": [
+    "Separate acquisition exposure, experimental action preference, direct label use and parameter updates in a preregistered paired design.",
+    "Use only already acquired observations for any drift-sensitive evidence weighting, with an independent counterexample and exact restart replay.",
+    "Evaluate the next implementation on new time-held-out tasks without retuning this cohort or selecting successful seeds.",
+    "Retain fixed-history and action-only controls, full costs, unknown OPE values and natural-project transfer limitations."
+  ]
+}

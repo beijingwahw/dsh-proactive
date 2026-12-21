@@ -28,6 +28,7 @@ import { Consolidator } from '../src/plasticity/consolidation.ts';
 import { SymbiosisBridge } from '../src/symbiosis/bridge.ts';
 import { ProbeOperations } from '../src/plasticity/probes-ops.ts';
 import { auditConstitution } from '../src/plasticity/constitution.ts';
+import assert from 'node:assert/strict';
 import { EnergyLedger } from '../src/symbiosis/ledger.ts';
 
 function mulberry32(seed) {
@@ -226,8 +227,8 @@ console.log('⑥ 链哈希覆盖 failureMode（篡改检出）');
   const snap = loop.snapshotState();
   const tampered = structuredClone(snap);
   tampered.events[0].contributors[0].failureMode = 'quality'; // 篡改分型
-  loop.restoreState(tampered);
-  check('篡改分型字段 → 验链失败', loop.verifyLearningChain() === false);
+  assert.throws(()=>loop.restoreState(tampered));
+  check('篡改分型字段 → 拒绝恢复且原链不变', loop.verifyLearningChain() === true);
 }
 
 // ─────────────────────────── ⑦ 桥接透传 ───────────────────────────
@@ -240,20 +241,21 @@ console.log('⑦ 桥接透传（error 文本 → 分型 → 学习流）');
   bridge.registerModel('m2');
   bridge.attachPlasticity(loop);
   const before = loop.armProfile('model:m1', T).posteriorMean;
+  for(const modelId of ['m1','m2'])loop.captureDecision({id:`receipt-${modelId}`,at:T,nodeId:modelId,taskType:'code',chosenModel:modelId,candidates:[modelId],policyVersion:'fixture',context:{},predictions:{[modelId]:0.5},behaviorProbabilities:{[modelId]:1},budget:{tokens:null,cost:null,wallClockMs:null}});
   bridge.settleTask(
     {
       success: false,
       nodeResults: [
-        { modelId: 'm1', success: false, quality: 0.1, error: '模型 m1 返回 HTTP 401: {"error":{"message":"身份验证失败。"}}' },
-        { modelId: 'm2', success: false, quality: 0.2, error: '质量 0.20 低于阈值' },
+        { nodeId:'m1',decisionReceiptId:'receipt-m1',attempts:1,modelId: 'm1', success: false, quality: 0.1, error: '模型 m1 返回 HTTP 401: {"error":{"message":"身份验证失败。"}}' },
+        { nodeId:'m2',decisionReceiptId:'receipt-m2',attempts:1,modelId: 'm2', success: false, quality: 0.2, error: '质量 0.20 低于阈值' },
       ],
     },
     { taskContext: 'code' },
   );
-  const ev = loop.eventLog()[loop.eventLog().length - 1];
+  const contributors = loop.eventLog().flatMap(e=>e.contributors);
   check(
     'node.error 分型透传（m1:auth / m2:quality）',
-    ev.contributors.find((c) => c.agentId === 'model:m1').failureMode === 'auth' && ev.contributors.find((c) => c.agentId === 'model:m2').failureMode === 'quality',
+    contributors.find((c) => c.agentId === 'model:m1').failureMode === 'auth' && contributors.find((c) => c.agentId === 'model:m2').failureMode === 'quality',
   );
   const m1 = loop.armProfile('model:m1', T);
   const m2 = loop.armProfile('model:m2', T);
@@ -331,9 +333,8 @@ console.log('⑨ G5 跨账本宪法审计（三链 + 恒等式）');
   if (forged.rules.length > 0) {
     const inflated = structuredClone(forged);
     inflated.rules[0].evidence.trainEvents = 99999; // 虚增证据宣称
-    cons.restoreState(inflated);
-    const bad = auditConstitution(loop, cons);
-    check('虚增证据宣称 → 宪法审计亮红', bad.holds === false && bad.checks.some((c) => c.name.startsWith('结构负债') && !c.holds));
+    assert.throws(()=>cons.restoreState(inflated));
+    check('虚增证据宣称 → 恢复拒绝且原状态保持', auditConstitution(loop, cons).holds === true);
     cons.restoreState(forged);
     check('还原后宪法恢复全绿', auditConstitution(loop, cons).holds === true);
   } else {
@@ -344,7 +345,9 @@ console.log('⑨ G5 跨账本宪法审计（三链 + 恒等式）');
   const snap = loop.snapshotState();
   const tampered = structuredClone(snap);
   tampered.events[0].success = !tampered.events[0].success;
-  loop.restoreState(tampered);
+  assert.throws(()=>loop.restoreState(tampered));
+  // Independently exercise the live-state auditor after simulated memory corruption.
+  loop.events[0].success = !loop.events[0].success;
   const chainReport = auditConstitution(loop, cons);
   check('学习链篡改 → 宪法第一条亮红', chainReport.checks.find((c) => c.name === '学习链完整')?.holds === false);
 }

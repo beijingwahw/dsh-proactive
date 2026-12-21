@@ -1,0 +1,50 @@
+{
+  "suite": "file-action-randomization",
+  "results": [
+    {
+      "name": "recorded action propensity is the exact count of uniform grid cells",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 0.9500000000000001\n- 0.9499999999999993\n     ^\n"
+    },
+    {
+      "name": "integer boundary and both adjacent draws choose the registered intervals",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n's0' !== 's1'\n"
+    },
+    {
+      "name": "three candidates use rational cumulative thresholds with no lost or duplicated cells",
+      "passed": false,
+      "error": "Cannot read properties of undefined (reading 'thresholds')"
+    },
+    {
+      "name": "new action sampling cannot silently fall back to its seeded LCG",
+      "passed": false,
+      "error": "Missing expected exception."
+    },
+    {
+      "name": "host draws have distinct decision stages, frozen identities and original exact probabilities",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     id: 'action-0',\n-     stage: 'prior'\n-   }\n- ]\n"
+    },
+    {
+      "name": "lost action acknowledgment and restart never redraw either accepted decision",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n0 !== 2\n"
+    },
+    {
+      "name": "invalid or unavailable action entropy rolls back the complete pre-decision state",
+      "passed": false,
+      "error": "Missing expected rejection."
+    },
+    {
+      "name": "forged stage source identity or original threshold fails recovery",
+      "passed": false,
+      "error": "Cannot set properties of undefined (setting 'stage')"
+    },
+    {
+      "name": "incomplete contracts and legacy hidden-label controls are rejected before use",
+      "passed": false,
+      "error": "Missing expected exception."
+    }
+  ]
+}

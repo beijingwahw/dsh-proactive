@@ -1,0 +1,9 @@
+{
+  "classification": "historical replay harness failure, not a new production effect",
+  "case": "phase3-batch44/native-envelope-v1",
+  "observed": "fresh evaluation returned unidentifiable after the original one-hour validity expired",
+  "incorrectExpectation": "the old acceptance should remain usable for fresh admission forever",
+  "correction": "recompute historical values at the already-recorded actuator deployment time; separately check that fresh expired evaluation remains unidentifiable",
+  "historicalEvidenceModified": false,
+  "businessOperationsReplayed": false
+}

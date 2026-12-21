@@ -1,0 +1,154 @@
+{
+  "registry": 224,
+  "fullSuiteRun": false,
+  "tests": {
+    "fileChangeLoop": 12,
+    "independentScorer": 6,
+    "prospectiveMemory": 67,
+    "prospectiveExecutionFacts": 12,
+    "sharedOperations": 16,
+    "learningProvenance": 11,
+    "gateway": 135,
+    "plugin": 35,
+    "query": 59
+  },
+  "typecheck": true,
+  "esmBuild": true,
+  "exports": {
+    "before": 1256,
+    "after": 1257,
+    "added": [
+      "FileChangeDomain"
+    ],
+    "removed": []
+  },
+  "learnerAudit": [
+    {
+      "mode": "full",
+      "eventsRetained": 10,
+      "received": 64,
+      "calibrator": {
+        "active": false,
+        "strategy": "platt",
+        "a": 1.1145897129318958,
+        "b": 0.2701612940203742,
+        "steps": 64,
+        "window": 48,
+        "drift": {
+          "n": 64,
+          "miscalibrated": false,
+          "worstZ": 0,
+          "worstGap": 0,
+          "worstBucket": -1,
+          "checks": 3
+        }
+      }
+    },
+    {
+      "mode": "frozen",
+      "eventsRetained": 10,
+      "received": 16,
+      "calibrator": {
+        "active": false,
+        "strategy": "platt",
+        "a": 1.0096765563113022,
+        "b": -0.002293611032601433,
+        "steps": 16,
+        "window": 0,
+        "drift": {
+          "n": 16,
+          "miscalibrated": false,
+          "worstZ": 0,
+          "worstGap": 0,
+          "worstBucket": -1,
+          "checks": 0
+        }
+      }
+    },
+    {
+      "mode": "reset",
+      "eventsRetained": 1,
+      "received": 1,
+      "calibrator": {
+        "active": false,
+        "strategy": "platt",
+        "a": 1.0137326536083513,
+        "b": -0.0125,
+        "steps": 1,
+        "window": 0,
+        "drift": {
+          "n": 1,
+          "miscalibrated": false,
+          "worstZ": 0,
+          "worstGap": 0,
+          "worstBucket": -1,
+          "checks": 0
+        }
+      }
+    },
+    {
+      "mode": "shuffled",
+      "eventsRetained": 10,
+      "received": 64,
+      "calibrator": {
+        "active": false,
+        "strategy": "platt",
+        "a": 1.0228844034859406,
+        "b": -0.33548854471294964,
+        "steps": 64,
+        "window": 52,
+        "drift": {
+          "n": 64,
+          "miscalibrated": false,
+          "worstZ": 0,
+          "worstGap": 0,
+          "worstBucket": -1,
+          "checks": 3
+        }
+      }
+    },
+    {
+      "mode": "static",
+      "eventsRetained": 10,
+      "received": 16,
+      "calibrator": {
+        "active": false,
+        "strategy": "platt",
+        "a": 1.0096765563113022,
+        "b": -0.002293611032601433,
+        "steps": 16,
+        "window": 0,
+        "drift": {
+          "n": 16,
+          "miscalibrated": false,
+          "worstZ": 0,
+          "worstGap": 0,
+          "worstBucket": -1,
+          "checks": 0
+        }
+      }
+    }
+  ],
+  "physicalTiming": {
+    "full": {
+      "maxActionMs": 88.64409999999953,
+      "actionsLongerThanLogicalDeadlineSlack": 0
+    },
+    "frozen": {
+      "maxActionMs": 88.90949999999975,
+      "actionsLongerThanLogicalDeadlineSlack": 0
+    },
+    "reset": {
+      "maxActionMs": 79.08789999999863,
+      "actionsLongerThanLogicalDeadlineSlack": 0
+    },
+    "shuffled": {
+      "maxActionMs": 93.69190000000526,
+      "actionsLongerThanLogicalDeadlineSlack": 0
+    },
+    "static": {
+      "maxActionMs": 101.54680000001099,
+      "actionsLongerThanLogicalDeadlineSlack": 1
+    }
+  }
+}

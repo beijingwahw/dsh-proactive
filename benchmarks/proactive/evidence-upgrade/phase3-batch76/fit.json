@@ -1,0 +1,2103 @@
+{
+  "version": "verified-pair-schedule-fit.v1",
+  "registrationSha256": "c9fba506385e7c2ff86c275a722319572caedecadaeaa65b36d46c789a352703",
+  "selected": "paired-first.v1",
+  "candidates": [
+    {
+      "rule": "paired-first.v1",
+      "realized": 723.1,
+      "integrated": 705.35,
+      "firstSlots": 63
+    },
+    {
+      "rule": "paired-second.v1",
+      "realized": 698.1,
+      "integrated": 680.975,
+      "firstSlots": 0
+    },
+    {
+      "rule": "paired-age-a1-first.v1",
+      "realized": 723.1,
+      "integrated": 705.35,
+      "firstSlots": 28
+    },
+    {
+      "rule": "paired-age-a1-second.v1",
+      "realized": 698.1,
+      "integrated": 680.975,
+      "firstSlots": 35
+    },
+    {
+      "rule": "paired-age-a2-first.v1",
+      "realized": 723.1,
+      "integrated": 692.85,
+      "firstSlots": 17
+    },
+    {
+      "rule": "paired-age-a2-second.v1",
+      "realized": 698.1,
+      "integrated": 693.475,
+      "firstSlots": 46
+    },
+    {
+      "rule": "paired-age-b1-first.v1",
+      "realized": 710.6,
+      "integrated": 703.55,
+      "firstSlots": 30
+    },
+    {
+      "rule": "paired-age-b1-second.v1",
+      "realized": 710.6,
+      "integrated": 682.775,
+      "firstSlots": 33
+    },
+    {
+      "rule": "paired-age-b2-first.v1",
+      "realized": 698.1,
+      "integrated": 692.225,
+      "firstSlots": 22
+    },
+    {
+      "rule": "paired-age-b2-second.v1",
+      "realized": 723.1,
+      "integrated": 694.1,
+      "firstSlots": 41
+    }
+  ],
+  "trainPairs": [
+    {
+      "panel": "weekly-rollup-early",
+      "inputSha256": "664cb3f16263f6a20a1f7468bf29fa45548b94ac9523104734fb9077c1bc2703",
+      "pairs": [
+        {
+          "tasks": [
+            "week-2024-11-24",
+            "week-2024-12-01"
+          ],
+          "prior": [
+            {
+              "id": "week-2024-11-10",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2024-11-17",
+              "labels": [
+                true,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2024-12-08",
+            "week-2024-12-15"
+          ],
+          "prior": [
+            {
+              "id": "week-2024-11-24",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2024-12-01",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            },
+            {
+              "realized": 5.7,
+              "integrated": 5.075
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2024-12-22",
+            "week-2024-12-29"
+          ],
+          "prior": [
+            {
+              "id": "week-2024-12-08",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2024-12-15",
+              "labels": [
+                false,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            },
+            {
+              "realized": 5.7,
+              "integrated": 5.075
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-01-05",
+            "week-2025-01-12"
+          ],
+          "prior": [
+            {
+              "id": "week-2024-12-22",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2024-12-29",
+              "labels": [
+                false,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 5.7,
+              "integrated": 5.075
+            },
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-01-19",
+            "week-2025-01-26"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-01-05",
+              "labels": [
+                false,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-01-12",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 3.7,
+              "integrated": 4.325
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-02-02",
+            "week-2025-02-09"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-01-19",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-01-26",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-02-16",
+            "week-2025-02-23"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-02-02",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-02-09",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 16.2
+            },
+            {
+              "realized": 16.2,
+              "integrated": 16.2
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-03-02",
+            "week-2025-03-09"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-02-16",
+              "labels": [
+                true,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-02-23",
+              "labels": [
+                true,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-03-16",
+            "week-2025-03-23"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-03-02",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-03-09",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 5.7,
+              "integrated": 5.075
+            },
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-03-30",
+            "week-2025-04-06"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-03-16",
+              "labels": [
+                false,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-03-23",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-04-13",
+            "week-2025-04-20"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-03-30",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-04-06",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            },
+            {
+              "realized": 5.7,
+              "integrated": 5.075
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-04-27",
+            "week-2025-05-04"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-04-13",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-04-20",
+              "labels": [
+                false,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": -6.8,
+              "integrated": 5.075
+            },
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-05-11",
+            "week-2025-05-18"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-04-27",
+              "labels": [
+                false,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-05-04",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            },
+            {
+              "realized": 5.7,
+              "integrated": 5.075
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-05-25",
+            "week-2025-06-01"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-05-11",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-05-18",
+              "labels": [
+                false,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 3.7,
+              "integrated": 4.325
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-06-08",
+            "week-2025-06-15"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-05-25",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-06-01",
+              "labels": [
+                false,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 16.2
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-06-22",
+            "week-2025-06-29"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-06-08",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-06-15",
+              "labels": [
+                true,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 16.2
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-07-06",
+            "week-2025-07-13"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-06-22",
+              "labels": [
+                true,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-06-29",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-07-20",
+            "week-2025-07-27"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-07-06",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-07-13",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-08-03",
+            "week-2025-08-10"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-07-20",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-07-27",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            },
+            {
+              "realized": 5.7,
+              "integrated": 5.075
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-08-17",
+            "week-2025-08-24"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-08-03",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-08-10",
+              "labels": [
+                false,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 5.7,
+              "integrated": 5.075
+            },
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-08-31",
+            "week-2025-09-07"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-08-17",
+              "labels": [
+                false,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-08-24",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panel": "weekly-vite-early",
+      "inputSha256": "de2346a7d4cb597c23b14105e742fc8bef36aef1b1db9ea5e9023aeba9e8c371",
+      "pairs": [
+        {
+          "tasks": [
+            "week-2024-11-24",
+            "week-2024-12-01"
+          ],
+          "prior": [
+            {
+              "id": "week-2024-11-10",
+              "labels": [
+                false,
+                false
+              ]
+            },
+            {
+              "id": "week-2024-11-17",
+              "labels": [
+                true,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            },
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2024-12-08",
+            "week-2024-12-15"
+          ],
+          "prior": [
+            {
+              "id": "week-2024-11-24",
+              "labels": [
+                false,
+                false
+              ]
+            },
+            {
+              "id": "week-2024-12-01",
+              "labels": [
+                true,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            },
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2024-12-22",
+            "week-2024-12-29"
+          ],
+          "prior": [
+            {
+              "id": "week-2024-12-08",
+              "labels": [
+                true,
+                true
+              ]
+            },
+            {
+              "id": "week-2024-12-15",
+              "labels": [
+                false,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-01-05",
+            "week-2025-01-12"
+          ],
+          "prior": [
+            {
+              "id": "week-2024-12-22",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2024-12-29",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            },
+            {
+              "realized": 5.7,
+              "integrated": 5.075
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-01-19",
+            "week-2025-01-26"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-01-05",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-01-12",
+              "labels": [
+                false,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 16.2
+            },
+            {
+              "realized": 3.7,
+              "integrated": 4.325
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-02-02",
+            "week-2025-02-09"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-01-19",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-01-26",
+              "labels": [
+                true,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            },
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-02-16",
+            "week-2025-02-23"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-02-02",
+              "labels": [
+                false,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-02-09",
+              "labels": [
+                true,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            },
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-03-02",
+            "week-2025-03-09"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-02-16",
+              "labels": [
+                false,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-02-23",
+              "labels": [
+                true,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 16.2
+            },
+            {
+              "realized": 16.2,
+              "integrated": 16.2
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-03-16",
+            "week-2025-03-23"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-03-02",
+              "labels": [
+                true,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-03-09",
+              "labels": [
+                true,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 3.7,
+              "integrated": 4.325
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-03-30",
+            "week-2025-04-06"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-03-16",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-03-23",
+              "labels": [
+                false,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 16.2
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-04-13",
+            "week-2025-04-20"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-03-30",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-04-06",
+              "labels": [
+                true,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-04-27",
+            "week-2025-05-04"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-04-13",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-04-20",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 16.2
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-05-11",
+            "week-2025-05-18"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-04-27",
+              "labels": [
+                true,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-05-04",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            },
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-05-25",
+            "week-2025-06-01"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-05-11",
+              "labels": [
+                true,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-05-18",
+              "labels": [
+                false,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            },
+            {
+              "realized": -6.8,
+              "integrated": -6.175
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-06-08",
+            "week-2025-06-15"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-05-25",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-06-01",
+              "labels": [
+                false,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 3.7,
+              "integrated": 4.325
+            },
+            {
+              "realized": 3.7,
+              "integrated": 4.325
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-06-22",
+            "week-2025-06-29"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-06-08",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-06-15",
+              "labels": [
+                false,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 4.325
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-07-06",
+            "week-2025-07-13"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-06-22",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-06-29",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-07-20",
+            "week-2025-07-27"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-07-06",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-07-13",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-08-03",
+            "week-2025-08-10"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-07-20",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-07-27",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 5.7,
+              "integrated": 5.075
+            },
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-08-17",
+            "week-2025-08-24"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-08-03",
+              "labels": [
+                false,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-08-10",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-08-31",
+            "week-2025-09-07"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-08-17",
+              "labels": [
+                true,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-08-24",
+              "labels": [
+                true,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 5.7,
+              "integrated": 5.075
+            },
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "panel": "weekly-vue-early",
+      "inputSha256": "57ac2d80b022d56f942ad05083ca1238601e165f6c26088b287ebd439a0336e7",
+      "pairs": [
+        {
+          "tasks": [
+            "week-2024-11-24",
+            "week-2024-12-01"
+          ],
+          "prior": [
+            {
+              "id": "week-2024-11-10",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2024-11-17",
+              "labels": [
+                true,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 3.7,
+              "integrated": 4.325
+            },
+            {
+              "realized": 3.7,
+              "integrated": 4.325
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2024-12-08",
+            "week-2024-12-15"
+          ],
+          "prior": [
+            {
+              "id": "week-2024-11-24",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2024-12-01",
+              "labels": [
+                false,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 4.325
+            },
+            {
+              "realized": 3.7,
+              "integrated": 4.325
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2024-12-22",
+            "week-2024-12-29"
+          ],
+          "prior": [
+            {
+              "id": "week-2024-12-08",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2024-12-15",
+              "labels": [
+                false,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 3.7,
+              "integrated": 4.325
+            },
+            {
+              "realized": 3.7,
+              "integrated": 4.325
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-01-05",
+            "week-2025-01-12"
+          ],
+          "prior": [
+            {
+              "id": "week-2024-12-22",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2024-12-29",
+              "labels": [
+                false,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 3.7,
+              "integrated": 4.325
+            },
+            {
+              "realized": 3.7,
+              "integrated": 4.325
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-01-19",
+            "week-2025-01-26"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-01-05",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-01-12",
+              "labels": [
+                false,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-02-02",
+            "week-2025-02-09"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-01-19",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-01-26",
+              "labels": [
+                false,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-02-16",
+            "week-2025-02-23"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-02-02",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-02-09",
+              "labels": [
+                false,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-03-02",
+            "week-2025-03-09"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-02-16",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-02-23",
+              "labels": [
+                false,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-03-16",
+            "week-2025-03-23"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-03-02",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-03-09",
+              "labels": [
+                false,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-03-30",
+            "week-2025-04-06"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-03-16",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-03-23",
+              "labels": [
+                false,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-04-13",
+            "week-2025-04-20"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-03-30",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-04-06",
+              "labels": [
+                false,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-04-27",
+            "week-2025-05-04"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-04-13",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-04-20",
+              "labels": [
+                false,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            },
+            {
+              "realized": -6.8,
+              "integrated": 5.075
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-05-11",
+            "week-2025-05-18"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-04-27",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-05-04",
+              "labels": [
+                false,
+                false
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 5.7,
+              "integrated": 5.15
+            },
+            {
+              "realized": 5.7,
+              "integrated": 5.7
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-05-25",
+            "week-2025-06-01"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-05-11",
+              "labels": [
+                false,
+                false
+              ]
+            },
+            {
+              "id": "week-2025-05-18",
+              "labels": [
+                true,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.65
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.65
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-06-08",
+            "week-2025-06-15"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-05-25",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-06-01",
+              "labels": [
+                true,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.65
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.65
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-06-22",
+            "week-2025-06-29"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-06-08",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-06-15",
+              "labels": [
+                false,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.65
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-07-06",
+            "week-2025-07-13"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-06-22",
+              "labels": [
+                true,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-06-29",
+              "labels": [
+                false,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.65
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.65
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-07-20",
+            "week-2025-07-27"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-07-06",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-07-13",
+              "labels": [
+                false,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.65
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.65
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-08-03",
+            "week-2025-08-10"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-07-20",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-07-27",
+              "labels": [
+                true,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-08-17",
+            "week-2025-08-24"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-08-03",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-08-10",
+              "labels": [
+                false,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 16.2
+            },
+            {
+              "realized": 16.2,
+              "integrated": 15.575
+            }
+          ]
+        },
+        {
+          "tasks": [
+            "week-2025-08-31",
+            "week-2025-09-07"
+          ],
+          "prior": [
+            {
+              "id": "week-2025-08-17",
+              "labels": [
+                false,
+                true
+              ]
+            },
+            {
+              "id": "week-2025-08-24",
+              "labels": [
+                true,
+                true
+              ]
+            }
+          ],
+          "outcomes": [
+            {
+              "realized": 16.2,
+              "integrated": 16.2
+            },
+            {
+              "realized": 16.2,
+              "integrated": 16.2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "id": "file-common-pacing-pilot.v1",
+  "classification": "synthetic-fixed-development-pilot",
+  "tasks": 16,
+  "scopes": [
+    "s0",
+    "s1"
+  ],
+  "worldSeed": 738291065,
+  "policySeed": 291837,
+  "switchAt": 8,
+  "earlyAcceptance": [
+    0.7,
+    0.3
+  ],
+  "lateAcceptance": [
+    0.3,
+    0.8
+  ],
+  "informationBudget": 2,
+  "informationDiagnostics": "marginal-learning.v1",
+  "cadenceMs": 3000,
+  "planningLeadMs": 700,
+  "taskBudget": {
+    "cpuMs": 1500,
+    "wallMs": 3500
+  },
+  "processBudget": {
+    "cpuMs": 16000,
+    "wallMs": 53000
+  },
+  "cost": {
+    "cpuMs": 0.001,
+    "wallMs": 0.0001
+  },
+  "cases": [
+    {
+      "id": "full-two",
+      "mode": "full",
+      "information": "always",
+      "lookahead": true,
+      "informationTiming": "budget-paced.v1"
+    },
+    {
+      "id": "full-frontloaded",
+      "mode": "full",
+      "information": "always",
+      "lookahead": true
+    },
+    {
+      "id": "full-none",
+      "mode": "full",
+      "information": "none",
+      "lookahead": false
+    },
+    {
+      "id": "frozen-two",
+      "mode": "frozen",
+      "information": "always",
+      "lookahead": true,
+      "informationTiming": "budget-paced.v1"
+    },
+    {
+      "id": "reset-two",
+      "mode": "reset",
+      "information": "always",
+      "lookahead": true,
+      "informationTiming": "budget-paced.v1"
+    },
+    {
+      "id": "shuffled-two",
+      "mode": "shuffled",
+      "information": "always",
+      "lookahead": true,
+      "feedbackAblation": "observed-scope-permutation.v1",
+      "informationTiming": "budget-paced.v1"
+    },
+    {
+      "id": "static-two",
+      "mode": "static",
+      "information": "always",
+      "lookahead": true,
+      "informationTiming": "budget-paced.v1"
+    }
+  ],
+  "commonTraining": {
+    "tasks": 8,
+    "worldSeed": 63917421,
+    "policySeed": 45193,
+    "acceptance": [
+      0.75,
+      0.35
+    ],
+    "skillId": "common-pacing-source",
+    "validityMs": 3600000
+  },
+  "entropy": {
+    "method": "host-uniform-48.v1",
+    "sourceId": "common-pacing/replicate-0",
+    "generation": "independent-crypto-uniform-48; one shared draw per evaluation task"
+  }
+}

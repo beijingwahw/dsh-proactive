@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0.0-independent-natural-shadow-preflight-hashes",
+  "recordedAt": "2026-11-30T00:36:10Z",
+  "phase": "PRE_FINAL_AUDIT",
+  "fullAuditStatus": "NOT_RUN",
+  "objectiveStatus": "NOT_ACHIEVED",
+  "worldBestEstablished": false,
+  "inputs": {
+    "benchmarks/proactive/independent-natural-shadow-deployment-protocol.json": "62d237e6c573046fe04f64fea36a817cba6c8f000c3b3ee831a5f7ec2c641b11",
+    "benchmarks/proactive/forecast-power-calibration-candidate.mjs": "006d55f80be37fe666ed73b61aac91c1cbd5b95a224187e53aaab1c01237784c",
+    "benchmarks/proactive/forecast-power-calibration-replication.protocol.json": "571473287849e2a52cb722d132486c23f7c2aa67a2cab4ec2120b69bffed87cf",
+    "benchmarks/proactive/independent-natural-shadow-verifier.mjs": "ebc7fb8132f6d8ed6892a04f383a7aa5cf36ed5ce01ec0bd2c7ba5820d5967f0",
+    "scripts/verify-independent-natural-shadow.mjs": "03a77ca9731df3aef34b17e61b40cc70361ab307e7c5293119a99aa62eea192a"
+  },
+  "evidence": {
+    "direct-test-hardened.log": {
+      "sha256": "f9c33e95027842e17b15cf2af0dbcb6b267fbda067b79d38c8388605879a49f3",
+      "status": "PASS",
+      "passed": 139,
+      "failed": 0,
+      "evidenceClass": "SYNTHETIC_INTEGRITY_TEST_NOT_NATURAL_DEPLOYMENT_OR_WORLD_BEST_PROOF"
+    },
+    "selected-verifier-final.log": {
+      "sha256": "a512b09bc78151ab1de6f33ea7b545f81e8f14445bb936595b0c68406c8b36cc",
+      "status": "PASS",
+      "workspaceDrift": [],
+      "evidenceClass": "ISOLATED_SELECTED_VERIFIER_NOT_FULL_RELEASE_PROOF"
+    },
+    "verifier-registry-final.json": {
+      "sha256": "539d3973b0db4490262534440ae9a935b3070962820b379673f20f1a6114ecfc",
+      "status": "PASS",
+      "scriptCount": 198,
+      "expectedVerifierCount": 198
+    },
+    "typecheck-final.log": {
+      "sha256": "ad7c76664a87acb94f830af1501057f29ace63350f50343667f87186fbac3091",
+      "status": "PASS"
+    },
+    "pack-dry-run-final.log": {
+      "sha256": "c00942b3528a31fdf203db6e5a340f89c5c360d3d788baac7967575f04bb1b10",
+      "status": "PASS",
+      "totalFiles": 17
+    }
+  },
+  "limits": [
+    "No recruitment, consent, deployment, or natural data collection is authorized or executed.",
+    "Synthetic integrity PASS and selected-verifier PASS are not full-release, natural-deployment, human-trust, independent-superiority, or world-best proof.",
+    "Any later source or verifier change invalidates these input hashes and requires fresh preflight and full frozen-tree audit."
+  ]
+}

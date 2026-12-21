@@ -1,0 +1,71 @@
+{
+  "stage": "phase3-batch10",
+  "goalComplete": false,
+  "typecheck": true,
+  "esmAndDeclarationBuild": true,
+  "tests": {
+    "before.json": {
+      "count": 6,
+      "passed": 0
+    },
+    "domain-before.json": {
+      "count": 5,
+      "passed": 0
+    },
+    "unit-boundaries-before-v2.json": {
+      "count": 9,
+      "passed": 7
+    },
+    "after-unit-final.json": {
+      "count": 9,
+      "passed": 9
+    },
+    "domain-dist-final.json": {
+      "count": 13,
+      "passed": 13
+    },
+    "control-regression.json": {
+      "count": 10,
+      "passed": 10
+    },
+    "shadow-regression.json": {
+      "count": 12,
+      "passed": 12
+    }
+  },
+  "relatedChecks": {
+    "control": 10,
+    "shadow": 12,
+    "resultReconciliation": 9,
+    "policyRevisions": 5,
+    "cordisPlugin": 35,
+    "completeSnapshotRecovery": 147
+  },
+  "runtimeExports": 1263,
+  "registeredVerifiers": 246,
+  "fullSuiteRun": false,
+  "mechanism": {
+    "classification": "synthetic-mechanism-only",
+    "tasks": 14,
+    "goals": 5,
+    "eValue": 1.2223553501988564,
+    "rejectionThreshold": 20,
+    "rejectedAt": null,
+    "policyAdvantageIdentifiable": false
+  },
+  "limitations": [
+    "Single trusted persisted serial family only; no global alpha allocation or external rollback-resistant anchor.",
+    "No automatic policy revocation or advantage certificate.",
+    "Synthetic mechanism check, not a benefit experiment or natural-task validation.",
+    "Whole process startup/exit cost remains outside prior measurements.",
+    "Original proactive-core audit hash issue remains; not re-signed."
+  ],
+  "rollback": ".verifier-tmp/evidence-upgrade-batch20/",
+  "validatedSources": {
+    "src/runtime/forecast-claim-monitor.ts": "0bb6f0200634d605159d554ae9f2777b822b12016a6c3917f1a656b91416b691",
+    "src/runtime/file-change-domain.ts": "6100ad70b54540d4da5c57e5136323c29fd921f78829a600de88ebd28ad59452",
+    "scripts/verify-forecast-claim-monitor.mjs": "010abcca89771a51a565e8218dc95d2da9748ed87d2ef69ae707b6ec31210e03",
+    "scripts/verify-file-source-claim.mjs": "b8d785acbb3caf5643bb15105179cc2bfe4cd7aa116f795060a19f0a7d8a4307",
+    "scripts/score-file-source-claim.mjs": "6d71c595fc42e6ce61ec5d64ac4f0d4d9d33ebc8c240771b360b4f075c58f859"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "suite": "attempt-learning-delivery",
+  "results": [
+    {
+      "name": "unacknowledged outcomes survive audit trimming and restart at high throughput",
+      "passed": true
+    },
+    {
+      "name": "crash after durable learning but before acknowledgement replays without retraining",
+      "passed": true
+    },
+    {
+      "name": "failed acknowledgement keeps the delivery pending in memory",
+      "passed": true
+    },
+    {
+      "name": "unknown attempt result does not train a false failure; later confirmation can settle it",
+      "passed": true
+    },
+    {
+      "name": "real retry and model switch emit separate outcomes with actual-model costs",
+      "passed": true
+    },
+    {
+      "name": "accounting failure cannot trigger a new model attempt or rewrite its successful result",
+      "passed": true
+    },
+    {
+      "name": "hedge winner charges every flight once even when token counts differ",
+      "passed": true
+    },
+    {
+      "name": "actual timeout remains unknown after final aggregate and is excluded from calibration",
+      "passed": true
+    },
+    {
+      "name": "missing runner bill and unmetered reflection never become a zero total cost",
+      "passed": true
+    },
+    {
+      "name": "real durable learner and result files recover the unacknowledged commit once",
+      "passed": true
+    },
+    {
+      "name": "corrupt unknown index and reversed audit cursor fail before restore mutates state",
+      "passed": true
+    },
+    {
+      "name": "a missing original forecast is excluded without blocking later usable outcomes",
+      "passed": true
+    },
+    {
+      "name": "learning disabled stops new deliveries but preserves already pending results",
+      "passed": true
+    },
+    {
+      "name": "failed owner checkpoint retains the original and concurrently appended facts on disk",
+      "passed": true
+    },
+    {
+      "name": "async acknowledgement after synchronous delivery remains replayable after restart",
+      "passed": true
+    },
+    {
+      "name": "owner preflight cannot reenter a live result delivery",
+      "passed": true
+    },
+    {
+      "name": "an unconfirmed persistence callback cannot acknowledge or release a result",
+      "passed": true
+    },
+    {
+      "name": "process exit during the owner checkpoint leaves both original receipts deliverable",
+      "passed": true
+    }
+  ]
+}

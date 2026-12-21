@@ -1,0 +1,1372 @@
+{
+  "86": {
+    "minimatch-erased.json.gz": {
+      "training": {
+        "reads": 23,
+        "bytes": 64586,
+        "alerts": 8,
+        "allowed": 8,
+        "absent": 7,
+        "unsupported": 0,
+        "unselected": 24,
+        "emptyWindows": 46,
+        "contested": 11,
+        "attainable": 16,
+        "candidates": 47,
+        "reasoningMs": 39.2533999999998,
+        "actionMs": 31.058499999999924,
+        "waitingMs": 0.8734000000001743,
+        "netAlertUnits": 2.25,
+        "brier": 0.24586288416075652
+      },
+      "evaluation": {
+        "reads": 15,
+        "bytes": 93903,
+        "alerts": 6,
+        "allowed": 7,
+        "absent": 2,
+        "unsupported": 0,
+        "unselected": 11,
+        "emptyWindows": 31,
+        "contested": 7,
+        "attainable": 6,
+        "candidates": 26,
+        "reasoningMs": 31.185400000000016,
+        "actionMs": 22.91850000000005,
+        "waitingMs": 0.605899999999906,
+        "netAlertUnits": 2.25,
+        "brier": 0.23931623931623924
+      },
+      "trace": [
+        {
+          "upstream": "10.0.2",
+          "chosen": "eslint",
+          "outcome": "excluded",
+          "candidates": [
+            "eslint",
+            "ignore-walk",
+            "readdir-glob",
+            "rimraf"
+          ]
+        },
+        {
+          "upstream": "10.1.0",
+          "chosen": "eslint",
+          "outcome": "excluded",
+          "candidates": [
+            "eslint",
+            "ignore-walk"
+          ]
+        },
+        {
+          "upstream": "10.1.2",
+          "chosen": "eslint",
+          "outcome": "excluded",
+          "candidates": [
+            "eslint",
+            "rimraf"
+          ]
+        },
+        {
+          "upstream": "10.1.3",
+          "chosen": "eslint",
+          "outcome": "allowed",
+          "candidates": [
+            "eslint"
+          ]
+        },
+        {
+          "upstream": "10.2.1",
+          "chosen": "rimraf",
+          "outcome": "absent",
+          "candidates": [
+            "rimraf"
+          ]
+        },
+        {
+          "upstream": "9.0.6",
+          "chosen": "eslint",
+          "outcome": "excluded",
+          "candidates": [
+            "eslint",
+            "multimatch",
+            "readdir-glob"
+          ]
+        },
+        {
+          "upstream": "10.2.3",
+          "chosen": "eslint",
+          "outcome": "allowed",
+          "candidates": [
+            "eslint",
+            "readdir-glob",
+            "test-exclude"
+          ]
+        },
+        {
+          "upstream": "10.2.5",
+          "chosen": "eslint",
+          "outcome": "allowed",
+          "candidates": [
+            "eslint"
+          ]
+        },
+        {
+          "upstream": "10.2.6",
+          "chosen": "eslint",
+          "outcome": "allowed",
+          "candidates": [
+            "eslint",
+            "ignore-walk"
+          ]
+        },
+        {
+          "upstream": "11.0.0",
+          "chosen": "eslint",
+          "outcome": "excluded",
+          "candidates": [
+            "eslint"
+          ]
+        },
+        {
+          "upstream": "11.0.4",
+          "chosen": "eslint",
+          "outcome": "excluded",
+          "candidates": [
+            "eslint"
+          ]
+        },
+        {
+          "upstream": "11.0.5",
+          "chosen": "rimraf",
+          "outcome": "absent",
+          "candidates": [
+            "rimraf"
+          ]
+        },
+        {
+          "upstream": "11.0.6",
+          "chosen": "readdir-glob",
+          "outcome": "allowed",
+          "candidates": [
+            "readdir-glob"
+          ]
+        },
+        {
+          "upstream": "11.0.9",
+          "chosen": "eslint",
+          "outcome": "allowed",
+          "candidates": [
+            "eslint"
+          ]
+        },
+        {
+          "upstream": "11.0.10",
+          "chosen": "eslint",
+          "outcome": "allowed",
+          "candidates": [
+            "eslint",
+            "ignore-walk"
+          ]
+        }
+      ],
+      "cpuMs": 483,
+      "wallMs": 643.0205,
+      "budgetPass": true
+    },
+    "semver-erased.json.gz": {
+      "training": {
+        "reads": 12,
+        "bytes": 15444,
+        "alerts": 1,
+        "allowed": 8,
+        "absent": 3,
+        "unsupported": 0,
+        "unselected": 33,
+        "emptyWindows": 4,
+        "contested": 9,
+        "attainable": 1,
+        "candidates": 45,
+        "reasoningMs": 20.92649999999996,
+        "actionMs": 17.350800000000007,
+        "waitingMs": 0.3815999999999349,
+        "netAlertUnits": -2.0,
+        "brier": 0.11851851851851854
+      },
+      "evaluation": {
+        "reads": 11,
+        "bytes": 15990,
+        "alerts": 0,
+        "allowed": 8,
+        "absent": 3,
+        "unsupported": 0,
+        "unselected": 23,
+        "emptyWindows": 3,
+        "contested": 8,
+        "attainable": 0,
+        "candidates": 34,
+        "reasoningMs": 24.579099999999997,
+        "actionMs": 17.4927,
+        "waitingMs": 0.3630999999998039,
+        "netAlertUnits": -2.75,
+        "brier": 0.11111111111111112
+      },
+      "trace": [
+        {
+          "upstream": "7.7.0",
+          "chosen": "normalize-package-data",
+          "outcome": "allowed",
+          "candidates": [
+            "node-abi",
+            "node-gyp",
+            "normalize-package-data",
+            "npm-install-checks",
+            "npm-pick-manifest",
+            "pacote"
+          ]
+        },
+        {
+          "upstream": "7.7.1",
+          "chosen": "node-abi",
+          "outcome": "allowed",
+          "candidates": [
+            "node-abi"
+          ]
+        },
+        {
+          "upstream": "7.7.2",
+          "chosen": "node-abi",
+          "outcome": "allowed",
+          "candidates": [
+            "node-abi",
+            "node-gyp"
+          ]
+        },
+        {
+          "upstream": "7.7.3",
+          "chosen": "npm-pick-manifest",
+          "outcome": "allowed",
+          "candidates": [
+            "make-dir",
+            "node-abi",
+            "node-gyp",
+            "normalize-package-data",
+            "npm-install-checks",
+            "npm-pick-manifest",
+            "pacote"
+          ]
+        },
+        {
+          "upstream": "7.7.4",
+          "chosen": "pacote",
+          "outcome": "absent",
+          "candidates": [
+            "node-abi",
+            "node-gyp",
+            "npm-install-checks",
+            "npm-pick-manifest",
+            "pacote"
+          ]
+        },
+        {
+          "upstream": "7.8.0",
+          "chosen": "node-gyp",
+          "outcome": "allowed",
+          "candidates": [
+            "node-abi",
+            "node-gyp",
+            "pacote"
+          ]
+        },
+        {
+          "upstream": "7.8.1",
+          "chosen": "npm-pick-manifest",
+          "outcome": "allowed",
+          "candidates": [
+            "normalize-package-data",
+            "npm-install-checks",
+            "npm-pick-manifest"
+          ]
+        },
+        {
+          "upstream": "7.8.3",
+          "chosen": "node-gyp",
+          "outcome": "allowed",
+          "candidates": [
+            "node-gyp"
+          ]
+        },
+        {
+          "upstream": "7.8.4",
+          "chosen": "pacote",
+          "outcome": "absent",
+          "candidates": [
+            "pacote"
+          ]
+        },
+        {
+          "upstream": "7.8.5",
+          "chosen": "pacote",
+          "outcome": "absent",
+          "candidates": [
+            "node-gyp",
+            "pacote"
+          ]
+        },
+        {
+          "upstream": "7.8.6",
+          "chosen": "node-abi",
+          "outcome": "allowed",
+          "candidates": [
+            "node-abi",
+            "node-gyp",
+            "pacote"
+          ]
+        }
+      ],
+      "cpuMs": 374,
+      "wallMs": 440.8175000000001,
+      "budgetPass": true
+    }
+  },
+  "88": {
+    "picomatch-0.25-erased.json.gz": {
+      "training": {
+        "opportunities": 22,
+        "empty": 56,
+        "contested": 8,
+        "attainable": 2,
+        "candidates": 31,
+        "skips": 0,
+        "reads": 22,
+        "bytes": 43145,
+        "alerts": 2,
+        "allowed": 4,
+        "absent": 16,
+        "unsupported": 0,
+        "unread": 9,
+        "forecasts": 31,
+        "probes": 0,
+        "reasoningMs": 14.495600000000024,
+        "actionMs": 28.853000000000037,
+        "waitingMs": 0.8428999999998723,
+        "net": -3.5,
+        "brier": 0.13261648745519714,
+        "oracleNet": 1.5
+      },
+      "evaluation": {
+        "opportunities": 15,
+        "empty": 59,
+        "contested": 2,
+        "attainable": 0,
+        "candidates": 17,
+        "skips": 0,
+        "reads": 15,
+        "bytes": 25746,
+        "alerts": 0,
+        "allowed": 3,
+        "absent": 12,
+        "unsupported": 0,
+        "unread": 2,
+        "forecasts": 17,
+        "probes": 0,
+        "reasoningMs": 10.569699999999983,
+        "actionMs": 18.966599999999943,
+        "waitingMs": 0.43699999999989814,
+        "net": -3.75,
+        "brier": 0.11111111111111115,
+        "oracleNet": 0.0
+      },
+      "trace": [
+        {
+          "index": 83,
+          "choice": "fdir",
+          "reason": "positive-margin",
+          "outcome": "absent",
+          "net": -0.25
+        },
+        {
+          "index": 86,
+          "choice": "tinyglobby",
+          "reason": "positive-margin",
+          "outcome": "allowed",
+          "net": -0.25
+        },
+        {
+          "index": 90,
+          "choice": "globby",
+          "reason": "positive-margin",
+          "outcome": "absent",
+          "net": -0.25
+        },
+        {
+          "index": 96,
+          "choice": "globby",
+          "reason": "positive-margin",
+          "outcome": "absent",
+          "net": -0.25
+        },
+        {
+          "index": 98,
+          "choice": "chokidar",
+          "reason": "positive-margin",
+          "outcome": "absent",
+          "net": -0.25
+        },
+        {
+          "index": 102,
+          "choice": "globby",
+          "reason": "positive-margin",
+          "outcome": "absent",
+          "net": -0.25
+        },
+        {
+          "index": 110,
+          "choice": "globby",
+          "reason": "positive-margin",
+          "outcome": "absent",
+          "net": -0.25
+        },
+        {
+          "index": 115,
+          "choice": "globby",
+          "reason": "positive-margin",
+          "outcome": "absent",
+          "net": -0.25
+        },
+        {
+          "index": 117,
+          "choice": "tinyglobby",
+          "reason": "positive-margin",
+          "outcome": "allowed",
+          "net": -0.25
+        },
+        {
+          "index": 124,
+          "choice": "tinyglobby",
+          "reason": "positive-margin",
+          "outcome": "allowed",
+          "net": -0.25
+        },
+        {
+          "index": 130,
+          "choice": "globby",
+          "reason": "positive-margin",
+          "outcome": "absent",
+          "net": -0.25
+        },
+        {
+          "index": 131,
+          "choice": "globby",
+          "reason": "positive-margin",
+          "outcome": "absent",
+          "net": -0.25
+        },
+        {
+          "index": 134,
+          "choice": "globby",
+          "reason": "positive-margin",
+          "outcome": "absent",
+          "net": -0.25
+        },
+        {
+          "index": 136,
+          "choice": "globby",
+          "reason": "positive-margin",
+          "outcome": "absent",
+          "net": -0.25
+        },
+        {
+          "index": 145,
+          "choice": "chokidar",
+          "reason": "positive-margin",
+          "outcome": "absent",
+          "net": -0.25
+        }
+      ],
+      "cpuMs": 404,
+      "hostWallMs": 533.9413999999999,
+      "budgetPass": true
+    },
+    "picomatch-0.5-erased.json.gz": {
+      "training": {
+        "opportunities": 22,
+        "empty": 56,
+        "contested": 8,
+        "attainable": 2,
+        "candidates": 31,
+        "skips": 0,
+        "reads": 22,
+        "bytes": 43145,
+        "alerts": 2,
+        "allowed": 4,
+        "absent": 16,
+        "unsupported": 0,
+        "unread": 9,
+        "forecasts": 31,
+        "probes": 0,
+        "reasoningMs": 14.430799999999977,
+        "actionMs": 28.03850000000007,
+        "waitingMs": 0.6755000000002838,
+        "net": -9.0,
+        "brier": 0.13261648745519714,
+        "oracleNet": 1.0
+      },
+      "evaluation": {
+        "opportunities": 15,
+        "empty": 59,
+        "contested": 2,
+        "attainable": 0,
+        "candidates": 17,
+        "skips": 14,
+        "reads": 1,
+        "bytes": 1641,
+        "alerts": 0,
+        "allowed": 0,
+        "absent": 1,
+        "unsupported": 0,
+        "unread": 16,
+        "forecasts": 17,
+        "probes": 1,
+        "reasoningMs": 7.830199999999991,
+        "actionMs": 1.4950999999999794,
+        "waitingMs": 0.0402000000000271,
+        "net": -0.5,
+        "brier": 0.11111111111111115,
+        "oracleNet": 0.0
+      },
+      "trace": [
+        {
+          "index": 83,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 86,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 90,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 96,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 98,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 102,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 110,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 115,
+          "choice": "globby",
+          "reason": "probe",
+          "outcome": "absent",
+          "net": -0.5
+        },
+        {
+          "index": 117,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 124,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 130,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 131,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 134,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 136,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 145,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        }
+      ],
+      "cpuMs": 249,
+      "hostWallMs": 421.78520000000003,
+      "budgetPass": true
+    },
+    "ajv-0.25-erased.json.gz": {
+      "training": {
+        "opportunities": 42,
+        "empty": 36,
+        "contested": 6,
+        "attainable": 38,
+        "candidates": 48,
+        "skips": 0,
+        "reads": 42,
+        "bytes": 240105,
+        "alerts": 34,
+        "allowed": 7,
+        "absent": 1,
+        "unsupported": 0,
+        "unread": 6,
+        "forecasts": 48,
+        "probes": 0,
+        "reasoningMs": 23.97079999999997,
+        "actionMs": 54.656000000000006,
+        "waitingMs": 1.520699999999806,
+        "net": 23.5,
+        "brier": 0.37499999999999994,
+        "oracleNet": 28.5
+      },
+      "evaluation": {
+        "opportunities": 44,
+        "empty": 30,
+        "contested": 8,
+        "attainable": 35,
+        "candidates": 56,
+        "skips": 0,
+        "reads": 44,
+        "bytes": 261698,
+        "alerts": 32,
+        "allowed": 7,
+        "absent": 5,
+        "unsupported": 0,
+        "unread": 12,
+        "forecasts": 56,
+        "probes": 0,
+        "reasoningMs": 24.3453999999999,
+        "actionMs": 55.39219999999986,
+        "waitingMs": 1.5668999999991229,
+        "net": 21.0,
+        "brier": 0.3194444444444443,
+        "oracleNet": 26.25
+      },
+      "trace": [
+        {
+          "index": 78,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 80,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 82,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 84,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 86,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 88,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 89,
+          "choice": "conf",
+          "reason": "positive-margin",
+          "outcome": "allowed",
+          "net": -0.25
+        },
+        {
+          "index": 90,
+          "choice": "conf",
+          "reason": "positive-margin",
+          "outcome": "allowed",
+          "net": -0.25
+        },
+        {
+          "index": 91,
+          "choice": "conf",
+          "reason": "positive-margin",
+          "outcome": "allowed",
+          "net": -0.25
+        },
+        {
+          "index": 92,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 94,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 95,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 100,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 103,
+          "choice": "better-ajv-errors",
+          "reason": "positive-margin",
+          "outcome": "absent",
+          "net": -0.25
+        },
+        {
+          "index": 108,
+          "choice": "conf",
+          "reason": "positive-margin",
+          "outcome": "allowed",
+          "net": -0.25
+        },
+        {
+          "index": 110,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 111,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 112,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 114,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 116,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 118,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 120,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 122,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 124,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 126,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 128,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 130,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 132,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 134,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 136,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 137,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 138,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 139,
+          "choice": "schema-utils",
+          "reason": "positive-margin",
+          "outcome": "allowed",
+          "net": -0.25
+        },
+        {
+          "index": 140,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 142,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 143,
+          "choice": "better-ajv-errors",
+          "reason": "positive-margin",
+          "outcome": "absent",
+          "net": -0.25
+        },
+        {
+          "index": 144,
+          "choice": "better-ajv-errors",
+          "reason": "positive-margin",
+          "outcome": "absent",
+          "net": -0.25
+        },
+        {
+          "index": 145,
+          "choice": "better-ajv-errors",
+          "reason": "positive-margin",
+          "outcome": "absent",
+          "net": -0.25
+        },
+        {
+          "index": 146,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 147,
+          "choice": "better-ajv-errors",
+          "reason": "positive-margin",
+          "outcome": "absent",
+          "net": -0.25
+        },
+        {
+          "index": 148,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 149,
+          "choice": "schema-utils",
+          "reason": "positive-margin",
+          "outcome": "allowed",
+          "net": -0.25
+        },
+        {
+          "index": 150,
+          "choice": "eslint",
+          "reason": "positive-margin",
+          "outcome": "excluded",
+          "net": 0.75
+        },
+        {
+          "index": 151,
+          "choice": "schema-utils",
+          "reason": "positive-margin",
+          "outcome": "allowed",
+          "net": -0.25
+        }
+      ],
+      "cpuMs": 389,
+      "hostWallMs": 727.0574000000001,
+      "budgetPass": true
+    },
+    "ajv-0.5-erased.json.gz": {
+      "training": {
+        "opportunities": 42,
+        "empty": 36,
+        "contested": 6,
+        "attainable": 38,
+        "candidates": 48,
+        "skips": 0,
+        "reads": 42,
+        "bytes": 240105,
+        "alerts": 34,
+        "allowed": 7,
+        "absent": 1,
+        "unsupported": 0,
+        "unread": 6,
+        "forecasts": 48,
+        "probes": 0,
+        "reasoningMs": 23.184799999999967,
+        "actionMs": 52.45660000000001,
+        "waitingMs": 1.4460000000003674,
+        "net": 13.0,
+        "brier": 0.37499999999999994,
+        "oracleNet": 19.0
+      },
+      "evaluation": {
+        "opportunities": 44,
+        "empty": 30,
+        "contested": 8,
+        "attainable": 35,
+        "candidates": 56,
+        "skips": 39,
+        "reads": 5,
+        "bytes": 27009,
+        "alerts": 3,
+        "allowed": 1,
+        "absent": 1,
+        "unsupported": 0,
+        "unread": 51,
+        "forecasts": 56,
+        "probes": 5,
+        "reasoningMs": 23.717899999999844,
+        "actionMs": 7.609600000000029,
+        "waitingMs": 0.19730000000026848,
+        "net": 0.5,
+        "brier": 0.3194444444444443,
+        "oracleNet": 17.5
+      },
+      "trace": [
+        {
+          "index": 78,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 80,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 82,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 84,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 86,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 88,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 89,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 90,
+          "choice": "schema-utils",
+          "reason": "probe",
+          "outcome": "allowed",
+          "net": -0.5
+        },
+        {
+          "index": 91,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 92,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 94,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 95,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 100,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 103,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 108,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 110,
+          "choice": "eslint",
+          "reason": "probe",
+          "outcome": "excluded",
+          "net": 0.5
+        },
+        {
+          "index": 111,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 112,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 114,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 116,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 118,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 120,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 122,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 124,
+          "choice": "eslint",
+          "reason": "probe",
+          "outcome": "excluded",
+          "net": 0.5
+        },
+        {
+          "index": 126,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 128,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 130,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 132,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 134,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 136,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 137,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 138,
+          "choice": "eslint",
+          "reason": "probe",
+          "outcome": "excluded",
+          "net": 0.5
+        },
+        {
+          "index": 139,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 140,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 142,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 143,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 144,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 145,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 146,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 147,
+          "choice": "better-ajv-errors",
+          "reason": "probe",
+          "outcome": "absent",
+          "net": -0.5
+        },
+        {
+          "index": 148,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 149,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 150,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        },
+        {
+          "index": 151,
+          "choice": "@skip",
+          "reason": "price",
+          "outcome": "not-executed",
+          "net": 0.0
+        }
+      ],
+      "cpuMs": 389,
+      "hostWallMs": 659.4712000000002,
+      "budgetPass": true
+    }
+  }
+}

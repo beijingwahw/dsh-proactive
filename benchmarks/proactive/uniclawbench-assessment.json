@@ -1,0 +1,186 @@
+{
+  "schemaVersion": "1.0.0-external-benchmark-assessment",
+  "assessedAt": "2026-11-30T01:40:00+08:00",
+  "objective": "世界上最好的主动智能",
+  "benchmark": "UniClawBench",
+  "assessmentStatus": "INTEGRATION_ASSESSED_EXECUTION_AND_REPRODUCTION_BLOCKED",
+  "evidenceClass": "PRIMARY_PAPER_AND_PUBLIC_REPOSITORY_INSPECTION_ONLY",
+  "localExecutionEstablished": false,
+  "localSuperiorityEstablished": false,
+  "worldBestEstablished": false,
+  "provenance": {
+    "repository": "https://github.com/HKU-MMLab/UniClawBench",
+    "paper": "https://arxiv.org/abs/2607.08768",
+    "paperVersion": "arXiv:2607.08768v1, 2026-07-09",
+    "branch": "main",
+    "commit": "a8ac4df6c554178c339f42696e3afe688a61f4b7",
+    "commitDate": "2026-07-28T08:29:46Z",
+    "commitMessage": "fix: report missing task assets accurately",
+    "gitTreeId": "cca8aabbbd09ad94c6758d30c972256d1cc7f96e",
+    "commitSignatureVerified": false,
+    "repositoryLicenseObserved": "MIT",
+    "datasetLicenseVerified": false,
+    "dataRevisionPinnedLocally": false,
+    "assetManifestSha256": "f5aca39b4be1f7a53103cdcfd5cce17ee1087b74",
+    "assetManifestKind": "Git blob SHA-1, not a SHA-256 content digest",
+    "inspectedBlobIds": {
+      "README.md": "69c75246f44c91a3304b78d2ca907ef3f339204c",
+      "LICENSE": "c35de570301f6c07d6e5cd1af9df34ef442a6e90",
+      "pyproject.toml": "f925275b4f10aa5d8007bfba599c4056bc3f0c25",
+      "requirements.txt": "898578fcb92a433324ae579812c79d518f267635",
+      "scripts/run_eval.py": "f96f73783881b3711d89f011fc8f7b0886e0592e",
+      "scripts/fetch_assets.py": "0a770f959edb19bb841b052ceade5ed221153ec1",
+      "tasks/101_skill_usage": "bb0846d2ae9c62c0c17ab0f3cde603700689105a"
+    }
+  },
+  "benchmarkScope": {
+    "taskCount": 400,
+    "languages": { "English": 200, "Chinese": 200 },
+    "capabilities": [
+      { "name": "Skill Usage", "English": 40, "Chinese": 40 },
+      { "name": "Exploration", "English": 40, "Chinese": 40 },
+      { "name": "Long-Context Reasoning", "English": 40, "Chinese": 40 },
+      { "name": "Multimodal Understanding", "English": 40, "Chinese": 40 },
+      { "name": "Cross-Platform Coordination", "English": 40, "Chinese": 40 }
+    ],
+    "taskPrefixes": "101..105 English; 201..205 Chinese; 001_smoketest and 000_template are not scored suite tasks",
+    "publicTaskInspection": "The public 101_skill_usage directory contains exactly 40 YAML task files. Only this category was counted directly; other category counts are paper/README claims pending full-tree verification.",
+    "executionModel": "Fresh live Docker container per task with browser, terminal, GUI applications, files, injected services, and public task resources.",
+    "interactionModel": "Executor plus hidden answer supervisor plus public user simulator; at most two follow-ups after the initial instruction.",
+    "informationBarrier": "Supervisor sees hidden references and rubric; user simulator receives visible trajectory plus a coarse progress signal, with feedback sanitization before delivery.",
+    "timeouts": {
+      "standardTasks": { "globalSeconds": 1800, "perTurnSeconds": 1200 },
+      "longContextTasks": { "globalSeconds": 2700, "perTurnSeconds": 1800 }
+    },
+    "metrics": [
+      "Pass Rate: percentage of tasks reaching final pass",
+      "Average Score: mean checkpoint-based supervisor score",
+      "On timeout: highest checkpoint score among completed turns is retained"
+    ],
+    "reportedAverageTaskDurationMinutes": 17.4,
+    "serialExecutorTimeLowerBoundHours": 116,
+    "serialTimeCaveat": "400 * 17.4 minutes excludes setup, retries, supervisor/user-simulator calls, failures, and orchestration; this is not a measured local cost."
+  },
+  "evaluationReliability": {
+    "sampleSize": 50,
+    "humanExperts": 3,
+    "passFailAgreementWithHumanMajority": 0.92,
+    "averageScorePearsonR": 0.71,
+    "averageScoreSpearmanRho": 0.68,
+    "evidenceClass": "AUTHOR_REPORTED_ON_50_COMPLETED_TRAJECTORIES",
+    "limits": [
+      "Small reliability sample does not establish scorer validity across all 400 tasks or languages.",
+      "Three experts are not independent organizations, deployment periods, or end-user trust participants.",
+      "LLM-based grading bias remains an author-stated limitation."
+    ]
+  },
+  "publishedFrontier": {
+    "evidenceClass": "AUTHOR_REPORTED_NOT_LOCALLY_REPRODUCED",
+    "table": "Paper Table 1, OpenClaw v2026.3.11",
+    "overallPassRateLeaders": [
+      { "model": "Claude Opus-4.8", "passRate": 0.475, "averageScore": 0.702 },
+      { "model": "Claude Sonnet-4.6", "passRate": 0.455, "averageScore": 0.763 },
+      { "model": "GPT-5.4", "passRate": 0.407, "averageScore": 0.774 },
+      { "model": "Kimi-2.6", "passRate": 0.362, "averageScore": 0.709 },
+      { "model": "Gemini-3.1-Pro", "passRate": 0.325, "averageScore": 0.727 },
+      { "model": "Qwen-3.5-Plus", "passRate": 0.318, "averageScore": 0.731 }
+    ],
+    "crossFrameworkObservation": "OpenClaw had the highest pass rate for all three representative models in Table 2; framework effects were material, so model-only comparisons are insufficient.",
+    "keyAuthorFinding": "All evaluated models remained below 50% overall pass rate despite much higher checkpoint scores, indicating frequent halfway failure.",
+    "notEvidenceOf": [
+      "A frozen-model local reproduction",
+      "An independently reproduced frontier",
+      "Ambient unprompted proactivity",
+      "Interruption cost, annoyance, or trust",
+      "World-best status for this project"
+    ]
+  },
+  "runtimeAndCredentialRequirements": {
+    "host": ["Docker with docker build", "Python 3.11+", "git", "curl", "outbound HTTPS"],
+    "paperHardware": "Intel Core i7-13700, 16 GB host RAM, 2 GB per isolated container",
+    "package": "Python >=3.11, PyYAML >=2.0, huggingface_hub >=0.34; optional pytest >=8.0",
+    "assetSource": "https://huggingface.co/datasets/Azily/UniClawBench-Assets",
+    "assetDownloadSize": "About 4.1 GB on disk",
+    "assetIntegrity": "benchmark_assets.json supplies expected file sizes and SHA-256 digests",
+    "liveServiceDependencies": [
+      "Some tasks intentionally require live services or real accounts.",
+      "Missing task privacy credentials must be supplied outside git.",
+      "Static export may use sanitized snapshots; SNAPSHOT_MODE=1 requires populated non-placeholder credentials.",
+      "Smoke tasks can use packaged low-credential snapshots."
+    ],
+    "modelDependencies": [
+      "Authorized executor model access",
+      "Authorized supervisor model access",
+      "Authorized user-simulator model access",
+      "Possible responses_via_chatgpt adapter and its own credentials",
+      "Per-task and follow-up token spend"
+    ],
+    "authorJudgeConfiguration": "Separate GPT-5.4-based Codex agents at high reasoning effort for supervisor and user simulator",
+    "localEnvironmentVerified": false,
+    "credentialsInspected": false,
+    "externalCodeExecuted": false,
+    "externalDatasetDownloaded": false
+  },
+  "coverageAgainstObjective": {
+    "strongCoverage": [
+      "Real software and browser execution rather than answer-only sandboxes",
+      "Long-horizon task completion and recovery",
+      "Multimodal and cross-platform grounding",
+      "Closed-loop user correction without direct rubric leakage",
+      "Capability-specific diagnosis",
+      "A public task suite and reproducible pipeline"
+    ],
+    "partialCoverage": [
+      "Exploration of unfamiliar environments",
+      "Long-context evidence maintenance",
+      "Multi-turn recovery from incomplete progress"
+    ],
+    "notCovered": [
+      "When to initiate help without an explicit task instruction",
+      "Whether an interruption is timely, premature, or unnecessary",
+      "Interruption burden and annoyance",
+      "Longitudinal trust and opt-out behavior",
+      "Independent users, organizations, workflows, and periods",
+      "Natural deployment outcomes with privacy-preserving observation",
+      "Comparative intervention value against a no-interruption control",
+      "An independently verified world-best proactive system"
+    ],
+    "conclusion": "UniClawBench is a valuable execution and recovery gate, not a sufficient benchmark for the full proactive-intelligence objective."
+  },
+  "strictReproductionGates": [
+    "Pin and verify commit a8ac4df6c554178c339f42696e3afe688a61f4b7 and record its unsigned status.",
+    "Resolve repository-code versus Hugging Face task-asset licensing before downloading or executing task material.",
+    "Pin the Hugging Face asset revision and independently verify every expected SHA-256 and file size.",
+    "Record Docker base-image digests and built backend image digests; do not evaluate mutable latest tags.",
+    "Freeze executor, supervisor, user-simulator model IDs, snapshots, reasoning settings, prompts, adapters, and credential-source classes without exposing secrets.",
+    "Record agent framework commits and package-lock or equivalent immutable dependency manifests.",
+    "Run the public smoke test first with sanitized credentials, then the official full 400-task suite without task cherry-picking.",
+    "Preserve all attempts, failures, timeouts, artifacts, trajectories, token accounting, and supervisor decisions.",
+    "Reproduce author baselines under the same frozen environment before comparing the project.",
+    "Report paired confidence intervals and task-level outcomes; do not compare against a mutable leaderboard alone.",
+    "Independently sample and audit scorer decisions, including both languages and all five capabilities.",
+    "Label added ambient-intervention tasks as a separate adaptation, never as an official UniClawBench score."
+  ],
+  "blockers": [
+    "Authorized model endpoints and spend budget",
+    "Docker/runtime provisioning authorization",
+    "Task-asset license and immutable revision verification",
+    "Frozen judge and user-simulator configuration",
+    "Independent baseline reproduction",
+    "Separate ambient-intervention and human-trust evidence"
+  ],
+  "authorStatedLimitations": [
+    "Relatively small set of 400 manually curated tasks",
+    "Instability from live-environment execution",
+    "Potential bias from LLM-based evaluation"
+  ],
+  "sources": [
+    "https://arxiv.org/abs/2607.08768",
+    "https://arxiv.org/html/2607.08768v1",
+    "https://github.com/HKU-MMLab/UniClawBench",
+    "https://api.github.com/repos/HKU-MMLab/UniClawBench/commits/main",
+    "https://api.github.com/repos/HKU-MMLab/UniClawBench/contents/README.md",
+    "https://api.github.com/repos/HKU-MMLab/UniClawBench/contents/tasks/101_skill_usage",
+    "https://huggingface.co/datasets/Azily/UniClawBench-Assets"
+  ]
+}

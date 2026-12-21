@@ -1,0 +1,34 @@
+{
+  "suite": "file-evidence-diagnostic-score",
+  "results": [
+    {
+      "name": "independent scorer uses original forecasts and labels while refusing a causal policy-benefit certificate",
+      "passed": true
+    },
+    {
+      "name": "substituted evidence forecasts fail even when every receipt copy is changed consistently",
+      "passed": true
+    },
+    {
+      "name": "changing a settled future-action forecast cannot replace its original pre-query receipt",
+      "passed": true
+    },
+    {
+      "name": "claimed policy influence cannot exceed the chance an additional label exists",
+      "passed": true
+    },
+    {
+      "name": "terminal evidence never includes fabricated predictions of a further task",
+      "passed": true
+    },
+    {
+      "name": "model sensitivity cannot silently change its status into an observed policy benefit",
+      "passed": true
+    },
+    {
+      "name": "missing worker evidence reports unidentifiable targets without zero-filled predictive scores",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ {\n+   actualAdditionalLabels: 1,\n+   brier: 0.10111805655604951,\n+   expectedAdditionalLabels: 2.591666686031065,\n+   n: 10\n+ }\n- null\n"
+    }
+  ]
+}

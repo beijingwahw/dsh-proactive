@@ -1,0 +1,192 @@
+{
+  "version": "file-finite-release-score.v1",
+  "classification": "synthetic execution and recovery integration; no native policy value claim",
+  "groups": [
+    {
+      "name": "deployment-rollback",
+      "active": "baseline",
+      "used": {
+        "runs": 3,
+        "queries": 6,
+        "tariff": 19.799999999999997,
+        "forecastAlpha": 0.015
+      },
+      "results": [
+        {
+          "id": "first",
+          "policy": "baseline",
+          "purpose": "live",
+          "records": 4,
+          "goals": 1,
+          "queries": 0,
+          "tariffCost": 5.300000000000001,
+          "originalGoalBrier": 0.25,
+          "complete": true
+        },
+        {
+          "id": "second",
+          "policy": "candidate",
+          "purpose": "live",
+          "records": 4,
+          "goals": 2,
+          "queries": 2,
+          "tariffCost": 5.6,
+          "originalGoalBrier": 0.010000000000000429,
+          "complete": true
+        },
+        {
+          "id": "third",
+          "policy": "baseline",
+          "purpose": "live",
+          "records": 4,
+          "goals": 1,
+          "queries": 0,
+          "tariffCost": 5.300000000000001,
+          "originalGoalBrier": 0.25,
+          "complete": true
+        }
+      ]
+    },
+    {
+      "name": "ownership",
+      "active": "candidate",
+      "used": {
+        "runs": 1,
+        "queries": 2,
+        "tariff": 6.6,
+        "forecastAlpha": 0.005
+      },
+      "results": [
+        {
+          "id": "one",
+          "policy": "baseline",
+          "purpose": "live",
+          "records": 4,
+          "goals": 1,
+          "queries": 0,
+          "tariffCost": 5.300000000000001,
+          "originalGoalBrier": 0.25,
+          "complete": true
+        }
+      ]
+    },
+    {
+      "name": "trial",
+      "active": "baseline",
+      "used": {
+        "runs": 1,
+        "queries": 2,
+        "tariff": 6.6,
+        "forecastAlpha": 0.005
+      },
+      "results": [
+        {
+          "id": "trial",
+          "policy": "candidate",
+          "purpose": "trial",
+          "records": 4,
+          "goals": 2,
+          "queries": 2,
+          "tariffCost": 5.6,
+          "originalGoalBrier": 0.010000000000000429,
+          "complete": true
+        }
+      ]
+    },
+    {
+      "name": "effect-reconciliation",
+      "active": "baseline",
+      "used": {
+        "runs": 1,
+        "queries": 2,
+        "tariff": 6.6,
+        "forecastAlpha": 0.005
+      },
+      "results": [
+        {
+          "id": "reconcile",
+          "policy": "candidate",
+          "purpose": "live",
+          "records": 1,
+          "queryAttempts": 1,
+          "complete": false,
+          "goalReward": null
+        }
+      ]
+    },
+    {
+      "name": "unknown-query",
+      "active": "baseline",
+      "used": {
+        "runs": 1,
+        "queries": 2,
+        "tariff": 6.6,
+        "forecastAlpha": 0.005
+      },
+      "results": [
+        {
+          "id": "unknown",
+          "policy": "candidate",
+          "purpose": "live",
+          "records": 1,
+          "queryAttempts": 1,
+          "complete": false,
+          "goalReward": null
+        }
+      ]
+    },
+    {
+      "name": "evolver-actuator",
+      "active": "candidate",
+      "used": {
+        "runs": 3,
+        "queries": 6,
+        "tariff": 19.799999999999997,
+        "forecastAlpha": 0.015
+      },
+      "results": [
+        {
+          "id": "gate-base",
+          "policy": "baseline",
+          "purpose": "trial",
+          "records": 4,
+          "goals": 1,
+          "queries": 0,
+          "tariffCost": 5.300000000000001,
+          "originalGoalBrier": 0.25,
+          "complete": true
+        },
+        {
+          "id": "gate-candidate",
+          "policy": "candidate",
+          "purpose": "trial",
+          "records": 4,
+          "goals": 2,
+          "queries": 2,
+          "tariffCost": 5.6,
+          "originalGoalBrier": 0.010000000000000429,
+          "complete": true
+        },
+        {
+          "id": "live",
+          "policy": "candidate",
+          "purpose": "live",
+          "records": 4,
+          "goals": 2,
+          "queries": 2,
+          "tariffCost": 5.6,
+          "originalGoalBrier": 0.010000000000000429,
+          "complete": true
+        }
+      ]
+    }
+  ],
+  "totalRuns": 10,
+  "totalRecords": 34,
+  "actualVersionRoutingVerified": true,
+  "originalSourceFitRecomputed": true,
+  "incompleteResultsReceiveNoReward": true,
+  "allProcessCostsMeasured": false,
+  "totalProcessNetAdvantage": null,
+  "productionAcceptanceCertificate": false
+}

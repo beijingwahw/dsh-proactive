@@ -1,0 +1,63 @@
+{
+  "version": "synthetic-history-probe.v1",
+  "sourceKind": "synthetic-paired-history.v1",
+  "models": [
+    "joint-pair.v1"
+  ],
+  "scopes": [
+    "root",
+    "secondary"
+  ],
+  "informationBudget": 1,
+  "panels": [
+    {
+      "id": "world-a",
+      "paths": [
+        "root.txt",
+        "secondary.txt"
+      ],
+      "tip": "step-15",
+      "parents": 15,
+      "train": 6
+    },
+    {
+      "id": "world-b",
+      "paths": [
+        "root.txt",
+        "secondary.txt"
+      ],
+      "tip": "step-15",
+      "parents": 15,
+      "train": 6
+    }
+  ],
+  "arms": [
+    [
+      "full",
+      "value",
+      "observed-value"
+    ],
+    [
+      "frozen",
+      "value",
+      "observed-value"
+    ],
+    [
+      "reset",
+      "value",
+      "observed-value"
+    ],
+    [
+      "shuffled",
+      "value",
+      "observed-value"
+    ],
+    [
+      "static",
+      "value",
+      "observed-value"
+    ]
+  ],
+  "metric": "One final task per world, equal weighting. Freeze prior predictions and actual scope law before releasing changed bytes. Report realized and action-lottery-integrated work credits plus costs and net value of the entire 15-task episode. No promotion from this synthetic test.",
+  "design": "Six common unchanged training windows, eight verified adaptation windows changing only one scope, then one future target in that scope. Last adaptation restores identical bytes in both files. World identity is absent from the task, configuration and entropy. Same pre-generated 48-bit tape, read allowance and tariffs for all arms. One paid read must be consumed before the probe in each arm."
+}

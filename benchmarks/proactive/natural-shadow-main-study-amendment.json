@@ -1,0 +1,112 @@
+{
+  "schemaVersion": "1.0.0-natural-shadow-main-study-amendment-package",
+  "packageId": "natural-shadow-main-study-2026-12-02",
+  "status": "NOT_AUTHORIZED_NOT_READY",
+  "objective": "世界上最好的主动智能",
+  "sourcePilot": {
+    "manifestPath": "benchmarks/proactive/release/2026-12-02/synthetic-natural-shadow-pilot/manifest.json",
+    "manifestSha256": "d8cddb0bea643616c92f0e0bb103ae56b2d0684474a897c60d01297d632530fe",
+    "reportPath": "benchmarks/proactive/release/2026-12-02/synthetic-natural-shadow-pilot/report.json.gz",
+    "reportSha256": "d6fdecc073191660c385b38d750e8090c444788f6d2ff8cd805a930f5e4d3b6b",
+    "syntheticOnly": true,
+    "naturalPilotPerformed": false,
+    "confirmatoryPowerMayUseSyntheticVariance": false
+  },
+  "powerPlanning": {
+    "varianceSource": "SYNTHETIC_PILOT_PLANNING_ONLY",
+    "siteDifferenceVariance": 0.00003464443327761755,
+    "minimumDetectableBrierDifference": 0.01,
+    "twoSidedAlpha": 0.05,
+    "power": 0.8,
+    "designEffect": 1,
+    "attritionAllowance": 0.1,
+    "zOneMinusAlphaOverTwo": 1.959963984540054,
+    "zPower": 0.8416212335729143,
+    "formula": "ceil((z(1-alpha/2)+z(power))^2 * sitePairedDifferenceVariance * designEffect / MDE^2 / (1-attritionAllowance)); minimum four sites",
+    "calculatedSites": 4,
+    "minimumSites": 4,
+    "requiredMainSites": 4,
+    "naturalPilotRequiredForConfirmatoryPower": true,
+    "naturalPilotStatus": "NOT_PERFORMED"
+  },
+  "design": {
+    "type": "Staged paired non-intervening multi-site longitudinal shadow study",
+    "independentUnit": "Workspace site; checkpoints are nested and are not independent replicates",
+    "forecastArms": ["production", "frozen-candidate"],
+    "pairing": "Identical observations, candidate-scope universe, horizon, top-K, and independently witnessed outcomes for both arms at each eligible checkpoint",
+    "minimumWorkflowClasses": 4,
+    "minimumCalendarPeriods": 2,
+    "minimumDurationDaysPerSite": 14,
+    "minimumCheckpointsPerSite": 288,
+    "checkpointIntervalMs": 300000,
+    "forecastHorizonMs": 120000,
+    "topK": 3,
+    "candidateTuningOnMainDataAllowed": false,
+    "adaptiveEfficacyStopAllowed": false
+  },
+  "endpoints": {
+    "primary": {
+      "id": "siteMeanBrierDifference",
+      "definition": "Mean across independent sites of the within-site mean checkpoint-level candidate-minus-production Brier difference over the frozen common-core universe on COMPLETE, independently witnessed outcomes; negative favors the candidate",
+      "analysis": "Equal-weight site means with exact site-level paired uncertainty; checkpoints are never treated as independent replicates"
+    },
+    "secondary": [
+      "Precision at K",
+      "Recall at K on checkpoints with at least one actual scope change",
+      "False alerts per scored hour",
+      "Calibration intercept and slope where estimable",
+      "Mean lead time for true alerts",
+      "Reconciliation, censoring, downtime, missingness, and retention rates"
+    ],
+    "interruption": "Shadow mode has zero actual interruptions; interruption benefit and human trust are not estimable"
+  },
+  "allocation": {
+    "unit": "Site assigned once before its first forecast; no arm switching",
+    "method": "SHA-256 of canonical studyId, assignmentSeed, siteId, and workflowClass; signed allocation manifest frozen before the first forecast",
+    "balanceRequirement": "Both PROACTIVE and ON_DEMAND arms must be represented; at least four workflow classes and two non-overlapping calendar periods",
+    "manifestSignatureRequirement": "Study chair plus independent auditor"
+  },
+  "analysis": {
+    "siteWeighting": "Equal weight per independent site",
+    "checkpointWeighting": "Equal weight within site over eligible COMPLETE checkpoints",
+    "missingOutcomeImputation": "Prohibited; report explicit bounds and missing counts",
+    "withdrawal": "Post-withdrawal data quarantined; no granular completion relabeling",
+    "multiplicity": "Primary confirmatory endpoint only; secondary endpoints are descriptive",
+    "worldBestInference": false
+  },
+  "stopRules": {
+    "immediatePause": "Any privacy, side-effect, containment, custody, signature, or witness-integrity incident within 60000 ms",
+    "technicalPause": "Three consecutive UNRECONCILED checkpoints, delivery below 0.99 over the latest 100 checkpoints, downtime above 0.05 of a rolling 24-hour window, or heartbeat/watermark failure",
+    "restart": "Independent signed resolution and restart approval strictly before subsequent COMPLETE checkpoints",
+    "mainStudySafetyStop": "Preserve all evidence and stop collection; no efficacy-based early success claim"
+  },
+  "authorizationGates": {
+    "naturalPilot": "A separately authorized natural four-site pilot must pass all technical gates and provide natural site-level variance before confirmatory power is frozen",
+    "ethicsAndConsent": "Approved site consent, privacy, retention, deletion, withdrawal, and access roster",
+    "custody": "Independent custodian, two outcome witnesses per chunk, independent auditors, approved keys, and external trust anchor",
+    "independence": "Independent review of users/organizations, workflow classes, outcome sources, and non-overlapping periods",
+    "computeAndSpend": "Written compute and spend authorization",
+    "protocolLock": "Hash-lock protocol, code, allocation, scope universe, endpoints, and analysis before any main outcome is visible"
+  },
+  "prohibitions": [
+    "No main collection is authorized by this package.",
+    "Synthetic pilot variance cannot be used as confirmatory natural-power evidence.",
+    "No candidate tuning, endpoint change, or allocation change is permitted after main outcomes are visible.",
+    "No missing outcome may be imputed as success.",
+    "No withdrawal may be relabeled as completion.",
+    "No failed or interrupted run may be deleted or relabeled as PASS.",
+    "No world-best, natural-deployment, human-trust, or independent-superiority claim is permitted from this package."
+  ],
+  "readiness": {
+    "readyForMainExecution": false,
+    "missing": [
+      "Authorized natural four-site pilot and natural site-level variance",
+      "Approved main amendment and immutable preregistration receipt",
+      "Approved site consent, privacy, retention, deletion, withdrawal, and access roster",
+      "Named independent custodian, outcome witnesses, auditors, and key-governance approval",
+      "External public trust anchor",
+      "Powered natural site count frozen from the natural pilot",
+      "Written compute and spend authorization"
+    ]
+  }
+}

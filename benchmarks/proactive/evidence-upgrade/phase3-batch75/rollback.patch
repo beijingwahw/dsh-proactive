@@ -1,0 +1,636 @@
+diff --git a/src/runtime/file-acquisition-return.ts b/src/runtime/file-acquisition-return.ts
+--- a/src/runtime/file-acquisition-return.ts
++++ b/src/runtime/file-acquisition-return.ts
+@@ -5,7 +5,8 @@
+ const rules = ['never', 'after-quiet', 'after-active', 'always'] as const;
+ type Rule = typeof rules[number];
+ type Context = 'quiet' | 'active' | 'unavailable';
+-export type FileAcquisitionRule = 'verified-excess-return.v1' | 'previous-quiet-read.v1';
++import type { PairedReadRule } from './file-paired-read.js';
++export type FileAcquisitionRule = PairedReadRule | 'verified-excess-return.v1' | 'previous-quiet-read.v1';
+ 
+ function fires(rule: Rule, context: Context) {
+   return rule === 'always' || rule === 'after-quiet' && context === 'quiet' || rule === 'after-active' && context === 'active';
+diff --git a/src/runtime/file-change-domain.ts b/src/runtime/file-change-domain.ts
+--- a/src/runtime/file-change-domain.ts
++++ b/src/runtime/file-change-domain.ts
+@@ -1,4 +1,5 @@
+ import { chooseOptionalInformation, fileDispatchReceipt, observedFileChoice, FILE_SKIP_REASON, type FileDispatchPolicy } from './file-dispatch-policy.js';
++import { choosePairedRead, isPairedRead, pairPosition } from './file-paired-read.js';
+ import { choosePreviousQuietRead, chooseVerifiedAcquisition, type FileAcquisitionRule } from './file-acquisition-return.js';
+ import type {FileEvidenceMarginal,FileQueryStage} from './file-query-stage.js';
+ import {validateFileEvidenceIntervention,factorialEvidenceDecision,type FileEvidenceIntervention} from './file-evidence-intervention.js';
+@@ -178,12 +179,12 @@
+     if(options.evidenceMarginal!==undefined&&(!['query-stage.v1','query-goal-joint.v1'].includes(options.evidenceMarginal)||!options.evidencePersistence||!options.evidenceTraining||options.evidenceResponse!==undefined||options.informationLearning!==undefined))throw Error('incompatible query-stage contract');
+     if(options.evidenceIntervention!==undefined){validateFileEvidenceIntervention(options.evidenceIntervention);if(!options.evidenceTraining||options.scopes.length!==2||options.information!=='value'||options.evidenceReview!==undefined||options.evidenceResponse!==undefined||options.informationLearning!==undefined)throw Error('incompatible factorial evidence controls');}
+     if(options.byteChangeModel!==undefined&&(!['joint-pair.v1','lagged-pair.v1'].includes(options.byteChangeModel)||!nativeInspection||options.scopes.length!==2))throw Error('joint model requires two native inspection scopes');
+-    if(options.acquisitionRule!==undefined && (!['verified-excess-return.v1','previous-quiet-read.v1'].includes(options.acquisitionRule) ||
++    if(options.acquisitionRule!==undefined && ((isPairedRead(options.acquisitionRule) ? (options.dispatchPolicy!=='observed-value'||options.information!=='value'||options.trainingInformation!=='none'||options.informationBudget===undefined) : !['verified-excess-return.v1','previous-quiet-read.v1'].includes(options.acquisitionRule)) ||
+       !nativeInspection || options.byteChangeModel!=='joint-pair.v1' ||
+       !['full','frozen','static','reset','shuffled'].includes(options.mode)))
+       throw Error('verified acquisition requires the native two-file joint forecast and exact action sampling');
+     if(options.dispatchPolicy!==undefined && (!['value','execute','skip','observed-value'].includes(options.dispatchPolicy) ||
+-      !nativeInspection || options.byteChangeModel!=='joint-pair.v1' || options.acquisitionRule!==undefined ||
++      !nativeInspection || options.byteChangeModel!=='joint-pair.v1' || (options.acquisitionRule!==undefined&&!isPairedRead(options.acquisitionRule)) ||
+       !['full','frozen','static','reset','shuffled'].includes(options.mode)))
+       throw Error('optional dispatch requires native two-file joint forecasting and exact scope sampling');
+     const finiteV2=options.finiteEvidence?.version==='file-finite-policy.v2'||options.finiteEvidence?.version==='file-finite-policy.v3'||options.finiteEvidence?.version==='file-finite-policy.v4'||options.finiteEvidence?.version==='file-finite-policy.v5'||options.finiteEvidence?.version==='file-finite-policy.v6';
+@@ -432,6 +433,14 @@
+     if(forecast?.joint?.version!==this.options.byteChangeModel)throw Error('missing original joint prediction');
+     return forecast.joint;
+   }
++  private prefixBefore(r:FileChangeRecord){
++    const history=this.recoveryRecords??this.entries;
++    const i=history.findIndex(item=>item.task.id===r.task.id);
++    return i<0?history:history.slice(0,i);
++  }
++  private pairPosition(prefix:readonly FileChangeRecord[]){
++    return pairPosition(prefix,r=>!!r.information&&!!this.operations.get(r.information.operationId)?.attempts.length);
++  }
+   private informationInput(r:FileChangeRecord,numerator?:number):CounterfactualDecisionInput{
+     const policy=this.informationFor(r.task)!,d=r.priorDecision??r.decision,allowance=d.context.informationAllowance as ReturnType<FileChangeDomain['informationAllowance']>;
+     let randomization:{method:'crypto-uniform-48'|'host-uniform-48.v1';numerator:number;sourceId?:string}|undefined;
+@@ -478,19 +487,26 @@
+     const choice=optional??rollout??exhausted??(this.mixture()?chooseHypothesisInformation(d.context.hypotheses as unknown as FileHypothesisPredictions,policy,FILE_INFORMATION_COST,randomization?randomization.numerator/2**48:undefined)
+       :chooseFileInformation(d.predictions as Record<string,number>,policy,FILE_INFORMATION_COST,randomization?randomization.numerator/2**48:undefined,this.options.actionSampling,this.options.actionSampling?d.behaviorProbabilities!:undefined,this.pairForecast(d)));
+     let selection:ReturnType<typeof chooseVerifiedAcquisition | typeof choosePreviousQuietRead>|undefined;
+-    if(this.options.acquisitionRule && policy==='value' && !exhausted){
+-      const history=this.recoveryRecords??this.entries;
+-      const current=history.findIndex(item=>item.task.id===r.task.id);
+-      const prefix=current<0?history:history.slice(0,current);
+-      selection=this.options.acquisitionRule==='previous-quiet-read.v1'
++    let paired:ReturnType<typeof choosePairedRead>|undefined;
++    const rule=this.options.acquisitionRule;
++    if(isPairedRead(rule)&&r.task.phase==='eval'&&policy!=='none'&&!exhausted){
++      const prefix=this.prefixBefore(r),position=this.pairPosition(prefix);
++      if(policy==='value'){
++        paired=choosePairedRead(rule,this.pairForecast(d) as ScopePairForecast,prefix,this.modeFor(r.task),position);
++      }else if(position.alreadySpent){
++        paired={rule,...position,reservationValue:null,selected:'none'};
++      }
++    }else if(rule&&!isPairedRead(rule)&&policy==='value'&&!exhausted){
++      const prefix=this.prefixBefore(r);
++      selection=rule==='previous-quiet-read.v1'
+         ?choosePreviousQuietRead(this.options.scopes,prefix.at(-1),d.at)
+         :chooseVerifiedAcquisition(this.options.scopes,prefix,d.at,this.modeFor(r.task));
+     }
+-    const selected=selection?.selected??choice.selected;
+-    const probabilities=selection?Object.fromEntries(Object.keys(choice.predictions).map(key=>[key,Number(key===selected)])):choice.probabilities;
++    const selected=paired?.selected??selection?.selected??choice.selected;
++    const probabilities=(paired||selection)?Object.fromEntries(Object.keys(choice.predictions).map(key=>[key,Number(key===selected)])):choice.probabilities;
+     return {nodeId:r.task.id,taskType:'file-information-choice',chosenModel:selected,candidates:Object.keys(choice.predictions),
+       policyVersion:`${this.nativeInspection()?'file-byte-change-information.v1':'file-information.v1'}/${policy}${dispatchPolicy?'/optional-file-dispatch.v1/'+dispatchPolicy:''}${this.options.byteChangeModel?'/'+this.options.byteChangeModel:''}${this.options.acquisitionRule?'/'+this.options.acquisitionRule:''}${this.revisionFor(r.task)?`/${this.revisionFor(r.task)!.id}`:''}${this.mixture()?'/source-local-mixture.v1':''}${this.options.informationLookahead?`/${this.options.informationLookahead}`:''}${allowance?`/query-budget.${allowance.limit}`:''}${this.options.informationDiagnostics?`/${this.options.informationDiagnostics}`:''}${!this.isEvidenceTraining(r.task)&&this.options.feedbackAblation?`/${this.options.feedbackAblation}`:''}${this.options.informationTiming?`/${this.options.informationTiming}`:''}${this.options.informationEntropy?`/entropy.${this.options.informationEntropy.sourceId}`:''}${this.options.conditionalMemory?`/${this.options.conditionalMemory.version}/half-life.${this.options.conditionalMemory.halfLifeTasks}`:''}${this.options.evidenceTraining?`/${this.options.evidenceTraining}`:''}${this.options.evidencePersistence?`/${this.options.evidencePersistence.version}/lag.${this.options.evidencePersistence.maxLagMs}/minimum.${this.options.evidencePersistence.minimumPairs}`:''}${this.options.observationLearning?`/${this.options.observationLearning}`:''}${!this.isEvidenceTraining(r.task)&&this.options.informationLearning?`/${this.options.informationLearning}`:''}${this.options.actionSampling?`/${this.options.actionSampling}`:''}${this.options.actionEntropy?`/action-entropy.${this.options.actionEntropy.sourceId}`:''}`,predictions:choice.predictions,behaviorProbabilities:probabilities,budget:{...d.budget},
+-      context:{...(dispatchPolicy?{dispatchPolicy,opportunityMetric:'missed-file-change.v1'}:{}),...(selection?{verifiedAcquisition:selection}:{}),...(this.nativeInspection()?{metric:FILE_CHANGE_CONTRACT.version,observationTarget:'byte-difference-from-frozen-baseline'}:{}),parentDecisionId:d.id,priorPredictions:d.predictions,predictedGain:choice.predictedGain,quotedCost:FILE_INFORMATION_COST,
++      context:{...(dispatchPolicy?{dispatchPolicy,opportunityMetric:'missed-file-change.v1'}:{}),...(selection?{verifiedAcquisition:selection}:{}),...(paired?{pairedRead:paired}:{}),...(this.nativeInspection()?{metric:FILE_CHANGE_CONTRACT.version,observationTarget:'byte-difference-from-frozen-baseline'}:{}),parentDecisionId:d.id,priorPredictions:d.predictions,predictedGain:choice.predictedGain,quotedCost:FILE_INFORMATION_COST,
+         unit:'work-credit',assumption:this.options.byteChangeModel?'two-scope joint posterior from complete past windows; exact current revision; one-step value':rollout?(allowance?'bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns':'bounded learning rollout; fixed on-time verification and future cadence; no-query terminal continuation; predictions are not verified returns'):this.mixture()?'independent marginal Bernoulli candidates, exact revision, equal advice mixture, one-step value only':'independent Bernoulli candidates, exact current revision, epsilon=0.1 downstream',resourceBudget:d.context.resourceBudget,...(allowance?{informationAllowance:allowance}:{}),
+         ...(rollout?{learningRollout:{...rollout.plan,nextTaskAt:r.task.windowStart+3000,learningAt:r.task.windowEnd}}:{}),...(randomization?{randomization}:{})}};
+   }
+@@ -626,6 +642,8 @@
+       if(!this.operations.get(info.operationId)){
+         this.requireUnverifiedWindow(r);
+         if(this.informationAllowance()?.remaining===0)throw new Error('file information budget exhausted before query dispatch');
++        if(isPairedRead(this.options.acquisitionRule)&&r.task.phase==='eval'&&this.pairPosition(this.prefixBefore(r)).alreadySpent)
++          throw new Error('pair read budget exhausted before query dispatch');
+         if((r.decision.context.finiteEvidence as ReturnType<FileFinitePolicy['query']>|undefined)?.diagnostic?.mode==='diagnostic'){
+           const a=this.finiteDiagnosticAllowance()!;if(a.remainingQueries===0||a.remainingCost+1e-12<FILE_INFORMATION_COST)throw Error('finite diagnostic budget exhausted before query dispatch');
+         }
+diff --git a/src/runtime/file-dispatch-policy.ts b/src/runtime/file-dispatch-policy.ts
+--- a/src/runtime/file-dispatch-policy.ts
++++ b/src/runtime/file-dispatch-policy.ts
+@@ -43,28 +43,28 @@
+ // file. Sum posterior cell masses before division so equally valuable reads
+ // produce the same value regardless of their marginal probabilities.
+ function observedReadValue(prior:Record<string,number>, law:Record<string,number>, joint:ScopePairForecast, scope:string) {
+-  const [first, second] = joint.scopes;
+-  const negative = conditionFileInspection(prior, scope, false, joint);
+-  const other = scope === first ? second : first;
+-  const tryOther = execute('observed-value', negative[other]);
+-  const [neither, secondOnly, firstOnly, both] = joint.counts;
+-  const inspectedChanged = (scope === first ? firstOnly : secondOnly) + both + 1;
+-  const onlyOtherChanged = (scope === first ? secondOnly : firstOnly) + 0.5;
+-  const hits = 2 * (inspectedChanged + (tryOther ? onlyOtherChanged : 0));
+-  const failures = tryOther ? 2 * neither + 1 : 0;
+-  const mass = 2 * (joint.windowIds.length + 2);
+-  // Work in tenths of a credit times doubled posterior mass times 48-bit
+-  // action cells. Subtract the no-read lottery and price before dividing.
+-  const grid = BigInt(FILE_ACTION_GRID);
+-  const successTenths = 10 * increment(1), failureTenths = 10 * increment(0);
+-  const utility = (hit:number, fail:number) => hit * successTenths + fail * failureTenths;
+-  const read = utility(hits, failures) - mass * (10 * FILE_INFORMATION_COST);
+-  let gain = BigInt(read) * grid;
+-  for(const [candidate, only] of [[first, firstOnly], [second, secondOnly]] as const){
+-    const changed = 2 * (only + both + 1);
+-    gain -= BigInt(Math.max(0, utility(changed,mass-changed))) * BigInt(law[candidate]*FILE_ACTION_GRID);
++  conditionFileInspection(prior, scope, false, joint);
++  const first=joint.scopes[0];
++  const value=observedReadMass(joint.counts,scope===first?0:1,BigInt(law[first]*FILE_ACTION_GRID));
++  return {success:value.hits/value.mass,gain:Number(value.net)/Number(value.denominator)};
++}
++
++/** Exact net value above the original no-read lottery for a two-file posterior. */
++export function observedReadMass(counts:readonly number[], index:0|1, firstCells:bigint) {
++  const [neither,secondOnly,firstOnly,both]=counts;
++  const mass=2*(neither+secondOnly+firstOnly+both+2);
++  const only=index===0?firstOnly:secondOnly, other=index===0?secondOnly:firstOnly;
++  const win=10*increment(1), loss=10*increment(0);
++  const utility=(hits:number,failures:number)=>win*hits+loss*failures;
++  const tryOther=utility(2*other+1,2*neither+1)>0;
++  const hits=2*(only+both+1)+(tryOther?2*other+1:0);
++  const grid=BigInt(FILE_ACTION_GRID);
++  const value=utility(hits,tryOther?2*neither+1:0)-mass*(10*FILE_INFORMATION_COST);
++  let net=BigInt(value)*grid;
++  for(const [changed,cells] of [[2*(firstOnly+both+1),firstCells],[2*(secondOnly+both+1),grid-firstCells]] as const){
++    net-=BigInt(Math.max(0,utility(changed,mass-changed)))*cells;
+   }
+-  return {success:hits / mass, gain:Number(gain) / (mass * 10 * FILE_ACTION_GRID)};
++  return {hits,mass,net,denominator:BigInt(10*mass)*grid};
+ }
+ 
+ /** Marginalize the original action lottery and both possible readings. Gains
+diff --git a/scripts/run-native-file-history.mjs b/scripts/run-native-file-history.mjs
+--- a/scripts/run-native-file-history.mjs
++++ b/scripts/run-native-file-history.mjs
+@@ -11,7 +11,13 @@
+ const [protocolFile,dataFile,destination,byteChangeModelArg] = process.argv.slice(2).filter(x=>x!=='--retain-checkpoints');
+ const protocol=JSON.parse(fs.readFileSync(protocolFile));
+ const historyProbe=protocol.version==='synthetic-history-probe.v1';
+-const optionalProtocol=historyProbe||['optional-native-dispatch.v1','observed-native-dispatch.v1'].includes(protocol.version);
++const scarce=protocol.version==='scarce-native-dispatch.v1';
++if(scarce && protocol.frozenBuildSha256!==undefined){
++  const actorBuild=fs.readFileSync(new URL('../dist/index.mjs',import.meta.url));
++  assert.equal(createHash('sha256').update(actorBuild).digest('hex'),protocol.frozenBuildSha256,
++    'runner differs from the frozen build in the study protocol');
++}
++const optionalProtocol=scarce||historyProbe||['optional-native-dispatch.v1','observed-native-dispatch.v1'].includes(protocol.version);
+ const byteChangeModel=byteChangeModelArg ?? (optionalProtocol?'joint-pair.v1':undefined);
+ if(byteChangeModel!==undefined)assert.ok(['joint-pair.v1','lagged-pair.v1'].includes(byteChangeModel) && protocol.models?.includes(byteChangeModel));
+ const rawData = fs.readFileSync(dataFile);
+@@ -19,7 +25,7 @@
+ const panel=protocol.panels.find(p=>p.id===data.panel);
+ assert.ok(panel && panel.tip===data.tip && panel.parents+1===data.rows.length);
+ assert.equal(data.kind,protocol.sourceKind);
+-const informationBudget=historyProbe?protocol.informationBudget:panel.parents;
++const informationBudget=(scarce||historyProbe)?protocol.informationBudget:panel.parents;
+ assert.ok(Number.isSafeInteger(informationBudget)&&informationBudget>=0);
+ const rowId=row=>data.kind==='npm-release-weeks.v1'?row.id:row.commit;
+ const output=path.resolve(destination);
+@@ -50,13 +56,13 @@
+   .update(JSON.stringify([protocol.sourceKind,panel.paths])).digest('hex'):'natural-file-'+panel.id;
+ 
+ async function run(armSpec){
+-  const [mode,arm,dispatch] = armSpec;
+-  const acquisitionRule=arm==='earned'?'verified-excess-return.v1':arm==='quiet'?'previous-quiet-read.v1':undefined;
++  const [mode,arm,dispatch,pairRule] = armSpec;
++  const acquisitionRule=scarce?pairRule:arm==='earned'?'verified-excess-return.v1':arm==='quiet'?'previous-quiet-read.v1':undefined;
+   const optionalDispatch=optionalProtocol?dispatch:undefined;
+   const information=acquisitionRule?'value':arm;
+-  if(acquisitionRule)assert.equal(protocol.version,'native-rule-return.v1');
++  if(acquisitionRule&&!scarce)assert.equal(protocol.version,'native-rule-return.v1');
+   if(arm==='quiet')assert.equal(protocol.skill?.version,acquisitionRule);
+-  const name=[panel.id,mode,arm,...(dispatch==='observed-value'||(dispatch==='execute'&&arm==='none')?[dispatch]:[]),...(byteChangeModel?[byteChangeModel]:[])].join('-');
++  const name=[panel.id,mode,arm,...(pairRule?[pairRule]:[]),...(dispatch==='observed-value'||(dispatch==='execute'&&arm==='none')?[dispatch]:[]),...(byteChangeModel?[byteChangeModel]:[])].join('-');
+   const out=path.join(output,name+'.json.gz');
+   if(fs.existsSync(out)){
+     if(retain)assert.ok(fs.existsSync(path.join(output,name+'.checkpoint.json.gz')));
+@@ -107,7 +113,7 @@
+       const entry=i%2?'ordinary':'prospective';
+       const settled=await call({stage:'execute',chosen:prepared.action.chosenModel,
+         dispatch:prepared.action.context.dispatch?.selected==='skip'?'skip':'execute',entry,
+-        restart:i===panel.train || i===panel.parents});
++        restart:i===panel.train || i===panel.parents || (scarce && i===panel.train+1)});
+       records.push({task,entry,...first,...prepared,...settled});
+     }
+     const resources=await call({stage:'close'});
+diff --git a/scripts/score-optional-native-dispatch.mjs b/scripts/score-optional-native-dispatch.mjs
+--- a/scripts/score-optional-native-dispatch.mjs
++++ b/scripts/score-optional-native-dispatch.mjs
+@@ -93,7 +93,7 @@
+     }
+     return {success,net};
+   };
+-  const without=evaluate(prior,law);
++  const without=evaluate(prior,law), exact={};
+   const predictions={none:without.success},gains={none:0};
+   for(const scope of joint.scopes){
+     if(policy==='observed-value'){
+@@ -118,6 +118,7 @@
+           sum+(2*count+1)*((cell & bit)?110:-15),0);
+         gain-=BigInt(Math.max(0,unconditional))*BigInt(law[candidate]*grid);
+       }
++      exact['inspect:'+scope]=gain;
+       gains['inspect:'+scope]=Number(gain)/(10*total*grid);
+       continue;
+     }
+@@ -135,7 +136,7 @@
+   }
+   const best=joint.scopes.map(scope=>`inspect:${scope}`).reduce((a,b)=>gains[b]>gains[a]?b:a);
+   const selected=information==='none'||information==='value'&&gains[best]<=0?'none':best;
+-  return {predictions,gains,selected,law};
++  return {predictions,gains,selected,law,best,exact};
+ }
+ 
+ function expectedPredictions(history,scopes){
+@@ -149,7 +150,7 @@
+   }};
+ }
+ 
+-function rowLabels(data){
++export function rowLabels(data){
+   const bytes=Object.fromEntries(Object.entries(data.blobs).map(([id,raw])=>{
+     const b=Buffer.from(raw,'base64');
+     assert.equal(b.toString('base64'),raw);assert.ok(b.length<=65536);assert.equal(digest(b),id);
+@@ -167,11 +168,48 @@
+   return [panel.id,mode,information,...(dispatch==='observed-value'||(dispatch==='execute'&&information==='none')?[dispatch]:[]),'joint-pair.v1'].join('-');
+ }
+ 
+-function scoreTrajectory(protocol,panel,labels,tape,trajectory,mode,information,dispatch){
++function pairedReference(rule, model, history, mode, q, rows, ordinal) {
++  const slot=1+ordinal%2;
++  const previous=slot===2?rows.at(-1):null;
++  const alreadySpent=previous!==null && previous.query!==null;
++  const net=q.exact[q.best];
++  let buy, reservationValue=null;
++  if(rule==='paired-first.v1'||rule==='paired-second.v1'){
++    buy=slot===(rule==='paired-first.v1'?1:2);
++  }else{
++    assert.equal(rule,'paired-opportunity.v1');
++    buy=net>0n;
++    if(slot===1){
++      let futureNet=0n, futureDen;
++      const currentMass=2*model.joint.windowIds.length+4;
++      for(let cell=0;cell<4;cell++){
++        const bits=[Boolean(cell&2),Boolean(cell&1)];
++        const nextHistory=mode==='full'||mode==='shuffled'
++          ? [...history,{id:'counterfactual-window',bits:mode==='full'?bits:[bits[1],bits[0]]}]
++          : mode==='reset'?[]:history;
++        const next=expectedPredictions(nextHistory,model.joint.scopes);
++        const offer=expectedQuery(next.predictions,next.joint,'observed-value','value');
++        const best=offer.exact[offer.best];
++        const denominator=BigInt(10*(2*next.joint.windowIds.length+4))*BigInt(grid);
++        if(futureDen!==undefined)assert.equal(futureDen,denominator);
++        futureDen=denominator;
++        futureNet+=BigInt(2*model.counts[cell]+1)*(best>0n?best:0n);
++      }
++      reservationValue=Number(futureNet)/Number(BigInt(currentMass)*futureDen);
++      buy=buy && net*futureDen>=futureNet*10n*BigInt(grid);
++    }
++  }
++  return {rule,slot,previousTask:previous?.id??null,alreadySpent,reservationValue,selected:buy&&!alreadySpent?q.best:'none'};
++}
++
++export function scoreTrajectory(protocol,panel,labels,tape,trajectory,mode,information,dispatch,rule){
+   const scopes=scopesOf(protocol),records=trajectory.records;
+   assert.equal(trajectory.config.mode,mode);assert.equal(trajectory.config.information,information);
+   assert.equal(trajectory.config.dispatchPolicy,dispatch);assert.equal(trajectory.config.byteChangeModel,'joint-pair.v1');
+-  assert.equal(trajectory.config.informationBudget,panel.parents);
++  const scarce=protocol.version==='scarce-native-dispatch.v1';
++  const limit=scarce?protocol.informationBudget:panel.parents;
++  assert.equal(trajectory.config.informationBudget,limit);
++  assert.equal(trajectory.config.acquisitionRule,rule);
+   assert.equal(records.length,labels.length);
+   const tenant = 'release-weeks-' + digest(JSON.stringify([protocol.sourceKind, panel.paths]));
+   assert.equal(trajectory.config.tenantId, tenant);
+@@ -209,7 +247,7 @@
+     assert.equal(r.prior.context.actionDistribution.preferred,
+       scopes.reduce((a,b) => model.predictions[b] > model.predictions[a] ? b : a));
+     assert.equal(r.verifiedAt, task.windowEnd);
+-    assert.equal(r.restarted, i + 1 === panel.train || i + 1 === panel.parents);
++    assert.equal(r.restarted, i + 1 === panel.train || i + 1 === panel.parents || (scarce && i===panel.train));
+     for(const scope of scopes){
+       if(Math.abs(r.prior.predictions[scope]-model.predictions[scope])>1e-9)
+         throw Error(JSON.stringify({mode,information,dispatch,index:i,scope,actual:r.prior.predictions[scope],expected:model.predictions[scope],counts:model.counts,history:history.map(item=>item.bits)}));
+@@ -220,9 +258,9 @@
+     const effectiveInformation=i<panel.train?'none':information;
+     const effectiveMode=i<panel.train?'full':mode;
+     const entropy='epsilon-uniform-48.v1/action-entropy.natural-file-action-tape.v1';
+-    const resources='query-budget.'+panel.parents+'/'+entropy;
+-    const filePolicy=['file-change.v1',effectiveMode,'optional-file-dispatch.v1',dispatch,'joint-pair.v1','task-window.v1',resources].join('/');
+-    const queryPolicy=['file-byte-change-information.v1',effectiveInformation,'optional-file-dispatch.v1',effectiveDispatch,'joint-pair.v1',resources].join('/');
++    const resources='query-budget.'+limit+'/'+entropy;
++    const filePolicy=['file-change.v1',effectiveMode,'optional-file-dispatch.v1',dispatch,...(rule?[rule]:[]),'joint-pair.v1','task-window.v1',resources].join('/');
++    const queryPolicy=['file-byte-change-information.v1',effectiveInformation,'optional-file-dispatch.v1',effectiveDispatch,'joint-pair.v1',...(rule?[rule]:[]),resources].join('/');
+     assert.equal(r.prior.policyVersion,filePolicy);
+     assert.equal(r.action.policyVersion,filePolicy);
+     assert.equal(r.query.policyVersion,queryPolicy);
+@@ -232,6 +270,20 @@
+     }
+     assert.equal(r.query.context.dispatchPolicy,effectiveDispatch);
+     const q=expectedQuery(model.predictions,model.joint,effectiveDispatch,effectiveInformation);
++    const allowance={version:'file-information-budget.v1',limit,spent,remaining:limit-spent};
++    assert.ok(spent<=limit);
++    assert.deepEqual(r.prior.context.informationAllowance,allowance);
++    assert.deepEqual(r.query.context.informationAllowance,allowance);
++    let allocation;
++    if(spent===limit){
++      q.predictions={none:q.predictions.none};
++      q.gains={none:0};
++      q.selected='none';
++    }else if(rule&&task.phase==='eval'){
++      allocation=pairedReference(rule,model,history,mode,q,rows,i-panel.train);
++      q.selected=allocation.selected;
++    }
++    assert.deepEqual(r.query.context.pairedRead,allocation);
+     if(effectiveDispatch==='observed-value'){
+       assert.deepEqual(r.query.predictions,q.predictions);
+       assert.deepEqual(r.query.context.predictedGain,q.gains);
+@@ -339,7 +391,7 @@
+ 
+ // Only the acquisition decision is intervened on. Each row points to the
+ // original joint state and propensity vector in the archived trajectory.
+-function assessNoQuerySupport(records,behaviorKey) {
++export function assessNoQuerySupport(records,behaviorKey) {
+   const rows = records.filter(r => r.task.phase === 'eval').map(({task, prior, query}) => {
+     const behavior = query.behaviorProbabilities;
+     const weight = query.chosenModel === 'none' ? 1 / behavior.none : 0;
+diff --git a/scripts/verify-all.mjs b/scripts/verify-all.mjs
+--- a/scripts/verify-all.mjs
++++ b/scripts/verify-all.mjs
+@@ -6,7 +6,7 @@
+ import { fileURLToPath } from 'node:url';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+-const expectedVerifierCount = 325;
++const expectedVerifierCount = 326;
+ // These offline audits consume caller-supplied archived trajectories and output paths.
+ const archiveAudits = new Set([
+   'verify-information-value-review.mjs', 'verify-file-history-isolation.mjs', 'verify-file-history-checkpoints.mjs',
+diff --git a/src/runtime/file-paired-read.ts b/src/runtime/file-paired-read.ts
+new file mode 100644
+--- /dev/null
++++ b/src/runtime/file-paired-read.ts
+@@ -0,0 +1,66 @@
++import { fileActionDistribution, FILE_ACTION_GRID } from './file-action-sampling.js';
++import { observedReadMass } from './file-dispatch-policy.js';
++import type { FileChangeRecord, FileLearningMode } from './file-change-contract.js';
++import type { ScopePairForecast } from '../scope-window.js';
++
++export type PairedReadRule = 'paired-opportunity.v1' | 'paired-first.v1' | 'paired-second.v1';
++export function isPairedRead(rule:unknown):rule is PairedReadRule {
++  return rule==='paired-opportunity.v1'||rule==='paired-first.v1'||rule==='paired-second.v1';
++}
++
++function bestRead(counts:readonly number[], scopes:readonly string[]){
++  const preferred=counts[1]>counts[2]?scopes[1]:scopes[0];
++  const law=fileActionDistribution(scopes,preferred);
++  const cells=BigInt(law.probabilities[scopes[0]]*FILE_ACTION_GRID);
++  const first=observedReadMass(counts,0,cells),second=observedReadMass(counts,1,cells);
++  return second.net>first.net?{...second,scope:scopes[1]}:{...first,scope:scopes[0]};
++}
++
++function departingCell(joint:ScopePairForecast, prefix:readonly FileChangeRecord[], mode:FileLearningMode){
++  if(joint.windowIds.length<32)return null;
++  const oldest=prefix.find(r=>(r.priorDecision??r.decision).id+'/window'===joint.windowIds[0]);
++  const bits=oldest?.verdict?.changed;
++  if(!oldest||!bits||joint.scopes.some(s=>typeof bits[s]!=='boolean'))throw Error('missing verified evicted window');
++  const [a,b]=joint.scopes.map(s=>Number(bits[s]));
++  return mode==='shuffled'&&oldest.task.phase==='eval'?2*b+a:2*a+b;
++}
++
++/** One paid observation in two consecutive evaluation tasks. Full-window
++ * verification supplies the next model update whichever task gets the read. */
++export function pairPosition(prefix:readonly FileChangeRecord[],attempted:(r:FileChangeRecord)=>boolean){
++  const evals=prefix.filter(r=>r.task.phase==='eval');
++  const slot=evals.length%2+1;
++  const previous=slot===2?evals.at(-1):undefined;
++  return {slot,previousTask:previous?.task.id??null,alreadySpent:previous?attempted(previous):false};
++}
++export function choosePairedRead(rule:PairedReadRule, joint:ScopePairForecast, prefix:readonly FileChangeRecord[], mode:FileLearningMode, position:ReturnType<typeof pairPosition>){
++  const {slot,alreadySpent}=position;
++  const best=bestRead(joint.counts,joint.scopes);
++  let buy=false, reservationValue:number|null=null;
++  if(rule!=='paired-opportunity.v1'){
++    buy=slot===(rule==='paired-first.v1'?1:2);
++  }else if(slot===2){
++    buy=best.net>0n;
++  }else{
++    // The denominator is identical across all four one-window updates.
++    // Keep the wait/buy comparison exact, including at ties.
++    let future=0n, denominator=0n;
++    const learns=mode==='full'||mode==='shuffled';
++    const evicted=learns?departingCell(joint,prefix,mode):null;
++    for(const [cell,n] of joint.counts.entries()){
++      const counts=mode==='reset'?[0,0,0,0]:[...joint.counts];
++      if(learns){
++        if(evicted!==null)counts[evicted]--;
++        const learned=mode==='shuffled'?2*(cell%2)+(cell>>1):cell;
++        counts[learned]++;
++      }
++      const next=bestRead(counts,joint.scopes);
++      future+=BigInt(2*n+1)*(next.net>0n?next.net:0n);
++      denominator=BigInt(best.mass)*next.denominator;
++    }
++    reservationValue=Number(future)/Number(denominator);
++    buy=best.net>0n&&best.net*denominator>=future*best.denominator;
++  }
++  return {rule,...position,reservationValue,
++    selected:buy&&!alreadySpent?'inspect:'+best.scope:'none'};
++}
+diff --git a/scripts/check-file-pair-quota.mjs b/scripts/check-file-pair-quota.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/check-file-pair-quota.mjs
+@@ -0,0 +1,48 @@
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import {FileChangeDomain} from '../dist/index.mjs';
++
++for(const override of ['always','randomized']){
++  const root=fs.mkdtempSync(path.join(os.tmpdir(),'paired-quota-'));
++  try{
++    const input=path.join(root,'input');
++    fs.mkdirSync(input);
++    for(const scope of ['root','secondary'])fs.writeFileSync(path.join(input,scope+'.txt'),'baseline');
++    let now=10000;
++    const options={root,now:()=>now,mode:'full',scopes:['root','secondary'],seed:1,tenantId:'paired-budget',
++      objective:'change',forecast:'task-window',byteChangeModel:'joint-pair.v1',information:'value',trainingInformation:'none',
++      acquisitionRule:'paired-first.v1',dispatchPolicy:'observed-value',actionSampling:'epsilon-uniform-48.v1',
++      actionEntropy:{method:'host-uniform-48.v1',sourceId:'quota-check',draw:()=>0},informationBudget:2};
++    let d=new FileChangeDomain(options);
++    const task=i=>({id:'week-'+i,phase:'eval',windowStart:now,windowEnd:now+1000,deadlineAt:now+2000});
++    const first=await d.plan(task(1));
++    now+=1000;await d.execute(first.task.id);d.settle(first.task.id);
++    assert.equal(d.operations.get(first.information.operationId).attempts.length,1);
++    now+=1000;
++    d.activateInformationPolicy({id:'revision-'+override,information:override,expectedPreviousId:d.currentInformationPolicy().id});
++    d=new FileChangeDomain(options);
++    const second=await d.plan(task(2));
++    assert.deepEqual(second.information.decision.behaviorProbabilities,{none:1,'inspect:root':0,'inspect:secondary':0});
++    assert.equal(second.information.decision.chosenModel,'none');
++    now+=1000;await d.execute(second.task.id,'prospective');d.settle(second.task.id);
++    assert.equal(d.operations.get(second.information.operationId),undefined);
++    assert.deepEqual(d.informationAllowance(),{version:'file-information-budget.v1',limit:2,spent:1,remaining:1});
++    assert.deepEqual(new FileChangeDomain(options).snapshot(),d.snapshot());
++    d.activateInformationPolicy({id:'back-to-value',information:'value',expectedPreviousId:d.currentInformationPolicy().id});
++    now+=1000;
++    const third=await d.plan(task(3));
++    assert.equal(third.information.decision.context.pairedRead.slot,1);
++    assert.equal(third.information.decision.context.pairedRead.alreadySpent,false);
++    now+=1000;await d.execute(third.task.id);d.settle(third.task.id);
++    assert.equal(d.operations.get(third.information.operationId).attempts.length,1);
++    assert.equal(new FileChangeDomain(options).informationAllowance().spent,2);
++    const stateFile=path.join(root,'state.json');
++    const state=JSON.parse(fs.readFileSync(stateFile,'utf8'));
++    state.records[0].information.decision.context.pairedRead.alreadySpent=true;
++    fs.writeFileSync(stateFile,JSON.stringify(state));
++    assert.throws(()=>new FileChangeDomain(options),/recovery contradicts original evidence/);
++  }finally{fs.rmSync(root,{recursive:true,force:true});}
++}
++console.log('A paid attempt stays charged across revision and restart, the next pair can spend, and contradictory receipts fail recovery.');
+diff --git a/scripts/verify-scarce-native-dispatch.mjs b/scripts/verify-scarce-native-dispatch.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify-scarce-native-dispatch.mjs
+@@ -0,0 +1,151 @@
++import assert from 'node:assert/strict';
++import {spawnSync} from 'node:child_process';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import {fileURLToPath} from 'node:url';
++import {gunzipSync} from 'node:zlib';
++import {rowLabels,scoreTrajectory,assessNoQuerySupport} from './score-optional-native-dispatch.mjs';
++import {auditReleaseWeeks} from './lib/audit-release-week-index.mjs';
++
++const root=fileURLToPath(new URL('../benchmarks/proactive/evidence-upgrade/',import.meta.url));
++const dir=path.join(root,'phase3-batch75');
++const load=(folder,name)=>{
++  const raw=fs.readFileSync(path.join(folder,name));
++  return JSON.parse(name.endsWith('.gz')?gunzipSync(raw):raw);
++};
++const round=x=>Number(x.toFixed(6));
++const prefix='full/value/observed-value';
++const activeKey=prefix+'/paired-opportunity.v1';
++const firstKey=prefix+'/paired-first.v1', secondKey=prefix+'/paired-second.v1';
++const noneKey='full/none/observed-value';
++function staticPolicies(labels, train, budget){
++  // Fixed calendar, exact single read of root, and one of three fixed no-read
++  // actions. Select all choices exclusively on the common training prefix.
++  const total=(rows,limit,{slot,noRead,fallback})=>{
++    let tenths=0,spent=0;
++    for(const [i,{labels:bits}] of rows.entries()){
++      const read=i%2+1===slot&&spent<limit;
++      const choice=read?(bits[0]?'root':fallback):noRead;
++      const hit=choice!=='skip'&&bits[choice==='root'?0:1];
++      tenths+=100*Number(hit)-7-4*Number(read)-10*Number(choice!=='skip')-5*Number(choice!=='skip'&&!hit)
++        -20*Number(!hit&&bits.some(Boolean));
++      spent+=Number(read);
++    }
++    return tenths/10;
++  };
++  const training=labels.slice(0,train-train%2);
++  const rules=[];
++  for(const slot of [1,2])for(const noRead of ['root','secondary','skip'])for(const fallback of ['secondary','skip']){
++    const rule={slot,noRead,fallback};
++    rules.push({...rule,trainingNet:total(training,Math.floor(train/2),rule)});
++  }
++  const selected=rules.reduce((a,b)=>b.trainingNet>a.trainingNet?b:a);
++  return {...selected,holdoutNet:total(labels.slice(train),budget,selected)};
++}
++function auditPairs(summaries,records){
++  const active=summaries[activeKey], first=summaries[firstKey],second=summaries[secondKey],none=summaries[noneKey];
++  const pairs=[];
++  for(let i=0;i<active.rows.length;i+=2){
++    const a=active.rows.slice(i,i+2);
++    assert.equal(a.length,2);
++    const bought=a.map(x=>x.query!==null);
++    assert.ok(bought.filter(Boolean).length<=1);
++    const slot=bought[0]?1:bought[1]?2:0;
++    const compare=slot===1?first:slot===2?second:none;
++    for(let j=0;j<2;j++){
++      const predicted=compare.rows[i+j],actual=a[j];
++      assert.deepEqual([actual.id,actual.labels,actual.query,actual.actual,actual.actualNet,actual.expectedNet],
++        [predicted.id,predicted.labels,predicted.query,predicted.actual,predicted.actualNet,predicted.expectedNet]);
++    }
++    const sum=(arm,key)=>round(arm.rows[i][key]+arm.rows[i+1][key]);
++    const base=sum(none,'actualNet'),both=[sum(first,'actualNet'),sum(second,'actualNet')];
++    const query=records[i].query;
++    const buyGains=Object.entries(query.context.predictedGain).filter(([key])=>key!=='none').map(([,gain])=>gain);
++    assert.ok(buyGains.length&&Number.isFinite(query.context.pairedRead.reservationValue));
++    pairs.push({tasks:a.map(r=>r.id),slot,net:sum(active,'actualNet'),
++      predictedFirstGain:Math.max(...buyGains),predictedReserve:query.context.pairedRead.reservationValue,
++      firstOverSecond:round(both[0]-both[1]),
++      integratedFirstOverSecond:round(sum(first,'expectedNet')-sum(second,'expectedNet')),readFirstOverNever:round(both[0]-base),
++      readSecondOverNever:round(both[1]-base),regretToHindsight:round(Math.max(base,...both)-sum(active,'actualNet'))});
++  }
++  return pairs;
++}
++const report={version:'paired-budget-study.v1',unit:'work credits per 42 holdout tasks',panels:{}};
++for(const split of ['development','transfer','holdout']){
++  const study=path.join(dir,split),runs=path.join(study,'runs'),protocol=load(study,'protocol.json');
++  const inputs=split==='holdout'?path.join(study,'inputs'):split==='development'?path.join(root,'phase3-batch72','inputs'):path.join(root,'phase3-batch74','transfer','inputs');
++  const catalog=load(inputs,'release-catalog.json.gz');
++  for(const panel of protocol.panels){
++    const tape=load(runs,panel.id+'-tape.json');
++    assert.deepEqual(tape,load(study,panel.id+'-tape.json'));
++    const data=load(inputs,panel.id+'.json.gz');
++    assert.equal(data.panel,panel.id);assert.equal(data.tip,panel.tip);
++    assert.deepEqual(data.paths,panel.paths);
++    auditReleaseWeeks(panel,data,catalog);
++    const labels=rowLabels(data),summaries={};let activeRun;
++    assert.equal(labels.length,panel.parents);assert.equal(protocol.informationBudget,21);
++    for(const arm of protocol.arms){
++      const [mode,info,dispatch,rule]=arm,key=arm.join('/');
++      const name=[panel.id,mode,info,...(rule?[rule]:[]),dispatch,'joint-pair.v1'].join('-');
++      const run=load(runs,name+'.json.gz');
++      const score=()=>scoreTrajectory(protocol,panel,labels,tape,run,mode,info,dispatch,rule);
++      summaries[key]=score();assert.equal(summaries[key].trainQueries,0);
++      if(key===activeKey){
++        activeRun=run;
++        const first=run.records[panel.train].query;
++        const receipt=first.context.pairedRead;
++        const original=receipt.reservationValue;
++        receipt.reservationValue=original+1e-7;
++        try{assert.throws(score,{code:'ERR_ASSERTION'});}finally{receipt.reservationValue=original;}
++        const second=run.records[panel.train+1].query.context.pairedRead;
++        second.alreadySpent=!second.alreadySpent;
++        try{assert.throws(score,{code:'ERR_ASSERTION'});}finally{second.alreadySpent=!second.alreadySpent;}
++      }
++    }
++    const active=summaries[activeKey],arms={};
++    for(const [key,s] of Object.entries(summaries)){
++      assert.ok(s.queries<=protocol.informationBudget);
++      const tasks=s.rows.length,actions=s.rows.filter(r=>r.actual!==null).length;
++      const misses=s.rows.filter(r=>r.labels.some(Boolean)&&!r.success).length;
++      const costs={reason:round(.2*tasks),wait:round(.1*tasks),verify:round(.4*tasks),inspection:round(.4*s.queries),
++        action:actions,failed:round(.5*(actions-s.goals))};
++      assert.equal(round(10*s.goals-Object.values(costs).reduce((a,b)=>a+b,0)-2*misses),s.net);
++      arms[key]={queries:s.queries,goals:s.goals,attempts:actions,net:s.net,integrated:s.integratedNet,
++        brierBeforeRead:s.priorBrier,brierAtDispatch:s.actionBrier,
++        realizedAdvantage:round(active.net-s.net),integratedAdvantage:round(active.integratedNet-s.integratedNet),
++        costs,missedOpportunityLoss:2*misses,cpuMs:s.cpuMs,wallMs:s.wallMs};
++    }
++    const pairs=auditPairs(summaries,activeRun.records.slice(panel.train));
++    const selectedFixed=staticPolicies(labels,panel.train,protocol.informationBudget);
++    const contrasts=Object.entries(arms).filter(([k])=>k!==activeKey);
++    const gate=contrasts.every(([,s])=>s.realizedAdvantage>0&&s.integratedAdvantage>0);
++    const noReadOpe=assessNoQuerySupport(activeRun.records,activeKey);
++    const chosenDifferences=pairs.filter(pair=>pair.slot!==0).map(pair=>pair.slot===1?pair.firstOverSecond:-pair.firstOverSecond);
++    const timing={betterWeek:chosenDifferences.filter(x=>x>0).length,tiedWeeks:chosenDifferences.filter(x=>x===0).length,
++      worseWeek:chosenDifferences.filter(x=>x<0).length,neitherWeek:pairs.length-chosenDifferences.length};
++    report.panels[panel.id]={arms,selectedFixed,pairs,timing,noReadOpe,registeredGatePassed:gate};
++    console.log(JSON.stringify({id:panel.id,active:active.net,integrated:active.integratedNet,vsFirst:arms[firstKey].realizedAdvantage,
++      vsSecond:arms[secondKey].realizedAdvantage,vsGreedy:arms[prefix].realizedAdvantage,vsReset:arms['reset/value/observed-value/paired-opportunity.v1'].realizedAdvantage,
++      fixed:selectedFixed.holdoutNet,firstSlots:pairs.filter(p=>p.slot===1).length,gate}));
++  }
++}
++const out=path.join(dir,'study-results.json');
++if(process.argv.includes('--record'))fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
++else {
++  assert.deepEqual(report,JSON.parse(fs.readFileSync(out)));
++  await import('./check-file-pair-quota.mjs');
++  const fixture=fs.mkdtempSync(path.join(os.tmpdir(),'scarce-frozen-build-'));
++  try{
++    const protocol=load(path.join(dir,'holdout'),'protocol.json');
++    protocol.frozenBuildSha256='0'.repeat(64);
++    const file=path.join(fixture,'protocol.json'),destination=path.join(fixture,'runs');
++    fs.writeFileSync(file,JSON.stringify(protocol));
++    const runner=fileURLToPath(new URL('./run-native-file-history.mjs',import.meta.url));
++    const data=path.join(dir,'holdout','inputs',protocol.panels[0].id+'.json.gz');
++    const run=spawnSync(process.execPath,[runner,file,data,destination],{encoding:'utf8',windowsHide:true});
++    assert.equal(run.status,1);
++    assert.match(run.stderr,/runner differs from the frozen build/);
++    assert.equal(fs.existsSync(destination),false);
++  }finally{fs.rmSync(fixture,{recursive:true,force:true});}
++}

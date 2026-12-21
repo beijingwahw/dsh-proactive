@@ -1,0 +1,18 @@
+import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+const root=path.resolve('benchmarks/proactive/evidence-upgrade/phase3-batch62'),read=n=>JSON.parse(fs.readFileSync(path.join(root,n))),hash=f=>createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+const write=(n,v)=>fs.writeFileSync(path.join(root,n),JSON.stringify(v,null,2)+'\n',{flag:'wx'});
+const a=read('diagnostics-node22.json'),b=read('diagnostics-node24.json');assert.ok(a.passed&&b.passed&&a.results.length===8);assert.deepEqual(a,b);
+const numbers=v=>typeof v==='number'?1:v&&typeof v==='object'?Object.values(v).reduce((n,x)=>n+numbers(x),0):0;
+const baseline=read('baseline.json').files;for(const [file,digest]of Object.entries(baseline))assert.equal(hash(file),digest,'existing file changed during research-only stage: '+file);
+const sources=read('sources.json');assert.equal(sources.papers.length,6);assert.ok(sources.primarySourcesOnlyForClaims&&!sources.paperReproductionExecuted);
+for(const p of sources.papers)if(p.localPdfSha256){const id={AREW:'zou26b','Learn-to-Ask':'wei26b','lookahead-hardness':'pla26a'}[p.id];assert.equal(hash('.verifier-tmp/paper-review-batch62/'+id+'.pdf'),p.localPdfSha256);}
+const authorManifest=JSON.parse(fs.readFileSync('.verifier-tmp/paper-review-batch62/components-code/manifest.json'));for(const file of authorManifest)assert.equal(hash('.verifier-tmp/paper-review-batch62/components-code/'+file.path),file.sha256);
+let links=0;for(const file of ['docs/proactive-observable-value-review-2026-12-06.md',path.join(root,'README.md')])for(const [,target]of fs.readFileSync(file,'utf8').matchAll(/\]\(([^)]+)\)/g)){if(/^https?:/.test(target)||target.endsWith('validation-summary.json'))continue;assert.ok(fs.existsSync(path.resolve(path.dirname(file),target)));links++;}
+const implementation=JSON.parse(fs.readFileSync('benchmarks/proactive/evidence-upgrade/phase3-batch61/validation-summary.json'));assert.equal(implementation.status,'branch-forecast-original-receipt-and-recovery-verified');
+const report={version:'observable-value-review-validation.v1',status:'research-and-independent-mechanisms-complete',papers:6,diagnosticsPerRuntime:8,numericFields:numbers(a),maxAbsoluteDifferenceAcrossNodeVersions:0,existingFilesUnchangedInResearchStage:Object.keys(baseline).length,
+ baselineScope:'after preceding batch61 implementation; does not claim the entire turn was production-read-only',checkedLocalLinks:links,primaryPdfsByteVerified:3,pinnedAuthorFilesRead:3,pinnedAuthorCommit:sources.papers.find(p=>p.id==='components').codeCommit,
+ codeSha256:hash('scripts/run-observable-value-review.mjs'),publicationClaimsQualified:true,fullProofsIndependentlyVerified:false,paperPerformanceReproduced:false,authorCodeExecuted:false,llmCalls:0,policyPromoted:false,projectLearningGainClaimed:false,
+ precedingImplementation:{batch:61,checks:implementation.checks,recoveryPerRuntime:implementation.recoveryPerRuntime},
+ recommendation:'revision-bound effective cache and time-out-of-sample cost calibration, then acquisition/consumption interventions before adding learned value or component skills'};
+write('validation-summary.json',report);write('progress.json',{version:'observable-value-review-progress.v1',stage:'review-complete',overallResearchGoalComplete:false,next:['Revision-bound cache baseline','Temporal cost calibration under unchanged total budget','Acquisition and consumption diagnosis','Isolated component candidates only after the simpler controls']});
+console.log(JSON.stringify({papers:6,diagnostics:8,numericFields:report.numericFields,unchangedFiles:report.existingFilesUnchangedInResearchStage,complete:true}));

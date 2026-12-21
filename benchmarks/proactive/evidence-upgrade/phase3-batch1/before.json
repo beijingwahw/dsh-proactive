@@ -1,0 +1,30 @@
+{
+  "suite": "file-information",
+  "results": [
+    {
+      "name": "information value integrates actual epsilon-greedy downstream choices",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "low-value information is declined and arbitrary unknown probabilities are not invented",
+      "passed": false,
+      "error": "policy.chooseFileInformation is not a function"
+    },
+    {
+      "name": "paid evidence changes the action but preserves all original pre-observation forecasts",
+      "passed": false,
+      "error": "Cannot read properties of undefined (reading 'decision')"
+    },
+    {
+      "name": "information alone never creates a goal dividend and actual query evidence survives restart",
+      "passed": false,
+      "error": "f.domain.acquireInformation is not a function"
+    },
+    {
+      "name": "verification uses completion time, not an earlier timestamp before reading evidence",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\ntrue !== false\n"
+    }
+  ]
+}

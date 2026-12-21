@@ -1,0 +1,58 @@
+{
+  "schema": "occurrence-grade-verification.v1",
+  "class": "synthetic prospective-task mechanism test",
+  "baseline": {
+    "reportId": "dynamic-world-ada4b7bc7efeb25fed05e827",
+    "sourceClass": "archived report and original action trajectories; historical executable unavailable here for this report unless independently supplied",
+    "reportSha256": "7115e80348d4344d01168fd7b432a16eff15916fdea0dab5b2b4d36b966897ee",
+    "originalTrajectoryFileSha256": "df8d154fab339487ac1f8463373ee8639df9aa6e38f66d7a4fdd15307fea7ec0"
+  },
+  "current": {
+    "reportId": "dynamic-world-17015ff62478a14afe4dcae3",
+    "reportSha256": "6d8876a30e2d4854866905f4fc7298810dacf7de248f9c5319d4fe389fe8e0b2",
+    "trajectoryFileSha256": "e7c52982bd852e0ee6f761e8a724c92bdebe22b68f70b9d069c5f410dea26e31",
+    "reportSources": {
+      "benchmarks/proactive/long-horizon.mjs": "905d87286104c87a4d5ab0fede233953750732bcf3ee1e5c0962b5b36b864e8a",
+      "benchmarks/proactive/long-horizon.worlds.json": "b07a02d66a2e93fc0b30581ac4fc97abc9df929fe48023b028f24811643e0d56",
+      "benchmarks/proactive/long-horizon.truth.json": "5e47f6969124b61973a2020bc7d5c132491e24b86a84caa09f1e35b2a9ba40f4",
+      "scripts/verify-long-horizon.mjs": "5803f3991d7f0463e6907e783b77e1947f520648926e7b3eb93d8147ded013d5",
+      "benchmarks/proactive/long-horizon-score.mjs": "1938746e3764aaec1f30e01ecce8b0aecba15063151fc8fe270f840312afb51a",
+      "benchmarks/proactive/long-horizon-cases.mjs": "bfcee04a47cac5c4cfbad12a4d66f7acc41fe758c04f48be061fdf853966b743",
+      "src/prospective-memory.ts": "00869cfe1f1daff1b9133cdec95988d85a2aceaadff25637b8feaffce1a2c1e1",
+      "src/runtime/prospective-memory-runtime.ts": "bdcc4dea13a1da95ffcd9fedac0d7fbd9e644aebf6d054ebbb3ed74a2ed7b4bc",
+      "src/runtime/prospective-observation.ts": "81713e38adb4edfd30a41ba8d8af631d978df44a32bf4bffe544d681fac91dad",
+      "src/index.ts": "b4a851114f56d71800e7bcfd4ac5a39e50ba3d03b032b26f28542437555ad3e7",
+      "dist/index.mjs": "c0de355be7775ecb69b8370cb6303bd926524c71356b0c9ab9d73c7855c27bbe"
+    },
+    "corpusTrajectoriesRegraded": 50,
+    "actionsRechecked": 7357,
+    "originalTrajectoriesSemanticallyIdentical": true,
+    "allPolicySummariesAndComparisonsIdentical": true,
+    "bridgeMeasurements": {
+      "observe": 9020,
+      "enact": 1650
+    },
+    "checkCount": 655,
+    "failed": 0,
+    "normalIsolatedEntry": "isolated-verification.json"
+  },
+  "counterexamples": {
+    "fixtures": 8,
+    "beforePass": 6,
+    "beforeFail": 10,
+    "afterPass": 16,
+    "afterFail": 0
+  },
+  "rollback": {
+    "tool": "restore.py",
+    "foreignLocalBytesRejectedBeforeWriting": true,
+    "exactSourceAndArtifactBytesReinstated": true,
+    "repeatRestoreChanges": 0,
+    "productionRuntimeChangedByBatch81": false
+  },
+  "historicalCompatibility": {
+    "controlledReplays": "controlled-replays.json",
+    "archivedObjectiveMembersVerified": 449,
+    "historicalVerifierBytesPreserved": true
+  }
+}

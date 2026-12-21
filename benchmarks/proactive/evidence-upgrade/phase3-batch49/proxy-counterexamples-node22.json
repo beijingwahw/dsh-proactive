@@ -1,0 +1,501 @@
+{
+  "version": "memory-proxy-research-check.v1",
+  "source": "https://arxiv.org/pdf/2606.02976v1",
+  "scope": "Probability counterexamples to equations (6) and (14) in the reviewed v1 only; not an empirical replication or assessment of a later conference revision.",
+  "cases": [
+    {
+      "name": "independent-answer-varying-query",
+      "total": 40,
+      "cells": [
+        {
+          "c": 0,
+          "a": 0,
+          "q": 0,
+          "n": 2
+        },
+        {
+          "c": 0,
+          "a": 0,
+          "q": 1,
+          "n": 8
+        },
+        {
+          "c": 0,
+          "a": 1,
+          "q": 0,
+          "n": 2
+        },
+        {
+          "c": 0,
+          "a": 1,
+          "q": 1,
+          "n": 8
+        },
+        {
+          "c": 1,
+          "a": 0,
+          "q": 0,
+          "n": 8
+        },
+        {
+          "c": 1,
+          "a": 0,
+          "q": 1,
+          "n": 2
+        },
+        {
+          "c": 1,
+          "a": 1,
+          "q": 0,
+          "n": 8
+        },
+        {
+          "c": 1,
+          "a": 1,
+          "q": 1,
+          "n": 2
+        }
+      ],
+      "probability": {
+        "pa": 0.5,
+        "pq": 0.5,
+        "paq": 0.25,
+        "paGivenQ": 0.5
+      },
+      "conditionalIndependenceExact": true,
+      "constantMarginalAnswer": true,
+      "rows": [
+        {
+          "c": 0,
+          "paC": 0.5,
+          "pqC": 0.8,
+          "paQC": 0.5,
+          "answer": 0,
+          "query": 0.4700036292457356,
+          "marginal": 0,
+          "residual": 0
+        },
+        {
+          "c": 1,
+          "paC": 0.5,
+          "pqC": 0.2,
+          "paQC": 0.5,
+          "answer": 0,
+          "query": -0.916290731874155,
+          "marginal": 0,
+          "residual": 0
+        }
+      ],
+      "equation6": {
+        "applicable": true,
+        "lhs": 0,
+        "rhs": 1.3862943611198906,
+        "absoluteError": 1.3862943611198906
+      },
+      "inequality14": {
+        "lhs": 1.3862943611198906,
+        "claimedBound": 0,
+        "violated": true,
+        "correctedBound": 1.3862943611198906
+      },
+      "strictRankingReversal": false
+    },
+    {
+      "name": "independent-with-opposite-query-answer-ranking",
+      "total": 100,
+      "cells": [
+        {
+          "c": 0,
+          "a": 0,
+          "q": 0,
+          "n": 8
+        },
+        {
+          "c": 0,
+          "a": 0,
+          "q": 1,
+          "n": 32
+        },
+        {
+          "c": 0,
+          "a": 1,
+          "q": 0,
+          "n": 2
+        },
+        {
+          "c": 0,
+          "a": 1,
+          "q": 1,
+          "n": 8
+        },
+        {
+          "c": 1,
+          "a": 0,
+          "q": 0,
+          "n": 8
+        },
+        {
+          "c": 1,
+          "a": 0,
+          "q": 1,
+          "n": 2
+        },
+        {
+          "c": 1,
+          "a": 1,
+          "q": 0,
+          "n": 32
+        },
+        {
+          "c": 1,
+          "a": 1,
+          "q": 1,
+          "n": 8
+        }
+      ],
+      "probability": {
+        "pa": 0.5,
+        "pq": 0.5,
+        "paq": 0.16,
+        "paGivenQ": 0.32
+      },
+      "conditionalIndependenceExact": true,
+      "constantMarginalAnswer": false,
+      "rows": [
+        {
+          "c": 0,
+          "paC": 0.2,
+          "pqC": 0.8,
+          "paQC": 0.2,
+          "answer": -0.4700036292457356,
+          "query": 0.4700036292457356,
+          "marginal": -0.916290731874155,
+          "residual": 0
+        },
+        {
+          "c": 1,
+          "paC": 0.8,
+          "pqC": 0.2,
+          "paQC": 0.8,
+          "answer": 0.9162907318741551,
+          "query": -0.916290731874155,
+          "marginal": 0.4700036292457356,
+          "residual": 0
+        }
+      ],
+      "equation6": {
+        "applicable": true,
+        "lhs": -1.3862943611198908,
+        "rhs": 0,
+        "absoluteError": 1.3862943611198908
+      },
+      "inequality14": {
+        "lhs": 2.7725887222397816,
+        "claimedBound": 1.3862943611198906,
+        "violated": true,
+        "correctedBound": 2.772588722239781
+      },
+      "strictRankingReversal": true
+    },
+    {
+      "name": "equal-information-control",
+      "total": 8,
+      "cells": [
+        {
+          "c": 0,
+          "a": 0,
+          "q": 0,
+          "n": 1
+        },
+        {
+          "c": 0,
+          "a": 0,
+          "q": 1,
+          "n": 1
+        },
+        {
+          "c": 0,
+          "a": 1,
+          "q": 0,
+          "n": 1
+        },
+        {
+          "c": 0,
+          "a": 1,
+          "q": 1,
+          "n": 1
+        },
+        {
+          "c": 1,
+          "a": 0,
+          "q": 0,
+          "n": 1
+        },
+        {
+          "c": 1,
+          "a": 0,
+          "q": 1,
+          "n": 1
+        },
+        {
+          "c": 1,
+          "a": 1,
+          "q": 0,
+          "n": 1
+        },
+        {
+          "c": 1,
+          "a": 1,
+          "q": 1,
+          "n": 1
+        }
+      ],
+      "probability": {
+        "pa": 0.5,
+        "pq": 0.5,
+        "paq": 0.25,
+        "paGivenQ": 0.5
+      },
+      "conditionalIndependenceExact": true,
+      "constantMarginalAnswer": true,
+      "rows": [
+        {
+          "c": 0,
+          "paC": 0.5,
+          "pqC": 0.5,
+          "paQC": 0.5,
+          "answer": 0,
+          "query": 0,
+          "marginal": 0,
+          "residual": 0
+        },
+        {
+          "c": 1,
+          "paC": 0.5,
+          "pqC": 0.5,
+          "paQC": 0.5,
+          "answer": 0,
+          "query": 0,
+          "marginal": 0,
+          "residual": 0
+        }
+      ],
+      "equation6": {
+        "applicable": true,
+        "lhs": 0,
+        "rhs": 0,
+        "absoluteError": 0
+      },
+      "inequality14": {
+        "lhs": 0,
+        "claimedBound": 0,
+        "violated": false,
+        "correctedBound": 0
+      },
+      "strictRankingReversal": false
+    },
+    {
+      "name": "general-dependent-algebra-control",
+      "total": 20,
+      "cells": [
+        {
+          "c": 0,
+          "a": 0,
+          "q": 0,
+          "n": 4
+        },
+        {
+          "c": 0,
+          "a": 0,
+          "q": 1,
+          "n": 1
+        },
+        {
+          "c": 0,
+          "a": 1,
+          "q": 0,
+          "n": 2
+        },
+        {
+          "c": 0,
+          "a": 1,
+          "q": 1,
+          "n": 3
+        },
+        {
+          "c": 1,
+          "a": 0,
+          "q": 0,
+          "n": 1
+        },
+        {
+          "c": 1,
+          "a": 0,
+          "q": 1,
+          "n": 4
+        },
+        {
+          "c": 1,
+          "a": 1,
+          "q": 0,
+          "n": 3
+        },
+        {
+          "c": 1,
+          "a": 1,
+          "q": 1,
+          "n": 2
+        }
+      ],
+      "probability": {
+        "pa": 0.5,
+        "pq": 0.5,
+        "paq": 0.25,
+        "paGivenQ": 0.5
+      },
+      "conditionalIndependenceExact": false,
+      "constantMarginalAnswer": true,
+      "rows": [
+        {
+          "c": 0,
+          "paC": 0.5,
+          "pqC": 0.4,
+          "paQC": 0.75,
+          "answer": 0.4054651081081644,
+          "query": -0.2231435513142097,
+          "marginal": 0,
+          "residual": 0.4054651081081644
+        },
+        {
+          "c": 1,
+          "paC": 0.5,
+          "pqC": 0.6,
+          "paQC": 0.3333333333333333,
+          "answer": -0.40546510810816444,
+          "query": 0.1823215567939546,
+          "marginal": 0,
+          "residual": -0.40546510810816444
+        }
+      ],
+      "equation6": {
+        "applicable": false,
+        "lhs": 0.8109302162163288,
+        "rhs": -0.4054651081081643,
+        "absoluteError": 1.216395324324493
+      },
+      "inequality14": {
+        "lhs": 1.216395324324493,
+        "claimedBound": 0.8109302162163288,
+        "violated": true,
+        "correctedBound": 1.216395324324493
+      },
+      "strictRankingReversal": true
+    },
+    {
+      "name": "swapped-memory-labels",
+      "total": 40,
+      "cells": [
+        {
+          "c": 0,
+          "a": 0,
+          "q": 0,
+          "n": 8
+        },
+        {
+          "c": 0,
+          "a": 0,
+          "q": 1,
+          "n": 2
+        },
+        {
+          "c": 0,
+          "a": 1,
+          "q": 0,
+          "n": 8
+        },
+        {
+          "c": 0,
+          "a": 1,
+          "q": 1,
+          "n": 2
+        },
+        {
+          "c": 1,
+          "a": 0,
+          "q": 0,
+          "n": 2
+        },
+        {
+          "c": 1,
+          "a": 0,
+          "q": 1,
+          "n": 8
+        },
+        {
+          "c": 1,
+          "a": 1,
+          "q": 0,
+          "n": 2
+        },
+        {
+          "c": 1,
+          "a": 1,
+          "q": 1,
+          "n": 8
+        }
+      ],
+      "probability": {
+        "pa": 0.5,
+        "pq": 0.5,
+        "paq": 0.25,
+        "paGivenQ": 0.5
+      },
+      "conditionalIndependenceExact": true,
+      "constantMarginalAnswer": true,
+      "rows": [
+        {
+          "c": 0,
+          "paC": 0.5,
+          "pqC": 0.2,
+          "paQC": 0.5,
+          "answer": 0,
+          "query": -0.916290731874155,
+          "marginal": 0,
+          "residual": 0
+        },
+        {
+          "c": 1,
+          "paC": 0.5,
+          "pqC": 0.8,
+          "paQC": 0.5,
+          "answer": 0,
+          "query": 0.4700036292457356,
+          "marginal": 0,
+          "residual": 0
+        }
+      ],
+      "equation6": {
+        "applicable": true,
+        "lhs": 0,
+        "rhs": -1.3862943611198906,
+        "absoluteError": 1.3862943611198906
+      },
+      "inequality14": {
+        "lhs": 1.3862943611198906,
+        "claimedBound": 0,
+        "violated": true,
+        "correctedBound": 1.3862943611198906
+      },
+      "strictRankingReversal": false
+    }
+  ],
+  "conclusions": {
+    "chainRuleIdentityVerified": true,
+    "statedRankGuaranteeFailsInReviewedVersion": true,
+    "correctedAlgebraVerified": true,
+    "empiricalRetrievalResultsRefuted": false,
+    "productionPolicyChanged": false,
+    "continualLearningAdvantage": null
+  },
+  "passed": true
+}

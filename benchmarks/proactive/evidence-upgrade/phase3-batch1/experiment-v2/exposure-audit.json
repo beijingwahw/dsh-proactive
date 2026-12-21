@@ -1,0 +1,1629 @@
+{
+  "kind": "post-run diagnostic, not an evaluated policy",
+  "claim": "calendar-time hazard and conditional-on-task-window change are different targets; diagnostic uses past observed windows only",
+  "limitations": [
+    "no policy was deployed or rescored using diagnostic predictions",
+    "does not prove diagnostic predictions improve real goals or costs",
+    "frozen query/no-query controls differ in training histories; do not interpret them as a pure immediate-information intervention"
+  ],
+  "runs": [
+    {
+      "world": 0,
+      "evaluationTasks": 24,
+      "actualQueries": 0,
+      "diagnosticQueries": 24,
+      "actualMeanWorldPrediction": 0.0850055600871726,
+      "observedWindowChangeRate": 1,
+      "rows": [
+        {
+          "taskId": "eval-008",
+          "interObservationMs": 19180,
+          "actualWorldPredictions": {
+            "s0": 0.08166949277375635,
+            "s1": 0.08166949277375635
+          },
+          "actualJointPredictions": {
+            "s0": 0.030626187975261256,
+            "s1": 0.055683698739905495
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.1266983591978213,
+            "inspect:s1": -0.1266983591978213
+          },
+          "priorWindowProbability": {
+            "s0": 0.9,
+            "s1": 0.9
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3375014126032677,
+            "s1": 0.6136358530442471
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 0.8322653088109789,
+              "s1": 0.8322653088109776
+            }
+          }
+        },
+        {
+          "taskId": "eval-009",
+          "interObservationMs": 8334,
+          "actualWorldPredictions": {
+            "s0": 0.08340414179017519,
+            "s1": 0.08340414179017519
+          },
+          "actualJointPredictions": {
+            "s0": 0.031276697243846914,
+            "s1": 0.052127485015020986
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.1198422601528325,
+            "inspect:s1": -0.1198422601528325
+          },
+          "priorWindowProbability": {
+            "s0": 0.9090909090909091,
+            "s1": 0.9090909090909091
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3409106612750891,
+            "s1": 0.5681806889176627
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 0.9911515751334911,
+              "s1": 0.9911515751334922
+            }
+          }
+        },
+        {
+          "taskId": "eval-010",
+          "interObservationMs": 8225,
+          "actualWorldPredictions": {
+            "s0": 0.08488682229389322,
+            "s1": 0.08488682229389322
+          },
+          "actualJointPredictions": {
+            "s0": 0.031832718311883314,
+            "s1": 0.04897301448007987
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.11391283440482891,
+            "inspect:s1": -0.11391283440482874
+          },
+          "priorWindowProbability": {
+            "s0": 0.9166666666666666,
+            "s1": 0.9166666666666666
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3437517272688891,
+            "s1": 0.5288445099835332
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.1305268526258438,
+              "s1": 1.1305268526258438
+            }
+          }
+        },
+        {
+          "taskId": "eval-011",
+          "interObservationMs": 8400,
+          "actualWorldPredictions": {
+            "s0": 0.08605348723762252,
+            "s1": 0.08605348723762252
+          },
+          "actualJointPredictions": {
+            "s0": 0.03227023354921362,
+            "s1": 0.052246649546984776
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.11097910241970765,
+            "inspect:s1": -0.11097910241970765
+          },
+          "priorWindowProbability": {
+            "s0": 0.9230769230769231,
+            "s1": 0.9230769230769231
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3461557322985344,
+            "s1": 0.5604383744697788
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.0378815367508172,
+              "s1": 1.0378815367508172
+            }
+          }
+        },
+        {
+          "taskId": "eval-012",
+          "interObservationMs": 8391,
+          "actualWorldPredictions": {
+            "s0": 0.08700821133759296,
+            "s1": 0.08700821133759296
+          },
+          "actualJointPredictions": {
+            "s0": 0.03262827097186821,
+            "s1": 0.04930449392543965
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.10686524698178451,
+            "inspect:s1": -0.10686524698178451
+          },
+          "priorWindowProbability": {
+            "s0": 0.9285714285714286,
+            "s1": 0.9285714285714286
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3482163317966388,
+            "s1": 0.5261887775361707
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.1591442152866192,
+              "s1": 1.1591442152866192
+            }
+          }
+        },
+        {
+          "taskId": "eval-013",
+          "interObservationMs": 8441,
+          "actualWorldPredictions": {
+            "s0": 0.08783689702021757,
+            "s1": 0.08783689702021757
+          },
+          "actualJointPredictions": {
+            "s0": 0.0329390439856322,
+            "s1": 0.05215304271742349
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.10495991876388377,
+            "inspect:s1": -0.10495991876388377
+          },
+          "priorWindowProbability": {
+            "s0": 0.9333333333333333,
+            "s1": 0.9333333333333333
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3500022059391191,
+            "s1": 0.5541654458914311
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.074607081636791,
+              "s1": 1.074607081636791
+            }
+          }
+        },
+        {
+          "taskId": "eval-014",
+          "interObservationMs": 8565,
+          "actualWorldPredictions": {
+            "s0": 0.08846702682086194,
+            "s1": 0.08846702682086194
+          },
+          "actualJointPredictions": {
+            "s0": 0.03317535855327229,
+            "s1": 0.05464132341027335
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.10362330660840946,
+            "inspect:s1": -0.10362330660840946
+          },
+          "priorWindowProbability": {
+            "s0": 0.9375,
+            "s1": 0.9375
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3515648684189582,
+            "s1": 0.5790433174708127
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 0.9985393376476478,
+              "s1": 0.9985393376476467
+            }
+          }
+        },
+        {
+          "taskId": "eval-015",
+          "interObservationMs": 19848,
+          "actualWorldPredictions": {
+            "s0": 0.08342562178387647,
+            "s1": 0.08342562178387647
+          },
+          "actualJointPredictions": {
+            "s0": 0.03128484827777978,
+            "s1": 0.0486648214216293
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.11874553996633774,
+            "inspect:s1": -0.11874553996633774
+          },
+          "priorWindowProbability": {
+            "s0": 0.9411764705882353,
+            "s1": 0.9411764705882353
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3529438852880076,
+            "s1": 0.5490182019388666
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.104168482617653,
+              "s1": 1.104168482617653
+            }
+          }
+        },
+        {
+          "taskId": "eval-016",
+          "interObservationMs": 8512,
+          "actualWorldPredictions": {
+            "s0": 0.08419446099756367,
+            "s1": 0.08419446099756367
+          },
+          "actualJointPredictions": {
+            "s0": 0.031573178883499746,
+            "s1": 0.046528339938921685
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.1155159593713419,
+            "inspect:s1": -0.1155159593713419
+          },
+          "priorWindowProbability": {
+            "s0": 0.9444444444444444,
+            "s1": 0.9444444444444444
+          },
+          "diagnosticPredictions": {
+            "s0": 0.35416953843121407,
+            "s1": 0.5219278280765849
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.2000607744124316,
+              "s1": 1.2000607744124308
+            }
+          }
+        },
+        {
+          "taskId": "eval-017",
+          "interObservationMs": 8608,
+          "actualWorldPredictions": {
+            "s0": 0.08870367910192445,
+            "s1": 0.08870367910192445
+          },
+          "actualJointPredictions": {
+            "s0": 0.03326416391137783,
+            "s1": 0.04656919550290315
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.10029250761793912,
+            "inspect:s1": -0.10029250761793884
+          },
+          "priorWindowProbability": {
+            "s0": 0.9473684210526315,
+            "s1": 0.9473684210526315
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3552661937071136,
+            "s1": 0.49736590026421473
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.287476137513048,
+              "s1": 1.287476137513048
+            }
+          }
+        },
+        {
+          "taskId": "eval-018",
+          "interObservationMs": 8704,
+          "actualWorldPredictions": {
+            "s0": 0.0882869564689861,
+            "s1": 0.0882869564689861
+          },
+          "actualJointPredictions": {
+            "s0": 0.03310790620293922,
+            "s1": 0.04834744318606631
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.10225673708600064,
+            "inspect:s1": -0.10225673708600064
+          },
+          "priorWindowProbability": {
+            "s0": 0.95,
+            "s1": 0.95
+          },
+          "diagnosticPredictions": {
+            "s0": 0.35625320150028117,
+            "s1": 0.5202362032142036
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.2151693219758237,
+              "s1": 1.2151693219758237
+            }
+          }
+        },
+        {
+          "taskId": "eval-019",
+          "interObservationMs": 8793,
+          "actualWorldPredictions": {
+            "s0": 0.08786882338663315,
+            "s1": 0.08786882338663315
+          },
+          "actualJointPredictions": {
+            "s0": 0.03295111960631737,
+            "s1": 0.04593120667138439
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.10291434999063331,
+            "inspect:s1": -0.10291434999063331
+          },
+          "priorWindowProbability": {
+            "s0": 0.9523809523809523,
+            "s1": 0.9523809523809523
+          },
+          "diagnosticPredictions": {
+            "s0": 0.35714622619445624,
+            "s1": 0.49783307284337525
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.294829366912039,
+              "s1": 1.294829366912039
+            }
+          }
+        },
+        {
+          "taskId": "eval-020",
+          "interObservationMs": 8502,
+          "actualWorldPredictions": {
+            "s0": 0.0875627197380423,
+            "s1": 0.0875627197380423
+          },
+          "actualJointPredictions": {
+            "s0": 0.03283634390086335,
+            "s1": 0.04378109305365532
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.10328197435017056,
+            "inspect:s1": -0.10328197435017056
+          },
+          "priorWindowProbability": {
+            "s0": 0.9545454545454546,
+            "s1": 0.9545454545454546
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3579580774584247,
+            "s1": 0.4772698186445415
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.3682413875638142,
+              "s1": 1.3682413875638142
+            }
+          }
+        },
+        {
+          "taskId": "eval-021",
+          "interObservationMs": 8544,
+          "actualWorldPredictions": {
+            "s0": 0.08737635892225148,
+            "s1": 0.08737635892225148
+          },
+          "actualJointPredictions": {
+            "s0": 0.032766472050563884,
+            "s1": 0.04186753284032405
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.10332083432900552,
+            "inspect:s1": -0.10332083432900552
+          },
+          "priorWindowProbability": {
+            "s0": 0.9565217391304348,
+            "s1": 0.9565217391304348
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3586993463399235,
+            "s1": 0.4583299855875413
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.4361036269609322,
+              "s1": 1.4361036269609322
+            }
+          }
+        },
+        {
+          "taskId": "eval-022",
+          "interObservationMs": 20212,
+          "actualWorldPredictions": {
+            "s0": 0.08193196995687113,
+            "s1": 0.08193196995687113
+          },
+          "actualJointPredictions": {
+            "s0": 0.030724834585727195,
+            "s1": 0.037688386491787955
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.12059312438008973,
+            "inspect:s1": -0.12059312438008957
+          },
+          "priorWindowProbability": {
+            "s0": 0.9583333333333334,
+            "s1": 0.9583333333333334
+          },
+          "diagnosticPredictions": {
+            "s0": 0.35937904532449105,
+            "s1": 0.4408295940356689
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.4990164970236513,
+              "s1": 1.4990164970236513
+            }
+          }
+        },
+        {
+          "taskId": "eval-023",
+          "interObservationMs": 8965,
+          "actualWorldPredictions": {
+            "s0": 0.08157336876275167,
+            "s1": 0.08157336876275167
+          },
+          "actualJointPredictions": {
+            "s0": 0.030590371540284565,
+            "s1": 0.03921771625787957
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.12225800757600136,
+            "inspect:s1": -0.12225800757600136
+          },
+          "priorWindowProbability": {
+            "s0": 0.96,
+            "s1": 0.96
+          },
+          "diagnosticPredictions": {
+            "s0": 0.36000421613190425,
+            "s1": 0.46153552536322134
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.4318775964563426,
+              "s1": 1.4318775964563413
+            }
+          }
+        },
+        {
+          "taskId": "eval-024",
+          "interObservationMs": 8846,
+          "actualWorldPredictions": {
+            "s0": 0.08605298326117605,
+            "s1": 0.08605298326117605
+          },
+          "actualJointPredictions": {
+            "s0": 0.03227026113834281,
+            "s1": 0.039839038613712324
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.10719510513954994,
+            "inspect:s1": -0.10719510513954994
+          },
+          "priorWindowProbability": {
+            "s0": 0.9615384615384616,
+            "s1": 0.9615384615384616
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3605813078464851,
+            "s1": 0.4451532816885259
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.4906365079921216,
+              "s1": 1.4906365079921216
+            }
+          }
+        },
+        {
+          "taskId": "eval-025",
+          "interObservationMs": 8986,
+          "actualWorldPredictions": {
+            "s0": 0.08571254140268336,
+            "s1": 0.08571254140268336
+          },
+          "actualJointPredictions": {
+            "s0": 0.032142608551258806,
+            "s1": 0.041325454954185534
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.10880485905156767,
+            "inspect:s1": -0.10880485905156767
+          },
+          "priorWindowProbability": {
+            "s0": 0.9629629629629629,
+            "s1": 0.9629629629629629
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3611156671048123,
+            "s1": 0.464283078033072
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.4281570610437564,
+              "s1": 1.4281570610437564
+            }
+          }
+        },
+        {
+          "taskId": "eval-026",
+          "interObservationMs": 8792,
+          "actualWorldPredictions": {
+            "s0": 0.08540757143111721,
+            "s1": 0.08540757143111721
+          },
+          "actualJointPredictions": {
+            "s0": 0.032028257653727986,
+            "s1": 0.03975841960897679
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.10936652814475628,
+            "inspect:s1": -0.10936652814475628
+          },
+          "priorWindowProbability": {
+            "s0": 0.9642857142857143,
+            "s1": 0.9642857142857143
+          },
+          "diagnosticPredictions": {
+            "s0": 0.36161186638892806,
+            "s1": 0.44888849324598845
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.4832759521571717,
+              "s1": 1.4832759521571717
+            }
+          }
+        },
+        {
+          "taskId": "eval-027",
+          "interObservationMs": 8921,
+          "actualWorldPredictions": {
+            "s0": 0.08517403259906808,
+            "s1": 0.08517403259906808
+          },
+          "actualJointPredictions": {
+            "s0": 0.03194069383286205,
+            "s1": 0.0383279978175242
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.10972934915068117,
+            "inspect:s1": -0.10972934915068133
+          },
+          "priorWindowProbability": {
+            "s0": 0.9655172413793104,
+            "s1": 0.9655172413793104
+          },
+          "diagnosticPredictions": {
+            "s0": 0.36207385814891596,
+            "s1": 0.4344791668437816
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.534984928786161,
+              "s1": 1.5349849287861597
+            }
+          }
+        },
+        {
+          "taskId": "eval-028",
+          "interObservationMs": 9106,
+          "actualWorldPredictions": {
+            "s0": 0.08479510882298591,
+            "s1": 0.08479510882298591
+          },
+          "actualJointPredictions": {
+            "s0": 0.031798610186305754,
+            "s1": 0.03692654970090774
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.11059944620634943,
+            "inspect:s1": -0.11059944620634926
+          },
+          "priorWindowProbability": {
+            "s0": 0.9666666666666667,
+            "s1": 0.9666666666666667
+          },
+          "diagnosticPredictions": {
+            "s0": 0.362505065918335,
+            "s1": 0.4209637231009868
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.5835888662143298,
+              "s1": 1.583588866214329
+            }
+          }
+        },
+        {
+          "taskId": "eval-029",
+          "interObservationMs": 20762,
+          "actualWorldPredictions": {
+            "s0": 0.07959225958246285,
+            "s1": 0.07959225958246285
+          },
+          "actualJointPredictions": {
+            "s0": 0.029847543666531962,
+            "s1": 0.033577622409347405
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.12741159260899143,
+            "inspect:s1": -0.12741159260899143
+          },
+          "priorWindowProbability": {
+            "s0": 0.967741935483871,
+            "s1": 0.967741935483871
+          },
+          "diagnosticPredictions": {
+            "s0": 0.36290865253501836,
+            "s1": 0.40826172632656604
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.6293585787685152,
+              "s1": 1.6293585787685152
+            }
+          }
+        },
+        {
+          "taskId": "eval-030",
+          "interObservationMs": 9050,
+          "actualWorldPredictions": {
+            "s0": 0.07936026219830905,
+            "s1": 0.07936026219830905
+          },
+          "actualJointPredictions": {
+            "s0": 0.029760557080037133,
+            "s1": 0.032465167662442784
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.12789315053552802,
+            "inspect:s1": -0.12789315053552802
+          },
+          "priorWindowProbability": {
+            "s0": 0.96875,
+            "s1": 0.96875
+          },
+          "diagnosticPredictions": {
+            "s0": 0.36328685002631295,
+            "s1": 0.3963020068457079
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.6725318747371687,
+              "s1": 1.6725318747371687
+            }
+          }
+        },
+        {
+          "taskId": "eval-031",
+          "interObservationMs": 9102,
+          "actualWorldPredictions": {
+            "s0": 0.0837886444013195,
+            "s1": 0.0837886444013195
+          },
+          "actualJointPredictions": {
+            "s0": 0.03142124057087169,
+            "s1": 0.033268571895220284
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.11294773772442013,
+            "inspect:s1": -0.11294773772442013
+          },
+          "priorWindowProbability": {
+            "s0": 0.9696969696969697,
+            "s1": 0.9696969696969697
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3636421377073137,
+            "s1": 0.3850215453829785
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.7133231548742591,
+              "s1": 1.7133231548742582
+            }
+          }
+        }
+      ]
+    },
+    {
+      "world": 1,
+      "evaluationTasks": 24,
+      "actualQueries": 0,
+      "diagnosticQueries": 24,
+      "actualMeanWorldPrediction": 0.08520041489658499,
+      "observedWindowChangeRate": 1,
+      "rows": [
+        {
+          "taskId": "eval-008",
+          "interObservationMs": 18958,
+          "actualWorldPredictions": {
+            "s0": 0.08204113113677591,
+            "s1": 0.08204113113677591
+          },
+          "actualJointPredictions": {
+            "s0": 0.04847889718482974,
+            "s1": 0.030765552335887358
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.12336001688443499,
+            "inspect:s1": -0.12336001688443499
+          },
+          "priorWindowProbability": {
+            "s0": 0.9,
+            "s1": 0.9
+          },
+          "diagnosticPredictions": {
+            "s0": 0.5318186970582692,
+            "s1": 0.33750140592450584
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.0932119633202912,
+              "s1": 1.0932119633202912
+            }
+          }
+        },
+        {
+          "taskId": "eval-009",
+          "interObservationMs": 8223,
+          "actualWorldPredictions": {
+            "s0": 0.08380930685038135,
+            "s1": 0.08380930685038135
+          },
+          "actualJointPredictions": {
+            "s0": 0.04539670206644472,
+            "s1": 0.03142863411011237
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.11648225506348026,
+            "inspect:s1": -0.11648225506348014
+          },
+          "priorWindowProbability": {
+            "s0": 0.9090909090909091,
+            "s1": 0.9090909090909091
+          },
+          "diagnosticPredictions": {
+            "s0": 0.4924241793932173,
+            "s1": 0.3409106533437175
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.2352091437018253,
+              "s1": 1.2352091437018253
+            }
+          }
+        },
+        {
+          "taskId": "eval-010",
+          "interObservationMs": 8169,
+          "actualWorldPredictions": {
+            "s0": 0.08533346317008639,
+            "s1": 0.08533346317008639
+          },
+          "actualJointPredictions": {
+            "s0": 0.04266668085183099,
+            "s1": 0.03200020860207369
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.11050051710838138,
+            "inspect:s1": -0.11050051710838138
+          },
+          "priorWindowProbability": {
+            "s0": 0.9166666666666666,
+            "s1": 0.9166666666666666
+          },
+          "diagnosticPredictions": {
+            "s0": 0.4583327883484846,
+            "s1": 0.34375171781594516
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.3595808759284354,
+              "s1": 1.3595808759284362
+            }
+          }
+        },
+        {
+          "taskId": "eval-011",
+          "interObservationMs": 8272,
+          "actualWorldPredictions": {
+            "s0": 0.08654400644586424,
+            "s1": 0.08654400644586424
+          },
+          "actualJointPredictions": {
+            "s0": 0.04018105659541802,
+            "s1": 0.03245417820590762
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.10563122392247942,
+            "inspect:s1": -0.10563122392247942
+          },
+          "priorWindowProbability": {
+            "s0": 0.9230769230769231,
+            "s1": 0.9230769230769231
+          },
+          "diagnosticPredictions": {
+            "s0": 0.4285704765849864,
+            "s1": 0.3461557211132667
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.4692440081226192,
+              "s1": 1.4692440081226192
+            }
+          }
+        },
+        {
+          "taskId": "eval-012",
+          "interObservationMs": 8334,
+          "actualWorldPredictions": {
+            "s0": 0.08753718719728354,
+            "s1": 0.08753718719728354
+          },
+          "actualJointPredictions": {
+            "s0": 0.03793265853048895,
+            "s1": 0.032826636864641705
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.10155543681425411,
+            "inspect:s1": -0.10155543681425411
+          },
+          "priorWindowProbability": {
+            "s0": 0.9285714285714286,
+            "s1": 0.9285714285714286
+          },
+          "diagnosticPredictions": {
+            "s0": 0.4023796519961903,
+            "s1": 0.3482163188531352
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.566555939826673,
+              "s1": 1.566555939826673
+            }
+          }
+        },
+        {
+          "taskId": "eval-013",
+          "interObservationMs": 8274,
+          "actualWorldPredictions": {
+            "s0": 0.08842798279391617,
+            "s1": 0.08842798279391617
+          },
+          "actualJointPredictions": {
+            "s0": 0.03592371619672219,
+            "s1": 0.03316070108463202
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.09788874030865724,
+            "inspect:s1": -0.09788874030865724
+          },
+          "priorWindowProbability": {
+            "s0": 0.9333333333333333,
+            "s1": 0.9333333333333333
+          },
+          "diagnosticPredictions": {
+            "s0": 0.37916506431846536,
+            "s1": 0.35000219049573567
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.6534244011645134,
+              "s1": 1.6534244011645143
+            }
+          }
+        },
+        {
+          "taskId": "eval-014",
+          "interObservationMs": 8482,
+          "actualWorldPredictions": {
+            "s0": 0.08906825780046834,
+            "s1": 0.08906825780046834
+          },
+          "actualJointPredictions": {
+            "s0": 0.03405533310980596,
+            "s1": 0.03340082009815275
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.09511139878826863,
+            "inspect:s1": -0.09511139878826852
+          },
+          "priorWindowProbability": {
+            "s0": 0.9375,
+            "s1": 0.9375
+          },
+          "diagnosticPredictions": {
+            "s0": 0.358454016940199,
+            "s1": 0.35156485166877877
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.7314004236259812,
+              "s1": 1.7314004236259812
+            }
+          }
+        },
+        {
+          "taskId": "eval-015",
+          "interObservationMs": 19853,
+          "actualWorldPredictions": {
+            "s0": 0.08391442017683426,
+            "s1": 0.08391442017683426
+          },
+          "actualJointPredictions": {
+            "s0": 0.0303022463922738,
+            "s1": 0.0314681476121244
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.1226548716581749,
+            "inspect:s1": -0.1226548716581749
+          },
+          "priorWindowProbability": {
+            "s0": 0.9411764705882353,
+            "s1": 0.9411764705882353
+          },
+          "diagnosticPredictions": {
+            "s0": 0.33986722723311646,
+            "s1": 0.3529438688024809
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.6781794864970268,
+              "s1": 1.6781794864970268
+            }
+          }
+        },
+        {
+          "taskId": "eval-016",
+          "interObservationMs": 8515,
+          "actualWorldPredictions": {
+            "s0": 0.08467313078648875,
+            "s1": 0.08467313078648875
+          },
+          "actualJointPredictions": {
+            "s0": 0.03057622695751059,
+            "s1": 0.04233695562018889
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.12328772148880135,
+            "inspect:s1": -0.12328772148880135
+          },
+          "priorWindowProbability": {
+            "s0": 0.9444444444444444,
+            "s1": 0.9444444444444444
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3410473595798741,
+            "s1": 0.47222657481514513
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.3009596779435633,
+              "s1": 1.3009596779435633
+            }
+          }
+        },
+        {
+          "taskId": "eval-017",
+          "interObservationMs": 8767,
+          "actualWorldPredictions": {
+            "s0": 0.08920628079009885,
+            "s1": 0.08920628079009885
+          },
+          "actualJointPredictions": {
+            "s0": 0.032213191748664605,
+            "s1": 0.052037457765089556
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.11142630309331314,
+            "inspect:s1": -0.11142630309331314
+          },
+          "priorWindowProbability": {
+            "s0": 0.9473684210526315,
+            "s1": 0.9473684210526315
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3421032727034761,
+            "s1": 0.552636470906179
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.046270783846584,
+              "s1": 1.046270783846584
+            }
+          }
+        },
+        {
+          "taskId": "eval-018",
+          "interObservationMs": 8652,
+          "actualWorldPredictions": {
+            "s0": 0.08873219049927283,
+            "s1": 0.08873219049927283
+          },
+          "actualJointPredictions": {
+            "s0": 0.032041997096218716,
+            "s1": 0.04436637037838873
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.11063712563811534,
+            "inspect:s1": -0.11063712563811534
+          },
+          "priorWindowProbability": {
+            "s0": 0.95,
+            "s1": 0.95
+          },
+          "diagnosticPredictions": {
+            "s0": 0.34305359836301164,
+            "s1": 0.47500294563126666
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.3019651155646095,
+              "s1": 1.3019651155646095
+            }
+          }
+        },
+        {
+          "taskId": "eval-019",
+          "interObservationMs": 8778,
+          "actualWorldPredictions": {
+            "s0": 0.08833176616179761,
+            "s1": 0.08833176616179761
+          },
+          "actualJointPredictions": {
+            "s0": 0.03189740385603856,
+            "s1": 0.04968694027428132
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.1135466911432671,
+            "inspect:s1": -0.11354669114326693
+          },
+          "priorWindowProbability": {
+            "s0": 0.9523809523809523,
+            "s1": 0.9523809523809523
+          },
+          "diagnosticPredictions": {
+            "s0": 0.343913420764728,
+            "s1": 0.5357177554067887
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.1089088571676666,
+              "s1": 1.1089088571676666
+            }
+          }
+        },
+        {
+          "taskId": "eval-020",
+          "interObservationMs": 8632,
+          "actualWorldPredictions": {
+            "s0": 0.08801614632286803,
+            "s1": 0.08801614632286803
+          },
+          "actualJointPredictions": {
+            "s0": 0.031783434240239467,
+            "s1": 0.044008272352678006
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.11286458301652458,
+            "inspect:s1": -0.11286458301652458
+          },
+          "priorWindowProbability": {
+            "s0": 0.9545454545454546,
+            "s1": 0.9545454545454546
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3446950809749603,
+            "s1": 0.47727488752518643
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.3027083234868284,
+              "s1": 1.3027083234868284
+            }
+          }
+        },
+        {
+          "taskId": "eval-021",
+          "interObservationMs": 8742,
+          "actualWorldPredictions": {
+            "s0": 0.08765379897612224,
+            "s1": 0.08765379897612224
+          },
+          "actualJointPredictions": {
+            "s0": 0.031652590911214785,
+            "s1": 0.048209835274835106
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.11530339642091614,
+            "inspect:s1": -0.11530339642091614
+          },
+          "priorWindowProbability": {
+            "s0": 0.9565217391304348,
+            "s1": 0.9565217391304348
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3454087747483363,
+            "s1": 0.5260896392276038
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.1468969321691405,
+              "s1": 1.1468969321691391
+            }
+          }
+        },
+        {
+          "taskId": "eval-022",
+          "interObservationMs": 20354,
+          "actualWorldPredictions": {
+            "s0": 0.08208319551919618,
+            "s1": 0.08208319551919618
+          },
+          "actualJointPredictions": {
+            "s0": 0.029641002217656552,
+            "s1": 0.04850396292454425
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.1334788514293247,
+            "inspect:s1": -0.13347885142932486
+          },
+          "priorWindowProbability": {
+            "s0": 0.9583333333333334,
+            "s1": 0.9583333333333334
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3460630434635606,
+            "s1": 0.5662908732455997
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.0183571186151066,
+              "s1": 1.0183571186151066
+            }
+          }
+        },
+        {
+          "taskId": "eval-023",
+          "interObservationMs": 9032,
+          "actualWorldPredictions": {
+            "s0": 0.0816782439995557,
+            "s1": 0.0816782439995557
+          },
+          "actualJointPredictions": {
+            "s0": 0.029494773930151524,
+            "s1": 0.04424253673194191
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.1336059145596658,
+            "inspect:s1": -0.1336059145596658
+          },
+          "priorWindowProbability": {
+            "s0": 0.96,
+            "s1": 0.96
+          },
+          "diagnosticPredictions": {
+            "s0": 0.34666493286877575,
+            "s1": 0.5200018166758735
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.1724661840923707,
+              "s1": 1.1724661840923707
+            }
+          }
+        },
+        {
+          "taskId": "eval-024",
+          "interObservationMs": 8846,
+          "actualWorldPredictions": {
+            "s0": 0.08607657761091014,
+            "s1": 0.08607657761091014
+          },
+          "actualJointPredictions": {
+            "s0": 0.031083056706650233,
+            "s1": 0.04965977223659869
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.12085192165279246,
+            "inspect:s1": -0.12085192165279246
+          },
+          "priorWindowProbability": {
+            "s0": 0.9615384615384616,
+            "s1": 0.9615384615384616
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3472205256664038,
+            "s1": 0.5547360538957727
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 1.0610151844814366,
+              "s1": 1.0610151844814366
+            }
+          }
+        },
+        {
+          "taskId": "eval-025",
+          "interObservationMs": 9020,
+          "actualWorldPredictions": {
+            "s0": 0.08564972391715464,
+            "s1": 0.08564972391715464
+          },
+          "actualJointPredictions": {
+            "s0": 0.03092891947948992,
+            "s1": 0.052001860390668654
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.12292072570284329,
+            "inspect:s1": -0.12292072570284329
+          },
+          "priorWindowProbability": {
+            "s0": 0.9629629629629629,
+            "s1": 0.9629629629629629
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3477349672722908,
+            "s1": 0.5846588088225584
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 0.9648507946727131,
+              "s1": 0.9648507946727131
+            }
+          }
+        },
+        {
+          "taskId": "eval-026",
+          "interObservationMs": 8935,
+          "actualWorldPredictions": {
+            "s0": 0.08525249351103381,
+            "s1": 0.08525249351103381
+          },
+          "actualJointPredictions": {
+            "s0": 0.030785479430218185,
+            "s1": 0.0539935148384778
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.12478516285645569,
+            "inspect:s1": -0.12478516285645569
+          },
+          "priorWindowProbability": {
+            "s0": 0.9642857142857143,
+            "s1": 0.9642857142857143
+          },
+          "diagnosticPredictions": {
+            "s0": 0.3482126656876493,
+            "s1": 0.6107173277703524
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 0.8809773336792671,
+              "s1": 0.8809773336792671
+            }
+          }
+        },
+        {
+          "taskId": "eval-027",
+          "interObservationMs": 8760,
+          "actualWorldPredictions": {
+            "s0": 0.08496971595097658,
+            "s1": 0.08496971595097658
+          },
+          "actualJointPredictions": {
+            "s0": 0.030683369305782086,
+            "s1": 0.055761666488573926
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.12621069242682081,
+            "inspect:s1": -0.12621069242682081
+          },
+          "priorWindowProbability": {
+            "s0": 0.9655172413793104,
+            "s1": 0.9655172413793104
+          },
+          "diagnosticPredictions": {
+            "s0": 0.34865742172697983,
+            "s1": 0.633623989443762
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 0.8071403088588119,
+              "s1": 0.8071403088588119
+            }
+          }
+        },
+        {
+          "taskId": "eval-028",
+          "interObservationMs": 9120,
+          "actualWorldPredictions": {
+            "s0": 0.08456758068930026,
+            "s1": 0.08456758068930026
+          },
+          "actualJointPredictions": {
+            "s0": 0.030538158074631186,
+            "s1": 0.05720778796630253
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.12792374965527642,
+            "inspect:s1": -0.12792374965527642
+          },
+          "priorWindowProbability": {
+            "s0": 0.9666666666666667,
+            "s1": 0.9666666666666667
+          },
+          "diagnosticPredictions": {
+            "s0": 0.34907253147752004,
+            "s1": 0.6539250768439677
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 0.7416096078408131,
+              "s1": 0.7416096078408131
+            }
+          }
+        },
+        {
+          "taskId": "eval-029",
+          "interObservationMs": 21170,
+          "actualWorldPredictions": {
+            "s0": 0.07915308682317634,
+            "s1": 0.07915308682317634
+          },
+          "actualJointPredictions": {
+            "s0": 0.02858294013771805,
+            "s1": 0.05496771698729159
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.14473847890982716,
+            "inspect:s1": -0.14473847890982716
+          },
+          "priorWindowProbability": {
+            "s0": 0.967741935483871,
+            "s1": 0.967741935483871
+          },
+          "diagnosticPredictions": {
+            "s0": 0.34946091076002944,
+            "s1": 0.6720466246028403
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 0.6830350656419583,
+              "s1": 0.6830350656419583
+            }
+          }
+        },
+        {
+          "taskId": "eval-030",
+          "interObservationMs": 9170,
+          "actualWorldPredictions": {
+            "s0": 0.07884706108982797,
+            "s1": 0.07884706108982797
+          },
+          "actualJointPredictions": {
+            "s0": 0.02847243471679238,
+            "s1": 0.056023221446274314
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.14600935244545715,
+            "inspect:s1": -0.14600935244545715
+          },
+          "priorWindowProbability": {
+            "s0": 0.96875,
+            "s1": 0.96875
+          },
+          "diagnosticPredictions": {
+            "s0": 0.34982497445869987,
+            "s1": 0.6883261725411338
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 0.6303456785007974,
+              "s1": 0.6303456785007985
+            }
+          }
+        },
+        {
+          "taskId": "eval-031",
+          "interObservationMs": 9054,
+          "actualWorldPredictions": {
+            "s0": 0.08324320929864948,
+            "s1": 0.08324320929864948
+          },
+          "actualJointPredictions": {
+            "s0": 0.030059929806241,
+            "s1": 0.06035166708092343
+          },
+          "actualInformationChoice": "none",
+          "actualPredictedGain": {
+            "none": 0,
+            "inspect:s0": -0.13307754031056607,
+            "inspect:s1": -0.13307754031056618
+          },
+          "priorWindowProbability": {
+            "s0": 0.9696969696969697,
+            "s1": 0.9696969696969697
+          },
+          "diagnosticPredictions": {
+            "s0": 0.35016697563687543,
+            "s1": 0.7030342676310208
+          },
+          "diagnosticInformation": {
+            "query": true,
+            "gains": {
+              "s0": 0.5826827479100626,
+              "s1": 0.5826827479100626
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "frozenPairAudit": [
+    {
+      "world": 0,
+      "tasks": 24,
+      "differentConditionalPriors": 24,
+      "conclusion": "these frozen policies had different training histories; their difference does not isolate immediate query value"
+    },
+    {
+      "world": 1,
+      "tasks": 24,
+      "differentConditionalPriors": 24,
+      "conclusion": "these frozen policies had different training histories; their difference does not isolate immediate query value"
+    }
+  ]
+}

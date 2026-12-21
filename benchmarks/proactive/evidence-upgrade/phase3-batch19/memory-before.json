@@ -1,0 +1,53 @@
+{
+  "suite": "file-task-memory",
+  "results": [
+    {
+      "name": "one observation loses task-relative weight without fabricating a new label",
+      "passed": false,
+      "error": "0.6249999164319082 != 0.5555555555555556"
+    },
+    {
+      "name": "independent two-regime counterexample lets recent evidence reverse obsolete ranking",
+      "passed": false,
+      "error": "The expression evaluated to a falsy value:\n\n  assert.ok(a.conditionalPredictions.s1>a.conditionalPredictions.s0)\n"
+    },
+    {
+      "name": "posterior is independently recomputed from only acquired labels and task age",
+      "passed": false,
+      "error": "Cannot read properties of undefined (reading 'arms')"
+    },
+    {
+      "name": "frozen and static retain the complete learned evidence clock and weights",
+      "passed": true
+    },
+    {
+      "name": "reset removes conditional memory together with the existing learner",
+      "passed": false,
+      "error": "Cannot read properties of undefined (reading 'tick')"
+    },
+    {
+      "name": "acquired-only permutation updates the destination without reading the unavailable label",
+      "passed": false,
+      "error": "Cannot read properties of undefined (reading 'arms')"
+    },
+    {
+      "name": "invalid task-memory contracts fail instead of silently changing the clock",
+      "passed": false,
+      "error": "Missing expected exception."
+    },
+    {
+      "name": "real domain freezes memory identity and numerical state before executing",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ undefined\n- {\n-   halfLifeTasks: 4,\n-   version: 'discounted-task-evidence.v1'\n- }\n"
+    },
+    {
+      "name": "clipped logs and restart preserve numerical state and refuse altered memory",
+      "passed": false,
+      "error": "Cannot read properties of undefined (reading 'tick')"
+    },
+    {
+      "name": "failed application rolls back discounted state while retaining actual execution",
+      "passed": true
+    }
+  ]
+}

@@ -43,7 +43,7 @@
  * flush 清除）；共生桥 heartbeat 需要异步 tick 但输入固定；Dashboard/遥测
  * 全为注入时钟或纯函数。遥测时钟注入 ManualClock，逐位可重放。
  *
- * 运行：npm run build && node --experimental-transform-types scripts/verify-mod-integration.mjs
+ * 运行：npm run build && node --import tsx scripts/verify-mod-integration.mjs
  *（统一口径说明：第三轮起全套件以 --experimental-transform-types 运行——它是
  *  strip-types 的超集，兼容 dsh-host.ts 等使用 TS 参数属性的直连源脚本）
  */
@@ -130,8 +130,8 @@ try {
   ok(batchTypes.has('integration-deploy') && batchTypes.has('integration-doc'), `批次覆盖两类信号（${batch.signals.map((s) => s.type).join(',')}）`);
   pipeline.batch = batch;
 
-  // —— A2 DecisionEngine：高紧急度无历史 → 启发式 execute；低紧急度高成本历史 → 规则 C defer ——
-  const decisionEngine = new DecisionEngine();
+  // —— A2 DecisionEngine：注入高紧急度 execute；低紧急度高成本历史 → 规则 C defer ——
+  const decisionEngine = new DecisionEngine({ strategist: async (signals) => new Map(signals.map((signal) => [signal.id, { urgency: signal.urgency, decision: 'execute', reason: 'integration-fixture' }])) });
   const history = new Map([
     ['integration-doc', { totalDecisions: 30, successRate: 0.5, avgExecutionTime: 5_000, avgTokenCost: 20_000 }],
   ]);
@@ -386,7 +386,7 @@ try {
       revenue: 1.7,
       insight: '读数句',
     });
-    ok(market.available === true && market.slots === 3 && market.awarded === 3 && market.marginalPrice === 0.3 && market.revenue === 1.7, `注意力市场常态：槽位/边际价/收入透传（awarded=${market.awarded}/3）`);
+    ok(market.available === true && market.slots === 3 && market.awarded === 3 && market.marginalPrice === 0.3 && near(market.revenue, 1.7), `注意力市场常态：槽位/边际价/收入透传（awarded=${market.awarded}/3）`);
     ok(market.rows.length === 3 && market.rows[0].sourceId === 'errors' && market.rows[0].slots === 2 && near(market.rows[0].totalMarginal, 1.6) && near(market.rows[0].payment, 1.2), `按源聚合：errors 2 槽边际合计 1.6 / VCG 支付 1.2 置顶（总边际降序）`);
     ok(market.rows.some((r) => r.sourceId === 'idle-src' && r.slots === 0 && r.payment === 0.1), '未获槽但被计支付的源保留完整账面（0 槽 0 边际仍可见）');
   }

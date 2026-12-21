@@ -1,0 +1,1132 @@
+{
+  "version": "evidence-upgrade-phase3-batch31.v1",
+  "at": 1796461588404,
+  "status": "finite-model-inference-and-reference-query-planning-verified; actual-policy-integration-pending",
+  "checks": [
+    {
+      "file": "finite-node24.json",
+      "count": 10,
+      "passed": true
+    },
+    {
+      "file": "finite-node22.json",
+      "count": 10,
+      "passed": true
+    },
+    {
+      "file": "domain-node24.json",
+      "count": 6,
+      "passed": true
+    },
+    {
+      "file": "domain-node22.json",
+      "count": 6,
+      "passed": true
+    },
+    {
+      "file": "related-paired-projection.json",
+      "count": 8,
+      "passed": true
+    }
+  ],
+  "newDistinctRegisteredChecks": 16,
+  "relatedChecks": 8,
+  "independentTrajectoryCases": 64,
+  "fullSuiteRun": false,
+  "history": {
+    "node24": {
+      "runtime": "v24.22.3",
+      "classification": "unchanged archived domain recovery and retrospective explicit-model study; not new policy performance",
+      "sourceBatch": 29,
+      "snapshots": 11,
+      "studies": 10,
+      "studyEventsIncludingTrainingCopies": 592,
+      "exports": 1263,
+      "publicExportsUnchanged": true,
+      "passed": true,
+      "rows": [
+        {
+          "caseId": "source",
+          "records": 32,
+          "oldLearnerAudit": {
+            "labels": 16,
+            "totalAdmittedLabels": 16,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 16,
+            "weights": [
+              0.5,
+              0.5
+            ],
+            "logPredictiveProbability": -24.482166357532495,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 546,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "1846757322198614016",
+                "1846757322198614016"
+              ],
+              "exactWeightDenominator": "3693514644397228032",
+              "weights": [
+                0.5,
+                0.5
+              ],
+              "logPredictiveProbability": -24.482166357532503,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": false
+          },
+          "passed": true
+        },
+        {
+          "caseId": "full",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 64,
+            "weights": [
+              0.75,
+              0.2500000000000002
+            ],
+            "logPredictiveProbability": -77.38336711802278,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 546,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "14602938748259335116738096724699719566699478420633127870573721514031342628458463232",
+                "4867646249419778372246032241566573188899826140211042623524573838010447542819487744"
+              ],
+              "exactWeightDenominator": "19470584997679113488984128966266292755599304560844170494098295352041790171277950976",
+              "weights": [
+                0.75,
+                0.25
+              ],
+              "logPredictiveProbability": -77.38336711802278,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": false
+          },
+          "passed": true
+        },
+        {
+          "caseId": "no-goal-marginal-updates",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 64,
+            "weights": [
+              0.24999999999999994,
+              0.7500000000000001
+            ],
+            "logPredictiveProbability": -77.38336711802278,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 546,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "4867646249419778372246032241566573188899826140211042623524573838010447542819487744",
+                "14602938748259335116738096724699719566699478420633127870573721514031342628458463232"
+              ],
+              "exactWeightDenominator": "19470584997679113488984128966266292755599304560844170494098295352041790171277950976",
+              "weights": [
+                0.25,
+                0.75
+              ],
+              "logPredictiveProbability": -77.38336711802278,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": false
+          },
+          "passed": true
+        },
+        {
+          "caseId": "no-query-updates",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 64,
+            "weights": [
+              0.75,
+              0.2500000000000002
+            ],
+            "logPredictiveProbability": -77.38336711802278,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 546,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "14602938748259335116738096724699719566699478420633127870573721514031342628458463232",
+                "4867646249419778372246032241566573188899826140211042623524573838010447542819487744"
+              ],
+              "exactWeightDenominator": "19470584997679113488984128966266292755599304560844170494098295352041790171277950976",
+              "weights": [
+                0.75,
+                0.25
+              ],
+              "logPredictiveProbability": -77.38336711802278,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": false
+          },
+          "passed": true
+        },
+        {
+          "caseId": "frozen",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 16,
+            "totalAdmittedLabels": 16,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 64,
+            "weights": [
+              0.5,
+              0.5
+            ],
+            "logPredictiveProbability": -75.0819105384085,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 546,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "1846757322198614016",
+                "1846757322198614016"
+              ],
+              "exactWeightDenominator": "3693514644397228032",
+              "weights": [
+                0.5,
+                0.5
+              ],
+              "logPredictiveProbability": -75.08191053840851,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": false
+          },
+          "passed": true
+        },
+        {
+          "caseId": "reset",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 1,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 64,
+            "weights": [
+              0.5,
+              0.5
+            ],
+            "logPredictiveProbability": -75.0819105384085,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 546,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "32",
+                "32"
+              ],
+              "exactWeightDenominator": "64",
+              "weights": [
+                0.5,
+                0.5
+              ],
+              "logPredictiveProbability": -75.08191053840851,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": false
+          },
+          "passed": true
+        },
+        {
+          "caseId": "shuffled",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": false,
+            "reason": "shuffled feedback has no declared finite-model control; not silently remapped"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "value",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 64,
+            "weights": [
+              0.5,
+              0.5
+            ],
+            "logPredictiveProbability": -57.75323102440992,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 546,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "3262937754084610159181462930091291531899092805381398374126884152396019459899231476872380416",
+                "3262937754084610159181462930091291531899092805381398374126884152396019459899231476872380416"
+              ],
+              "exactWeightDenominator": "6525875508169220318362925860182583063798185610762796748253768304792038919798462953744760832",
+              "weights": [
+                0.5,
+                0.5
+              ],
+              "logPredictiveProbability": -57.75323102440993,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": false
+          },
+          "passed": true
+        },
+        {
+          "caseId": "no-observation",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 64,
+            "weights": [
+              0.5,
+              0.5
+            ],
+            "logPredictiveProbability": -57.75323102440992,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 546,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "3262937754084610159181462930091291531899092805381398374126884152396019459899231476872380416",
+                "3262937754084610159181462930091291531899092805381398374126884152396019459899231476872380416"
+              ],
+              "exactWeightDenominator": "6525875508169220318362925860182583063798185610762796748253768304792038919798462953744760832",
+              "weights": [
+                0.5,
+                0.5
+              ],
+              "logPredictiveProbability": -57.75323102440993,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": false
+          },
+          "passed": true
+        },
+        {
+          "caseId": "frozen-value",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 16,
+            "totalAdmittedLabels": 16,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 64,
+            "weights": [
+              0.5,
+              0.5
+            ],
+            "logPredictiveProbability": -57.75323102440992,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 546,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "1846757322198614016",
+                "1846757322198614016"
+              ],
+              "exactWeightDenominator": "3693514644397228032",
+              "weights": [
+                0.5,
+                0.5
+              ],
+              "logPredictiveProbability": -57.75323102440993,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": false
+          },
+          "passed": true
+        },
+        {
+          "caseId": "static-cheap",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 16,
+            "totalAdmittedLabels": 16,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 64,
+            "weights": [
+              0.5,
+              0.5
+            ],
+            "logPredictiveProbability": -57.75323102440992,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 30,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "1846757322198614016",
+                "1846757322198614016"
+              ],
+              "exactWeightDenominator": "3693514644397228032",
+              "weights": [
+                0.5,
+                0.5
+              ],
+              "logPredictiveProbability": -57.75323102440993,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": false
+          },
+          "passed": true
+        }
+      ]
+    },
+    "node22": {
+      "runtime": "v22.22.1",
+      "classification": "unchanged archived domain recovery and retrospective explicit-model study; not new policy performance",
+      "sourceBatch": 29,
+      "snapshots": 11,
+      "studies": 10,
+      "studyEventsIncludingTrainingCopies": 592,
+      "exports": 1263,
+      "publicExportsUnchanged": true,
+      "passed": true,
+      "rows": [
+        {
+          "caseId": "source",
+          "records": 32,
+          "oldLearnerAudit": {
+            "labels": 16,
+            "totalAdmittedLabels": 16,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 16,
+            "weights": [
+              0.5,
+              0.5
+            ],
+            "logPredictiveProbability": -24.482166357532495,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 546,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "1846757322198614016",
+                "1846757322198614016"
+              ],
+              "exactWeightDenominator": "3693514644397228032",
+              "weights": [
+                0.5,
+                0.5
+              ],
+              "logPredictiveProbability": -24.482166357532503,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": true
+          },
+          "passed": true
+        },
+        {
+          "caseId": "full",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 64,
+            "weights": [
+              0.75,
+              0.2500000000000002
+            ],
+            "logPredictiveProbability": -77.38336711802278,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 546,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "14602938748259335116738096724699719566699478420633127870573721514031342628458463232",
+                "4867646249419778372246032241566573188899826140211042623524573838010447542819487744"
+              ],
+              "exactWeightDenominator": "19470584997679113488984128966266292755599304560844170494098295352041790171277950976",
+              "weights": [
+                0.75,
+                0.25
+              ],
+              "logPredictiveProbability": -77.38336711802278,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": true
+          },
+          "passed": true
+        },
+        {
+          "caseId": "no-goal-marginal-updates",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 64,
+            "weights": [
+              0.24999999999999994,
+              0.7500000000000001
+            ],
+            "logPredictiveProbability": -77.38336711802278,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 546,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "4867646249419778372246032241566573188899826140211042623524573838010447542819487744",
+                "14602938748259335116738096724699719566699478420633127870573721514031342628458463232"
+              ],
+              "exactWeightDenominator": "19470584997679113488984128966266292755599304560844170494098295352041790171277950976",
+              "weights": [
+                0.25,
+                0.75
+              ],
+              "logPredictiveProbability": -77.38336711802278,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": true
+          },
+          "passed": true
+        },
+        {
+          "caseId": "no-query-updates",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 64,
+            "weights": [
+              0.75,
+              0.2500000000000002
+            ],
+            "logPredictiveProbability": -77.38336711802278,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 546,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "14602938748259335116738096724699719566699478420633127870573721514031342628458463232",
+                "4867646249419778372246032241566573188899826140211042623524573838010447542819487744"
+              ],
+              "exactWeightDenominator": "19470584997679113488984128966266292755599304560844170494098295352041790171277950976",
+              "weights": [
+                0.75,
+                0.25
+              ],
+              "logPredictiveProbability": -77.38336711802278,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": true
+          },
+          "passed": true
+        },
+        {
+          "caseId": "frozen",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 16,
+            "totalAdmittedLabels": 16,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 64,
+            "weights": [
+              0.5,
+              0.5
+            ],
+            "logPredictiveProbability": -75.0819105384085,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 546,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "1846757322198614016",
+                "1846757322198614016"
+              ],
+              "exactWeightDenominator": "3693514644397228032",
+              "weights": [
+                0.5,
+                0.5
+              ],
+              "logPredictiveProbability": -75.08191053840851,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": true
+          },
+          "passed": true
+        },
+        {
+          "caseId": "reset",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 1,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 64,
+            "weights": [
+              0.5,
+              0.5
+            ],
+            "logPredictiveProbability": -75.0819105384085,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 546,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "32",
+                "32"
+              ],
+              "exactWeightDenominator": "64",
+              "weights": [
+                0.5,
+                0.5
+              ],
+              "logPredictiveProbability": -75.08191053840851,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": true
+          },
+          "passed": true
+        },
+        {
+          "caseId": "shuffled",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": false,
+            "reason": "shuffled feedback has no declared finite-model control; not silently remapped"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "value",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 64,
+            "weights": [
+              0.5,
+              0.5
+            ],
+            "logPredictiveProbability": -57.75323102440992,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 546,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "3262937754084610159181462930091291531899092805381398374126884152396019459899231476872380416",
+                "3262937754084610159181462930091291531899092805381398374126884152396019459899231476872380416"
+              ],
+              "exactWeightDenominator": "6525875508169220318362925860182583063798185610762796748253768304792038919798462953744760832",
+              "weights": [
+                0.5,
+                0.5
+              ],
+              "logPredictiveProbability": -57.75323102440993,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": true
+          },
+          "passed": true
+        },
+        {
+          "caseId": "no-observation",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 64,
+            "weights": [
+              0.5,
+              0.5
+            ],
+            "logPredictiveProbability": -57.75323102440992,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 546,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "3262937754084610159181462930091291531899092805381398374126884152396019459899231476872380416",
+                "3262937754084610159181462930091291531899092805381398374126884152396019459899231476872380416"
+              ],
+              "exactWeightDenominator": "6525875508169220318362925860182583063798185610762796748253768304792038919798462953744760832",
+              "weights": [
+                0.5,
+                0.5
+              ],
+              "logPredictiveProbability": -57.75323102440993,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": true
+          },
+          "passed": true
+        },
+        {
+          "caseId": "frozen-value",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 16,
+            "totalAdmittedLabels": 16,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 64,
+            "weights": [
+              0.5,
+              0.5
+            ],
+            "logPredictiveProbability": -57.75323102440992,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 546,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "1846757322198614016",
+                "1846757322198614016"
+              ],
+              "exactWeightDenominator": "3693514644397228032",
+              "weights": [
+                0.5,
+                0.5
+              ],
+              "logPredictiveProbability": -57.75323102440993,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": true
+          },
+          "passed": true
+        },
+        {
+          "caseId": "static-cheap",
+          "records": 128,
+          "oldLearnerAudit": {
+            "labels": 16,
+            "totalAdmittedLabels": 16,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "study": {
+            "supported": true,
+            "events": 64,
+            "weights": [
+              0.5,
+              0.5
+            ],
+            "logPredictiveProbability": -57.75323102440992,
+            "modelReplayExact": true,
+            "originalDecisionProbabilities": true,
+            "planNodes": 30,
+            "policyValueIdentifiable": false,
+            "independentRationalAudit": {
+              "integerLikelihoodProducts": [
+                "1846757322198614016",
+                "1846757322198614016"
+              ],
+              "exactWeightDenominator": "3693514644397228032",
+              "weights": [
+                0.5,
+                0.5
+              ],
+              "logPredictiveProbability": -57.75323102440993,
+              "passed": true
+            },
+            "crossRuntimeArchiveVerified": true
+          },
+          "passed": true
+        }
+      ]
+    }
+  },
+  "numericalReference": {
+    "unit": "work-credit",
+    "declaredMechanisms": 2,
+    "explicitPrior": [
+      0.5,
+      0.5
+    ],
+    "onePairQueryIncrement": -0.4,
+    "twoPairQueryIncrement": 3.925,
+    "frozenAndResetTwoPairIncrement": -0.4,
+    "queryBudget": 2,
+    "creditBudget": 6.6,
+    "includesFixedTariff": true,
+    "includesActualProcessCosts": false,
+    "newEnvironmentalPerformanceEvidence": false
+  },
+  "actualEntry": {
+    "method": "FileChangeDomain.evidenceModelStudy",
+    "kind": "read-only-model-study",
+    "originalProbabilitiesAndBytesVerified": true,
+    "hiddenUnselectedLabelsUsed": false,
+    "historicalPredictionsContemporaneouslyCaptured": false,
+    "policyAdmissionChanged": false,
+    "automaticPromotion": false
+  },
+  "failureCorrected": {
+    "before": "finite-identity-before.json",
+    "after": "finite-identity-after.json",
+    "problem": "one original target result could be replayed under a different event id",
+    "fix": "bind event id to target receipt and reject source/target receipt reuse"
+  },
+  "sourceCompatibility": {
+    "stateFormatChanged": false,
+    "existingLearnerAndPairedTransitionUnchanged": true,
+    "publicExports": 1263,
+    "publicExportKeysUnchanged": true,
+    "verifierRegistry": 293
+  },
+  "typecheck": {
+    "command": "node node_modules/typescript/bin/tsc --noEmit",
+    "exitCode": 0,
+    "observedInToolResult": true
+  },
+  "build": {
+    "command": "node node_modules/tsdown/dist/run.mjs src/index.ts --format esm --dts",
+    "exitCode": 0,
+    "observedInToolResult": true
+  },
+  "researchSources": [
+    {
+      "url": "https://www.cs.cmu.edu/~sross1/publications/Ross-poster-BAPOMDP.pdf",
+      "usedFor": "explicit model uncertainty and belief evolution; general results not claimed"
+    },
+    {
+      "url": "https://proceedings.mlr.press/v306/gong26i.html",
+      "usedFor": "paid observation costs belong in the objective; regret guarantees not transferred"
+    },
+    {
+      "url": "https://proceedings.mlr.press/v235/xie24a.html",
+      "usedFor": "distinguish task-relevant information from a verified downstream utility; no information bonus is booked as goal benefit"
+    }
+  ],
+  "limitations": [
+    "At most two scopes, eight explicit models, sixteen states per model/context and two task pairs; not a general Bayes-optimal planner.",
+    "Candidate mechanisms, priors, fixed-model stability and future contexts are supplied assumptions, not learned guarantees about nature.",
+    "The finite model studies full/frozen/reset/static behavior; shuffled feedback requires an explicit control definition before integration.",
+    "Model-conditional ranges are paired sensitivity calculations, not statistical confidence intervals, OPE advantages or causal identification.",
+    "Actual CPU, waiting, failure costs and frozen action-time model receipts still need the production policy and fresh independent evaluation.",
+    "Batch29 primary null result and lack of learned acquisition benefit remain unchanged."
+  ],
+  "rollback": {
+    "backup": ".verifier-tmp/evidence-upgrade-batch41",
+    "files": 6,
+    "noStateDowngradeRequired": true,
+    "keepOperationFacts": true
+  },
+  "sourceHashes": {
+    "src/runtime/file-change-domain.ts": "c69868bc1fc219d14deec5204ebe27a34794a3ebcbd836e35f7d13966b33083f",
+    "src/runtime/file-finite-evidence.ts": "8441e9402179ca8815b7db39b748558aa90035cf6788dadda33e3f45fcbc1261",
+    "src/runtime/file-finite-evidence-study.ts": "72aca0c5761c4685a8087c798baf784972c131a1f61c869c74b1a77ded0e0f6a",
+    "scripts/verify-file-finite-evidence.mjs": "c128a4b3150a5c8273554dbd7e7261a88003f68e772fc265b07fa3b3e0fd2188",
+    "scripts/verify-file-finite-evidence-domain.mjs": "c01d161d432777a5213f7f347bab84fbfcb5be79722c1429115ca31bfc8798e8",
+    "scripts/lib/file-finite-reference.mjs": "c2038e40ae3554d29e96c3179b0978ebbb0ff90ae56e65bfdc8d76cd305e76bd",
+    "scripts/verify-all.mjs": "a5dc17b2b4aa84d8564cfa0326fe3648a97171afdeda1b9a9b6080887fd37fd2",
+    "docs/evidence-learning-upgrade.md": "8dfac3cfaa0a8f2f66a69fbe2cecc47954f98c873912ce9263e60266faf11e80",
+    "docs/evidence-governed-architecture.md": "1057161b8631a3d48a5f4dc801d56ac4ce365de246d7011d1be9bfd54383bdd8",
+    "dist/index.mjs": "9917e3445ac45ea28795b42469a76841f2699954e8c6e8a3d67a0531964580c5",
+    "dist/index.d.mts": "2e955aa2e700571aa499f82986cb1aac318a0d4f48bb1e040852883dce63222c"
+  },
+  "evidenceHashes": {
+    "preimplementation.json": "aa1c2856afedf4102f8d989f58bb58695c34b5400bc091c93e0d09884d3b3d58",
+    "finite-before.json": "c64f9c314dad66865ee04791f6fd60e1dba8f2ea619ae8702e3481eacab540de",
+    "domain-before.json": "b85dbbf16a13ada18364800a6208baeaf3829a2c240e6c849e6e83969c1b80ff",
+    "finite-first.json": "58e5f4b72ba4c1af592de85df1e1f29bc2154baf345a955686b6c26e9db9ce15",
+    "domain-first.json": "1c2f97683fbe58a167bd4fc58843fcfc4c0029379d5c93e4e4f9a85718952803",
+    "finite-identity-before.json": "37358136fee75527af1b20c0e58b9435985dae813b61024c3c0b9b7d064ff0c9",
+    "finite-identity-after.json": "6a4b5c3e6c5521c135e5972bd2fb17078132e31b370a0c015df00a513fe09494",
+    "finite-node24.json": "4a6511990f0c756c832399548da762646ee016fb4d38586b01e510046f8a85c1",
+    "finite-node22.json": "374de84e2e247ad4ed77f9834df521c380d421d8400cd736adfa8a60ee963b87",
+    "domain-node24.json": "6c6f7fcf1506551f254062849fe47dbfef8e25cfe2f22ca161cbe1baf95ed181",
+    "domain-node22.json": "6c6f7fcf1506551f254062849fe47dbfef8e25cfe2f22ca161cbe1baf95ed181",
+    "related-paired-projection.json": "f4ff90dce7cddb1754ab5f69683ee7b010dd447323934367df53a46656243ef7",
+    "history-node24.json": "c7a63c074d7a82cea9778d0460fb4d4e1f99c7af6c30412196207c75a29d9b4d",
+    "history-node22.json": "ad13c589a0cd164b98f3be67552f70a3f3d3c910ae399ca8385f6d0b9ef89e10",
+    "registry.json": "7684c120cbe2b248e896d29379d802f5ab591484720b89f1ae1347b3964c43a2",
+    "model-state-source.json": "a05bf90762398630571620da512c13779c96ad70deff9b3b934c7620c469f84f",
+    "model-state-full.json": "10c3c9e40b3d08b456c74cd824220ea18b0d44e7d024e428cfdf9fb9b76b2454",
+    "model-state-no-goal-marginal-updates.json": "03a19ce228f79d9d4670ba6898e9df03681d2f03e3b3b384858151cd120ee4af",
+    "model-state-no-query-updates.json": "d64db7312d3b6b58ae0f1d9de97934754d4580786bfcff74383eba28f2182bab",
+    "model-state-frozen.json": "45ba3c4bfc69cfd3f81ff32b838df870df3340420ba10d73701f32cf9468a10d",
+    "model-state-reset.json": "0ddfe64dc5cd52c5c090ecee44aefd8131936f8d523d4f3abf977f58184b9acf",
+    "model-state-value.json": "cf58d8adf2edae265cbf998c8baa7265d18e09496aadb081a48b3d2c1eeb3806",
+    "model-state-no-observation.json": "dac00082fe0fc9ed090534b4702191dab25fc9e4d1e9a3f08c24d1dbe0c1e19e",
+    "model-state-frozen-value.json": "d7edb7d699cb02aec4d2ae6f9eb5487a1db34457ae232aa5cc3cfdacea62d63e",
+    "model-state-static-cheap.json": "bc380e2233c14986a54e7670dc4daedf05c5ec5448d65ffc9d2fe2c4d85ade3e"
+  },
+  "goalComplete": false,
+  "next": [
+    "Integrate an explicitly versioned opt-in finite-world policy into original decision capture, acquired-query continuation and verified goal settlement; preserve old defaults.",
+    "Freeze definition, actual model weights, candidate forecasts, selection law, future task binding and budgets before every query/action; replay the same learning controls on recovery.",
+    "Define shuffled-feedback semantics and fallback for unsupported/contradicted models without rewriting known execution facts or fabricating positive value.",
+    "Preregister new tasks whose common training leaves decision-relevant model uncertainty unresolved; if training already identifies the model, frozen performance is not online learning benefit.",
+    "Run full/frozen/reset/shuffled/static/no-query comparisons with identical model class, permissions and total resource budget; independently score all costs and preserve failures/nulls."
+  ]
+}

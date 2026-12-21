@@ -1,0 +1,110 @@
+{
+  "version": "scarce-native-dispatch.v1",
+  "study": "randomized-native-pair-timing.v1",
+  "sourceKind": "npm-release-weeks.v1",
+  "models": [
+    "joint-pair.v1"
+  ],
+  "scopes": [
+    "root",
+    "secondary"
+  ],
+  "informationBudget": 21,
+  "metric": "work-credit per unique task. Same 10 benefit, 0.2 reasoning, 0.1 waiting, 0.4 full verification, 1 per attempted business action, 0.5 per unsuccessful executed target, 0.4 per information attempt. Charge 2 for a timely verified changed window without a captured changed file, for either skipped or wrong dispatch. Unknown, late or invalid results cannot score a verified opportunity. Resource charge and missed-opportunity loss are reported separately.",
+  "panels": [
+    {
+      "id": "weekly-eslint-late",
+      "paths": [
+        "eslint/package.json",
+        "prettier/package.json"
+      ],
+      "first": "2025-09-14",
+      "last": "2026-11-29",
+      "tip": "week-2026-11-29",
+      "parents": 63,
+      "train": 21
+    },
+    {
+      "id": "weekly-webpack-late",
+      "paths": [
+        "webpack/package.json",
+        "stylelint/package.json"
+      ],
+      "first": "2025-09-14",
+      "last": "2026-11-29",
+      "tip": "week-2026-11-29",
+      "parents": 63,
+      "train": 21
+    }
+  ],
+  "arms": [
+    [
+      "full",
+      "value",
+      "observed-value",
+      "paired-random.v1"
+    ],
+    [
+      "frozen",
+      "value",
+      "observed-value",
+      "paired-random.v1"
+    ],
+    [
+      "reset",
+      "value",
+      "observed-value",
+      "paired-random.v1"
+    ],
+    [
+      "shuffled",
+      "value",
+      "observed-value",
+      "paired-random.v1"
+    ],
+    [
+      "static",
+      "value",
+      "observed-value",
+      "paired-random.v1"
+    ],
+    [
+      "full",
+      "value",
+      "observed-value",
+      "paired-first.v1"
+    ],
+    [
+      "full",
+      "value",
+      "observed-value",
+      "paired-second.v1"
+    ],
+    [
+      "full",
+      "value",
+      "observed-value",
+      "paired-age-a1-first.v1"
+    ]
+  ],
+  "frozenBuildSha256": "b4de5bd00962286dc4ea692bc247bbd7dec41d3059184b92d38594dce14e9924",
+  "sourceProtocolSha256": "5c056946576783a2df911a018358de9c193e6681c33cf00ce1bbe2bbfdb7a135",
+  "sourceInputs": {
+    "weekly-eslint-late": "807e556da3a77afc71788ae393b0b45848e09ab589e308fd6fbca7686404ec16",
+    "weekly-webpack-late": "6dc82046236a7e12322825c1acc41c379f0d5a24d5fa6fb85d4e39295ffa67af"
+  },
+  "analysis": {
+    "target": "paired-age-a1-first.v1",
+    "comparator": "paired-first.v1",
+    "unit": "total verified work credits over 21 task pairs",
+    "pairReward": [
+      -8.8,
+      16.2
+    ],
+    "alphaPerPanel": 0.025,
+    "assignment": "one independent fair 48-bit host draw per two evaluation windows; first if below 2^47; reconcile actual spend in second; independent of prior and dispatch draws",
+    "estimator": "centered Horvitz-Thompson paired policy contrast; finite-population bounded Hoeffding interval on discordant pairs, Bonferroni over two panels",
+    "eligibility": "Previously examined release windows. Identify the randomized timing contrast conditional on the witnessed task stream and fixed dispatch tape; no population-transfer or promotion claim.",
+    "unsupported": "missing original law, target with zero mass, incomplete pair, or failure of the shared full-window context assumption precludes the corresponding estimate"
+  }
+}

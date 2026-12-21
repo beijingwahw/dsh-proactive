@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0.0-real-filesystem-extension-scope-pilot",
+  "frozenAt": "2026-11-28T23:38:30Z",
+  "objective": "Evaluate a precommitted proactive extension-scope forecasting policy on a fresh real project filesystem session, without reading file contents or modifying the observed workspace.",
+  "observationRoot": "C:/s/dsh-proactive",
+  "watchedRoots": ["src", "scripts", "benchmarks"],
+  "rootFilesWatched": true,
+  "excludedPathPatterns": ["^node_modules(?:/|$)", "^dist(?:/|$)", "^\\.verifier-tmp(?:/|$)", "^\\.git(?:/|$)", "^\\.scheduler(?:/|$)"],
+  "excludedExtensionPatterns": ["^\\.\\d{10,}$", "^\\.tmp$", "^\\.swp$"],
+  "contentRead": false,
+  "eventIdentity": "SHA-256 of project-relative path; raw paths are not persisted in the event log",
+  "forecastTarget": "extension",
+  "developmentSource": {
+    "eventsPath": "C:/s/dsh-proactive/benchmarks/proactive/open-world-filesystem-events.jsonl",
+    "formerChronologicalTestReusedForDevelopment": true,
+    "reason": "The v1 session is development data for v2; v2 requires a new untouched session and makes no holdout claim on this source."
+  },
+  "eventClusterGapMs": 2000,
+  "chronologicalTrainFraction": 0.7,
+  "minimumTrainingChanges": 3,
+  "forecastHorizonMs": 120000,
+  "checkpointIntervalMs": 60000,
+  "topK": 3,
+  "hazardPriorAlpha": 2.0,
+  "hazardModel": "Hierarchical exponential hazard over extension scopes with global rate as prior mean and alpha pseudo-exposure seconds: posteriorRate = (scopeChangeCount + alpha * globalRate) / (scopeExposureSeconds + alpha), with probability 1 - exp(-posteriorRate * horizonSeconds).",
+  "policies": {
+    "proactive": "Top-K known extension scopes by precommitted hierarchical hazard at each checkpoint.",
+    "reactive": "Report each actual scoped change only after observation; lead time is zero by definition.",
+    "oracle": "Actual changed extension scopes in each future horizon; descriptive upper bound, not deployable."
+  },
+  "metrics": ["checkpointCount", "actualChangeCount", "proactiveAlertCount", "proactiveTrueAlertCount", "precisionAtK", "recallAtK", "falseAlertsPerHour", "meanLeadTimeMsForTrueAlerts", "meanBrierScoreAcrossKnownScopes", "reactiveLeadTimeMs"],
+  "evidenceLimits": [
+    "Narrow real-filesystem extension-scope pilot only; not general open-world intelligence evidence.",
+    "The v1 session is reused as development data and cannot serve as a v2 holdout.",
+    "Small nonstationary development and fresh-session evaluation; no population or world-best inference.",
+    "Reactive and proactive policies optimize different observability contracts and are reported descriptively.",
+    "No human trust, deployment safety, live-model, or independent superiority evidence."
+  ],
+  "completionStatus": "NOT_ACHIEVED"
+}

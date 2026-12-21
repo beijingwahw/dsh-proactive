@@ -1,0 +1,66 @@
+{
+  "suite": "file-task-memory",
+  "results": [
+    {
+      "name": "one observation loses task-relative weight without fabricating a new label",
+      "passed": true
+    },
+    {
+      "name": "independent two-regime counterexample lets recent evidence reverse obsolete ranking",
+      "passed": true
+    },
+    {
+      "name": "posterior is independently recomputed from only acquired labels and task age",
+      "passed": true
+    },
+    {
+      "name": "frozen and static retain the complete learned evidence clock and weights",
+      "passed": true
+    },
+    {
+      "name": "reset removes conditional memory together with the existing learner",
+      "passed": true
+    },
+    {
+      "name": "acquired-only permutation updates the destination without reading the unavailable label",
+      "passed": true
+    },
+    {
+      "name": "invalid task-memory contracts fail instead of silently changing the clock",
+      "passed": true
+    },
+    {
+      "name": "task-relative memory cannot opt into the legacy hidden-label shuffled control",
+      "passed": false,
+      "error": "Missing expected exception."
+    },
+    {
+      "name": "repeated acquired evidence is deduplicated; unseen scopes remain without mass",
+      "passed": true
+    },
+    {
+      "name": "task-memory restore rejects missing clock, foreign contract and fabricated label counts atomically",
+      "passed": true
+    },
+    {
+      "name": "real domain freezes memory identity and numerical state before executing",
+      "passed": true
+    },
+    {
+      "name": "clipped logs and restart preserve numerical state and refuse altered memory",
+      "passed": true
+    },
+    {
+      "name": "failed application rolls back discounted state while retaining actual execution",
+      "passed": true
+    },
+    {
+      "name": "verified skill compilation and import retain task clock without aging through unrelated host time",
+      "passed": true
+    },
+    {
+      "name": "failed information preparation restores task clock and all learner channels",
+      "passed": true
+    }
+  ]
+}

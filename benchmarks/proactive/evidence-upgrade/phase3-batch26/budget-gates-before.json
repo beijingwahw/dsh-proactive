@@ -1,0 +1,19 @@
+{
+  "suite": "file-native-budget-gates",
+  "results": [
+    {
+      "name": "value",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ [\n+   {\n+     comparison: 'full-value minus full-always',\n+     goals: 0,\n+     net: 1.9439492399999807,\n+     queries: -4,\n+     tariff: 1.59999999999998\n+   },\n+   {\n+     comparison: 'full-value minus full-none',\n+     goals: 2,\n+     net: 19.614569709999984,\n+     queries: 4,\n+     ta"
+    },
+    {
+      "name": "shift",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ [\n+   {\n+     comparison: 'full-review minus full-value',\n+     goals: 3,\n+     net: 28.837224799999998,\n+     queries: 5,\n+     tariff: 29.5\n+   },\n+   {\n+     comparison: 'full-review minus full-always',\n+     goals: 1,\n+     net: 11.829653230000002,\n+     queries: -3,\n+     tariff: 11."
+    },
+    {
+      "name": "factorial",
+      "passed": true
+    }
+  ]
+}

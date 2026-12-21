@@ -1,0 +1,833 @@
+{
+  "scores": {
+    "arrival": {
+      "vite": {
+        "training": {
+          "windows": 90,
+          "reads": 21,
+          "excluded": 0,
+          "net": -5.25,
+          "cost": 5.25,
+          "unlabelledGrants": 16,
+          "forecastCount": 151,
+          "unlabelledCandidates": 76,
+          "reasoningMs": 225.57449999999886,
+          "readMs": 25.756000000000142,
+          "gatewayWallMs": 1885.0032000000012,
+          "brier": 0.057866828850745615
+        },
+        "evaluation": {
+          "windows": 111,
+          "reads": 10,
+          "excluded": 1,
+          "net": -1.5,
+          "cost": 2.5,
+          "unlabelledGrants": 7,
+          "forecastCount": 144,
+          "unlabelledCandidates": 51,
+          "reasoningMs": 347.95939999999746,
+          "readMs": 11.033600000001115,
+          "gatewayWallMs": 2729.794500000004,
+          "brier": 0.05960802994037113
+        }
+      },
+      "type-fest": {
+        "training": {
+          "windows": 30,
+          "reads": 5,
+          "excluded": 0,
+          "net": -1.25,
+          "cost": 1.25,
+          "unlabelledGrants": 0,
+          "forecastCount": 32,
+          "unlabelledCandidates": 0,
+          "reasoningMs": 51.91670000000158,
+          "readMs": 4.819800000000214,
+          "gatewayWallMs": 792.9870000000019,
+          "brier": 0.14901395975056686
+        },
+        "evaluation": {
+          "windows": 24,
+          "reads": 1,
+          "excluded": 0,
+          "net": -0.25,
+          "cost": 0.25,
+          "unlabelledGrants": 0,
+          "forecastCount": 25,
+          "unlabelledCandidates": 0,
+          "reasoningMs": 40.66319999999905,
+          "readMs": 0.7826999999997497,
+          "gatewayWallMs": 595.9446999999973,
+          "brier": 0.028785204081632664
+        }
+      }
+    },
+    "opportunity": {
+      "vite": {
+        "training": {
+          "windows": 90,
+          "reads": 21,
+          "excluded": 0,
+          "net": -5.25,
+          "cost": 5.25,
+          "unlabelledGrants": 16,
+          "forecastCount": 151,
+          "unlabelledCandidates": 76,
+          "reasoningMs": 225.88659999999976,
+          "readMs": 22.915100000000564,
+          "gatewayWallMs": 1900.5004999999999,
+          "brier": 0.06413798411196714
+        },
+        "evaluation": {
+          "windows": 111,
+          "reads": 10,
+          "excluded": 1,
+          "net": -1.5,
+          "cost": 2.5,
+          "unlabelledGrants": 7,
+          "forecastCount": 144,
+          "unlabelledCandidates": 51,
+          "reasoningMs": 348.18719999999985,
+          "readMs": 9.989000000001397,
+          "gatewayWallMs": 2716.271299999999,
+          "brier": 0.05960802994037113
+        }
+      },
+      "type-fest": {
+        "training": {
+          "windows": 30,
+          "reads": 5,
+          "excluded": 0,
+          "net": -1.25,
+          "cost": 1.25,
+          "unlabelledGrants": 0,
+          "forecastCount": 32,
+          "unlabelledCandidates": 0,
+          "reasoningMs": 52.27940000000217,
+          "readMs": 5.395900000000438,
+          "gatewayWallMs": 786.0025000000041,
+          "brier": 0.14901395975056686
+        },
+        "evaluation": {
+          "windows": 24,
+          "reads": 1,
+          "excluded": 0,
+          "net": -0.25,
+          "cost": 0.25,
+          "unlabelledGrants": 0,
+          "forecastCount": 25,
+          "unlabelledCandidates": 0,
+          "reasoningMs": 42.30649999999969,
+          "readMs": 1.4756999999999607,
+          "gatewayWallMs": 585.0607000000009,
+          "brier": 0.028785204081632664
+        }
+      }
+    },
+    "evidence": {
+      "vite": {
+        "training": {
+          "windows": 90,
+          "reads": 21,
+          "excluded": 0,
+          "net": -5.25,
+          "cost": 5.25,
+          "unlabelledGrants": 16,
+          "forecastCount": 151,
+          "unlabelledCandidates": 76,
+          "reasoningMs": 221.52710000000036,
+          "readMs": 25.153000000000304,
+          "gatewayWallMs": 1878.8500999999997,
+          "brier": 0.06413798411196714
+        },
+        "evaluation": {
+          "windows": 111,
+          "reads": 10,
+          "excluded": 1,
+          "net": -1.5,
+          "cost": 2.5,
+          "unlabelledGrants": 7,
+          "forecastCount": 144,
+          "unlabelledCandidates": 51,
+          "reasoningMs": 331.3204000000028,
+          "readMs": 10.48279999999977,
+          "gatewayWallMs": 2719.462700000001,
+          "brier": 0.05960802994037113
+        }
+      },
+      "type-fest": {
+        "training": {
+          "windows": 30,
+          "reads": 5,
+          "excluded": 0,
+          "net": -1.25,
+          "cost": 1.25,
+          "unlabelledGrants": 0,
+          "forecastCount": 32,
+          "unlabelledCandidates": 0,
+          "reasoningMs": 54.222100000000864,
+          "readMs": 6.020400000000336,
+          "gatewayWallMs": 815.1424000000006,
+          "brier": 0.14901395975056686
+        },
+        "evaluation": {
+          "windows": 24,
+          "reads": 1,
+          "excluded": 0,
+          "net": -0.25,
+          "cost": 0.25,
+          "unlabelledGrants": 0,
+          "forecastCount": 25,
+          "unlabelledCandidates": 0,
+          "reasoningMs": 43.34759999999733,
+          "readMs": 0.6820000000006985,
+          "gatewayWallMs": 574.1430000000009,
+          "brier": 0.028785204081632664
+        }
+      }
+    },
+    "resumed": {
+      "vite": {
+        "training": {
+          "windows": 90,
+          "reads": 21,
+          "excluded": 0,
+          "net": -5.25,
+          "cost": 5.25,
+          "unlabelledGrants": 16,
+          "forecastCount": 151,
+          "unlabelledCandidates": 76,
+          "reasoningMs": 224.50399999999962,
+          "readMs": 24.642500000000837,
+          "gatewayWallMs": 1924.521699999999,
+          "brier": 0.06413798411196714
+        },
+        "evaluation": {
+          "windows": 111,
+          "reads": 10,
+          "excluded": 1,
+          "net": -1.5,
+          "cost": 2.5,
+          "unlabelledGrants": 7,
+          "forecastCount": 144,
+          "unlabelledCandidates": 51,
+          "reasoningMs": 371.8083999999999,
+          "readMs": 10.52319999999986,
+          "gatewayWallMs": 2892.4913999999994,
+          "brier": 0.05960802994037113
+        }
+      },
+      "type-fest": {
+        "training": {
+          "windows": 30,
+          "reads": 5,
+          "excluded": 0,
+          "net": -1.25,
+          "cost": 1.25,
+          "unlabelledGrants": 0,
+          "forecastCount": 32,
+          "unlabelledCandidates": 0,
+          "reasoningMs": 50.45559999999841,
+          "readMs": 5.244300000000294,
+          "gatewayWallMs": 704.0997999999995,
+          "brier": 0.14901395975056686
+        },
+        "evaluation": {
+          "windows": 24,
+          "reads": 1,
+          "excluded": 0,
+          "net": -0.25,
+          "cost": 0.25,
+          "unlabelledGrants": 0,
+          "forecastCount": 25,
+          "unlabelledCandidates": 0,
+          "reasoningMs": 43.160799999999654,
+          "readMs": 0.931800000000294,
+          "gatewayWallMs": 632.9152999999997,
+          "brier": 0.028785204081632664
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "arrival": {
+      "vite": {
+        "segments": {
+          "training": {
+            "net": -5.25,
+            "reads": 21,
+            "excluded": 0,
+            "windows": 90
+          },
+          "evaluation": {
+            "net": -1.5,
+            "reads": 10,
+            "excluded": 1,
+            "windows": 111
+          }
+        },
+        "positiveBonusWindows": 0,
+        "changedByBonus": 0,
+        "changedCandidate": 0,
+        "blockedBaseBuys": 8,
+        "extraPurchases": [],
+        "eligibility": {
+          "noFutureWeek": 0,
+          "lessThanTwoCredits": 0,
+          "noCandidateWithBothPredecessorSigns": 0,
+          "bothSignsButNoPositiveDecisionValue": 0,
+          "positive": 0
+        },
+        "heldOutUnlabelledPurchases": [
+          {
+            "at": 1733011200000,
+            "consumer": "vite-node",
+            "priorPurchases": 20,
+            "priorUnsupported": 16
+          },
+          {
+            "at": 1737244800000,
+            "consumer": "vite-node",
+            "priorPurchases": 22,
+            "priorUnsupported": 17
+          },
+          {
+            "at": 1737849600000,
+            "consumer": "vite-node",
+            "priorPurchases": 23,
+            "priorUnsupported": 18
+          },
+          {
+            "at": 1742688000000,
+            "consumer": "vite-node",
+            "priorPurchases": 24,
+            "priorUnsupported": 19
+          },
+          {
+            "at": 1743897600000,
+            "consumer": "vite-node",
+            "priorPurchases": 25,
+            "priorUnsupported": 20
+          },
+          {
+            "at": 1746921600000,
+            "consumer": "vite-node",
+            "priorPurchases": 26,
+            "priorUnsupported": 21
+          },
+          {
+            "at": 1748131200000,
+            "consumer": "vite-node",
+            "priorPurchases": 27,
+            "priorUnsupported": 22
+          }
+        ]
+      },
+      "type-fest": {
+        "segments": {
+          "training": {
+            "net": -1.25,
+            "reads": 5,
+            "excluded": 0,
+            "windows": 30
+          },
+          "evaluation": {
+            "net": -0.25,
+            "reads": 1,
+            "excluded": 0,
+            "windows": 24
+          }
+        },
+        "positiveBonusWindows": 0,
+        "changedByBonus": 0,
+        "changedCandidate": 0,
+        "blockedBaseBuys": 0,
+        "extraPurchases": [],
+        "eligibility": {
+          "noFutureWeek": 0,
+          "lessThanTwoCredits": 0,
+          "noCandidateWithBothPredecessorSigns": 0,
+          "bothSignsButNoPositiveDecisionValue": 0,
+          "positive": 0
+        },
+        "heldOutUnlabelledPurchases": []
+      }
+    },
+    "opportunity": {
+      "vite": {
+        "segments": {
+          "training": {
+            "net": -5.25,
+            "reads": 21,
+            "excluded": 0,
+            "windows": 90
+          },
+          "evaluation": {
+            "net": -1.5,
+            "reads": 10,
+            "excluded": 1,
+            "windows": 111
+          }
+        },
+        "positiveBonusWindows": 0,
+        "changedByBonus": 0,
+        "changedCandidate": 0,
+        "blockedBaseBuys": 8,
+        "extraPurchases": [],
+        "eligibility": {
+          "noFutureWeek": 0,
+          "lessThanTwoCredits": 0,
+          "noCandidateWithBothPredecessorSigns": 0,
+          "bothSignsButNoPositiveDecisionValue": 0,
+          "positive": 0
+        },
+        "heldOutUnlabelledPurchases": [
+          {
+            "at": 1733011200000,
+            "consumer": "vite-node",
+            "priorPurchases": 20,
+            "priorUnsupported": 16
+          },
+          {
+            "at": 1737244800000,
+            "consumer": "vite-node",
+            "priorPurchases": 22,
+            "priorUnsupported": 17
+          },
+          {
+            "at": 1737849600000,
+            "consumer": "vite-node",
+            "priorPurchases": 23,
+            "priorUnsupported": 18
+          },
+          {
+            "at": 1742688000000,
+            "consumer": "vite-node",
+            "priorPurchases": 24,
+            "priorUnsupported": 19
+          },
+          {
+            "at": 1743897600000,
+            "consumer": "vite-node",
+            "priorPurchases": 25,
+            "priorUnsupported": 20
+          },
+          {
+            "at": 1746921600000,
+            "consumer": "vite-node",
+            "priorPurchases": 26,
+            "priorUnsupported": 21
+          },
+          {
+            "at": 1748131200000,
+            "consumer": "vite-node",
+            "priorPurchases": 27,
+            "priorUnsupported": 22
+          }
+        ]
+      },
+      "type-fest": {
+        "segments": {
+          "training": {
+            "net": -1.25,
+            "reads": 5,
+            "excluded": 0,
+            "windows": 30
+          },
+          "evaluation": {
+            "net": -0.25,
+            "reads": 1,
+            "excluded": 0,
+            "windows": 24
+          }
+        },
+        "positiveBonusWindows": 0,
+        "changedByBonus": 0,
+        "changedCandidate": 0,
+        "blockedBaseBuys": 0,
+        "extraPurchases": [],
+        "eligibility": {
+          "noFutureWeek": 0,
+          "lessThanTwoCredits": 0,
+          "noCandidateWithBothPredecessorSigns": 0,
+          "bothSignsButNoPositiveDecisionValue": 0,
+          "positive": 0
+        },
+        "heldOutUnlabelledPurchases": []
+      }
+    },
+    "evidence": {
+      "vite": {
+        "segments": {
+          "training": {
+            "net": -5.25,
+            "reads": 21,
+            "excluded": 0,
+            "windows": 90
+          },
+          "evaluation": {
+            "net": -1.5,
+            "reads": 10,
+            "excluded": 1,
+            "windows": 111
+          }
+        },
+        "positiveBonusWindows": 0,
+        "changedByBonus": 0,
+        "changedCandidate": 0,
+        "blockedBaseBuys": 8,
+        "extraPurchases": [],
+        "eligibility": {
+          "noFutureWeek": 12,
+          "lessThanTwoCredits": 24,
+          "noCandidateWithBothPredecessorSigns": 75,
+          "bothSignsButNoPositiveDecisionValue": 0,
+          "positive": 0
+        },
+        "heldOutUnlabelledPurchases": [
+          {
+            "at": 1733011200000,
+            "consumer": "vite-node",
+            "priorPurchases": 20,
+            "priorUnsupported": 16
+          },
+          {
+            "at": 1737244800000,
+            "consumer": "vite-node",
+            "priorPurchases": 22,
+            "priorUnsupported": 17
+          },
+          {
+            "at": 1737849600000,
+            "consumer": "vite-node",
+            "priorPurchases": 23,
+            "priorUnsupported": 18
+          },
+          {
+            "at": 1742688000000,
+            "consumer": "vite-node",
+            "priorPurchases": 24,
+            "priorUnsupported": 19
+          },
+          {
+            "at": 1743897600000,
+            "consumer": "vite-node",
+            "priorPurchases": 25,
+            "priorUnsupported": 20
+          },
+          {
+            "at": 1746921600000,
+            "consumer": "vite-node",
+            "priorPurchases": 26,
+            "priorUnsupported": 21
+          },
+          {
+            "at": 1748131200000,
+            "consumer": "vite-node",
+            "priorPurchases": 27,
+            "priorUnsupported": 22
+          }
+        ]
+      },
+      "type-fest": {
+        "segments": {
+          "training": {
+            "net": -1.25,
+            "reads": 5,
+            "excluded": 0,
+            "windows": 30
+          },
+          "evaluation": {
+            "net": -0.25,
+            "reads": 1,
+            "excluded": 0,
+            "windows": 24
+          }
+        },
+        "positiveBonusWindows": 0,
+        "changedByBonus": 0,
+        "changedCandidate": 0,
+        "blockedBaseBuys": 0,
+        "extraPurchases": [],
+        "eligibility": {
+          "noFutureWeek": 2,
+          "lessThanTwoCredits": 0,
+          "noCandidateWithBothPredecessorSigns": 22,
+          "bothSignsButNoPositiveDecisionValue": 0,
+          "positive": 0
+        },
+        "heldOutUnlabelledPurchases": []
+      }
+    },
+    "resumed": {
+      "vite": {
+        "segments": {
+          "training": {
+            "net": -5.25,
+            "reads": 21,
+            "excluded": 0,
+            "windows": 90
+          },
+          "evaluation": {
+            "net": -1.5,
+            "reads": 10,
+            "excluded": 1,
+            "windows": 111
+          }
+        },
+        "positiveBonusWindows": 0,
+        "changedByBonus": 0,
+        "changedCandidate": 0,
+        "blockedBaseBuys": 8,
+        "extraPurchases": [],
+        "eligibility": {
+          "noFutureWeek": 12,
+          "lessThanTwoCredits": 24,
+          "noCandidateWithBothPredecessorSigns": 75,
+          "bothSignsButNoPositiveDecisionValue": 0,
+          "positive": 0
+        },
+        "heldOutUnlabelledPurchases": [
+          {
+            "at": 1733011200000,
+            "consumer": "vite-node",
+            "priorPurchases": 20,
+            "priorUnsupported": 16
+          },
+          {
+            "at": 1737244800000,
+            "consumer": "vite-node",
+            "priorPurchases": 22,
+            "priorUnsupported": 17
+          },
+          {
+            "at": 1737849600000,
+            "consumer": "vite-node",
+            "priorPurchases": 23,
+            "priorUnsupported": 18
+          },
+          {
+            "at": 1742688000000,
+            "consumer": "vite-node",
+            "priorPurchases": 24,
+            "priorUnsupported": 19
+          },
+          {
+            "at": 1743897600000,
+            "consumer": "vite-node",
+            "priorPurchases": 25,
+            "priorUnsupported": 20
+          },
+          {
+            "at": 1746921600000,
+            "consumer": "vite-node",
+            "priorPurchases": 26,
+            "priorUnsupported": 21
+          },
+          {
+            "at": 1748131200000,
+            "consumer": "vite-node",
+            "priorPurchases": 27,
+            "priorUnsupported": 22
+          }
+        ]
+      },
+      "type-fest": {
+        "segments": {
+          "training": {
+            "net": -1.25,
+            "reads": 5,
+            "excluded": 0,
+            "windows": 30
+          },
+          "evaluation": {
+            "net": -0.25,
+            "reads": 1,
+            "excluded": 0,
+            "windows": 24
+          }
+        },
+        "positiveBonusWindows": 0,
+        "changedByBonus": 0,
+        "changedCandidate": 0,
+        "blockedBaseBuys": 0,
+        "extraPurchases": [],
+        "eligibility": {
+          "noFutureWeek": 2,
+          "lessThanTwoCredits": 0,
+          "noCandidateWithBothPredecessorSigns": 22,
+          "bothSignsButNoPositiveDecisionValue": 0,
+          "positive": 0
+        },
+        "heldOutUnlabelledPurchases": []
+      }
+    }
+  },
+  "controls": {
+    "vite": {
+      "frozen": {
+        "training": {
+          "net": -5.25,
+          "reads": 21,
+          "excluded": 0,
+          "windows": 90
+        },
+        "evaluation": {
+          "net": -2.0,
+          "reads": 12,
+          "excluded": 1,
+          "windows": 111
+        }
+      },
+      "reset": {
+        "training": {
+          "net": -7.0,
+          "reads": 28,
+          "excluded": 0,
+          "windows": 90
+        },
+        "evaluation": {
+          "net": -9.5,
+          "reads": 38,
+          "excluded": 0,
+          "windows": 111
+        }
+      },
+      "shuffled": {
+        "training": {
+          "net": -5.25,
+          "reads": 21,
+          "excluded": 0,
+          "windows": 90
+        },
+        "evaluation": {
+          "net": -1.5,
+          "reads": 10,
+          "excluded": 1,
+          "windows": 111
+        }
+      },
+      "never": {
+        "training": {
+          "net": 0.0,
+          "reads": 0,
+          "excluded": 0,
+          "windows": 90
+        },
+        "evaluation": {
+          "net": 0.0,
+          "reads": 0,
+          "excluded": 0,
+          "windows": 111
+        }
+      }
+    },
+    "type-fest": {
+      "frozen": {
+        "training": {
+          "net": -1.25,
+          "reads": 5,
+          "excluded": 0,
+          "windows": 30
+        },
+        "evaluation": {
+          "net": -0.5,
+          "reads": 2,
+          "excluded": 0,
+          "windows": 24
+        }
+      },
+      "reset": {
+        "training": {
+          "net": -1.5,
+          "reads": 22,
+          "excluded": 4,
+          "windows": 30
+        },
+        "evaluation": {
+          "net": -4.25,
+          "reads": 17,
+          "excluded": 0,
+          "windows": 24
+        }
+      },
+      "shuffled": {
+        "training": {
+          "net": -1.25,
+          "reads": 5,
+          "excluded": 0,
+          "windows": 30
+        },
+        "evaluation": {
+          "net": -0.25,
+          "reads": 1,
+          "excluded": 0,
+          "windows": 24
+        }
+      },
+      "never": {
+        "training": {
+          "net": 0.0,
+          "reads": 0,
+          "excluded": 0,
+          "windows": 30
+        },
+        "evaluation": {
+          "net": 0.0,
+          "reads": 0,
+          "excluded": 0,
+          "windows": 24
+        }
+      }
+    }
+  },
+  "comparison": {
+    "vite": {
+      "heldOutVsArrival": 0.0,
+      "changedChoicesVsArrival": {
+        "training": 12,
+        "evaluation": 0
+      },
+      "heldOutVsOpportunity": 0.0,
+      "lifetimeVsArrival": 0.0,
+      "distinctExtraPeriods": 0,
+      "independentContentGain": null
+    },
+    "type-fest": {
+      "heldOutVsArrival": 0.0,
+      "changedChoicesVsArrival": {
+        "training": 0,
+        "evaluation": 0
+      },
+      "heldOutVsOpportunity": 0.0,
+      "lifetimeVsArrival": 0.0,
+      "distinctExtraPeriods": 0,
+      "independentContentGain": null
+    }
+  },
+  "heldOutOpportunity": {
+    "vite": {
+      "candidateLabels": {
+        "excluded": 4,
+        "allowed": 58,
+        "absent": 82,
+        "unsupported": 51
+      },
+      "detectableWindows": 3,
+      "creditLimitedOracleHits": 3,
+      "oracleNet": 2.25
+    },
+    "type-fest": {
+      "candidateLabels": {
+        "excluded": 0,
+        "allowed": 5,
+        "absent": 20,
+        "unsupported": 0
+      },
+      "detectableWindows": 0,
+      "creditLimitedOracleHits": 0,
+      "oracleNet": 0.0
+    }
+  },
+  "promote": false
+}

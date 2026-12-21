@@ -1,0 +1,179 @@
+{
+  "version": "candidate-value-review.v1",
+  "kind": "independent-finite-mechanism-diagnostics",
+  "results": [
+    {
+      "name": "a-shared-action-prefix-hides-both-benefit-and-harm",
+      "passed": true,
+      "actions": [
+        "write valid",
+        "write invalid"
+      ],
+      "before": [
+        0.9,
+        0.1
+      ],
+      "after": [
+        0.1,
+        0.9
+      ],
+      "coarseJS": 0,
+      "completeJS": 0.5310044064107189,
+      "changes": [
+        -0.8,
+        0.8
+      ],
+      "unit": "synthetic-utility",
+      "inference": "A zero prefix shift supplies neither a full-action bound nor a safe rejection rule."
+    },
+    {
+      "name": "source-reinforcement-can-pass-a-local-gate-and-lose-value",
+      "passed": true,
+      "before": [
+        0.4,
+        0.2,
+        0.35,
+        0.05
+      ],
+      "after": [
+        0.5,
+        0.1,
+        0.05,
+        0.35
+      ],
+      "q": [
+        1,
+        0,
+        10,
+        -10
+      ],
+      "transfers": [
+        {
+          "from": 1,
+          "to": 0,
+          "mass": 0.1
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "mass": 0.3
+        }
+      ],
+      "magnitude": 0.19884562068478806,
+      "margin": 0.09999999999999998,
+      "tv": 0.4,
+      "gate": true,
+      "change": -5.9,
+      "lowerBound": -5.900000000000001,
+      "unit": "synthetic-utility",
+      "inference": "The conditional value bound holds; the measured local gate does not establish a positive lower bound."
+    },
+    {
+      "name": "prefix-probe-probability-is-not-an-executed-action-propensity",
+      "passed": true,
+      "prefixes": [
+        0.6,
+        0.4
+      ],
+      "suffixes": [
+        [
+          0.25,
+          0.75
+        ],
+        [
+          0.75,
+          0.25
+        ]
+      ],
+      "behavior": [
+        0.15,
+        0.44999999999999996,
+        0.30000000000000004,
+        0.1
+      ],
+      "target": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "actualWeight": 1.6666666666666667,
+      "wrongWeight": 0.4166666666666667,
+      "inference": "A diagnostic softmax must not populate the original behavior-probability field; this is one weight, not an identified policy-value estimate."
+    },
+    {
+      "name": "cheaper-screening-can-lose-more-value-than-it-saves",
+      "passed": true,
+      "candidates": [
+        60,
+        4,
+        -5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "kept": [
+        1,
+        2
+      ],
+      "screenCost": 1,
+      "finalTestCost": 5,
+      "totalBudget": 50,
+      "allCost": 50,
+      "cascadeCost": 20,
+      "allBenefit": 64,
+      "cascadeBenefit": 4,
+      "allNet": 14,
+      "cascadeNet": -16,
+      "unit": "synthetic-utility",
+      "inference": "Audit missed useful candidates; screening cost alone cannot establish net improvement."
+    },
+    {
+      "name": "outcome-selected-forecasts-cannot-replace-original-predictions",
+      "passed": true,
+      "originalAccuracy": 0.5,
+      "retention": 0.9375,
+      "retainedAccuracy": 1,
+      "expectedAttempts": 1.875,
+      "inference": "Outcome-filtered training examples can be useful, but their conditional accuracy does not measure the original forecaster. Keep all original attempts and costs."
+    },
+    {
+      "name": "better-deployment-accuracy-can-lose-under-the-whole-process-budget",
+      "passed": true,
+      "budget": 40,
+      "trainingCost": 16,
+      "perTaskCost": 1,
+      "baselineAccuracy": 0.6,
+      "learnedAccuracy": 0.8,
+      "baselineTasks": 40,
+      "learnedTasks": 24,
+      "baselineSuccesses": 24,
+      "learnedSuccesses": 19.200000000000003,
+      "continuousBreakEvenBudget": 63.999999999999986,
+      "costUnit": "synthetic-resource-credit",
+      "outcomeUnit": "expected-success-count",
+      "inference": "The break-even calculation assumes constant accuracy and costs; a deployment horizon must be declared, not retrospectively chosen."
+    },
+    {
+      "name": "rewinding-a-working-path-does-not-undo-an-external-effect",
+      "passed": true,
+      "afterRewind": 1,
+      "afterBlindRetry": 2,
+      "retainedFact": {
+        "operation": "tenant/instance/occurrence",
+        "state": "outcome-unknown"
+      },
+      "inference": "Resettable-simulator recovery needs an explicit adapter capability before transfer to remote actions; context rollback is not no-effect evidence."
+    }
+  ],
+  "passed": true,
+  "paperReproduction": false,
+  "productionImprovementEstablished": false,
+  "llmCalls": 0,
+  "businessActions": 0,
+  "empiricalClaim": "None: examples are specified finite mechanisms, not measured paper or deployment results."
+}

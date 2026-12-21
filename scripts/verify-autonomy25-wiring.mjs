@@ -18,6 +18,8 @@ import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs';
 import * as root from '../dist/index.mjs';
+import { finiteBounds } from './lib/finite-ope-bounds.mjs';
+const knownOpeFixture={numActions:2,horizon:3,startState:0,transitions:s=>[{state:(s+1)%3,prob:1}],reward:(_s,a)=>a===0?1:0};
 import {
   LLMClient,
   Sentinel,
@@ -542,7 +544,8 @@ section('88.0 离线评估（PolicyEvolver.attachOpeGate）');
   const qModel = (step, _s, a) => (a === 0 ? 3 - step : 0);
   ok(evolver.offlineEvaluation(episodes, candidate, behavior, qModel) === undefined, '旗标关 → 离线通道缺席（零漂移）');
   evolver.attachOpeGate({ delta: 0.05, gamma: 1 });
-  const view = evolver.offlineEvaluation(episodes, candidate, behavior, qModel);
+  const knownBounds=finiteBounds(knownOpeFixture,e=>root.drPerEpisode(e,candidate,behavior,qModel));
+  const view = evolver.offlineEvaluation(episodes, candidate, behavior, qModel,knownBounds);
   ok(
     view !== undefined && view.drEstimate > 2.3 && view.drEstimate < 3.4,
     `旗标开 → DR 反事实估值 Ĵ(π)=${view ? view.drEstimate.toFixed(3) : '—'}（真值 2.85；naive ${view ? view.naiveBaseline.toFixed(3) : '—'} 只能看到 μ 的 1.5——「如果当初换策略」的无偏估计）`,
@@ -580,15 +583,18 @@ section('89.0 安全策略改进（PolicyEvolver.attachSafeImprovementGate）');
   const qModel = (step, _s, a) => (a === 0 ? 3 - step : 0);
   ok(evolver.safeImprovementVerdict(episodes, better, behavior, behavior, qModel) === undefined, '旗标关 → 安全阀缺席（零漂移）');
   evolver.attachSafeImprovementGate({ delta: 0.05, minSamples: 30 });
-  const accept = evolver.safeImprovementVerdict(episodes, better, behavior, behavior, qModel);
+  const boundsFor=target=>finiteBounds(knownOpeFixture,e=>root.drPerEpisode(e,target,behavior,qModel)-root.drPerEpisode(e,behavior,behavior,qModel));
+  const accept = evolver.safeImprovementVerdict(episodes, better, behavior, behavior, qModel,boundsFor(better));
   ok(
     accept !== undefined && accept.verdict.accepted === true && accept.verdict.lcb > 0,
     `旗标开 → 优候选持证放行（Δ̂=${accept ? accept.verdict.delta.toFixed(3) : '—'}，LCB ${accept ? accept.verdict.lcb.toFixed(3) : '—'} > 0，${accept ? accept.verdict.reason : ''}）`,
   );
-  const reject = evolver.safeImprovementVerdict(episodes, worse, behavior, behavior, qModel);
+  const reject = evolver.safeImprovementVerdict(episodes, worse, behavior, behavior, qModel,boundsFor(worse));
+  const weights=episodes.map(e=>e.actions.reduce((w,a,t)=>w*worse.prob(e.states[t],a)/behavior.prob(e.states[t],a),1));
+  const effectiveN=weights.reduce((s,w)=>s+w,0)**2/weights.reduce((s,w)=>s+w*w,0);
   ok(
-    reject !== undefined && reject.verdict.accepted === false,
-    `劣候选被拒（Δ̂=${reject ? reject.verdict.delta.toFixed(3) : '—'}，LCB ${reject ? reject.verdict.lcb.toFixed(3) : '—'} ≤ 0——「有统计证书才上线」）`,
+    effectiveN<30 && reject===undefined,
+    `该候选有效样本仅 ${effectiveN.toFixed(2)} < 30：不输出精确优势或晋升证书`,
   );
   ok(accept !== undefined && accept.curve.length >= 3, `集中率曲线 ${accept ? accept.curve.length : '—'} 点在案（回答「还差多少样本才能下发证书」）`);
 }

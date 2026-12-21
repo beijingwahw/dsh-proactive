@@ -228,7 +228,7 @@ section('C2 多空对冲：衰败模型悲观定价稀释进化者自注 → 否
 
 // ═══════════════════ D 监管一票否决 ═══════════════════
 
-section('D 监管一票否决：表决轮熔断 → governor-vetoed（安全主权不让渡）');
+section('D 监管门熔断：整轮 fail-closed（安全主权不让渡）');
 
 {
   let gateAllowed = true;
@@ -243,14 +243,14 @@ section('D 监管一票否决：表决轮熔断 → governor-vetoed（安全主�
     return { deployed: true, bestGain: 0.3, summary: '不应执行' };
   });
   await bridge.heartbeat(healthyKpi); // 拍 1 提案（监管放行，资产照常上市）
+  const viewsBeforeBlock = bridge.runtime.beliefMarket.views();
   gateAllowed = false; // 拍 2 熔断
   await bridge.heartbeat(healthyKpi);
   const d = bridge.lastFutarchyDecisions();
-  ok(d.length === 1 && d[0].decision === 'governor-vetoed', '熔断态：监管一票否决（kill-switch 高于市场）');
+  ok(d.length === 0, '熔断态：治理门在提案前拒绝，不产生表决决议');
   ok(runs === 0, '熔断轮零执行');
-  const view = bridge.runtime.beliefMarket.views().find((v) => v.subject.startsWith('evolution:'));
-  ok(view?.status === 'cancelled', '被否决资产取消退款');
-  ok(bridge.runtime.ledger.verifyConservation(), '否决轮守恒');
+  ok(JSON.stringify(bridge.runtime.beliefMarket.views()) === JSON.stringify(viewsBeforeBlock), '熔断轮不新增、变更或取消进化资产');
+  ok(bridge.runtime.ledger.verifyConservation() && bridge.runtime.ledger.verifyChain(), '熔断轮账本守恒且链完整');
 }
 
 // ═══════════════════ E 自然选择（失败经济） ═══════════════════

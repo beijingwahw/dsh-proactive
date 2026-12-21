@@ -1,0 +1,166 @@
+{
+  "version": "independent-file-skill-transfer.v1",
+  "classification": "synthetic-mechanism-with-real-file-execution",
+  "identifiableFixedSuite": true,
+  "populationBenefitIdentifiable": false,
+  "automaticPromotion": false,
+  "allWithinBudget": true,
+  "source": {
+    "id": "source",
+    "tasks": 12,
+    "goals": 8,
+    "queries": 12,
+    "attempts": 12,
+    "cpuMs": 1250,
+    "wallMs": 15450.323600000002,
+    "net": 51.20496763999999,
+    "jointBrier": 0.18965878413170376,
+    "worldBrier": 0.047574483182018006,
+    "actionBrier": 0.11600236026653594,
+    "withinBudget": true
+  },
+  "runs": [
+    {
+      "id": "full",
+      "tasks": 20,
+      "goals": 5,
+      "queries": 0,
+      "attempts": 20,
+      "cpuMs": 3392,
+      "wallMs": 26392.8231,
+      "net": 4.468717689999997,
+      "jointBrier": 0.23816907250597352,
+      "worldBrier": 0.00220958691446273,
+      "actionBrier": 0.24918049224275482,
+      "withinBudget": true,
+      "setupCost": 0.2571034,
+      "netAfterSetup": 4.211614289999997,
+      "netIncludingCommonTraining": 55.41658192999999
+    },
+    {
+      "id": "frozen",
+      "tasks": 20,
+      "goals": 5,
+      "queries": 0,
+      "attempts": 20,
+      "cpuMs": 3341,
+      "wallMs": 26476.775100000046,
+      "net": 4.511322489999996,
+      "jointBrier": 0.25179856977151893,
+      "worldBrier": 0.005102040816326532,
+      "actionBrier": 0.30180842254563944,
+      "withinBudget": true,
+      "setupCost": 0.27115292000000013,
+      "netAfterSetup": 4.2401695699999955,
+      "netIncludingCommonTraining": 55.445137209999984
+    },
+    {
+      "id": "reset",
+      "tasks": 20,
+      "goals": 2,
+      "queries": 0,
+      "attempts": 20,
+      "cpuMs": 2518,
+      "wallMs": 25785.069200000005,
+      "net": -26.096506920000003,
+      "jointBrier": 0.21875,
+      "worldBrier": 0.25,
+      "actionBrier": 0.1125,
+      "withinBudget": true,
+      "setupCost": 0.2232892200000002,
+      "netAfterSetup": -26.319796140000005,
+      "netIncludingCommonTraining": 24.885171499999988
+    },
+    {
+      "id": "shuffled",
+      "tasks": 20,
+      "goals": 5,
+      "queries": 0,
+      "attempts": 20,
+      "cpuMs": 3374,
+      "wallMs": 26246.90549999992,
+      "net": 4.501309450000009,
+      "jointBrier": 0.23541277068243657,
+      "worldBrier": 0.00220958691446273,
+      "actionBrier": 0.23815532815315862,
+      "withinBudget": true,
+      "setupCost": 0.2733355799999998,
+      "netAfterSetup": 4.227973870000009,
+      "netIncludingCommonTraining": 55.43294151
+    },
+    {
+      "id": "static",
+      "tasks": 20,
+      "goals": 5,
+      "queries": 0,
+      "attempts": 20,
+      "cpuMs": 3687,
+      "wallMs": 26652.3753,
+      "net": 4.14776247,
+      "jointBrier": 0.25179856977151893,
+      "worldBrier": 0.005102040816326532,
+      "actionBrier": 0.30180842254563944,
+      "withinBudget": true,
+      "setupCost": 0.24340749999999972,
+      "netAfterSetup": 3.9043549700000004,
+      "netIncludingCommonTraining": 55.10932260999999
+    },
+    {
+      "id": "cold",
+      "tasks": 20,
+      "goals": 14,
+      "queries": 0,
+      "attempts": 20,
+      "cpuMs": 1672,
+      "wallMs": 25174.923400000018,
+      "net": 100.81050766,
+      "jointBrier": 0.2099284643608434,
+      "worldBrier": 0.029921540880458404,
+      "actionBrier": 0.21038206718285357,
+      "withinBudget": true,
+      "setupCost": 0.0005794599999997445,
+      "netAfterSetup": 100.8099282,
+      "netIncludingCommonTraining": 152.01489584
+    }
+  ],
+  "comparisons": [
+    {
+      "comparison": "full-frozen",
+      "goalDifference": 0,
+      "netDifference": -0.028555279999998184
+    },
+    {
+      "comparison": "full-reset",
+      "goalDifference": 3,
+      "netDifference": 30.53141043
+    },
+    {
+      "comparison": "full-shuffled",
+      "goalDifference": 0,
+      "netDifference": -0.01635958000001203
+    },
+    {
+      "comparison": "full-static",
+      "goalDifference": 0,
+      "netDifference": 0.3072593199999969
+    },
+    {
+      "comparison": "full-cold",
+      "goalDifference": -9,
+      "netDifference": -96.59831391
+    }
+  ],
+  "outsideEnvelopes": {
+    "cpuMs": 21359,
+    "wallMs": 174276.8915,
+    "envelopeCpuMs": 20078,
+    "outsideEnvelopeCpuMs": 1281
+  },
+  "limitations": [
+    "One fixed synthetic trajectory with real file effects, not natural deployment or cross-domain transfer.",
+    "No information acquisition treatment: queries are disabled during target evaluation to test reliance on history.",
+    "Cold pays common training but discards its state; this is an ablation, not an optimized no-training deployment.",
+    "Per-case net includes full task envelopes and import/compilation. Whole-process work outside these envelopes is separately reported and is not silently treated as free.",
+    "No confidence interval, policy promotion or general causal advantage from this small dependent trajectory."
+  ]
+}

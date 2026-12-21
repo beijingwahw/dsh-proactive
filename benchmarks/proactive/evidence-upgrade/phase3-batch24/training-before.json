@@ -1,0 +1,24 @@
+{
+  "suite": "file-evidence-training",
+  "results": [
+    {
+      "name": "training preference uses only the acquired scope with its exact stochastic law",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'query-matched-preference.v1'\n"
+    },
+    {
+      "name": "an observation-only common source can branch without relabeling historical decisions",
+      "passed": false,
+      "error": "training branch requires closed verified training"
+    },
+    {
+      "name": "training preference is absent from the evaluation action override",
+      "passed": true
+    },
+    {
+      "name": "invalid or incomplete training contracts fail before side effects",
+      "passed": false,
+      "error": "Missing expected exception."
+    }
+  ]
+}

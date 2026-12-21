@@ -1,0 +1,125 @@
+{
+  "version": "file-evidence-investment-panel.v1",
+  "design": {
+    "kind": "synthetic-mechanism-holdout",
+    "unit": "One row contains a separate 32-window source and one subsequent 36-window evaluation.",
+    "grouping": "Four templates each have two orientations of identical tapes. Score each row separately. Mirrored rows are dependent.",
+    "schedule": "Training uses eight four-window blocks. Evaluation uses twelve three-window groups, continuously without resetting between groups.",
+    "semantics": "1 means a changed valid revision, 0 a changed invalid revision. Use the same revision numbers and costs across arms.",
+    "exposure": "Identifiers, seeds, hidden labels and template names are scorer-only. Release each revision after its action law is locked. Use fresh training and evaluation identities.",
+    "sampling": "Distinct train and eval seeds. Sort input indices by ascending SHA-256 hex of JSON.stringify([seed,column,index]), breaking ties by index. All indices start at zero.",
+    "balance": "Every position in each split is balanced separately for X and Y. The nuisance positions are shuffled separately. Exact balancing induces dependence between groups.",
+    "orientation": "First row per template maps X to A and Y to B. Second row exchanges A and B throughout both splits.",
+    "limitations": "Constructed mechanism tests with fixed counts. No population frequency, policy superiority or causal effect is inferred."
+  },
+  "seeds": {
+    "persistent": {
+      "train": "file-evidence-investment-panel.v1/persistent/train",
+      "eval": "file-evidence-investment-panel.v1/persistent/eval"
+    },
+    "reversal": {
+      "train": "file-evidence-investment-panel.v1/reversal/train",
+      "eval": "file-evidence-investment-panel.v1/reversal/eval"
+    },
+    "noisy": {
+      "train": "file-evidence-investment-panel.v1/noisy/train",
+      "eval": "file-evidence-investment-panel.v1/noisy/eval"
+    },
+    "short": {
+      "train": "file-evidence-investment-panel.v1/short/train",
+      "eval": "file-evidence-investment-panel.v1/short/eval"
+    }
+  },
+  "templates": [
+    {
+      "key": "persistent",
+      "ids": [
+        "holdout-01",
+        "holdout-02"
+      ],
+      "relation": "Within each block or group, position three repeats position one for X and inverts it for Y. First-bit pairs are jointly balanced."
+    },
+    {
+      "key": "reversal",
+      "ids": [
+        "holdout-03",
+        "holdout-04"
+      ],
+      "relation": "X inverts in training and evaluation groups 1–4, repeats in 5–8, then inverts in 9–12. Y has all four first-to-third pairs once per four groups."
+    },
+    {
+      "key": "noisy",
+      "ids": [
+        "holdout-05",
+        "holdout-06"
+      ],
+      "relation": "X repeats and Y inverts, with one exception per role and first-bit value in each split. The error fractions are 2/8 and 2/12."
+    },
+    {
+      "key": "short",
+      "ids": [
+        "holdout-07",
+        "holdout-08"
+      ],
+      "relation": "Both roles repeat the first bit in position two. Within each role, first and third bits have zero empirical association. In positions 1–3, Y complements X, so an observed first action identifies the better second action under this rule."
+    }
+  ],
+  "rows": [
+    {
+      "id": "holdout-01",
+      "trainA": "01000001111100001111000110101110",
+      "trainB": "00110010011111001100100001111001",
+      "evalA": "101101000111010111101101000010010010",
+      "evalB": "001110100011011110110001100100011001"
+    },
+    {
+      "id": "holdout-02",
+      "trainA": "00110010011111001100100001111001",
+      "trainB": "01000001111100001111000110101110",
+      "evalA": "001110100011011110110001100100011001",
+      "evalB": "101101000111010111101101000010010010"
+    },
+    {
+      "id": "holdout-03",
+      "trainA": "11000111100000111100011110010010",
+      "trainB": "01000111100010110101101010000111",
+      "evalA": "001110110011010101000101100011110001",
+      "evalB": "011101000100010001110111110010001101"
+    },
+    {
+      "id": "holdout-04",
+      "trainA": "01000111100010110101101010000111",
+      "trainB": "11000111100000111100011110010010",
+      "evalA": "011101000100010001110111110010001101",
+      "evalB": "001110110011010101000101100011110001"
+    },
+    {
+      "id": "holdout-05",
+      "trainA": "11010001111110110110000001001010",
+      "trainB": "11001001100001000111101001110011",
+      "evalA": "111010010111101101000100010011101000",
+      "evalB": "000011110011111110100100110001001001"
+    },
+    {
+      "id": "holdout-06",
+      "trainA": "11001001100001000111101001110011",
+      "trainB": "11010001111110110110000001001010",
+      "evalA": "000011110011111110100100110001001001",
+      "evalB": "111010010111101101000100010011101000"
+    },
+    {
+      "id": "holdout-07",
+      "trainA": "11110000001100111101000011101100",
+      "trainB": "00011111110011010010111100000010",
+      "evalA": "001000110001110000111110111001000111",
+      "evalB": "110111001110001111000001000110111000"
+    },
+    {
+      "id": "holdout-08",
+      "trainA": "00011111110011010010111100000010",
+      "trainB": "11110000001100111101000011101100",
+      "evalA": "110111001110001111000001000110111000",
+      "evalB": "001000110001110000111110111001000111"
+    }
+  ]
+}

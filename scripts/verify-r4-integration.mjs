@@ -17,7 +17,7 @@
  *   ⑤ Prometheus 导出 + 审计保留联合冒烟：三类指标文本逐位确定性 + 经济
  *      事件入审计账（容量/时长双门限裁剪后整链锚定校验仍 valid）。
  *
- * 运行：npm run build && node --experimental-transform-types scripts/verify-r4-integration.mjs
+ * 运行：npm run build && node --import tsx scripts/verify-r4-integration.mjs
  */
 
 import fs from 'node:fs';

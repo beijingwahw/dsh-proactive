@@ -1,0 +1,335 @@
+{
+  "suite": "file-hypothesis-shadow",
+  "results": [
+    {
+      "name": "original receipt freezes source and target-only forecasts with separate provenance and real execution probability",
+      "passed": true
+    },
+    {
+      "name": "actual feedback updates local numerical predictions while diagnostic loss uses the original forecast",
+      "passed": true
+    },
+    {
+      "name": "bounded learner log trimming retains all shadow events and exact restored predictions",
+      "passed": true
+    },
+    {
+      "name": "unknown effects are not failure labels or implicit model updates",
+      "passed": true
+    },
+    {
+      "name": "post-learning persistence failure recovers both learners and one diagnostic event without replaying effects",
+      "passed": true
+    },
+    {
+      "name": "unsupported modes and removal of required hypothesis state cannot silently discard local learning",
+      "passed": true
+    },
+    {
+      "name": "paid observation freezes local action predictions before a later content change causes real goal failure",
+      "passed": true
+    },
+    {
+      "name": "unexecuted closure and delayed explicit reconciliation preserve their distinct learning semantics",
+      "passed": true
+    },
+    {
+      "name": "planning failure rolls back shadow RNG, forecasts and orphan receipts together",
+      "passed": true
+    },
+    {
+      "name": "enabling the shadow leaves real choices, probabilities and forecasts equal to the existing source policy",
+      "passed": true
+    },
+    {
+      "name": "an internal failure after local learning rolls back both numerical states while retaining the executed fact",
+      "passed": true
+    },
+    {
+      "name": "the executable skill charges shadow preparation and learning to its original resource envelope",
+      "passed": true
+    }
+  ],
+  "measurements": [
+    {
+      "classification": "mechanism-check-with-logical-task-clock-and-real-resource-counters",
+      "resources": {
+        "start": {
+          "cpu": {
+            "user": 8531000,
+            "system": 1531000
+          },
+          "wall": 10324.0377,
+          "calendarAt": 1796398029370
+        },
+        "end": {
+          "cpu": {
+            "user": 8578000,
+            "system": 1546000
+          },
+          "wall": 10446.3794,
+          "calendarAt": 1796398029492
+        },
+        "cpuMs": 62,
+        "elapsedMs": 122.34169999999904,
+        "phaseCpuMs": 62,
+        "phaseWallMs": 121.1934999999994,
+        "outsidePhaseCpuMs": 0,
+        "outsidePhaseWallMs": 1.1481999999996333,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [
+          {
+            "name": "plan",
+            "start": {
+              "cpu": {
+                "user": 8531000,
+                "system": 1531000
+              },
+              "wall": 10324.2916,
+              "calendarAt": 1796398029370
+            },
+            "end": {
+              "cpu": {
+                "user": 8546000,
+                "system": 1531000
+              },
+              "wall": 10349.1481,
+              "calendarAt": 1796398029395
+            },
+            "cpuMs": 15,
+            "elapsedMs": 24.85649999999987
+          },
+          {
+            "name": "wait",
+            "start": {
+              "cpu": {
+                "user": 8546000,
+                "system": 1531000
+              },
+              "wall": 10349.3456,
+              "calendarAt": 1796398029395
+            },
+            "end": {
+              "cpu": {
+                "user": 8546000,
+                "system": 1531000
+              },
+              "wall": 10351.064,
+              "calendarAt": 1796398029397
+            },
+            "cpuMs": 0,
+            "elapsedMs": 1.7183999999997468
+          },
+          {
+            "name": "prepare",
+            "start": {
+              "cpu": {
+                "user": 8546000,
+                "system": 1531000
+              },
+              "wall": 10351.4166,
+              "calendarAt": 1796398029398
+            },
+            "end": {
+              "cpu": {
+                "user": 8562000,
+                "system": 1546000
+              },
+              "wall": 10377.9523,
+              "calendarAt": 1796398029424
+            },
+            "cpuMs": 31,
+            "elapsedMs": 26.53570000000036
+          },
+          {
+            "name": "action",
+            "start": {
+              "cpu": {
+                "user": 8562000,
+                "system": 1546000
+              },
+              "wall": 10378.0888,
+              "calendarAt": 1796398029424
+            },
+            "end": {
+              "cpu": {
+                "user": 8562000,
+                "system": 1546000
+              },
+              "wall": 10411.8779,
+              "calendarAt": 1796398029458
+            },
+            "cpuMs": 0,
+            "elapsedMs": 33.78909999999996
+          },
+          {
+            "name": "verify-and-learn",
+            "start": {
+              "cpu": {
+                "user": 8562000,
+                "system": 1546000
+              },
+              "wall": 10411.9573,
+              "calendarAt": 1796398029458
+            },
+            "end": {
+              "cpu": {
+                "user": 8578000,
+                "system": 1546000
+              },
+              "wall": 10446.2511,
+              "calendarAt": 1796398029492
+            },
+            "cpuMs": 16,
+            "elapsedMs": 34.293799999999464
+          }
+        ],
+        "withinBudget": true
+      },
+      "event": {
+        "sequence": 1,
+        "decisionId": "decision.0c795103-ef48-4d12-a37f-cd8aaed08462",
+        "taskId": "new-task-0",
+        "executionVersion": "valid-config-change.v1/full/task-window.v1/skill.f7e936f54c8aaa982975eb56645f7420c36b0f81a1b84cc11a2e2484c6573ceb/source-local-shadow.v1",
+        "selectedScope": "s2",
+        "at": 1796381542655,
+        "evidenceKind": "verified-goal",
+        "reason": "verified-valid-configuration-change",
+        "goalAchieved": true,
+        "sourceForecast": 0.6071428824600473,
+        "localForecast": 0.25,
+        "sourceBrier": 0.1543367148018002,
+        "localBrier": 0.5625
+      },
+      "originalHypotheses": {
+        "version": "file-hypothesis-predictions.v1",
+        "role": "shadow-prediction-not-policy-value",
+        "source": {
+          "predictions": {
+            "s0": 0.2571430795277347,
+            "s1": 0.2410716186518287,
+            "s2": 0.6071428824600473,
+            "s3": 0.4062501210852154
+          },
+          "rawPredictions": {
+            "s0": 0.8571428571428571,
+            "s1": 0.6428571428571429,
+            "s2": 0.8571428571428571,
+            "s3": 0.9285714285714286
+          },
+          "probabilities": {
+            "s0": 0.025,
+            "s1": 0.025,
+            "s2": 0.925,
+            "s3": 0.025
+          },
+          "chosen": "s2",
+          "conditionalPredictions": {
+            "s0": 0.3000002594490238,
+            "s1": 0.3750002956806224,
+            "s2": 0.7083333628700552,
+            "s3": 0.4375001303994627
+          },
+          "expectedNetValue": {
+            "s0": 0.500002335041214,
+            "s1": 0.33125199584420095,
+            "s2": 4.175000265830497,
+            "s3": 2.065626271394762
+          },
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796381541655,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.8571428571428571,
+              "s1": 0.6428571428571429,
+              "s2": 0.8571428571428571,
+              "s3": 0.9285714285714286
+            },
+            "samples": {
+              "s0": 12,
+              "s1": 12,
+              "s2": 12,
+              "s3": 12
+            }
+          },
+          "parameterAt": 1796381541655
+        },
+        "local": {
+          "predictions": {
+            "s0": 0.25,
+            "s1": 0.25,
+            "s2": 0.25,
+            "s3": 0.25
+          },
+          "rawPredictions": {
+            "s0": 0.5,
+            "s1": 0.5,
+            "s2": 0.5,
+            "s3": 0.5
+          },
+          "probabilities": {
+            "s0": 0.925,
+            "s1": 0.025,
+            "s2": 0.025,
+            "s3": 0.025
+          },
+          "chosen": "s0",
+          "conditionalPredictions": {
+            "s0": 0.5,
+            "s1": 0.5,
+            "s2": 0.5,
+            "s3": 0.5
+          },
+          "expectedNetValue": {
+            "s0": 0.4249999999999997,
+            "s1": 0.4249999999999997,
+            "s2": 0.4249999999999997,
+            "s3": 0.4249999999999997
+          },
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796381541655,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.5,
+              "s1": 0.5,
+              "s2": 0.5,
+              "s3": 0.5
+            },
+            "samples": {
+              "s0": 0,
+              "s1": 0,
+              "s2": 0,
+              "s3": 0
+            }
+          },
+          "parameterAt": 1796381541655
+        }
+      },
+      "actionForecasts": {
+        "source": {
+          "s0": 0.2571430795277347,
+          "s1": 0.2410716186518287,
+          "s2": 0.6071428824600473,
+          "s3": 0.4062501210852154
+        },
+        "local": {
+          "s0": 0.25,
+          "s1": 0.25,
+          "s2": 0.25,
+          "s3": 0.25
+        }
+      }
+    }
+  ]
+}

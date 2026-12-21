@@ -1,0 +1,45 @@
+{
+  "version": "finite-process-cost-verifier.v1",
+  "passed": false,
+  "results": [
+    {
+      "name": "query-specific cost reverses the same model decision with exact numerical values",
+      "passed": true,
+      "oldIncrement": 4.325000000000012,
+      "newIncrement": -1.6749999999999883
+    },
+    {
+      "name": "future cost and remaining query budget use the same observable continuation",
+      "passed": true
+    },
+    {
+      "name": "process forecasts do not silently become spent tariff or a hard cost bound",
+      "passed": true
+    },
+    {
+      "name": "missing nonfinite negative or foreign branch estimates are never filled with zero",
+      "passed": true
+    },
+    {
+      "name": "declared cost changes actual acquisition and original decision is frozen through settlement",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: false == true\n    at auditFileFiniteControlState (file:///C:/s/dsh-proactive/src/runtime/finite-evidence-audit/file-finite-control-audit.mjs:13:9)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:54:16)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:20:194)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:45:1)"
+    },
+    {
+      "name": "cost provenance tenant validity and scope are enforced before decisions",
+      "passed": true
+    },
+    {
+      "name": "recovery rejects rewritten cost forecast even after a new digest is supplied",
+      "passed": false,
+      "error": "DataCloneError: ()=>2**47 could not be cloned.\n    at new DOMException (node:internal/per_context/domexception:76:18)\n    at structuredClone (node:internal/worker/js_transferable:127:26)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:66:16)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:20:194)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:62:1)"
+    },
+    {
+      "name": "versioned source can compile and reserve a release without changing its cost forecast",
+      "passed": false,
+      "error": "Error: ENOENT: no such file or directory, lstat 'C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch61\\fixtures-source-v1\\7\\release'\n    at Object.realpathSync (node:fs:2872:29)\n    at new FileFiniteReleaseController (C:\\s\\dsh-proactive\\src\\runtime\\file-finite-release.ts:124:18)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:76:10)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:20:194)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:70:1)"
+    }
+  ],
+  "kind": "synthetic-cost-and-task-mechanisms-with-real-files",
+  "nativePerformanceClaimed": false
+}

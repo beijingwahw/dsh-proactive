@@ -1,0 +1,61 @@
+{
+  "version": "evidence-upgrade-phase3-batch14.v1",
+  "status": "application-state-rollback-preserves-monotone-execution-and-verification-facts",
+  "before": {
+    "total": 9,
+    "failed": 7,
+    "passed": 2
+  },
+  "checks": [
+    {
+      "file": "application-after.json",
+      "count": 9,
+      "passed": true
+    },
+    {
+      "file": "application-dist.json",
+      "count": 9,
+      "passed": true
+    },
+    {
+      "file": "existing-budget.json",
+      "count": 16,
+      "passed": true
+    },
+    {
+      "file": "existing-reconciliation.json",
+      "count": 9,
+      "passed": true
+    },
+    {
+      "file": "existing-revisions.json",
+      "count": 5,
+      "passed": true
+    },
+    {
+      "file": "existing-shadow.json",
+      "count": 12,
+      "passed": true
+    },
+    {
+      "file": "existing-claims.json",
+      "count": 13,
+      "passed": true
+    },
+    {
+      "file": "existing-budget-score.json",
+      "count": 4,
+      "passed": true
+    }
+  ],
+  "typecheck": true,
+  "esmAndDeclarationsBuild": true,
+  "fullSuiteRun": false,
+  "compatibleSnapshots": 186,
+  "compatibilityPassed": true,
+  "exports": 1263,
+  "registeredVerifiers": 254,
+  "newPolicyBenefitExperiment": false,
+  "rollback": ".verifier-tmp/evidence-upgrade-batch24/",
+  "next": "Measure decision-specific marginal evidence and forecast changes without duplicating action feedback or equating diagnostics with returns."
+}

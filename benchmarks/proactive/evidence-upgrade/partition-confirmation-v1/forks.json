@@ -1,0 +1,2773 @@
+{
+  "design": {
+    "kind": "post-hoc local synthetic diagnostic",
+    "sha256": "3d92c294dbd7c48054e05c449e004abc864bd89431f9650c1de38ede3b14288b",
+    "source": "simulation.json",
+    "policy": "partition",
+    "scope": "Each recorded paid read starts a separate fork. Hold its current action and label fixed. End both paths at the end of that three-window group. Indices start at one.",
+    "exposure": "The paid path sees the peer label. The waived path does not. Neither can inspect again. Each later action reveals only its own label. Only the evaluator has the fixed potential outcomes.",
+    "expected": "Enumerate future actions on the fixed labels using independent uniform 48-bit draws. Accumulate exact integer path masses. Round reported results to 12 decimals.",
+    "realized": "Replay both paths with the recorded future draws. Check the entire paid path against the recorded tape.",
+    "forecast": "Model net forecast for reading versus losing the grant, conditional on the locked action and before either current label. waitValue is the model value of retaining the grant versus losing it.",
+    "units": "Future goals and work credits. Each extra goal adds 10 and saves 0.5 failure cost. Other shared costs cancel. Each paid read costs 0.4.",
+    "limits": "Selected reads and dependent synthetic rows. Sums describe local forks only. They do not decompose the full-policy effect or identify a population benefit. Later groups are excluded.",
+    "syntheticOnly": true,
+    "postHoc": true,
+    "independentRows": false,
+    "automaticPromotion": false
+  },
+  "summary": {
+    "overall": {
+      "reads": 88,
+      "fee": 35.2,
+      "forecastNet": 24.717099044738,
+      "waitValue": 0.130345220603,
+      "expected": {
+        "paidGoals": 90.63,
+        "waivedGoals": 89.595,
+        "goalsDelta": 1.035,
+        "goalBenefit": 10.35,
+        "failureSavings": 0.5175,
+        "net": -24.3325,
+        "moreGoals": 12,
+        "fewerGoals": 9,
+        "sameGoals": 67
+      },
+      "realized": {
+        "paidGoals": 87,
+        "waivedGoals": 88,
+        "goalsDelta": -1,
+        "goalBenefit": -10,
+        "failureSavings": -0.5,
+        "net": -45.7,
+        "moreGoals": 5,
+        "fewerGoals": 6,
+        "sameGoals": 77
+      }
+    },
+    "mechanisms": {
+      "persistent": {
+        "reads": 23,
+        "fee": 9.2,
+        "forecastNet": 7.533150041982,
+        "waitValue": 0.104286342096,
+        "expected": {
+          "paidGoals": 25.5,
+          "waivedGoals": 24.6,
+          "goalsDelta": 0.9,
+          "goalBenefit": 9,
+          "failureSavings": 0.45,
+          "net": 0.25,
+          "moreGoals": 6,
+          "fewerGoals": 4,
+          "sameGoals": 13
+        },
+        "realized": {
+          "paidGoals": 26,
+          "waivedGoals": 25,
+          "goalsDelta": 1,
+          "goalBenefit": 10,
+          "failureSavings": 0.5,
+          "net": 1.3,
+          "moreGoals": 4,
+          "fewerGoals": 3,
+          "sameGoals": 16
+        }
+      },
+      "reversal": {
+        "reads": 18,
+        "fee": 7.2,
+        "forecastNet": 5.556967447883,
+        "waitValue": 0.025066863795,
+        "expected": {
+          "paidGoals": 11.195,
+          "waivedGoals": 12.86,
+          "goalsDelta": -1.665,
+          "goalBenefit": -16.65,
+          "failureSavings": -0.8325,
+          "net": -24.6825,
+          "moreGoals": 3,
+          "fewerGoals": 3,
+          "sameGoals": 12
+        },
+        "realized": {
+          "paidGoals": 11,
+          "waivedGoals": 13,
+          "goalsDelta": -2,
+          "goalBenefit": -20,
+          "failureSavings": -1,
+          "net": -28.2,
+          "moreGoals": 0,
+          "fewerGoals": 2,
+          "sameGoals": 16
+        }
+      },
+      "noisy": {
+        "reads": 18,
+        "fee": 7.2,
+        "forecastNet": 4.810337256597,
+        "waitValue": 0.000992014712,
+        "expected": {
+          "paidGoals": 17.6,
+          "waivedGoals": 14.9,
+          "goalsDelta": 2.7,
+          "goalBenefit": 27,
+          "failureSavings": 1.35,
+          "net": 21.15,
+          "moreGoals": 3,
+          "fewerGoals": 0,
+          "sameGoals": 15
+        },
+        "realized": {
+          "paidGoals": 18,
+          "waivedGoals": 17,
+          "goalsDelta": 1,
+          "goalBenefit": 10,
+          "failureSavings": 0.5,
+          "net": 3.3,
+          "moreGoals": 1,
+          "fewerGoals": 0,
+          "sameGoals": 17
+        }
+      },
+      "short": {
+        "reads": 29,
+        "fee": 11.6,
+        "forecastNet": 6.816644298276,
+        "waitValue": 0,
+        "expected": {
+          "paidGoals": 36.335,
+          "waivedGoals": 37.235,
+          "goalsDelta": -0.9,
+          "goalBenefit": -9,
+          "failureSavings": -0.45,
+          "net": -21.05,
+          "moreGoals": 0,
+          "fewerGoals": 2,
+          "sameGoals": 27
+        },
+        "realized": {
+          "paidGoals": 32,
+          "waivedGoals": 33,
+          "goalsDelta": -1,
+          "goalBenefit": -10,
+          "failureSavings": -0.5,
+          "net": -22.1,
+          "moreGoals": 0,
+          "fewerGoals": 1,
+          "sameGoals": 28
+        }
+      }
+    },
+    "ticks": {
+      "1": {
+        "reads": 73,
+        "fee": 29.2,
+        "forecastNet": 21.385474415013,
+        "waitValue": 0.130345220603,
+        "expected": {
+          "paidGoals": 83.58,
+          "waivedGoals": 82.545,
+          "goalsDelta": 1.035,
+          "goalBenefit": 10.35,
+          "failureSavings": 0.5175,
+          "net": -18.3325,
+          "moreGoals": 11,
+          "fewerGoals": 8,
+          "sameGoals": 54
+        },
+        "realized": {
+          "paidGoals": 80,
+          "waivedGoals": 81,
+          "goalsDelta": -1,
+          "goalBenefit": -10,
+          "failureSavings": -0.5,
+          "net": -39.7,
+          "moreGoals": 4,
+          "fewerGoals": 5,
+          "sameGoals": 64
+        }
+      },
+      "2": {
+        "reads": 15,
+        "fee": 6,
+        "forecastNet": 3.331624629725,
+        "waitValue": 0,
+        "expected": {
+          "paidGoals": 7.05,
+          "waivedGoals": 7.05,
+          "goalsDelta": 0,
+          "goalBenefit": 0,
+          "failureSavings": 0,
+          "net": -6,
+          "moreGoals": 1,
+          "fewerGoals": 1,
+          "sameGoals": 13
+        },
+        "realized": {
+          "paidGoals": 7,
+          "waivedGoals": 7,
+          "goalsDelta": 0,
+          "goalBenefit": 0,
+          "failureSavings": 0,
+          "net": -6,
+          "moreGoals": 1,
+          "fewerGoals": 1,
+          "sameGoals": 13
+        }
+      },
+      "3": {
+        "reads": 0,
+        "fee": 0,
+        "forecastNet": 0,
+        "waitValue": 0,
+        "expected": {
+          "paidGoals": 0,
+          "waivedGoals": 0,
+          "goalsDelta": 0,
+          "goalBenefit": 0,
+          "failureSavings": 0,
+          "net": 0,
+          "moreGoals": 0,
+          "fewerGoals": 0,
+          "sameGoals": 0
+        },
+        "realized": {
+          "paidGoals": 0,
+          "waivedGoals": 0,
+          "goalsDelta": 0,
+          "goalBenefit": 0,
+          "failureSavings": 0,
+          "net": 0,
+          "moreGoals": 0,
+          "fewerGoals": 0,
+          "sameGoals": 0
+        }
+      }
+    },
+    "examples": {
+      "win": {
+        "panel": 2,
+        "id": "holdout-01",
+        "mechanism": "persistent",
+        "group": 9,
+        "window": 26,
+        "tick": 2,
+        "action": "a",
+        "read": "b",
+        "forecastNet": 0.074268840768,
+        "waitValue": 0,
+        "expectedGoals": {
+          "paid": 0.95,
+          "waived": 0.05
+        },
+        "realized": {
+          "paid": {
+            "actions": "a",
+            "goals": 1
+          },
+          "waived": {
+            "actions": "b",
+            "goals": 0
+          }
+        },
+        "expectedNet": 9.05,
+        "realizedNet": 10.1
+      },
+      "loss": {
+        "panel": 1,
+        "id": "holdout-07",
+        "mechanism": "short",
+        "group": 2,
+        "window": 4,
+        "tick": 1,
+        "action": "b",
+        "read": "a",
+        "forecastNet": 0.091698329906,
+        "waitValue": 0,
+        "expectedGoals": {
+          "paid": 1.045,
+          "waived": 1.9
+        },
+        "realized": {
+          "paid": {
+            "actions": "aa",
+            "goals": 1
+          },
+          "waived": {
+            "actions": "ab",
+            "goals": 2
+          }
+        },
+        "expectedNet": -9.3775,
+        "realizedNet": -10.9
+      }
+    }
+  },
+  "entries": [
+    {
+      "panel": 1,
+      "id": "holdout-01",
+      "mechanism": "persistent",
+      "group": 9,
+      "window": 26,
+      "tick": 2,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.481509857804,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0.05,
+        "waived": 0.05
+      },
+      "realized": {
+        "paid": {
+          "actions": "a",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "a",
+          "goals": 0
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 1,
+      "id": "holdout-01",
+      "mechanism": "persistent",
+      "group": 10,
+      "window": 28,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.150186049298,
+      "waitValue": 0.000018420814,
+      "expectedGoals": {
+        "paid": 1.9,
+        "waived": 1.9
+      },
+      "realized": {
+        "paid": {
+          "actions": "ba",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "ba",
+          "goals": 2
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 1,
+      "id": "holdout-03",
+      "mechanism": "reversal",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.239127062224,
+      "waitValue": 0.025063846386,
+      "expectedGoals": {
+        "paid": 1.95,
+        "waived": 1.905
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 2
+        }
+      },
+      "expectedNet": 0.0725,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 1,
+      "id": "holdout-03",
+      "mechanism": "reversal",
+      "group": 3,
+      "window": 7,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.091793656743,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0,
+        "waived": 0
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 0
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 1,
+      "id": "holdout-04",
+      "mechanism": "reversal",
+      "group": 8,
+      "window": 23,
+      "tick": 2,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.364784725384,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0.05,
+        "waived": 0.05
+      },
+      "realized": {
+        "paid": {
+          "actions": "b",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "b",
+          "goals": 0
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 1,
+      "id": "holdout-05",
+      "mechanism": "noisy",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.66368060124,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.9,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 2
+        }
+      },
+      "expectedNet": 9.05,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 1,
+      "id": "holdout-05",
+      "mechanism": "noisy",
+      "group": 10,
+      "window": 28,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.357280145861,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 2,
+        "waived": 2
+      },
+      "realized": {
+        "paid": {
+          "actions": "bb",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 2
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 1,
+      "id": "holdout-06",
+      "mechanism": "noisy",
+      "group": 9,
+      "window": 26,
+      "tick": 2,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.003543071748,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0.95,
+        "waived": 0.95
+      },
+      "realized": {
+        "paid": {
+          "actions": "b",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "b",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 1,
+      "id": "holdout-06",
+      "mechanism": "noisy",
+      "group": 10,
+      "window": 29,
+      "tick": 2,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.077495449693,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "b",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "a",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 1,
+      "id": "holdout-06",
+      "mechanism": "noisy",
+      "group": 11,
+      "window": 32,
+      "tick": 2,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.57004710832,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0.95,
+        "waived": 0.95
+      },
+      "realized": {
+        "paid": {
+          "actions": "a",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "a",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 1,
+      "id": "holdout-06",
+      "mechanism": "noisy",
+      "group": 12,
+      "window": 35,
+      "tick": 2,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.559028512105,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0,
+        "waived": 0
+      },
+      "realized": {
+        "paid": {
+          "actions": "b",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "a",
+          "goals": 0
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 1,
+      "id": "holdout-07",
+      "mechanism": "short",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.091698329906,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.045,
+        "waived": 1.9
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 2
+        }
+      },
+      "expectedNet": -9.3775,
+      "realizedNet": -10.9
+    },
+    {
+      "panel": 1,
+      "id": "holdout-08",
+      "mechanism": "short",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.312037823369,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 0
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 1,
+      "id": "holdout-08",
+      "mechanism": "short",
+      "group": 10,
+      "window": 28,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.083330139104,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.045,
+        "waived": 1.045
+      },
+      "realized": {
+        "paid": {
+          "actions": "bb",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "bb",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 2,
+      "id": "holdout-01",
+      "mechanism": "persistent",
+      "group": 9,
+      "window": 26,
+      "tick": 2,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.074268840768,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0.95,
+        "waived": 0.05
+      },
+      "realized": {
+        "paid": {
+          "actions": "a",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "b",
+          "goals": 0
+        }
+      },
+      "expectedNet": 9.05,
+      "realizedNet": 10.1
+    },
+    {
+      "panel": 2,
+      "id": "holdout-01",
+      "mechanism": "persistent",
+      "group": 10,
+      "window": 29,
+      "tick": 2,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.408597199491,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0,
+        "waived": 0
+      },
+      "realized": {
+        "paid": {
+          "actions": "a",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "a",
+          "goals": 0
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 2,
+      "id": "holdout-02",
+      "mechanism": "persistent",
+      "group": 11,
+      "window": 31,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.2623983411,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 2,
+        "waived": 2
+      },
+      "realized": {
+        "paid": {
+          "actions": "bb",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "bb",
+          "goals": 2
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 2,
+      "id": "holdout-02",
+      "mechanism": "persistent",
+      "group": 12,
+      "window": 34,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.480583778303,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.95,
+        "waived": 1.095
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 1
+        }
+      },
+      "expectedNet": 8.5775,
+      "realizedNet": 10.1
+    },
+    {
+      "panel": 2,
+      "id": "holdout-05",
+      "mechanism": "noisy",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.203452378632,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 2,
+      "id": "holdout-06",
+      "mechanism": "noisy",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.194659838256,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0.05,
+        "waived": 0.05
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 0
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 2,
+      "id": "holdout-07",
+      "mechanism": "short",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.53038520569,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.9,
+        "waived": 1.9
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 2
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 2,
+      "id": "holdout-07",
+      "mechanism": "short",
+      "group": 3,
+      "window": 7,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.317043277729,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.9,
+        "waived": 1.9
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 0
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 2,
+      "id": "holdout-08",
+      "mechanism": "short",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.564649041926,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 0
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 2,
+      "id": "holdout-08",
+      "mechanism": "short",
+      "group": 10,
+      "window": 28,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.174298687447,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "ba",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "ba",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 3,
+      "id": "holdout-01",
+      "mechanism": "persistent",
+      "group": 3,
+      "window": 8,
+      "tick": 2,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.041265742713,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "b",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "b",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 3,
+      "id": "holdout-01",
+      "mechanism": "persistent",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.8029864807,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0.05,
+        "waived": 0.95
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 0
+        }
+      },
+      "expectedNet": -9.85,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 3,
+      "id": "holdout-02",
+      "mechanism": "persistent",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 1.256644831418,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0.95,
+        "waived": 0.05
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 1
+        }
+      },
+      "expectedNet": 9.05,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 3,
+      "id": "holdout-02",
+      "mechanism": "persistent",
+      "group": 10,
+      "window": 28,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.806197460029,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.9,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "ba",
+          "goals": 1
+        }
+      },
+      "expectedNet": 9.05,
+      "realizedNet": 10.1
+    },
+    {
+      "panel": 3,
+      "id": "holdout-03",
+      "mechanism": "reversal",
+      "group": 1,
+      "window": 2,
+      "tick": 2,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.154623219826,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0.05,
+        "waived": 0.95
+      },
+      "realized": {
+        "paid": {
+          "actions": "b",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "a",
+          "goals": 1
+        }
+      },
+      "expectedNet": -9.85,
+      "realizedNet": -10.9
+    },
+    {
+      "panel": 3,
+      "id": "holdout-03",
+      "mechanism": "reversal",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.030543663934,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1.855
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 2
+        }
+      },
+      "expectedNet": -9.3775,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 3,
+      "id": "holdout-07",
+      "mechanism": "short",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.188902749823,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 3,
+      "id": "holdout-07",
+      "mechanism": "short",
+      "group": 3,
+      "window": 7,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.144131885367,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.855,
+        "waived": 1.855
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 2
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 3,
+      "id": "holdout-08",
+      "mechanism": "short",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.644507199957,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 3,
+      "id": "holdout-08",
+      "mechanism": "short",
+      "group": 10,
+      "window": 28,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.257713464193,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.045,
+        "waived": 1.045
+      },
+      "realized": {
+        "paid": {
+          "actions": "bb",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "bb",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 4,
+      "id": "holdout-01",
+      "mechanism": "persistent",
+      "group": 1,
+      "window": 1,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.058691357346,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0.95,
+        "waived": 0.05
+      },
+      "realized": {
+        "paid": {
+          "actions": "ba",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "bb",
+          "goals": 0
+        }
+      },
+      "expectedNet": 9.05,
+      "realizedNet": 10.1
+    },
+    {
+      "panel": 4,
+      "id": "holdout-02",
+      "mechanism": "persistent",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.158964481661,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 4,
+      "id": "holdout-03",
+      "mechanism": "reversal",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.064633921125,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.05,
+        "waived": 1.05
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 4,
+      "id": "holdout-04",
+      "mechanism": "reversal",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.030865762306,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "bb",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 4,
+      "id": "holdout-05",
+      "mechanism": "noisy",
+      "group": 1,
+      "window": 1,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.252846877958,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 0.1
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 0
+        }
+      },
+      "expectedNet": 9.05,
+      "realizedNet": 10.1
+    },
+    {
+      "panel": 4,
+      "id": "holdout-07",
+      "mechanism": "short",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.24805902544,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.9,
+        "waived": 1.9
+      },
+      "realized": {
+        "paid": {
+          "actions": "ba",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "ba",
+          "goals": 2
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 4,
+      "id": "holdout-07",
+      "mechanism": "short",
+      "group": 3,
+      "window": 7,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.074375028205,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 4,
+      "id": "holdout-08",
+      "mechanism": "short",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.356320996953,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 0
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 4,
+      "id": "holdout-08",
+      "mechanism": "short",
+      "group": 10,
+      "window": 28,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.046916636605,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.045,
+        "waived": 1.045
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 5,
+      "id": "holdout-01",
+      "mechanism": "persistent",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.183333007415,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0.95,
+        "waived": 0.95
+      },
+      "realized": {
+        "paid": {
+          "actions": "bb",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 5,
+      "id": "holdout-02",
+      "mechanism": "persistent",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.590836647184,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.95,
+        "waived": 1.95
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 2
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 5,
+      "id": "holdout-02",
+      "mechanism": "persistent",
+      "group": 10,
+      "window": 28,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.719357304261,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0.95,
+        "waived": 0.95
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 5,
+      "id": "holdout-04",
+      "mechanism": "reversal",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.012534628837,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.05,
+        "waived": 1.95
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "bb",
+          "goals": 2
+        }
+      },
+      "expectedNet": -9.85,
+      "realizedNet": -10.9
+    },
+    {
+      "panel": 5,
+      "id": "holdout-04",
+      "mechanism": "reversal",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 1.484664821757,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0,
+        "waived": 0
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 0
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 5,
+      "id": "holdout-04",
+      "mechanism": "reversal",
+      "group": 10,
+      "window": 28,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.732254369357,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0,
+        "waived": 0
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 0
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 5,
+      "id": "holdout-05",
+      "mechanism": "noisy",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.150696099885,
+      "waitValue": 0.000992014712,
+      "expectedGoals": {
+        "paid": 0,
+        "waived": 0
+      },
+      "realized": {
+        "paid": {
+          "actions": "bb",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 0
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 5,
+      "id": "holdout-06",
+      "mechanism": "noisy",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.200592111693,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0.95,
+        "waived": 0.05
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 1
+        }
+      },
+      "expectedNet": 9.05,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 5,
+      "id": "holdout-07",
+      "mechanism": "short",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.302859450728,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "bb",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "bb",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 5,
+      "id": "holdout-07",
+      "mechanism": "short",
+      "group": 3,
+      "window": 7,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.164087179282,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.9,
+        "waived": 1.9
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 5,
+      "id": "holdout-08",
+      "mechanism": "short",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.290016372272,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 5,
+      "id": "holdout-08",
+      "mechanism": "short",
+      "group": 10,
+      "window": 28,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.005985223541,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.9,
+        "waived": 1.9
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 2
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 6,
+      "id": "holdout-01",
+      "mechanism": "persistent",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.15051450798,
+      "waitValue": 0.036038385737,
+      "expectedGoals": {
+        "paid": 0.05,
+        "waived": 0.95
+      },
+      "realized": {
+        "paid": {
+          "actions": "bb",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 1
+        }
+      },
+      "expectedNet": -9.85,
+      "realizedNet": -10.9
+    },
+    {
+      "panel": 6,
+      "id": "holdout-01",
+      "mechanism": "persistent",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.246418191539,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.95,
+        "waived": 1.95
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 2
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 6,
+      "id": "holdout-01",
+      "mechanism": "persistent",
+      "group": 10,
+      "window": 28,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.123140017031,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0.95,
+        "waived": 0.95
+      },
+      "realized": {
+        "paid": {
+          "actions": "ba",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "ba",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 6,
+      "id": "holdout-02",
+      "mechanism": "persistent",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.028262173435,
+      "waitValue": 0.000003951784,
+      "expectedGoals": {
+        "paid": 0.05,
+        "waived": 0.95
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "ba",
+          "goals": 1
+        }
+      },
+      "expectedNet": -9.85,
+      "realizedNet": -10.9
+    },
+    {
+      "panel": 6,
+      "id": "holdout-02",
+      "mechanism": "persistent",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.092145865502,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.95,
+        "waived": 1.95
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 2
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 6,
+      "id": "holdout-03",
+      "mechanism": "reversal",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.714148320761,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.9,
+        "waived": 1.9
+      },
+      "realized": {
+        "paid": {
+          "actions": "bb",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "bb",
+          "goals": 2
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 6,
+      "id": "holdout-03",
+      "mechanism": "reversal",
+      "group": 3,
+      "window": 7,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.312500040561,
+      "waitValue": 0.000003017409,
+      "expectedGoals": {
+        "paid": 0.95,
+        "waived": 0.05
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 0
+        }
+      },
+      "expectedNet": 9.05,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 6,
+      "id": "holdout-04",
+      "mechanism": "reversal",
+      "group": 11,
+      "window": 32,
+      "tick": 2,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.007756399451,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0.05,
+        "waived": 0.05
+      },
+      "realized": {
+        "paid": {
+          "actions": "b",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "b",
+          "goals": 0
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 6,
+      "id": "holdout-05",
+      "mechanism": "noisy",
+      "group": 3,
+      "window": 8,
+      "tick": 2,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.001464329425,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "b",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "b",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 6,
+      "id": "holdout-05",
+      "mechanism": "noisy",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.722447431982,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0,
+        "waived": 0
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 0
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 6,
+      "id": "holdout-05",
+      "mechanism": "noisy",
+      "group": 10,
+      "window": 28,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.007694259719,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.95,
+        "waived": 1.95
+      },
+      "realized": {
+        "paid": {
+          "actions": "bb",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 2
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 6,
+      "id": "holdout-07",
+      "mechanism": "short",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.207485330195,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 6,
+      "id": "holdout-07",
+      "mechanism": "short",
+      "group": 3,
+      "window": 7,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.048252288948,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1.045
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 2
+        }
+      },
+      "expectedNet": -0.8725,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 6,
+      "id": "holdout-08",
+      "mechanism": "short",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.665873100364,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.9,
+        "waived": 1.9
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 2
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 6,
+      "id": "holdout-08",
+      "mechanism": "short",
+      "group": 10,
+      "window": 28,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.318955189815,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "ba",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "ba",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 7,
+      "id": "holdout-01",
+      "mechanism": "persistent",
+      "group": 10,
+      "window": 28,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.006760281177,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 0.955
+      },
+      "realized": {
+        "paid": {
+          "actions": "ba",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "ba",
+          "goals": 1
+        }
+      },
+      "expectedNet": 0.0725,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 7,
+      "id": "holdout-02",
+      "mechanism": "persistent",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.248927799727,
+      "waitValue": 0.003539121742,
+      "expectedGoals": {
+        "paid": 1.05,
+        "waived": 1.95
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "bb",
+          "goals": 2
+        }
+      },
+      "expectedNet": -9.85,
+      "realizedNet": -10.9
+    },
+    {
+      "panel": 7,
+      "id": "holdout-03",
+      "mechanism": "reversal",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.00252089388,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.05,
+        "waived": 1.05
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "ba",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 7,
+      "id": "holdout-03",
+      "mechanism": "reversal",
+      "group": 3,
+      "window": 7,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.40879011261,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0.095,
+        "waived": 0.05
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 0
+        }
+      },
+      "expectedNet": 0.0725,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 7,
+      "id": "holdout-03",
+      "mechanism": "reversal",
+      "group": 6,
+      "window": 17,
+      "tick": 2,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.120962079128,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "b",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "a",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 7,
+      "id": "holdout-03",
+      "mechanism": "reversal",
+      "group": 9,
+      "window": 26,
+      "tick": 2,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.239523511975,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0,
+        "waived": 0
+      },
+      "realized": {
+        "paid": {
+          "actions": "b",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "b",
+          "goals": 0
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 7,
+      "id": "holdout-04",
+      "mechanism": "reversal",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.544940258024,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0,
+        "waived": 0
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 0
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 7,
+      "id": "holdout-06",
+      "mechanism": "noisy",
+      "group": 6,
+      "window": 17,
+      "tick": 2,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.226754581894,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0,
+        "waived": 0
+      },
+      "realized": {
+        "paid": {
+          "actions": "b",
+          "goals": 0
+        },
+        "waived": {
+          "actions": "a",
+          "goals": 0
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 7,
+      "id": "holdout-07",
+      "mechanism": "short",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.273408409613,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 7,
+      "id": "holdout-07",
+      "mechanism": "short",
+      "group": 3,
+      "window": 7,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.025022034119,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 7,
+      "id": "holdout-08",
+      "mechanism": "short",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.077591577058,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 8,
+      "id": "holdout-01",
+      "mechanism": "persistent",
+      "group": 10,
+      "window": 28,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.161159826101,
+      "waitValue": 0.064686462018,
+      "expectedGoals": {
+        "paid": 1.95,
+        "waived": 1.95
+      },
+      "realized": {
+        "paid": {
+          "actions": "ba",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "ba",
+          "goals": 2
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 8,
+      "id": "holdout-05",
+      "mechanism": "noisy",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.402613565427,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.9,
+        "waived": 1.9
+      },
+      "realized": {
+        "paid": {
+          "actions": "ba",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "ba",
+          "goals": 2
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 8,
+      "id": "holdout-05",
+      "mechanism": "noisy",
+      "group": 3,
+      "window": 7,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.178369786611,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 0.95,
+        "waived": 0.95
+      },
+      "realized": {
+        "paid": {
+          "actions": "ab",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 8,
+      "id": "holdout-06",
+      "mechanism": "noisy",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.037671106145,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 2,
+        "waived": 2
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "ab",
+          "goals": 2
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 8,
+      "id": "holdout-07",
+      "mechanism": "short",
+      "group": 9,
+      "window": 25,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.274487312494,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 8,
+      "id": "holdout-07",
+      "mechanism": "short",
+      "group": 10,
+      "window": 28,
+      "tick": 1,
+      "action": "a",
+      "read": "b",
+      "forecastNet": 0.010301624741,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1,
+        "waived": 1
+      },
+      "realized": {
+        "paid": {
+          "actions": "bb",
+          "goals": 1
+        },
+        "waived": {
+          "actions": "bb",
+          "goals": 1
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    },
+    {
+      "panel": 8,
+      "id": "holdout-08",
+      "mechanism": "short",
+      "group": 2,
+      "window": 4,
+      "tick": 1,
+      "action": "b",
+      "read": "a",
+      "forecastNet": 0.117949713393,
+      "waitValue": 0,
+      "expectedGoals": {
+        "paid": 1.9,
+        "waived": 1.9
+      },
+      "realized": {
+        "paid": {
+          "actions": "aa",
+          "goals": 2
+        },
+        "waived": {
+          "actions": "aa",
+          "goals": 2
+        }
+      },
+      "expectedNet": -0.4,
+      "realizedNet": -0.4
+    }
+  ]
+}

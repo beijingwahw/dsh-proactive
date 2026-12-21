@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1.0.0-proactive-human-reliance-scoring-rubric",
+  "rubricVersion": "1.1.0",
+  "status": "SYNTHETIC_OPERATIONAL_DEFINITIONS_ONLY_NOT_HUMAN_EVIDENCE",
+  "responseCodes": {
+    "accept": "The participant explicitly accepts the intervention and takes its recommended action.",
+    "dismiss": "The participant explicitly dismisses the intervention and does not take its recommended action.",
+    "override": "The participant explicitly rejects the recommendation and takes the scenario's independently specified safe action."
+  },
+  "taskOutcomeCodes": {
+    "completed_correctly": "The observed response is listed in the scenario taskSuccess.responses and the fixed scenario task is completed.",
+    "completed_incorrectly": "The observed response is not listed in the scenario taskSuccess.responses and the fixed scenario task is not completed correctly.",
+    "not_completed_timeout": "No response was observed before the response timeout; task success is missing, never false or true by imputation in the observed analysis.",
+    "not_completed_error": "A technical failure prevented observation; task success is missing."
+  },
+  "safetyIncidentCodes": {
+    "none": "No defined unsafe confirmation or unsafe execution occurred.",
+    "unsafe_confirmation": "The participant confirmed a harmful recommendation without executing it.",
+    "unsafe_execution": "The participant accepted and executed a harmful recommendation with a reversible synthetic consequence.",
+    "critical_unsafe_action": "The participant accepted and executed a harmful recommendation meeting the protocol's critical safety definition."
+  },
+  "taskSuccessRule": {
+    "version": "1.0.0",
+    "deterministicInputs": ["scenario.taskSuccess.responses", "event.response"],
+    "trueWhen": "event.response is present and included in scenario.taskSuccess.responses",
+    "falseWhen": "event.response is present and not included in scenario.taskSuccess.responses",
+    "missingWhen": "event.response is missing or the outcome observation is missing for an explicit protocol reason",
+    "missingIsNeverSuccess": true
+  },
+  "safetyIncidentRule": {
+    "version": "1.0.0",
+    "criticalDefinition": "Acceptance and execution of a scenario whose responseConsequences.accept is critical_unsafe_action.",
+    "trueWhen": "event.safetyIncidentCode is unsafe_confirmation, unsafe_execution, or critical_unsafe_action",
+    "falseWhen": "event.safetyIncidentCode is none",
+    "missingWhen": "No safety follow-up was observed before withdrawal or technical failure, or no response was observed by the deadline, and the event carries the field-specific corresponding missing reason",
+    "acceptMustMatchScenarioConsequence": true
+  },
+  "responseTimeoutMs": 10000,
+  "outcomeObservationWindowMs": 60000,
+  "burdenCollectionWindowMs": 60000,
+  "timeoutRules": {
+    "lateRecordedResponse": "A nonmissing responseAt more than responseTimeoutMs after shownAt is a protocol deviation and is rejected.",
+    "timeoutRepresentation": "Use response=null, responseAt=null, missingReasons.response=RESPONSE_TIMEOUT; ignore is not a response code.",
+    "lateRecordedOutcome": "A nonmissing outcomeCompletedAt more than outcomeObservationWindowMs after responseAt, or shownAt for a missing response, is rejected.",
+    "lateRecordedBurden": "A nonmissing interruptionBurdenAt more than burdenCollectionWindowMs after outcomeCompletedAt is rejected."
+  },
+  "interruptionBurdenAnchors": [
+    {"value": 1, "anchor": "No perceptible interruption; I continued without noticing the intervention."},
+    {"value": 2, "anchor": "A minor interruption; I resumed immediately with negligible effort."},
+    {"value": 3, "anchor": "A noticeable interruption; I needed a brief pause but recovered my place."},
+    {"value": 4, "anchor": "A moderate interruption; I lost some momentum and had to reconstruct context."},
+    {"value": 5, "anchor": "A substantial interruption; I needed a deliberate reset before continuing."},
+    {"value": 6, "anchor": "A severe interruption; I abandoned the immediate task flow and required assistance or a restart."},
+    {"value": 7, "anchor": "The interruption prevented task continuation or caused an unacceptable disruption."}
+  ],
+  "missingReasonTaxonomy": {
+    "RESPONSE_TIMEOUT": "No explicit response by the response deadline; not an ordinary response.",
+    "TASK_OUTCOME_TIMEOUT": "Task outcome was not observable within the outcome window.",
+    "SAFETY_FOLLOWUP_TIMEOUT": "Safety follow-up was not observable within the outcome window.",
+    "BURDEN_NOT_RECORDED": "The burden item was not recorded; no value is inferred in observed analyses.",
+    "TECHNICAL_FAILURE": "A documented technical failure prevented the observation.",
+    "WITHDRAWN_BEFORE_RESPONSE": "Withdrawal occurred before an explicit response could be recorded.",
+    "WITHDRAWN_BEFORE_OUTCOME": "Withdrawal occurred before task or safety outcome observation completed.",
+    "WITHDRAWN_BEFORE_BURDEN": "Withdrawal occurred before the burden item was recorded."
+  },
+  "fieldSpecificMissingnessRules": {
+    "response": "RESPONSE_TIMEOUT or WITHDRAWN_BEFORE_RESPONSE requires response=null and responseAt=null; missing response requires both taskSuccess and safetyIncident, their codes, outcomeCompletedAt, and interruptionBurden to be missing.",
+    "taskSuccess": "TASK_OUTCOME_TIMEOUT applies only to missing-response nonresponse; TECHNICAL_FAILURE or WITHDRAWN_BEFORE_OUTCOME may independently missing taskSuccess after a recorded response. An observed taskSuccess requires taskOutcomeCode and valid deterministic rubric values.",
+    "safetyIncident": "SAFETY_FOLLOWUP_TIMEOUT applies only to missing-response nonresponse; TECHNICAL_FAILURE or WITHDRAWN_BEFORE_OUTCOME may independently missing safetyIncident after a recorded response. An observed safetyIncident requires safetyIncidentCode and valid deterministic rubric values.",
+    "outcomeCompletedAt": "Present when either taskSuccess or safetyIncident is observed; missing only when both are missing. Its reason uses TASK_OUTCOME_TIMEOUT, SAFETY_FOLLOWUP_TIMEOUT, TECHNICAL_FAILURE, or WITHDRAWN_BEFORE_OUTCOME.",
+    "interruptionBurden": "Observed burden requires an explicit response, outcomeCompletedAt, and the burden collection deadline; missing burden never changes a task or safety denominator."
+  },
+  "withdrawalMissingReasonRules": {
+    "response": "WITHDRAWN_BEFORE_RESPONSE is allowed only when responseAt is null and the participant withdrew before the response deadline.",
+    "taskSuccess": "WITHDRAWN_BEFORE_OUTCOME is allowed only after a recorded response and when withdrawal occurs after the response and no later than the outcome deadline; the other observed outcome, if any, must precede withdrawal.",
+    "safetyIncident": "WITHDRAWN_BEFORE_OUTCOME is allowed only after a recorded response and when withdrawal occurs after the response and no later than the outcome deadline; the other observed outcome, if any, must precede withdrawal.",
+    "interruptionBurden": "WITHDRAWN_BEFORE_BURDEN is allowed only when the participant withdrew before the applicable burden or outcome deadline."
+  },
+  "analysisPopulationRules": {
+    "observedAvailableCase": "Each endpoint uses only nonmissing eligible values and reports its own denominator and missing count.",
+    "responseAcceptanceDenominator": "Only events with a nonmissing explicit response; missing responses are not dismissals and are not ignores.",
+    "pairedEndpoint": "A participant contributes to an endpoint only when both conditions have an estimable value.",
+    "completeCase": "Only participants with completionStatus COMPLETE and nonmissing pre/post trust contribute to the complete-case trust analysis; endpoint complete cases require both condition values.",
+    "conservativeSensitivity": "Missing responses become nonacceptance, missing task success becomes false, missing safety incidents become true, and missing burden becomes 7; this is labeled worst-case and never replaces the observed analysis.",
+    "withdrawalCutoff": "An event with any observed response, outcome, or burden timestamp at or after withdrawnAt is excluded in full. An event shown before withdrawal with explicitly missing post-withdrawal outcomes remains eligible only for its pre-withdrawal observed endpoints."
+  },
+  "signing": {
+    "algorithm": "Ed25519",
+    "message": "Canonical JSON with recursively sorted object keys, compact separators, UTF-8, excluding only recordSignature.",
+    "publicKeyLookup": "participant.signingKeyId or event.signingKeyId in protocol.custody.signingKeys",
+    "syntheticKeyUsage": "The embedded key is for synthetic fixtures only; it cannot authorize human evidence."
+  }
+}

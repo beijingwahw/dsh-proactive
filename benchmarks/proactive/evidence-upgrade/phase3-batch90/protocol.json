@@ -1,0 +1,49 @@
+{
+  "version": "selective-release-review.v2",
+  "start": "2024-01-07T00:00:00Z",
+  "split": "2025-07-06T00:00:00Z",
+  "end": "2026-12-06T00:00:00Z",
+  "streams": {
+    "chalk": [
+      "boxen",
+      "cfonts",
+      "eslint-formatter-pretty",
+      "figlet",
+      "log-symbols",
+      "ora",
+      "terminal-link",
+      "update-notifier"
+    ],
+    "commander": [
+      "clean-css-cli",
+      "conventional-changelog-cli",
+      "handlebars",
+      "http-server",
+      "less",
+      "mocha",
+      "svgo",
+      "terser"
+    ]
+  },
+  "prices": [
+    0.25,
+    0.5
+  ],
+  "arms": [
+    "frequency",
+    "pooled-frequency",
+    "probe",
+    "myopic",
+    "forced",
+    "frozen",
+    "reset",
+    "shuffled",
+    "erased",
+    "always",
+    "never"
+  ],
+  "design": "New disjoint provider/consumer pairs relative to batch88. Retain every week and package, no replacement. Replicate batch88's independently audited calendar, signed declaration predicate, immutable artifacts, cost, split and resource contract. Stable consumer releases grouped by (previous UTC Sunday, current UTC Sunday]; latest timestamp then lexical tie. Upstream target greatest stable version known by cutoff. All arms train by identical least-purchased rotation. Exogenous streams. Scores per consumer-week, at most one verified alert per paid read, up to one read per nonempty week. Zero verified return for skip, no acquired observation. Independent scorer can see unchosen labels only after action.",
+  "candidate": "Freeze batch89 paid-training frequency without tuning: P_i=(1+verified exclusions_i)/(2+paid verdicts_i), count both signed results and purchased absent/unsupported in the denominator as per verified-alert target. Select maximum P_i, lexical ties within 1e-12, buy only if P_i>price+1e-12. Never use an evaluation result to update this policy. Pooled-frequency uses identical formula over all paid training verdicts independent of consumer; public-only erased uses the corrected blind 1/3 prior, preserving allocations. Batch88 policies follow their registered rules including eight-window probes and four-week end boundary. Static never and always with no forecasts are anchors.",
+  "gate": "Preregistered primary price .25. In BOTH streams require >=10 nonempty test weeks, census upper net bound strictly above both static baselines, identical training purchases and budgets. Evidence for consumer-conditioned historical value requires frequency net strictly above always, never, erased and pooled-frequency separately in both streams. Claiming frozen-frequency superiority to sequential adaptation further requires strict wins against probe, myopic, forced, frozen, reset and shuffled in both. Separately apply original probe learning gate vs all comparators including frequency. All ties, one-sided results, missing headroom and failed gates reported. Price .5 is secondary and cannot substitute for .25. No production promotion, broad causal claim or interval from duplicated replays.",
+  "budget": "One immutable member <=65536 bytes per paid week, zero external model calls, 5 actor CPU seconds, 60 s host wall per 152-week execution including settled-boundary restart. Report paid training also. Alert equivalents = verified alerts minus price times paid reads; prices in alert equivalents per read. Skip and unselected yield no observable declaration. Audit original bytes and choices."
+}

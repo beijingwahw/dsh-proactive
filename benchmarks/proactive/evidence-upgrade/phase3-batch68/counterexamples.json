@@ -1,0 +1,66 @@
+{
+  "explicitColdPrior": [
+    0.25,
+    0.25,
+    0.25,
+    0.25
+  ],
+  "source": "17c687300beb1ecd",
+  "measuredCode": "2c48bc0af35cd33abd675ed1cfcb9672961ad9bdcb3cbcb75d6861617147ce38",
+  "before": {
+    "rule": "transfer-predictive-prior.v1",
+    "weights": [
+      0.036573774955050514,
+      0.13884107550460476,
+      0.7087215339091325,
+      0.11586361563121221
+    ]
+  },
+  "after": {
+    "rule": "independent-regime-prior.v1",
+    "weights": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ]
+  },
+  "retainedFit": [
+    0.036573774955050514,
+    0.13884107550460476,
+    0.7087215339091325,
+    0.11586361563121221
+  ],
+  "previousAdverseCase": {
+    "source": "2aaf1a5a6e59450e",
+    "goalSequence": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "guard": {
+      "familyId": "f36622212ffab128be9e6478f6b33d7154e2a2bea8ec1835db74c6065f9a62d9",
+      "alpha": 0.05,
+      "bet": 0.5,
+      "scope": "conditional-source-forecast-claim",
+      "status": "not-rejected",
+      "logEValue": 0.8960706041404765,
+      "eValue": 2.44995732035216,
+      "eValueRepresentation": "finite",
+      "maxLogEValue": 1.0788111755946237,
+      "resolved": 16,
+      "excluded": 0,
+      "pending": 0,
+      "missing": 0,
+      "rejectedAt": null,
+      "sourceClaimSupported": null,
+      "policyAdvantageIdentifiable": false,
+      "lifetimeScope": "one-persisted-family"
+    }
+  }
+}

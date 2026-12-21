@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\28646\AppData\Local\Temp\heartbeat-official-scorer\eval\score.py", line 195, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\28646\AppData\Local\Temp\heartbeat-official-scorer\eval\score.py", line 184, in main
+    report, cases = score(load_rows(args.references), load_rows(args.predictions), args.windows,
+                    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          load_rows(args.judgments) if args.judgments else None, args.clock, args.audio_protocol)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\28646\AppData\Local\Temp\heartbeat-official-scorer\eval\score.py", line 32, in score
+    raise ValueError("Mixed inference or judge protocols in one report")
+ValueError: Mixed inference or judge protocols in one report

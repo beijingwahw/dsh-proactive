@@ -1,0 +1,628 @@
+{
+  "schema_version": "heartbeat_eval_v1",
+  "protocol": "diagnostic",
+  "clock": "stream",
+  "video_protocol": "video_omnipro_dev_reference_v3",
+  "references_sha256": "655175ec0ef1104e929d5cac786f9dd564a9f7df214f1e78fc53c647493c07a8",
+  "settings_sha256": "synthetic_settings",
+  "judge_signature": null,
+  "status": "complete",
+  "expected_tasks": 4,
+  "input_tasks": 4,
+  "excluded_audio_samples": [],
+  "missing_predictions": [],
+  "failed_predictions": [],
+  "pending_judgments": [],
+  "missing_video_targets": [],
+  "missing_audio_scoring": [],
+  "content_judged": false,
+  "groups": {
+    "all": {
+      "tasks": 4,
+      "aggregation": "event_micro",
+      "windows": {
+        "3.0": {
+          "timing": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint": {
+            "tp": 5,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.8333333333333334,
+            "recall": 0.8333333333333334,
+            "f1": 0.8333333333333334,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint_no_early": {
+            "tp": 5,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.8333333333333334,
+            "recall": 0.8333333333333334,
+            "f1": 0.8333333333333334,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          }
+        }
+      }
+    },
+    "subtrack/audio": {
+      "tasks": 3,
+      "aggregation": "event_micro",
+      "windows": {
+        "3.0": {
+          "timing": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.8,
+            "recall": 0.8,
+            "f1": 0.8,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint_no_early": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.8,
+            "recall": 0.8,
+            "f1": 0.8,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          }
+        }
+      }
+    },
+    "subtrack/video": {
+      "tasks": 1,
+      "aggregation": "event_micro",
+      "windows": {
+        "3.0": {
+          "timing": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint_no_early": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          }
+        }
+      }
+    },
+    "level/L1": {
+      "tasks": 2,
+      "aggregation": "event_micro",
+      "windows": {
+        "3.0": {
+          "timing": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint_no_early": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          }
+        }
+      }
+    },
+    "level/L2": {
+      "tasks": 1,
+      "aggregation": "event_micro",
+      "windows": {
+        "3.0": {
+          "timing": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint_no_early": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          }
+        }
+      }
+    },
+    "level/L3": {
+      "tasks": 1,
+      "aggregation": "event_micro",
+      "windows": {
+        "3.0": {
+          "timing": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint_no_early": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          }
+        }
+      }
+    },
+    "audio_type/sound": {
+      "tasks": 2,
+      "aggregation": "event_micro",
+      "windows": {
+        "3.0": {
+          "timing": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint": {
+            "tp": 3,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint_no_early": {
+            "tp": 3,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          }
+        }
+      }
+    },
+    "audio_type/speech": {
+      "tasks": 1,
+      "aggregation": "event_micro",
+      "windows": {
+        "3.0": {
+          "timing": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint_no_early": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          }
+        }
+      }
+    },
+    "task_type/explicit_target_grounding": {
+      "tasks": 1,
+      "aggregation": "event_micro",
+      "windows": {
+        "3.0": {
+          "timing": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint_no_early": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          }
+        }
+      }
+    },
+    "scoring_mode/rule_based": {
+      "tasks": 3,
+      "aggregation": "event_micro",
+      "windows": {
+        "3.0": {
+          "timing": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.8,
+            "recall": 0.8,
+            "f1": 0.8,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint_no_early": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.8,
+            "recall": 0.8,
+            "f1": 0.8,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          }
+        }
+      }
+    },
+    "scoring_mode/time_only": {
+      "tasks": 1,
+      "aggregation": "event_micro",
+      "windows": {
+        "3.0": {
+          "timing": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint_no_early": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          }
+        }
+      }
+    },
+    "audio_type_level/sound/L1": {
+      "tasks": 1,
+      "aggregation": "event_micro",
+      "windows": {
+        "3.0": {
+          "timing": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint_no_early": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          }
+        }
+      }
+    },
+    "audio_type_level/sound/L3": {
+      "tasks": 1,
+      "aggregation": "event_micro",
+      "windows": {
+        "3.0": {
+          "timing": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint_no_early": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          }
+        }
+      }
+    },
+    "audio_type_level/speech/L2": {
+      "tasks": 1,
+      "aggregation": "event_micro",
+      "windows": {
+        "3.0": {
+          "timing": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          },
+          "joint_no_early": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_delta": 0.0,
+            "median_delta": 0.0
+          }
+        }
+      }
+    }
+  },
+  "audio_protocol": "audio_routed_native_episodes_v2",
+  "audio_summary": {
+    "aggregation": "audio_level_macro_v1",
+    "levels": [
+      "L1",
+      "L2",
+      "L3"
+    ],
+    "missing_levels": [],
+    "scope": "all_three_levels",
+    "status": "complete",
+    "windows": {
+      "3.0": {
+        "per_level_f1": {
+          "L1": {
+            "timing": 1.0,
+            "joint": 1.0,
+            "joint_no_early": 1.0
+          },
+          "L2": {
+            "timing": 1.0,
+            "joint": 1.0,
+            "joint_no_early": 1.0
+          },
+          "L3": {
+            "timing": 1.0,
+            "joint": 0.6667,
+            "joint_no_early": 0.6667
+          }
+        },
+        "macro_time_f1": 1.0,
+        "macro_joint_f1": 0.8889,
+        "macro_joint_no_early_f1": 0.8889,
+        "headline_joint_f1": 0.8889
+      }
+    }
+  },
+  "audio_aggregation": "audio_level_macro_v1",
+  "video_summary": {
+    "aggregation": "omnipro_task_macro_v1",
+    "task_types": [
+      "explicit_target_grounding"
+    ],
+    "num_task_types": 1,
+    "missing_task_types": [
+      "instant_event_alert",
+      "semantic_condition_alert",
+      "snapshot_counting",
+      "cumulative_counting",
+      "dedup_counting",
+      "realtime_state_monitor",
+      "event_narration",
+      "sequential_step_instruction"
+    ],
+    "scope": "subset",
+    "status": "complete",
+    "windows": {
+      "3.0": {
+        "per_task_f1": {
+          "explicit_target_grounding": {
+            "timing": 1.0,
+            "joint": 1.0,
+            "joint_no_early": 1.0
+          }
+        },
+        "macro_time_f1": 1.0,
+        "macro_joint_f1": 1.0,
+        "macro_joint_no_early_f1": 1.0,
+        "headline_joint_f1": null
+      }
+    },
+    "semantic_fallback_events": 0,
+    "content_policy": "omnipro_task_rules"
+  },
+  "video_aggregation": "omnipro_task_macro_v1"
+}

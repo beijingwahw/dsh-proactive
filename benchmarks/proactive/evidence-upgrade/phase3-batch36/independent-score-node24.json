@@ -1,0 +1,255 @@
+{
+  "version": "acquisition-alternatives-score.v1",
+  "classification": "synthetic exact-enumeration counterexamples with an actual consultation-boundary probe",
+  "inputSha256": "fcb99b88cb6ae4ca2d2471ddd824522043d1e0cc99bb4b67e72a7b1645304440",
+  "scorerSha256": "933ef6131297208fc3bfac47d9461245ad41c522202d70e8ba75a12dc6eda8ed",
+  "node": "v24.22.3",
+  "finiteCases": [
+    {
+      "id": "irrelevant-common-offset",
+      "baseline": [
+        1
+      ],
+      "queries": [
+        {
+          "id": "offset",
+          "policiesEnumerated": 4,
+          "cost": 0.1,
+          "robustGain": -0.1,
+          "chosenObservablePolicy": {
+            "[\"-100\"]": "a",
+            "[\"100\"]": "a"
+          },
+          "perModelOracleUpperBound": -0.1,
+          "assurance": "conditional on exactly the declared finite worlds, response channels and policy class; not empirical identification"
+        }
+      ]
+    },
+    {
+      "id": "noisy-information-is-not-perfect-information",
+      "baseline": [
+        5
+      ],
+      "queries": [
+        {
+          "id": "noisy",
+          "policiesEnumerated": 4,
+          "cost": 1,
+          "robustGain": -0.5,
+          "chosenObservablePolicy": {
+            "[\"0\"]": "a",
+            "[\"1\"]": "b"
+          },
+          "perModelOracleUpperBound": -0.5,
+          "assurance": "conditional on exactly the declared finite worlds, response channels and policy class; not empirical identification"
+        },
+        {
+          "id": "perfect",
+          "policiesEnumerated": 4,
+          "cost": 1,
+          "robustGain": 4,
+          "chosenObservablePolicy": {
+            "[\"0\"]": "a",
+            "[\"1\"]": "b"
+          },
+          "perModelOracleUpperBound": 4,
+          "assurance": "conditional on exactly the declared finite worlds, response channels and policy class; not empirical identification"
+        }
+      ]
+    },
+    {
+      "id": "independent-parameters-have-complementary-value",
+      "baseline": [
+        2.5
+      ],
+      "queries": [
+        {
+          "id": "x",
+          "policiesEnumerated": 16,
+          "cost": 1,
+          "robustGain": 1.5,
+          "chosenObservablePolicy": {
+            "[\"0\"]": "00",
+            "[\"1\"]": "10"
+          },
+          "perModelOracleUpperBound": 1.5,
+          "assurance": "conditional on exactly the declared finite worlds, response channels and policy class; not empirical identification"
+        },
+        {
+          "id": "y",
+          "policiesEnumerated": 16,
+          "cost": 1,
+          "robustGain": 1.5,
+          "chosenObservablePolicy": {
+            "[\"0\"]": "00",
+            "[\"1\"]": "01"
+          },
+          "perModelOracleUpperBound": 1.5,
+          "assurance": "conditional on exactly the declared finite worlds, response channels and policy class; not empirical identification"
+        },
+        {
+          "id": "both",
+          "policiesEnumerated": 256,
+          "cost": 2,
+          "robustGain": 5.5,
+          "chosenObservablePolicy": {
+            "[\"0\",\"0\"]": "00",
+            "[\"0\",\"1\"]": "01",
+            "[\"1\",\"0\"]": "10",
+            "[\"1\",\"1\"]": "11"
+          },
+          "perModelOracleUpperBound": 5.5,
+          "assurance": "conditional on exactly the declared finite worlds, response channels and policy class; not empirical identification"
+        }
+      ]
+    },
+    {
+      "id": "xor-requires-two-observations",
+      "baseline": [
+        5
+      ],
+      "queries": [
+        {
+          "id": "x",
+          "policiesEnumerated": 4,
+          "cost": 1,
+          "robustGain": -1,
+          "chosenObservablePolicy": {
+            "[\"0\"]": "a",
+            "[\"1\"]": "a"
+          },
+          "perModelOracleUpperBound": -1,
+          "assurance": "conditional on exactly the declared finite worlds, response channels and policy class; not empirical identification"
+        },
+        {
+          "id": "y",
+          "policiesEnumerated": 4,
+          "cost": 1,
+          "robustGain": -1,
+          "chosenObservablePolicy": {
+            "[\"0\"]": "a",
+            "[\"1\"]": "a"
+          },
+          "perModelOracleUpperBound": -1,
+          "assurance": "conditional on exactly the declared finite worlds, response channels and policy class; not empirical identification"
+        },
+        {
+          "id": "both",
+          "policiesEnumerated": 16,
+          "cost": 2,
+          "robustGain": 3,
+          "chosenObservablePolicy": {
+            "[\"0\",\"0\"]": "a",
+            "[\"0\",\"1\"]": "b",
+            "[\"1\",\"0\"]": "b",
+            "[\"1\",\"1\"]": "a"
+          },
+          "perModelOracleUpperBound": 3,
+          "assurance": "conditional on exactly the declared finite worlds, response channels and policy class; not empirical identification"
+        }
+      ]
+    },
+    {
+      "id": "useful-information-despite-optimistic-forecast",
+      "baseline": [
+        4
+      ],
+      "queries": [
+        {
+          "id": "inspect",
+          "policiesEnumerated": 4,
+          "cost": 0.4,
+          "robustGain": 1.4000000000000044,
+          "chosenObservablePolicy": {
+            "[\"0\"]": "s0",
+            "[\"1\"]": "s1"
+          },
+          "perModelOracleUpperBound": 1.4000000000000044,
+          "assurance": "conditional on exactly the declared finite worlds, response channels and policy class; not empirical identification"
+        }
+      ]
+    },
+    {
+      "id": "one-policy-must-work-without-hidden-model-id",
+      "baseline": [
+        5,
+        5
+      ],
+      "queries": [
+        {
+          "id": "inspect",
+          "policiesEnumerated": 4,
+          "cost": 0.4,
+          "robustGain": -0.4,
+          "chosenObservablePolicy": {
+            "[\"0\"]": "a",
+            "[\"1\"]": "a"
+          },
+          "perModelOracleUpperBound": 4.6,
+          "assurance": "conditional on exactly the declared finite worlds, response channels and policy class; not empirical identification"
+        }
+      ]
+    }
+  ],
+  "complementaryMarginals": {
+    "firstGross": 2.5,
+    "afterFirstGross": 5
+  },
+  "actualV3Boundary": {
+    "before": "inspect:s0",
+    "after": "none",
+    "rejectedAt": 9,
+    "conditionalSyntheticValueOfBlockedQuery": 1.4000000000000044,
+    "scope": "actual FileFinitePolicy.query consultation boundary; no dispatch, file evidence, recovery or native trial"
+  },
+  "monitorComparisons": [
+    {
+      "successPrefix": 0,
+      "productFailureDelay": 9,
+      "mixtureFailureDelay": 10,
+      "bothCrossWithinCurrent64PairLimit": true
+    },
+    {
+      "successPrefix": 4,
+      "productFailureDelay": 9,
+      "mixtureFailureDelay": 9,
+      "bothCrossWithinCurrent64PairLimit": true
+    },
+    {
+      "successPrefix": 32,
+      "productFailureDelay": 13,
+      "mixtureFailureDelay": 13,
+      "bothCrossWithinCurrent64PairLimit": true
+    },
+    {
+      "successPrefix": 48,
+      "productFailureDelay": 15,
+      "mixtureFailureDelay": 15,
+      "bothCrossWithinCurrent64PairLimit": true
+    },
+    {
+      "successPrefix": 256,
+      "productFailureDelay": 44,
+      "mixtureFailureDelay": 30,
+      "bothCrossWithinCurrent64PairLimit": false
+    },
+    {
+      "successPrefix": 500,
+      "productFailureDelay": 78,
+      "mixtureFailureDelay": 33,
+      "bothCrossWithinCurrent64PairLimit": false
+    }
+  ],
+  "finiteNullCheck": {
+    "horizon": 16,
+    "p": 0.9,
+    "alpha": 0.05,
+    "nullCrossingProduct": 0.000002846482452999383,
+    "nullCrossingMixture": 4.7221664140000344e-7
+  },
+  "checksPassed": 13,
+  "unit": "synthetic work-credit",
+  "totalProcessNetAdvantage": null,
+  "empiricalPopulationAdvantage": null,
+  "productionPromotion": false
+}

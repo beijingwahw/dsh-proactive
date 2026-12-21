@@ -1,0 +1,574 @@
+--- a/src/runtime/file-change-domain.ts
++++ b/src/runtime/file-change-domain.ts
+@@ -1,4 +1,3 @@
+-import { choosePreviousQuietRead, chooseVerifiedAcquisition, type FileAcquisitionRule } from './file-acquisition-return.js';
+ import type {FileEvidenceMarginal,FileQueryStage} from './file-query-stage.js';
+ import {validateFileEvidenceIntervention,factorialEvidenceDecision,type FileEvidenceIntervention} from './file-evidence-intervention.js';
+ import fs from 'node:fs';
+@@ -39,10 +38,7 @@
+ 
+ export interface FileInformationEntropy {method:'host-uniform-48.v1';sourceId:string;/** Trusted host: independent uniform 48-bit value, stable per task; never conditioned on labels. */draw:(taskId:string)=>number}
+ export interface FileActionEntropy extends FileActionEntropyIdentity {/** Trusted host: fresh independent uniform cell per task/stage, independent of labels and acquisition draws; stable on retry. */draw:(taskId:string,stage:'prior'|'action')=>number}
+-
+ export interface FileChangeDomainOptions {
+-  /** Learn when to buy one exact read using prior verified two-file windows. */
+-  acquisitionRule?:FileAcquisitionRule;
+   /** Fresh-byte-checked predicate reuse; every inspection remains a paid attempt. */
+   inspectionCache?:FileInspectionCacheConfig;
+   /** Stable executed program identity supplied by the finite release owner. */
+@@ -94,7 +90,7 @@
+   persist?:(snapshot:FileChangeSnapshot)=>void;
+ }
+ export interface FileChangeSnapshot {
+-  version:'file-change-domain.v1'; config:{acquisitionRule?:FileAcquisitionRule;byteChangeModel?:FilePairModel;inspectionCache?:FileInspectionCacheConfig;finiteBinding?:FileFiniteRunBinding;finiteFeedbackEntropy?:Omit<FileInformationEntropy,'draw'>;finiteEvidence?:FileFinitePolicyConfig;tenantId:string;scopes:string[];seed:number;mode:FileLearningMode;objective?:FileChangeObjective;information?:FileInformationPolicy;forecast?:FileChangeForecast;trainingInformation?:FileInformationPolicy;resultQueryLimit?:number;hypotheses?:'source-local-shadow.v1'|'source-local-mixture.v1';sourceClaim?:'serial-source-forecast.v1';informationLookahead?:'two-task-learning.v1';informationBudget?:number;informationDiagnostics?:'marginal-learning.v1';feedbackAblation?:FileFeedbackAblation;informationTiming?:'budget-paced.v1';informationEntropy?:Omit<FileInformationEntropy,'draw'>;conditionalMemory?:FileTaskMemoryConfig;observationLearning?:FileObservationLearning;evidencePersistence?:FileEvidencePersistenceConfig;evidenceTraining?:'query-matched-preference.v1';evidenceReview?:'half-on-nonpositive.v1';evidenceResponse?:'fixed-query-label.v1';evidenceIntervention?:FileEvidenceIntervention;evidenceMarginal?:FileEvidenceMarginal;informationLearning?:FileInformationLearning;actionSampling?:FileActionSampling;actionEntropy?:FileActionEntropyIdentity};
++  version:'file-change-domain.v1'; config:{byteChangeModel?:FilePairModel;inspectionCache?:FileInspectionCacheConfig;finiteBinding?:FileFiniteRunBinding;finiteFeedbackEntropy?:Omit<FileInformationEntropy,'draw'>;finiteEvidence?:FileFinitePolicyConfig;tenantId:string;scopes:string[];seed:number;mode:FileLearningMode;objective?:FileChangeObjective;information?:FileInformationPolicy;forecast?:FileChangeForecast;trainingInformation?:FileInformationPolicy;resultQueryLimit?:number;hypotheses?:'source-local-shadow.v1'|'source-local-mixture.v1';sourceClaim?:'serial-source-forecast.v1';informationLookahead?:'two-task-learning.v1';informationBudget?:number;informationDiagnostics?:'marginal-learning.v1';feedbackAblation?:FileFeedbackAblation;informationTiming?:'budget-paced.v1';informationEntropy?:Omit<FileInformationEntropy,'draw'>;conditionalMemory?:FileTaskMemoryConfig;observationLearning?:FileObservationLearning;evidencePersistence?:FileEvidencePersistenceConfig;evidenceTraining?:'query-matched-preference.v1';evidenceReview?:'half-on-nonpositive.v1';evidenceResponse?:'fixed-query-label.v1';evidenceIntervention?:FileEvidenceIntervention;evidenceMarginal?:FileEvidenceMarginal;informationLearning?:FileInformationLearning;actionSampling?:FileActionSampling;actionEntropy?:FileActionEntropyIdentity};
+   initial:FileInventory; records:FileChangeRecord[];
+   learner:ReturnType<FileChangeLearner['snapshot']>; decisions:ReturnType<CounterfactualDecisionLedger['snapshot']>;
+   operations:ReturnType<OperationLedger['snapshot']>; goals:ReturnType<GoalEngine['serialize']>; prospective:string;
+@@ -175,10 +171,6 @@
+     if(options.evidenceMarginal!==undefined&&(!['query-stage.v1','query-goal-joint.v1'].includes(options.evidenceMarginal)||!options.evidencePersistence||!options.evidenceTraining||options.evidenceResponse!==undefined||options.informationLearning!==undefined))throw Error('incompatible query-stage contract');
+     if(options.evidenceIntervention!==undefined){validateFileEvidenceIntervention(options.evidenceIntervention);if(!options.evidenceTraining||options.scopes.length!==2||options.information!=='value'||options.evidenceReview!==undefined||options.evidenceResponse!==undefined||options.informationLearning!==undefined)throw Error('incompatible factorial evidence controls');}
+     if(options.byteChangeModel!==undefined&&(!['joint-pair.v1','lagged-pair.v1'].includes(options.byteChangeModel)||!nativeInspection||options.scopes.length!==2))throw Error('joint model requires two native inspection scopes');
+-    if(options.acquisitionRule!==undefined && (!['verified-excess-return.v1','previous-quiet-read.v1'].includes(options.acquisitionRule) ||
+-      !nativeInspection || options.byteChangeModel!=='joint-pair.v1' ||
+-      !['full','frozen','static','reset','shuffled'].includes(options.mode)))
+-      throw Error('verified acquisition requires the native two-file joint forecast and exact action sampling');
+     const finiteV2=options.finiteEvidence?.version==='file-finite-policy.v2'||options.finiteEvidence?.version==='file-finite-policy.v3'||options.finiteEvidence?.version==='file-finite-policy.v4'||options.finiteEvidence?.version==='file-finite-policy.v5'||options.finiteEvidence?.version==='file-finite-policy.v6';
+     if(options.finiteFeedbackEntropy&&(!finiteV2||options.mode!=='shuffled'||options.finiteFeedbackEntropy.method!=='host-uniform-48.v1'||typeof options.finiteFeedbackEntropy.sourceId!=='string'||!/^[a-zA-Z0-9._/-]{1,128}$/.test(options.finiteFeedbackEntropy.sourceId)||typeof options.finiteFeedbackEntropy.draw!=='function'))throw Error('invalid finite feedback entropy');
+     if(options.finiteEvidence&&(options.information!=='value'||options.objective!=='valid-config'||options.forecast!=='task-window'||options.actionSampling!=='epsilon-uniform-48.v1'||!options.observationLearning||!options.evidencePersistence||options.informationBudget===undefined
+@@ -227,7 +219,7 @@
+   private actionEntropyIdentity(){const e=this.options.actionEntropy;return e?{method:e.method,sourceId:e.sourceId}:undefined;}
+   private newActionDraw(t:FileChangeTask,stage:'prior'|'action'){return readFileActionDraw({...this.actionEntropyIdentity()??{method:'crypto-uniform-48'},stage,numerator:this.options.actionEntropy?this.options.actionEntropy.draw(t.id,stage):randomBytes(6).readUIntBE(0,6)},this.actionEntropyIdentity(),stage);}
+   private entropyIdentity(){const e=this.options.informationEntropy;return e?{method:e.method,sourceId:e.sourceId}:undefined;}
+-  private config(){return {...(this.options.acquisitionRule?{acquisitionRule:this.options.acquisitionRule}:{}),...(this.options.byteChangeModel?{byteChangeModel:this.options.byteChangeModel}:{}),...(this.options.inspectionCache?{inspectionCache:structuredClone(this.options.inspectionCache)}:{}),...(this.options.finiteBinding?{finiteBinding:structuredClone(this.options.finiteBinding)}:{}),...(this.options.finiteFeedbackEntropy?{finiteFeedbackEntropy:this.finiteEntropyIdentity()}:{}),...(this.options.finiteEvidence?{finiteEvidence:structuredClone(this.options.finiteEvidence)}:{}),tenantId:this.options.tenantId,scopes:[...this.options.scopes],seed:this.options.seed,mode:this.options.mode,...(this.options.objective==='valid-config'||this.nativeInspection()?{objective:this.options.objective}:{}),...(this.options.information!==undefined?{information:this.options.information}:{}),
++  private config(){return {...(this.options.byteChangeModel?{byteChangeModel:this.options.byteChangeModel}:{}),...(this.options.inspectionCache?{inspectionCache:structuredClone(this.options.inspectionCache)}:{}),...(this.options.finiteBinding?{finiteBinding:structuredClone(this.options.finiteBinding)}:{}),...(this.options.finiteFeedbackEntropy?{finiteFeedbackEntropy:this.finiteEntropyIdentity()}:{}),...(this.options.finiteEvidence?{finiteEvidence:structuredClone(this.options.finiteEvidence)}:{}),tenantId:this.options.tenantId,scopes:[...this.options.scopes],seed:this.options.seed,mode:this.options.mode,...(this.options.objective==='valid-config'||this.nativeInspection()?{objective:this.options.objective}:{}),...(this.options.information!==undefined?{information:this.options.information}:{}),
+     ...(this.options.forecast==='task-window'?{forecast:this.options.forecast}:{}),...(this.options.trainingInformation!==undefined?{trainingInformation:this.options.trainingInformation}:{}),
+     ...(this.options.resultQueryLimit?{resultQueryLimit:this.options.resultQueryLimit}:{}),...(this.options.hypotheses?{hypotheses:this.options.hypotheses}:{}),...(this.options.sourceClaim?{sourceClaim:this.options.sourceClaim}:{}),...(this.options.informationLookahead?{informationLookahead:this.options.informationLookahead}:{}),...(this.options.informationBudget!==undefined?{informationBudget:this.options.informationBudget}:{}),...(this.options.informationDiagnostics?{informationDiagnostics:this.options.informationDiagnostics}:{}),...(this.options.feedbackAblation?{feedbackAblation:this.options.feedbackAblation}:{}),...(this.options.informationTiming?{informationTiming:this.options.informationTiming}:{}),...(this.options.informationEntropy?{informationEntropy:this.entropyIdentity()}: {}),...(this.options.conditionalMemory?{conditionalMemory:{...this.options.conditionalMemory}}:{}),...(this.options.evidenceMarginal?{evidenceMarginal:this.options.evidenceMarginal}:{}),...(this.options.evidenceIntervention?{evidenceIntervention:{...this.options.evidenceIntervention}}:{}),...(this.options.evidenceReview?{evidenceReview:this.options.evidenceReview}:{}),...(this.options.evidenceResponse?{evidenceResponse:this.options.evidenceResponse}:{}),...(this.options.evidenceTraining?{evidenceTraining:this.options.evidenceTraining}:{}),...(this.options.evidencePersistence?{evidencePersistence:{...this.options.evidencePersistence}}:{}),...(this.options.observationLearning?{observationLearning:this.options.observationLearning}:{}),...(this.options.informationLearning?{informationLearning:this.options.informationLearning}:{}),...(this.options.actionSampling?{actionSampling:this.options.actionSampling}:{}),...(this.options.actionEntropy?{actionEntropy:this.actionEntropyIdentity()}:{})};}
+   private isEvidenceTraining(t:FileChangeTask){return t.phase==='train'&&this.options.evidenceTraining!==undefined;}
+@@ -239,9 +231,9 @@
+     return undefined;
+   }
+   private informationFor(t:FileChangeTask){if(t.informationAccess==='unavailable')return 'none' as const;return t.phase==='train'&&this.options.trainingInformation!==undefined?this.options.trainingInformation:this.revisionFor(t)?.information??this.options.information;}
+-  private defaultPolicyVersion(mode=this.options.mode,commonTraining=false){if(this.options.finiteBinding)return this.options.finiteBinding.policyId;return `${this.contract().version}/${mode}${this.options.acquisitionRule?'/'+this.options.acquisitionRule:''}${this.options.byteChangeModel?'/'+this.options.byteChangeModel:''}${this.options.inspectionCache?'/inspection-cache/'+finiteDigest(this.options.inspectionCache):''}${this.finiteEvidence?'/'+this.options.finiteEvidence!.version+'/'+this.finiteEvidence.definitionHash:''}${this.options.forecast==='task-window'?'/task-window.v1':''}${this.options.skill?`/skill.${this.options.skill.digest}`:''}${this.options.hypotheses?`/${this.options.hypotheses}`:''}${this.options.sourceClaim?`/${this.options.sourceClaim}`:''}${this.options.informationLookahead?`/${this.options.informationLookahead}`:''}${this.options.informationBudget===undefined?'':`/query-budget.${this.options.informationBudget}`}${this.options.informationDiagnostics?`/${this.options.informationDiagnostics}`:''}${!commonTraining&&this.options.feedbackAblation?`/${this.options.feedbackAblation}`:''}${this.options.informationTiming?`/${this.options.informationTiming}`:''}${this.options.informationEntropy?`/entropy.${this.options.informationEntropy.sourceId}`:''}${this.options.conditionalMemory?`/${this.options.conditionalMemory.version}/half-life.${this.options.conditionalMemory.halfLifeTasks}`:''}${this.options.evidenceMarginal?'/'+this.options.evidenceMarginal:''}${!commonTraining&&this.options.evidenceIntervention?'/factorial-evidence.v1/'+createHash('sha256').update(JSON.stringify(this.options.evidenceIntervention)).digest('hex').slice(0,16):''}${!commonTraining&&this.options.evidenceReview?`/${this.options.evidenceReview}`:''}${!commonTraining&&this.options.evidenceResponse?`/${this.options.evidenceResponse}`:''}${this.options.evidenceTraining?`/${this.options.evidenceTraining}`:''}${this.options.evidencePersistence?`/${this.options.evidencePersistence.version}/lag.${this.options.evidencePersistence.maxLagMs}/minimum.${this.options.evidencePersistence.minimumPairs}`:''}${this.options.observationLearning?`/${this.options.observationLearning}`:''}${!commonTraining&&this.options.informationLearning?`/${this.options.informationLearning}`:''}${this.options.actionSampling?`/${this.options.actionSampling}`:''}${this.options.actionEntropy?`/action-entropy.${this.options.actionEntropy.sourceId}`:''}`;}
++  private defaultPolicyVersion(mode=this.options.mode,commonTraining=false){if(this.options.finiteBinding)return this.options.finiteBinding.policyId;return `${this.contract().version}/${mode}${this.options.byteChangeModel?'/'+this.options.byteChangeModel:''}${this.options.inspectionCache?'/inspection-cache/'+finiteDigest(this.options.inspectionCache):''}${this.finiteEvidence?'/'+this.options.finiteEvidence!.version+'/'+this.finiteEvidence.definitionHash:''}${this.options.forecast==='task-window'?'/task-window.v1':''}${this.options.skill?`/skill.${this.options.skill.digest}`:''}${this.options.hypotheses?`/${this.options.hypotheses}`:''}${this.options.sourceClaim?`/${this.options.sourceClaim}`:''}${this.options.informationLookahead?`/${this.options.informationLookahead}`:''}${this.options.informationBudget===undefined?'':`/query-budget.${this.options.informationBudget}`}${this.options.informationDiagnostics?`/${this.options.informationDiagnostics}`:''}${!commonTraining&&this.options.feedbackAblation?`/${this.options.feedbackAblation}`:''}${this.options.informationTiming?`/${this.options.informationTiming}`:''}${this.options.informationEntropy?`/entropy.${this.options.informationEntropy.sourceId}`:''}${this.options.conditionalMemory?`/${this.options.conditionalMemory.version}/half-life.${this.options.conditionalMemory.halfLifeTasks}`:''}${this.options.evidenceMarginal?'/'+this.options.evidenceMarginal:''}${!commonTraining&&this.options.evidenceIntervention?'/factorial-evidence.v1/'+createHash('sha256').update(JSON.stringify(this.options.evidenceIntervention)).digest('hex').slice(0,16):''}${!commonTraining&&this.options.evidenceReview?`/${this.options.evidenceReview}`:''}${!commonTraining&&this.options.evidenceResponse?`/${this.options.evidenceResponse}`:''}${this.options.evidenceTraining?`/${this.options.evidenceTraining}`:''}${this.options.evidencePersistence?`/${this.options.evidencePersistence.version}/lag.${this.options.evidencePersistence.maxLagMs}/minimum.${this.options.evidencePersistence.minimumPairs}`:''}${this.options.observationLearning?`/${this.options.observationLearning}`:''}${!commonTraining&&this.options.informationLearning?`/${this.options.informationLearning}`:''}${this.options.actionSampling?`/${this.options.actionSampling}`:''}${this.options.actionEntropy?`/action-entropy.${this.options.actionEntropy.sourceId}`:''}`;}
+   private policyVersion(t:FileChangeTask){return this.revisionFor(t)?.id??this.defaultPolicyVersion(this.modeFor(t),this.isEvidenceTraining(t));}
+-  private definitionHash(information:FileInformationPolicy){return createHash('sha256').update(JSON.stringify(['file-information-program.v1',this.contract(),this.options.mode,this.options.scopes,this.options.seed,this.options.forecast??'calendar',...(this.options.acquisitionRule?[this.options.acquisitionRule]:[]),...(this.options.byteChangeModel?[this.options.byteChangeModel]:[]),...(this.options.inspectionCache?[['inspectionCache',this.options.inspectionCache]]:[]),this.options.resultQueryLimit??0,information,...(this.options.skill?[this.options.skill.digest]:[]),...(this.options.hypotheses?[this.options.hypotheses]:[]),...(this.options.sourceClaim?[this.options.sourceClaim]:[]),...(this.options.informationLookahead?[this.options.informationLookahead]:[]),...(this.options.informationBudget===undefined?[]:[['query-budget.v1',this.options.informationBudget]]),...(this.options.informationDiagnostics?[this.options.informationDiagnostics]:[]),...(this.options.feedbackAblation?[this.options.feedbackAblation]:[]),...(this.options.informationTiming?[this.options.informationTiming]:[]),...(this.options.informationEntropy?[this.entropyIdentity()]:[]),...(this.options.conditionalMemory?[this.options.conditionalMemory]:[]),...(this.options.evidenceMarginal?[this.options.evidenceMarginal]:[]),...(this.options.evidenceIntervention?[this.options.evidenceIntervention]:[]),...(this.options.evidenceReview?[this.options.evidenceReview]:[]),...(this.options.evidenceResponse?[this.options.evidenceResponse]:[]),...(this.options.evidenceTraining?[this.options.evidenceTraining]:[]),...(this.options.evidencePersistence?[this.options.evidencePersistence]:[]),...(this.options.observationLearning?[this.options.observationLearning]:[]),...(this.options.informationLearning?[this.options.informationLearning]:[]),...(this.options.actionSampling?[this.options.actionSampling]:[]),...(this.options.actionEntropy?[this.actionEntropyIdentity()]:[])])).digest('hex');}
++  private definitionHash(information:FileInformationPolicy){return createHash('sha256').update(JSON.stringify(['file-information-program.v1',this.contract(),this.options.mode,this.options.scopes,this.options.seed,this.options.forecast??'calendar',...(this.options.byteChangeModel?[this.options.byteChangeModel]:[]),...(this.options.inspectionCache?[['inspectionCache',this.options.inspectionCache]]:[]),this.options.resultQueryLimit??0,information,...(this.options.skill?[this.options.skill.digest]:[]),...(this.options.hypotheses?[this.options.hypotheses]:[]),...(this.options.sourceClaim?[this.options.sourceClaim]:[]),...(this.options.informationLookahead?[this.options.informationLookahead]:[]),...(this.options.informationBudget===undefined?[]:[['query-budget.v1',this.options.informationBudget]]),...(this.options.informationDiagnostics?[this.options.informationDiagnostics]:[]),...(this.options.feedbackAblation?[this.options.feedbackAblation]:[]),...(this.options.informationTiming?[this.options.informationTiming]:[]),...(this.options.informationEntropy?[this.entropyIdentity()]:[]),...(this.options.conditionalMemory?[this.options.conditionalMemory]:[]),...(this.options.evidenceMarginal?[this.options.evidenceMarginal]:[]),...(this.options.evidenceIntervention?[this.options.evidenceIntervention]:[]),...(this.options.evidenceReview?[this.options.evidenceReview]:[]),...(this.options.evidenceResponse?[this.options.evidenceResponse]:[]),...(this.options.evidenceTraining?[this.options.evidenceTraining]:[]),...(this.options.evidencePersistence?[this.options.evidencePersistence]:[]),...(this.options.observationLearning?[this.options.observationLearning]:[]),...(this.options.informationLearning?[this.options.informationLearning]:[]),...(this.options.actionSampling?[this.options.actionSampling]:[]),...(this.options.actionEntropy?[this.actionEntropyIdentity()]:[])])).digest('hex');}
+   describeInformationPolicy(information:FileInformationPolicy){
+     if(this.finiteEvidence)throw Error('finite policy activation requires a new declared run');
+     if(this.options.information===undefined||this.options.informationTiming&&information==='randomized'||!['none','value','always','randomized'].includes(information))throw new Error('invalid file information program');
+@@ -455,20 +447,9 @@
+     const exhausted=allowance?.remaining===0?{selected:'none',predictions:{none:this.options.scopes.reduce((n,s)=>n+d.predictions[s]!*d.behaviorProbabilities![s],0)},predictedGain:{none:0},probabilities:{none:1}}:undefined;
+     const choice=rollout??exhausted??(this.mixture()?chooseHypothesisInformation(d.context.hypotheses as unknown as FileHypothesisPredictions,policy,FILE_INFORMATION_COST,randomization?randomization.numerator/2**48:undefined)
+       :chooseFileInformation(d.predictions as Record<string,number>,policy,FILE_INFORMATION_COST,randomization?randomization.numerator/2**48:undefined,this.options.actionSampling,this.options.actionSampling?d.behaviorProbabilities!:undefined,this.pairForecast(d)));
+-    let selection:ReturnType<typeof chooseVerifiedAcquisition | typeof choosePreviousQuietRead>|undefined;
+-    if(this.options.acquisitionRule && policy==='value' && !exhausted){
+-      const history=this.recoveryRecords??this.entries;
+-      const current=history.findIndex(item=>item.task.id===r.task.id);
+-      const prefix=current<0?history:history.slice(0,current);
+-      selection=this.options.acquisitionRule==='previous-quiet-read.v1'
+-        ?choosePreviousQuietRead(this.options.scopes,prefix.at(-1),d.at)
+-        :chooseVerifiedAcquisition(this.options.scopes,prefix,d.at,this.modeFor(r.task));
+-    }
+-    const selected=selection?.selected??choice.selected;
+-    const probabilities=selection?Object.fromEntries(Object.keys(choice.predictions).map(key=>[key,Number(key===selected)])):choice.probabilities;
+-    return {nodeId:r.task.id,taskType:'file-information-choice',chosenModel:selected,candidates:Object.keys(choice.predictions),
+-      policyVersion:`${this.nativeInspection()?'file-byte-change-information.v1':'file-information.v1'}/${policy}${this.options.byteChangeModel?'/'+this.options.byteChangeModel:''}${this.options.acquisitionRule?'/'+this.options.acquisitionRule:''}${this.revisionFor(r.task)?`/${this.revisionFor(r.task)!.id}`:''}${this.mixture()?'/source-local-mixture.v1':''}${this.options.informationLookahead?`/${this.options.informationLookahead}`:''}${allowance?`/query-budget.${allowance.limit}`:''}${this.options.informationDiagnostics?`/${this.options.informationDiagnostics}`:''}${!this.isEvidenceTraining(r.task)&&this.options.feedbackAblation?`/${this.options.feedbackAblation}`:''}${this.options.informationTiming?`/${this.options.informationTiming}`:''}${this.options.informationEntropy?`/entropy.${this.options.informationEntropy.sourceId}`:''}${this.options.conditionalMemory?`/${this.options.conditionalMemory.version}/half-life.${this.options.conditionalMemory.halfLifeTasks}`:''}${this.options.evidenceTraining?`/${this.options.evidenceTraining}`:''}${this.options.evidencePersistence?`/${this.options.evidencePersistence.version}/lag.${this.options.evidencePersistence.maxLagMs}/minimum.${this.options.evidencePersistence.minimumPairs}`:''}${this.options.observationLearning?`/${this.options.observationLearning}`:''}${!this.isEvidenceTraining(r.task)&&this.options.informationLearning?`/${this.options.informationLearning}`:''}${this.options.actionSampling?`/${this.options.actionSampling}`:''}${this.options.actionEntropy?`/action-entropy.${this.options.actionEntropy.sourceId}`:''}`,predictions:choice.predictions,behaviorProbabilities:probabilities,budget:{...d.budget},
+-      context:{...(selection?{verifiedAcquisition:selection}:{}),...(this.nativeInspection()?{metric:FILE_CHANGE_CONTRACT.version,observationTarget:'byte-difference-from-frozen-baseline'}:{}),parentDecisionId:d.id,priorPredictions:d.predictions,predictedGain:choice.predictedGain,quotedCost:FILE_INFORMATION_COST,
++    return {nodeId:r.task.id,taskType:'file-information-choice',chosenModel:choice.selected,candidates:Object.keys(choice.predictions),
++      policyVersion:`${this.nativeInspection()?'file-byte-change-information.v1':'file-information.v1'}/${policy}${this.options.byteChangeModel?'/'+this.options.byteChangeModel:''}${this.revisionFor(r.task)?`/${this.revisionFor(r.task)!.id}`:''}${this.mixture()?'/source-local-mixture.v1':''}${this.options.informationLookahead?`/${this.options.informationLookahead}`:''}${allowance?`/query-budget.${allowance.limit}`:''}${this.options.informationDiagnostics?`/${this.options.informationDiagnostics}`:''}${!this.isEvidenceTraining(r.task)&&this.options.feedbackAblation?`/${this.options.feedbackAblation}`:''}${this.options.informationTiming?`/${this.options.informationTiming}`:''}${this.options.informationEntropy?`/entropy.${this.options.informationEntropy.sourceId}`:''}${this.options.conditionalMemory?`/${this.options.conditionalMemory.version}/half-life.${this.options.conditionalMemory.halfLifeTasks}`:''}${this.options.evidenceTraining?`/${this.options.evidenceTraining}`:''}${this.options.evidencePersistence?`/${this.options.evidencePersistence.version}/lag.${this.options.evidencePersistence.maxLagMs}/minimum.${this.options.evidencePersistence.minimumPairs}`:''}${this.options.observationLearning?`/${this.options.observationLearning}`:''}${!this.isEvidenceTraining(r.task)&&this.options.informationLearning?`/${this.options.informationLearning}`:''}${this.options.actionSampling?`/${this.options.actionSampling}`:''}${this.options.actionEntropy?`/action-entropy.${this.options.actionEntropy.sourceId}`:''}`,predictions:choice.predictions,behaviorProbabilities:choice.probabilities,budget:{...d.budget},
++      context:{...(this.nativeInspection()?{metric:FILE_CHANGE_CONTRACT.version,observationTarget:'byte-difference-from-frozen-baseline'}:{}),parentDecisionId:d.id,priorPredictions:d.predictions,predictedGain:choice.predictedGain,quotedCost:FILE_INFORMATION_COST,
+         unit:'work-credit',assumption:this.options.byteChangeModel?'two-scope joint posterior from complete past windows; exact current revision; one-step value':rollout?(allowance?'bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns':'bounded learning rollout; fixed on-time verification and future cadence; no-query terminal continuation; predictions are not verified returns'):this.mixture()?'independent marginal Bernoulli candidates, exact revision, equal advice mixture, one-step value only':'independent Bernoulli candidates, exact current revision, epsilon=0.1 downstream',resourceBudget:d.context.resourceBudget,...(allowance?{informationAllowance:allowance}:{}),
+         ...(rollout?{learningRollout:{...rollout.plan,nextTaskAt:r.task.windowStart+3000,learningAt:r.task.windowEnd}}:{}),...(randomization?{randomization}:{})}};
+   }
+--- a/src/runtime/file-acquisition-return.ts
++++ /dev/null
+@@ -1,86 +0,0 @@
+-import { createHash } from 'node:crypto';
+-import { FILE_ACTION_GRID, fileActionDistribution } from './file-action-sampling.js';
+-import { FILE_CHANGE_CONTRACT, FILE_INFORMATION_COST, type FileChangeRecord, type FileLearningMode } from './file-change-contract.js';
+-
+-const rules = ['never', 'after-quiet', 'after-active', 'always'] as const;
+-type Rule = typeof rules[number];
+-type Context = 'quiet' | 'active' | 'unavailable';
+-export type FileAcquisitionRule = 'verified-excess-return.v1' | 'previous-quiet-read.v1';
+-
+-function fires(rule: Rule, context: Context) {
+-  return rule === 'always' || rule === 'after-quiet' && context === 'quiet' || rule === 'after-active' && context === 'active';
+-}
+-
+-function observed(record: FileChangeRecord | undefined, scopes: readonly string[], at: number) {
+-  if (!record?.applied) return null;
+-  const {observation, verdict} = record.originalResult ?? record;
+-  if (!observation || !verdict || typeof verdict.goalAchieved !== 'boolean' ||
+-      !['unchanged-file', 'verified-changed-content'].includes(verdict.reason) ||
+-      observation.at > at || observation.at > record.task.deadlineAt ||
+-      scopes.some(s => typeof verdict.changed[s] !== 'boolean')) return null;
+-  const info = record.information;
+-  if (!info || (info.decision.chosenModel === 'none' ? info.attempts !== 0 :
+-      info.attempts !== 1 || !info.observation || info.decision.chosenModel !== 'inspect:' + info.observation.scope ||
+-      info.observation.at > observation.at || info.observation.bytes !== observation.files[info.observation.scope])) return null;
+-  return scopes.map(s => verdict.changed[s]!);
+-}
+-
+-function previousContext(record: FileChangeRecord | undefined, scopes: readonly string[], at: number): Context {
+-  const bits = observed(record, scopes, at);
+-  return bits === null ? 'unavailable' : bits.some(Boolean) ? 'active' : 'quiet';
+-}
+-
+-export function choosePreviousQuietRead(scopes: readonly string[], last: FileChangeRecord | undefined, at: number) {
+-  const context = previousContext(last, scopes, at);
+-  return {version:'previous-quiet-read.v1' as const, context, source:last?.decision.id ?? null,
+-    selected:context === 'quiet' ? 'inspect:' + scopes[0] : 'none'};
+-}
+-
+-/** Estimate a finite set of read rules on the immutable original action laws.
+- * Alternative returns assume a stable file revision and a timely bound manifest
+- * on either scope. Only actual business verdicts enter the execution ledger. */
+-export function chooseVerifiedAcquisition(scopes: readonly string[], prefix: readonly FileChangeRecord[], at: number, mode: FileLearningMode) {
+-  if (scopes.length !== 2 || scopes[0] === scopes[1]) throw Error('two distinct native scopes required');
+-  const context = previousContext(prefix.at(-1), scopes, at);
+-  const source = prefix.at(-1)?.decision.id ?? null;
+-  const frozen = mode === 'frozen' || mode === 'static';
+-  const indices: number[] = [];
+-  for (let i = prefix.length - 1; mode !== 'reset' && i >= 0 && indices.length < 32; i--) {
+-    if (!frozen || prefix[i]!.task.phase === 'train') indices.push(i);
+-  }
+-  indices.reverse();
+-  const laws = scopes.map(s => fileActionDistribution(scopes, s).probabilities);
+-  const rows = indices.map(i => {
+-    const record = prefix[i]!, prior = record.priorDecision ?? record.decision;
+-    const law = prior.behaviorProbabilities;
+-    const supported = law && Object.keys(law).length === 2 && laws.some(p => scopes.every(s => p[s] === law[s]));
+-    return {id:record.decision.id, priorId:prior.id, operationId:record.operationId,
+-      context:previousContext(prefix[i-1], scopes, prior.at), law:supported ? law : null, bits:observed(record, scopes, at)};
+-  });
+-  const sources = rows.map(r => ({decisionId:r.id, priorId:r.priorId, operationId:r.operationId}));
+-  const missing = rows.filter(r => !r.bits || !r.law).map(r => r.id);
+-  const header = {version:'verified-excess-return.v1' as const, context, source, sources, missing};
+-  if (!rows.length || missing.length) return {...header, status:rows.length ? 'incomplete-window' : 'empty-window',
+-    net:null, winner:'never' as Rule, selected:'none'};
+-  // Shuffle whole verified outcomes across the same frozen contexts and action laws.
+-  const labels = rows.map((row, i) => ({bits:row.bits!, key:mode === 'shuffled' ?
+-    createHash('sha256').update(JSON.stringify(['return-shuffle.v1', at, i])).digest('hex') : ''}));
+-  if (mode === 'shuffled') labels.sort((a,b) => a.key.localeCompare(b.key));
+-  const sums = {never:0n, 'after-quiet':0n, 'after-active':0n, always:0n};
+-  const grid = BigInt(FILE_ACTION_GRID);
+-  const hitTenths = BigInt(10 * (FILE_CHANGE_CONTRACT.benefit + FILE_CHANGE_CONTRACT.failedGoal));
+-  const readTenths = BigInt(10 * FILE_INFORMATION_COST);
+-  for (const [i,row] of rows.entries()) {
+-    const bits = labels[i]!.bits;
+-    // A paid exact read of the first scope makes the other preferable iff the
+-    // first did not change. With equal labels, either choice has equal payoff.
+-    const after = laws[bits[0] ? 0 : 1]!;
+-    let deltaCells = 0;
+-    for (const [j,s] of scopes.entries()) if (bits[j]) deltaCells += (after[s]! - row.law![s]!) * FILE_ACTION_GRID;
+-    const gain = hitTenths * BigInt(deltaCells) - readTenths * grid;
+-    for (const rule of rules) if (fires(rule, row.context)) sums[rule] += gain;
+-  }
+-  const winner = rules.reduce((best,rule) => sums[rule] > sums[best] ? rule : best);
+-  const net = Object.fromEntries(rules.map(rule => [rule, Number(sums[rule]) / (10 * FILE_ACTION_GRID)]));
+-  return {...header, status:'scored', net, winner, selected:fires(winner,context) ? 'inspect:' + scopes[0] : 'none'};
+-}
+--- a/scripts/check-file-acquisition-return.mjs
++++ /dev/null
+@@ -1,47 +0,0 @@
+-import assert from 'node:assert/strict';
+-import { choosePreviousQuietRead, chooseVerifiedAcquisition } from '../src/runtime/file-acquisition-return.ts';
+-import { chooseFileInformation } from '../src/runtime/file-information-policy.ts';
+-
+-const scopes=['root','secondary'];
+-const law=Number(19n*(2n**48n)/20n)/2**48;
+-function settled(index,bits){
+-  const at=10*index, id='t'+index;
+-  const decision={id:'d'+index,at,behaviorProbabilities:{root:law,secondary:1-law}};
+-  return {task:{id,phase:'train',deadlineAt:at+4},operationId:'op'+index,
+-    decision,applied:true,information:{decision:{chosenModel:'none'},attempts:0},
+-    observation:{at:at+2,files:{root:'',secondary:''}},verdict:{reason:bits[0]?'verified-changed-content':'unchanged-file',
+-      goalAchieved:bits[0],changed:{root:bits[0],secondary:bits[1]}}};
+-}
+-const records=[[false,false],[false,true],[false,false],[false,true]].map((v,i)=>settled(i,v));
+-const choose=(history,mode='full',at=100)=>chooseVerifiedAcquisition(scopes,history,at,mode);
+-assert.equal(choose([]).selected,'none');
+-assert.notEqual(chooseFileInformation({root:.5,secondary:.5},'value',.4).selected,'none');
+-const first=choose(records);
+-assert.equal(first.winner,'after-quiet');assert.equal(first.selected,'none');
+-assert.ok(Math.abs(first.net['after-quiet']-18.1)<1e-10);
+-assert.ok(Math.abs(first.net.always-17.3)<1e-10);
+-const quiet=[...records,settled(4,[false,false])];
+-assert.equal(choose(quiet).selected,'inspect:root');
+-assert.equal(choose(quiet,'reset').selected,'none');
+-const incomplete=structuredClone(quiet);incomplete[2].verdict.goalAchieved=null;
+-assert.equal(choose(incomplete).status,'incomplete-window');assert.equal(choose(incomplete).selected,'none');
+-assert.equal(choose(quiet,'full',40).status,'incomplete-window');
+-const unknown=structuredClone(quiet);delete unknown[2].decision.behaviorProbabilities;
+-assert.equal(choose(unknown).status,'incomplete-window');
+-const newer=structuredClone(quiet);newer[4].task.phase='eval';
+-assert.deepEqual(choose(newer,'frozen').sources,first.sources);
+-assert.equal(choose(newer,'frozen').selected,'inspect:root');
+-const drift=structuredClone(quiet);drift[2].information={decision:{chosenModel:'inspect:root'},attempts:1,
+-  observation:{scope:'root',bytes:'YQ==',at:21}};
+-assert.equal(choose(drift).status,'incomplete-window');
+-assert.equal(choosePreviousQuietRead(scopes,quiet.at(-1),100).selected,'inspect:root');
+-assert.equal(choosePreviousQuietRead(scopes,quiet.at(-1),40).selected,'none');
+-assert.equal(choosePreviousQuietRead(scopes,incomplete[2],100).selected,'none');
+-const recovered=structuredClone(quiet);
+-recovered[2].originalResult={observation:recovered[2].observation,verdict:{...recovered[2].verdict,goalAchieved:null}};
+-assert.equal(choose(recovered).status,'incomplete-window');
+-const longtime=Array.from({length:34},(_,i)=>settled(i,[false,i%2===1]));
+-longtime[0].verdict.goalAchieved=null;
+-assert.equal(choose(longtime,'full',400).status,'scored');
+-assert.equal(choose(longtime,'full',400).sources[0].decisionId,'d2');
+-console.log('Verified signed incremental returns, rule timing, missing support, revision drift, freeze and reset.');
+--- a/scripts/check-native-file-recovery.mjs
++++ b/scripts/check-native-file-recovery.mjs
+@@ -29,24 +29,6 @@
+     }
+     // A forged original prediction must fail read-only. Preserve evidence on rejection.
+     const last=records.at(-1);
+-    let forgedRuleCopies=0;
+-    if(saved.config.acquisitionRule){
+-      const info=last.information.decision, parent=last.priorDecision.id;
+-      const corrupted=JSON.parse(raw,(key,value)=>{
+-        if(value?.id===info.id && value.context?.verifiedAcquisition){
+-          value.context.verifiedAcquisition.source=parent;
+-          forgedRuleCopies++;
+-        }
+-        return value;
+-      });
+-      // Change *every* copy of the same receipt in the task and ledger. Equality
+-      // between persisted copies alone cannot detect this substitution.
+-      assert.ok(forgedRuleCopies>=2);
+-      assert.notEqual(info.context.verifiedAcquisition.source,parent);
+-      const bytes=JSON.stringify(corrupted);fs.writeFileSync(file,bytes);
+-      assert.throws(()=>new FileChangeDomain(options),/recover|invalid|checkpoint|inconsistent|contradict/i);
+-      assert.equal(fs.readFileSync(file,'utf8'),bytes);
+-    }
+     const target=last.priorDecision;
+     if(saved.config.byteChangeModel)target.context.windowForecast.joint.counts[0]++;
+     else target.predictions[saved.config.scopes[0]]=.123456789;
+@@ -55,8 +37,7 @@
+     assert.throws(()=>new FileChangeDomain(options),/recover|invalid|checkpoint|inconsistent|contradict/i);
+     assert.equal(fs.readFileSync(file,'utf8'),forged);
+     reports.push({name,tasks:records.length,mode:options.mode,model:options.byteChangeModel??'independent',
+-      verified:records.filter(r=>r.verdict.goalAchieved).length,worldPresent:!!world,forgeryRejected:true,
+-      ...(forgedRuleCopies?{forgedRuleCopies,reconstructedRuleRejected:true}:{})});
++      verified:records.filter(r=>r.verdict.goalAchieved).length,worldPresent:!!world,forgeryRejected:true});
+   }finally{fs.rmSync(root,{recursive:true,force:true});}
+ }
+ fs.writeFileSync(out,JSON.stringify({node:process.version,reports},null,2)+'\n',{flag:'wx'});
+--- a/scripts/check-native-rule-audits.mjs
++++ /dev/null
+@@ -1,41 +0,0 @@
+-import assert from 'node:assert/strict';
+-import fs from 'node:fs';
+-import path from 'node:path';
+-import {gunzipSync} from 'node:zlib';
+-import {scoreNatural} from './score-native-file-history.mjs';
+-
+-const [protocolFile,inputs,directory,report]=process.argv.slice(2);
+-const read=f=>JSON.parse(fs.readFileSync(f));
+-const protocol=read(protocolFile),catalog=read(path.join(inputs,'release-catalog.json'));
+-const results=[];
+-for(const panel of protocol.panels){
+-  const model='joint-pair.v1',data=read(path.join(inputs,panel.id+'.json'));
+-  const tape=read(path.join(directory,panel.id+'-tape.json'));
+-  const runs=protocol.arms.map(([m,i])=>JSON.parse(gunzipSync(fs.readFileSync(
+-    path.join(directory,[panel.id,m,i,model].join('-')+'.json.gz')))));
+-  const score=()=>scoreNatural(protocol,data,tape,runs,model,catalog);
+-  const original=score(),saved=read(path.join(directory,panel.id+'-audit.json'));
+-  assert.deepEqual(original,saved);
+-  const track=runs.find(r=>r.config.mode==='full'&&r.config.acquisitionRule==='verified-excess-return.v1');
+-  const target=track.records[panel.train];
+-  const selection=target.query.context.verifiedAcquisition;
+-  const rejected=[];
+-  function falsify(label,object,key,changed){
+-    const previous=object[key];object[key]=changed;
+-    try {assert.throws(score,assert.AssertionError);rejected.push(label);}
+-    finally {object[key]=previous;}
+-  }
+-  falsify('future source receipt',selection.sources[0],'decisionId',target.action.id);
+-  falsify('optimistic historical value',selection.net,'never',1);
+-  falsify('different rule with same current choice',selection,'winner','forged');
+-  falsify('missing original action probability',target.prior,'behaviorProbabilities',null);
+-  falsify('invented observed gain',target,'reportedNet',target.reportedNet+10);
+-  falsify('query sees unpurchased current files',target,'queryReads',['root','secondary']);
+-  if(protocol.skill){
+-    const receipt=runs.find(r=>r.config.acquisitionRule===protocol.skill.version).records[panel.train].query;
+-    falsify('transferred rule misidentifies predecessor',receipt.context.verifiedAcquisition,'source',receipt.id);
+-  }
+-  results.push({panel:panel.id,rejected,earnedGate:original.gatePassed,transferGate:original.transfer?.passed??null});
+-}
+-fs.writeFileSync(report,JSON.stringify(results,null,2)+'\n',{flag:'wx'});
+-console.log(JSON.stringify(results));
+--- a/scripts/verify-native-file-observation.mjs
++++ b/scripts/verify-native-file-observation.mjs
+@@ -6,7 +6,6 @@
+ const { FileChangeDomain } = await import(process.argv.includes('--dist') ? '../dist/index.mjs' : '../src/runtime/file-change-domain.ts');
+ 
+ if(!process.argv.includes('--dist')){
+-  await import('./check-file-acquisition-return.mjs');
+   await import('./check-native-pair-value.mjs');
+   await import('./check-native-history-context.mjs');
+ }
+--- a/scripts/run-native-file-history.mjs
++++ b/scripts/run-native-file-history.mjs
+@@ -1,6 +1,6 @@
+ import assert from 'node:assert/strict';
+ import {fork} from 'node:child_process';
+-import {createHash,randomBytes} from 'node:crypto';
++import {randomBytes} from 'node:crypto';
+ import fs from 'node:fs';
+ import os from 'node:os';
+ import path from 'node:path';
+@@ -27,25 +27,15 @@
+ const tape=JSON.parse(fs.readFileSync(tapeFile));
+ const actor=fileURLToPath(new URL('./lib/native-file-history-actor.mjs',import.meta.url));
+ const {scopes}=protocol;
+-// Calendar dates are local instance ids. Bind the experiment tenant to the
+-// actual ordered release sources so different package pairs can share a store.
+-const tenantId=protocol.version==='native-rule-return.v1'?'release-weeks-'+createHash('sha256')
+-  .update(JSON.stringify([protocol.sourceKind,panel.paths])).digest('hex'):'natural-file-'+panel.id;
+ 
+-async function run(mode,arm){
+-  const acquisitionRule=arm==='earned'?'verified-excess-return.v1':arm==='quiet'?'previous-quiet-read.v1':undefined;
+-  const information=acquisitionRule?'value':arm;
+-  if(acquisitionRule)assert.equal(protocol.version,'native-rule-return.v1');
+-  if(arm==='quiet')assert.equal(protocol.skill?.version,acquisitionRule);
+-  const name=[panel.id,mode,arm,...(byteChangeModel?[byteChangeModel]:[])].join('-');
++async function run(mode,information){
++  const name=[panel.id,mode,information,...(byteChangeModel?[byteChangeModel]:[])].join('-');
+   const out=path.join(output,name+'.json.gz');
+   if(fs.existsSync(out)){
+     if(retain)assert.ok(fs.existsSync(path.join(output,name+'.checkpoint.json.gz')));
+     const prior=JSON.parse(gunzipSync(fs.readFileSync(out)));
+     assert.deepEqual(prior.records.map(r=>r.task.id),data.rows.slice(1).map(rowId));
+     assert.equal(prior.config.mode,mode); assert.equal(prior.config.information,information);
+-    assert.equal(prior.config.acquisitionRule,acquisitionRule);
+-    assert.equal(prior.config.tenantId,tenantId);
+     assert.equal(prior.config.byteChangeModel,byteChangeModel);
+     for(const r of prior.records){assert.equal(r.prior.context.actionRandomization.numerator,tape[r.task.id].prior);
+       assert.equal(r.action.context.actionRandomization.numerator,tape[r.task.id].action);}
+@@ -58,8 +48,7 @@
+     scopes.forEach((s,i)=>fs.writeFileSync(path.join(input,s+'.txt'),Buffer.from(data.blobs[row.blobs[i]],'base64')));
+   }
+   release(data.rows[0]);
+-  const config={tenantId,scopes,seed:1,mode,objective:'change',
+-    ...(acquisitionRule?{acquisitionRule}:{}),
++  const config={tenantId:'natural-file-'+panel.id,scopes,seed:1,mode,objective:'change',
+     forecast:'task-window',...(byteChangeModel?{byteChangeModel}:{}),information,trainingInformation:'none',informationBudget:panel.parents,
+     actionSampling:'epsilon-uniform-48.v1'};
+   const worker=fork(actor,[],{cwd:root,execArgv:[],stdio:['ignore','ignore','inherit','ipc']});
+--- a/scripts/score-native-file-history.mjs
++++ b/scripts/score-native-file-history.mjs
+@@ -28,46 +28,6 @@
+   assert.deepEqual(d.behaviorProbabilities,{[first]:end/grid,[second]:1-end/grid});
+   assert.equal(d.chosenModel,draw.numerator<end?first:second);
+   for(const s of scopes)assert.ok(Number.isFinite(d.predictions[s])&&d.predictions[s]>=0&&d.predictions[s]<=1);
+-}
+-
+-// Reconstruct the entire finite policy class using archived bytes and original
+-// action receipts. Deliberately independent of the runtime's integer payoff sum.
+-function auditReturnSelection(rows,records,index,scopes,mode,selection){
+-  const contextAt=k=>k===0?'unavailable':rows[k-1].labels.some(Boolean)?'active':'quiet';
+-  const context=contextAt(index);
+-  assert.equal(selection.version,'verified-excess-return.v1');
+-  assert.equal(selection.context,context);
+-  assert.equal(selection.source,index?records[index-1].action.id:null);
+-  let eligible=Array.from({length:index},(_,k)=>k);
+-  if(mode==='reset')eligible=[];
+-  if(mode==='frozen'||mode==='static')eligible=eligible.filter(k=>records[k].task.phase==='train');
+-  eligible=eligible.slice(-32);
+-  assert.deepEqual(selection.sources,eligible.map(k=>({decisionId:records[k].action.id,
+-    priorId:records[k].prior.id,operationId:records[k].operation})));
+-  assert.deepEqual(selection.missing,[]);
+-  const permutation=[...eligible];
+-  if(mode==='shuffled'){
+-    const keys=eligible.map((k,i)=>[k,digest(JSON.stringify(['return-shuffle.v1',records[index].prior.at,i]))]);
+-    permutation.splice(0,permutation.length,...keys.sort((a,b)=>a[1].localeCompare(b[1])).map(([k])=>k));
+-  }
+-  const fires=(r,c)=>r==='always'||(r==='after-active'&&c==='active')||(r==='after-quiet'&&c==='quiet');
+-  const totals={never:0,'after-quiet':0,'after-active':0,always:0};
+-  for(const [i,k] of eligible.entries()){
+-    const bits=rows[permutation[i]].labels.map(Number),law=records[k].prior.behaviorProbabilities;
+-    const first=Number((2n**48n)*BigInt(bits[0]?19:1)/20n)/2**48;
+-    const actual=bits.reduce((s,x,j)=>s+x*law[scopes[j]],0);
+-    const difference=10.5*(bits[0]*first+bits[1]*(1-first)-actual)-.4;
+-    for(const rule of Object.keys(totals))if(fires(rule,contextAt(k)))totals[rule]+=difference;
+-  }
+-  assert.equal(selection.status,eligible.length?'scored':'empty-window');
+-  if(eligible.length){
+-    assert.deepEqual(Object.keys(selection.net),Object.keys(totals));
+-    for(const [rule,sum] of Object.entries(totals))near(selection.net[rule],sum);
+-  }else assert.equal(selection.net,null);
+-  const winner=Object.keys(totals).reduce((a,b)=>totals[b]>totals[a]+1e-10?b:a);
+-  assert.equal(selection.winner,winner);
+-  assert.equal(selection.selected,fires(winner,context)?'inspect:'+scopes[0]:'none');
+-  assert.equal(records[index].query.chosenModel,selection.selected);
+ }
+ 
+ export function scoreNatural(protocol,data,tape,trajectories,model,catalog){
+@@ -100,11 +60,8 @@
+   for(const [index,trajectory] of trajectories.entries()){
+     const [mode,info]=arms[index],name=mode+'/'+info;
+     assert.equal(trajectory.config.byteChangeModel,model);
+-    const earned=info==='earned',quiet=info==='quiet';
+-    assert.equal(trajectory.config.mode,mode);assert.equal(trajectory.config.information,earned||quiet?'value':info);
+-    assert.equal(trajectory.config.acquisitionRule,earned?'verified-excess-return.v1':quiet?'previous-quiet-read.v1':undefined);
+-    const tenant=protocol.version==='native-rule-return.v1'?'release-weeks-'+digest(JSON.stringify([data.kind,panel.paths])):'natural-file-'+data.panel;
+-    assert.equal(trajectory.config.tenantId,tenant);assert.equal(trajectory.config.informationBudget,panel.parents);
++    assert.equal(trajectory.config.mode,mode);assert.equal(trajectory.config.information,info);
++    assert.equal(trajectory.config.tenantId,'natural-file-'+data.panel);assert.equal(trajectory.config.informationBudget,panel.parents);
+     assert.equal(trajectory.records.length,rows.length);
+     const list=[],ids=new Set(),history=[];
+     let spent=0,staticPreference;
+@@ -206,20 +163,6 @@
+         else{near(gains[p],Math.max(...gains));assert.ok(gains[p]>=-1e-10);}
+       }
+       if(task.phase==='eval'&&info==='always'){assert.ok(p>=0);near(gains[p],Math.max(...gains));}
+-      if(earned){
+-        for(const d of [prior,query,action])assert.ok(d.policyVersion.includes('verified-excess-return.v1'));
+-        if(task.phase==='eval')auditReturnSelection(rows,trajectory.records,i,scopes,mode,query.context.verifiedAcquisition);
+-      }
+-      if(quiet){
+-        assert.equal(protocol.skill.version,'previous-quiet-read.v1');
+-        for(const d of [prior,query,action])assert.ok(d.policyVersion.includes(protocol.skill.version));
+-        if(task.phase==='eval'){
+-          const selected=group==='quiet'?'inspect:'+scopes[0]:'none';
+-          assert.deepEqual(query.context.verifiedAcquisition,{version:protocol.skill.version,context:group,source:previous?.action.id??null,selected});
+-          assert.equal(q,selected);
+-        }
+-      }
+-      if((!earned&&!quiet)||task.phase==='train')assert.equal(query.context.verifiedAcquisition,undefined);
+       const posterior={...prior.predictions};
+       if(s===null)assert.equal(r.queryArtifact,null);
+       else {
+@@ -266,16 +209,15 @@
+       ...(protocol.version==='native-previous-window.v1'?{jointLogLossNats:rounded(sum('jointLogLoss')/list.length),byPreviousWindow:Object.fromEntries(['quiet','active','unavailable'].map(g=>{const items=list.filter(x=>x.group===g);return [g,{tasks:items.length,queries:items.filter(x=>x.query!==null).length,goals:items.reduce((a,x)=>a+x.success,0),net:rounded(items.reduce((a,x)=>a+x.net,0))}];}))}:{}),
+       fullRunCpuMs:trajectory.resources.cpuMs,fullRunWallMs:rounded(trajectory.resources.wallMs)};
+   }
+-  const activeKey=protocol.version==='native-rule-return.v1'?'full/earned':'full/value';
+-  const active=perArm[activeKey];
+-  const comparison=Object.fromEntries(Object.keys(perArm).filter(k=>k!==activeKey).map(name=>{
++  const active=perArm['full/value'];
++  const comparison=Object.fromEntries(Object.keys(perArm).filter(k=>k!=='full/value').map(name=>{
+     const other=perArm[name],wins=[],losses=[];
+     for(const [i,r] of active.entries()){
+       const b=other[i];assert.equal(r.id,b.id);
+       if(r.success>b.success)wins.push(r.id);
+       if(r.success<b.success)losses.push(r.id);
+     }
+-    return [name,{netDifference:rounded(summaries[activeKey].net-summaries[name].net),gainedGoals:wins,lostGoals:losses}];
++    return [name,{netDifference:rounded(summaries['full/value'].net-summaries[name].net),gainedGoals:wins,lostGoals:losses}];
+   }));
+   const fixed=scopes.map((s,i)=>{const goals=holdout.filter(r=>r.labels[i]).length;
+     return {scope:s,goals,net:rounded(10.5*goals-2.2*holdout.length)};});
+@@ -290,52 +232,9 @@
+     assumption:'same 48-bit exploration, fixed bytes, every candidate can write a timely manifest, one exact read on every task'};
+   const rareCases=active.flatMap((r,i)=>r.exclusiveSecondary?[{id:r.id,evalIndex:i+1,query:r.query,chosen:r.chosen,
+     priorJointCounts:r.pastJointCounts,nextQuery:active[i+1]?.query??null,subsequentPaidReads:active.slice(i+1).filter(x=>x.query!==null).length}]:[]);
+-  const ruleContrasts=protocol.version==='native-rule-return.v1'?Object.fromEntries([
+-    ...Object.keys(comparison).map(k=>[k,summaries[k].net,summaries[k].fixedBytesTimelyManifestExpectedNet]),
+-    ...fixed.map(x=>['fixed/'+x.scope,x.net,x.net])
+-  ].map(([k,realized,expected])=>[k,{
+-    realized:rounded(summaries[activeKey].net-realized),
+-    integrated:rounded(summaries[activeKey].fixedBytesTimelyManifestExpectedNet-expected)
+-  }])):undefined;
+-  let ruleDiagnostics;
+-  if(ruleContrasts){
+-    // Additional comparisons after registration. Reconstruct realized actions
+-    // using the SAME final-stage tape, never reuse a draw from the prior stage.
+-    const records=trajectories[arms.findIndex(([m,i])=>m==='full'&&i==='earned')].records;
+-    const fixedRules={};
+-    for(const base of [...scopes,'online-prior'])for(const rule of ['never','after-quiet','after-active','always']){
+-      let realized=0,expected=0,reads=0;
+-      for(const [i,row] of holdout.entries()){
+-        const k=i+panel.train,activeBefore=rows[k-1].labels.some(Boolean);
+-        const read=rule==='always'||rule==='after-quiet'&&!activeBefore||rule==='after-active'&&activeBefore;
+-        const prefer=read?(row.labels[0]?scopes[0]:scopes[1]):base==='online-prior'?records[k].prior.context.actionDistribution.preferred:base;
+-        const threshold=Number((2n**48n)*BigInt(prefer===scopes[0]?19:1)/20n),p=threshold/2**48;
+-        realized+=10.5*Number(row.labels[Number(tape[row.id].action>=threshold)])-2.2-.4*read;
+-        expected+=10.5*(p*Number(row.labels[0])+(1-p)*Number(row.labels[1]))-2.2-.4*read;
+-        reads+=Number(read);
+-      }
+-      fixedRules[base+'/'+rule]={realized:rounded(realized),integrated:rounded(expected),reads};
+-    }
+-    const review=records.slice(panel.train).map((r,i)=>({id:r.task.id,context:r.query.context.verifiedAcquisition.context,
+-      winner:r.query.context.verifiedAcquisition.winner,chosen:r.query.chosenModel,originalModelGain:r.query.context.predictedGain['inspect:'+scopes[0]],
+-      changed:holdout[i].labels,observedGoal:r.observedGoal}));
+-    ruleDiagnostics={fixedRules,review,interpretation:'post-registration sensitivity under fixed bytes and timely execution; online-prior uses the full original prior forecasts'};
+-  }
+-  let transfer;
+-  if(protocol.skill){
+-    const skill=summaries['full/quiet'],contrast={};
+-    for(const k of ['full/none','full/value','static/none','static/always']){
+-      const x=summaries[k];
+-      contrast[k]={realized:rounded(skill.net-x.net),integrated:rounded(skill.fixedBytesTimelyManifestExpectedNet-x.fixedBytesTimelyManifestExpectedNet)};
+-    }
+-    for(const x of fixed)contrast['fixed/'+x.scope]={realized:rounded(skill.net-x.net),integrated:rounded(skill.fixedBytesTimelyManifestExpectedNet-x.net)};
+-    transfer={version:protocol.skill.version,contrast,passed:Object.values(contrast).every(v=>v.realized>0&&v.integrated>0)};
+-    const simulated=ruleDiagnostics.fixedRules['online-prior/after-quiet'];
+-    near(simulated.realized,skill.net);near(simulated.integrated,skill.fixedBytesTimelyManifestExpectedNet);
+-  }
+-  return {panel:data.panel,alwaysQueryBound,rareCases,...(transfer?{transfer}:{}),...(ruleContrasts?{ruleContrasts,ruleDiagnostics}:{}),model:model??'independent',firstEval:holdout[0].id,lastEval:holdout.at(-1).id,train:panel.train,holdout:holdout.length,
++  return {panel:data.panel,alwaysQueryBound,rareCases,model:model??'independent',firstEval:holdout[0].id,lastEval:holdout.at(-1).id,train:panel.train,holdout:holdout.length,
+     rawTestChanges:patterns,alwaysChoose:fixed,perfectInformationGoalCeiling:holdout.length-patterns.neither,summaries,comparison,
+-    gatePassed:ruleContrasts?Object.values(ruleContrasts).every(x=>x.realized>0&&x.integrated>0):protocol.version==='native-previous-window.v1'?null:comparison['full/none'].netDifference>0&&comparison['static/none'].netDifference>0,
++    gatePassed:protocol.version==='native-previous-window.v1'?null:comparison['full/none'].netDifference>0&&comparison['static/none'].netDifference>0,
+     historicalBehaviorProbability:null,productionValue:null};
+ }
+ 
+--- a/scripts/collect-native-release-weeks.py
++++ b/scripts/collect-native-release-weeks.py
+@@ -13,6 +13,7 @@
+ import tempfile
+ from urllib.parse import urlparse
+ 
++PACKAGES = ("npm", "pnpm")
+ STABLE = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
+ 
+ 
+@@ -85,18 +86,8 @@
+     assert protocol["sourceKind"] == "npm-release-weeks.v1"
+     cache.mkdir(parents=True, exist_ok=True)
+     output.mkdir(parents=True, exist_ok=True)
+-    panels_names = {}
+-    for panel in protocol["panels"]:
+-        names = []
+-        for path in panel["paths"]:
+-            match = re.fullmatch(r"([a-z0-9][a-z0-9_-]*)/package\.json", path)
+-            assert match, "expected an unscoped package manifest"
+-            names.append(match[1])
+-        assert len(names) == len(set(names)) == 2
+-        panels_names[panel["id"]] = names
+-    packages = sorted({n for names in panels_names.values() for n in names})
+     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+-        catalog = dict(zip(packages, pool.map(lambda name: stable_releases(name, cache), packages)))
++        catalog = dict(zip(PACKAGES, pool.map(lambda name: stable_releases(name, cache), PACKAGES)))
+     wanted, panels = {}, []
+     for panel in protocol["panels"]:
+         start, end = (date.fromisoformat(panel[x]) for x in ("first", "last"))
+@@ -107,7 +98,7 @@
+             at = datetime.combine(day, datetime.min.time(), tzinfo=timezone.utc)
+             row = {"id":"week-"+day.isoformat(), "previousId":rows[-1]["id"] if rows else None,
+                    "cutoff":at.isoformat(), "sources":[], "blobs":[]}
+-            for name in panels_names[panel["id"]]:
++            for name in PACKAGES:
+                 # Versions are sorted by semantic version. Future releases never qualify.
+                 chosen = next(r for r in reversed(catalog[name]["releases"]) if timestamp(r["publishedAt"]) <= at)
+                 row["sources"].append({"name": name, **chosen})
+--- a/scripts/lib/audit-release-week-index.mjs
++++ b/scripts/lib/audit-release-week-index.mjs
+@@ -11,11 +11,7 @@
+  * collector order. The original archive's SHA-512 and member are separately replayable. */
+ export function auditReleaseWeeks(panel,data,catalog){
+   assert.equal(data.kind,'npm-release-weeks.v1');assert.ok(catalog);
+-  const names=panel.paths.map(p=>{
+-    assert.match(p,/^[a-z0-9][a-z0-9_-]*\/package\.json$/);
+-    return p.split('/')[0];
+-  });
+-  assert.equal(names.length,2);assert.equal(new Set(names).size,2);
++  const names=['npm','pnpm'];
+   const start=Date.parse(panel.first+'T00:00:00Z'),week=7*86400000;
+   assert.equal(new Date(start).getUTCDay(),0);
+   for(const [i,row] of data.rows.entries()){

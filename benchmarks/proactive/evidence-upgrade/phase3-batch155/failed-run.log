@@ -1,0 +1,37 @@
+C:\s\dsh-proactive\src\runtime\file-inspection-allocation.ts:129
+         actual!==chosen||(paid&&chosen===first&&hit!==inspected))throw Error('contradictory dispatch');
+                                                                        ^
+
+Error: contradictory dispatch
+    at <anonymous> (C:\s\dsh-proactive\src\runtime\file-inspection-allocation.ts:129:73)
+    at Array.from (<anonymous>)
+    at InspectionAllocation.settle (C:\s\dsh-proactive\src\runtime\file-inspection-allocation.ts:122:26)
+    at InspectionTrial.settle (C:\s\dsh-proactive\src\runtime\file-inspection-trial.ts:86:25)
+    at InspectionExperiment.prepare (C:\s\dsh-proactive\src\runtime\file-inspection-experiment.ts:177:32)
+    at InspectionExperiment.commit (C:\s\dsh-proactive\src\runtime\file-inspection-experiment.ts:244:21)
+    at run (file:///C:/s/dsh-proactive/benchmarks/proactive/evidence-upgrade/phase3-batch155/run.mjs:86:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///C:/s/dsh-proactive/benchmarks/proactive/evidence-upgrade/phase3-batch155/run.mjs:109:47
+
+Node.js v24.24.0
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///C:/s/dsh-proactive/benchmarks/proactive/evidence-upgrade/phase3-batch155/run.mjs:105:12
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Promise.all (index 4)
+    at async file:///C:/s/dsh-proactive/benchmarks/proactive/evidence-upgrade/phase3-batch155/run.mjs:102:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0

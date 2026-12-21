@@ -1,0 +1,904 @@
+{
+  "protocol": {
+    "version": "delayed-parity.1",
+    "synthetic": true,
+    "repetitions": 8,
+    "streams": 8,
+    "groups": 12,
+    "windowsPerGroup": 3,
+    "sourceWindows": 32,
+    "maxReadsPerGroup": 1,
+    "readCost": 0.4,
+    "conditions": [
+      "stable",
+      "noisy",
+      "reversal",
+      "null",
+      "single"
+    ],
+    "arms": [
+      "full",
+      "oneGroup",
+      "disabled",
+      "frozen",
+      "reset",
+      "shuffled",
+      "static",
+      "partition",
+      "masked"
+    ],
+    "primary": "paired total net over stable and noisy, full minus oneGroup and disabled",
+    "diagnostics": "report every remaining cell including negative controls, no promotion",
+    "split": "independent 32-window ordinary source, then chronological 36-window deployment",
+    "outcome": "10.5 * verified goals - 2.2 * windows - 0.4 * attempted reads"
+  },
+  "rows": 320,
+  "taskHash": "71525a62435417cb87dbf86eaccad997385e87435833ae54b3edb845e049e582",
+  "summaries": {
+    "stable": {
+      "arms": {
+        "full": {
+          "goals": 1411,
+          "reads": 768,
+          "net": 9439.5,
+          "meanBrier": 0.203049,
+          "includingTraining": 16105.9
+        },
+        "oneGroup": {
+          "goals": 1137,
+          "reads": 0,
+          "net": 6869.7,
+          "meanBrier": 0.250025,
+          "includingTraining": 13536.1
+        },
+        "disabled": {
+          "goals": 1137,
+          "reads": 0,
+          "net": 6869.7,
+          "meanBrier": 0.250025,
+          "includingTraining": 13536.1
+        },
+        "frozen": {
+          "goals": 1137,
+          "reads": 640,
+          "net": 6613.7,
+          "meanBrier": 0.250025,
+          "includingTraining": 13280.1
+        },
+        "reset": {
+          "goals": 1137,
+          "reads": 640,
+          "net": 6613.7,
+          "meanBrier": 0.250025,
+          "includingTraining": 13280.1
+        },
+        "shuffled": {
+          "goals": 1206,
+          "reads": 659,
+          "net": 7330.6,
+          "meanBrier": 0.245706,
+          "includingTraining": 13997
+        },
+        "static": {
+          "goals": 1137,
+          "reads": 0,
+          "net": 6869.7,
+          "meanBrier": 0.250025,
+          "includingTraining": 13536.1
+        },
+        "partition": {
+          "goals": 1166,
+          "reads": 71,
+          "net": 7145.8,
+          "meanBrier": 0.255185,
+          "includingTraining": 13812.2
+        },
+        "masked": {
+          "goals": 1137,
+          "reads": 768,
+          "net": 6562.5,
+          "meanBrier": 0.250025,
+          "includingTraining": 13228.9
+        }
+      },
+      "fullMinus": {
+        "oneGroup": {
+          "net": 2569.8,
+          "wins": 64,
+          "losses": 0,
+          "ties": 0,
+          "worst": 5.7,
+          "worstKey": [
+            "stable",
+            2,
+            0
+          ],
+          "changedTargets": 298
+        },
+        "disabled": {
+          "net": 2569.8,
+          "wins": 64,
+          "losses": 0,
+          "ties": 0,
+          "worst": 5.7,
+          "worstKey": [
+            "stable",
+            2,
+            0
+          ],
+          "changedTargets": 298
+        },
+        "frozen": {
+          "net": 2825.8,
+          "wins": 64,
+          "losses": 0,
+          "ties": 0,
+          "worst": 9.7,
+          "worstKey": [
+            "stable",
+            2,
+            0
+          ],
+          "changedTargets": 298
+        },
+        "reset": {
+          "net": 2825.8,
+          "wins": 64,
+          "losses": 0,
+          "ties": 0,
+          "worst": 9.7,
+          "worstKey": [
+            "stable",
+            2,
+            0
+          ],
+          "changedTargets": 298
+        },
+        "shuffled": {
+          "net": 2108.9,
+          "wins": 62,
+          "losses": 1,
+          "ties": 1,
+          "worst": -21,
+          "worstKey": [
+            "stable",
+            5,
+            4
+          ],
+          "changedTargets": 219
+        },
+        "static": {
+          "net": 2569.8,
+          "wins": 64,
+          "losses": 0,
+          "ties": 0,
+          "worst": 5.7,
+          "worstKey": [
+            "stable",
+            2,
+            0
+          ],
+          "changedTargets": 298
+        },
+        "partition": {
+          "net": 2293.7,
+          "wins": 57,
+          "losses": 7,
+          "ties": 0,
+          "worst": -67.4,
+          "worstKey": [
+            "stable",
+            5,
+            4
+          ],
+          "changedTargets": 319
+        },
+        "masked": {
+          "net": 2877,
+          "wins": 64,
+          "losses": 0,
+          "ties": 0,
+          "worst": 10.5,
+          "worstKey": [
+            "stable",
+            2,
+            0
+          ],
+          "changedTargets": 298
+        }
+      }
+    },
+    "noisy": {
+      "arms": {
+        "full": {
+          "goals": 1336,
+          "reads": 719,
+          "net": 8671.6,
+          "meanBrier": 0.220234,
+          "includingTraining": 14981
+        },
+        "oneGroup": {
+          "goals": 1141,
+          "reads": 0,
+          "net": 6911.7,
+          "meanBrier": 0.250076,
+          "includingTraining": 13221.1
+        },
+        "disabled": {
+          "goals": 1141,
+          "reads": 0,
+          "net": 6911.7,
+          "meanBrier": 0.250076,
+          "includingTraining": 13221.1
+        },
+        "frozen": {
+          "goals": 1141,
+          "reads": 640,
+          "net": 6655.7,
+          "meanBrier": 0.250076,
+          "includingTraining": 12965.1
+        },
+        "reset": {
+          "goals": 1141,
+          "reads": 640,
+          "net": 6655.7,
+          "meanBrier": 0.250076,
+          "includingTraining": 12965.1
+        },
+        "shuffled": {
+          "goals": 1194,
+          "reads": 646,
+          "net": 7209.8,
+          "meanBrier": 0.247636,
+          "includingTraining": 13519.2
+        },
+        "static": {
+          "goals": 1141,
+          "reads": 0,
+          "net": 6911.7,
+          "meanBrier": 0.250076,
+          "includingTraining": 13221.1
+        },
+        "partition": {
+          "goals": 1151,
+          "reads": 58,
+          "net": 6993.5,
+          "meanBrier": 0.255885,
+          "includingTraining": 13302.9
+        },
+        "masked": {
+          "goals": 1141,
+          "reads": 719,
+          "net": 6624.1,
+          "meanBrier": 0.250076,
+          "includingTraining": 12933.5
+        }
+      },
+      "fullMinus": {
+        "oneGroup": {
+          "net": 1759.9,
+          "wins": 52,
+          "losses": 12,
+          "ties": 0,
+          "worst": -15.3,
+          "worstKey": [
+            "noisy",
+            4,
+            2
+          ],
+          "changedTargets": 285
+        },
+        "disabled": {
+          "net": 1759.9,
+          "wins": 52,
+          "losses": 12,
+          "ties": 0,
+          "worst": -15.3,
+          "worstKey": [
+            "noisy",
+            4,
+            2
+          ],
+          "changedTargets": 285
+        },
+        "frozen": {
+          "net": 2015.9,
+          "wins": 56,
+          "losses": 7,
+          "ties": 1,
+          "worst": -11.3,
+          "worstKey": [
+            "noisy",
+            4,
+            2
+          ],
+          "changedTargets": 285
+        },
+        "reset": {
+          "net": 2015.9,
+          "wins": 56,
+          "losses": 7,
+          "ties": 1,
+          "worst": -11.3,
+          "worstKey": [
+            "noisy",
+            4,
+            2
+          ],
+          "changedTargets": 285
+        },
+        "shuffled": {
+          "net": 1461.8,
+          "wins": 46,
+          "losses": 8,
+          "ties": 10,
+          "worst": -22.2,
+          "worstKey": [
+            "noisy",
+            4,
+            2
+          ],
+          "changedTargets": 208
+        },
+        "static": {
+          "net": 1759.9,
+          "wins": 52,
+          "losses": 12,
+          "ties": 0,
+          "worst": -15.3,
+          "worstKey": [
+            "noisy",
+            4,
+            2
+          ],
+          "changedTargets": 285
+        },
+        "partition": {
+          "net": 1678.1,
+          "wins": 50,
+          "losses": 14,
+          "ties": 0,
+          "worst": -34.7,
+          "worstKey": [
+            "noisy",
+            3,
+            5
+          ],
+          "changedTargets": 333
+        },
+        "masked": {
+          "net": 2047.5,
+          "wins": 52,
+          "losses": 5,
+          "ties": 7,
+          "worst": -10.5,
+          "worstKey": [
+            "noisy",
+            1,
+            2
+          ],
+          "changedTargets": 285
+        }
+      }
+    },
+    "reversal": {
+      "arms": {
+        "full": {
+          "goals": 1153,
+          "reads": 640,
+          "net": 6781.7,
+          "meanBrier": 0.250469,
+          "includingTraining": 12923.1
+        },
+        "oneGroup": {
+          "goals": 1173,
+          "reads": 0,
+          "net": 7247.7,
+          "meanBrier": 0.250484,
+          "includingTraining": 13389.1
+        },
+        "disabled": {
+          "goals": 1173,
+          "reads": 0,
+          "net": 7247.7,
+          "meanBrier": 0.250484,
+          "includingTraining": 13389.1
+        },
+        "frozen": {
+          "goals": 1173,
+          "reads": 640,
+          "net": 6991.7,
+          "meanBrier": 0.250484,
+          "includingTraining": 13133.1
+        },
+        "reset": {
+          "goals": 1173,
+          "reads": 640,
+          "net": 6991.7,
+          "meanBrier": 0.250484,
+          "includingTraining": 13133.1
+        },
+        "shuffled": {
+          "goals": 1231,
+          "reads": 687,
+          "net": 7581.9,
+          "meanBrier": 0.246406,
+          "includingTraining": 13723.3
+        },
+        "static": {
+          "goals": 1173,
+          "reads": 0,
+          "net": 7247.7,
+          "meanBrier": 0.250484,
+          "includingTraining": 13389.1
+        },
+        "partition": {
+          "goals": 1140,
+          "reads": 70,
+          "net": 6873.2,
+          "meanBrier": 0.254281,
+          "includingTraining": 13014.6
+        },
+        "masked": {
+          "goals": 1173,
+          "reads": 640,
+          "net": 6991.7,
+          "meanBrier": 0.250484,
+          "includingTraining": 13133.1
+        }
+      },
+      "fullMinus": {
+        "oneGroup": {
+          "net": -466,
+          "wins": 17,
+          "losses": 47,
+          "ties": 0,
+          "worst": -35.9,
+          "worstKey": [
+            "reversal",
+            0,
+            1
+          ],
+          "changedTargets": 216
+        },
+        "disabled": {
+          "net": -466,
+          "wins": 17,
+          "losses": 47,
+          "ties": 0,
+          "worst": -35.9,
+          "worstKey": [
+            "reversal",
+            0,
+            1
+          ],
+          "changedTargets": 216
+        },
+        "frozen": {
+          "net": -210,
+          "wins": 18,
+          "losses": 45,
+          "ties": 1,
+          "worst": -31.9,
+          "worstKey": [
+            "reversal",
+            0,
+            1
+          ],
+          "changedTargets": 216
+        },
+        "reset": {
+          "net": -210,
+          "wins": 18,
+          "losses": 45,
+          "ties": 1,
+          "worst": -31.9,
+          "worstKey": [
+            "reversal",
+            0,
+            1
+          ],
+          "changedTargets": 216
+        },
+        "shuffled": {
+          "net": -800.2,
+          "wins": 17,
+          "losses": 46,
+          "ties": 1,
+          "worst": -61.4,
+          "worstKey": [
+            "reversal",
+            2,
+            0
+          ],
+          "changedTargets": 228
+        },
+        "static": {
+          "net": -466,
+          "wins": 17,
+          "losses": 47,
+          "ties": 0,
+          "worst": -35.9,
+          "worstKey": [
+            "reversal",
+            0,
+            1
+          ],
+          "changedTargets": 216
+        },
+        "partition": {
+          "net": -91.5,
+          "wins": 24,
+          "losses": 40,
+          "ties": 0,
+          "worst": -46.4,
+          "worstKey": [
+            "reversal",
+            6,
+            0
+          ],
+          "changedTargets": 305
+        },
+        "masked": {
+          "net": -210,
+          "wins": 17,
+          "losses": 33,
+          "ties": 14,
+          "worst": -31.5,
+          "worstKey": [
+            "reversal",
+            0,
+            1
+          ],
+          "changedTargets": 216
+        }
+      }
+    },
+    "null": {
+      "arms": {
+        "full": {
+          "goals": 1163,
+          "reads": 527,
+          "net": 6931.9,
+          "meanBrier": 0.251969,
+          "includingTraining": 13640.3
+        },
+        "oneGroup": {
+          "goals": 1158,
+          "reads": 0,
+          "net": 7090.2,
+          "meanBrier": 0.250293,
+          "includingTraining": 13798.6
+        },
+        "disabled": {
+          "goals": 1158,
+          "reads": 0,
+          "net": 7090.2,
+          "meanBrier": 0.250293,
+          "includingTraining": 13798.6
+        },
+        "frozen": {
+          "goals": 1158,
+          "reads": 640,
+          "net": 6834.2,
+          "meanBrier": 0.250293,
+          "includingTraining": 13542.6
+        },
+        "reset": {
+          "goals": 1158,
+          "reads": 640,
+          "net": 6834.2,
+          "meanBrier": 0.250293,
+          "includingTraining": 13542.6
+        },
+        "shuffled": {
+          "goals": 1158,
+          "reads": 538,
+          "net": 6875,
+          "meanBrier": 0.253489,
+          "includingTraining": 13583.4
+        },
+        "static": {
+          "goals": 1158,
+          "reads": 0,
+          "net": 7090.2,
+          "meanBrier": 0.250293,
+          "includingTraining": 13798.6
+        },
+        "partition": {
+          "goals": 1149,
+          "reads": 73,
+          "net": 6966.5,
+          "meanBrier": 0.254833,
+          "includingTraining": 13674.9
+        },
+        "masked": {
+          "goals": 1158,
+          "reads": 527,
+          "net": 6879.4,
+          "meanBrier": 0.250293,
+          "includingTraining": 13587.8
+        }
+      },
+      "fullMinus": {
+        "oneGroup": {
+          "net": -158.3,
+          "wins": 23,
+          "losses": 41,
+          "ties": 0,
+          "worst": -34.7,
+          "worstKey": [
+            "null",
+            3,
+            2
+          ],
+          "changedTargets": 153
+        },
+        "disabled": {
+          "net": -158.3,
+          "wins": 23,
+          "losses": 41,
+          "ties": 0,
+          "worst": -34.7,
+          "worstKey": [
+            "null",
+            3,
+            2
+          ],
+          "changedTargets": 153
+        },
+        "frozen": {
+          "net": 97.7,
+          "wins": 32,
+          "losses": 31,
+          "ties": 1,
+          "worst": -30.7,
+          "worstKey": [
+            "null",
+            3,
+            2
+          ],
+          "changedTargets": 153
+        },
+        "reset": {
+          "net": 97.7,
+          "wins": 32,
+          "losses": 31,
+          "ties": 1,
+          "worst": -30.7,
+          "worstKey": [
+            "null",
+            3,
+            2
+          ],
+          "changedTargets": 153
+        },
+        "shuffled": {
+          "net": 56.9,
+          "wins": 21,
+          "losses": 20,
+          "ties": 23,
+          "worst": -29.9,
+          "worstKey": [
+            "null",
+            2,
+            2
+          ],
+          "changedTargets": 119
+        },
+        "static": {
+          "net": -158.3,
+          "wins": 23,
+          "losses": 41,
+          "ties": 0,
+          "worst": -34.7,
+          "worstKey": [
+            "null",
+            3,
+            2
+          ],
+          "changedTargets": 153
+        },
+        "partition": {
+          "net": -34.6,
+          "wins": 28,
+          "losses": 36,
+          "ties": 0,
+          "worst": -75.1,
+          "worstKey": [
+            "null",
+            7,
+            6
+          ],
+          "changedTargets": 321
+        },
+        "masked": {
+          "net": 52.5,
+          "wins": 23,
+          "losses": 27,
+          "ties": 14,
+          "worst": -31.5,
+          "worstKey": [
+            "null",
+            3,
+            2
+          ],
+          "changedTargets": 153
+        }
+      }
+    },
+    "single": {
+      "arms": {
+        "full": {
+          "goals": 1121,
+          "reads": 491,
+          "net": 6505.3,
+          "meanBrier": 0.253282,
+          "includingTraining": 12657.2
+        },
+        "oneGroup": {
+          "goals": 1144,
+          "reads": 0,
+          "net": 6943.2,
+          "meanBrier": 0.250114,
+          "includingTraining": 13095.1
+        },
+        "disabled": {
+          "goals": 1144,
+          "reads": 0,
+          "net": 6943.2,
+          "meanBrier": 0.250114,
+          "includingTraining": 13095.1
+        },
+        "frozen": {
+          "goals": 1144,
+          "reads": 640,
+          "net": 6687.2,
+          "meanBrier": 0.250114,
+          "includingTraining": 12839.1
+        },
+        "reset": {
+          "goals": 1144,
+          "reads": 640,
+          "net": 6687.2,
+          "meanBrier": 0.250114,
+          "includingTraining": 12839.1
+        },
+        "shuffled": {
+          "goals": 1128,
+          "reads": 509,
+          "net": 6571.6,
+          "meanBrier": 0.252828,
+          "includingTraining": 12723.5
+        },
+        "static": {
+          "goals": 1144,
+          "reads": 0,
+          "net": 6943.2,
+          "meanBrier": 0.250114,
+          "includingTraining": 13095.1
+        },
+        "partition": {
+          "goals": 1317,
+          "reads": 113,
+          "net": 8714.5,
+          "meanBrier": 0.238852,
+          "includingTraining": 14866.4
+        },
+        "masked": {
+          "goals": 1144,
+          "reads": 491,
+          "net": 6746.8,
+          "meanBrier": 0.250114,
+          "includingTraining": 12898.7
+        }
+      },
+      "fullMinus": {
+        "oneGroup": {
+          "net": -437.9,
+          "wins": 14,
+          "losses": 50,
+          "ties": 0,
+          "worst": -34.3,
+          "worstKey": [
+            "single",
+            0,
+            3
+          ],
+          "changedTargets": 143
+        },
+        "disabled": {
+          "net": -437.9,
+          "wins": 14,
+          "losses": 50,
+          "ties": 0,
+          "worst": -34.3,
+          "worstKey": [
+            "single",
+            0,
+            3
+          ],
+          "changedTargets": 143
+        },
+        "frozen": {
+          "net": -181.9,
+          "wins": 26,
+          "losses": 36,
+          "ties": 2,
+          "worst": -30.3,
+          "worstKey": [
+            "single",
+            0,
+            3
+          ],
+          "changedTargets": 143
+        },
+        "reset": {
+          "net": -181.9,
+          "wins": 26,
+          "losses": 36,
+          "ties": 2,
+          "worst": -30.3,
+          "worstKey": [
+            "single",
+            0,
+            3
+          ],
+          "changedTargets": 143
+        },
+        "shuffled": {
+          "net": -66.3,
+          "wins": 23,
+          "losses": 20,
+          "ties": 21,
+          "worst": -29.9,
+          "worstKey": [
+            "single",
+            0,
+            5
+          ],
+          "changedTargets": 97
+        },
+        "static": {
+          "net": -437.9,
+          "wins": 14,
+          "losses": 50,
+          "ties": 0,
+          "worst": -34.3,
+          "worstKey": [
+            "single",
+            0,
+            3
+          ],
+          "changedTargets": 143
+        },
+        "partition": {
+          "net": -2209.2,
+          "wins": 7,
+          "losses": 57,
+          "ties": 0,
+          "worst": -134.9,
+          "worstKey": [
+            "single",
+            1,
+            5
+          ],
+          "changedTargets": 320
+        },
+        "masked": {
+          "net": -241.5,
+          "wins": 14,
+          "losses": 35,
+          "ties": 15,
+          "worst": -31.5,
+          "worstKey": [
+            "single",
+            0,
+            3
+          ],
+          "changedTargets": 143
+        }
+      }
+    }
+  }
+}

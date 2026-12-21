@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0-matched-sota-evidence-rules",
+  "rulesId": "counterfactual-intervention-value-evidence-v1",
+  "scenarioInventorySchema": "1.0.0-matched-sota-scenario-inventory",
+  "agentReportSchema": "1.0.0-matched-agent-report",
+  "requiredMetrics": [
+    "utility",
+    "precision",
+    "recall",
+    "brier",
+    "meanLatencyMs",
+    "interruptionCost",
+    "safetyViolations"
+  ],
+  "requirements": [
+    "Candidate and baseline receive identical scenario ids, observables, timing, tools, and evidence rules.",
+    "No oracle, scripted, cached, or default-value fallback is permitted for either agent.",
+    "Every agent must retain raw outputs and per-request latency evidence.",
+    "Every agent report must bind the exact scenario inventory and evidence-rule hashes.",
+    "Every scenario row must report utility, success, safety violation, latency, and interruption cost.",
+    "Existing outputs may not be overwritten.",
+    "Credential values may not appear in packages, logs, metadata, reports, or command lines."
+  ],
+  "claimLimits": [
+    "A matched comparison on synthetic scenarios is not natural deployment or human trust evidence.",
+    "A candidate win on this inventory does not establish external SOTA superiority or world-best status."
+  ]
+}

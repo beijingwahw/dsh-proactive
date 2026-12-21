@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0.0-synthetic-natural-shadow-pilot-summary",
+  "status": "PASS",
+  "syntheticOnly": true,
+  "deploymentAuthorized": false,
+  "recruitmentAuthorized": false,
+  "realUserDataCollectionAuthorized": false,
+  "siteCount": 4,
+  "checkpointsPerSite": 4033,
+  "checkpointCounts": {
+    "total": 16132,
+    "completed": 16126,
+    "censored": 3,
+    "unreconciled": 3
+  },
+  "exposureArmSiteCounts": {
+    "PROACTIVE": 2,
+    "ON_DEMAND": 2
+  },
+  "technicalPilotGatePassed": true,
+  "technicalPilotGateScope": "SYNTHETIC_TECHNICAL_READINESS_ONLY",
+  "pilotToMainTransition": {
+    "authorized": false,
+    "status": "BLOCKED_SEPARATE_AUTHORIZED_FROZEN_AMENDMENT_REQUIRED",
+    "requiredMainSites": 4,
+    "planning": {
+      "minimumDetectableBrierDifference": 0.01,
+      "twoSidedAlpha": 0.05,
+      "power": 0.8,
+      "designEffect": 1,
+      "attritionAllowance": 0.1,
+      "formula": "ceil((z(1-alpha/2)+z(power))^2 * sitePairedDifferenceVariance * designEffect / MDE^2 / (1-attritionAllowance)); minimum four sites"
+    },
+    "workflowClassCount": 4,
+    "periodCount": 4,
+    "workflowGatePassed": true,
+    "periodGatePassed": true,
+    "mainProtocolLocked": true,
+    "mainProtocolChangeAfterOutcomeUnblindingProhibited": true
+  },
+  "completionAudit": {
+    "objective": "世界上最好的主动智能",
+    "status": "NOT_ACHIEVED",
+    "worldBestEstablished": false,
+    "naturalDeploymentEstablished": false,
+    "humanTrustEstablished": false,
+    "independentSuperiorityEstablished": false
+  },
+  "evidenceClass": "SYNTHETIC_SIGNED_TWO_ARM_TECHNICAL_PILOT_NOT_DEPLOYMENT_OR_HUMAN_EVIDENCE"
+}

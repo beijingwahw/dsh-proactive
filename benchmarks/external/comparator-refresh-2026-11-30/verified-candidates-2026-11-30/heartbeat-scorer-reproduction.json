@@ -1,0 +1,146 @@
+{
+  "schemaVersion": "1.0.0-external-scorer-reproduction",
+  "objective": "世界上最好的主动智能",
+  "assessedAt": "2026-11-30T17:39:45Z",
+  "status": "OFFICIAL_EXAMPLE_SCORER_REPRODUCED_NO_MODEL_BASELINE_OR_SUPERIORITY",
+  "evidenceClass": "PRIMARY_SOURCE_CODE_AND_RELEASED_EXAMPLE_EXECUTION_NOT_DATASET_OR_AUTHOR_BASELINE_REPRODUCTION",
+  "identity": {
+    "repositoryUrl": "https://github.com/heartbeat-challenge/HEARTBEAT_challenge_baseline",
+    "repositoryCommit": "9065e1bc0aa7664823ccec5f6062fe09111d384b",
+    "datasetRepository": "inclusionAI/Realtime-Venus",
+    "datasetCommit": "007097ab5d304ff1fff154bedf415b088717ec8d",
+    "codeLicense": "Apache-2.0",
+    "codeLicenseSha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "partitionManifestSha256": "9a5e7cdfaa70d7bb2d9d984030c4c76139eddc7888cc3ea0ddbfd044ae02c74a"
+  },
+  "environment": {
+    "python": "3.13.3",
+    "officialSupportedPython": "3.10-3.12",
+    "compatibilityLimitation": "The released example scorer executed on Python 3.13.3, which is outside the repository's stated supported range; this is scorer-only evidence and not a supported full-environment reproduction.",
+    "dependenciesInstalled": false,
+    "credentialsInspected": false,
+    "modelInferenceExecuted": false,
+    "datasetDownloaded": false
+  },
+  "releasedAudioDevPartition": {
+    "path": "data/HEARTBEAT_Challenge/track2/task2_audio/dev/part-00000.bin",
+    "records": 1200,
+    "bytes": 3532286215,
+    "sha256": "ddc5dba2d96c958665919f5421d04851bf731120ecd39bf392523a676491db49",
+    "modalities": ["sound", "speech", "music", "mixed"],
+    "musicRecords": 91,
+    "defaultTimingWindowSeconds": 3,
+    "contentJudge": "gemini-3.8-flash",
+    "contentJudgeAuthorizationAvailable": false
+  },
+  "sourceFiles": [
+    {
+      "path": "Track 2/eval/score.py",
+      "sha256": "2e55077ee0b9cbbdca0b03c9993139e6d9064046d671253ff69efd910cf74576"
+    },
+    {
+      "path": "Track 2/eval/audio.py",
+      "sha256": "d6c24f3a111d39e37a05f945abefd22a96fe22f3e7e432eb2c10d568a9f8460e"
+    },
+    {
+      "path": "Track 2/eval/video.py",
+      "sha256": "b55c00196982beee869f54fed74bbcdd22c0b98a9cb8a11520f06dd680bd9ea4"
+    },
+    {
+      "path": "Track 2/eval/metrics.py",
+      "sha256": "7116bf76d69c1b62ce158508acdc73468c8d4ceb0dfa7d26f8fefafb55f61ab0"
+    },
+    {
+      "path": "Track 2/eval/common.py",
+      "sha256": "36708c6d32f747635bc6b8e7a3b4cfff9c520ee6c422b6996f5eb939788674be"
+    },
+    {
+      "path": "Track 2/eval/omnipro_rules.py",
+      "sha256": "fa1321267701076df3082821a4e4080c539bc221968dee19a7bc324cf33903c8"
+    },
+    {
+      "path": "Track 2/eval/omnipro_parser.py",
+      "sha256": "041d29e85a0a2e8dd8748a7c3c2b9533feffef086616844a8608cbd715973165"
+    },
+    {
+      "path": "Track 2/examples/references.jsonl",
+      "sha256": "6826189592374b5e6331ade3d42c9f133da42dd267a2944899ca1191b501f32e"
+    },
+    {
+      "path": "Track 2/examples/predictions.jsonl",
+      "sha256": "0c9f5149435816ab802b5c500cfa8677be1b3b295707a6f8e6b75da7aa40ca58"
+    }
+  ],
+  "executions": [
+    {
+      "name": "released-examples",
+      "command": "python -m eval.score --references examples/references.jsonl --predictions examples/predictions.jsonl --output eval_outputs/example/metrics.json",
+      "exitCode": 0,
+      "stdoutSha256": "f4769e590aee8790ccf14979f43a8cc8ef3e6eb30c49ed8ec8e0bcf083ad3e3d",
+      "metricsSha256": "1c60268d7355a3a2e388410fff99eeee53ed16935bdd8127deaf9b3ee0eb40c1",
+      "casesSha256": "e4d914baf1103ecc9653dfedbb5877e9d76f32a8e44e94af11a0a8e4a9f783da",
+      "observed": {
+        "status": "complete",
+        "expectedTasks": 4,
+        "contentJudged": false,
+        "allTimingF1": 1.0,
+        "allJointF1": 0.8333333333333334,
+        "audioMacroTimingF1": 1.0,
+        "audioMacroJointF1": 0.8889,
+        "audioHeadlineJointF1": 0.8889,
+        "videoScope": "subset",
+        "videoHeadlineJointF1": null
+      }
+    },
+    {
+      "name": "missing-prediction-denominator",
+      "command": "python -m eval.score --references examples/references.jsonl --predictions examples/predictions-missing.jsonl --output eval_outputs/missing/metrics.json",
+      "exitCode": 2,
+      "stdoutSha256": "e0dbc0cd38c8ddffdb7569bf738ad3dfeaa5249ee42a250150dcb59dc3a47e91",
+      "metricsSha256": "4a67ecfd1ac805ac7608d63a5b8f0677ceb1bc847d9c899bc8576e34db648469",
+      "observed": {
+        "status": "incomplete",
+        "expectedTasks": 4,
+        "missingPredictions": ["example_video_grounding"],
+        "videoTimingTruePositives": 0,
+        "videoTimingFalseNegatives": 1,
+        "videoTimingF1": 0.0
+      }
+    },
+    {
+      "name": "mixed-inference-provenance",
+      "command": "python -m eval.score --references examples/references.jsonl --predictions examples/predictions-mixed-settings.jsonl --output eval_outputs/mixed-settings/metrics.json",
+      "exitCode": 1,
+      "stdoutSha256": "f346c40a6e636cbf373f2205c46c5a424b7d3fa5d6ad6d3f4aa42bfa2df3d75e",
+      "observed": {
+        "rejected": true,
+        "reason": "Mixed inference or judge protocols in one report"
+      }
+    }
+  ],
+  "licenseAndReleaseFindings": [
+    "The root LICENSE is Apache-2.0 and was hash-bound.",
+    "Track 2/README.md states that model weights and datasets retain their respective licenses and points to ../NOTICE for third-party attribution.",
+    "The pinned repository root listing contains no NOTICE file; raw NOTICE and NOTICE.md both returned HTTP 404. Dataset/media/model terms therefore remain unverified."
+  ],
+  "guards": {
+    "officialExampleScorerExecuted": true,
+    "officialDatasetFullyVerified": false,
+    "officialAuthorBaselineReproduced": false,
+    "externalModelInferenceExecuted": false,
+    "contentJudgeExecuted": false,
+    "localProjectMatchedComparisonExecuted": false,
+    "localSuperiorityEstablished": false,
+    "worldBestEstablished": false
+  },
+  "completionStatus": "NOT_ACHIEVED",
+  "strictNextGates": [
+    "Verify dataset/media/model licenses and the missing NOTICE attribution before acquisition or redistribution.",
+    "Pin and verify the 3,532,286,215-byte Audio Dev pack and its SHA-256 before export.",
+    "Use an authorized supported Python 3.10-3.12 environment and verify the complete official dependency lock or requirements.",
+    "Run the official scorer on released author outputs before any model inference.",
+    "Obtain authorization and a compatible endpoint for gemini-3.8-flash content judging, or reproduce only explicitly time-only/rule-based subsets without claiming the headline joint metric.",
+    "Run the pinned Venus Audio checkpoint and a matched project adapter on identical inputs, timing, prompts, decoding, and judge settings before any comparison.",
+    "Require separate natural deployment, human interruption-burden/trust, safety, and independent superiority evidence before any world-best claim."
+  ]
+}

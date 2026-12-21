@@ -1,0 +1,46 @@
+{
+  "status": "targeted checks passed",
+  "ordinaryCase": {
+    "before": {
+      "registering": 1,
+      "syntheticInHost": 6,
+      "lateSyntheticInHost": 1,
+      "retainedListeners": 2
+    },
+    "after": {
+      "registering": 0,
+      "syntheticInHost": 0,
+      "lateSyntheticInHost": 0,
+      "retainedListeners": 0
+    }
+  },
+  "oldData": {
+    "rawRows": 4,
+    "operationalRows": 1,
+    "retainedRealRowsAtCapacity": 500,
+    "unfixedRealRowsAtCapacity": 498
+  },
+  "restore": {
+    "priorBuildSha256": "f0337ddaaf03820517b65743cdf619854f4daf545942af1e20d9aa0e7e4fb208",
+    "currentBuildSha256": "4c6e577f471b4a97132d53ea499265a1b046d226ef95f7bf65df0424c8c98279",
+    "reversedAndRebuilt": true,
+    "patchSha256": "be9235cf53c6cf0410f5ccc0438ef74eaa78d12da6a593175aac4611717dbf21"
+  },
+  "checks": {
+    "benchmarkWiring": 10,
+    "cordisProspectivePlugin": 35,
+    "memoryQueryCases": 30,
+    "migrationAssertions": 51,
+    "benchmarkDashboardAssertions": 92,
+    "r4BenchmarkAssertions": 138,
+    "modelContractChecks": 12,
+    "typecheck": true,
+    "publicAbiBaselineMatched": true,
+    "batch75And76ArchiveSemanticsVerified": true,
+    "encryptedFixture": {
+      "hostBackend": "json",
+      "isolatedBackend": "json",
+      "cleartextFeedbackAbsent": true
+    }
+  }
+}

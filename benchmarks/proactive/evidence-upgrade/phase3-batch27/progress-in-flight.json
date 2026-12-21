@@ -1,0 +1,64 @@
+{
+  "version": "phase3-batch27-progress.v1",
+  "status": "target-separation-implementation-and-mechanism-verified; native-collection-running",
+  "checkedAt": 1796446126729,
+  "execSession": 99805,
+  "sessionMustBePolledBeforeAssumingLiveness": true,
+  "runRoot": "benchmarks/proactive/evidence-upgrade/phase3-batch27/experiment-v1",
+  "checks": [
+    {
+      "file": "query-stage-after.json",
+      "count": 10,
+      "passed": true
+    },
+    {
+      "file": "query-stage-dist.json",
+      "count": 10,
+      "passed": true
+    },
+    {
+      "file": "query-stage-node22.json",
+      "count": 10,
+      "passed": true
+    },
+    {
+      "file": "query-stage-controls.json",
+      "count": 1,
+      "passed": true
+    },
+    {
+      "file": "previous-native-score.json",
+      "count": 12,
+      "passed": true
+    }
+  ],
+  "relatedChecks": 139,
+  "typecheck": true,
+  "esmDeclarationBuild": true,
+  "legacyCompatibility": {
+    "node24": 352,
+    "node22": 87,
+    "passed": true
+  },
+  "exports": 1263,
+  "verifierRegistry": 284,
+  "fullSuiteRun": false,
+  "registeredSourceIntegrity": {
+    "at": 1796446126729,
+    "registeredFiles": 213,
+    "unchanged": true,
+    "changed": []
+  },
+  "rollback": ".verifier-tmp/evidence-upgrade-batch37/",
+  "populationBenefitIdentifiable": false,
+  "goalComplete": false,
+  "next": [
+    "Poll exec session 99805; never restart merely because output observation expires.",
+    "Keep registered runtime and scorer frozen while native collection runs.",
+    "When all processes finish, independently score using score-file-query-stage-pilot.mjs and run verify-file-query-stage-score.mjs (14 semantic and budget checks).",
+    "Run audit-file-query-stage-learning.mjs and audit-file-query-stage-support.mjs; inspect actual actions, original forecasts and no-query failures.",
+    "Run replay-query-stage-final.mjs under Node 24 and --native-only under Node 22; expected totals 363 and 98.",
+    "Preserve all negative outcomes; no matched improvement estimate across batches26/27, because training histories and entropy differ.",
+    "Finish validation-summary.json, rollback anchors and repository documentation; goal remains active until full original requirements are proven."
+  ]
+}

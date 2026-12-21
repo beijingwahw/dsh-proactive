@@ -1,0 +1,213 @@
+{
+  "classification": "post-hoc-time-split-and-action-diagnostic; different realized query histories",
+  "rows": [
+    {
+      "caseId": "full-two",
+      "earlyGoals": 2,
+      "lateGoals": 7,
+      "actions": [
+        "s0",
+        "s1",
+        "s0",
+        "s1",
+        "s0",
+        "s0",
+        "s1",
+        "s1",
+        "s1",
+        "s1",
+        "s1",
+        "s1",
+        "s1",
+        "s1",
+        "s1",
+        "s1"
+      ],
+      "queries": [
+        6,
+        10
+      ],
+      "extraLabels": 1,
+      "originalBrier": 0.2780337625497189,
+      "learningLabels": 17
+    },
+    {
+      "caseId": "full-frontloaded",
+      "earlyGoals": 5,
+      "lateGoals": 5,
+      "actions": [
+        "s1",
+        "s0",
+        "s1",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s1",
+        "s1",
+        "s1",
+        "s1",
+        "s1"
+      ],
+      "queries": [
+        0,
+        1
+      ],
+      "extraLabels": 1,
+      "originalBrier": 0.26451205100082875,
+      "learningLabels": 17
+    },
+    {
+      "caseId": "full-none",
+      "earlyGoals": 2,
+      "lateGoals": 4,
+      "actions": [
+        "s0",
+        "s1",
+        "s0",
+        "s1",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0"
+      ],
+      "queries": [],
+      "extraLabels": 0,
+      "originalBrier": 0.31816403711223484,
+      "learningLabels": 16
+    },
+    {
+      "caseId": "frozen-two",
+      "earlyGoals": 5,
+      "lateGoals": 4,
+      "actions": [
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s1",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0"
+      ],
+      "queries": [
+        6,
+        13
+      ],
+      "extraLabels": 1,
+      "originalBrier": 0.328125,
+      "learningLabels": 0
+    },
+    {
+      "caseId": "reset-two",
+      "earlyGoals": 5,
+      "lateGoals": 4,
+      "actions": [
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s1",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0"
+      ],
+      "queries": [
+        6,
+        13
+      ],
+      "extraLabels": 1,
+      "originalBrier": 0.328125,
+      "learningLabels": 1
+    },
+    {
+      "caseId": "shuffled-two",
+      "earlyGoals": 2,
+      "lateGoals": 8,
+      "actions": [
+        "s0",
+        "s0",
+        "s1",
+        "s1",
+        "s1",
+        "s1",
+        "s1",
+        "s1",
+        "s1",
+        "s1",
+        "s1",
+        "s1",
+        "s1",
+        "s0",
+        "s0",
+        "s1"
+      ],
+      "queries": [
+        9,
+        12
+      ],
+      "extraLabels": 1,
+      "originalBrier": 0.2652919924656161,
+      "learningLabels": 17
+    },
+    {
+      "caseId": "static-two",
+      "earlyGoals": 4,
+      "lateGoals": 5,
+      "actions": [
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s0",
+        "s1"
+      ],
+      "queries": [
+        11,
+        15
+      ],
+      "extraLabels": 1,
+      "originalBrier": 0.328125,
+      "learningLabels": 0
+    }
+  ],
+  "causalLearningBenefitIdentified": false
+}

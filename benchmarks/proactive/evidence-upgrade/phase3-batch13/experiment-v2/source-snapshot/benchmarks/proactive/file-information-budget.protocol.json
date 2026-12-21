@@ -1,0 +1,26 @@
+{
+  "id": "file-learning-rollout-budget-pilot.v1",
+  "classification": "synthetic-fixed-development-pilot",
+  "tasks": 16,
+  "scopes": ["s0", "s1"],
+  "worldSeed": 519378461,
+  "policySeed": 729135,
+  "switchAt": 8,
+  "earlyAcceptance": [0.8, 0.35],
+  "lateAcceptance": [0.2, 0.85],
+  "informationBudget": 2,
+  "cadenceMs": 3000,
+  "planningLeadMs": 700,
+  "taskBudget": {"cpuMs": 1500, "wallMs": 3500},
+  "processBudget": {"cpuMs": 16000, "wallMs": 53000},
+  "cost": {"cpuMs": 0.001, "wallMs": 0.0001},
+  "cases": [
+    {"id": "full-two", "mode": "full", "information": "value", "lookahead": true},
+    {"id": "full-one", "mode": "full", "information": "value", "lookahead": false},
+    {"id": "full-none", "mode": "full", "information": "none", "lookahead": false},
+    {"id": "frozen-two", "mode": "frozen", "information": "value", "lookahead": true},
+    {"id": "reset-two", "mode": "reset", "information": "value", "lookahead": true},
+    {"id": "shuffled-two", "mode": "shuffled", "information": "value", "lookahead": true},
+    {"id": "static-two", "mode": "static", "information": "value", "lookahead": true}
+  ]
+}

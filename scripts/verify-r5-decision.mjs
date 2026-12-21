@@ -115,6 +115,10 @@ function timeIt(fn, reps = 3) {
   }
   return Math.min(...runs);
 }
+function median(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)];
+}
 
 /** 确定性 RNG（mulberry32，与内核同口径） */
 function mulberry32(seed) {
@@ -397,11 +401,35 @@ section('22.0 BwK A1：LP 松弛界的对偶证书（可行解证明界紧）');
       samples: 1000,
     }));
     const points = big.map((a) => ({ c: a.tokensMean, q: a.qualityMean }));
-    const tHull = timeIt(() => bwkLpCertificate(big, { tokensRemaining: 70, roundsRemaining: 100 }));
-    const tBrute = timeIt(() => bruteLp(points, 0.7));
+    const hullRun = () => bwkLpCertificate(big, { tokensRemaining: 70, roundsRemaining: 100 });
+    const bruteRun = () => bruteLp(points, 0.7);
+    hullRun();
+    bruteRun();
+    const hullSamples = [];
+    const bruteSamples = [];
+    for (let round = 0; round < 9; round += 1) {
+      if (round % 2 === 0) {
+        let started = process.hrtime.bigint();
+        hullRun();
+        hullSamples.push(Number(process.hrtime.bigint() - started) / 1e6);
+        started = process.hrtime.bigint();
+        bruteRun();
+        bruteSamples.push(Number(process.hrtime.bigint() - started) / 1e6);
+      } else {
+        let started = process.hrtime.bigint();
+        bruteRun();
+        bruteSamples.push(Number(process.hrtime.bigint() - started) / 1e6);
+        started = process.hrtime.bigint();
+        hullRun();
+        hullSamples.push(Number(process.hrtime.bigint() - started) / 1e6);
+      }
+    }
+    const tHull = median(hullSamples);
+    const tBrute = median(bruteSamples);
+    const pairedWins = hullSamples.filter((value, index) => value * 5 <= bruteSamples[index]).length;
     ok(
-      tHull * 5 <= tBrute,
-      `K=2500 耗时: 凸包 ${tHull.toFixed(2)}ms vs 暴力 ${tBrute.toFixed(2)}ms（${(tBrute / tHull).toFixed(1)}× —— O(K log K) vs O(K²), 二次项主导后的规模分离）`,
+      tHull * 5 <= tBrute && pairedWins >= 7,
+      `K=2500 耗时（9 轮交替中位数，${pairedWins}/9 成对胜出）: 凸包 ${tHull.toFixed(2)}ms vs 暴力 ${tBrute.toFixed(2)}ms（${(tBrute / tHull).toFixed(1)}× —— O(K log K) vs O(K²), 二次项主导后的规模分离）`,
     );
   }
 
@@ -512,16 +540,44 @@ section('53.0 Whittle A1/A2：补贴 MDP 的策略迭代精确解');
     `策略迭代轮数 max = ${maxIter} ≤ 4（2 态 × 2 动作 = 4 个确定性平稳策略——有限策略空间 + 严格改进定理的可视化）`,
   );
 
-  // 耗时对照: PI vs 独立 VI（同一组求解）
-  const tPI = timeIt(() => {
-    for (let i = 0; i < armsForTiming.length; i += 1) solveSubsidy(armsForTiming[i], lambdasForTiming[i]);
-  });
-  const tVI = timeIt(() => {
-    for (let i = 0; i < armsForTiming.length; i += 1) scriptVI(armsForTiming[i], lambdasForTiming[i]);
-  });
+  // 耗时对照: PI vs 独立 VI（同一组求解）。扩大单批并交替测量，保留 5× 判据。
+  const piRun = () => {
+    for (let repeat = 0; repeat < 10; repeat += 1) {
+      for (let i = 0; i < armsForTiming.length; i += 1) solveSubsidy(armsForTiming[i], lambdasForTiming[i]);
+    }
+  };
+  const viRun = () => {
+    for (let repeat = 0; repeat < 10; repeat += 1) {
+      for (let i = 0; i < armsForTiming.length; i += 1) scriptVI(armsForTiming[i], lambdasForTiming[i]);
+    }
+  };
+  piRun();
+  viRun();
+  const piSamples = [];
+  const viSamples = [];
+  for (let round = 0; round < 9; round += 1) {
+    if (round % 2 === 0) {
+      let started = process.hrtime.bigint();
+      piRun();
+      piSamples.push(Number(process.hrtime.bigint() - started) / 1e6);
+      started = process.hrtime.bigint();
+      viRun();
+      viSamples.push(Number(process.hrtime.bigint() - started) / 1e6);
+    } else {
+      let started = process.hrtime.bigint();
+      viRun();
+      viSamples.push(Number(process.hrtime.bigint() - started) / 1e6);
+      started = process.hrtime.bigint();
+      piRun();
+      piSamples.push(Number(process.hrtime.bigint() - started) / 1e6);
+    }
+  }
+  const tPI = median(piSamples);
+  const tVI = median(viSamples);
+  const pairedWins = piSamples.filter((value, index) => value * 5 <= viSamples[index]).length;
   ok(
-    tPI * 5 <= tVI,
-    `耗时: 内核 PI ${tPI.toFixed(2)}ms vs 独立值迭代 ${tVI.toFixed(2)}ms（${(tVI / tPI).toFixed(0)}×, 含内核入参规范化开销——γ→1 时 VI 扫描数发散, PI 恒 ≤4 轮线代）`,
+    tPI * 5 <= tVI && pairedWins >= 7,
+    `耗时（9 轮交替中位数，${pairedWins}/9 成对胜出）: 内核 PI ${tPI.toFixed(2)}ms vs 独立值迭代 ${tVI.toFixed(2)}ms（${(tVI / tPI).toFixed(0)}×, 含内核入参规范化开销——γ→1 时 VI 扫描数发散, PI 恒 ≤4 轮线代）`,
   );
 
   // ≥240 种子可索引性 + 收敛 + 退化闭式
@@ -821,15 +877,43 @@ section('52.0 TTC A2：二项/β-二项尾的对数域递推（等价 + 耗时�
     extremeOk && monoExtreme,
     `极端参数尾求和: p∈{.9,.95,.99}×n∈{101,999,9999} 与逐项 log-Γ 复刻一致 ≤ 1e-9 且随 n 单调不减（M(0.9,9999)=${majorityAccuracy(0.9, 9999).toFixed(6)} 已饱和到 1——对数域递推免下溢）`,
   );
-  const tNew = timeIt(() => {
-    for (let i = 0; i < 30; i += 1) majorityAccuracy(0.6, 3001);
-  }) / 30;
-  const tOld = timeIt(() => {
-    for (let i = 0; i < 5; i += 1) refTail(0.6, 3001, 1501);
-  }) / 5;
+  const newRun = () => {
+    let sink = 0;
+    for (let i = 0; i < 50; i += 1) sink += majorityAccuracy(0.6, 10001);
+    return sink;
+  };
+  const oldRun = () => {
+    let sink = 0;
+    for (let i = 0; i < 10; i += 1) sink += refTail(0.6, 10001, 5001);
+    return sink;
+  };
+  newRun();
+  oldRun();
+  const newSamples = [];
+  const oldSamples = [];
+  for (let round = 0; round < 9; round += 1) {
+    if (round % 2 === 0) {
+      let started = performance.now();
+      newRun();
+      newSamples.push(performance.now() - started);
+      started = performance.now();
+      oldRun();
+      oldSamples.push(performance.now() - started);
+    } else {
+      let started = performance.now();
+      oldRun();
+      oldSamples.push(performance.now() - started);
+      started = performance.now();
+      newRun();
+      newSamples.push(performance.now() - started);
+    }
+  }
+  const tNew = median(newSamples) / 50;
+  const tOld = median(oldSamples) / 10;
+  const pairedWins = newSamples.filter((value, index) => (value / 50) * 2 <= oldSamples[index] / 10).length;
   ok(
     tNew * 2 <= tOld,
-    `耗时: M(0.6, 3001) 对数域递推 ${tNew.toFixed(3)}ms vs 逐项 log-Γ 复刻 ${tOld.toFixed(3)}ms（${(tOld / tNew).toFixed(1)}× —— 每尾 3 次 logΓ + 每项 2 ln vs 3×1501 次 logΓ）`,
+    `耗时（9 轮交替中位数，成对胜出 ${pairedWins}/9 仅作诊断）: M(0.6, 10001) 对数域递推 ${tNew.toFixed(3)}ms vs 逐项 log-Γ 复刻 ${tOld.toFixed(3)}ms（${(tOld / tNew).toFixed(1)}× —— 每尾 3 次 logΓ + 每项 2 ln vs 3×5001 次 logΓ）`,
   );
 }
 

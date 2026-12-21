@@ -1,0 +1,365 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { performance } from 'node:perf_hooks';
+import { isDeepStrictEqual } from 'node:util';
+import { GoalEngine } from '../goal-engine.js';
+import { CounterfactualDecisionLedger, type CounterfactualDecisionInput } from './counterfactual-decision-ledger.js';
+import { OperationLedger, operationBinding, operationId } from './operation-ledger.js';
+import { InvocationGateway, ManifestPolicyEngine, LocalBudgetReservationPort, InMemoryIdempotencyStore, createEffectManifest } from './invocation-gateway.js';
+import { ExecutionContextManager } from './execution-context.js';
+import { InMemoryRedactedAuditSink } from './audit-store.js';
+import { ProspectiveMemoryRuntime } from './prospective-memory-runtime.js';
+import { FileChangeLearner } from './file-change-learner.js';
+import { FILE_CHANGE_CONTRACT, FILE_INFORMATION_COST, fileChangeContract, fileDigest, acceptsFileConfiguration, verifyFileChange, type FileInformationObservation, type FileChangeObjective, type FileChangeRecord, type FileChangeTask, type FileInventory, type FileLearningMode } from './file-change-contract.js';
+import { chooseFileInformation, type FileInformationPolicy } from './file-information-policy.js';
+
+export interface FileChangeDomainOptions {
+  root:string; scopes:string[]; tenantId:string; seed:number; mode:FileLearningMode; now?:()=>number;
+  objective?:FileChangeObjective;
+  information?:FileInformationPolicy;
+  /** Test/embedded host storage. Must atomically commit the entire snapshot. */
+  persist?:(snapshot:FileChangeSnapshot)=>void;
+}
+export interface FileChangeSnapshot {
+  version:'file-change-domain.v1'; config:{tenantId:string;scopes:string[];seed:number;mode:FileLearningMode;objective?:FileChangeObjective;information?:FileInformationPolicy};
+  initial:FileInventory; records:FileChangeRecord[];
+  learner:ReturnType<FileChangeLearner['snapshot']>; decisions:ReturnType<CounterfactualDecisionLedger['snapshot']>;
+  operations:ReturnType<OperationLedger['snapshot']>; goals:ReturnType<GoalEngine['serialize']>; prospective:string;
+}
+const TOOL='file_change_manifest';
+const INSPECT='file_change_inspection';
+const equal=(a:unknown,b:unknown)=>isDeepStrictEqual(a,b);
+/** Opt-in, single-owner, bounded local domain. No default project scan or remote
+ * exactly-once claim. All decisions, facts and learning share one atomic checkpoint. */
+export class FileChangeDomain {
+  readonly learner:FileChangeLearner;
+  readonly operations:OperationLedger;
+  private readonly decisions:CounterfactualDecisionLedger;
+  private readonly goals=new GoalEngine({maxActiveGoals:1,maxSubtaskAttempts:1,dedupeEnabled:false});
+  private readonly prospective:ProspectiveMemoryRuntime;
+  private readonly gateway:InvocationGateway;
+  private readonly contexts=new ExecutionContextManager();
+  private readonly root:string;
+  private initial:FileInventory;
+  private entries:FileChangeRecord[]=[];
+  private suppressPersist=false;
+  private active=false;
+  constructor(private readonly options:FileChangeDomainOptions){
+    if(!['full','frozen','reset','shuffled','static','value-frozen','world-frozen'].includes(options.mode)||!Number.isSafeInteger(options.seed)||options.seed<0||options.seed>0xffffffff
+      ||options.objective!==undefined&&!['change','valid-config'].includes(options.objective)
+      ||options.information!==undefined&&(!['none','value','always'].includes(options.information)||options.objective!=='valid-config')
+      ||['value-frozen','world-frozen'].includes(options.mode)&&options.objective!=='valid-config'
+      ||!options.tenantId||!Array.isArray(options.scopes)||options.scopes.length<2||options.scopes.length>16||new Set(options.scopes).size!==options.scopes.length
+      ||options.scopes.some(s=>!/^[a-z][a-z0-9_-]{0,31}$/.test(s)))throw new Error('invalid file domain configuration');
+    this.options={...options,scopes:[...options.scopes]};
+    this.root=fs.realpathSync(options.root);
+    for(const name of ['input','artifacts']){
+      const dir=path.join(this.root,name);fs.mkdirSync(dir,{recursive:true});
+      if(fs.lstatSync(dir).isSymbolicLink()||fs.realpathSync(dir)!==dir)throw new Error('domain directory must be local and direct');
+    }
+    this.learner=new FileChangeLearner(this.options.scopes,options.mode,options.seed,options.objective);
+    this.operations=new OperationLedger({now:()=>this.now(),persist:()=>this.flush()});
+    this.decisions=new CounterfactualDecisionLedger({clock:()=>this.now(),maxEntries:10,deliveryEnabled:false});
+    this.gateway=new InvocationGateway({contexts:this.contexts,operations:this.operations,policy:new ManifestPolicyEngine(),budget:new LocalBudgetReservationPort(),
+      idempotency:new InMemoryIdempotencyStore(),audit:new InMemoryRedactedAuditSink()});
+    this.prospective=new ProspectiveMemoryRuntime({now:()=>this.now(),maxTerminalIntentions:10,maxEvidence:32},{operationLedger:this.operations,persistExecutionState:()=>this.flush(),
+      hasTool:name=>name===TOOL,issueTool:(_name,args)=>this.invoke(this.find(String(args.taskId)),false)});
+    const stateFile=path.join(this.root,'state.json');
+    if(fs.existsSync(stateFile)){
+      if(fs.statSync(stateFile).size>24*1024*1024)throw new Error('domain checkpoint exceeds capacity');
+      const s=JSON.parse(fs.readFileSync(stateFile,'utf8')) as FileChangeSnapshot;
+      this.initial=s.initial;this.restore(s);
+    }else this.initial=this.readInventory();
+  }
+  private config(){return {tenantId:this.options.tenantId,scopes:[...this.options.scopes],seed:this.options.seed,mode:this.options.mode,...(this.options.objective==='valid-config'?{objective:this.options.objective}:{}),...(this.options.information!==undefined?{information:this.options.information}:{})};}
+  private contract(){return fileChangeContract(this.options.objective);}
+  private now(){const n=this.options.now?.()??Date.now();if(!Number.isSafeInteger(n)||n<0)throw new Error('invalid host time');return n;}
+  private decisionTimeAllowed(at:number,task:FileChangeTask){return this.options.objective==='valid-config'?at<=task.windowStart:at===task.windowStart;}
+  private identity(task:FileChangeTask){return {tenantId:this.options.tenantId,instanceId:task.id,occurrence:this.options.objective==='valid-config'?'verify-valid-config-v1':'verify-window-v1'};}
+  private informationIdentity(task:FileChangeTask){return {tenantId:this.options.tenantId,instanceId:task.id,occurrence:'inspect-config-v1'};}
+  private informationArgs(r:FileChangeRecord){return {taskId:r.task.id,decisionId:r.information!.decision.id,scope:r.information!.decision.chosenModel.slice('inspect:'.length)};}
+  private args(r:FileChangeRecord){return {taskId:r.task.id,decisionId:r.decision.id,scope:r.decision.chosenModel};}
+  private find(id:string){const r=this.entries.find(r=>r.task.id===id);if(!r)throw new Error('unknown file task');return r;}
+  artifactPath(id:string){if(!/^op1\.[a-f0-9]{64}$/.test(id))throw new Error('invalid operation key');return path.join(this.root,'artifacts',`${id}.json`);}
+  private readFile(scope:string){
+    if(!this.options.scopes.includes(scope))throw new Error('scope outside allowlist');
+    const p=path.join(this.root,'input',`${scope}.txt`),s=fs.lstatSync(p);
+    if(!s.isFile()||s.isSymbolicLink()||s.size>FILE_CHANGE_CONTRACT.maxFileBytes)throw new Error('invalid bounded source file');
+    return fs.readFileSync(p).toString('base64');
+  }
+  private readInventory():FileInventory{return Object.fromEntries(this.options.scopes.map(s=>[s,this.readFile(s)]));}
+  private validateTask(t:FileChangeTask){
+    if(!t||typeof t.id!=='string'||!/^[a-zA-Z0-9._-]{1,96}$/.test(t.id)||!['train','eval'].includes(t.phase)
+      ||[t.windowStart,t.windowEnd,t.deadlineAt].some(x=>!Number.isSafeInteger(x)||x<0)
+      ||t.windowEnd-t.windowStart!==1000||t.deadlineAt<t.windowEnd||t.deadlineAt-t.windowEnd>1000)throw new Error('invalid file task window');
+  }
+  private decisionContext(t:FileChangeTask,baseline:FileInventory,choice:ReturnType<FileChangeLearner['choose']>){
+    const contract=this.contract();
+    return {metric:contract.version,predictionTarget:contract.predictionTarget,phase:t.phase,mode:this.options.mode,
+      windowStart:t.windowStart,windowEnd:t.windowEnd,deadlineAt:t.deadlineAt,
+      baselineDigests:Object.fromEntries(this.options.scopes.map(s=>[s,fileDigest(baseline[s])])),rawPredictions:choice.rawPredictions,
+      ...(choice.conditionalPredictions?{conditionalPredictions:choice.conditionalPredictions,expectedNetValue:choice.expectedNetValue}:{}),
+      ...(this.options.information!==undefined?{informationPolicy:this.options.information}:{}),
+      resourceBudget:{unit:FILE_CHANGE_CONTRACT.unit,total:FILE_CHANGE_CONTRACT.maxTaskCredits+(this.options.information!==undefined?FILE_INFORMATION_COST:0),modelTokens:0,actionAttempts:1,
+        ...(this.options.information!==undefined?{informationAttempts:1}:{})}};
+  }
+  private informationInput(r:FileChangeRecord):CounterfactualDecisionInput{
+    const d=r.priorDecision??r.decision,choice=chooseFileInformation(d.predictions as Record<string,number>,this.options.information!,FILE_INFORMATION_COST);
+    return {nodeId:r.task.id,taskType:'file-information-choice',chosenModel:choice.selected,candidates:Object.keys(choice.predictions),
+      policyVersion:`file-information.v1/${this.options.information}`,predictions:choice.predictions,behaviorProbabilities:choice.probabilities,budget:{...d.budget},
+      context:{parentDecisionId:d.id,priorPredictions:d.predictions,predictedGain:choice.predictedGain,quotedCost:FILE_INFORMATION_COST,
+        unit:'work-credit',assumption:'independent Bernoulli candidates, exact current revision, epsilon=0.1 downstream',resourceBudget:d.context.resourceBudget}};
+  }
+  private actionAfterInformationInput(r:FileChangeRecord):CounterfactualDecisionInput{
+    const prior=r.priorDecision??r.decision,predictions={...prior.predictions} as Record<string,number>,o=r.information!.observation;
+    if(o)predictions[o.scope]=o.qualifies?1:0;
+    const choice=this.learner.chooseAfterInformation(predictions,!o?prior.behaviorProbabilities??undefined:undefined);
+    const c=this.contract(),expectedNetValue=Object.fromEntries(this.options.scopes.map(s=>[s,c.benefit*predictions[s]-c.reasoning-1000*c.waitPerMs-c.action-c.verification-c.failedGoal*(1-predictions[s])-r.information!.attempts*FILE_INFORMATION_COST]));
+    return {nodeId:r.task.id,taskType:prior.taskType,chosenModel:choice.chosen,candidates:[...this.options.scopes],policyVersion:prior.policyVersion,
+      predictions:choice.predictions,behaviorProbabilities:choice.probabilities,budget:{...prior.budget},context:{...prior.context,
+        priorDecisionId:prior.id,informationDecisionId:r.information!.decision.id,expectedNetValue,
+        observedRevision:o?{scope:o.scope,digest:o.digest,at:o.at,qualifies:o.qualifies}:null}};
+  }
+  async plan(task:FileChangeTask):Promise<FileChangeRecord>{
+    if(this.active)throw new Error('file domain busy');this.validateTask(task);
+    const old=this.entries.find(r=>r.task.id===task.id);if(old){if(!equal(old.task,task))throw new Error('task-identity-conflict');this.flush();return structuredClone(old);}
+    if(this.entries.length>=128)throw new Error('file domain capacity reached; archive the complete run before starting a new instance');
+    const now=this.now();
+    if(!this.decisionTimeAllowed(now,task))throw new Error('decision must precede the observation window');
+    const previous=this.entries.at(-1);
+    if(previous&&(!previous.applied||task.windowStart<previous.task.windowEnd||now<previous.observation!.at))throw new Error('previous result not yet observed or time moved backwards');
+    const before={learner:this.learner.snapshot(),decisions:this.decisions.snapshot(),goals:this.goals.serialize()};
+    let prepared=false;
+    this.active=true;
+    try{
+      const baseline=structuredClone(previous?.observation?.files??this.initial),choice=this.learner.choose(task.windowStart,task.phase);
+      const goal=this.goals.generateGoalsFromInsights([{source:'user',category:'file-change',taskType:'verified-file-change',severity:1,message:task.id,suggestion:'Verify a changed file before its deadline'}])[0];
+      if(!goal)throw new Error('file goal admission failed');
+      const [subtask]=await this.goals.decompose(goal.id);this.goals.setAcceptance(goal.id,{criteria:[{metric:'verifiedChangedFile',min:1}]});
+      if(!this.decisionTimeAllowed(this.now(),task))throw new Error('planning crossed the observation window start');
+      const d=this.decisions.capture({nodeId:task.id,taskType:'verified-file-change',chosenModel:choice.chosen,candidates:[...this.options.scopes],
+        policyVersion:`${this.contract().version}/${this.options.mode}`,context:this.decisionContext(task,baseline,choice),predictions:choice.predictions,behaviorProbabilities:choice.probabilities,
+        budget:{tokens:0,cost:null,wallClockMs:task.deadlineAt-task.windowStart}});
+      if(!this.decisionTimeAllowed(d.at,task))throw new Error('decision capture crossed the observation window start');
+      this.learner.capture(d);
+      const r:FileChangeRecord={task:structuredClone(task),decision:d,baseline,operationId:operationId(this.identity(task)),goalId:goal.id,subtaskId:subtask.id,applied:false};
+      if(this.options.information!==undefined){
+        r.information={policy:this.options.information,decision:this.decisions.capture(this.informationInput(r)),operationId:operationId(this.informationIdentity(task)),attempts:0};
+        if(!this.decisionTimeAllowed(r.information.decision.at,task))throw new Error('information decision crossed the observation window start');
+      }
+      this.entries.push(r);prepared=true;this.flush();return structuredClone(r);
+    }catch(error){
+      // A preparation failure must not strand a goal, consume RNG state, or leave
+      // an orphan receipt. After a complete record exists, retain it on disk error
+      // and retry only its persistence before any tool execution.
+      if(!prepared){this.learner.restore(before.learner);this.decisions.restore(before.decisions);this.goals.deserialize(before.goals);}
+      throw error;
+    }finally{this.active=false;}
+  }
+  private readArtifact(id:string):string|null{
+    const file=this.artifactPath(id);if(!fs.existsSync(file))return null;
+    const stat=fs.lstatSync(file);if(!stat.isFile()||stat.isSymbolicLink()||stat.size>128*1024)throw new Error('invalid bounded artifact');
+    return fs.readFileSync(file,'utf8');
+  }
+  private validateInformation(r:FileChangeRecord,o:FileInformationObservation){
+    const info=r.information!,args=this.informationArgs(r);
+    if(!o||o.version!=='file-inspection.v1'||o.taskId!==r.task.id||o.decisionId!==info.decision.id||o.operationId!==info.operationId
+      ||o.scope!==args.scope||!Number.isSafeInteger(o.at)||o.at<r.task.windowEnd||o.digest!==fileDigest(o.bytes)
+      ||o.qualifies!==(fileDigest(o.bytes)!==fileDigest(r.baseline[o.scope])&&acceptsFileConfiguration(o.bytes)))throw new Error('inspection evidence contradicts original decision');
+  }
+  /** Exact bounded local query. A durable exclusive evidence file is the query
+   * result API; after an uncertain return, query it before considering execution.
+   * Its absence is NOT proof that the earlier attempt had no effect. */
+  async acquireInformation(id:string):Promise<void>{
+    if(this.active)throw new Error('file domain busy');const r=this.find(id),info=r.information;
+    if(!info||info.decision.chosenModel==='none'||info.observation){this.flush();return;}
+    this.flush();this.active=true;
+    try{
+      if(!this.operations.get(info.operationId)){
+        if(this.now()<r.task.windowEnd||this.now()>r.task.deadlineAt)throw new Error('inspection outside verification window');
+        const context=this.contexts.issue({scope:'tenant',tenantId:this.options.tenantId,principal:{kind:'host-session',id:'file-change-domain'},capabilities:[`tool:invoke:${INSPECT}`],
+          budget:{tokens:0,cost:0,wallClockMs:0},audience:'file-change-domain',purpose:'inspect one bounded configuration'});
+        await this.gateway.invoke({tool:INSPECT,args:this.informationArgs(r),context,generation:1,manifest:createEffectManifest(INSPECT),operation:this.informationIdentity(r.task)},()=>{
+          const scope=this.informationArgs(r).scope,bytes=this.readFile(scope);
+          const observation:FileInformationObservation={version:'file-inspection.v1',taskId:id,decisionId:info.decision.id,operationId:info.operationId,
+            scope,at:this.now(),bytes,digest:fileDigest(bytes),qualifies:fileDigest(bytes)!==fileDigest(r.baseline[scope])&&acceptsFileConfiguration(bytes)};
+          const fd=fs.openSync(this.artifactPath(info.operationId),'wx');try{fs.writeFileSync(fd,JSON.stringify(observation));fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+          return {artifact:info.operationId};
+        });
+      }
+      const raw=this.readArtifact(info.operationId);if(raw===null)throw new Error('inspection result unknown; automatic retry blocked');
+      const observation=JSON.parse(raw) as FileInformationObservation;this.validateInformation(r,observation);
+      this.operations.reconcile(info.operationId,{state:'effect-confirmed',evidence:'verified durable inspection artifact',receiptId:info.decision.id});
+      info.observation=observation;
+      this.decisions.settle(info.decision.taskType,{nodeId:id,modelId:info.decision.chosenModel,success:true,quality:1,evidenceKind:'tool-completed'},info.decision.id);
+      this.flush();
+    }finally{this.active=false;}
+  }
+  private finalizeAction(r:FileChangeRecord){
+    if(!r.information||r.priorDecision)return;
+    if(r.information.decision.chosenModel!=='none'&&!r.information.observation)throw new Error('missing selected information');
+    const before={learner:this.learner.snapshot(),decisions:this.decisions.snapshot()};let prepared=false;
+    try{
+      const input=this.actionAfterInformationInput(r),d=this.decisions.capture(input);
+      if(d.at<r.task.windowEnd||d.at>r.task.deadlineAt)throw new Error('action decision outside verification window');
+      this.learner.capture(d);r.priorDecision=r.decision;r.decision=d;prepared=true;
+      this.decisions.settle(r.priorDecision.taskType,{nodeId:r.task.id,modelId:r.priorDecision.chosenModel,success:false,quality:0,evidenceKind:'not-executed'},r.priorDecision.id);
+      this.flush();
+    }catch(error){if(!prepared){this.learner.restore(before.learner);this.decisions.restore(before.decisions);}throw error;}
+  }
+  /** Allows a trusted host to durably journal the final receipt before dispatch. */
+  async prepareAction(id:string):Promise<FileChangeRecord>{
+    if(this.active)throw new Error('file domain busy');const r=this.find(id);
+    if(this.operations.get(r.operationId)){this.flush();return structuredClone(r);}
+    if(this.now()<r.task.windowEnd||this.now()>r.task.deadlineAt)throw new Error('action outside verification window');
+    await this.acquireInformation(id);
+    if(this.active)throw new Error('file domain busy');
+    if(!this.operations.get(r.operationId))this.finalizeAction(r);
+    if(this.now()>r.task.deadlineAt)throw new Error('information exhausted verification window');
+    return structuredClone(r);
+  }
+  private async invoke(r:FileChangeRecord,explicit:boolean){
+    const context=this.contexts.issue({scope:'tenant',tenantId:this.options.tenantId,principal:{kind:'host-session',id:'file-change-domain'},capabilities:[`tool:invoke:${TOOL}`],
+      budget:{tokens:0,cost:0,wallClockMs:0},audience:'file-change-domain',purpose:'verify a bounded local artifact'});
+    return this.gateway.invoke({tool:TOOL,args:this.args(r),context,generation:1,manifest:createEffectManifest(TOOL),...(explicit?{operation:this.identity(r.task)}:{})},()=>{
+      // Only the chosen scope is read by the action. Full feedback is unavailable until settle().
+      const digest=fileDigest(this.readFile(r.decision.chosenModel));
+      const artifact={version:this.contract().version,taskId:r.task.id,decisionId:r.decision.id,operationId:r.operationId,scope:r.decision.chosenModel,digest};
+      // Exclusive creation: never overwrite a prior effect. A partial file is an
+      // unknown/invalid result to reconcile, not permission for a second write.
+      const fd=fs.openSync(this.artifactPath(r.operationId),'wx');try{fs.writeFileSync(fd,JSON.stringify(artifact));fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+      return {artifact:r.operationId};
+    });
+  }
+  async execute(id:string,entry:'ordinary'|'prospective'='ordinary'):Promise<void>{
+    if(this.active)throw new Error('file domain busy');const r=this.find(id),known=this.operations.get(r.operationId);
+    if(known){this.flush();return;} // Unknown is blocked too; settle/query first, never blind retry.
+    if(this.now()<r.task.windowEnd||this.now()>r.task.deadlineAt)throw new Error('action outside verification window');
+    await this.prepareAction(id);
+    if(this.active)throw new Error('file domain busy');
+    if(this.operations.get(r.operationId)){this.flush();return;}
+    this.flush();this.active=true;const start=performance.now();
+    this.goals.markDispatched(r.goalId,r.subtaskId,r.decision.id);
+    try{
+      if(entry==='ordinary')await this.invoke(r,true);
+      else{
+        const cue={id:`cue-${id}`,source:'file-change-domain',type:id,tenantId:this.options.tenantId,payload:{},receivedAt:this.now()};
+        this.prospective.form({objective:`verify ${id}`,tenantId:this.options.tenantId,occurrence:'ONCE',action:{kind:TOOL,parameters:this.args(r),operation:{instanceId:id,occurrence:this.identity(r.task).occurrence}},
+          observation:{...cue,id:`formed-${id}`},condition:{kind:'observation',source:cue.source,type:id}});
+        await this.prospective.enact(cue);
+      }
+      r.execution={at:this.now(),elapsedMs:performance.now()-start};
+    }catch(error){r.execution={at:this.now(),elapsedMs:performance.now()-start,error:error instanceof Error?error.message:'tool error'};}
+    finally{this.active=false;}
+    const op=this.operations.get(r.operationId),success=!!op&&['tool-completed','effect-confirmed','goal-verified'].includes(op.state);
+    this.decisions.settle(r.decision.taskType,{nodeId:id,modelId:r.decision.chosenModel,success,quality:success?1:0,evidenceKind:success?'tool-completed':'outcome-unknown',
+      costs:{tokens:0,money:null,actionMs:r.execution!.elapsedMs,reasoningMs:null,waitingMs:r.task.windowEnd-r.task.windowStart}},r.decision.id);
+    this.flush();
+  }
+  settle(id:string,options:{apply?:boolean}={}):FileChangeRecord{
+    if(this.active)throw new Error('file domain busy');const r=this.find(id);
+    if(!r.observation){
+      if(this.now()<r.task.windowEnd)throw new Error('verification before window closes');
+      const file=this.artifactPath(r.operationId),files=this.readInventory();
+      let artifact:string|null=null;
+      if(fs.existsSync(file)){const stat=fs.lstatSync(file);if(!stat.isFile()||stat.isSymbolicLink()||stat.size>65536)throw new Error('invalid artifact file');artifact=fs.readFileSync(file,'utf8');}
+      // Reading/validating bytes can itself cross the deadline. Completion time
+      // determines acceptance; starting verification before it is insufficient.
+      const observation={at:this.now(),files,artifact},op=this.operations.get(r.operationId);
+      const candidate={...r,observation},verdict=verifyFileChange(candidate,op?.attempts.length??0,()=>this.now());
+      r.observation=observation;r.verdict=verdict;
+      // Commit the raw independent evidence BEFORE consuming it into learning.
+      this.flush();
+    }
+    if(options.apply!==false&&r.verdict!.goalAchieved!==null)this.apply(r);
+    else this.flush();
+    return structuredClone(r);
+  }
+  private apply(r:FileChangeRecord){
+    if(r.applied){this.flush();return;}
+    if(!r.verdict||r.verdict.goalAchieved===null)throw new Error('cannot learn unverified goal value');
+    this.suppressPersist=true;
+    try{
+      this.learner.learn(r);
+      this.goals.recordSubtaskOutcome(r.goalId,r.subtaskId,r.verdict.goalAchieved,r.verdict.reason,{verifiedChangedFile:r.verdict.goalAchieved?1:0});
+      if(r.verdict.goalAchieved)this.operations.reconcile(r.operationId,{state:'goal-verified',evidence:'host verified changed source bytes and bound manifest before deadline',receiptId:r.decision.id});
+      r.applied=true;
+    }finally{this.suppressPersist=false;}
+    // Evidence/applied cursor/world/calibrator/cost profiles/event anchors commit
+    // together. On write failure retain facts; replay starts from prior evidence.
+    this.flush();
+  }
+  resumeLearning(){for(const r of this.entries)if(r.verdict?.goalAchieved!==null&&r.verdict)this.apply(r);}
+  records(){return structuredClone(this.entries);}
+  snapshot():FileChangeSnapshot{return structuredClone({version:'file-change-domain.v1',config:this.config(),initial:this.initial,records:this.entries,
+    learner:this.learner.snapshot(),decisions:this.decisions.snapshot(),operations:this.operations.snapshot(),goals:this.goals.serialize(),prospective:this.prospective.serialize()});}
+  private flush(){
+    if(this.suppressPersist)return;
+    for(const r of this.entries)if(r.information)r.information.attempts=this.operations.get(r.information.operationId)?.attempts.length??0;
+    const snapshot=this.snapshot(),data=JSON.stringify(snapshot);if(Buffer.byteLength(data)>24*1024*1024)throw new Error('domain checkpoint exceeds capacity');
+    if(this.options.persist){this.options.persist(snapshot);return;}
+    const file=path.join(this.root,'state.json'),temp=`${file}.${randomUUID()}.tmp`;
+    const fd=fs.openSync(temp,'wx');try{fs.writeFileSync(fd,data);fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+    try{
+      // Windows indexers can briefly hold the destination. Retry ONLY the same
+      // atomic checkpoint replacement, never the already performed tool effect.
+      for(let attempt=0;;attempt++){
+        try{fs.renameSync(temp,file);break;}catch(error){
+          const code=(error as NodeJS.ErrnoException).code;
+          if(attempt>=5||!['EPERM','EBUSY','EACCES'].includes(code??''))throw error;
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10*2**attempt);
+        }
+      }
+    }catch(error){fs.unlinkSync(temp);throw error;}
+  }
+  private restore(s:FileChangeSnapshot){
+    if(s.version!=='file-change-domain.v1'||!equal(s.config,this.config())||!Array.isArray(s.records)||s.records.length>128)throw new Error('incompatible file domain checkpoint');
+    if(Object.keys(s.initial).length!==this.options.scopes.length)this.badRecovery();
+    for(const scope of this.options.scopes)fileDigest(s.initial[scope]);
+    this.decisions.restore(s.decisions);this.operations.restore(s.operations);this.goals.deserialize(s.goals);this.prospective.deserialize(s.prospective);
+    if(!equal(this.operations.snapshot(),(()=>{const op=new OperationLedger();op.restore(s.operations);return op.snapshot();})()))this.badRecovery();
+    const ids=new Set<string>(),decisions=new Set<string>();let baseline=s.initial,previous:FileChangeRecord|undefined;
+    for(const r of s.records){
+      this.validateTask(r.task);
+      if(ids.has(r.task.id)||decisions.has(r.decision.id)||!equal(baseline,r.baseline)||r.operationId!==operationId(this.identity(r.task))
+        ||previous&&(!previous.applied||r.task.windowStart<previous.task.windowEnd||r.decision.at<previous.observation!.at))this.badRecovery();
+      ids.add(r.task.id);decisions.add(r.decision.id);
+      const choice=this.learner.choose(r.task.windowStart,r.task.phase),d=r.priorDecision??r.decision;
+      if(!this.decisionTimeAllowed(d.at,r.task)||d.nodeId!==r.task.id||d.taskType!=='verified-file-change'||d.policyVersion!==`${this.contract().version}/${this.options.mode}`
+        ||d.chosenModel!==choice.chosen||!equal(d.candidates,this.options.scopes)||!equal(d.predictions,choice.predictions)||!equal(d.behaviorProbabilities,choice.probabilities)
+        ||!equal(d.context,this.decisionContext(r.task,r.baseline,choice)))this.badRecovery();
+      this.learner.capture(d);
+      if(this.options.information!==undefined){
+        const info=r.information;if(!info||info.policy!==this.options.information||info.operationId!==operationId(this.informationIdentity(r.task)))this.badRecovery();
+        const {id:infoId,at:infoAt,...input}=info.decision;
+        if(!infoId||infoAt<d.at||!this.decisionTimeAllowed(infoAt,r.task)||!equal(input,this.informationInput(r)))this.badRecovery();
+        const query=this.operations.get(info.operationId);
+        if(info.attempts!==(query?.attempts.length??0)||info.attempts>1||query&&query.binding!==operationBinding(INSPECT,this.informationArgs(r))
+          ||info.decision.chosenModel==='none'&&(query||info.observation))this.badRecovery();
+        if(info.observation){this.validateInformation(r,info.observation);if(!query)this.badRecovery();}
+        if(r.priorDecision){
+          const {id:actionId,at,...actual}=r.decision;
+          if(!actionId||actionId===d.id||at<r.task.windowEnd||at>r.task.deadlineAt||info.observation&&at<info.observation.at
+            ||info.decision.chosenModel!=='none'&&!info.observation||!equal(actual,this.actionAfterInformationInput(r)))this.badRecovery();
+          this.learner.capture(r.decision);
+        }else if(this.operations.get(r.operationId))this.badRecovery();
+      }else if(r.information||r.priorDecision)this.badRecovery();
+      const op=this.operations.get(r.operationId),goal=this.goals.serialize().find(g=>g.id===r.goalId);
+      if(op&&op.binding!==operationBinding(TOOL,this.args(r))||!goal||goal.subtasks[0]?.id!==r.subtaskId)this.badRecovery();
+      if(r.observation){if(!equal(verifyFileChange(r,op?.attempts.length??0),r.verdict))this.badRecovery();baseline=r.observation.files;}
+      else if(r.verdict||r.applied)this.badRecovery();
+      if(r.applied){
+        if(r.verdict?.goalAchieved==null||goal!.status!==(r.verdict.goalAchieved?'completed':'abandoned')
+          ||r.verdict.goalAchieved&&op?.state!=='goal-verified')this.badRecovery();
+        this.learner.learn(r);
+      }
+      previous=r;
+    }
+    // Recompute state semantics from immutable receipts and raw evidence. Matching
+    // a self-supplied hash alone cannot validate posteriors, costs or calibration.
+    if(!equal(this.learner.snapshot(),s.learner))this.badRecovery();
+    this.entries=structuredClone(s.records);
+  }
+  private badRecovery():never{throw new Error('file domain recovery contradicts original evidence');}
+}

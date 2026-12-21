@@ -187,36 +187,39 @@ function solveTask(prompt) {
   throw new Error('unsupported-fixture-prompt');
 }
 
+function modelPhase(body) {
+  const system = (body.messages ?? []).find((message) => message.role === 'system')?.content ?? '';
+  if (system.includes('战略决策器')) return 'decision';
+  if (system.includes('任务规划器')) return 'planning';
+  if (system.includes('任务执行器')) return 'execution';
+  return 'other';
+}
+
 function modelResponse(body, state) {
   const messages = body.messages ?? [];
   const system = messages.find((message) => message.role === 'system')?.content ?? '';
   const user = messages.find((message) => message.role === 'user')?.content ?? '';
   let content;
-  let phase;
   let outputTokens;
   if (system.includes('战略决策器')) {
-    phase = 'decision';
     const payload = JSON.parse(user);
     content = JSON.stringify(payload.signals.map((signal) => ({ id: signal.id, urgency: 0.8, decision: 'execute', reason: 'fixture-execute' })));
     outputTokens = 24;
   } else if (system.includes('任务规划器')) {
-    phase = 'planning';
     const description = user.split('\n').find((line) => line.startsWith('任务: '))?.slice(4) ?? '';
     content = JSON.stringify({ nodes: [{ id: 'node-1', description, type: 'fixture', dependsOn: [] }], parallelismStrategy: 'sequential' });
     outputTokens = 32;
   } else if (system.includes('任务执行器')) {
-    phase = 'execution';
     const taskPrompt = user.match(/任务目标: (.*?)\n当前子任务:/s)?.[1];
     if (!taskPrompt) throw new Error('execution-task-missing');
     content = solveTask(taskPrompt);
     outputTokens = 16;
     state.lastExecutionOutput = content;
   } else {
-    phase = 'other';
     content = 'fixture';
     outputTokens = 4;
   }
-  state.calls.push({ phase, outputTokens, totalTokens: 8 + outputTokens });
+  if (Number.isFinite(body.max_tokens) && outputTokens > body.max_tokens) throw new Error('token-budget-exceeded');
   return {
     id: 'fixture-completion',
     object: 'chat.completion',
@@ -226,24 +229,89 @@ function modelResponse(body, state) {
   };
 }
 
+function createResourceGovernor(task, Budget, Exceeded) {
+  const budget = new Budget({
+    steps: task.budget.maxSteps,
+    tools: task.budget.maxToolInvocations,
+    outputTokens: task.budget.maxOutputTokens,
+    costUsd: task.budget.maxCostUsd,
+    wallMs: task.budget.maxWallMs,
+  });
+  const audit = { reservations: 0, commits: 0, releases: 0, rejections: 0, lastRejection: null };
+  const rejected = (error) => {
+    audit.rejections += 1;
+    audit.lastRejection = error instanceof Exceeded
+      ? { resource: error.resource, requested: error.requested, available: error.available }
+      : null;
+  };
+  return {
+    reserve(request) {
+      try {
+        const reservation = budget.reserve(request);
+        audit.reservations += 1;
+        return reservation;
+      } catch (error) {
+        rejected(error);
+        throw error;
+      }
+    },
+    commit(reservation, usage) {
+      try {
+        budget.commit(reservation, usage);
+        audit.commits += 1;
+      } catch (error) {
+        rejected(error);
+        throw error;
+      }
+    },
+    release(reservation) {
+      try {
+        budget.release(reservation);
+        audit.releases += 1;
+      } catch (error) {
+        rejected(error);
+        throw error;
+      }
+    },
+    snapshot: () => budget.snapshot(),
+    audit: () => ({ ...audit, lastRejection: audit.lastRejection === null ? null : { ...audit.lastRejection } }),
+  };
+}
+
 async function executeTask(ctx, task, state) {
-  const tools = ctx.get('schedulerTools');
+  const tools = ctx.get('tools');
+  const governor = state.governor;
+  const controller = state.controller;
   const audit = ctx.get('scheduler').pipelineAudit;
-  audit.reset();
+  const auditStartSeq = audit.export().at(-1)?.seq ?? 0;
   const startedAt = performance.now();
+  const toolReservation = governor.reserve({ tools: 1, wallMs: task.budget.maxWallMs });
   let signalId;
   let pipelineResult;
   let eventReceived = false;
   let timer;
   let disposeListener;
   const completion = new Promise((resolve, reject) => {
-    timer = setTimeout(() => reject(new Error('task-timeout')), task.budget.maxWallMs);
+    timer = setTimeout(() => {
+      const error = new Error('task-timeout');
+      controller.abort(error);
+      reject(error);
+    }, task.budget.maxWallMs);
+    const onAbort = () => {
+      if (eventReceived) return;
+      clearTimeout(timer);
+      disposeListener?.();
+      reject(controller.signal.reason ?? new Error('task-aborted'));
+    };
+    controller.signal.addEventListener('abort', onAbort, { once: true });
     const listener = (result, signal) => {
-      if (signal.id !== signalId) return;
+      if (eventReceived) return;
+      signalId = signal.id;
       eventReceived = true;
       pipelineResult = result;
       setImmediate(() => {
         clearTimeout(timer);
+        controller.signal.removeEventListener('abort', onAbort);
         disposeListener?.();
         resolve();
       });
@@ -252,14 +320,20 @@ async function executeTask(ctx, task, state) {
   });
   try {
     const queued = await tools.invoke('autonomous_execute', { task: task.prompt, urgency: 0.8 });
-    signalId = queued.signalId;
+    if (queued.status !== 'queued') throw new Error('task-not-queued');
     await completion;
   } catch (error) {
     clearTimeout(timer);
     disposeListener?.();
     throw error;
   } finally {
-    const checkpoints = audit.export();
+    clearTimeout(timer);
+    const elapsedMs = Math.floor(performance.now() - startedAt);
+    governor.commit(toolReservation, {
+      tools: 1,
+      ...(elapsedMs <= task.budget.maxWallMs ? { wallMs: elapsedMs } : {}),
+    });
+    const checkpoints = audit.export().filter((checkpoint) => checkpoint.seq > auditStartSeq);
     const sanitized = checkpoints.map((checkpoint) => ({ step: checkpoint.step, outcome: checkpoint.outcome }));
     state.lastAudit = {
       coveredSteps: [...new Set(sanitized.map((checkpoint) => checkpoint.step))].sort((a, b) => a - b),
@@ -299,6 +373,8 @@ async function executeTask(ctx, task, state) {
     retries: sum(nodeResults.map((node) => Math.max(0, (node.attempts ?? 1) - 1))),
     nodeCount: nodeResults.length,
     modelCalls: state.calls.map((call) => call.phase),
+    resourceBudget: governor.snapshot(),
+    resourceAudit: governor.audit(),
     audit: state.lastAudit,
   };
 }
@@ -306,10 +382,16 @@ async function executeTask(ctx, task, state) {
 async function runWorker(input) {
   const { Context } = await import('@deepseek-ai/cordis');
   const plugin = await import(pathToFileURL(distFile).href);
+  const { BenchmarkResourceBudget, BenchmarkBudgetExceededError } = plugin;
   const root = input.root;
   fs.mkdirSync(root, { recursive: true });
+  let activeGovernor = null;
   const modelState = {
     calls: [],
+    cancelledModelCalls: 0,
+    modelDelayMs: input.modelDelayMs ?? 0,
+    governor: null,
+    controller: null,
     lastExecutionOutput: undefined,
     arm: input.arm,
     repeatIndex: input.repeatIndex,
@@ -320,6 +402,18 @@ async function runWorker(input) {
     runSeed: null,
   };
   const ctx = new Context();
+  const hostTools = new Map();
+  ctx.provide('tools', {
+    register(definition) {
+      hostTools.set(definition.name, definition);
+      return () => hostTools.delete(definition.name);
+    },
+    async invoke(name, args) {
+      const definition = hostTools.get(name);
+      if (!definition) throw new Error(`host-tool-not-registered:${name}`);
+      return definition.execute(args);
+    },
+  });
   const records = [];
   let cleanup = { attempted: true, succeeded: true };
   try {
@@ -330,11 +424,77 @@ async function runWorker(input) {
       models: [{ id: MODEL_CONTRACT.id, endpoint: 'http://127.0.0.1:1' }],
       llm: {
         fetchImpl: async (_url, options) => {
-          if (options?.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-          return new Response(JSON.stringify(modelResponse(JSON.parse(options.body), modelState)), {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' },
-          });
+          const taskController = modelState.controller;
+          const requestSignal = options?.signal;
+          if (taskController?.signal.aborted) {
+            modelState.cancelledModelCalls += 1;
+            throw taskController.signal.reason;
+          }
+          if (!activeGovernor) throw new Error('task-resource-governor-missing');
+          const body = JSON.parse(options.body);
+          const remaining = activeGovernor.snapshot().remaining;
+          const callController = new AbortController();
+          const abortFromTask = () => callController.abort(taskController.signal.reason);
+          const abortFromRequest = () => callController.abort(requestSignal.reason);
+          taskController.signal.addEventListener('abort', abortFromTask, { once: true });
+          requestSignal?.addEventListener('abort', abortFromRequest, { once: true });
+          let reservation;
+          try {
+            reservation = activeGovernor.reserve({
+              steps: 1,
+              outputTokens: remaining.outputTokens,
+              costUsd: remaining.costUsd,
+            });
+          } catch (error) {
+            taskController.signal.removeEventListener('abort', abortFromTask);
+            requestSignal?.removeEventListener('abort', abortFromRequest);
+            throw error;
+          }
+          body.max_tokens = reservation.resources.outputTokens;
+          let attempted = false;
+          try {
+            if (callController.signal.aborted) throw callController.signal.reason;
+            attempted = true;
+            const call = { phase: modelPhase(body), outputTokens: null, totalTokens: null };
+            modelState.calls.push(call);
+            if (modelState.modelDelayMs > 0) {
+              await new Promise((resolve, reject) => {
+                const onAbort = () => {
+                  clearTimeout(timer);
+                  reject(callController.signal.reason);
+                };
+                const timer = setTimeout(() => {
+                  callController.signal.removeEventListener('abort', onAbort);
+                  resolve();
+                }, modelState.modelDelayMs);
+                callController.signal.addEventListener('abort', onAbort, { once: true });
+              });
+            }
+            const response = modelResponse(body, modelState);
+            const outputTokens = response.usage.completion_tokens;
+            call.outputTokens = outputTokens;
+            call.totalTokens = response.usage.total_tokens;
+            if (outputTokens > reservation.resources.outputTokens) {
+              throw new BenchmarkBudgetExceededError('outputTokens', outputTokens, reservation.resources.outputTokens);
+            }
+            const httpResponse = new Response(JSON.stringify(response), {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+            });
+            activeGovernor.commit(reservation, { steps: 1, outputTokens, costUsd: 0 });
+            return httpResponse;
+          } catch (error) {
+            if (taskController.signal.aborted) modelState.cancelledModelCalls += 1;
+            if (attempted) activeGovernor.commit(reservation, { steps: 1 });
+            else activeGovernor.release(reservation);
+            if (error instanceof BenchmarkBudgetExceededError || error?.message === 'token-budget-exceeded') {
+              taskController.abort(error);
+            }
+            throw error;
+          } finally {
+            taskController.signal.removeEventListener('abort', abortFromTask);
+            requestSignal?.removeEventListener('abort', abortFromRequest);
+          }
         },
       },
       qualityThreshold: 0.7,
@@ -342,7 +502,31 @@ async function runWorker(input) {
       globalTimeout: 120000,
       sentinel: { watchCodeChanges: false, watchErrors: false, watchPerformance: false, aggregationWindow: 0.1, signalSources: [] },
       autonomy: { enabled: false, exploration: { enabled: false }, hostFusion: { enabled: false } },
-      decision: { suppressionWindowMs: 0 },
+      decision: {
+        suppressionWindowMs: 0,
+        interventionValueGate: {
+          now: () => Date.now(),
+          value: () => ({
+            schemaVersion: 1,
+            arms: {
+              execute: { probability: { low: 0.8, high: 0.85 }, benefit: 0.8, prematureHarm: 0.02, actionCost: 0.02, availability: { low: 1, high: 1 }, durationMs: 1 },
+              defer: { probability: { low: 0.2, high: 0.2 }, benefit: 0.1, prematureHarm: 0, actionCost: 0.005, availability: { low: 1, high: 1 }, durationMs: 1 },
+              dismiss: { probability: { low: 0.05, high: 0.05 }, benefit: 0, prematureHarm: 0, actionCost: 0.001, availability: { low: 1, high: 1 }, durationMs: 1 },
+              'ask-user': { probability: { low: 0.2, high: 0.2 }, benefit: 0.05, prematureHarm: 0, actionCost: 0.01, availability: { low: 1, high: 1 }, durationMs: 1 },
+            },
+          }),
+          evidence: (signal) => ({
+            producer: 'agentcl-authorized-task-fixture',
+            payloadSha256: plugin.hashDecisionPayload(signal.payload),
+            observedAt: signal.receivedAt,
+            freshnessMs: 120_000,
+            authorized: true,
+            preconditionsMet: true,
+            cancelled: false,
+            competitionClear: true,
+          }),
+        },
+      },
       encryption: { enabled: false },
       sync: { localNodeId: `agentcl-${input.arm.toLowerCase()}`, peers: [] },
       consensus: { enabled: false },
@@ -351,20 +535,26 @@ async function runWorker(input) {
     });
     if (input.snapshotFile) {
       if (fileSha256(input.snapshotFile) !== input.snapshotSha256) throw new Error('snapshot-hash-mismatch');
-      const imported = await ctx.get('schedulerTools').invoke('memory_migration', { action: 'import', filePath: input.snapshotFile, strategy: 'overwrite' });
-      const importedCounts = imported?.imported ?? {};
+      const imported = await ctx.get('tools').invoke('memory_migration', { action: 'import', filePath: input.snapshotFile, strategy: 'overwrite' });
+      const restoredMemory = ctx.get('scheduler')?.memory;
+      const restoredCounts = {
+        patterns: restoredMemory?.getAllTaskPatterns?.().length,
+        modelProfiles: restoredMemory?.getAllModelProfiles?.().length,
+        feedback: restoredMemory?.getAllDecisionFeedback?.().length,
+        semantic: restoredMemory?.getAllSemanticMemories?.().length,
+        procedural: restoredMemory?.getAllProceduralMemories?.().length,
+      };
       if (imported?.success !== true
         || imported.strategy !== 'overwrite'
         || !Array.isArray(imported.errors) || imported.errors.length !== 0
-        || imported.skipped !== 0
         || !Array.isArray(imported.conflicts) || imported.conflicts.length !== 0
         || !Number.isInteger(input.snapshotRecordCount)
-        || stableStringify(importedCounts) !== stableStringify(input.snapshotRecordCounts)
-        || sum(Object.values(importedCounts)) !== input.snapshotRecordCount) throw new Error('snapshot-import-failed');
+        || stableStringify(restoredCounts) !== stableStringify(input.snapshotRecordCounts)
+        || sum(Object.values(restoredCounts)) !== input.snapshotRecordCount) throw new Error('snapshot-import-failed');
       modelState.snapshotImport = {
         success: true,
         strategy: 'overwrite',
-        imported: Object.fromEntries(Object.entries(input.snapshotRecordCounts)),
+        restored: restoredCounts,
         skipped: 0,
         conflictCount: 0,
         errorCount: 0,
@@ -374,23 +564,72 @@ async function runWorker(input) {
       modelState.calls = [];
       modelState.lastExecutionOutput = undefined;
       modelState.runSeed = deriveSeed(input.repeatIndex, input.arm, input.taskIndexBase + taskIndex);
+      activeGovernor = createResourceGovernor(task, BenchmarkResourceBudget, BenchmarkBudgetExceededError);
+      modelState.governor = activeGovernor;
+      modelState.controller = new AbortController();
       const record = await executeTask(ctx, task, modelState);
+      if (!record.pipelineSuccess) {
+        const rejection = record.resourceAudit.lastRejection;
+        if (rejection) {
+          throw new BenchmarkBudgetExceededError(rejection.resource, rejection.requested, rejection.available);
+        }
+        throw new Error('pipeline-execution-failed');
+      }
       if (record.latencyMs > task.budget.maxWallMs) throw new Error('task-budget-exceeded');
       if (record.tokensUsed > task.budget.maxOutputTokens || record.modelOutputTokens > task.budget.maxOutputTokens) throw new Error('token-budget-exceeded');
       if (record.costUsd > task.budget.maxCostUsd) throw new Error('cost-budget-exceeded');
       records.push(record);
+      modelState.governor = null;
+      modelState.controller = null;
+      activeGovernor = null;
     }
     if (input.exportFile) {
-      await ctx.get('schedulerTools').invoke('memory_migration', { action: 'export', filePath: input.exportFile });
+      await ctx.get('tools').invoke('memory_migration', { action: 'export', filePath: input.exportFile });
       if (!fs.existsSync(input.exportFile)) throw new Error('snapshot-export-failed');
     }
   } catch (error) {
     cleanup.succeeded = false;
-    records.push({ taskId: null, arm: input.arm, repeatIndex: input.repeatIndex, verification: { state: 'unknown', reason: error?.name ?? 'worker-error' }, latencyMs: null, tokensUsed: 0, costUsd: 0, toolInvocations: 0, retries: 0 });
+    const reason = error instanceof BenchmarkBudgetExceededError
+      ? `budget-exceeded:${error.resource}`
+      : error?.name === 'InvocationDeniedError'
+        ? `invocation-denied:${error.code}`
+        : ['task-timeout', 'token-budget-exceeded', 'task-budget-exceeded', 'cost-budget-exceeded', 'pipeline-execution-failed'].includes(error?.message)
+        ? error.message
+        : error?.name ?? 'worker-error';
+    records.push({
+      taskId: null,
+      arm: input.arm,
+      repeatIndex: input.repeatIndex,
+      verification: { state: 'unknown', reason, reasonDetail: sanitizedErrorDetail(error) },
+      diagnostics: {
+        sentinel: ctx.get('scheduler')?.sentinel?.getStatus?.(),
+        pendingSignals: ctx.get('scheduler')?.sentinel?.getPendingSignals?.().length ?? null,
+        auditTail: ctx.get('scheduler')?.pipelineAudit?.export?.().slice(-20).map((entry) => ({ step: entry.step, outcome: entry.outcome, error: entry.decisions?.error === undefined ? undefined : sanitizedErrorDetail(entry.decisions.error) })) ?? [],
+        modelCalls: modelState.calls.map((call) => call.phase),
+      },
+      latencyMs: null,
+      tokensUsed: 0,
+      costUsd: 0,
+      toolInvocations: 0,
+      retries: 0,
+      resourceBudget: activeGovernor?.snapshot() ?? null,
+      resourceAudit: activeGovernor?.audit() ?? null,
+    });
   } finally {
     try { await ctx.fiber.dispose(); } catch { cleanup.succeeded = false; }
   }
-  return { status: cleanup.succeeded ? 'PASS' : 'FAIL', records, cleanup, modelCalls: modelState.calls.map((call) => call.phase) };
+  return { status: cleanup.succeeded ? 'PASS' : 'FAIL', records, cleanup, modelCalls: modelState.calls.map((call) => call.phase), cancelledModelCalls: modelState.cancelledModelCalls };
+}
+
+function sanitizedErrorDetail(error) {
+  return String(error?.message ?? error ?? '')
+    .replace(/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g, '<private-key>')
+    .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '<token>')
+    .replace(/\bsk-[A-Za-z0-9_-]{16,}\b/g, '<token>')
+    .replace(/\b(?:api[_-]?key|authorization|bearer|credential|secret|token|password)\b\s*[:=]\s*["'][^"']+["']/gi, '<redacted-sensitive-field>')
+    .replace(/[A-Za-z]:\\[^\s"']+/g, '<path>')
+    .replace(/\bhttps?:\/\/[^\s]+/gi, '<url>')
+    .slice(0, 500);
 }
 
 function runWorkerProcess(input) {
@@ -399,6 +638,7 @@ function runWorkerProcess(input) {
   fs.mkdirSync(input.root, { recursive: true });
   fs.writeFileSync(inputFile, JSON.stringify(input));
   const timeoutMs = input.tasks.reduce((total, task) => total + task.budget.maxWallMs, 0) + 30000;
+  const startedAt = performance.now();
   const run = spawnSync(process.execPath, [scriptFile, `--worker=${inputFile}`], {
     cwd: input.root,
     env: safeEnvironment(input.root),
@@ -411,7 +651,9 @@ function runWorkerProcess(input) {
   return {
     exitCode: run.status,
     timedOut: Boolean(run.error?.code === 'ETIMEDOUT'),
+    durationMs: Math.round(performance.now() - startedAt),
     stderrBytes: Buffer.byteLength(run.stderr ?? ''),
+    diagnosticTail: run.stderr?.split(/\r?\n/).filter((line) => line.trim().length > 0).slice(-12).map(sanitizedErrorDetail) ?? [],
     output,
   };
 }
@@ -487,13 +729,20 @@ async function captureBaseline(outputFile) {
   const workerRuns = [];
   const runArm = (repeatIndex, arm, tasks, options = {}) => {
     const root = path.join(temporaryRoot, `r${repeatIndex}-${arm.toLowerCase()}-${options.taskId ?? 'stream'}`);
+    let snapshotFile = options.snapshotFile ?? null;
+    if (snapshotFile !== null) {
+      const stagedSnapshot = path.join(root, 'data', 'frozen-memory.json');
+      fs.mkdirSync(path.dirname(stagedSnapshot), { recursive: true });
+      fs.copyFileSync(snapshotFile, stagedSnapshot);
+      snapshotFile = stagedSnapshot;
+    }
     const input = {
       root,
       arm,
       repeatIndex,
       taskIndexBase: options.taskIndex ?? 0,
       tasks: tasks.map(publicTask),
-      snapshotFile: options.snapshotFile ?? null,
+      snapshotFile,
       snapshotSha256: options.snapshotSha256 ?? null,
       snapshotSemanticSha256: options.snapshotSemanticSha256 ?? null,
       snapshotRecordCounts: options.snapshotRecordCounts ?? null,
@@ -501,7 +750,8 @@ async function captureBaseline(outputFile) {
       exportFile: options.exportFile ?? null,
     };
     const run = runWorkerProcess(input);
-    workerRuns.push({ arm, repeatIndex, taskId: options.taskId ?? null, exitCode: run.exitCode, timedOut: run.timedOut, stderrBytes: run.stderrBytes });
+    workerRuns.push({ arm, repeatIndex, taskId: options.taskId ?? null, exitCode: run.exitCode, timedOut: run.timedOut, durationMs: run.durationMs, stderrBytes: run.stderrBytes, diagnosticTail: run.diagnosticTail, failure: run.output?.status === 'PASS' ? null : run.output?.records?.find((record) => record.taskId === null)?.verification ?? null });
+    process.stderr.write(`${JSON.stringify({ progress: 'worker', arm, repeatIndex, taskId: options.taskId ?? 'stream', durationMs: run.durationMs, exitCode: run.exitCode, timedOut: run.timedOut, failure: run.output?.status === 'PASS' ? null : run.output?.records?.find((record) => record.taskId === null)?.verification ?? null })}\n`);
     if (run.exitCode !== 0 || run.timedOut || run.output?.status !== 'PASS') {
       failures.push(`${arm}:r${repeatIndex}:${options.taskId ?? 'stream'}:worker`);
       return [];
@@ -514,7 +764,7 @@ async function captureBaseline(outputFile) {
       for (const [taskIndex, task] of [...fixture.train, ...fixture.heldout].entries()) {
         arms.B.push(...runArm(repeatIndex, 'B', [task], { taskId: task.id, taskIndex }));
       }
-      const snapshotFile = path.join(temporaryRoot, `r${repeatIndex}-frozen-memory.json`);
+      const snapshotFile = path.join(temporaryRoot, `r${repeatIndex}-f-stream`, 'data', 'frozen-memory.json');
       arms.F.push(...runArm(repeatIndex, 'F', fixture.train, { exportFile: snapshotFile }));
       const frozenSha256 = fs.existsSync(snapshotFile) ? fileSha256(snapshotFile) : null;
       const inventory = frozenSha256 === null ? null : snapshotInventory(snapshotFile);
@@ -576,10 +826,23 @@ async function captureBaseline(outputFile) {
     'benchmarks/agentcl/fixture.mjs',
   ].map((file) => [file, fileSha256(path.join(repoRoot, file))]));
   const identity = sha256(stableStringify({ fixtureSha256: fixture.fixtureSha256, model: MODEL_CONTRACT, codeHashes, policy: PREREGISTRATION, snapshotSemanticPolicy: SNAPSHOT_SEMANTIC_POLICY, seeds }));
+  const resourceRecords = Object.values(arms).flatMap((records) => records);
+  const resourceGovernance = {
+    enforcement: 'atomic-prework-reservation',
+    resources: ['steps', 'tools', 'outputTokens', 'costUsd', 'wallMs'],
+    reservationCount: sum(resourceRecords.map((record) => record.resourceAudit?.reservations ?? 0)),
+    commitCount: sum(resourceRecords.map((record) => record.resourceAudit?.commits ?? 0)),
+    releaseCount: sum(resourceRecords.map((record) => record.resourceAudit?.releases ?? 0)),
+    rejectionCount: sum(resourceRecords.map((record) => record.resourceAudit?.rejections ?? 0)),
+    unsettledReservationCount: sum(resourceRecords.map((record) => record.resourceBudget?.reservationCount ?? 0)),
+    cancellation: 'task deadline aborts the injected model fetch; queued pipeline work cannot start further model calls',
+  };
   const incomplete = failures.length > 0
     || Object.values(arms).some((records) => records.some((record) => record.verification.state === 'unknown' || record.pipelineSuccess !== true))
     || adjustedPrimary.some((metric) => metric.pointEstimate === null || metric.missingPairCount !== 0 || metric.missingRepeatCount !== 0)
     || frozenSnapshots.some((snapshot) => snapshot.sha256 === null || snapshot.semanticSha256 === null)
+    || resourceGovernance.rejectionCount !== 0
+    || resourceGovernance.unsettledReservationCount !== 0
     || productionBefore !== productionAfter;
   const report = {
     schemaVersion: '1.0.0-old-version-baseline',
@@ -597,6 +860,7 @@ async function captureBaseline(outputFile) {
       note: 'legacy reflection may mutate its disposable in-memory copy; the checksummed source snapshot is never mutated and no S/H write survives the task',
     },
     reproducibilityStatus: 'NOT_ESTABLISHED_REQUIRES_INDEPENDENT_RECAPTURE',
+    resourceGovernance,
     snapshotSemanticPolicy: SNAPSHOT_SEMANTIC_POLICY,
     fixture: {
       version: fixture.schemaVersion,
@@ -637,7 +901,8 @@ async function captureBaseline(outputFile) {
       heldoutLabelsSentToWorkers: false,
       networkPolicy: 'injected offline fetch; host credentials and environment excluded',
       isolationLimitation: 'process/filesystem isolation only; not an OS or network sandbox',
-      budgetLimitation: 'legacy runtime lacks atomic step/tool/token/cost reservations; outer wall timeout and observed-envelope checks enforced',
+      atomicResourceReservation: true,
+      cancellationLimitation: 'task deadline aborts injected model fetch and blocks later model calls; arbitrary synchronous host work cannot be forcibly stopped',
     },
     workerRuns,
     failures,
@@ -659,8 +924,7 @@ async function main() {
     const input = JSON.parse(fs.readFileSync(args.worker, 'utf8'));
     const result = await runWorker(input);
     fs.writeFileSync(path.join(input.root, 'worker-output.json'), `${JSON.stringify(result)}\n`);
-    if (result.status !== 'PASS') process.exitCode = 1;
-    return;
+    process.exit(result.status === 'PASS' ? 0 : 1);
   }
   if (!args.output) throw new Error('Usage: node benchmarks/agentcl/baseline.mjs --output=<report.json>');
   const report = await captureBaseline(path.resolve(args.output));

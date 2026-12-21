@@ -1,0 +1,387 @@
+{
+  "version": "file-envelope-validation.v1",
+  "status": "nested-native-cost-allocation-and-independent-budget-recovery-verified",
+  "nodeVersions": [
+    "v22.22.1",
+    "v24.22.3"
+  ],
+  "checksPerRuntime": {
+    "cost": 9,
+    "scoreFaults": 9
+  },
+  "nativeNestedProbe": true,
+  "nativeArms": 6,
+  "records": 240,
+  "originalOutcomeEvents": 400,
+  "budgets": 7,
+  "allStateAndOriginalBytesRecovered": true,
+  "numericFields": 205,
+  "maxAbsoluteDifference": 0,
+  "verifiedGoals": 94,
+  "business": {
+    "tariff": 244.9999999999999,
+    "queries": 40,
+    "actions": 120
+  },
+  "overhead": {
+    "cpuMs": 24281.25,
+    "wallMs": 10285.0601,
+    "cost": 25.30975601
+  },
+  "parallelOccupancyPremium": 48.52476982,
+  "attributedTotalCost": 635.6307116099998,
+  "runs": [
+    {
+      "id": "full",
+      "allGoals": 19,
+      "evaluationGoals": 15,
+      "evaluationOriginalBrier": 0.07685177699799933,
+      "process": {
+        "cpuMs": 55812.5,
+        "wallMs": 169622.08118333333,
+        "cost": 72.77470811833334,
+        "share": 0.16666666666666666,
+        "own": {
+          "identifiable": true,
+          "cpuMs": 51765.625,
+          "wallMs": 167907.9045,
+          "cost": 68.55641545,
+          "totalProcesses": 8,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "sharedCPU": 4046.875,
+        "sharedWall": 1714.1766833333334
+      },
+      "business": {
+        "tariff": 44.49999999999998,
+        "queries": 20,
+        "actions": 20
+      },
+      "totalCost": 117.27470811833331,
+      "net": 72.72529188166669,
+      "withinAttributedBudget": true
+    },
+    {
+      "id": "frozen",
+      "allGoals": 15,
+      "evaluationGoals": 11,
+      "evaluationOriginalBrier": 0.25,
+      "process": {
+        "cpuMs": 49843.75,
+        "wallMs": 165423.69138333332,
+        "cost": 66.38611913833333,
+        "share": 0.16666666666666666,
+        "own": {
+          "identifiable": true,
+          "cpuMs": 45796.875,
+          "wallMs": 163709.5147,
+          "cost": 62.16782647,
+          "totalProcesses": 8,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "sharedCPU": 4046.875,
+        "sharedWall": 1714.1766833333334
+      },
+      "business": {
+        "tariff": 40.09999999999998,
+        "queries": 4,
+        "actions": 20
+      },
+      "totalCost": 106.48611913833331,
+      "net": 43.51388086166669,
+      "withinAttributedBudget": true
+    },
+    {
+      "id": "reset",
+      "allGoals": 15,
+      "evaluationGoals": 11,
+      "evaluationOriginalBrier": 0.25,
+      "process": {
+        "cpuMs": 43437.5,
+        "wallMs": 166725.3246833333,
+        "cost": 60.11003246833333,
+        "share": 0.16666666666666666,
+        "own": {
+          "identifiable": true,
+          "cpuMs": 39390.625,
+          "wallMs": 165011.148,
+          "cost": 55.891739799999996,
+          "totalProcesses": 8,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "sharedCPU": 4046.875,
+        "sharedWall": 1714.1766833333334
+      },
+      "business": {
+        "tariff": 40.09999999999998,
+        "queries": 4,
+        "actions": 20
+      },
+      "totalCost": 100.21003246833331,
+      "net": 49.78996753166669,
+      "withinAttributedBudget": true
+    },
+    {
+      "id": "shuffled",
+      "allGoals": 15,
+      "evaluationGoals": 11,
+      "evaluationOriginalBrier": 0.25,
+      "process": {
+        "cpuMs": 51656.25,
+        "wallMs": 169868.88148333333,
+        "cost": 68.64313814833334,
+        "share": 0.16666666666666666,
+        "own": {
+          "identifiable": true,
+          "cpuMs": 47609.375,
+          "wallMs": 168154.7048,
+          "cost": 64.42484548,
+          "totalProcesses": 8,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "sharedCPU": 4046.875,
+        "sharedWall": 1714.1766833333334
+      },
+      "business": {
+        "tariff": 40.09999999999998,
+        "queries": 4,
+        "actions": 20
+      },
+      "totalCost": 108.74313814833332,
+      "net": 41.256861851666685,
+      "withinAttributedBudget": true
+    },
+    {
+      "id": "static",
+      "allGoals": 15,
+      "evaluationGoals": 11,
+      "evaluationOriginalBrier": 0.25,
+      "process": {
+        "cpuMs": 45390.625,
+        "wallMs": 162404.35238333332,
+        "cost": 61.63106023833333,
+        "share": 0.16666666666666666,
+        "own": {
+          "identifiable": true,
+          "cpuMs": 41343.75,
+          "wallMs": 160690.1757,
+          "cost": 57.41276757,
+          "totalProcesses": 8,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "sharedCPU": 4046.875,
+        "sharedWall": 1714.1766833333334
+      },
+      "business": {
+        "tariff": 40.09999999999998,
+        "queries": 4,
+        "actions": 20
+      },
+      "totalCost": 101.73106023833331,
+      "net": 48.26893976166669,
+      "withinAttributedBudget": true
+    },
+    {
+      "id": "no-query",
+      "allGoals": 15,
+      "evaluationGoals": 11,
+      "evaluationOriginalBrier": 0.25,
+      "process": {
+        "cpuMs": 44953.125,
+        "wallMs": 161325.28498333332,
+        "cost": 61.08565349833333,
+        "share": 0.16666666666666666,
+        "own": {
+          "identifiable": true,
+          "cpuMs": 40906.25,
+          "wallMs": 159611.1083,
+          "cost": 56.86736083,
+          "totalProcesses": 8,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "sharedCPU": 4046.875,
+        "sharedWall": 1714.1766833333334
+      },
+      "business": {
+        "tariff": 40.09999999999998,
+        "queries": 4,
+        "actions": 20
+      },
+      "totalCost": 101.18565349833331,
+      "net": 48.81434650166669,
+      "withinAttributedBudget": true
+    }
+  ],
+  "contrasts": [
+    {
+      "against": "frozen",
+      "evaluationGoals": 4,
+      "net": 29.21141102
+    },
+    {
+      "against": "reset",
+      "evaluationGoals": 4,
+      "net": 22.935324350000002
+    },
+    {
+      "against": "shuffled",
+      "evaluationGoals": 4,
+      "net": 31.468430030000007
+    },
+    {
+      "against": "static",
+      "evaluationGoals": 4,
+      "net": 24.456352120000005
+    },
+    {
+      "against": "no-query",
+      "evaluationGoals": 4,
+      "net": 23.91094538
+    }
+  ],
+  "knownUnmeteredControlFailures": 1,
+  "fullSystemCostsMeasured": false,
+  "productionFilesUnchanged": 222,
+  "existingFilesChanged": [
+    "scripts/verify-all.mjs"
+  ],
+  "verifierRegistry": 314,
+  "fullRegistryExecuted": false,
+  "productionBuildReused": true,
+  "policyPromoted": false,
+  "cacheBaselineIncluded": false,
+  "populationAdvantageIdentifiable": false,
+  "activeGoalComplete": false,
+  "files": [
+    {
+      "file": "docs/file-lifecycle-envelope-accounting.md",
+      "sha256": "287380e0729f905eab3282ef1d22806ac2777d63c95a363881f7ddbc5fbaa19b"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch58/README.md",
+      "sha256": "c8a9fb4caa1f65ebbf2304a5250fbb46f15c64d0277dc0400f814b65f1dfb62a"
+    },
+    {
+      "file": "scripts/verify-all.mjs",
+      "sha256": "017e97cf9c458ad3ff431372029e58835b26937851f503c56dedc4e24647f1c9"
+    },
+    {
+      "file": "scripts/verify-nested-lifecycle-cost.mjs",
+      "sha256": "cdb180c9a6db1152da989e069749ce8965a4e0a77eaf6c9a1181d227c1e1164d"
+    },
+    {
+      "file": "scripts/lib/nested-lifecycle-cost.mjs",
+      "sha256": "bc7459b0fe06f822748310d6ada4bde7740fb74ff313afedd26f425024f0038e"
+    },
+    {
+      "file": "scripts/lib/file-lifecycle-envelope-audit.mjs",
+      "sha256": "6efda0ad6d2e0bf6b0345d795a77413e93d2bdb43fe55bf62ea73a20e379657c"
+    },
+    {
+      "file": "scripts/run-file-lifecycle-envelope.mjs",
+      "sha256": "3c278a2fd69d10b220ff7241760089700a93f6bae70fe2cfabddd42ff6cc0ba3"
+    },
+    {
+      "file": "scripts/score-file-lifecycle-envelope.mjs",
+      "sha256": "679836de376fdf592d4e752608857e4c90765fd9a7ee12f8e352f759c2d6a905"
+    },
+    {
+      "file": "scripts/probe-nested-lifecycle-cost.mjs",
+      "sha256": "64e8eeca1af760f3c9fee3d2e7a8b2ac568ba59cc2e448ba26fabcdea4f8d27b"
+    },
+    {
+      "file": "scripts/run-file-envelope-score-faults.mjs",
+      "sha256": "a0d70772818a7bb34249671cd050ded844f92ba355b4dab97c2555a3a05433dd"
+    },
+    {
+      "file": "scripts/replay-file-envelope-batch58.mjs",
+      "sha256": "d267bb06d6434498f8f8ddbb0cca072ac6ee2591a23d425da9c954d08a2f2380"
+    },
+    {
+      "file": "scripts/finalize-file-envelope-batch58.mjs",
+      "sha256": "c6273256f18073c585883fc7d14cf72c4f66b2b1c9ce278b35a48fce82c0737d"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch58/before.json",
+      "sha256": "c8aee51662c00a1325ddecbffa541256583dd49e302d36ae3823d98129e7cc88"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch58/cost-node22.json",
+      "sha256": "42f956ed9e11c2c8d09bf1135ba54cea35be6d64f972a2e65c4c61a0d1aa0fc2"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch58/cost-node24.json",
+      "sha256": "42f956ed9e11c2c8d09bf1135ba54cea35be6d64f972a2e65c4c61a0d1aa0fc2"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch58/early-launch-failure.json",
+      "sha256": "ea51553d8c7a7857bc883c917219f3c18dd648a8a91abc25c90e195b3c398579"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch58/independent-node22-final.json",
+      "sha256": "7437a4042e10284b4293674dddf277723e1d46c5a879261c5a18da28670964b5"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch58/independent-node22-v1.json",
+      "sha256": "7437a4042e10284b4293674dddf277723e1d46c5a879261c5a18da28670964b5"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch58/independent-node24-final.json",
+      "sha256": "7437a4042e10284b4293674dddf277723e1d46c5a879261c5a18da28670964b5"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch58/independent-node24-v1.json",
+      "sha256": "7437a4042e10284b4293674dddf277723e1d46c5a879261c5a18da28670964b5"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch58/native-envelope-v1-budget.owner.json",
+      "sha256": "fde690a264dd65c85ead3f43b34ef5001739dacdde426ff5c0d35c4cb223b4b4"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch58/native-envelope-v1.collection.json",
+      "sha256": "57457061c26409bf7e4654189a37bf0c4d854e64dfe3fd0721bf058ac6943997"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch58/native-envelope-v1.launch.json",
+      "sha256": "9dd93fe4b7693b64b40f6a97bc76fd900dc5637c80faff5102c018b7ed761d68"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch58/native-envelope-v1.protocol.json",
+      "sha256": "3872c8c08b2952350c4b27695cff067beafa38452d6c1ac1e8e09ae4876f5681"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch58/recovery-node22.json",
+      "sha256": "906a72de6d41ee84eff2dc90cbe6ca6b19bade10eb08d27992ae55ba033ca5ed"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch58/recovery-node24.json",
+      "sha256": "97fe048a3cce96e2a6ca70fe2e99dc3f8951b22982407a321b839adde829cc25"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch58/score-faults-node22.json",
+      "sha256": "79413b1b20ea6b96a1bb5ad4aded2f32d860c636ef4127e4b7c41359227cd2cc"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch58/score-faults-node24.json",
+      "sha256": "79413b1b20ea6b96a1bb5ad4aded2f32d860c636ef4127e4b7c41359227cd2cc"
+    }
+  ]
+}

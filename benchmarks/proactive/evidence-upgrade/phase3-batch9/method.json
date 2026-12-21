@@ -1,0 +1,12 @@
+{
+  "method":"source-local-mixture.v1",
+  "status":"executable research baseline, not an optimal controller or a theorem-backed transfer guarantee",
+  "prediction":"For each candidate, arithmetic mean of the source and target-only model's own frozen joint goal forecasts.",
+  "behavior":"Equal mixture of the two actual epsilon-greedy proposal distributions; cumulative boundaries rounded onto a uniform 48-bit integer draw. Logged probabilities are the exact interval widths divided by 2^48.",
+  "stages":"Original action draw and final action draw are independent crypto draws. Query selection uses original forecasts and distributions, not the original selected action or its random draw. Final action conditions on any paid query observation.",
+  "auditRandomness":"Retained numerators are audit/replay metadata, not observed task covariates for target policy evaluation. Conditional behavior probabilities refer to inputs before the corresponding draw. A future OPE consumer must keep this distinction.",
+  "queryValue":"Enumerate success/failure for each exact candidate query under independent marginal Bernoulli forecasts. Recompute the executable mixture after each branch. Predicted increment = 10.5 * change in expected goal probability - query fee 0.4. This is a one-step approximation, with no claimed future-learning bonus or dependence-model guarantee.",
+  "learning":"Both models see the same permitted observations and the actual selected action, but each consumes its own pre-action forecast. Actual execution probabilities remain those of the mixture. Synthetic shuffled feedback is explicitly an ablation, never rewritten as verified raw evidence.",
+  "diagnostics":"Separate source, local and executed action forecasts and Brier loss. Their loss differences are not counterfactual policy returns or automatic deployment evidence.",
+  "evaluation":"Fresh pre-registered stable and shifted worlds, real local file effects, fixed common training, all five learning ablations, explicit source/local baselines, full cost accounting and independent scorer. A favorable small-suite result would still not establish a population or natural-task advantage."
+}

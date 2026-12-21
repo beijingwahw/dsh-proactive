@@ -1,0 +1,102 @@
+{
+  "sourceKind": "npm-release-weeks.v1",
+  "scopes": [
+    "root",
+    "secondary"
+  ],
+  "models": [
+    "joint-pair.v1"
+  ],
+  "panels": [
+    {
+      "id": "weekly-rollup-early",
+      "tip": "week-2025-09-07",
+      "first": "2024-06-23",
+      "last": "2025-09-07",
+      "paths": [
+        "rollup/package.json",
+        "postcss/package.json"
+      ],
+      "parents": 63,
+      "train": 21
+    },
+    {
+      "id": "weekly-rollup-late",
+      "tip": "week-2026-11-29",
+      "first": "2025-09-14",
+      "last": "2026-11-29",
+      "paths": [
+        "rollup/package.json",
+        "postcss/package.json"
+      ],
+      "parents": 63,
+      "train": 21
+    }
+  ],
+  "metric": "work-credit per unique task. Same 10 benefit, 0.2 reasoning, 0.1 waiting, 0.4 full verification, 1 per attempted business action, 0.5 per unsuccessful executed target, 0.4 per information attempt. Charge 2 for a timely verified changed window without a captured changed file, for either skipped or wrong dispatch. Unknown, late or invalid results cannot score a verified opportunity. Resource charge and missed-opportunity loss are reported separately.",
+  "version": "scarce-native-dispatch.v1",
+  "informationBudget": 21,
+  "arms": [
+    [
+      "full",
+      "value",
+      "observed-value",
+      "paired-opportunity.v1"
+    ],
+    [
+      "full",
+      "value",
+      "observed-value",
+      "paired-first.v1"
+    ],
+    [
+      "full",
+      "value",
+      "observed-value",
+      "paired-second.v1"
+    ],
+    [
+      "frozen",
+      "value",
+      "observed-value",
+      "paired-opportunity.v1"
+    ],
+    [
+      "reset",
+      "value",
+      "observed-value",
+      "paired-opportunity.v1"
+    ],
+    [
+      "shuffled",
+      "value",
+      "observed-value",
+      "paired-opportunity.v1"
+    ],
+    [
+      "static",
+      "value",
+      "observed-value",
+      "paired-first.v1"
+    ],
+    [
+      "static",
+      "value",
+      "observed-value",
+      "paired-second.v1"
+    ],
+    [
+      "full",
+      "value",
+      "observed-value"
+    ],
+    [
+      "full",
+      "none",
+      "observed-value"
+    ]
+  ],
+  "selection": "At most one read per consecutive pair of eval tasks for paired policies. First task buys only for positive net value at least equal to the expected positive value of a reserved second read. Project all four next tables under the current verified-window model, including eviction, and the assigned learning mode. Second task spends any unused pair allowance only on positive value. Fixed first and second schedules always read their assigned slot with the same global ceiling. Greedy can spend its 21 reads in any weeks. Same tapes and prices as batch74. Full paid verification in all arms. No access to future file bytes at decision time.",
+  "gate": "Positive realized and final-action-integrated net differences against both full fixed schedules, greedy, never read, frozen, reset, label-swap and both static schedules on every panel. No promotion from retrospective replay.",
+  "registration": "Retrospective paired-budget study. The four panels and their labels were inspected in batch74. Same 21/42 time split per panel. Fix all arms and gate before running this intervention."
+}

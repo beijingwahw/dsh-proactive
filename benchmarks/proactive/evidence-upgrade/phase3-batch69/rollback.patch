@@ -1,0 +1,512 @@
+diff --git a/src/runtime/file-change-domain.ts b/src/runtime/file-change-domain.ts
+--- a/src/runtime/file-change-domain.ts
++++ b/src/runtime/file-change-domain.ts
+@@ -14,8 +14,7 @@
+ import { ProspectiveMemoryRuntime } from './prospective-memory-runtime.js';
+ import { FileChangeLearner, type FileChangeForecast, type FileFeedbackAblation, type FileInformationLearning, type FileObservationLearning } from './file-change-learner.js';
+ import { FILE_CHANGE_CONTRACT, FILE_INFORMATION_COST, fileChangeContract, fileDigest, acceptsFileConfiguration, verifyFileChange, type FileInformationObservation, type FileChangeObjective, type FileChangeRecord, type FileChangeTask, type FileInventory, type FileLearningMode } from './file-change-contract.js';
+-import type {ScopePairForecast} from '../scope-window.js';
+-import { chooseFileInformation, conditionFileInspection, type FileInformationPolicy } from './file-information-policy.js';
++import { chooseFileInformation, type FileInformationPolicy } from './file-information-policy.js';
+ import {chooseFileLookahead} from './file-lookahead-policy.js';
+ import {validateFileChangeSkill,type FileChangeSkill} from './file-change-skill.js';
+ import {FileHypothesisShadow,type FileHypothesisPredictions,type FileHypothesisSnapshot} from './file-hypothesis-shadow.js';
+@@ -48,9 +47,6 @@
+   finiteFeedbackEntropy?:FileInformationEntropy;
+   root:string; scopes:string[]; tenantId:string; seed:number; mode:FileLearningMode; now?:()=>number;
+   objective?:FileChangeObjective;
+-  /** Forecast the joint change pattern of two native file scopes from verified windows. */
+-  byteChangeModel?:'joint-pair.v1';
+-  /** For native byte changes use task-window forecasting and exact action sampling. */
+   information?:FileInformationPolicy;
+   forecast?:FileChangeForecast;
+   /** Explicit common training policy; mode/information apply only to evaluation. */
+@@ -89,7 +85,7 @@
+   persist?:(snapshot:FileChangeSnapshot)=>void;
+ }
+ export interface FileChangeSnapshot {
+-  version:'file-change-domain.v1'; config:{byteChangeModel?:'joint-pair.v1';inspectionCache?:FileInspectionCacheConfig;finiteBinding?:FileFiniteRunBinding;finiteFeedbackEntropy?:Omit<FileInformationEntropy,'draw'>;finiteEvidence?:FileFinitePolicyConfig;tenantId:string;scopes:string[];seed:number;mode:FileLearningMode;objective?:FileChangeObjective;information?:FileInformationPolicy;forecast?:FileChangeForecast;trainingInformation?:FileInformationPolicy;resultQueryLimit?:number;hypotheses?:'source-local-shadow.v1'|'source-local-mixture.v1';sourceClaim?:'serial-source-forecast.v1';informationLookahead?:'two-task-learning.v1';informationBudget?:number;informationDiagnostics?:'marginal-learning.v1';feedbackAblation?:FileFeedbackAblation;informationTiming?:'budget-paced.v1';informationEntropy?:Omit<FileInformationEntropy,'draw'>;conditionalMemory?:FileTaskMemoryConfig;observationLearning?:FileObservationLearning;evidencePersistence?:FileEvidencePersistenceConfig;evidenceTraining?:'query-matched-preference.v1';evidenceReview?:'half-on-nonpositive.v1';evidenceResponse?:'fixed-query-label.v1';evidenceIntervention?:FileEvidenceIntervention;evidenceMarginal?:FileEvidenceMarginal;informationLearning?:FileInformationLearning;actionSampling?:FileActionSampling;actionEntropy?:FileActionEntropyIdentity};
++  version:'file-change-domain.v1'; config:{inspectionCache?:FileInspectionCacheConfig;finiteBinding?:FileFiniteRunBinding;finiteFeedbackEntropy?:Omit<FileInformationEntropy,'draw'>;finiteEvidence?:FileFinitePolicyConfig;tenantId:string;scopes:string[];seed:number;mode:FileLearningMode;objective?:FileChangeObjective;information?:FileInformationPolicy;forecast?:FileChangeForecast;trainingInformation?:FileInformationPolicy;resultQueryLimit?:number;hypotheses?:'source-local-shadow.v1'|'source-local-mixture.v1';sourceClaim?:'serial-source-forecast.v1';informationLookahead?:'two-task-learning.v1';informationBudget?:number;informationDiagnostics?:'marginal-learning.v1';feedbackAblation?:FileFeedbackAblation;informationTiming?:'budget-paced.v1';informationEntropy?:Omit<FileInformationEntropy,'draw'>;conditionalMemory?:FileTaskMemoryConfig;observationLearning?:FileObservationLearning;evidencePersistence?:FileEvidencePersistenceConfig;evidenceTraining?:'query-matched-preference.v1';evidenceReview?:'half-on-nonpositive.v1';evidenceResponse?:'fixed-query-label.v1';evidenceIntervention?:FileEvidenceIntervention;evidenceMarginal?:FileEvidenceMarginal;informationLearning?:FileInformationLearning;actionSampling?:FileActionSampling;actionEntropy?:FileActionEntropyIdentity};
+   initial:FileInventory; records:FileChangeRecord[];
+   learner:ReturnType<FileChangeLearner['snapshot']>; decisions:ReturnType<CounterfactualDecisionLedger['snapshot']>;
+   operations:ReturnType<OperationLedger['snapshot']>; goals:ReturnType<GoalEngine['serialize']>; prospective:string;
+@@ -139,12 +135,10 @@
+   private recoveryRecords:FileChangeRecord[]|undefined;
+   private recoveryInformationSpent:number|undefined;
+   constructor(private readonly options:FileChangeDomainOptions){
+-    const nativeInspection = options.objective === 'change' && options.forecast === 'task-window'
+-      && options.actionSampling === 'epsilon-uniform-48.v1' && options.information !== undefined;
+     if(!['full','frozen','reset','shuffled','static','value-frozen','world-frozen'].includes(options.mode)||!Number.isSafeInteger(options.seed)||options.seed<0||options.seed>0xffffffff
+       ||options.objective!==undefined&&!['change','valid-config'].includes(options.objective)
+-      ||options.information!==undefined&&(!['none','value','always','randomized'].includes(options.information)||options.objective!=='valid-config'&&!nativeInspection)
+-      ||options.forecast!==undefined&&(!['calendar','task-window'].includes(options.forecast)||options.forecast==='task-window'&&options.objective!=='valid-config'&&!nativeInspection)
++      ||options.information!==undefined&&(!['none','value','always','randomized'].includes(options.information)||options.objective!=='valid-config')
++      ||options.forecast!==undefined&&(!['calendar','task-window'].includes(options.forecast)||options.forecast==='task-window'&&options.objective!=='valid-config')
+       ||options.trainingInformation!==undefined&&(!['none','value','always','randomized'].includes(options.trainingInformation)||options.forecast!=='task-window'||options.information===undefined)
+       ||options.resultQueryLimit!==undefined&&(!Number.isSafeInteger(options.resultQueryLimit)||options.resultQueryLimit<0||options.resultQueryLimit>3)
+       ||options.hypotheses!==undefined&&(!['source-local-shadow.v1','source-local-mixture.v1'].includes(options.hypotheses)||!options.skill||options.hypotheses==='source-local-shadow.v1'&&options.mode!=='full'||options.trainingInformation!==undefined)
+@@ -162,14 +156,13 @@
+       ||options.evidenceTraining!==undefined&&(options.evidenceTraining!=='query-matched-preference.v1'||!options.evidencePersistence||options.trainingInformation!=='always')
+       ||options.observationLearning!==undefined&&(options.observationLearning!=='verified-query-closure.v1'||options.actionSampling!=='epsilon-uniform-48.v1'||!['full','frozen','static','reset','shuffled'].includes(options.mode))
+       ||options.informationLearning!==undefined&&(options.informationLearning!=='action-only-feedback.v1'||options.mode!=='full'||options.actionSampling!=='epsilon-uniform-48.v1')
+-      ||options.actionSampling!==undefined&&!nativeInspection&&(options.actionSampling!=='epsilon-uniform-48.v1'||options.objective!=='valid-config'||options.forecast!=='task-window'||options.information===undefined||options.hypotheses!==undefined||options.mode==='shuffled'&&options.feedbackAblation!=='observed-scope-permutation.v1')
++      ||options.actionSampling!==undefined&&(options.actionSampling!=='epsilon-uniform-48.v1'||options.objective!=='valid-config'||options.forecast!=='task-window'||options.information===undefined||options.hypotheses!==undefined||options.mode==='shuffled'&&options.feedbackAblation!=='observed-scope-permutation.v1')
+       ||options.actionEntropy!==undefined&&(!options.actionEntropy||!options.actionSampling||options.actionEntropy.method!=='host-uniform-48.v1'||typeof options.actionEntropy.sourceId!=='string'||!/^[a-zA-Z0-9._/-]{1,128}$/.test(options.actionEntropy.sourceId)||typeof options.actionEntropy.draw!=='function')
+       ||['value-frozen','world-frozen'].includes(options.mode)&&options.objective!=='valid-config'
+       ||!options.tenantId||!Array.isArray(options.scopes)||options.scopes.length<2||options.scopes.length>16||new Set(options.scopes).size!==options.scopes.length
+       ||options.scopes.some(s=>!/^[a-z][a-z0-9_-]{0,31}$/.test(s)))throw new Error('invalid file domain configuration');
+     if(options.evidenceMarginal!==undefined&&(!['query-stage.v1','query-goal-joint.v1'].includes(options.evidenceMarginal)||!options.evidencePersistence||!options.evidenceTraining||options.evidenceResponse!==undefined||options.informationLearning!==undefined))throw Error('incompatible query-stage contract');
+     if(options.evidenceIntervention!==undefined){validateFileEvidenceIntervention(options.evidenceIntervention);if(!options.evidenceTraining||options.scopes.length!==2||options.information!=='value'||options.evidenceReview!==undefined||options.evidenceResponse!==undefined||options.informationLearning!==undefined)throw Error('incompatible factorial evidence controls');}
+-    if(options.byteChangeModel!==undefined&&(options.byteChangeModel!=='joint-pair.v1'||!nativeInspection||options.scopes.length!==2))throw Error('joint model requires two native inspection scopes');
+     const finiteV2=options.finiteEvidence?.version==='file-finite-policy.v2'||options.finiteEvidence?.version==='file-finite-policy.v3'||options.finiteEvidence?.version==='file-finite-policy.v4'||options.finiteEvidence?.version==='file-finite-policy.v5'||options.finiteEvidence?.version==='file-finite-policy.v6';
+     if(options.finiteFeedbackEntropy&&(!finiteV2||options.mode!=='shuffled'||options.finiteFeedbackEntropy.method!=='host-uniform-48.v1'||typeof options.finiteFeedbackEntropy.sourceId!=='string'||!/^[a-zA-Z0-9._/-]{1,128}$/.test(options.finiteFeedbackEntropy.sourceId)||typeof options.finiteFeedbackEntropy.draw!=='function'))throw Error('invalid finite feedback entropy');
+     if(options.finiteEvidence&&(options.information!=='value'||options.objective!=='valid-config'||options.forecast!=='task-window'||options.actionSampling!=='epsilon-uniform-48.v1'||!options.observationLearning||!options.evidencePersistence||options.informationBudget===undefined
+@@ -193,7 +186,7 @@
+       const dir=path.join(this.root,name);fs.mkdirSync(dir,{recursive:true});
+       if(fs.lstatSync(dir).isSymbolicLink()||fs.realpathSync(dir)!==dir)throw new Error('domain directory must be local and direct');
+     }
+-    this.learner=new FileChangeLearner(this.options.scopes,options.mode,options.seed,options.objective,options.forecast,options.feedbackAblation,options.conditionalMemory,options.actionSampling,options.informationLearning,options.observationLearning,options.evidencePersistence,this.options.evidenceIntervention,options.evidenceMarginal,options.byteChangeModel);
++    this.learner=new FileChangeLearner(this.options.scopes,options.mode,options.seed,options.objective,options.forecast,options.feedbackAblation,options.conditionalMemory,options.actionSampling,options.informationLearning,options.observationLearning,options.evidencePersistence,this.options.evidenceIntervention,options.evidenceMarginal);
+     if(skill&&!equal(options.conditionalMemory,skill.source.config.conditionalMemory))throw new Error('skill task-memory contract mismatch');
+     if(learned)this.learner.restore({...learned,randomState:options.seed,staticArm:null});
+     if(options.hypotheses)this.hypotheses=new FileHypothesisShadow(this.options.scopes,options.seed,options.mode);
+@@ -218,7 +211,7 @@
+   private actionEntropyIdentity(){const e=this.options.actionEntropy;return e?{method:e.method,sourceId:e.sourceId}:undefined;}
+   private newActionDraw(t:FileChangeTask,stage:'prior'|'action'){return readFileActionDraw({...this.actionEntropyIdentity()??{method:'crypto-uniform-48'},stage,numerator:this.options.actionEntropy?this.options.actionEntropy.draw(t.id,stage):randomBytes(6).readUIntBE(0,6)},this.actionEntropyIdentity(),stage);}
+   private entropyIdentity(){const e=this.options.informationEntropy;return e?{method:e.method,sourceId:e.sourceId}:undefined;}
+-  private config(){return {...(this.options.byteChangeModel?{byteChangeModel:this.options.byteChangeModel}:{}),...(this.options.inspectionCache?{inspectionCache:structuredClone(this.options.inspectionCache)}:{}),...(this.options.finiteBinding?{finiteBinding:structuredClone(this.options.finiteBinding)}:{}),...(this.options.finiteFeedbackEntropy?{finiteFeedbackEntropy:this.finiteEntropyIdentity()}:{}),...(this.options.finiteEvidence?{finiteEvidence:structuredClone(this.options.finiteEvidence)}:{}),tenantId:this.options.tenantId,scopes:[...this.options.scopes],seed:this.options.seed,mode:this.options.mode,...(this.options.objective==='valid-config'||this.nativeInspection()?{objective:this.options.objective}:{}),...(this.options.information!==undefined?{information:this.options.information}:{}),
++  private config(){return {...(this.options.inspectionCache?{inspectionCache:structuredClone(this.options.inspectionCache)}:{}),...(this.options.finiteBinding?{finiteBinding:structuredClone(this.options.finiteBinding)}:{}),...(this.options.finiteFeedbackEntropy?{finiteFeedbackEntropy:this.finiteEntropyIdentity()}:{}),...(this.options.finiteEvidence?{finiteEvidence:structuredClone(this.options.finiteEvidence)}:{}),tenantId:this.options.tenantId,scopes:[...this.options.scopes],seed:this.options.seed,mode:this.options.mode,...(this.options.objective==='valid-config'?{objective:this.options.objective}:{}),...(this.options.information!==undefined?{information:this.options.information}:{}),
+     ...(this.options.forecast==='task-window'?{forecast:this.options.forecast}:{}),...(this.options.trainingInformation!==undefined?{trainingInformation:this.options.trainingInformation}:{}),
+     ...(this.options.resultQueryLimit?{resultQueryLimit:this.options.resultQueryLimit}:{}),...(this.options.hypotheses?{hypotheses:this.options.hypotheses}:{}),...(this.options.sourceClaim?{sourceClaim:this.options.sourceClaim}:{}),...(this.options.informationLookahead?{informationLookahead:this.options.informationLookahead}:{}),...(this.options.informationBudget!==undefined?{informationBudget:this.options.informationBudget}:{}),...(this.options.informationDiagnostics?{informationDiagnostics:this.options.informationDiagnostics}:{}),...(this.options.feedbackAblation?{feedbackAblation:this.options.feedbackAblation}:{}),...(this.options.informationTiming?{informationTiming:this.options.informationTiming}:{}),...(this.options.informationEntropy?{informationEntropy:this.entropyIdentity()}: {}),...(this.options.conditionalMemory?{conditionalMemory:{...this.options.conditionalMemory}}:{}),...(this.options.evidenceMarginal?{evidenceMarginal:this.options.evidenceMarginal}:{}),...(this.options.evidenceIntervention?{evidenceIntervention:{...this.options.evidenceIntervention}}:{}),...(this.options.evidenceReview?{evidenceReview:this.options.evidenceReview}:{}),...(this.options.evidenceResponse?{evidenceResponse:this.options.evidenceResponse}:{}),...(this.options.evidenceTraining?{evidenceTraining:this.options.evidenceTraining}:{}),...(this.options.evidencePersistence?{evidencePersistence:{...this.options.evidencePersistence}}:{}),...(this.options.observationLearning?{observationLearning:this.options.observationLearning}:{}),...(this.options.informationLearning?{informationLearning:this.options.informationLearning}:{}),...(this.options.actionSampling?{actionSampling:this.options.actionSampling}:{}),...(this.options.actionEntropy?{actionEntropy:this.actionEntropyIdentity()}:{})};}
+   private isEvidenceTraining(t:FileChangeTask){return t.phase==='train'&&this.options.evidenceTraining!==undefined;}
+@@ -230,9 +223,9 @@
+     return undefined;
+   }
+   private informationFor(t:FileChangeTask){if(t.informationAccess==='unavailable')return 'none' as const;return t.phase==='train'&&this.options.trainingInformation!==undefined?this.options.trainingInformation:this.revisionFor(t)?.information??this.options.information;}
+-  private defaultPolicyVersion(mode=this.options.mode,commonTraining=false){if(this.options.finiteBinding)return this.options.finiteBinding.policyId;return `${this.contract().version}/${mode}${this.options.byteChangeModel?'/'+this.options.byteChangeModel:''}${this.options.inspectionCache?'/inspection-cache/'+finiteDigest(this.options.inspectionCache):''}${this.finiteEvidence?'/'+this.options.finiteEvidence!.version+'/'+this.finiteEvidence.definitionHash:''}${this.options.forecast==='task-window'?'/task-window.v1':''}${this.options.skill?`/skill.${this.options.skill.digest}`:''}${this.options.hypotheses?`/${this.options.hypotheses}`:''}${this.options.sourceClaim?`/${this.options.sourceClaim}`:''}${this.options.informationLookahead?`/${this.options.informationLookahead}`:''}${this.options.informationBudget===undefined?'':`/query-budget.${this.options.informationBudget}`}${this.options.informationDiagnostics?`/${this.options.informationDiagnostics}`:''}${!commonTraining&&this.options.feedbackAblation?`/${this.options.feedbackAblation}`:''}${this.options.informationTiming?`/${this.options.informationTiming}`:''}${this.options.informationEntropy?`/entropy.${this.options.informationEntropy.sourceId}`:''}${this.options.conditionalMemory?`/${this.options.conditionalMemory.version}/half-life.${this.options.conditionalMemory.halfLifeTasks}`:''}${this.options.evidenceMarginal?'/'+this.options.evidenceMarginal:''}${!commonTraining&&this.options.evidenceIntervention?'/factorial-evidence.v1/'+createHash('sha256').update(JSON.stringify(this.options.evidenceIntervention)).digest('hex').slice(0,16):''}${!commonTraining&&this.options.evidenceReview?`/${this.options.evidenceReview}`:''}${!commonTraining&&this.options.evidenceResponse?`/${this.options.evidenceResponse}`:''}${this.options.evidenceTraining?`/${this.options.evidenceTraining}`:''}${this.options.evidencePersistence?`/${this.options.evidencePersistence.version}/lag.${this.options.evidencePersistence.maxLagMs}/minimum.${this.options.evidencePersistence.minimumPairs}`:''}${this.options.observationLearning?`/${this.options.observationLearning}`:''}${!commonTraining&&this.options.informationLearning?`/${this.options.informationLearning}`:''}${this.options.actionSampling?`/${this.options.actionSampling}`:''}${this.options.actionEntropy?`/action-entropy.${this.options.actionEntropy.sourceId}`:''}`;}
++  private defaultPolicyVersion(mode=this.options.mode,commonTraining=false){if(this.options.finiteBinding)return this.options.finiteBinding.policyId;return `${this.contract().version}/${mode}${this.options.inspectionCache?'/inspection-cache/'+finiteDigest(this.options.inspectionCache):''}${this.finiteEvidence?'/'+this.options.finiteEvidence!.version+'/'+this.finiteEvidence.definitionHash:''}${this.options.forecast==='task-window'?'/task-window.v1':''}${this.options.skill?`/skill.${this.options.skill.digest}`:''}${this.options.hypotheses?`/${this.options.hypotheses}`:''}${this.options.sourceClaim?`/${this.options.sourceClaim}`:''}${this.options.informationLookahead?`/${this.options.informationLookahead}`:''}${this.options.informationBudget===undefined?'':`/query-budget.${this.options.informationBudget}`}${this.options.informationDiagnostics?`/${this.options.informationDiagnostics}`:''}${!commonTraining&&this.options.feedbackAblation?`/${this.options.feedbackAblation}`:''}${this.options.informationTiming?`/${this.options.informationTiming}`:''}${this.options.informationEntropy?`/entropy.${this.options.informationEntropy.sourceId}`:''}${this.options.conditionalMemory?`/${this.options.conditionalMemory.version}/half-life.${this.options.conditionalMemory.halfLifeTasks}`:''}${this.options.evidenceMarginal?'/'+this.options.evidenceMarginal:''}${!commonTraining&&this.options.evidenceIntervention?'/factorial-evidence.v1/'+createHash('sha256').update(JSON.stringify(this.options.evidenceIntervention)).digest('hex').slice(0,16):''}${!commonTraining&&this.options.evidenceReview?`/${this.options.evidenceReview}`:''}${!commonTraining&&this.options.evidenceResponse?`/${this.options.evidenceResponse}`:''}${this.options.evidenceTraining?`/${this.options.evidenceTraining}`:''}${this.options.evidencePersistence?`/${this.options.evidencePersistence.version}/lag.${this.options.evidencePersistence.maxLagMs}/minimum.${this.options.evidencePersistence.minimumPairs}`:''}${this.options.observationLearning?`/${this.options.observationLearning}`:''}${!commonTraining&&this.options.informationLearning?`/${this.options.informationLearning}`:''}${this.options.actionSampling?`/${this.options.actionSampling}`:''}${this.options.actionEntropy?`/action-entropy.${this.options.actionEntropy.sourceId}`:''}`;}
+   private policyVersion(t:FileChangeTask){return this.revisionFor(t)?.id??this.defaultPolicyVersion(this.modeFor(t),this.isEvidenceTraining(t));}
+-  private definitionHash(information:FileInformationPolicy){return createHash('sha256').update(JSON.stringify(['file-information-program.v1',this.contract(),this.options.mode,this.options.scopes,this.options.seed,this.options.forecast??'calendar',...(this.options.byteChangeModel?[this.options.byteChangeModel]:[]),...(this.options.inspectionCache?[['inspectionCache',this.options.inspectionCache]]:[]),this.options.resultQueryLimit??0,information,...(this.options.skill?[this.options.skill.digest]:[]),...(this.options.hypotheses?[this.options.hypotheses]:[]),...(this.options.sourceClaim?[this.options.sourceClaim]:[]),...(this.options.informationLookahead?[this.options.informationLookahead]:[]),...(this.options.informationBudget===undefined?[]:[['query-budget.v1',this.options.informationBudget]]),...(this.options.informationDiagnostics?[this.options.informationDiagnostics]:[]),...(this.options.feedbackAblation?[this.options.feedbackAblation]:[]),...(this.options.informationTiming?[this.options.informationTiming]:[]),...(this.options.informationEntropy?[this.entropyIdentity()]:[]),...(this.options.conditionalMemory?[this.options.conditionalMemory]:[]),...(this.options.evidenceMarginal?[this.options.evidenceMarginal]:[]),...(this.options.evidenceIntervention?[this.options.evidenceIntervention]:[]),...(this.options.evidenceReview?[this.options.evidenceReview]:[]),...(this.options.evidenceResponse?[this.options.evidenceResponse]:[]),...(this.options.evidenceTraining?[this.options.evidenceTraining]:[]),...(this.options.evidencePersistence?[this.options.evidencePersistence]:[]),...(this.options.observationLearning?[this.options.observationLearning]:[]),...(this.options.informationLearning?[this.options.informationLearning]:[]),...(this.options.actionSampling?[this.options.actionSampling]:[]),...(this.options.actionEntropy?[this.actionEntropyIdentity()]:[])])).digest('hex');}
++  private definitionHash(information:FileInformationPolicy){return createHash('sha256').update(JSON.stringify(['file-information-program.v1',this.contract(),this.options.mode,this.options.scopes,this.options.seed,this.options.forecast??'calendar',...(this.options.inspectionCache?[['inspectionCache',this.options.inspectionCache]]:[]),this.options.resultQueryLimit??0,information,...(this.options.skill?[this.options.skill.digest]:[]),...(this.options.hypotheses?[this.options.hypotheses]:[]),...(this.options.sourceClaim?[this.options.sourceClaim]:[]),...(this.options.informationLookahead?[this.options.informationLookahead]:[]),...(this.options.informationBudget===undefined?[]:[['query-budget.v1',this.options.informationBudget]]),...(this.options.informationDiagnostics?[this.options.informationDiagnostics]:[]),...(this.options.feedbackAblation?[this.options.feedbackAblation]:[]),...(this.options.informationTiming?[this.options.informationTiming]:[]),...(this.options.informationEntropy?[this.entropyIdentity()]:[]),...(this.options.conditionalMemory?[this.options.conditionalMemory]:[]),...(this.options.evidenceMarginal?[this.options.evidenceMarginal]:[]),...(this.options.evidenceIntervention?[this.options.evidenceIntervention]:[]),...(this.options.evidenceReview?[this.options.evidenceReview]:[]),...(this.options.evidenceResponse?[this.options.evidenceResponse]:[]),...(this.options.evidenceTraining?[this.options.evidenceTraining]:[]),...(this.options.evidencePersistence?[this.options.evidencePersistence]:[]),...(this.options.observationLearning?[this.options.observationLearning]:[]),...(this.options.informationLearning?[this.options.informationLearning]:[]),...(this.options.actionSampling?[this.options.actionSampling]:[]),...(this.options.actionEntropy?[this.actionEntropyIdentity()]:[])])).digest('hex');}
+   describeInformationPolicy(information:FileInformationPolicy){
+     if(this.finiteEvidence)throw Error('finite policy activation requires a new declared run');
+     if(this.options.information===undefined||this.options.informationTiming&&information==='randomized'||!['none','value','always','randomized'].includes(information))throw new Error('invalid file information program');
+@@ -289,13 +282,9 @@
+       remainingQueries:d.maxQueries-spentQueries,remainingCost:Math.max(0,d.maxCost-spentCost),operationIds};
+   }
+   private now(){const n=this.options.now?.()??Date.now();if(!Number.isSafeInteger(n)||n<0)throw new Error('invalid host time');return n;}
+-  private decisionTimeAllowed(at:number,task:FileChangeTask){return this.options.objective==='valid-config'||this.nativeInspection()?at<=task.windowStart:at===task.windowStart;}
++  private decisionTimeAllowed(at:number,task:FileChangeTask){return this.options.objective==='valid-config'?at<=task.windowStart:at===task.windowStart;}
+   private identity(task:FileChangeTask){return {tenantId:this.options.tenantId,instanceId:task.id,occurrence:this.options.objective==='valid-config'?'verify-valid-config-v1':'verify-window-v1'};}
+-  private nativeInspection(){return this.options.objective==='change' && this.options.information!==undefined;}
+-  private informationIdentity(task:FileChangeTask){return {tenantId:this.options.tenantId,instanceId:task.id,occurrence:this.nativeInspection()?'inspect-byte-change-v1':'inspect-config-v1'};}
+-  private inspectionQualifies(bytes:string,baseline:string,cached?:boolean){
+-    return fileDigest(bytes)!==fileDigest(baseline) && (this.nativeInspection() || (cached??acceptsFileConfiguration(bytes)));
+-  }
++  private informationIdentity(task:FileChangeTask){return {tenantId:this.options.tenantId,instanceId:task.id,occurrence:'inspect-config-v1'};}
+   private informationArgs(r:FileChangeRecord){return {taskId:r.task.id,decisionId:r.information!.decision.id,scope:r.information!.decision.chosenModel.slice('inspect:'.length)};}
+   private args(r:FileChangeRecord){return {taskId:r.task.id,decisionId:r.decision.id,scope:r.decision.chosenModel};}
+   private find(id:string){const r=this.entries.find(r=>r.task.id===id);if(!r)throw new Error('unknown file task');return r;}
+@@ -391,12 +380,6 @@
+       resourceBudget:{unit:FILE_CHANGE_CONTRACT.unit,total:(t.purpose==='observation-only'?0.7:FILE_CHANGE_CONTRACT.maxTaskCredits)+(available?FILE_INFORMATION_COST:0)+(this.options.resultQueryLimit??0)*FILE_CHANGE_CONTRACT.verification,modelTokens:0,actionAttempts:t.purpose==='observation-only'?0:1,
+         ...(this.options.information!==undefined?{informationAttempts:available?1:0}:{}),...(this.options.resultQueryLimit?{resultQueries:this.options.resultQueryLimit}:{})}};
+   }
+-  private pairForecast(prior:FileChangeRecord['decision']){
+-    if(!this.options.byteChangeModel)return undefined;
+-    const forecast=prior.context.windowForecast as {joint?:ScopePairForecast}|undefined;
+-    if(forecast?.joint?.version!==this.options.byteChangeModel)throw Error('missing original joint prediction');
+-    return forecast.joint;
+-  }
+   private informationInput(r:FileChangeRecord,numerator?:number):CounterfactualDecisionInput{
+     const policy=this.informationFor(r.task)!,d=r.priorDecision??r.decision,allowance=d.context.informationAllowance as ReturnType<FileChangeDomain['informationAllowance']>;
+     let randomization:{method:'crypto-uniform-48'|'host-uniform-48.v1';numerator:number;sourceId?:string}|undefined;
+@@ -438,11 +421,11 @@
+       r.task.remainingTasks===1||allowance?.remaining===0?()=>{throw new Error('terminal or exhausted task cannot project further acquisition');}:this.learner.informationProjector(r.task,d,r.task.windowStart+3000)):undefined;
+     const exhausted=allowance?.remaining===0?{selected:'none',predictions:{none:this.options.scopes.reduce((n,s)=>n+d.predictions[s]!*d.behaviorProbabilities![s],0)},predictedGain:{none:0},probabilities:{none:1}}:undefined;
+     const choice=rollout??exhausted??(this.mixture()?chooseHypothesisInformation(d.context.hypotheses as unknown as FileHypothesisPredictions,policy,FILE_INFORMATION_COST,randomization?randomization.numerator/2**48:undefined)
+-      :chooseFileInformation(d.predictions as Record<string,number>,policy,FILE_INFORMATION_COST,randomization?randomization.numerator/2**48:undefined,this.options.actionSampling,this.options.actionSampling?d.behaviorProbabilities!:undefined,this.pairForecast(d)));
++      :chooseFileInformation(d.predictions as Record<string,number>,policy,FILE_INFORMATION_COST,randomization?randomization.numerator/2**48:undefined,this.options.actionSampling,this.options.actionSampling?d.behaviorProbabilities!:undefined));
+     return {nodeId:r.task.id,taskType:'file-information-choice',chosenModel:choice.selected,candidates:Object.keys(choice.predictions),
+-      policyVersion:`${this.nativeInspection()?'file-byte-change-information.v1':'file-information.v1'}/${policy}${this.options.byteChangeModel?'/'+this.options.byteChangeModel:''}${this.revisionFor(r.task)?`/${this.revisionFor(r.task)!.id}`:''}${this.mixture()?'/source-local-mixture.v1':''}${this.options.informationLookahead?`/${this.options.informationLookahead}`:''}${allowance?`/query-budget.${allowance.limit}`:''}${this.options.informationDiagnostics?`/${this.options.informationDiagnostics}`:''}${!this.isEvidenceTraining(r.task)&&this.options.feedbackAblation?`/${this.options.feedbackAblation}`:''}${this.options.informationTiming?`/${this.options.informationTiming}`:''}${this.options.informationEntropy?`/entropy.${this.options.informationEntropy.sourceId}`:''}${this.options.conditionalMemory?`/${this.options.conditionalMemory.version}/half-life.${this.options.conditionalMemory.halfLifeTasks}`:''}${this.options.evidenceTraining?`/${this.options.evidenceTraining}`:''}${this.options.evidencePersistence?`/${this.options.evidencePersistence.version}/lag.${this.options.evidencePersistence.maxLagMs}/minimum.${this.options.evidencePersistence.minimumPairs}`:''}${this.options.observationLearning?`/${this.options.observationLearning}`:''}${!this.isEvidenceTraining(r.task)&&this.options.informationLearning?`/${this.options.informationLearning}`:''}${this.options.actionSampling?`/${this.options.actionSampling}`:''}${this.options.actionEntropy?`/action-entropy.${this.options.actionEntropy.sourceId}`:''}`,predictions:choice.predictions,behaviorProbabilities:choice.probabilities,budget:{...d.budget},
+-      context:{...(this.nativeInspection()?{metric:FILE_CHANGE_CONTRACT.version,observationTarget:'byte-difference-from-frozen-baseline'}:{}),parentDecisionId:d.id,priorPredictions:d.predictions,predictedGain:choice.predictedGain,quotedCost:FILE_INFORMATION_COST,
+-        unit:'work-credit',assumption:this.options.byteChangeModel?'two-scope joint posterior from complete past windows; exact current revision; one-step value':rollout?(allowance?'bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns':'bounded learning rollout; fixed on-time verification and future cadence; no-query terminal continuation; predictions are not verified returns'):this.mixture()?'independent marginal Bernoulli candidates, exact revision, equal advice mixture, one-step value only':'independent Bernoulli candidates, exact current revision, epsilon=0.1 downstream',resourceBudget:d.context.resourceBudget,...(allowance?{informationAllowance:allowance}:{}),
++      policyVersion:`file-information.v1/${policy}${this.revisionFor(r.task)?`/${this.revisionFor(r.task)!.id}`:''}${this.mixture()?'/source-local-mixture.v1':''}${this.options.informationLookahead?`/${this.options.informationLookahead}`:''}${allowance?`/query-budget.${allowance.limit}`:''}${this.options.informationDiagnostics?`/${this.options.informationDiagnostics}`:''}${!this.isEvidenceTraining(r.task)&&this.options.feedbackAblation?`/${this.options.feedbackAblation}`:''}${this.options.informationTiming?`/${this.options.informationTiming}`:''}${this.options.informationEntropy?`/entropy.${this.options.informationEntropy.sourceId}`:''}${this.options.conditionalMemory?`/${this.options.conditionalMemory.version}/half-life.${this.options.conditionalMemory.halfLifeTasks}`:''}${this.options.evidenceTraining?`/${this.options.evidenceTraining}`:''}${this.options.evidencePersistence?`/${this.options.evidencePersistence.version}/lag.${this.options.evidencePersistence.maxLagMs}/minimum.${this.options.evidencePersistence.minimumPairs}`:''}${this.options.observationLearning?`/${this.options.observationLearning}`:''}${!this.isEvidenceTraining(r.task)&&this.options.informationLearning?`/${this.options.informationLearning}`:''}${this.options.actionSampling?`/${this.options.actionSampling}`:''}${this.options.actionEntropy?`/action-entropy.${this.options.actionEntropy.sourceId}`:''}`,predictions:choice.predictions,behaviorProbabilities:choice.probabilities,budget:{...d.budget},
++      context:{parentDecisionId:d.id,priorPredictions:d.predictions,predictedGain:choice.predictedGain,quotedCost:FILE_INFORMATION_COST,
++        unit:'work-credit',assumption:rollout?(allowance?'bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns':'bounded learning rollout; fixed on-time verification and future cadence; no-query terminal continuation; predictions are not verified returns'):this.mixture()?'independent marginal Bernoulli candidates, exact revision, equal advice mixture, one-step value only':'independent Bernoulli candidates, exact current revision, epsilon=0.1 downstream',resourceBudget:d.context.resourceBudget,...(allowance?{informationAllowance:allowance}:{}),
+         ...(rollout?{learningRollout:{...rollout.plan,nextTaskAt:r.task.windowStart+3000,learningAt:r.task.windowEnd}}:{}),...(randomization?{randomization}:{})}};
+   }
+   private actionAfterInformationInput(r:FileChangeRecord,numerator?:number,originalActionDraw?:FileActionRandomization,originalFeedback?:FileFiniteFeedbackDraw):CounterfactualDecisionInput{
+@@ -456,7 +439,7 @@
+         context:{...prior.context,hypotheses:final,priorDecisionId:prior.id,informationDecisionId:r.information!.decision.id,expectedNetValue:this.expectedNet(mixed.predictions,r.information!.attempts),observedRevision:o?{scope:o.scope,digest:o.digest,at:o.at,qualifies:o.qualifies}:null}});
+     }
+     const finiteFeedback=this.finiteFeedbackEnabled(r.task)?this.savedFiniteFeedback(originalFeedback??r.decision.context.finiteFeedback):undefined;
+-    if(o)Object.assign(predictions,conditionFileInspection(predictions,o.scope,o.qualifies,this.pairForecast(prior)));
++    if(o)predictions[o.scope]=o.qualifies?1:0;
+     const actionRandomization=this.options.actionSampling?originalActionDraw??readFileActionDraw(r.decision.context.actionRandomization,this.actionEntropyIdentity(),'action'):undefined;
+     const choice=this.learner.chooseAfterInformation(predictions,!o?prior.behaviorProbabilities??undefined:undefined,actionRandomization?.numerator);
+     const c=this.contract(),expectedNetValue=Object.fromEntries(this.options.scopes.map(s=>[s,c.benefit*predictions[s]-c.reasoning-1000*c.waitPerMs-c.action-c.verification-c.failedGoal*(1-predictions[s])-r.information!.attempts*FILE_INFORMATION_COST]));
+@@ -550,9 +533,9 @@
+     const info=r.information!,args=this.informationArgs(r);
+     if(this.inspectionCache){if(!o?.cache)throw Error('missing original inspection cache receipt');this.inspectionCache.validate(this.cacheInput(r,o),o.cache);}
+     else if(o?.cache)throw Error('unexpected inspection cache receipt');
+-    if(!o||o.version!==(this.nativeInspection()?'file-byte-change-inspection.v1':'file-inspection.v1')||o.taskId!==r.task.id||o.decisionId!==info.decision.id||o.operationId!==info.operationId
++    if(!o||o.version!=='file-inspection.v1'||o.taskId!==r.task.id||o.decisionId!==info.decision.id||o.operationId!==info.operationId
+       ||o.scope!==args.scope||!Number.isSafeInteger(o.at)||o.at<r.task.windowEnd||o.digest!==fileDigest(o.bytes)
+-      ||o.qualifies!==this.inspectionQualifies(o.bytes,r.baseline[o.scope],o.cache?.accepted))throw new Error('inspection evidence contradicts original decision');
++      ||o.qualifies!==(fileDigest(o.bytes)!==fileDigest(r.baseline[o.scope])&&(o.cache?.accepted??acceptsFileConfiguration(o.bytes))))throw new Error('inspection evidence contradicts original decision');
+   }
+   /** Exact bounded local query. A durable exclusive evidence file is the query
+    * result API; after an uncertain return, query it before considering execution.
+@@ -572,11 +555,11 @@
+         }
+         if(this.now()<r.task.windowEnd||this.now()>r.task.deadlineAt)throw new Error('inspection outside verification window');
+         const context=this.contexts.issue({scope:'tenant',tenantId:this.options.tenantId,principal:{kind:'host-session',id:'file-change-domain'},capabilities:[`tool:invoke:${INSPECT}`],
+-          budget:{tokens:0,cost:0,wallClockMs:0},audience:'file-change-domain',purpose:this.nativeInspection()?'compare one bounded file with its original baseline':'inspect one bounded configuration'});
++          budget:{tokens:0,cost:0,wallClockMs:0},audience:'file-change-domain',purpose:'inspect one bounded configuration'});
+         await this.gateway.invoke({tool:INSPECT,args:this.informationArgs(r),context,generation:1,manifest:createEffectManifest(INSPECT),operation:this.informationIdentity(r.task)},()=>{
+           const scope=this.informationArgs(r).scope,bytes=this.readFile(scope),at=this.now(),cache=this.inspectionCache?.prepare(this.cacheInput(r,{scope,at,bytes}));
+-          const observation:FileInformationObservation={version:this.nativeInspection()?'file-byte-change-inspection.v1':'file-inspection.v1',taskId:id,decisionId:info.decision.id,operationId:info.operationId,
+-            scope,at,bytes,digest:fileDigest(bytes),qualifies:this.inspectionQualifies(bytes,r.baseline[scope],cache?.accepted),...(cache?{cache}:{})};
++          const observation:FileInformationObservation={version:'file-inspection.v1',taskId:id,decisionId:info.decision.id,operationId:info.operationId,
++            scope,at,bytes,digest:fileDigest(bytes),qualifies:fileDigest(bytes)!==fileDigest(r.baseline[scope])&&(cache?.accepted??acceptsFileConfiguration(bytes)),...(cache?{cache}:{})};
+           const fd=fs.openSync(this.artifactPath(info.operationId),'wx');try{fs.writeFileSync(fd,JSON.stringify(observation));fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+           return {artifact:info.operationId};
+         });
+diff --git a/src/runtime/file-change-contract.ts b/src/runtime/file-change-contract.ts
+--- a/src/runtime/file-change-contract.ts
++++ b/src/runtime/file-change-contract.ts
+@@ -5,7 +5,7 @@
+ 
+ export const FILE_INFORMATION_COST=0.4;
+ export interface FileInformationObservation {
+-  version:'file-inspection.v1'|'file-byte-change-inspection.v1'; taskId:string; decisionId:string; operationId:string;
++  version:'file-inspection.v1'; taskId:string; decisionId:string; operationId:string;
+   scope:string; at:number; bytes:string; digest:string; qualifies:boolean;
+   /** Exact-content predicate reuse; never a cached business goal. */
+   cache?:FileInspectionCacheReceipt;
+diff --git a/src/runtime/file-change-learner.ts b/src/runtime/file-change-learner.ts
+--- a/src/runtime/file-change-learner.ts
++++ b/src/runtime/file-change-learner.ts
+@@ -27,14 +27,14 @@
+   private persistence:FileEvidencePersistence|undefined;
+   private queryStage:FileQueryStage|undefined;
+   private goalStage:FileGoalStage|undefined;
+-  constructor(readonly scopes:readonly string[],readonly mode:FileLearningMode,seed:number,readonly objective:FileChangeObjective='change',readonly forecast:FileChangeForecast='calendar',readonly feedbackAblation?:FileFeedbackAblation,readonly conditionalMemory?:FileTaskMemoryConfig,readonly actionSampling?:FileActionSampling,readonly informationLearning?:FileInformationLearning,readonly observationLearning?:FileObservationLearning,readonly evidencePersistence?:FileEvidencePersistenceConfig,readonly evidenceIntervention?:FileEvidenceIntervention,readonly evidenceMarginal?:FileEvidenceMarginal,readonly byteChangeModel?:'joint-pair.v1'){
++  constructor(readonly scopes:readonly string[],readonly mode:FileLearningMode,seed:number,readonly objective:FileChangeObjective='change',readonly forecast:FileChangeForecast='calendar',readonly feedbackAblation?:FileFeedbackAblation,readonly conditionalMemory?:FileTaskMemoryConfig,readonly actionSampling?:FileActionSampling,readonly informationLearning?:FileInformationLearning,readonly observationLearning?:FileObservationLearning,readonly evidencePersistence?:FileEvidencePersistenceConfig,readonly evidenceIntervention?:FileEvidenceIntervention,readonly evidenceMarginal?:FileEvidenceMarginal){
+     if(evidenceMarginal!==undefined&&(!['query-stage.v1','query-goal-joint.v1'].includes(evidenceMarginal)||!evidencePersistence||!observationLearning||informationLearning!==undefined))throw Error('invalid query-stage model contract');
+     if(evidenceIntervention?.goalMarginalUpdates===false&&evidenceMarginal!=='query-goal-joint.v1')throw Error('goal marginal control requires joint target');
+     if(evidenceIntervention!==undefined){if(!evidencePersistence||informationLearning!==undefined)throw Error('incompatible factorial learner');this.evidenceIntervention=validateFileEvidenceIntervention(evidenceIntervention);}
+     if(evidencePersistence!==undefined){if(!observationLearning||mode==='world-frozen'||mode==='value-frozen')throw Error('unsupported evidence persistence learner');this.evidencePersistence=Object.freeze({...evidencePersistence});}
+     if(observationLearning!==undefined&&(observationLearning!=='verified-query-closure.v1'||objective!=='valid-config'||forecast!=='task-window'||actionSampling!=='epsilon-uniform-48.v1'||!['full','frozen','static','reset','shuffled'].includes(mode)||mode==='shuffled'&&feedbackAblation!=='observed-scope-permutation.v1'))throw new Error('invalid observation learning contract');
+     if(informationLearning!==undefined&&(informationLearning!=='action-only-feedback.v1'||mode!=='full'||objective!=='valid-config'||forecast!=='task-window'||actionSampling!=='epsilon-uniform-48.v1'))throw new Error('invalid information learning control');
+-    if(actionSampling!==undefined&&(actionSampling!=='epsilon-uniform-48.v1'||forecast!=='task-window'||objective==='valid-config'&&mode==='shuffled'&&feedbackAblation!=='observed-scope-permutation.v1'))throw new Error('invalid exact action sampling contract');
++    if(actionSampling!==undefined&&(actionSampling!=='epsilon-uniform-48.v1'||objective!=='valid-config'||forecast!=='task-window'||mode==='shuffled'&&feedbackAblation!=='observed-scope-permutation.v1'))throw new Error('invalid exact action sampling contract');
+     if(conditionalMemory!==undefined){if(objective!=='valid-config'||forecast!=='task-window'||!['full','frozen','static','reset','shuffled'].includes(mode)||mode==='shuffled'&&feedbackAblation!=='observed-scope-permutation.v1')throw new Error('unsupported task-memory learner');this.conditionalMemory=Object.freeze({...conditionalMemory});}
+     if(feedbackAblation!==undefined&&(feedbackAblation!=='observed-scope-permutation.v1'||mode!=='shuffled'||objective!=='valid-config'||forecast!=='task-window'))throw new Error('invalid observed-feedback ablation');
+     if(!['calendar','task-window'].includes(forecast))throw new Error('unknown file forecast target');this.scopes=[...scopes];this.randomState=seed>>>0;this.initialize();
+@@ -48,7 +48,7 @@
+     this.serializedState=undefined;
+     if(phase==='eval'&&this.mode==='reset')this.initialize();
+     if(!(phase==='eval'&&['frozen','static'].includes(this.mode)))this.taskMemory?.advance(at);
+-    const windowForecast=this.forecast==='task-window'?this.world.forecastScopeWindow('file-task/1000',this.scopes,1000,at,this.byteChangeModel):undefined;
++    const windowForecast=this.forecast==='task-window'?this.world.forecastScopeWindow('file-task/1000',this.scopes,1000,at):undefined;
+     const raw=windowForecast?{...windowForecast.predictions}:Object.fromEntries(this.scopes.map(s=>[s,0.25]));
+     if(!windowForecast)for(const f of this.world.forecastScopeChanges(at)!.forecasts)raw[f.scope]=f.probability;
+     // A frozen ablation freezes time-dependent parameter decay too. Actual
+@@ -56,7 +56,7 @@
+     const parameterAt=windowForecast&&phase==='eval'&&['frozen','static'].includes(this.mode)?this.lastEvidenceAt??at:at;
+     const conditionalPredictions=this.objective==='valid-config'
+       ?Object.fromEntries(this.scopes.map(s=>[s,conditionalOverride?.[s]??this.plasticity.calibrated(this.taskMemory?.predict(s)??this.plasticity.armProfile(`model:${s}`,parameterAt)?.posteriorMean??0.5)])):undefined;
+-    const predictions=Object.fromEntries(this.scopes.map(s=>[s,conditionalPredictions?raw[s]*conditionalPredictions[s]:windowForecast?raw[s]:this.plasticity.calibrated(raw[s])]));
++    const predictions=Object.fromEntries(this.scopes.map(s=>[s,conditionalPredictions?raw[s]*conditionalPredictions[s]:this.plasticity.calibrated(raw[s])]));
+     const c=fileChangeContract(this.objective);
+     const expectedNetValue=Object.fromEntries(this.scopes.map(s=>[s,c.benefit*predictions[s]-c.reasoning-1000*c.waitPerMs-c.action-c.verification-c.failedGoal*(1-predictions[s])]));
+     const scores=conditionalPredictions?expectedNetValue:predictions;
+@@ -99,7 +99,7 @@
+     this.serializedState=undefined;
+     const conditional=this.objective==='valid-config'?this.conditionalDecision(d):undefined;
+     this.plasticity.captureDecision(d);if(conditional)this.plasticity.captureDecision(conditional);
+-    if(conditional&&d.context.informationPolicy!==undefined&&d.context.priorDecisionId===undefined)for(const s of this.scopes)this.plasticity.captureDecision(this.measurement(d,s));
++    if(d.context.informationPolicy!==undefined&&d.context.priorDecisionId===undefined)for(const s of this.scopes)this.plasticity.captureDecision(this.measurement(d,s));
+   }
+   learn(record:FileChangeRecord){
+     this.serializedState=undefined;
+@@ -110,12 +110,7 @@
+     // Predeclared synthetic ablation: rotate labels by a task-dependent nonzero
+     // offset, never rewrite the real evidence or call the synthetic label verified.
+     const offset=shuffled?1+(Math.floor(task.windowStart/1000)%(this.scopes.length-1)):0;
+-    if(this.forecast==='task-window'){
+-      const observed=Object.fromEntries(this.scopes.map((scope,i)=>[scope,v.changed[this.scopes[(i+offset)%this.scopes.length]]]));
+-      this.learnWindow(task,(record.priorDecision??d).id,observed,record.observation!.at);
+-    }else{
+-      for(let i=0;i<this.scopes.length;i++)if(v.changed[this.scopes[(i+offset)%this.scopes.length]])this.world.observeScopeEvent(this.scopes[i],task.windowEnd);
+-    }
++    for(let i=0;i<this.scopes.length;i++)if(v.changed[this.scopes[(i+offset)%this.scopes.length]])this.world.observeScopeEvent(this.scopes[i],task.windowEnd);
+     const success=shuffled?v.changed[this.scopes[(this.scopes.indexOf(d.chosenModel)+offset)%this.scopes.length]]:v.goalAchieved;
+     this.plasticity.observeTask({taskId:`decision:${d.id}`,decisionId:d.id,forecastP:d.predictions[d.chosenModel]!,success,at:record.observation!.at,
+       taskContext:d.taskType,source:'direct',evidenceKind:shuffled?'synthetic-feedback':'verified-goal',
+@@ -214,7 +209,7 @@
+       if(!Array.isArray(scenario.observedScopes)||new Set(scenario.observedScopes).size!==scenario.observedScopes.length||scenario.observedScopes.some(s=>!this.scopes.includes(s)||!scenario.changed[s]))throw new Error('unobserved acceptance cannot train a projection');
+       if(this.informationLearning&&(!this.scopes.includes(scenario.actionScope!)||scenario.changed[scenario.actionScope!]&&!scenario.observedScopes.includes(scenario.actionScope!)))throw new Error('action-only projection requires the actual action feedback');
+       const learnedScopes=this.informationLearning?scenario.observedScopes.filter(s=>s===scenario.actionScope):scenario.observedScopes;
+-      const sandbox=new FileChangeLearner(this.scopes,this.mode,checkpoint.randomState,this.objective,this.forecast,this.feedbackAblation,this.conditionalMemory,this.actionSampling,this.informationLearning,this.observationLearning,this.evidencePersistence,this.evidenceIntervention,this.evidenceMarginal,this.byteChangeModel);sandbox.restore(checkpoint);
++      const sandbox=new FileChangeLearner(this.scopes,this.mode,checkpoint.randomState,this.objective,this.forecast,this.feedbackAblation,this.conditionalMemory,this.actionSampling,this.informationLearning,this.observationLearning,this.evidencePersistence,this.evidenceIntervention,this.evidenceMarginal);sandbox.restore(checkpoint);
+       if(!['frozen','static'].includes(this.mode)){
+         sandbox.learnWindow(window,`planning:${receipt.id}`,scenario.changed,window.windowEnd);
+         if(this.mode!=='value-frozen')sandbox.learnLabels(window,receipt,scenario.accepted,new Map(learnedScopes.map(s=>[s,{success:scenario.accepted[s],kind:'verified-observation'}])),window.windowEnd,true);
+diff --git a/src/runtime/file-information-policy.ts b/src/runtime/file-information-policy.ts
+--- a/src/runtime/file-information-policy.ts
++++ b/src/runtime/file-information-policy.ts
+@@ -1,27 +1,9 @@
+ export type FileInformationPolicy = 'none' | 'value' | 'always' | 'randomized';
+ import {fileActionDistribution,type FileActionSampling} from './file-action-sampling.js';
+-import type {ScopePairForecast} from '../scope-window.js';
+-
+-/** Condition the two-scope predictive table frozen before acquisition. The four
+- * cells are 00, 01, 10 and 11 with half an observation of prior mass each. */
+-export function conditionFileInspection(prior:Record<string,number>,scope:string,changed:boolean,joint?:ScopePairForecast){
+-  if(!Object.hasOwn(prior,scope)||typeof changed!=='boolean')throw Error('unknown inspection outcome or scope');
+-  const posterior={...prior,[scope]:Number(changed)};
+-  if(!joint)return posterior;
+-  const [first,second]=joint.scopes;
+-  const n=joint.counts.reduce((sum,k)=>sum+k,0);
+-  if(joint.version!=='joint-pair.v1'||joint.scopes.length!==2||first===second||![first,second].includes(scope)
+-    ||Object.keys(prior).length!==2||joint.counts.length!==4||joint.counts.some(x=>!Number.isSafeInteger(x)||x<0)
+-    ||n>32||n!==joint.windowIds.length||new Set(joint.windowIds).size!==n||prior[first]!==((joint.counts[2]+joint.counts[3]+1)/(n+2))
+-    ||prior[second]!==((joint.counts[1]+joint.counts[3]+1)/(n+2)))throw Error('inconsistent frozen pair forecast');
+-  const [zero,one,two,three]=joint.counts;
+-  if(scope===first)posterior[second]=changed?(three+.5)/(two+three+1):(one+.5)/(zero+one+1);
+-  else posterior[first]=changed?(three+.5)/(one+three+1):(two+.5)/(zero+two+1);
+-  return posterior;
+-}
+-/** One-step observation value under the frozen pair table or independent Bernoulli
+- * marginals. The downstream action law includes exploration after acquisition. */
+-export function chooseFileInformation(prior:Record<string,number>,mode:FileInformationPolicy,cost:number,draw?:number,actionSampling?:FileActionSampling,priorPolicy?:Record<string,number>,joint?:ScopePairForecast){
++/** Value of one exact observation under the declared independent Bernoulli
++ * approximation. This is a prediction to test, not a guaranteed benefit. The
++ * downstream policy still explores with probability 0.1 after seeing evidence. */
++export function chooseFileInformation(prior:Record<string,number>,mode:FileInformationPolicy,cost:number,draw?:number,actionSampling?:FileActionSampling,priorPolicy?:Record<string,number>){
+   const scopes=Object.keys(prior);
+   if(scopes.length<2||actionSampling!==undefined&&actionSampling!=='epsilon-uniform-48.v1'||!['none','value','always','randomized'].includes(mode)||!Number.isFinite(cost)||cost<0
+     ||mode==='randomized'&&(typeof draw!=='number'||!Number.isFinite(draw)||draw<0||draw>=1)
+@@ -31,7 +13,7 @@
+   const predictions:Record<string,number>={none:actionSampling&&priorPolicy?scopes.reduce((n,s)=>n+prior[s]*priorPolicy[s],0):value(prior)},predictedGain:Record<string,number>={none:0};
+   for(const scope of scopes){
+     const key=`inspect:${scope}`,p=prior[scope];
+-    predictions[key]=p*value(conditionFileInspection(prior,scope,true,joint))+(1-p)*value(conditionFileInspection(prior,scope,false,joint));
++    predictions[key]=p*value({...prior,[scope]:1})+(1-p)*value({...prior,[scope]:0});
+     predictedGain[key]=10.5*(predictions[key]-predictions.none)-cost;
+   }
+   const best=scopes.map(s=>`inspect:${s}`).reduce((a,b)=>predictedGain[b]>predictedGain[a]?b:a);
+diff --git a/src/world-model.ts b/src/world-model.ts
+--- a/src/world-model.ts
++++ b/src/world-model.ts
+@@ -614,8 +614,8 @@
+   observeScopeWindow(evidence:ScopeWindowEvidence):void{
+     const model=this.scopeWindows??new ScopeWindowModel();model.observe(evidence);this.scopeWindows=model;
+   }
+-  forecastScopeWindow(context:string,scopes:readonly string[],horizonMs:number,at=Date.now(),jointModel?:'joint-pair.v1'){
+-    return (this.scopeWindows??new ScopeWindowModel()).forecast(context,scopes,horizonMs,at,jointModel);
++  forecastScopeWindow(context:string,scopes:readonly string[],horizonMs:number,at=Date.now()){
++    return (this.scopeWindows??new ScopeWindowModel()).forecast(context,scopes,horizonMs,at);
+   }
+ 
+   /**
+diff --git a/src/scope-window.ts b/src/scope-window.ts
+--- a/src/scope-window.ts
++++ b/src/scope-window.ts
+@@ -3,9 +3,6 @@
+ 
+ export interface ScopeWindowEvidence {
+   id:string;context:string;windowStart:number;windowEnd:number;observedAt:number;changes:Record<string,boolean>;
+-}
+-export interface ScopePairForecast {
+-  version:'joint-pair.v1'; scopes:readonly string[]; counts:number[]; windowIds:string[];
+ }
+ export interface ScopeWindowSnapshot {version:'scope-window.v1';records:ScopeWindowEvidence[]}
+ const capacity=256,recent=32;
+@@ -32,24 +29,12 @@
+     if(this.records.length>=capacity)throw new Error('window evidence capacity reached; archive before creating a new model');
+     this.records.push(r);
+   }
+-  forecast(context:string,scopes:readonly string[],horizonMs:number,at:number,jointModel?:'joint-pair.v1'){
++  forecast(context:string,scopes:readonly string[],horizonMs:number,at:number){
+     name(context,'context');time(at,'prediction time');if(!Number.isSafeInteger(horizonMs)||horizonMs<=0)throw new Error('invalid window duration');
+     if(scopes.length<1||scopes.length>32||new Set(scopes).size!==scopes.length)throw new Error('invalid forecast scopes');scopes.forEach(s=>name(s,'scope'));
+     const eligible=this.records.filter(r=>r.context===context&&r.windowEnd-r.windowStart===horizonMs&&r.observedAt<=at)
+       .sort((a,b)=>a.windowEnd-b.windowEnd||a.observedAt-b.observedAt||a.id.localeCompare(b.id));
+     const predictions:Record<string,number>={},samples:Record<string,number>={};
+-    if(jointModel!==undefined){
+-      if(jointModel!=='joint-pair.v1'||scopes.length!==2)throw Error('joint forecast requires two distinct scopes');
+-      const [first,second]=scopes;
+-      const rows=eligible.filter(r=>Object.hasOwn(r.changes,first)&&Object.hasOwn(r.changes,second)).slice(-recent);
+-      const counts=[0,0,0,0];
+-      for(const row of rows)counts[2*Number(row.changes[first])+Number(row.changes[second])]++;
+-      predictions[first]=(counts[2]+counts[3]+1)/(rows.length+2);
+-      predictions[second]=(counts[1]+counts[3]+1)/(rows.length+2);
+-      samples[first]=samples[second]=rows.length;
+-      const joint:ScopePairForecast={version:jointModel,scopes:[...scopes],counts,windowIds:rows.map(r=>r.id)};
+-      return {context,horizonMs,at,priorAlpha:1,priorBeta:1,maxRecent:recent,predictions,samples,joint};
+-    }
+     for(const scope of scopes){const rows=eligible.filter(r=>Object.hasOwn(r.changes,scope)).slice(-recent);samples[scope]=rows.length;predictions[scope]=(1+rows.filter(r=>r.changes[scope]).length)/(2+rows.length);}
+     return {context,horizonMs,at,priorAlpha:1,priorBeta:1,maxRecent:recent,predictions,samples};
+   }
+diff --git a/scripts/verify-all.mjs b/scripts/verify-all.mjs
+--- a/scripts/verify-all.mjs
++++ b/scripts/verify-all.mjs
+@@ -6,14 +6,7 @@
+ import { fileURLToPath } from 'node:url';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+-const expectedVerifierCount = 322;
+-// These offline audits consume caller-supplied archived trajectories and output paths.
+-const archiveAudits = new Set([
+-  'verify-information-value-review.mjs', 'verify-file-history-isolation.mjs', 'verify-file-history-checkpoints.mjs',
+-  'verify-file-study-provenance.mjs', 'verify-file-temporal-release.mjs', 'verify-file-temporal-cases.mjs',
+-  'verify-file-family-transfer.mjs', 'verify-file-family-cases.mjs', 'verify-file-regime-transfer.mjs',
+-  'verify-file-regime-contrasts.mjs',
+-]);
++const expectedVerifierCount = 317;
+ const verifierTimeoutMs = 240000;
+ const independentNaturalShadowVerifierTimeoutMs = 600000;
+ const r5IntegrationVerifierTimeoutMs = 600000;
+@@ -190,7 +183,9 @@
+ 
+ const main = async () => {
+   const scripts = fs.readdirSync(path.join(repoRoot, 'scripts'))
+-    .filter((name) => /^verify-.*\.mjs$/.test(name) && name !== 'verify-all.mjs' && !archiveAudits.has(name))
++    // This historical audit requires the frozen batch43 tree and an explicit
++    // output directory; it is not a regression against subsequently edited code.
++    .filter((name) => /^verify-.*\.mjs$/.test(name) && !['verify-all.mjs','verify-information-value-review.mjs'].includes(name))
+     .sort();
+   if (scripts.length !== expectedVerifierCount) throw new Error(`Expected ${expectedVerifierCount} verifier scripts, found ${scripts.length}`);
+   const invocations = new Map(scripts.map((script) => [script, resolveInvocation(script)]));
+diff --git a/scripts/verify-file-temporal-evidence.mjs b/scripts/verify-file-temporal-evidence.mjs
+--- a/scripts/verify-file-temporal-evidence.mjs
++++ b/scripts/verify-file-temporal-evidence.mjs
+@@ -1,4 +1,3 @@
+-// Run: node --import tsx scripts/verify-file-temporal-evidence.mjs
+ import assert from 'node:assert/strict';
+ import fs from 'node:fs';
+ import { FileFiniteEvidence } from '../src/runtime/file-finite-evidence.ts';
+diff --git a/scripts/verify-file-transition-families.mjs b/scripts/verify-file-transition-families.mjs
+--- a/scripts/verify-file-transition-families.mjs
++++ b/scripts/verify-file-transition-families.mjs
+@@ -1,4 +1,3 @@
+-// Run: node --import tsx scripts/verify-file-transition-families.mjs
+ import assert from 'node:assert/strict';
+ import fs from 'node:fs';
+ import { FileFiniteEvidence } from '../src/runtime/file-finite-evidence.ts';
+diff --git a/scripts/verify-file-regime-filter.mjs b/scripts/verify-file-regime-filter.mjs
+--- a/scripts/verify-file-regime-filter.mjs
++++ b/scripts/verify-file-regime-filter.mjs
+@@ -1,4 +1,3 @@
+-// Run: node --import tsx scripts/verify-file-regime-filter.mjs
+ import assert from 'node:assert/strict';
+ import fs from 'node:fs';
+ import {FileFiniteEvidence} from '../src/runtime/file-finite-evidence.ts';
+diff --git a/scripts/verify-file-finite-marginals.mjs b/scripts/verify-file-finite-marginals.mjs
+--- a/scripts/verify-file-finite-marginals.mjs
++++ b/scripts/verify-file-finite-marginals.mjs
+@@ -1,15 +1,11 @@
+-// Run: node --import tsx scripts/verify-file-finite-marginals.mjs
+ import assert from 'node:assert/strict';
+ import fs from 'node:fs';
+-import os from 'node:os';
+ import path from 'node:path';
+ import { auditFileFiniteControlState } from '../src/runtime/finite-evidence-audit/file-finite-control-audit.mjs';
+ import { referenceMarginals } from '../src/runtime/finite-evidence-audit/file-finite-reference.mjs';
+ import { finiteMarginals } from '../src/runtime/file-finite-marginals.ts';
+ const { FileChangeDomain } = await import(process.argv.includes('--dist') ? '../dist/index.mjs' : '../src/index.ts');
+-const temporary = process.argv[2] ? null : fs.mkdtempSync(path.join(os.tmpdir(),'file-finite-marginals-'));
+-if(temporary)process.on('exit',()=>fs.rmSync(temporary,{recursive:true,force:true}));
+-const location = temporary ? path.join(temporary,'cases') : path.resolve(process.argv[2]), legacyRed = process.argv.includes('--legacy-red');
++const location = path.resolve(process.argv[2]), legacyRed = process.argv.includes('--legacy-red');
+ assert.ok(!fs.existsSync(location)); fs.mkdirSync(location, { recursive: true });
+ const assumptions = ['independent-pairs-given-model-and-context', 'all-scopes-revised', 'on-time-valid-manifest',
+   'query-does-not-alter-target', 'selection-uses-only-recorded-history-and-acquired-query'];
+diff --git a/scripts/verify-native-file-observation.mjs b/scripts/verify-native-file-observation.mjs
+deleted file mode 100644
+--- a/scripts/verify-native-file-observation.mjs
++++ /dev/null
+@@ -1,80 +0,0 @@
+-// Run: node --import tsx scripts/verify-native-file-observation.mjs
+-import assert from 'node:assert/strict';
+-import fs from 'node:fs';
+-import os from 'node:os';
+-import path from 'node:path';
+-const { FileChangeDomain } = await import(process.argv.includes('--dist') ? '../dist/index.mjs' : '../src/runtime/file-change-domain.ts');
+-
+-if(!process.argv.includes('--dist'))await import('./check-native-pair-value.mjs');
+-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'native-window-'));
+-const input = path.join(root, 'input');
+-fs.mkdirSync(input);
+-const set = (s, bytes) => fs.writeFileSync(path.join(input, s + '.txt'), bytes);
+-const unchanged = Buffer.from('{"version":"1"}\n');
+-set('root', unchanged);
+-set('secondary', unchanged);
+-let now = 10000;
+-const options = { root, tenantId: 'native-test', scopes: ['root','secondary'], seed: 1, mode: 'full',
+-  objective: 'change', forecast: 'task-window', information: 'always', informationBudget: 2,
+-  actionSampling: 'epsilon-uniform-48.v1', now: () => now,
+-  actionEntropy: { method: 'host-uniform-48.v1', sourceId: 'fixture', draw: () => 2 ** 47 } };
+-try {
+-  let domain = new FileChangeDomain(options);
+-  const reports = [];
+-  for (const changed of [false, true]) {
+-    const start = now, id = changed ? 'binary' : 'same';
+-    const r = await domain.plan({id, phase:'eval', windowStart:start, windowEnd:start+1000, deadlineAt:start+2000});
+-    const scope = r.information.decision.chosenModel.slice('inspect:'.length);
+-    if (changed) set(scope, Buffer.from([0,255,128]));
+-    now += 1000;
+-    await domain.acquireInformation(id);
+-    const saved = fs.readFileSync(path.join(root,'state.json'));
+-    const restored = new FileChangeDomain({...options,actionEntropy:{...options.actionEntropy,draw(){throw Error('fresh entropy during recovery');}}});
+-    assert.deepEqual(restored.snapshot(), domain.snapshot());
+-    const state = JSON.parse(saved);
+-    const q = state.records.at(-1).information.observation;
+-    assert.equal(q.qualifies, changed);
+-    assert.deepEqual(Buffer.from(q.bytes,'base64'), changed ? Buffer.from([0,255,128]) : unchanged);
+-    state.records.at(-1).information.observation.qualifies = !changed;
+-    fs.writeFileSync(path.join(root,'state.json'), JSON.stringify(state));
+-    assert.throws(() => new FileChangeDomain(options));
+-    fs.writeFileSync(path.join(root,'state.json'), saved);
+-    domain = new FileChangeDomain(options);
+-    const action = await domain.prepareAction(id);
+-    assert.equal(action.decision.predictions[scope], Number(changed));
+-    assert.equal(action.decision.context.informationDecisionId, r.information.decision.id);
+-    await domain.execute(id, changed ? 'prospective' : 'ordinary');
+-    const settled = domain.settle(id);
+-    assert.equal(settled.verdict.goalAchieved, changed);
+-    assert.equal(settled.verdict.costs.information, 0.4);
+-    assert.equal(settled.information.attempts,1);
+-    assert.ok(Math.abs(settled.verdict.netValue - (changed ? 7.9 : -2.6)) < 1e-9);
+-    assert.deepEqual(new FileChangeDomain(options).snapshot(),domain.snapshot());
+-    reports.push({scope, changed, forecast:action.decision.predictions[scope], net:settled.verdict.netValue});
+-    now += 2000;
+-  }
+-  assert.equal(domain.informationAllowance().remaining,0);
+-  const liveRoot=fs.mkdtempSync(path.join(os.tmpdir(),'native-host-clock-'));
+-  try {
+-    fs.mkdirSync(path.join(liveRoot,'input'));
+-    for(const s of options.scopes)fs.writeFileSync(path.join(liveRoot,'input',s+'.txt'),unchanged);
+-    const liveOptions={...options,root:liveRoot,now:undefined};
+-    const live=new FileChangeDomain(liveOptions);
+-    const start=Date.now()+500;
+-    const task={id:'host-clock',phase:'eval',windowStart:start,windowEnd:start+1000,deadlineAt:start+2000};
+-    const original=await live.plan(task);
+-    assert.ok(original.decision.at<task.windowStart);
+-    const scope=original.information.decision.chosenModel.slice('inspect:'.length);
+-    await new Promise(resolve=>setTimeout(resolve,Math.max(0,task.windowEnd-Date.now())+2));
+-    fs.writeFileSync(path.join(liveRoot,'input',scope+'.txt'),'actual host bytes');
+-    await live.prepareAction(task.id);
+-    await live.execute(task.id,'prospective');
+-    const settled=live.settle(task.id);
+-    assert.equal(settled.verdict.goalAchieved,true);
+-    assert.ok(settled.observation.at>=task.windowEnd&&settled.observation.at<=task.deadlineAt);
+-    assert.deepEqual(new FileChangeDomain(liveOptions).snapshot(),live.snapshot());
+-  } finally {fs.rmSync(liveRoot,{recursive:true,force:true});}
+-  console.log(JSON.stringify({reports,hostClock:'pre-window admission, timely prospective execution and independent verification',recovery:'query-before-dispatch and both fully settled records',tampering:'rejected'}));
+-} finally {
+-  fs.rmSync(root, {recursive:true, force:true});
+-}

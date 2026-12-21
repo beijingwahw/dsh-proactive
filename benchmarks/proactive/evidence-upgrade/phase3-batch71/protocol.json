@@ -1,0 +1,16 @@
+{
+  "version": "native-rule-return.v1",
+  "sourceKind": "npm-release-weeks.v1",
+  "scopes": ["root", "secondary"],
+  "models": ["joint-pair.v1"],
+  "panels": [
+    {"id":"weekly-earlier","tip":"week-2025-09-07","first":"2024-06-23","last":"2025-09-07","paths":["typescript/package.json","esbuild/package.json"],"parents":63,"train":21},
+    {"id":"weekly-later","tip":"week-2026-11-29","first":"2025-09-14","last":"2026-11-29","paths":["typescript/package.json","esbuild/package.json"],"parents":63,"train":21}
+  ],
+  "arms": [["full","earned"],["full","value"],["full","none"],["frozen","earned"],["reset","earned"],["shuffled","earned"],["static","none"],["static","always"]],
+  "registration": "New package pair chosen for distinct release owners in the TypeScript build ecosystem. Their weekly release labels have not been collected or viewed. Keep every week even if neither package releases. Lock both tests before acquisition. No retuning on either panel.",
+  "source": "Use highest stable semantic version already published by each UTC Sunday boundary. Verify official registry metadata, SHA-512 archive, shipped manifest bytes and version. Never install packages. The action process receives source bytes only after freezing its original query.",
+  "rule": "Evaluate four fixed predicates in order: never, after previous quiet, after previous active, always. Prefer the first on ties. Maximize summed incremental net against the historical original no-query action law over the last 32 prior tasks. Use original verified byte vectors, exact 48-bit action probabilities, one read of root at 0.4 work-credit, 10.5 work-credit per incremental timely success. With zero usable history or incomplete evidence in the window abstain. The frozen variant fixes training examples while still seeing the previous factual bit. Reset discards examples at each evaluation. Shuffle permutes outcome vectors against their original prior action law and context. These model-assisted contrasts require fixed file bytes and timely successful execution of the alternative.",
+  "comparison": "Evaluate the earned rule against the existing prediction-based value rule, disabled acquisition, frozen, reset, shuffled, static no-query, static always-read, and both fixed no-exploration target choices. Report realized net and change in action-grid-integrated net under fixed bytes and timely manifests. Promotion requires strictly positive realized AND integrated advantage over each control in each separate holdout. Do not pool away reversals. Report CPU/wall separately. Historical production value is unidentified.",
+  "budget": "Common exact action tape per task and stage, two candidate files, no model tokens, one paid read per task, 2.6 work-credit total individual cap. Train with queries disabled for all arms. No additional policy-specific data capture."
+}

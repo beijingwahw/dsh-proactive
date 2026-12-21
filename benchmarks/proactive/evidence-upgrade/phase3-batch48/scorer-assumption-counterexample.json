@@ -1,0 +1,80 @@
+{
+  "failedAssertion": "independent scorer incorrectly required an already promoted effect-confirmed ledger state despite a separately verified durable artifact",
+  "cases": [
+    {
+      "file": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch48\\native-failed-complete-v1\\release\\run-ae088f6198b7044a10144925d5d746440bf865f8f145d844c259bd0a87663141\\state.json",
+      "operationId": "op1.581cf7169144bdf5fc94f0eae73a209dd86437e4b52a54b1e84fd641dbc14213",
+      "ledgerState": "tool-completed",
+      "goalVerdict": {
+        "status": "goal-not-achieved",
+        "reason": "configuration-schema-invalid",
+        "goalAchieved": false,
+        "changed": {
+          "s0": true,
+          "s1": true
+        },
+        "accepted": {
+          "s0": true,
+          "s1": false
+        },
+        "conditionalEligible": true,
+        "costs": {
+          "reasoning": 0.2,
+          "waiting": 0.1,
+          "action": 1,
+          "verification": 0.4,
+          "failure": 0.5,
+          "total": 2.2,
+          "information": 0
+        },
+        "netValue": -2.2
+      },
+      "artifact": {
+        "version": "valid-config-change.v1",
+        "taskId": "native-failed-complete-v1-candidate-g1",
+        "decisionId": "decision.fe2d9557-ca7c-4f70-b30f-174fcd4b4d4a",
+        "operationId": "op1.581cf7169144bdf5fc94f0eae73a209dd86437e4b52a54b1e84fd641dbc14213",
+        "scope": "s1",
+        "digest": "c1eccc935aca926b3f2f260c3018c921bf71acfa50d169f00d562cabffb467ab"
+      }
+    },
+    {
+      "file": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch48\\native-failed-complete-v1\\release\\run-c8fff2db4ee1ad65feffce73211d107bb5044f30336d36997a1cf78b84990aae\\state.json",
+      "operationId": "op1.72412215748c8eb874bfa7813fc76836da75abed5a525accb16f30a77eb57963",
+      "ledgerState": "tool-completed",
+      "goalVerdict": {
+        "status": "goal-not-achieved",
+        "reason": "configuration-schema-invalid",
+        "goalAchieved": false,
+        "changed": {
+          "s0": true,
+          "s1": true
+        },
+        "accepted": {
+          "s0": false,
+          "s1": true
+        },
+        "conditionalEligible": true,
+        "costs": {
+          "reasoning": 0.2,
+          "waiting": 0.1,
+          "action": 1,
+          "verification": 0.4,
+          "failure": 0.5,
+          "total": 2.2,
+          "information": 0
+        },
+        "netValue": -2.2
+      },
+      "artifact": {
+        "version": "valid-config-change.v1",
+        "taskId": "native-failed-complete-v1-baseline-g0",
+        "decisionId": "decision.d2392c90-4959-449c-95ed-aa4492e774b6",
+        "operationId": "op1.72412215748c8eb874bfa7813fc76836da75abed5a525accb16f30a77eb57963",
+        "scope": "s0",
+        "digest": "20eb7e56e1486921215e2c63cdef8dffc9171467491ccc837f93bd087c937888"
+      }
+    }
+  ],
+  "productionEvidenceChanged": false
+}

@@ -1,0 +1,88 @@
+{
+  "primary": {
+    "behavior": "delivery-lag",
+    "target": "delivery-lag-info",
+    "streams": {
+      "@angular-devkit/core": {
+        "firstUnsupported": {
+          "reason": "target-action-has-zero-support",
+          "at": 1676764800000,
+          "action": "@angular-devkit/architect",
+          "logged": "@skip"
+        },
+        "matchedPrefix": 6,
+        "matchedEvaluation": 0,
+        "knownEvaluationNet": 0.0,
+        "unidentifiedMaxPurchases": 40,
+        "realizedEvaluationBounds": [
+          -10.0,
+          30.0
+        ],
+        "terminalWeight": 0,
+        "exactLoggedEvaluationNet": null
+      },
+      "@tanstack/query-core": {
+        "firstUnsupported": null,
+        "matchedPrefix": 163,
+        "matchedEvaluation": 122,
+        "knownEvaluationNet": 3.0,
+        "unidentifiedMaxPurchases": 0,
+        "realizedEvaluationBounds": [
+          3.0,
+          3.0
+        ],
+        "terminalWeight": 1,
+        "exactLoggedEvaluationNet": 3.0
+      }
+    },
+    "terminalWeights": [
+      0,
+      1
+    ],
+    "terminalESS": 1.0,
+    "allStreamNet": null
+  },
+  "development": {
+    "behavior": "delivery-lag",
+    "target": "delivery-lag-info",
+    "streams": {
+      "@opentelemetry/core": {
+        "firstUnsupported": {
+          "reason": "target-action-has-zero-support",
+          "at": 1675555200000,
+          "action": "@opentelemetry/exporter-trace-otlp-http",
+          "logged": "@skip"
+        },
+        "matchedPrefix": 12,
+        "matchedEvaluation": 0,
+        "knownEvaluationNet": 0.0,
+        "unidentifiedMaxPurchases": 35,
+        "realizedEvaluationBounds": [
+          -8.75,
+          26.25
+        ],
+        "terminalWeight": 0,
+        "exactLoggedEvaluationNet": null
+      },
+      "@sentry/core": {
+        "firstUnsupported": null,
+        "matchedPrefix": 219,
+        "matchedEvaluation": 134,
+        "knownEvaluationNet": 8.5,
+        "unidentifiedMaxPurchases": 0,
+        "realizedEvaluationBounds": [
+          8.5,
+          8.5
+        ],
+        "terminalWeight": 1,
+        "exactLoggedEvaluationNet": 8.5
+      }
+    },
+    "terminalWeights": [
+      0,
+      1
+    ],
+    "terminalESS": 1.0,
+    "allStreamNet": null
+  }
+}

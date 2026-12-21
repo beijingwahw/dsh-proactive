@@ -1,0 +1,49 @@
+{
+  "suite": "decision-provenance",
+  "results": [
+    {
+      "name": "missing decision does not fabricate a forecast or a uniform behavior probability",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\nNaN !== null\n"
+    },
+    {
+      "name": "legacy propensity callback is never sampled during outcome settlement",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n1 !== 0\n"
+    },
+    {
+      "name": "decision predictions context candidates policy and budget are frozen before settlement",
+      "passed": false,
+      "error": "r.captureCounterfactualDecision is not a function"
+    },
+    {
+      "name": "OPE retains per-decision contexts and probabilities, never empirical choice frequencies",
+      "passed": false,
+      "error": "r.captureCounterfactualDecision is not a function"
+    },
+    {
+      "name": "unknown behavior probability remains non-identifiable",
+      "passed": false,
+      "error": "r.captureCounterfactualDecision is not a function"
+    },
+    {
+      "name": "wrong node or model cannot consume a decision receipt",
+      "passed": false,
+      "error": "r.captureCounterfactualDecision is not a function"
+    },
+    {
+      "name": "duplicate outcome cannot consume the same decision twice",
+      "passed": false,
+      "error": "r.captureCounterfactualDecision is not a function"
+    },
+    {
+      "name": "invalid behavior distributions are rejected before action",
+      "passed": true
+    },
+    {
+      "name": "returned records cannot mutate original predictions",
+      "passed": false,
+      "error": "r.captureCounterfactualDecision is not a function"
+    }
+  ]
+}

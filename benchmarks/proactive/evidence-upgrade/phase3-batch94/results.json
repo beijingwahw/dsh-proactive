@@ -1,0 +1,1547 @@
+{
+  "micromatch": {
+    "eligible": [],
+    "events": [],
+    "strata": {
+      "audit": {
+        "count": 0,
+        "cost": 0.0,
+        "immediate": 0,
+        "future": 0,
+        "net": 0,
+        "changedActions": 0,
+        "positiveTests": 0,
+        "eligibleSupport": false,
+        "passes": false
+      },
+      "endorsed": {
+        "count": 0,
+        "cost": 0.0,
+        "immediate": 0,
+        "future": 0,
+        "net": 0,
+        "changedActions": 0,
+        "positiveTests": 0,
+        "eligibleSupport": false,
+        "passes": false
+      }
+    },
+    "policies": {
+      "active": {
+        "training": {
+          "windows": 48,
+          "reads": 48,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 31,
+          "unsupported": 0,
+          "absent": 17,
+          "bytes": 79190,
+          "net": -12.0,
+          "forecasts": 91,
+          "visitForecasts": 0,
+          "reasoningMs": 5.433900000000165,
+          "waitingMs": 0.45439999999996417,
+          "actionMs": 139.66709999999995,
+          "brier": 0.0245988397845608,
+          "visitRMSE": null
+        },
+        "evaluation": {
+          "windows": 59,
+          "reads": 1,
+          "alerts": 0,
+          "skips": 58,
+          "allowed": 1,
+          "unsupported": 0,
+          "absent": 0,
+          "bytes": 2082,
+          "net": -0.25,
+          "forecasts": 78,
+          "visitForecasts": 47,
+          "reasoningMs": 9.125999999999806,
+          "waitingMs": 0.008600000000001273,
+          "actionMs": 3.505300000000034,
+          "brier": 0.006177089460442032,
+          "visitRMSE": 1.4379284307556217
+        },
+        "actorCpuMs": 436,
+        "hostCpuMs": 485,
+        "hostWallMs": 994.9343000000001,
+        "budgetPass": true
+      },
+      "range": {
+        "training": {
+          "windows": 48,
+          "reads": 48,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 31,
+          "unsupported": 0,
+          "absent": 17,
+          "bytes": 79190,
+          "net": -12.0,
+          "forecasts": 91,
+          "visitForecasts": 0,
+          "reasoningMs": 4.913299999999893,
+          "waitingMs": 0.3659000000020569,
+          "actionMs": 134.84799999999746,
+          "brier": 0.0245988397845608,
+          "visitRMSE": null
+        },
+        "evaluation": {
+          "windows": 59,
+          "reads": 1,
+          "alerts": 0,
+          "skips": 58,
+          "allowed": 1,
+          "unsupported": 0,
+          "absent": 0,
+          "bytes": 2082,
+          "net": -0.25,
+          "forecasts": 78,
+          "visitForecasts": 47,
+          "reasoningMs": 9.637700000000137,
+          "waitingMs": 0.011200000000144428,
+          "actionMs": 3.0978999999999814,
+          "brier": 0.006177089460442032,
+          "visitRMSE": 1.4379284307556217
+        },
+        "actorCpuMs": 295,
+        "hostCpuMs": 375,
+        "hostWallMs": 849.8744000000002,
+        "budgetPass": true
+      },
+      "all-ties": {
+        "training": {
+          "windows": 48,
+          "reads": 48,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 31,
+          "unsupported": 0,
+          "absent": 17,
+          "bytes": 79190,
+          "net": -12.0,
+          "forecasts": 91,
+          "visitForecasts": 0,
+          "reasoningMs": 4.502499999999898,
+          "waitingMs": 0.3521999999993568,
+          "actionMs": 132.2566999999999,
+          "brier": 0.0245988397845608,
+          "visitRMSE": null
+        },
+        "evaluation": {
+          "windows": 59,
+          "reads": 1,
+          "alerts": 0,
+          "skips": 58,
+          "allowed": 1,
+          "unsupported": 0,
+          "absent": 0,
+          "bytes": 2082,
+          "net": -0.25,
+          "forecasts": 78,
+          "visitForecasts": 47,
+          "reasoningMs": 8.722099999999926,
+          "waitingMs": 0.010499999999865395,
+          "actionMs": 2.922900000000027,
+          "brier": 0.006177089460442032,
+          "visitRMSE": 1.4379284307556217
+        },
+        "actorCpuMs": 357,
+        "hostCpuMs": 296,
+        "hostWallMs": 804.2978000000003,
+        "budgetPass": true
+      },
+      "bit": {
+        "training": {
+          "windows": 48,
+          "reads": 48,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 31,
+          "unsupported": 0,
+          "absent": 17,
+          "bytes": 79190,
+          "net": -12.0,
+          "forecasts": 91,
+          "visitForecasts": 0,
+          "reasoningMs": 3.0541999999998666,
+          "waitingMs": 0.3532000000009248,
+          "actionMs": 134.64149999999836,
+          "brier": 0.0245988397845608,
+          "visitRMSE": null
+        },
+        "evaluation": {
+          "windows": 59,
+          "reads": 0,
+          "alerts": 0,
+          "skips": 59,
+          "allowed": 0,
+          "unsupported": 0,
+          "absent": 0,
+          "bytes": 0,
+          "net": 0.0,
+          "forecasts": 78,
+          "visitForecasts": 0,
+          "reasoningMs": 3.8053999999997927,
+          "waitingMs": 0,
+          "actionMs": 0,
+          "brier": 0.0004866096866096875,
+          "visitRMSE": null
+        },
+        "actorCpuMs": 374,
+        "hostCpuMs": 344,
+        "hostWallMs": 817.7569999999996,
+        "budgetPass": true
+      },
+      "frozen": {
+        "training": {
+          "windows": 48,
+          "reads": 48,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 31,
+          "unsupported": 0,
+          "absent": 17,
+          "bytes": 79190,
+          "net": -12.0,
+          "forecasts": 91,
+          "visitForecasts": 0,
+          "reasoningMs": 5.229800000000225,
+          "waitingMs": 0.4576999999999316,
+          "actionMs": 139.07260000000088,
+          "brier": 0.0245988397845608,
+          "visitRMSE": null
+        },
+        "evaluation": {
+          "windows": 59,
+          "reads": 40,
+          "alerts": 0,
+          "skips": 19,
+          "allowed": 25,
+          "unsupported": 0,
+          "absent": 15,
+          "bytes": 91276,
+          "net": -10.0,
+          "forecasts": 78,
+          "visitForecasts": 0,
+          "reasoningMs": 8.122600000000418,
+          "waitingMs": 0.39359999999851425,
+          "actionMs": 108.25170000000253,
+          "brier": 0.22815359290914836,
+          "visitRMSE": null
+        },
+        "actorCpuMs": 404,
+        "hostCpuMs": 438,
+        "hostWallMs": 932.1159000000002,
+        "budgetPass": true
+      },
+      "reset": {
+        "training": {
+          "windows": 48,
+          "reads": 48,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 31,
+          "unsupported": 0,
+          "absent": 17,
+          "bytes": 79190,
+          "net": -12.0,
+          "forecasts": 91,
+          "visitForecasts": 0,
+          "reasoningMs": 1.920900000000131,
+          "waitingMs": 0.3720000000030268,
+          "actionMs": 129.50459999999475,
+          "brier": 0.25,
+          "visitRMSE": null
+        },
+        "evaluation": {
+          "windows": 59,
+          "reads": 59,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 30,
+          "unsupported": 0,
+          "absent": 29,
+          "bytes": 115689,
+          "net": -14.75,
+          "forecasts": 78,
+          "visitForecasts": 0,
+          "reasoningMs": 2.375400000000127,
+          "waitingMs": 0.4646000000038839,
+          "actionMs": 157.90839999999207,
+          "brier": 0.25,
+          "visitRMSE": null
+        },
+        "actorCpuMs": 358,
+        "hostCpuMs": 406,
+        "hostWallMs": 911.8321000000005,
+        "budgetPass": true
+      },
+      "shuffled": {
+        "training": {
+          "windows": 48,
+          "reads": 48,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 31,
+          "unsupported": 0,
+          "absent": 17,
+          "bytes": 79190,
+          "net": -12.0,
+          "forecasts": 91,
+          "visitForecasts": 0,
+          "reasoningMs": 4.494299999999967,
+          "waitingMs": 0.3695999999990818,
+          "actionMs": 125.59250000000247,
+          "brier": 0.0245988397845608,
+          "visitRMSE": null
+        },
+        "evaluation": {
+          "windows": 59,
+          "reads": 1,
+          "alerts": 0,
+          "skips": 58,
+          "allowed": 1,
+          "unsupported": 0,
+          "absent": 0,
+          "bytes": 2082,
+          "net": -0.25,
+          "forecasts": 78,
+          "visitForecasts": 0,
+          "reasoningMs": 7.781800000000288,
+          "waitingMs": 0.007599999999911233,
+          "actionMs": 2.782600000000457,
+          "brier": 0.006177089460442032,
+          "visitRMSE": null
+        },
+        "actorCpuMs": 404,
+        "hostCpuMs": 344,
+        "hostWallMs": 804.4597999999996,
+        "budgetPass": true
+      },
+      "always": {
+        "training": {
+          "windows": 48,
+          "reads": 48,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 31,
+          "unsupported": 0,
+          "absent": 17,
+          "bytes": 79190,
+          "net": -12.0,
+          "forecasts": 0,
+          "visitForecasts": 0,
+          "reasoningMs": 2.0069000000001296,
+          "waitingMs": 0.3952000000017506,
+          "actionMs": 127.75239999999758,
+          "brier": null,
+          "visitRMSE": null
+        },
+        "evaluation": {
+          "windows": 59,
+          "reads": 59,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 30,
+          "unsupported": 0,
+          "absent": 29,
+          "bytes": 115689,
+          "net": -14.75,
+          "forecasts": 0,
+          "visitForecasts": 0,
+          "reasoningMs": 2.2820999999999003,
+          "waitingMs": 0.4635000000016589,
+          "actionMs": 159.78739999999834,
+          "brier": null,
+          "visitRMSE": null
+        },
+        "actorCpuMs": 312,
+        "hostCpuMs": 374,
+        "hostWallMs": 946.4459999999999,
+        "budgetPass": true
+      },
+      "never": {
+        "training": {
+          "windows": 48,
+          "reads": 48,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 31,
+          "unsupported": 0,
+          "absent": 17,
+          "bytes": 79190,
+          "net": -12.0,
+          "forecasts": 0,
+          "visitForecasts": 0,
+          "reasoningMs": 1.9440999999999207,
+          "waitingMs": 0.39310000000295986,
+          "actionMs": 133.7309999999934,
+          "brier": null,
+          "visitRMSE": null
+        },
+        "evaluation": {
+          "windows": 59,
+          "reads": 0,
+          "alerts": 0,
+          "skips": 59,
+          "allowed": 0,
+          "unsupported": 0,
+          "absent": 0,
+          "bytes": 0,
+          "net": 0.0,
+          "forecasts": 0,
+          "visitForecasts": 0,
+          "reasoningMs": 2.1602000000000885,
+          "waitingMs": 0,
+          "actionMs": 0,
+          "brier": null,
+          "visitRMSE": null
+        },
+        "actorCpuMs": 279,
+        "hostCpuMs": 267,
+        "hostWallMs": 767.7978000000003,
+        "budgetPass": true
+      }
+    },
+    "net": {
+      "active": -0.25,
+      "range": -0.25,
+      "all-ties": -0.25,
+      "bit": 0.0,
+      "frozen": -10.0,
+      "reset": -14.75,
+      "shuffled": -0.25,
+      "always": -14.75,
+      "never": 0.0
+    },
+    "decisions": 963,
+    "paidAttempts": 594,
+    "activeVsRange": [],
+    "budgetPass": true,
+    "promotion": false
+  },
+  "minipass": {
+    "eligible": [
+      {
+        "index": 115,
+        "at": 1711238400000,
+        "consumer": "tar",
+        "completeHorizon": true,
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.038461538461538464,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.044827662522886905,
+          "skipQ": 0.0,
+          "advantage": 0.044827662522886905,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.11538461538461539
+        }
+      },
+      {
+        "index": 118,
+        "at": 1713052800000,
+        "consumer": "tar",
+        "completeHorizon": true,
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.07692307692307693,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.08368847440582441,
+          "skipQ": 9.318903792337912e-05,
+          "advantage": 0.08359528536790103,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.23076923076923078
+        }
+      },
+      {
+        "index": 119,
+        "at": 1713657600000,
+        "consumer": "tar",
+        "completeHorizon": true,
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.11538461538461539,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.1173134220062295,
+          "skipQ": 0.006597172757991674,
+          "advantage": 0.11071624924823784,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.34615384615384615
+        }
+      },
+      {
+        "index": 125,
+        "at": 1717286400000,
+        "consumer": "tar",
+        "completeHorizon": true,
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.15384615384615385,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.146351882045027,
+          "skipQ": 0.019832296475798244,
+          "advantage": 0.12651958556922877,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.46153846153846156
+        }
+      },
+      {
+        "index": 133,
+        "at": 1722124800000,
+        "consumer": "tar",
+        "completeHorizon": true,
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.19230769230769232,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.17137982354011586,
+          "skipQ": 0.036181807305269195,
+          "advantage": 0.13519801623484667,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.576923076923077
+        }
+      },
+      {
+        "index": 194,
+        "at": 1759017600000,
+        "consumer": "tar",
+        "completeHorizon": true,
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.038461538461538464,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.044827662522886905,
+          "skipQ": 0.0,
+          "advantage": 0.044827662522886905,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.11538461538461539
+        }
+      },
+      {
+        "index": 199,
+        "at": 1762041600000,
+        "consumer": "tar",
+        "completeHorizon": true,
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.07692307692307693,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.08368847440582441,
+          "skipQ": 9.318903792337912e-05,
+          "advantage": 0.08359528536790103,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.23076923076923078
+        }
+      },
+      {
+        "index": 210,
+        "at": 1768694400000,
+        "consumer": "tar",
+        "completeHorizon": true,
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.11538461538461539,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.1173134220062295,
+          "skipQ": 0.006597172757991674,
+          "advantage": 0.11071624924823784,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.34615384615384615
+        }
+      },
+      {
+        "index": 211,
+        "at": 1769299200000,
+        "consumer": "tar",
+        "completeHorizon": true,
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.15384615384615385,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.146351882045027,
+          "skipQ": 0.019832296475798244,
+          "advantage": 0.12651958556922877,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.46153846153846156
+        }
+      },
+      {
+        "index": 212,
+        "at": 1769904000000,
+        "consumer": "tar",
+        "completeHorizon": true,
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.19230769230769232,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.17137982354011586,
+          "skipQ": 0.036181807305269195,
+          "advantage": 0.13519801623484667,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.576923076923077
+        }
+      },
+      {
+        "index": 217,
+        "at": 1772928000000,
+        "consumer": "tar",
+        "completeHorizon": true,
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.23076923076923078,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.1929072791634091,
+          "skipQ": 0.05348449017620318,
+          "advantage": 0.13942278898720592,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.6923076923076923
+        }
+      },
+      {
+        "index": 218,
+        "at": 1773532800000,
+        "consumer": "tar",
+        "completeHorizon": true,
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.2692307692307692,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.21138514252921436,
+          "skipQ": 0.07030454876880696,
+          "advantage": 0.1410805937604074,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.8076923076923077
+        }
+      },
+      {
+        "index": 230,
+        "at": 1780790400000,
+        "consumer": "tar",
+        "completeHorizon": true,
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.23076923076923078,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.1929072791634091,
+          "skipQ": 0.05348449017620318,
+          "advantage": 0.13942278898720592,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.6923076923076923
+        }
+      },
+      {
+        "index": 233,
+        "at": 1782604800000,
+        "consumer": "tar",
+        "completeHorizon": true,
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.2692307692307692,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.21138514252921436,
+          "skipQ": 0.07030454876880696,
+          "advantage": 0.1410805937604074,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.8076923076923077
+        }
+      },
+      {
+        "index": 236,
+        "at": 1784419200000,
+        "consumer": "tar",
+        "completeHorizon": true,
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.23076923076923078,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.1929072791634091,
+          "skipQ": 0.05348449017620318,
+          "advantage": 0.13942278898720592,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.6923076923076923
+        }
+      },
+      {
+        "index": 237,
+        "at": 1785024000000,
+        "consumer": "tar",
+        "completeHorizon": true,
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.23076923076923078,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.1929072791634091,
+          "skipQ": 0.05348449017620318,
+          "advantage": 0.13942278898720592,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.6923076923076923
+        }
+      }
+    ],
+    "events": [
+      {
+        "index": 115,
+        "at": 1711238400000,
+        "consumer": "tar",
+        "strata": [
+          "audit",
+          "endorsed"
+        ],
+        "sharedReceipt": "decision.2023f9ec-28bf-4dfb-b8c3-3c42b998d8b3",
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.038461538461538464,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.044827662522886905,
+          "skipQ": 0.0,
+          "advantage": 0.044827662522886905,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.11538461538461539
+        },
+        "triggerStatus": "excluded",
+        "immediateNet": 0.75,
+        "futureVisible": 1.25,
+        "futureMasked": 0.0,
+        "futureSkipped": 0.0,
+        "futureContent": 1.25,
+        "totalNet": 2.0,
+        "futureDecisions": 9,
+        "changedActions": [
+          {
+            "index": 118,
+            "left": "tar",
+            "right": "@skip",
+            "delta": 0.75
+          },
+          {
+            "index": 119,
+            "left": "tar",
+            "right": "@skip",
+            "delta": 0.75
+          },
+          {
+            "index": 121,
+            "left": "tar",
+            "right": "@skip",
+            "delta": -0.25
+          }
+        ],
+        "changedPredictions": 4,
+        "actualSingletonVisits": 3,
+        "resourceMs": {
+          "common": [
+            108,
+            0,
+            146.58429999999862
+          ],
+          "noPurchase": [
+            139,
+            0,
+            152.28979999999865
+          ],
+          "visible": [
+            155,
+            31,
+            189.58060000000114
+          ],
+          "masked": [
+            124,
+            16,
+            168.58799999999974
+          ],
+          "skipped": [
+            186,
+            46,
+            170.63340000000244
+          ]
+        }
+      },
+      {
+        "index": 133,
+        "at": 1722124800000,
+        "consumer": "tar",
+        "strata": [
+          "audit",
+          "endorsed"
+        ],
+        "sharedReceipt": "decision.d891716d-713b-418f-bef8-ecf38d7e986c",
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.19230769230769232,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.17137982354011586,
+          "skipQ": 0.036181807305269195,
+          "advantage": 0.13519801623484667,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.576923076923077
+        },
+        "triggerStatus": "allowed",
+        "immediateNet": -0.25,
+        "futureVisible": 0.0,
+        "futureMasked": 0.0,
+        "futureSkipped": 0.0,
+        "futureContent": 0.0,
+        "totalNet": -0.25,
+        "futureDecisions": 5,
+        "changedActions": [],
+        "changedPredictions": 0,
+        "actualSingletonVisits": 0,
+        "resourceMs": {
+          "common": [
+            93,
+            0,
+            150.2502999999997
+          ],
+          "noPurchase": [
+            202,
+            31,
+            151.6947
+          ],
+          "visible": [
+            108,
+            16,
+            157.03310000000056
+          ],
+          "masked": [
+            108,
+            30,
+            166.8672000000006
+          ],
+          "skipped": [
+            156,
+            0,
+            152.82120000000214
+          ]
+        }
+      },
+      {
+        "index": 194,
+        "at": 1759017600000,
+        "consumer": "tar",
+        "strata": [
+          "audit",
+          "endorsed"
+        ],
+        "sharedReceipt": "decision.423d2362-0fa7-4ec7-8d74-b63e11e5b67d",
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.038461538461538464,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.044827662522886905,
+          "skipQ": 0.0,
+          "advantage": 0.044827662522886905,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.11538461538461539
+        },
+        "triggerStatus": "allowed",
+        "immediateNet": -0.25,
+        "futureVisible": 0.0,
+        "futureMasked": 0.0,
+        "futureSkipped": 0.0,
+        "futureContent": 0.0,
+        "totalNet": -0.25,
+        "futureDecisions": 5,
+        "changedActions": [],
+        "changedPredictions": 1,
+        "actualSingletonVisits": 1,
+        "resourceMs": {
+          "common": [
+            171,
+            0,
+            156.72500000000218
+          ],
+          "noPurchase": [
+            155,
+            0,
+            166.327699999998
+          ],
+          "visible": [
+            124,
+            16,
+            155.1195000000007
+          ],
+          "masked": [
+            109,
+            0,
+            156.46520000000237
+          ],
+          "skipped": [
+            93,
+            16,
+            166.2315000000017
+          ]
+        }
+      },
+      {
+        "index": 210,
+        "at": 1768694400000,
+        "consumer": "tar",
+        "strata": [
+          "audit",
+          "endorsed"
+        ],
+        "sharedReceipt": "decision.1dfeadf3-95ed-4adb-9af8-ad4395a4c707",
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.11538461538461539,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.1173134220062295,
+          "skipQ": 0.006597172757991674,
+          "advantage": 0.11071624924823784,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.34615384615384615
+        },
+        "triggerStatus": "allowed",
+        "immediateNet": -0.25,
+        "futureVisible": 0.0,
+        "futureMasked": 0.0,
+        "futureSkipped": 0.0,
+        "futureContent": 0.0,
+        "totalNet": -0.25,
+        "futureDecisions": 10,
+        "changedActions": [],
+        "changedPredictions": 7,
+        "actualSingletonVisits": 4,
+        "resourceMs": {
+          "common": [
+            140,
+            16,
+            142.9874000000018
+          ],
+          "noPurchase": [
+            108,
+            0,
+            104.36549999999988
+          ],
+          "visible": [
+            140,
+            30,
+            146.28759999999966
+          ],
+          "masked": [
+            140,
+            31,
+            167.25629999999728
+          ],
+          "skipped": [
+            93,
+            0,
+            159.44390000000203
+          ]
+        }
+      },
+      {
+        "index": 230,
+        "at": 1780790400000,
+        "consumer": "tar",
+        "strata": [
+          "audit",
+          "endorsed"
+        ],
+        "sharedReceipt": "decision.134680f3-c568-4380-bdfa-fbf10214b330",
+        "forecast": {
+          "name": "tar",
+          "p": 0.25,
+          "q": 0.23076923076923078,
+          "theta0": 0.03333333333333333,
+          "theta1": 0.6666666666666666,
+          "horizon": 12,
+          "transitions": 27,
+          "readQ": 0.1929072791634091,
+          "skipQ": 0.05348449017620318,
+          "advantage": 0.13942278898720592,
+          "method": "exact",
+          "lower": 0.0,
+          "upper": 0.6923076923076923
+        },
+        "triggerStatus": "allowed",
+        "immediateNet": -0.25,
+        "futureVisible": 0.0,
+        "futureMasked": 0.0,
+        "futureSkipped": 0.0,
+        "futureContent": 0.0,
+        "totalNet": -0.25,
+        "futureDecisions": 4,
+        "changedActions": [],
+        "changedPredictions": 4,
+        "actualSingletonVisits": 3,
+        "resourceMs": {
+          "common": [
+            93,
+            15,
+            114.54449999999997
+          ],
+          "noPurchase": [
+            140,
+            16,
+            143.72270000000208
+          ],
+          "visible": [
+            93,
+            0,
+            147.09669999999824
+          ],
+          "masked": [
+            156,
+            0,
+            153.27809999999954
+          ],
+          "skipped": [
+            109,
+            31,
+            144.57370000000083
+          ]
+        }
+      }
+    ],
+    "strata": {
+      "audit": {
+        "count": 5,
+        "cost": 1.25,
+        "immediate": -0.25,
+        "future": 1.25,
+        "net": 1.0,
+        "changedActions": 3,
+        "positiveTests": 1,
+        "eligibleSupport": true,
+        "passes": true
+      },
+      "endorsed": {
+        "count": 5,
+        "cost": 1.25,
+        "immediate": -0.25,
+        "future": 1.25,
+        "net": 1.0,
+        "changedActions": 3,
+        "positiveTests": 1,
+        "eligibleSupport": true,
+        "passes": true
+      }
+    },
+    "policies": {
+      "active": {
+        "training": {
+          "windows": 52,
+          "reads": 52,
+          "alerts": 2,
+          "skips": 0,
+          "allowed": 38,
+          "unsupported": 7,
+          "absent": 5,
+          "bytes": 102755,
+          "net": -11.0,
+          "forecasts": 91,
+          "visitForecasts": 0,
+          "reasoningMs": 5.703900000000061,
+          "waitingMs": 0.4014999999981228,
+          "actionMs": 140.5639999999985,
+          "brier": 0.07732509448017012,
+          "visitRMSE": null
+        },
+        "evaluation": {
+          "windows": 57,
+          "reads": 4,
+          "alerts": 3,
+          "skips": 53,
+          "allowed": 1,
+          "unsupported": 0,
+          "absent": 0,
+          "bytes": 23378,
+          "net": 2.0,
+          "forecasts": 90,
+          "visitForecasts": 32,
+          "reasoningMs": 10.347899999999896,
+          "waitingMs": 0.03949999999895226,
+          "actionMs": 10.402400000002672,
+          "brier": 0.01923247703099417,
+          "visitRMSE": 1.2944036345865106
+        },
+        "actorCpuMs": 311,
+        "hostCpuMs": 438,
+        "hostWallMs": 870.2488999999987,
+        "budgetPass": true
+      },
+      "range": {
+        "training": {
+          "windows": 52,
+          "reads": 52,
+          "alerts": 2,
+          "skips": 0,
+          "allowed": 38,
+          "unsupported": 7,
+          "absent": 5,
+          "bytes": 102755,
+          "net": -11.0,
+          "forecasts": 91,
+          "visitForecasts": 0,
+          "reasoningMs": 5.541199999999989,
+          "waitingMs": 0.38610000000335276,
+          "actionMs": 137.44920000000093,
+          "brier": 0.07732509448017012,
+          "visitRMSE": null
+        },
+        "evaluation": {
+          "windows": 57,
+          "reads": 0,
+          "alerts": 0,
+          "skips": 57,
+          "allowed": 0,
+          "unsupported": 0,
+          "absent": 0,
+          "bytes": 0,
+          "net": 0.0,
+          "forecasts": 90,
+          "visitForecasts": 34,
+          "reasoningMs": 10.875800000000169,
+          "waitingMs": 0,
+          "actionMs": 0,
+          "brier": 0.034667793454830495,
+          "visitRMSE": 1.270977818604485
+        },
+        "actorCpuMs": 295,
+        "hostCpuMs": 406,
+        "hostWallMs": 844.3369000000002,
+        "budgetPass": true
+      },
+      "all-ties": {
+        "training": {
+          "windows": 52,
+          "reads": 52,
+          "alerts": 2,
+          "skips": 0,
+          "allowed": 38,
+          "unsupported": 7,
+          "absent": 5,
+          "bytes": 102755,
+          "net": -11.0,
+          "forecasts": 91,
+          "visitForecasts": 0,
+          "reasoningMs": 5.340300000000127,
+          "waitingMs": 0.41270000000258733,
+          "actionMs": 141.90020000000186,
+          "brier": 0.07732509448017012,
+          "visitRMSE": null
+        },
+        "evaluation": {
+          "windows": 57,
+          "reads": 4,
+          "alerts": 3,
+          "skips": 53,
+          "allowed": 1,
+          "unsupported": 0,
+          "absent": 0,
+          "bytes": 23378,
+          "net": 2.0,
+          "forecasts": 90,
+          "visitForecasts": 32,
+          "reasoningMs": 10.711699999999936,
+          "waitingMs": 0.04049999999915599,
+          "actionMs": 10.01300000000083,
+          "brier": 0.01923247703099417,
+          "visitRMSE": 1.2944036345865106
+        },
+        "actorCpuMs": 295,
+        "hostCpuMs": 359,
+        "hostWallMs": 842.4943999999996,
+        "budgetPass": true
+      },
+      "bit": {
+        "training": {
+          "windows": 52,
+          "reads": 52,
+          "alerts": 2,
+          "skips": 0,
+          "allowed": 38,
+          "unsupported": 7,
+          "absent": 5,
+          "bytes": 102755,
+          "net": -11.0,
+          "forecasts": 91,
+          "visitForecasts": 0,
+          "reasoningMs": 3.219299999999947,
+          "waitingMs": 0.42709999999897263,
+          "actionMs": 137.81039999999666,
+          "brier": 0.05265315133232935,
+          "visitRMSE": null
+        },
+        "evaluation": {
+          "windows": 57,
+          "reads": 4,
+          "alerts": 3,
+          "skips": 53,
+          "allowed": 1,
+          "unsupported": 0,
+          "absent": 0,
+          "bytes": 23378,
+          "net": 2.0,
+          "forecasts": 90,
+          "visitForecasts": 0,
+          "reasoningMs": 4.12540000000007,
+          "waitingMs": 0.03290000000015425,
+          "actionMs": 12.500700000000506,
+          "brier": 0.011538664130940172,
+          "visitRMSE": null
+        },
+        "actorCpuMs": 358,
+        "hostCpuMs": 343,
+        "hostWallMs": 827.2080999999998,
+        "budgetPass": true
+      },
+      "frozen": {
+        "training": {
+          "windows": 52,
+          "reads": 52,
+          "alerts": 2,
+          "skips": 0,
+          "allowed": 38,
+          "unsupported": 7,
+          "absent": 5,
+          "bytes": 102755,
+          "net": -11.0,
+          "forecasts": 91,
+          "visitForecasts": 0,
+          "reasoningMs": 5.598899999999929,
+          "waitingMs": 0.3914000000058877,
+          "actionMs": 137.81419999998798,
+          "brier": 0.07732509448017012,
+          "visitRMSE": null
+        },
+        "evaluation": {
+          "windows": 57,
+          "reads": 0,
+          "alerts": 0,
+          "skips": 57,
+          "allowed": 0,
+          "unsupported": 0,
+          "absent": 0,
+          "bytes": 0,
+          "net": 0.0,
+          "forecasts": 90,
+          "visitForecasts": 0,
+          "reasoningMs": 8.833100000000073,
+          "waitingMs": 0,
+          "actionMs": 0,
+          "brier": 0.034667793454830495,
+          "visitRMSE": null
+        },
+        "actorCpuMs": 373,
+        "hostCpuMs": 297,
+        "hostWallMs": 812.4074,
+        "budgetPass": true
+      },
+      "reset": {
+        "training": {
+          "windows": 52,
+          "reads": 52,
+          "alerts": 2,
+          "skips": 0,
+          "allowed": 38,
+          "unsupported": 7,
+          "absent": 5,
+          "bytes": 102755,
+          "net": -11.0,
+          "forecasts": 91,
+          "visitForecasts": 0,
+          "reasoningMs": 2.312699999999708,
+          "waitingMs": 0.42859999999745924,
+          "actionMs": 141.2647999999881,
+          "brier": 0.25,
+          "visitRMSE": null
+        },
+        "evaluation": {
+          "windows": 57,
+          "reads": 57,
+          "alerts": 3,
+          "skips": 0,
+          "allowed": 49,
+          "unsupported": 0,
+          "absent": 5,
+          "bytes": 209102,
+          "net": -11.25,
+          "forecasts": 90,
+          "visitForecasts": 0,
+          "reasoningMs": 2.3240999999999588,
+          "waitingMs": 0.5584999999955471,
+          "actionMs": 150.8332000000064,
+          "brier": 0.25,
+          "visitRMSE": null
+        },
+        "actorCpuMs": 357,
+        "hostCpuMs": 376,
+        "hostWallMs": 922.2740999999987,
+        "budgetPass": true
+      },
+      "shuffled": {
+        "training": {
+          "windows": 52,
+          "reads": 52,
+          "alerts": 2,
+          "skips": 0,
+          "allowed": 38,
+          "unsupported": 7,
+          "absent": 5,
+          "bytes": 102755,
+          "net": -11.0,
+          "forecasts": 91,
+          "visitForecasts": 0,
+          "reasoningMs": 5.772500000000036,
+          "waitingMs": 0.44830000000365544,
+          "actionMs": 139.72850000000471,
+          "brier": 0.07732509448017012,
+          "visitRMSE": null
+        },
+        "evaluation": {
+          "windows": 57,
+          "reads": 0,
+          "alerts": 0,
+          "skips": 57,
+          "allowed": 0,
+          "unsupported": 0,
+          "absent": 0,
+          "bytes": 0,
+          "net": 0.0,
+          "forecasts": 90,
+          "visitForecasts": 0,
+          "reasoningMs": 7.428099999999986,
+          "waitingMs": 0,
+          "actionMs": 0,
+          "brier": 0.034667793454830495,
+          "visitRMSE": null
+        },
+        "actorCpuMs": 358,
+        "hostCpuMs": 343,
+        "hostWallMs": 824.2345999999998,
+        "budgetPass": true
+      },
+      "always": {
+        "training": {
+          "windows": 52,
+          "reads": 52,
+          "alerts": 2,
+          "skips": 0,
+          "allowed": 38,
+          "unsupported": 7,
+          "absent": 5,
+          "bytes": 102755,
+          "net": -11.0,
+          "forecasts": 0,
+          "visitForecasts": 0,
+          "reasoningMs": 1.9110999999998626,
+          "waitingMs": 0.3915000000015425,
+          "actionMs": 136.47429999998712,
+          "brier": null,
+          "visitRMSE": null
+        },
+        "evaluation": {
+          "windows": 57,
+          "reads": 57,
+          "alerts": 3,
+          "skips": 0,
+          "allowed": 49,
+          "unsupported": 0,
+          "absent": 5,
+          "bytes": 209102,
+          "net": -11.25,
+          "forecasts": 0,
+          "visitForecasts": 0,
+          "reasoningMs": 2.372300000000209,
+          "waitingMs": 0.5664000000015221,
+          "actionMs": 158.03000000000975,
+          "brier": null,
+          "visitRMSE": null
+        },
+        "actorCpuMs": 325,
+        "hostCpuMs": 391,
+        "hostWallMs": 927.0555000000004,
+        "budgetPass": true
+      },
+      "never": {
+        "training": {
+          "windows": 52,
+          "reads": 52,
+          "alerts": 2,
+          "skips": 0,
+          "allowed": 38,
+          "unsupported": 7,
+          "absent": 5,
+          "bytes": 102755,
+          "net": -11.0,
+          "forecasts": 0,
+          "visitForecasts": 0,
+          "reasoningMs": 2.246300000000147,
+          "waitingMs": 0.45380000000477594,
+          "actionMs": 146.43879999999263,
+          "brier": null,
+          "visitRMSE": null
+        },
+        "evaluation": {
+          "windows": 57,
+          "reads": 0,
+          "alerts": 0,
+          "skips": 57,
+          "allowed": 0,
+          "unsupported": 0,
+          "absent": 0,
+          "bytes": 0,
+          "net": 0.0,
+          "forecasts": 0,
+          "visitForecasts": 0,
+          "reasoningMs": 2.156299999999945,
+          "waitingMs": 0,
+          "actionMs": 0,
+          "brier": null,
+          "visitRMSE": null
+        },
+        "actorCpuMs": 263,
+        "hostCpuMs": 359,
+        "hostWallMs": 779.8851000000013,
+        "budgetPass": true
+      }
+    },
+    "net": {
+      "active": 2.0,
+      "range": 0.0,
+      "all-ties": 2.0,
+      "bit": 2.0,
+      "frozen": 0.0,
+      "reset": -11.25,
+      "shuffled": 0.0,
+      "always": -11.25,
+      "never": 0.0
+    },
+    "decisions": 1090,
+    "paidAttempts": 602,
+    "activeVsRange": [
+      {
+        "index": 115,
+        "left": "tar",
+        "right": "@skip",
+        "delta": 0.75
+      },
+      {
+        "index": 118,
+        "left": "tar",
+        "right": "@skip",
+        "delta": 0.75
+      },
+      {
+        "index": 119,
+        "left": "tar",
+        "right": "@skip",
+        "delta": 0.75
+      },
+      {
+        "index": 121,
+        "left": "tar",
+        "right": "@skip",
+        "delta": -0.25
+      }
+    ],
+    "budgetPass": true,
+    "promotion": false
+  }
+}

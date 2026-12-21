@@ -135,6 +135,11 @@ function timeMin(fn, k = 3) {
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
+function medianOf(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
 
 // ═══════════════════ 6.0 free-energy ═══════════════════
 
@@ -158,24 +163,49 @@ section('6.0 自由能：Beta 熵递推等价 / EFE 规范分解 / 耗时对照'
   }
   ok(worstSib <= 1e-11, `递推包 vs 直算：500 组 (α,β) 五量最大差 ${worstSib.toExponential(2)} ≤ 1e-11（ψ 同点求值 + lnΓ 精确递推——恒等只差浮点舍入）`);
 
-  // 耗时对照：20000 组 (α,β)，旧口径 = 3 次 betaEntropy，新口径 = 递推包
-  const pairsAB = Array.from({ length: 20000 }, (_, i) => [0.5 + 0.001 * i, 0.3 + 0.0021 * i]);
-  const tOld = timeMin(() => {
+  // 耗时对照：200000 组 (α,β)，旧口径 = 3 次 betaEntropy，新口径 = 递推包。
+  // 扩大单批规模并交替测量，避免短批次被 JIT/宿主调度噪声吞没。
+  const pairsAB = Array.from({ length: 200000 }, (_, i) => [0.5 + 0.001 * i, 0.3 + 0.0021 * i]);
+  const oldRun = () => {
     let acc = 0;
     for (const [a, b] of pairsAB) acc += betaEntropy(a, b) + betaEntropy(a + 1, b) + betaEntropy(a, b + 1);
     return acc;
-  });
-  const tNew = timeMin(() => {
+  };
+  const newRun = () => {
     let acc = 0;
     for (const [a, b] of pairsAB) {
       const s = betaEntropySiblings(a, b);
       acc += s.h0 + s.hAlphaPlus + s.hBetaPlus;
     }
     return acc;
-  });
+  };
+  oldRun();
+  newRun();
+  const oldSamples = [];
+  const newSamples = [];
+  for (let round = 0; round < 9; round += 1) {
+    if (round % 2 === 0) {
+      let started = performance.now();
+      oldRun();
+      oldSamples.push(performance.now() - started);
+      started = performance.now();
+      newRun();
+      newSamples.push(performance.now() - started);
+    } else {
+      let started = performance.now();
+      newRun();
+      newSamples.push(performance.now() - started);
+      started = performance.now();
+      oldRun();
+      oldSamples.push(performance.now() - started);
+    }
+  }
+  const tOld = medianOf(oldSamples);
+  const tNew = medianOf(newSamples);
+  const pairedWins = newSamples.filter((value, index) => value <= oldSamples[index]).length;
   ok(
-    tNew <= tOld,
-    `递推包耗时 ${(tNew / tOld).toFixed(2)}× 直算（${tNew.toFixed(1)}ms vs ${tOld.toFixed(1)}ms / 2 万组——特殊函数求值 9 lnΓ+9 ψ → 3 lnΓ+6 ψ）`,
+    tNew <= tOld && pairedWins >= 5,
+    `递推包耗时（9 轮交替中位数，${pairedWins}/9 成对胜出）${(tNew / tOld).toFixed(2)}× 直算（${tNew.toFixed(1)}ms vs ${tOld.toFixed(1)}ms / 20 万组——特殊函数求值 9 lnΓ+9 ψ → 3 lnΓ+6 ψ）`,
   );
 
   // ── ② EFE 规范分解性质（300 个种子化动作 × 偏好）──

@@ -1,0 +1,535 @@
+diff --git a/src/runtime/file-change-domain.ts b/src/runtime/file-change-domain.ts
+--- a/src/runtime/file-change-domain.ts
++++ b/src/runtime/file-change-domain.ts
+@@ -14,7 +14,6 @@
+ import { ProspectiveMemoryRuntime } from './prospective-memory-runtime.js';
+ import { FileChangeLearner, type FileChangeForecast, type FileFeedbackAblation, type FileInformationLearning, type FileObservationLearning } from './file-change-learner.js';
+ import { FILE_CHANGE_CONTRACT, FILE_INFORMATION_COST, fileChangeContract, fileDigest, acceptsFileConfiguration, verifyFileChange, type FileInformationObservation, type FileChangeObjective, type FileChangeRecord, type FileChangeTask, type FileInventory, type FileLearningMode } from './file-change-contract.js';
+-import type {FilePairModel,LaggedPairForecast,PreviousFileWindow} from '../scope-history-pair.js';
+ import type {ScopePairForecast} from '../scope-window.js';
+ import { chooseFileInformation, conditionFileInspection, type FileInformationPolicy } from './file-information-policy.js';
+ import {chooseFileLookahead} from './file-lookahead-policy.js';
+@@ -50,7 +49,7 @@
+   root:string; scopes:string[]; tenantId:string; seed:number; mode:FileLearningMode; now?:()=>number;
+   objective?:FileChangeObjective;
+   /** Forecast the joint change pattern of two native file scopes from verified windows. */
+-  byteChangeModel?:FilePairModel;
++  byteChangeModel?:'joint-pair.v1';
+   /** For native byte changes use task-window forecasting and exact action sampling. */
+   information?:FileInformationPolicy;
+   forecast?:FileChangeForecast;
+@@ -90,7 +89,7 @@
+   persist?:(snapshot:FileChangeSnapshot)=>void;
+ }
+ export interface FileChangeSnapshot {
+-  version:'file-change-domain.v1'; config:{byteChangeModel?:FilePairModel;inspectionCache?:FileInspectionCacheConfig;finiteBinding?:FileFiniteRunBinding;finiteFeedbackEntropy?:Omit<FileInformationEntropy,'draw'>;finiteEvidence?:FileFinitePolicyConfig;tenantId:string;scopes:string[];seed:number;mode:FileLearningMode;objective?:FileChangeObjective;information?:FileInformationPolicy;forecast?:FileChangeForecast;trainingInformation?:FileInformationPolicy;resultQueryLimit?:number;hypotheses?:'source-local-shadow.v1'|'source-local-mixture.v1';sourceClaim?:'serial-source-forecast.v1';informationLookahead?:'two-task-learning.v1';informationBudget?:number;informationDiagnostics?:'marginal-learning.v1';feedbackAblation?:FileFeedbackAblation;informationTiming?:'budget-paced.v1';informationEntropy?:Omit<FileInformationEntropy,'draw'>;conditionalMemory?:FileTaskMemoryConfig;observationLearning?:FileObservationLearning;evidencePersistence?:FileEvidencePersistenceConfig;evidenceTraining?:'query-matched-preference.v1';evidenceReview?:'half-on-nonpositive.v1';evidenceResponse?:'fixed-query-label.v1';evidenceIntervention?:FileEvidenceIntervention;evidenceMarginal?:FileEvidenceMarginal;informationLearning?:FileInformationLearning;actionSampling?:FileActionSampling;actionEntropy?:FileActionEntropyIdentity};
++  version:'file-change-domain.v1'; config:{byteChangeModel?:'joint-pair.v1';inspectionCache?:FileInspectionCacheConfig;finiteBinding?:FileFiniteRunBinding;finiteFeedbackEntropy?:Omit<FileInformationEntropy,'draw'>;finiteEvidence?:FileFinitePolicyConfig;tenantId:string;scopes:string[];seed:number;mode:FileLearningMode;objective?:FileChangeObjective;information?:FileInformationPolicy;forecast?:FileChangeForecast;trainingInformation?:FileInformationPolicy;resultQueryLimit?:number;hypotheses?:'source-local-shadow.v1'|'source-local-mixture.v1';sourceClaim?:'serial-source-forecast.v1';informationLookahead?:'two-task-learning.v1';informationBudget?:number;informationDiagnostics?:'marginal-learning.v1';feedbackAblation?:FileFeedbackAblation;informationTiming?:'budget-paced.v1';informationEntropy?:Omit<FileInformationEntropy,'draw'>;conditionalMemory?:FileTaskMemoryConfig;observationLearning?:FileObservationLearning;evidencePersistence?:FileEvidencePersistenceConfig;evidenceTraining?:'query-matched-preference.v1';evidenceReview?:'half-on-nonpositive.v1';evidenceResponse?:'fixed-query-label.v1';evidenceIntervention?:FileEvidenceIntervention;evidenceMarginal?:FileEvidenceMarginal;informationLearning?:FileInformationLearning;actionSampling?:FileActionSampling;actionEntropy?:FileActionEntropyIdentity};
+   initial:FileInventory; records:FileChangeRecord[];
+   learner:ReturnType<FileChangeLearner['snapshot']>; decisions:ReturnType<CounterfactualDecisionLedger['snapshot']>;
+   operations:ReturnType<OperationLedger['snapshot']>; goals:ReturnType<GoalEngine['serialize']>; prospective:string;
+@@ -170,7 +169,7 @@
+       ||options.scopes.some(s=>!/^[a-z][a-z0-9_-]{0,31}$/.test(s)))throw new Error('invalid file domain configuration');
+     if(options.evidenceMarginal!==undefined&&(!['query-stage.v1','query-goal-joint.v1'].includes(options.evidenceMarginal)||!options.evidencePersistence||!options.evidenceTraining||options.evidenceResponse!==undefined||options.informationLearning!==undefined))throw Error('incompatible query-stage contract');
+     if(options.evidenceIntervention!==undefined){validateFileEvidenceIntervention(options.evidenceIntervention);if(!options.evidenceTraining||options.scopes.length!==2||options.information!=='value'||options.evidenceReview!==undefined||options.evidenceResponse!==undefined||options.informationLearning!==undefined)throw Error('incompatible factorial evidence controls');}
+-    if(options.byteChangeModel!==undefined&&(!['joint-pair.v1','lagged-pair.v1'].includes(options.byteChangeModel)||!nativeInspection||options.scopes.length!==2))throw Error('joint model requires two native inspection scopes');
++    if(options.byteChangeModel!==undefined&&(options.byteChangeModel!=='joint-pair.v1'||!nativeInspection||options.scopes.length!==2))throw Error('joint model requires two native inspection scopes');
+     const finiteV2=options.finiteEvidence?.version==='file-finite-policy.v2'||options.finiteEvidence?.version==='file-finite-policy.v3'||options.finiteEvidence?.version==='file-finite-policy.v4'||options.finiteEvidence?.version==='file-finite-policy.v5'||options.finiteEvidence?.version==='file-finite-policy.v6';
+     if(options.finiteFeedbackEntropy&&(!finiteV2||options.mode!=='shuffled'||options.finiteFeedbackEntropy.method!=='host-uniform-48.v1'||typeof options.finiteFeedbackEntropy.sourceId!=='string'||!/^[a-zA-Z0-9._/-]{1,128}$/.test(options.finiteFeedbackEntropy.sourceId)||typeof options.finiteFeedbackEntropy.draw!=='function'))throw Error('invalid finite feedback entropy');
+     if(options.finiteEvidence&&(options.information!=='value'||options.objective!=='valid-config'||options.forecast!=='task-window'||options.actionSampling!=='epsilon-uniform-48.v1'||!options.observationLearning||!options.evidencePersistence||options.informationBudget===undefined
+@@ -331,17 +330,10 @@
+     if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).sort().join(',')!=='method,numerator'||(value as {method:unknown}).method!=='crypto-uniform-48')throw new Error('missing original hypothesis draw');
+     const n=(value as {numerator:number}).numerator;if(!Number.isSafeInteger(n)||n<0||n>=2**48)throw new Error('invalid original hypothesis draw');return n;
+   }
+-  private previousFileWindow():PreviousFileWindow|null|undefined{
+-    if(this.options.byteChangeModel!=='lagged-pair.v1')return undefined;
+-    const previous=(this.recoveryRecords??this.entries).at(-1);
+-    if(!previous?.applied||!previous.observation||typeof previous.verdict?.goalAchieved!=='boolean')return null;
+-    return {taskId:previous.task.id,decisionId:previous.decision.id,observedAt:previous.observation.at,
+-      active:this.options.scopes.some(scope=>previous.verdict!.changed[scope])};
+-  }
+   private choose(t:FileChangeTask,numerator?:number,originalActionDraw?:FileActionRandomization):FileDecisionChoice{
+     const continuation=this.finiteEvidence?undefined:this.evidenceContinuation(t),queryStageForecast=this.options.evidenceMarginal&&t.evidencePlan?this.learner.queryStageForecast(t.evidencePlan.context,t.phase):undefined,queryConditional=queryStageForecast?Object.fromEntries(this.options.scopes.map(scope=>[scope,queryStageForecast.scopes[scope].probability])):undefined;
+     const trainingPreference=(t.phase==='train'&&this.options.evidenceTraining||continuation?.experiment)?continuation?.queryScope??undefined:undefined;
+-    const choice={...this.learner.choose(t.windowStart,t.phase,originalActionDraw?.numerator,queryConditional??continuation?.conditionalPredictions,trainingPreference,continuation?.experiment,this.previousFileWindow()),...(queryStageForecast?{queryStageForecast}:{}),...(continuation?{evidenceContinuation:continuation}:{}),...(originalActionDraw?{actionRandomization:originalActionDraw}:{})},hypotheses=this.hypotheses?.predict(t,choice);
++    const choice={...this.learner.choose(t.windowStart,t.phase,originalActionDraw?.numerator,queryConditional??continuation?.conditionalPredictions,trainingPreference,continuation?.experiment),...(queryStageForecast?{queryStageForecast}:{}),...(continuation?{evidenceContinuation:continuation}:{}),...(originalActionDraw?{actionRandomization:originalActionDraw}:{})},hypotheses=this.hypotheses?.predict(t,choice);
+     if(this.finiteEvidence){
+       const source=t.evidenceFrom?this.evidenceSource(t):undefined,receipt=source?source.decision.context.finiteEvidence as ReturnType<FileFinitePolicy['query']>:this.finiteEvidence.query(t,this.informationAllowance()!.remaining,this.finiteClaims?.diagnostics(),this.finiteDiagnosticAllowance());
+       const finite=this.finiteEvidence.choice(t,receipt,originalActionDraw!.numerator,source);
+@@ -401,7 +393,7 @@
+   }
+   private pairForecast(prior:FileChangeRecord['decision']){
+     if(!this.options.byteChangeModel)return undefined;
+-    const forecast=prior.context.windowForecast as {joint?:ScopePairForecast|LaggedPairForecast}|undefined;
++    const forecast=prior.context.windowForecast as {joint?:ScopePairForecast}|undefined;
+     if(forecast?.joint?.version!==this.options.byteChangeModel)throw Error('missing original joint prediction');
+     return forecast.joint;
+   }
+diff --git a/src/runtime/file-change-learner.ts b/src/runtime/file-change-learner.ts
+--- a/src/runtime/file-change-learner.ts
++++ b/src/runtime/file-change-learner.ts
+@@ -1,4 +1,3 @@
+-import {previousWindowGroup,type FilePairModel,type LaggedPairForecast,type PreviousFileWindow} from '../scope-history-pair.js';
+ import {FileGoalStage} from './file-goal-stage.js';
+ import {FileQueryStage,type FileEvidenceMarginal} from './file-query-stage.js';
+ import {validateFileEvidenceIntervention,type FileEvidenceIntervention} from './file-evidence-intervention.js';
+@@ -28,7 +27,7 @@
+   private persistence:FileEvidencePersistence|undefined;
+   private queryStage:FileQueryStage|undefined;
+   private goalStage:FileGoalStage|undefined;
+-  constructor(readonly scopes:readonly string[],readonly mode:FileLearningMode,seed:number,readonly objective:FileChangeObjective='change',readonly forecast:FileChangeForecast='calendar',readonly feedbackAblation?:FileFeedbackAblation,readonly conditionalMemory?:FileTaskMemoryConfig,readonly actionSampling?:FileActionSampling,readonly informationLearning?:FileInformationLearning,readonly observationLearning?:FileObservationLearning,readonly evidencePersistence?:FileEvidencePersistenceConfig,readonly evidenceIntervention?:FileEvidenceIntervention,readonly evidenceMarginal?:FileEvidenceMarginal,readonly byteChangeModel?:FilePairModel){
++  constructor(readonly scopes:readonly string[],readonly mode:FileLearningMode,seed:number,readonly objective:FileChangeObjective='change',readonly forecast:FileChangeForecast='calendar',readonly feedbackAblation?:FileFeedbackAblation,readonly conditionalMemory?:FileTaskMemoryConfig,readonly actionSampling?:FileActionSampling,readonly informationLearning?:FileInformationLearning,readonly observationLearning?:FileObservationLearning,readonly evidencePersistence?:FileEvidencePersistenceConfig,readonly evidenceIntervention?:FileEvidenceIntervention,readonly evidenceMarginal?:FileEvidenceMarginal,readonly byteChangeModel?:'joint-pair.v1'){
+     if(evidenceMarginal!==undefined&&(!['query-stage.v1','query-goal-joint.v1'].includes(evidenceMarginal)||!evidencePersistence||!observationLearning||informationLearning!==undefined))throw Error('invalid query-stage model contract');
+     if(evidenceIntervention?.goalMarginalUpdates===false&&evidenceMarginal!=='query-goal-joint.v1')throw Error('goal marginal control requires joint target');
+     if(evidenceIntervention!==undefined){if(!evidencePersistence||informationLearning!==undefined)throw Error('incompatible factorial learner');this.evidenceIntervention=validateFileEvidenceIntervention(evidenceIntervention);}
+@@ -42,14 +41,14 @@
+   }
+   private initialize(){this.world=new WorldModel();this.world.attachScopeHazard({clusterGapMs:0,forecastHorizonMs:1000,topK:this.scopes.length,hazardPriorAlpha:0.01,maxEvents:32});this.plasticity=new PlasticityLoop({eventLimit:10});this.lastEvidenceAt=undefined;this.queryStage=this.evidenceMarginal?new FileQueryStage(this.scopes):undefined;this.goalStage=this.evidenceMarginal==='query-goal-joint.v1'?new FileGoalStage(this.scopes):undefined;this.persistence=this.evidencePersistence?new FileEvidencePersistence(this.scopes,this.evidencePersistence):undefined;this.taskMemory=this.conditionalMemory?new FileTaskMemory(this.scopes,this.conditionalMemory):undefined;}
+   private draw(){this.randomState=(Math.imul(1664525,this.randomState)+1013904223)>>>0;return this.randomState/4294967296;}
+-  choose(at:number,phase:'train'|'eval',numerator?:number,conditionalOverride?:Record<string,number>,trainingPreference?:string,reviewExperiment=false,previous?:PreviousFileWindow|null) {
++  choose(at:number,phase:'train'|'eval',numerator?:number,conditionalOverride?:Record<string,number>,trainingPreference?:string,reviewExperiment=false) {
+     if(trainingPreference!==undefined&&(phase!=='train'&&!reviewExperiment||!this.persistence||!this.scopes.includes(trainingPreference)))throw Error('invalid evidence experimental preference');
+     if(conditionalOverride&&(!this.persistence||Object.keys(conditionalOverride).join('\0')!==this.scopes.join('\0')||Object.values(conditionalOverride).some(x=>!Number.isFinite(x)||x<0||x>1)))throw Error('invalid evidence continuation forecasts');
+     if(this.actionSampling)validateFileActionDraw(numerator!);
+     this.serializedState=undefined;
+     if(phase==='eval'&&this.mode==='reset')this.initialize();
+     if(!(phase==='eval'&&['frozen','static'].includes(this.mode)))this.taskMemory?.advance(at);
+-    const windowForecast=this.forecast==='task-window'?this.world.forecastScopeWindow('file-task/1000',this.scopes,1000,at,this.byteChangeModel,previous,this.byteChangeModel==='lagged-pair.v1'&&phase==='eval'&&this.mode==='shuffled'):undefined;
++    const windowForecast=this.forecast==='task-window'?this.world.forecastScopeWindow('file-task/1000',this.scopes,1000,at,this.byteChangeModel):undefined;
+     const raw=windowForecast?{...windowForecast.predictions}:Object.fromEntries(this.scopes.map(s=>[s,0.25]));
+     if(!windowForecast)for(const f of this.world.forecastScopeChanges(at)!.forecasts)raw[f.scope]=f.probability;
+     // A frozen ablation freezes time-dependent parameter decay too. Actual
+@@ -107,20 +106,13 @@
+     const {task,decision:d,verdict:v}=record;if(!v||v.goalAchieved===null)throw new Error('unverified learning input');
+     if(this.objective==='valid-config'){this.learnConditional(record);return;}
+     if(task.phase==='eval'&&(this.mode==='frozen'||this.mode==='static'))return;
+-    const shuffled=task.phase==='eval'&&this.mode==='shuffled'&&this.byteChangeModel!=='lagged-pair.v1';
++    const shuffled=task.phase==='eval'&&this.mode==='shuffled';
+     // Predeclared synthetic ablation: rotate labels by a task-dependent nonzero
+     // offset, never rewrite the real evidence or call the synthetic label verified.
+     const offset=shuffled?1+(Math.floor(task.windowStart/1000)%(this.scopes.length-1)):0;
+     if(this.forecast==='task-window'){
+       const observed=Object.fromEntries(this.scopes.map((scope,i)=>[scope,v.changed[this.scopes[(i+offset)%this.scopes.length]]]));
+-      const prior=record.priorDecision??d;
+-      let context='file-task/1000';
+-      if(this.byteChangeModel==='lagged-pair.v1'){
+-        const f=prior.context.windowForecast as {joint:LaggedPairForecast};
+-        if(f?.joint?.version!==this.byteChangeModel)throw Error('missing original history forecast');
+-        context+='/'+previousWindowGroup(f.joint.source);
+-      }
+-      this.learnWindow(task,prior.id,observed,record.observation!.at,context);
++      this.learnWindow(task,(record.priorDecision??d).id,observed,record.observation!.at);
+     }else{
+       for(let i=0;i<this.scopes.length;i++)if(v.changed[this.scopes[(i+offset)%this.scopes.length]])this.world.observeScopeEvent(this.scopes[i],task.windowEnd);
+     }
+@@ -188,10 +180,10 @@
+     if(v!.conditionalEligible)labels.set(record.decision.chosenModel,{success:v!.goalAchieved!,kind:'verified-goal'});
+     this.learnLabels(task,prior,v!.accepted!,labels,record.observation!.at,false);
+   }
+-  private learnWindow(task:FileChangeTask,decisionId:string,changed:Record<string,boolean>,at:number,context='file-task/1000'){
++  private learnWindow(task:FileChangeTask,decisionId:string,changed:Record<string,boolean>,at:number){
+     if(!(task.phase==='eval'&&this.mode==='world-frozen')){
+       for(const scope of this.scopes)if(changed[scope])this.world.observeScopeEvent(scope,at);
+-      if(this.forecast==='task-window')this.world.observeScopeWindow({id:`${decisionId}/window`,context,windowStart:task.windowStart,windowEnd:task.windowEnd,observedAt:at,changes:{...changed}});
++      if(this.forecast==='task-window')this.world.observeScopeWindow({id:`${decisionId}/window`,context:'file-task/1000',windowStart:task.windowStart,windowEnd:task.windowEnd,observedAt:at,changes:{...changed}});
+     }
+     if(this.forecast==='task-window')this.lastEvidenceAt=at;
+   }
+diff --git a/src/runtime/file-information-policy.ts b/src/runtime/file-information-policy.ts
+--- a/src/runtime/file-information-policy.ts
++++ b/src/runtime/file-information-policy.ts
+@@ -1,24 +1,15 @@
+ export type FileInformationPolicy = 'none' | 'value' | 'always' | 'randomized';
+ import {fileActionDistribution,type FileActionSampling} from './file-action-sampling.js';
+-import type {LaggedPairForecast} from '../scope-history-pair.js';
+ import type {ScopePairForecast} from '../scope-window.js';
+ 
+ /** Condition the two-scope predictive table frozen before acquisition. The four
+  * cells are 00, 01, 10 and 11 with half an observation of prior mass each. */
+-export function conditionFileInspection(prior:Record<string,number>,scope:string,changed:boolean,joint?:ScopePairForecast|LaggedPairForecast){
++export function conditionFileInspection(prior:Record<string,number>,scope:string,changed:boolean,joint?:ScopePairForecast){
+   if(!Object.hasOwn(prior,scope)||typeof changed!=='boolean')throw Error('unknown inspection outcome or scope');
+   const posterior={...prior,[scope]:Number(changed)};
+   if(!joint)return posterior;
+   const [first,second]=joint.scopes;
+   const n=joint.counts.reduce((sum,k)=>sum+k,0);
+-  if(joint.version==='lagged-pair.v1'){
+-    const m=joint.probabilities;
+-    if(m.length!==4||m.some(x=>!Number.isFinite(x)||x<=0)||Math.abs(m.reduce((a,b)=>a+b,0)-1)>1e-12||
+-      first===second||![first,second].includes(scope)||prior[first]!==m[2]+m[3]||prior[second]!==m[1]+m[3])throw Error('inconsistent lagged pair forecast');
+-    if(scope===first)posterior[second]=changed?m[3]/(m[2]+m[3]):m[1]/(m[0]+m[1]);
+-    else posterior[first]=changed?m[3]/(m[1]+m[3]):m[2]/(m[0]+m[2]);
+-    return posterior;
+-  }
+   if(joint.version!=='joint-pair.v1'||joint.scopes.length!==2||first===second||![first,second].includes(scope)
+     ||Object.keys(prior).length!==2||joint.counts.length!==4||joint.counts.some(x=>!Number.isSafeInteger(x)||x<0)
+     ||n>32||n!==joint.windowIds.length||new Set(joint.windowIds).size!==n||prior[first]!==((joint.counts[2]+joint.counts[3]+1)/(n+2))
+@@ -30,7 +21,7 @@
+ }
+ /** One-step observation value under the frozen pair table or independent Bernoulli
+  * marginals. The downstream action law includes exploration after acquisition. */
+-export function chooseFileInformation(prior:Record<string,number>,mode:FileInformationPolicy,cost:number,draw?:number,actionSampling?:FileActionSampling,priorPolicy?:Record<string,number>,joint?:ScopePairForecast|LaggedPairForecast){
++export function chooseFileInformation(prior:Record<string,number>,mode:FileInformationPolicy,cost:number,draw?:number,actionSampling?:FileActionSampling,priorPolicy?:Record<string,number>,joint?:ScopePairForecast){
+   const scopes=Object.keys(prior);
+   if(scopes.length<2||actionSampling!==undefined&&actionSampling!=='epsilon-uniform-48.v1'||!['none','value','always','randomized'].includes(mode)||!Number.isFinite(cost)||cost<0
+     ||mode==='randomized'&&(typeof draw!=='number'||!Number.isFinite(draw)||draw<0||draw>=1)
+diff --git a/src/scope-window.ts b/src/scope-window.ts
+--- a/src/scope-window.ts
++++ b/src/scope-window.ts
+@@ -1,4 +1,3 @@
+-import {forecastLaggedPair,type FilePairModel,type PreviousFileWindow} from './scope-history-pair.js';
+ import {isDeepStrictEqual} from 'node:util';
+ import {cloneSnapshotJson,snapshotObject,snapshotArray,snapshotString,snapshotNumber,invalidSnapshot} from './runtime/persisted-state-validation.js';
+ 
+@@ -33,23 +32,16 @@
+     if(this.records.length>=capacity)throw new Error('window evidence capacity reached; archive before creating a new model');
+     this.records.push(r);
+   }
+-  forecast(context:string,scopes:readonly string[],horizonMs:number,at:number,jointModel?:FilePairModel,previous?:PreviousFileWindow|null,shuffle=false){
++  forecast(context:string,scopes:readonly string[],horizonMs:number,at:number,jointModel?:'joint-pair.v1'){
+     name(context,'context');time(at,'prediction time');if(!Number.isSafeInteger(horizonMs)||horizonMs<=0)throw new Error('invalid window duration');
+     if(scopes.length<1||scopes.length>32||new Set(scopes).size!==scopes.length)throw new Error('invalid forecast scopes');scopes.forEach(s=>name(s,'scope'));
+-    const contexts=jointModel==='lagged-pair.v1'?new Set(['quiet','active','unavailable'].map(k=>context+'/'+k)):new Set([context]);
+-    const eligible=this.records.filter(r=>contexts.has(r.context)&&r.windowEnd-r.windowStart===horizonMs&&r.observedAt<=at)
++    const eligible=this.records.filter(r=>r.context===context&&r.windowEnd-r.windowStart===horizonMs&&r.observedAt<=at)
+       .sort((a,b)=>a.windowEnd-b.windowEnd||a.observedAt-b.observedAt||a.id.localeCompare(b.id));
+     const predictions:Record<string,number>={},samples:Record<string,number>={};
+     if(jointModel!==undefined){
+-      if(!['joint-pair.v1','lagged-pair.v1'].includes(jointModel)||scopes.length!==2)throw Error('joint forecast requires two distinct scopes');
++      if(jointModel!=='joint-pair.v1'||scopes.length!==2)throw Error('joint forecast requires two distinct scopes');
+       const [first,second]=scopes;
+       const rows=eligible.filter(r=>Object.hasOwn(r.changes,first)&&Object.hasOwn(r.changes,second)).slice(-recent);
+-      if(jointModel==='lagged-pair.v1'){
+-        const joint=forecastLaggedPair(context,scopes,rows,at,previous,shuffle);
+-        const [,one,two,three]=joint.probabilities;
+-        predictions[first]=two+three;predictions[second]=one+three;samples[first]=samples[second]=rows.length;
+-        return {context,horizonMs,at,priorAlpha:1,priorBeta:1,maxRecent:recent,predictions,samples,joint};
+-      }
+       const counts=[0,0,0,0];
+       for(const row of rows)counts[2*Number(row.changes[first])+Number(row.changes[second])]++;
+       predictions[first]=(counts[2]+counts[3]+1)/(rows.length+2);
+diff --git a/src/world-model.ts b/src/world-model.ts
+--- a/src/world-model.ts
++++ b/src/world-model.ts
+@@ -30,7 +30,6 @@
+   type ScopeHazardSnapshot,
+ } from './scope-hazard.js';
+ import { seasonalFactor } from './core/spectral-periodicity.js';
+-import type {FilePairModel, PreviousFileWindow} from './scope-history-pair.js';
+ import { ScopeWindowModel, type ScopeWindowEvidence, type ScopeWindowSnapshot } from './scope-window.js';
+ // 创世纪 56.0/69.0：置信传播多源证据融合 / Mapper 经验地形图
+ import { FactorGraph, type BPReport } from './core/belief-propagation.js';
+@@ -615,8 +614,8 @@
+   observeScopeWindow(evidence:ScopeWindowEvidence):void{
+     const model=this.scopeWindows??new ScopeWindowModel();model.observe(evidence);this.scopeWindows=model;
+   }
+-  forecastScopeWindow(context:string,scopes:readonly string[],horizonMs:number,at=Date.now(),jointModel?:FilePairModel,previous?:PreviousFileWindow|null,shuffle=false){
+-    return (this.scopeWindows??new ScopeWindowModel()).forecast(context,scopes,horizonMs,at,jointModel,previous,shuffle);
++  forecastScopeWindow(context:string,scopes:readonly string[],horizonMs:number,at=Date.now(),jointModel?:'joint-pair.v1'){
++    return (this.scopeWindows??new ScopeWindowModel()).forecast(context,scopes,horizonMs,at,jointModel);
+   }
+ 
+   /**
+diff --git a/scripts/run-native-file-history.mjs b/scripts/run-native-file-history.mjs
+--- a/scripts/run-native-file-history.mjs
++++ b/scripts/run-native-file-history.mjs
+@@ -10,17 +10,15 @@
+ const retain=process.argv.includes('--retain-checkpoints');
+ const [protocolFile,dataFile,destination,byteChangeModel] = process.argv.slice(2).filter(x=>x!=='--retain-checkpoints');
+ const protocol=JSON.parse(fs.readFileSync(protocolFile));
+-if(byteChangeModel!==undefined)assert.ok(['joint-pair.v1','lagged-pair.v1'].includes(byteChangeModel) && protocol.models?.includes(byteChangeModel));
++if(byteChangeModel!==undefined)assert.ok(byteChangeModel==='joint-pair.v1' && protocol.models?.includes(byteChangeModel));
+ const data=JSON.parse(fs.readFileSync(dataFile));
+ const panel=protocol.panels.find(p=>p.id===data.panel);
+ assert.ok(panel && panel.tip===data.tip && panel.parents+1===data.rows.length);
+-assert.equal(data.kind,protocol.sourceKind);
+-const rowId=row=>data.kind==='npm-release-weeks.v1'?row.id:row.commit;
+ const output=path.resolve(destination);
+ fs.mkdirSync(output,{recursive:true});
+ const tapeFile=path.join(output,panel.id+'-tape.json');
+ if(!fs.existsSync(tapeFile)){
+-  const tape=Object.fromEntries(data.rows.slice(1).map(row=>[rowId(row),
++  const tape=Object.fromEntries(data.rows.slice(1).map(row=>[row.commit,
+     {prior:randomBytes(6).readUIntBE(0,6),action:randomBytes(6).readUIntBE(0,6)}]));
+   fs.writeFileSync(tapeFile,JSON.stringify(tape)+'\n',{flag:'wx'});
+ }
+@@ -34,11 +32,8 @@
+   if(fs.existsSync(out)){
+     if(retain)assert.ok(fs.existsSync(path.join(output,name+'.checkpoint.json.gz')));
+     const prior=JSON.parse(gunzipSync(fs.readFileSync(out)));
+-    assert.deepEqual(prior.records.map(r=>r.task.id),data.rows.slice(1).map(rowId));
++    assert.deepEqual(prior.records.map(r=>r.task.id),data.rows.slice(1).map(r=>r.commit));
+     assert.equal(prior.config.mode,mode); assert.equal(prior.config.information,information);
+-    assert.equal(prior.config.byteChangeModel,byteChangeModel);
+-    for(const r of prior.records){assert.equal(r.prior.context.actionRandomization.numerator,tape[r.task.id].prior);
+-      assert.equal(r.action.context.actionRandomization.numerator,tape[r.task.id].action);}
+     return;
+   }
+   const root=fs.mkdtempSync(path.join(os.tmpdir(),'dsh-native-'+name+'-'));
+@@ -65,7 +60,7 @@
+     const records=[];
+     for(let i=1;i<data.rows.length;i++){
+       const row=data.rows[i], at=10000+3000*(i-1);
+-      const task={id:rowId(row),phase:i<=panel.train?'train':'eval',windowStart:at,windowEnd:at+1000,deadlineAt:at+2000};
++      const task={id:row.commit,phase:i<=panel.train?'train':'eval',windowStart:at,windowEnd:at+1000,deadlineAt:at+2000};
+       const first=await call({stage:'plan',task,entropy:tape[task.id]});
+       release(row);
+       const q=first.query.chosenModel;
+diff --git a/scripts/score-native-file-history.mjs b/scripts/score-native-file-history.mjs
+--- a/scripts/score-native-file-history.mjs
++++ b/scripts/score-native-file-history.mjs
+@@ -4,7 +4,6 @@
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import {gunzipSync} from 'node:zlib';
+-import {auditReleaseWeeks} from './lib/audit-release-week-index.mjs';
+ 
+ const digest = (bytes,alg='sha256')=>createHash(alg).update(bytes).digest('hex');
+ const read = file=>JSON.parse(fs.readFileSync(file));
+@@ -30,27 +29,23 @@
+   for(const s of scopes)assert.ok(Number.isFinite(d.predictions[s])&&d.predictions[s]>=0&&d.predictions[s]<=1);
+ }
+ 
+-export function scoreNatural(protocol,data,tape,trajectories,model,catalog){
+-  if(model!==undefined)assert.ok(['joint-pair.v1','lagged-pair.v1'].includes(model)&&protocol.models.includes(model));
++export function scoreNatural(protocol,data,tape,trajectories,model){
++  if(model!==undefined)assert.ok(model==='joint-pair.v1'&&protocol.models.includes(model));
+   const panel=protocol.panels.find(p=>p.id===data.panel),scopes=protocol.scopes;
+-  assert.equal(data.kind,protocol.sourceKind);
+-  const calendar=data.kind==='npm-release-weeks.v1';
+-  if(calendar)auditReleaseWeeks(panel,data,catalog);
+-  const rowId=row=>calendar?row.id:row.commit;
+-  assert.equal(panel.tip,rowId(data.rows.at(-1)));
++  assert.equal(panel.tip,data.rows.at(-1).commit);
+   assert.deepEqual(panel.paths,data.paths);
+   assert.equal(data.rows.length,panel.parents+1);
+   const bytes=Object.fromEntries(Object.entries(data.blobs).map(([oid,raw])=>{
+     const b=Buffer.from(raw,'base64');
+     assert.equal(b.toString('base64'),raw); assert.ok(b.length<=65536);
+-    assert.equal(calendar?digest(b):digest(Buffer.concat([Buffer.from('blob '+b.length+'\0'),b]),'sha1'),oid);
++    assert.equal(digest(Buffer.concat([Buffer.from('blob '+b.length+'\0'),b]),'sha1'),oid);
+     return [oid,b];
+   }));
+   const rows=data.rows.slice(1).map((row,i)=>{
+-    const parent=data.rows[i]; assert.equal(calendar?row.previousId:row.firstParent,rowId(parent));
++    const parent=data.rows[i]; assert.equal(row.firstParent,parent.commit);
+     assert.ok(row.blobs.length===scopes.length&&parent.blobs.length===scopes.length);
+     const old=parent.blobs.map(id=>bytes[id]),current=row.blobs.map(id=>bytes[id]);
+-    return {id:rowId(row),old,current,labels:current.map((b,j)=>!b.equals(old[j]))};
++    return {id:row.commit,old,current,labels:current.map((b,j)=>!b.equals(old[j]))};
+   });
+   assert.equal(new Set(rows.map(r=>r.id)).size,rows.length);
+   const holdout=rows.slice(panel.train),patterns={neither:0,firstOnly:0,secondOnly:0,both:0};
+@@ -64,7 +59,7 @@
+     assert.equal(trajectory.config.tenantId,'natural-file-'+data.panel);assert.equal(trajectory.config.informationBudget,panel.parents);
+     assert.equal(trajectory.records.length,rows.length);
+     const list=[],ids=new Set(),history=[];
+-    let spent=0,staticPreference;
++    let spent=0;
+     for(const [i,r] of trajectory.records.entries()){
+       const {id,old,current,labels}=rows[i],{prior,query,action,task}=r;
+       const at=10000+i*3000;
+@@ -81,10 +76,6 @@
+       assert.equal(prior.context.metric,'file-change.v1');
+       assert.deepEqual(prior.context.baselineDigests,Object.fromEntries(scopes.map((s,j)=>[s,digest(old[j])])));
+       for(const d of [prior,action]){assert.equal(d.context.resourceBudget.total,2.6);assert.equal(d.context.resourceBudget.modelTokens,0);}
+-      const best=ps=>scopes.reduce((a,b)=>ps[b]>ps[a]?b:a);
+-      let priorPreference=best(prior.predictions);
+-      if(task.phase==='eval'&&mode==='static'){staticPreference??=priorPreference;priorPreference=staticPreference;}
+-      assert.equal(prior.context.actionDistribution.preferred,priorPreference);
+       verifyAction(prior,'prior',scopes,tape[id]); verifyAction(action,'action',scopes,tape[id]);
+       const q=query.chosenModel,s=q==='none'?null:q.slice('inspect:'.length),p=s===null?-1:scopes.indexOf(s);
+       assert.ok(s===null||p>=0);
+@@ -99,43 +90,16 @@
+       const counts=[0,0,0,0];
+       for(const item of historyWindow)counts[2*Number(item.bits[0])+Number(item.bits[1])]++;
+       const n=historyWindow.length;
+-      let ps=[(1+counts[2]+counts[3])/(2+n),(1+counts[1]+counts[3])/(2+n)];
++      const ps=[(1+counts[2]+counts[3])/(2+n),(1+counts[1]+counts[3])/(2+n)];
+       const [first,second]=scopes;
+-      const previous=i?trajectory.records[i-1]:null;
+-      const source=previous?{taskId:rows[i-1].id,decisionId:previous.action.id,observedAt:previous.verifiedAt,active:rows[i-1].labels.some(Boolean)}:null;
+-      const group=source===null?'unavailable':source.active?'active':'quiet';
+-      let predictiveCells;
+-      if(model==='lagged-pair.v1'){
+-        const j=prior.context.windowForecast.joint,shuffled=task.phase==='eval'&&mode==='shuffled';
+-        assert.equal(j.shuffled,shuffled);assert.equal(j.version,model);
+-        assert.deepEqual(j.scopes,scopes);assert.deepEqual(j.source,source);if(source)assert.ok(source.observedAt<=prior.at);
+-        assert.deepEqual(j.windowIds,historyWindow.map(x=>x.id));assert.deepEqual(j.counts,counts);
+-        const bins={unavailable:[0,0,0,0],active:[0,0,0,0],quiet:[0,0,0,0]};
+-        const permutation=historyWindow.map((v,k)=>({v,key:digest(JSON.stringify(['lag-shuffle.v1',at,k]))}));
+-        if(shuffled)permutation.sort((a,b)=>a.key.localeCompare(b.key));
+-        historyWindow.forEach((item,k)=>{const bits=permutation[k].v.bits;bins[item.group][2*Number(bits[0])+Number(bits[1])]++;});
+-        const sampleSize=table=>table.reduce((a,b)=>a+b,0);
+-        const likelihood=table=>{
+-          let numerator=1,denominator=1;
+-          for(const size of table)for(let k=0;k<size;k++)numerator*=.5+k;
+-          for(let k=0;k<sampleSize(table);k++)denominator*=2+k;
+-          return numerator/denominator;
+-        };
+-        const base=likelihood(counts),split=Object.values(bins).reduce((p,t)=>p*likelihood(t),1),w=split/(base+split);
+-        near(j.logEvidence.conditional,Math.log(split));near(j.logEvidence.pooled,Math.log(base));
+-        assert.deepEqual(j.contextCounts,bins[group]);near(j.contextWeight,w);
+-        predictiveCells=counts.map((c,k)=>(1-w)*(c+.5)/(n+2)+w*(bins[group][k]+.5)/(sampleSize(bins[group])+2));
+-        predictiveCells.forEach((v,k)=>near(j.probabilities[k],v));
+-        ps=[predictiveCells[2]+predictiveCells[3],predictiveCells[1]+predictiveCells[3]];
+-        assert.ok(prior.policyVersion.includes(model)&&query.policyVersion.includes(model)&&action.policyVersion.includes(model));
+-      }else if(model){
++      assert.deepEqual(prior.predictions,{[first]:ps[0],[second]:ps[1]});
++      if(model){
+         assert.deepEqual(prior.context.windowForecast.joint,{version:model,scopes,counts,windowIds:historyWindow.map(h=>h.id)});
+         assert.ok(prior.policyVersion.includes(model)&&query.policyVersion.includes(model)&&action.policyVersion.includes(model));
+       }else assert.equal(prior.context.windowForecast.joint,undefined);
+-      scopes.forEach((s,k)=>near(prior.predictions[s],ps[k]));
+       // Independently enumerate all four outcomes, weighting their conditional action laws.
+-      const weights=predictiveCells??(model?counts.map(c=>(c+.5)/(n+2)):
+-        [(1-ps[0])*(1-ps[1]),(1-ps[0])*ps[1],ps[0]*(1-ps[1]),ps[0]*ps[1]]);
++      const weights=model?counts.map(c=>(c+.5)/(n+2)):
++        [(1-ps[0])*(1-ps[1]),(1-ps[0])*ps[1],ps[0]*(1-ps[1]),ps[0]*ps[1]];
+       const conditional=(j,label)=>{
+         const masses=[0,0];let total=0;
+         for(let k=0;k<4;k++){
+@@ -162,7 +126,6 @@
+         if(s===null)assert.ok(Math.max(...gains)<=1e-10);
+         else{near(gains[p],Math.max(...gains));assert.ok(gains[p]>=-1e-10);}
+       }
+-      if(task.phase==='eval'&&info==='always'){assert.ok(p>=0);near(gains[p],Math.max(...gains));}
+       const posterior={...prior.predictions};
+       if(s===null)assert.equal(r.queryArtifact,null);
+       else {
+@@ -177,7 +140,6 @@
+         spent++;
+       }
+       scopes.forEach(k=>near(action.predictions[k],posterior[k]));
+-      assert.equal(action.context.actionDistribution.preferred,s===null?priorPreference:best(action.predictions));
+       const chosen=action.chosenModel,j=scopes.indexOf(chosen);
+       assert.equal(r.attempts.length,1);
+       for(const a of [...r.attempts,...r.queryAttempts]){assert.match(a,/^attempt\./);assert.ok(!ids.has(a));ids.add(a);}
+@@ -189,10 +151,9 @@
+       const net=10*success-cost;
+       assert.equal(r.observedGoal,Boolean(success)); near(r.reportedNet,net);
+       assert.equal(r.restarted,i+1===panel.train||i+1===panel.parents);
+-      if(task.phase==='train'||!['frozen','static'].includes(mode))history.push({id:prior.id+'/window',group,
+-        bits:task.phase==='eval'&&mode==='shuffled'&&model!=='lagged-pair.v1'?[labels[1],labels[0]]:labels});
+-      if(task.phase==='eval')list.push({id,chosen,success,net,query:s,priorChoice:prior.chosenModel,group,
+-        jointLogLoss:-Math.log(weights[2*Number(labels[0])+Number(labels[1])]),
++      if(task.phase==='train'||!['frozen','static'].includes(mode))history.push({id:prior.id+'/window',
++        bits:task.phase==='eval'&&mode==='shuffled'?[labels[1],labels[0]]:labels});
++      if(task.phase==='eval')list.push({id,chosen,success,net,query:s,priorChoice:prior.chosenModel,
+         expectedGoals:scopes.reduce((z,k,h)=>z+action.behaviorProbabilities[k]*Number(labels[h]),0),
+         exclusiveSecondary:!labels[0]&&labels[1],pastJointCounts:model?[...counts]:null,
+         predictedGain:query.context.predictedGain[q],priorBrier:(prior.predictions[chosen]-success)**2,
+@@ -206,11 +167,10 @@
+       fixedBytesTimelyManifestExpectedNet:rounded(10.5*sum('expectedGoals')-2.2*list.length-.4*spent),
+       predictedQueryGain:rounded(sum('predictedGain')),priorBrierOnExecuted:rounded(sum('priorBrier')/list.length),
+       finalBrierOnExecuted:rounded(sum('actionBrier')/list.length),allCandidatePriorBrier:rounded(sum('allCandidatePriorBrier')/list.length),
+-      ...(protocol.version==='native-previous-window.v1'?{jointLogLossNats:rounded(sum('jointLogLoss')/list.length),byPreviousWindow:Object.fromEntries(['quiet','active','unavailable'].map(g=>{const items=list.filter(x=>x.group===g);return [g,{tasks:items.length,queries:items.filter(x=>x.query!==null).length,goals:items.reduce((a,x)=>a+x.success,0),net:rounded(items.reduce((a,x)=>a+x.net,0))}];}))}:{}),
+       fullRunCpuMs:trajectory.resources.cpuMs,fullRunWallMs:rounded(trajectory.resources.wallMs)};
+   }
+   const active=perArm['full/value'];
+-  const comparison=Object.fromEntries(Object.keys(perArm).filter(k=>k!=='full/value').map(name=>{
++  const comparison=Object.fromEntries(['full/none','static/none','frozen/value','reset/value','shuffled/value'].map(name=>{
+     const other=perArm[name],wins=[],losses=[];
+     for(const [i,r] of active.entries()){
+       const b=other[i];assert.equal(r.id,b.id);
+@@ -234,7 +194,7 @@
+     priorJointCounts:r.pastJointCounts,nextQuery:active[i+1]?.query??null,subsequentPaidReads:active.slice(i+1).filter(x=>x.query!==null).length}]:[]);
+   return {panel:data.panel,alwaysQueryBound,rareCases,model:model??'independent',firstEval:holdout[0].id,lastEval:holdout.at(-1).id,train:panel.train,holdout:holdout.length,
+     rawTestChanges:patterns,alwaysChoose:fixed,perfectInformationGoalCeiling:holdout.length-patterns.neither,summaries,comparison,
+-    gatePassed:protocol.version==='native-previous-window.v1'?null:comparison['full/none'].netDifference>0&&comparison['static/none'].netDifference>0,
++    gatePassed:comparison['full/none'].netDifference>0&&comparison['static/none'].netDifference>0,
+     historicalBehaviorProbability:null,productionValue:null};
+ }
+ 
+@@ -242,8 +202,7 @@
+   const [protocolFile,dataFile,dir,out,model]=process.argv.slice(2);
+   const p=read(protocolFile),data=read(dataFile),tape=read(path.join(dir,data.panel+'-tape.json'));
+   const runs=p.arms.map(([m,i])=>JSON.parse(gunzipSync(fs.readFileSync(path.join(dir,[data.panel,m,i,...(model?[model]:[])].join('-')+'.json.gz')))));
+-  const catalog=data.kind==='npm-release-weeks.v1'?read(path.join(path.dirname(dataFile),'release-catalog.json')):undefined;
+-  const result=scoreNatural(p,data,tape,runs,model,catalog);
++  const result=scoreNatural(p,data,tape,runs,model);
+   fs.writeFileSync(out,JSON.stringify(result,null,2)+'\n',{flag:'wx'});
+   console.log(JSON.stringify({panel:result.panel,passed:result.gatePassed,arms:Object.fromEntries(Object.entries(result.summaries).map(([k,s])=>[k,[s.goals,s.queries,s.net]]))}));
+ }
+diff --git a/scripts/verify-native-file-observation.mjs b/scripts/verify-native-file-observation.mjs
+--- a/scripts/verify-native-file-observation.mjs
++++ b/scripts/verify-native-file-observation.mjs
+@@ -5,11 +5,7 @@
+ import path from 'node:path';
+ const { FileChangeDomain } = await import(process.argv.includes('--dist') ? '../dist/index.mjs' : '../src/runtime/file-change-domain.ts');
+ 
+-if(!process.argv.includes('--dist')){
+-  await import('./check-native-pair-value.mjs');
+-  await import('./check-native-history-context.mjs');
+-}
+-await import('./check-native-history-receipts.mjs');
++if(!process.argv.includes('--dist'))await import('./check-native-pair-value.mjs');
+ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'native-window-'));
+ const input = path.join(root, 'input');
+ fs.mkdirSync(input);
+diff --git a/src/scope-history-pair.ts b/src/scope-history-pair.ts
+deleted file mode 100644
+--- a/src/scope-history-pair.ts
++++ /dev/null
+@@ -1,62 +0,0 @@
+-import {createHash} from 'node:crypto';
+-import type {ScopeWindowEvidence} from './scope-window.js';
+-
+-export type FilePairModel = 'joint-pair.v1' | 'lagged-pair.v1';
+-export interface PreviousFileWindow {
+-  taskId:string;
+-  decisionId:string;
+-  observedAt:number;
+-  active:boolean;
+-}
+-export interface LaggedPairForecast {
+-  version:'lagged-pair.v1';
+-  scopes:readonly string[];
+-  counts:number[];
+-  windowIds:string[];
+-  source:PreviousFileWindow|null;
+-  contextCounts:number[];
+-  contextWeight:number;
+-  logEvidence:{pooled:number;conditional:number};
+-  probabilities:number[];
+-  shuffled:boolean;
+-}
+-
+-export function previousWindowGroup(source:PreviousFileWindow|null){
+-  return source===null?'unavailable':source.active?'active':'quiet';
+-}
+-export function validatePreviousWindow(source:PreviousFileWindow|null|undefined,at:number):asserts source is PreviousFileWindow|null{
+-  if(source===null)return;
+-  if(!source||Object.keys(source).sort().join(',')!=='active,decisionId,observedAt,taskId'||
+-    typeof source.active!=='boolean'||!Number.isSafeInteger(source.observedAt)||source.observedAt<0||source.observedAt>at||
+-    [source.taskId,source.decisionId].some(id=>typeof id!=='string'||!id.length||id.length>256))throw Error('invalid previous verified window');
+-}
+-
+-/** Depth-zero and one-context predictors have separate Dirichlet-half tables.
+- * Evidence is a product of prequential probabilities over the same complete rows. */
+-export function forecastLaggedPair(base:string,scopes:readonly string[],rows:ScopeWindowEvidence[],
+-  at:number,source:PreviousFileWindow|null|undefined,shuffled:boolean):LaggedPairForecast {
+-  validatePreviousWindow(source,at);
+-  const order=rows.map((_,i)=>i);
+-  if(shuffled){
+-    const keys=order.map(i=>createHash('sha256').update(JSON.stringify(['lag-shuffle.v1',at,i])).digest('hex'));
+-    order.sort((a,b)=>keys[a]<keys[b]?-1:keys[a]>keys[b]?1:a-b);
+-  }
+-  const counts=[0,0,0,0];
+-  const byGroup:Record<string,number[]>={quiet:[0,0,0,0],active:[0,0,0,0],unavailable:[0,0,0,0]};
+-  const sum=(xs:number[])=>xs.reduce((a,b)=>a+b,0);
+-  let pooled=0,conditional=0;
+-  for(let i=0;i<rows.length;i++){
+-    const table=byGroup[rows[i].context.slice(base.length+1)];
+-    const outcome=rows[order[i]].changes,cell=2*Number(outcome[scopes[0]])+Number(outcome[scopes[1]]);
+-    pooled+=Math.log((counts[cell]+.5)/(i+2));
+-    conditional+=Math.log((table[cell]+.5)/(sum(table)+2));
+-    counts[cell]++;table[cell]++;
+-  }
+-  // The 32-window capacity keeps these log odds within floating-point range.
+-  const contextWeight=1/(1+Math.exp(pooled-conditional));
+-  const contextCounts=byGroup[previousWindowGroup(source)],n=sum(contextCounts);
+-  const probabilities=counts.map((c,i)=>(1-contextWeight)*(c+.5)/(rows.length+2)
+-    +contextWeight*(contextCounts[i]+.5)/(n+2));
+-  return {version:'lagged-pair.v1',scopes:[...scopes],counts,windowIds:rows.map(r=>r.id),source:source?{...source}:null,
+-    contextCounts,contextWeight,logEvidence:{pooled,conditional},probabilities,shuffled};
+-}

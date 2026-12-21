@@ -1,0 +1,14 @@
+{
+  "suite": "file-finite-diagnostic",
+  "node": "v24.22.3",
+  "before": false,
+  "classification": "deterministic actual-file semantic cases; not native-budget performance",
+  "results": [
+    {
+      "name": "two-pair planning respects the outer budget even when diagnostic allowance remains",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n1 !== 0\n\n    at fixture.count (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-diagnostic.mjs:73:93)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-diagnostic.mjs:20:6)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-diagnostic.mjs:22:123)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-diagnostic.mjs:71:1)"
+    }
+  ],
+  "readouts": []
+}

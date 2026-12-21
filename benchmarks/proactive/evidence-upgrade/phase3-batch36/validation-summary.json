@@ -1,0 +1,49 @@
+{
+  "version": "acquisition-alternatives-validation.v1",
+  "nodeVersions": [
+    "v24.22.3",
+    "v22.22.1"
+  ],
+  "checksPerRuntime": 14,
+  "crossRuntimeFullValuesEqual": true,
+  "monitorResultsComparedPerRuntime": 1329,
+  "independentScorerTamperRejections": [
+    {
+      "id": "raw-result",
+      "rejected": true
+    },
+    {
+      "id": "reported-wealth",
+      "rejected": true
+    },
+    {
+      "id": "dispatch-decision",
+      "rejected": true
+    },
+    {
+      "id": "self-reported-plan",
+      "rejected": true
+    },
+    {
+      "id": "unknown-cost",
+      "rejected": true
+    },
+    {
+      "id": "missing-world",
+      "rejected": true
+    }
+  ],
+  "immutableReportPreserved": true,
+  "sourceAnchorsMatch": true,
+  "runtimeChanged": false,
+  "productionPromotion": false,
+  "currentInputs": [
+    "study-v2-node24.json",
+    "study-v2-node22.json"
+  ],
+  "currentScores": [
+    "score-v2-node24.json",
+    "score-v2-node22.json"
+  ],
+  "supersededArtifacts": "Earlier study/score files are retained as development records; initial 1.4 case omitted the outcome-dependent failure tariff and was refined to 1.49. Initial check count was replaced by named completed checks."
+}

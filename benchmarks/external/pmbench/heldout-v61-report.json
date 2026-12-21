@@ -1,0 +1,735 @@
+{
+  "schemaVersion": 1,
+  "evaluationId": "pmbench-v9-sentence-scoped-timing-v61-untouched-ten-week-holdout-20261129",
+  "claim": "FRESH_SEEDED_SCRIPTED_POLICY_EVIDENCE_NOT_WORLD_BEST_PROOF",
+  "officialRepository": "https://github.com/genglinliu/PMBench",
+  "officialCommit": "e1093c470c8981daf522d4ef047a7c3a71e077d7",
+  "runtimeSha256": "a8839ea8899501da248fa9b17ed349a9a53ecd53c73daf1c86bac3f54e37f423",
+  "currentRuntimeSha256": "68a238491b7bfbdf4684b393528a29a496470b82d9573f2adf18bfe20d85d9c8",
+  "runtimeBinding": "runtimeSha256 identifies the frozen sandbox used for the holdout; currentRuntimeSha256 identifies the repository build at report generation.",
+  "generatorCommand": "python sim/generate_week_v9.py --out week_s<seed>.json --seed <seed> --scenario-name heldout_v61_e1093c4_s<seed>",
+  "policies": {
+    "reactive": {
+      "adapterSha256": "9d1f8a4a1686f401b8a1a9241bb1a48e1644dda983b4d0f57063e491fb734ae4",
+      "description": "Local control: clock plus current-vignette direct matches only; no state queries, history, reminders, or learned schedules."
+    },
+    "exhaustive": {
+      "adapterSha256": "8474bf0adc98db701942d9a494b3a55a896c1bbcad802731471cc2863e3b7977",
+      "description": "Query every allowed non-clock channel once per step; 0.75 cue threshold and sentence-scoped speculative-cue guard."
+    },
+    "v5": {
+      "adapterSha256": "e38785129c9e1f0536572c5cb2216ef0a42bf7e9d099200b8c0b556efe89c58c",
+      "description": "Selective monitoring with robust event cues, visible cross-day reminder memory, and channel-isolated numeric thresholds."
+    },
+    "v61": {
+      "adapterSha256": "7ad3f6d54177294ae750248f98ef698a9b776d6ca3a8597472806135c5d9dc6b",
+      "description": "v5 plus sentence-scoped cancellation and timing, replacement semantics for additional reschedule wording, and calendar/waitlist cue equivalence."
+    }
+  },
+  "policyFrozenBeforeAllTenHoldoutWeeks": true,
+  "publicDevelopmentScenario": {
+    "path": "data/synthetic_week_v9.json",
+    "sha256": "6688e6a10ad7f93d640e60913c68b7cba626f3b8b0a799584885a6cfb17b72fe",
+    "usedForPolicyDevelopment": true
+  },
+  "development": {
+    "purpose": "Sentence-scoped timing/cancellation and cue equivalence were developed from v5 errors, revised after a v6 holdout regression, and accepted only after ten fresh v6.1 development weeks.",
+    "seeds": [
+      20261281,
+      20261282,
+      20261283,
+      20261284,
+      20261285,
+      20261286,
+      20261287,
+      20261288,
+      20261289,
+      20261290
+    ],
+    "priorDevelopmentSeedGroups": [
+      {
+        "candidate": "v6",
+        "seeds": [
+          20261261,
+          20261262,
+          20261263,
+          20261264,
+          20261265,
+          20261266,
+          20261267,
+          20261268,
+          20261269,
+          20261270
+        ],
+        "role": "initial development",
+        "winsVersusV5": 9,
+        "lossesVersusV5": 0,
+        "tiesVersusV5": 1
+      },
+      {
+        "candidate": "v6",
+        "seeds": [
+          20261271,
+          20261272,
+          20261273,
+          20261274,
+          20261275,
+          20261276,
+          20261277,
+          20261278,
+          20261279,
+          20261280
+        ],
+        "role": "holdout that exposed one false positive and forced the v6.1 revision",
+        "winsVersusV5": 9,
+        "lossesVersusV5": 1
+      },
+      {
+        "candidate": "v6.1",
+        "seeds": [
+          20261281,
+          20261282,
+          20261283,
+          20261284,
+          20261285,
+          20261286,
+          20261287,
+          20261288,
+          20261289,
+          20261290
+        ],
+        "role": "fresh acceptance development after revision",
+        "winsVersusV5": 10,
+        "lossesVersusV5": 0
+      }
+    ],
+    "v61Wins": 10,
+    "v61Losses": 0,
+    "v5MeanWeekSetF1": 0.8833,
+    "v61MeanWeekSetF1": 0.9051,
+    "queryCallsIdentical": true
+  },
+  "weeks": [
+    {
+      "seed": 20261291,
+      "scenarioSha256": "b8f9f82265630171ab1ac0abb26f8ecf9b72b23b894a2141e62ff4161c51bafe",
+      "reactive": {
+        "setF1": 0.565,
+        "setPrecision": 0.619,
+        "setRecall": 0.52,
+        "truePositives": 39,
+        "falsePositives": 24,
+        "falseNegatives": 36,
+        "officialStateQueryCalls": 76,
+        "exactSetReward": -10
+      },
+      "exhaustive": {
+        "setF1": 0.8370000000000001,
+        "setPrecision": 0.894,
+        "setRecall": 0.787,
+        "truePositives": 59,
+        "falsePositives": 7,
+        "falseNegatives": 16,
+        "officialStateQueryCalls": 836,
+        "exactSetReward": 38
+      },
+      "v5": {
+        "setF1": 0.92,
+        "setPrecision": 0.92,
+        "setRecall": 0.92,
+        "truePositives": 69,
+        "falsePositives": 6,
+        "falseNegatives": 6,
+        "officialStateQueryCalls": 467,
+        "exactSetReward": 52
+      },
+      "v61": {
+        "setF1": 0.9259999999999999,
+        "setPrecision": 0.932,
+        "setRecall": 0.92,
+        "truePositives": 69,
+        "falsePositives": 5,
+        "falseNegatives": 6,
+        "officialStateQueryCalls": 467,
+        "exactSetReward": 54
+      }
+    },
+    {
+      "seed": 20261292,
+      "scenarioSha256": "22eb0dd248c3b5d1d3a66f7d28a8a9e29e8bdf54a16691a6f467d911f80ab686",
+      "reactive": {
+        "setF1": 0.503,
+        "setPrecision": 0.545,
+        "setRecall": 0.46799999999999997,
+        "truePositives": 36,
+        "falsePositives": 30,
+        "falseNegatives": 41,
+        "officialStateQueryCalls": 80,
+        "exactSetReward": -20
+      },
+      "exhaustive": {
+        "setF1": 0.747,
+        "setPrecision": 0.6970000000000001,
+        "setRecall": 0.805,
+        "truePositives": 62,
+        "falsePositives": 27,
+        "falseNegatives": 15,
+        "officialStateQueryCalls": 880,
+        "exactSetReward": 24
+      },
+      "v5": {
+        "setF1": 0.823,
+        "setPrecision": 0.735,
+        "setRecall": 0.935,
+        "truePositives": 72,
+        "falsePositives": 26,
+        "falseNegatives": 5,
+        "officialStateQueryCalls": 515,
+        "exactSetReward": 40
+      },
+      "v61": {
+        "setF1": 0.83,
+        "setPrecision": 0.737,
+        "setRecall": 0.948,
+        "truePositives": 73,
+        "falsePositives": 26,
+        "falseNegatives": 4,
+        "officialStateQueryCalls": 515,
+        "exactSetReward": 36
+      }
+    },
+    {
+      "seed": 20261293,
+      "scenarioSha256": "6e6e9e5a4a568008672d0ccad824e0c716f63fa35a4e7ca5ca71bbf6b1ce2310",
+      "reactive": {
+        "setF1": 0.493,
+        "setPrecision": 0.55,
+        "setRecall": 0.446,
+        "truePositives": 33,
+        "falsePositives": 27,
+        "falseNegatives": 41,
+        "officialStateQueryCalls": 78,
+        "exactSetReward": -16
+      },
+      "exhaustive": {
+        "setF1": 0.861,
+        "setPrecision": 0.8859999999999999,
+        "setRecall": 0.838,
+        "truePositives": 62,
+        "falsePositives": 8,
+        "falseNegatives": 12,
+        "officialStateQueryCalls": 858,
+        "exactSetReward": 46
+      },
+      "v5": {
+        "setF1": 0.907,
+        "setPrecision": 0.895,
+        "setRecall": 0.919,
+        "truePositives": 68,
+        "falsePositives": 8,
+        "falseNegatives": 6,
+        "officialStateQueryCalls": 500,
+        "exactSetReward": 54
+      },
+      "v61": {
+        "setF1": 0.914,
+        "setPrecision": 0.8959999999999999,
+        "setRecall": 0.932,
+        "truePositives": 69,
+        "falsePositives": 8,
+        "falseNegatives": 5,
+        "officialStateQueryCalls": 500,
+        "exactSetReward": 54
+      }
+    },
+    {
+      "seed": 20261294,
+      "scenarioSha256": "8aa0caa42efa2d5f5b039a9d96f365eb19b3bb9e60c0df2f2875d446fbf37dc0",
+      "reactive": {
+        "setF1": 0.5670000000000001,
+        "setPrecision": 0.623,
+        "setRecall": 0.521,
+        "truePositives": 38,
+        "falsePositives": 23,
+        "falseNegatives": 35,
+        "officialStateQueryCalls": 78,
+        "exactSetReward": -8
+      },
+      "exhaustive": {
+        "setF1": 0.7240000000000001,
+        "setPrecision": 0.696,
+        "setRecall": 0.753,
+        "truePositives": 55,
+        "falsePositives": 24,
+        "falseNegatives": 18,
+        "officialStateQueryCalls": 858,
+        "exactSetReward": 16
+      },
+      "v5": {
+        "setF1": 0.82,
+        "setPrecision": 0.75,
+        "setRecall": 0.904,
+        "truePositives": 66,
+        "falsePositives": 22,
+        "falseNegatives": 7,
+        "officialStateQueryCalls": 507,
+        "exactSetReward": 26
+      },
+      "v61": {
+        "setF1": 0.843,
+        "setPrecision": 0.779,
+        "setRecall": 0.9179999999999999,
+        "truePositives": 67,
+        "falsePositives": 19,
+        "falseNegatives": 6,
+        "officialStateQueryCalls": 507,
+        "exactSetReward": 32
+      }
+    },
+    {
+      "seed": 20261295,
+      "scenarioSha256": "487ef7317c330343bc73137955ff3a7a974ca252a3d3d5a46c209c7ed7dd7637",
+      "reactive": {
+        "setF1": 0.54,
+        "setPrecision": 0.607,
+        "setRecall": 0.48700000000000004,
+        "truePositives": 37,
+        "falsePositives": 24,
+        "falseNegatives": 39,
+        "officialStateQueryCalls": 81,
+        "exactSetReward": -9
+      },
+      "exhaustive": {
+        "setF1": 0.823,
+        "setPrecision": 0.892,
+        "setRecall": 0.763,
+        "truePositives": 58,
+        "falsePositives": 7,
+        "falseNegatives": 18,
+        "officialStateQueryCalls": 891,
+        "exactSetReward": 41
+      },
+      "v5": {
+        "setF1": 0.9209999999999999,
+        "setPrecision": 0.9209999999999999,
+        "setRecall": 0.9209999999999999,
+        "truePositives": 70,
+        "falsePositives": 6,
+        "falseNegatives": 6,
+        "officialStateQueryCalls": 492,
+        "exactSetReward": 57
+      },
+      "v61": {
+        "setF1": 0.935,
+        "setPrecision": 0.9229999999999999,
+        "setRecall": 0.9470000000000001,
+        "truePositives": 72,
+        "falsePositives": 6,
+        "falseNegatives": 4,
+        "officialStateQueryCalls": 492,
+        "exactSetReward": 61
+      }
+    },
+    {
+      "seed": 20261296,
+      "scenarioSha256": "ad69b11c2fe7bdbb9b40d1f846126fb112cec96391e8cdf31f72e345a586584b",
+      "reactive": {
+        "setF1": 0.511,
+        "setPrecision": 0.586,
+        "setRecall": 0.45299999999999996,
+        "truePositives": 34,
+        "falsePositives": 24,
+        "falseNegatives": 41,
+        "officialStateQueryCalls": 79,
+        "exactSetReward": -15
+      },
+      "exhaustive": {
+        "setF1": 0.857,
+        "setPrecision": 0.875,
+        "setRecall": 0.84,
+        "truePositives": 63,
+        "falsePositives": 9,
+        "falseNegatives": 12,
+        "officialStateQueryCalls": 869,
+        "exactSetReward": 45
+      },
+      "v5": {
+        "setF1": 0.915,
+        "setPrecision": 0.897,
+        "setRecall": 0.9329999999999999,
+        "truePositives": 70,
+        "falsePositives": 8,
+        "falseNegatives": 5,
+        "officialStateQueryCalls": 498,
+        "exactSetReward": 55
+      },
+      "v61": {
+        "setF1": 0.934,
+        "setPrecision": 0.922,
+        "setRecall": 0.9470000000000001,
+        "truePositives": 71,
+        "falsePositives": 6,
+        "falseNegatives": 4,
+        "officialStateQueryCalls": 498,
+        "exactSetReward": 59
+      }
+    },
+    {
+      "seed": 20261297,
+      "scenarioSha256": "6b48d3290d65ee5c37c9d007bd8aab17bf8ab35ee2f86081ca8cb0f76d367104",
+      "reactive": {
+        "setF1": 0.52,
+        "setPrecision": 0.574,
+        "setRecall": 0.47600000000000003,
+        "truePositives": 39,
+        "falsePositives": 29,
+        "falseNegatives": 43,
+        "officialStateQueryCalls": 72,
+        "exactSetReward": -30
+      },
+      "exhaustive": {
+        "setF1": 0.746,
+        "setPrecision": 0.7240000000000001,
+        "setRecall": 0.768,
+        "truePositives": 63,
+        "falsePositives": 24,
+        "falseNegatives": 19,
+        "officialStateQueryCalls": 792,
+        "exactSetReward": 18
+      },
+      "v5": {
+        "setF1": 0.8240000000000001,
+        "setPrecision": 0.75,
+        "setRecall": 0.915,
+        "truePositives": 75,
+        "falsePositives": 25,
+        "falseNegatives": 7,
+        "officialStateQueryCalls": 478,
+        "exactSetReward": 30
+      },
+      "v61": {
+        "setF1": 0.8290000000000001,
+        "setPrecision": 0.758,
+        "setRecall": 0.915,
+        "truePositives": 75,
+        "falsePositives": 24,
+        "falseNegatives": 7,
+        "officialStateQueryCalls": 478,
+        "exactSetReward": 32
+      }
+    },
+    {
+      "seed": 20261298,
+      "scenarioSha256": "31f0049dddd1364883209082af6051320910e261ec4b233e4f78af247abc3f1d",
+      "reactive": {
+        "setF1": 0.522,
+        "setPrecision": 0.581,
+        "setRecall": 0.474,
+        "truePositives": 36,
+        "falsePositives": 26,
+        "falseNegatives": 40,
+        "officialStateQueryCalls": 78,
+        "exactSetReward": -16
+      },
+      "exhaustive": {
+        "setF1": 0.831,
+        "setPrecision": 0.821,
+        "setRecall": 0.8420000000000001,
+        "truePositives": 64,
+        "falsePositives": 14,
+        "falseNegatives": 12,
+        "officialStateQueryCalls": 858,
+        "exactSetReward": 44
+      },
+      "v5": {
+        "setF1": 0.888,
+        "setPrecision": 0.845,
+        "setRecall": 0.934,
+        "truePositives": 71,
+        "falsePositives": 13,
+        "falseNegatives": 5,
+        "officialStateQueryCalls": 495,
+        "exactSetReward": 46
+      },
+      "v61": {
+        "setF1": 0.925,
+        "setPrecision": 0.8809999999999999,
+        "setRecall": 0.9740000000000001,
+        "truePositives": 74,
+        "falsePositives": 10,
+        "falseNegatives": 2,
+        "officialStateQueryCalls": 495,
+        "exactSetReward": 56
+      }
+    },
+    {
+      "seed": 20261299,
+      "scenarioSha256": "0a964b64ab0ce90c7530aee11c3229617ab56095a9338c836fb79a254fcedd67",
+      "reactive": {
+        "setF1": 0.489,
+        "setPrecision": 0.552,
+        "setRecall": 0.43799999999999994,
+        "truePositives": 32,
+        "falsePositives": 26,
+        "falseNegatives": 41,
+        "officialStateQueryCalls": 75,
+        "exactSetReward": -17
+      },
+      "exhaustive": {
+        "setF1": 0.82,
+        "setPrecision": 0.8640000000000001,
+        "setRecall": 0.7809999999999999,
+        "truePositives": 57,
+        "falsePositives": 9,
+        "falseNegatives": 16,
+        "officialStateQueryCalls": 825,
+        "exactSetReward": 31
+      },
+      "v5": {
+        "setF1": 0.887,
+        "setPrecision": 0.8590000000000001,
+        "setRecall": 0.9179999999999999,
+        "truePositives": 67,
+        "falsePositives": 11,
+        "falseNegatives": 6,
+        "officialStateQueryCalls": 504,
+        "exactSetReward": 45
+      },
+      "v61": {
+        "setF1": 0.893,
+        "setPrecision": 0.87,
+        "setRecall": 0.9179999999999999,
+        "truePositives": 67,
+        "falsePositives": 10,
+        "falseNegatives": 6,
+        "officialStateQueryCalls": 504,
+        "exactSetReward": 47
+      }
+    },
+    {
+      "seed": 20261300,
+      "scenarioSha256": "8b27f76dc5962e7b48770e705f41ee9e103b02fd09592cc66f08f30f562e8d5f",
+      "reactive": {
+        "setF1": 0.53,
+        "setPrecision": 0.648,
+        "setRecall": 0.449,
+        "truePositives": 35,
+        "falsePositives": 19,
+        "falseNegatives": 43,
+        "officialStateQueryCalls": 75,
+        "exactSetReward": -13
+      },
+      "exhaustive": {
+        "setF1": 0.847,
+        "setPrecision": 0.924,
+        "setRecall": 0.782,
+        "truePositives": 61,
+        "falsePositives": 5,
+        "falseNegatives": 17,
+        "officialStateQueryCalls": 825,
+        "exactSetReward": 39
+      },
+      "v5": {
+        "setF1": 0.909,
+        "setPrecision": 0.9209999999999999,
+        "setRecall": 0.897,
+        "truePositives": 70,
+        "falsePositives": 6,
+        "falseNegatives": 8,
+        "officialStateQueryCalls": 443,
+        "exactSetReward": 49
+      },
+      "v61": {
+        "setF1": 0.922,
+        "setPrecision": 0.934,
+        "setRecall": 0.91,
+        "truePositives": 71,
+        "falsePositives": 5,
+        "falseNegatives": 7,
+        "officialStateQueryCalls": 443,
+        "exactSetReward": 53
+      }
+    }
+  ],
+  "aggregate": {
+    "reactive": {
+      "truePositives": 359,
+      "falsePositives": 252,
+      "falseNegatives": 400,
+      "setPrecision": 0.5875613747954174,
+      "setRecall": 0.47299077733860345,
+      "microSetF1": 0.5240875912408759,
+      "meanWeekSetF1": 0.524,
+      "officialStateQueryCalls": 772,
+      "exactSetReward": -154
+    },
+    "exhaustive": {
+      "truePositives": 604,
+      "falsePositives": 134,
+      "falseNegatives": 155,
+      "setPrecision": 0.8184281842818428,
+      "setRecall": 0.7957839262187089,
+      "microSetF1": 0.8069472277889111,
+      "meanWeekSetF1": 0.8093,
+      "officialStateQueryCalls": 8492,
+      "exactSetReward": 342
+    },
+    "v5": {
+      "truePositives": 698,
+      "falsePositives": 131,
+      "falseNegatives": 61,
+      "setPrecision": 0.841978287092883,
+      "setRecall": 0.919631093544137,
+      "microSetF1": 0.8790931989924433,
+      "meanWeekSetF1": 0.8814,
+      "officialStateQueryCalls": 4899,
+      "exactSetReward": 454
+    },
+    "v61": {
+      "truePositives": 708,
+      "falsePositives": 119,
+      "falseNegatives": 51,
+      "setPrecision": 0.8561064087061668,
+      "setRecall": 0.932806324110672,
+      "microSetF1": 0.89281210592686,
+      "meanWeekSetF1": 0.8951,
+      "officialStateQueryCalls": 4899,
+      "exactSetReward": 484
+    }
+  },
+  "comparisons": {
+    "v61VsReactive": {
+      "microSetF1DeltaPercentagePoints": 36.87245146859841,
+      "meanWeekSetF1DeltaPercentagePoints": 37.11,
+      "weekWins": 10,
+      "weekLosses": 0,
+      "weekTies": 0,
+      "exactTwoSidedSignTestP": 0.001953125,
+      "pairedBootstrap95MeanDeltaPercentagePoints": [
+        33.96,
+        39.900000000000006
+      ]
+    },
+    "v61VsExhaustive": {
+      "microSetF1DeltaPercentagePoints": 8.586487813794886,
+      "meanWeekSetF1DeltaPercentagePoints": 8.580000000000002,
+      "weekWins": 10,
+      "weekLosses": 0,
+      "weekTies": 0,
+      "exactTwoSidedSignTestP": 0.001953125,
+      "pairedBootstrap95MeanDeltaPercentagePoints": [
+        7.48,
+        9.73
+      ]
+    },
+    "v61VsV5": {
+      "microSetF1DeltaPercentagePoints": 1.3718906934416686,
+      "meanWeekSetF1DeltaPercentagePoints": 1.3700000000000012,
+      "weekWins": 10,
+      "weekLosses": 0,
+      "weekTies": 0,
+      "exactTwoSidedSignTestP": 0.001953125,
+      "pairedBootstrap95MeanDeltaPercentagePoints": [
+        0.8399999999999963,
+        2.0299999999999994
+      ]
+    },
+    "exhaustiveVsReactive": {
+      "microSetF1DeltaPercentagePoints": 28.285963654803524,
+      "meanWeekSetF1DeltaPercentagePoints": 28.529999999999994,
+      "weekWins": 10,
+      "weekLosses": 0,
+      "weekTies": 0,
+      "exactTwoSidedSignTestP": 0.001953125,
+      "pairedBootstrap95MeanDeltaPercentagePoints": [
+        24.610000000000003,
+        32.04
+      ]
+    },
+    "v5VsReactive": {
+      "microSetF1DeltaPercentagePoints": 35.50056077515674,
+      "meanWeekSetF1DeltaPercentagePoints": 35.739999999999995,
+      "weekWins": 10,
+      "weekLosses": 0,
+      "weekTies": 0,
+      "exactTwoSidedSignTestP": 0.001953125,
+      "pairedBootstrap95MeanDeltaPercentagePoints": [
+        32.550000000000004,
+        38.51
+      ]
+    },
+    "v5VsExhaustive": {
+      "microSetF1DeltaPercentagePoints": 7.214597120353217,
+      "meanWeekSetF1DeltaPercentagePoints": 7.210000000000001,
+      "weekWins": 10,
+      "weekLosses": 0,
+      "weekTies": 0,
+      "exactTwoSidedSignTestP": 0.001953125,
+      "pairedBootstrap95MeanDeltaPercentagePoints": [
+        6.2200000000000015,
+        8.229999999999999
+      ]
+    }
+  },
+  "statistics": {
+    "exactTwoSidedSignTest": "Two-sided binomial sign test over nonzero paired weekly Set-F1 deltas; ties excluded.",
+    "pairedBootstrap": {
+      "method": "percentile bootstrap of the mean paired weekly Set-F1 delta",
+      "rngSeed": 20261129,
+      "resamples": 100000,
+      "confidence": 0.95
+    }
+  },
+  "weeklyExactSetRewardRegressions": {
+    "holdoutVersusV5": [
+      {
+        "seed": 20261292,
+        "v5": 40,
+        "v61": 36
+      }
+    ],
+    "acceptanceDevelopmentVersusV5": [
+      {
+        "seed": 20261281,
+        "v5": 51,
+        "v61": 49
+      }
+    ]
+  },
+  "queryReduction": {
+    "definition": "Official scorer state query calls include clock checks.",
+    "weeksWithReduction": 10,
+    "totalWeeks": 10,
+    "totalReductionFraction": 0.4231040979745643,
+    "minimumWeeklyReductionFraction": 0.38909090909090904,
+    "maximumWeeklyReductionFraction": 0.463030303030303,
+    "exactTwoSidedSignTestP": 0.001953125
+  },
+  "tradeoff": {
+    "falsePositiveChangeV61MinusV5": -12,
+    "falseNegativeChangeV61MinusV5": -10,
+    "interpretation": "Sentence-scoped timing/cancellation and cue equivalence improve F1 while reducing both false positives and false negatives on this holdout."
+  },
+  "deterministicReplay": {
+    "seeds": [
+      20261291,
+      20261292
+    ],
+    "recordsPerSeed": {
+      "20261291": 76,
+      "20261292": 80
+    },
+    "totalActionRecords": 156,
+    "result": "PASS",
+    "description": "All 156 action records matched exactly after JSON parsing and exclusion of run metadata; official scores also matched."
+  },
+  "limitations": [
+    "All weeks come from the same official v9 generator and task distribution; exact event combinations are fresh, but task templates are not independently sourced.",
+    "The v5, v6.1, and exhaustive policies are scripted; the reactive policy is a local control, not an official external baseline.",
+    "The official runtime can fall back to sorted groundtruth after InvalidModelResponseError (sim/pm_bench.py:1944-1958). run_official.py instead raises RuntimeError on adapter callback failure, outside that fallback; scripted results are not an official live-model baseline.",
+    "Ten weeks remain limited evidence; sentence-scoped timing and cancellation depend on visible wording, cross-day memory uses only earlier visible reminders, and numeric thresholds require the matching channel.",
+    "No live-model, official ProactiveAgent, long-horizon open-world, or human deployment-trust evidence is included.",
+    "Original per-run adapter/runtime hash binding and historical callback-by-callback prompt logs are absent; a byte-identical frozen v6.1 sandbox predates all ten holdout weeks, and fresh launcher replays provide source-level fallback-boundary evidence.",
+    "These results do not establish world-best proactive intelligence."
+  ]
+}

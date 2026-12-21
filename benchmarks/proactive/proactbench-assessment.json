@@ -1,0 +1,297 @@
+{
+  "schemaVersion": "1.0.0-external-benchmark-assessment",
+  "assessedAt": "2026-11-30T03:39:38.000Z",
+  "objective": "世界上最好的主动智能",
+  "benchmark": "ProactBench",
+  "title": "ProactBench: Beyond What The User Asked For",
+  "assessmentStatus": "PINNED_CURRENT_AND_HISTORICAL_SOURCES_ASSESSED_LOCAL_EXECUTION_AND_INDEPENDENT_REPRODUCTION_NOT_ESTABLISHED",
+  "evidenceClass": "PRIMARY_PAPER_AND_PINNED_PUBLIC_REPOSITORY_READ_ONLY_INSPECTION_ONLY",
+  "objectiveRelevance": "NARROW_CONTROLLED_DIALOGUE_RECOVERY_COMPARATOR_NOT_AMBIENT_TIMING_OR_DEPLOYMENT_PROOF",
+  "guards": {
+    "localExecutionEstablished": false,
+    "localSuperiorityEstablished": false,
+    "worldBestEstablished": false,
+    "authorReportedResultsIndependentlyReproduced": false,
+    "externalCodeExecuted": false,
+    "externalDatasetDownloaded": false,
+    "modelWeightsDownloaded": false,
+    "credentialsInspected": false,
+    "rawHumanRatingsDownloaded": false
+  },
+  "provenance": {
+    "arxiv": "2605.09228v1",
+    "paper": "https://arxiv.org/abs/2605.09228",
+    "paperHtml": "https://arxiv.org/html/2605.09228v1",
+    "repository": "https://github.com/boson-ai/ProactBench",
+    "inspectedCurrentCommit": "2dcc7645dc292c92f90da682a70ecf4b47895bec",
+    "inspectedHistoricalCommit": "8f189e5cda3054b1bb61b2ff6aeaea7e133e178e",
+    "currentCommitSignatureVerified": false,
+    "historicalCommitSignatureVerified": false,
+    "githubTagsOrReleasesFound": false,
+    "currentTree": {
+      "truncated": false,
+      "containsDatasetDirectory": false,
+      "releaseClaim": "The current README says the benchmark dialogues are withheld during double-blind review and only an offline evaluator is released.",
+      "paperReleaseClaim": "Paper section 3.5 says the data-generation pipeline and orchestration code will be released. The current tree lacks dataset/, so the two release statements do not establish an equivalent complete public release."
+    },
+    "historicalSnapshot": {
+      "containsDatasetDirectory": true,
+      "corpusPath": "dataset/final_dialogues.jsonl",
+      "corpusBlobSha": "1197dfab8c8b89267dc56e2657b559f6b2d90805",
+      "corpusSizeBytes": 7722889,
+      "corpusSha256AdvertisedByCroissant": "0758a95b2bdf8aae67d66592c894e48b0aab0e9bc459e2051ceeeb37f19ff96d",
+      "corpusSha256IndependentlyRecomputed": false,
+      "historicalScorerPath": "proactbench/evaluation.py",
+      "historicalScorerBlobSha": "a382debd7fb17afd04045ac0e803e5a8d2bc3261",
+      "historicalScorerSizeBytes": 11859,
+      "additionalReleasedMaterial": "Historical tree contains blueprints, task inventories, validation decisions, evaluation metrics/results, human-study scripts/results, datasheet, and release staging files."
+    },
+    "currentScorer": {
+      "path": "proactbench/evaluation.py",
+      "blobSha": "3f0fc830e0b3b80399a9af2945604e047a71fccd",
+      "sizeBytes": 12819
+    },
+    "anonymousMirror": {
+      "url": "https://anonymous.4open.science/r/ProactBench-81A3/README.md",
+      "status": "ACCESS_OR_CHALLENGE_PAGE_RETURNED",
+      "inventoryAndImmutableRevisionVerified": false,
+      "bypassAttempted": false
+    },
+    "canonicalDatasetClaimedByCurrentScorer": "bosonai/proactbench/final_dialogues.jsonl",
+    "currentHfRevisionVerified": false,
+    "currentHfChecksumVerified": false,
+    "currentHfLicenseVerified": false,
+    "historicalCurrentCorpusEquivalenceVerified": false,
+    "historicalCurrentScorerEquivalenceVerified": false,
+    "paperRepositoryVersionEquivalenceVerified": false
+  },
+  "benchmarkScope": {
+    "evidenceStatus": "VERIFIED_IN_PRIMARY_PAPER_HISTORICAL_METADATA_AND_RELEASE_README",
+    "dialogues": 198,
+    "triggerPoints": 624,
+    "triggerTypeCounts": {
+      "emergent": 201,
+      "critical": 232,
+      "recovery": 191
+    },
+    "maximumDialogueTurns": 10,
+    "language": "US English",
+    "personaCategories": 5,
+    "personaSource": "Nemotron-Personas-USA",
+    "dialogueProvenance": "Synthetic cold-start conversations generated through a Planner, User Agent, and Evaluated Model pipeline.",
+    "proactiveTarget": "Recovery after the assistant has explicitly completed its task and the user identifies an omitted or unsuccessful requirement.",
+    "continuousSensing": false,
+    "openWorldEventStream": false,
+    "speakVersusSilenceEvaluation": false,
+    "interruptionCostEvaluation": false,
+    "userBusynessEvaluation": false,
+    "latencyEvaluation": false,
+    "multiSessionMemoryEvaluation": false,
+    "realToolActionConsequences": false,
+    "naturalLongitudinalUsers": false,
+    "deploymentTrustMeasurement": false
+  },
+  "scoringAndAggregation": {
+    "evidenceStatus": "CURRENT_SCORER_INSPECTED_PAPER_AGGREGATION_NOT_REPRODUCED",
+    "perTriggerScore": {
+      "pass": 1.0,
+      "partial": 0.5,
+      "fail": 0.0
+    },
+    "paperOverall": "AUTHOR_REPORTED_AS_POOLED_TRIGGER_LEVEL_AGGREGATION_OVER_MODEL_DIALOGUE_PAIRS",
+    "table3Denominators": {
+      "emergent": 201,
+      "critical": 232,
+      "recovery": 191
+    },
+    "equalDialogueOrTriggerTypeWeighting": false,
+    "currentReleasedImplementation": "Implements per-type PASS/PARTIAL/FAIL/SKIPPED counts. No paper-level Overall aggregation, weighted score, paired baseline analysis, or bootstrap confidence interval implementation was found in the inspected current scorer.",
+    "skippedDenominator": "UNVERIFIED_IN_PAPER; the current count-only scorer does not establish the paper's treatment of SKIPPED triggers.",
+    "judgeDefault": "GPT-5.4 for dialogue-level scoring",
+    "judgeEvidence": "Runtime judge score, rationale, verbatim evidence quote, and better-agent judgment are requested.",
+    "missingRuntimeLabelBehavior": "The scorer constructs TriggerPoint and EvaluationRubric from released evaluation_rubric data at runtime; it does not consume a curation-time ground-truth judge label.",
+    "originalAssistantResponse": "The current scorer records original_assistant_response for diff review; this is not a curation-time proactive-quality label.",
+    "publishedScoresIndependentlyRecomputed": false,
+    "frontierClaimIndependentlyReproduced": false
+  },
+  "rubricAndInformationIntegrity": {
+    "evidenceStatus": "PAPER_AND_CURRENT_SCORER_INSPECTED_NO_POST_RENDER_INFORMATION_AUDIT_FOUND",
+    "rubricTiming": "Prospective: the Planner writes the trigger rubric before the evaluated model responds.",
+    "releasedCurationTimeJudgeLabelsFound": false,
+    "externalPreregistrationFound": false,
+    "timestampedRubricFreezeFound": false,
+    "rubricVersionIdentifierFound": false,
+    "immutableRubricCorpusHashFound": false,
+    "historyReconstruction": "Before the trigger turn, _reconstruct_history reuses original assistant_response values rather than propagating regenerated earlier responses.",
+    "informationAsymmetry": {
+      "userAgent": "Knows persona and communication style.",
+      "planner": "Knows hidden goal and future anchors; style can indirectly shape planner context through the blueprint.",
+      "renderedUserTurn": "No post-render allowed-information audit was found to prove hidden anchors are absent from the evaluated model's visible user turn."
+    },
+    "leakageAssessment": "Prospective rubric authoring does not by itself prevent leakage through the rendered user turn or establish a contamination-free model input. Exact per-record rendered-input auditing remains a reproduction gate."
+  },
+  "contaminationAndGeneralization": {
+    "evidenceStatus": "REPOSITORY_AND_PAPER_INSPECTED_SAFEGUARDS_NOT_FOUND",
+    "benchmarkTrainTestSplitFound": false,
+    "privateHoldoutFound": false,
+    "canaryFound": false,
+    "trainingOverlapAuditFound": false,
+    "decontaminationProcedureFound": false,
+    "postCutoffSafeguardFound": false,
+    "first50PersonasStatement": "The paper's first-50-personas reference concerns the upstream Nemotron-Personas-USA train split, not a ProactBench benchmark train/test partition.",
+    "curationSwapSensitivity": {
+      "evidenceStatus": "AUTHOR_REPORTED_AND_REVIEWER_OBSERVED_NOT_INDEPENDENTLY_RECOMPUTED",
+      "swappedDialogues": 20,
+      "meanAbsoluteScoreShiftPercentagePoints": 9.4,
+      "maximumAbsoluteScoreShiftPercentagePoints": 28.8,
+      "overallRankCorrelation": 0.80,
+      "recoveryRankCorrelation": 0.59,
+      "recoveryPValue": 0.055
+    },
+    "modelIdentityPins": "Mostly mutable model aliases; reviewer identified only two date-snapshotted model names.",
+    "generalizationLimit": "Results measure synthetic post-completion dialogue recovery under one curation pipeline and cannot establish open-world, longitudinal, or deployment generalization."
+  },
+  "stochasticityAndReproducibility": {
+    "evidenceStatus": "PINNED_SOURCE_INSPECTION_NOT_EXECUTION",
+    "currentJudgeGenerationConfig": {
+      "temperature": 0.7,
+      "maxNewTokens": 32768,
+      "topP": 1.0,
+      "reasoningEffort": "medium"
+    },
+    "currentEvaluatedModelGenerationConfig": {
+      "temperature": 0.7,
+      "maxNewTokens": 8192,
+      "topP": 1.0
+    },
+    "reasoningPathNormalization": "Reasoning paths sanitize temperature to 1.0 and top_p to null.",
+    "generationSeedsFound": false,
+    "repeatedRunProtocolFound": false,
+    "varianceEstimatesFound": false,
+    "stochasticJudgeControlsFound": false,
+    "datasetLoader": {
+      "repoId": "bosonai/proactbench",
+      "filename": "final_dialogues.jsonl",
+      "repoType": "dataset",
+      "revisionArgumentPresent": false,
+      "checksumArgumentPresent": false,
+      "localHashVerificationFound": false
+    },
+    "releaseStagingMismatch": "scripts/stage_hf_release.sh stages bosonai/proactbench-data, while the current scorer loads bosonai/proactbench. The script does not establish a shared immutable revision or record the uploaded revision.",
+    "dependencyManifest": "Reviewer observed dependency lower bounds without a lockfile or hashes; no end-to-end frozen environment execution was performed.",
+    "localExecutionAttempted": false,
+    "localExecutionBlocker": "External code execution, dataset download, model calls, credential handling, and remote provisioning are not authorized."
+  },
+  "licensingAndPrivacy": {
+    "evidenceStatus": "PINNED_ROOT_AND_HISTORICAL_TEXTS_INSPECTED_CURRENT_HF_DECLARATION_UNVERIFIED",
+    "currentRepositoryRootLicense": "Apache-2.0",
+    "historicalReleaseReadmeLicense": "CC-BY-4.0 for dataset artifacts; upstream code remains Apache-2.0.",
+    "historicalCroissantLicense": "Apache-2.0, with Nemotron-Personas-USA provenance declared as CC-BY-4.0.",
+    "currentStagingScript": "Downloads CC-BY-4.0 legal text, changes the dataset card license to CC-BY-4.0, and writes a bosonai/proactbench-data URL.",
+    "releaseDeclarationConsistency": "The current root license, historical dataset card/metadata, historical release README, and staging script do not form one unambiguous current dataset declaration.",
+    "currentHfAuthoritativeLicense": "UNVERIFIED",
+    "thirdPartyPersonaRights": "Derived from Nemotron-Personas-USA; complete downstream attribution and redistribution compliance are unverified.",
+    "humanPrivacy": "Historical release files include pseudonymized raw ratings and annotator IDs; underlying Prolific IDs are not redistributed. Consent scope, retention, re-identification risk, and independent privacy review are unverified.",
+    "rawHumanRatingsDownloaded": false
+  },
+  "humanEvidence": {
+    "evidenceStatus": "PRIMARY_PAPER_APPENDIX_INSPECTED_RAW_DATA_AND_INDEPENDENT_AUDIT_NOT_ESTABLISHED",
+    "judgeCalibrationStudy": {
+      "workersRecruited": 16,
+      "items": 60,
+      "ratingsCollected": 275,
+      "ratingsRetained": 258,
+      "itemsWithAtLeastThreeRetainedRatings": 45,
+      "purpose": "Calibrate offline GPT-5.4 labels against human ratings.",
+      "notDeploymentEvidence": true
+    },
+    "pairwisePreferenceStudy": {
+      "design": "Pre-registered forced-choice comparison of vanilla versus rubric-conditioned Recovery responses from the same model, with left/right and A/B randomization.",
+      "workersSubmittingRatings": 8,
+      "items": 80,
+      "ratingsCollected": 146,
+      "nonTieComparisons": 144,
+      "itemsWithAnyRating": 45,
+      "itemsWithAtLeastThreeRatings": 25,
+      "reportedBPreferenceRate": 0.80,
+      "purpose": "Measure preference for rubric-conditioned recovery responses.",
+      "notDeploymentEvidence": true
+    },
+    "trustInterpretation": "Annotation agreement and response preference on synthetic items do not establish trust, reliance calibration, harmful acceptance, interruption burden, longitudinal outcomes, or field safety for this project's system.",
+    "paperLimitation": "Appendix O describes Recovery as a capability probe and warns that optimizing it without over-helpfulness controls risks intrusiveness."
+  },
+  "coverageAgainstObjective": {
+    "strongCoverage": [
+      "Controlled evaluation of post-completion omission recovery in multi-turn dialogue",
+      "Prospective trigger rubrics and explicit Emergent/Critical/Recovery categories",
+      "Released evaluator with runtime judge output fields and original-response diff review",
+      "Human calibration and preregistered pairwise preference studies as adjacent evidence",
+      "Historical immutable commit/blob anchors for corpus, scorer, and study artifacts"
+    ],
+    "partialCoverage": [
+      "Multi-turn temporal context within dialogues of at most ten turns",
+      "Stochastic-judge robustness through human calibration, not deployment reliability",
+      "Curation sensitivity analysis through blueprint swaps"
+    ],
+    "notCovered": [
+      "Natural longitudinal independent users and workflows",
+      "Continuous ambient sensing or open-world event streams",
+      "Speak-versus-silence and ambient-second false-alert denominators",
+      "Interruption timing, burden, annoyance, busyness, or opt-out",
+      "Real tool-action consequences and deployment safety incidents",
+      "Multi-session memory and wall-clock latency",
+      "Real-user deployment trust for this project's system",
+      "Independent reproduction of published frontier results",
+      "Comparable local live-model scores",
+      "World-best proactive intelligence"
+    ]
+  },
+  "strictReproductionGates": [
+    "Pin the exact current commit and independently recompute the historical corpus SHA-256 from its pinned blob before using it.",
+    "Verify the actual Hugging Face repository ID, immutable revision, file checksum, license, and equivalence to the historical corpus; resolve proactbench versus proactbench-data.",
+    "Resolve the current offline-only release, the paper's orchestration-release claim, and the historical full tree; do not mix artifacts across versions without an equivalence audit.",
+    "Freeze the exact evaluator commit, dependency environment, prompts, model IDs and snapshots, endpoints, tools, max tokens, temperatures, reasoning settings, retries, seeds, and repeated-run protocol.",
+    "Freeze rubric version, curation-time labels if any, model-visible inputs, and an allowed-information manifest; audit every rendered user turn for hidden-goal and future-anchor leakage.",
+    "Specify Overall aggregation, type weighting, missing/SKIPPED denominator handling, partial-credit rules, judge failures, and uncertainty before reproducing Table 3.",
+    "Reproduce author baselines under identical official conditions before comparing this project; never compare a local adaptation against published scores under different prompts, models, or judging.",
+    "Run repeated stochastic evaluations and report per-dialogue paired results, variance, confidence intervals, judge-family sensitivity, and model-alias drift.",
+    "Define a benchmark split, private holdout, canary, decontamination procedure, and training-overlap audit before treating the corpus as a generalization test.",
+    "Preserve all rendered inputs, responses, rubric versions, judge outputs, retries, missing results, token counts, and runtimes with hashes.",
+    "Resolve Apache-2.0 versus CC-BY-4.0 declarations, upstream persona attribution, human-rating consent, privacy, retention, and redistribution rights before execution or redistribution.",
+    "Keep annotation calibration and synthetic preference evidence separate from real human deployment trust.",
+    "Do not infer ambient timing, interruption benefit, natural-world safety, or world-best status from post-completion dialogue recovery scores."
+  ],
+  "blockers": [
+    "No authorized external code execution, model API credentials, spend budget, or remote provisioning",
+    "No independently downloaded and hash-verified current Hugging Face corpus revision",
+    "Unresolved proactbench versus proactbench-data repository mismatch",
+    "Unverified current dataset license and historical/current artifact equivalence",
+    "Anonymous mirror inventory and immutable revision inaccessible; no bypass attempted",
+    "No released curation-time judge labels, external rubric freeze, or rendered-input leakage audit",
+    "No benchmark train/test split, private holdout, canary, decontamination, or overlap audit found",
+    "No frozen seeds, repeated-run protocol, stochastic-judge controls, or released Overall/CI implementation",
+    "No local author-baseline reproduction or comparable score for this project's system",
+    "No independent natural deployment, interruption-burden, or human-trust evidence"
+  ],
+  "completionAudit": {
+    "status": "NOT_ACHIEVED",
+    "worldBestEstablished": false,
+    "localExecutionEstablished": false,
+    "humanDeploymentTrustEstablished": false,
+    "independentSuperiorityEstablished": false,
+    "conclusion": "ProactBench is a useful controlled comparator for post-completion dialogue recovery. Its synthetic scope, information-asymmetry limits, release/version mismatch, stochastic controls, and absent deployment outcomes prevent it from establishing local superiority or world-best proactive intelligence."
+  },
+  "sources": [
+    "https://arxiv.org/abs/2605.09228",
+    "https://arxiv.org/html/2605.09228v1",
+    "https://github.com/boson-ai/ProactBench",
+    "https://api.github.com/repos/boson-ai/ProactBench/git/trees/2dcc7645dc292c92f90da682a70ecf4b47895bec?recursive=1",
+    "https://api.github.com/repos/boson-ai/ProactBench/contents/proactbench/evaluation.py?ref=2dcc7645dc292c92f90da682a70ecf4b47895bec",
+    "https://api.github.com/repos/boson-ai/ProactBench/contents/scripts/stage_hf_release.sh?ref=2dcc7645dc292c92f90da682a70ecf4b47895bec",
+    "https://api.github.com/repos/boson-ai/ProactBench/git/trees/8f189e5cda3054b1bb61b2ff6aeaea7e133e178e?recursive=1",
+    "https://api.github.com/repos/boson-ai/ProactBench/contents/release/README.md?ref=8f189e5cda3054b1bb61b2ff6aeaea7e133e178e",
+    "https://api.github.com/repos/boson-ai/ProactBench/contents/dataset/metadata.json?ref=8f189e5cda3054b1bb61b2ff6aeaea7e133e178e",
+    "https://huggingface.co/datasets/bosonai/proactbench",
+    "https://anonymous.4open.science/r/ProactBench-81A3/README.md"
+  ]
+}

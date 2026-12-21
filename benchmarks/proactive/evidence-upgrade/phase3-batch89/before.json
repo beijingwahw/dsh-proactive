@@ -1,0 +1,35 @@
+{
+  "passed": 1,
+  "total": 6,
+  "tests": [
+    {
+      "name": "masked labels retain the model prior at every sampling depth",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 0.125\n- 0.3333333333333333\n"
+    },
+    {
+      "name": "no hidden receipt enters the content posterior",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   [\n+     'paid-0',\n+     'paid-0'\n+   ],\n+   [\n+     'paid-1',\n+     'paid-1'\n+   ],\n+   [\n+     'paid-2',\n+     'paid-2'\n+   ],\n+   [\n+     'paid-3',\n+     'paid-3'\n+   ],\n+   [\n+     'paid-4',\n+     'paid-4'\n+   ],\n+   [\n+     'paid-5',\n+     'paid-5'\n+   ],\n+   [\n+     'paid-6',\n+     'paid-6'\n+   ],\n+   [\n+     'paid-7',\n+     'paid-7'\n+   ],\n+   [\n+     'paid-8',\n+     'paid-8'\n+   ],\n+   [\n+     'paid-9',\n+     'paid-9'\n+   ],\n+   [\n+     'paid-10',\n+     'paid-10'\n+   ]\n+ ]\n- []\n"
+    },
+    {
+      "name": "known exposure still discounts exploration without admitting outcomes",
+      "passed": false,
+      "error": "false == true"
+    },
+    {
+      "name": "actual purchased absent declaration remains an observed zero",
+      "passed": true
+    },
+    {
+      "name": "a quarter-price gate cannot learn to skip from erased content",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   '@skip',\n+   'price'\n-   'a',\n-   'positive-margin'\n  ]\n"
+    },
+    {
+      "name": "half-price probe uses visits despite an unmodified prior",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'b',\n    'probe',\n+   0.01020408163265306\n-   0.3333333333333333\n  ]\n"
+    }
+  ]
+}

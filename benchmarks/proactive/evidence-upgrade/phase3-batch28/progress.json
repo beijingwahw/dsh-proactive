@@ -1,0 +1,127 @@
+{
+  "version": "phase3-batch28-progress.v2",
+  "status": "verified-joint-target; equal-goal-and-tariff; measured-process-cost-difference-only",
+  "checkedAt": 1796452094576,
+  "execSession": 18920,
+  "execSessionStatus": "terminated",
+  "exitCode": 0,
+  "runRoot": "benchmarks/proactive/evidence-upgrade/phase3-batch28/experiment-v1",
+  "registeredSourceIntegrity": {
+    "at": 1796451074797,
+    "registeredFiles": 216,
+    "unchanged": true,
+    "changed": []
+  },
+  "rows": [
+    {
+      "caseId": "source",
+      "status": "observed",
+      "completedTaskRecords": 32
+    },
+    {
+      "caseId": "full",
+      "status": "observed",
+      "completedTaskRecords": 64
+    },
+    {
+      "caseId": "no-label-updates",
+      "status": "observed",
+      "completedTaskRecords": 64
+    },
+    {
+      "caseId": "no-transition-updates",
+      "status": "observed",
+      "completedTaskRecords": 64
+    },
+    {
+      "caseId": "no-query-updates",
+      "status": "observed",
+      "completedTaskRecords": 64
+    },
+    {
+      "caseId": "no-direct-use",
+      "status": "observed",
+      "completedTaskRecords": 64
+    },
+    {
+      "caseId": "no-goal-marginal-updates",
+      "status": "observed",
+      "completedTaskRecords": 64
+    },
+    {
+      "caseId": "frozen",
+      "status": "observed",
+      "completedTaskRecords": 64
+    },
+    {
+      "caseId": "reset",
+      "status": "observed",
+      "completedTaskRecords": 64
+    },
+    {
+      "caseId": "shuffled",
+      "status": "observed",
+      "completedTaskRecords": 64
+    },
+    {
+      "caseId": "static",
+      "status": "observed",
+      "completedTaskRecords": 64
+    }
+  ],
+  "goalComplete": false,
+  "independentScoreComplete": true,
+  "restoreVerified": true,
+  "validationSummary": "validation-summary.json",
+  "validationSummarySha256": "e05652f87e1e724f3f2aaf8b1dbb38515095ab9cf249c4e86b327dc4a2fb235f",
+  "primary": {
+    "comparison": "full minus no-goal-marginal-updates",
+    "goals": 0,
+    "queries": 0,
+    "tariff": 0,
+    "net": 0.10512294000000111,
+    "changedActions": 2,
+    "changedActionDistributions": 3,
+    "changedOriginalPredictions": 30
+  },
+  "secondary": {
+    "comparison": "full minus no-query-updates",
+    "goals": 0,
+    "queries": 0,
+    "tariff": 0,
+    "net": 0.45330505000001153,
+    "changedActions": 0,
+    "changedActionDistributions": 0,
+    "changedOriginalPredictions": 8
+  },
+  "frozen": {
+    "comparison": "full minus frozen",
+    "goals": 1,
+    "queries": 0,
+    "tariff": 10.500000000000014,
+    "net": 10.498789050000017,
+    "changedActions": 1,
+    "changedActionDistributions": 2,
+    "changedOriginalPredictions": 30
+  },
+  "checks": {
+    "newDistinct": 28,
+    "related": 150,
+    "node24Snapshots": 374,
+    "node22Snapshots": 109,
+    "fullSuiteRun": false
+  },
+  "rollback": {
+    "path": ".verifier-tmp/evidence-upgrade-batch38",
+    "files": 10,
+    "backupHashesVerified": true,
+    "newStateDowngradeSupported": false,
+    "retainOperationFacts": true
+  },
+  "next": [
+    "Separate dependence-shift and marginal-signal research tasks before further benefit claims; the current marginal-balanced cohort provides no persistent marginal preference.",
+    "Do not promote a policy based on a process-cost-only difference or on lower prediction error without useful decisions.",
+    "Investigate why acquired conditional evidence never changes the preferred action; independently test the declared stationarity assumption and finite-sample weight sensitivity before changing the model.",
+    "Learned acquisition, cheaper static/history baselines, natural task transfer and skill generalization remain outside this fixed-exposure mechanism certificate."
+  ]
+}

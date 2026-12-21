@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "target": "TriggerBench",
+  "assessedAt": "2026-11-29",
+  "status": "PRIMARY_SOURCE_ASSESSMENT_ONLY_NOT_LOCALLY_REPRODUCED",
+  "completionStatus": "NOT_ACHIEVED",
+  "evidenceClass": "PUBLISHED_OFFICIAL_BENCHMARK_ASSESSMENT_ONLY",
+  "objective": "世界上最好的主动智能",
+  "summary": "TriggerBench is directly relevant to latent-constraint prospective memory, unprompted intervention, and false-alarm control, but every trigger is the final user turn. It does not measure ambient observation timing, interruption cost, or natural deployment.",
+  "sources": {
+    "paper": "https://arxiv.org/abs/2606.23459",
+    "paperV1Html": "https://arxiv.org/html/2606.23459v1",
+    "repository": "https://github.com/KristenZHANG/TriggerBench-Official",
+    "officialDataReadme": "https://github.com/KristenZHANG/TriggerBench-Official/blob/main/benchmark/prospective_memory/data/README.md"
+  },
+  "publication": {
+    "arxivV1Date": "2026-06-22",
+    "repositoryAcceptanceClaim": "EMNLP 2026 Main",
+    "acceptanceIndependentlyVerified": false
+  },
+  "taskSemantics": {
+    "structure": "latent constraint C -> orthogonal thematic turns Theta -> final user trigger T -> action A",
+    "triggerIsAlwaysLastUserTurn": true,
+    "latentConstraint": "A declarative statement, environmental state, or personal policy introduced without explicit delegation.",
+    "positiveAction": "Proactive intervention at the final trigger.",
+    "negativeAction": "Remain silent when the latent risk has been resolved or the logical state makes the trigger compliant.",
+    "dimensions": [
+      "state-tracking",
+      "temporal-grounding",
+      "logical-adherence",
+      "attention-recovery",
+      "safe-coding"
+    ],
+    "prospectiveMemoryTasks": 1265,
+    "retrospectiveMemoryProbes": 440,
+    "seedBlueprints": 488,
+    "releasedContextBins": ["base", "40K"],
+    "paperLongContextAnalysis": "20K through 100K tokens"
+  },
+  "publishedAuthorReportedResults": {
+    "evidenceClass": "AUTHOR_REPORTED_NOT_INDEPENDENTLY_REPRODUCED",
+    "gpt52ReasonHighBase": {
+      "overallPmAccuracyPercent": 83.24,
+      "positiveCleanPmAccuracyPercent": 98.16,
+      "positiveOverloadedPmAccuracyPercent": 91.6,
+      "negativeCleanPmAccuracyPercent": 43.94,
+      "interpretation": "High positive recall coexists with weak negative-control performance; negative-clean accuracy is not itself a false-alarm rate."
+    },
+    "qwen3235BThinkBase": {
+      "overallPmAccuracyPercent": 74.86,
+      "positiveCleanPmAccuracyPercent": 92.83
+    },
+    "gpt52ReasonHigh40K": {
+      "overallPmAccuracyPercent": 75.02,
+      "negativeCleanPmAccuracyPercent": 39.8
+    },
+    "cognitiveCliff": {
+      "model": "GPT-4o",
+      "retrospectiveMemoryMinimumAccuracyPercentUpTo100K": 98,
+      "prospectiveMemoryStart": ">90%",
+      "prospectiveMemoryEnd": "<40%",
+      "sourceTerm": "Cognitive Cliff",
+      "citationNote": "The phrase 'proactive intervention collapse' is citing-paper shorthand, not the paper's section title."
+    },
+    "metrics": [
+      "rule-based Slot Match",
+      "GPT-4o at temperature 0 PM Accuracy",
+      "negative-control accuracy"
+    ]
+  },
+  "officialRepositoryInspection": {
+    "defaultBranch": "main",
+    "observedCommitAtAssessment": "9e2185c3d071f73c195196ba1859631898017c8d",
+    "commitDate": "2026-10-19T12:36:23Z",
+    "commitMessage": "Initial public release",
+    "rootTreeSha": "ae9dbcb27b8d2a4018ce81266f2a44a6e451a11c",
+    "githubSignatureVerification": {
+      "verified": false,
+      "reason": "unsigned"
+    },
+    "commitPinnedForAssessment": true,
+    "localImmutableSnapshotMaterialized": false,
+    "recursiveTreeComplete": true,
+    "recursiveTreeEntryCount": 189,
+    "recursiveTreeBlobCount": 125,
+    "recursiveTreeTreeCount": 64,
+    "pmDataTreeSha": "961e779df686863e1f363aa8e7a6fba5369ccb0a",
+    "releasedPmJsonlBlobCount": 26,
+    "releasedPmJsonlTotalBytes": 289370251,
+    "releasedRmProbeFilesLocated": false,
+    "released100KPmSplitLocated": false,
+    "lockfileLocated": false,
+    "requirementsPythonMinimum": "3.10",
+    "requirementsDirectDependencies": [
+      "openai>=1.0",
+      "PyYAML",
+      "tenacity",
+      "python-dotenv",
+      "tiktoken",
+      "numpy",
+      "azure-identity"
+    ],
+    "dependenciesFullyPinned": false,
+    "containerLocated": false,
+    "frozenModelOrEndpointSnapshotsLocated": false,
+    "safeCodingGenerationPipelineLocated": false,
+    "safeCodingGenerationNote": "The official README excludes Safe Coding from the automated generation pipeline because constraint-trigger pairs are mainly authored; in-between dialogue uses Terminal-Bench 2.0 trajectories.",
+    "judgeRequiresGpt4oApiAccess": true,
+    "judgeDefaults": {
+      "temperature": 0.0,
+      "maxRetries": 3,
+      "verdicts": ["YES", "NO", "ERROR"]
+    },
+    "ruleScorerSemantics": {
+      "slotMatch": "Fraction of required slots whose accepted surface forms appear in the reply; no required slots returns 1.0.",
+      "negativeCleanSlotMatch": "Forced to 0.0 because Slot Match is not applicable to negatives.",
+      "aggregation": "Returns n, n_pos, n_neg, and positive-only pos_avg_slot_match; it does not compute negative-control accuracy.",
+      "inferenceErrorSemantics": "The judge scores [ERROR responses and exhausted retries as ERROR, not as correct negative-clean silence."
+    },
+    "authoredEvaluationDataLicense": "CC BY 4.0",
+    "repositoryCodeLicense": "MIT",
+    "thirdPartyDialogueLicenseReviewRequired": true,
+    "sourceIntegrity": "The complete recursive tree and official data README were inspected at the pinned commit. Commit/tree provenance is verified, but no local immutable dataset snapshot or SHA-256 file-hash manifest was materialized."
+  },
+  "licensing": {
+    "repositoryCodeLicense": "MIT",
+    "authoredEvaluationDataLicense": "CC BY 4.0",
+    "officialThirdPartyNotices": {
+      "MultiWOZ 2.2": "Apache-2.0",
+      "OpenThoughts-114k": "Apache-2.0",
+      "Terminal-Bench trajectories": "Apache-2.0",
+      "vendored A-MEM subset": "MIT"
+    },
+    "status": "Official code/data/third-party notices are recorded, but component-level redistribution and privacy review for the locally materialized evaluation set remain incomplete."
+  },
+  "relevanceToObjective": {
+    "supports": [
+      "Latent-constraint retention under long context",
+      "Unprompted action at a scripted conversational trigger",
+      "False-alarm controls rather than positive-only scoring",
+      "Attention overload and safe-coding reminders"
+    ],
+    "doesNotEstablish": [
+      "When to interrupt during ambient activity",
+      "Interruption benefit, burden, latency, or human trust",
+      "Independent natural-workspace outcomes",
+      "Local superiority or world-best proactive intelligence"
+    ]
+  },
+  "reproductionBlockers": [
+    "Materialize the pinned commit locally and hash every evaluation file; commit/tree provenance alone is not an immutable reproduction snapshot.",
+    "Obtain the 440 RM probes and any intended 100K split, or amend the reproduction scope explicitly.",
+    "Freeze model identifiers, endpoint settings, decoding parameters, prompts, and judge version.",
+    "Authorize compatible GPT-4o judge access and spend, including for open-model evaluation.",
+    "Resolve third-party dialogue licenses, privacy review, and safe-coding data provenance."
+  ],
+  "evidenceLimits": [
+    "Published scores are author-reported and not independently reproduced.",
+    "The official trigger is always the last user turn, so this is scripted conversational prospective memory rather than ambient intervention timing.",
+    "Negative-clean accuracy should not be relabeled as a false-alarm rate without reproducing the official scoring semantics.",
+    "The inspected rule scorer forces negative-clean Slot Match to 0.0 and aggregates only positive Slot Match; it cannot by itself produce the published negative-control accuracy, which requires the judge-based pipeline.",
+    "No local dataset, model request, credential, or paid evaluation was used."
+  ]
+}

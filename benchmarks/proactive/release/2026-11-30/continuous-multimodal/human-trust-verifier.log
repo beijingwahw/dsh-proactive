@@ -1,0 +1,52 @@
+PASS frozen protocol, scenario, rubric, and scorer hashes are preserved
+PASS synthetic study scores deterministic operational endpoints and guardrails
+PASS report excludes participant identifiers and never claims human evidence or readiness
+PASS canonical report hash and independent synthetic auditor signature detect tampering
+PASS operational definitions, stimuli, burden anchors, and integrity controls are bound
+PASS scoring is deterministic apart from generation timestamp
+PASS unknown event fields and free text are rejected
+PASS unmatched scenario sets are rejected
+PASS N below 40 requires a reportable stop and N above 40 is rejected
+PASS enrollment indices must be unique, contiguous, and consent ordered
+PASS deterministic condition-order and scenario-sequence assignments are enforced
+PASS within-condition scenario sequence cannot be swapped
+PASS overlapping or interleaved condition blocks are rejected
+PASS missing first-block endpoints use deterministic response, outcome, and burden deadlines
+PASS trust measurements must surround eligible outcomes and burden
+PASS response, outcome, and burden timeout windows are enforced
+PASS ignore is rejected and timeout nonresponse is not an ordinary response
+PASS missing values require reasons and observed values reject reasons
+PASS task-only and safety-only missingness use independent available-case denominators
+PASS task-success and safety-incident rubrics are deterministic
+PASS burden must be an anchored integer in 1 through 7
+PASS an outcome observed after withdrawal excludes the whole event
+PASS pre-withdrawal responses survive when later outcomes are explicitly missing
+PASS post-trust must precede withdrawal and missing post-trust must match attrition
+PASS COMPLETE participants cannot omit scenarios or endpoints
+PASS paired missingness reports pair counts and complete-case sensitivity
+PASS pre-consent events are excluded in full with explicit partial accounting
+PASS withdrawal missing reasons must precede their deterministic deadlines
+PASS trust response and canonical timestamp validation remain strict
+PASS duplicate participants, interventions, and observations remain rejected
+PASS outcome timing and immutable scenario ground truth remain enforced
+PASS consent version, ethics, preregistration, access, and retention controls fail closed
+PASS participant and event Ed25519 signatures reject tampering
+PASS non-synthetic human records are rejected before any evidence claim
+PASS duplicate JSON keys are rejected before schema validation
+PASS output paths cannot overwrite any input or hardlink alias
+PASS existing reports are replaced atomically without temporary residue
+PASS no eligible observations are rejected rather than imputed
+PASS exact rational tie classification prevents floating-point sign inflation
+PASS guardrail noninferiority failure blocks the joint mechanical rule
+PASS a final-participant critical safety event produces a stopped report
+PASS paired-participant interim safety stop at 20 is reportable and rejects later enrollment
+PASS futility stop at 30 is reportable and rejects later enrollment
+PASS futility treats missing paired discrimination as future opportunities, not non-wins
+PASS critical safety and interim safety prohibit continued enrollment
+PASS quantitative interim futility prohibits continued enrollment
+PASS scenario and rubric drift are rejected by the scorer
+PASS protocol drift is rejected by the scorer
+PASS power report binds all approved hashes and covers every endpoint
+PASS power generation refuses protocol, scenario, or rubric drift
+PASS protocol and input hashes are bound to the report
+HUMAN_TRUST_STUDY_VERIFY PASS 51 / FAIL 0

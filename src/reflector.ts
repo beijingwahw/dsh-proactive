@@ -51,8 +51,7 @@ import {
 } from './engines-frontier/autonomy25.js';
 import { distillRetention } from './core/information-bottleneck.js';
 // 第三轮模块域升级 A6：反事实臂台账（OPE 消费口径）+ 洞察去重衰减 / 沉淀价值评分（共用全层证据半衰期）
-import type { DiscretePolicy, Episode } from './core/off-policy-evaluation.js';
-import { tabularPolicy } from './core/off-policy-evaluation.js';
+import { CounterfactualDecisionLedger, type CounterfactualDecisionInput, type CounterfactualDecisionReceipt, type CounterfactualSnapshot, type DecisionOutcomeInput, type DecisionOutcomeRecord } from './runtime/counterfactual-decision-ledger.js';
 import { decayFactor } from './core/evidence.js';
 
 /** 反思器配置 */
@@ -130,11 +129,11 @@ export interface CalibrationStatus {
  */
 export interface CounterfactualArm {
   modelId: string;
-  /** 估计成功概率（贝叶斯后验均值；实际臂无可用时以本次实测代替并标注 samples=0） */
-  estimatedProb: number;
+  /** 估计成功概率（贝叶斯后验均值；缺失时为 null，不能以结果代替） */
+  estimatedProb: number | null;
   /** 威尔逊下界（保守口径——备选臂采信门槛） */
   wilsonLower: number;
-  /** 有效样本量（0 = 无先验，estimatedProb 为本次实测） */
+  /** 有效样本量（0 = 未保存原始有效样本数） */
   samples: number;
   /** 是否本次实际执行的臂 */
   chosen: boolean;
@@ -149,18 +148,23 @@ export interface CounterfactualArm {
  */
 export interface CounterfactualOutcomeRecord {
   at: number;
+  sequence: number;
+  evidenceKind: DecisionOutcomeRecord['evidenceKind'];
   taskType: string;
   nodeId: string;
   /** 实际选择的模型（行为臂） */
   chosenModel: string;
   /** 实际结果（成功 1 / 失败 0 —— OPE 回报口径） */
-  outcome: 0 | 1;
+  outcome: 0 | 1 | null;
+  costs?: DecisionOutcomeRecord['costs'];
+  failureMode?: DecisionOutcomeRecord['failureMode'];
   /** 该节点质量分 */
   quality: number;
   /** 候选臂表（含实际臂） */
   arms: CounterfactualArm[];
-  /** 行为策略对实际臂的选择概率（调度器探索率桥接；缺省均匀 1/K） */
-  chosenPropensity: number;
+  /** 行为策略对实际臂的选择概率（原始决策凭据；缺失为 null） */
+  chosenPropensity: number | null;
+  decision?: CounterfactualDecisionReceipt;
 }
 
 /**
@@ -375,21 +379,26 @@ export class Reflector implements IReflector {
     const { signal, plan, result } = params;
     const taskType = plan.nodes[0]?.type ?? signal.type;
 
+    // Validate receipt bindings before learning. A plan with a timed-out
+    // attempt can still carry valid insights from the other attempts.
+    if (this.counterfactualLedger) {
+      let usable = true;
+      const nodeTypeById = new Map(plan.nodes.map((n) => [n.id, n.type] as const));
+      for (const node of result.nodeResults) {
+        if (!node.modelId) continue;
+        if (!this.noteCounterfactualOutcome(nodeTypeById.get(node.nodeId) ?? taskType, node, node.decisionReceiptId)) usable = false;
+      }
+      if (!usable) {
+        if (params.decisionInsights?.length) this.updateCalibration(params.decisionInsights);
+        return;
+      }
+    }
+
     // 1. 质量趋势记录（驱动阈值自校准与下滑告警）
     this.reflection.recordExecution(taskType, result.avgQuality, result.success);
 
     // 2. 经验沉淀（记忆更新）
     this.settleExperience(signal, plan, result);
-
-    // 2.2 第三轮 A6 升级 4：反事实结果台账（沉淀旁路——实际臂 + 结果 + 备选臂估计；
-    //     未挂载零介入，不改变任何既有沉淀行为）
-    if (this.counterfactualLedger) {
-      const nodeTypeById = new Map(plan.nodes.map((n) => [n.id, n.type] as const));
-      for (const node of result.nodeResults) {
-        if (!node.modelId) continue;
-        this.noteCounterfactualOutcome(nodeTypeById.get(node.nodeId) ?? taskType, node, plan.nodes.length);
-      }
-    }
 
     // 2.4 第三轮 A6 升级 5/6：洞察入账（同类合并计数）+ 沉淀条目命中计数
     //     （未挂载零介入；decisionInsights 的成败、命中记忆的成败均按结果入账）
@@ -723,129 +732,41 @@ export class Reflector implements IReflector {
 
   // ───────────────────── 第三轮 A6 升级 4：反事实结果台账（沉淀时记录备选方案臂估计） ─────────────────────
 
-  /**
-   * A6 升级 4：挂载反事实结果台账（幂等覆盖，挂载即生效——沉淀旁路口径）。
-   *
-   * reflectOnOutcome 沉淀经验的同时，为每个节点记录「实际臂 + 结果 +
-   * 备选臂估计」的反事实台账：备选臂估计 = 记忆库贝叶斯后验（证据门槛
-   * minSamples 与 2.0 反事实遗憾分析共用 counterfactualMinSamples 配置）。
-   * 台账两个下游：决策台账（审计）与 88.0 离线策略评估
-   * （counterfactualOpeDataset 产出 Episode[] + 行为策略 μ）——
-   * 「日志策略好不好」第一次有了可评估的离线数据面。
-   * 未挂载零漂移（不计算、不落账、不广播）。
-   *
-   * @param options.clock 注入时钟（确定性验证用；缺省 Date.now）
-   * @param options.maxEntries 环形容量（缺省 256）
-   * @param options.propensity 行为策略对实际臂的选择概率提供器（调度器
-   *        探索率桥接；缺省均匀 1/K）
-   */
-  attachCounterfactualLedger(options?: { clock?: () => number; maxEntries?: number; propensity?: () => number }): void {
-    this.counterfactualLedger = {
-      clock: options?.clock ?? (() => Date.now()),
-      maxEntries: Math.max(16, options?.maxEntries ?? 256),
-      propensity: options?.propensity,
-      records: [],
-    };
+  /** Capture must occur before dispatch; the legacy propensity callback is retained
+   * in the signature only. Sampling it at settlement cannot recover behavior. */
+  attachCounterfactualLedger(options?: { clock?: () => number; maxEntries?: number; deliveryEnabled?: boolean; policyDeliveryEnabled?: boolean; propensity?: () => number; persistPath?: string; persist?: (snapshot: CounterfactualSnapshot) => void }): void {
+    this.counterfactualLedger = new CounterfactualDecisionLedger(options);
   }
-
-  /** A6 升级 4：反事实台账状态（未挂载零介入） */
-  private counterfactualLedger?: {
-    clock: () => number;
-    maxEntries: number;
-    propensity?: () => number;
-    records: CounterfactualOutcomeRecord[];
-  };
-
-  /**
-   * A6 升级 4：沉淀一次节点的反事实臂记录（私有——reflectOnOutcome 沉淀旁路调用）。
-   *
-   * 备选臂 = 记忆库全部模型画像中该任务类型有效样本 ≥ minSamples 者
-   * （剔除实际臂）；实际臂恒入账（无后验时以本次实测为概率、samples=0
-   * 标注——诚实记录证据量）。选择概率缺省 1/K（无探索率桥接时的
-   * 无信息口径）。
-   */
-  private noteCounterfactualOutcome(
-    taskType: string,
-    node: { nodeId: string; modelId: string; quality: number; success: boolean },
-    candidateCount: number,
-  ): void {
-    const ledger = this.counterfactualLedger;
-    if (!ledger) return;
-    const minSamples = this.config.counterfactualMinSamples ?? 3;
-    const arms: CounterfactualArm[] = [];
-    // 实际臂：恒入账（估计缺失时以本次实测代替，samples=0）
-    const chosenEstimate = this.memory.getBayesianEstimate?.(node.modelId, taskType);
-    arms.push({
-      modelId: node.modelId,
-      estimatedProb: chosenEstimate ? chosenEstimate.posteriorMean : node.success ? 1 : 0,
-      wilsonLower: chosenEstimate?.wilsonLower ?? 0,
-      samples: chosenEstimate?.effectiveSamples ?? 0,
-      chosen: true,
-    });
-    // 备选臂：证据门槛过滤（与 analyzeCounterfactualRegret 同一 minSamples 口径）
-    for (const profile of this.memory.getAllModelProfiles()) {
-      if (profile.id === node.modelId) continue;
-      const est = this.memory.getBayesianEstimate?.(profile.id, taskType);
-      if (!est || est.effectiveSamples < minSamples) continue;
-      arms.push({
-        modelId: profile.id,
-        estimatedProb: est.posteriorMean,
-        wilsonLower: est.wilsonLower,
-        samples: est.effectiveSamples,
-        chosen: false,
-      });
-    }
-    const k = Math.max(candidateCount, arms.length);
-    const record: CounterfactualOutcomeRecord = {
-      at: ledger.clock(),
-      taskType,
-      nodeId: node.nodeId,
-      chosenModel: node.modelId,
-      outcome: node.success ? 1 : 0,
-      quality: node.quality,
-      arms,
-      chosenPropensity: Number((ledger.propensity?.() ?? 1 / k).toFixed(6)),
-    };
-    ledger.records.push(record);
-    if (ledger.records.length > ledger.maxEntries) ledger.records.shift();
+  private counterfactualLedger?: CounterfactualDecisionLedger;
+  private decisionOutcomeConsumer?: (record:DecisionOutcomeRecord)=>void;
+  private policyOutcomeConsumer?: (record:DecisionOutcomeRecord)=>void;
+  attachPolicyOutcomeConsumer(consumer:(record:DecisionOutcomeRecord)=>void):void { this.policyOutcomeConsumer=consumer; }
+  drainPolicyOutcomes(limit=256):number { return this.policyOutcomeConsumer ? this.counterfactualLedger?.drainPolicy(this.policyOutcomeConsumer,limit)??0 : 0; }
+  attachDecisionOutcomeConsumer(consumer:(record:DecisionOutcomeRecord)=>void): void { this.decisionOutcomeConsumer=consumer; }
+  drainDecisionOutcomes(limit=256): number { return this.decisionOutcomeConsumer ? this.counterfactualLedger?.drain(this.decisionOutcomeConsumer,limit)??0 : 0; }
+  captureCounterfactualDecision(input: CounterfactualDecisionInput): CounterfactualDecisionReceipt | undefined {
+    return this.counterfactualLedger?.capture(input);
   }
-
-  /** A6 升级 4：反事实台账读取（新→旧；未挂载恒空） */
-  counterfactualRecords(limit = 32): CounterfactualOutcomeRecord[] {
-    return this.counterfactualLedger?.records.slice(-limit).reverse() ?? [];
+  private noteCounterfactualOutcome(taskType: string, node: DecisionOutcomeInput, receiptId?: string): boolean {
+    // The final node aggregate cannot replace an attempt's unknown result or
+    // assign all retry costs to its last model.
+    const usable = this.counterfactualLedger?.settleAggregate(taskType,node,receiptId) ?? true;
+    this.drainDecisionOutcomes();
+    return usable;
   }
-
-  /**
-   * A6 升级 4：把台账转成 88.0 OPE 可直接消费的数据集（未挂载 undefined）。
-   *
-   * - 动作索引：记忆库全部模型 id 排序后的全局稳定编号（跨记录可比）
-   * - 回报：节点成功 = 1 / 失败 = 0（终端单步轨迹）
-   * - 行为策略 μ：台账内各臂被实际选择的经验频率（混合了探索与贪心的
-   *   真实行为分布——IS 估计的合法口径）；逐条记录的 chosenPropensity
-   *   另存于台账本体（逐决策 IS 消费）
-   */
-  counterfactualOpeDataset(): { episodes: Episode[]; behavior: DiscretePolicy; armIndexByModel: Record<string, number> } | undefined {
-    const ledger = this.counterfactualLedger;
-    if (!ledger) return undefined;
-    const armIndexByModel: Record<string, number> = {};
-    [...this.memory.getAllModelProfiles().map((p) => p.id)]
-      .sort()
-      .forEach((id, i) => {
-        armIndexByModel[id] = i;
-      });
-    const numActions = Math.max(1, Object.keys(armIndexByModel).length);
-    const choiceCounts = new Array<number>(numActions).fill(0);
-    let total = 0;
-    const episodes: Episode[] = [];
-    for (const record of ledger.records) {
-      const action = armIndexByModel[record.chosenModel] ?? 0;
-      episodes.push({ states: [0, 1], actions: [action], rewards: [record.outcome] });
-      choiceCounts[action] += 1;
-      total += 1;
-    }
-    // 行为策略 = 经验选择频率（无记录时均匀）
-    const probs = choiceCounts.map((c) => (total > 0 ? c / total : 1 / numActions));
-    return { episodes, behavior: tabularPolicy([probs]), armIndexByModel };
+  recordDecisionOutcome(taskType: string, node: DecisionOutcomeInput, receiptId: string): void {
+    this.counterfactualLedger?.settle(taskType,node,receiptId);
+    this.drainDecisionOutcomes();
+    this.drainPolicyOutcomes();
+  }
+  counterfactualRecords(limit = 32): CounterfactualOutcomeRecord[] { return this.counterfactualLedger?.list(limit) ?? []; }
+  counterfactualOpeDataset() { return this.counterfactualLedger?.dataset(); }
+  counterfactualOpeStatus() { return this.counterfactualLedger?.status() ?? { identifiable: false, reason: 'not-attached' }; }
+  counterfactualEventsAfter(cursor: number, limit = 256) { return this.counterfactualLedger?.after(cursor,limit); }
+  counterfactualSnapshot() { return this.counterfactualLedger?.snapshot(); }
+  restoreCounterfactualSnapshot(snapshot: CounterfactualSnapshot): void {
+    if (!this.counterfactualLedger) throw new Error('counterfactual ledger not attached');
+    this.counterfactualLedger.restore(snapshot);
   }
 
   // ───────────────────── 第三轮 A6 升级 5：洞察去重与衰减 + A6 升级 6：沉淀价值评分 ─────────────────────

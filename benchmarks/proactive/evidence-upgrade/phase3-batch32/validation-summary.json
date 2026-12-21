@@ -1,0 +1,360 @@
+{
+  "version": "evidence-upgrade-phase3-batch32.v1",
+  "at": 1796463830970,
+  "status": "opt-in-actual-finite-policy-loop-and-recovery-verified; randomized-total-budget-benefit-pending",
+  "checks": [
+    {
+      "file": "policy-node24-delivery.json",
+      "count": 11,
+      "passed": true
+    },
+    {
+      "file": "policy-node22-delivery.json",
+      "count": 11,
+      "passed": true
+    },
+    {
+      "file": "related-finite.json",
+      "count": 10,
+      "passed": true
+    },
+    {
+      "file": "related-study.json",
+      "count": 6,
+      "passed": true
+    },
+    {
+      "file": "related-projection.json",
+      "count": 8,
+      "passed": true
+    }
+  ],
+  "newDistinctRegisteredChecks": 11,
+  "relatedChecks": 24,
+  "independentTrajectoryConditions": 64,
+  "independentScorerTamperCases": 9,
+  "fullSuiteRun": false,
+  "history": {
+    "node24": {
+      "runtime": "v24.22.3",
+      "oldSnapshots": 11,
+      "policySnapshots": 5,
+      "oldRecordsIncludingSharedTraining": 1312,
+      "fixtureRecordsAcrossIsolatedTestInstances": 80,
+      "modelStudyEventsIncludingSharedTraining": 592,
+      "passed": true
+    },
+    "node22": {
+      "runtime": "v22.22.1",
+      "oldSnapshots": 11,
+      "policySnapshots": 5,
+      "oldRecordsIncludingSharedTraining": 1312,
+      "fixtureRecordsAcrossIsolatedTestInstances": 80,
+      "modelStudyEventsIncludingSharedTraining": 592,
+      "passed": true
+    }
+  },
+  "actualEntry": {
+    "configuration": "FileChangeDomainOptions.finiteEvidence",
+    "version": "file-finite-policy.v1",
+    "controlModes": [
+      "full",
+      "frozen",
+      "reset",
+      "static"
+    ],
+    "actualOriginalForecasts": true,
+    "actualOperationLedger": true,
+    "goalEvidenceRequired": true,
+    "consultationOnly": false,
+    "defaultCordisActivation": false,
+    "automaticPromotion": false
+  },
+  "independentScore": {
+    "file": "independent-score-final.json",
+    "rows": [
+      {
+        "name": "full",
+        "sha256": "13430a618e9131225716848b615f4b3c0c5249960d79c7e0a3658f7e125516df",
+        "pairs": 2,
+        "goals": 2,
+        "queries": 2,
+        "tariffCost": 5.6,
+        "tariffNet": 14.4,
+        "originalGoalBrier": 0.125,
+        "originalQueryBrier": 0.25,
+        "independentlyScoredOriginalForecasts": true,
+        "independentPlanningAndModelReplay": true,
+        "actualProcessCostsIncluded": false,
+        "randomizedPerformanceEvidence": false,
+        "policyValueIdentifiable": false,
+        "confidenceInterval": null
+      },
+      {
+        "name": "frozen",
+        "sha256": "c743c58938020f2218d521886ce06fc68c5843144106efeb2ae2a03c89b954f3",
+        "pairs": 2,
+        "goals": 1,
+        "queries": 0,
+        "tariffCost": 5.300000000000001,
+        "tariffNet": 4.699999999999999,
+        "originalGoalBrier": 0.25,
+        "originalQueryBrier": null,
+        "independentlyScoredOriginalForecasts": true,
+        "independentPlanningAndModelReplay": true,
+        "actualProcessCostsIncluded": false,
+        "randomizedPerformanceEvidence": false,
+        "policyValueIdentifiable": false,
+        "confidenceInterval": null
+      },
+      {
+        "name": "reset",
+        "sha256": "925c518a9a45bc04ec07c643bb9f1ad0acf931db3727658c01e01c31b39fa945",
+        "pairs": 2,
+        "goals": 1,
+        "queries": 0,
+        "tariffCost": 5.300000000000001,
+        "tariffNet": 4.699999999999999,
+        "originalGoalBrier": 0.25,
+        "originalQueryBrier": null,
+        "independentlyScoredOriginalForecasts": true,
+        "independentPlanningAndModelReplay": true,
+        "actualProcessCostsIncluded": false,
+        "randomizedPerformanceEvidence": false,
+        "policyValueIdentifiable": false,
+        "confidenceInterval": null
+      },
+      {
+        "name": "static",
+        "sha256": "08b2ebeab382052372880bec03274d172e9e4785aaf47c558d427d089a3d8972",
+        "pairs": 2,
+        "goals": 1,
+        "queries": 0,
+        "tariffCost": 5.300000000000001,
+        "tariffNet": 4.699999999999999,
+        "originalGoalBrier": 0.25,
+        "originalQueryBrier": null,
+        "independentlyScoredOriginalForecasts": true,
+        "independentPlanningAndModelReplay": true,
+        "actualProcessCostsIncluded": false,
+        "randomizedPerformanceEvidence": false,
+        "policyValueIdentifiable": false,
+        "confidenceInterval": null
+      },
+      {
+        "name": "bounded-log",
+        "sha256": "6524b8e2555d788f6acba2aa9f8034e202a454e8ae7b088a0e106f62ab6ede1b",
+        "pairs": 32,
+        "goals": 16,
+        "queries": 0,
+        "tariffCost": 84.80000000000003,
+        "tariffNet": 75.19999999999997,
+        "originalGoalBrier": 0.25,
+        "originalQueryBrier": null,
+        "independentlyScoredOriginalForecasts": true,
+        "independentPlanningAndModelReplay": true,
+        "actualProcessCostsIncluded": false,
+        "randomizedPerformanceEvidence": false,
+        "policyValueIdentifiable": false,
+        "confidenceInterval": null
+      }
+    ],
+    "randomizedPerformanceEvidence": false,
+    "actualProcessCostsIncluded": false
+  },
+  "boundedRecovery": {
+    "pairs": 32,
+    "oldLearningLog": 10,
+    "oldDecisionLog": 10,
+    "finiteEvents": 32,
+    "auditAnchorPresent": true,
+    "wholeModelAndCostStateCompared": true
+  },
+  "failures": {
+    "before.json": [
+      "two-pair learned query value changes actual acquisition and verified goal bytes",
+      "frozen/reset/static and one-pair controls cannot book the full policy learning value",
+      "query closure, final receipt and applied model survive restart and duplicate settlement",
+      "goal bookkeeping failure rolls back model state but retains the confirmed effect",
+      "checkpoint write failure retains live facts and replays exactly once from the last durable result",
+      "violated all-revised assumptions exclude model feedback without erasing the real failed goal",
+      "future task bindings, exhausted query allowance and compute-limit fallback are explicit",
+      "unsupported activation, old projection and shuffled combinations fail explicitly"
+    ],
+    "first.json": [
+      "checkpoint write failure retains live facts and replays exactly once from the last durable result"
+    ],
+    "activation-before.json": [
+      "unsupported activation, old projection and shuffled combinations fail explicitly"
+    ],
+    "query-assumption-before.json": [
+      "an unchanged acquired query cannot condition the target even after the relation was learned",
+      "unsupported activation, old projection and shuffled combinations fail explicitly"
+    ],
+    "definition-before.json": [
+      "unsupported activation, old projection and shuffled combinations fail explicitly"
+    ]
+  },
+  "correctedIntegrationDefects": [
+    "legacy policy activation bypass",
+    "conditioning on an unchanged query",
+    "public program definition omitted mode/query allowance"
+  ],
+  "timestampContract": "Retry may update only goal bookkeeping lastProgressAt/updatedAt; complete model, costs, original decisions, events, execution facts and audit state are equal.",
+  "sourceCompatibility": {
+    "optionalStateExtension": true,
+    "oldDefaultsUnchanged": true,
+    "publicExports": 1263,
+    "publicExportsUnchanged": true,
+    "verifierRegistry": 294,
+    "priorBatch31EvidenceUnchanged": true,
+    "finiteCoreAndOldLearnerUnchanged": true
+  },
+  "typecheck": {
+    "command": "node node_modules/typescript/bin/tsc --noEmit",
+    "exitCode": 0
+  },
+  "build": {
+    "command": "node node_modules/tsdown/dist/run.mjs src/index.ts --format esm --dts",
+    "exitCode": 0
+  },
+  "rollback": {
+    "backup": ".verifier-tmp/evidence-upgrade-batch42",
+    "files": [
+      "src/runtime/file-change-domain.ts",
+      "src/runtime/file-finite-evidence-study.ts",
+      "scripts/verify-all.mjs",
+      "docs/evidence-learning-upgrade.md",
+      "docs/evidence-governed-architecture.md",
+      "dist/index.mjs",
+      "dist/index.d.mts"
+    ],
+    "newFiles": [
+      "src/runtime/file-finite-policy.ts",
+      "scripts/verify-file-finite-policy.mjs",
+      "scripts/lib/file-finite-policy-audit.mjs",
+      "scripts/score-file-finite-policy.mjs"
+    ],
+    "preserveAllOperationAndPredictionEvidence": true,
+    "oldRuntimeMayNotLoadFinitePolicySnapshots": true
+  },
+  "sourceHashes": {
+    "src/runtime/file-change-domain.ts": "485882f9e624f62eece47333d4787f3d4be8b0f1f44a12156b74ed17c6975dc8",
+    "src/runtime/file-finite-policy.ts": "e9af79ca963d6c4e0be9302d01ca9f32e2f82a5f6276e3f9253f975595fa4d74",
+    "src/runtime/file-finite-evidence-study.ts": "9af0ed2d6f6b74e853d0b9183c181109c5bda6404157fc75177c996e79614c68",
+    "src/runtime/file-finite-evidence.ts": "8441e9402179ca8815b7db39b748558aa90035cf6788dadda33e3f45fcbc1261",
+    "scripts/verify-file-finite-policy.mjs": "6ed263c06acede458d92fd4845c4f33241c2797b8d7d2147a6119e15ccbd1363",
+    "scripts/lib/file-finite-policy-audit.mjs": "a8112d537f29c1979afedd504abbec2a085af09f7c958445fe4360835b3024f1",
+    "scripts/score-file-finite-policy.mjs": "e393c5c268403202297499bc209cb6d177cc2188345babe4f9bafe771423d819",
+    "scripts/lib/file-finite-reference.mjs": "c2038e40ae3554d29e96c3179b0978ebbb0ff90ae56e65bfdc8d76cd305e76bd",
+    "scripts/verify-all.mjs": "c11f5e50d4068de6b24e98cf3342fe258f9e3ff642357330283d1bf5c17a50d6",
+    "docs/evidence-learning-upgrade.md": "60bff5a1c5f145110ab214bf29e7da722b828328d6ff13dcede55e18006627ad",
+    "docs/evidence-governed-architecture.md": "21d287541e23996bef138211cd6b32c7c77dc2c2afe09d58a88aac284a247375",
+    "dist/index.mjs": "be8fcf9308ec632fc43ca488fe508463c6185e4a80c32bc93c97ce8da09395ab",
+    "dist/index.d.mts": "24b9e772606debad80125e90b3f10ba161fbd94159916ad492127f36a3aa1a28"
+  },
+  "evidenceHashes": {
+    "activation-before.json": "02957f5903d8b3440a0d33052d949e30405173cdc89ef525075dd4f29b66b9b7",
+    "before.json": "4ea41060bdf9228d78b569140fe56ae0609a1c6eb9cecdd976eb80201faa1b69",
+    "definition-before.json": "b11b1073b487dfd8f21cc05e1c499c0ad7984e812e99a1eb2447a2e78030231a",
+    "first.json": "09c1fd2b813d40b576295418b95fdf15942975dbcc7a73e1a37f1becbb50fcd7",
+    "fixtures-v1/bounded-log/artifacts/op1.01a5d6b9a671dd82d170f17c88511e308cee64feefcea3f90029e11339cb7055.json": "341247248a4214a3da98ac2812ae7f803656936b6da9e05512e025784d715505",
+    "fixtures-v1/bounded-log/artifacts/op1.0512eba9040330597ef6806ca1e25295c4ad25a08e833aa393a2be83c8ba70c5.json": "267eb68bfefbc1db13e31e3d407e156f47a4c2be15f17309f6d03f6624227a28",
+    "fixtures-v1/bounded-log/artifacts/op1.073e8eb533745045c19d6e7897b3468eea1a091508dc3968c205e76fa9e5595e.json": "a7739e5ce372e8d54532c08ce4260c693f95a3c6d42c3dba98d6ca5c0a1c5909",
+    "fixtures-v1/bounded-log/artifacts/op1.0b9bf0215b66338658c1fcad0ec25344d4316848c0e2be9b2079591e91db130f.json": "2c7bc41cf4d94ddbde8c86cbc3affcb7f935d66c31b7f499f8f5a1b46b539606",
+    "fixtures-v1/bounded-log/artifacts/op1.1b2bca9b17312df83ce41a91a32348488665a85456734cae08a490613316d754.json": "a0c636cf58087005c4b59343443ad50aa1c9e5f71c77e64eab76268f3a433886",
+    "fixtures-v1/bounded-log/artifacts/op1.1f14a5caebdcfb7938b53fcd0cf0d3210e46bca8f487fd95508d882ea0e164fe.json": "67c5f14c417c78c3173301126986d7b5629212a7e4101b95a1665fa88af90193",
+    "fixtures-v1/bounded-log/artifacts/op1.2c976c42226fcd50fbc12c9dd9915edb7c7e3ef65d72ea967286e29864ba0432.json": "6650a96ba624ea2b3ac6471c4ef7c00b15c31eb279d047d68bea7662568fca98",
+    "fixtures-v1/bounded-log/artifacts/op1.316a3662cc8d0cff300d07efc6e2e6ee00f62842d0064c57847314ec0b137372.json": "30975167f68ab589a1816da1068ec964f0ee870e86584ee2a07db30973e113d9",
+    "fixtures-v1/bounded-log/artifacts/op1.38b78c7361c20719f36811213c23a6dbcba3633b95d60c813b600196181be995.json": "c542ebb1353176e358ed4df1a0867afcb88c5640b427d7241d06d320bd608a0f",
+    "fixtures-v1/bounded-log/artifacts/op1.39339087f2b9f4678cf27ba24c5f77d9be4577b52726f658fbc90ed6f5890770.json": "12c492300a58607086882aca1bd2d5181739257eb354da9e50d07777433a21c0",
+    "fixtures-v1/bounded-log/artifacts/op1.437fb58f5bd29bd5bc03ca0b7cb4be2da1f6fe753f7732738611372cb4ebbcb8.json": "a026224ad2b95da70e92e201c5455213f85bd54880ef0e977c77811cf8fc06ed",
+    "fixtures-v1/bounded-log/artifacts/op1.4586f8249b851619c89ed5db44b488803153b78ddbe1e5b5c8a92c9bbf674266.json": "12b701f7f5cdc82e1201b6e081d0b7d991aa095bf1b0a3b616f7eb5957140f82",
+    "fixtures-v1/bounded-log/artifacts/op1.493eea28537acfb28361e7ad2d7a68580ac5e5c5504af21cd3a3b60e18cbe749.json": "758edef79e4fdf5cce21e16f55baa69096f0f7c58df2e35b380c7f00d3cf94a2",
+    "fixtures-v1/bounded-log/artifacts/op1.560c1e0f1b6c13ddb25e5e3925e2eaca25465eb98840c1842bcdf1fd9a1e0f46.json": "5c85fff036f01ebad4554e60d154bf8e8848c78da38bd2d17fcf6e9331544765",
+    "fixtures-v1/bounded-log/artifacts/op1.5bad7e34018d04b1c8f6d832a0e0374cac18788b59d8e415285384dd0edb3ad6.json": "ce39da5d520fd7936ecc9280ca33f8a483be2ad7f4c32516f888e22ac8a8e096",
+    "fixtures-v1/bounded-log/artifacts/op1.68fb20080f492b7f1ffcc84d2e486cf6aad329d55a2d9ee0ecb5ce10bd42de54.json": "e60ddeafca7231144066fb126ed74eeff2606af3a59251917732fc2c65ccde2d",
+    "fixtures-v1/bounded-log/artifacts/op1.745ed8d9c6fd73153b2679d4090210c93d6a62d39e0fc7ed83e2d1b03f0ca56f.json": "d109581988083104c7cbc8ecb068781b4a30e349f5fef7cb3c64574bb5d84519",
+    "fixtures-v1/bounded-log/artifacts/op1.7e40598007c54787e25feb6ec78dd0703da9d6616a451be8bc1fda8823d21fad.json": "8b8712ab4f4e587f9e59801a9de882d27dd1a6158f501925d8acaa768a7d95b0",
+    "fixtures-v1/bounded-log/artifacts/op1.907c2bf085e5e13e10f67079884d4f9c7f2a024cf1563bfee36f82063051b757.json": "5956a833571d28729447d30c2183c4a65016c03c68fecbf38a25552beac9811b",
+    "fixtures-v1/bounded-log/artifacts/op1.9452654f42625953d901ece9d9fc2998b4135c7f111e31edce3d3612be07c226.json": "8348ae5c2d7be7b25c87a9059c9dcf49a3b044d721d359d4db1c828c25489fb8",
+    "fixtures-v1/bounded-log/artifacts/op1.99a89db6a2e4798d8c18c84bb0cebfe98327754945296da72a17b39b92f8fc46.json": "4013d376563af143128007848546bdca17f8fd8d995aadd6ef7e88b4ccc48db6",
+    "fixtures-v1/bounded-log/artifacts/op1.a1a8904d3cf0788a702d463d4f173ffa9db3a389d04ca65118a09ab32e953d74.json": "4d59a136f3c2a3babb5fc1580f4ae6da735a946836e3311b8951964041ffaa88",
+    "fixtures-v1/bounded-log/artifacts/op1.af16f05d49b994e59dd74c5ac135034648560b7c55eeea79e02afdfe71186037.json": "b92eefc8643b8b69445d02e20b6b768bdd9344b0dbec299bea2f69f44376b3e3",
+    "fixtures-v1/bounded-log/artifacts/op1.b6f83ab548a1390632d4659d231dc2b0e69ea8cb38f44a4bdd52e9ce66044c8a.json": "746e87104caad6db685e6299c0ff6b17a4f548dff51c98b98c0c2d4e838de1c3",
+    "fixtures-v1/bounded-log/artifacts/op1.b882107b573665a9e16dfc394984b6440dc43ba7c30430587a027b77dd18906e.json": "f52415b958ec3549971b7aef025c831363637db863fd8437ac3b4927ab08286e",
+    "fixtures-v1/bounded-log/artifacts/op1.c6455e1f43ef0866164c0ff69168a0bafe646129284199f3bf61e082837b5877.json": "0c5414cb8cf6bf8fa0f1ee82fe6198eea12389a7e16361ffb982288e2286a96f",
+    "fixtures-v1/bounded-log/artifacts/op1.d73ff8fc9173c0651f507a39b7b4c5ca509bfc3314c0b16a335f32195c36aac2.json": "2d947ee42a3f7081b6477973458438e8a08516c09825b3644744c65ee9e95373",
+    "fixtures-v1/bounded-log/artifacts/op1.eb2ba6c8ce742aaf26e7f59859883ac370be2a5b80f7504b3c272de6f384aa67.json": "35c14f24e4e58c94454cbdf5536cf5c6ca5b75ebb8a2108da402390042213474",
+    "fixtures-v1/bounded-log/artifacts/op1.ede7e94835b6dd214687b6d6e67191cc3788d9a1f2a1bb28c72590ee5e6e9c94.json": "60fb5d8d2c07ff39787045c9a772af840863c5f7e14c8ff532a6c0bca6624bd8",
+    "fixtures-v1/bounded-log/artifacts/op1.f38861fedb63c2aa857832a55a161b9ca84c58e157919884d2eb64f4a8e8ccc8.json": "ca5cd3da0bb3f41d6d8011f936b758da0febdcebbe78f32db5b71c579e26d4e1",
+    "fixtures-v1/bounded-log/artifacts/op1.f9e5b810a47c15b6c3b4254d10b690b468b0b3603c01d7b220214831760707fd.json": "4748edec337c424c89842cc83dc84b361b3668e15e8cd8d8452ead931972a4f4",
+    "fixtures-v1/bounded-log/artifacts/op1.fa71cd855c1fdbd0ab78c5a5434bb5903ad4682c3a44d8e037a5df096edf5867.json": "8e850abc012784bc51765de1a950d6fc24f153a88cff2720e03124fbb0ef0317",
+    "fixtures-v1/bounded-log/input/s0.txt": "deba8cb3b4b58caa3dd93c6d577905287b01a508a5b4a58359b155cab82b8861",
+    "fixtures-v1/bounded-log/input/s1.txt": "09c934b91cdc3a67bbb729b74a57efe186bada4e38c0ac9b195349b12fdd5fe4",
+    "fixtures-v1/bounded-log/state.json": "6524b8e2555d788f6acba2aa9f8034e202a454e8ae7b088a0e106f62ab6ede1b",
+    "fixtures-v1/frozen/artifacts/op1.0512eba9040330597ef6806ca1e25295c4ad25a08e833aa393a2be83c8ba70c5.json": "29f75e086fa37af55b903008ee5416a092efbacad9d973b565ca928bc8e223d9",
+    "fixtures-v1/frozen/artifacts/op1.f9e5b810a47c15b6c3b4254d10b690b468b0b3603c01d7b220214831760707fd.json": "a321d944e27b755032c2e74156eb265693380aad23d3aea8cdfd8671eade7e9d",
+    "fixtures-v1/frozen/input/s0.txt": "c1eccc935aca926b3f2f260c3018c921bf71acfa50d169f00d562cabffb467ab",
+    "fixtures-v1/frozen/input/s1.txt": "19259e8bf60742efd5af740e723c65717e49f7809dc5e249d8c06faf996a9a63",
+    "fixtures-v1/frozen/state.json": "c743c58938020f2218d521886ce06fc68c5843144106efeb2ae2a03c89b954f3",
+    "fixtures-v1/full/artifacts/op1.0512eba9040330597ef6806ca1e25295c4ad25a08e833aa393a2be83c8ba70c5.json": "7409e5091b5709d3a11767171e8f3641bc8675958f53a31b504e0a5ca522923c",
+    "fixtures-v1/full/artifacts/op1.47fcc1aed9c7f537f931b723d983b313cb392039298f418501ef23c24e0e734b.json": "a02368e869f148eb513852204135450b4612685c41d9deb747c9533b3126cf4e",
+    "fixtures-v1/full/artifacts/op1.740026cd51713309a610f69ab77c32d973dd0019ac2f6098d324dea02f9dd6e6.json": "3be631d97473d7e52d31d2f93aa532ebeda976856277c350c33e6e635df56a57",
+    "fixtures-v1/full/artifacts/op1.f9e5b810a47c15b6c3b4254d10b690b468b0b3603c01d7b220214831760707fd.json": "dd20354076c916442d93146c391fe37c99eaa87dfe7190768dcb7a7d8c63058a",
+    "fixtures-v1/full/input/s0.txt": "c1eccc935aca926b3f2f260c3018c921bf71acfa50d169f00d562cabffb467ab",
+    "fixtures-v1/full/input/s1.txt": "19259e8bf60742efd5af740e723c65717e49f7809dc5e249d8c06faf996a9a63",
+    "fixtures-v1/full/state.json": "13430a618e9131225716848b615f4b3c0c5249960d79c7e0a3658f7e125516df",
+    "fixtures-v1/reset/artifacts/op1.0512eba9040330597ef6806ca1e25295c4ad25a08e833aa393a2be83c8ba70c5.json": "d05b3026f8b6bd9025a3abe13dc1ef979c78faf431cf4a216f19ef0f0db78841",
+    "fixtures-v1/reset/artifacts/op1.f9e5b810a47c15b6c3b4254d10b690b468b0b3603c01d7b220214831760707fd.json": "c30294851b4b15f27054225dd62177f16df13194ed67897a2563f9ce449c64df",
+    "fixtures-v1/reset/input/s0.txt": "c1eccc935aca926b3f2f260c3018c921bf71acfa50d169f00d562cabffb467ab",
+    "fixtures-v1/reset/input/s1.txt": "19259e8bf60742efd5af740e723c65717e49f7809dc5e249d8c06faf996a9a63",
+    "fixtures-v1/reset/state.json": "925c518a9a45bc04ec07c643bb9f1ad0acf931db3727658c01e01c31b39fa945",
+    "fixtures-v1/static/artifacts/op1.0512eba9040330597ef6806ca1e25295c4ad25a08e833aa393a2be83c8ba70c5.json": "1f3d261648aeed8d73f790184b7c5c9d2a2c56abf846c03c6bf9932245ae4ff1",
+    "fixtures-v1/static/artifacts/op1.f9e5b810a47c15b6c3b4254d10b690b468b0b3603c01d7b220214831760707fd.json": "aa9edc49eaac54ae7a0a9580ccd575abc94b13dff2731995699d465c296d3951",
+    "fixtures-v1/static/input/s0.txt": "c1eccc935aca926b3f2f260c3018c921bf71acfa50d169f00d562cabffb467ab",
+    "fixtures-v1/static/input/s1.txt": "19259e8bf60742efd5af740e723c65717e49f7809dc5e249d8c06faf996a9a63",
+    "fixtures-v1/static/state.json": "08b2ebeab382052372880bec03274d172e9e4785aaf47c558d427d089a3d8972",
+    "history-node22.json": "ec700f8311da2fd7bbeace0af95befb9cd65424f9ee3dd09c449061aab57720e",
+    "history-node24.json": "3555577d121daf17c6393fde7e93bb5a82fb7972aa327c5ac9cc6c25cf3e90d4",
+    "independent-score-final.json": "12a747b4583220db1f79b886913699fba3447325caf150dfca71bce1082cd80e",
+    "independent-score.json": "12a747b4583220db1f79b886913699fba3447325caf150dfca71bce1082cd80e",
+    "model-state-frozen-value.json": "d7edb7d699cb02aec4d2ae6f9eb5487a1db34457ae232aa5cc3cfdacea62d63e",
+    "model-state-frozen.json": "45ba3c4bfc69cfd3f81ff32b838df870df3340420ba10d73701f32cf9468a10d",
+    "model-state-full.json": "10c3c9e40b3d08b456c74cd824220ea18b0d44e7d024e428cfdf9fb9b76b2454",
+    "model-state-no-goal-marginal-updates.json": "03a19ce228f79d9d4670ba6898e9df03681d2f03e3b3b384858151cd120ee4af",
+    "model-state-no-observation.json": "dac00082fe0fc9ed090534b4702191dab25fc9e4d1e9a3f08c24d1dbe0c1e19e",
+    "model-state-no-query-updates.json": "d64db7312d3b6b58ae0f1d9de97934754d4580786bfcff74383eba28f2182bab",
+    "model-state-reset.json": "0ddfe64dc5cd52c5c090ecee44aefd8131936f8d523d4f3abf977f58184b9acf",
+    "model-state-source.json": "a05bf90762398630571620da512c13779c96ad70deff9b3b934c7620c469f84f",
+    "model-state-static-cheap.json": "bc380e2233c14986a54e7670dc4daedf05c5ec5448d65ffc9d2fe2c4d85ade3e",
+    "model-state-value.json": "cf58d8adf2edae265cbf998c8baa7265d18e09496aadb081a48b3d2c1eeb3806",
+    "policy-node22-delivery.json": "1e493ba2986c65ab87a54de904f8610f900d90116bf3e8f9cbd45f0e68628856",
+    "policy-node22.json": "1e493ba2986c65ab87a54de904f8610f900d90116bf3e8f9cbd45f0e68628856",
+    "policy-node24-delivery.json": "1e493ba2986c65ab87a54de904f8610f900d90116bf3e8f9cbd45f0e68628856",
+    "policy-node24-final.json": "1e493ba2986c65ab87a54de904f8610f900d90116bf3e8f9cbd45f0e68628856",
+    "policy-node24.json": "684b851fdcbab5eb4134787f573c8d8a9a58e8cc0d8c4f052a0bba0a2c077938",
+    "preimplementation.json": "0a8d85b8aa68691ae3f9721fd250ad2eced1077ccc8b8d04f5561b0b90dac9c6",
+    "query-assumption-before.json": "2ce8a47d6f0aca74abc5b9330d600061bb55c29e9bf4bbef6648fcb19750445f",
+    "registry.json": "36f549446f94c6c5afe632bcb77d3e88334b7177f490f41609eb72adfd3395f0",
+    "related-finite.json": "4a6511990f0c756c832399548da762646ee016fb4d38586b01e510046f8a85c1",
+    "related-projection.json": "f4ff90dce7cddb1754ab5f69683ee7b010dd447323934367df53a46656243ef7",
+    "related-study.json": "6c6f7fcf1506551f254062849fe47dbfef8e25cfe2f22ca161cbe1baf95ed181"
+  },
+  "limitations": [
+    "Deterministic mechanism and fault regressions use midpoint action draws and simulated host time; they are not randomized performance evidence.",
+    "Only explicit evaluation schedules of up to 64 pairs, two scopes, four supported controls and one/two-pair planning horizons are enabled.",
+    "Model membership, stable mechanisms, all-revised files and valid on-time manifests are assumptions, with explicit fallback/exclusion rather than guarantees.",
+    "Fixed domain tariff is bounded; actual process costs and real-time total-budget evaluation remain pending.",
+    "Shuffled feedback, common-training transfer, automatic promotion, generalized skill transfer and multimodal tasks remain unsupported.",
+    "Batch29 null/negative findings are unchanged; neither +3.925 model value nor this fixture path establishes real policy advantage."
+  ],
+  "next": [
+    "Define shuffled-feedback control for the finite model: preserve true goal evidence, label synthetic attribution separately, and make online and planned updates identical; do not map shuffled to full.",
+    "Add explicit no-query comparison and a preregistered time/task split whose training leaves target mechanism uncertainty unresolved. Do not pick seeds using previous benchmark outcomes.",
+    "Meter complete CPU, elapsed waiting, inference, actions and failures under one host resource quota; the current tariffBudget is only the fixed domain tariff.",
+    "Run full/frozen/reset/shuffled/static/no-query on the same model family, permissions, future-task schedule and total budget, retaining hidden-label isolation and independent original-prediction scoring.",
+    "Include model-misspecification and support failures, report null or negative learning effects, then test unobserved-task skill transfer before multimodal expansion."
+  ],
+  "goalComplete": false
+}

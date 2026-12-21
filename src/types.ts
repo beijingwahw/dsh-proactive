@@ -42,6 +42,8 @@ export interface ExecutionPlan {
 /** 单节点执行结果 */
 export interface NodeResult {
   nodeId: string;
+  /** Last executed attempt's frozen decision; absent for legacy/resumed results. */
+  decisionReceiptId?: string;
   modelId: string;
   success: boolean;
   output?: string;
@@ -51,6 +53,8 @@ export interface NodeResult {
   attempts: number;
   error?: string;
   tokensUsed: number;
+  /** Reported tokens are a lower bound when a dispatched flight or judge has no bill. */
+  tokensComplete?: false;
 }
 
 /** 计划执行结果 */
@@ -61,6 +65,7 @@ export interface PlanExecutionResult {
   totalTime: number;
   successCount: number;
   totalTokens: number;
+  tokensComplete?: false;
   /** 平均质量分（仅成功节点） */
   avgQuality: number;
   error?: string;

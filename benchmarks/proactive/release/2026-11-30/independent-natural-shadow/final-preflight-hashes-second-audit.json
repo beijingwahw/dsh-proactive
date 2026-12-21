@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1.0.0-independent-natural-shadow-preflight-hashes",
+  "recordedAt": "2026-11-30T02:12:30Z",
+  "phase": "PRE_FINAL_AUDIT",
+  "fullAuditStatus": "NOT_RUN",
+  "independentAuditStatus": "RUNNING_READ_ONLY",
+  "objectiveStatus": "NOT_ACHIEVED",
+  "worldBestEstablished": false,
+  "inputs": {
+    "benchmarks/proactive/independent-natural-shadow-deployment-protocol.json": "62d237e6c573046fe04f64fea36a817cba6c8f000c3b3ee831a5f7ec2c641b11",
+    "benchmarks/proactive/forecast-power-calibration-candidate.mjs": "006d55f80be37fe666ed73b61aac91c1cbd5b95a224187e53aaab1c01237784c",
+    "benchmarks/proactive/forecast-power-calibration-replication.protocol.json": "571473287849e2a52cb722d132486c23f7c2aa67a2cab4ec2120b69bffed87cf",
+    "benchmarks/proactive/independent-natural-shadow-verifier.mjs": "34c58e985b8ebfbde8db36e4b688c0cd64eb313f46492161e3e656a30626ad4c",
+    "scripts/verify-independent-natural-shadow.mjs": "5d47bf334279927bfa81ce9773a828f45f62825b0397678cbc32ddcf8f4a776c"
+  },
+  "selectedVerifier": {
+    "status": "PASS",
+    "scriptCount": 198,
+    "executedScriptCount": 1,
+    "passCount": 1,
+    "failCount": 0,
+    "timeoutCount": 0,
+    "skippedCount": 0,
+    "workspaceDrift": [],
+    "tempCopyRemoved": true,
+    "isolatedBuildInputTreeSha256": "2cc5b954d1fe020052ace3ce96f0b4c5ea73289f866ed951703561fd5b78da18",
+    "workspaceTreeSha256": "864e41a7e0bc7be1fd14aa507f464ac0b2c6792914c9ee955a4870f6de4d9f59",
+    "canonicalInventorySha256": "2e770a83a2d1c34c5efc01a5260cd90d41f04fa562df8cc391bb8db6ead861c5"
+  },
+  "evidence": {
+    "direct-test-second-audit.log": {
+      "sha256": "2c1047397ece694979b6d9986fe723e38e3a9f3fd26866c6883b8a835e727bc1",
+      "status": "PASS",
+      "passed": 170,
+      "failed": 0,
+      "evidenceClass": "SYNTHETIC_INTEGRITY_TEST_NOT_NATURAL_DEPLOYMENT_OR_WORLD_BEST_PROOF"
+    },
+    "selected-verifier-second-audit.log": {
+      "sha256": "33ef4bf29ec9de78e887ce3128e2a1479f1a7157ba7149d96c55ee81c9c2d878",
+      "status": "PASS",
+      "workspaceDrift": [],
+      "evidenceClass": "ISOLATED_SELECTED_VERIFIER_NOT_FULL_RELEASE_PROOF"
+    },
+    "verifier-registry-second-audit.json": {
+      "sha256": "539d3973b0db4490262534440ae9a935b3070962820b379673f20f1a6114ecfc",
+      "status": "PASS",
+      "scriptCount": 198,
+      "expectedVerifierCount": 198
+    },
+    "typecheck-second-audit.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "PASS"
+    },
+    "pack-dry-run-second-audit.log": {
+      "sha256": "89c7792cdeeaf94cd01bbf62cc772548822f8660d697520173c662be9df79653",
+      "status": "PASS",
+      "totalFiles": 17,
+      "shasum": "1aa7a1fd8161e4123a4fb9f61ec000e3643ba962"
+    }
+  },
+  "limits": [
+    "No recruitment, consent, deployment, or natural data collection is authorized or executed.",
+    "Synthetic integrity PASS and selected-verifier PASS are not full-release, natural-deployment, human-trust, independent-superiority, or world-best proof.",
+    "Any later source or verifier change invalidates these input hashes and requires fresh preflight and full frozen-tree audit.",
+    "The selected verifier runs in a temporary repository copy with a shared node_modules junction and is not network-isolated or an OS sandbox."
+  ]
+}

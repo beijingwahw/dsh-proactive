@@ -1,0 +1,1082 @@
+{
+  "schema": "untouched-native-timing-score.v1",
+  "protocolSha256": "1e71548f1bd6553c0c7a83873547efe8fd962916c2532de62a7d38e5d1e5179b",
+  "inputs": {
+    "release-catalog": "88033106b1455e8cc81ed257c96263e2e634beeba2b9f960ac11845ff4d2b1f9",
+    "weekly-jest-mocha": "225cec28ebaa1fb7cdfbcf4b9673d7e1968db962fdc007fc7c7f216df33a0524",
+    "weekly-sass-less": "bb7c17b735625504978c8f6fe11bd32b112a87ac971d16d1d5c099a76e63dd06"
+  },
+  "results": {
+    "weekly-jest-mocha": {
+      "arms": {
+        "full/paired-random.v1": {
+          "net": -37.8,
+          "actionIntegrated": -37.025,
+          "goals": 3,
+          "reads": 21,
+          "attempted": 13,
+          "unsuccessful": 10,
+          "missed": 6,
+          "priorBrier": 0.11862491974246596,
+          "atActionBrier": 0.08384791813708968,
+          "cpuMs": 10750,
+          "wallMs": 11177.167
+        },
+        "frozen/paired-random.v1": {
+          "net": -13.8,
+          "actionIntegrated": -17.1,
+          "goals": 6,
+          "reads": 21,
+          "attempted": 22,
+          "unsuccessful": 16,
+          "missed": 3,
+          "priorBrier": 0.11425420829957697,
+          "atActionBrier": 0.07405709897380501,
+          "cpuMs": 10250,
+          "wallMs": 11383.0733
+        },
+        "reset/paired-random.v1": {
+          "net": -43.8,
+          "actionIntegrated": -42.55,
+          "goals": 6,
+          "reads": 21,
+          "attempted": 42,
+          "unsuccessful": 36,
+          "missed": 3,
+          "priorBrier": 0.25,
+          "atActionBrier": 0.1875,
+          "cpuMs": 9047,
+          "wallMs": 10334.9738
+        },
+        "shuffled/paired-random.v1": {
+          "net": -18.8,
+          "actionIntegrated": -19.85,
+          "goals": 5,
+          "reads": 21,
+          "attempted": 17,
+          "unsuccessful": 12,
+          "missed": 4,
+          "priorBrier": 0.11689713440799028,
+          "atActionBrier": 0.07230182185591094,
+          "cpuMs": 10829,
+          "wallMs": 13026.2065
+        },
+        "static/paired-random.v1": {
+          "net": -13.8,
+          "actionIntegrated": -17.1,
+          "goals": 6,
+          "reads": 21,
+          "attempted": 22,
+          "unsuccessful": 16,
+          "missed": 3,
+          "priorBrier": 0.11425420829957697,
+          "atActionBrier": 0.07405709897380501,
+          "cpuMs": 10391,
+          "wallMs": 12962.0077
+        },
+        "static/none": {
+          "net": -32.4,
+          "actionIntegrated": -36,
+          "goals": 6,
+          "reads": 0,
+          "attempted": 40,
+          "unsuccessful": 34,
+          "missed": 3,
+          "priorBrier": 0.11425420829957697,
+          "atActionBrier": 0.11425420829957697,
+          "cpuMs": 9312,
+          "wallMs": 11499.0097
+        },
+        "full/none": {
+          "net": -57.4,
+          "actionIntegrated": -56.55,
+          "goals": 1,
+          "reads": 0,
+          "attempted": 15,
+          "unsuccessful": 14,
+          "missed": 8,
+          "priorBrier": 0.11862491974246596,
+          "atActionBrier": 0.11862491974246596,
+          "cpuMs": 9235,
+          "wallMs": 11043.7006
+        },
+        "full/paired-first.v1": {
+          "net": -36.3,
+          "actionIntegrated": -36.15,
+          "goals": 3,
+          "reads": 21,
+          "attempted": 12,
+          "unsuccessful": 9,
+          "missed": 6,
+          "priorBrier": 0.11862491974246596,
+          "atActionBrier": 0.09313624880329506,
+          "cpuMs": 9750,
+          "wallMs": 12047.7957
+        },
+        "full/paired-second.v1": {
+          "net": -36.3,
+          "actionIntegrated": -35.6,
+          "goals": 3,
+          "reads": 21,
+          "attempted": 12,
+          "unsuccessful": 9,
+          "missed": 6,
+          "priorBrier": 0.11862491974246596,
+          "atActionBrier": 0.09841690010362121,
+          "cpuMs": 9251,
+          "wallMs": 12063.3974
+        },
+        "static/paired-first.v1": {
+          "net": -15.3,
+          "actionIntegrated": -17.975,
+          "goals": 6,
+          "reads": 21,
+          "attempted": 23,
+          "unsuccessful": 17,
+          "missed": 3,
+          "priorBrier": 0.11425420829957697,
+          "atActionBrier": 0.06527636657214868,
+          "cpuMs": 9735,
+          "wallMs": 11977.2573
+        },
+        "static/paired-second.v1": {
+          "net": -15.3,
+          "actionIntegrated": -16.225,
+          "goals": 6,
+          "reads": 21,
+          "attempted": 23,
+          "unsuccessful": 17,
+          "missed": 3,
+          "priorBrier": 0.11425420829957697,
+          "atActionBrier": 0.10103141315599963,
+          "cpuMs": 9906,
+          "wallMs": 12584.1732
+        },
+        "full/paired-age-a1-first.v1": {
+          "net": -45.8,
+          "actionIntegrated": -45.725,
+          "goals": 2,
+          "reads": 21,
+          "attempted": 10,
+          "unsuccessful": 8,
+          "missed": 7,
+          "priorBrier": 0.11862491974246596,
+          "atActionBrier": 0.10398865524165797,
+          "cpuMs": 9016,
+          "wallMs": 11304.7785
+        }
+      },
+      "evidence": {
+        "net": 18.6,
+        "actionIntegrated": 18.9,
+        "samePrior": 42,
+        "sameJointCounts": 42,
+        "changedQuery": 21,
+        "changedDispatch": 18,
+        "changedReward": 21,
+        "gainedGoals": 0,
+        "lostGoals": 0
+      },
+      "fullPaid": {
+        "net": 19.6,
+        "actionIntegrated": 19.525,
+        "samePrior": 42,
+        "sameJointCounts": 42,
+        "changedQuery": 21,
+        "changedDispatch": 6,
+        "changedReward": 21,
+        "gainedGoals": 2,
+        "lostGoals": 0
+      },
+      "learning": {
+        "frozen/paired-random.v1": {
+          "net": -24,
+          "actionIntegrated": -19.925,
+          "samePrior": 1,
+          "sameJointCounts": 1,
+          "changedQuery": 16,
+          "changedDispatch": 21,
+          "changedReward": 19,
+          "gainedGoals": 1,
+          "lostGoals": 4
+        },
+        "reset/paired-random.v1": {
+          "net": 6,
+          "actionIntegrated": 5.525,
+          "samePrior": 0,
+          "sameJointCounts": 0,
+          "changedQuery": 5,
+          "changedDispatch": 34,
+          "changedReward": 29,
+          "gainedGoals": 0,
+          "lostGoals": 3
+        },
+        "shuffled/paired-random.v1": {
+          "net": -19,
+          "actionIntegrated": -17.175,
+          "samePrior": 10,
+          "sameJointCounts": 10,
+          "changedQuery": 14,
+          "changedDispatch": 10,
+          "changedReward": 5,
+          "gainedGoals": 0,
+          "lostGoals": 2
+        },
+        "static/paired-random.v1": {
+          "net": -24,
+          "actionIntegrated": -19.925,
+          "samePrior": 1,
+          "sameJointCounts": 1,
+          "changedQuery": 16,
+          "changedDispatch": 21,
+          "changedReward": 19,
+          "gainedGoals": 1,
+          "lostGoals": 4
+        },
+        "static/paired-first.v1": {
+          "net": -22.5,
+          "actionIntegrated": -19.05,
+          "samePrior": 1,
+          "sameJointCounts": 1,
+          "changedQuery": 31,
+          "changedDispatch": 21,
+          "changedReward": 30,
+          "gainedGoals": 1,
+          "lostGoals": 4
+        },
+        "static/paired-second.v1": {
+          "net": -22.5,
+          "actionIntegrated": -20.8,
+          "samePrior": 1,
+          "sameJointCounts": 1,
+          "changedQuery": 27,
+          "changedDispatch": 28,
+          "changedReward": 31,
+          "gainedGoals": 1,
+          "lostGoals": 4
+        }
+      },
+      "timing": {
+        "paired-first.v1": {
+          "net": -9.5,
+          "actionIntegrated": -9.575,
+          "samePrior": 42,
+          "sameJointCounts": 42,
+          "changedQuery": 6,
+          "changedDispatch": 2,
+          "changedReward": 6,
+          "gainedGoals": 0,
+          "lostGoals": 1
+        },
+        "paired-second.v1": {
+          "net": -9.5,
+          "actionIntegrated": -10.125,
+          "samePrior": 42,
+          "sameJointCounts": 42,
+          "changedQuery": 36,
+          "changedDispatch": 12,
+          "changedReward": 36,
+          "gainedGoals": 1,
+          "lostGoals": 2
+        }
+      },
+      "pairs": [
+        {
+          "tasks": [
+            "week-2026-02-22",
+            "week-2026-03-01"
+          ],
+          "firstDecision": "decision.4abafd85-637d-4031-bb4d-8a2421d23a0c",
+          "contextId": "decision.468583c4-3814-4a1c-9e14-5a6ebea4b079",
+          "firstRead": "inspect:secondary",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": -3.3
+        },
+        {
+          "tasks": [
+            "week-2026-03-08",
+            "week-2026-03-15"
+          ],
+          "firstDecision": "decision.1b1e21eb-cfd8-45e2-8619-f94184a33296",
+          "contextId": "decision.a4b32b42-b1e6-46c7-9f79-63095931fffd",
+          "firstRead": "inspect:secondary",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": -3.8
+        },
+        {
+          "tasks": [
+            "week-2026-03-22",
+            "week-2026-03-29"
+          ],
+          "firstDecision": "decision.fd79009f-0f22-46b3-bec0-c2a80637f8aa",
+          "contextId": "decision.098b164d-4b0a-4e9f-a95e-6c3c86a0129d",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-first.v1",
+          "net": -1.8
+        },
+        {
+          "tasks": [
+            "week-2026-04-05",
+            "week-2026-04-12"
+          ],
+          "firstDecision": "decision.8e2ee05e-e473-41de-921b-c6b04b245dcc",
+          "contextId": "decision.76e7dc70-205e-4578-9c6c-4c3a1063b580",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": -1.8
+        },
+        {
+          "tasks": [
+            "week-2026-04-19",
+            "week-2026-04-26"
+          ],
+          "firstDecision": "decision.c3dcdd8d-1268-433f-b1d6-20f974400b98",
+          "contextId": "decision.67b90214-e8d4-47c2-8da2-377667dd8f6a",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": -1.8
+        },
+        {
+          "tasks": [
+            "week-2026-05-03",
+            "week-2026-05-10"
+          ],
+          "firstDecision": "decision.bbcc0d2e-ac70-4f7e-859b-76b0a18b121e",
+          "contextId": "decision.f8f70326-edea-49c6-aa24-febaf1a16c5e",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-first.v1",
+          "net": -3.8
+        },
+        {
+          "tasks": [
+            "week-2026-05-17",
+            "week-2026-05-24"
+          ],
+          "firstDecision": "decision.c8c1056b-43d6-4721-b8a5-bf2dd017177f",
+          "contextId": "decision.d82f9c43-78cc-41bd-a332-148ee743f99b",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": -3.8
+        },
+        {
+          "tasks": [
+            "week-2026-05-31",
+            "week-2026-06-07"
+          ],
+          "firstDecision": "decision.55183e9e-e1cc-479e-b789-ace84b45c9f8",
+          "contextId": "decision.00a3c944-d903-4b12-b5db-92db8108ef2b",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": -1.8
+        },
+        {
+          "tasks": [
+            "week-2026-06-14",
+            "week-2026-06-21"
+          ],
+          "firstDecision": "decision.56629735-be7a-4d50-9e3b-a23cae2c8b8a",
+          "contextId": "decision.574654e3-803f-4bc7-8178-d4561f6648bb",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": -1.8
+        },
+        {
+          "tasks": [
+            "week-2026-06-28",
+            "week-2026-07-05"
+          ],
+          "firstDecision": "decision.6b0bef42-50a6-4d5a-abd2-fd04918fd3c7",
+          "contextId": "decision.7e2373af-7f2b-4c57-8f47-1fde076a7404",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": -1.8
+        },
+        {
+          "tasks": [
+            "week-2026-07-12",
+            "week-2026-07-19"
+          ],
+          "firstDecision": "decision.b18c7eeb-e97d-4a11-95f6-d73632d70175",
+          "contextId": "decision.8d7075e8-1edb-40c7-90d3-eeb63a058607",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": -1.8
+        },
+        {
+          "tasks": [
+            "week-2026-07-26",
+            "week-2026-08-02"
+          ],
+          "firstDecision": "decision.cd5cd6a6-46c6-4b6e-ad41-389e740d5390",
+          "contextId": "decision.8667a551-9550-4085-ac4d-809752c2aa1f",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-first.v1",
+          "net": -1.8
+        },
+        {
+          "tasks": [
+            "week-2026-08-09",
+            "week-2026-08-16"
+          ],
+          "firstDecision": "decision.e4e2ce8e-0f1a-4c80-b598-42addf6a9f98",
+          "contextId": "decision.9b62de40-0695-40de-b084-b98ab13e8abe",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": -3.8
+        },
+        {
+          "tasks": [
+            "week-2026-08-23",
+            "week-2026-08-30"
+          ],
+          "firstDecision": "decision.8843c73c-e968-47e1-b706-6ecdff77c992",
+          "contextId": "decision.720071da-ee53-4232-a1fc-f3d5f8550eec",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": 7.2
+        },
+        {
+          "tasks": [
+            "week-2026-09-06",
+            "week-2026-09-13"
+          ],
+          "firstDecision": "decision.eccce888-b115-40a8-afb0-58f53c7b34ec",
+          "contextId": "decision.a0d8d576-25d5-41fd-aa80-591a2596d7f7",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-first.v1",
+          "net": 3.7
+        },
+        {
+          "tasks": [
+            "week-2026-09-20",
+            "week-2026-09-27"
+          ],
+          "firstDecision": "decision.af70d812-f453-440e-801b-376424436a5e",
+          "contextId": "decision.d9c9cb79-1ef1-4fdc-a635-42dda3cdd4b4",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-first.v1",
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-10-04",
+            "week-2026-10-11"
+          ],
+          "firstDecision": "decision.0ed82f73-d109-4f62-a9ab-2d56b517190d",
+          "contextId": "decision.53e7f393-6252-4d4d-bf0a-e7f89f54d968",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": -6.8
+        },
+        {
+          "tasks": [
+            "week-2026-10-18",
+            "week-2026-10-25"
+          ],
+          "firstDecision": "decision.ae1a6cc9-f4bc-470a-9fbb-92f20d5d67d5",
+          "contextId": "decision.29afb56b-7082-4ac6-bbcd-e7e51833edfd",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": -4.8
+        },
+        {
+          "tasks": [
+            "week-2026-11-01",
+            "week-2026-11-08"
+          ],
+          "firstDecision": "decision.7b5a3119-5850-440f-a78d-204aa6718967",
+          "contextId": "decision.5d1a16a0-f294-4fe3-a8a0-af5dd3b865c3",
+          "firstRead": "inspect:secondary",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-first.v1",
+          "net": -3.3
+        },
+        {
+          "tasks": [
+            "week-2026-11-15",
+            "week-2026-11-22"
+          ],
+          "firstDecision": "decision.6653ee46-0dbd-43c5-addd-f1b36385b2cf",
+          "contextId": "decision.df3c6af0-892a-4fb2-bcd0-ac075962df89",
+          "firstRead": "inspect:secondary",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-first.v1",
+          "net": -3.3
+        },
+        {
+          "tasks": [
+            "week-2026-11-29",
+            "week-2026-12-06"
+          ],
+          "firstDecision": "decision.055e533a-9207-4975-b6e2-a0577de9de7e",
+          "contextId": "decision.3cac8919-5295-4e49-b280-fc386d4888a8",
+          "firstRead": "inspect:secondary",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-first.v1",
+          "net": -3.3
+        }
+      ],
+      "passed": {
+        "evidence": true,
+        "learning": false,
+        "timing": false
+      }
+    },
+    "weekly-sass-less": {
+      "arms": {
+        "full/paired-random.v1": {
+          "net": 46.2,
+          "actionIntegrated": 57.75,
+          "goals": 14,
+          "reads": 21,
+          "attempted": 34,
+          "unsuccessful": 20,
+          "missed": 6,
+          "priorBrier": 0.21137790677922327,
+          "atActionBrier": 0.1626563973217334,
+          "cpuMs": 9797,
+          "wallMs": 10198.6333
+        },
+        "frozen/paired-random.v1": {
+          "net": 55.2,
+          "actionIntegrated": 65.825,
+          "goals": 14,
+          "reads": 21,
+          "attempted": 28,
+          "unsuccessful": 14,
+          "missed": 6,
+          "priorBrier": 0.2030785849311369,
+          "atActionBrier": 0.1474586867933479,
+          "cpuMs": 9047,
+          "wallMs": 9771.8358
+        },
+        "reset/paired-random.v1": {
+          "net": 71.7,
+          "actionIntegrated": 82.325,
+          "goals": 17,
+          "reads": 21,
+          "attempted": 42,
+          "unsuccessful": 25,
+          "missed": 3,
+          "priorBrier": 0.25,
+          "atActionBrier": 0.1875,
+          "cpuMs": 7484,
+          "wallMs": 9115.6461
+        },
+        "shuffled/paired-random.v1": {
+          "net": 24.2,
+          "actionIntegrated": 26.15,
+          "goals": 12,
+          "reads": 21,
+          "attempted": 32,
+          "unsuccessful": 20,
+          "missed": 8,
+          "priorBrier": 0.21689638733693495,
+          "atActionBrier": 0.1689566289312634,
+          "cpuMs": 10046,
+          "wallMs": 11751.6845
+        },
+        "static/paired-random.v1": {
+          "net": 55.2,
+          "actionIntegrated": 65.825,
+          "goals": 14,
+          "reads": 21,
+          "attempted": 28,
+          "unsuccessful": 14,
+          "missed": 6,
+          "priorBrier": 0.2030785849311369,
+          "atActionBrier": 0.1474586867933479,
+          "cpuMs": 9124,
+          "wallMs": 11414.2302
+        },
+        "static/none": {
+          "net": 42.6,
+          "actionIntegrated": 51.35,
+          "goals": 14,
+          "reads": 0,
+          "attempted": 42,
+          "unsuccessful": 28,
+          "missed": 6,
+          "priorBrier": 0.2030785849311369,
+          "atActionBrier": 0.2030785849311369,
+          "cpuMs": 8266,
+          "wallMs": 10680.4683
+        },
+        "full/none": {
+          "net": 5.1,
+          "actionIntegrated": 16.4,
+          "goals": 11,
+          "reads": 0,
+          "attempted": 42,
+          "unsuccessful": 31,
+          "missed": 9,
+          "priorBrier": 0.21137790677922327,
+          "atActionBrier": 0.21137790677922327,
+          "cpuMs": 8437,
+          "wallMs": 10453.8662
+        },
+        "full/paired-first.v1": {
+          "net": 35.2,
+          "actionIntegrated": 36.2,
+          "goals": 13,
+          "reads": 21,
+          "attempted": 33,
+          "unsuccessful": 20,
+          "missed": 7,
+          "priorBrier": 0.21137790677922327,
+          "atActionBrier": 0.14020621841672923,
+          "cpuMs": 9015,
+          "wallMs": 11228.1371
+        },
+        "full/paired-second.v1": {
+          "net": 60.2,
+          "actionIntegrated": 70.5,
+          "goals": 15,
+          "reads": 21,
+          "attempted": 33,
+          "unsuccessful": 18,
+          "missed": 5,
+          "priorBrier": 0.21137790677922327,
+          "atActionBrier": 0.16834671298946488,
+          "cpuMs": 8921,
+          "wallMs": 11461.0085
+        },
+        "static/paired-first.v1": {
+          "net": 64.7,
+          "actionIntegrated": 64.075,
+          "goals": 15,
+          "reads": 21,
+          "attempted": 30,
+          "unsuccessful": 15,
+          "missed": 5,
+          "priorBrier": 0.2030785849311369,
+          "atActionBrier": 0.13983628828252886,
+          "cpuMs": 8968,
+          "wallMs": 10781.5219
+        },
+        "static/paired-second.v1": {
+          "net": 56.7,
+          "actionIntegrated": 66.075,
+          "goals": 14,
+          "reads": 21,
+          "attempted": 27,
+          "unsuccessful": 13,
+          "missed": 6,
+          "priorBrier": 0.2030785849311369,
+          "atActionBrier": 0.1504072221426153,
+          "cpuMs": 8766,
+          "wallMs": 10857.3581
+        },
+        "full/paired-age-a1-first.v1": {
+          "net": 47.7,
+          "actionIntegrated": 46.825,
+          "goals": 14,
+          "reads": 21,
+          "attempted": 33,
+          "unsuccessful": 19,
+          "missed": 6,
+          "priorBrier": 0.21137790677922327,
+          "atActionBrier": 0.14263269707004428,
+          "cpuMs": 8688,
+          "wallMs": 11463.7511
+        }
+      },
+      "evidence": {
+        "net": 12.6,
+        "actionIntegrated": 14.475,
+        "samePrior": 42,
+        "sameJointCounts": 42,
+        "changedQuery": 21,
+        "changedDispatch": 14,
+        "changedReward": 21,
+        "gainedGoals": 0,
+        "lostGoals": 0
+      },
+      "fullPaid": {
+        "net": 41.1,
+        "actionIntegrated": 41.35,
+        "samePrior": 42,
+        "sameJointCounts": 42,
+        "changedQuery": 21,
+        "changedDispatch": 15,
+        "changedReward": 21,
+        "gainedGoals": 3,
+        "lostGoals": 0
+      },
+      "learning": {
+        "frozen/paired-random.v1": {
+          "net": -9,
+          "actionIntegrated": -8.075,
+          "samePrior": 1,
+          "sameJointCounts": 1,
+          "changedQuery": 0,
+          "changedDispatch": 8,
+          "changedReward": 7,
+          "gainedGoals": 1,
+          "lostGoals": 1
+        },
+        "reset/paired-random.v1": {
+          "net": -25.5,
+          "actionIntegrated": -24.575,
+          "samePrior": 0,
+          "sameJointCounts": 0,
+          "changedQuery": 0,
+          "changedDispatch": 10,
+          "changedReward": 9,
+          "gainedGoals": 0,
+          "lostGoals": 3
+        },
+        "shuffled/paired-random.v1": {
+          "net": 22,
+          "actionIntegrated": 31.6,
+          "samePrior": 11,
+          "sameJointCounts": 11,
+          "changedQuery": 0,
+          "changedDispatch": 7,
+          "changedReward": 5,
+          "gainedGoals": 3,
+          "lostGoals": 1
+        },
+        "static/paired-random.v1": {
+          "net": -9,
+          "actionIntegrated": -8.075,
+          "samePrior": 1,
+          "sameJointCounts": 1,
+          "changedQuery": 0,
+          "changedDispatch": 8,
+          "changedReward": 7,
+          "gainedGoals": 1,
+          "lostGoals": 1
+        },
+        "static/paired-first.v1": {
+          "net": -18.5,
+          "actionIntegrated": -6.325,
+          "samePrior": 1,
+          "sameJointCounts": 1,
+          "changedQuery": 32,
+          "changedDispatch": 26,
+          "changedReward": 36,
+          "gainedGoals": 1,
+          "lostGoals": 2
+        },
+        "static/paired-second.v1": {
+          "net": -10.5,
+          "actionIntegrated": -8.325,
+          "samePrior": 1,
+          "sameJointCounts": 1,
+          "changedQuery": 10,
+          "changedDispatch": 12,
+          "changedReward": 13,
+          "gainedGoals": 1,
+          "lostGoals": 1
+        }
+      },
+      "timing": {
+        "paired-first.v1": {
+          "net": 12.5,
+          "actionIntegrated": 10.625,
+          "samePrior": 42,
+          "sameJointCounts": 42,
+          "changedQuery": 12,
+          "changedDispatch": 7,
+          "changedReward": 12,
+          "gainedGoals": 1,
+          "lostGoals": 0
+        },
+        "paired-second.v1": {
+          "net": -12.5,
+          "actionIntegrated": -23.675,
+          "samePrior": 42,
+          "sameJointCounts": 42,
+          "changedQuery": 30,
+          "changedDispatch": 24,
+          "changedReward": 30,
+          "gainedGoals": 2,
+          "lostGoals": 3
+        }
+      },
+      "pairs": [
+        {
+          "tasks": [
+            "week-2026-02-22",
+            "week-2026-03-01"
+          ],
+          "firstDecision": "decision.82cd33d4-a387-4607-aeb6-81f87735398f",
+          "contextId": "decision.b8b7bbd8-7767-4208-989f-c5b385ed3ac6",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": -3.3
+        },
+        {
+          "tasks": [
+            "week-2026-03-08",
+            "week-2026-03-15"
+          ],
+          "firstDecision": "decision.d49802a3-b235-44c9-8053-e8f7b8a7d243",
+          "contextId": "decision.cf6736b1-36c4-45a2-aff6-0f559a3e4534",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-03-22",
+            "week-2026-03-29"
+          ],
+          "firstDecision": "decision.caf2a043-d8cb-4fb5-a2bf-d789aa682d51",
+          "contextId": "decision.30b5fdc0-627e-458f-8959-eaf72128c1b6",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": -3.3
+        },
+        {
+          "tasks": [
+            "week-2026-04-05",
+            "week-2026-04-12"
+          ],
+          "firstDecision": "decision.bd0c62df-4e22-4a43-b6bf-445f9c7b8e1b",
+          "contextId": "decision.3e76f3ef-0a23-4e48-9692-38cb035b4e0d",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-first.v1",
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-04-19",
+            "week-2026-04-26"
+          ],
+          "firstDecision": "decision.44b322f1-0692-443b-b0ad-b840b647779d",
+          "contextId": "decision.d619c109-9c33-439a-aea7-a853fbaa8c4b",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": -3.3
+        },
+        {
+          "tasks": [
+            "week-2026-05-03",
+            "week-2026-05-10"
+          ],
+          "firstDecision": "decision.3b69146b-5b88-491f-925a-6cc0770fd248",
+          "contextId": "decision.5349e419-9a60-4ba0-9851-cdf06c1f0e62",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": -3.3
+        },
+        {
+          "tasks": [
+            "week-2026-05-17",
+            "week-2026-05-24"
+          ],
+          "firstDecision": "decision.12fcd3d5-c542-4639-9fab-251a1a63d8d8",
+          "contextId": "decision.d06a7829-d231-415b-a152-01aa53342b9d",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-05-31",
+            "week-2026-06-07"
+          ],
+          "firstDecision": "decision.8b5fec1b-d3b0-478c-ab29-9bbd45dca8fe",
+          "contextId": "decision.06f98aba-286a-44cd-a657-60157a2dd69a",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": -3.3
+        },
+        {
+          "tasks": [
+            "week-2026-06-14",
+            "week-2026-06-21"
+          ],
+          "firstDecision": "decision.77438838-9ec4-4cac-aa93-ad3fbb4eb46e",
+          "contextId": "decision.7dd7512a-6cd0-4dd3-8ee9-60b5f2b96347",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": 5.2
+        },
+        {
+          "tasks": [
+            "week-2026-06-28",
+            "week-2026-07-05"
+          ],
+          "firstDecision": "decision.03490035-2d1a-4b10-8b0e-5575bd65e428",
+          "contextId": "decision.f7760ea9-4311-42a8-af65-e3aa561cde7d",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": -5.3
+        },
+        {
+          "tasks": [
+            "week-2026-07-12",
+            "week-2026-07-19"
+          ],
+          "firstDecision": "decision.ffb0c4c9-3b91-462f-b1a0-4c83eb3e78bd",
+          "contextId": "decision.ad61fa9a-971a-47ec-a3b7-634fe21d760d",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": -5.3
+        },
+        {
+          "tasks": [
+            "week-2026-07-26",
+            "week-2026-08-02"
+          ],
+          "firstDecision": "decision.e01ccba9-7a78-417c-afba-bedad9a3d40e",
+          "contextId": "decision.d879f39b-1ead-4cca-b264-4ea9f7bcfde3",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": 16.2
+        },
+        {
+          "tasks": [
+            "week-2026-08-09",
+            "week-2026-08-16"
+          ],
+          "firstDecision": "decision.6efbfb07-f09a-4698-8ee6-9da95811bc73",
+          "contextId": "decision.2470c01f-4a6a-44c2-904c-b3c486e3c86c",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-first.v1",
+          "net": -6.8
+        },
+        {
+          "tasks": [
+            "week-2026-08-23",
+            "week-2026-08-30"
+          ],
+          "firstDecision": "decision.e783085f-e151-4dca-bf5b-51ad61ae2f62",
+          "contextId": "decision.72acf62d-4d44-4bcf-ab7f-fe581a8fd272",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-first.v1",
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-09-06",
+            "week-2026-09-13"
+          ],
+          "firstDecision": "decision.2077fd90-0baa-468f-b804-4c2eb8a33d6f",
+          "contextId": "decision.f298a27e-4c42-4aa9-b3a2-f1103aa06ae2",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": 16.2
+        },
+        {
+          "tasks": [
+            "week-2026-09-20",
+            "week-2026-09-27"
+          ],
+          "firstDecision": "decision.9c1567c2-e61f-40b0-b5e0-3f8b69747537",
+          "contextId": "decision.dfb7d4a5-28cf-46b3-96cc-ff8b8d47a997",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-first.v1",
+          "net": -6.8
+        },
+        {
+          "tasks": [
+            "week-2026-10-04",
+            "week-2026-10-11"
+          ],
+          "firstDecision": "decision.bef84e11-9f9d-436f-8321-da10ed540753",
+          "contextId": "decision.74e62dd8-e385-45c7-8291-d0d3ce5d3336",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-10-18",
+            "week-2026-10-25"
+          ],
+          "firstDecision": "decision.909f29ad-c9f2-4544-b109-c87412a6680d",
+          "contextId": "decision.53c76046-13d3-4688-beab-cf266fb183ac",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": 3.7
+        },
+        {
+          "tasks": [
+            "week-2026-11-01",
+            "week-2026-11-08"
+          ],
+          "firstDecision": "decision.7c1fc8b3-b803-4164-b8ce-6536d26b650f",
+          "contextId": "decision.08a6f9c3-566f-4867-89f4-d486587293a8",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": 16.2
+        },
+        {
+          "tasks": [
+            "week-2026-11-15",
+            "week-2026-11-22"
+          ],
+          "firstDecision": "decision.80701f74-3501-4ea3-9d72-c65b192d79b7",
+          "contextId": "decision.d91ed0f4-fa91-4444-af37-18016dc87fc4",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-second.v1",
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-11-29",
+            "week-2026-12-06"
+          ],
+          "firstDecision": "decision.a8909acf-f87c-4bcd-b78d-58bd834e7ac6",
+          "contextId": "decision.1e9dda17-3e38-475d-ab6c-2b009fb911b6",
+          "firstRead": "inspect:root",
+          "probabilityOfWaiting": 0.5,
+          "chosen": "paired-first.v1",
+          "net": -4.8
+        }
+      ],
+      "passed": {
+        "evidence": true,
+        "learning": false,
+        "timing": false
+      }
+    }
+  },
+  "passed": {
+    "evidence": true,
+    "learning": false,
+    "timing": false
+  }
+}

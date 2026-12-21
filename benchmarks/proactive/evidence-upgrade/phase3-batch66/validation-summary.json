@@ -1,0 +1,142 @@
+{
+  "version": "temporal-file-comparison-validation.v1",
+  "registeredProtocol": "e7c63cf8e477e88b4302a8997ac252ca2a0eaede9133a961124593b70c0282c4",
+  "measuredEngine": "bed2f796a2812f11e6fae319818dc97e6fdce94bf996633d1f206b25b2855110",
+  "finalEngine": "c9435d9d69e365990e117feaa6d351c5db366e0452ef39d086241f5afe70eb78",
+  "build": "ESM and declaration generation, tsc --noEmit passed",
+  "publicRuntimeExports": 1270,
+  "sourceHashes": {
+    "dist/index.d.mts": "1e55d13ccc44d182a292da6529cf6ed87fec376351d55bc0c1373cb092ee5ca6",
+    "dist/index.mjs": "c9435d9d69e365990e117feaa6d351c5db366e0452ef39d086241f5afe70eb78",
+    "scripts/run-file-history-intervention.mjs": "281353f8bb5f8dd0e65590ec7e3f678207c2f50013f699ab4580e4373108fb6d",
+    "scripts/score-file-history-intervention.mjs": "a0864ef4ca983dd6aae2f331fb6f4a52d89473a5b02a37d63ded52a387f45444",
+    "src/runtime/file-finite-evidence-study.ts": "a22692ab7f07656b0083e1928f98b383224ed0f78566af72af82a6f3c39042b2",
+    "src/runtime/file-finite-evidence.ts": "c39d9fbe9556cd4b62832e96dd7e76a52245102966d67744ac685fee614c8768",
+    "src/runtime/file-finite-release.ts": "3e6e5e95d6d054156c5514fd487cf27a970eeda38349da90b702ba6f85172afe",
+    "src/runtime/finite-evidence-audit/file-finite-control-audit.mjs": "1b04653f7fd772c4f84b09c26129efa02b2afef4a3547013e5b0552c7f51b72f",
+    "src/runtime/finite-evidence-audit/file-finite-reference.mjs": "72b1192ced5cae9b79e30acd37281c65bb09a7e85704a7c8345c56a093c00b1d",
+    "scripts/lib/file-history-design.mjs": "4eb108c2eafa55c9a356c83b3d73f1990758d374e182d622b02ebfd7f91fdaa5",
+    "scripts/verify-file-temporal-evidence.mjs": "57f6a4db778f2fed9f08e005700b366dd6edd6470cf0c2180b73bc71087562ce",
+    "scripts/verify-file-study-provenance.mjs": "09f2ba1f297b1a9481041c85376e7fdf0a9030bcca1e475e1472d6006a5d3f0e",
+    "scripts/verify-file-temporal-release.mjs": "e2682321ae6579d2c9635aacbe196c11ac71852b38e00477b7da4ee4c7288136",
+    "scripts/verify-file-temporal-cases.mjs": "f124206aac39f91ca23a1ea29d7607ee06d836fbb2944880b1b13a0351987d02"
+  },
+  "sample": {
+    "conditions": 64,
+    "trainAndEvalJobs": 128,
+    "pairsPerPhasePerCondition": 8,
+    "totalVerifiedEvaluationPairs": 512,
+    "distinctEvaluationStreams": 8,
+    "modelCalls": 0
+  },
+  "registeredPortableScoreOnNode22IdenticalToNode24": true,
+  "archivedAnalysisReproducesPostHocContrasts": true,
+  "suites": {
+    "regression-finite-control-domain": 5,
+    "regression-finite-controls": 8,
+    "regression-finite-evidence-domain": 6,
+    "regression-finite-forecast-guard": 13,
+    "regression-finite-generations": 14,
+    "regression-finite-misspecification": 2,
+    "regression-finite-process-cost": 11,
+    "regression-finite-release": 16,
+    "regression-inspection-cache": 13
+  },
+  "numericalTemporalChecksPerRuntime": 6,
+  "independentlyEnumeratedPlanningOptions": 117,
+  "researchPortChecksPerRuntime": 5,
+  "releaseProgramsTestedPerRuntime": 2,
+  "restored": {
+    "22": {
+      "node": "v22.22.1",
+      "totals": [
+        {
+          "world": "file-finite-evidence-world.v3",
+          "recovered": 64,
+          "pairs": 1024
+        }
+      ]
+    },
+    "24": {
+      "node": "v24.22.3",
+      "totals": [
+        {
+          "world": "file-finite-evidence-world.v1",
+          "recovered": 36,
+          "pairs": 576
+        },
+        {
+          "world": "file-finite-evidence-world.v2",
+          "recovered": 36,
+          "pairs": 576
+        },
+        {
+          "world": "file-finite-evidence-world.v3",
+          "recovered": 64,
+          "pairs": 1024
+        }
+      ]
+    }
+  },
+  "rollbackBuiltHashes": {
+    "dist/index.mjs": "ee9245efd4eb190fc5c2eb6b6a2c4209bafdf06f3ab004781f027c73bb85cab6",
+    "dist/index.d.mts": "d47fc3a3fd3b8d4bcc354b0a7b04efe634dd62537f508289c4bda8974e4a7ff2"
+  },
+  "rollbackSourceComparison": "identical after normalizing Windows Git line endings",
+  "originalStage1RegressionCounts": {
+    "legacy-prospective-facts": 12,
+    "legacy-evidence-numerics": 13
+  },
+  "plasticityChecks": 70,
+  "hostPinningAfterExperiment": {
+    "protocol": "5c797d8ac061a27af323ea36197c16689000e8c6943a121262e4673c62faa013",
+    "measuredReports": {
+      "train": "35a417d2f4410c4e82240f1ccdb2e4557d481cdb917a62043cd768467a5356d8",
+      "eval": "10dd0c89c36998b60f011baa60839d0be6fc04d920a2116f60c1064647b13d47"
+    },
+    "intervention": "workspace phase driver dependency changed after registration, both jobs used registered host and scored"
+  },
+  "failures": [
+    "negative net and negative value of querying under deterministic alternation",
+    "frozen weights miss a lasting reversal",
+    "initial compiler reused terminal weights as renewal law or cold retrieval prior",
+    "missing original shuffled feedback draw and one-cell-invalid propensity sum in research replay",
+    "release fixture initially omitted its required root directory; rerun in fresh directory succeeded"
+  ],
+  "holdouts": [
+    "no policy promotion",
+    "future action-dependent dynamics or natural deployment not evaluated",
+    "no learned transition law in v3; fixed redraw cannot express negative serial correlation",
+    "latest same-context retrieval is one bounded baseline",
+    "one fixed lifetime per arm and stream; eight paired streams and shared draws do not yield a population interval"
+  ],
+  "evidenceHashes": {
+    "contrasts.json": "509ccb48109467953af96902db4864ca3014192989cfc33e2a46198722747140",
+    "legacy-evidence-numerics.json": "5f01b080cd62bacc72b1a285715d09f79399a729cbd964a420fe58400503d368",
+    "legacy-prospective-facts.json": "8e2bd7a29f937368ce7265eed914cb365a4652855a22972a5f986b7605b23d44",
+    "planner-node22.json": "2ced116ffaf60cbfb43c7a8821d966b00a59770eaa3dbb56be6e62295d1c5981",
+    "planner-node24.json": "2ced116ffaf60cbfb43c7a8821d966b00a59770eaa3dbb56be6e62295d1c5981",
+    "recovery-node22.json": "da6b6271cb2da9ac93b3f1b6072d76a8b822ec661a7303b912504632aa93283e",
+    "recovery-node24.json": "e3dbd45bb6485ea5a3f9e5ea81e8a9aae02cfb121ddce7db5191ae9cbf249400",
+    "registered-temporal-evidence.zip": "76acd3d8d434a5898da27b9ad77687eccba879a95cfeb75a4f94cc11335fc2b7",
+    "regression-finite-control-domain.json": "01230e76dbdae0f6eeeb0e07711f06cd01dd17bbb44161466c378443ba2d3309",
+    "regression-finite-controls.json": "9566a9770add3fd0c504c1c7f0d4bae965902f223410e1cbc82a7a3864929708",
+    "regression-finite-evidence-domain.json": "6c6f7fcf1506551f254062849fe47dbfef8e25cfe2f22ca161cbe1baf95ed181",
+    "regression-finite-forecast-guard.json": "791205067df6fa9a5196d5b58873fb2bf7e75d9fd171663412f794032ab24970",
+    "regression-finite-generations.json": "1b349ac4dc61f39816000c5fbf649b088a3f4f4d03ac11710b0dbf15846c9ff9",
+    "regression-finite-misspecification.json": "8310dbe9d76b8d56bb5eb1bd152639d2fb9078a5368425c36c3b755d1b5a0e31",
+    "regression-finite-process-cost.json": "c5d1ea1b166a22fe22a2919fa5b70a183c94c47ff4f8d8e7c34c4e636ad4366b",
+    "regression-finite-release.json": "260be44f824951100587f7e7c83970d3a3b8804e494b665f2f0530ee8be70303",
+    "regression-inspection-cache.json": "11d1d430466dd43d105539cf7e8d58397e3728b49256f0420238904ede22997d",
+    "release-checked-node22.json": "08942e443fd6b131e8d99edf075b65017213d4b41e0592da39e230236d6e1b9d",
+    "release-checked-node24.json": "b4b895b8ace63c2e95737bfe649904fab4bcc46f5a6e77da917f2a8dc244f71a",
+    "release-node24.json": "7e6de12243afb5ffe8499f7a4b1d07272b4b7979712d90ddd9b7e534df1c0607",
+    "release-original-failures.json": "b2965c50646b7cecb64f9f64c4b3492d564055488c119fac59b1e6306c897a18",
+    "release-semantic-failures.json": "15a76041b01ed6c175b3f1788ad1bdaac7d9280b0a5bc14471e1622b4723119e",
+    "rollback-temporal.patch": "95670bedcd3abc3062ff553b3486eae76d29c79b76c58eeb205a17c891aac214",
+    "score.json": "b453411a00a980de8eb713743b8c2e7232342eb6f40a2218c7e097e1dfae0d00",
+    "study-node22.json": "adb055da751f62d26e4726bf906a04c7834ee240fe48d3a7becc2bf5d6c2a049",
+    "study-node24.json": "58365a087cefc7bc46e2f9c7762fabcadf263c6e8a2865665d48b1aba4013667",
+    "study-original-failures.json": "3aee75ee15aad00a77af5db70d0d8d5a1f9fa4dbd0a27cd14f4be809f8077f2d"
+  }
+}

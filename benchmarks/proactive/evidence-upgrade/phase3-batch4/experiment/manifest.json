@@ -1,0 +1,125 @@
+{
+  "protocol": {
+    "id": "file-randomized-information.v1",
+    "classification": "controlled file-system mechanism; new seeds in a previously inspected mechanism, not natural-task generalization",
+    "inference": "randomized one-step query effect at the full learner's logged histories; not a counterfactual trajectory or future-learning value",
+    "worldSeeds": [
+      20431,
+      20432
+    ],
+    "scopes": [
+      "s0",
+      "s1",
+      "s2",
+      "s3"
+    ],
+    "policySeed": 5931,
+    "trainTasks": 12,
+    "evalTasks": 48,
+    "windowMs": 1000,
+    "planningLeadMs": 400,
+    "deadlineSlackMs": 1000,
+    "changeProbability": 0.8,
+    "validProbability": {
+      "preferred": 0.7,
+      "other": 0.3
+    },
+    "cases": [
+      {
+        "id": "full-randomized",
+        "mode": "full",
+        "information": "randomized"
+      }
+    ],
+    "randomization": {
+      "method": "crypto-uniform-48",
+      "queryProbability": 0.5,
+      "queryTarget": "max original predicted gain; candidate order breaks ties"
+    },
+    "analysis": {
+      "minESS": 16,
+      "maxNormalizedWeight": 0.2,
+      "delta": 0.05,
+      "primary": "pooled two-world one-step contrast",
+      "perWorld": "descriptive; no simultaneous confidence claim",
+      "totalNetConfidence": "unavailable: CPU/wall resource costs lack a guaranteed population upper bound"
+    },
+    "budget": {
+      "cpuMs": 500,
+      "wallMs": 3000,
+      "credits": 3.3,
+      "queryAttempts": 1,
+      "actionAttempts": 1,
+      "modelTokens": 0
+    },
+    "tariff": {
+      "benefit": 10,
+      "reasoning": 0.2,
+      "query": 0.4,
+      "action": 1,
+      "verification": 0.4,
+      "failedGoal": 0.5,
+      "wallPerMs": 0.0001,
+      "cpuPerMs": 0.001
+    }
+  },
+  "protocolSha256": "2d40e7b8ffaddfd8328ba94906c4bc68fe51b4a003d5a087428f85725c91e7a2",
+  "sources": {
+    "scripts/run-file-randomized-information.mjs": "3ddbc832e9fe15c7abda2fc5aee72fe8a3b9cf0d5a0600529e424da5012885a1",
+    "scripts/score-file-randomized-information.mjs": "73345379b2aee62c301ef38dae0f69bb9da8392aec48c0cfd67ae82539e5dd1b",
+    "src/world-model.ts": "c60acce891b6b715fa00a131fd4e58e200b674aebc3180b329bd4479489118eb",
+    "src/scope-window.ts": "3aaafb79d15096ba641cba63695a346a2dfa28b0b40dc22ab57cf1fd714f9c33",
+    "src/runtime/file-change-domain.ts": "a974ba734791a5bd82c302d017217da87408d47ef8526e93459e9e709f6e2304",
+    "src/runtime/file-change-learner.ts": "3e5ffff87a9b9a04754d632bd5c3f8699ffdd9ea4b80a7e111e5ba3d5e352f28",
+    "src/runtime/task-resource-meter.ts": "a45c0a5b5a6c1217582cc97a30504302b3a7d71a5e773eef3bcd3b2c22edfc35",
+    "src/runtime/file-information-policy.ts": "eb09c423a9abb132eb5254a1bec2f8a698f14b980e9f3994b19dbf820dea85f2",
+    "src/runtime/file-change-contract.ts": "4b081cbae0c882934e98c6493d72e07682d0a20397e271cb70789dead8171990",
+    "scripts/lib/file-information-statistics.mjs": "5c72da54e67f6dcad4d81a069cb8a60632e251b260195da96a69615c6a90ee83"
+  },
+  "completed": true,
+  "training": [
+    {
+      "world": 0,
+      "runId": "world-0-training",
+      "records": 12
+    },
+    {
+      "world": 1,
+      "runId": "world-1-training",
+      "records": 12
+    }
+  ],
+  "runs": [
+    {
+      "world": 0,
+      "caseId": "full-randomized",
+      "runId": "world-0-full-randomized",
+      "files": {
+        "before-information.jsonl": "803d2664e206fcc8666587b1a9014aca7a25abe1112ab8455e6a9cf1d22e28b9",
+        "before-action.jsonl": "dc147a51c063b6e32c7986d19078b770f1990a203cfdd4c7da0e9ae9d78e658d",
+        "results.jsonl": "1ddaddeea772d48a93295429a4c4f833f6e36092454be45678b8eeac36452ee0",
+        "state.json": "3a13e76abb5ac755239ff53ea80a1d6825668573b722d818862d90ef40549ef4",
+        "training-start.json": "e14d891eb15389d77ef8336ed9c914bef1c8eb7dd7475a371a82c463f50f6e2b"
+      }
+    },
+    {
+      "world": 1,
+      "caseId": "full-randomized",
+      "runId": "world-1-full-randomized",
+      "files": {
+        "before-information.jsonl": "b41af5d770356c45408658a856887d9ea5b13f725569ca1fbdf884751452c291",
+        "before-action.jsonl": "ea6b009d98e9b01dc99432420598db9002c7fc03000eb571a481216708b15234",
+        "results.jsonl": "280ff7d4ad99f158fe1fde9cb0aee888870799f4df2ea92ab3c562a5e3561944",
+        "state.json": "b1ec782ef4abafab6a2ebd694cffc0d30d24ec6fdac9c2414a7b36c82bd57370",
+        "training-start.json": "c59015496a8c672b0f636e9cdaf17d6445864ab64a7af610f544757db0d16ead"
+      }
+    }
+  ],
+  "measurement": {
+    "totalCpuMs": 26516,
+    "totalWallMs": 194180.185,
+    "taskCpuMs": 25813,
+    "taskWallMs": 193431.20080000008,
+    "outsideTasksCpuMs": 703
+  }
+}

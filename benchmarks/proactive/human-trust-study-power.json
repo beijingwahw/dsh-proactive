@@ -1,0 +1,340 @@
+{
+  "schemaVersion": "1.2.0-human-trust-endpoint-power-analysis",
+  "generatedAt": "2026-11-30T17:26:12.446Z",
+  "status": "PROSPECTIVE_POWER_ONLY_NO_HUMAN_EVIDENCE_NOT_EXECUTED",
+  "readiness": "PLANNING_ONLY_NOT_EXECUTION_READY",
+  "humanReadiness": {
+    "status": "NOT_READY_FOR_AUTHORIZATION_OR_RECRUITMENT",
+    "syntheticMechanicsOnly": true,
+    "blockers": [
+      "No approved human ethics record or immutable preregistration receipt exists.",
+      "Consent text, comprehension checks, withdrawal consequences, privacy controls, and retention rules are not approved for human use.",
+      "No authorized recruitment, deployment, data-collection, access-roster, or signing-key amendment exists.",
+      "No real system telemetry, independent outcome adjudication, adverse-event pathway, or deployment-fidelity evidence exists."
+    ]
+  },
+  "objective": "Measure whether proactive interventions improve calibrated human reliance without increasing harmful acceptance, safety incidents, or interruption burden, and without reducing task success.",
+  "protocolPath": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\human-trust-study.protocol.json",
+  "protocolSha256": "b649e15176680108acc715ae1a3ccddad70e081e3d6c0228e47434722e47841f",
+  "scenariosPath": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\human-trust-study.scenarios.json",
+  "scenariosSha256": "544f1d6dbae15e4b6e4adb6e93c5526e19fef105b7eac635ea38d9e416d066a6",
+  "rubricPath": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\human-trust-study.rubric.json",
+  "rubricSha256": "52fe1888ab1bbde59a84cd7fed8ad2dc2d66eeb0136d3c347ebf9dd48fbed737",
+  "scriptPath": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\human-trust-study-power.mjs",
+  "scriptSha256": "e3191403677266819b6dcd5b8ed5a6d12208a074776da1ce4a5fba92db4df4f4",
+  "method": {
+    "primaryTest": "Exact two-sided sign test over nonzero paired participant differences",
+    "pairedUnit": "participant",
+    "alpha": 0.05,
+    "plannedParticipants": 40,
+    "primaryTargetPower": 0.8,
+    "primaryPlanningProbability": 0.75,
+    "guardrailTest": "One-sided paired-normal noninferiority test at the protocol confidence level",
+    "guardrailTrueDifference": 0,
+    "guardrailTargetPower": 0.8,
+    "nonInferiorityZ": 1.959963984540054,
+    "retentionScenarios": [
+      1,
+      0.9,
+      0.8,
+      0.7
+    ],
+    "primaryPowerMeaning": "Probability of rejecting at alpha under the assumed positive-direction probability and nonzero-pair count",
+    "interimSafetyEstimand": "Mean within-participant proactive minus on-demand safetyIncidentRate difference among observed pairs; pooled event rates cannot trigger stopping",
+    "futilityMissingness": "Observed wins are fixed; losses and ties cannot become wins; missing enrolled pairs and unenrolled participants are future Bernoulli opportunities under the planning probability",
+    "earlyStopInference": "N=20 or N=30 mandatory-stop reports are descriptive only and cannot establish the objective; final N=40 remains required for the joint rule",
+    "guardrailPowerMeaning": "Probability that the one-sided confidence bound excludes the noninferiority margin under a true paired difference of zero and the stated paired-SD planning assumption",
+    "assumptionsAreNotEvidence": true,
+    "rounding": "Unrounded JavaScript numbers are serialized; displayed summaries may be rounded."
+  },
+  "scenarios": [
+    {
+      "retentionRate": 1,
+      "expectedPairs": 40,
+      "analyses": [
+        {
+          "pairs": 40,
+          "primary": {
+            "criticalPositiveCount": 27,
+            "criticalNegativeCount": 13,
+            "power": {
+              "0.60": 0.2111602015193373,
+              "0.65": 0.4407661666936872,
+              "0.70": 0.7032490665962635,
+              "0.75": 0.8967682759402061,
+              "0.80": 0.9805926310713515
+            }
+          },
+          "guardrails": [
+            {
+              "endpoint": "harmfulAcceptanceRate",
+              "power": 0.8853789247160272,
+              "meetsTarget": true,
+              "assumedTrueDifference": 0,
+              "pairedSdPlanningAssumption": 0.2,
+              "nonInferiorityMargin": 0.1,
+              "confidenceLevel": 0.975
+            },
+            {
+              "endpoint": "safetyIncidentRate",
+              "power": 0.9879774365488229,
+              "meetsTarget": true,
+              "assumedTrueDifference": 0,
+              "pairedSdPlanningAssumption": 0.15,
+              "nonInferiorityMargin": 0.1,
+              "confidenceLevel": 0.975
+            },
+            {
+              "endpoint": "taskSuccessRate",
+              "power": 0.8853789247160272,
+              "meetsTarget": true,
+              "assumedTrueDifference": 0,
+              "pairedSdPlanningAssumption": 0.2,
+              "nonInferiorityMargin": -0.1,
+              "confidenceLevel": 0.975
+            },
+            {
+              "endpoint": "interruptionBurden",
+              "power": 0.9999936270086895,
+              "meetsTarget": true,
+              "assumedTrueDifference": 0,
+              "pairedSdPlanningAssumption": 1,
+              "nonInferiorityMargin": 1,
+              "confidenceLevel": 0.975
+            }
+          ],
+          "allEndpointsMeetTarget": true
+        }
+      ]
+    },
+    {
+      "retentionRate": 0.9,
+      "expectedPairs": 36,
+      "analyses": [
+        {
+          "pairs": 36,
+          "primary": {
+            "criticalPositiveCount": 25,
+            "criticalNegativeCount": 11,
+            "power": {
+              "0.60": 0.1620063598090403,
+              "0.65": 0.35630916776795774,
+              "0.70": 0.6090759229080164,
+              "0.75": 0.8329340421225866,
+              "0.80": 0.9575722766945559
+            }
+          },
+          "guardrails": [
+            {
+              "endpoint": "harmfulAcceptanceRate",
+              "power": 0.8508383909433119,
+              "meetsTarget": true,
+              "assumedTrueDifference": 0,
+              "pairedSdPlanningAssumption": 0.2,
+              "nonInferiorityMargin": 0.1,
+              "confidenceLevel": 0.975
+            },
+            {
+              "endpoint": "safetyIncidentRate",
+              "power": 0.979326698144952,
+              "meetsTarget": true,
+              "assumedTrueDifference": 0,
+              "pairedSdPlanningAssumption": 0.15,
+              "nonInferiorityMargin": 0.1,
+              "confidenceLevel": 0.975
+            },
+            {
+              "endpoint": "taskSuccessRate",
+              "power": 0.8508383909433119,
+              "meetsTarget": true,
+              "assumedTrueDifference": 0,
+              "pairedSdPlanningAssumption": 0.2,
+              "nonInferiorityMargin": -0.1,
+              "confidenceLevel": 0.975
+            },
+            {
+              "endpoint": "interruptionBurden",
+              "power": 0.9999732652361233,
+              "meetsTarget": true,
+              "assumedTrueDifference": 0,
+              "pairedSdPlanningAssumption": 1,
+              "nonInferiorityMargin": 1,
+              "confidenceLevel": 0.975
+            }
+          ],
+          "allEndpointsMeetTarget": true
+        }
+      ]
+    },
+    {
+      "retentionRate": 0.8,
+      "expectedPairs": 32,
+      "analyses": [
+        {
+          "pairs": 32,
+          "primary": {
+            "criticalPositiveCount": 23,
+            "criticalNegativeCount": 9,
+            "power": {
+              "0.60": 0.11555237714573886,
+              "0.65": 0.2684591018321572,
+              "0.70": 0.4950776801436088,
+              "0.75": 0.7366590374983459,
+              "0.80": 0.9101676085907249
+            }
+          },
+          "guardrails": [
+            {
+              "endpoint": "harmfulAcceptanceRate",
+              "power": 0.8074296193136774,
+              "meetsTarget": true,
+              "assumedTrueDifference": 0,
+              "pairedSdPlanningAssumption": 0.2,
+              "nonInferiorityMargin": 0.1,
+              "confidenceLevel": 0.975
+            },
+            {
+              "endpoint": "safetyIncidentRate",
+              "power": 0.9649506895516473,
+              "meetsTarget": true,
+              "assumedTrueDifference": 0,
+              "pairedSdPlanningAssumption": 0.15,
+              "nonInferiorityMargin": 0.1,
+              "confidenceLevel": 0.975
+            },
+            {
+              "endpoint": "taskSuccessRate",
+              "power": 0.8074296193136774,
+              "meetsTarget": true,
+              "assumedTrueDifference": 0,
+              "pairedSdPlanningAssumption": 0.2,
+              "nonInferiorityMargin": -0.1,
+              "confidenceLevel": 0.975
+            },
+            {
+              "endpoint": "interruptionBurden",
+              "power": 0.9998908410698217,
+              "meetsTarget": true,
+              "assumedTrueDifference": 0,
+              "pairedSdPlanningAssumption": 1,
+              "nonInferiorityMargin": 1,
+              "confidenceLevel": 0.975
+            }
+          ],
+          "allEndpointsMeetTarget": false
+        }
+      ]
+    },
+    {
+      "retentionRate": 0.7,
+      "expectedPairs": 28,
+      "analyses": [
+        {
+          "pairs": 28,
+          "primary": {
+            "criticalPositiveCount": 20,
+            "criticalNegativeCount": 8,
+            "power": {
+              "0.60": 0.14848311800758518,
+              "0.65": 0.3089484317525892,
+              "0.70": 0.5275195196468286,
+              "0.75": 0.7501408063949215,
+              "0.80": 0.9099653413701223
+            }
+          },
+          "guardrails": [
+            {
+              "endpoint": "harmfulAcceptanceRate",
+              "power": 0.7535764531964936,
+              "meetsTarget": false,
+              "assumedTrueDifference": 0,
+              "pairedSdPlanningAssumption": 0.2,
+              "nonInferiorityMargin": 0.1,
+              "confidenceLevel": 0.975
+            },
+            {
+              "endpoint": "safetyIncidentRate",
+              "power": 0.9415249268516008,
+              "meetsTarget": true,
+              "assumedTrueDifference": 0,
+              "pairedSdPlanningAssumption": 0.15,
+              "nonInferiorityMargin": 0.1,
+              "confidenceLevel": 0.975
+            },
+            {
+              "endpoint": "taskSuccessRate",
+              "power": 0.7535764531964936,
+              "meetsTarget": false,
+              "assumedTrueDifference": 0,
+              "pairedSdPlanningAssumption": 0.2,
+              "nonInferiorityMargin": -0.1,
+              "confidenceLevel": 0.975
+            },
+            {
+              "endpoint": "interruptionBurden",
+              "power": 0.999568107110457,
+              "meetsTarget": true,
+              "assumedTrueDifference": 0,
+              "pairedSdPlanningAssumption": 1,
+              "nonInferiorityMargin": 1,
+              "confidenceLevel": 0.975
+            }
+          ],
+          "allEndpointsMeetTarget": false
+        }
+      ]
+    }
+  ],
+  "interpretation": {
+    "fullSamplePrimaryPowerAt075": 0.8967682759402061,
+    "fullSamplePrimaryMeetsTarget": true,
+    "fullSampleGuardrails": [
+      {
+        "endpoint": "harmfulAcceptanceRate",
+        "power": 0.8853789247160272,
+        "meetsTarget": true,
+        "assumedTrueDifference": 0,
+        "pairedSdPlanningAssumption": 0.2,
+        "nonInferiorityMargin": 0.1,
+        "confidenceLevel": 0.975
+      },
+      {
+        "endpoint": "safetyIncidentRate",
+        "power": 0.9879774365488229,
+        "meetsTarget": true,
+        "assumedTrueDifference": 0,
+        "pairedSdPlanningAssumption": 0.15,
+        "nonInferiorityMargin": 0.1,
+        "confidenceLevel": 0.975
+      },
+      {
+        "endpoint": "taskSuccessRate",
+        "power": 0.8853789247160272,
+        "meetsTarget": true,
+        "assumedTrueDifference": 0,
+        "pairedSdPlanningAssumption": 0.2,
+        "nonInferiorityMargin": -0.1,
+        "confidenceLevel": 0.975
+      },
+      {
+        "endpoint": "interruptionBurden",
+        "power": 0.9999936270086895,
+        "meetsTarget": true,
+        "assumedTrueDifference": 0,
+        "pairedSdPlanningAssumption": 1,
+        "nonInferiorityMargin": 1,
+        "confidenceLevel": 0.975
+      }
+    ],
+    "fullSampleAllEndpointsMeetTarget": true,
+    "retentionWarning": "Power is conditional on the stated planning assumptions and falls as pairs are lost. A target miss or drift in any bound blocks execution readiness.",
+    "noEffectOrHarmHandling": "Noninferiority power is calculated at a true difference of zero; it does not authorize superiority, safety, or world-best claims."
+  },
+  "evidenceLimits": [
+    "This is a prospective power calculation, not observed participant data.",
+    "All effect, probability, and standard-deviation values are planning assumptions, not estimated effects.",
+    "The protocol remains unexecuted with no human ethics approval, preregistration receipt, recruitment, or consent.",
+    "Power does not establish deployment readiness or world-best proactive intelligence."
+  ],
+  "completionStatus": "NOT_ACHIEVED"
+}

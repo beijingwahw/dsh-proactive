@@ -1,0 +1,44 @@
+{
+  "version": "nested-lifecycle-cost-regressions.v1",
+  "kind": "synthetic-OS-receipt-counterexamples",
+  "results": [
+    {
+      "name": "overlapping children leave two hundred ms of outer-only time, not zero",
+      "passed": true
+    },
+    {
+      "name": "serial child durations recover outer total without double-counting CPU",
+      "passed": true
+    },
+    {
+      "name": "a child extending outside the original lifetime is rejected",
+      "passed": true
+    },
+    {
+      "name": "parent CPU less than sum of child CPU cannot be clipped to zero",
+      "passed": true
+    },
+    {
+      "name": "a duplicated native lifetime cannot receive a second share",
+      "passed": true
+    },
+    {
+      "name": "changing the performance counter frequency invalidates subtraction",
+      "passed": true
+    },
+    {
+      "name": "shares must be explicit, nonnegative and cover every child exactly",
+      "passed": true
+    },
+    {
+      "name": "unknown or failed process results do not authorize a complete comparison",
+      "passed": true
+    },
+    {
+      "name": "raw clocks contradicting reported milliseconds cannot be used",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "productionImprovementEstablished": false
+}

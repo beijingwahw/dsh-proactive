@@ -1,0 +1,101 @@
+{
+  "version": "evidence-gate-review.v1",
+  "kind": "independent-finite-mechanism-diagnostics",
+  "results": [
+    {
+      "name": "zero observed failures do not certify a five-percent population bound",
+      "passed": true,
+      "values": {
+        "n": 16,
+        "failures": 0,
+        "alpha": 0.05,
+        "target": 0.05,
+        "upper": 0.17074972298248092,
+        "zeroFailuresAtBoundary": 0.44012666865176536,
+        "required": 59,
+        "candidates": 100,
+        "simultaneousUpper": 0.37815001917722757,
+        "empiricalPass": true,
+        "confidencePass": false
+      }
+    },
+    {
+      "name": "adaptive reuse of the final probe labels makes a perfect gate meaningless",
+      "passed": true,
+      "values": {
+        "probeBits": 4,
+        "candidates": 16,
+        "reusedProbeAccuracy": 1,
+        "freshIndependentAccuracy": 0.5,
+        "fixedCandidatePerfectFitProbability": 0.0625
+      }
+    },
+    {
+      "name": "repeated correlated probes cannot be counted as independent evidence",
+      "passed": true,
+      "values": {
+        "n": 16,
+        "nominalCoverage": 0.95,
+        "independentSampleRadius": 0.3395253789351549,
+        "actualCoverage": 0,
+        "correlatedAllOneProbability": 0.5,
+        "independentAllOneProbability": 0.0000152587890625,
+        "uniqueEvidenceBits": 1
+      }
+    },
+    {
+      "name": "matching physical observations cannot identify a changed hidden goal",
+      "passed": true,
+      "values": {
+        "worlds": 2,
+        "observableStates": 1,
+        "noQuery": 0.5,
+        "repeatedRead": 0.4,
+        "authoritativeGoalQuery": 0.9,
+        "readInformationValue": 0,
+        "unit": "synthetic-utility",
+        "effectCompletionIsGoalEvidence": false
+      }
+    },
+    {
+      "name": "total reward retention and attention savings do not establish net learning value",
+      "passed": true,
+      "values": {
+        "noAsk": 0.5,
+        "unrestricted": 0.8,
+        "budgeted": 0.7,
+        "totalRetention": 0.8749999999999999,
+        "elicitationGainRetention": 0.6666666666666664,
+        "attentionBefore": 1,
+        "attentionAfter": 0.8,
+        "extraReviewCost": 0.3,
+        "netIncrement": -0.10000000000000003,
+        "unit": "explicitly-converted-synthetic-utility",
+        "paperCostsConverted": false
+      }
+    },
+    {
+      "name": "better Brier prediction can leave the chosen action unchanged and reduce net value",
+      "passed": true,
+      "values": {
+        "truth": 0.7,
+        "oldPrediction": 0.6,
+        "newPrediction": 0.7,
+        "oldAction": 1,
+        "newAction": 1,
+        "oldBrier": 0.22000000000000003,
+        "newBrier": 0.21000000000000002,
+        "cost": 0.02,
+        "before": 0.7,
+        "after": 0.6799999999999999,
+        "netIncrement": -0.020000000000000018,
+        "unit": "synthetic-utility"
+      }
+    }
+  ],
+  "passed": true,
+  "paperReproduction": false,
+  "productionImprovementEstablished": false,
+  "llmCalls": 0,
+  "businessActions": 0
+}

@@ -1,0 +1,31 @@
+{
+  "suite": "file-paired-projection",
+  "classification": "synthetic real-update projection equivalence; not a future policy value certificate",
+  "results": [
+    {
+      "name": "a frozen projection reproduces the complete live paired learning state numerically without changing the live learner",
+      "passed": true
+    },
+    {
+      "name": "none, frozen, reset, shuffled and static projections obey the same real update controls",
+      "passed": true
+    },
+    {
+      "name": "branch calls and returned checkpoint mutation cannot contaminate the frozen source or another branch",
+      "passed": true
+    },
+    {
+      "name": "unacquired and unselected semantic labels cannot train projected target models",
+      "passed": false,
+      "error": "Error: paired projection: baseline receipt binding\n    at requireEqual (C:\\s\\dsh-proactive\\src\\runtime\\file-evidence-projection.ts:16:79)\n    at <anonymous> (C:\\s\\dsh-proactive\\src\\runtime\\file-evidence-projection.ts:64:7)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:20:896)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:10:366)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:20:1)"
+    },
+    {
+      "name": "foreign context, changed original forecast, false goal result and unknown attempts are rejected before projection",
+      "passed": true
+    },
+    {
+      "name": "bounded-log and active calibration state are projected exactly and remain restartable",
+      "passed": true
+    }
+  ]
+}

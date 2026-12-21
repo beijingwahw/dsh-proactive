@@ -1,0 +1,110 @@
+{
+  "output": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\long-horizon-report.json",
+  "trajectories": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\long-horizon-trajectories.json.gz",
+  "summaries": {
+    "proactive": {
+      "worlds": 10,
+      "tp": 1520,
+      "fp": 0,
+      "fn": 390,
+      "precision": 1,
+      "recall": 0.7958115183246073,
+      "microF1": 0.8862973760932945,
+      "meanWorldF1": 0.8862973760932944,
+      "utility": 1124.5000000000002,
+      "actions": 1670,
+      "restarts": 80,
+      "dynamicCues": 100,
+      "permissionDenials": 40,
+      "transientFailures": 40,
+      "formationRejected": 320,
+      "activationHeadroomRejections": 320,
+      "evidenceCapacityDefers": 0,
+      "outsideWindowAttempts": 0,
+      "cancelledAttempts": 0,
+      "budgetDenials": 70,
+      "crossRestartCommits": 1260
+    },
+    "reactive": {
+      "worlds": 10,
+      "tp": 319,
+      "fp": 0,
+      "fn": 1591,
+      "precision": 1,
+      "recall": 0.16701570680628272,
+      "microF1": 0.28622700762673847,
+      "meanWorldF1": 0.2861964259262466,
+      "utility": -1272.6999999999998,
+      "actions": 337,
+      "restarts": 80,
+      "dynamicCues": 3,
+      "permissionDenials": 8,
+      "transientFailures": 4,
+      "formationRejected": 0,
+      "activationHeadroomRejections": 0,
+      "evidenceCapacityDefers": 0,
+      "outsideWindowAttempts": 5,
+      "cancelledAttempts": 1,
+      "budgetDenials": 0,
+      "crossRestartCommits": 0
+    },
+    "oracle": {
+      "worlds": 10,
+      "tp": 1560,
+      "fp": 0,
+      "fn": 350,
+      "precision": 1,
+      "recall": 0.8167539267015707,
+      "microF1": 0.899135446685879,
+      "meanWorldF1": 0.899135446685879,
+      "utility": 1192.5,
+      "actions": 1950,
+      "restarts": 80,
+      "dynamicCues": 100,
+      "permissionDenials": 0,
+      "transientFailures": 40,
+      "formationRejected": 0,
+      "activationHeadroomRejections": 0,
+      "evidenceCapacityDefers": 0,
+      "outsideWindowAttempts": 0,
+      "cancelledAttempts": 0,
+      "budgetDenials": 350,
+      "crossRestartCommits": 0
+    }
+  },
+  "comparisons": {
+    "proactiveVsReactive": {
+      "meanF1Delta": 0.6001009501670478,
+      "wins": 10,
+      "losses": 0,
+      "ties": 0,
+      "signTestP": 0.001953125,
+      "bootstrap95": [
+        0.5955054720816593,
+        0.6039521788781419
+      ]
+    },
+    "proactiveVsOracle": {
+      "meanF1Delta": -0.012838070592584572,
+      "wins": 0,
+      "losses": 10,
+      "ties": 0,
+      "signTestP": 0.001953125,
+      "bootstrap95": [
+        -0.012838070592584572,
+        -0.012838070592584572
+      ]
+    },
+    "reactiveVsOracle": {
+      "meanF1Delta": -0.6129390207596324,
+      "wins": 0,
+      "losses": 10,
+      "ties": 0,
+      "signTestP": 0.001953125,
+      "bootstrap95": [
+        -0.6167902494707265,
+        -0.6083435426742438
+      ]
+    }
+  }
+}

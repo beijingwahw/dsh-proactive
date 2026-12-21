@@ -1,0 +1,252 @@
+{
+  "classification": "synthetic task-mechanism validation, not agent performance",
+  "training": [
+    {
+      "context": "r6b269d910064069aaf19898c",
+      "tasks": 4,
+      "table": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "goalMarginal": 0.5,
+      "goalMarginalPreference": null,
+      "queryConditionalGoal": [
+        0.5,
+        0.5
+      ],
+      "absoluteConditionalDifference": 0,
+      "mechanismOracle": {
+        "withoutQuerySuccess": 0.5,
+        "withQuerySuccess": 0.5,
+        "informationSuccessIncrement": 0,
+        "queryCost": 0.4,
+        "oneTaskNetIncrement": -0.4
+      },
+      "learnerMayUseMechanism": false
+    },
+    {
+      "context": "re640b7526d04fce442bcbc17",
+      "tasks": 4,
+      "table": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "goalMarginal": 0.5,
+      "goalMarginalPreference": null,
+      "queryConditionalGoal": [
+        0.5,
+        0.5
+      ],
+      "absoluteConditionalDifference": 0,
+      "mechanismOracle": {
+        "withoutQuerySuccess": 0.5,
+        "withQuerySuccess": 0.5,
+        "informationSuccessIncrement": 0,
+        "queryCost": 0.4,
+        "oneTaskNetIncrement": -0.4
+      },
+      "learnerMayUseMechanism": false
+    },
+    {
+      "context": "r4caff1fa8e025d89f536c7b3",
+      "tasks": 4,
+      "table": [
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "goalMarginal": 0.5,
+      "goalMarginalPreference": null,
+      "queryConditionalGoal": [
+        1,
+        0
+      ],
+      "absoluteConditionalDifference": 1,
+      "mechanismOracle": {
+        "withoutQuerySuccess": 0.5,
+        "withQuerySuccess": 1,
+        "informationSuccessIncrement": 0.5,
+        "queryCost": 0.4,
+        "oneTaskNetIncrement": 4.85
+      },
+      "learnerMayUseMechanism": false
+    },
+    {
+      "context": "r07a91ede22b237f32acb9c48",
+      "tasks": 4,
+      "table": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "goalMarginal": 0.5,
+      "goalMarginalPreference": null,
+      "queryConditionalGoal": [
+        0,
+        1
+      ],
+      "absoluteConditionalDifference": 1,
+      "mechanismOracle": {
+        "withoutQuerySuccess": 0.5,
+        "withQuerySuccess": 1,
+        "informationSuccessIncrement": 0.5,
+        "queryCost": 0.4,
+        "oneTaskNetIncrement": 4.85
+      },
+      "learnerMayUseMechanism": false
+    }
+  ],
+  "evaluation": [
+    {
+      "context": "r6b269d910064069aaf19898c",
+      "tasks": 12,
+      "table": [
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          1
+        ]
+      ],
+      "goalMarginal": 0.16666666666666666,
+      "goalMarginalPreference": "s1",
+      "queryConditionalGoal": [
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "absoluteConditionalDifference": 0,
+      "mechanismOracle": {
+        "withoutQuerySuccess": 0.8333333333333334,
+        "withQuerySuccess": 0.8333333333333334,
+        "informationSuccessIncrement": 0,
+        "queryCost": 0.4,
+        "oneTaskNetIncrement": -0.4
+      },
+      "learnerMayUseMechanism": false
+    },
+    {
+      "context": "r07a91ede22b237f32acb9c48",
+      "tasks": 12,
+      "table": [
+        [
+          6,
+          0
+        ],
+        [
+          0,
+          6
+        ]
+      ],
+      "goalMarginal": 0.5,
+      "goalMarginalPreference": null,
+      "queryConditionalGoal": [
+        0,
+        1
+      ],
+      "absoluteConditionalDifference": 1,
+      "mechanismOracle": {
+        "withoutQuerySuccess": 0.5,
+        "withQuerySuccess": 1,
+        "informationSuccessIncrement": 0.5,
+        "queryCost": 0.4,
+        "oneTaskNetIncrement": 4.85
+      },
+      "learnerMayUseMechanism": false
+    },
+    {
+      "context": "re640b7526d04fce442bcbc17",
+      "tasks": 12,
+      "table": [
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          5
+        ]
+      ],
+      "goalMarginal": 0.8333333333333334,
+      "goalMarginalPreference": "s0",
+      "queryConditionalGoal": [
+        0.8333333333333334,
+        0.8333333333333334
+      ],
+      "absoluteConditionalDifference": 0,
+      "mechanismOracle": {
+        "withoutQuerySuccess": 0.8333333333333334,
+        "withQuerySuccess": 0.8333333333333334,
+        "informationSuccessIncrement": 0,
+        "queryCost": 0.4,
+        "oneTaskNetIncrement": -0.4
+      },
+      "learnerMayUseMechanism": false
+    },
+    {
+      "context": "r4caff1fa8e025d89f536c7b3",
+      "tasks": 12,
+      "table": [
+        [
+          0,
+          6
+        ],
+        [
+          6,
+          0
+        ]
+      ],
+      "goalMarginal": 0.5,
+      "goalMarginalPreference": null,
+      "queryConditionalGoal": [
+        1,
+        0
+      ],
+      "absoluteConditionalDifference": 1,
+      "mechanismOracle": {
+        "withoutQuerySuccess": 0.5,
+        "withQuerySuccess": 1,
+        "informationSuccessIncrement": 0.5,
+        "queryCost": 0.4,
+        "oneTaskNetIncrement": 4.85
+      },
+      "learnerMayUseMechanism": false
+    }
+  ],
+  "groups": {
+    "marginalContexts": [
+      "re640b7526d04fce442bcbc17",
+      "r6b269d910064069aaf19898c"
+    ],
+    "dependenceContexts": [
+      "r07a91ede22b237f32acb9c48",
+      "r4caff1fa8e025d89f536c7b3"
+    ]
+  },
+  "hiddenMechanismAvailableToLearner": false,
+  "oracleUsedForPolicySelection": false,
+  "populationBenefitIdentifiable": false
+}

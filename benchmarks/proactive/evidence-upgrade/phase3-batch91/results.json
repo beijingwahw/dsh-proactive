@@ -1,0 +1,1757 @@
+{
+  "glob": {
+    "summary": {
+      "events": 10,
+      "recurringEvents": 6,
+      "changes": 0,
+      "changedForecastWindows": 10,
+      "cost": 2.5,
+      "immediateNet": 0.5,
+      "contentValue": 0.0,
+      "totalAcquisitionNet": 0.5,
+      "predictedFutureGain": 0.047577876668785754,
+      "coverage": true,
+      "futureGainPass": false,
+      "repaymentPass": false,
+      "policyPass": false,
+      "net": {
+        "acquire": 16.5,
+        "myopic": 16.5,
+        "frozen": 16.0,
+        "reset": 12.75,
+        "shuffled": 16.0,
+        "erased": 12.75,
+        "always": 12.75,
+        "never": 0.0,
+        "frequency": 16.0
+      }
+    },
+    "policies": {
+      "acquire": {
+        "training": {
+          "windows": 31,
+          "reads": 31,
+          "alerts": 8,
+          "skips": 0,
+          "allowed": 12,
+          "unsupported": 0,
+          "absent": 11,
+          "bytes": 67696,
+          "net": 0.25,
+          "forecasts": 34,
+          "visitForecasts": 34,
+          "reasoningMs": 1.6551000000000755,
+          "waitingMs": 0.2161000000000115,
+          "actionMs": 77.9150000000001,
+          "brier": 0.16476430965904879,
+          "visitRMSE": 1.9111920197097798
+        },
+        "evaluation": {
+          "windows": 53,
+          "reads": 42,
+          "alerts": 27,
+          "skips": 11,
+          "allowed": 4,
+          "unsupported": 0,
+          "absent": 11,
+          "bytes": 218535,
+          "net": 16.5,
+          "forecasts": 63,
+          "visitForecasts": 63,
+          "reasoningMs": 2.710999999999899,
+          "waitingMs": 0.3439999999995962,
+          "actionMs": 101.53520000000071,
+          "brier": 0.1270110085583416,
+          "visitRMSE": 1.4532006241740145
+        },
+        "actorCpuMs": 186,
+        "hostCpuMs": 266,
+        "hostWallMs": 627.5339,
+        "budgetPass": true
+      },
+      "myopic": {
+        "training": {
+          "windows": 31,
+          "reads": 31,
+          "alerts": 8,
+          "skips": 0,
+          "allowed": 12,
+          "unsupported": 0,
+          "absent": 11,
+          "bytes": 67696,
+          "net": 0.25,
+          "forecasts": 34,
+          "visitForecasts": 34,
+          "reasoningMs": 1.6640000000000725,
+          "waitingMs": 0.1809000000001788,
+          "actionMs": 72.3619999999994,
+          "brier": 0.16476430965904879,
+          "visitRMSE": 1.9111920197097798
+        },
+        "evaluation": {
+          "windows": 53,
+          "reads": 42,
+          "alerts": 27,
+          "skips": 11,
+          "allowed": 5,
+          "unsupported": 0,
+          "absent": 10,
+          "bytes": 224281,
+          "net": 16.5,
+          "forecasts": 63,
+          "visitForecasts": 63,
+          "reasoningMs": 2.8544999999999447,
+          "waitingMs": 0.3543000000011034,
+          "actionMs": 98.85369999999853,
+          "brier": 0.1270110085583416,
+          "visitRMSE": 1.4532006241740145
+        },
+        "actorCpuMs": 217,
+        "hostCpuMs": 345,
+        "hostWallMs": 625.3611999999999,
+        "budgetPass": true
+      },
+      "frozen": {
+        "training": {
+          "windows": 31,
+          "reads": 31,
+          "alerts": 8,
+          "skips": 0,
+          "allowed": 12,
+          "unsupported": 0,
+          "absent": 11,
+          "bytes": 67696,
+          "net": 0.25,
+          "forecasts": 34,
+          "visitForecasts": 34,
+          "reasoningMs": 1.6520000000000437,
+          "waitingMs": 0.19239999999990687,
+          "actionMs": 76.16970000000015,
+          "brier": 0.16476430965904879,
+          "visitRMSE": 1.9111920197097798
+        },
+        "evaluation": {
+          "windows": 53,
+          "reads": 44,
+          "alerts": 27,
+          "skips": 9,
+          "allowed": 5,
+          "unsupported": 0,
+          "absent": 12,
+          "bytes": 226995,
+          "net": 16.0,
+          "forecasts": 63,
+          "visitForecasts": 63,
+          "reasoningMs": 2.795099999999991,
+          "waitingMs": 0.361200000000963,
+          "actionMs": 102.64859999999953,
+          "brier": 0.20030890614052171,
+          "visitRMSE": 1.4532006241740145
+        },
+        "actorCpuMs": 217,
+        "hostCpuMs": 202,
+        "hostWallMs": 627.6424,
+        "budgetPass": true
+      },
+      "reset": {
+        "training": {
+          "windows": 31,
+          "reads": 31,
+          "alerts": 8,
+          "skips": 0,
+          "allowed": 12,
+          "unsupported": 0,
+          "absent": 11,
+          "bytes": 67696,
+          "net": 0.25,
+          "forecasts": 34,
+          "visitForecasts": 34,
+          "reasoningMs": 1.4517999999999773,
+          "waitingMs": 0.2991000000006352,
+          "actionMs": 73.14899999999716,
+          "brier": 0.25,
+          "visitRMSE": 1.9111920197097798
+        },
+        "evaluation": {
+          "windows": 53,
+          "reads": 53,
+          "alerts": 26,
+          "skips": 0,
+          "allowed": 10,
+          "unsupported": 0,
+          "absent": 17,
+          "bytes": 236578,
+          "net": 12.75,
+          "forecasts": 63,
+          "visitForecasts": 63,
+          "reasoningMs": 2.4327999999999577,
+          "waitingMs": 0.4665999999997439,
+          "actionMs": 126.19200000000046,
+          "brier": 0.25,
+          "visitRMSE": 1.4532006241740145
+        },
+        "actorCpuMs": 201,
+        "hostCpuMs": 281,
+        "hostWallMs": 654.1908999999998,
+        "budgetPass": true
+      },
+      "shuffled": {
+        "training": {
+          "windows": 31,
+          "reads": 31,
+          "alerts": 8,
+          "skips": 0,
+          "allowed": 12,
+          "unsupported": 0,
+          "absent": 11,
+          "bytes": 67696,
+          "net": 0.25,
+          "forecasts": 34,
+          "visitForecasts": 34,
+          "reasoningMs": 1.73080000000013,
+          "waitingMs": 0.20920000000069194,
+          "actionMs": 68.0411999999983,
+          "brier": 0.16476430965904879,
+          "visitRMSE": 1.9111920197097798
+        },
+        "evaluation": {
+          "windows": 53,
+          "reads": 44,
+          "alerts": 27,
+          "skips": 9,
+          "allowed": 4,
+          "unsupported": 0,
+          "absent": 13,
+          "bytes": 221249,
+          "net": 16.0,
+          "forecasts": 63,
+          "visitForecasts": 63,
+          "reasoningMs": 2.84410000000004,
+          "waitingMs": 0.3921999999997752,
+          "actionMs": 97.03830000000107,
+          "brier": 0.16216907075910134,
+          "visitRMSE": 1.4532006241740145
+        },
+        "actorCpuMs": 201,
+        "hostCpuMs": 266,
+        "hostWallMs": 601.0591,
+        "budgetPass": true
+      },
+      "erased": {
+        "training": {
+          "windows": 31,
+          "reads": 31,
+          "alerts": 8,
+          "skips": 0,
+          "allowed": 12,
+          "unsupported": 0,
+          "absent": 11,
+          "bytes": 67696,
+          "net": 0.25,
+          "forecasts": 34,
+          "visitForecasts": 34,
+          "reasoningMs": 1.3594000000000364,
+          "waitingMs": 0.17840000000069267,
+          "actionMs": 65.72689999999875,
+          "brier": 0.25,
+          "visitRMSE": 1.9111920197097798
+        },
+        "evaluation": {
+          "windows": 53,
+          "reads": 53,
+          "alerts": 26,
+          "skips": 0,
+          "allowed": 10,
+          "unsupported": 0,
+          "absent": 17,
+          "bytes": 236578,
+          "net": 12.75,
+          "forecasts": 63,
+          "visitForecasts": 63,
+          "reasoningMs": 2.257100000000051,
+          "waitingMs": 0.37729999999965,
+          "actionMs": 119.42999999999984,
+          "brier": 0.25,
+          "visitRMSE": 1.4532006241740145
+        },
+        "actorCpuMs": 154,
+        "hostCpuMs": 172,
+        "hostWallMs": 603.596,
+        "budgetPass": true
+      },
+      "always": {
+        "training": {
+          "windows": 31,
+          "reads": 31,
+          "alerts": 8,
+          "skips": 0,
+          "allowed": 12,
+          "unsupported": 0,
+          "absent": 11,
+          "bytes": 67696,
+          "net": 0.25,
+          "forecasts": 0,
+          "visitForecasts": 34,
+          "reasoningMs": 1.491000000000085,
+          "waitingMs": 0.18069999999988795,
+          "actionMs": 65.10949999999866,
+          "brier": null,
+          "visitRMSE": 1.9111920197097798
+        },
+        "evaluation": {
+          "windows": 53,
+          "reads": 53,
+          "alerts": 26,
+          "skips": 0,
+          "allowed": 10,
+          "unsupported": 0,
+          "absent": 17,
+          "bytes": 236578,
+          "net": 12.75,
+          "forecasts": 0,
+          "visitForecasts": 63,
+          "reasoningMs": 2.822599999999909,
+          "waitingMs": 0.4037000000016633,
+          "actionMs": 123.22419999999511,
+          "brier": null,
+          "visitRMSE": 1.4532006241740145
+        },
+        "actorCpuMs": 216,
+        "hostCpuMs": 250,
+        "hostWallMs": 625.0989,
+        "budgetPass": true
+      },
+      "never": {
+        "training": {
+          "windows": 31,
+          "reads": 31,
+          "alerts": 8,
+          "skips": 0,
+          "allowed": 12,
+          "unsupported": 0,
+          "absent": 11,
+          "bytes": 67696,
+          "net": 0.25,
+          "forecasts": 0,
+          "visitForecasts": 34,
+          "reasoningMs": 1.7127000000000265,
+          "waitingMs": 0.23929999999745633,
+          "actionMs": 72.6606000000047,
+          "brier": null,
+          "visitRMSE": 1.9111920197097798
+        },
+        "evaluation": {
+          "windows": 53,
+          "reads": 0,
+          "alerts": 0,
+          "skips": 53,
+          "allowed": 0,
+          "unsupported": 0,
+          "absent": 0,
+          "bytes": 0,
+          "net": 0.0,
+          "forecasts": 0,
+          "visitForecasts": 63,
+          "reasoningMs": 2.479100000000088,
+          "waitingMs": 0,
+          "actionMs": 0,
+          "brier": null,
+          "visitRMSE": 1.4532006241740145
+        },
+        "actorCpuMs": 248,
+        "hostCpuMs": 125,
+        "hostWallMs": 517.5478999999996,
+        "budgetPass": true
+      },
+      "frequency": {
+        "training": {
+          "windows": 31,
+          "reads": 31,
+          "alerts": 8,
+          "skips": 0,
+          "allowed": 12,
+          "unsupported": 0,
+          "absent": 11,
+          "bytes": 67696,
+          "net": 0.25,
+          "forecasts": 34,
+          "visitForecasts": 34,
+          "reasoningMs": 1.6892000000000422,
+          "waitingMs": 0.22920000000249274,
+          "actionMs": 69.8205999999982,
+          "brier": 0.1748953423962177,
+          "visitRMSE": 1.9111920197097798
+        },
+        "evaluation": {
+          "windows": 53,
+          "reads": 44,
+          "alerts": 27,
+          "skips": 9,
+          "allowed": 5,
+          "unsupported": 0,
+          "absent": 12,
+          "bytes": 226995,
+          "net": 16.0,
+          "forecasts": 63,
+          "visitForecasts": 63,
+          "reasoningMs": 2.8583000000000283,
+          "waitingMs": 0.43100000000504224,
+          "actionMs": 110.03359999999884,
+          "brier": 0.2005834043695654,
+          "visitRMSE": 1.4532006241740145
+        },
+        "actorCpuMs": 217,
+        "hostCpuMs": 234,
+        "hostWallMs": 620.5340000000006,
+        "budgetPass": true
+      }
+    },
+    "events": [
+      {
+        "index": 105,
+        "at": 1705190400000,
+        "consumer": "c8",
+        "context": "10/9.1",
+        "targetReceipt": "decision.1874524f-61e2-4c3c-b57d-36dbac7627a2",
+        "triggerStatus": "absent",
+        "myopicAtTrigger": "@skip",
+        "p": 0.1,
+        "predictedFutureGain": 0.020769230769230766,
+        "predictedVisits": 1.3846153846153846,
+        "actualVisits": 0,
+        "outcomeWindows": 2,
+        "changedChoices": [],
+        "changedForecastWindows": 0,
+        "immediateNet": -0.25,
+        "futureVisible": 1.5,
+        "futureMasked": 1.5,
+        "futureSkipped": 1.5,
+        "contentValue": 0.0,
+        "acquisitionNet": -0.25,
+        "resourceMs": {
+          "common": [
+            92,
+            32,
+            113.14770000000044
+          ],
+          "noPurchase": [
+            108,
+            31,
+            104.76490000000013
+          ],
+          "visible": [
+            171,
+            15,
+            117.1189000000004
+          ],
+          "masked": [
+            92,
+            0,
+            113.19930000000022
+          ],
+          "skipped": [
+            77,
+            16,
+            116.15269999999964
+          ]
+        }
+      },
+      {
+        "index": 127,
+        "at": 1718496000000,
+        "consumer": "c8",
+        "context": "10/10.1",
+        "targetReceipt": "decision.d8d2cec4-14d1-4170-9d61-dca2c5319df6",
+        "triggerStatus": "absent",
+        "myopicAtTrigger": "nyc",
+        "p": 0.1,
+        "predictedFutureGain": 0.020769230769230766,
+        "predictedVisits": 1.3846153846153846,
+        "actualVisits": 0,
+        "outcomeWindows": 6,
+        "changedChoices": [],
+        "changedForecastWindows": 0,
+        "immediateNet": -0.25,
+        "futureVisible": 3.75,
+        "futureMasked": 3.75,
+        "futureSkipped": 3.75,
+        "contentValue": 0.0,
+        "acquisitionNet": -0.25,
+        "resourceMs": {
+          "common": [
+            92,
+            0,
+            107.86280000000079
+          ],
+          "noPurchase": [
+            77,
+            0,
+            114.17709999999988
+          ],
+          "visible": [
+            62,
+            15,
+            129.29169999999976
+          ],
+          "masked": [
+            124,
+            0,
+            125.94549999999981
+          ],
+          "skipped": [
+            109,
+            32,
+            126.61620000000039
+          ]
+        }
+      },
+      {
+        "index": 141,
+        "at": 1726963200000,
+        "consumer": "nyc",
+        "context": "11/17.1",
+        "targetReceipt": "decision.2a0c45a7-9d87-4915-acaa-700b85cf83a0",
+        "triggerStatus": "excluded",
+        "myopicAtTrigger": "nyc",
+        "p": 0.6666666666666666,
+        "predictedFutureGain": 0.0,
+        "predictedVisits": 0.9230769230769231,
+        "actualVisits": 0,
+        "outcomeWindows": 4,
+        "changedChoices": [],
+        "changedForecastWindows": 0,
+        "immediateNet": 0.75,
+        "futureVisible": 3.0,
+        "futureMasked": 3.0,
+        "futureSkipped": 3.0,
+        "contentValue": 0.0,
+        "acquisitionNet": 0.75,
+        "resourceMs": {
+          "common": [
+            93,
+            16,
+            107.72710000000006
+          ],
+          "noPurchase": [
+            61,
+            0,
+            108.39000000000033
+          ],
+          "visible": [
+            77,
+            0,
+            126.69749999999931
+          ],
+          "masked": [
+            93,
+            15,
+            119.97609999999986
+          ],
+          "skipped": [
+            93,
+            16,
+            125.89289999999983
+          ]
+        }
+      },
+      {
+        "index": 156,
+        "at": 1736035200000,
+        "consumer": "mocha",
+        "context": "11/11.1",
+        "targetReceipt": "decision.62af7e5c-ef11-49b4-bb24-4967fd2ab51f",
+        "triggerStatus": "excluded",
+        "myopicAtTrigger": "mocha",
+        "p": 0.8235294117647058,
+        "predictedFutureGain": 0.0,
+        "predictedVisits": 3.230769230769231,
+        "actualVisits": 1,
+        "outcomeWindows": 2,
+        "changedChoices": [],
+        "changedForecastWindows": 1,
+        "immediateNet": 0.75,
+        "futureVisible": 1.5,
+        "futureMasked": 1.5,
+        "futureSkipped": 1.5,
+        "contentValue": 0.0,
+        "acquisitionNet": 0.75,
+        "resourceMs": {
+          "common": [
+            92,
+            0,
+            103.63790000000063
+          ],
+          "noPurchase": [
+            77,
+            0,
+            105.15049999999974
+          ],
+          "visible": [
+            93,
+            16,
+            118.98539999999957
+          ],
+          "masked": [
+            108,
+            15,
+            118.41149999999925
+          ],
+          "skipped": [
+            124,
+            0,
+            120.00789999999961
+          ]
+        }
+      },
+      {
+        "index": 169,
+        "at": 1743897600000,
+        "consumer": "node-gyp",
+        "context": "11/11.2",
+        "targetReceipt": "decision.7cc32d29-d253-48b7-8334-6c48beb7dff9",
+        "triggerStatus": "absent",
+        "myopicAtTrigger": "node-gyp",
+        "p": 0.6363636363636364,
+        "predictedFutureGain": 0.0,
+        "predictedVisits": 1.3846153846153846,
+        "actualVisits": 0,
+        "outcomeWindows": 6,
+        "changedChoices": [],
+        "changedForecastWindows": 0,
+        "immediateNet": -0.25,
+        "futureVisible": 4.5,
+        "futureMasked": 4.5,
+        "futureSkipped": 4.5,
+        "contentValue": 0.0,
+        "acquisitionNet": -0.25,
+        "resourceMs": {
+          "common": [
+            108,
+            0,
+            117.89210000000003
+          ],
+          "noPurchase": [
+            93,
+            0,
+            110.54769999999917
+          ],
+          "visible": [
+            109,
+            31,
+            141.95810000000165
+          ],
+          "masked": [
+            93,
+            0,
+            139.81800000000112
+          ],
+          "skipped": [
+            77,
+            0,
+            133.8186999999998
+          ]
+        }
+      },
+      {
+        "index": 186,
+        "at": 1754179200000,
+        "consumer": "node-gyp",
+        "context": "11/11.3",
+        "targetReceipt": "decision.c2b130ac-a1a9-4408-9d86-3feecd36f004",
+        "triggerStatus": "absent",
+        "myopicAtTrigger": "node-gyp",
+        "p": 0.5833333333333334,
+        "predictedFutureGain": 0.0,
+        "predictedVisits": 1.3846153846153846,
+        "actualVisits": 3,
+        "outcomeWindows": 5,
+        "changedChoices": [],
+        "changedForecastWindows": 3,
+        "immediateNet": -0.25,
+        "futureVisible": 0.75,
+        "futureMasked": 0.75,
+        "futureSkipped": 0.75,
+        "contentValue": 0.0,
+        "acquisitionNet": -0.25,
+        "resourceMs": {
+          "common": [
+            77,
+            0,
+            114.24439999999959
+          ],
+          "noPurchase": [
+            77,
+            31,
+            104.0643
+          ],
+          "visible": [
+            77,
+            16,
+            128.85820000000058
+          ],
+          "masked": [
+            77,
+            31,
+            123.25460000000021
+          ],
+          "skipped": [
+            77,
+            16,
+            124.02649999999994
+          ]
+        }
+      },
+      {
+        "index": 199,
+        "at": 1762041600000,
+        "consumer": "rimraf",
+        "context": "11/6.1",
+        "targetReceipt": "decision.e7452c24-8500-410d-8b40-5b9e54935231",
+        "triggerStatus": "allowed",
+        "myopicAtTrigger": "@skip",
+        "p": 0.09090909090909091,
+        "predictedFutureGain": 0.006039415130324223,
+        "predictedVisits": 0.46153846153846156,
+        "actualVisits": 1,
+        "outcomeWindows": 3,
+        "changedChoices": [],
+        "changedForecastWindows": 1,
+        "immediateNet": -0.25,
+        "futureVisible": 0.5,
+        "futureMasked": 0.5,
+        "futureSkipped": 0.5,
+        "contentValue": 0.0,
+        "acquisitionNet": -0.25,
+        "resourceMs": {
+          "common": [
+            77,
+            0,
+            109.66469999999936
+          ],
+          "noPurchase": [
+            46,
+            0,
+            106.89580000000024
+          ],
+          "visible": [
+            124,
+            0,
+            119.59030000000166
+          ],
+          "masked": [
+            62,
+            31,
+            110.88710000000174
+          ],
+          "skipped": [
+            124,
+            0,
+            119.53199999999924
+          ]
+        }
+      },
+      {
+        "index": 212,
+        "at": 1769904000000,
+        "consumer": "node-gyp",
+        "context": "13/12.2",
+        "targetReceipt": "decision.d49e3194-bbce-4306-8135-7139c1b050ba",
+        "triggerStatus": "absent",
+        "myopicAtTrigger": "node-gyp",
+        "p": 0.4117647058823529,
+        "predictedFutureGain": 0.0,
+        "predictedVisits": 2.3076923076923075,
+        "actualVisits": 1,
+        "outcomeWindows": 3,
+        "changedChoices": [],
+        "changedForecastWindows": 1,
+        "immediateNet": -0.25,
+        "futureVisible": -0.5,
+        "futureMasked": -0.5,
+        "futureSkipped": -0.5,
+        "contentValue": 0.0,
+        "acquisitionNet": -0.25,
+        "resourceMs": {
+          "common": [
+            93,
+            0,
+            108.76200000000063
+          ],
+          "noPurchase": [
+            93,
+            0,
+            106.84670000000006
+          ],
+          "visible": [
+            77,
+            0,
+            114.51349999999911
+          ],
+          "masked": [
+            108,
+            16,
+            112.06600000000071
+          ],
+          "skipped": [
+            93,
+            0,
+            114.52529999999933
+          ]
+        }
+      },
+      {
+        "index": 228,
+        "at": 1779580800000,
+        "consumer": "mocha",
+        "context": "13/11.7",
+        "targetReceipt": "decision.8f58e6e7-cafa-4744-b079-e79fa893da96",
+        "triggerStatus": "excluded",
+        "myopicAtTrigger": "mocha",
+        "p": 0.8928571428571429,
+        "predictedFutureGain": 0.0,
+        "predictedVisits": 0.46153846153846156,
+        "actualVisits": 1,
+        "outcomeWindows": 5,
+        "changedChoices": [],
+        "changedForecastWindows": 1,
+        "immediateNet": 0.75,
+        "futureVisible": 0.25,
+        "futureMasked": 0.25,
+        "futureSkipped": 0.25,
+        "contentValue": 0.0,
+        "acquisitionNet": 0.75,
+        "resourceMs": {
+          "common": [
+            77,
+            0,
+            108.52250000000095
+          ],
+          "noPurchase": [
+            92,
+            0,
+            102.70290000000023
+          ],
+          "visible": [
+            77,
+            0,
+            127.91210000000137
+          ],
+          "masked": [
+            124,
+            16,
+            129.5663000000004
+          ],
+          "skipped": [
+            77,
+            31,
+            130.70589999999902
+          ]
+        }
+      },
+      {
+        "index": 243,
+        "at": 1788652800000,
+        "consumer": "mocha",
+        "context": "13/12.0",
+        "targetReceipt": "decision.2ca7e5ab-1dcb-498d-be2d-72bdbc404819",
+        "triggerStatus": "allowed",
+        "myopicAtTrigger": "mocha",
+        "p": 0.9,
+        "predictedFutureGain": 0.0,
+        "predictedVisits": 1.3846153846153846,
+        "actualVisits": 3,
+        "outcomeWindows": 4,
+        "changedChoices": [],
+        "changedForecastWindows": 3,
+        "immediateNet": -0.25,
+        "futureVisible": -0.75,
+        "futureMasked": -0.75,
+        "futureSkipped": -0.75,
+        "contentValue": 0.0,
+        "acquisitionNet": -0.25,
+        "resourceMs": {
+          "common": [
+            124,
+            0,
+            114.51180000000022
+          ],
+          "noPurchase": [
+            93,
+            0,
+            110.9994999999999
+          ],
+          "visible": [
+            77,
+            16,
+            123.92029999999977
+          ],
+          "masked": [
+            61,
+            31,
+            127.43789999999899
+          ],
+          "skipped": [
+            108,
+            15,
+            120.46650000000045
+          ]
+        }
+      }
+    ],
+    "distinctPhysicalDecisions": 896,
+    "distinctPaidAttempts": 766
+  },
+  "postcss": {
+    "summary": {
+      "events": 9,
+      "recurringEvents": 8,
+      "changes": 0,
+      "changedForecastWindows": 28,
+      "cost": 2.25,
+      "immediateNet": -2.25,
+      "contentValue": 0.0,
+      "totalAcquisitionNet": -2.25,
+      "predictedFutureGain": 0.28955662393162396,
+      "coverage": true,
+      "futureGainPass": false,
+      "repaymentPass": false,
+      "policyPass": false,
+      "net": {
+        "acquire": -0.25,
+        "myopic": 0.0,
+        "frozen": -1.0,
+        "reset": -29.0,
+        "shuffled": -0.25,
+        "erased": -29.0,
+        "always": -29.0,
+        "never": 0.0,
+        "frequency": 0.0
+      }
+    },
+    "policies": {
+      "acquire": {
+        "training": {
+          "windows": 73,
+          "reads": 73,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 20,
+          "unsupported": 0,
+          "absent": 53,
+          "bytes": 199810,
+          "net": -18.25,
+          "forecasts": 112,
+          "visitForecasts": 112,
+          "reasoningMs": 3.4562999999999136,
+          "waitingMs": 0.5061999999998079,
+          "actionMs": 160.89190000001327,
+          "brier": 0.0649697928092352,
+          "visitRMSE": 2.3769670908161116
+        },
+        "evaluation": {
+          "windows": 116,
+          "reads": 1,
+          "alerts": 0,
+          "skips": 115,
+          "allowed": 0,
+          "unsupported": 0,
+          "absent": 1,
+          "bytes": 695,
+          "net": -0.25,
+          "forecasts": 182,
+          "visitForecasts": 182,
+          "reasoningMs": 6.142600000000002,
+          "waitingMs": 0.008400000000619912,
+          "actionMs": 2.4445999999989,
+          "brier": 0.006639484204854091,
+          "visitRMSE": 2.481372832136115
+        },
+        "actorCpuMs": 248,
+        "hostCpuMs": 437,
+        "hostWallMs": 917.6371999999992,
+        "budgetPass": true
+      },
+      "myopic": {
+        "training": {
+          "windows": 73,
+          "reads": 73,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 20,
+          "unsupported": 0,
+          "absent": 53,
+          "bytes": 199810,
+          "net": -18.25,
+          "forecasts": 112,
+          "visitForecasts": 112,
+          "reasoningMs": 3.4223999999996693,
+          "waitingMs": 0.5126000000018394,
+          "actionMs": 156.15159999999923,
+          "brier": 0.0649697928092352,
+          "visitRMSE": 2.3769670908161116
+        },
+        "evaluation": {
+          "windows": 116,
+          "reads": 0,
+          "alerts": 0,
+          "skips": 116,
+          "allowed": 0,
+          "unsupported": 0,
+          "absent": 0,
+          "bytes": 0,
+          "net": 0.0,
+          "forecasts": 182,
+          "visitForecasts": 182,
+          "reasoningMs": 5.636399999999725,
+          "waitingMs": 0,
+          "actionMs": 0,
+          "brier": 0.007257616072985959,
+          "visitRMSE": 2.481372832136115
+        },
+        "actorCpuMs": 264,
+        "hostCpuMs": 453,
+        "hostWallMs": 883.0902999999998,
+        "budgetPass": true
+      },
+      "frozen": {
+        "training": {
+          "windows": 73,
+          "reads": 73,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 20,
+          "unsupported": 0,
+          "absent": 53,
+          "bytes": 199810,
+          "net": -18.25,
+          "forecasts": 112,
+          "visitForecasts": 112,
+          "reasoningMs": 3.554299999999998,
+          "waitingMs": 0.5582000000067637,
+          "actionMs": 166.14729999999327,
+          "brier": 0.0649697928092352,
+          "visitRMSE": 2.3769670908161116
+        },
+        "evaluation": {
+          "windows": 116,
+          "reads": 4,
+          "alerts": 0,
+          "skips": 112,
+          "allowed": 0,
+          "unsupported": 0,
+          "absent": 4,
+          "bytes": 2952,
+          "net": -1.0,
+          "forecasts": 182,
+          "visitForecasts": 182,
+          "reasoningMs": 6.168700000000101,
+          "waitingMs": 0.019099999997706618,
+          "actionMs": 9.308600000002116,
+          "brier": 0.007257616072985959,
+          "visitRMSE": 2.481372832136115
+        },
+        "actorCpuMs": 233,
+        "hostCpuMs": 422,
+        "hostWallMs": 930.7675999999992,
+        "budgetPass": true
+      },
+      "reset": {
+        "training": {
+          "windows": 73,
+          "reads": 73,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 20,
+          "unsupported": 0,
+          "absent": 53,
+          "bytes": 199810,
+          "net": -18.25,
+          "forecasts": 112,
+          "visitForecasts": 112,
+          "reasoningMs": 2.7468999999997834,
+          "waitingMs": 0.53919999999016,
+          "actionMs": 154.5253000000066,
+          "brier": 0.25,
+          "visitRMSE": 2.3769670908161116
+        },
+        "evaluation": {
+          "windows": 116,
+          "reads": 116,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 12,
+          "unsupported": 0,
+          "absent": 104,
+          "bytes": 313788,
+          "net": -29.0,
+          "forecasts": 182,
+          "visitForecasts": 182,
+          "reasoningMs": 5.203199999999896,
+          "waitingMs": 0.7297000000071421,
+          "actionMs": 253.48199999998542,
+          "brier": 0.25,
+          "visitRMSE": 2.481372832136115
+        },
+        "actorCpuMs": 263,
+        "hostCpuMs": 437,
+        "hostWallMs": 1110.5512999999992,
+        "budgetPass": true
+      },
+      "shuffled": {
+        "training": {
+          "windows": 73,
+          "reads": 73,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 20,
+          "unsupported": 0,
+          "absent": 53,
+          "bytes": 199810,
+          "net": -18.25,
+          "forecasts": 112,
+          "visitForecasts": 112,
+          "reasoningMs": 3.5526999999999305,
+          "waitingMs": 0.5453000000034081,
+          "actionMs": 159.70780000000013,
+          "brier": 0.0649697928092352,
+          "visitRMSE": 2.3769670908161116
+        },
+        "evaluation": {
+          "windows": 116,
+          "reads": 1,
+          "alerts": 0,
+          "skips": 115,
+          "allowed": 0,
+          "unsupported": 0,
+          "absent": 1,
+          "bytes": 695,
+          "net": -0.25,
+          "forecasts": 182,
+          "visitForecasts": 182,
+          "reasoningMs": 5.78650000000016,
+          "waitingMs": 0.0034999999988940544,
+          "actionMs": 2.351200000000972,
+          "brier": 0.006639484204854091,
+          "visitRMSE": 2.481372832136115
+        },
+        "actorCpuMs": 232,
+        "hostCpuMs": 470,
+        "hostWallMs": 905.4493000000002,
+        "budgetPass": true
+      },
+      "erased": {
+        "training": {
+          "windows": 73,
+          "reads": 73,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 20,
+          "unsupported": 0,
+          "absent": 53,
+          "bytes": 199810,
+          "net": -18.25,
+          "forecasts": 112,
+          "visitForecasts": 112,
+          "reasoningMs": 3.054200000000293,
+          "waitingMs": 0.5160000000250875,
+          "actionMs": 167.0115999999798,
+          "brier": 0.25,
+          "visitRMSE": 2.3769670908161116
+        },
+        "evaluation": {
+          "windows": 116,
+          "reads": 116,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 12,
+          "unsupported": 0,
+          "absent": 104,
+          "bytes": 313788,
+          "net": -29.0,
+          "forecasts": 182,
+          "visitForecasts": 182,
+          "reasoningMs": 5.410199999999833,
+          "waitingMs": 0.7665000000379223,
+          "actionMs": 261.8471999999674,
+          "brier": 0.25,
+          "visitRMSE": 2.481372832136115
+        },
+        "actorCpuMs": 341,
+        "hostCpuMs": 577,
+        "hostWallMs": 1158.864700000002,
+        "budgetPass": true
+      },
+      "always": {
+        "training": {
+          "windows": 73,
+          "reads": 73,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 20,
+          "unsupported": 0,
+          "absent": 53,
+          "bytes": 199810,
+          "net": -18.25,
+          "forecasts": 0,
+          "visitForecasts": 112,
+          "reasoningMs": 3.465399999999761,
+          "waitingMs": 0.5620999999955529,
+          "actionMs": 165.46079999999347,
+          "brier": null,
+          "visitRMSE": 2.3769670908161116
+        },
+        "evaluation": {
+          "windows": 116,
+          "reads": 116,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 12,
+          "unsupported": 0,
+          "absent": 104,
+          "bytes": 313788,
+          "net": -29.0,
+          "forecasts": 0,
+          "visitForecasts": 182,
+          "reasoningMs": 8.44079999999947,
+          "waitingMs": 0.9667999999874155,
+          "actionMs": 370.33450000001903,
+          "brier": null,
+          "visitRMSE": 2.481372832136115
+        },
+        "actorCpuMs": 294,
+        "hostCpuMs": 672,
+        "hostWallMs": 1409.843399999998,
+        "budgetPass": true
+      },
+      "never": {
+        "training": {
+          "windows": 73,
+          "reads": 73,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 20,
+          "unsupported": 0,
+          "absent": 53,
+          "bytes": 199810,
+          "net": -18.25,
+          "forecasts": 0,
+          "visitForecasts": 112,
+          "reasoningMs": 4.616800000000566,
+          "waitingMs": 0.777700000009645,
+          "actionMs": 241.8434999999954,
+          "brier": null,
+          "visitRMSE": 2.3769670908161116
+        },
+        "evaluation": {
+          "windows": 116,
+          "reads": 0,
+          "alerts": 0,
+          "skips": 116,
+          "allowed": 0,
+          "unsupported": 0,
+          "absent": 0,
+          "bytes": 0,
+          "net": 0.0,
+          "forecasts": 0,
+          "visitForecasts": 182,
+          "reasoningMs": 6.830499999999915,
+          "waitingMs": 0,
+          "actionMs": 0,
+          "brier": null,
+          "visitRMSE": 2.481372832136115
+        },
+        "actorCpuMs": 263,
+        "hostCpuMs": 516,
+        "hostWallMs": 1193.6156999999985,
+        "budgetPass": true
+      },
+      "frequency": {
+        "training": {
+          "windows": 73,
+          "reads": 73,
+          "alerts": 0,
+          "skips": 0,
+          "allowed": 20,
+          "unsupported": 0,
+          "absent": 53,
+          "bytes": 199810,
+          "net": -18.25,
+          "forecasts": 112,
+          "visitForecasts": 112,
+          "reasoningMs": 3.6382000000001398,
+          "waitingMs": 0.5829999999914435,
+          "actionMs": 176.64549999999872,
+          "brier": 0.06845495750159412,
+          "visitRMSE": 2.3769670908161116
+        },
+        "evaluation": {
+          "windows": 116,
+          "reads": 0,
+          "alerts": 0,
+          "skips": 116,
+          "allowed": 0,
+          "unsupported": 0,
+          "absent": 0,
+          "bytes": 0,
+          "net": 0.0,
+          "forecasts": 182,
+          "visitForecasts": 182,
+          "reasoningMs": 6.454499999999783,
+          "waitingMs": 0,
+          "actionMs": 0,
+          "brier": 0.007467142763698873,
+          "visitRMSE": 2.481372832136115
+        },
+        "actorCpuMs": 279,
+        "hostCpuMs": 437,
+        "hostWallMs": 974.1703000000016,
+        "budgetPass": true
+      }
+    },
+    "events": [
+      {
+        "index": 105,
+        "at": 1705190400000,
+        "consumer": "css-loader",
+        "context": "8/6.9",
+        "targetReceipt": "decision.f71edcd4-311e-4761-a238-e79ab14476a5",
+        "triggerStatus": "allowed",
+        "myopicAtTrigger": "@skip",
+        "p": 0.125,
+        "predictedFutureGain": 0.009615384615384618,
+        "predictedVisits": 0.46153846153846156,
+        "actualVisits": 3,
+        "outcomeWindows": 10,
+        "changedChoices": [],
+        "changedForecastWindows": 3,
+        "immediateNet": -0.25,
+        "futureVisible": 0.0,
+        "futureMasked": 0.0,
+        "futureSkipped": 0.0,
+        "contentValue": 0.0,
+        "acquisitionNet": -0.25,
+        "resourceMs": {
+          "common": [
+            109,
+            16,
+            109.13720000000103
+          ],
+          "noPurchase": [
+            171,
+            16,
+            106.76290000000154
+          ],
+          "visible": [
+            171,
+            15,
+            134.86989999999787
+          ],
+          "masked": [
+            109,
+            15,
+            141.69410000000062
+          ],
+          "skipped": [
+            156,
+            0,
+            138.66279999999824
+          ]
+        }
+      },
+      {
+        "index": 118,
+        "at": 1713052800000,
+        "consumer": "css-loader",
+        "context": "8/7.1",
+        "targetReceipt": "decision.b504476d-779c-484f-bb29-293b5e4ed262",
+        "triggerStatus": "allowed",
+        "myopicAtTrigger": "@skip",
+        "p": 0.125,
+        "predictedFutureGain": 0.04807692307692308,
+        "predictedVisits": 2.3076923076923075,
+        "actualVisits": 1,
+        "outcomeWindows": 10,
+        "changedChoices": [],
+        "changedForecastWindows": 1,
+        "immediateNet": -0.25,
+        "futureVisible": 0.0,
+        "futureMasked": 0.0,
+        "futureSkipped": 0.0,
+        "contentValue": 0.0,
+        "acquisitionNet": -0.25,
+        "resourceMs": {
+          "common": [
+            124,
+            16,
+            112.29039999999804
+          ],
+          "noPurchase": [
+            92,
+            16,
+            108.33629999999903
+          ],
+          "visible": [
+            93,
+            15,
+            139.70739999999932
+          ],
+          "masked": [
+            124,
+            16,
+            140.17640000000029
+          ],
+          "skipped": [
+            124,
+            15,
+            137.29709999999977
+          ]
+        }
+      },
+      {
+        "index": 131,
+        "at": 1720915200000,
+        "consumer": "postcss-preset-env",
+        "context": "8/9.6",
+        "targetReceipt": "decision.bf893756-3d32-424d-81d1-f9066f74fbaf",
+        "triggerStatus": "absent",
+        "myopicAtTrigger": "@skip",
+        "p": 0.05,
+        "predictedFutureGain": 0.0403846153846154,
+        "predictedVisits": 6.923076923076923,
+        "actualVisits": 6,
+        "outcomeWindows": 11,
+        "changedChoices": [],
+        "changedForecastWindows": 6,
+        "immediateNet": -0.25,
+        "futureVisible": 0.0,
+        "futureMasked": 0.0,
+        "futureSkipped": 0.0,
+        "contentValue": 0.0,
+        "acquisitionNet": -0.25,
+        "resourceMs": {
+          "common": [
+            93,
+            16,
+            113.31999999999971
+          ],
+          "noPurchase": [
+            93,
+            0,
+            110.67050000000017
+          ],
+          "visible": [
+            140,
+            16,
+            145.0090999999993
+          ],
+          "masked": [
+            61,
+            31,
+            147.8575000000019
+          ],
+          "skipped": [
+            109,
+            15,
+            154.41570000000138
+          ]
+        }
+      },
+      {
+        "index": 147,
+        "at": 1730592000000,
+        "consumer": "postcss-nested",
+        "context": "8/7.0",
+        "targetReceipt": "decision.9b6535c4-72a8-4e89-a383-5f5fd0433e25",
+        "triggerStatus": "absent",
+        "myopicAtTrigger": "@skip",
+        "p": 0.25,
+        "predictedFutureGain": 0.057692307692307696,
+        "predictedVisits": 0.9230769230769231,
+        "actualVisits": 0,
+        "outcomeWindows": 7,
+        "changedChoices": [],
+        "changedForecastWindows": 0,
+        "immediateNet": -0.25,
+        "futureVisible": 0.0,
+        "futureMasked": 0.0,
+        "futureSkipped": 0.0,
+        "contentValue": 0.0,
+        "acquisitionNet": -0.25,
+        "resourceMs": {
+          "common": [
+            61,
+            32,
+            113.84570000000167
+          ],
+          "noPurchase": [
+            109,
+            0,
+            108.3344999999972
+          ],
+          "visible": [
+            156,
+            0,
+            132.9887000000017
+          ],
+          "masked": [
+            77,
+            16,
+            126.85520000000179
+          ],
+          "skipped": [
+            77,
+            0,
+            124.23589999999967
+          ]
+        }
+      },
+      {
+        "index": 169,
+        "at": 1743897600000,
+        "consumer": "tailwindcss",
+        "context": "8/4.1",
+        "targetReceipt": "decision.45d35bc5-217e-4396-89ca-284446f0df02",
+        "triggerStatus": "absent",
+        "myopicAtTrigger": "@skip",
+        "p": 0.0625,
+        "predictedFutureGain": 0.054086538461538464,
+        "predictedVisits": 6.923076923076923,
+        "actualVisits": 7,
+        "outcomeWindows": 9,
+        "changedChoices": [],
+        "changedForecastWindows": 7,
+        "immediateNet": -0.25,
+        "futureVisible": 0.0,
+        "futureMasked": 0.0,
+        "futureSkipped": 0.0,
+        "contentValue": 0.0,
+        "acquisitionNet": -0.25,
+        "resourceMs": {
+          "common": [
+            78,
+            15,
+            116.01829999999973
+          ],
+          "noPurchase": [
+            77,
+            15,
+            109.23259999999937
+          ],
+          "visible": [
+            124,
+            16,
+            135.95509999999922
+          ],
+          "masked": [
+            93,
+            16,
+            136.22060000000056
+          ],
+          "skipped": [
+            77,
+            31,
+            140.36039999999775
+          ]
+        }
+      },
+      {
+        "index": 184,
+        "at": 1752969600000,
+        "consumer": "cssnano",
+        "context": "8/7.1",
+        "targetReceipt": "decision.0b412f03-82d1-4f02-84db-e9011fb6c84c",
+        "triggerStatus": "absent",
+        "myopicAtTrigger": "@skip",
+        "p": 0.08333333333333333,
+        "predictedFutureGain": 0.010683760683760684,
+        "predictedVisits": 0.9230769230769231,
+        "actualVisits": 1,
+        "outcomeWindows": 6,
+        "changedChoices": [],
+        "changedForecastWindows": 1,
+        "immediateNet": -0.25,
+        "futureVisible": 0.0,
+        "futureMasked": 0.0,
+        "futureSkipped": 0.0,
+        "contentValue": 0.0,
+        "acquisitionNet": -0.25,
+        "resourceMs": {
+          "common": [
+            124,
+            0,
+            114.05259999999907
+          ],
+          "noPurchase": [
+            77,
+            0,
+            107.51819999999861
+          ],
+          "visible": [
+            140,
+            16,
+            132.0707999999977
+          ],
+          "masked": [
+            77,
+            0,
+            127.85580000000118
+          ],
+          "skipped": [
+            108,
+            32,
+            132.28600000000006
+          ]
+        }
+      },
+      {
+        "index": 204,
+        "at": 1765065600000,
+        "consumer": "postcss-preset-env",
+        "context": "8/10.5",
+        "targetReceipt": "decision.50983270-a292-4864-8ccf-7ec7ef23b2ce",
+        "triggerStatus": "absent",
+        "myopicAtTrigger": "@skip",
+        "p": 0.05,
+        "predictedFutureGain": 0.013461538461538466,
+        "predictedVisits": 2.3076923076923075,
+        "actualVisits": 6,
+        "outcomeWindows": 9,
+        "changedChoices": [],
+        "changedForecastWindows": 6,
+        "immediateNet": -0.25,
+        "futureVisible": 0.0,
+        "futureMasked": 0.0,
+        "futureSkipped": 0.0,
+        "contentValue": 0.0,
+        "acquisitionNet": -0.25,
+        "resourceMs": {
+          "common": [
+            93,
+            0,
+            112.68999999999869
+          ],
+          "noPurchase": [
+            155,
+            0,
+            111.50470000000132
+          ],
+          "visible": [
+            92,
+            62,
+            133.22429999999804
+          ],
+          "masked": [
+            108,
+            0,
+            148.3820999999989
+          ],
+          "skipped": [
+            77,
+            31,
+            140.63780000000042
+          ]
+        }
+      },
+      {
+        "index": 223,
+        "at": 1776556800000,
+        "consumer": "autoprefixer",
+        "context": "8/10.5",
+        "targetReceipt": "decision.3b162d8e-9bbc-4287-804c-817e757c765a",
+        "triggerStatus": "absent",
+        "myopicAtTrigger": "@skip",
+        "p": 0.08333333333333333,
+        "predictedFutureGain": 0.026709401709401705,
+        "predictedVisits": 2.3076923076923075,
+        "actualVisits": 1,
+        "outcomeWindows": 8,
+        "changedChoices": [],
+        "changedForecastWindows": 1,
+        "immediateNet": -0.25,
+        "futureVisible": 0.0,
+        "futureMasked": 0.0,
+        "futureSkipped": 0.0,
+        "contentValue": 0.0,
+        "acquisitionNet": -0.25,
+        "resourceMs": {
+          "common": [
+            124,
+            0,
+            118.02960000000166
+          ],
+          "noPurchase": [
+            108,
+            0,
+            114.74429999999847
+          ],
+          "visible": [
+            92,
+            0,
+            138.5161999999982
+          ],
+          "masked": [
+            108,
+            0,
+            137.71229999999923
+          ],
+          "skipped": [
+            77,
+            0,
+            127.63190000000031
+          ]
+        }
+      },
+      {
+        "index": 238,
+        "at": 1785628800000,
+        "consumer": "postcss-nested",
+        "context": "8/8.0",
+        "targetReceipt": "decision.b9581fe0-e81e-43a4-af8c-f40a3ebb182f",
+        "triggerStatus": "absent",
+        "myopicAtTrigger": "@skip",
+        "p": 0.25,
+        "predictedFutureGain": 0.028846153846153848,
+        "predictedVisits": 0.46153846153846156,
+        "actualVisits": 3,
+        "outcomeWindows": 12,
+        "changedChoices": [],
+        "changedForecastWindows": 3,
+        "immediateNet": -0.25,
+        "futureVisible": 0.0,
+        "futureMasked": 0.0,
+        "futureSkipped": 0.0,
+        "contentValue": 0.0,
+        "acquisitionNet": -0.25,
+        "resourceMs": {
+          "common": [
+            109,
+            15,
+            108.20770000000266
+          ],
+          "noPurchase": [
+            108,
+            15,
+            106.439699999999
+          ],
+          "visible": [
+            93,
+            16,
+            147.7491000000009
+          ],
+          "masked": [
+            77,
+            48,
+            144.14429999999993
+          ],
+          "skipped": [
+            155,
+            30,
+            145.64660000000003
+          ]
+        }
+      }
+    ],
+    "distinctPhysicalDecisions": 1965,
+    "distinctPaidAttempts": 1020
+  }
+}

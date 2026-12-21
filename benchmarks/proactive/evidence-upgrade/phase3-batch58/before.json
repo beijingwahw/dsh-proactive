@@ -1,0 +1,53 @@
+{
+  "version": "nested-lifecycle-cost-regressions.v1",
+  "kind": "synthetic-OS-receipt-counterexamples",
+  "results": [
+    {
+      "name": "overlapping children leave two hundred ms of outer-only time, not zero",
+      "passed": false,
+      "error": "Cannot find module 'C:\\s\\dsh-proactive\\scripts\\lib\\nested-lifecycle-cost.mjs' imported from C:\\s\\dsh-proactive\\scripts\\verify-nested-lifecycle-cost.mjs\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "serial child durations recover outer total without double-counting CPU",
+      "passed": false,
+      "error": "Cannot find module 'C:\\s\\dsh-proactive\\scripts\\lib\\nested-lifecycle-cost.mjs' imported from C:\\s\\dsh-proactive\\scripts\\verify-nested-lifecycle-cost.mjs\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "a child extending outside the original lifetime is rejected",
+      "passed": false,
+      "error": "Cannot find module 'C:\\s\\dsh-proactive\\scripts\\lib\\nested-lifecycle-cost.mjs' imported from C:\\s\\dsh-proactive\\scripts\\verify-nested-lifecycle-cost.mjs\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "parent CPU less than sum of child CPU cannot be clipped to zero",
+      "passed": false,
+      "error": "Cannot find module 'C:\\s\\dsh-proactive\\scripts\\lib\\nested-lifecycle-cost.mjs' imported from C:\\s\\dsh-proactive\\scripts\\verify-nested-lifecycle-cost.mjs\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "a duplicated native lifetime cannot receive a second share",
+      "passed": false,
+      "error": "Cannot find module 'C:\\s\\dsh-proactive\\scripts\\lib\\nested-lifecycle-cost.mjs' imported from C:\\s\\dsh-proactive\\scripts\\verify-nested-lifecycle-cost.mjs\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "changing the performance counter frequency invalidates subtraction",
+      "passed": false,
+      "error": "Cannot find module 'C:\\s\\dsh-proactive\\scripts\\lib\\nested-lifecycle-cost.mjs' imported from C:\\s\\dsh-proactive\\scripts\\verify-nested-lifecycle-cost.mjs\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "shares must be explicit, nonnegative and cover every child exactly",
+      "passed": false,
+      "error": "Cannot find module 'C:\\s\\dsh-proactive\\scripts\\lib\\nested-lifecycle-cost.mjs' imported from C:\\s\\dsh-proactive\\scripts\\verify-nested-lifecycle-cost.mjs\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "unknown or failed process results do not authorize a complete comparison",
+      "passed": false,
+      "error": "Cannot find module 'C:\\s\\dsh-proactive\\scripts\\lib\\nested-lifecycle-cost.mjs' imported from C:\\s\\dsh-proactive\\scripts\\verify-nested-lifecycle-cost.mjs\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "raw clocks contradicting reported milliseconds cannot be used",
+      "passed": false,
+      "error": "Cannot find module 'C:\\s\\dsh-proactive\\scripts\\lib\\nested-lifecycle-cost.mjs' imported from C:\\s\\dsh-proactive\\scripts\\verify-nested-lifecycle-cost.mjs\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    }
+  ],
+  "passed": false,
+  "productionImprovementEstablished": false
+}

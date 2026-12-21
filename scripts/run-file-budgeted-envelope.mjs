@@ -1,0 +1,23 @@
+import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';import {spawnSync} from 'node:child_process';
+import {FileCollectionBudget,FileFiniteGoalEvidenceProvider,FileFiniteReleaseController,PolicyEvolver} from '../src/index.ts';
+const [rootArg,budgetArg,priorArg]=process.argv.slice(2),root=path.resolve(rootArg??''),budgetRoot=path.resolve(budgetArg??''),prior=priorArg?path.resolve(priorArg):null,read=p=>JSON.parse(fs.readFileSync(p));
+assert.ok(rootArg&&budgetArg&&!fs.existsSync(root)&&!fs.existsSync(root+'.request.json')&&process.platform==='win32'&&process.versions.node.startsWith('22.'));
+if(prior){assert.equal(read(path.join(prior,'verdict.json')).status,'accepted');assert.equal(read(path.join(prior,'plan.json')).collection.budgetRoot,budgetRoot);}
+const limits={cpuMs:360000,wallMs:360000,credits:1000,queries:32,actions:32,modelTokens:0};
+const budget=new FileCollectionBudget({root:budgetRoot,tenantId:'diagnostic-authority-study',limits});
+const request={version:'process-tree-request.v1',executable:process.execPath,args:['--import','tsx',path.resolve('scripts/run-file-budgeted-native.mjs'),root,...prior?[prior]:[]],cwd:process.cwd(),budget:{cpuMs:180000,wallMs:180000},pollMs:10};
+const id=path.basename(root);budget.reserve({id,operationId:id+'-collection',occurrence:'once',outputRoot:root,request,toolBudget:prior?{tariff:15,queries:4,actions:4}:{tariff:30,queries:6,actions:6}});
+const launch=budget.claimLaunch(id);fs.copyFileSync(launch.requestPath,root+'.request.json');
+const processResult=spawnSync('pwsh',['-NoProfile','-File',path.resolve('scripts/measure-process-tree.ps1'),'-Request',launch.requestPath,'-Report',launch.reportPath],{encoding:'utf8',windowsHide:true,timeout:210000,maxBuffer:1024*1024});
+const observed=budget.observe(id);fs.writeFileSync(root+'.attempt-result.json',JSON.stringify({processStatus:processResult.status,attempt:observed,liability:budget.liability()},null,2),{flag:'wx'});
+assert.equal(observed.process?.success,true,processResult.stderr||processResult.stdout||'collection remains unknown or failed');
+fs.copyFileSync(launch.reportPath,path.join(root,'costs','coordinator','report.json'));
+const plan=read(path.join(root,'plan.json')),journal=read(path.join(plan.series.root,'costs.json')),admission=journal.entries[0].root;
+const provider=new FileFiniteGoalEvidenceProvider({admission,promotion:prior?root:root+'-promotion'}),verdict=provider.evaluate(plan.programs.candidate.policy,plan.programs.baseline.policy,plan.phase);
+fs.writeFileSync(path.join(root,'verdict.json'),JSON.stringify(verdict,null,2),{flag:'wx'});assert.notEqual(verdict.status,'unidentifiable',verdict.reason);
+const c=new FileFiniteReleaseController({root:plan.series.releaseRoot,programs:Object.values(plan.programs),initialPolicyId:'baseline',limits:{runs:8,queries:16,tariff:52.8,forecastAlpha:.04}}),persistPath=path.join(plan.series.root,'policy.json');
+const e=new PolicyEvolver({goalEvidence:provider,...c.deploymentPorts(),persistPath},plan.programs.baseline.policy);
+if(prior)e.promoteWithGoalEvidence();else if(verdict.status==='accepted')await e.deployPolicy(plan.programs.candidate.policy);else await assert.rejects(e.deployPolicy(plan.programs.candidate.policy));
+const recovered=new PolicyEvolver({goalEvidence:provider,...c.deploymentPorts(),persistPath},plan.programs.baseline.policy);assert.equal(recovered.getCurrentPolicy().id,e.getCurrentPolicy().id);assert.equal(recovered.getStatus().stablePolicy.id,e.getStatus().stablePolicy.id);
+fs.writeFileSync(path.join(root,'actuator.json'),JSON.stringify({phase:plan.phase,verdict,actual:c.deploymentState(),canary:e.getStatus().canary??null,stable:e.getStatus().stablePolicy.id,recoveredStable:recovered.getStatus().stablePolicy.id,collection:budget.snapshot(),liability:budget.liability(),scope:'fixed synthetic suite; upfront collection authorization; outer meter and final host certification excluded',activeGoalComplete:false},null,2),{flag:'wx'});
+console.log(JSON.stringify({phase:plan.phase,status:verdict.status,comparison:verdict.comparison,actual:c.deploymentState(),canary:e.getStatus().canary?.status,liability:budget.liability()}));

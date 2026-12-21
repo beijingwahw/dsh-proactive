@@ -1,0 +1,44 @@
+{
+  "suite": "ope-identifiability",
+  "results": [
+    {
+      "name": "support includes unchosen target actions, not only the sampled action",
+      "passed": false,
+      "error": "Missing expected exception."
+    },
+    {
+      "name": "state-independent callbacks cannot hide incompatible action spaces",
+      "passed": false,
+      "error": "Missing expected exception."
+    },
+    {
+      "name": "constant observed samples cannot establish a zero-width population confidence interval",
+      "passed": false,
+      "error": "Missing expected exception."
+    },
+    {
+      "name": "known bounds must contain actual samples",
+      "passed": false,
+      "error": "Missing expected exception."
+    },
+    {
+      "name": "negative outcomes retain valid known-range uncertainty",
+      "passed": true
+    },
+    {
+      "name": "missing return bounds cannot issue a safe-improvement certificate",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\ntrue !== false\n"
+    },
+    {
+      "name": "a claimed paired-return bound cannot exclude the observed difference",
+      "passed": false,
+      "error": "Missing expected exception."
+    },
+    {
+      "name": "legacy consultation cannot manufacture precise evidence without supplied population bounds",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ {\n+   ci: {\n+     lower: 1,\n+     mean: 1,\n+     n: 40,\n+     radius: 0,\n+     range: 0,\n+     sigma: 0,\n+     upper: 1\n+   },\n+   drEstimate: 1,\n+   episodes: 40,\n+   insight: 'DR 反事实估值 1.000（EB-CS 95% 区间 [1.000, 1.000]；naive 1.000 / WIS 1.000 对照）——「如果当初换策略」的无偏估计，LCB ≤ 0 不放行',\n+   naiveBaseline: 1,\n+   wisEstimate: 1\n+ }\n- undefined\n"
+    }
+  ]
+}

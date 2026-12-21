@@ -1,0 +1,41 @@
+{
+  "suite": "file-human-confirmation",
+  "classification": "human attestation recording is distinct from independently verified goal value",
+  "results": [
+    {
+      "name": "human confirmation binds tenant, original decision and goal, with independent cursor and duplicate identity",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:15:9)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:11:9)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:14:1)"
+    },
+    {
+      "name": "positive human claim never overwrites verified failure, model, cost, original forecasts or known operation",
+      "passed": false,
+      "error": "TypeError: f.d.recordHumanConfirmation is not a function\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:22:6)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:11:3)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:20:1)"
+    },
+    {
+      "name": "confirmation before dispatch does not execute, close, settle or create positive policy feedback",
+      "passed": false,
+      "error": "TypeError: f.d.recordHumanConfirmation is not a function\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:25:34)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:11:9)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:24:1)"
+    },
+    {
+      "name": "host must supply actor, tenant and original decision; arbitrary reward or forged receipt is rejected",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:29:9)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:11:9)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:28:1)"
+    },
+    {
+      "name": "post-receipt storage failure retains the received fact and retries only persistence",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /persistence failure/. Input:\n\n'TypeError: f.d.recordHumanConfirmation is not a function'\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:34:50)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:11:9)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:33:1)"
+    },
+    {
+      "name": "recovery validates actual bindings and cursor semantics, including tampered self-consistent-looking fields",
+      "passed": false,
+      "error": "TypeError: f.d.recordHumanConfirmation is not a function\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:38:6)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:11:9)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:37:1)"
+    },
+    {
+      "name": "same-millisecond and late human events preserve sequence through restart without training",
+      "passed": false,
+      "error": "TypeError: f.d.recordHumanConfirmation is not a function\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:44:56)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:11:9)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-human-confirmation.mjs:43:1)"
+    }
+  ]
+}

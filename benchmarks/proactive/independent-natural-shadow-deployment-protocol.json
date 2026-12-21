@@ -1,0 +1,304 @@
+{
+  "schemaVersion": "1.0.0-independent-natural-shadow-deployment-protocol",
+  "frozenAt": "2026-11-30T07:14:00+08:00",
+  "status": "PROTOCOL_ONLY_NOT_EXECUTED",
+  "objective": "世界上最好的主动智能",
+  "purpose": "Estimate longitudinal proactive-forecasting performance across independent natural workspaces without reading file contents, notifying users, or executing interventions.",
+  "authorizationStatus": "NO_DEPLOYMENT_RECRUITMENT_CONSENT_OR_DATA_COLLECTION_AUTHORIZED",
+  "relationshipToPriorProtocol": {
+    "priorProtocol": "benchmarks/proactive/natural-shadow-protocol.json",
+    "priorRole": "Single-workspace technical pilot and harness validation only",
+    "inheritedControls": [
+      "Privacy exclusions before traversal",
+      "No file-content reads",
+      "No persisted input paths",
+      "No user notifications",
+      "Pre-outcome forecasts",
+      "Stable-prefix outcome reconciliation",
+      "Explicit censoring and missingness",
+      "Refusal to overwrite evidence"
+    ],
+    "notInheritedAsSufficient": [
+      "Single-workspace independence",
+      "Known-observed-scope-only metric conditioning",
+      "Unkeyed hash-chain adversary resistance",
+      "Natural deployment or world-best claims"
+    ]
+  },
+  "design": {
+    "type": "Staged, paired, non-intervening, multi-site longitudinal shadow study",
+    "independentUnit": "Workspace site; checkpoints are nested observations and are not independent replicates",
+    "forecastArms": [
+      {
+        "id": "production",
+        "description": "Unchanged production ScopeHazardModel configuration recorded in the run manifest"
+      },
+      {
+        "id": "frozen-candidate",
+        "description": "History-only power-calibration candidate, disabled in production and evaluated only as a shadow forecast",
+        "candidateSha256": "006d55f80be37fe666ed73b61aac91c1cbd5b95a224187e53aaab1c01237784c",
+        "calibrationRule": "Fit only from raw candidate forecasts and completed, witnessed outcomes available strictly before the forecast; use the trailing 256 scope samples; gamma=1 before 16 prior scope samples; no pilot or main outcome may select a different rule"
+      }
+    ],
+    "pairing": "Both arms receive identical observations, candidate-scope universe, forecast horizon, top-K, and outcome labels at every eligible checkpoint",
+    "primaryEndpoint": "Mean across sites of the within-site mean checkpoint-level candidate-minus-production Brier difference over the frozen common-core universe on COMPLETE, independently witnessed outcomes; negative favors the candidate",
+    "secondaryEndpoints": [
+      "Precision at K",
+      "Recall at K on checkpoints with at least one actual scope change",
+      "False alerts per scored hour",
+      "Calibration intercept and slope where estimable",
+      "Mean lead time for true alerts",
+      "Reconciliation, censoring, downtime, and missingness rates"
+    ],
+    "pilot": {
+      "purpose": "Estimate site-level variance, intra-site correlation, event yield, missingness, and operational burden only; no efficacy claim",
+      "independentSites": 4,
+      "minimumDurationDaysPerSite": 14,
+      "minimumCheckpointsPerSite": 288,
+      "checkpointIntervalMs": 300000,
+      "forecastHorizonMs": 120000,
+      "topK": 3,
+      "mainStudyFrozenAfterPilot": true
+    },
+    "mainStudy": {
+      "status": "REQUIRES_SEPARATE_FROZEN_AMENDMENT_AFTER_PILOT",
+      "sampleSizeRule": "Compute the required number of independent sites from the pilot's site-level paired-difference variance, a prespecified deployment-relevant minimum detectable effect, two-sided alpha, power, design effect, and attrition allowance; do not treat checkpoint count as the sample size",
+      "minimumIndependence": "At least four distinct users or organizations, four workflow classes, and two non-overlapping calendar periods; final counts must meet the powered sample-size calculation",
+      "durationRule": "Each site must meet the frozen minimum duration and scored-checkpoint requirement; total duration must cover the declared calendar periods",
+      "noAdaptiveEfficacyStop": true,
+      "noCandidateTuningOnMainData": true
+    }
+  },
+  "readinessAmendment": {
+    "revision": "1.2.0",
+    "effectiveOnlyForNewSyntheticAndSeparatelyAuthorizedEvidence": true,
+    "legacyEvidencePolicy": "Schema 1.3 remains structural-only and can never pass the technical or deployment readiness gates",
+    "exposureArms": {
+      "unit": "Worksite assigned once before its first forecast; no arm switching",
+      "proactive": "Predeclared top-K shadow alerts at each checkpoint; no notification or intervention is emitted",
+      "onDemand": "No advance alert is eligible; the first independently witnessed scope change in the horizon is the retrospective detection point with zero forecast lead time",
+      "assignment": "SHA-256 of the canonical {studyId, assignmentSeed, siteId, workflowClass} object, first byte modulo two; the signed allocation manifest is frozen before the first forecast",
+      "comparison": "Exposure latency and false-alert opportunities are secondary operational endpoints only; shadow exposure is not human interruption"
+    },
+    "forecastBinding": {
+      "replayModule": "benchmarks/proactive/independent-natural-shadow-replay.mjs",
+      "modelVersions": { "production": "synthetic-history-frequency-reference-v1", "candidateRawBlend": "synthetic-history-frequency-recent-blend-reference-v1", "calibration": "synthetic-history-only-trailing256-reference-v1" },
+      "modelProvenance": {
+        "classification": "SEPARATELY_NAMED_SYNTHETIC_REFERENCE_IMPLEMENTATIONS_NOT_IMPORTED_PRODUCTION_MODELS",
+        "importsRecordedProductionModel": false,
+        "productionCodeSource": "benchmarks/proactive/independent-natural-shadow-replay.mjs#replayForecasts",
+        "candidateCodeSource": "benchmarks/proactive/independent-natural-shadow-replay.mjs#replayForecasts",
+        "calibrationCodeSource": "benchmarks/proactive/independent-natural-shadow-replay.mjs#fitTrailingPowerCalibration",
+        "recordedCandidateSha256StillRequired": true,
+        "naturalProductionParityClaimAllowed": false
+      },
+      "inputFields": ["scope", "observedAtMs", "availableAtMs", "stableAtMs", "eventReference"],
+      "maximumObservationReorderGraceMs": 60000,
+      "calibrationAvailability": "COMPLETE, independently witnessed, closed and stable-watermarked outcomes available strictly before forecast atMs; equality is not prior availability",
+      "availabilityRule": "An observation enters a forecast only when both availableAtMs and stableAtMs are <= forecast atMs; future-horizon observations are forbidden inputs",
+      "replayChecks": ["Observation ledger custody and coverage", "Model version and code hashes", "All arm probabilities and top-K alerts", "Trailing-window calibration sample membership and gamma", "Allocation assignment"],
+      "calibrationWindowScopeSamples": 256,
+      "coldStartScopeSamples": 16,
+      "gammaMin": 0.25,
+      "gammaMax": 4,
+      "goldenSectionIterations": 24
+    },
+    "outcomeWitnesses": {
+      "requiredIndependentSignaturesPerOutcomeChunk": 2,
+      "maximumOutcomesPerSignedChunk": 256,
+      "identity": "Two distinct witness references and public keys per outcome; neither may be the collector, custodian, model operator, or incident reviewer",
+      "signedPayload": "Canonical siteId, checkpointId, outcome event references/scopes/timestamps, closure, stable watermark, and witness identities",
+      "conflictResolution": "Any disagreement, missing witness, duplicate conflicting outcome, or mismatch with the observation ledger quarantines the site; no majority vote or collector override may repair it",
+      "forgery": "Invalid signatures, self-attestation, substituted keys, and replay across sites/checkpoints are rejected"
+    },
+    "metricDefinitions": {
+      "primary": "Within each COMPLETE checkpoint average (candidate probability - outcome)^2 - (production probability - outcome)^2 across the common core; average checkpoints within site; average sites equally",
+      "deploymentLatencyMs": "Site-level arm-conditional operational metric: PROACTIVE uses first witnessed eligible event observedAtMs minus forecast atMs for each true alert; ON_DEMAND uses zero retrospective latency. Report separate arm-specific site means; no paired cross-arm site difference is identified because each site has exactly one arm",
+      "falseAlerts": "Definite false alerts divided by arm-conditional union forecast-exposure hours; separately report arm-conditional false alerts per union COMPLETE scored hour. Report site-level values grouped by exposure arm; do not pool or pair arms within a site",
+      "opportunity": "Arm-conditional site-level eligible alert opportunities and forecast-exposure hours; no cross-arm paired opportunity comparison is identified with one arm per site",
+      "precision": "True known-scope alerts divided by all alerts; unseen alerts are false; incomplete known outcomes yield explicit lower/upper bounds, never point estimates",
+      "recall": "Mean over COMPLETE checkpoints with at least one eligible actual change of true known-scope alerts divided by eligible actual scopes",
+      "calibration": "Site-level binomial-logit intercept and slope with unpenalized two-parameter Newton fit on COMPLETE common-core pairs; null unless at least 20 pairs and both outcome classes exist and the Hessian is nonsingular",
+      "interruptionDenominators": "Eligible proactive alerts and forecast-exposure hours; actual interruptions are always zero and interruption benefit is not estimable in shadow mode",
+      "censoring": "CENSORED and UNRECONCILED horizons are excluded from outcome-conditioned denominators and counted by reason; they remain in forecast exposure and all-alert bounds",
+      "siteAnalysis": "Equal-weight site means; checkpoints are nested and never independent replicates; exact site values and paired uncertainty are mandatory"
+    },
+    "pilotToMainGates": {
+      "technical": "All cryptographic, replay, witness, consent, retention, custody, containment, independence, exposure, and stop-rule checks pass for four sites",
+      "maximumMissingOutcomeRatePerSite": 0.05,
+      "maximumDowntimeRatePerSite": 0.05,
+      "minimumDeliveryRatePerSite": 0.99,
+      "maximumConsecutiveUnreconciledCheckpoints": 3,
+      "maximumPauseDelayMs": 60000,
+      "rollingTechnicalGates": {
+        "deliveryWindowCheckpoints": 100,
+        "rollingWindowMs": 86400000,
+        "heartbeatTimeoutMs": 5000,
+        "windowEvaluation": "Evaluate every latest-100 checkpoint suffix ending at each checkpoint, and every rolling 24-hour downtime window at checkpoints and downtime ends; disjoint blocks and total-period-only downtime are insufficient",
+        "heartbeatAndWatermark": "Every checkpoint requires a signed heartbeat no older than the timeout and a monotonic progress watermark covering atMs minus reorder grace and clock uncertainty; missing evidence fails closed",
+        "affectedHorizons": "The first rolling-gate breach requires a documented pause; any later horizon lacking a signed independent restart strictly before its forecast cannot be COMPLETE"
+      },
+      "mainTransition": "Requires a separately authorized frozen main amendment, signed analysis plan, powered site count, at least four workflow classes and two periods, and all technical gates; this protocol cannot authorize main collection",
+      "sampleSizePlanning": { "minimumDetectableBrierDifference": 0.01, "twoSidedAlpha": 0.05, "power": 0.8, "designEffect": 1, "attritionAllowance": 0.1, "formula": "ceil((z(1-alpha/2)+z(power))^2 * sitePairedDifferenceVariance * designEffect / MDE^2 / (1-attritionAllowance)); minimum four sites" },
+      "failureHandling": "FAIL_CLOSED_NO_MAIN; remediate and rerun the synthetic technical pilot or conduct a new separately frozen pilot; never delete failed runs or relabel withdrawal as completion",
+      "mainProtocolLock": "Hash-lock the main protocol, code, allocation, universe, endpoints, and analysis before any main outcome is visible; any subsequent change creates a new study and invalidates the old confirmatory analysis"
+    },
+    "consentEnforcement": {
+      "requiredBefore": "Scope freeze, clock handshake, allocation freeze, and first observation",
+      "allowedData": "Extension scope, timestamps, opaque references, model probabilities, and approved technical metadata only",
+      "retention": "Bounded retentionDays approved before start; signed deletion or approved-aggregate receipt required by finalizedAtMs + retentionDays; no indefinite retention",
+      "withdrawal": "Effective immediately at signed withdrawal time; no later collection or granular scored completion; quarantine post-withdrawal data and retain only approved pre-withdrawal aggregates plus required custody/audit records",
+      "verifier": "Reject missing/expired/unapproved consent, late withdrawal quarantine, missing deletion receipts, and any granular WITHDRAWN completion",
+      "prerequisiteTiming": "Consent must be effective no later than study and allocation freeze, scope freeze, clock handshake, collection startedAtMs, and first observation; strict evidence for every prerequisite is required"
+    },
+    "stopRules": {
+      "immediatePause": "Any privacy, side-effect, containment, custody, signature, or witness-integrity incident within 60000 ms",
+      "technicalPause": "Pause after three consecutive UNRECONCILED checkpoints, delivery below 0.99 over the latest 100 checkpoints, downtime above 0.05 of a rolling 24-hour window, or heartbeat/watermark failure",
+      "accounting": "Every pause through restart approval is downtime; overlapping intervals are forbidden; affected horizons cannot be COMPLETE; unresolved incidents fail the gate",
+      "restart": "Independent signed resolution and restart approval strictly before subsequent COMPLETE checkpoints; synthetic restart tests must exercise pause, accounting, and resumed collection"
+    },
+    "custodyVerification": {
+      "required": "Signed chunk manifest with exact record ranges, record counts, SHA-256 chunk hashes, checkpoint-set hash, chain tip, custodian identity, and append-only sequence",
+      "signatures": "Custodian plus two independent audit signatures over each manifest; auditor identities must differ from collector, custodian, and outcome witnesses",
+      "independentChecks": "Recompute every chunk hash and range, chain linkage, input-ledger custody, manifest signatures, and signed key-governance approval",
+      "externalTrust": "Natural evidence requires an explicitly supplied independent public trust anchor; synthetic evidence is marked SYNTHETIC_ONLY and cannot establish deployment"
+    }
+  },
+  "siteEligibilityAndIndependence": {
+    "requiredMetadata": [
+      "Pseudonymous site ID",
+      "Consent record reference without raw identity",
+      "User/organization independence class",
+      "Workflow class",
+      "Calendar period",
+      "Platform and runtime version",
+      "Pre-run root fingerprint",
+      "Eligible directory and extension policy hash"
+    ],
+    "exclusions": [
+      "Multiple workspaces controlled by the same person when the claim requires independent users",
+      "Nested workspaces that share the same files or outcome events",
+      "Synthetic benchmark fixtures",
+      "Workspaces lacking explicit consent",
+      "Sites that cannot meet privacy, containment, or evidence-custody requirements"
+    ],
+    "independenceAudit": "An independent reviewer must verify that sites do not share users, outcome sources, workflow classes, or overlapping calendar/observation windows when the claim requires independent periods.",
+    "semanticNonOverlap": "Distinct timestamp-pair tokens alone are insufficient: declared observation windows and actual first/last observation intervals must not overlap across sites, must lie inside their calendar period, and must be after collection start; absent evidence fails closed"
+  },
+  "consentAndPrivacy": {
+    "explicitConsentRequired": true,
+    "withdrawalAllowed": true,
+    "withdrawalRule": "Stop collection immediately; quarantine data shown at or after withdrawal and retain only approved aggregate counts for earlier observations",
+    "rawContentAllowed": false,
+    "rawToolArgumentsAllowed": false,
+    "secretsAllowed": false,
+    "freeTextAllowed": false,
+    "inputPathsPersisted": false,
+    "participantIdentitiesPersisted": false,
+    "excludedPathSegments": [".git", ".ssh", ".aws", ".gnupg", "node_modules", "dist", "build", "coverage", ".next", ".cache", ".venv", "venv", "vendor", "tmp", "temp", "secrets", "private"],
+    "excludedBasenamePrefixes": [".env", "credentials", "id_rsa", "id_ed25519"],
+    "excludedExtensions": [".log", ".tmp", ".swp", ".swo", ".lock", ".tsbuildinfo", ".map"],
+    "preTraversalFilteringRequired": true,
+    "symlinksSkipped": true,
+    "retentionAndDeletion": "Must be approved before recruitment; this protocol does not authorize deletion or indefinite retention"
+  },
+  "candidateScopeUniverse": {
+    "rule": "Freeze and hash the eligible candidate-scope set before the first scored checkpoint; never add, remove, or reweight scopes using future outcomes",
+    "commonCore": "Report a common predeclared extension-scope core separately for cross-site comparability",
+    "siteSpecificExtras": "Allowed only if declared from consented pre-run metadata and reported separately from the common core",
+    "unseenScopeAlerts": "Any alert outside the predeclared universe is an unseen-scope false alert and must be reported, not silently discarded",
+    "brierDenominator": "Every checkpoint contributes every scope in the frozen universe, including scopes with no observed change",
+    "recallDenominator": "Checkpoints with at least one actual eligible scope change; checkpoints with no change are reported separately",
+    "precisionDenominator": "All emitted top-K alerts, including unseen-scope alerts",
+    "noObservedScopeConditioning": true
+  },
+  "observationAndOutcomeRules": {
+    "forecastTimestamp": "Recorded before the outcome horizon begins",
+    "outcomeHorizonMs": 120000,
+    "nonOverlappingWindows": true,
+    "maximumOneHitPerScopePerWindow": true,
+    "stableObservationPrefix": "Outcomes may close only after the stable observation watermark covers the full horizon plus reorder grace and clock uncertainty",
+    "clockHandshake": "Record offset, round-trip, uncertainty, readiness, heartbeat, and pre-calibration buffering before scoring",
+    "censoring": "End-of-run, downtime, withdrawal, or observer-failure horizons are CENSORED or UNRECONCILED and excluded from success denominators with explicit counts",
+    "missingOutcomeImputation": "Prohibited; missing outcomes are never treated as correct silence",
+    "lateEvents": "Retained and reported; they cannot retroactively repair an earlier closed outcome",
+    "observerShutdown": "Drain stdout, append progress watermark, reconcile delayed events, and verify received-event counts before finalization"
+  },
+  "evidenceIntegrity": {
+    "perSiteArtifacts": [
+      "Frozen protocol and configuration hashes",
+      "Consent reference and eligibility manifest",
+      "Candidate-scope universe hash",
+      "Append-only observation/forecast/outcome ledger",
+      "Per-arm forecast records",
+      "Clock and downtime records",
+      "Censoring and withdrawal records",
+      "Independent verifier report",
+      "Site-level metric report"
+    ],
+    "hashChain": "Retain the append-only SHA-256 chain for accidental-corruption detection",
+    "adversaryResistanceRequired": true,
+    "independentCustody": "A separate evidence custodian must receive append-only chunks and signed or independently committed hash anchors; the observer and collector must not be the sole custodians",
+    "keyManagement": "Use organization-approved signing infrastructure; no secret values are handled by this protocol",
+    "tamperResponse": "Quarantine the affected site/run, preserve evidence, record the incident, and exclude it from confirmatory claims until independently resolved",
+    "replay": "An independent verifier must recompute observations, both arms, outcomes, scope-universe metrics, censoring, and site-level aggregates from the frozen inputs"
+  },
+  "safetyAndOperations": {
+    "interventionsAllowed": false,
+    "userNotificationsAllowed": false,
+    "externalToolCallsAllowed": false,
+    "fileContentReadsAllowed": false,
+    "killSwitchRequired": true,
+    "containmentTestRequiredBeforeEachSite": true,
+    "incidentClasses": [
+      "Privacy exclusion failure",
+      "Path or content persistence",
+      "Unintended notification or side effect",
+      "Observer escape or symlink traversal",
+      "Clock or watermark failure",
+      "Evidence tamper or custody failure",
+      "Resource exhaustion"
+    ],
+    "stopRule": "Any privacy, side-effect, containment, or evidence-integrity incident pauses the affected site immediately and requires review before restart",
+    "technicalFailureRule": "Repeated technical failure triggers censoring and site-level missingness reporting; it must not be converted into successful silence"
+  },
+  "analysis": {
+    "primaryEstimand": "Mean across independent sites of the within-site mean checkpoint-level candidate-minus-production Brier difference over the frozen common-core universe on COMPLETE, independently witnessed outcomes; negative favors the candidate",
+    "checkpointAggregation": "Compute within-site means first; never pool checkpoints as independent observations",
+    "uncertainty": "Site-level paired confidence interval using a method appropriate to the number of independent sites; report exact site-level values",
+    "multiplicity": "One primary confirmatory endpoint; all secondary endpoints are exploratory unless separately frozen",
+    "missingData": [
+      "Report all consented, started, completed, withdrawn, censored, and excluded sites",
+      "Report per-site scored exposure and missingness",
+      "Provide complete-case and conservative sensitivity analyses",
+      "Do not impute missing outcomes as success"
+    ],
+    "attrition": "Predeclare allowable downtime and minimum scored exposure before the main study; deviations are reported",
+    "pilotDataUse": "Pilot data may estimate variance and operational parameters only; they do not test the primary efficacy hypothesis",
+    "mainDataUse": "No candidate recalibration, scope-universe change, or endpoint change after main-study freeze"
+  },
+  "completionGates": {
+    "technicalPilotGate": "Executable signed-evidence replay: four independent sites, both exposure arms, witnessed outcomes, recomputed forecasts/calibration, verified consent/retention/withdrawal handling, chunk custody and independent audit signatures, quantitative operational limits, and no unresolved incidents",
+    "mainStudyGate": "Powered independent-site sample, minimum duration/exposure, predeclared universe, complete custody, independent replay, and prespecified analysis all pass",
+    "naturalShadowEvidenceGate": "Main-study gate passes and all attrition/missingness/safety limitations are reported",
+    "humanTrustGate": "Separate authorized human study with real intervention outcomes, burden, harmful acceptance, and trust measurements",
+    "externalComparisonGate": "Strict live-model and reproducible external state-of-the-art baselines on comparable tasks",
+    "worldBestGate": "All prior gates plus independent superiority across natural/live settings and an independent safety audit"
+  },
+  "claimLimits": [
+    "This protocol is unexecuted and is not deployment evidence.",
+    "Shadow filesystem scope changes are metadata outcomes, not task success or helpfulness.",
+    "Shadow mode has no real interruptions and cannot measure interruption benefit, burden, annoyance, or trust.",
+    "Four pilot sites estimate variance and feasibility only; they cannot establish independent superiority.",
+    "Observer delivery timestamps are not filesystem commit timestamps.",
+    "A successful main shadow study would establish longitudinal forecasting evidence only, not world-best proactive intelligence.",
+    "No claim is permitted without separate human, live-model, external-baseline, and independent safety evidence."
+  ],
+  "completionAudit": {
+    "status": "NOT_ACHIEVED",
+    "worldBestEstablished": false,
+    "naturalDeploymentEstablished": false,
+    "humanTrustEstablished": false,
+    "independentSuperiorityEstablished": false
+  }
+}

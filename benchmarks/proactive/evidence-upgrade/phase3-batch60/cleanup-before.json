@@ -1,0 +1,14 @@
+{
+  "version": "file-outcome-batch-verifier.v1",
+  "passed": false,
+  "kind": "real-file-fault-regressions-with-synthetic-task-clocks",
+  "results": [
+    {
+      "name": "single acknowledgement preserves the post-rename failure instead of masking it with cleanup",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /injected after atomic rename/. Input:\n\n\"Error: ENOENT: no such file or directory, unlink 'C:\\\\s\\\\dsh-proactive\\\\benchmarks\\\\proactive\\\\evidence-upgrade\\\\phase3-batch60\\\\fixtures-cleanup-before\\\\0\\\\state.json.f74ae593-1edc-4fde-99ed-bbef11569a57.tmp'\"\n\n    at file:///C:/s/dsh-proactive/scripts/verify-file-outcome-batch.mjs:117:10\n    at async check (file:///C:/s/dsh-proactive/scripts/verify-file-outcome-batch.mjs:17:46)\n    at async file:///C:/s/dsh-proactive/scripts/verify-file-outcome-batch.mjs:114:1"
+    }
+  ],
+  "nativePerformanceClaimed": false,
+  "llmCalls": 0
+}

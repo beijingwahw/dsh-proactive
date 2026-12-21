@@ -1,0 +1,53 @@
+{
+  "panelsDisjoint": true,
+  "audit": [
+    {
+      "panel": "local",
+      "model": "independent",
+      "node": [
+        "v24.22.3",
+        "v22.22.1"
+      ],
+      "trajectories": 6,
+      "tasksPerTrajectory": 39,
+      "fixedInputScoresMatch": true,
+      "rejectedForgeries": 5
+    },
+    {
+      "panel": "npm",
+      "model": "independent",
+      "node": [
+        "v24.22.3",
+        "v22.22.1"
+      ],
+      "trajectories": 6,
+      "tasksPerTrajectory": 63,
+      "fixedInputScoresMatch": true,
+      "rejectedForgeries": 5
+    },
+    {
+      "panel": "npm-next",
+      "model": "independent",
+      "node": [
+        "v24.22.3",
+        "v22.22.1"
+      ],
+      "trajectories": 6,
+      "tasksPerTrajectory": 63,
+      "fixedInputScoresMatch": true,
+      "rejectedForgeries": 5
+    },
+    {
+      "panel": "npm-next",
+      "model": "joint-pair.v1",
+      "node": [
+        "v24.22.3",
+        "v22.22.1"
+      ],
+      "trajectories": 6,
+      "tasksPerTrajectory": 63,
+      "fixedInputScoresMatch": true,
+      "rejectedForgeries": 6
+    }
+  ]
+}

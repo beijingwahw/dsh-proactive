@@ -1,0 +1,775 @@
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -68,7 +68,6 @@
+ import { Optimizer } from './optimizer.js';
+ import { Reflector } from './reflector.js';
+ import { attachDashboard } from './dashboard/index.js';
+-import { bindSignalGoalObservation, type BindSignalGoal, type SignalGoalObservation } from './runtime/signal-goal-observation.js';
+ import { DecisionEngine, hashDecisionPayload, type Decision, type SignalHistoryStats } from './decision-engine.js';
+ import { evaluateInterventionValue } from './runtime/intervention-value-gate.js';
+ import { ReflectionEngine } from './reflection-engine.js';
+@@ -181,8 +180,6 @@
+   nodeRunner?: NodeRunner;
+   /** 决策引擎配置覆盖（闭环深度优化） */
+   decision?: Partial<import('./decision-engine.js').DecisionEngineConfig>;
+-  /** Host-owned pre-dispatch measurement for independently observable signal goals. */
+-  bindSignalGoal?: BindSignalGoal;
+   /** 反思引擎配置覆盖（闭环深度优化） */
+   reflection?: Partial<import('./reflection-engine.js').ReflectionEngineConfig>;
+   /** 评审模型注入（LLM-as-judge，测试离线模拟） */
+@@ -2739,7 +2736,6 @@
+       }
+       return verdicts;
+     },
+-    collectOutcomePairs: false,
+   });
+ 
+   // ── 模型调度器（新架构：优化器 → 模型调度；推荐模型优先采纳） ──
+@@ -2950,7 +2946,7 @@
+       getMemoryStats: () => memory.dbStats(),
+       getGlobalStats: () => memory.getGlobalStats(),
+       getDistillationProgress: () => memory.getDistillationProgress?.(),
+-      getRecentFeedback: (limit) => memory.getRecentPlanFeedback(limit),
++      getRecentFeedback: (limit) => memory.getRecentFeedback(limit),
+       // 2.0：元认知层状态回注（学习器有效性 + 熔断器 + 安全包络 → 心智报告 metaStability/knobEffectiveness）
+       getMetaLayerState: () => {
+         if (!metaLayerEnabled) return undefined;
+@@ -4866,18 +4862,6 @@
+     const history = buildSignalHistory(batch.signals);
+     pipelineAudit.begin(traceId, 3);
+     const decisions = await decisionEngine.decide(batch.signals, history);
+-    // Freeze each measurement contract with its decision. Read the baseline at dispatch.
+-    const goalObservers = new Map<string, ReturnType<typeof bindSignalGoalObservation>>();
+-    if (cfg.bindSignalGoal) for (const signal of batch.signals) {
+-      const assessment = decisions.get(signal.id);
+-      if (assessment?.action !== 'execute') continue;
+-      const bound = signal.tenantId === undefined ? goalEngine.findBySignal(signal.id) : null;
+-      const identity = () => ({signalId: signal.id, tenantId: signal.tenantId ?? null, signalType: signal.type,
+-        deadline: signal.deadlineMs ?? null, payloadDigest: hashDecisionPayload(signal.payload)});
+-      goalObservers.set(signal.id, bindSignalGoalObservation(() => ({...identity(), genomeId: genome.id,
+-        decidedAt: assessment.decidedAt, originalAssessment: JSON.stringify(assessment), behaviorProbability: null,
+-        goalId: bound?.goal.id ?? null, subtaskId: bound?.subtask.id ?? null}), cfg.bindSignalGoal, identity));
+-    }
+     const sorted = [...batch.signals].sort((a, b) => (decisions.get(b.id)?.urgency ?? 0) - (decisions.get(a.id)?.urgency ?? 0));
+     pipelineAudit.end(traceId, 3, 'ok', {
+       order: sorted.map((s) => s.id),
+@@ -4889,7 +4873,6 @@
+       const decision = decisions.get(signal.id);
+       const action = decision?.action ?? 'ask-user';
+       signal.urgency = signal.urgency ?? decision?.urgency ?? 0.5;
+-      const observeGoal = goalObservers.get(signal.id);
+       broadcast({
+         type: 'signal-received',
+         signal: { id: signal.id, type: signal.type, urgency: signal.urgency, decision: action },
+@@ -4923,7 +4906,22 @@
+               }));
+             }
+           }
+-          const result = await executeSignal(signal, traceId, decision, observeGoal);
++          const result = await executeSignal(signal, traceId, decision);
++          // 决策反馈闭环：按真实结局修正决策引擎缓存与规则计数器
++          //（R4-A17 深化 1：指纹经跨步骤缓存——纯函数，命中与直算逐位一致）
++          // result 为 null（共识否决 / 治理拦截——未实际执行）记 acceptable：
++          // 既不误报成功抑制同类信号，也不误记失败驱动升级规则
++          const feedback = result === null ? 'acceptable' : result.success ? 'good' : 'failed';
++          const fingerprint = pipelineFingerprint(signal);
++          decisionEngine.recordOutcome(signal.type, fingerprint, feedback);
++          // 自主智能：策略进化适应度回写（同口径——失败/未执行不再虚记 good）
++          strategyEvolution.recordOutcome(genome.id, feedback);
++          // 目标进度回写：仅实际执行后结算（未执行 null 保持 pending 待重试，不虚记完成）
++          if (result !== null) settleGoalProgress(signal.id, result.success, {
++            quality: result.avgQuality,
++            successRate: result.success ? 1 : 0,
++            tokens: result.totalTokens,
++          });
+           // 自主智能·边界：治理器结果回写（熔断器 / 预算统计）；治理拦截未实际执行，不记失败
+           if (result !== null) governor.recordOutcome(result.success, result.totalTokens, 0);
+           else if (signal.payload?.exploration) curiosity.releaseExplorations([signal.type]);
+@@ -4938,12 +4936,28 @@
+             : 60_000;
+           deferredQueue.push({ signal, deferUntil: Date.now() + deferMs });
+           scheduleDeferredWake();
++          recordDecision(signal, action, 'acceptable', `延迟 ${Math.round(deferMs / 1000)}s 后重审（${decision?.reason ?? ''}）`);
++          strategyEvolution.recordOutcome(genome.id, 'acceptable');
++        } else if (action === 'ask-user') {
++          recordDecision(signal, action, 'acceptable', decision?.reason ?? '需要人工确认');
++          if (signal.payload?.exploration) curiosity.releaseExplorations([signal.type]);
++          strategyEvolution.recordOutcome(genome.id, 'acceptable');
+         } else {
++          recordDecision(signal, 'dismiss', 'good', decision?.reason ?? '战略决策忽略');
+           if (signal.payload?.exploration) curiosity.releaseExplorations([signal.type]);
++          strategyEvolution.recordOutcome(genome.id, 'good');
++          // dismiss 也反馈给决策引擎（抑制窗口依赖成功记录，dismiss 不记录成功）
+         }
+       } catch (err) {
+         logger.error('信号 %s 处理失败: %s', signal.id, (err as Error).message);
+         pipelineAudit.mark(traceId, 4, 'failed', { signalId: signal.id, error: (err as Error).message });
++        recordDecision(signal, action, 'failed', (err as Error).message);
++        // 失败反馈：驱动失败升级规则（R4-A17 深化 1：指纹经跨步骤缓存）
++        const fingerprint = pipelineFingerprint(signal);
++        decisionEngine.recordOutcome(signal.type, fingerprint, 'failed');
++        // 自主智能：失败适应度回写 + 目标进度回写
++        strategyEvolution.recordOutcome(genome.id, 'failed');
++        settleGoalProgress(signal.id, false, { quality: 0, successRate: 0, tokens: 0 });
+         // 自主智能·边界：治理器失败回写（驱动熔断器）
+         governor.recordOutcome(false, 0, 0);
+         // 自主智能·内在动机：探索失败回写
+@@ -4956,16 +4970,20 @@
+     requeueDueDeferred();
+   }
+ 
+-  function applyObservedSignalGoal(observation: SignalGoalObservation): void {
+-    const { decision, achieved, current, metric } = observation;
+-    if (!achieved || !decision.goalId || !decision.subtaskId) return;
+-    const bound = goalEngine.findBySignal(decision.signalId);
+-    if (!bound || bound.goal.id !== decision.goalId || bound.subtask.id !== decision.subtaskId || bound.subtask.status !== 'dispatched') return;
+-    const transition = goalEngine.recordSubtaskOutcome(decision.goalId, decision.subtaskId, true, current.evidenceId, { [metric]: 1 });
+-    persistProactiveState();
+-    broadcast({type: 'goal-progress', goalId: decision.goalId, subtaskId: decision.subtaskId, success: true,
+-      transition, acceptanceStatus: bound.goal.acceptanceStatus});
+-    if (transition === 'completed') broadcast({type: 'goal-completed', goalId: decision.goalId, title: bound.goal.title});
++  /** 目标进度回写：信号执行完成后更新绑定的目标子任务状态 */
++  function settleGoalProgress(signalId: string, success: boolean, kpis?: Record<string, number>): void {
++    const bound = goalEngine.findBySignal(signalId);
++    if (!bound) return;
++    const transition = goalEngine.recordSubtaskOutcome(bound.goal.id, bound.subtask.id, success, success ? '执行成功' : '执行失败', kpis);
++    broadcast({ type: 'goal-progress', goalId: bound.goal.id, subtaskId: bound.subtask.id, success, transition, acceptanceStatus: bound.goal.acceptanceStatus });
++    if (transition === 'completed') {
++      logger.info('自主目标达成: %s', bound.goal.title);
++      broadcast({ type: 'goal-completed', goalId: bound.goal.id, title: bound.goal.title });
++    } else if (transition === 'abandoned') {
++      logger.warn('自主目标放弃: %s', bound.goal.title);
++    } else if (bound.goal.acceptanceStatus === 'unmet') {
++      broadcast({ type: 'goal-verification-pending', goalId: bound.goal.id, title: bound.goal.title, kpis: bound.goal.kpis });
++    }
+   }
+ 
+   /** 构建信号历史统计（决策引擎上下文，来自长期记忆） */
+@@ -4973,7 +4991,7 @@
+     const history = new Map<string, SignalHistoryStats>();
+     for (const signal of signals) {
+       if (history.has(signal.type)) continue;
+-      const decisionStats = memory.getDecisionSuccessRate(signal.type, true);
++      const decisionStats = memory.getDecisionSuccessRate(signal.type);
+       const pattern = memory.findPattern(signal.type, 0.5);
+       history.set(signal.type, {
+         totalDecisions: decisionStats.total,
+@@ -5070,11 +5088,11 @@
+    * @param traceId 审计追踪 id（批次口径；A17 纯记录，不影响执行语义）
+    * @returns 计划执行结果（共识未提交时返回 null）
+    */
+-  async function executeSignal(signal: Signal, traceId = '', decision?: Decision,
+-    beginGoalObservation?: ReturnType<typeof bindSignalGoalObservation>): Promise<PlanExecutionResult | null> {
++  async function executeSignal(signal: Signal, traceId = '', decision?: Decision): Promise<PlanExecutionResult | null> {
+     const initialEvidenceBlock = interventionExecutionBlockReason(signal, decision);
+     if (initialEvidenceBlock !== undefined) {
+       const reason = `执行前价值证据复核未通过：${initialEvidenceBlock}`;
++      recordDecision(signal, 'execute', 'failed', reason);
+       pipelineAudit.mark(traceId, 5, 'blocked', { signalId: signal.id, blockedBy: 'intervention-evidence', reason });
+       broadcast({ type: 'execution-governed', signalId: signal.id, blockedBy: 'intervention-evidence', reason });
+       logger.warn('执行前价值证据复核未通过 [%s]: %s', signal.id, reason);
+@@ -5092,10 +5110,12 @@
+       const commandId = raft.commandIdFor(command);
+       const proposal = await raft.propose(command);
+       if (!proposal.committed) {
++        recordDecision(signal, 'execute', 'failed', '共识提案未提交');
+         pipelineAudit.mark(traceId, 5, 'skipped', { signalId: signal.id, reason: 'consensus-rejected' });
+         return null;
+       }
+       if (!await raft.waitForApplication(commandId, cfg.globalTimeout)) {
++        recordDecision(signal, 'execute', 'failed', '共识已提交但本地应用未确认');
+         pipelineAudit.mark(traceId, 5, 'skipped', { signalId: signal.id, reason: 'consensus-apply-unconfirmed' });
+         return null;
+       }
+@@ -5317,6 +5337,7 @@
+     // 核心执行绕过限流/预算/置信度门控——治理器形同虚设）
+     const governance = governor.govern('autonomous-execute', lookup.pattern?.confidence ?? 0.8);
+     if (!governance.allowed) {
++      recordDecision(signal, 'execute', 'failed', `治理拦截：${governance.reason ?? 'unknown'}`);
+       pipelineAudit.mark(traceId, 7, 'blocked', { signalId: signal.id, blockedBy: governance.blockedBy, reason: governance.reason });
+       for (const st of [8, 9, 10]) pipelineAudit.mark(traceId, st, 'skipped', { signalId: signal.id, reason: 'governed' });
+       broadcast({ type: 'execution-governed', signalId: signal.id, blockedBy: governance.blockedBy, reason: governance.reason });
+@@ -5326,38 +5347,22 @@
+ 
+     // 经验驱动选型：把记忆推荐模型组合（按节点类型，已剔除 avoid-model 目标）传入执行器
+     // 4.0：avoidModels 负向约束贯通执行全程（调度选型 + 重试切换均排除）
+-    const blockDispatch = (executionEvidenceBlock: string): null => {
++    const executionEvidenceBlock = interventionExecutionBlockReason(signal, decision);
++    if (executionEvidenceBlock !== undefined) {
+       const reason = `执行前价值证据复核未通过：${executionEvidenceBlock}`;
++      recordDecision(signal, 'execute', 'failed', reason);
+       pipelineAudit.mark(traceId, 7, 'blocked', { signalId: signal.id, blockedBy: 'intervention-evidence', reason });
+       broadcast({ type: 'execution-governed', signalId: signal.id, blockedBy: 'intervention-evidence', reason });
+       logger.warn('执行前价值证据复核未通过 [%s]: %s', signal.id, reason);
+       return null;
+-    };
+-    const executionEvidenceBlock = interventionExecutionBlockReason(signal, decision);
+-    if (executionEvidenceBlock !== undefined) return blockDispatch(executionEvidenceBlock);
+-    const observeGoal = beginGoalObservation?.();
+-    if (beginGoalObservation) {
+-      const afterMeasurement = interventionExecutionBlockReason(signal, decision);
+-      if (afterMeasurement !== undefined) return blockDispatch(afterMeasurement);
+     }
+     if (hotReload) hotReload.registerTask(signal.id, taskType);
+     const cascadesBefore = cascadeCount; // A17 审计：第 9 步级联计数基线
+     pipelineAudit.begin(traceId, 7);
+     try {
+       const result = await taskExecutor.executePlan(signal, plan, effectiveRecommended, { avoidModels: [...avoided] });
+-      decisionEngine.recordExecutionStatus(signal.type, pipelineFingerprint(signal), result.success);
+-      const goalObservation = observeGoal?.(result.planId);
+-      const planFeedback = memory.appendLocalDecisionFeedback({
+-        signalType: signal.type, signalDescription: signal.description, decision: 'execute',
+-        outcome: result.success ? 'good' : 'failed', outcomeReason: result.error ?? 'Plan execution',
+-        executionPlanId: result.planId, ...(goalObservation ? {goalObservation} : {}),
+-      });
+-      if (goalObservation) applyObservedSignalGoal(goalObservation);
+-      const { goalObservation: _localEvidence, ...operationalFeedback } = planFeedback;
+-      sync.recordChange('feedback-created', planFeedback.id, operationalFeedback);
+       pipelineAudit.end(traceId, 7, result.success ? 'ok' : 'failed', {
+         signalId: signal.id,
+-        goalEvidence: goalObservation ? (goalObservation.achieved ? 'verified-achieved' : 'verified-unmet') : 'unobserved',
+         nodes: plan.nodes.length,
+         successCount: result.successCount,
+         avgQuality: Number(result.avgQuality.toFixed(3)),
+@@ -5375,6 +5380,7 @@
+       const cascaded = cascadeCount - cascadesBefore;
+       pipelineAudit.mark(traceId, 9, cascaded > 0 ? 'ok' : 'none', { signalId: signal.id, cascaded });
+       ctx.emit('scheduler/plan-complete', result, signal);
++      recordDecision(signal, 'execute', result.success ? (result.avgQuality >= 0.85 ? 'excellent' : 'good') : 'failed', result.success ? `平均质量 ${result.avgQuality.toFixed(2)}` : result.error ?? '执行失败');
+ 
+       // ── 第 10 步：反思器（任务执行 → 反思器 → 记忆更新） ──
+       // 一次性完成：质量趋势记录 + 经验沉淀（模式/画像/失败记录）+
+@@ -5413,6 +5419,26 @@
+     } finally {
+       if (hotReload) hotReload.unregisterTask(signal.id);
+     }
++  }
++
++  /** 决策反馈沉淀（第 10 步组成部分） */
++  function recordDecision(signal: Signal, decision: string, outcome: 'excellent' | 'good' | 'acceptable' | 'poor' | 'failed', reason: string): void {
++    memory.recordDecisionFeedback({
++      signalType: signal.type,
++      signalDescription: signal.description,
++      decision,
++      outcome,
++      outcomeReason: reason,
++    });
++    sync.recordChange('feedback-created', `fb-${signal.id}`, {
++      id: `fb-${signal.id}`,
++      timestamp: Date.now(),
++      signalType: signal.type,
++      signalDescription: signal.description,
++      decision,
++      outcome,
++      outcomeReason: reason,
++    });
+   }
+ 
+   /** 进度广播（enableProgress 关闭时为空操作） */
+--- a/src/memory/long-term-memory.ts
++++ b/src/memory/long-term-memory.ts
+@@ -28,8 +28,6 @@
+ import type { CryptoEngine } from '../security/crypto-engine.js';
+ import { createMemoryBackend, sanitizeMemoryStore, segment } from './backend.js';
+ import type { MemoryBackend } from './backend.js';
+-import type { SignalGoalObservation } from '../runtime/signal-goal-observation.js';
+-
+ import type { IMemoryStore } from '../contracts.js';
+ import { BAYES_PRIOR_STRENGTH, DECAY_HALF_LIFE_DAYS, LEGACY_EVIDENCE_DISCOUNT, type MemoryEvidence, evidenceRankScore, initEvidence, observeEvidence, readEvidence, wilsonLowerBound } from '../core/evidence.js';
+ // 创世纪 60.0/68.0：率失真压缩规划（影子价格 KPI）/ NCD 近邻查重
+@@ -114,8 +112,6 @@
+ 
+ /** 决策反馈 */
+ export interface DecisionFeedback {
+-  goalObservation?: SignalGoalObservation;
+-  executionPlanId?: string;
+   id: string;
+   timestamp: number;
+   signalType: string;
+@@ -419,8 +415,6 @@
+ 
+ /** 决策反馈记录参数（IMemoryStore 契约） */
+ export interface RecordDecisionFeedbackParams {
+-  goalObservation?: SignalGoalObservation;
+-  executionPlanId?: string;
+   signalType: string;
+   signalDescription: string;
+   decision: string;
+@@ -836,10 +830,6 @@
+    * 记录一次决策反馈（execute/defer/dismiss/ask-user 的结果复盘）
+    */
+   recordDecisionFeedback(params: RecordDecisionFeedbackParams): void {
+-    this.appendLocalDecisionFeedback(params);
+-  }
+-
+-  appendLocalDecisionFeedback(params: RecordDecisionFeedbackParams): DecisionFeedback {
+     const feedback: DecisionFeedback = {
+       id: `fb-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+       timestamp: Date.now(),
+@@ -853,7 +843,6 @@
+       this.idxFeedbackId = new Set(this.store.decisionFeedback.map((f) => f.id));
+     }
+     this.schedulePersist();
+-    return structuredClone(feedback);
+   }
+ 
+   /** 获取全局统计 */
+@@ -1813,10 +1802,6 @@
+    * 获取最近的决策反馈
+    * @param limit 返回数量上限，默认 20
+    */
+-  getRecentPlanFeedback(limit = 20): DecisionFeedback[] {
+-    return this.store.decisionFeedback.filter(f => f.decision === 'execute' && !!f.executionPlanId).slice(-limit).reverse();
+-  }
+-
+   getRecentFeedback(limit = 20): DecisionFeedback[] {
+     return this.store.decisionFeedback.slice(-limit).reverse();
+   }
+@@ -1825,8 +1810,8 @@
+    * 统计某类信号的决策成功率
+    * @param signalType 信号类型
+    */
+-  getDecisionSuccessRate(signalType: string, plansOnly = false): { total: number; successRate: number; avgOutcome: string } {
+-    const relevant = this.store.decisionFeedback.filter((f) => f.signalType === signalType && (!plansOnly || (f.decision === 'execute' && !!f.executionPlanId)));
++  getDecisionSuccessRate(signalType: string): { total: number; successRate: number; avgOutcome: string } {
++    const relevant = this.store.decisionFeedback.filter((f) => f.signalType === signalType);
+     if (relevant.length === 0) {
+       return { total: 0, successRate: 0, avgOutcome: 'n/a' };
+     }
+--- a/scripts/verify-proactive-core-regressions.mjs
++++ b/scripts/verify-proactive-core-regressions.mjs
+@@ -3,7 +3,6 @@
+ import fs from 'node:fs';
+ import os from 'node:os';
+ import path from 'node:path';
+-import {scoreSignalConfigGoal} from './lib/signal-config-goal-score.mjs';
+ import { GoalEngine } from '../src/goal-engine.ts';
+ import { WorldModel } from '../src/world-model.ts';
+ import { CuriosityEngine } from '../src/curiosity-engine.ts';
+@@ -16,13 +15,13 @@
+ let passed = 0;
+ const pending = [];
+ function check(label, run) {
+-  const filter = process.argv.find(value => value.startsWith('--filter='))?.slice('--filter='.length);
+-  if (filter && !label.includes(filter)) return;
+-  pending.push(async () => {
+-    await run();
+-    passed++;
+-    console.log('  PASS ' + label);
+-  });
++  const result = run();
++  const record = () => {
++    passed += 1;
++    console.log(`  PASS ${label}`);
++  };
++  if (result && typeof result.then === 'function') pending.push(Promise.resolve(result).then(record));
++  else record();
+ }
+ 
+ async function makeGoal() {
+@@ -310,9 +309,7 @@
+     assert.equal(calls, 2, 'only the configured hedge ran; no duplicate retry');
+     assert.equal(result.nodeResults[0].attempts, 1);
+     assert.equal(result.nodeResults[0].success, false);
+-    assert.equal(result.totalTokens, 3, 'only one flight returned a bill');
+-    assert.equal(result.nodeResults[0].tokensComplete, false);
+-    assert.equal(result.tokensComplete, false, 'the timed-out primary has unknown cost');
++    assert.equal(result.totalTokens, 6, 'winner and hedge token costs remain accounted');
+     assert.match(result.nodeResults[0].error, /副作用不明，禁止重试/);
+   } finally {
+     clearInterval(keepAlive);
+@@ -513,8 +510,6 @@
+       } catch (error) {
+         throw new Error(`deferred dismissal missing: ${JSON.stringify({ modelCalls, audit: audit(), pending: scheduler.sentinel.getPendingSignals(), cause: error.message })}`);
+       }
+-      assert.equal(scheduler.strategyEvolution.getReport().applicationsSinceEvolution, 0, 'defer and dismiss created strategy evidence');
+-      assert.equal(scheduler.memory.getDecisionSuccessRate(proposal.taskType).total, 0, 'unexecuted signals changed the success denominator');
+       assert.equal(modelCalls, 2);
+       const secondGate = scheduler.decisionEngine.getAudit().find((entry) => entry.signalId === signalId && entry.decision.intervention?.winner === 'dismiss');
+       assert.ok(secondGate);
+@@ -529,7 +524,7 @@
+   }
+ });
+ 
+-async function runSignalEvidenceCase(mode) {
++check('execution revalidation blocks cancellation after strategist approval', async () => {
+   const { Context } = await import('@deepseek-ai/cordis');
+   const plugin = await import('../dist/index.mjs');
+   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-intervention-recheck-'));
+@@ -538,10 +533,6 @@
+   let modelCalls = 0;
+   let nodeCalls = 0;
+   const payload = { ready: true };
+-  const output = path.join(root, 'observed.txt');
+-  const configBytes = value => JSON.stringify({schema:'config.v1', revision:1, unit:'ms', value});
+-  fs.writeFileSync(output, configBytes(0));
+-  let original, goalId, subtaskId;
+   const actions = ['execute', 'defer', 'dismiss', 'ask-user'];
+   const value = {
+     schemaVersion: 1,
+@@ -563,18 +554,6 @@
+       experienceStorePath: path.join(root, 'memory.json'),
+       dataDir: path.join(root, 'data'),
+       models: [{ id: 'fixture-model', endpoint: 'http://127.0.0.1:1/v1', timeout: 100 }],
+-      bindSignalGoal: mode === 'unobserved' ? undefined : decision => {
+-        original = decision;
+-        assert.ok(Object.isFrozen(original));
+-        return {metric: 'changed-valid-config.v1', sourceId: 'test-config', read(planId) {
+-          if (mode === 'broken' && planId) throw Error('measurement offline');
+-          const bytes = fs.readFileSync(output);
+-          const evidenceId = planId ? 'after' : 'before';
+-          fs.writeFileSync(path.join(root, evidenceId), bytes, {flag:'wx'});
+-          return {decisionId: mode === 'foreign' && planId ? 'different' : decision.id, planId, sourceId:'test-config',
+-            evidenceId, bytes, achieved: true}; // untrusted extra self-score is ignored
+-        }};
+-      },
+       decision: {
+         interventionValueGate: {
+           now: () => Date.now(),
+@@ -586,7 +565,7 @@
+             freshnessMs: 60_000,
+             authorized: true,
+             preconditionsMet: true,
+-            cancelled: mode === 'cancelled' && modelCalls >= 2,
++            cancelled: modelCalls >= 2,
+             competitionClear: true,
+           }),
+         },
+@@ -595,7 +574,6 @@
+         fetchImpl: async (_url, init) => {
+           modelCalls += 1;
+           const request = JSON.parse(init.body);
+-          if (mode === 'earlier-change' && modelCalls >= 2) fs.writeFileSync(output, configBytes(42));
+           const prompt = JSON.parse(request.messages[1].content);
+           if (!Array.isArray(prompt.signals)) throw new Error('planner fallback fixture');
+           return new Response(JSON.stringify({
+@@ -606,7 +584,7 @@
+           }), { status: 200, headers: { 'content-type': 'application/json' } });
+         },
+       },
+-      nodeRunner: async () => { nodeCalls++; if (['changed','invalid'].includes(mode)) fs.writeFileSync(output, configBytes(mode === 'changed' ? 42 : -2)); return {output: 'claimed success', quality: 1, tokensUsed: 1}; },
++      nodeRunner: async () => { nodeCalls += 1; return { success: true, output: 'unexpected' }; },
+       sentinel: { watchCodeChanges: false, watchErrors: false, watchPerformance: false, aggregationWindow: 0.01, signalSources: [] },
+       autonomy: { enabled: false, heartbeatMs: 60_000 },
+       hostFusion: { enabled: false },
+@@ -623,66 +601,19 @@
+     const admin = manager.issue({
+       scope: 'system',
+       principal: { kind: 'host-operator', id: 'intervention-recheck' },
+-      capabilities: ['service:mutate:sentinel','service:mutate:goalEngine'],
++      capabilities: ['service:mutate:sentinel'],
+       budget: { tokens: 10_000, cost: 100, wallClockMs: 30_000 },
+       expiresAt: Date.now() + 30_000,
+       audience: 'intervention-recheck',
+       purpose: 'verify pre-execution evidence revalidation',
+     });
+-    await manager.run(admin, async () => {
+-      const [goal] = scheduler.goalEngine.generateGoalsFromInsights([{source:'reflection', category:'quality', severity:1,
+-        message:'check file observation', suggestion:'inspect revised bytes', taskType:'exec'}]);
+-      goalId = goal.id;
+-      const [subtask] = await scheduler.goalEngine.decompose(goalId);
+-      subtaskId = subtask.id;
+-      scheduler.goalEngine.markDispatched(goalId, subtaskId, 'sig-recheck');
++    await manager.run(admin, () => {
+       scheduler.sentinel.ingest({
+         id: 'sig-recheck', type: 'exec', description: 'cancelled after approval', payload,
+         source: 'test', urgency: 0.9, receivedAt: Date.now(), occurrences: 1,
+       });
+       scheduler.sentinel.flush();
+     });
+-    if (mode !== 'cancelled') {
+-      const receipt = await waitForPredicate(() => scheduler.pipelineAudit.export().find(e => e.step === 7 && e.decisions?.goalEvidence));
+-      assert.equal(receipt.outcome, 'ok');
+-      const observed = ['changed','unchanged','invalid','earlier-change'].includes(mode);
+-      assert.equal(receipt.decisions.goalEvidence, observed ? (mode === 'changed' ? 'verified-achieved' : 'verified-unmet') : 'unobserved');
+-      assert.ok(nodeCalls > 0);
+-      assert.equal(scheduler.strategyEvolution.getReport().applicationsSinceEvolution, 0);
+-      const facts = scheduler.memory.getAllDecisionFeedback().filter(f => f.goalObservation);
+-      assert.equal(facts.length, Number(observed));
+-      if (observed) {
+-        const fact = facts[0].goalObservation;
+-        assert.deepEqual(fact.decision, original);
+-        const raw = fs.readFileSync(path.join(root, fact.current.evidenceId));
+-        const before = fs.readFileSync(path.join(root, fact.baseline.evidenceId));
+-        const {createHash} = await import('node:crypto');
+-        for (const [bytes, ref] of [[raw, fact.current], [before, fact.baseline]]) assert.equal(createHash('sha256').update(bytes).digest('hex'), ref.sha256);
+-        assert.equal(fact.achieved, !raw.equals(before) && JSON.parse(raw).value >= 0);
+-        assert.equal(JSON.parse(fact.decision.originalAssessment).action, 'execute');
+-        assert.equal(fact.decision.behaviorProbability, null);
+-        assert.equal(fact.planId, scheduler.memory.getRecentPlanFeedback(1)[0].executionPlanId);
+-        const input = {decision: original, planId: scheduler.memory.getRecentPlanFeedback(1)[0].executionPlanId, feedback: facts[0],
+-          resolveBytes(tenantId, sourceId, id) {assert.equal(tenantId, original.tenantId);assert.equal(sourceId,'test-config');assert.ok(['before','after'].includes(id));return fs.readFileSync(path.join(root,id));}};
+-        assert.deepEqual(scoreSignalConfigGoal(input), {status:'verified', achieved:mode === 'changed'});
+-        assert.deepEqual(scoreSignalConfigGoal({...input,resolveBytes:()=>null}),{status:'evidence-missing',achieved:null});
+-        const forged=structuredClone(facts[0]);forged.goalObservation.achieved=!fact.achieved;
+-        assert.throws(()=>scoreSignalConfigGoal({...input,feedback:forged}));
+-      }
+-      const subtask = scheduler.goalEngine.getGoal(goalId).subtasks.find(s => s.id === subtaskId);
+-      assert.equal(subtask.status, mode === 'changed' ? 'done' : 'dispatched');
+-      assert.equal(scheduler.memory.getDecisionSuccessRate('exec', true).total, 1);
+-      await fiber.dispose();
+-      fiber = undefined;
+-      const {LongTermMemory} = await import('../src/memory/long-term-memory.ts');
+-      const restored = new LongTermMemory(path.join(root, 'memory.json'));
+-      try {
+-        assert.deepEqual(restored.getAllDecisionFeedback().filter(f => f.goalObservation), facts);
+-        assert.equal(restored.getRecentPlanFeedback(10).length, 1);
+-      } finally { restored.dispose(); }
+-
+-      return;
+-    }
+     let blocked;
+     try {
+       blocked = await waitForPredicate(() => scheduler.pipelineAudit.export().find((entry) => (
+@@ -697,8 +628,6 @@
+       }));
+     }
+     assert.match(blocked.decisions.reason, /CANCELLED/);
+-    assert.equal(scheduler.strategyEvolution.getReport().applicationsSinceEvolution, 0, 'cancelled action entered fitness');
+-    assert.equal(scheduler.memory.getDecisionSuccessRate('exec').total, 0, 'cancelled action entered historical performance');
+     assert.equal(nodeCalls, 0);
+     assert.ok(modelCalls >= 2);
+     assert.equal(scheduler.decisionEngine.getAudit().find((entry) => entry.signalId === 'sig-recheck')?.decision.action, 'execute');
+@@ -707,12 +636,7 @@
+     else await ctx.fiber.dispose();
+     fs.rmSync(root, { recursive: true, force: true });
+   }
+-}
+-
+-check('execution revalidation blocks cancellation after strategist approval', () => runSignalEvidenceCase('cancelled'));
+-for (const mode of ['changed', 'unchanged', 'invalid', 'earlier-change', 'unobserved', 'broken', 'foreign']) {
+-  check('bound signal goal evidence ' + mode, () => runSignalEvidenceCase(mode));
+-}
++});
+ 
+ check('execution revalidation blocks evidence expiry after approval', async () => {
+   const { Context } = await import('@deepseek-ai/cordis');
+@@ -923,6 +847,5 @@
+   assert.equal(verifyObjectiveAudit().length, 7);
+ });
+ 
+-for (const run of pending) await run();
+-assert.ok(passed > 0, 'no matching checks');
++await Promise.all(pending);
+ console.log(`PASS ${passed} / FAIL 0`);
+--- a/src/meta/self-model.ts
++++ b/src/meta/self-model.ts
+@@ -989,8 +989,6 @@
+         qualitySum: 0,
+       }));
+       for (const f of feedback) {
+-        // A plan can span several node policies. Its completion time does not identify an owner.
+-        if (f.executionPlanId || f.goalObservation) continue;
+         let owner = 0;
+         for (let i = 0; i < sortedDeployments.length; i += 1) {
+           if (sortedDeployments[i].deployedAt <= f.timestamp) owner = i;
+--- a/src/decision-engine.ts
++++ b/src/decision-engine.ts
+@@ -121,8 +121,6 @@
+ 
+ /** 决策引擎配置 */
+ export interface DecisionEngineConfig {
+-  /** Collect fingerprint-paired samples only for callers supplying comparable outcome scores. */
+-  collectOutcomePairs?: boolean;
+   /** 决策缓存 TTL（毫秒） */
+   cacheTtlMs: number;
+   /** 缓存容量上限 */
+@@ -1584,20 +1582,19 @@
+    * @param fingerprint 信号指纹（缺省按 type+description 计算需提供 description）
+    * @param outcome 执行结果
+    */
+-  recordExecutionStatus(signalType: string, fingerprint: string, success: boolean): void {
+-    if (success) {
++  recordOutcome(signalType: string, fingerprint: string, outcome: DecisionAuditEntry['outcome']): void {
++    // 连续失败计数
++    if (outcome === 'failed' || outcome === 'poor') {
++      this.consecutiveFailures.set(signalType, (this.consecutiveFailures.get(signalType) ?? 0) + 1);
++    } else {
+       this.consecutiveFailures.set(signalType, 0);
++    }
++
++    // 成功记录用于重复抑制
++    if (outcome === 'excellent' || outcome === 'good') {
+       this.recentSuccess.set(fingerprint, Date.now());
+       this.trimRecentSuccess();
+-    } else {
+-      this.consecutiveFailures.set(signalType, (this.consecutiveFailures.get(signalType) ?? 0) + 1);
+-    }
+-  }
+-
+-  recordOutcome(signalType: string, fingerprint: string, outcome: DecisionAuditEntry['outcome']): void {
+-    if (outcome === 'excellent' || outcome === 'good') this.recordExecutionStatus(signalType, fingerprint, true);
+-    else if (outcome === 'failed' || outcome === 'poor') this.recordExecutionStatus(signalType, fingerprint, false);
+-    else this.consecutiveFailures.set(signalType, 0);
++    }
+ 
+     // 缓存置信度修正
+     const entry = this.cache.get(fingerprint);
+@@ -2210,7 +2207,7 @@
+     // Platt/Isotonic 通道校准并标注——「报多少就发生多少」。未挂载 /
+     // 门控未开时恒等直通（逐位零漂移）。
+     if (this.probabilityCalibrator && decision.intervention === undefined) {
+-      if (this.config.collectOutcomePairs !== false) this.calibrationQueue.set(fingerprint, decision.confidence);
++      this.calibrationQueue.set(fingerprint, decision.confidence);
+       if (this.probabilityCalibrator.status().active) {
+         const before = decision.confidence;
+         decision.confidence = Math.max(0, Math.min(1, this.probabilityCalibrator.calibrate(decision.confidence)));
+@@ -2228,7 +2225,7 @@
+ 
+     // R3-2 反事实台账：按上下文桶快照四臂估计（决策时点的「假想臂」——
+     // 结局回填后与 actual 对比即后悔）。未挂载零介入。
+-    if (this.config.collectOutcomePairs !== false && this.cfEnabled) {
++    if (this.cfEnabled) {
+       const armEstimates: Partial<Record<DecisionAction, number>> = {};
+       for (const arm of ALL_ACTIONS) {
+         armEstimates[arm] = this.cfArmEstimate(signal.type, arm);
+@@ -2237,7 +2234,7 @@
+     }
+ 
+     // R3-4 分桶校准：登记 (桶, 紧急度) 待结局回填配对消费。未挂载零介入。
+-    if (this.config.collectOutcomePairs !== false && this.ctxCalEnabled) {
++    if (this.ctxCalEnabled) {
+       this.ctxPush(this.ctxQueue, fingerprint, {
+         bucket: contextBucketOf(signal, this.ctxCalTrust, this.ctxCalHourBuckets),
+         urgency: decision.urgency,
+@@ -2246,7 +2243,7 @@
+ 
+     // R4-3 失败模式聚类：登记特征样本待结局配对（缺省五元组网格，可注入
+     // 自定义提取器）。未挂载零介入。
+-    if (this.config.collectOutcomePairs !== false && this.failClusterEnabled) {
++    if (this.failClusterEnabled) {
+       const features = this.failClusterFeatures
+         ? this.failClusterFeatures(signal, decision)
+         : defaultFailureFeatures(signal, decision);
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -53,8 +53,6 @@
+   attempts: number;
+   error?: string;
+   tokensUsed: number;
+-  /** Reported tokens are a lower bound when a dispatched flight or judge has no bill. */
+-  tokensComplete?: false;
+ }
+ 
+ /** 计划执行结果 */
+@@ -65,7 +63,6 @@
+   totalTime: number;
+   successCount: number;
+   totalTokens: number;
+-  tokensComplete?: false;
+   /** 平均质量分（仅成功节点） */
+   avgQuality: number;
+   error?: string;
+--- a/src/task-executor.ts
++++ b/src/task-executor.ts
+@@ -1571,7 +1571,6 @@
+       totalTime,
+       successCount,
+       totalTokens,
+-      ...(nodeResults.some(result => result.tokensComplete === false) ? {tokensComplete: false as const} : {}),
+       avgQuality,
+       error: success ? undefined : nodeResults.find((r) => !r.success)?.error,
+       scheduling,
+@@ -1795,7 +1794,6 @@
+     const maxAttempts = this.config.maxRetries + 1;
+     let lastError: string | undefined;
+     let totalTokens = 0;
+-    let tokensComplete = true;
+     /** 实际执行的尝试数（预算耗尽 / 致命错误 / 取消提前 break 时 < maxAttempts——失败结果如实上报） */
+     let executedAttempts = 0;
+     let decisionReceiptId: string | undefined;
+@@ -1904,7 +1902,6 @@
+         retryForbidden = runOutcome.retryForbidden === true;
+         const { output, quality, tokensUsed } = runOutcome;
+         totalTokens += tokensUsed ?? 0;
+-        if (tokensUsed === undefined || runOutcome.tokensComplete === false || this.reflection) tokensComplete = false;
+         costs.actionMs=Math.max(0,this.now()-attemptStartedAt);
+         costs.tokens=runOutcome.tokensComplete===false ? null : tokensUsed ?? null;
+         if(runOutcome.tokensComplete===false && tokensUsed!==undefined)costs.knownTokens=tokensUsed;
+@@ -1951,7 +1948,6 @@
+             latency: finishAt - nodeStartedAt,
+             attempts: attempt,
+             tokensUsed: totalTokens,
+-            ...(!tokensComplete ? {tokensComplete: false as const} : {}),
+           };
+         }
+ 
+@@ -1985,7 +1981,6 @@
+           }
+         }
+       } catch (err) {
+-        if (costs.tokens === null) tokensComplete = false;
+         lastError = err instanceof Error ? err.message : String(err);
+         this.broadcast({ type: 'node-error', planId, nodeId: node.id, error: lastError, attempt });
+         this.audit(ctx, { type: 'node-error', planId, nodeId: node.id, attempt, detail: lastError });
+@@ -2060,7 +2055,6 @@
+       attempts: executedAttempts,
+       error: lastError ?? '未知错误',
+       tokensUsed: totalTokens,
+-      ...(!tokensComplete ? {tokensComplete: false as const} : {}),
+     };
+   }
+ 
+--- a/src/sync/sync-contract.ts
++++ b/src/sync/sync-contract.ts
+@@ -203,12 +203,6 @@
+   assertString(payload.decision);
+   if (typeof payload.outcome !== 'string' || !OUTCOMES.has(payload.outcome)) throw new SyncContractError();
+   assertString(payload.outcomeReason);
+-  // Local host observations cannot be imported as authenticated goal measurements.
+-  if (payload.goalObservation !== undefined) throw new SyncContractError();
+-  if (payload.executionPlanId !== undefined) {
+-    assertString(payload.executionPlanId, 256);
+-    if (payload.decision !== 'execute') throw new SyncContractError();
+-  }
+   if (payload.lesson !== undefined) assertString(payload.lesson);
+   if (payload.chosenModelId !== undefined) assertString(payload.chosenModelId, 512);
+   if (payload.predictedConfidence !== undefined) assertNumber(payload.predictedConfidence, 0, 1);
+--- a/scripts/verify-query-memory-vertical.mjs
++++ b/scripts/verify-query-memory-vertical.mjs
+@@ -14,7 +14,6 @@
+  */
+ 
+ import fs from 'node:fs';
+-import {hasApprovedRootExports} from './lib/approved-root-exports.mjs';
+ import os from 'node:os';
+ import path from 'node:path';
+ import crypto from 'node:crypto';
+@@ -162,7 +161,7 @@
+ 
+   section('① 公开 ABI 与插件元数据（兼容性）');
+   const exportNames = Object.keys(plugin);
+-  ok(hasApprovedRootExports(plugin), `根运行时导出名逐项匹配既有 ABI（实测 ${exportNames.length}）`);
++  ok(exportNames.length === 1263, `根运行时导出名 1263（实测 ${exportNames.length}）`);
+   ok(['ContinuousMultimodalLifecycle', 'validateMultimodalContent', 'validateObservation', 'validateBatch', 'observationDigest', 'evaluateInterventionValue', 'isInterventionValue', 'isDecisionEvidence'].every((name) => typeof plugin[name] === 'function'), '连续多模态与干预价值根入口可用');
+   ok(typeof plugin.ProspectiveMemoryRuntime === 'function', '前瞻意向运行时公开入口可用');
+   ok(plugin.default === plugin.apply, '默认导出即 apply');
+--- a/scripts/verify-invocation-gateway.mjs
++++ b/scripts/verify-invocation-gateway.mjs
+@@ -3,7 +3,7 @@
+  *
+  * 真实 Cordis apply（非隔离代理对象）：宿主侧提供最小 ctx.tools 注册表，
+  * 由官方 Tool 桥接链路取得可信上下文；逐项验证：
+- *   ① 公开 ABI：逐项核对既有根导出名、默认插件元数据、schedulerTools 方法形状。
++ *   ① 公开 ABI：1263 个根导出名（相对工作区基线新增 13 个入口）、默认插件元数据、schedulerTools 方法形状。
+  *   ② 缺失上下文：registry.invoke / get().handler / scheduler.submitTask /
+  *      register / unregister 全部 fail-closed，且 submitTask 不触碰 Sentinel。
+  *   ③ 官方桥接合法路径：真实输出、并发隔离、await 前后重新校验、
+@@ -19,7 +19,6 @@
+  */
+ 
+ import fs from 'node:fs';
+-import {hasApprovedRootExports} from './lib/approved-root-exports.mjs';
+ import os from 'node:os';
+ import path from 'node:path';
+ import { pathToFileURL } from 'node:url';
+@@ -93,7 +92,8 @@
+ 
+   section('① 公开 ABI 与插件元数据');
+   const exportNames = Object.keys(plugin);
+-  ok(hasApprovedRootExports(plugin), `根运行时导出名逐项匹配既有 ABI（实测 ${exportNames.length}）`);
++  ok(exportNames.length === 1263 && ['finiteHorizonQmdp', 'validateBelief', 'OperationLedger', 'OperationBlockedError', 'OperationPersistenceError', 'operationId', 'FileChangeDomain', 'FileGoalEvidenceProvider', 'FILE_POLICY_SUITE_METRIC', 'bindFilePolicyDeployment', 'goalPolicyFingerprint', 'compileFileChangeSkill', 'executeFileChangeSkill'].every(name => exportNames.includes(name)),
++    `根运行时导出名 1263，新增规划、执行账本与核验文件域入口在位（实测 ${exportNames.length}）`);
+   ok(['ContinuousMultimodalLifecycle', 'validateMultimodalContent', 'validateObservation', 'validateBatch', 'observationDigest', 'evaluateInterventionValue', 'isInterventionValue', 'isDecisionEvidence'].every((name) => typeof plugin[name] === 'function'), '连续多模态与干预价值根入口可用');
+   ok(typeof plugin.ProspectiveMemoryRuntime === 'function', '前瞻意向运行时公开入口可用');
+   ok(plugin.default === plugin.apply, '默认导出即 apply（函数插件形态）');

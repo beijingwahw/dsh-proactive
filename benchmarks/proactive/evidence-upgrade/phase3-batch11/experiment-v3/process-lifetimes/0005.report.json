@@ -1,0 +1,47 @@
+{
+  "version": "process-tree-report.v1",
+  "runId": "27103551-ae3c-4769-b851-1da260877b8a",
+  "requestSha256": "c29ae0baf21fdec48287adfa2881c00d4d008b20c4b8c670200ccf5677d9217b",
+  "request": {
+    "version": "process-tree-request.v1",
+    "executable": "C:\\Users\\28646\\AppData\\Local\\Programs\\cursor\\resources\\app\\resources\\helpers\\node.exe",
+    "args": [
+      "--import",
+      "tsx",
+      "scripts/run-file-hypothesis-control-chunked.mjs",
+      "--output",
+      "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch11\\experiment-v3",
+      "--process-metered",
+      "--resume"
+    ],
+    "cwd": "C:\\s\\dsh-proactive",
+    "budget": {
+      "cpuMs": 15000,
+      "wallMs": 26000
+    },
+    "pollMs": 10
+  },
+  "status": "observed",
+  "hostStartedAt": 1796409217300,
+  "rootPid": 7784,
+  "measurement": {
+    "clock": "QueryPerformanceCounter",
+    "scope": "windows-job-tree-through-zero-active",
+    "termination": "none",
+    "user100ns": 13750000,
+    "kernel100ns": 3750000,
+    "frequency": 10000000,
+    "startTicks": "98544746237",
+    "endTicks": "98630502970",
+    "totalProcesses": 2,
+    "activeProcesses": 0,
+    "rootPid": 7784,
+    "rootExitCode": 0,
+    "peakActiveProcesses": 2,
+    "cpuMs": 1750.0,
+    "wallMs": 8575.6733,
+    "suspendedBeforeAssignment": true,
+    "breakawayAllowed": false
+  },
+  "hostFinishedAt": 1796409226307
+}

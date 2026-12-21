@@ -1,0 +1,51 @@
+{
+  "suite": "file-finite-forecast-guard",
+  "runtime": "v24.22.3",
+  "legacy": false,
+  "classification": "deterministic semantic/fault cases; not native-budget performance evidence",
+  "readouts": [
+    {
+      "case": "persistent-optimism",
+      "queries": 9,
+      "goals": 0,
+      "modelStatus": "ready",
+      "originalPredictions": [
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "tariffCost": 73.2
+    }
+  ],
+  "results": [
+    {
+      "name": "nonzero-likelihood repeated optimism stops paid acquisition after nine actual failures",
+      "passed": true
+    },
+    {
+      "name": "correct original predictions retain active acquisition and the guard does not invent policy value",
+      "passed": true
+    }
+  ]
+}

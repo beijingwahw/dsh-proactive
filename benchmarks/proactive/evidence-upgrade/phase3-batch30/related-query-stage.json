@@ -1,0 +1,45 @@
+{
+  "suite": "file-query-stage",
+  "results": [
+    {
+      "name": "query probabilities depend on queried labels, not the opposite future goals",
+      "passed": true
+    },
+    {
+      "name": "the unqueried marginal uses the pre-query mixture, not labels learned while closing the query",
+      "passed": true
+    },
+    {
+      "name": "query contexts and unobserved scopes stay separated",
+      "passed": true
+    },
+    {
+      "name": "label-update controls suppress query-stage updates but preserve observations and action learning",
+      "passed": true
+    },
+    {
+      "name": "restart rejects fabricated query labels and counters without deleting operation facts",
+      "passed": true
+    },
+    {
+      "name": "unknown target contracts and unsupported task shapes fail closed",
+      "passed": true
+    },
+    {
+      "name": "independent scoring separates query counters from goal calibration and reconstructs the mixture",
+      "passed": true
+    },
+    {
+      "name": "the original query receipt names its observation target without claiming a goal result",
+      "passed": true
+    },
+    {
+      "name": "a failure after query-stage mutation rolls back learning while preserving the paid observation",
+      "passed": true
+    },
+    {
+      "name": "an unperformed query does not create a query-stage label from verifier-only file bytes",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,4748 @@
+{
+  "postHoc": false,
+  "seed": "b131-evaluation-sensitivity-1",
+  "trainingFixed": true,
+  "engine": "non-native",
+  "versus": {
+    "raw": {
+      "hits": {
+        "mean": -1.453125,
+        "win": 12,
+        "tie": 8,
+        "loss": 44,
+        "min": -6,
+        "max": 4
+      },
+      "unpaid": {
+        "mean": -0.140625,
+        "win": 14,
+        "tie": 27,
+        "loss": 23,
+        "min": -3,
+        "max": 3
+      }
+    },
+    "early": {
+      "hits": {
+        "mean": 8.515625,
+        "win": 63,
+        "tie": 1,
+        "loss": 0,
+        "min": 0,
+        "max": 17
+      },
+      "unpaid": {
+        "mean": -0.9375,
+        "win": 17,
+        "tie": 9,
+        "loss": 38,
+        "min": -7,
+        "max": 7
+      }
+    },
+    "late": {
+      "hits": {
+        "mean": -4.421875,
+        "win": 6,
+        "tie": 1,
+        "loss": 57,
+        "min": -14,
+        "max": 6
+      },
+      "unpaid": {
+        "mean": 2.234375,
+        "win": 51,
+        "tie": 7,
+        "loss": 6,
+        "min": -3,
+        "max": 9
+      }
+    },
+    "uniform": {
+      "hits": {
+        "mean": 2.34375,
+        "win": 42,
+        "tie": 4,
+        "loss": 18,
+        "min": -10,
+        "max": 17
+      },
+      "unpaid": {
+        "mean": 0.75,
+        "win": 34,
+        "tie": 8,
+        "loss": 22,
+        "min": -3,
+        "max": 8
+      }
+    },
+    "masked": {
+      "hits": {
+        "mean": 3.3125,
+        "win": 48,
+        "tie": 4,
+        "loss": 12,
+        "min": -13,
+        "max": 12
+      },
+      "unpaid": {
+        "mean": 2.21875,
+        "win": 45,
+        "tie": 9,
+        "loss": 10,
+        "min": -3,
+        "max": 8
+      }
+    },
+    "frozen": {
+      "hits": {
+        "mean": -3.90625,
+        "win": 11,
+        "tie": 3,
+        "loss": 50,
+        "min": -20,
+        "max": 12
+      },
+      "unpaid": {
+        "mean": -1.53125,
+        "win": 12,
+        "tie": 9,
+        "loss": 43,
+        "min": -8,
+        "max": 7
+      }
+    },
+    "reset": {
+      "hits": {
+        "mean": 48.859375,
+        "win": 64,
+        "tie": 0,
+        "loss": 0,
+        "min": 38,
+        "max": 61
+      },
+      "unpaid": {
+        "mean": 30.3125,
+        "win": 64,
+        "tie": 0,
+        "loss": 0,
+        "min": 21,
+        "max": 36
+      }
+    },
+    "shuffle": {
+      "hits": {
+        "mean": 38.0625,
+        "win": 64,
+        "tie": 0,
+        "loss": 0,
+        "min": 21,
+        "max": 59
+      },
+      "unpaid": {
+        "mean": 24.6875,
+        "win": 64,
+        "tie": 0,
+        "loss": 0,
+        "min": 12,
+        "max": 41
+      }
+    },
+    "static": {
+      "hits": {
+        "mean": 48.859375,
+        "win": 64,
+        "tie": 0,
+        "loss": 0,
+        "min": 38,
+        "max": 61
+      },
+      "unpaid": {
+        "mean": 30.3125,
+        "win": 64,
+        "tie": 0,
+        "loss": 0,
+        "min": 21,
+        "max": 36
+      }
+    },
+    "noRead": {
+      "hits": {
+        "mean": 18.96875,
+        "win": 64,
+        "tie": 0,
+        "loss": 0,
+        "min": 6,
+        "max": 32
+      },
+      "unpaid": {
+        "mean": 5.4375,
+        "win": 62,
+        "tie": 0,
+        "loss": 2,
+        "min": -1,
+        "max": 15
+      }
+    }
+  },
+  "sources": {
+    "1": {
+      "timed": {
+        "hits": 11255,
+        "unpaid": 5832,
+        "switches": 1554,
+        "laterChange": -82
+      },
+      "raw": {
+        "hits": 11346,
+        "unpaid": 5842,
+        "switches": 1485,
+        "laterChange": -72
+      },
+      "early": {
+        "hits": 10917,
+        "unpaid": 5897,
+        "switches": 1045,
+        "laterChange": -17
+      },
+      "late": {
+        "hits": 11572,
+        "unpaid": 5678,
+        "switches": 3259,
+        "laterChange": -236
+      },
+      "uniform": {
+        "hits": 11210,
+        "unpaid": 5773,
+        "switches": 2418,
+        "laterChange": -141
+      },
+      "masked": {
+        "hits": 11232,
+        "unpaid": 5741,
+        "switches": 2726,
+        "laterChange": -173
+      },
+      "frozen": {
+        "hits": 11568,
+        "unpaid": 5914,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 11352,
+        "unpaid": 5888,
+        "switches": 4096,
+        "laterChange": -26
+      },
+      "shuffle": {
+        "hits": 11562,
+        "unpaid": 6080,
+        "switches": 3547,
+        "laterChange": 166
+      },
+      "static": {
+        "hits": 11352,
+        "unpaid": 5888,
+        "switches": 4096,
+        "laterChange": -26
+      },
+      "noRead": {
+        "hits": 10359,
+        "unpaid": 5509,
+        "switches": 2585,
+        "laterChange": -405
+      }
+    },
+    "2": {
+      "timed": {
+        "hits": 6328,
+        "unpaid": 2959,
+        "switches": 558,
+        "laterChange": 1
+      },
+      "raw": {
+        "hits": 6332,
+        "unpaid": 2958,
+        "switches": 557,
+        "laterChange": 0
+      },
+      "early": {
+        "hits": 6141,
+        "unpaid": 2958,
+        "switches": 40,
+        "laterChange": 0
+      },
+      "late": {
+        "hits": 6280,
+        "unpaid": 2958,
+        "switches": 494,
+        "laterChange": 0
+      },
+      "uniform": {
+        "hits": 6212,
+        "unpaid": 2958,
+        "switches": 306,
+        "laterChange": 0
+      },
+      "masked": {
+        "hits": 6201,
+        "unpaid": 2955,
+        "switches": 125,
+        "laterChange": -3
+      },
+      "frozen": {
+        "hits": 6246,
+        "unpaid": 2958,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 4376,
+        "unpaid": 1792,
+        "switches": 4096,
+        "laterChange": -1166
+      },
+      "shuffle": {
+        "hits": 4144,
+        "unpaid": 1527,
+        "switches": 4439,
+        "laterChange": -1431
+      },
+      "static": {
+        "hits": 4376,
+        "unpaid": 1792,
+        "switches": 4096,
+        "laterChange": -1166
+      },
+      "noRead": {
+        "hits": 6037,
+        "unpaid": 2958,
+        "switches": 243,
+        "laterChange": 0
+      }
+    },
+    "4": {
+      "timed": {
+        "hits": 11601,
+        "unpaid": 5565,
+        "switches": 81,
+        "laterChange": -17
+      },
+      "raw": {
+        "hits": 11599,
+        "unpaid": 5565,
+        "switches": 79,
+        "laterChange": -17
+      },
+      "early": {
+        "hits": 11581,
+        "unpaid": 5561,
+        "switches": 76,
+        "laterChange": -21
+      },
+      "late": {
+        "hits": 11615,
+        "unpaid": 5577,
+        "switches": 22,
+        "laterChange": -5
+      },
+      "uniform": {
+        "hits": 11612,
+        "unpaid": 5577,
+        "switches": 48,
+        "laterChange": -5
+      },
+      "masked": {
+        "hits": 11539,
+        "unpaid": 5518,
+        "switches": 176,
+        "laterChange": -64
+      },
+      "frozen": {
+        "hits": 11620,
+        "unpaid": 5582,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 10329,
+        "unpaid": 4736,
+        "switches": 4096,
+        "laterChange": -846
+      },
+      "shuffle": {
+        "hits": 11042,
+        "unpaid": 5169,
+        "switches": 2102,
+        "laterChange": -413
+      },
+      "static": {
+        "hits": 10329,
+        "unpaid": 4736,
+        "switches": 4096,
+        "laterChange": -846
+      },
+      "noRead": {
+        "hits": 11574,
+        "unpaid": 5541,
+        "switches": 51,
+        "laterChange": -41
+      }
+    }
+  },
+  "trials": [
+    {
+      "timed": {
+        "hits": 456,
+        "unpaid": 223,
+        "switches": 40,
+        "laterChange": 1
+      },
+      "raw": {
+        "hits": 460,
+        "unpaid": 223,
+        "switches": 44,
+        "laterChange": 1
+      },
+      "early": {
+        "hits": 443,
+        "unpaid": 220,
+        "switches": 14,
+        "laterChange": -2
+      },
+      "late": {
+        "hits": 459,
+        "unpaid": 216,
+        "switches": 43,
+        "laterChange": -6
+      },
+      "uniform": {
+        "hits": 454,
+        "unpaid": 222,
+        "switches": 32,
+        "laterChange": 0
+      },
+      "masked": {
+        "hits": 454,
+        "unpaid": 222,
+        "switches": 28,
+        "laterChange": 0
+      },
+      "frozen": {
+        "hits": 451,
+        "unpaid": 222,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 403,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -28
+      },
+      "shuffle": {
+        "hits": 407,
+        "unpaid": 197,
+        "switches": 160,
+        "laterChange": -25
+      },
+      "static": {
+        "hits": 403,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -28
+      },
+      "noRead": {
+        "hits": 442,
+        "unpaid": 220,
+        "switches": 65,
+        "laterChange": -2
+      }
+    },
+    {
+      "timed": {
+        "hits": 464,
+        "unpaid": 230,
+        "switches": 33,
+        "laterChange": 0
+      },
+      "raw": {
+        "hits": 463,
+        "unpaid": 229,
+        "switches": 34,
+        "laterChange": -1
+      },
+      "early": {
+        "hits": 451,
+        "unpaid": 229,
+        "switches": 23,
+        "laterChange": -1
+      },
+      "late": {
+        "hits": 463,
+        "unpaid": 228,
+        "switches": 66,
+        "laterChange": -2
+      },
+      "uniform": {
+        "hits": 450,
+        "unpaid": 226,
+        "switches": 47,
+        "laterChange": -4
+      },
+      "masked": {
+        "hits": 460,
+        "unpaid": 230,
+        "switches": 30,
+        "laterChange": 0
+      },
+      "frozen": {
+        "hits": 460,
+        "unpaid": 230,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 406,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -36
+      },
+      "shuffle": {
+        "hits": 420,
+        "unpaid": 202,
+        "switches": 177,
+        "laterChange": -28
+      },
+      "static": {
+        "hits": 406,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -36
+      },
+      "noRead": {
+        "hits": 448,
+        "unpaid": 223,
+        "switches": 23,
+        "laterChange": -7
+      }
+    },
+    {
+      "timed": {
+        "hits": 461,
+        "unpaid": 226,
+        "switches": 24,
+        "laterChange": -2
+      },
+      "raw": {
+        "hits": 462,
+        "unpaid": 227,
+        "switches": 40,
+        "laterChange": -1
+      },
+      "early": {
+        "hits": 447,
+        "unpaid": 227,
+        "switches": 16,
+        "laterChange": -1
+      },
+      "late": {
+        "hits": 464,
+        "unpaid": 225,
+        "switches": 62,
+        "laterChange": -3
+      },
+      "uniform": {
+        "hits": 454,
+        "unpaid": 226,
+        "switches": 76,
+        "laterChange": -2
+      },
+      "masked": {
+        "hits": 454,
+        "unpaid": 223,
+        "switches": 45,
+        "laterChange": -5
+      },
+      "frozen": {
+        "hits": 462,
+        "unpaid": 228,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 408,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "shuffle": {
+        "hits": 411,
+        "unpaid": 189,
+        "switches": 162,
+        "laterChange": -39
+      },
+      "static": {
+        "hits": 408,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "noRead": {
+        "hits": 437,
+        "unpaid": 219,
+        "switches": 56,
+        "laterChange": -9
+      }
+    },
+    {
+      "timed": {
+        "hits": 458,
+        "unpaid": 223,
+        "switches": 21,
+        "laterChange": -1
+      },
+      "raw": {
+        "hits": 459,
+        "unpaid": 223,
+        "switches": 21,
+        "laterChange": -1
+      },
+      "early": {
+        "hits": 442,
+        "unpaid": 223,
+        "switches": 9,
+        "laterChange": -1
+      },
+      "late": {
+        "hits": 462,
+        "unpaid": 224,
+        "switches": 52,
+        "laterChange": 0
+      },
+      "uniform": {
+        "hits": 447,
+        "unpaid": 224,
+        "switches": 21,
+        "laterChange": 0
+      },
+      "masked": {
+        "hits": 448,
+        "unpaid": 226,
+        "switches": 44,
+        "laterChange": 2
+      },
+      "frozen": {
+        "hits": 446,
+        "unpaid": 224,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 397,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "shuffle": {
+        "hits": 410,
+        "unpaid": 203,
+        "switches": 145,
+        "laterChange": -21
+      },
+      "static": {
+        "hits": 397,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "noRead": {
+        "hits": 432,
+        "unpaid": 218,
+        "switches": 20,
+        "laterChange": -6
+      }
+    },
+    {
+      "timed": {
+        "hits": 451,
+        "unpaid": 220,
+        "switches": 48,
+        "laterChange": -2
+      },
+      "raw": {
+        "hits": 454,
+        "unpaid": 220,
+        "switches": 48,
+        "laterChange": -2
+      },
+      "early": {
+        "hits": 444,
+        "unpaid": 224,
+        "switches": 6,
+        "laterChange": 2
+      },
+      "late": {
+        "hits": 461,
+        "unpaid": 220,
+        "switches": 76,
+        "laterChange": -2
+      },
+      "uniform": {
+        "hits": 450,
+        "unpaid": 221,
+        "switches": 39,
+        "laterChange": -1
+      },
+      "masked": {
+        "hits": 447,
+        "unpaid": 219,
+        "switches": 68,
+        "laterChange": -3
+      },
+      "frozen": {
+        "hits": 458,
+        "unpaid": 222,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -28
+      },
+      "shuffle": {
+        "hits": 419,
+        "unpaid": 202,
+        "switches": 147,
+        "laterChange": -20
+      },
+      "static": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -28
+      },
+      "noRead": {
+        "hits": 441,
+        "unpaid": 221,
+        "switches": 8,
+        "laterChange": -1
+      }
+    },
+    {
+      "timed": {
+        "hits": 462,
+        "unpaid": 226,
+        "switches": 13,
+        "laterChange": 0
+      },
+      "raw": {
+        "hits": 463,
+        "unpaid": 224,
+        "switches": 22,
+        "laterChange": -2
+      },
+      "early": {
+        "hits": 453,
+        "unpaid": 227,
+        "switches": 10,
+        "laterChange": 1
+      },
+      "late": {
+        "hits": 456,
+        "unpaid": 220,
+        "switches": 48,
+        "laterChange": -6
+      },
+      "uniform": {
+        "hits": 455,
+        "unpaid": 221,
+        "switches": 41,
+        "laterChange": -5
+      },
+      "masked": {
+        "hits": 453,
+        "unpaid": 221,
+        "switches": 53,
+        "laterChange": -5
+      },
+      "frozen": {
+        "hits": 463,
+        "unpaid": 226,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 411,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "shuffle": {
+        "hits": 410,
+        "unpaid": 194,
+        "switches": 163,
+        "laterChange": -32
+      },
+      "static": {
+        "hits": 411,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "noRead": {
+        "hits": 430,
+        "unpaid": 215,
+        "switches": 104,
+        "laterChange": -11
+      }
+    },
+    {
+      "timed": {
+        "hits": 456,
+        "unpaid": 224,
+        "switches": 24,
+        "laterChange": -2
+      },
+      "raw": {
+        "hits": 459,
+        "unpaid": 224,
+        "switches": 24,
+        "laterChange": -2
+      },
+      "early": {
+        "hits": 445,
+        "unpaid": 225,
+        "switches": 43,
+        "laterChange": -1
+      },
+      "late": {
+        "hits": 462,
+        "unpaid": 225,
+        "switches": 54,
+        "laterChange": -1
+      },
+      "uniform": {
+        "hits": 452,
+        "unpaid": 225,
+        "switches": 42,
+        "laterChange": -1
+      },
+      "masked": {
+        "hits": 453,
+        "unpaid": 223,
+        "switches": 35,
+        "laterChange": -3
+      },
+      "frozen": {
+        "hits": 458,
+        "unpaid": 226,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "shuffle": {
+        "hits": 418,
+        "unpaid": 195,
+        "switches": 155,
+        "laterChange": -31
+      },
+      "static": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "noRead": {
+        "hits": 433,
+        "unpaid": 220,
+        "switches": 82,
+        "laterChange": -6
+      }
+    },
+    {
+      "timed": {
+        "hits": 463,
+        "unpaid": 224,
+        "switches": 22,
+        "laterChange": -4
+      },
+      "raw": {
+        "hits": 462,
+        "unpaid": 224,
+        "switches": 22,
+        "laterChange": -4
+      },
+      "early": {
+        "hits": 454,
+        "unpaid": 224,
+        "switches": 17,
+        "laterChange": -4
+      },
+      "late": {
+        "hits": 460,
+        "unpaid": 223,
+        "switches": 68,
+        "laterChange": -5
+      },
+      "uniform": {
+        "hits": 454,
+        "unpaid": 225,
+        "switches": 66,
+        "laterChange": -3
+      },
+      "masked": {
+        "hits": 457,
+        "unpaid": 227,
+        "switches": 43,
+        "laterChange": -1
+      },
+      "frozen": {
+        "hits": 462,
+        "unpaid": 228,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 406,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "shuffle": {
+        "hits": 435,
+        "unpaid": 210,
+        "switches": 146,
+        "laterChange": -18
+      },
+      "static": {
+        "hits": 406,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "noRead": {
+        "hits": 436,
+        "unpaid": 219,
+        "switches": 41,
+        "laterChange": -9
+      }
+    },
+    {
+      "timed": {
+        "hits": 457,
+        "unpaid": 224,
+        "switches": 62,
+        "laterChange": -2
+      },
+      "raw": {
+        "hits": 460,
+        "unpaid": 224,
+        "switches": 61,
+        "laterChange": -2
+      },
+      "early": {
+        "hits": 446,
+        "unpaid": 223,
+        "switches": 34,
+        "laterChange": -3
+      },
+      "late": {
+        "hits": 462,
+        "unpaid": 221,
+        "switches": 55,
+        "laterChange": -5
+      },
+      "uniform": {
+        "hits": 458,
+        "unpaid": 225,
+        "switches": 28,
+        "laterChange": -1
+      },
+      "masked": {
+        "hits": 454,
+        "unpaid": 219,
+        "switches": 64,
+        "laterChange": -7
+      },
+      "frozen": {
+        "hits": 462,
+        "unpaid": 226,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 410,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "shuffle": {
+        "hits": 420,
+        "unpaid": 203,
+        "switches": 154,
+        "laterChange": -23
+      },
+      "static": {
+        "hits": 410,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "noRead": {
+        "hits": 439,
+        "unpaid": 218,
+        "switches": 35,
+        "laterChange": -8
+      }
+    },
+    {
+      "timed": {
+        "hits": 452,
+        "unpaid": 223,
+        "switches": 21,
+        "laterChange": 1
+      },
+      "raw": {
+        "hits": 456,
+        "unpaid": 224,
+        "switches": 19,
+        "laterChange": 2
+      },
+      "early": {
+        "hits": 447,
+        "unpaid": 222,
+        "switches": 6,
+        "laterChange": 0
+      },
+      "late": {
+        "hits": 459,
+        "unpaid": 221,
+        "switches": 54,
+        "laterChange": -1
+      },
+      "uniform": {
+        "hits": 459,
+        "unpaid": 225,
+        "switches": 10,
+        "laterChange": 3
+      },
+      "masked": {
+        "hits": 455,
+        "unpaid": 222,
+        "switches": 32,
+        "laterChange": 0
+      },
+      "frozen": {
+        "hits": 457,
+        "unpaid": 222,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 409,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -28
+      },
+      "shuffle": {
+        "hits": 413,
+        "unpaid": 198,
+        "switches": 179,
+        "laterChange": -24
+      },
+      "static": {
+        "hits": 409,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -28
+      },
+      "noRead": {
+        "hits": 435,
+        "unpaid": 218,
+        "switches": 41,
+        "laterChange": -4
+      }
+    },
+    {
+      "timed": {
+        "hits": 453,
+        "unpaid": 222,
+        "switches": 27,
+        "laterChange": -4
+      },
+      "raw": {
+        "hits": 457,
+        "unpaid": 222,
+        "switches": 24,
+        "laterChange": -4
+      },
+      "early": {
+        "hits": 447,
+        "unpaid": 224,
+        "switches": 15,
+        "laterChange": -2
+      },
+      "late": {
+        "hits": 459,
+        "unpaid": 223,
+        "switches": 54,
+        "laterChange": -3
+      },
+      "uniform": {
+        "hits": 455,
+        "unpaid": 224,
+        "switches": 54,
+        "laterChange": -2
+      },
+      "masked": {
+        "hits": 457,
+        "unpaid": 223,
+        "switches": 48,
+        "laterChange": -3
+      },
+      "frozen": {
+        "hits": 464,
+        "unpaid": 226,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "shuffle": {
+        "hits": 418,
+        "unpaid": 203,
+        "switches": 176,
+        "laterChange": -23
+      },
+      "static": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "noRead": {
+        "hits": 436,
+        "unpaid": 216,
+        "switches": 65,
+        "laterChange": -10
+      }
+    },
+    {
+      "timed": {
+        "hits": 457,
+        "unpaid": 223,
+        "switches": 17,
+        "laterChange": -1
+      },
+      "raw": {
+        "hits": 457,
+        "unpaid": 224,
+        "switches": 19,
+        "laterChange": 0
+      },
+      "early": {
+        "hits": 445,
+        "unpaid": 222,
+        "switches": 10,
+        "laterChange": -2
+      },
+      "late": {
+        "hits": 458,
+        "unpaid": 219,
+        "switches": 65,
+        "laterChange": -5
+      },
+      "uniform": {
+        "hits": 451,
+        "unpaid": 220,
+        "switches": 29,
+        "laterChange": -4
+      },
+      "masked": {
+        "hits": 454,
+        "unpaid": 221,
+        "switches": 42,
+        "laterChange": -3
+      },
+      "frozen": {
+        "hits": 459,
+        "unpaid": 224,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 411,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "shuffle": {
+        "hits": 428,
+        "unpaid": 202,
+        "switches": 148,
+        "laterChange": -22
+      },
+      "static": {
+        "hits": 411,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "noRead": {
+        "hits": 435,
+        "unpaid": 216,
+        "switches": 54,
+        "laterChange": -8
+      }
+    },
+    {
+      "timed": {
+        "hits": 454,
+        "unpaid": 224,
+        "switches": 20,
+        "laterChange": -2
+      },
+      "raw": {
+        "hits": 455,
+        "unpaid": 221,
+        "switches": 27,
+        "laterChange": -5
+      },
+      "early": {
+        "hits": 450,
+        "unpaid": 228,
+        "switches": 9,
+        "laterChange": 2
+      },
+      "late": {
+        "hits": 460,
+        "unpaid": 222,
+        "switches": 70,
+        "laterChange": -4
+      },
+      "uniform": {
+        "hits": 459,
+        "unpaid": 221,
+        "switches": 29,
+        "laterChange": -5
+      },
+      "masked": {
+        "hits": 454,
+        "unpaid": 221,
+        "switches": 67,
+        "laterChange": -5
+      },
+      "frozen": {
+        "hits": 465,
+        "unpaid": 226,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "shuffle": {
+        "hits": 420,
+        "unpaid": 197,
+        "switches": 139,
+        "laterChange": -29
+      },
+      "static": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "noRead": {
+        "hits": 438,
+        "unpaid": 221,
+        "switches": 55,
+        "laterChange": -5
+      }
+    },
+    {
+      "timed": {
+        "hits": 455,
+        "unpaid": 225,
+        "switches": 63,
+        "laterChange": -5
+      },
+      "raw": {
+        "hits": 456,
+        "unpaid": 226,
+        "switches": 62,
+        "laterChange": -4
+      },
+      "early": {
+        "hits": 448,
+        "unpaid": 226,
+        "switches": 15,
+        "laterChange": -4
+      },
+      "late": {
+        "hits": 461,
+        "unpaid": 225,
+        "switches": 52,
+        "laterChange": -5
+      },
+      "uniform": {
+        "hits": 456,
+        "unpaid": 228,
+        "switches": 44,
+        "laterChange": -2
+      },
+      "masked": {
+        "hits": 452,
+        "unpaid": 223,
+        "switches": 36,
+        "laterChange": -7
+      },
+      "frozen": {
+        "hits": 463,
+        "unpaid": 230,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -36
+      },
+      "shuffle": {
+        "hits": 418,
+        "unpaid": 200,
+        "switches": 148,
+        "laterChange": -30
+      },
+      "static": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -36
+      },
+      "noRead": {
+        "hits": 443,
+        "unpaid": 223,
+        "switches": 60,
+        "laterChange": -7
+      }
+    },
+    {
+      "timed": {
+        "hits": 452,
+        "unpaid": 225,
+        "switches": 72,
+        "laterChange": 3
+      },
+      "raw": {
+        "hits": 451,
+        "unpaid": 224,
+        "switches": 70,
+        "laterChange": 2
+      },
+      "early": {
+        "hits": 439,
+        "unpaid": 218,
+        "switches": 41,
+        "laterChange": -4
+      },
+      "late": {
+        "hits": 457,
+        "unpaid": 223,
+        "switches": 44,
+        "laterChange": 1
+      },
+      "uniform": {
+        "hits": 448,
+        "unpaid": 224,
+        "switches": 69,
+        "laterChange": 2
+      },
+      "masked": {
+        "hits": 446,
+        "unpaid": 221,
+        "switches": 70,
+        "laterChange": -1
+      },
+      "frozen": {
+        "hits": 450,
+        "unpaid": 222,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 400,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -28
+      },
+      "shuffle": {
+        "hits": 430,
+        "unpaid": 212,
+        "switches": 140,
+        "laterChange": -10
+      },
+      "static": {
+        "hits": 400,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -28
+      },
+      "noRead": {
+        "hits": 435,
+        "unpaid": 217,
+        "switches": 44,
+        "laterChange": -5
+      }
+    },
+    {
+      "timed": {
+        "hits": 457,
+        "unpaid": 228,
+        "switches": 44,
+        "laterChange": 0
+      },
+      "raw": {
+        "hits": 460,
+        "unpaid": 229,
+        "switches": 43,
+        "laterChange": 1
+      },
+      "early": {
+        "hits": 445,
+        "unpaid": 228,
+        "switches": 14,
+        "laterChange": 0
+      },
+      "late": {
+        "hits": 459,
+        "unpaid": 224,
+        "switches": 70,
+        "laterChange": -4
+      },
+      "uniform": {
+        "hits": 449,
+        "unpaid": 224,
+        "switches": 48,
+        "laterChange": -4
+      },
+      "masked": {
+        "hits": 448,
+        "unpaid": 222,
+        "switches": 34,
+        "laterChange": -6
+      },
+      "frozen": {
+        "hits": 456,
+        "unpaid": 228,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 405,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "shuffle": {
+        "hits": 411,
+        "unpaid": 197,
+        "switches": 161,
+        "laterChange": -31
+      },
+      "static": {
+        "hits": 405,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "noRead": {
+        "hits": 439,
+        "unpaid": 222,
+        "switches": 47,
+        "laterChange": -6
+      }
+    },
+    {
+      "timed": {
+        "hits": 460,
+        "unpaid": 226,
+        "switches": 23,
+        "laterChange": -8
+      },
+      "raw": {
+        "hits": 460,
+        "unpaid": 227,
+        "switches": 22,
+        "laterChange": -7
+      },
+      "early": {
+        "hits": 449,
+        "unpaid": 228,
+        "switches": 36,
+        "laterChange": -6
+      },
+      "late": {
+        "hits": 460,
+        "unpaid": 221,
+        "switches": 62,
+        "laterChange": -13
+      },
+      "uniform": {
+        "hits": 454,
+        "unpaid": 225,
+        "switches": 34,
+        "laterChange": -9
+      },
+      "masked": {
+        "hits": 452,
+        "unpaid": 222,
+        "switches": 48,
+        "laterChange": -12
+      },
+      "frozen": {
+        "hits": 466,
+        "unpaid": 234,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 409,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -40
+      },
+      "shuffle": {
+        "hits": 430,
+        "unpaid": 205,
+        "switches": 144,
+        "laterChange": -29
+      },
+      "static": {
+        "hits": 409,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -40
+      },
+      "noRead": {
+        "hits": 439,
+        "unpaid": 220,
+        "switches": 77,
+        "laterChange": -14
+      }
+    },
+    {
+      "timed": {
+        "hits": 456,
+        "unpaid": 229,
+        "switches": 52,
+        "laterChange": 3
+      },
+      "raw": {
+        "hits": 458,
+        "unpaid": 226,
+        "switches": 49,
+        "laterChange": 0
+      },
+      "early": {
+        "hits": 446,
+        "unpaid": 227,
+        "switches": 15,
+        "laterChange": 1
+      },
+      "late": {
+        "hits": 458,
+        "unpaid": 220,
+        "switches": 82,
+        "laterChange": -6
+      },
+      "uniform": {
+        "hits": 451,
+        "unpaid": 221,
+        "switches": 58,
+        "laterChange": -5
+      },
+      "masked": {
+        "hits": 447,
+        "unpaid": 221,
+        "switches": 88,
+        "laterChange": -5
+      },
+      "frozen": {
+        "hits": 459,
+        "unpaid": 226,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 410,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "shuffle": {
+        "hits": 417,
+        "unpaid": 198,
+        "switches": 160,
+        "laterChange": -28
+      },
+      "static": {
+        "hits": 410,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "noRead": {
+        "hits": 428,
+        "unpaid": 214,
+        "switches": 64,
+        "laterChange": -12
+      }
+    },
+    {
+      "timed": {
+        "hits": 457,
+        "unpaid": 226,
+        "switches": 22,
+        "laterChange": -2
+      },
+      "raw": {
+        "hits": 457,
+        "unpaid": 226,
+        "switches": 20,
+        "laterChange": -2
+      },
+      "early": {
+        "hits": 452,
+        "unpaid": 228,
+        "switches": 19,
+        "laterChange": 0
+      },
+      "late": {
+        "hits": 460,
+        "unpaid": 224,
+        "switches": 52,
+        "laterChange": -4
+      },
+      "uniform": {
+        "hits": 461,
+        "unpaid": 224,
+        "switches": 41,
+        "laterChange": -4
+      },
+      "masked": {
+        "hits": 459,
+        "unpaid": 226,
+        "switches": 32,
+        "laterChange": -2
+      },
+      "frozen": {
+        "hits": 468,
+        "unpaid": 228,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 408,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "shuffle": {
+        "hits": 429,
+        "unpaid": 204,
+        "switches": 142,
+        "laterChange": -24
+      },
+      "static": {
+        "hits": 408,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "noRead": {
+        "hits": 447,
+        "unpaid": 225,
+        "switches": 32,
+        "laterChange": -3
+      }
+    },
+    {
+      "timed": {
+        "hits": 462,
+        "unpaid": 227,
+        "switches": 59,
+        "laterChange": -3
+      },
+      "raw": {
+        "hits": 463,
+        "unpaid": 227,
+        "switches": 59,
+        "laterChange": -3
+      },
+      "early": {
+        "hits": 453,
+        "unpaid": 228,
+        "switches": 37,
+        "laterChange": -2
+      },
+      "late": {
+        "hits": 467,
+        "unpaid": 225,
+        "switches": 61,
+        "laterChange": -5
+      },
+      "uniform": {
+        "hits": 456,
+        "unpaid": 225,
+        "switches": 64,
+        "laterChange": -5
+      },
+      "masked": {
+        "hits": 452,
+        "unpaid": 224,
+        "switches": 70,
+        "laterChange": -6
+      },
+      "frozen": {
+        "hits": 466,
+        "unpaid": 230,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 411,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -36
+      },
+      "shuffle": {
+        "hits": 425,
+        "unpaid": 204,
+        "switches": 144,
+        "laterChange": -26
+      },
+      "static": {
+        "hits": 411,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -36
+      },
+      "noRead": {
+        "hits": 445,
+        "unpaid": 226,
+        "switches": 62,
+        "laterChange": -4
+      }
+    },
+    {
+      "timed": {
+        "hits": 454,
+        "unpaid": 223,
+        "switches": 34,
+        "laterChange": -5
+      },
+      "raw": {
+        "hits": 456,
+        "unpaid": 224,
+        "switches": 33,
+        "laterChange": -4
+      },
+      "early": {
+        "hits": 449,
+        "unpaid": 230,
+        "switches": 8,
+        "laterChange": 2
+      },
+      "late": {
+        "hits": 465,
+        "unpaid": 224,
+        "switches": 51,
+        "laterChange": -4
+      },
+      "uniform": {
+        "hits": 451,
+        "unpaid": 222,
+        "switches": 36,
+        "laterChange": -6
+      },
+      "masked": {
+        "hits": 452,
+        "unpaid": 222,
+        "switches": 47,
+        "laterChange": -6
+      },
+      "frozen": {
+        "hits": 462,
+        "unpaid": 228,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 410,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "shuffle": {
+        "hits": 413,
+        "unpaid": 195,
+        "switches": 185,
+        "laterChange": -33
+      },
+      "static": {
+        "hits": 410,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "noRead": {
+        "hits": 438,
+        "unpaid": 221,
+        "switches": 19,
+        "laterChange": -7
+      }
+    },
+    {
+      "timed": {
+        "hits": 460,
+        "unpaid": 228,
+        "switches": 28,
+        "laterChange": 0
+      },
+      "raw": {
+        "hits": 460,
+        "unpaid": 227,
+        "switches": 23,
+        "laterChange": -1
+      },
+      "early": {
+        "hits": 452,
+        "unpaid": 229,
+        "switches": 10,
+        "laterChange": 1
+      },
+      "late": {
+        "hits": 469,
+        "unpaid": 227,
+        "switches": 69,
+        "laterChange": -1
+      },
+      "uniform": {
+        "hits": 460,
+        "unpaid": 229,
+        "switches": 26,
+        "laterChange": 1
+      },
+      "masked": {
+        "hits": 454,
+        "unpaid": 223,
+        "switches": 42,
+        "laterChange": -5
+      },
+      "frozen": {
+        "hits": 460,
+        "unpaid": 228,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 408,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "shuffle": {
+        "hits": 423,
+        "unpaid": 204,
+        "switches": 140,
+        "laterChange": -24
+      },
+      "static": {
+        "hits": 408,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "noRead": {
+        "hits": 441,
+        "unpaid": 217,
+        "switches": 22,
+        "laterChange": -11
+      }
+    },
+    {
+      "timed": {
+        "hits": 455,
+        "unpaid": 225,
+        "switches": 32,
+        "laterChange": -3
+      },
+      "raw": {
+        "hits": 456,
+        "unpaid": 225,
+        "switches": 36,
+        "laterChange": -3
+      },
+      "early": {
+        "hits": 449,
+        "unpaid": 224,
+        "switches": 24,
+        "laterChange": -4
+      },
+      "late": {
+        "hits": 457,
+        "unpaid": 221,
+        "switches": 63,
+        "laterChange": -7
+      },
+      "uniform": {
+        "hits": 454,
+        "unpaid": 224,
+        "switches": 53,
+        "laterChange": -4
+      },
+      "masked": {
+        "hits": 451,
+        "unpaid": 220,
+        "switches": 61,
+        "laterChange": -8
+      },
+      "frozen": {
+        "hits": 462,
+        "unpaid": 228,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "shuffle": {
+        "hits": 416,
+        "unpaid": 198,
+        "switches": 133,
+        "laterChange": -30
+      },
+      "static": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "noRead": {
+        "hits": 435,
+        "unpaid": 219,
+        "switches": 63,
+        "laterChange": -9
+      }
+    },
+    {
+      "timed": {
+        "hits": 449,
+        "unpaid": 222,
+        "switches": 50,
+        "laterChange": -2
+      },
+      "raw": {
+        "hits": 452,
+        "unpaid": 224,
+        "switches": 41,
+        "laterChange": 0
+      },
+      "early": {
+        "hits": 444,
+        "unpaid": 225,
+        "switches": 15,
+        "laterChange": 1
+      },
+      "late": {
+        "hits": 458,
+        "unpaid": 220,
+        "switches": 33,
+        "laterChange": -4
+      },
+      "uniform": {
+        "hits": 447,
+        "unpaid": 221,
+        "switches": 41,
+        "laterChange": -3
+      },
+      "masked": {
+        "hits": 450,
+        "unpaid": 223,
+        "switches": 30,
+        "laterChange": -1
+      },
+      "frozen": {
+        "hits": 453,
+        "unpaid": 224,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "shuffle": {
+        "hits": 428,
+        "unpaid": 210,
+        "switches": 142,
+        "laterChange": -14
+      },
+      "static": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "noRead": {
+        "hits": 427,
+        "unpaid": 213,
+        "switches": 54,
+        "laterChange": -11
+      }
+    },
+    {
+      "timed": {
+        "hits": 455,
+        "unpaid": 224,
+        "switches": 19,
+        "laterChange": -2
+      },
+      "raw": {
+        "hits": 457,
+        "unpaid": 224,
+        "switches": 21,
+        "laterChange": -2
+      },
+      "early": {
+        "hits": 449,
+        "unpaid": 226,
+        "switches": 22,
+        "laterChange": 0
+      },
+      "late": {
+        "hits": 458,
+        "unpaid": 222,
+        "switches": 86,
+        "laterChange": -4
+      },
+      "uniform": {
+        "hits": 454,
+        "unpaid": 223,
+        "switches": 46,
+        "laterChange": -3
+      },
+      "masked": {
+        "hits": 449,
+        "unpaid": 223,
+        "switches": 51,
+        "laterChange": -3
+      },
+      "frozen": {
+        "hits": 460,
+        "unpaid": 226,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 403,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "shuffle": {
+        "hits": 415,
+        "unpaid": 202,
+        "switches": 148,
+        "laterChange": -24
+      },
+      "static": {
+        "hits": 403,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "noRead": {
+        "hits": 436,
+        "unpaid": 217,
+        "switches": 65,
+        "laterChange": -9
+      }
+    },
+    {
+      "timed": {
+        "hits": 454,
+        "unpaid": 223,
+        "switches": 42,
+        "laterChange": -1
+      },
+      "raw": {
+        "hits": 456,
+        "unpaid": 222,
+        "switches": 44,
+        "laterChange": -2
+      },
+      "early": {
+        "hits": 450,
+        "unpaid": 225,
+        "switches": 31,
+        "laterChange": 1
+      },
+      "late": {
+        "hits": 460,
+        "unpaid": 223,
+        "switches": 80,
+        "laterChange": -1
+      },
+      "uniform": {
+        "hits": 454,
+        "unpaid": 226,
+        "switches": 70,
+        "laterChange": 2
+      },
+      "masked": {
+        "hits": 452,
+        "unpaid": 222,
+        "switches": 54,
+        "laterChange": -2
+      },
+      "frozen": {
+        "hits": 458,
+        "unpaid": 224,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 409,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "shuffle": {
+        "hits": 420,
+        "unpaid": 203,
+        "switches": 153,
+        "laterChange": -21
+      },
+      "static": {
+        "hits": 409,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "noRead": {
+        "hits": 439,
+        "unpaid": 217,
+        "switches": 49,
+        "laterChange": -7
+      }
+    },
+    {
+      "timed": {
+        "hits": 455,
+        "unpaid": 223,
+        "switches": 20,
+        "laterChange": -1
+      },
+      "raw": {
+        "hits": 461,
+        "unpaid": 224,
+        "switches": 12,
+        "laterChange": 0
+      },
+      "early": {
+        "hits": 450,
+        "unpaid": 226,
+        "switches": 7,
+        "laterChange": 2
+      },
+      "late": {
+        "hits": 465,
+        "unpaid": 221,
+        "switches": 50,
+        "laterChange": -3
+      },
+      "uniform": {
+        "hits": 456,
+        "unpaid": 224,
+        "switches": 18,
+        "laterChange": 0
+      },
+      "masked": {
+        "hits": 455,
+        "unpaid": 219,
+        "switches": 49,
+        "laterChange": -5
+      },
+      "frozen": {
+        "hits": 455,
+        "unpaid": 224,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 405,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "shuffle": {
+        "hits": 412,
+        "unpaid": 198,
+        "switches": 155,
+        "laterChange": -26
+      },
+      "static": {
+        "hits": 405,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "noRead": {
+        "hits": 441,
+        "unpaid": 220,
+        "switches": 49,
+        "laterChange": -4
+      }
+    },
+    {
+      "timed": {
+        "hits": 445,
+        "unpaid": 223,
+        "switches": 29,
+        "laterChange": -5
+      },
+      "raw": {
+        "hits": 443,
+        "unpaid": 223,
+        "switches": 31,
+        "laterChange": -5
+      },
+      "early": {
+        "hits": 441,
+        "unpaid": 225,
+        "switches": 15,
+        "laterChange": -3
+      },
+      "late": {
+        "hits": 454,
+        "unpaid": 223,
+        "switches": 75,
+        "laterChange": -5
+      },
+      "uniform": {
+        "hits": 448,
+        "unpaid": 223,
+        "switches": 67,
+        "laterChange": -5
+      },
+      "masked": {
+        "hits": 446,
+        "unpaid": 224,
+        "switches": 83,
+        "laterChange": -4
+      },
+      "frozen": {
+        "hits": 461,
+        "unpaid": 228,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 404,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "shuffle": {
+        "hits": 419,
+        "unpaid": 201,
+        "switches": 148,
+        "laterChange": -27
+      },
+      "static": {
+        "hits": 404,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "noRead": {
+        "hits": 424,
+        "unpaid": 221,
+        "switches": 68,
+        "laterChange": -7
+      }
+    },
+    {
+      "timed": {
+        "hits": 464,
+        "unpaid": 224,
+        "switches": 40,
+        "laterChange": -4
+      },
+      "raw": {
+        "hits": 463,
+        "unpaid": 225,
+        "switches": 41,
+        "laterChange": -3
+      },
+      "early": {
+        "hits": 459,
+        "unpaid": 227,
+        "switches": 9,
+        "laterChange": -1
+      },
+      "late": {
+        "hits": 469,
+        "unpaid": 227,
+        "switches": 51,
+        "laterChange": -1
+      },
+      "uniform": {
+        "hits": 466,
+        "unpaid": 225,
+        "switches": 36,
+        "laterChange": -3
+      },
+      "masked": {
+        "hits": 467,
+        "unpaid": 225,
+        "switches": 32,
+        "laterChange": -3
+      },
+      "frozen": {
+        "hits": 471,
+        "unpaid": 228,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 411,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "shuffle": {
+        "hits": 424,
+        "unpaid": 199,
+        "switches": 156,
+        "laterChange": -29
+      },
+      "static": {
+        "hits": 411,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "noRead": {
+        "hits": 449,
+        "unpaid": 222,
+        "switches": 19,
+        "laterChange": -6
+      }
+    },
+    {
+      "timed": {
+        "hits": 449,
+        "unpaid": 223,
+        "switches": 35,
+        "laterChange": -5
+      },
+      "raw": {
+        "hits": 454,
+        "unpaid": 224,
+        "switches": 32,
+        "laterChange": -4
+      },
+      "early": {
+        "hits": 446,
+        "unpaid": 225,
+        "switches": 18,
+        "laterChange": -3
+      },
+      "late": {
+        "hits": 463,
+        "unpaid": 224,
+        "switches": 63,
+        "laterChange": -4
+      },
+      "uniform": {
+        "hits": 456,
+        "unpaid": 226,
+        "switches": 84,
+        "laterChange": -2
+      },
+      "masked": {
+        "hits": 462,
+        "unpaid": 225,
+        "switches": 46,
+        "laterChange": -3
+      },
+      "frozen": {
+        "hits": 469,
+        "unpaid": 228,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 406,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "shuffle": {
+        "hits": 421,
+        "unpaid": 202,
+        "switches": 134,
+        "laterChange": -26
+      },
+      "static": {
+        "hits": 406,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "noRead": {
+        "hits": 437,
+        "unpaid": 218,
+        "switches": 58,
+        "laterChange": -10
+      }
+    },
+    {
+      "timed": {
+        "hits": 453,
+        "unpaid": 225,
+        "switches": 27,
+        "laterChange": -3
+      },
+      "raw": {
+        "hits": 456,
+        "unpaid": 227,
+        "switches": 25,
+        "laterChange": -1
+      },
+      "early": {
+        "hits": 445,
+        "unpaid": 227,
+        "switches": 13,
+        "laterChange": -1
+      },
+      "late": {
+        "hits": 459,
+        "unpaid": 222,
+        "switches": 53,
+        "laterChange": -6
+      },
+      "uniform": {
+        "hits": 450,
+        "unpaid": 225,
+        "switches": 23,
+        "laterChange": -3
+      },
+      "masked": {
+        "hits": 446,
+        "unpaid": 220,
+        "switches": 38,
+        "laterChange": -8
+      },
+      "frozen": {
+        "hits": 455,
+        "unpaid": 228,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "shuffle": {
+        "hits": 426,
+        "unpaid": 210,
+        "switches": 153,
+        "laterChange": -18
+      },
+      "static": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "noRead": {
+        "hits": 428,
+        "unpaid": 219,
+        "switches": 59,
+        "laterChange": -9
+      }
+    },
+    {
+      "timed": {
+        "hits": 454,
+        "unpaid": 224,
+        "switches": 71,
+        "laterChange": -4
+      },
+      "raw": {
+        "hits": 457,
+        "unpaid": 226,
+        "switches": 48,
+        "laterChange": -2
+      },
+      "early": {
+        "hits": 452,
+        "unpaid": 230,
+        "switches": 22,
+        "laterChange": 2
+      },
+      "late": {
+        "hits": 458,
+        "unpaid": 223,
+        "switches": 59,
+        "laterChange": -5
+      },
+      "uniform": {
+        "hits": 453,
+        "unpaid": 225,
+        "switches": 59,
+        "laterChange": -3
+      },
+      "masked": {
+        "hits": 453,
+        "unpaid": 224,
+        "switches": 41,
+        "laterChange": -4
+      },
+      "frozen": {
+        "hits": 458,
+        "unpaid": 228,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 403,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "shuffle": {
+        "hits": 403,
+        "unpaid": 194,
+        "switches": 182,
+        "laterChange": -34
+      },
+      "static": {
+        "hits": 403,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "noRead": {
+        "hits": 448,
+        "unpaid": 225,
+        "switches": 53,
+        "laterChange": -3
+      }
+    },
+    {
+      "timed": {
+        "hits": 449,
+        "unpaid": 225,
+        "switches": 52,
+        "laterChange": -1
+      },
+      "raw": {
+        "hits": 453,
+        "unpaid": 225,
+        "switches": 50,
+        "laterChange": -1
+      },
+      "early": {
+        "hits": 445,
+        "unpaid": 225,
+        "switches": 24,
+        "laterChange": -1
+      },
+      "late": {
+        "hits": 462,
+        "unpaid": 221,
+        "switches": 35,
+        "laterChange": -5
+      },
+      "uniform": {
+        "hits": 459,
+        "unpaid": 226,
+        "switches": 42,
+        "laterChange": 0
+      },
+      "masked": {
+        "hits": 459,
+        "unpaid": 223,
+        "switches": 68,
+        "laterChange": -3
+      },
+      "frozen": {
+        "hits": 464,
+        "unpaid": 226,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 409,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "shuffle": {
+        "hits": 412,
+        "unpaid": 198,
+        "switches": 166,
+        "laterChange": -28
+      },
+      "static": {
+        "hits": 409,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "noRead": {
+        "hits": 439,
+        "unpaid": 220,
+        "switches": 21,
+        "laterChange": -6
+      }
+    },
+    {
+      "timed": {
+        "hits": 454,
+        "unpaid": 222,
+        "switches": 24,
+        "laterChange": 0
+      },
+      "raw": {
+        "hits": 455,
+        "unpaid": 222,
+        "switches": 23,
+        "laterChange": 0
+      },
+      "early": {
+        "hits": 450,
+        "unpaid": 222,
+        "switches": 23,
+        "laterChange": 0
+      },
+      "late": {
+        "hits": 457,
+        "unpaid": 218,
+        "switches": 56,
+        "laterChange": -4
+      },
+      "uniform": {
+        "hits": 456,
+        "unpaid": 221,
+        "switches": 49,
+        "laterChange": -1
+      },
+      "masked": {
+        "hits": 450,
+        "unpaid": 220,
+        "switches": 70,
+        "laterChange": -2
+      },
+      "frozen": {
+        "hits": 462,
+        "unpaid": 222,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -28
+      },
+      "shuffle": {
+        "hits": 418,
+        "unpaid": 199,
+        "switches": 173,
+        "laterChange": -23
+      },
+      "static": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -28
+      },
+      "noRead": {
+        "hits": 431,
+        "unpaid": 215,
+        "switches": 31,
+        "laterChange": -7
+      }
+    },
+    {
+      "timed": {
+        "hits": 458,
+        "unpaid": 225,
+        "switches": 27,
+        "laterChange": 1
+      },
+      "raw": {
+        "hits": 457,
+        "unpaid": 225,
+        "switches": 18,
+        "laterChange": 1
+      },
+      "early": {
+        "hits": 444,
+        "unpaid": 224,
+        "switches": 10,
+        "laterChange": 0
+      },
+      "late": {
+        "hits": 457,
+        "unpaid": 224,
+        "switches": 82,
+        "laterChange": 0
+      },
+      "uniform": {
+        "hits": 441,
+        "unpaid": 219,
+        "switches": 47,
+        "laterChange": -5
+      },
+      "masked": {
+        "hits": 446,
+        "unpaid": 218,
+        "switches": 70,
+        "laterChange": -6
+      },
+      "frozen": {
+        "hits": 457,
+        "unpaid": 224,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 405,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "shuffle": {
+        "hits": 415,
+        "unpaid": 190,
+        "switches": 164,
+        "laterChange": -34
+      },
+      "static": {
+        "hits": 405,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "noRead": {
+        "hits": 437,
+        "unpaid": 217,
+        "switches": 27,
+        "laterChange": -7
+      }
+    },
+    {
+      "timed": {
+        "hits": 455,
+        "unpaid": 224,
+        "switches": 30,
+        "laterChange": -2
+      },
+      "raw": {
+        "hits": 459,
+        "unpaid": 227,
+        "switches": 24,
+        "laterChange": 1
+      },
+      "early": {
+        "hits": 444,
+        "unpaid": 223,
+        "switches": 22,
+        "laterChange": -3
+      },
+      "late": {
+        "hits": 462,
+        "unpaid": 223,
+        "switches": 60,
+        "laterChange": -3
+      },
+      "uniform": {
+        "hits": 449,
+        "unpaid": 221,
+        "switches": 45,
+        "laterChange": -5
+      },
+      "masked": {
+        "hits": 447,
+        "unpaid": 217,
+        "switches": 77,
+        "laterChange": -9
+      },
+      "frozen": {
+        "hits": 459,
+        "unpaid": 226,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "shuffle": {
+        "hits": 422,
+        "unpaid": 204,
+        "switches": 130,
+        "laterChange": -22
+      },
+      "static": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "noRead": {
+        "hits": 437,
+        "unpaid": 217,
+        "switches": 66,
+        "laterChange": -9
+      }
+    },
+    {
+      "timed": {
+        "hits": 458,
+        "unpaid": 226,
+        "switches": 33,
+        "laterChange": 0
+      },
+      "raw": {
+        "hits": 457,
+        "unpaid": 224,
+        "switches": 33,
+        "laterChange": -2
+      },
+      "early": {
+        "hits": 447,
+        "unpaid": 227,
+        "switches": 9,
+        "laterChange": 1
+      },
+      "late": {
+        "hits": 460,
+        "unpaid": 223,
+        "switches": 53,
+        "laterChange": -3
+      },
+      "uniform": {
+        "hits": 452,
+        "unpaid": 224,
+        "switches": 34,
+        "laterChange": -2
+      },
+      "masked": {
+        "hits": 451,
+        "unpaid": 224,
+        "switches": 39,
+        "laterChange": -2
+      },
+      "frozen": {
+        "hits": 458,
+        "unpaid": 226,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 409,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "shuffle": {
+        "hits": 413,
+        "unpaid": 192,
+        "switches": 140,
+        "laterChange": -34
+      },
+      "static": {
+        "hits": 409,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "noRead": {
+        "hits": 438,
+        "unpaid": 222,
+        "switches": 29,
+        "laterChange": -4
+      }
+    },
+    {
+      "timed": {
+        "hits": 457,
+        "unpaid": 222,
+        "switches": 39,
+        "laterChange": -4
+      },
+      "raw": {
+        "hits": 456,
+        "unpaid": 221,
+        "switches": 32,
+        "laterChange": -5
+      },
+      "early": {
+        "hits": 449,
+        "unpaid": 225,
+        "switches": 11,
+        "laterChange": -1
+      },
+      "late": {
+        "hits": 458,
+        "unpaid": 221,
+        "switches": 48,
+        "laterChange": -5
+      },
+      "uniform": {
+        "hits": 452,
+        "unpaid": 223,
+        "switches": 21,
+        "laterChange": -3
+      },
+      "masked": {
+        "hits": 449,
+        "unpaid": 222,
+        "switches": 22,
+        "laterChange": -4
+      },
+      "frozen": {
+        "hits": 455,
+        "unpaid": 226,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 404,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "shuffle": {
+        "hits": 407,
+        "unpaid": 196,
+        "switches": 165,
+        "laterChange": -30
+      },
+      "static": {
+        "hits": 404,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "noRead": {
+        "hits": 435,
+        "unpaid": 218,
+        "switches": 19,
+        "laterChange": -8
+      }
+    },
+    {
+      "timed": {
+        "hits": 452,
+        "unpaid": 225,
+        "switches": 44,
+        "laterChange": -3
+      },
+      "raw": {
+        "hits": 454,
+        "unpaid": 226,
+        "switches": 43,
+        "laterChange": -2
+      },
+      "early": {
+        "hits": 444,
+        "unpaid": 229,
+        "switches": 11,
+        "laterChange": 1
+      },
+      "late": {
+        "hits": 458,
+        "unpaid": 224,
+        "switches": 61,
+        "laterChange": -4
+      },
+      "uniform": {
+        "hits": 455,
+        "unpaid": 227,
+        "switches": 43,
+        "laterChange": -1
+      },
+      "masked": {
+        "hits": 459,
+        "unpaid": 226,
+        "switches": 26,
+        "laterChange": -2
+      },
+      "frozen": {
+        "hits": 458,
+        "unpaid": 228,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 401,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "shuffle": {
+        "hits": 405,
+        "unpaid": 189,
+        "switches": 145,
+        "laterChange": -39
+      },
+      "static": {
+        "hits": 401,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "noRead": {
+        "hits": 438,
+        "unpaid": 224,
+        "switches": 29,
+        "laterChange": -4
+      }
+    },
+    {
+      "timed": {
+        "hits": 456,
+        "unpaid": 224,
+        "switches": 22,
+        "laterChange": 0
+      },
+      "raw": {
+        "hits": 454,
+        "unpaid": 221,
+        "switches": 20,
+        "laterChange": -3
+      },
+      "early": {
+        "hits": 444,
+        "unpaid": 224,
+        "switches": 17,
+        "laterChange": 0
+      },
+      "late": {
+        "hits": 460,
+        "unpaid": 219,
+        "switches": 48,
+        "laterChange": -5
+      },
+      "uniform": {
+        "hits": 453,
+        "unpaid": 223,
+        "switches": 37,
+        "laterChange": -1
+      },
+      "masked": {
+        "hits": 448,
+        "unpaid": 219,
+        "switches": 47,
+        "laterChange": -5
+      },
+      "frozen": {
+        "hits": 458,
+        "unpaid": 224,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 405,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "shuffle": {
+        "hits": 408,
+        "unpaid": 196,
+        "switches": 176,
+        "laterChange": -28
+      },
+      "static": {
+        "hits": 405,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "noRead": {
+        "hits": 437,
+        "unpaid": 219,
+        "switches": 11,
+        "laterChange": -5
+      }
+    },
+    {
+      "timed": {
+        "hits": 457,
+        "unpaid": 230,
+        "switches": 32,
+        "laterChange": 4
+      },
+      "raw": {
+        "hits": 457,
+        "unpaid": 229,
+        "switches": 25,
+        "laterChange": 3
+      },
+      "early": {
+        "hits": 440,
+        "unpaid": 225,
+        "switches": 19,
+        "laterChange": -1
+      },
+      "late": {
+        "hits": 462,
+        "unpaid": 225,
+        "switches": 49,
+        "laterChange": -1
+      },
+      "uniform": {
+        "hits": 456,
+        "unpaid": 226,
+        "switches": 34,
+        "laterChange": 0
+      },
+      "masked": {
+        "hits": 455,
+        "unpaid": 223,
+        "switches": 45,
+        "laterChange": -3
+      },
+      "frozen": {
+        "hits": 461,
+        "unpaid": 226,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 406,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "shuffle": {
+        "hits": 403,
+        "unpaid": 189,
+        "switches": 176,
+        "laterChange": -37
+      },
+      "static": {
+        "hits": 406,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "noRead": {
+        "hits": 432,
+        "unpaid": 224,
+        "switches": 43,
+        "laterChange": -2
+      }
+    },
+    {
+      "timed": {
+        "hits": 450,
+        "unpaid": 219,
+        "switches": 49,
+        "laterChange": -3
+      },
+      "raw": {
+        "hits": 456,
+        "unpaid": 220,
+        "switches": 42,
+        "laterChange": -2
+      },
+      "early": {
+        "hits": 447,
+        "unpaid": 220,
+        "switches": 8,
+        "laterChange": -2
+      },
+      "late": {
+        "hits": 457,
+        "unpaid": 219,
+        "switches": 54,
+        "laterChange": -3
+      },
+      "uniform": {
+        "hits": 447,
+        "unpaid": 218,
+        "switches": 45,
+        "laterChange": -4
+      },
+      "masked": {
+        "hits": 449,
+        "unpaid": 216,
+        "switches": 49,
+        "laterChange": -6
+      },
+      "frozen": {
+        "hits": 461,
+        "unpaid": 222,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 411,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -28
+      },
+      "shuffle": {
+        "hits": 424,
+        "unpaid": 202,
+        "switches": 143,
+        "laterChange": -20
+      },
+      "static": {
+        "hits": 411,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -28
+      },
+      "noRead": {
+        "hits": 436,
+        "unpaid": 215,
+        "switches": 37,
+        "laterChange": -7
+      }
+    },
+    {
+      "timed": {
+        "hits": 450,
+        "unpaid": 226,
+        "switches": 41,
+        "laterChange": 0
+      },
+      "raw": {
+        "hits": 453,
+        "unpaid": 226,
+        "switches": 41,
+        "laterChange": 0
+      },
+      "early": {
+        "hits": 447,
+        "unpaid": 225,
+        "switches": 22,
+        "laterChange": -1
+      },
+      "late": {
+        "hits": 453,
+        "unpaid": 224,
+        "switches": 84,
+        "laterChange": -2
+      },
+      "uniform": {
+        "hits": 447,
+        "unpaid": 225,
+        "switches": 75,
+        "laterChange": -1
+      },
+      "masked": {
+        "hits": 447,
+        "unpaid": 221,
+        "switches": 31,
+        "laterChange": -5
+      },
+      "frozen": {
+        "hits": 454,
+        "unpaid": 226,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 409,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "shuffle": {
+        "hits": 421,
+        "unpaid": 200,
+        "switches": 146,
+        "laterChange": -26
+      },
+      "static": {
+        "hits": 409,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "noRead": {
+        "hits": 438,
+        "unpaid": 218,
+        "switches": 23,
+        "laterChange": -8
+      }
+    },
+    {
+      "timed": {
+        "hits": 461,
+        "unpaid": 226,
+        "switches": 27,
+        "laterChange": -2
+      },
+      "raw": {
+        "hits": 463,
+        "unpaid": 226,
+        "switches": 27,
+        "laterChange": -2
+      },
+      "early": {
+        "hits": 449,
+        "unpaid": 229,
+        "switches": 9,
+        "laterChange": 1
+      },
+      "late": {
+        "hits": 457,
+        "unpaid": 219,
+        "switches": 50,
+        "laterChange": -9
+      },
+      "uniform": {
+        "hits": 454,
+        "unpaid": 223,
+        "switches": 35,
+        "laterChange": -5
+      },
+      "masked": {
+        "hits": 455,
+        "unpaid": 224,
+        "switches": 35,
+        "laterChange": -4
+      },
+      "frozen": {
+        "hits": 462,
+        "unpaid": 228,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 408,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "shuffle": {
+        "hits": 426,
+        "unpaid": 205,
+        "switches": 152,
+        "laterChange": -23
+      },
+      "static": {
+        "hits": 408,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "noRead": {
+        "hits": 442,
+        "unpaid": 223,
+        "switches": 13,
+        "laterChange": -5
+      }
+    },
+    {
+      "timed": {
+        "hits": 459,
+        "unpaid": 226,
+        "switches": 61,
+        "laterChange": -2
+      },
+      "raw": {
+        "hits": 459,
+        "unpaid": 228,
+        "switches": 58,
+        "laterChange": 0
+      },
+      "early": {
+        "hits": 446,
+        "unpaid": 228,
+        "switches": 30,
+        "laterChange": 0
+      },
+      "late": {
+        "hits": 464,
+        "unpaid": 225,
+        "switches": 74,
+        "laterChange": -3
+      },
+      "uniform": {
+        "hits": 457,
+        "unpaid": 227,
+        "switches": 41,
+        "laterChange": -1
+      },
+      "masked": {
+        "hits": 455,
+        "unpaid": 224,
+        "switches": 57,
+        "laterChange": -4
+      },
+      "frozen": {
+        "hits": 464,
+        "unpaid": 228,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 409,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "shuffle": {
+        "hits": 424,
+        "unpaid": 204,
+        "switches": 164,
+        "laterChange": -24
+      },
+      "static": {
+        "hits": 409,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "noRead": {
+        "hits": 430,
+        "unpaid": 218,
+        "switches": 73,
+        "laterChange": -10
+      }
+    },
+    {
+      "timed": {
+        "hits": 454,
+        "unpaid": 220,
+        "switches": 36,
+        "laterChange": -4
+      },
+      "raw": {
+        "hits": 460,
+        "unpaid": 221,
+        "switches": 38,
+        "laterChange": -3
+      },
+      "early": {
+        "hits": 454,
+        "unpaid": 225,
+        "switches": 5,
+        "laterChange": 1
+      },
+      "late": {
+        "hits": 461,
+        "unpaid": 219,
+        "switches": 53,
+        "laterChange": -5
+      },
+      "uniform": {
+        "hits": 456,
+        "unpaid": 222,
+        "switches": 50,
+        "laterChange": -2
+      },
+      "masked": {
+        "hits": 455,
+        "unpaid": 220,
+        "switches": 32,
+        "laterChange": -4
+      },
+      "frozen": {
+        "hits": 463,
+        "unpaid": 224,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 408,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "shuffle": {
+        "hits": 410,
+        "unpaid": 189,
+        "switches": 171,
+        "laterChange": -35
+      },
+      "static": {
+        "hits": 408,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "noRead": {
+        "hits": 432,
+        "unpaid": 219,
+        "switches": 28,
+        "laterChange": -5
+      }
+    },
+    {
+      "timed": {
+        "hits": 446,
+        "unpaid": 215,
+        "switches": 15,
+        "laterChange": -3
+      },
+      "raw": {
+        "hits": 447,
+        "unpaid": 214,
+        "switches": 13,
+        "laterChange": -4
+      },
+      "early": {
+        "hits": 440,
+        "unpaid": 219,
+        "switches": 6,
+        "laterChange": 1
+      },
+      "late": {
+        "hits": 449,
+        "unpaid": 210,
+        "switches": 46,
+        "laterChange": -8
+      },
+      "uniform": {
+        "hits": 440,
+        "unpaid": 215,
+        "switches": 48,
+        "laterChange": -3
+      },
+      "masked": {
+        "hits": 440,
+        "unpaid": 215,
+        "switches": 50,
+        "laterChange": -3
+      },
+      "frozen": {
+        "hits": 445,
+        "unpaid": 218,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 408,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -24
+      },
+      "shuffle": {
+        "hits": 418,
+        "unpaid": 203,
+        "switches": 136,
+        "laterChange": -15
+      },
+      "static": {
+        "hits": 408,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -24
+      },
+      "noRead": {
+        "hits": 432,
+        "unpaid": 211,
+        "switches": 15,
+        "laterChange": -7
+      }
+    },
+    {
+      "timed": {
+        "hits": 454,
+        "unpaid": 224,
+        "switches": 22,
+        "laterChange": -2
+      },
+      "raw": {
+        "hits": 458,
+        "unpaid": 226,
+        "switches": 20,
+        "laterChange": 0
+      },
+      "early": {
+        "hits": 446,
+        "unpaid": 224,
+        "switches": 31,
+        "laterChange": -2
+      },
+      "late": {
+        "hits": 462,
+        "unpaid": 223,
+        "switches": 55,
+        "laterChange": -3
+      },
+      "uniform": {
+        "hits": 454,
+        "unpaid": 223,
+        "switches": 27,
+        "laterChange": -3
+      },
+      "masked": {
+        "hits": 451,
+        "unpaid": 218,
+        "switches": 30,
+        "laterChange": -8
+      },
+      "frozen": {
+        "hits": 458,
+        "unpaid": 226,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 410,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "shuffle": {
+        "hits": 427,
+        "unpaid": 206,
+        "switches": 174,
+        "laterChange": -20
+      },
+      "static": {
+        "hits": 410,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "noRead": {
+        "hits": 434,
+        "unpaid": 215,
+        "switches": 22,
+        "laterChange": -11
+      }
+    },
+    {
+      "timed": {
+        "hits": 468,
+        "unpaid": 229,
+        "switches": 28,
+        "laterChange": -1
+      },
+      "raw": {
+        "hits": 467,
+        "unpaid": 229,
+        "switches": 26,
+        "laterChange": -1
+      },
+      "early": {
+        "hits": 461,
+        "unpaid": 231,
+        "switches": 10,
+        "laterChange": 1
+      },
+      "late": {
+        "hits": 462,
+        "unpaid": 223,
+        "switches": 73,
+        "laterChange": -7
+      },
+      "uniform": {
+        "hits": 460,
+        "unpaid": 227,
+        "switches": 28,
+        "laterChange": -3
+      },
+      "masked": {
+        "hits": 457,
+        "unpaid": 225,
+        "switches": 38,
+        "laterChange": -5
+      },
+      "frozen": {
+        "hits": 466,
+        "unpaid": 230,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 412,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -36
+      },
+      "shuffle": {
+        "hits": 415,
+        "unpaid": 198,
+        "switches": 167,
+        "laterChange": -32
+      },
+      "static": {
+        "hits": 412,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -36
+      },
+      "noRead": {
+        "hits": 450,
+        "unpaid": 222,
+        "switches": 25,
+        "laterChange": -8
+      }
+    },
+    {
+      "timed": {
+        "hits": 457,
+        "unpaid": 221,
+        "switches": 26,
+        "laterChange": -3
+      },
+      "raw": {
+        "hits": 457,
+        "unpaid": 221,
+        "switches": 26,
+        "laterChange": -3
+      },
+      "early": {
+        "hits": 448,
+        "unpaid": 226,
+        "switches": 9,
+        "laterChange": 2
+      },
+      "late": {
+        "hits": 461,
+        "unpaid": 220,
+        "switches": 68,
+        "laterChange": -4
+      },
+      "uniform": {
+        "hits": 445,
+        "unpaid": 217,
+        "switches": 75,
+        "laterChange": -7
+      },
+      "masked": {
+        "hits": 454,
+        "unpaid": 221,
+        "switches": 52,
+        "laterChange": -3
+      },
+      "frozen": {
+        "hits": 461,
+        "unpaid": 224,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "shuffle": {
+        "hits": 415,
+        "unpaid": 198,
+        "switches": 170,
+        "laterChange": -26
+      },
+      "static": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "noRead": {
+        "hits": 439,
+        "unpaid": 213,
+        "switches": 23,
+        "laterChange": -11
+      }
+    },
+    {
+      "timed": {
+        "hits": 452,
+        "unpaid": 223,
+        "switches": 39,
+        "laterChange": 1
+      },
+      "raw": {
+        "hits": 454,
+        "unpaid": 224,
+        "switches": 41,
+        "laterChange": 2
+      },
+      "early": {
+        "hits": 442,
+        "unpaid": 224,
+        "switches": 15,
+        "laterChange": 2
+      },
+      "late": {
+        "hits": 458,
+        "unpaid": 220,
+        "switches": 71,
+        "laterChange": -2
+      },
+      "uniform": {
+        "hits": 450,
+        "unpaid": 220,
+        "switches": 59,
+        "laterChange": -2
+      },
+      "masked": {
+        "hits": 448,
+        "unpaid": 221,
+        "switches": 68,
+        "laterChange": -1
+      },
+      "frozen": {
+        "hits": 458,
+        "unpaid": 222,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 408,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -28
+      },
+      "shuffle": {
+        "hits": 416,
+        "unpaid": 196,
+        "switches": 164,
+        "laterChange": -26
+      },
+      "static": {
+        "hits": 408,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -28
+      },
+      "noRead": {
+        "hits": 441,
+        "unpaid": 221,
+        "switches": 17,
+        "laterChange": -1
+      }
+    },
+    {
+      "timed": {
+        "hits": 462,
+        "unpaid": 227,
+        "switches": 61,
+        "laterChange": 7
+      },
+      "raw": {
+        "hits": 465,
+        "unpaid": 228,
+        "switches": 57,
+        "laterChange": 8
+      },
+      "early": {
+        "hits": 445,
+        "unpaid": 224,
+        "switches": 36,
+        "laterChange": 4
+      },
+      "late": {
+        "hits": 467,
+        "unpaid": 224,
+        "switches": 60,
+        "laterChange": 4
+      },
+      "uniform": {
+        "hits": 458,
+        "unpaid": 228,
+        "switches": 56,
+        "laterChange": 8
+      },
+      "masked": {
+        "hits": 453,
+        "unpaid": 222,
+        "switches": 47,
+        "laterChange": 2
+      },
+      "frozen": {
+        "hits": 456,
+        "unpaid": 220,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -26
+      },
+      "shuffle": {
+        "hits": 416,
+        "unpaid": 196,
+        "switches": 165,
+        "laterChange": -24
+      },
+      "static": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -26
+      },
+      "noRead": {
+        "hits": 441,
+        "unpaid": 222,
+        "switches": 66,
+        "laterChange": 2
+      }
+    },
+    {
+      "timed": {
+        "hits": 454,
+        "unpaid": 225,
+        "switches": 22,
+        "laterChange": 1
+      },
+      "raw": {
+        "hits": 456,
+        "unpaid": 225,
+        "switches": 22,
+        "laterChange": 1
+      },
+      "early": {
+        "hits": 443,
+        "unpaid": 223,
+        "switches": 13,
+        "laterChange": -1
+      },
+      "late": {
+        "hits": 463,
+        "unpaid": 225,
+        "switches": 53,
+        "laterChange": 1
+      },
+      "uniform": {
+        "hits": 458,
+        "unpaid": 226,
+        "switches": 24,
+        "laterChange": 2
+      },
+      "masked": {
+        "hits": 456,
+        "unpaid": 225,
+        "switches": 33,
+        "laterChange": 1
+      },
+      "frozen": {
+        "hits": 457,
+        "unpaid": 224,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 404,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "shuffle": {
+        "hits": 412,
+        "unpaid": 197,
+        "switches": 145,
+        "laterChange": -27
+      },
+      "static": {
+        "hits": 404,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "noRead": {
+        "hits": 429,
+        "unpaid": 216,
+        "switches": 37,
+        "laterChange": -8
+      }
+    },
+    {
+      "timed": {
+        "hits": 457,
+        "unpaid": 223,
+        "switches": 24,
+        "laterChange": -3
+      },
+      "raw": {
+        "hits": 458,
+        "unpaid": 225,
+        "switches": 31,
+        "laterChange": -1
+      },
+      "early": {
+        "hits": 445,
+        "unpaid": 225,
+        "switches": 18,
+        "laterChange": -1
+      },
+      "late": {
+        "hits": 460,
+        "unpaid": 221,
+        "switches": 48,
+        "laterChange": -5
+      },
+      "uniform": {
+        "hits": 461,
+        "unpaid": 222,
+        "switches": 37,
+        "laterChange": -4
+      },
+      "masked": {
+        "hits": 454,
+        "unpaid": 220,
+        "switches": 58,
+        "laterChange": -6
+      },
+      "frozen": {
+        "hits": 465,
+        "unpaid": 226,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 413,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "shuffle": {
+        "hits": 420,
+        "unpaid": 195,
+        "switches": 185,
+        "laterChange": -31
+      },
+      "static": {
+        "hits": 413,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "noRead": {
+        "hits": 432,
+        "unpaid": 218,
+        "switches": 54,
+        "laterChange": -8
+      }
+    },
+    {
+      "timed": {
+        "hits": 456,
+        "unpaid": 225,
+        "switches": 24,
+        "laterChange": 1
+      },
+      "raw": {
+        "hits": 457,
+        "unpaid": 224,
+        "switches": 25,
+        "laterChange": 0
+      },
+      "early": {
+        "hits": 441,
+        "unpaid": 223,
+        "switches": 16,
+        "laterChange": -1
+      },
+      "late": {
+        "hits": 463,
+        "unpaid": 222,
+        "switches": 41,
+        "laterChange": -2
+      },
+      "uniform": {
+        "hits": 453,
+        "unpaid": 223,
+        "switches": 44,
+        "laterChange": -1
+      },
+      "masked": {
+        "hits": 454,
+        "unpaid": 222,
+        "switches": 26,
+        "laterChange": -2
+      },
+      "frozen": {
+        "hits": 460,
+        "unpaid": 224,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 416,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "shuffle": {
+        "hits": 419,
+        "unpaid": 194,
+        "switches": 185,
+        "laterChange": -30
+      },
+      "static": {
+        "hits": 416,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "noRead": {
+        "hits": 437,
+        "unpaid": 218,
+        "switches": 19,
+        "laterChange": -6
+      }
+    },
+    {
+      "timed": {
+        "hits": 462,
+        "unpaid": 229,
+        "switches": 46,
+        "laterChange": 1
+      },
+      "raw": {
+        "hits": 461,
+        "unpaid": 229,
+        "switches": 40,
+        "laterChange": 1
+      },
+      "early": {
+        "hits": 453,
+        "unpaid": 229,
+        "switches": 38,
+        "laterChange": 1
+      },
+      "late": {
+        "hits": 465,
+        "unpaid": 223,
+        "switches": 50,
+        "laterChange": -5
+      },
+      "uniform": {
+        "hits": 463,
+        "unpaid": 229,
+        "switches": 46,
+        "laterChange": 1
+      },
+      "masked": {
+        "hits": 464,
+        "unpaid": 228,
+        "switches": 48,
+        "laterChange": 0
+      },
+      "frozen": {
+        "hits": 465,
+        "unpaid": 228,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "shuffle": {
+        "hits": 423,
+        "unpaid": 206,
+        "switches": 156,
+        "laterChange": -22
+      },
+      "static": {
+        "hits": 407,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "noRead": {
+        "hits": 448,
+        "unpaid": 224,
+        "switches": 38,
+        "laterChange": -4
+      }
+    },
+    {
+      "timed": {
+        "hits": 451,
+        "unpaid": 222,
+        "switches": 36,
+        "laterChange": 0
+      },
+      "raw": {
+        "hits": 447,
+        "unpaid": 222,
+        "switches": 43,
+        "laterChange": 0
+      },
+      "early": {
+        "hits": 449,
+        "unpaid": 223,
+        "switches": 23,
+        "laterChange": 1
+      },
+      "late": {
+        "hits": 457,
+        "unpaid": 218,
+        "switches": 56,
+        "laterChange": -4
+      },
+      "uniform": {
+        "hits": 448,
+        "unpaid": 222,
+        "switches": 34,
+        "laterChange": 0
+      },
+      "masked": {
+        "hits": 451,
+        "unpaid": 222,
+        "switches": 44,
+        "laterChange": 0
+      },
+      "frozen": {
+        "hits": 458,
+        "unpaid": 222,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 408,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -28
+      },
+      "shuffle": {
+        "hits": 411,
+        "unpaid": 189,
+        "switches": 196,
+        "laterChange": -33
+      },
+      "static": {
+        "hits": 408,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -28
+      },
+      "noRead": {
+        "hits": 435,
+        "unpaid": 219,
+        "switches": 89,
+        "laterChange": -3
+      }
+    },
+    {
+      "timed": {
+        "hits": 458,
+        "unpaid": 221,
+        "switches": 38,
+        "laterChange": -1
+      },
+      "raw": {
+        "hits": 459,
+        "unpaid": 220,
+        "switches": 40,
+        "laterChange": -2
+      },
+      "early": {
+        "hits": 444,
+        "unpaid": 222,
+        "switches": 29,
+        "laterChange": 0
+      },
+      "late": {
+        "hits": 462,
+        "unpaid": 219,
+        "switches": 59,
+        "laterChange": -3
+      },
+      "uniform": {
+        "hits": 455,
+        "unpaid": 221,
+        "switches": 18,
+        "laterChange": -1
+      },
+      "masked": {
+        "hits": 450,
+        "unpaid": 219,
+        "switches": 34,
+        "laterChange": -3
+      },
+      "frozen": {
+        "hits": 459,
+        "unpaid": 222,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 404,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -28
+      },
+      "shuffle": {
+        "hits": 418,
+        "unpaid": 204,
+        "switches": 169,
+        "laterChange": -18
+      },
+      "static": {
+        "hits": 404,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -28
+      },
+      "noRead": {
+        "hits": 436,
+        "unpaid": 216,
+        "switches": 45,
+        "laterChange": -6
+      }
+    },
+    {
+      "timed": {
+        "hits": 453,
+        "unpaid": 222,
+        "switches": 31,
+        "laterChange": -4
+      },
+      "raw": {
+        "hits": 454,
+        "unpaid": 222,
+        "switches": 31,
+        "laterChange": -4
+      },
+      "early": {
+        "hits": 450,
+        "unpaid": 222,
+        "switches": 22,
+        "laterChange": -4
+      },
+      "late": {
+        "hits": 458,
+        "unpaid": 220,
+        "switches": 69,
+        "laterChange": -6
+      },
+      "uniform": {
+        "hits": 452,
+        "unpaid": 219,
+        "switches": 47,
+        "laterChange": -7
+      },
+      "masked": {
+        "hits": 448,
+        "unpaid": 218,
+        "switches": 45,
+        "laterChange": -8
+      },
+      "frozen": {
+        "hits": 458,
+        "unpaid": 226,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 412,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "shuffle": {
+        "hits": 423,
+        "unpaid": 203,
+        "switches": 171,
+        "laterChange": -23
+      },
+      "static": {
+        "hits": 412,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "noRead": {
+        "hits": 431,
+        "unpaid": 215,
+        "switches": 63,
+        "laterChange": -11
+      }
+    },
+    {
+      "timed": {
+        "hits": 454,
+        "unpaid": 224,
+        "switches": 23,
+        "laterChange": -4
+      },
+      "raw": {
+        "hits": 455,
+        "unpaid": 225,
+        "switches": 24,
+        "laterChange": -3
+      },
+      "early": {
+        "hits": 453,
+        "unpaid": 228,
+        "switches": 10,
+        "laterChange": 0
+      },
+      "late": {
+        "hits": 460,
+        "unpaid": 224,
+        "switches": 65,
+        "laterChange": -4
+      },
+      "uniform": {
+        "hits": 447,
+        "unpaid": 223,
+        "switches": 46,
+        "laterChange": -5
+      },
+      "masked": {
+        "hits": 450,
+        "unpaid": 226,
+        "switches": 36,
+        "laterChange": -2
+      },
+      "frozen": {
+        "hits": 458,
+        "unpaid": 228,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 403,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "shuffle": {
+        "hits": 420,
+        "unpaid": 201,
+        "switches": 153,
+        "laterChange": -27
+      },
+      "static": {
+        "hits": 403,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "noRead": {
+        "hits": 436,
+        "unpaid": 220,
+        "switches": 30,
+        "laterChange": -8
+      }
+    },
+    {
+      "timed": {
+        "hits": 463,
+        "unpaid": 226,
+        "switches": 33,
+        "laterChange": 2
+      },
+      "raw": {
+        "hits": 464,
+        "unpaid": 226,
+        "switches": 19,
+        "laterChange": 2
+      },
+      "early": {
+        "hits": 447,
+        "unpaid": 225,
+        "switches": 13,
+        "laterChange": 1
+      },
+      "late": {
+        "hits": 466,
+        "unpaid": 225,
+        "switches": 59,
+        "laterChange": 1
+      },
+      "uniform": {
+        "hits": 464,
+        "unpaid": 226,
+        "switches": 32,
+        "laterChange": 2
+      },
+      "masked": {
+        "hits": 458,
+        "unpaid": 218,
+        "switches": 41,
+        "laterChange": -6
+      },
+      "frozen": {
+        "hits": 465,
+        "unpaid": 224,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 413,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "shuffle": {
+        "hits": 441,
+        "unpaid": 214,
+        "switches": 148,
+        "laterChange": -10
+      },
+      "static": {
+        "hits": 413,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -30
+      },
+      "noRead": {
+        "hits": 438,
+        "unpaid": 217,
+        "switches": 55,
+        "laterChange": -7
+      }
+    },
+    {
+      "timed": {
+        "hits": 460,
+        "unpaid": 227,
+        "switches": 30,
+        "laterChange": -1
+      },
+      "raw": {
+        "hits": 461,
+        "unpaid": 227,
+        "switches": 30,
+        "laterChange": -1
+      },
+      "early": {
+        "hits": 456,
+        "unpaid": 230,
+        "switches": 11,
+        "laterChange": 2
+      },
+      "late": {
+        "hits": 463,
+        "unpaid": 223,
+        "switches": 65,
+        "laterChange": -5
+      },
+      "uniform": {
+        "hits": 457,
+        "unpaid": 225,
+        "switches": 43,
+        "laterChange": -3
+      },
+      "masked": {
+        "hits": 460,
+        "unpaid": 228,
+        "switches": 46,
+        "laterChange": 0
+      },
+      "frozen": {
+        "hits": 465,
+        "unpaid": 228,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 399,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "shuffle": {
+        "hits": 401,
+        "unpaid": 192,
+        "switches": 160,
+        "laterChange": -36
+      },
+      "static": {
+        "hits": 399,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -34
+      },
+      "noRead": {
+        "hits": 440,
+        "unpaid": 219,
+        "switches": 46,
+        "laterChange": -9
+      }
+    },
+    {
+      "timed": {
+        "hits": 458,
+        "unpaid": 224,
+        "switches": 16,
+        "laterChange": -2
+      },
+      "raw": {
+        "hits": 458,
+        "unpaid": 224,
+        "switches": 16,
+        "laterChange": -2
+      },
+      "early": {
+        "hits": 447,
+        "unpaid": 225,
+        "switches": 9,
+        "laterChange": -1
+      },
+      "late": {
+        "hits": 459,
+        "unpaid": 221,
+        "switches": 50,
+        "laterChange": -5
+      },
+      "uniform": {
+        "hits": 454,
+        "unpaid": 222,
+        "switches": 36,
+        "laterChange": -4
+      },
+      "masked": {
+        "hits": 454,
+        "unpaid": 221,
+        "switches": 63,
+        "laterChange": -5
+      },
+      "frozen": {
+        "hits": 462,
+        "unpaid": 226,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 403,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "shuffle": {
+        "hits": 423,
+        "unpaid": 203,
+        "switches": 148,
+        "laterChange": -23
+      },
+      "static": {
+        "hits": 403,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -32
+      },
+      "noRead": {
+        "hits": 434,
+        "unpaid": 219,
+        "switches": 63,
+        "laterChange": -7
+      }
+    },
+    {
+      "timed": {
+        "hits": 459,
+        "unpaid": 224,
+        "switches": 28,
+        "laterChange": -6
+      },
+      "raw": {
+        "hits": 463,
+        "unpaid": 224,
+        "switches": 26,
+        "laterChange": -6
+      },
+      "early": {
+        "hits": 447,
+        "unpaid": 222,
+        "switches": 49,
+        "laterChange": -8
+      },
+      "late": {
+        "hits": 462,
+        "unpaid": 222,
+        "switches": 57,
+        "laterChange": -8
+      },
+      "uniform": {
+        "hits": 459,
+        "unpaid": 226,
+        "switches": 43,
+        "laterChange": -4
+      },
+      "masked": {
+        "hits": 452,
+        "unpaid": 222,
+        "switches": 49,
+        "laterChange": -8
+      },
+      "frozen": {
+        "hits": 463,
+        "unpaid": 230,
+        "switches": 0,
+        "laterChange": 0
+      },
+      "reset": {
+        "hits": 406,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -36
+      },
+      "shuffle": {
+        "hits": 413,
+        "unpaid": 197,
+        "switches": 166,
+        "laterChange": -33
+      },
+      "static": {
+        "hits": 406,
+        "unpaid": 194,
+        "switches": 192,
+        "laterChange": -36
+      },
+      "noRead": {
+        "hits": 434,
+        "unpaid": 214,
+        "switches": 109,
+        "laterChange": -16
+      }
+    }
+  ]
+}

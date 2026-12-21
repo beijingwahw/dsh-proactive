@@ -1,0 +1,223 @@
+{
+  "version": "entry-contract-review.v1",
+  "at": 1796454411703,
+  "method": "manual source control-flow inspection with read-only navigation anchors",
+  "newIntegrationExecution": false,
+  "checksAreNotSemanticTestProof": true,
+  "paths": [
+    {
+      "id": "cordis-observation-and-dispatch",
+      "classification": "source-wired; runtime flags required",
+      "anchors": [
+        {
+          "file": "src/index.ts",
+          "line": 4741,
+          "anchor": "async function processBatch(batch: SignalBatch)"
+        },
+        {
+          "file": "src/index.ts",
+          "line": 4764,
+          "anchor": "prospectiveObservation.observeBatch(batch)"
+        },
+        {
+          "file": "src/index.ts",
+          "line": 4909,
+          "anchor": "const result = await executeSignal(signal, traceId, decision)"
+        }
+      ],
+      "boundary": "The current native experiment runs an explicit file-domain worker; it does not prove this Cordis service is deployed or that autoEnact is enabled."
+    },
+    {
+      "id": "shared-operation-ledger",
+      "classification": "source-wired; explicit business identity contract",
+      "anchors": [
+        {
+          "file": "src/index.ts",
+          "line": 3179,
+          "anchor": "const operationLedger = new OperationLedger"
+        },
+        {
+          "file": "src/index.ts",
+          "line": 5616,
+          "anchor": "operations: operationLedger"
+        },
+        {
+          "file": "src/index.ts",
+          "line": 1291,
+          "anchor": "options?: { operation?: OperationIdentity }"
+        },
+        {
+          "file": "src/runtime/invocation-gateway.ts",
+          "line": 685,
+          "anchor": "const suppliedOperation = request.operation ?? this.operations.pendingIdentity"
+        },
+        {
+          "file": "src/runtime/operation-ledger.ts",
+          "line": 104,
+          "anchor": "claimInvocation(binding: string, identity: OperationIdentity)"
+        }
+      ],
+      "boundary": "Normal callers must provide the stable tenant/business occurrence identity. Unannotated writes receive an invocation identity and are not automatically recognized as the same business operation; equal arguments do not prove that identity."
+    },
+    {
+      "id": "ordinary-node-outcome",
+      "classification": "source-wired operational outcome; not independently verified business goal",
+      "anchors": [
+        {
+          "file": "src/task-executor.ts",
+          "line": 2315,
+          "anchor": "private async defaultNodeRunner"
+        },
+        {
+          "file": "src/index.ts",
+          "line": 4974,
+          "anchor": "function settleGoalProgress(signalId: string"
+        },
+        {
+          "file": "src/index.ts",
+          "line": 2901,
+          "anchor": "taskExecutor.attachDecisionOutcomeRecorder"
+        }
+      ],
+      "boundary": "The default runner calls the model and derives quality from response content. Legacy GoalEngine progress uses task success and configured KPIs; it is not the file-domain goal certificate and cannot establish arbitrary business value."
+    },
+    {
+      "id": "original-receipt-learning-and-delivery",
+      "classification": "source-wired; plasticity enabled by configuration",
+      "anchors": [
+        {
+          "file": "src/index.ts",
+          "line": 2895,
+          "anchor": "taskExecutor.attachDecisionRecorder"
+        },
+        {
+          "file": "src/index.ts",
+          "line": 3825,
+          "anchor": "reflector.attachDecisionOutcomeConsumer"
+        },
+        {
+          "file": "src/index.ts",
+          "line": 3828,
+          "anchor": "while(reflector.drainDecisionOutcomes(256)>0)"
+        },
+        {
+          "file": "src/reflector.ts",
+          "line": 752,
+          "anchor": "recordDecisionOutcome(taskType: string"
+        }
+      ],
+      "boundary": "The consumer uses original receipts and a stable outbox; the review does not freshly rerun all fault-injection/recovery suites."
+    },
+    {
+      "id": "actual-policy-version-and-promotion",
+      "classification": "source-wired provenance and explicit verifiable deployment adapter",
+      "anchors": [
+        {
+          "file": "src/index.ts",
+          "line": 4179,
+          "anchor": "const runPolicyEvolutionCycle = async () =>"
+        },
+        {
+          "file": "src/policy/policy-evolver.ts",
+          "line": 897,
+          "anchor": "reportDecisionOutcome(record:DecisionOutcomeRecord)"
+        },
+        {
+          "file": "src/runtime/file-policy-deployment.ts",
+          "line": 9,
+          "anchor": "export function bindFilePolicyDeployment"
+        }
+      ],
+      "boundary": "Tool/capability feedback can drive health rollback but cannot certify goal promotion. The experimental policies have not been deployed or promoted."
+    },
+    {
+      "id": "file-domain-live-entry",
+      "classification": "executed in the current registered native experiment",
+      "anchors": [
+        {
+          "file": "scripts/run-file-query-stage-worker.mjs",
+          "line": 7,
+          "anchor": "new FileChangeDomain"
+        },
+        {
+          "file": "src/runtime/file-change-domain.ts",
+          "line": 155,
+          "anchor": "this.gateway=new InvocationGateway"
+        },
+        {
+          "file": "src/runtime/file-change-domain.ts",
+          "line": 157,
+          "anchor": "this.prospective=new ProspectiveMemoryRuntime"
+        },
+        {
+          "file": "src/runtime/file-change-domain.ts",
+          "line": 638,
+          "anchor": "this.goals.recordSubtaskOutcome"
+        },
+        {
+          "file": "src/runtime/file-change-domain.ts",
+          "line": 640,
+          "anchor": "state:'goal-verified'"
+        }
+      ],
+      "boundary": "Only independent byte/manifest/deadline verification supplies this goal metric. The fixed local task mechanism is synthetic; it is not natural-project or cross-domain evidence."
+    },
+    {
+      "id": "planning-and-world-learning",
+      "classification": "advisory generic interfaces plus separately executed file-window learner",
+      "anchors": [
+        {
+          "file": "src/decision-engine.ts",
+          "line": 869,
+          "anchor": "return this.pomdpPlannerEnabled ? pomdpConsult"
+        },
+        {
+          "file": "src/world-model.ts",
+          "line": 1960,
+          "anchor": "modelLearningAudit(mdp: TabularMDP"
+        },
+        {
+          "file": "src/runtime/file-change-learner.ts",
+          "line": 181,
+          "anchor": "this.world.observeScopeWindow"
+        }
+      ],
+      "boundary": "Generic POMDP consultation and caller-supplied MDP audit do not show online control of actual actions. File-window learning has its own data and held-out prediction evidence."
+    },
+    {
+      "id": "joint-long-horizon-and-skills",
+      "classification": "not integrated for the current paired joint model",
+      "anchors": [
+        {
+          "file": "src/runtime/file-change-domain.ts",
+          "line": 125,
+          "anchor": "options.evidencePersistence!==undefined&&(!options.observationLearning||options.informationLookahead!==undefined"
+        },
+        {
+          "file": "src/runtime/file-change-skill.ts",
+          "line": 36,
+          "anchor": "requireEvidence(!c.evidencePersistence&&c.mode==='full'"
+        }
+      ],
+      "boundary": "The current constructor rejects combining paired persistence with the old lookahead or skill configuration. Existing skill execution cannot certify transfer of this new query/goal model."
+    }
+  ],
+  "sourceHashes": {
+    "src/index.ts": "0119d777397b30018f91a4e13b46df27ca2e166d71126edc31cd3bfad0e8e72a",
+    "src/runtime/invocation-gateway.ts": "c0215b1bb6c32feda15f90eb431d24703f490e2a78e1ec7232650ddf2ac10662",
+    "src/runtime/operation-ledger.ts": "8523ab7f9a59bc5e89103f22dfe3cef57976e945e0dbe194225278c48559dec6",
+    "src/task-executor.ts": "3dfe9e69cac67d694a664b1f1f2a35c6bba0f1b81c9b4406ee2111a3829f3721",
+    "src/reflector.ts": "9c766fedc0b82a8006735445960a8b0826c6f2056590c867517fa1a85127bfc7",
+    "src/policy/policy-evolver.ts": "5c0a631bed2c38c29e6fd700643d56c6d7dd5dadba1f625bb936293cf636b105",
+    "src/runtime/file-policy-deployment.ts": "da7a271c4b43860ee2fa93eaf0040f483df841204cb79919765eb28ad7356215",
+    "scripts/run-file-query-stage-worker.mjs": "af33946fbba3e15c8734bab95c2ce78e9764b58b29607f6c529101edd1bd8009",
+    "src/runtime/file-change-domain.ts": "e328c9aae08a2de691d123168e4220d785dec8502caf093d4e6be78494e2aa14",
+    "src/decision-engine.ts": "6ebc418626f7c136d364f6e2186199d391717d6b89749ed0f23d1ad721c64c76",
+    "src/world-model.ts": "c60acce891b6b715fa00a131fd4e58e200b674aebc3180b329bd4479489118eb",
+    "src/runtime/file-change-learner.ts": "03bd0291f7654682f1b99c63da4be62c679a985d72812372a54bfde157ccda32",
+    "src/runtime/file-change-skill.ts": "460ce9de15d98cd2d23d1ebc54d6da371b06b8443b35f06b8d6c4d66f33a907b"
+  },
+  "nativeExperiment": "experiment-v1",
+  "nativeScoringPending": true,
+  "goalComplete": false
+}

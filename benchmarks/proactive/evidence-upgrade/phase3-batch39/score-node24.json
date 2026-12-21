@@ -1,0 +1,287 @@
+{
+  "version": "adaptation-design-score.v1",
+  "node": "v24.22.3",
+  "inputHash": "2f7164c64d6de0347cdd2d2497aaebccff68214ed9a44790f3b536b95125b6e4",
+  "passed": true,
+  "checks": [
+    "real finite-model forecasts and factual posteriors match independent likelihood calculation",
+    "concentrated prior and four training outcomes delay exact static Bayes beyond the remaining horizon",
+    "forgetting toward the same wrong prior can make correction impossible even with unlimited consistent evidence",
+    "Markov forward values equal explicit enumeration of hidden paths; transitions occur only between pairs",
+    "all observation paths reproduce conditional tariff values, including stationary harm from an unnecessary transition law",
+    "coherence compares the same future target; a valid temporal model can differ from a current-target prediction",
+    "archived native diagnostic still routes a business action through the rejected model; current policy replay reproduces it",
+    "business-action positivity cannot identify a query policy outside the logging query support",
+    "six zero-fire iid examples cannot certify a five-percent gate rate at 95 percent confidence"
+  ],
+  "latentPathsEnumerated": 1048572,
+  "syntheticObservationPaths": 16384,
+  "correction": {
+    "cumulativeConsistent": 11,
+    "cumulativeAfterShift": null,
+    "markovConsistent": 3,
+    "markovAfterShift": 2
+  },
+  "discountLimit": {
+    "logOdds": -1.053605156478259,
+    "probability": 0.25853341297574317
+  },
+  "calibration": {
+    "observations": 6,
+    "firings": 0,
+    "delta": 0.05,
+    "zeroFiringUpperBound": 0.39303776899708276,
+    "requiredForFivePercent": 59,
+    "scope": "fixed gate, independent iid protected prompts; not six adaptively selected diagnostic observations"
+  },
+  "scores": [
+    {
+      "id": "stationary-copy",
+      "controls": [
+        {
+          "control": "cumulative",
+          "paths": 4096,
+          "mass": 0.999999999999942,
+          "expectedGoals": 10.319999999993414,
+          "expectedCost": 5.640000000003507,
+          "expectedTariffValue": 97.55999999993062,
+          "relationLogLoss": 3.900995680727459
+        },
+        {
+          "control": "discount-to-original-prior",
+          "paths": 4096,
+          "mass": 0.999999999999942,
+          "expectedGoals": 10.320000000000613,
+          "expectedCost": 5.639999999999907,
+          "expectedTariffValue": 97.56000000000623,
+          "relationLogLoss": 3.9009956806974224
+        },
+        {
+          "control": "markov-between-pairs",
+          "paths": 4096,
+          "mass": 0.999999999999942,
+          "expectedGoals": 10.204453741056424,
+          "expectedCost": 5.697773129471852,
+          "expectedTariffValue": 96.34676428109239,
+          "relationLogLoss": 4.318623380684076
+        },
+        {
+          "control": "frozen",
+          "paths": 4096,
+          "mass": 0.999999999999942,
+          "expectedGoals": 10.320000000000613,
+          "expectedCost": 5.639999999999907,
+          "expectedTariffValue": 97.56000000000623,
+          "relationLogLoss": 3.9009956806971577
+        },
+        {
+          "control": "no-query",
+          "paths": 4096,
+          "mass": 0.999999999999942,
+          "expectedGoals": 6.000000000000463,
+          "expectedCost": 3.0000000000002314,
+          "expectedTariffValue": 57.00000000000439,
+          "relationLogLoss": null
+        }
+      ]
+    },
+    {
+      "id": "stationary-inverse",
+      "controls": [
+        {
+          "control": "cumulative",
+          "paths": 4096,
+          "mass": 0.9999999999999909,
+          "expectedGoals": 1.905943629184802,
+          "expectedCost": 9.847028185407664,
+          "expectedTariffValue": 9.212408106440355,
+          "relationLogLoss": 23.927336142534017
+        },
+        {
+          "control": "discount-to-original-prior",
+          "paths": 4096,
+          "mass": 0.9999999999999909,
+          "expectedGoals": 1.6800000000000013,
+          "expectedCost": 9.960000000000065,
+          "expectedTariffValue": 6.839999999999947,
+          "relationLogLoss": 24.993946235103074
+        },
+        {
+          "control": "markov-between-pairs",
+          "paths": 4096,
+          "mass": 0.9999999999999909,
+          "expectedGoals": 7.7571900637439954,
+          "expectedCost": 6.921404968128042,
+          "expectedTariffValue": 70.65049566931191,
+          "relationLogLoss": 8.551683052435536
+        },
+        {
+          "control": "frozen",
+          "paths": 4096,
+          "mass": 0.9999999999999909,
+          "expectedGoals": 1.6800000000000013,
+          "expectedCost": 9.960000000000065,
+          "expectedTariffValue": 6.839999999999947,
+          "relationLogLoss": 24.994351614591732
+        },
+        {
+          "control": "no-query",
+          "paths": 4096,
+          "mass": 0.9999999999999909,
+          "expectedGoals": 6.000000000000077,
+          "expectedCost": 3.0000000000000386,
+          "expectedTariffValue": 57.00000000000074,
+          "relationLogLoss": null
+        }
+      ]
+    },
+    {
+      "id": "shift-after-four",
+      "controls": [
+        {
+          "control": "cumulative",
+          "paths": 4096,
+          "mass": 0.9999999999999467,
+          "expectedGoals": 4.560034437376883,
+          "expectedCost": 8.519982781311505,
+          "expectedTariffValue": 37.08036159245733,
+          "relationLogLoss": 17.962508873339164
+        },
+        {
+          "control": "discount-to-original-prior",
+          "paths": 4096,
+          "mass": 0.9999999999999467,
+          "expectedGoals": 4.560000000000082,
+          "expectedCost": 8.519999999999905,
+          "expectedTariffValue": 37.080000000000915,
+          "relationLogLoss": 17.963230444405895
+        },
+        {
+          "control": "markov-between-pairs",
+          "paths": 4096,
+          "mass": 0.9999999999999467,
+          "expectedGoals": 8.718762564096359,
+          "expectedCost": 6.440618717951845,
+          "expectedTariffValue": 80.74700692301174,
+          "relationLogLoss": 6.430417268055487
+        },
+        {
+          "control": "frozen",
+          "paths": 4096,
+          "mass": 0.9999999999999467,
+          "expectedGoals": 4.560000000000082,
+          "expectedCost": 8.519999999999905,
+          "expectedTariffValue": 37.080000000000915,
+          "relationLogLoss": 17.96323296996066
+        },
+        {
+          "control": "no-query",
+          "paths": 4096,
+          "mass": 0.9999999999999467,
+          "expectedGoals": 6.000000000000441,
+          "expectedCost": 3.0000000000002207,
+          "expectedTariffValue": 57.00000000000419,
+          "relationLogLoss": null
+        }
+      ]
+    },
+    {
+      "id": "recovery-after-six",
+      "controls": [
+        {
+          "control": "cumulative",
+          "paths": 4096,
+          "mass": 0.9999999999999897,
+          "expectedGoals": 5.999996173624793,
+          "expectedCost": 7.8000019131876455,
+          "expectedTariffValue": 52.19995982306029,
+          "relationLogLoss": 14.447659837098561
+        },
+        {
+          "control": "discount-to-original-prior",
+          "paths": 4096,
+          "mass": 0.9999999999999897,
+          "expectedGoals": 5.999999999999993,
+          "expectedCost": 7.800000000000045,
+          "expectedTariffValue": 52.19999999999988,
+          "relationLogLoss": 14.447671670028567
+        },
+        {
+          "control": "markov-between-pairs",
+          "paths": 4096,
+          "mass": 0.9999999999999897,
+          "expectedGoals": 6.332027789184001,
+          "expectedCost": 7.633986105408027,
+          "expectedTariffValue": 55.68629178643198,
+          "relationLogLoss": 10.558422218894833
+        },
+        {
+          "control": "frozen",
+          "paths": 4096,
+          "mass": 0.9999999999999897,
+          "expectedGoals": 5.999999999999993,
+          "expectedCost": 7.800000000000045,
+          "expectedTariffValue": 52.19999999999988,
+          "relationLogLoss": 14.447673647644374
+        },
+        {
+          "control": "no-query",
+          "paths": 4096,
+          "mass": 0.9999999999999897,
+          "expectedGoals": 6.0000000000000835,
+          "expectedCost": 3.0000000000000417,
+          "expectedTariffValue": 57.000000000000796,
+          "relationLogLoss": null
+        }
+      ]
+    }
+  ],
+  "markovDelta": [
+    {
+      "regime": "stationary-copy",
+      "vsCumulative": -1.2132357188382343,
+      "vsNoQuery": 39.346764281088
+    },
+    {
+      "regime": "stationary-inverse",
+      "vsCumulative": 61.43808756287155,
+      "vsNoQuery": 13.65049566931117
+    },
+    {
+      "regime": "shift-after-four",
+      "vsCumulative": 43.66664533055441,
+      "vsNoQuery": 23.747006923007547
+    },
+    {
+      "regime": "recovery-after-six",
+      "vsCumulative": 3.48633196337169,
+      "vsNoQuery": -1.313708213568816
+    }
+  ],
+  "actualRuntimeBoundary": {
+    "archive": "benchmarks/proactive/evidence-upgrade/phase3-batch38/experiment-v1/rfe73121b3ca076525ed8c8d0/state.json",
+    "sha256": "2759614ae86f4d6f1482cce67e2b6b58eb63bbc4ae81712bb437eb65c7dfb8b6",
+    "recordIndex": 21,
+    "decisionId": "decision.fd0daf18-0f38-44e2-a09a-491a7468352b",
+    "originalGuard": "rejected",
+    "diagnosticAuthorization": "predeclared-low-risk-inspection-sub-budget",
+    "diagnosticMode": "diagnostic",
+    "preferred": "s1",
+    "chosen": "s1",
+    "predictions": {
+      "s0": 0.1034289770584663,
+      "s1": 0.8965710229415337
+    },
+    "probabilities": {
+      "s0": 0.04999999999999716,
+      "s1": 0.9500000000000028
+    },
+    "fallbackPreferred": "s0",
+    "goalAchieved": false,
+    "originalStateUnchanged": true
+  },
+  "processNetAdvantage": null,
+  "populationAdvantage": null,
+  "policyPromoted": false,
+  "interpretation": "mechanism selection evidence only; the Markov law is declared, not inferred or validated as a natural-world law"
+}

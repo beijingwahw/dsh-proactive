@@ -1,0 +1,109 @@
+{
+  "chokidar": {
+    "offers": [],
+    "events": [],
+    "decisions": 151,
+    "paidAttempts": 86
+  },
+  "yargs-parser": {
+    "offers": [
+      {
+        "index": 127,
+        "at": 1718496000000,
+        "consumer": "nyc",
+        "completeHorizon": true,
+        "forecast": {
+          "name": "nyc",
+          "p": 0.23404255319148937,
+          "q": 0.038461538461538464,
+          "theta0": 0.03571428571428571,
+          "theta1": 0.7777777777777778,
+          "horizon": 12,
+          "transitions": 31,
+          "readQ": 0.038447848375851745,
+          "skipQ": 0.0001722692255201089,
+          "advantage": 0.03827557915033163,
+          "method": "exact",
+          "lower": -0.015957446808510634,
+          "upper": 0.09206219312602293
+        }
+      }
+    ],
+    "events": [
+      {
+        "index": 127,
+        "at": 1718496000000,
+        "consumer": "nyc",
+        "strata": [
+          "audit",
+          "endorsed"
+        ],
+        "sharedReceipt": "decision.e05c1275-7b43-43a0-b5d5-66412e7fc03b",
+        "forecast": {
+          "name": "nyc",
+          "p": 0.23404255319148937,
+          "q": 0.038461538461538464,
+          "theta0": 0.03571428571428571,
+          "theta1": 0.7777777777777778,
+          "horizon": 12,
+          "transitions": 31,
+          "readQ": 0.038447848375851745,
+          "skipQ": 0.0001722692255201089,
+          "advantage": 0.03827557915033163,
+          "method": "exact",
+          "lower": -0.015957446808510634,
+          "upper": 0.09206219312602293
+        },
+        "triggerStatus": "absent",
+        "immediateNet": -0.25,
+        "futureVisible": 11.25,
+        "futureMasked": 11.0,
+        "futureSkipped": 11.0,
+        "futureContent": 0.25,
+        "totalNet": 0.0,
+        "firstHorizonFuture": 0,
+        "afterHorizonFuture": 0.25,
+        "futureDecisions": 39,
+        "changedActions": [
+          {
+            "index": 141,
+            "left": "@skip",
+            "right": "nyc",
+            "delta": 0.25
+          }
+        ],
+        "changedPredictions": 1,
+        "actualSingletonVisits": 2,
+        "resourceMs": {
+          "common": [
+            171,
+            0,
+            159.61220000000003
+          ],
+          "noPurchase": [
+            202,
+            30,
+            154.1887999999999
+          ],
+          "visible": [
+            124,
+            32,
+            271.65340000000015
+          ],
+          "masked": [
+            140,
+            63,
+            324.1410000000001
+          ],
+          "skipped": [
+            124,
+            125,
+            303.8873000000003
+          ]
+        }
+      }
+    ],
+    "decisions": 204,
+    "paidAttempts": 125
+  }
+}

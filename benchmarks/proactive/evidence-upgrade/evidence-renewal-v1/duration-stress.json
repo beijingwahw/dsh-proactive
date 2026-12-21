@@ -1,0 +1,166 @@
+{
+  "design": "synthetic-forced-coverage",
+  "causalEffectIdentified": false,
+  "results": {
+    "steady": [
+      {
+        "invert": false,
+        "fastWeight": 0.033192,
+        "fixed": {
+          "goals": 30,
+          "tasks": 48,
+          "net": 203,
+          "reads": 16,
+          "brier": 0.199988,
+          "experiments": 0,
+          "finalQueries": [
+            "inspect:b",
+            "none",
+            "none",
+            "inspect:b",
+            "none",
+            "none"
+          ],
+          "finalActions": "aabaab"
+        },
+        "learned": {
+          "goals": 30,
+          "tasks": 48,
+          "net": 203,
+          "reads": 16,
+          "brier": 0.201169,
+          "experiments": 0,
+          "finalQueries": [
+            "inspect:b",
+            "none",
+            "none",
+            "inspect:b",
+            "none",
+            "none"
+          ],
+          "finalActions": "aabaab"
+        },
+        "delta": 0
+      },
+      {
+        "invert": true,
+        "fastWeight": 0.033192,
+        "fixed": {
+          "goals": 30,
+          "tasks": 48,
+          "net": 203,
+          "reads": 16,
+          "brier": 0.199988,
+          "experiments": 0,
+          "finalQueries": [
+            "inspect:b",
+            "none",
+            "none",
+            "inspect:b",
+            "none",
+            "none"
+          ],
+          "finalActions": "aabaab"
+        },
+        "learned": {
+          "goals": 30,
+          "tasks": 48,
+          "net": 203,
+          "reads": 16,
+          "brier": 0.201169,
+          "experiments": 0,
+          "finalQueries": [
+            "inspect:b",
+            "none",
+            "none",
+            "inspect:b",
+            "none",
+            "none"
+          ],
+          "finalActions": "aabaab"
+        },
+        "delta": 0
+      }
+    ],
+    "alternating": [
+      {
+        "invert": false,
+        "fastWeight": 0.856901,
+        "fixed": {
+          "goals": 24,
+          "tasks": 48,
+          "net": 140,
+          "reads": 16,
+          "brier": 0.293897,
+          "experiments": 2,
+          "finalQueries": [
+            "inspect:b",
+            "none",
+            "none",
+            "inspect:b",
+            "none",
+            "none"
+          ],
+          "finalActions": "aaaaaa"
+        },
+        "learned": {
+          "goals": 24,
+          "tasks": 48,
+          "net": 140.8,
+          "reads": 14,
+          "brier": 0.285283,
+          "experiments": 1,
+          "finalQueries": [
+            "none",
+            "none",
+            "none",
+            "none",
+            "none",
+            "none"
+          ],
+          "finalActions": "aaaaaa"
+        },
+        "delta": 0.8
+      },
+      {
+        "invert": true,
+        "fastWeight": 0.856901,
+        "fixed": {
+          "goals": 24,
+          "tasks": 48,
+          "net": 140,
+          "reads": 16,
+          "brier": 0.293897,
+          "experiments": 2,
+          "finalQueries": [
+            "inspect:b",
+            "none",
+            "none",
+            "inspect:b",
+            "none",
+            "none"
+          ],
+          "finalActions": "aaaaaa"
+        },
+        "learned": {
+          "goals": 24,
+          "tasks": 48,
+          "net": 140.8,
+          "reads": 14,
+          "brier": 0.285283,
+          "experiments": 1,
+          "finalQueries": [
+            "none",
+            "none",
+            "none",
+            "none",
+            "none",
+            "none"
+          ],
+          "finalActions": "aaaaaa"
+        },
+        "delta": 0.8
+      }
+    ]
+  }
+}

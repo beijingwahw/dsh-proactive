@@ -1,0 +1,42 @@
+{
+  "postHoc": false,
+  "paired": true,
+  "sources": 5,
+  "panels": 4,
+  "tasks": 640,
+  "optionCertificate": "lower branch value minus current upper value, query fee, wait cost and reserve cost",
+  "results": {
+    "delay-reconcile": {
+      "vsUnpaidLogical": 0.0,
+      "vsEarlyReconcileLogical": 0.8,
+      "audits": 0.0,
+      "hits": 516.0,
+      "net": 3862.60417043,
+      "integrated": 3950.4,
+      "jointBrier": 0.56687274,
+      "rescueBrier": 0.03237742
+    },
+    "delay-learn": {
+      "vsUnpaidLogical": 0.0,
+      "vsEarlyReconcileLogical": 0.8,
+      "audits": 0.0,
+      "hits": 516.0,
+      "net": 3859.05542103,
+      "integrated": 3950.4,
+      "jointBrier": 0.56687274,
+      "rescueBrier": 0.03237742
+    },
+    "delay-both": {
+      "vsUnpaidLogical": 0.0,
+      "vsEarlyReconcileLogical": 0.8,
+      "audits": 0.0,
+      "hits": 516.0,
+      "net": 3860.24470649,
+      "integrated": 3950.4,
+      "jointBrier": 0.56687274,
+      "rescueBrier": 0.03237742
+    }
+  },
+  "promotion": false,
+  "reason": "no delayed arm exceeded unpaid on logical or integrated return"
+}

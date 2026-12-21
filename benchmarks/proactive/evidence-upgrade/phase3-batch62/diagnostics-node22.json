@@ -1,0 +1,167 @@
+{
+  "version": "observable-value-review.v1",
+  "passed": true,
+  "results": [
+    {
+      "name": "unobserved reliability cannot be revealed by the maximization operator",
+      "passed": true,
+      "cost": 0.1,
+      "baseline": 0.5,
+      "actionValues": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "observableGross": 0.5,
+      "oracleGross": 1,
+      "observableIncrement": -0.1,
+      "oracleIncrement": 0.4,
+      "hiddenParameterObserved": false
+    },
+    {
+      "name": "an authorized calibration observation has delayed value with a coherent continuation",
+      "passed": true,
+      "calibrationCost": 0.08,
+      "taskQueryCost": 0.1,
+      "baseline": 0.5,
+      "verifiedGross": 1,
+      "delayedIncrement": 0.32000000000000006,
+      "myopicIncrement": -0.08,
+      "queries": 2
+    },
+    {
+      "name": "correlated evidence aliases must not create a second independent observation",
+      "passed": true,
+      "posterior": 0.8,
+      "falseIndependentPosterior": 0.9411764705882353,
+      "threshold": 0.9,
+      "declaredActValue": 0.4117647058823528,
+      "actualActNet": -1.0199999999999996,
+      "secondEvidenceIncrement": -0.02
+    },
+    {
+      "name": "acquisition and evidence consumption require separate interventions",
+      "passed": true,
+      "cells": {
+        "neither": 0.5,
+        "acquisitionOnly": 0.5,
+        "consumptionOnly": 0.5,
+        "both": 1
+      },
+      "interaction": 0.5,
+      "queryCountPerCell": 1,
+      "kind": "synthetic acquisition-consumption intervention; not gradient theorem"
+    },
+    {
+      "name": "unweighted critique accuracy does not establish useful credit direction",
+      "passed": true,
+      "plainAccuracy": 0.9,
+      "weightedAccuracy": 0.3103448275862069,
+      "directionalSum": -11,
+      "totalWeight": 29,
+      "kind": "finite weighted directional example; not an AREW training reproduction"
+    },
+    {
+      "name": "failed repairs can contain a useful component and a harmful replacement",
+      "passed": true,
+      "baselineLoss": 100,
+      "outcomes": {
+        "R00": {
+          "state": [
+            8,
+            -2,
+            -2,
+            -2
+          ],
+          "loss": 76
+        },
+        "R01": {
+          "state": [
+            0,
+            -10,
+            -10,
+            -10
+          ],
+          "loss": 300
+        },
+        "R10": {
+          "state": [
+            8,
+            0,
+            0,
+            0
+          ],
+          "loss": 64
+        },
+        "R11": {
+          "state": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "loss": 0
+        }
+      },
+      "rates": {
+        "R00": 0.24,
+        "R01": -2,
+        "R10": 0.36,
+        "R11": 1
+      },
+      "updateReplacement": -2.24,
+      "interaction": 2.88,
+      "executions": 4,
+      "remoteReplayAuthorized": false
+    },
+    {
+      "name": "final success does not identify good initial information acquisition",
+      "passed": true,
+      "proactive": {
+        "initialVerified": 1,
+        "finalVerified": 1,
+        "queryCost": 0.1,
+        "actionCost": 0.2,
+        "failureCost": 0
+      },
+      "reactive": {
+        "initialVerified": 0,
+        "finalVerified": 1,
+        "queryCost": 0.1,
+        "actionCost": 0.4,
+        "failureCost": 0.4
+      },
+      "proactiveNet": 0.7,
+      "reactiveNet": 0.09999999999999998,
+      "netDifference": 0.6,
+      "kind": "fully reversible toy; not remote retry policy"
+    },
+    {
+      "name": "successful hindsight with no behavior support cannot identify inquiry advantage",
+      "passed": true,
+      "observed": [
+        {
+          "context": "h",
+          "action": "ask",
+          "behaviorProbability": 1,
+          "evidence": "answer",
+          "goal": 1,
+          "cost": 0.1
+        }
+      ],
+      "compatibleIncrementRange": [
+        -0.09999999999999998,
+        0.9
+      ],
+      "alternativeBehaviorProbability": 0,
+      "advantageIdentifiable": false,
+      "kind": "exact identified set under stipulated [0,1] goal reward and known query cost"
+    }
+  ],
+  "scope": "independent synthetic finite mechanisms; no production or author implementation imported",
+  "llmCalls": 0,
+  "paperPerformanceReproduced": false,
+  "projectLearningGainClaimed": false,
+  "policyPromoted": false
+}

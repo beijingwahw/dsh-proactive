@@ -131,6 +131,52 @@ section('批次哈希覆盖与严格结构校验');
   rejects(() => assertValidSyncBatch(makeBatch([makeChange({ sourceNodeId: 'other' })])), '变更来源与批次来源不一致被拒绝');
 }
 
+section('成功计划中的数值质量分与模型映射');
+{
+  const payload = {
+    fingerprint: 'code::task, with spaces',
+    taskSummary: 'numeric quality scores',
+    frequency: 1,
+    firstSeenAt: 1000,
+    lastSeenAt: 1000,
+    successfulPlans: [{
+      timestamp: 1000,
+      plan: { objective: 'solve', nodes: [{ id: 'node-1', description: 'solve', type: 'code', dependsOn: [] }], parallelismStrategy: 'sequential' },
+      modelAssignments: { 'node-1': 'model-a' },
+      qualityScores: { 'node-1': 0.875 },
+      totalLatency: 10,
+      tokenCost: 20,
+    }],
+    failureRecords: [],
+    confidence: 0.8,
+    avgExecutionTime: 10,
+    avgQualityScore: 0.875,
+    bestModelCombination: { 'node-1': 'model-a' },
+  };
+  const change = makeChange({ payload });
+  assertValidChangeEntry(change, 'node-a', 'tenant-a');
+  ok(true, '持久化成功计划的数字质量分通过契约');
+
+  for (const [label, score] of [['字符串', '0.875'], ['负数', -0.1], ['非有限值', Number.NaN]]) {
+    const invalid = clone(change);
+    invalid.payload.successfulPlans[0].qualityScores['node-1'] = score;
+    rejects(() => {
+      invalid.dataHash = computeSyncPayloadHash(invalid.payload);
+      assertValidChangeEntry(invalid, 'node-a', 'tenant-a');
+    }, `质量分${label}被拒绝`);
+  }
+  const invalidKey = clone(change);
+  invalidKey.payload.successfulPlans[0].qualityScores['bad\u0000key'] = 0.875;
+  invalidKey.dataHash = computeSyncPayloadHash(invalidKey.payload);
+  rejects(() => assertValidChangeEntry(invalidKey, 'node-a', 'tenant-a'), '质量分键中的控制字符被拒绝');
+  const wide = clone(change);
+  wide.payload.successfulPlans[0].qualityScores = Object.fromEntries(
+    Array.from({ length: 4097 }, (_, index) => [`node-${index}`, 0.5]),
+  );
+  wide.dataHash = computeSyncPayloadHash(wide.payload);
+  rejects(() => assertValidChangeEntry(wide, 'node-a', 'tenant-a'), '质量分映射条目数仍有上界');
+}
+
 section('单条与整批 UTF-8 字节上界');
 {
   const oversizedPayload = {

@@ -1,0 +1,39 @@
+{
+  "suite": "file-finite-evidence",
+  "classification": "explicit finite model counterexamples; no environmental policy-benefit claim",
+  "results": [
+    {
+      "name": "explicit prior and selected joint feedback identify a mechanism; separate marginals cannot",
+      "passed": true
+    },
+    {
+      "name": "duplicate evidence is idempotent, conflicts and unknown probabilities fail atomically, restore replays numerical weights",
+      "passed": true
+    },
+    {
+      "name": "a query has negative one-pair value but positive two-pair learning value under the declared finite law",
+      "passed": true
+    },
+    {
+      "name": "frozen and reset feedback eliminate the delayed learning value while retaining current observation conditioning",
+      "passed": true
+    },
+    {
+      "name": "missing future context and computation limits do not receive invented probabilities or precise advantages",
+      "passed": true
+    },
+    {
+      "name": "negative goal feedback is not missing feedback, and unsupported events are retained without a fabricated posterior",
+      "passed": true
+    },
+    {
+      "name": "all branches share a finite task horizon and enforce query and work-credit budgets",
+      "passed": true
+    },
+    {
+      "name": "an original result cannot be learned again through a different event identity or a reused query receipt",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Missing expected exception.\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-evidence.mjs:45:9)\n    at test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-evidence.mjs:5:94)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-evidence.mjs:43:1)"
+    }
+  ]
+}

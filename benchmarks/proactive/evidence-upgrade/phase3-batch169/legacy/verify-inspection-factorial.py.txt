@@ -1,0 +1,63 @@
+"""Offline verification of matched receipt use, actual archive evidence, and held-out decisions."""
+from hashlib import sha256
+from pathlib import Path
+import json
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = ROOT / 'benchmarks/proactive/evidence-upgrade'
+B = BASE / 'phase3-batch167'
+FREEZE = '4e706a13553585bd5ebe110b3c59bd8ebe7b7a2ea5b720794c22d0964aba5a45'
+
+
+def digest(name):
+    p = ROOT/name
+    raw = p.read_bytes()
+    if BASE not in p.parents and p.suffix in {'.py','.ts','.md','.json','.mjs'}:
+        raw = raw.replace(b'\r\n',b'\n')
+    return sha256(raw).hexdigest()
+
+
+def required():
+    files = {p for p in B.rglob('*')
+             if p.is_file() and '__pycache__' not in p.parts and p != B/'binding.json'}
+    files.update(ROOT/n for n in json.loads((B/'freeze.json').read_bytes()))
+    files.update([Path(__file__).resolve(),ROOT/'docs/inspection-factorial-batch167.md',
+                  ROOT/'src/runtime/file-inspection-deferred.ts'])
+    return sorted(p.relative_to(ROOT).as_posix() for p in files)
+
+
+def run(*args):
+    subprocess.run(args,cwd=ROOT,check=True)
+
+
+def verify(reopen=False):
+    assert sha256((B/'freeze.json').read_bytes()).hexdigest()==FREEZE
+    m=json.loads((B/'binding.json').read_bytes())
+    assert sorted(m)==required(),'missing or unexpected artifact'
+    for name,expected in m.items():
+        assert digest(name)==expected,name
+    print('Verified',len(m),'bindings. Checking semantics.',flush=True)
+    ts=['node','node_modules/typescript/bin/tsc','--noEmit','--pretty','false']
+    run(*ts)
+    run(*ts,'--ignoreConfig','--strict','--skipLibCheck','--target','ES2022','--module','ESNext',
+        '--moduleResolution','bundler','--types','node',str(B/'experiment.ts'),str(B/'delayed/experiment.ts'))
+    for name in ['counter.py','recovery.mjs','regression.py','grade_factorial.py',
+                 'tamper.py','development.py','accounting.py','support.mjs','factorial.py','mechanism.py',
+                 'deferred-counter.mjs','deferred.py','grade_delayed.py']:
+        print('Recomputing',name,flush=True)
+        if name.endswith('.py'):
+            run(sys.executable,'-B',str(B/name))
+        else:
+            run('node','--import','tsx',str(B/name))
+    if reopen:
+        run('node','--import','tsx',str(B/'restore.mjs'))
+        run('node','--import','tsx',str(B/'delayed/restore.mjs'))
+    print('Reproduced decisions, native goals, costs and prefix losses. No production promotion.')
+
+
+if __name__=='__main__':
+    if not __debug__ or sys.argv[1:] not in ([],['--reopen']):
+        raise SystemExit('Enable assertions. Optional flag --reopen')
+    verify('--reopen' in sys.argv)

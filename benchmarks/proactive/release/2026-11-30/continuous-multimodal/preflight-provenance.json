@@ -1,0 +1,171 @@
+{
+  "schemaVersion": "1.0.0-release-preflight-command-provenance",
+  "capturedAt": "2026-11-30T17:59:32.819Z",
+  "status": "PASS",
+  "scope": "Engineering typecheck and package inventory only; not publication, deployment, live-model, human, or world-best evidence.",
+  "toolchain": {
+    "node": "v24.22.1",
+    "nodeExecutable": "C:/Users/28646/AppData/Local/Temp/dsh-node-v24.22.1/node-v24.22.1-win-x64/node.exe",
+    "npm": "11.19.1",
+    "npmCli": "C:/Users/28646/AppData/Local/Temp/dsh-node-v24.22.1/node-v24.22.1-win-x64/node_modules/npm/bin/npm-cli.js",
+    "typescript": "Version 7.0.2",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "commands": {
+    "typecheck": {
+      "args": [
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 698,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "spawnErrorCode": null,
+      "stdout": "",
+      "stderr": ""
+    },
+    "packDryRun": {
+      "args": [
+        "C:/Users/28646/AppData/Local/Temp/dsh-node-v24.22.1/node-v24.22.1-win-x64/node_modules/npm/bin/npm-cli.js",
+        "pack",
+        "--dry-run",
+        "--ignore-scripts",
+        "--json"
+      ],
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 608,
+      "stdoutBytes": 2213,
+      "stderrBytes": 0,
+      "stdoutSha256": "890f9255ecd26989e5997549528cf3ce1eb14945aa9522c165f7969406f42a37",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "spawnErrorCode": null,
+      "stdoutArtifact": "benchmarks/proactive/release/2026-11-30/continuous-multimodal/pack-dry-run.json",
+      "stdoutArtifactSha256": "890f9255ecd26989e5997549528cf3ce1eb14945aa9522c165f7969406f42a37",
+      "stderr": "",
+      "parseError": null,
+      "summary": {
+        "id": "dsh-proactive@1.0.0",
+        "name": "dsh-proactive",
+        "version": "1.0.0",
+        "size": 2479302,
+        "unpackedSize": 7557293,
+        "shasum": "0722f968c320727b7523e5c3107ade236772d4e1",
+        "integrity": "sha512-HHmrI5T/GOtJOKyf1cQ14p8hjjnsblNCgx/SeYLmsd2QqFcyb3JRqyfPOm/rRIbBBY3e0sQ/kx6FCGbNthsbwQ==",
+        "filename": "dsh-proactive-1.0.0.tgz",
+        "files": [
+          {
+            "path": "LICENSE",
+            "size": 1089,
+            "mode": 420
+          },
+          {
+            "path": "README.en.md",
+            "size": 162535,
+            "mode": 420
+          },
+          {
+            "path": "README.md",
+            "size": 149698,
+            "mode": 420
+          },
+          {
+            "path": "cordis.patch.yml",
+            "size": 20142,
+            "mode": 420
+          },
+          {
+            "path": "dist/index.d.mts",
+            "size": 2458526,
+            "mode": 420
+          },
+          {
+            "path": "dist/index.mjs",
+            "size": 4746803,
+            "mode": 420
+          },
+          {
+            "path": "package.json",
+            "size": 2446,
+            "mode": 420
+          },
+          {
+            "path": "patches/domestic-models/all-domestic.yml",
+            "size": 6038,
+            "mode": 420
+          },
+          {
+            "path": "patches/domestic-models/deepseek.yml",
+            "size": 1279,
+            "mode": 420
+          },
+          {
+            "path": "patches/domestic-models/ernie.yml",
+            "size": 1147,
+            "mode": 420
+          },
+          {
+            "path": "patches/domestic-models/hunyuan.yml",
+            "size": 1155,
+            "mode": 420
+          },
+          {
+            "path": "patches/domestic-models/minimax.yml",
+            "size": 814,
+            "mode": 420
+          },
+          {
+            "path": "patches/domestic-models/moonshot.yml",
+            "size": 862,
+            "mode": 420
+          },
+          {
+            "path": "patches/domestic-models/qwen.yml",
+            "size": 1632,
+            "mode": 420
+          },
+          {
+            "path": "patches/domestic-models/sensechat.yml",
+            "size": 825,
+            "mode": 420
+          },
+          {
+            "path": "patches/domestic-models/spark.yml",
+            "size": 1143,
+            "mode": 420
+          },
+          {
+            "path": "patches/domestic-models/zhipu.yml",
+            "size": 1159,
+            "mode": 420
+          }
+        ],
+        "entryCount": 17,
+        "bundled": []
+      }
+    }
+  },
+  "inputHashes": {
+    "packageJsonSha256": "8a3888a9341106a2787839673630edbc6cbf2181b959f3df7671e0fa74b34da2",
+    "readmeSha256": "26acc491d201314f52294e0c5b867551447d3fc5292500b47c1c41cab7711f5d",
+    "readmeEnSha256": "e2b7de6c807cd783cef125770ee072aeb7d9f3a58293df761e810b899da7e759",
+    "distIndexDmtsSha256": "350c7bd1c9a2afd0ff5c93313d096c039a162f6339f537df81d3b456a244edae",
+    "distIndexMjsSha256": "119782a90b7d236ee9f9520f23b0267ebc924937abefe072d4e50115e5010069"
+  },
+  "guards": {
+    "publication": false,
+    "deployment": false,
+    "liveModelEvidence": false,
+    "humanEvidence": false,
+    "worldBestEstablished": false
+  }
+}

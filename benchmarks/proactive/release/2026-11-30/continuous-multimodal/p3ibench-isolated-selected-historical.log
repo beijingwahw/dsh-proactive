@@ -1,0 +1,126 @@
+{
+  "schemaVersion": "1.0.1",
+  "status": "PASS",
+  "verificationStatus": "PASS",
+  "failureReason": null,
+  "selection": "only",
+  "toolchain": {
+    "node": "v24.22.1",
+    "npm": "11.19.1",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "build": {
+    "label": "build",
+    "status": "PASS",
+    "exitCode": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 2178,
+    "stdoutBytes": 451,
+    "stderrBytes": 110,
+    "stdoutSha256": "c0c54ef64a9eb64c21e1917ac7839abd797149aca965fcadd828d0f4bb0290e4",
+    "stderrSha256": "09781b507724ffb41fcb5ca934ee1341c3d845af61fce31bee1587d472f0c0df",
+    "failureSignalCount": 0,
+    "failureSignals": [],
+    "errorClasses": [],
+    "errorCodes": [],
+    "compilerErrorCodes": []
+  },
+  "buildInOriginalWorkspace": false,
+  "copiedDist": false,
+  "isolatedBuildInputTreeSha256": "cbaa4f63314090be352d27d8bf6949e0c45121a0edc0004e4c8667635d922bd7",
+  "isolatedBuildOutputTreeSha256": "a04d92f08cd397725441e88ddc04fe1d8fa20efde57b776ff32e0886afc52a42",
+  "buildWorkspaceDrift": [
+    "dist/index.d.mts",
+    "dist/index.mjs"
+  ],
+  "buildMutationWithinDist": true,
+  "isolatedDist": {
+    "fileCount": 2,
+    "totalBytes": 7205329,
+    "treeSha256": "62021930de24f05c4a2e72de0d097f41e2ae56bbc446054d3d517856ec5ab33a",
+    "files": [
+      {
+        "path": "index.d.mts",
+        "bytes": 2458526,
+        "sha256": "350c7bd1c9a2afd0ff5c93313d096c039a162f6339f537df81d3b456a244edae"
+      },
+      {
+        "path": "index.mjs",
+        "bytes": 4746803,
+        "sha256": "119782a90b7d236ee9f9520f23b0267ebc924937abefe072d4e50115e5010069"
+      }
+    ]
+  },
+  "originalDist": {
+    "fileCount": 2,
+    "totalBytes": 7205329,
+    "treeSha256": "62021930de24f05c4a2e72de0d097f41e2ae56bbc446054d3d517856ec5ab33a",
+    "files": [
+      {
+        "path": "index.d.mts",
+        "bytes": 2458526,
+        "sha256": "350c7bd1c9a2afd0ff5c93313d096c039a162f6339f537df81d3b456a244edae"
+      },
+      {
+        "path": "index.mjs",
+        "bytes": 4746803,
+        "sha256": "119782a90b7d236ee9f9520f23b0267ebc924937abefe072d4e50115e5010069"
+      }
+    ]
+  },
+  "freshness": {
+    "fresh": true,
+    "reason": "dist-not-stale",
+    "sourceFileCount": 176,
+    "distFileCount": 2
+  },
+  "scriptCount": 200,
+  "executedScriptCount": 1,
+  "passCount": 1,
+  "failCount": 0,
+  "timeoutCount": 0,
+  "skippedCount": 0,
+  "failedScripts": [],
+  "nodeInvocationCounts": {
+    "default": 122,
+    "tsx": 21,
+    "transform-types": 17,
+    "strip-types": 40
+  },
+  "canonicalInventorySha256": "3acb04c4a195ebcc8d9f4040b0731168f842d9e350b2229a2456be1ce33adb35",
+  "workspaceTreeSha256": "a04d92f08cd397725441e88ddc04fe1d8fa20efde57b776ff32e0886afc52a42",
+  "workspaceDrift": [],
+  "tempCopyRemoved": true,
+  "rawOutputPersisted": false,
+  "fatalError": null,
+  "isolationLimitations": [
+    "Build and verifier processes run in a temporary repository copy; the original workspace and dist are not build outputs.",
+    "Verifier processes share a node_modules junction and are not network-isolated.",
+    "Filesystem/process isolation is not an OS sandbox; the junction is not enforced read-only.",
+    "Workspace hashes detect additional drift but cannot prevent out-of-copy writes.",
+    "Timing-sensitive outcomes may vary with host load; failures remain visible."
+  ],
+  "results": [
+    {
+      "file": "scripts/verify-p3ibench-reference.mjs",
+      "nodeMode": "default",
+      "label": "scripts/verify-p3ibench-reference.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 308,
+      "stdoutBytes": 1119,
+      "stderrBytes": 0,
+      "stdoutSha256": "67abdae1169f995e6c7dfc5da084383efb9ffb8fdaf23ab74138aaa54b6d6ed0",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "failureSignalCount": 0,
+      "failureSignals": [],
+      "errorClasses": [],
+      "errorCodes": [],
+      "compilerErrorCodes": []
+    }
+  ]
+}

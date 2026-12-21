@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0-comparator-verifier-adversarial-tests",
+  "status": "PASS",
+  "verifierSha256": "09d56e43b948c8ce7343d56987bea1d8d5f19b5c41dd0fb33417e924ee307b7e",
+  "cases": [
+    {
+      "name": "appended-source-bytes",
+      "expectedFailure": "manifest-records-unique-safe-and-hash-bound",
+      "failedCount": 1
+    },
+    {
+      "name": "rechained-manifest-after-append",
+      "expectedFailure": "omni-life-source-files-match-verification-record",
+      "failedCount": 1
+    },
+    {
+      "name": "forged-world-best-flag",
+      "expectedFailure": "fail-closed-guards-and-no-superiority",
+      "failedCount": 1
+    }
+  ]
+}

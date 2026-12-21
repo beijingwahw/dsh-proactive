@@ -1,0 +1,44 @@
+{
+  "version": "paid-lookahead.v1",
+  "start": "2022-01-02T00:00:00Z",
+  "split": "2024-01-07T00:00:00Z",
+  "end": "2026-12-06T00:00:00Z",
+  "price": 0.25,
+  "horizon": 12,
+  "streams": {
+    "micromatch": [
+      "anymatch",
+      "fast-glob",
+      "globby",
+      "jest-haste-map",
+      "jest-util",
+      "lint-staged",
+      "matchdep",
+      "readdirp"
+    ],
+    "minipass": [
+      "cacache",
+      "foreground-child",
+      "glob",
+      "make-fetch-happen",
+      "minipass-fetch",
+      "minipass-pipeline",
+      "path-scurry",
+      "tar"
+    ]
+  },
+  "arms": [
+    "active",
+    "range",
+    "bit",
+    "frozen",
+    "reset",
+    "shuffled",
+    "always",
+    "never"
+  ],
+  "calendar": "Fresh provider cohorts; no replacement. Use the registered B88 Sunday calendar, B92 archive-root checks and B92 transported-declaration learner. One member <=65536 bytes per nonempty week. Equal tools, no LLM, no network at decision time. Report observed CPU (5s actor / policy / stream), wall (60s), all timing categories and treasury price (.25 alert units). Reward +1 for verified exclusion of current upstream by this week's directly declared supported exact/caret/tilde stable range. Other verdicts retain distinct status and earn zero. All actions charged even on nonalerts; skipped has no outcome. Time split strict after UTC cutoff.",
+  "model": "B92 selector with original paid verified declarations and Beta-smoothed calibration against later paid verdicts. Only active can override its range selection, only at a singleton explicitly skipped with 0<p<price. For a binary forecast p at this opportunity estimate an independent two-state transition between eligible opportunities from previously paid adjacent observations for the same consumer within each consumer's own sequence; pool transitions over all consumers, require same upstream major and a strictly positive gap of at most 12 calendar weeks. Conditional next-hit rates theta0=(1+hitsAfter0)/(3+nAfter0); theta1=(2+hitsAfter1)/(3+nAfter1). Estimate q=(1+last-24-week singleton windows containing exactly this consumer)/(2+number of preceding available calendar weeks), including empty weeks. State remains unchanged in a week without such an opportunity. In an opportunity hidden hit transitions after read or skip by theta_y. Read reveals current bit and costs c; skip has no observation and no cost. Finite-horizon Bellman utility V(h,x); V(0,x)=0. V(h,x)=(1-q)*V(h-1,x)+q*max(V(h-1,T(x)),x-c+x*V(h-1,theta1)+(1-x)*V(h-1,theta0)), T(x)=(1-x)*theta0+x*theta1. Freeze c,h=min(12,weeks remaining after now),p,q,theta,transition pair count,readQ/skipQ and their difference. Override if readQ-skipQ>1e-12, no repeated-credit shortcut. Continuation in the diagnostic uses the ordinary B92 range policy on actual future windows; Bellman model is an approximating forecast and allows opportunities to deviate. Frozen/reset/shuffled/bit/always/never are the original B92 controls without lookahead, identical train rotation.",
+  "intervention": "Start from the true, unmodified range policy trunk. In chronological order, classify strictly loss-making eligible singleton range-skips with 12 complete future weeks. Maintain two separate next-admissible cursors: (audit) earliest eligible regardless of forecast, (endorsed) earliest eligible with positive frozen readQ-skipQ. After enrollment in each stratum advance that stratum by 13 calendar weeks. Deduplicate identical events across strata, never pool overlapping strata. Force buy and skip from same prefix. Withheld and visible continuations share the identical paid operation/attempt/receipt, withhold the whole verified declaration (not a synthetic negative). Both remember identity and read cost. Third continuation from skip. Resume ordinary range for next 12 calendar weeks including independent future grants; outside enrollment never look at held-out outcomes. Score one realized return per arm and event, common transaction charged once. Distinguish immediate gain, visible-minus-masked future value, masked-minus-skipped comparisons, and visible-minus-skipped total net.",
+  "gate": "For each stream publish all qualifying calendar windows, nonsignificant/negative predictions, recurrence calibration and effect sample sizes. Claim support for policy-endorsed exploration only with >=3 nonoverlapping endorsed events in EACH stream, strictly positive realized future visible-minus-masked utility AND strictly positive total net in EACH, and at least one changed future action per stream. For full policy promotion require additionally active strictly above all other arms in each under equal budget. Report static payoff and failures regardless. Deterministic support is insufficient for generic counterfactual OPE; evaluate forks by independent execution and original public history. No replacement cohorts or post-outcome thresholds."
+}

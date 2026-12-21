@@ -1,0 +1,32 @@
+{
+  "at": 1796462424554,
+  "scope": "opt-in finite evidence policy, actual paired file execution and exact original-receipt recovery",
+  "expected": {
+    "fullTwoPairQueryIncrement": 3.925,
+    "onePairQueryIncrement": -0.4,
+    "frozenTwoPairQueryIncrement": -0.4,
+    "fullFixtureGoals": 2,
+    "frozenFixtureGoals": 1
+  },
+  "fixtureNotPerformanceEvidence": true,
+  "controls": [
+    "full",
+    "frozen",
+    "reset",
+    "static"
+  ],
+  "unsupported": [
+    "shuffled",
+    "common-training-branch",
+    "automatic-promotion"
+  ],
+  "invariants": [
+    "frozen query and conditional goal forecasts before query",
+    "original source and target decision binding",
+    "budget derived from nonrefundable operation attempts",
+    "atomic learning rollback retaining known effect facts",
+    "semantic recovery of forecasts, model events, weights and tariff ledger",
+    "excluded or missing results never become negative labels"
+  ],
+  "backup": ".verifier-tmp/evidence-upgrade-batch42"
+}

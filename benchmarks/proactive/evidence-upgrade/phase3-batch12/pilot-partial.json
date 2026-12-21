@@ -1,0 +1,210 @@
+{
+  "version": "independent-file-learning-rollout-pilot.v1",
+  "classification": "synthetic-fixed-development-pilot",
+  "fixedSuiteIdentifiable": false,
+  "populationBenefitIdentifiable": false,
+  "automaticPromotion": false,
+  "modelTokens": 0,
+  "runs": [
+    {
+      "caseId": "full-two",
+      "tasks": 16,
+      "goals": 15,
+      "queries": 16,
+      "tariffNet": 115.90000000000003,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 2640.625,
+        "wallMs": 47231.9443,
+        "cost": 7.36381943,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 108.53618057000003,
+      "originalBrier": 0.26048152209661607,
+      "actionBrier": 0.06152108142673083,
+      "taskCpuMs": 1811,
+      "taskWallMs": 28351.216400000012,
+      "allWithinBudget": true,
+      "details": [
+        {
+          "task": "full-two-0",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s0",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-two-1",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s0",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-two-2",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s0",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-two-3",
+          "goal": true,
+          "queried": "s1",
+          "chosen": "s1",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-two-4",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s0",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-two-5",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s0",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-two-6",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s0",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-two-7",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s0",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-two-8",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s1",
+          "forecast": 0.5624997903109441,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-two-9",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s1",
+          "forecast": 0.6363635260075473,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-two-10",
+          "goal": true,
+          "queried": "s1",
+          "chosen": "s1",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-two-11",
+          "goal": true,
+          "queried": "s1",
+          "chosen": "s1",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-two-12",
+          "goal": true,
+          "queried": "s1",
+          "chosen": "s1",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-two-13",
+          "goal": true,
+          "queried": "s1",
+          "chosen": "s1",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-two-14",
+          "goal": true,
+          "queried": "s1",
+          "chosen": "s1",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-two-15",
+          "goal": false,
+          "queried": "s0",
+          "chosen": "s1",
+          "forecast": 0.8128341676701722,
+          "tariffNet": -2.6
+        }
+      ]
+    }
+  ],
+  "comparisons": [],
+  "missing": [
+    {
+      "caseId": "full-one",
+      "reason": "incomplete worker or unresolved tasks",
+      "cost": {
+        "identifiable": false,
+        "cost": null,
+        "reason": "complete OS job lifetime unavailable",
+        "status": "running"
+      }
+    },
+    {
+      "caseId": "full-none",
+      "reason": "missing process evidence",
+      "cost": null
+    },
+    {
+      "caseId": "frozen-two",
+      "reason": "missing process evidence",
+      "cost": null
+    },
+    {
+      "caseId": "reset-two",
+      "reason": "missing process evidence",
+      "cost": null
+    },
+    {
+      "caseId": "shuffled-two",
+      "reason": "missing process evidence",
+      "cost": null
+    },
+    {
+      "caseId": "static-two",
+      "reason": "missing process evidence",
+      "cost": null
+    }
+  ],
+  "limitations": [
+    "One fixed synthetic trajectory; development evidence only, no population advantage or natural-project claim.",
+    "Future rollout values are approximate model forecasts, not certified counterfactual returns.",
+    "Complete independent worker job costs include startup, exit and inter-task idle; supervisor and scorer costs are excluded.",
+    "Task waiting tariff and measured elapsed fee are separately declared charges; task CPU/wall are not charged a second time.",
+    "Failures and missing evidence are not silently zero-cost; incomplete conditions make full-suite comparison unidentified.",
+    "Sequential cases can have machine-time effects; no randomized repeated-machine cost claim."
+  ]
+}

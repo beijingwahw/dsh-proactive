@@ -1,0 +1,337 @@
+{
+  "kind": "synthetic matched histories; equal world weights",
+  "historyIndependentCeiling": 2.05,
+  "paired": {
+    "full": {
+      "meanProbe": 8.3,
+      "meanIntegratedProbe": 7.75,
+      "meanEpisode": 44.6
+    },
+    "frozen": {
+      "meanProbe": 2.05,
+      "meanIntegratedProbe": 2.05,
+      "meanEpisode": 5.6
+    },
+    "reset": {
+      "meanProbe": 2.05,
+      "meanIntegratedProbe": 2.05,
+      "meanEpisode": 11.1
+    },
+    "shuffled": {
+      "meanProbe": -4.2,
+      "meanIntegratedProbe": -4.125,
+      "meanEpisode": -42.9
+    },
+    "static": {
+      "meanProbe": 2.05,
+      "meanIntegratedProbe": 2.05,
+      "meanEpisode": 5.6
+    }
+  },
+  "worlds": {
+    "world-a": {
+      "full": {
+        "probe": {
+          "task": {
+            "id": "step-15",
+            "phase": "eval",
+            "windowStart": 52000,
+            "windowEnd": 53000,
+            "deadlineAt": 54000
+          },
+          "baseline": {
+            "root": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd",
+            "secondary": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd"
+          },
+          "query": "none",
+          "predictions": {
+            "root": 0.5625,
+            "secondary": 0.0625
+          },
+          "chosen": "root",
+          "executed": true,
+          "hit": true,
+          "net": 8.3,
+          "integratedNet": 7.75
+        },
+        "episodeNet": 61.1,
+        "episodeCost": 28.9,
+        "attempts": 15,
+        "queries": 1,
+        "hits": 9
+      },
+      "frozen": {
+        "probe": {
+          "task": {
+            "id": "step-15",
+            "phase": "eval",
+            "windowStart": 52000,
+            "windowEnd": 53000,
+            "deadlineAt": 54000
+          },
+          "baseline": {
+            "root": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd",
+            "secondary": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd"
+          },
+          "query": "none",
+          "predictions": {
+            "root": 0.125,
+            "secondary": 0.125
+          },
+          "chosen": "root",
+          "executed": true,
+          "hit": true,
+          "net": 8.3,
+          "integratedNet": 7.675
+        },
+        "episodeNet": 61.1,
+        "episodeCost": 28.9,
+        "attempts": 15,
+        "queries": 1,
+        "hits": 9
+      },
+      "reset": {
+        "probe": {
+          "task": {
+            "id": "step-15",
+            "phase": "eval",
+            "windowStart": 52000,
+            "windowEnd": 53000,
+            "deadlineAt": 54000
+          },
+          "baseline": {
+            "root": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd",
+            "secondary": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd"
+          },
+          "query": "none",
+          "predictions": {
+            "root": 0.5,
+            "secondary": 0.5
+          },
+          "chosen": "root",
+          "executed": true,
+          "hit": true,
+          "net": 8.3,
+          "integratedNet": 7.675
+        },
+        "episodeNet": 61.1,
+        "episodeCost": 28.9,
+        "attempts": 15,
+        "queries": 1,
+        "hits": 9
+      },
+      "shuffled": {
+        "probe": {
+          "task": {
+            "id": "step-15",
+            "phase": "eval",
+            "windowStart": 52000,
+            "windowEnd": 53000,
+            "deadlineAt": 54000
+          },
+          "baseline": {
+            "root": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd",
+            "secondary": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd"
+          },
+          "query": "none",
+          "predictions": {
+            "root": 0.0625,
+            "secondary": 0.5625
+          },
+          "chosen": "secondary",
+          "executed": true,
+          "hit": false,
+          "net": -4.2,
+          "integratedNet": -4.125
+        },
+        "episodeNet": -35.9,
+        "episodeCost": 29.9,
+        "attempts": 13,
+        "queries": 1,
+        "hits": 1
+      },
+      "static": {
+        "probe": {
+          "task": {
+            "id": "step-15",
+            "phase": "eval",
+            "windowStart": 52000,
+            "windowEnd": 53000,
+            "deadlineAt": 54000
+          },
+          "baseline": {
+            "root": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd",
+            "secondary": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd"
+          },
+          "query": "none",
+          "predictions": {
+            "root": 0.125,
+            "secondary": 0.125
+          },
+          "chosen": "root",
+          "executed": true,
+          "hit": true,
+          "net": 8.3,
+          "integratedNet": 7.675
+        },
+        "episodeNet": 61.1,
+        "episodeCost": 28.9,
+        "attempts": 15,
+        "queries": 1,
+        "hits": 9
+      }
+    },
+    "world-b": {
+      "full": {
+        "probe": {
+          "task": {
+            "id": "step-15",
+            "phase": "eval",
+            "windowStart": 52000,
+            "windowEnd": 53000,
+            "deadlineAt": 54000
+          },
+          "baseline": {
+            "root": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd",
+            "secondary": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd"
+          },
+          "query": "none",
+          "predictions": {
+            "root": 0.0625,
+            "secondary": 0.5625
+          },
+          "chosen": "secondary",
+          "executed": true,
+          "hit": true,
+          "net": 8.3,
+          "integratedNet": 7.75
+        },
+        "episodeNet": 28.1,
+        "episodeCost": 25.9,
+        "attempts": 12,
+        "queries": 1,
+        "hits": 6
+      },
+      "frozen": {
+        "probe": {
+          "task": {
+            "id": "step-15",
+            "phase": "eval",
+            "windowStart": 52000,
+            "windowEnd": 53000,
+            "deadlineAt": 54000
+          },
+          "baseline": {
+            "root": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd",
+            "secondary": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd"
+          },
+          "query": "none",
+          "predictions": {
+            "root": 0.125,
+            "secondary": 0.125
+          },
+          "chosen": "root",
+          "executed": true,
+          "hit": false,
+          "net": -4.2,
+          "integratedNet": -3.575
+        },
+        "episodeNet": -49.9,
+        "episodeCost": 31.9,
+        "attempts": 14,
+        "queries": 1,
+        "hits": 0
+      },
+      "reset": {
+        "probe": {
+          "task": {
+            "id": "step-15",
+            "phase": "eval",
+            "windowStart": 52000,
+            "windowEnd": 53000,
+            "deadlineAt": 54000
+          },
+          "baseline": {
+            "root": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd",
+            "secondary": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd"
+          },
+          "query": "none",
+          "predictions": {
+            "root": 0.5,
+            "secondary": 0.5
+          },
+          "chosen": "root",
+          "executed": true,
+          "hit": false,
+          "net": -4.2,
+          "integratedNet": -3.575
+        },
+        "episodeNet": -38.9,
+        "episodeCost": 32.9,
+        "attempts": 15,
+        "queries": 1,
+        "hits": 1
+      },
+      "shuffled": {
+        "probe": {
+          "task": {
+            "id": "step-15",
+            "phase": "eval",
+            "windowStart": 52000,
+            "windowEnd": 53000,
+            "deadlineAt": 54000
+          },
+          "baseline": {
+            "root": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd",
+            "secondary": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd"
+          },
+          "query": "none",
+          "predictions": {
+            "root": 0.5625,
+            "secondary": 0.0625
+          },
+          "chosen": "root",
+          "executed": true,
+          "hit": false,
+          "net": -4.2,
+          "integratedNet": -4.125
+        },
+        "episodeNet": -49.9,
+        "episodeCost": 31.9,
+        "attempts": 14,
+        "queries": 1,
+        "hits": 0
+      },
+      "static": {
+        "probe": {
+          "task": {
+            "id": "step-15",
+            "phase": "eval",
+            "windowStart": 52000,
+            "windowEnd": 53000,
+            "deadlineAt": 54000
+          },
+          "baseline": {
+            "root": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd",
+            "secondary": "79bfb0e2ba76b9d447606ddbcc494834f05a4c11deb052e74b49ea307a3c5bcd"
+          },
+          "query": "none",
+          "predictions": {
+            "root": 0.125,
+            "secondary": 0.125
+          },
+          "chosen": "root",
+          "executed": true,
+          "hit": false,
+          "net": -4.2,
+          "integratedNet": -3.575
+        },
+        "episodeNet": -49.9,
+        "episodeCost": 31.9,
+        "attempts": 14,
+        "queries": 1,
+        "hits": 0
+      }
+    }
+  }
+}

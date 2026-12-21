@@ -1,0 +1,15 @@
+
+Prospective observation verification
+  ✓ Sentinel signals map to observations without mutation
+  ✓ automatic observation reports candidates without reserving or blocking enactment
+  ✓ inactive signals are recorded but action candidates are suppressed by default
+  ✓ inactive-signal suppression can be explicitly disabled
+  ✓ candidate cooldown suppresses repeats until the signal-time window elapses
+  ✓ zero candidate cooldown preserves repeated emissions
+  ✓ batch observation keeps tenants isolated
+  ✓ per-batch bound skips excess signals explicitly
+  ✓ invalid payload is isolated and later valid signals still record
+  ✓ candidate detail truncation is explicit while counts remain complete
+  ✓ bridge bounds reject invalid configuration
+
+Prospective observation: 11 passed / 0 failed

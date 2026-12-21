@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "1.0.0-verified-comparator-candidate-verification",
+  "objective": "世界上最好的主动智能",
+  "status": "PASS",
+  "scope": "Hash-bound primary-source, official-example scorer, and released aggregate-table recomputation evidence only; not dataset/model inference, author-baseline reproduction, matched comparison, superiority, or world-best proof.",
+  "manifestPath": "benchmarks/external/comparator-refresh-2026-11-30/verified-candidates-2026-11-30/manifest.json",
+  "manifestSha256": "25bf07534ae320103c2bbcb75222a428cee25df6f73f2a7b073c8541b7be226b",
+  "checkCount": 16,
+  "passedCount": 16,
+  "failedCount": 0,
+  "checks": [
+    {
+      "id": "manifest-schema-objective-and-bounded-scope",
+      "status": "PASS",
+      "detail": "Bundle identity and scorer/source-only scope are explicit."
+    },
+    {
+      "id": "exact-source-commits",
+      "status": "PASS",
+      "detail": "All three candidates remain bound to their exact reported source revisions."
+    },
+    {
+      "id": "manifest-records-unique-safe-and-hash-bound",
+      "status": "PASS",
+      "detail": "34 evidence files match their byte counts and SHA-256 hashes."
+    },
+    {
+      "id": "bundle-file-set-exact",
+      "status": "PASS",
+      "detail": "No undeclared evidence files or cache artifacts are present."
+    },
+    {
+      "id": "heartbeat-source-files-match-reproduction-record",
+      "status": "PASS",
+      "detail": "Every scorer/example source hash matches the executed reproduction record."
+    },
+    {
+      "id": "realtime-venus-source-files-match-verification-record",
+      "status": "PASS",
+      "detail": "Pinned README and LICENSE hashes match the independent source verification."
+    },
+    {
+      "id": "omni-life-source-files-match-verification-record",
+      "status": "PASS",
+      "detail": "Pinned README, LICENSE, evaluation guide, and reproduce script hashes match the source verification."
+    },
+    {
+      "id": "omni-life-released-aggregate-recomputation-consistent",
+      "status": "PASS",
+      "detail": "All released aggregate counts and the 59-file result-tree hash match the independent recomputation."
+    },
+    {
+      "id": "released-example-metrics-reproduced",
+      "status": "PASS",
+      "detail": "The four released examples reproduce complete timing/joint reports with subset video scope."
+    },
+    {
+      "id": "missing-prediction-remains-in-denominator",
+      "status": "PASS",
+      "detail": "A missing prediction is reported and scores as a false negative rather than disappearing."
+    },
+    {
+      "id": "mixed-provenance-rejected",
+      "status": "PASS",
+      "detail": "Mixed inference/judge settings fail closed."
+    },
+    {
+      "id": "python-compatibility-and-no-dependency-installation-preserved",
+      "status": "PASS",
+      "detail": "The unsupported-Python limitation and absent installs/credentials/data acquisition remain explicit."
+    },
+    {
+      "id": "heartbeat-data-license-and-notice-blockers-preserved",
+      "status": "PASS",
+      "detail": "Missing NOTICE, unverified data/media/model terms, exact Audio Dev pack, and judge authorization remain blockers."
+    },
+    {
+      "id": "candidate-assessment-links-verified-reports",
+      "status": "PASS",
+      "detail": "The candidate assessment links all three verification reports by canonical path and SHA-256 without conflating source and model licensing."
+    },
+    {
+      "id": "prior-verification-output-consistent-if-present",
+      "status": "PASS",
+      "detail": "No prior verification output exists yet."
+    },
+    {
+      "id": "fail-closed-guards-and-no-superiority",
+      "status": "PASS",
+      "detail": "No dataset/model baseline, matched comparison, superiority, or world-best claim is made."
+    }
+  ],
+  "completionStatus": "NOT_ACHIEVED",
+  "worldBestEstablished": false
+}

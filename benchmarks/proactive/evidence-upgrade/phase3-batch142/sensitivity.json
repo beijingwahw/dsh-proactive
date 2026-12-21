@@ -1,0 +1,1509 @@
+{
+  "seed": "b142-evaluation-sensitivity-1",
+  "trainingFixed": true,
+  "paired": {
+    "short": {
+      "unpaid": {
+        "mean": -4.25,
+        "win": 1,
+        "tie": 1,
+        "loss": 14,
+        "min": -10,
+        "max": 1
+      },
+      "net": {
+        "mean": -43.53125,
+        "win": 2,
+        "tie": 0,
+        "loss": 14,
+        "min": -136.5,
+        "max": 20.199999999999818
+      }
+    },
+    "impact": {
+      "unpaid": {
+        "mean": -3.0625,
+        "win": 3,
+        "tie": 1,
+        "loss": 12,
+        "min": -10,
+        "max": 2
+      },
+      "net": {
+        "mean": -28.84375000000003,
+        "win": 5,
+        "tie": 0,
+        "loss": 11,
+        "min": -136.5,
+        "max": 41.600000000000364
+      }
+    },
+    "acquire": {
+      "unpaid": {
+        "mean": -6.5,
+        "win": 1,
+        "tie": 1,
+        "loss": 14,
+        "min": -18,
+        "max": 2
+      },
+      "net": {
+        "mean": -63.34374999999997,
+        "win": 3,
+        "tie": 0,
+        "loss": 13,
+        "min": -210,
+        "max": 21.40000000000009
+      }
+    },
+    "myopic": {
+      "unpaid": {
+        "mean": -3.25,
+        "win": 2,
+        "tie": 2,
+        "loss": 12,
+        "min": -10,
+        "max": 2
+      },
+      "net": {
+        "mean": -35.006249999999994,
+        "win": 2,
+        "tie": 2,
+        "loss": 12,
+        "min": -127.59999999999991,
+        "max": 33.5
+      }
+    },
+    "tree": {
+      "unpaid": {
+        "mean": -6.0625,
+        "win": 2,
+        "tie": 0,
+        "loss": 14,
+        "min": -15,
+        "max": 7
+      },
+      "net": {
+        "mean": -66.77499999999989,
+        "win": 4,
+        "tie": 0,
+        "loss": 12,
+        "min": -160.79999999999973,
+        "max": 47.20000000000027
+      }
+    },
+    "fair": {
+      "unpaid": {
+        "mean": -2.375,
+        "win": 4,
+        "tie": 2,
+        "loss": 10,
+        "min": -9,
+        "max": 5
+      },
+      "net": {
+        "mean": -37.89999999999989,
+        "win": 3,
+        "tie": 0,
+        "loss": 13,
+        "min": -140.19999999999982,
+        "max": 47.20000000000027
+      }
+    },
+    "noRead": {
+      "unpaid": {
+        "mean": -8.75,
+        "win": 2,
+        "tie": 0,
+        "loss": 14,
+        "min": -23,
+        "max": 8
+      },
+      "net": {
+        "mean": 17.856250000000017,
+        "win": 10,
+        "tie": 0,
+        "loss": 6,
+        "min": -149.30000000000018,
+        "max": 160
+      }
+    },
+    "masked": {
+      "unpaid": {
+        "mean": 0.875,
+        "win": 9,
+        "tie": 1,
+        "loss": 6,
+        "min": -9,
+        "max": 11
+      },
+      "net": {
+        "mean": 3.83125000000004,
+        "win": 9,
+        "tie": 0,
+        "loss": 7,
+        "min": -136.0999999999999,
+        "max": 115.5
+      }
+    },
+    "shuffle": {
+      "unpaid": {
+        "mean": 59.0625,
+        "win": 16,
+        "tie": 0,
+        "loss": 0,
+        "min": 41,
+        "max": 80
+      },
+      "net": {
+        "mean": 626.6374999999999,
+        "win": 16,
+        "tie": 0,
+        "loss": 0,
+        "min": 441.4000000000001,
+        "max": 787.9000000000001
+      }
+    },
+    "frozen": {
+      "unpaid": {
+        "mean": 14.5,
+        "win": 16,
+        "tie": 0,
+        "loss": 0,
+        "min": 4,
+        "max": 27
+      },
+      "net": {
+        "mean": 146.91875000000005,
+        "win": 16,
+        "tie": 0,
+        "loss": 0,
+        "min": 42,
+        "max": 273.4000000000001
+      }
+    },
+    "reset": {
+      "unpaid": {
+        "mean": 73.625,
+        "win": 16,
+        "tie": 0,
+        "loss": 0,
+        "min": 63,
+        "max": 86
+      },
+      "net": {
+        "mean": 778.2312499999999,
+        "win": 16,
+        "tie": 0,
+        "loss": 0,
+        "min": 651,
+        "max": 913.9000000000001
+      }
+    },
+    "static": {
+      "unpaid": {
+        "mean": 73.625,
+        "win": 16,
+        "tie": 0,
+        "loss": 0,
+        "min": 63,
+        "max": 86
+      },
+      "net": {
+        "mean": 778.2312499999999,
+        "win": 16,
+        "tie": 0,
+        "loss": 0,
+        "min": 651,
+        "max": 913.9000000000001
+      }
+    }
+  },
+  "trials": [
+    {
+      "horizon": {
+        "hits": 544,
+        "unpaid": 395,
+        "reads": 230,
+        "net": 3367.2
+      },
+      "short": {
+        "hits": 542,
+        "unpaid": 394,
+        "reads": 228,
+        "net": 3347
+      },
+      "impact": {
+        "hits": 542,
+        "unpaid": 393,
+        "reads": 228,
+        "net": 3347
+      },
+      "acquire": {
+        "hits": 550,
+        "unpaid": 401,
+        "reads": 225,
+        "net": 3432.2
+      },
+      "myopic": {
+        "hits": 544,
+        "unpaid": 396,
+        "reads": 230,
+        "net": 3367.2
+      },
+      "tree": {
+        "hits": 552,
+        "unpaid": 399,
+        "reads": 256,
+        "net": 3440.7999999999997
+      },
+      "fair": {
+        "hits": 547,
+        "unpaid": 394,
+        "reads": 256,
+        "net": 3388.2999999999997
+      },
+      "noRead": {
+        "hits": 520,
+        "unpaid": 387,
+        "reads": 0,
+        "net": 3207.2
+      },
+      "masked": {
+        "hits": 533,
+        "unpaid": 387,
+        "reads": 230,
+        "net": 3251.7
+      },
+      "shuffle": {
+        "hits": 482,
+        "unpaid": 334,
+        "reads": 230,
+        "net": 2716.2
+      },
+      "frozen": {
+        "hits": 525,
+        "unpaid": 377,
+        "reads": 230,
+        "net": 3167.7
+      },
+      "reset": {
+        "hits": 473,
+        "unpaid": 324,
+        "reads": 230,
+        "net": 2621.7
+      },
+      "static": {
+        "hits": 473,
+        "unpaid": 324,
+        "reads": 230,
+        "net": 2621.7
+      }
+    },
+    {
+      "horizon": {
+        "hits": 543,
+        "unpaid": 389,
+        "reads": 241,
+        "net": 3352.2999999999997
+      },
+      "short": {
+        "hits": 551,
+        "unpaid": 397,
+        "reads": 237,
+        "net": 3437.8999999999996
+      },
+      "impact": {
+        "hits": 551,
+        "unpaid": 397,
+        "reads": 238,
+        "net": 3437.5
+      },
+      "acquire": {
+        "hits": 549,
+        "unpaid": 397,
+        "reads": 236,
+        "net": 3417.2999999999997
+      },
+      "myopic": {
+        "hits": 551,
+        "unpaid": 397,
+        "reads": 242,
+        "net": 3435.8999999999996
+      },
+      "tree": {
+        "hits": 552,
+        "unpaid": 400,
+        "reads": 256,
+        "net": 3440.7999999999997
+      },
+      "fair": {
+        "hits": 551,
+        "unpaid": 397,
+        "reads": 256,
+        "net": 3430.2999999999997
+      },
+      "noRead": {
+        "hits": 541,
+        "unpaid": 408,
+        "reads": 0,
+        "net": 3427.7
+      },
+      "masked": {
+        "hits": 553,
+        "unpaid": 397,
+        "reads": 242,
+        "net": 3456.8999999999996
+      },
+      "shuffle": {
+        "hits": 501,
+        "unpaid": 348,
+        "reads": 242,
+        "net": 2910.8999999999996
+      },
+      "frozen": {
+        "hits": 539,
+        "unpaid": 385,
+        "reads": 242,
+        "net": 3309.8999999999996
+      },
+      "reset": {
+        "hits": 478,
+        "unpaid": 324,
+        "reads": 242,
+        "net": 2669.3999999999996
+      },
+      "static": {
+        "hits": 478,
+        "unpaid": 324,
+        "reads": 242,
+        "net": 2669.3999999999996
+      }
+    },
+    {
+      "horizon": {
+        "hits": 558,
+        "unpaid": 409,
+        "reads": 246,
+        "net": 3507.7999999999997
+      },
+      "short": {
+        "hits": 557,
+        "unpaid": 411,
+        "reads": 246,
+        "net": 3497.2999999999997
+      },
+      "impact": {
+        "hits": 557,
+        "unpaid": 410,
+        "reads": 245,
+        "net": 3497.7
+      },
+      "acquire": {
+        "hits": 561,
+        "unpaid": 415,
+        "reads": 246,
+        "net": 3539.2999999999997
+      },
+      "myopic": {
+        "hits": 562,
+        "unpaid": 414,
+        "reads": 245,
+        "net": 3550.2
+      },
+      "tree": {
+        "hits": 561,
+        "unpaid": 414,
+        "reads": 256,
+        "net": 3535.2999999999997
+      },
+      "fair": {
+        "hits": 562,
+        "unpaid": 413,
+        "reads": 256,
+        "net": 3545.7999999999997
+      },
+      "noRead": {
+        "hits": 538,
+        "unpaid": 411,
+        "reads": 0,
+        "net": 3396.2
+      },
+      "masked": {
+        "hits": 554,
+        "unpaid": 405,
+        "reads": 246,
+        "net": 3465.7999999999997
+      },
+      "shuffle": {
+        "hits": 501,
+        "unpaid": 348,
+        "reads": 246,
+        "net": 2909.2999999999997
+      },
+      "frozen": {
+        "hits": 540,
+        "unpaid": 391,
+        "reads": 246,
+        "net": 3318.7999999999997
+      },
+      "reset": {
+        "hits": 472,
+        "unpaid": 324,
+        "reads": 246,
+        "net": 2604.7999999999997
+      },
+      "static": {
+        "hits": 472,
+        "unpaid": 324,
+        "reads": 246,
+        "net": 2604.7999999999997
+      }
+    },
+    {
+      "horizon": {
+        "hits": 545,
+        "unpaid": 393,
+        "reads": 242,
+        "net": 3372.8999999999996
+      },
+      "short": {
+        "hits": 554,
+        "unpaid": 401,
+        "reads": 242,
+        "net": 3467.3999999999996
+      },
+      "impact": {
+        "hits": 556,
+        "unpaid": 402,
+        "reads": 242,
+        "net": 3488.3999999999996
+      },
+      "acquire": {
+        "hits": 554,
+        "unpaid": 400,
+        "reads": 241,
+        "net": 3467.7999999999997
+      },
+      "myopic": {
+        "hits": 550,
+        "unpaid": 397,
+        "reads": 242,
+        "net": 3425.3999999999996
+      },
+      "tree": {
+        "hits": 559,
+        "unpaid": 403,
+        "reads": 256,
+        "net": 3514.2999999999997
+      },
+      "fair": {
+        "hits": 550,
+        "unpaid": 395,
+        "reads": 256,
+        "net": 3419.7999999999997
+      },
+      "noRead": {
+        "hits": 550,
+        "unpaid": 416,
+        "reads": 0,
+        "net": 3522.2
+      },
+      "masked": {
+        "hits": 554,
+        "unpaid": 402,
+        "reads": 244,
+        "net": 3466.6
+      },
+      "shuffle": {
+        "hits": 471,
+        "unpaid": 323,
+        "reads": 244,
+        "net": 2595.1
+      },
+      "frozen": {
+        "hits": 540,
+        "unpaid": 387,
+        "reads": 244,
+        "net": 3319.6
+      },
+      "reset": {
+        "hits": 476,
+        "unpaid": 324,
+        "reads": 244,
+        "net": 2647.6
+      },
+      "static": {
+        "hits": 476,
+        "unpaid": 324,
+        "reads": 244,
+        "net": 2647.6
+      }
+    },
+    {
+      "horizon": {
+        "hits": 541,
+        "unpaid": 391,
+        "reads": 235,
+        "net": 3333.7
+      },
+      "short": {
+        "hits": 545,
+        "unpaid": 396,
+        "reads": 231,
+        "net": 3377.2999999999997
+      },
+      "impact": {
+        "hits": 546,
+        "unpaid": 398,
+        "reads": 235,
+        "net": 3386.2
+      },
+      "acquire": {
+        "hits": 549,
+        "unpaid": 400,
+        "reads": 235,
+        "net": 3417.7
+      },
+      "myopic": {
+        "hits": 543,
+        "unpaid": 394,
+        "reads": 231,
+        "net": 3356.2999999999997
+      },
+      "tree": {
+        "hits": 554,
+        "unpaid": 403,
+        "reads": 256,
+        "net": 3461.7999999999997
+      },
+      "fair": {
+        "hits": 545,
+        "unpaid": 394,
+        "reads": 256,
+        "net": 3367.2999999999997
+      },
+      "noRead": {
+        "hits": 532,
+        "unpaid": 400,
+        "reads": 0,
+        "net": 3333.2
+      },
+      "masked": {
+        "hits": 542,
+        "unpaid": 392,
+        "reads": 236,
+        "net": 3343.7999999999997
+      },
+      "shuffle": {
+        "hits": 474,
+        "unpaid": 330,
+        "reads": 236,
+        "net": 2629.7999999999997
+      },
+      "frozen": {
+        "hits": 527,
+        "unpaid": 379,
+        "reads": 236,
+        "net": 3186.2999999999997
+      },
+      "reset": {
+        "hits": 471,
+        "unpaid": 324,
+        "reads": 236,
+        "net": 2598.2999999999997
+      },
+      "static": {
+        "hits": 471,
+        "unpaid": 324,
+        "reads": 236,
+        "net": 2598.2999999999997
+      }
+    },
+    {
+      "horizon": {
+        "hits": 535,
+        "unpaid": 387,
+        "reads": 238,
+        "net": 3269.5
+      },
+      "short": {
+        "hits": 539,
+        "unpaid": 391,
+        "reads": 238,
+        "net": 3311.5
+      },
+      "impact": {
+        "hits": 537,
+        "unpaid": 389,
+        "reads": 238,
+        "net": 3290.5
+      },
+      "acquire": {
+        "hits": 551,
+        "unpaid": 401,
+        "reads": 236,
+        "net": 3438.2999999999997
+      },
+      "myopic": {
+        "hits": 547,
+        "unpaid": 397,
+        "reads": 234,
+        "net": 3397.1
+      },
+      "tree": {
+        "hits": 551,
+        "unpaid": 400,
+        "reads": 256,
+        "net": 3430.2999999999997
+      },
+      "fair": {
+        "hits": 540,
+        "unpaid": 389,
+        "reads": 256,
+        "net": 3314.7999999999997
+      },
+      "noRead": {
+        "hits": 515,
+        "unpaid": 386,
+        "reads": 0,
+        "net": 3154.7
+      },
+      "masked": {
+        "hits": 541,
+        "unpaid": 391,
+        "reads": 238,
+        "net": 3332.5
+      },
+      "shuffle": {
+        "hits": 487,
+        "unpaid": 336,
+        "reads": 238,
+        "net": 2765.5
+      },
+      "frozen": {
+        "hits": 531,
+        "unpaid": 379,
+        "reads": 238,
+        "net": 3227.5
+      },
+      "reset": {
+        "hits": 473,
+        "unpaid": 324,
+        "reads": 238,
+        "net": 2618.5
+      },
+      "static": {
+        "hits": 473,
+        "unpaid": 324,
+        "reads": 238,
+        "net": 2618.5
+      }
+    },
+    {
+      "horizon": {
+        "hits": 558,
+        "unpaid": 410,
+        "reads": 239,
+        "net": 3510.6
+      },
+      "short": {
+        "hits": 563,
+        "unpaid": 415,
+        "reads": 239,
+        "net": 3563.1
+      },
+      "impact": {
+        "hits": 563,
+        "unpaid": 415,
+        "reads": 239,
+        "net": 3563.1
+      },
+      "acquire": {
+        "hits": 559,
+        "unpaid": 410,
+        "reads": 239,
+        "net": 3521.1
+      },
+      "myopic": {
+        "hits": 561,
+        "unpaid": 412,
+        "reads": 240,
+        "net": 3541.7
+      },
+      "tree": {
+        "hits": 556,
+        "unpaid": 407,
+        "reads": 256,
+        "net": 3482.7999999999997
+      },
+      "fair": {
+        "hits": 557,
+        "unpaid": 407,
+        "reads": 256,
+        "net": 3493.2999999999997
+      },
+      "noRead": {
+        "hits": 543,
+        "unpaid": 414,
+        "reads": 0,
+        "net": 3448.7
+      },
+      "masked": {
+        "hits": 548,
+        "unpaid": 399,
+        "reads": 239,
+        "net": 3405.6
+      },
+      "shuffle": {
+        "hits": 496,
+        "unpaid": 351,
+        "reads": 240,
+        "net": 2859.2
+      },
+      "frozen": {
+        "hits": 537,
+        "unpaid": 389,
+        "reads": 240,
+        "net": 3289.7
+      },
+      "reset": {
+        "hits": 471,
+        "unpaid": 324,
+        "reads": 240,
+        "net": 2596.7
+      },
+      "static": {
+        "hits": 471,
+        "unpaid": 324,
+        "reads": 240,
+        "net": 2596.7
+      }
+    },
+    {
+      "horizon": {
+        "hits": 550,
+        "unpaid": 398,
+        "reads": 238,
+        "net": 3427
+      },
+      "short": {
+        "hits": 563,
+        "unpaid": 408,
+        "reads": 238,
+        "net": 3563.5
+      },
+      "impact": {
+        "hits": 563,
+        "unpaid": 408,
+        "reads": 238,
+        "net": 3563.5
+      },
+      "acquire": {
+        "hits": 570,
+        "unpaid": 416,
+        "reads": 238,
+        "net": 3637
+      },
+      "myopic": {
+        "hits": 556,
+        "unpaid": 403,
+        "reads": 238,
+        "net": 3490
+      },
+      "tree": {
+        "hits": 565,
+        "unpaid": 413,
+        "reads": 256,
+        "net": 3577.2999999999997
+      },
+      "fair": {
+        "hits": 560,
+        "unpaid": 407,
+        "reads": 256,
+        "net": 3524.7999999999997
+      },
+      "noRead": {
+        "hits": 549,
+        "unpaid": 416,
+        "reads": 0,
+        "net": 3511.7
+      },
+      "masked": {
+        "hits": 552,
+        "unpaid": 398,
+        "reads": 238,
+        "net": 3448
+      },
+      "shuffle": {
+        "hits": 500,
+        "unpaid": 350,
+        "reads": 238,
+        "net": 2902
+      },
+      "frozen": {
+        "hits": 539,
+        "unpaid": 385,
+        "reads": 238,
+        "net": 3311.5
+      },
+      "reset": {
+        "hits": 474,
+        "unpaid": 324,
+        "reads": 238,
+        "net": 2629
+      },
+      "static": {
+        "hits": 474,
+        "unpaid": 324,
+        "reads": 238,
+        "net": 2629
+      }
+    },
+    {
+      "horizon": {
+        "hits": 545,
+        "unpaid": 392,
+        "reads": 242,
+        "net": 3372.8999999999996
+      },
+      "short": {
+        "hits": 548,
+        "unpaid": 395,
+        "reads": 239,
+        "net": 3405.6
+      },
+      "impact": {
+        "hits": 547,
+        "unpaid": 395,
+        "reads": 240,
+        "net": 3394.7
+      },
+      "acquire": {
+        "hits": 549,
+        "unpaid": 399,
+        "reads": 239,
+        "net": 3416.1
+      },
+      "myopic": {
+        "hits": 543,
+        "unpaid": 392,
+        "reads": 240,
+        "net": 3352.7
+      },
+      "tree": {
+        "hits": 551,
+        "unpaid": 399,
+        "reads": 256,
+        "net": 3430.2999999999997
+      },
+      "fair": {
+        "hits": 544,
+        "unpaid": 391,
+        "reads": 256,
+        "net": 3356.7999999999997
+      },
+      "noRead": {
+        "hits": 533,
+        "unpaid": 403,
+        "reads": 0,
+        "net": 3343.7
+      },
+      "masked": {
+        "hits": 544,
+        "unpaid": 391,
+        "reads": 242,
+        "net": 3362.3999999999996
+      },
+      "shuffle": {
+        "hits": 476,
+        "unpaid": 323,
+        "reads": 242,
+        "net": 2648.3999999999996
+      },
+      "frozen": {
+        "hits": 534,
+        "unpaid": 381,
+        "reads": 242,
+        "net": 3257.3999999999996
+      },
+      "reset": {
+        "hits": 476,
+        "unpaid": 324,
+        "reads": 242,
+        "net": 2648.3999999999996
+      },
+      "static": {
+        "hits": 476,
+        "unpaid": 324,
+        "reads": 242,
+        "net": 2648.3999999999996
+      }
+    },
+    {
+      "horizon": {
+        "hits": 547,
+        "unpaid": 395,
+        "reads": 244,
+        "net": 3393.1
+      },
+      "short": {
+        "hits": 547,
+        "unpaid": 396,
+        "reads": 235,
+        "net": 3396.7
+      },
+      "impact": {
+        "hits": 549,
+        "unpaid": 398,
+        "reads": 235,
+        "net": 3417.7
+      },
+      "acquire": {
+        "hits": 546,
+        "unpaid": 398,
+        "reads": 230,
+        "net": 3388.2
+      },
+      "myopic": {
+        "hits": 551,
+        "unpaid": 401,
+        "reads": 240,
+        "net": 3436.7
+      },
+      "tree": {
+        "hits": 545,
+        "unpaid": 396,
+        "reads": 256,
+        "net": 3367.2999999999997
+      },
+      "fair": {
+        "hits": 554,
+        "unpaid": 402,
+        "reads": 256,
+        "net": 3461.7999999999997
+      },
+      "noRead": {
+        "hits": 532,
+        "unpaid": 401,
+        "reads": 0,
+        "net": 3333.2
+      },
+      "masked": {
+        "hits": 543,
+        "unpaid": 394,
+        "reads": 246,
+        "net": 3350.2999999999997
+      },
+      "shuffle": {
+        "hits": 482,
+        "unpaid": 330,
+        "reads": 246,
+        "net": 2709.7999999999997
+      },
+      "frozen": {
+        "hits": 527,
+        "unpaid": 375,
+        "reads": 246,
+        "net": 3182.2999999999997
+      },
+      "reset": {
+        "hits": 473,
+        "unpaid": 324,
+        "reads": 246,
+        "net": 2615.2999999999997
+      },
+      "static": {
+        "hits": 473,
+        "unpaid": 324,
+        "reads": 246,
+        "net": 2615.2999999999997
+      }
+    },
+    {
+      "horizon": {
+        "hits": 554,
+        "unpaid": 401,
+        "reads": 246,
+        "net": 3465.7999999999997
+      },
+      "short": {
+        "hits": 556,
+        "unpaid": 401,
+        "reads": 245,
+        "net": 3487.2
+      },
+      "impact": {
+        "hits": 555,
+        "unpaid": 401,
+        "reads": 245,
+        "net": 3476.7
+      },
+      "acquire": {
+        "hits": 561,
+        "unpaid": 407,
+        "reads": 245,
+        "net": 3539.7
+      },
+      "myopic": {
+        "hits": 557,
+        "unpaid": 403,
+        "reads": 246,
+        "net": 3497.2999999999997
+      },
+      "tree": {
+        "hits": 559,
+        "unpaid": 406,
+        "reads": 256,
+        "net": 3514.2999999999997
+      },
+      "fair": {
+        "hits": 557,
+        "unpaid": 403,
+        "reads": 256,
+        "net": 3493.2999999999997
+      },
+      "noRead": {
+        "hits": 551,
+        "unpaid": 418,
+        "reads": 0,
+        "net": 3532.7
+      },
+      "masked": {
+        "hits": 557,
+        "unpaid": 402,
+        "reads": 246,
+        "net": 3497.2999999999997
+      },
+      "shuffle": {
+        "hits": 491,
+        "unpaid": 340,
+        "reads": 246,
+        "net": 2804.2999999999997
+      },
+      "frozen": {
+        "hits": 537,
+        "unpaid": 385,
+        "reads": 246,
+        "net": 3287.2999999999997
+      },
+      "reset": {
+        "hits": 477,
+        "unpaid": 324,
+        "reads": 246,
+        "net": 2657.2999999999997
+      },
+      "static": {
+        "hits": 477,
+        "unpaid": 324,
+        "reads": 246,
+        "net": 2657.2999999999997
+      }
+    },
+    {
+      "horizon": {
+        "hits": 560,
+        "unpaid": 410,
+        "reads": 243,
+        "net": 3530
+      },
+      "short": {
+        "hits": 563,
+        "unpaid": 412,
+        "reads": 243,
+        "net": 3561.5
+      },
+      "impact": {
+        "hits": 559,
+        "unpaid": 409,
+        "reads": 243,
+        "net": 3519.5
+      },
+      "acquire": {
+        "hits": 558,
+        "unpaid": 408,
+        "reads": 244,
+        "net": 3508.6
+      },
+      "myopic": {
+        "hits": 560,
+        "unpaid": 410,
+        "reads": 243,
+        "net": 3530
+      },
+      "tree": {
+        "hits": 556,
+        "unpaid": 403,
+        "reads": 256,
+        "net": 3482.7999999999997
+      },
+      "fair": {
+        "hits": 556,
+        "unpaid": 405,
+        "reads": 256,
+        "net": 3482.7999999999997
+      },
+      "noRead": {
+        "hits": 539,
+        "unpaid": 412,
+        "reads": 0,
+        "net": 3406.7
+      },
+      "masked": {
+        "hits": 552,
+        "unpaid": 402,
+        "reads": 244,
+        "net": 3445.6
+      },
+      "shuffle": {
+        "hits": 485,
+        "unpaid": 330,
+        "reads": 244,
+        "net": 2742.1
+      },
+      "frozen": {
+        "hits": 534,
+        "unpaid": 383,
+        "reads": 244,
+        "net": 3256.6
+      },
+      "reset": {
+        "hits": 474,
+        "unpaid": 324,
+        "reads": 244,
+        "net": 2626.6
+      },
+      "static": {
+        "hits": 474,
+        "unpaid": 324,
+        "reads": 244,
+        "net": 2626.6
+      }
+    },
+    {
+      "horizon": {
+        "hits": 536,
+        "unpaid": 393,
+        "reads": 239,
+        "net": 3279.6
+      },
+      "short": {
+        "hits": 536,
+        "unpaid": 397,
+        "reads": 234,
+        "net": 3281.6
+      },
+      "impact": {
+        "hits": 533,
+        "unpaid": 394,
+        "reads": 235,
+        "net": 3249.7
+      },
+      "acquire": {
+        "hits": 537,
+        "unpaid": 396,
+        "reads": 237,
+        "net": 3290.8999999999996
+      },
+      "myopic": {
+        "hits": 542,
+        "unpaid": 399,
+        "reads": 239,
+        "net": 3342.6
+      },
+      "tree": {
+        "hits": 545,
+        "unpaid": 399,
+        "reads": 256,
+        "net": 3367.2999999999997
+      },
+      "fair": {
+        "hits": 550,
+        "unpaid": 402,
+        "reads": 256,
+        "net": 3419.7999999999997
+      },
+      "noRead": {
+        "hits": 535,
+        "unpaid": 403,
+        "reads": 0,
+        "net": 3364.7
+      },
+      "masked": {
+        "hits": 533,
+        "unpaid": 390,
+        "reads": 246,
+        "net": 3245.2999999999997
+      },
+      "shuffle": {
+        "hits": 478,
+        "unpaid": 338,
+        "reads": 246,
+        "net": 2667.7999999999997
+      },
+      "frozen": {
+        "hits": 525,
+        "unpaid": 379,
+        "reads": 246,
+        "net": 3161.2999999999997
+      },
+      "reset": {
+        "hits": 469,
+        "unpaid": 324,
+        "reads": 246,
+        "net": 2573.2999999999997
+      },
+      "static": {
+        "hits": 469,
+        "unpaid": 324,
+        "reads": 246,
+        "net": 2573.2999999999997
+      }
+    },
+    {
+      "horizon": {
+        "hits": 554,
+        "unpaid": 402,
+        "reads": 240,
+        "net": 3468.2
+      },
+      "short": {
+        "hits": 561,
+        "unpaid": 409,
+        "reads": 234,
+        "net": 3544.1
+      },
+      "impact": {
+        "hits": 555,
+        "unpaid": 405,
+        "reads": 238,
+        "net": 3479.5
+      },
+      "acquire": {
+        "hits": 565,
+        "unpaid": 414,
+        "reads": 235,
+        "net": 3585.7
+      },
+      "myopic": {
+        "hits": 556,
+        "unpaid": 405,
+        "reads": 241,
+        "net": 3488.7999999999997
+      },
+      "tree": {
+        "hits": 567,
+        "unpaid": 413,
+        "reads": 256,
+        "net": 3598.2999999999997
+      },
+      "fair": {
+        "hits": 558,
+        "unpaid": 404,
+        "reads": 256,
+        "net": 3503.7999999999997
+      },
+      "noRead": {
+        "hits": 536,
+        "unpaid": 408,
+        "reads": 0,
+        "net": 3375.2
+      },
+      "masked": {
+        "hits": 552,
+        "unpaid": 399,
+        "reads": 242,
+        "net": 3446.3999999999996
+      },
+      "shuffle": {
+        "hits": 501,
+        "unpaid": 349,
+        "reads": 242,
+        "net": 2910.8999999999996
+      },
+      "frozen": {
+        "hits": 537,
+        "unpaid": 385,
+        "reads": 242,
+        "net": 3288.8999999999996
+      },
+      "reset": {
+        "hits": 475,
+        "unpaid": 324,
+        "reads": 242,
+        "net": 2637.8999999999996
+      },
+      "static": {
+        "hits": 475,
+        "unpaid": 324,
+        "reads": 242,
+        "net": 2637.8999999999996
+      }
+    },
+    {
+      "horizon": {
+        "hits": 543,
+        "unpaid": 397,
+        "reads": 231,
+        "net": 3356.2999999999997
+      },
+      "short": {
+        "hits": 549,
+        "unpaid": 401,
+        "reads": 231,
+        "net": 3419.2999999999997
+      },
+      "impact": {
+        "hits": 547,
+        "unpaid": 399,
+        "reads": 231,
+        "net": 3398.2999999999997
+      },
+      "acquire": {
+        "hits": 550,
+        "unpaid": 401,
+        "reads": 229,
+        "net": 3430.6
+      },
+      "myopic": {
+        "hits": 546,
+        "unpaid": 396,
+        "reads": 229,
+        "net": 3388.6
+      },
+      "tree": {
+        "hits": 552,
+        "unpaid": 401,
+        "reads": 256,
+        "net": 3440.7999999999997
+      },
+      "fair": {
+        "hits": 549,
+        "unpaid": 397,
+        "reads": 256,
+        "net": 3409.2999999999997
+      },
+      "noRead": {
+        "hits": 544,
+        "unpaid": 414,
+        "reads": 0,
+        "net": 3459.2
+      },
+      "masked": {
+        "hits": 556,
+        "unpaid": 405,
+        "reads": 232,
+        "net": 3492.3999999999996
+      },
+      "shuffle": {
+        "hits": 494,
+        "unpaid": 345,
+        "reads": 232,
+        "net": 2841.3999999999996
+      },
+      "frozen": {
+        "hits": 534,
+        "unpaid": 385,
+        "reads": 232,
+        "net": 3261.3999999999996
+      },
+      "reset": {
+        "hits": 473,
+        "unpaid": 324,
+        "reads": 232,
+        "net": 2620.8999999999996
+      },
+      "static": {
+        "hits": 473,
+        "unpaid": 324,
+        "reads": 232,
+        "net": 2620.8999999999996
+      }
+    },
+    {
+      "horizon": {
+        "hits": 548,
+        "unpaid": 400,
+        "reads": 233,
+        "net": 3408
+      },
+      "short": {
+        "hits": 552,
+        "unpaid": 406,
+        "reads": 232,
+        "net": 3450.3999999999996
+      },
+      "impact": {
+        "hits": 544,
+        "unpaid": 398,
+        "reads": 232,
+        "net": 3366.3999999999996
+      },
+      "acquire": {
+        "hits": 547,
+        "unpaid": 403,
+        "reads": 232,
+        "net": 3397.8999999999996
+      },
+      "myopic": {
+        "hits": 545,
+        "unpaid": 398,
+        "reads": 238,
+        "net": 3374.5
+      },
+      "tree": {
+        "hits": 548,
+        "unpaid": 403,
+        "reads": 256,
+        "net": 3398.7999999999997
+      },
+      "fair": {
+        "hits": 549,
+        "unpaid": 400,
+        "reads": 256,
+        "net": 3409.2999999999997
+      },
+      "noRead": {
+        "hits": 530,
+        "unpaid": 405,
+        "reads": 0,
+        "net": 3312.2
+      },
+      "masked": {
+        "hits": 542,
+        "unpaid": 394,
+        "reads": 238,
+        "net": 3343
+      },
+      "shuffle": {
+        "hits": 488,
+        "unpaid": 342,
+        "reads": 238,
+        "net": 2776
+      },
+      "frozen": {
+        "hits": 532,
+        "unpaid": 385,
+        "reads": 238,
+        "net": 3238
+      },
+      "reset": {
+        "hits": 471,
+        "unpaid": 324,
+        "reads": 238,
+        "net": 2597.5
+      },
+      "static": {
+        "hits": 471,
+        "unpaid": 324,
+        "reads": 238,
+        "net": 2597.5
+      }
+    }
+  ],
+  "robust": false,
+  "primary": false,
+  "forecast": false,
+  "passes": false,
+  "promotion": false
+}

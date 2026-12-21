@@ -1,0 +1,156 @@
+[
+  {
+    "id": "example_l1_alert",
+    "level": "L1",
+    "audio_type": "sound",
+    "subtrack": "audio",
+    "task_type": null,
+    "status": "complete",
+    "episodes": 1,
+    "content_complete": true,
+    "scoring_mode": "time_only",
+    "windows": {
+      "3.0": {
+        "timing": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "deltas": [
+            0.0
+          ]
+        },
+        "joint": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "deltas": [
+            0.0
+          ]
+        },
+        "joint_no_early": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "deltas": [
+            0.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "example_l2_label",
+    "level": "L2",
+    "audio_type": "speech",
+    "subtrack": "audio",
+    "task_type": null,
+    "status": "complete",
+    "episodes": 1,
+    "content_complete": true,
+    "scoring_mode": "rule_based",
+    "windows": {
+      "3.0": {
+        "timing": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "deltas": [
+            0.0
+          ]
+        },
+        "joint": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "deltas": [
+            0.0
+          ]
+        },
+        "joint_no_early": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "deltas": [
+            0.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "example_l3_count",
+    "level": "L3",
+    "audio_type": "sound",
+    "subtrack": "audio",
+    "task_type": null,
+    "status": "complete",
+    "episodes": 3,
+    "content_complete": true,
+    "scoring_mode": "rule_based",
+    "windows": {
+      "3.0": {
+        "timing": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "deltas": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "joint": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 1,
+          "deltas": [
+            0.0,
+            0.0
+          ]
+        },
+        "joint_no_early": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 1,
+          "deltas": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "example_video_grounding",
+    "level": "L1",
+    "audio_type": null,
+    "subtrack": "video",
+    "task_type": "explicit_target_grounding",
+    "status": "missing",
+    "episodes": 0,
+    "content_complete": true,
+    "scoring_mode": "rule_based",
+    "windows": {
+      "3.0": {
+        "timing": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "deltas": []
+        },
+        "joint": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "deltas": []
+        },
+        "joint_no_early": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "deltas": []
+        }
+      }
+    }
+  }
+]

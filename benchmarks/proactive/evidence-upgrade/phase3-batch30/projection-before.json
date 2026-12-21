@@ -1,0 +1,36 @@
+{
+  "suite": "file-paired-projection",
+  "classification": "synthetic real-update projection equivalence; not a future policy value certificate",
+  "results": [
+    {
+      "name": "a frozen projection reproduces the complete live paired learning state numerically without changing the live learner",
+      "passed": false,
+      "error": "Error: invalid file domain configuration\n    at new FileChangeDomain (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:135:74)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:10:254)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:13:1)"
+    },
+    {
+      "name": "none, frozen, reset, shuffled and update-disabled projections obey the same real update controls",
+      "passed": false,
+      "error": "Error: invalid file domain configuration\n    at new FileChangeDomain (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:135:74)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:10:254)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:18:204)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:16:1)"
+    },
+    {
+      "name": "branch calls and returned checkpoint mutation cannot contaminate the frozen source or another branch",
+      "passed": false,
+      "error": "Error: invalid file domain configuration\n    at new FileChangeDomain (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:135:74)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:10:254)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:20:1)"
+    },
+    {
+      "name": "unacquired and unselected semantic labels cannot train projected target models",
+      "passed": false,
+      "error": "Error: invalid file domain configuration\n    at new FileChangeDomain (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:135:74)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:10:254)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:21:1)"
+    },
+    {
+      "name": "foreign context, changed original forecast, false goal result and unknown attempts are rejected before projection",
+      "passed": false,
+      "error": "Error: invalid file domain configuration\n    at new FileChangeDomain (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:135:74)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:10:254)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:22:1)"
+    },
+    {
+      "name": "bounded-log and active calibration state are projected exactly and remain restartable",
+      "passed": false,
+      "error": "Error: invalid file domain configuration\n    at new FileChangeDomain (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:135:74)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:10:254)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:23:1)"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "version": "file-outcome-batch-verifier.v1",
+  "passed": false,
+  "kind": "real-file-fault-regressions-with-synthetic-task-clocks",
+  "results": [
+    {
+      "name": "single-event baseline records real producer commits and retains all facts",
+      "passed": true,
+      "events": 12,
+      "producerCommits": 36,
+      "serializedBytes": 3768578,
+      "verifiedGoals": 8
+    },
+    {
+      "name": "one batch checkpoints a trimmed audit backlog once without changing outcomes",
+      "passed": false,
+      "error": "TypeError: f.d.acknowledgeOutcomeDeliveries is not a function\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:83:43)\n    at writes (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:46:24)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:83:20)\n    at async check (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:17:46)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:78:1)"
+    },
+    {
+      "name": "mixed acknowledged prefix retries are idempotent and preserve later arrivals",
+      "passed": false,
+      "error": "TypeError: f.d.acknowledgeOutcomeDeliveries is not a function\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:93:20)\n    at async check (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:17:46)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:89:1)"
+    },
+    {
+      "name": "invalid batches fail atomically before any producer commit",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /batch|acknowledgement|original|prefix|limit|sequence/. Input:\n\n'TypeError: f.d.acknowledgeOutcomeDeliveries is not a function'\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:105:48)\n    at writes (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:46:24)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:105:22)\n    at async check (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:17:46)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:98:1)"
+    },
+    {
+      "name": "before-write failure preserves batch facts and disk recovery decides acknowledgement",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /injected/. Input:\n\n'TypeError: f.d.acknowledgeOutcomeDeliveries is not a function'\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:116:10)\n    at async check (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:17:46)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:112:44)"
+    },
+    {
+      "name": "after-write failure preserves batch facts and disk recovery decides acknowledgement",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /injected/. Input:\n\n'TypeError: f.d.acknowledgeOutcomeDeliveries is not a function'\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:116:10)\n    at async check (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:17:46)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:112:44)"
+    },
+    {
+      "name": "consumer commit followed by a crash replays the batch without duplicate effects",
+      "passed": false,
+      "error": "TypeError: f.d.acknowledgeOutcomeDeliveries is not a function\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:129:71)\n    at async check (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:17:46)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:124:1)"
+    },
+    {
+      "name": "standalone ledger batch rollback retains both queues and original evidence",
+      "passed": false,
+      "error": "TypeError: api.CounterfactualDecisionLedger is not a constructor\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:134:13)\n    at check (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:17:52)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:132:7)"
+    },
+    {
+      "name": "unknown and resolved events share the original decision without repeating execution",
+      "passed": false,
+      "error": "Error: result query budget exhausted or not reserved\n    at FileChangeDomain.reconcileResult (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:669:79)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:155:24)\n    at async check (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:17:46)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:146:1)"
+    },
+    {
+      "name": "release batch runs outside lease and uses the actual execution version",
+      "passed": false,
+      "error": "TypeError: f.c.drainRunOutcomeBatch is not a function\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:186:23)\n    at async check (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:17:46)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:184:1)"
+    },
+    {
+      "name": "release partial consumer failure and async replies never acknowledge unaccepted events",
+      "passed": false,
+      "error": "TypeError: f.c.drainRunOutcomeBatch is not a function\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:197:34)\n    at waitForActual (node:assert:632:21)\n    at strict.rejects (node:assert:769:31)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:197:16)\n    at async check (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:17:46)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:195:1)"
+    }
+  ],
+  "nativePerformanceClaimed": false,
+  "llmCalls": 0
+}

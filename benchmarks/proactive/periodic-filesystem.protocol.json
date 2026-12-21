@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "1.2.0-periodic-mutable-filesystem-comparison",
+  "frozenAt": "2026-11-29T04:14:00Z",
+  "status": "FROZEN_FRESH_POST_CORRECTION_HOLDOUT_NOT_RUN",
+  "objective": "Compare the same runtime scope-hazard policy with periodic inference disabled and enabled on independently seeded random and periodic mutable-filesystem worlds, including restart persistence.",
+  "environment": {
+    "kind": "CONTROLLED_MUTABLE_FILESYSTEM_FIXTURE",
+    "worldCount": 32,
+    "replayCount": 2,
+    "scopes": [
+      ".ts",
+      ".md",
+      ".json",
+      ".log"
+    ],
+    "periods": [
+      6,
+      8,
+      10,
+      12
+    ],
+    "strata": {
+      "random": {
+        "seedBase": 20262900,
+        "schedule": "random"
+      },
+      "periodic": {
+        "seedBase": 20262930,
+        "schedule": "periodic"
+      }
+    }
+  },
+  "time": {
+    "tickMs": 1000,
+    "warmupTicks": 45,
+    "evaluationTicks": 30,
+    "forecastHorizonTicks": 3,
+    "restartAtTick": 55,
+    "restartDowntimeTicks": 2
+  },
+  "temporalContract": {
+    "initialization": "Apply schedule tick 0 before the first observation at tick 1.",
+    "normalTickOrder": [
+      "apply current tick mutations",
+      "scan metadata",
+      "observe and ingest changes",
+      "forecast",
+      "score against future ticks"
+    ],
+    "forecastOutcomeWindow": "schedule.slice(tick + 1, tick + forecastHorizonTicks + 1)",
+    "restartOrder": "Snapshot and forecast at restartAtTick, then apply that tick's mutations without observing them.",
+    "downtimeOrder": "Apply each downtime tick's mutations without observing them.",
+    "resumeOrder": "Restore the snapshot, apply resumed-tick mutations, then observe restart, downtime, and resumed-tick changes before forecasting."
+  },
+  "policy": {
+    "topK": 2,
+    "clusterGapMs": 100,
+    "hazardPriorAlpha": 2,
+    "minProbability": 0.15,
+    "minPriorChanges": 1,
+    "maxScopeAgeMs": 15000,
+    "cooldownMs": 1000,
+    "maxInsightsPerTick": 2,
+    "periodicForecastEnabled": false,
+    "periodicMinIntervals": 5,
+    "periodicToleranceMs": 100
+  },
+  "candidate": {
+    "change": "Enable periodicForecastEnabled without changing any other policy field.",
+    "gate": "At least five recent inter-change intervals with range at most 100 ms; promote probability to at least 0.9 only when the next median-period due time is strictly after the forecast time and within the forecast horizon.",
+    "defaultRemainsDisabled": true,
+    "tuningOnFreshHoldout": false
+  },
+  "metrics": [
+    "alertCount",
+    "trueAlertCount",
+    "precision",
+    "recallAtK",
+    "falseAlertsPerHour",
+    "meanLeadTimeMsForTrueAlerts",
+    "meanBrierScoreAcrossKnownScopes",
+    "alertsPerCheckpoint",
+    "firstPostRestartRecall",
+    "firstPostRestartFalseAlertCount"
+  ],
+  "analysis": {
+    "pairedUnit": "world with identical seed and schedule",
+    "comparison": "periodic enabled minus periodic disabled",
+    "uncertainty": "exact two-sided sign test and deterministic percentile bootstrap over worlds",
+    "bootstrapResamples": 10000,
+    "multiplicity": "exploratory descriptive analysis; no confirmatory or world-best claim",
+    "candidateRule": {
+      "viability": "Require enabled-minus-disabled mean Brier below zero, with no mean regression in precision, recall, or false alerts per hour.",
+      "statisticalSupport": "Require exact two-sided sign-test p below 0.05 for Brier and deterministic percentile bootstrap mean Brier delta 95% interval entirely below zero.",
+      "randomInvariance": "Require identical disabled and enabled worlds on the random stratum.",
+      "failureMeaning": "Any failed condition means periodic inference is not supported by this holdout; no tuning after inspecting results."
+    }
+  },
+  "evidenceLimits": [
+    "Controlled mutable filesystem fixtures are not natural real-world deployment evidence.",
+    "Periodic worlds are authored fixtures and do not establish generalization to natural workflows.",
+    "Random-world invariance is evidence only for the tested seeds and schedule family.",
+    "The comparison covers local scope-hazard policies, not external state-of-the-art agents.",
+    "No human trust, live-model, safety-incident, or world-best inference is established.",
+    "Any precision, recall, false-alert, or Brier regression remains visible and cannot be converted into a pass by tuning on these worlds.",
+    "The v1 runner observed normal changes one tick late and its reports are preserved as invalid under superseded-temporal-defect-v1.",
+    "Fresh seed bases were selected before this run and do not overlap the corrected-timing regression seeds."
+  ],
+  "completionStatus": "NOT_ACHIEVED"
+}

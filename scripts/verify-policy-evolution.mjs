@@ -630,9 +630,10 @@ try {
 const afterRollback = rollbackEvolver.getCurrentPolicy();
 const afterRollbackStatus = rollbackEvolver.getStatus();
 check(
-  '断点H 部署回调失败回滚：操作环一致性优先，策略回退至前一版本',
-  rollbackThrew && afterRollback.id === baseline.id && afterRollbackStatus.deployedHistory.length === 1,
-  `onDeploy 抛异常 → deployPolicy 拒绝并回滚，当前策略保持 ${afterRollback.id}，部署链仅剩基准节点`,
+  '断点H 部署回调失败回滚：未知效果保留显式失败态',
+  rollbackThrew && afterRollback.id === ensemblePolicy.id && afterRollbackStatus.canary?.status === 'rollback-failed'
+    && afterRollbackStatus.canary?.rollbackTargetId === baseline.id && afterRollbackStatus.deployedHistory.length === 2,
+  `onDeploy 抛异常且回退未获确认 → current=${afterRollback.id}，canary=${afterRollbackStatus.canary?.status}，保留回滚目标 ${afterRollbackStatus.canary?.rollbackTargetId}`,
 );
 
 // ══════════════════════════ 断点 L：金丝雀观察窗（自动回滚 + 晋升） ══════════════════════════

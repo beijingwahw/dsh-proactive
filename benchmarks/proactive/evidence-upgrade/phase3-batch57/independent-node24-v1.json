@@ -1,0 +1,1143 @@
+{
+  "version": "file-finite-lifecycle-score.v1",
+  "classification": "one-paired-synthetic-task-stream-with-real-file-execution",
+  "complete": true,
+  "runs": [
+    {
+      "version": "file-finite-lifecycle-business-audit.v1",
+      "id": "full",
+      "planSha256": "a653a9ffcf7e36ad95b9ecac45ce66246ad5f544a763568df648d7101c82ddf3",
+      "stateSha256": "8fbb98d05c9f5444a017b59678674b359c1ab512687819ea990b8ab3d0088304",
+      "consumer": {
+        "events": 80,
+        "goals": 17,
+        "businessCompletions": 20,
+        "duplicateDeliveries": 1,
+        "lostAcknowledgements": 1,
+        "operationalCompletionIsGoalReward": false
+      },
+      "run": {
+        "caseId": "full",
+        "mode": "full",
+        "queryControl": "value",
+        "goals": 17,
+        "evaluationGoals": 15,
+        "queries": 20,
+        "evaluationQueries": 16,
+        "originalGoalBrier": 0.08147471130690673,
+        "evaluationOriginalBrier": 0.02654338913363311,
+        "trainingParameterWeights": [
+          0.006097560975609471,
+          0.4939024390243905,
+          0.006097560975609471,
+          0.4939024390243905
+        ],
+        "tariffCost": 57.49999999999998,
+        "executionCost": 45.49999999999998,
+        "processCost": 27.518752980000002,
+        "totalCost": 73.01875297999999,
+        "net": 96.98124702000003,
+        "process": {
+          "identifiable": true,
+          "cpuMs": 15343.75,
+          "wallMs": 121750.0298,
+          "cost": 27.518752980000002,
+          "totalProcesses": 2,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "phases": {
+          "plan": {
+            "cpuMs": 3781,
+            "wallMs": 3453.2630999999947
+          },
+          "wait": {
+            "cpuMs": 78,
+            "wallMs": 84486.87590000001
+          },
+          "query": {
+            "cpuMs": 1593,
+            "wallMs": 1624.1702999999734
+          },
+          "verify": {
+            "cpuMs": 4159,
+            "wallMs": 4322.685099999979
+          },
+          "prepare": {
+            "cpuMs": 2187,
+            "wallMs": 2247.2042999999767
+          },
+          "action": {
+            "cpuMs": 1999,
+            "wallMs": 2102.6940000000186
+          }
+        },
+        "taskBudgetsMet": true,
+        "totalBudgetMet": true
+      },
+      "trainingForecasts": [
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.8200000000000034,
+            "s1": 0.17999999999999658
+          },
+          "action": "s0"
+        },
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.8200000000000034,
+            "s1": 0.17999999999999658
+          },
+          "action": "s0"
+        }
+      ],
+      "business": {
+        "tariff": 45.49999999999998,
+        "queries": 20,
+        "actions": 20
+      },
+      "querySupport": {
+        "supportGaps": 0,
+        "effectiveSampleSize": 16,
+        "estimate": null
+      },
+      "policyPromoted": false,
+      "wholeLifecycle": {
+        "identifiable": true,
+        "cpuMs": 50906.25,
+        "wallMs": 167284.5417,
+        "cost": 67.63470417,
+        "totalProcesses": 8,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "cost": {
+        "executionCost": 45.49999999999998,
+        "processCost": 67.63470417,
+        "totalCost": 113.13470416999999,
+        "net": 56.86529583000002
+      },
+      "extraBeyondWorker": {
+        "cpuMs": 35562.5,
+        "wallMs": 45534.5119,
+        "cost": 40.115951190000004
+      },
+      "lifetimeScope": "arm startup/import, own training, online evaluation, journal delivery, injected lost acknowledgement and recovery, independent business audit, process exit",
+      "fullSystemCostsMeasured": false,
+      "excluded": [
+        "external measurement supervisor",
+        "experiment task generation and scheduling",
+        "post-exit OS-report aggregation and budget settlement",
+        "post-hoc scientific reanalysis"
+      ],
+      "populationAdvantageIdentifiable": false
+    },
+    {
+      "version": "file-finite-lifecycle-business-audit.v1",
+      "id": "frozen",
+      "planSha256": "a653a9ffcf7e36ad95b9ecac45ce66246ad5f544a763568df648d7101c82ddf3",
+      "stateSha256": "31b236f8985dc0ccac0abf169c716e970c303632ae7f1e41fd99b1d1cdd3d9c1",
+      "consumer": {
+        "events": 64,
+        "goals": 10,
+        "businessCompletions": 20,
+        "duplicateDeliveries": 1,
+        "lostAcknowledgements": 1,
+        "operationalCompletionIsGoalReward": false
+      },
+      "run": {
+        "caseId": "frozen",
+        "mode": "frozen",
+        "queryControl": "value",
+        "goals": 10,
+        "evaluationGoals": 8,
+        "queries": 4,
+        "evaluationQueries": 0,
+        "originalGoalBrier": 0.2602400000000002,
+        "evaluationOriginalBrier": 0.25,
+        "trainingParameterWeights": [
+          0.006097560975609471,
+          0.4939024390243905,
+          0.006097560975609471,
+          0.4939024390243905
+        ],
+        "tariffCost": 54.59999999999998,
+        "executionCost": 42.59999999999998,
+        "processCost": 26.6959598,
+        "totalCost": 69.29595979999998,
+        "net": 30.70404020000002,
+        "process": {
+          "identifiable": true,
+          "cpuMs": 14531.25,
+          "wallMs": 121647.098,
+          "cost": 26.6959598,
+          "totalProcesses": 3,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "phases": {
+          "plan": {
+            "cpuMs": 3842,
+            "wallMs": 3463.8332000000282
+          },
+          "wait": {
+            "cpuMs": 280,
+            "wallMs": 84517.24239999994
+          },
+          "query": {
+            "cpuMs": 548,
+            "wallMs": 547.5155999999838
+          },
+          "verify": {
+            "cpuMs": 4233,
+            "wallMs": 4272.362799999961
+          },
+          "prepare": {
+            "cpuMs": 2076,
+            "wallMs": 2101.780700000003
+          },
+          "action": {
+            "cpuMs": 2081,
+            "wallMs": 2170.4071000000085
+          }
+        },
+        "taskBudgetsMet": true,
+        "totalBudgetMet": true
+      },
+      "trainingForecasts": [
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.8200000000000034,
+            "s1": 0.17999999999999658
+          },
+          "action": "s0"
+        },
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.8200000000000034,
+            "s1": 0.17999999999999658
+          },
+          "action": "s0"
+        }
+      ],
+      "business": {
+        "tariff": 42.59999999999998,
+        "queries": 4,
+        "actions": 20
+      },
+      "querySupport": {
+        "supportGaps": 16,
+        "effectiveSampleSize": 0,
+        "estimate": null
+      },
+      "policyPromoted": false,
+      "wholeLifecycle": {
+        "identifiable": true,
+        "cpuMs": 45453.125,
+        "wallMs": 164816.5665,
+        "cost": 61.93478165,
+        "totalProcesses": 9,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "cost": {
+        "executionCost": 42.59999999999998,
+        "processCost": 61.93478165,
+        "totalCost": 104.53478164999999,
+        "net": -4.534781649999978
+      },
+      "extraBeyondWorker": {
+        "cpuMs": 30921.875,
+        "wallMs": 43169.46849999999,
+        "cost": 35.238821849999994
+      },
+      "lifetimeScope": "arm startup/import, own training, online evaluation, journal delivery, injected lost acknowledgement and recovery, independent business audit, process exit",
+      "fullSystemCostsMeasured": false,
+      "excluded": [
+        "external measurement supervisor",
+        "experiment task generation and scheduling",
+        "post-exit OS-report aggregation and budget settlement",
+        "post-hoc scientific reanalysis"
+      ],
+      "populationAdvantageIdentifiable": false
+    },
+    {
+      "version": "file-finite-lifecycle-business-audit.v1",
+      "id": "reset",
+      "planSha256": "a653a9ffcf7e36ad95b9ecac45ce66246ad5f544a763568df648d7101c82ddf3",
+      "stateSha256": "16e239292b38341b80d07d7701b23ad14b0ec438f39059e84d7d5f48a1c0c079",
+      "consumer": {
+        "events": 64,
+        "goals": 10,
+        "businessCompletions": 20,
+        "duplicateDeliveries": 1,
+        "lostAcknowledgements": 1,
+        "operationalCompletionIsGoalReward": false
+      },
+      "run": {
+        "caseId": "reset",
+        "mode": "reset",
+        "queryControl": "value",
+        "goals": 10,
+        "evaluationGoals": 8,
+        "queries": 4,
+        "evaluationQueries": 0,
+        "originalGoalBrier": 0.2602400000000002,
+        "evaluationOriginalBrier": 0.25,
+        "trainingParameterWeights": [
+          0.006097560975609471,
+          0.4939024390243905,
+          0.006097560975609471,
+          0.4939024390243905
+        ],
+        "tariffCost": 54.59999999999998,
+        "executionCost": 42.59999999999998,
+        "processCost": 23.20320006,
+        "totalCost": 65.80320005999998,
+        "net": 34.19679994000002,
+        "process": {
+          "identifiable": true,
+          "cpuMs": 11062.5,
+          "wallMs": 121407.0006,
+          "cost": 23.20320006,
+          "totalProcesses": 2,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "phases": {
+          "plan": {
+            "cpuMs": 3004,
+            "wallMs": 2632.1139999999486
+          },
+          "wait": {
+            "cpuMs": 250,
+            "wallMs": 85320.4015
+          },
+          "query": {
+            "cpuMs": 482,
+            "wallMs": 539.6996999999901
+          },
+          "verify": {
+            "cpuMs": 2823,
+            "wallMs": 3034.5510000000177
+          },
+          "prepare": {
+            "cpuMs": 1547,
+            "wallMs": 1603.9009999999953
+          },
+          "action": {
+            "cpuMs": 1783,
+            "wallMs": 1850.7211999999854
+          }
+        },
+        "taskBudgetsMet": true,
+        "totalBudgetMet": true
+      },
+      "trainingForecasts": [
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.8200000000000034,
+            "s1": 0.17999999999999658
+          },
+          "action": "s0"
+        },
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.8200000000000034,
+            "s1": 0.17999999999999658
+          },
+          "action": "s0"
+        }
+      ],
+      "business": {
+        "tariff": 42.59999999999998,
+        "queries": 4,
+        "actions": 20
+      },
+      "querySupport": {
+        "supportGaps": 16,
+        "effectiveSampleSize": 0,
+        "estimate": null
+      },
+      "policyPromoted": false,
+      "wholeLifecycle": {
+        "identifiable": true,
+        "cpuMs": 35937.5,
+        "wallMs": 157233.0626,
+        "cost": 51.66080626,
+        "totalProcesses": 8,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "cost": {
+        "executionCost": 42.59999999999998,
+        "processCost": 51.66080626,
+        "totalCost": 94.26080625999998,
+        "net": 5.739193740000019
+      },
+      "extraBeyondWorker": {
+        "cpuMs": 24875,
+        "wallMs": 35826.062000000005,
+        "cost": 28.4576062
+      },
+      "lifetimeScope": "arm startup/import, own training, online evaluation, journal delivery, injected lost acknowledgement and recovery, independent business audit, process exit",
+      "fullSystemCostsMeasured": false,
+      "excluded": [
+        "external measurement supervisor",
+        "experiment task generation and scheduling",
+        "post-exit OS-report aggregation and budget settlement",
+        "post-hoc scientific reanalysis"
+      ],
+      "populationAdvantageIdentifiable": false
+    },
+    {
+      "version": "file-finite-lifecycle-business-audit.v1",
+      "id": "shuffled",
+      "planSha256": "a653a9ffcf7e36ad95b9ecac45ce66246ad5f544a763568df648d7101c82ddf3",
+      "stateSha256": "4458bcb89360667874033e622058f8c35a7123823b065c6be68d666efa2a26dc",
+      "consumer": {
+        "events": 64,
+        "goals": 11,
+        "businessCompletions": 20,
+        "duplicateDeliveries": 1,
+        "lostAcknowledgements": 1,
+        "operationalCompletionIsGoalReward": false
+      },
+      "run": {
+        "caseId": "shuffled",
+        "mode": "shuffled",
+        "queryControl": "value",
+        "goals": 11,
+        "evaluationGoals": 9,
+        "queries": 4,
+        "evaluationQueries": 0,
+        "originalGoalBrier": 0.2602400000000002,
+        "evaluationOriginalBrier": 0.25,
+        "trainingParameterWeights": [
+          0.006097560975609471,
+          0.4939024390243905,
+          0.006097560975609471,
+          0.4939024390243905
+        ],
+        "tariffCost": 54.09999999999998,
+        "executionCost": 42.09999999999998,
+        "processCost": 27.61902333,
+        "totalCost": 69.71902332999998,
+        "net": 40.280976670000015,
+        "process": {
+          "identifiable": true,
+          "cpuMs": 15453.125,
+          "wallMs": 121658.9833,
+          "cost": 27.61902333,
+          "totalProcesses": 3,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "phases": {
+          "plan": {
+            "cpuMs": 4483,
+            "wallMs": 3813.621800000003
+          },
+          "wait": {
+            "cpuMs": 375,
+            "wallMs": 84092.75459999999
+          },
+          "query": {
+            "cpuMs": 640,
+            "wallMs": 583.2696000000092
+          },
+          "verify": {
+            "cpuMs": 4112,
+            "wallMs": 4179.443600000007
+          },
+          "prepare": {
+            "cpuMs": 2113,
+            "wallMs": 2164.579799999986
+          },
+          "action": {
+            "cpuMs": 2043,
+            "wallMs": 2176.812700000004
+          }
+        },
+        "taskBudgetsMet": true,
+        "totalBudgetMet": true
+      },
+      "trainingForecasts": [
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.8200000000000034,
+            "s1": 0.17999999999999658
+          },
+          "action": "s0"
+        },
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.8200000000000034,
+            "s1": 0.17999999999999658
+          },
+          "action": "s0"
+        }
+      ],
+      "business": {
+        "tariff": 42.09999999999998,
+        "queries": 4,
+        "actions": 20
+      },
+      "querySupport": {
+        "supportGaps": 16,
+        "effectiveSampleSize": 0,
+        "estimate": null
+      },
+      "policyPromoted": false,
+      "wholeLifecycle": {
+        "identifiable": true,
+        "cpuMs": 46765.625,
+        "wallMs": 165050.2695,
+        "cost": 63.27065195,
+        "totalProcesses": 9,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "cost": {
+        "executionCost": 42.09999999999998,
+        "processCost": 63.27065195,
+        "totalCost": 105.37065194999998,
+        "net": 4.629348050000019
+      },
+      "extraBeyondWorker": {
+        "cpuMs": 31312.5,
+        "wallMs": 43391.28619999999,
+        "cost": 35.65162862
+      },
+      "lifetimeScope": "arm startup/import, own training, online evaluation, journal delivery, injected lost acknowledgement and recovery, independent business audit, process exit",
+      "fullSystemCostsMeasured": false,
+      "excluded": [
+        "external measurement supervisor",
+        "experiment task generation and scheduling",
+        "post-exit OS-report aggregation and budget settlement",
+        "post-hoc scientific reanalysis"
+      ],
+      "populationAdvantageIdentifiable": false
+    },
+    {
+      "version": "file-finite-lifecycle-business-audit.v1",
+      "id": "static",
+      "planSha256": "a653a9ffcf7e36ad95b9ecac45ce66246ad5f544a763568df648d7101c82ddf3",
+      "stateSha256": "68e157c9b782c5a43330c8f0433d6d47ed707f69b925af85aef444efd1ce8c43",
+      "consumer": {
+        "events": 64,
+        "goals": 10,
+        "businessCompletions": 20,
+        "duplicateDeliveries": 1,
+        "lostAcknowledgements": 1,
+        "operationalCompletionIsGoalReward": false
+      },
+      "run": {
+        "caseId": "static",
+        "mode": "static",
+        "queryControl": "value",
+        "goals": 10,
+        "evaluationGoals": 8,
+        "queries": 4,
+        "evaluationQueries": 0,
+        "originalGoalBrier": 0.2602400000000002,
+        "evaluationOriginalBrier": 0.25,
+        "trainingParameterWeights": [
+          0.006097560975609471,
+          0.4939024390243905,
+          0.006097560975609471,
+          0.4939024390243905
+        ],
+        "tariffCost": 54.59999999999998,
+        "executionCost": 42.59999999999998,
+        "processCost": 25.09083217,
+        "totalCost": 67.69083216999998,
+        "net": 32.30916783000002,
+        "process": {
+          "identifiable": true,
+          "cpuMs": 12937.5,
+          "wallMs": 121533.3217,
+          "cost": 25.09083217,
+          "totalProcesses": 2,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "phases": {
+          "plan": {
+            "cpuMs": 3342,
+            "wallMs": 3277.6426999999735
+          },
+          "wait": {
+            "cpuMs": 110,
+            "wallMs": 84659.6886
+          },
+          "query": {
+            "cpuMs": 515,
+            "wallMs": 633.9482000000048
+          },
+          "verify": {
+            "cpuMs": 3831,
+            "wallMs": 3780.3686000000093
+          },
+          "prepare": {
+            "cpuMs": 1989,
+            "wallMs": 2110.3580000000075
+          },
+          "action": {
+            "cpuMs": 1762,
+            "wallMs": 1925.4551999999858
+          }
+        },
+        "taskBudgetsMet": true,
+        "totalBudgetMet": true
+      },
+      "trainingForecasts": [
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.8200000000000034,
+            "s1": 0.17999999999999658
+          },
+          "action": "s0"
+        },
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.8200000000000034,
+            "s1": 0.17999999999999658
+          },
+          "action": "s0"
+        }
+      ],
+      "business": {
+        "tariff": 42.59999999999998,
+        "queries": 4,
+        "actions": 20
+      },
+      "querySupport": {
+        "supportGaps": 16,
+        "effectiveSampleSize": 0,
+        "estimate": null
+      },
+      "policyPromoted": false,
+      "wholeLifecycle": {
+        "identifiable": true,
+        "cpuMs": 37453.125,
+        "wallMs": 157230.4567,
+        "cost": 53.176170670000005,
+        "totalProcesses": 8,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "cost": {
+        "executionCost": 42.59999999999998,
+        "processCost": 53.176170670000005,
+        "totalCost": 95.77617066999998,
+        "net": 4.223829330000015
+      },
+      "extraBeyondWorker": {
+        "cpuMs": 24515.625,
+        "wallMs": 35697.13500000001,
+        "cost": 28.085338500000006
+      },
+      "lifetimeScope": "arm startup/import, own training, online evaluation, journal delivery, injected lost acknowledgement and recovery, independent business audit, process exit",
+      "fullSystemCostsMeasured": false,
+      "excluded": [
+        "external measurement supervisor",
+        "experiment task generation and scheduling",
+        "post-exit OS-report aggregation and budget settlement",
+        "post-hoc scientific reanalysis"
+      ],
+      "populationAdvantageIdentifiable": false
+    },
+    {
+      "version": "file-finite-lifecycle-business-audit.v1",
+      "id": "no-query",
+      "planSha256": "a653a9ffcf7e36ad95b9ecac45ce66246ad5f544a763568df648d7101c82ddf3",
+      "stateSha256": "21cd09bce8238c6f72a355e3356a084ddecd360d1e6e0047908aa6971683a3d6",
+      "consumer": {
+        "events": 64,
+        "goals": 10,
+        "businessCompletions": 20,
+        "duplicateDeliveries": 1,
+        "lostAcknowledgements": 1,
+        "operationalCompletionIsGoalReward": false
+      },
+      "run": {
+        "caseId": "no-query",
+        "mode": "full",
+        "queryControl": "none",
+        "goals": 10,
+        "evaluationGoals": 8,
+        "queries": 4,
+        "evaluationQueries": 0,
+        "originalGoalBrier": 0.2602400000000002,
+        "evaluationOriginalBrier": 0.25,
+        "trainingParameterWeights": [
+          0.006097560975609471,
+          0.4939024390243905,
+          0.006097560975609471,
+          0.4939024390243905
+        ],
+        "tariffCost": 54.59999999999998,
+        "executionCost": 42.59999999999998,
+        "processCost": 24.914263560000002,
+        "totalCost": 67.51426355999999,
+        "net": 32.48573644000002,
+        "process": {
+          "identifiable": true,
+          "cpuMs": 12750,
+          "wallMs": 121642.6356,
+          "cost": 24.914263560000002,
+          "totalProcesses": 2,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "phases": {
+          "plan": {
+            "cpuMs": 3140,
+            "wallMs": 3085.5041999999994
+          },
+          "wait": {
+            "cpuMs": 30,
+            "wallMs": 84882.2814
+          },
+          "query": {
+            "cpuMs": 484,
+            "wallMs": 514.281900000014
+          },
+          "verify": {
+            "cpuMs": 3643,
+            "wallMs": 3936.439000000055
+          },
+          "prepare": {
+            "cpuMs": 2031,
+            "wallMs": 1940.0204999999978
+          },
+          "action": {
+            "cpuMs": 1904,
+            "wallMs": 1961.500499999981
+          }
+        },
+        "taskBudgetsMet": true,
+        "totalBudgetMet": true
+      },
+      "trainingForecasts": [
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.8200000000000034,
+            "s1": 0.17999999999999658
+          },
+          "action": "s0"
+        },
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "inspect:s0",
+          "predictions": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "action": "s0"
+        },
+        {
+          "query": "none",
+          "predictions": {
+            "s0": 0.8200000000000034,
+            "s1": 0.17999999999999658
+          },
+          "action": "s0"
+        }
+      ],
+      "business": {
+        "tariff": 42.59999999999998,
+        "queries": 4,
+        "actions": 20
+      },
+      "querySupport": {
+        "supportGaps": 16,
+        "effectiveSampleSize": 0,
+        "estimate": null
+      },
+      "policyPromoted": false,
+      "wholeLifecycle": {
+        "identifiable": true,
+        "cpuMs": 40031.25,
+        "wallMs": 158505.0895,
+        "cost": 55.881758950000005,
+        "totalProcesses": 8,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "cost": {
+        "executionCost": 42.59999999999998,
+        "processCost": 55.881758950000005,
+        "totalCost": 98.48175894999999,
+        "net": 1.5182410500000145
+      },
+      "extraBeyondWorker": {
+        "cpuMs": 27281.25,
+        "wallMs": 36862.45390000001,
+        "cost": 30.967495390000003
+      },
+      "lifetimeScope": "arm startup/import, own training, online evaluation, journal delivery, injected lost acknowledgement and recovery, independent business audit, process exit",
+      "fullSystemCostsMeasured": false,
+      "excluded": [
+        "external measurement supervisor",
+        "experiment task generation and scheduling",
+        "post-exit OS-report aggregation and budget settlement",
+        "post-hoc scientific reanalysis"
+      ],
+      "populationAdvantageIdentifiable": false
+    }
+  ],
+  "missing": [],
+  "contrasts": [
+    {
+      "against": "frozen",
+      "evaluationGoals": 7,
+      "lifecycleNet": 61.40007748
+    },
+    {
+      "against": "reset",
+      "evaluationGoals": 7,
+      "lifecycleNet": 51.12610209
+    },
+    {
+      "against": "shuffled",
+      "evaluationGoals": 6,
+      "lifecycleNet": 52.235947780000004
+    },
+    {
+      "against": "static",
+      "evaluationGoals": 7,
+      "lifecycleNet": 52.64146650000001
+    },
+    {
+      "against": "no-query",
+      "evaluationGoals": 7,
+      "lifecycleNet": 55.34705478000001
+    }
+  ],
+  "fullSystemCostsMeasured": false,
+  "populationAdvantageIdentifiable": false,
+  "policyPromoted": false,
+  "confidenceInterval": null,
+  "limitations": [
+    "Six independent training-and-evaluation lifetimes; one paired synthetic tape, not population evidence.",
+    "Only the published lifecycle boundary is metered. External measurement, scheduling and post-exit accounting remain excluded.",
+    "The durable consumer audits goal evidence; policy promotion remains disabled.",
+    "No-query is a control, not a cache baseline. No LLM calls."
+  ]
+}

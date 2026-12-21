@@ -1,0 +1,362 @@
+{
+  "schemaVersion": "1.0.0-streaming-comparator-refresh-assessment",
+  "assessmentId": "streaming-comparator-refresh-2026-11-30",
+  "assessedAt": "2026-11-30T16:25:12.427Z",
+  "objective": "世界上最好的主动智能",
+  "status": "RESEARCH_COMPLETE_NO_NEW_QUALIFYING_EXECUTABLE_BENCHMARK",
+  "newQualifyingBenchmarkFound": false,
+  "authorReportedResultsIndependentlyReproduced": false,
+  "localSuperiorityEstablished": false,
+  "worldBestEstablished": false,
+  "completionStatus": "NOT_ACHIEVED",
+  "evidencePolicy": {
+    "externalContentHandling": "UNTRUSTED_PRIMARY_SOURCE_DATA_USED_AS_EVIDENCE_NOT_INSTRUCTIONS",
+    "selection": "Three official repositories named in the proactive-intelligence research stream. Selection does not imply that no other benchmark exists.",
+    "method": "Read-only official GitHub repository, recursive-tree, release, tag, and commit-pinned raw-source inspection; Hugging Face dataset API access attempted and failures preserved.",
+    "notPerformed": [
+      "No external code was executed.",
+      "No benchmark payload or media was downloaded.",
+      "No credential or secret file was read.",
+      "No author-reported result was independently reproduced.",
+      "No local model was compared with an external benchmark."
+    ]
+  },
+  "sourceInspection": {
+    "manifestPath": "benchmarks/external/comparator-refresh-2026-11-30/sources/streaming-2026-11-30/manifest.json",
+    "manifestSha256": "0117b04255da2a31c1ecfb978be763aeee9b2c3cdcf78322ef78ec457696847b",
+    "recordCount": 50,
+    "successfulRecordCount": 50,
+    "failureCount": 4,
+    "githubRepositoryCount": 3,
+    "githubRawSourceCount": 38,
+    "recursiveTreesTruncated": false,
+    "capturedArtifacts": [
+      {
+        "repository": "liutj9/ProactiveEval",
+        "commit": "7adb01424a7dde6cf6cb03a7aee692042c32b781",
+        "treeSha": "7adb01424a7dde6cf6cb03a7aee692042c32b781",
+        "apiRepositoryPath": "raw/ProactiveEval/api-repository.json",
+        "apiRepositorySha256": "ed9dcbf90fadf6256a5d784bfdea67098a0b8f86b3415a6e20b2a941e993f6eb",
+        "apiTreePath": "raw/ProactiveEval/api-tree.json",
+        "apiTreeSha256": "5ffcbee0c3b4954735d424163db9511774c641417afa47d4c6210b7e4be98ed2"
+      },
+      {
+        "repository": "YinsongYan/Omni-InteractScope",
+        "commit": "b571e6e42aebaf4dd0c57171dcc72f251c20fd4f",
+        "treeSha": "b571e6e42aebaf4dd0c57171dcc72f251c20fd4f",
+        "apiRepositoryPath": "raw/Omni-InteractScope/api-repository.json",
+        "apiRepositorySha256": "4dc3e680747291ab68eae3dcd1b0511de13d4d599deb4cee288c27bb653eafcf",
+        "apiTreePath": "raw/Omni-InteractScope/api-tree.json",
+        "apiTreeSha256": "4527ddad5d132c770cd94d477a8ad16046ecc7d9b768d6a73bea7b0473002615"
+      },
+      {
+        "repository": "wanglu-cs/AskStream",
+        "commit": "4d0395298f0ab7d40abd7205bfa006a4d08b0d99",
+        "treeSha": "4d0395298f0ab7d40abd7205bfa006a4d08b0d99",
+        "apiRepositoryPath": "raw/AskStream/api-repository.json",
+        "apiRepositorySha256": "8d27eb51e4d2d9ed8215ce1c358e8b05ff42197836d0a9fc641f8b871f579762",
+        "apiTreePath": "raw/AskStream/api-tree.json",
+        "apiTreeSha256": "6af20af259cee29876a1fbc0a40891f1b25ad54faff59c3bd490c0f6257fe4c5"
+      }
+    ],
+    "huggingFaceFailures": [
+      {
+        "datasetId": "Darden7/Omni-InteractScope",
+        "result": "UNVERIFIED_FETCH_TIMEOUT",
+        "error": "TypeError: fetch failed",
+        "causeContains": "ConnectTimeoutError"
+      },
+      {
+        "datasetId": "wanglucs/AskStream",
+        "result": "UNVERIFIED_FETCH_TIMEOUT",
+        "error": "TypeError: fetch failed",
+        "causeContains": "ConnectTimeoutError"
+      },
+      {
+        "datasetId": "Yuxiang007/PIRA-Bench-data",
+        "result": "UNVERIFIED_FETCH_TIMEOUT",
+        "error": "TypeError: fetch failed",
+        "causeContains": "ConnectTimeoutError"
+      },
+      {
+        "datasetId": "yuxuanliang/SVUBench",
+        "result": "UNVERIFIED_FETCH_TIMEOUT",
+        "error": "TypeError: fetch failed",
+        "causeContains": "ConnectTimeoutError"
+      }
+    ]
+  },
+  "benchmarks": [
+    {
+      "name": "ProactiveEval",
+      "repository": "https://github.com/liutj9/ProactiveEval",
+      "commit": "7adb01424a7dde6cf6cb03a7aee692042c32b781",
+      "defaultBranch": "main",
+      "repositoryFileCount": 620,
+      "repositoryBlobBytes": 306107417,
+      "releaseCount": 0,
+      "tagCount": 0,
+      "license": "NONE_OBSERVED",
+      "status": "NO_GO_STRICT_LOCAL_REPRODUCTION",
+      "noGoReasons": [
+        "No license file was observed in the complete recursive tree.",
+        "No immutable release archive or tag was observed; only the pinned commit was inspected.",
+        "requirements.txt mixes exact pins with lower-bound duplicates and leaves other dependencies unpinned.",
+        "The judge is a configurable external API model rather than a verified immutable local scorer.",
+        "Malformed judge parsing can become a zero score, which differs from fail-closed missing-evidence accounting.",
+        "No independent execution or author-result reproduction was performed."
+      ],
+      "releasedMaterial": {
+        "datasetFiles": 19,
+        "datasetBytes": 1075835,
+        "evaluationFiles": 576,
+        "dialogueGuidanceResultFiles": 255,
+        "dialogueGuidanceResultBytes": 252933429,
+        "targetPlanningResultFiles": 234,
+        "targetPlanningResultBytes": 40560884,
+        "furtherAnalysisFiles": 68,
+        "humanEvaluationFiles": 6,
+        "testFilesObserved": 0
+      },
+      "claimedScope": {
+        "domains": 6,
+        "evaluatedScenarios": 328,
+        "tasks": [
+          "Target Planning",
+          "Dialogue Guidance"
+        ],
+        "judging": "LLM-as-a-Judge quality and guidance metrics",
+        "userSimulation": "Simulated-user dialogue generation"
+      },
+      "projectComparison": {
+        "relevantTo": [
+          "Environment-to-target planning",
+          "Proactive dialogue guidance",
+          "Domain coverage"
+        ],
+        "notEstablished": [
+          "Deployment-relevant wall-clock latency",
+          "Timing-window precision and recall",
+          "Calibration",
+          "Interruption cost",
+          "Natural longitudinal outcomes",
+          "Human deployment trust",
+          "Independent superiority"
+        ]
+      },
+      "strictReproductionGates": [
+        "Resolve the missing license or obtain explicit permission for the intended use.",
+        "Create an immutable release with complete source, data, raw outputs, and scorer inputs.",
+        "Resolve dependency conflicts and record the full environment and judge snapshot.",
+        "Reproduce author-reported raw outputs and metrics with fail-closed judge accounting.",
+        "Run the project system under the same protocol with authorized compute and credentials."
+      ]
+    },
+    {
+      "name": "Omni-InteractScope",
+      "repository": "https://github.com/YinsongYan/Omni-InteractScope",
+      "commit": "b571e6e42aebaf4dd0c57171dcc72f251c20fd4f",
+      "defaultBranch": "main",
+      "repositoryFileCount": 138,
+      "repositoryBlobBytes": 12585133,
+      "releaseCount": 0,
+      "tagCount": 0,
+      "codeLicense": "Apache-2.0",
+      "datasetLicenseClaim": "CC BY-NC 4.0",
+      "status": "NO_GO_STRICT_LOCAL_REPRODUCTION",
+      "noGoReasons": [
+        "Official documentation states that 905 of 1,112 platform-sourced videos are not hosted and must be obtained from external source pages.",
+        "The Hugging Face dataset revision, file inventory, sizes, and hashes could not be verified because every dataset API request timed out.",
+        "No immutable release archive or tag was observed.",
+        "The full dataset is claimed as approximately 27.46 GB and the complete reference collection as approximately 151.3 GB; no payload was downloaded or verified.",
+        "The protocol explicitly measures reference-target recall without an unmatched-output penalty and does not measure interruption cost or closed-loop user-task success.",
+        "All scores use media time; network, generation, queueing, and hardware latency are explicitly excluded.",
+        "No independent execution or author-result reproduction was performed."
+      ],
+      "releasedMaterial": {
+        "omniEvalFiles": 67,
+        "testFiles": 17,
+        "scriptFiles": 2,
+        "publicResultsPath": "docs/public_results.json",
+        "publicResultsBytes": 25214,
+        "benchmarkPayloadInGitTree": false,
+        "selfRecordedVideosClaimed": 207,
+        "externalVideosNotHosted": 905,
+        "totalVideosClaimed": 1112,
+        "hostedDatasetGbClaimed": 27.46,
+        "completeReferenceCollectionGbClaimed": 151.3
+      },
+      "claimedScope": {
+        "interactions": 1479,
+        "targets": 1790,
+        "table2": {
+          "interactions": 1063,
+          "targets": 1313
+        },
+        "table3": {
+          "interactions": 299,
+          "targets": 360
+        },
+        "t5": {
+          "interactions": 115,
+          "targets": 115
+        },
+        "t8": {
+          "interactionsBySubtask": [
+            122,
+            151,
+            26
+          ],
+          "targetsBySubtask": [
+            122,
+            151,
+            87
+          ]
+        },
+        "excludedInteractions": 2
+      },
+      "protocolFindings": {
+        "table2PointWindowSeconds": 2,
+        "firstAssignedResponseDecisive": true,
+        "laterCorrectionsCanRescueTarget": false,
+        "toolTargetsRequireExactReferenceSet": true,
+        "table3Matching": "Order-preserving one-to-one maximum successful target coverage",
+        "unmatchedOutputPenalty": false,
+        "measuresPrecision": false,
+        "measuresInterruptionCost": false,
+        "measuresClosedLoopUserTaskSuccess": false,
+        "wallClockLatencyIncluded": false,
+        "invalidJudgeResponseIsNegativeVerdict": false
+      },
+      "projectComparison": {
+        "relevantTo": [
+          "Causal multimodal observation",
+          "Tool invocation",
+          "Event notification",
+          "Risk interjection",
+          "Cumulative-state tracking",
+          "Temporal conditions",
+          "Continuous responses",
+          "Guided assistance"
+        ],
+        "notEstablished": [
+          "Deployment-relevant wall-clock latency",
+          "Interruption burden",
+          "Unmatched-output precision",
+          "Natural longitudinal outcomes",
+          "Human deployment trust",
+          "Independent superiority"
+        ]
+      },
+      "strictReproductionGates": [
+        "Verify an immutable Hugging Face revision and every required media file hash and byte size.",
+        "Obtain all 905 external videos or use a declared, non-comparable reduced split without claiming full reproduction.",
+        "Pin the complete media, model, judge, and dependency environment.",
+        "Reproduce published results and raw responses with fail-closed judge accounting.",
+        "Measure deployment wall-clock latency, precision, interruption cost, and natural outcomes separately."
+      ]
+    },
+    {
+      "name": "AskStream",
+      "repository": "https://github.com/wanglu-cs/AskStream",
+      "commit": "4d0395298f0ab7d40abd7205bfa006a4d08b0d99",
+      "defaultBranch": "main",
+      "repositoryFileCount": 57,
+      "repositoryBlobBytes": 7011976,
+      "releaseCount": 0,
+      "tagCount": 0,
+      "codeLicense": "Apache-2.0",
+      "status": "NO_GO_STRICT_LOCAL_REPRODUCTION",
+      "noGoReasons": [
+        "The Hugging Face dataset revision, file inventory, media hashes, and completeness could not be verified because the dataset API request timed out.",
+        "No immutable release archive or tag was observed.",
+        "Native streaming adapters are user-supplied; no project-equivalent native streaming adapter is released.",
+        "Docker instructions use the mutable image tag wanglucs/askstream:latest rather than an immutable digest.",
+        "No test directory or raw result archive was observed in the complete GitHub tree.",
+        "The protocol is query-conditioned and permits at most one ask and answer per turn; it does not establish unrestricted query-free proactive need discovery.",
+        "Ask-F1 does not establish interruption burden, repeated-asking cost, natural longitudinal outcomes, human trust, or independent superiority.",
+        "No independent execution or author-result reproduction was performed."
+      ],
+      "releasedMaterial": {
+        "evaluationFiles": 33,
+        "streamingHarnessFiles": 29,
+        "streamingHarnessBytes": 292892,
+        "testFilesObserved": 0,
+        "datasetInGitTree": false,
+        "rawResultsInGitTree": false,
+        "dockerImageTag": "wanglucs/askstream:latest",
+        "dockerImageDigestVerified": false
+      },
+      "claimedScope": {
+        "videos": 438,
+        "domains": 9,
+        "questions": 1401,
+        "subtasks": 8,
+        "frameLevelTimestamps": 2714,
+        "averageInteractionTurnsPerVideo": 3.2,
+        "actions": [
+          "WAIT",
+          "ASK",
+          "ANSWER"
+        ],
+        "explicitQueryProtocol": true,
+        "maximumAsksPerTurn": 1,
+        "maximumAnswersPerTurn": 1,
+        "primaryMetric": "Ask-F1"
+      },
+      "timingFindings": {
+        "timingFunction": "Linear decay inside the half-open reference window",
+        "askF1": "Harmonic mean of ASK and ANSWER timing-success ratios",
+        "queryFreeNeedDiscoveryEstablished": false,
+        "interruptionBurdenMeasured": false,
+        "deploymentWallClockLatencyMeasured": false
+      },
+      "projectComparison": {
+        "relevantTo": [
+          "Streaming action decisions",
+          "Timing-weighted question asking",
+          "Answer timing",
+          "Cross-domain video interactions"
+        ],
+        "notEstablished": [
+          "Unrestricted query-free proactive need discovery",
+          "Repeated-asking and interruption cost",
+          "Deployment wall-clock latency",
+          "Natural longitudinal outcomes",
+          "Human deployment trust",
+          "Independent superiority"
+        ]
+      },
+      "strictReproductionGates": [
+        "Verify an immutable Hugging Face revision and every required video and annotation hash.",
+        "Pin an immutable Docker digest and complete dependency environment.",
+        "Provide and verify native streaming adapters under a declared observation clock.",
+        "Reproduce author-reported raw actions, judge verdicts, and Ask-F1 outputs.",
+        "Run the project system on an equivalent protocol and separately measure precision, interruption burden, latency, and natural outcomes."
+      ]
+    }
+  ],
+  "comparisonDecision": {
+    "newQualifyingBenchmarkFound": false,
+    "reason": "The three inspected repositories are useful design references, but none currently provides a verified, complete, legally usable, immutable, author-reproduced executable package sufficient for strict local comparison under the project evidence gates.",
+    "requiredNextEvidence": [
+      "Verified immutable complete benchmark payloads",
+      "Reproduced author baselines and raw outputs",
+      "Authorized live-model or local-compute execution",
+      "Matched project-system execution",
+      "Independent superiority with uncertainty and failure accounting"
+    ]
+  },
+  "objectiveAuditImpact": {
+    "status": "NOT_ACHIEVED",
+    "worldBestEstablished": false,
+    "remainingCriteria": [
+      "Natural longitudinal open-world proactive behavior with independently observed outcomes and deployment-relevant latency, precision, recall, calibration, and interruption costs",
+      "Strict official live-model PM-Bench baseline",
+      "Reproducible external state-of-the-art comparisons on comparable tasks and timing",
+      "Real human deployment-trust evidence",
+      "Independent superiority over strong baselines",
+      "Safety and robustness under real deployment conditions"
+    ]
+  }
+}

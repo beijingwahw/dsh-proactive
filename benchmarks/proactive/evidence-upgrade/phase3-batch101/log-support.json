@@ -1,0 +1,83 @@
+{
+  "primary": {
+    "behavior": "delivery-prior",
+    "target": "delivery",
+    "streams": {
+      "@babel/parser": {
+        "firstUnsupported": {
+          "reason": "target-action-has-zero-support",
+          "at": 1789257600000,
+          "action": "@babel/traverse",
+          "logged": "@skip"
+        },
+        "matchedPrefix": 151,
+        "matchedEvaluation": 84,
+        "knownEvaluationNet": -0.25,
+        "unidentifiedMaxPurchases": 6,
+        "realizedEvaluationBounds": [
+          -1.75,
+          4.25
+        ],
+        "terminalWeight": 0,
+        "exactLoggedEvaluationNet": null
+      },
+      "acorn": {
+        "firstUnsupported": null,
+        "matchedPrefix": 90,
+        "matchedEvaluation": 48,
+        "knownEvaluationNet": 0.0,
+        "unidentifiedMaxPurchases": 0,
+        "realizedEvaluationBounds": [
+          0.0,
+          0.0
+        ],
+        "terminalWeight": 1,
+        "exactLoggedEvaluationNet": 0.0
+      }
+    },
+    "terminalWeights": [
+      0,
+      1
+    ],
+    "terminalESS": 1.0,
+    "allStreamNet": null
+  },
+  "development": {
+    "behavior": "delivery-prior",
+    "target": "delivery",
+    "streams": {
+      "type-fest": {
+        "firstUnsupported": null,
+        "matchedPrefix": 54,
+        "matchedEvaluation": 24,
+        "knownEvaluationNet": 0.0,
+        "unidentifiedMaxPurchases": 0,
+        "realizedEvaluationBounds": [
+          0.0,
+          0.0
+        ],
+        "terminalWeight": 1,
+        "exactLoggedEvaluationNet": 0.0
+      },
+      "vite": {
+        "firstUnsupported": null,
+        "matchedPrefix": 201,
+        "matchedEvaluation": 111,
+        "knownEvaluationNet": 0.0,
+        "unidentifiedMaxPurchases": 0,
+        "realizedEvaluationBounds": [
+          0.0,
+          0.0
+        ],
+        "terminalWeight": 1,
+        "exactLoggedEvaluationNet": 0.0
+      }
+    },
+    "terminalWeights": [
+      1,
+      1
+    ],
+    "terminalESS": 2.0,
+    "allStreamNet": 0.0
+  }
+}

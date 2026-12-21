@@ -1,0 +1,91 @@
+{
+  "node": "v24.22.3",
+  "build": "ESM and declarations",
+  "typecheck": "passed",
+  "currentAbi": {
+    "status": "PASS",
+    "mode": "check",
+    "expectedAbiSha256": "cb23151bf76d2e49dd3ea4fbeeac0c773405d5927b77c778db2cd556993f5c33",
+    "actualAbiSha256": "cb23151bf76d2e49dd3ea4fbeeac0c773405d5927b77c778db2cd556993f5c33",
+    "expectedSnapshotSha256": "a5195a612d953d616e15d913174c5d2253ce5af73ba26c8ff846c1d56ae8758b",
+    "actualSnapshotSha256": "a5195a612d953d616e15d913174c5d2253ce5af73ba26c8ff846c1d56ae8758b",
+    "expectedRuntimeFixtureSha256": null,
+    "actualRuntimeFixtureSha256": null,
+    "changedSections": [],
+    "sourceDeclarationMatchesDist": true,
+    "runtimeOutputFixtureStatus": "NOT_EXERCISED_REQUIRES_REAL_APPLY",
+    "rawOutputPersisted": false
+  },
+  "historicalBatch9Abi": "root runtime export set differs from the older snapshot",
+  "trajectories": 40,
+  "uniqueHoldoutTasks": 168,
+  "executionsOfTasksAcrossTrainingAndEvaluation": 2520,
+  "panelsPassingRegisteredGate": 0,
+  "nonexecutionCasesPassed": 13,
+  "enumeration": {
+    "tables": 58905,
+    "mathematicallyTiedReads": 47685,
+    "declineRead": 1228
+  },
+  "controls": "shuffled swaps file identities in eval feedback; it does not shuffle time",
+  "rollback": "reverse applied to a disposable copy; seven original files restored and three verification scripts removed",
+  "fullRepositorySuite": "not run in this batch",
+  "sha256": {
+    "benchmarks/proactive/evidence-upgrade/phase3-batch74/development/early-score.json": "1339c632f66bacbdef9196cd9d2cb82dba1a3fc7ad82f046362412bc687856ea",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch74/development/late-score.json": "a0df58a6463c0a7c08719f6babea76e1418e09877c5c132d50282c11ad857599",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch74/development/protocol.json": "c171612b036ced08661f007a1eb1f1fc60280762d9f39d2aaac57dc851256f70",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch74/development/weekly-rollup-early-tape.json": "de5f5a193a256f65167dd2a97666f4fa3aefeba0afbbccaeb87a078cdece7a91",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch74/development/weekly-rollup-late-tape.json": "e1313b4afe86ad6b17bb07c88ce68f0d7f5b3fe5f933e44987599efbecac8079",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch74/mechanism/probe-results.json": "34ba0ea7be780b285c0e41505dc5dd8209bdc4ba0d939fbc0a89d564cc04629c",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch74/mechanism/protocol.json": "901879501bc2926c3c547706b3edf948db78603964fe8573da47dc92fe065e4a",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch74/mechanism/world-a-tape.json": "217dc616bfb5d10e6a3b12708b8e6954c18bfd380fc6acb03107c337f3b8dea1",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch74/mechanism/world-a.json": "9ea0c95d03d72f710b18773a5f8f7e96cf3e71228b48e071e3f5081c936c48f1",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch74/mechanism/world-b-tape.json": "217dc616bfb5d10e6a3b12708b8e6954c18bfd380fc6acb03107c337f3b8dea1",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch74/mechanism/world-b.json": "c61ec5f8bc9ab731d8eff0e2647ee66ac5c0e9a2f89eb131520aef894d9bc754",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch74/rollback.patch": "a8262ae59459cc12bc6a26c09e92571d733ba256c3b7158ffeb8a78d75f492aa",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch74/study-results.json": "24d98334250e4e225d9ac09d0716f49fbb9bca14ffe2971d65e60ed17650482d",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch74/transfer/early-score.json": "d5f007707440eb0b2ca076d0951dcc87fbbe87630015b2dbf31913d4e7610a86",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch74/transfer/late-score.json": "c3564a0ad9effb3f3c0afa0df4d81879abfad8f9f3ca44f2230e46cfc1867860",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch74/transfer/protocol.json": "653f887e3503cb5b4258e6977b81a394ed62932f2fb79ec2fbc8f2734be437bb",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch74/transfer/weekly-vite-early-tape.json": "ec2dac073625753143c7c59109b9249861e7ee4858645b52884c91eeac4efddf",
+    "benchmarks/proactive/evidence-upgrade/phase3-batch74/transfer/weekly-vite-late-tape.json": "650c42c236867a827e6e35a11ce72a1567003878d1f48582e6c0371f8f80ccea",
+    "dist/index.mjs": "de0d6a33ac2f6107061b5446e5199c540df81c470327de508301aaf167105568",
+    "scripts/check-native-history-probe.mjs": "a2f139ff151547e6ecfba7c5c6be08d7d889812d5107cf3fc1f1a5c2b1237dbe",
+    "scripts/lib/native-file-history-actor.mjs": "bcfda19145648c803171d7e2b58e0dc4518665439d34d5c31d70bff922f2b300",
+    "scripts/run-native-file-history.mjs": "cdd0f77febdf39ae3af1019012d4d86ee98107e3dc587f3dcdefdd4164b02702",
+    "scripts/score-optional-native-dispatch.mjs": "08b67ca5fa501ebedf46bdb28a0f55ae16911b917810c7fb7088b6d862ddc59b",
+    "scripts/verify-observed-file-values.mjs": "df5fea15a6ee96ee0e62de372dd14c5abaf5c63d2f5794cfe42a970993b5cabb",
+    "scripts/verify-observed-native-dispatch.mjs": "5072953be473d160206719e5557c128abcd1ec9b78405ea77e977324d1b29a33",
+    "src/runtime/file-change-domain.ts": "503539fde5d14e1213f658074aea4ba40073410a29e7d6e50919941182979e1d",
+    "src/runtime/file-dispatch-policy.ts": "c5b42adb2ed026d89d4ab9ec69cc687535d64487f22a1f0ae8f5c7c7f7722a8f"
+  },
+  "scopeOfTrajectoriesAndHoldoutCounts": "four natural release panels, excluding the separate synthetic experiment",
+  "syntheticHistory": {
+    "trajectories": 10,
+    "tasksPerTrajectory": 15,
+    "integratedProbeGainOverHistoryIndependentUpperBound": 5.7,
+    "paidAttemptsPerEpisode": 1
+  },
+  "isolatedVerification": {
+    "scripts/verify-observed-file-values.mjs": {
+      "isolatedBuild": "PASS",
+      "verificationStatus": "PASS",
+      "nodeMode": "tsx"
+    },
+    "scripts/verify-observed-native-dispatch.mjs": {
+      "isolatedBuild": "PASS",
+      "verificationStatus": "PASS",
+      "nodeMode": "default"
+    }
+  },
+  "otherDirectSuites": [
+    "verify-file-change-loop --dist",
+    "verify-file-unexecuted",
+    "verify-learning-provenance",
+    "verify-prospective-execution-facts",
+    "verify-evidence-numerics",
+    "verify-plasticity",
+    "verify-ope-identifiability",
+    "verify-optional-native-dispatch"
+  ]
+}

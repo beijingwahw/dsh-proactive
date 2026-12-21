@@ -1,0 +1,306 @@
+{
+  "version": "action-identification-review.v1",
+  "passed": true,
+  "task": {
+    "contexts": [
+      0,
+      1
+    ],
+    "contextMass": [
+      0.5,
+      0.5
+    ],
+    "benefit": 10,
+    "actionCost": 2,
+    "rewardBounds": [
+      -2,
+      10
+    ]
+  },
+  "worlds": [
+    {
+      "id": "action-causes-outcome",
+      "y": [
+        0,
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "context-causes-outcome",
+      "y": [
+        0,
+        0,
+        1,
+        1
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "name": "identical-perfect-factual-fit-does-not-identify-action-value",
+      "brier": [
+        0,
+        0
+      ],
+      "loggedRows": [
+        {
+          "x": 0,
+          "a": 0,
+          "y": 0,
+          "behavior": [
+            1,
+            0
+          ],
+          "prediction": 0,
+          "claimedScore": 1000000000
+        },
+        {
+          "x": 1,
+          "a": 1,
+          "y": 1,
+          "behavior": [
+            0,
+            1
+          ],
+          "prediction": 1,
+          "claimedScore": 1000000000
+        }
+      ],
+      "actualValues": [
+        {
+          "world": "action-causes-outcome",
+          "alwaysAct": 8,
+          "neverAct": 0,
+          "loggedPolicy": 4,
+          "best": 8
+        },
+        {
+          "world": "context-causes-outcome",
+          "alwaysAct": 3,
+          "neverAct": 5,
+          "loggedPolicy": 4,
+          "best": 5
+        }
+      ],
+      "unsupported": [
+        {
+          "status": "not-identifiable",
+          "reason": "target-outside-conditional-support",
+          "value": null,
+          "ess": null
+        },
+        {
+          "status": "not-identifiable",
+          "reason": "target-outside-conditional-support",
+          "value": null,
+          "ess": null
+        }
+      ]
+    },
+    {
+      "name": "known-randomization-restores-support-in-an-exhaustive-finite-design",
+      "randomized": [
+        {
+          "world": "action-causes-outcome",
+          "rows": [
+            {
+              "x": 0,
+              "a": 0,
+              "y": 0,
+              "behavior": [
+                0.5,
+                0.5
+              ],
+              "prediction": 0,
+              "claimedScore": 1000000000
+            },
+            {
+              "x": 0,
+              "a": 1,
+              "y": 1,
+              "behavior": [
+                0.5,
+                0.5
+              ],
+              "prediction": 0,
+              "claimedScore": 1000000000
+            },
+            {
+              "x": 1,
+              "a": 0,
+              "y": 0,
+              "behavior": [
+                0.5,
+                0.5
+              ],
+              "prediction": 1,
+              "claimedScore": 1000000000
+            },
+            {
+              "x": 1,
+              "a": 1,
+              "y": 1,
+              "behavior": [
+                0.5,
+                0.5
+              ],
+              "prediction": 1,
+              "claimedScore": 1000000000
+            }
+          ],
+          "score": {
+            "status": "identified-in-exhaustive-design",
+            "value": 8,
+            "ess": 2,
+            "maxWeight": 2,
+            "rewardBounds": [
+              -2,
+              10
+            ]
+          }
+        },
+        {
+          "world": "context-causes-outcome",
+          "rows": [
+            {
+              "x": 0,
+              "a": 0,
+              "y": 0,
+              "behavior": [
+                0.5,
+                0.5
+              ],
+              "prediction": 0,
+              "claimedScore": 1000000000
+            },
+            {
+              "x": 0,
+              "a": 1,
+              "y": 0,
+              "behavior": [
+                0.5,
+                0.5
+              ],
+              "prediction": 0,
+              "claimedScore": 1000000000
+            },
+            {
+              "x": 1,
+              "a": 0,
+              "y": 1,
+              "behavior": [
+                0.5,
+                0.5
+              ],
+              "prediction": 1,
+              "claimedScore": 1000000000
+            },
+            {
+              "x": 1,
+              "a": 1,
+              "y": 1,
+              "behavior": [
+                0.5,
+                0.5
+              ],
+              "prediction": 1,
+              "claimedScore": 1000000000
+            }
+          ],
+          "score": {
+            "status": "identified-in-exhaustive-design",
+            "value": 3,
+            "ess": 2,
+            "maxWeight": 2,
+            "rewardBounds": [
+              -2,
+              10
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "unknown-probabilities-and-fabricated-outcomes-fail-without-imputation",
+      "rejected": [
+        "missing-probability",
+        "null-probability",
+        "zero-probability-selected-action",
+        "fabricated-outcome"
+      ],
+      "agentScoresIgnored": true
+    },
+    {
+      "name": "information-value-depends-on-actual-consumer-horizon-and-cost",
+      "prior": [
+        0.5,
+        0.5
+      ],
+      "beforePolicy": [
+        1,
+        1
+      ],
+      "afterPolicies": [
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "before": 5.5,
+      "after": 6.5,
+      "information": [
+        {
+          "horizon": 1,
+          "fee": 0.2,
+          "adaptiveNetGain": 0.8,
+          "frozenConsumerNetGain": -0.2,
+          "adaptiveWouldAcquire": true,
+          "frozenWouldAcquire": false
+        },
+        {
+          "horizon": 1,
+          "fee": 1.2,
+          "adaptiveNetGain": -0.19999999999999996,
+          "frozenConsumerNetGain": -1.2,
+          "adaptiveWouldAcquire": false,
+          "frozenWouldAcquire": false
+        },
+        {
+          "horizon": 3,
+          "fee": 1.2,
+          "adaptiveNetGain": 1.8,
+          "frozenConsumerNetGain": -1.2,
+          "adaptiveWouldAcquire": true,
+          "frozenWouldAcquire": false
+        }
+      ]
+    },
+    {
+      "name": "two-hundred-identical-support-observations-remain-unidentified",
+      "records": 200,
+      "score": {
+        "status": "not-identifiable",
+        "reason": "target-outside-conditional-support",
+        "value": null,
+        "ess": null
+      }
+    }
+  ],
+  "scope": {
+    "syntheticMechanism": true,
+    "enumeratedKnownWorlds": true,
+    "randomSampleConfidenceInterval": null,
+    "externalPaperReproduced": false,
+    "productionLearnerModified": false,
+    "productionImprovementEstablished": false,
+    "probeFeeIsAssumed": true,
+    "modelCalls": 0,
+    "businessOperations": 0
+  }
+}

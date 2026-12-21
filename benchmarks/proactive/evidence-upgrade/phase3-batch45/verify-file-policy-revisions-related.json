@@ -1,0 +1,25 @@
+{
+  "suite": "file-policy-revisions",
+  "results": [
+    {
+      "name": "activation and rollback change actual queries while original receipts retain their executed versions",
+      "passed": true
+    },
+    {
+      "name": "a prepared or unknown task blocks policy changes without rewriting its selection",
+      "passed": true
+    },
+    {
+      "name": "version identity conflicts and stale activation requests cannot silently change behavior",
+      "passed": true
+    },
+    {
+      "name": "lost persistence acknowledgment blocks admission and retries the same revision without an extra transition",
+      "passed": true
+    },
+    {
+      "name": "recovery rejects a revision moved across the task boundary or altered definition",
+      "passed": true
+    }
+  ]
+}

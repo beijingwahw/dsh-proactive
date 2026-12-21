@@ -1,0 +1,19 @@
+{
+  "classification": "constructed numerical contract check; not measured long-term or population value",
+  "results": [
+    {
+      "name": "coherent constructed example has independently computed baseline, query payoff and cost",
+      "passed": true
+    },
+    {
+      "name": "free information cannot lower the reference optimal one-step value; unused information has zero gain and fees subtract exactly",
+      "passed": true,
+      "cases": 162
+    }
+  ],
+  "limitations": [
+    "The claim uses the frozen coherent point model, cost-free observations and the reference epsilon-greedy selector.",
+    "Forced experimental preferences and query-matched training need not satisfy this optimal-use inequality.",
+    "Model miscalibration, acquisition effects on the environment and complete process costs are outside this numerical property."
+  ]
+}

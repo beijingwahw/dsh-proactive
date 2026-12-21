@@ -1,0 +1,97 @@
+{
+  "version": "candidate-transfer-validation.v1",
+  "status": "research-and-real-execution-counterexamples-verified",
+  "activeGoalComplete": false,
+  "source": {
+    "node": "v24.22.3",
+    "runs": 9,
+    "records": 108,
+    "root": "source-runs-v2"
+  },
+  "built": {
+    "node": "v22.22.1",
+    "runs": 9,
+    "records": 108,
+    "root": "built-node22-runs"
+  },
+  "independentNumericalScoresEqual": true,
+  "wholeStateRecovery": {
+    "states": 18,
+    "records": 216,
+    "runtimes": [
+      "node22",
+      "node24"
+    ],
+    "originalBytesUnchanged": true,
+    "freshEntropyConsumed": false
+  },
+  "semanticForgeryRejectionsPerRuntime": 10,
+  "existingScoreOverwriteRejected": true,
+  "protectedProductionBuildRegistryFiles": 212,
+  "sourceCostRetained": 55.69999999999998,
+  "returningMechanism": {
+    "posterior": 0.9999999999999952,
+    "goals": 0,
+    "staticGoals": 3,
+    "tariffNetDelta": -33.9,
+    "guard": {
+      "familyId": "03da1c99faa88545ecb7b6646b787c73440ac56b5b4e6f7681843a2bb2275ef3",
+      "alpha": 0.05,
+      "bet": 0.5,
+      "scope": "conditional-source-forecast-claim",
+      "status": "not-rejected",
+      "logEValue": 2.2293813385058923,
+      "eValue": 9.29411438979777,
+      "eValueRepresentation": "finite",
+      "maxLogEValue": 2.2293813385058923,
+      "resolved": 6,
+      "excluded": 0,
+      "pending": 0,
+      "missing": 0,
+      "rejectedAt": null,
+      "sourceClaimSupported": null,
+      "policyAdvantageIdentifiable": false,
+      "lifetimeScope": "one-persisted-family"
+    }
+  },
+  "wholeProcessNetAdvantage": null,
+  "populationConfidenceInterval": null,
+  "productionPromoted": false,
+  "fullVerificationRegistryRun": false,
+  "artifacts": [
+    {
+      "file": "scripts/run-file-candidate-transfer-study.mjs",
+      "sha256": "583c1f5db355db96986b0627f7fe1bf5bc3c6514e99206b00e739b44b960b300"
+    },
+    {
+      "file": "scripts/score-file-candidate-transfer-study.mjs",
+      "sha256": "4e17cb00ce9af90b7300c0e9a86e3b0a77290e4de231940615ff55a341336772"
+    },
+    {
+      "file": "docs/proactive-research-decision-2026-12-06.md",
+      "sha256": "b1a521cc0e5bfdd1982818e1bf2e4fec6d0fddb47ce58397f9c1aae957b4de5a"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch41/score-source-v2.json",
+      "sha256": "c4518264827eb3acb36faf5eb0d3de8d6c9c99b3b0f5861ecef13c4347a7adb3"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch41/score-built-node22.json",
+      "sha256": "c4518264827eb3acb36faf5eb0d3de8d6c9c99b3b0f5861ecef13c4347a7adb3"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch41/audit-node24.json",
+      "sha256": "38eea52849e9861483ce2097e39aecd790687c6fa62acaf60bc0eb3ec1e34fdc"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch41/audit-node22.json",
+      "sha256": "87de25be5a62e492083848682ad5c261faee7b48af444104ac3707290fd911ab"
+    }
+  ],
+  "limitations": [
+    "selected synthetic deterministic tasks and fake clock",
+    "fitting meter is local, not a complete process cost envelope",
+    "study driver explicitly creates new domains; no finite release controller implemented",
+    "full versus frozen tariff advantage is zero on these cases"
+  ]
+}

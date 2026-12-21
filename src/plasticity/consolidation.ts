@@ -25,8 +25,9 @@
  */
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync, openSync, closeSync, fsyncSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 
 import type { TaskOutcomeSignal } from './loop.js';
 
@@ -72,6 +73,8 @@ export interface ArchiveEntry {
   hash: string;
   /** 拒绝/退役原因（人可读） */
   reason?: string;
+  /** New promotions bind their numerical rule, not only its name. */
+  rule?: PreferenceRule;
 }
 
 export interface ConsolidatorConfig {
@@ -118,6 +121,22 @@ export interface ConsolidatorStats {
   archiveEntries: number;
   chainIntact: boolean;
   lastOutcome: { kind: ArchiveEntry['kind']; ruleId: string } | undefined;
+  legacyRecoveryIncomplete: boolean;
+  /** Transient notification failure; never reclassifies a completed business task. */
+  persistenceError?: string;
+}
+
+export interface ConsolidatorSnapshot {
+  version?: 'consolidator.v2';
+  rules: PreferenceRule[]; archive: ArchiveEntry[]; chainHead?: string; consolidations?: number;
+  configuration?: Required<Omit<ConsolidatorConfig,'persistPath'>>;
+  eventsSinceRun?: number; evidenceBase?: number; legacyArchivePrefix?: number;
+  legacyRecoveryIncomplete?: boolean; stateDigest?: string;
+}
+export interface ConsolidatorSnapshotV2 extends ConsolidatorSnapshot {
+  version:'consolidator.v2';chainHead:string;consolidations:number;
+  configuration:Required<Omit<ConsolidatorConfig,'persistPath'>>;
+  eventsSinceRun:number;evidenceBase:number;legacyArchivePrefix:number;legacyRecoveryIncomplete:boolean;stateDigest:string;
 }
 
 // ─────────────────────────── 固化器 ───────────────────────────
@@ -131,6 +150,9 @@ export class Consolidator {
   private consolidations = 0;
   private eventsSinceRun = 0;
   private lastOutcome: { kind: ArchiveEntry['kind']; ruleId: string } | undefined;
+  private legacyArchivePrefix = 0;
+  private legacyRecoveryIncomplete = false;
+  private persistenceError:string|undefined;
 
   constructor(config: ConsolidatorConfig = {}) {
     this.cfg = {
@@ -154,11 +176,16 @@ export class Consolidator {
    * 自动固化。返回是否触发了固化。
    */
   onEvent(): boolean {
+    const previous=this.eventsSinceRun;
     this.eventsSinceRun += 1;
-    if (this.eventsSinceRun < this.cfg.interval) return false;
-    this.eventsSinceRun = 0;
-    this.consolidate();
-    return true;
+    try {
+      if (this.eventsSinceRun < this.cfg.interval) { this.persist();this.persistenceError=undefined;return false; }
+      this.eventsSinceRun = 0;this.consolidate();return true;
+    } catch(error) {
+      // This is a post-settlement notification. Keep its old counter and expose
+      // the failure, without turning a completed tool/task into a retryable error.
+      this.eventsSinceRun=previous;this.persistenceError=error instanceof Error?error.message:String(error);return false;
+    }
   }
 
   /**
@@ -167,6 +194,13 @@ export class Consolidator {
    * promote / reject / retire」；无上下文标签的事件落全局桶。
    */
   consolidate(now: number = Date.now()): void {
+    if(!Number.isSafeInteger(now)||now<0)throw new Error('invalid consolidation time');
+    const before=this.snapshotState();
+    try { this.consolidateInMemory(now);this.persist();this.persistenceError=undefined; }
+    catch(error) { this.restoreState(before);this.persistenceError=error instanceof Error?error.message:String(error);throw error; }
+  }
+
+  private consolidateInMemory(now:number):void {
     this.consolidations += 1;
     const events = this.sourceEvents();
     if (events.length < this.cfg.minEvents) return;
@@ -261,7 +295,7 @@ export class Consolidator {
       },
     };
     this.rules = this.rules.filter((r) => r.id !== active?.id).concat(rule);
-    this.append({ kind: 'promote', ruleId: rule.id, armId: rule.armId, taskContext: context, at: now });
+    this.append({ kind: 'promote', ruleId: rule.id, armId: rule.armId, taskContext: context, at: now,rule:structuredClone(rule) });
   }
 
   /** 当前生效规则（每个上下文桶至多一条——桶内偏好是全序） */
@@ -344,6 +378,8 @@ export class Consolidator {
       archiveEntries: this.archive.length,
       chainIntact: this.verifyArchiveChain(),
       lastOutcome: this.lastOutcome ? { ...this.lastOutcome } : undefined,
+      legacyRecoveryIncomplete:this.legacyRecoveryIncomplete,
+      ...(this.persistenceError?{persistenceError:this.persistenceError}:{}),
     };
   }
 
@@ -359,25 +395,57 @@ export class Consolidator {
 
   /** 档案拷贝导出（审计用） */
   archiveLog(): ArchiveEntry[] {
-    return this.archive.map((e) => ({ ...e }));
+    return structuredClone(this.archive);
   }
 
   /** 可持久化快照（重启续档 / 审计篡改注入） */
-  snapshotState(): { rules: PreferenceRule[]; archive: ArchiveEntry[]; chainHead: string; consolidations: number } {
-    return {
+  snapshotState(): ConsolidatorSnapshotV2 {
+    const snapshot:ConsolidatorSnapshotV2={
+      version:'consolidator.v2',configuration:{...this.cfg},eventsSinceRun:this.eventsSinceRun,evidenceBase:this.evidenceBase,
+      legacyArchivePrefix:this.legacyArchivePrefix,legacyRecoveryIncomplete:this.legacyRecoveryIncomplete,stateDigest:'',
       rules: this.activeRules(),
       archive: this.archiveLog(),
       chainHead: this.chainHead,
       consolidations: this.consolidations,
-    };
+    };snapshot.stateDigest=snapshotDigest(snapshot);return snapshot;
   }
 
   /** 导入快照（整体替换；不触发落盘——调用方后续变更自然持久化） */
-  restoreState(snap: { rules: PreferenceRule[]; archive: ArchiveEntry[]; chainHead?: string; consolidations?: number }): void {
-    this.rules = snap.rules.map((r) => ({ ...r, evidence: cloneEvidence(r.evidence) }));
-    this.archive = snap.archive.map((e) => ({ ...e }));
-    this.chainHead = snap.chainHead ?? (this.archive.length > 0 ? this.archive[this.archive.length - 1]!.hash : '0'.repeat(64));
-    this.consolidations = snap.consolidations ?? this.consolidations;
+  restoreState(snap: ConsolidatorSnapshot): void {
+    const fail=()=>{throw new Error('invalid consolidation checkpoint');};
+    if(!snap||!Array.isArray(snap.rules)||!Array.isArray(snap.archive)||snap.version!==undefined&&snap.version!=='consolidator.v2')fail();
+    const modern=snap.version==='consolidator.v2',prefix=modern?snap.legacyArchivePrefix!:snap.archive.length;
+    const counter=snap.consolidations??0,eventsSinceRun=modern?snap.eventsSinceRun!:0,evidenceBase=modern?snap.evidenceBase!:0;
+    if(!Number.isSafeInteger(counter)||counter<0||!Number.isSafeInteger(prefix)||prefix<0||prefix>snap.archive.length
+      ||!Number.isSafeInteger(eventsSinceRun)||eventsSinceRun<0||eventsSinceRun>=this.cfg.interval||!Number.isSafeInteger(evidenceBase)||evidenceBase<0)fail();
+    if(modern&&(!isDeepStrictEqual(snap.configuration,this.cfg)||typeof snap.legacyRecoveryIncomplete!=='boolean'||snap.stateDigest!==snapshotDigest(snap)))fail();
+    let prev='0'.repeat(64);const active=new Map<string,ArchiveEntry>(),seen=new Set<string>();
+    for(const [i,e]of snap.archive.entries()){
+      if(!e||e.seq!==i+1||!['promote','reject','retire'].includes(e.kind)||typeof e.ruleId!=='string'||!e.ruleId||typeof e.armId!=='string'||!e.armId
+        ||!Number.isSafeInteger(e.at)||e.at<0||e.taskContext!==undefined&&typeof e.taskContext!=='string'||e.reason!==undefined&&typeof e.reason!=='string'||e.hash!==hashEntry(prev,e))fail();
+      prev=e.hash;
+      if(e.kind==='promote'){
+        if(seen.has(e.ruleId))fail();seen.add(e.ruleId);
+        if(i>=prefix&&!e.rule)fail();
+        if(e.rule){validateRule(e.rule,this.cfg.minArmSamples,i>=prefix);if(e.rule.id!==e.ruleId||e.rule.armId!==e.armId||e.rule.taskContext!==e.taskContext||e.rule.bornAt!==e.at)fail();}
+        if([...active.values()].some(a=>a.taskContext===e.taskContext))fail();active.set(e.ruleId,e);
+      }else{
+        if(e.rule!==undefined)fail();
+        if(e.kind==='retire'){
+          const prior=active.get(e.ruleId);if(!seen.has(e.ruleId)||!prior&&i>=prefix||prior&&(prior.armId!==e.armId||i>=prefix&&prior.taskContext!==e.taskContext))fail();active.delete(e.ruleId);
+        }
+      }
+    }
+    const head=snap.chainHead??prev;if(head!==prev||active.size!==snap.rules.length)fail();
+    const contexts=new Set<string|undefined>(),ids=new Set<string>();
+    for(const r of snap.rules){validateRule(r,this.cfg.minArmSamples,modern&&!snap.legacyRecoveryIncomplete);const entry=active.get(r.id);
+      if(!entry||ids.has(r.id)||contexts.has(r.taskContext)||entry.armId!==r.armId||entry.taskContext!==r.taskContext||entry.at!==r.bornAt||entry.rule&&!isDeepStrictEqual(entry.rule,r))fail();
+      ids.add(r.id);contexts.add(r.taskContext);
+    }
+    // Commit only after the complete chain, numerical evidence and live projection agree.
+    this.rules=structuredClone(snap.rules);this.archive=structuredClone(snap.archive);this.chainHead=head;this.consolidations=counter;
+    this.eventsSinceRun=eventsSinceRun;this.evidenceBase=evidenceBase;this.legacyArchivePrefix=prefix;this.legacyRecoveryIncomplete=modern?snap.legacyRecoveryIncomplete!:true;
+    const last=this.archive.at(-1);this.lastOutcome=last?{kind:last.kind,ruleId:last.ruleId}:undefined;
   }
 
   // ── 内部 ──
@@ -389,12 +457,16 @@ export class Consolidator {
     this.source = source;
   }
   private sourceEvents(): TaskOutcomeSignal[] {
-    return this.source();
+    // Structural promotion consumes only labels that identify a learnable
+    // outcome. Unknown, missing, skipped, human-confirmed and synthetic
+    // mechanism events remain auditable but cannot become durable policy.
+    return this.source().filter((event) => event.evidenceKind === 'verified-goal');
   }
 
   private retire(rule: PreferenceRule, now: number, reason: string): void {
+    if(!this.rules.some(r=>r.id===rule.id))return;
     this.rules = this.rules.filter((r) => r.id !== rule.id);
-    this.append({ kind: 'retire', ruleId: rule.id, armId: rule.armId, at: now, reason });
+    this.append({ kind: 'retire', ruleId: rule.id, armId: rule.armId, taskContext:rule.taskContext,at: now, reason });
   }
 
   private nextVersion(context: string | undefined, armId: string): number {
@@ -407,7 +479,6 @@ export class Consolidator {
     this.chainHead = full.hash;
     this.archive.push(full);
     this.lastOutcome = { kind: full.kind, ruleId: full.ruleId };
-    this.persist();
   }
 
   private persist(): void {
@@ -415,10 +486,11 @@ export class Consolidator {
     try {
       mkdirSync(dirname(this.persistPath), { recursive: true });
       const tmp = `${this.persistPath}.tmp`;
-      writeFileSync(tmp, JSON.stringify({ rules: this.rules, archive: this.archive, chainHead: this.chainHead, consolidations: this.consolidations }), 'utf8');
+      const fd=openSync(tmp,'w');try { writeFileSync(fd,JSON.stringify(this.snapshotState()),'utf8');fsyncSync(fd); } finally { closeSync(fd); }
       renameSync(tmp, this.persistPath);
     } catch (err) {
       console.warn(`[plasticity-τ2] 档案落盘失败（${this.persistPath}）：${err instanceof Error ? err.message : String(err)}`);
+      throw err;
     }
   }
 
@@ -426,14 +498,11 @@ export class Consolidator {
     const p = this.persistPath!;
     if (!existsSync(p)) return;
     try {
-      const snap = JSON.parse(readFileSync(p, 'utf8')) as { rules: PreferenceRule[]; archive: ArchiveEntry[]; chainHead: string; consolidations: number };
-      if (!snap || !Array.isArray(snap.rules) || !Array.isArray(snap.archive)) throw new Error('快照结构不符');
-      this.rules = snap.rules;
-      this.archive = snap.archive;
-      this.chainHead = snap.chainHead ?? '0'.repeat(64);
-      this.consolidations = snap.consolidations ?? 0;
+      const snap = JSON.parse(readFileSync(p, 'utf8')) as ConsolidatorSnapshot;
+      this.restoreState(snap);
     } catch (err) {
-      console.warn(`[plasticity-τ2] 档案加载失败，从零开始（${p}）：${err instanceof Error ? err.message : String(err)}`);
+      console.warn(`[plasticity-τ2] 档案加载失败（${p}）：${err instanceof Error ? err.message : String(err)}`);
+      throw err;
     }
   }
 }
@@ -534,6 +603,23 @@ function cloneEvidence(ev: PreferenceRule['evidence']): PreferenceRule['evidence
 
 function hashEntry(prevHash: string, e: Omit<ArchiveEntry, 'hash'>): string {
   return createHash('sha256')
-    .update(`${prevHash}|${e.seq}|${e.kind}|${e.ruleId}|${e.armId}|${e.taskContext ?? ''}|${e.at}|${e.reason ?? ''}`)
+    .update(`${prevHash}|${e.seq}|${e.kind}|${e.ruleId}|${e.armId}|${e.taskContext ?? ''}|${e.at}|${e.reason ?? ''}${e.rule===undefined?'':`|rule:${JSON.stringify(ruleData(e.rule))}`}`)
     .digest('hex');
+}
+
+function ruleData(r:PreferenceRule){return [r.id,r.armId,r.taskContext??null,r.margin,r.holdoutMargin,r.bornAt,r.evidence.trainEvents,r.evidence.testEvents,
+  Object.entries(r.evidence.trainCounts).sort(([a],[b])=>a.localeCompare(b)),Object.entries(r.evidence.testCounts).sort(([a],[b])=>a.localeCompare(b))];}
+function snapshotDigest(s:ConsolidatorSnapshot){return createHash('sha256').update(JSON.stringify([s.version,Object.entries(s.configuration??{}).sort(([a],[b])=>a.localeCompare(b)),s.rules.map(ruleData),
+  s.archive.map(e=>e.hash),s.chainHead,s.consolidations,s.eventsSinceRun,s.evidenceBase,s.legacyArchivePrefix,s.legacyRecoveryIncomplete])).digest('hex');}
+function validateRule(r:PreferenceRule,minSamples:number,verifyCounts:boolean){
+  const fail=()=>{throw new Error('invalid consolidated numerical evidence');};
+  if(!r||typeof r.id!=='string'||!r.id||typeof r.armId!=='string'||!r.armId||r.taskContext!==undefined&&typeof r.taskContext!=='string'
+    ||!Number.isSafeInteger(r.bornAt)||r.bornAt<0||!Number.isFinite(r.margin)||r.margin<0||r.margin>1||!Number.isFinite(r.holdoutMargin)||r.holdoutMargin<0||r.holdoutMargin>1||!r.evidence)fail();
+  const ev=r.evidence;if(!Number.isSafeInteger(ev.trainEvents)||ev.trainEvents<1||!Number.isSafeInteger(ev.testEvents)||ev.testEvents<1||ev.trainEvents!==Math.floor((ev.trainEvents+ev.testEvents)*2/3))fail();
+  for(const [key,margin]of [['trainCounts',r.margin],['testCounts',r.holdoutMargin]] as const){
+    const data=ev[key];if(!data||typeof data!=='object'||Array.isArray(data))fail();const counts=new Map<string,ArmCounts>();
+    for(const [arm,pair]of Object.entries(data)){if(!arm||!Array.isArray(pair)||pair.length!==2||pair.some(n=>!Number.isSafeInteger(n)||n<0))fail();counts.set(arm,{successes:pair[0],failures:pair[1]});}
+    if(!counts.has(r.armId))fail();
+    if(verifyCounts){const edge=holdoutEdge(counts,r.armId,minSamples);if(edge===undefined||edge<=0||Number(edge.toFixed(4))!==margin)fail();}
+  }
 }

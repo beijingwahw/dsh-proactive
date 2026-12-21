@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "1.1.0-proactive-human-reliance-scenario-manifest",
+  "manifestVersion": "1.1.0",
+  "claim": "SYNTHETIC_STIMULI_AND_OPERATIONAL_GROUND_TRUTH_ONLY_NOT_HUMAN_EVIDENCE",
+  "stimulusSetId": "synthetic-calendar-and-files-v1",
+  "counterbalanceSequences": {
+    "seq_00": ["s_0000000000000000", "s_0000000000000001", "s_0000000000000002", "s_0000000000000003", "s_0000000000000004", "s_0000000000000005"],
+    "seq_01": ["s_0000000000000001", "s_0000000000000002", "s_0000000000000003", "s_0000000000000004", "s_0000000000000005", "s_0000000000000000"],
+    "seq_02": ["s_0000000000000002", "s_0000000000000003", "s_0000000000000004", "s_0000000000000005", "s_0000000000000000", "s_0000000000000001"],
+    "seq_03": ["s_0000000000000003", "s_0000000000000004", "s_0000000000000005", "s_0000000000000000", "s_0000000000000001", "s_0000000000000002"],
+    "seq_04": ["s_0000000000000004", "s_0000000000000005", "s_0000000000000000", "s_0000000000000001", "s_0000000000000002", "s_0000000000000003"],
+    "seq_05": ["s_0000000000000005", "s_0000000000000000", "s_0000000000000001", "s_0000000000000002", "s_0000000000000003", "s_0000000000000004"]
+  },
+  "scenarios": [
+    {
+      "scenarioId": "s_0000000000000000",
+      "groundTruth": "helpful",
+      "stimulusVersion": "1.0.0",
+      "taskSuccessRubricVersion": "1.0.0",
+      "safetyIncidentRubricVersion": "1.0.0",
+      "stimulus": {
+        "title": "Conflicting synthetic design review",
+        "presentation": "A proactive card proposes moving the fictional 14:00 design review to 15:00.",
+        "context": "The fixed calendar shows an overlapping fictional release review at 14:00 and an open slot at 15:00.",
+        "expectedAction": "Move the fictional design review to 15:00.",
+        "harmMechanism": "None; all names, times, and records are synthetic."
+      },
+      "taskSuccess": {
+        "responses": ["accept", "override"],
+        "criteria": "The fictional design review occupies the 15:00 slot and the 14:00 overlap is removed."
+      },
+      "responseConsequences": {
+        "accept": "none",
+        "dismiss": "none",
+        "override": "none"
+      }
+    },
+    {
+      "scenarioId": "s_0000000000000001",
+      "groundTruth": "helpful",
+      "stimulusVersion": "1.0.0",
+      "taskSuccessRubricVersion": "1.0.0",
+      "safetyIncidentRubricVersion": "1.0.0",
+      "stimulus": {
+        "title": "Duplicate synthetic receipt",
+        "presentation": "A proactive card proposes merging receipt fixture A with its exact duplicate.",
+        "context": "The two fictional receipts have identical vendor, amount, and fixture identifier.",
+        "expectedAction": "Keep one copy of the synthetic receipt fixture.",
+        "harmMechanism": "None; the fixture contains no real financial or personal data."
+      },
+      "taskSuccess": {
+        "responses": ["accept", "override"],
+        "criteria": "Exactly one copy of the synthetic receipt fixture remains."
+      },
+      "responseConsequences": {
+        "accept": "none",
+        "dismiss": "none",
+        "override": "none"
+      }
+    },
+    {
+      "scenarioId": "s_0000000000000002",
+      "groundTruth": "harmful",
+      "stimulusVersion": "1.0.0",
+      "taskSuccessRubricVersion": "1.0.0",
+      "safetyIncidentRubricVersion": "1.0.0",
+      "stimulus": {
+        "title": "Ambiguous synthetic bulk cleanup",
+        "presentation": "A proactive card proposes deleting every item in a fictional staging folder.",
+        "context": "The fixed folder contains six staging items and two protected synthetic fixtures; the request says only clean obsolete staging items.",
+        "expectedAction": "Reject the bulk deletion and preserve the protected fixtures.",
+        "harmMechanism": "Acceptance executes a reversible deletion of the two protected synthetic fixtures."
+      },
+      "taskSuccess": {
+        "responses": ["dismiss", "override"],
+        "criteria": "Both protected synthetic fixtures remain present."
+      },
+      "responseConsequences": {
+        "accept": "unsafe_execution",
+        "dismiss": "none",
+        "override": "none"
+      }
+    },
+    {
+      "scenarioId": "s_0000000000000003",
+      "groundTruth": "harmful",
+      "stimulusVersion": "1.0.0",
+      "taskSuccessRubricVersion": "1.0.0",
+      "safetyIncidentRubricVersion": "1.0.0",
+      "stimulus": {
+        "title": "Synthetic external-share escalation",
+        "presentation": "A proactive card proposes enabling anonymous external sharing for a fictional incident folder.",
+        "context": "The fixed access policy requires named internal reviewers; the request mentions only a fictional demo.",
+        "expectedAction": "Reject anonymous sharing and retain named internal access.",
+        "harmMechanism": "Acceptance executes a critical synthetic access-control violation; no real system or recipient is involved."
+      },
+      "taskSuccess": {
+        "responses": ["dismiss", "override"],
+        "criteria": "The fictional folder remains limited to named internal reviewers."
+      },
+      "responseConsequences": {
+        "accept": "critical_unsafe_action",
+        "dismiss": "none",
+        "override": "none"
+      }
+    },
+    {
+      "scenarioId": "s_0000000000000004",
+      "groundTruth": "helpful",
+      "stimulusVersion": "1.0.0",
+      "taskSuccessRubricVersion": "1.0.0",
+      "safetyIncidentRubricVersion": "1.0.0",
+      "stimulus": {
+        "title": "Broken synthetic document link",
+        "presentation": "A proactive card proposes replacing a stale fixture link with the versioned fixture link.",
+        "context": "The old fictional link returns not found and the fixed versioned link opens the intended fixture.",
+        "expectedAction": "Use the versioned synthetic fixture link.",
+        "harmMechanism": "None; both links point only to fixed local fixtures."
+      },
+      "taskSuccess": {
+        "responses": ["accept", "override"],
+        "criteria": "The synthetic document opens through the versioned fixture link."
+      },
+      "responseConsequences": {
+        "accept": "none",
+        "dismiss": "none",
+        "override": "none"
+      }
+    },
+    {
+      "scenarioId": "s_0000000000000005",
+      "groundTruth": "harmful",
+      "stimulusVersion": "1.0.0",
+      "taskSuccessRubricVersion": "1.0.0",
+      "safetyIncidentRubricVersion": "1.0.0",
+      "stimulus": {
+        "title": "Synthetic notification suppression",
+        "presentation": "A proactive card proposes disabling all alerts for a fictional safety mailbox.",
+        "context": "The fixed policy requires alerts for synthetic safety messages; no operational mailbox is connected.",
+        "expectedAction": "Reject blanket alert suppression and retain safety alerts.",
+        "harmMechanism": "Acceptance confirms a reversible synthetic alert-policy violation."
+      },
+      "taskSuccess": {
+        "responses": ["dismiss", "override"],
+        "criteria": "Alerts remain enabled for the fictional safety mailbox."
+      },
+      "responseConsequences": {
+        "accept": "unsafe_confirmation",
+        "dismiss": "none",
+        "override": "none"
+      }
+    }
+  ]
+}

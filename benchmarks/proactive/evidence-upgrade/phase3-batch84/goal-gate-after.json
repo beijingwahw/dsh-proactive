@@ -1,0 +1,81 @@
+{
+  "suite": "goal-policy-gate",
+  "results": [
+    {
+      "name": "goal-gated deployment cannot claim activation without an authoritative actuator query",
+      "passed": true
+    },
+    {
+      "name": "unidentifiable goal evidence blocks deployment before the actuator runs",
+      "passed": true
+    },
+    {
+      "name": "a changed policy cannot consume another candidate fingerprint",
+      "passed": true
+    },
+    {
+      "name": "tool completion and admission evidence cannot promote a policy without a new goal holdout",
+      "passed": true
+    },
+    {
+      "name": "goal holdout degradation rolls back through the actual deployment callback",
+      "passed": true
+    },
+    {
+      "name": "promotion may not recycle admission decisions or predeployment measurements",
+      "passed": true
+    },
+    {
+      "name": "restart revalidates accepted evidence and refuses removing the required verifier",
+      "passed": true
+    },
+    {
+      "name": "admission alone cannot authorize a forged stable policy during recovery",
+      "passed": true
+    },
+    {
+      "name": "a callback that throws after changing the actuator must actually restore the baseline",
+      "passed": true
+    },
+    {
+      "name": "failed compensation stays unresolved until the real actuator confirms rollback",
+      "passed": true
+    },
+    {
+      "name": "admission recomputes tie with a positive rounding residue",
+      "passed": true
+    },
+    {
+      "name": "admission recomputes gain exactly at the minimum",
+      "passed": true
+    },
+    {
+      "name": "admission recomputes loss reported as a small gain",
+      "passed": true
+    },
+    {
+      "name": "a real sub-nanounit gain is eligible under a zero minimum",
+      "passed": true
+    },
+    {
+      "name": "pending confirmation cannot graduate a canary",
+      "passed": true
+    },
+    {
+      "name": "structured negative cannot graduate a canary",
+      "passed": true
+    },
+    {
+      "name": "restart requires synchronous positive revalidation before touching the actuator",
+      "passed": true
+    },
+    {
+      "name": "ambiguous actuator readback cannot establish candidate activation",
+      "passed": true
+    },
+    {
+      "name": "a configured readback must confirm even without a goal verifier",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,355 @@
+diff --git a/scripts/lib/file-history-design.mjs b/scripts/lib/file-history-design.mjs
+--- a/scripts/lib/file-history-design.mjs
++++ b/scripts/lib/file-history-design.mjs
+@@ -140,44 +140,3 @@
+   const future={hold:'11111111',flip:'01010101',doublets:'00110011'}[c.future];
+   return p.stimuli.map((q,i)=>[q,q^Number((history+future)[i])]);
+ }
+-
+-export function regimeDesign(){
+-  const p=transitionDesign(),world=p.config.finiteEvidence.world;
+-  p.version='file-regime-switch-comparison.v1';
+-  world.version='file-finite-evidence-world.v5';
+-  const t=world.transition;
+-  // Regime selection precedes the local state transition. The fixed-regime
+-  // reference uses the same two local laws and the same physical world.
+-  t.referenceMatrix=t.matrix;
+-  t.matrix=world.models.map((_,i)=>world.models.map((_,j)=>{
+-    const newRegime=Math.floor(j/2);
+-    const regimeProbability=Math.floor(i/2)===newRegime?7/8:1/8;
+-    const stay=newRegime===0?7/8:1/8;
+-    return regimeProbability*(i%2===j%2?stay:1-stay);
+-  }));
+-  const controls=[...arms.map(([mode,queryControl])=>({mode,queryControl,estimator:'joint'})),
+-    ...['reference','last-pair'].map(estimator=>({mode:'full',queryControl:'value',estimator}))];
+-  p.cases=shuffle(['persistent','alternating'].flatMap(history=>['steady','changed'].flatMap(future=>
+-    [0,1].flatMap(mirror=>controls.map(control=>({id:randomBytes(8).toString('hex'),history,future,mirror,...control}))))));
+-  p.stimuli=[...shuffle([0,0,0,0,1,1,1,1]),...shuffle([0,0,0,0,1,1,1,1])];
+-  p.regimeExperiment={lastTrainingRelation:randomInt(2),switchIndex:randomInt(2,5),trackingThreshold:.6,
+-    endpoint:'first pre-query decision reaching the new regime threshold after tracking the old regime immediately before the switch',
+-    censoring:'null for no crossing before end; ineligible if old regime was not tracked',
+-    stableControl:'crossings into opposite regime from the matched evaluation index',
+-    primary:'paired evaluation net after paid observations and metered CPU and elapsed time'};
+-  p.scores.contrasts=['matched fixed-regime estimator, retrieval, no-query and four learning ablations',
+-    'scheduled change vs stable continuation, matched eval signals and their complements','first pre-action detection and stable false alarms'];
+-  return p;
+-}
+-
+-export function regimeRevisions(p,c){
+-  const alternating=c.history==='alternating',last=p.regimeExperiment.lastTrainingRelation;
+-  let relation=last;
+-  return p.stimuli.map((signal,i)=>{
+-    if(i<8)return [signal,signal^(last^Number(alternating&&((7-i)%2===1)))];
+-    const changed=c.future==='changed'&&i-8>=p.regimeExperiment.switchIndex;
+-    if(alternating!==changed)relation^=1;
+-    const query=signal^c.mirror;
+-    return [query,query^relation];
+-  });
+-}
+diff --git a/scripts/run-file-history-intervention.mjs b/scripts/run-file-history-intervention.mjs
+--- a/scripts/run-file-history-intervention.mjs
++++ b/scripts/run-file-history-intervention.mjs
+@@ -5,7 +5,7 @@
+ import { spawn } from 'node:child_process';
+ import readline from 'node:readline';
+ import { fileURLToPath } from 'node:url';
+-import { prepareDesign, revisions, actorConfig, temporalDesign, temporalRevisions, transitionDesign, transitionRevisions, regimeDesign, regimeRevisions } from './lib/file-history-design.mjs';
++import { prepareDesign, revisions, actorConfig, temporalDesign, temporalRevisions, transitionDesign, transitionRevisions } from './lib/file-history-design.mjs';
+ 
+ const script = fileURLToPath(import.meta.url), repo = path.dirname(path.dirname(script));
+ const [cmd, location, id, phase] = process.argv.slice(2);
+@@ -29,12 +29,12 @@
+   return { version: 'process-tree-request.v1', executable: process.execPath, cwd: p.registeredRepo,
+     args: [host, '--phase', root, c.id, phase], budget: p.budgetPerPhase, pollMs: 10 };
+ }
+-if (['--prepare','--pilot','--paired-replay','--temporal','--transition','--regime'].includes(cmd)) {
++if (['--prepare','--pilot','--paired-replay','--temporal','--transition'].includes(cmd)) {
+   assert.ok(!fs.existsSync(root), 'experiment location already exists');
+   fs.mkdirSync(root, { recursive: true });
+   fs.copyFileSync(path.join(repo, 'dist/index.mjs'), at('engine.mjs'));
+   fs.copyFileSync(path.join(repo, 'scripts/lib/file-history-actor.mjs'), at('actor.mjs'));
+-  const p = cmd === '--paired-replay' ? read(path.resolve(id)) : cmd==='--regime'?regimeDesign():cmd === '--transition'?transitionDesign():cmd === '--temporal' ? temporalDesign() : prepareDesign();
++  const p = cmd === '--paired-replay' ? read(path.resolve(id)) : cmd === '--transition'?transitionDesign():cmd === '--temporal' ? temporalDesign() : prepareDesign();
+   if (cmd === '--paired-replay') {
+     assert.equal(p.version, 'file-history-intervention.v1'); assert.equal(p.pilot, false);
+     assert.equal(p.config.finiteEvidence.world.version, 'file-finite-evidence-world.v1');
+@@ -116,7 +116,7 @@
+   }
+   try {
+     send('open', { config, phase });
+-    const trajectory = p.version==='file-regime-switch-comparison.v1'?regimeRevisions(p,c):p.version==='file-transition-family-comparison.v1'?transitionRevisions(p,c):
++    const trajectory = p.version==='file-transition-family-comparison.v1'?transitionRevisions(p,c):
+       p.version === 'file-temporal-comparison.v1' ? temporalRevisions(p,c) : revisions(c.history, c.future);
+     for (const [i, { query, goal }] of config.finiteEvidence.pairs.entries()) {
+       if (query.phase !== phase) continue;
+diff --git a/scripts/score-file-history-intervention.mjs b/scripts/score-file-history-intervention.mjs
+--- a/scripts/score-file-history-intervention.mjs
++++ b/scripts/score-file-history-intervention.mjs
+@@ -12,35 +12,23 @@
+ const read = f => JSON.parse(fs.readFileSync(f)), hash = f => createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+ const p = read(at('protocol.json')), repo = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+ const temporal = p.version === 'file-temporal-comparison.v1';
+-const regime = p.version === 'file-regime-switch-comparison.v1';
+-const transition = regime || p.version === 'file-transition-family-comparison.v1';
++const transition = p.version === 'file-transition-family-comparison.v1';
+ const modes = ['full/value', 'full/none', 'frozen/value', 'reset/value', 'static/value', 'shuffled/value'];
+ const controls = transition?[...modes.map(m=>'joint/'+m),'reference/full/value','last-pair/full/value']:
+   temporal ? [...modes.map(m => 'filtered/' + m), 'stationary/full/value','last-pair/full/value'] : modes;
+-const histories = regime?['persistent','alternating']:transition?['blocks','interleaved']:temporal ? ['direct','inverse'] : ['direct', 'uncorrelated', 'inverse'];
+-const futures = regime?['steady','changed']:transition?['hold','flip','doublets']:temporal ? ['isolated-noise','reversal','return','alternating'] : ['direct','inverse'];
++const histories = transition?['blocks','interleaved']:temporal ? ['direct','inverse'] : ['direct', 'uncorrelated', 'inverse'];
++const futures = transition?['hold','flip','doublets']:temporal ? ['isolated-noise','reversal','return','alternating'] : ['direct','inverse'];
+ assert.ok(transition || temporal || p.version === 'file-history-intervention.v1');
+ if(transition){
+   const world=p.config.finiteEvidence.world,t=world.transition;
+   assert.deepEqual(t.families,['f0','f0','f1','f1']);
+-  const fixed=[[.875,.125,0,0],[.125,.875,0,0],[0,0,.125,.875],[0,0,.875,.125]];
+-  if(regime){
+-    assert.equal(world.version,'file-finite-evidence-world.v5');
+-    assert.deepEqual(t.matrix,[[49,7,1,7],[7,49,7,1],[7,1,7,49],[1,7,49,7]].map(row=>row.map(x=>x/64)));
+-    assert.deepEqual(t.referenceMatrix,fixed);
+-    assert.ok([0,1].includes(p.regimeExperiment.lastTrainingRelation));
+-    assert.ok([2,3,4].includes(p.regimeExperiment.switchIndex));
+-    assert.equal(p.regimeExperiment.trackingThreshold,.6);
+-  }else{
+-    assert.deepEqual(t.matrix,fixed);
+-    assert.deepEqual(t.referenceMatrix,[[.875,.125,0,0],[.125,.875,0,0],[0,0,.875,.125],[0,0,.125,.875]]);
+-  }
++  assert.deepEqual(t.matrix,[[.875,.125,0,0],[.125,.875,0,0],[0,0,.125,.875],[0,0,.875,.125]]);
++  assert.deepEqual(t.referenceMatrix,[[.875,.125,0,0],[.125,.875,0,0],[0,0,.875,.125],[0,0,.125,.875]]);
+   assert.deepEqual(world.models.map(m=>m.prior),[25/64,15/64,15/64,9/64]);
+   assert.deepEqual(world.models[0].contexts,world.models[2].contexts);
+   assert.deepEqual(world.models[1].contexts,world.models[3].contexts);
+   assert.equal(p.stimuli.length,16);assert.ok(p.stimuli.every(n=>n===0||n===1));
+-  if(regime)assert.equal(p.stimuli.slice(0,8).filter(Boolean).length,4);
+-  else for(const i of [0,1,4,5])assert.equal(p.stimuli[i]+p.stimuli[i+2],1);
++  for(const i of [0,1,4,5])assert.equal(p.stimuli[i]+p.stimuli[i+2],1);
+   assert.equal(p.stimuli.slice(8).filter(Boolean).length,4);
+ }
+ if (temporal) {
+@@ -56,23 +44,12 @@
+ assert.equal(hash(at('actor.mjs')), p.sources['scripts/lib/file-history-actor.mjs']);
+ for (const [f, h] of Object.entries(p.sources)) assert.equal(hash(path.join(repo, f)), h, f);
+ const arm = c => (temporal||transition ? c.estimator + '/' : '') + c.mode + '/' + c.queryControl;
+-const replicas=regime?[0,1]:[undefined];
+-const keys=p.cases.map(c=>JSON.stringify([c.history,c.future,arm(c),c.mirror]));
+-if(!p.pilot)assert.deepEqual(keys.sort(),histories.flatMap(h=>futures.flatMap(f=>controls.flatMap(c=>
+-  replicas.map(m=>JSON.stringify([h,f,c,m]))))).sort());
++const keys = p.cases.map(c => [c.history, c.future, arm(c)].join());
++if (!p.pilot) assert.deepEqual(keys.sort(), histories.flatMap(h => futures.flatMap(f => controls.map(c => [h, f, c].join()))).sort());
+ const bytes = (revision, scope) => Object.fromEntries(['s0', 's1'].map((s, i) => [s, Buffer.from(JSON.stringify({
+   schema: 'config.v1', revision, value: scope === i ? 42 : -1, unit: 'ms'
+ })).toString('base64')]));
+ function expected(i, c) {
+-  if(regime){
+-    const old=Number(c.history==='alternating'),cut=p.regimeExperiment.switchIndex;
+-    const j=i-8, steps=j+1;
+-    const changedSteps=c.future==='changed'?Math.max(steps-cut,0):0;
+-    const flips=i<8?old*(7-i):old*(steps-changedSteps)+(1-old)*changedSteps;
+-    const relation=(flips%2)^p.regimeExperiment.lastTrainingRelation;
+-    const signal=p.stimuli[i]^(i<8?0:c.mirror);
+-    return [signal,signal^relation];
+-  }
+   if(transition){
+     const j=i-8,q=p.stimuli[i];
+     const inverse=j<0?(c.history==='blocks'?i>=4:i%2===1):
+@@ -144,8 +121,7 @@
+       assert.ok(Math.abs(cost - audit.details[i].tariffCost) < 1e-10);
+       const row = { task: g.task.id, query: info?.scope ?? null, chosen, goal, probability: g.decision.behaviorProbabilities[chosen],
+         prediction: g.decision.predictions[chosen], weights: q.decision.context.finiteEvidence.plan.weights,
+-        ...(regime?{regimeBelief:q.decision.context.finiteEvidence.plan.regimeBelief}:
+-          transition?{familyBelief:q.decision.context.finiteEvidence.plan.familyBelief}:{}),
++        ...(transition?{familyBelief:q.decision.context.finiteEvidence.plan.familyBelief}:{}),
+         ...(temporal||transition ? { retrievedEventId:q.decision.context.finiteEvidence.plan.retrievedEventId??null,
+           forecastStatus:q.decision.context.finiteEvidence.status } : {}),
+         brier: (g.decision.predictions[chosen] - Number(goal)) ** 2, tariffNet: 10 * Number(goal) - cost };
+@@ -157,19 +133,7 @@
+       process: { cpuMs: os.cpuMs, wallMs: os.wallMs, cost: os.cost } };
+   }
+   for (const s of ['s0', 's1']) assert.equal(fs.readFileSync(path.join(dir, 'input', s + '.txt')).toString('base64'), priorBytes[s]);
+-  const evaluation=rows.slice(8);
+-  let tracking;
+-  if(regime){
+-    const cut=p.regimeExperiment.switchIndex,threshold=p.regimeExperiment.trackingThreshold;
+-    const old=c.history==='alternating'?'f1':'f0',alternative=old==='f1'?'f0':'f1';
+-    const eligible=evaluation[cut-1].regimeBelief[old]>=threshold;
+-    const subsequent=evaluation.slice(cut);
+-    const first=subsequent.findIndex(r=>r.regimeBelief[alternative]>=threshold);
+-    tracking={cut,threshold,eligible,firstOppositeOffset:eligible&&first>=0?first:null,
+-      crossingsObserved:subsequent.filter(r=>r.regimeBelief[alternative]>=threshold).length,
+-      regimeBrier:sum(evaluation.map((r,j)=>(r.regimeBelief.f1-Number((old==='f1')!==(j>=cut&&c.future==='changed')))**2))/8};
+-  }
+-  runs.push({ ...c, ...phases, lifetimeNet: phases.train.net + phases.eval.net, evaluation,...(tracking?{tracking}:{}) });
++  runs.push({ ...c, ...phases, lifetimeNet: phases.train.net + phases.eval.net, evaluation: rows.slice(8) });
+ }
+ const summary = {};
+ if (!p.pilot) for (const control of controls) {
+@@ -178,18 +142,13 @@
+     reversed: r => r.history !== 'uncorrelated' && r.history !== r.future };
+   summary[control] = {};
+   for (const [key, select] of Object.entries(groups)) {
+-    const group = filtered.filter(select); assert.equal(group.length, regime?4:2);
+-    summary[control][key] = { tasks: 8*group.length, goals: sum(group.map(r => r.eval.goals)), firstGoals: sum(group.map(r => +r.evaluation[0].goal)),
+-      queries: sum(group.map(r => r.eval.queries)), brier: sum(group.map(r => r.eval.brier)) / group.length,
++    const group = filtered.filter(select); assert.equal(group.length, 2);
++    summary[control][key] = { tasks: 16, goals: sum(group.map(r => r.eval.goals)), firstGoals: sum(group.map(r => +r.evaluation[0].goal)),
++      queries: sum(group.map(r => r.eval.queries)), brier: sum(group.map(r => r.eval.brier)) / 2,
+       evalNet: sum(group.map(r => r.eval.net)), lifetimeNet: sum(group.map(r => r.lifetimeNet)) };
+   }
+ }
+-if(regime)for(const h of histories)for(const f of futures){
+-  const pair=runs.filter(r=>r.history===h&&r.future===f&&r.mode==='static');
+-  assert.deepEqual(pair[0].evaluation.map(r=>r.chosen),pair[1].evaluation.map(r=>r.chosen));
+-  for(let i=0;i<8;i++)assert.notEqual(pair[0].evaluation[i].goal,pair[1].evaluation[i].goal);
+-}
+-const score = { version: regime?'file-regime-switch-score.v1':transition?'file-transition-family-score.v1':temporal?'file-temporal-comparison-score.v1':'file-history-intervention-score.v1', protocol: hash(at('protocol.json')), pilot: p.pilot,
++const score = { version: transition?'file-transition-family-score.v1':temporal?'file-temporal-comparison-score.v1':'file-history-intervention-score.v1', protocol: hash(at('protocol.json')), pilot: p.pilot,
+   summary, runs, unit: 'work-credit', scope: 'synthetic mechanism, fixed tasks, shared random draws; measured train and eval jobs',
+   excludedCosts: ['supervisor outside Windows job', 'independent evaluator'], populationConfidence: null, policyPromoted: false };
+ if (process.argv[3]) fs.writeFileSync(path.resolve(process.argv[3]), JSON.stringify(score, null, 2) + '\n', { flag: 'wx' });
+diff --git a/src/runtime/file-finite-evidence.ts b/src/runtime/file-finite-evidence.ts
+--- a/src/runtime/file-finite-evidence.ts
++++ b/src/runtime/file-finite-evidence.ts
+@@ -9,15 +9,14 @@
+ type Bits=[boolean,boolean];
+ export interface FileFiniteWorldRow {query:Bits;goal:Bits;probability:number}
+ export interface FileFiniteWorld {
+-  version:'file-finite-evidence-world.v1'|'file-finite-evidence-world.v2'|'file-finite-evidence-world.v3'|'file-finite-evidence-world.v4'|'file-finite-evidence-world.v5';scopes:[string,string];assumptions:readonly string[];
++  version:'file-finite-evidence-world.v1'|'file-finite-evidence-world.v2'|'file-finite-evidence-world.v3'|'file-finite-evidence-world.v4';scopes:[string,string];assumptions:readonly string[];
+   /** v3 only. At each pair boundary the latent mechanism is redrawn with the
+    * stated probability. The initial law supplies omitted redraw weights.
+    * Estimators change what is retained, independently of the physical law. */
+   temporal?:{redrawProbability:number;estimator:'stationary'|'filtered'|'last-pair';redrawWeights?:number[]};
+-  /** A state combines a dynamics regime and a local mechanism. In v4 the
+-   * regime is permanent. In v5 it can change at pair boundaries. Both
+-   * transition kernels use the registered model order [from][to]. */
+-  transition?:{families:string[];persistentFamilies?:string[];matrix:number[][];referenceMatrix:number[][];estimator:'joint'|'reference'|'last-pair'};
++  /** v4. A state comprises a persistent transition-law family and a local
++   * mechanism. Both matrices use the registered model order [from][to]. */
++  transition?:{families:string[];matrix:number[][];referenceMatrix:number[][];estimator:'joint'|'reference'|'last-pair'};
+   models:Array<{id:string;prior:number;contexts:Record<string,FileFiniteWorldRow[]>}>;
+ }
+ export interface FileFiniteEvidenceEvent {
+@@ -50,9 +49,6 @@
+ const id=(x:unknown)=>typeof x==='string'&&/^[a-zA-Z0-9._/-]{1,128}$/.test(x);
+ const probability=(x:unknown)=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1;
+ const knownSelection=(x:unknown)=>probability(x)&&Number(x)>0&&Number.isSafeInteger(Number(x)*2**48);
+-function groupedBelief(labels:string[],weights:number[]){
+-  return Object.fromEntries([...new Set(labels)].map(label=>[label,weights.reduce((p,w,i)=>p+(labels[i]===label?w:0),0)]));
+-}
+ 
+ /** Conditional finite-model inference, not an empirical identification claim.
+  * Priors and complete joint laws are supplied explicitly. Missing labels are
+@@ -67,9 +63,8 @@
+   private status:Status='ready';private logPredictiveProbability:number|null=0;private failureEventId:string|null=null;
+   constructor(world:FileFiniteWorld,private readonly mode:Mode='full'){
+     const temporal=world?.version==='file-finite-evidence-world.v3';
+-    const switching=world?.version==='file-finite-evidence-world.v5';
+-    const kernel=switching||world?.version==='file-finite-evidence-world.v4';
+-    insist(world&&keys(world,['version','scopes','assumptions','models',...(kernel?['transition']:temporal?['temporal']:[])])&&(kernel||temporal||world.version==='file-finite-evidence-world.v1'||world.version==='file-finite-evidence-world.v2'),'invalid world contract');
++    const kernel=world?.version==='file-finite-evidence-world.v4';
++    insist(world&&keys(world,['version','scopes','assumptions','models',...(kernel?['transition']:temporal?['temporal']:[])])&&['file-finite-evidence-world.v1','file-finite-evidence-world.v2','file-finite-evidence-world.v3','file-finite-evidence-world.v4'].includes(world.version),'invalid world contract');
+     insist(equal(world.assumptions,temporal||kernel?['independent-emissions-given-current-mechanism-and-context',...assumptions.slice(1)]:assumptions),'unsupported world assumptions');
+     if(temporal)insist(world.temporal&&keys(world.temporal,['redrawProbability','estimator',...(world.temporal.redrawWeights===undefined?[]:['redrawWeights'])])&&probability(world.temporal.redrawProbability)
+       &&['stationary','filtered','last-pair'].includes(world.temporal.estimator),'invalid temporal definition');
+@@ -78,16 +73,13 @@
+     insist(Array.isArray(world.models)&&world.models.length>0&&world.models.length<=8&&new Set(world.models.map(m=>m.id)).size===world.models.length,'invalid model collection');
+     if(kernel){
+       const t=world.transition,n=world.models.length;
+-      const structural=t?.persistentFamilies;
+-      insist(t&&keys(t,['families','matrix','referenceMatrix','estimator',...(switching&&structural!==undefined?['persistentFamilies']:[])])&&['joint','reference','last-pair'].includes(t.estimator)
++      insist(t&&keys(t,['families','matrix','referenceMatrix','estimator'])&&['joint','reference','last-pair'].includes(t.estimator)
+         &&Array.isArray(t.families)&&t.families.length===n&&Array.from(t.families).every(id),'invalid transition families');
+-      if(structural!==undefined)insist(Array.isArray(structural)&&structural.length===n&&Array.from(structural).every(id),'invalid persistent families');
+-      const permanent=switching?structural:t!.families;
+       for(const matrix of [t!.matrix,t!.referenceMatrix]){
+         insist(Array.isArray(matrix)&&matrix.length===n,'invalid transition matrix');
+         for(const [i,row]of matrix.entries()){
+           insist(Array.isArray(row)&&row.length===n&&Array.from(row).every((p,j)=>probability(p)&&Number.isSafeInteger(p*2**48)
+-            &&(!permanent||p===0||permanent[i]===permanent[j]))&&row.reduce((a,p)=>a+p*2**48,0)===2**48,'invalid transition row or family change');
++            &&(p===0||t!.families[i]===t!.families[j]))&&row.reduce((a,p)=>a+p*2**48,0)===2**48,'invalid transition row or family change');
+         }
+       }
+     }
+@@ -328,11 +320,9 @@
+           modelValues:this.world.models.filter((_,i)=>weights[i]>0).map(m=>{const i=this.world.models.indexOf(m);return {id:m.id,value:c.values[i],increment:differences[i]};}),
+           conditionalModelRange:[Math.min(...supported),Math.max(...supported)]}];
+       }));
+-      const t=this.world.transition,switching=this.world.version==='file-finite-evidence-world.v5';
+-      const permanent=switching?t?.persistentFamilies:t?.families;
+-      return {...metadata,status:'model-conditional' as const,selected:result.selected,choices,nodes,weights:[...weights],
+-        ...(permanent?{familyBelief:groupedBelief(permanent,weights)}:{}),
+-        ...(switching&&t?{regimeBelief:groupedBelief(t.families,weights)}:{}),
++      const families=this.world.transition?.families;
++      const familyBelief=families?Object.fromEntries([...new Set(families)].map(f=>[f,weights.reduce((p,w,i)=>p+(families[i]===f?w:0),0)])):undefined;
++      return {...metadata,status:'model-conditional' as const,selected:result.selected,choices,nodes,weights:[...weights],...(familyBelief?{familyBelief}:{}),
+         rangeInterpretation:'paired value differences for the same learned policy within the supplied model collection; not a confidence or population bound'};
+     }catch(e){if(!(e instanceof ModelUnavailable))throw e;return unavailable(e.status,e.message);}
+   }
+diff --git a/src/runtime/file-finite-release.ts b/src/runtime/file-finite-release.ts
+--- a/src/runtime/file-finite-release.ts
++++ b/src/runtime/file-finite-release.ts
+@@ -19,7 +19,7 @@
+ export interface FileFiniteProgram {
+   version:'file-finite-program.v1';policy:Policy;createdAt:number;validUntil:number;pairsPerRun:number;template:Template;
+   source:{root:string;sha256:string;tenantId:string;cutoff:number;eventIds:string[];taskIds:string[];tariffCost:number};
+-  fit:{rule:'new-explicit-prior-original-events.v1'|'cold-context-retrieval.v1'|'transfer-predictive-prior.v1'|'transfer-law-new-trajectory.v1'|'independent-regime-prior.v1';transfer?:FileFiniteTransfer;newPriors:number[];weights:number[];cpuMicros:number;wallMs:number;costScope:'local-fitting-only'};
++  fit:{rule:'new-explicit-prior-original-events.v1'|'cold-context-retrieval.v1'|'transfer-predictive-prior.v1'|'transfer-law-new-trajectory.v1';transfer?:FileFiniteTransfer;newPriors:number[];weights:number[];cpuMicros:number;wallMs:number;costScope:'local-fitting-only'};
+   /** Original executed parent and its durable run owner; never a new receipt. */
+   sourceRun?:FileFiniteSourceRun;
+   digest:string;
+@@ -69,13 +69,11 @@
+   if(transfer!==undefined){
+     const transition=world.transition;
+     insist(transition?.estimator==='joint','independent transfer requires a joint transition model');
+-    const permanent=world.version==='file-finite-evidence-world.v5'?transition?.persistentFamilies:transition?.families;
+-    insist(permanent,'independent shared-law transfer requires a persistent family');
+     insist(transfer&&equal(Object.keys(transfer).sort(),['localWeights','rule'])&&transfer.rule==='independent-trajectory.v1'
+       &&Array.isArray(transfer.localWeights)&&transfer.localWeights.length===priors.length
+       &&Array.from(transfer.localWeights).every(w=>Number.isFinite(w)&&w>=0&&w<=1),'invalid conditional initial-state probabilities');
+-    for(const family of new Set(permanent)){
+-      const indices=permanent!.flatMap((f,i)=>f===family?[i]:[]);
++    for(const family of new Set(transition!.families)){
++      const indices=transition!.families.flatMap((f,i)=>f===family?[i]:[]);
+       const sum=indices.reduce((p,i)=>p+transfer.localWeights[i],0);
+       insist(Math.abs(sum-1)<1e-12,'conditional probabilities must sum to one within each family');
+       const mass=indices.reduce((p,i)=>p+fit.weights![i],0);
+@@ -83,9 +81,6 @@
+     }
+     return {world,fit,rule:'transfer-law-new-trajectory.v1' as const};
+   }
+-  // Fresh tasks have their own registered start. A restart of the *same*
+-  // trajectory recovers its current regime from the existing checkpoint.
+-  if(world.version==='file-finite-evidence-world.v5')return {world,fit,rule:'independent-regime-prior.v1' as const};
+   const dynamics=temporal??world.transition;
+   const rule:FileFiniteProgram['fit']['rule']=!dynamics?'new-explicit-prior-original-events.v1':
+     dynamics.estimator==='last-pair'?'cold-context-retrieval.v1':'transfer-predictive-prior.v1';
+diff --git a/src/runtime/finite-evidence-audit/file-finite-control-audit.mjs b/src/runtime/finite-evidence-audit/file-finite-control-audit.mjs
+--- a/src/runtime/finite-evidence-audit/file-finite-control-audit.mjs
++++ b/src/runtime/finite-evidence-audit/file-finite-control-audit.mjs
+@@ -41,19 +41,12 @@
+   if(temporal)assert.deepEqual(receipt.plan.temporal,temporal);
+   if(retrieved)assert.equal(receipt.plan.retrievedEventId,retrieved.id);
+   if(transitionModel){
+-   const switching=f.world.version==='file-finite-evidence-world.v5';
+-   const groups={regimeBelief:switching?transitionModel.families:undefined,
+-    familyBelief:switching?transitionModel.persistentFamilies:transitionModel.families};
+-   for(const [key,labels] of Object.entries(groups)){
+-    assert.equal(Object.hasOwn(receipt.plan,key),labels!==undefined);
+-    if(!labels)continue;
+-    const belief=receipt.plan[key];
+-    assert.deepEqual(Object.keys(belief).sort(),[...new Set(labels)].sort());
+-    for(const label of new Set(labels)){
+-     const indices=Array.from(labels.keys()).filter(i=>labels[i]===label);
+-     near(belief[label],indices.reduce((n,i)=>n+base[i],0));
+-     assert.equal(belief[label],indices.reduce((n,i)=>n+receipt.plan.weights[i],0));
+-    }
++   const families=transitionModel.families;
++   assert.deepEqual(Object.keys(receipt.plan.familyBelief).sort(),[...new Set(families)].sort());
++   for(const family of families){
++    const indices=Array.from(families.keys()).filter(i=>families[i]===family);
++    near(receipt.plan.familyBelief[family],indices.reduce((n,i)=>n+base[i],0));
++    assert.equal(receipt.plan.familyBelief[family],indices.reduce((n,i)=>n+receipt.plan.weights[i],0));
+    }
+   }
+   const priorGuard=guarded?guardSummary():null,rejected=priorGuard?.status==='rejected';let blocked=rejected;

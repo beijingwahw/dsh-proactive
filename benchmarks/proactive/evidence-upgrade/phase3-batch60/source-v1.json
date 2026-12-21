@@ -1,0 +1,62 @@
+{
+  "version": "file-outcome-batch-verifier.v1",
+  "passed": false,
+  "kind": "real-file-fault-regressions-with-synthetic-task-clocks",
+  "results": [
+    {
+      "name": "single-event baseline records real producer commits and retains all facts",
+      "passed": true,
+      "events": 12,
+      "producerCommits": 24,
+      "serializedBytes": 2507379,
+      "verifiedGoals": 8
+    },
+    {
+      "name": "one batch checkpoints a trimmed audit backlog once without changing outcomes",
+      "passed": true,
+      "events": 12,
+      "producerCommits": 2,
+      "serializedBytes": 208860,
+      "verifiedGoals": 8
+    },
+    {
+      "name": "mixed acknowledged prefix retries are idempotent and preserve later arrivals",
+      "passed": true
+    },
+    {
+      "name": "invalid batches fail atomically before any producer commit",
+      "passed": true
+    },
+    {
+      "name": "before-write failure preserves batch facts and disk recovery decides acknowledgement",
+      "passed": true
+    },
+    {
+      "name": "after-write failure preserves batch facts and disk recovery decides acknowledgement",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /injected/. Input:\n\n\"Error: ENOENT: no such file or directory, unlink 'C:\\\\s\\\\dsh-proactive\\\\benchmarks\\\\proactive\\\\evidence-upgrade\\\\phase3-batch60\\\\fixtures-source-v1\\\\5\\\\state.json.0f08c78e-30e9-4524-9f0a-7a94176860d1.tmp'\"\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:116:10)\n    at async check (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:17:46)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-batch.mjs:112:44)"
+    },
+    {
+      "name": "consumer commit followed by a crash replays the batch without duplicate effects",
+      "passed": true
+    },
+    {
+      "name": "standalone ledger batch rollback retains both queues and original evidence",
+      "passed": true
+    },
+    {
+      "name": "unknown and resolved events share the original decision without repeating execution",
+      "passed": true
+    },
+    {
+      "name": "release batch runs outside lease and uses the actual execution version",
+      "passed": true
+    },
+    {
+      "name": "release partial consumer failure and async replies never acknowledge unaccepted events",
+      "passed": true
+    }
+  ],
+  "nativePerformanceClaimed": false,
+  "llmCalls": 0
+}

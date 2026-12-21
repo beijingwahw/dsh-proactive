@@ -1,0 +1,103 @@
+{
+  "version": "inspection-cache-evidence.v1",
+  "checks": {
+    "source-v4": 13,
+    "built-node22": 13,
+    "built-node24": 13
+  },
+  "relatedChecks": 206,
+  "recoveryPerRuntime": {
+    "states": 619,
+    "records": 6771,
+    "releases": 115
+  },
+  "recoveryGroups": [
+    {
+      "group": "batch-recovery",
+      "states": 94,
+      "records": 478,
+      "releases": 12
+    },
+    {
+      "group": "cache-recovery",
+      "states": 69,
+      "records": 198,
+      "releases": 3
+    },
+    {
+      "group": "delivery-recovery",
+      "states": 114,
+      "records": 487,
+      "releases": 23
+    },
+    {
+      "group": "envelope-recovery",
+      "states": 6,
+      "records": 240,
+      "releases": 0
+    },
+    {
+      "group": "generation-recovery",
+      "states": 68,
+      "records": 268,
+      "releases": 30
+    },
+    {
+      "group": "historical-recovery",
+      "states": 222,
+      "records": 4738,
+      "releases": 43
+    },
+    {
+      "group": "lifecycle-recovery",
+      "states": 6,
+      "records": 240,
+      "releases": 0
+    },
+    {
+      "group": "nonexecution-recovery",
+      "states": 4,
+      "records": 20,
+      "releases": 1
+    },
+    {
+      "group": "process-cost-recovery",
+      "states": 36,
+      "records": 102,
+      "releases": 3
+    }
+  ],
+  "nativeMeans": {
+    "none": {
+      "cpuMs": 656.25,
+      "wallMs": 702.12255,
+      "cost": 0.726462255
+    },
+    "reuse": {
+      "cpuMs": 617.1875,
+      "wallMs": 728.2670499999999,
+      "cost": 0.690014205
+    },
+    "bypass": {
+      "cpuMs": 656.25,
+      "wallMs": 732.35655,
+      "cost": 0.729485655
+    }
+  },
+  "goalsPerRun": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+  ],
+  "claims": {
+    "cacheSemantics": true,
+    "nativeProcessCostMeasured": true,
+    "populationAdvantage": false,
+    "learningGain": false,
+    "promotion": false
+  },
+  "measurementBuild": "native-v1/engine.mjs is the frozen cache build preceding the Cordis changes"
+}

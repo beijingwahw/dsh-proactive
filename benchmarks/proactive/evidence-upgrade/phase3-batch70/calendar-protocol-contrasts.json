@@ -1,0 +1,125 @@
+{
+  "version": "native-history-comparison.v1",
+  "unit": "work-credit",
+  "panels": [
+    {
+      "panel": "weekly-earlier",
+      "train": 21,
+      "eval": 42,
+      "contrasts": {
+        "acquisition": {
+          "realized": 4.5,
+          "integrated": 3.45
+        },
+        "priorHistory": {
+          "realized": 0,
+          "integrated": 0
+        },
+        "conditionalVersusPooled": {
+          "realized": 0,
+          "integrated": 0
+        },
+        "learningVersusFrozen": {
+          "realized": 4.5,
+          "integrated": 3.45
+        },
+        "learningVersusReset": {
+          "realized": 10.8,
+          "integrated": 1.35
+        },
+        "learningVersusShuffled": {
+          "realized": 0,
+          "integrated": 0
+        },
+        "versusStatic": {
+          "realized": 4.5,
+          "integrated": 3.45
+        },
+        "versusFixedRead": {
+          "realized": 10.8,
+          "integrated": 1.35
+        }
+      },
+      "strongGate": false,
+      "alternativeOnlyCases": [
+        {
+          "id": "week-2025-05-25",
+          "priorPreferred": "secondary",
+          "query": "none",
+          "changed": [
+            true,
+            false
+          ],
+          "executed": "root",
+          "goal": true
+        },
+        {
+          "id": "week-2025-07-27",
+          "priorPreferred": "secondary",
+          "query": "inspect:secondary",
+          "changed": [
+            true,
+            false
+          ],
+          "executed": "root",
+          "goal": true
+        }
+      ]
+    },
+    {
+      "panel": "weekly-later",
+      "train": 21,
+      "eval": 42,
+      "contrasts": {
+        "acquisition": {
+          "realized": -12.8,
+          "integrated": -12.8
+        },
+        "priorHistory": {
+          "realized": 0,
+          "integrated": 0
+        },
+        "conditionalVersusPooled": {
+          "realized": 0,
+          "integrated": 0
+        },
+        "learningVersusFrozen": {
+          "realized": -12.8,
+          "integrated": -12.8
+        },
+        "learningVersusReset": {
+          "realized": -6.5,
+          "integrated": -5.45
+        },
+        "learningVersusShuffled": {
+          "realized": -2,
+          "integrated": -2
+        },
+        "versusStatic": {
+          "realized": -12.8,
+          "integrated": -12.8
+        },
+        "versusFixedRead": {
+          "realized": -6.5,
+          "integrated": -5.45
+        }
+      },
+      "strongGate": false,
+      "alternativeOnlyCases": [
+        {
+          "id": "week-2026-03-22",
+          "priorPreferred": "secondary",
+          "query": "none",
+          "changed": [
+            true,
+            false
+          ],
+          "executed": "secondary",
+          "goal": false
+        }
+      ]
+    }
+  ],
+  "allPanelsPassed": false,
+  "productionValue": null
+}

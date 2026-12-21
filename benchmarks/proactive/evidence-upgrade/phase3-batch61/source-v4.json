@@ -1,0 +1,64 @@
+{
+  "version": "finite-process-cost-verifier.v1",
+  "passed": false,
+  "results": [
+    {
+      "name": "query-specific cost reverses the same model decision with exact numerical values",
+      "passed": true,
+      "oldIncrement": 4.325000000000012,
+      "newIncrement": -1.6749999999999883
+    },
+    {
+      "name": "future cost and remaining query budget use the same observable continuation",
+      "passed": true
+    },
+    {
+      "name": "process forecasts do not silently become spent tariff or a hard cost bound",
+      "passed": true
+    },
+    {
+      "name": "missing nonfinite negative or foreign branch estimates are never filled with zero",
+      "passed": true
+    },
+    {
+      "name": "declared cost changes actual acquisition and original decision is frozen through settlement",
+      "passed": true,
+      "queries": [
+        1,
+        0
+      ],
+      "goals": [
+        1,
+        0
+      ],
+      "tariffs": [
+        2.8,
+        2.9000000000000004
+      ],
+      "performanceClaimed": false
+    },
+    {
+      "name": "cost provenance tenant validity and scope are enforced before decisions",
+      "passed": true
+    },
+    {
+      "name": "independent scorer reconstructs two-stage costs for all learning controls",
+      "passed": false,
+      "error": "Error: invalid file domain configuration\n    at new FileChangeDomain (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:158:74)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:18:23)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:64:60)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:20:194)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:62:1)"
+    },
+    {
+      "name": "independent scorer rejects a self-consistent false tariff and process total",
+      "passed": true
+    },
+    {
+      "name": "recovery rejects rewritten receipt and changed cost configuration",
+      "passed": true
+    },
+    {
+      "name": "versioned source can compile and reserve a release without changing its cost forecast",
+      "passed": true
+    }
+  ],
+  "kind": "synthetic-cost-and-task-mechanisms-with-real-files",
+  "nativePerformanceClaimed": false
+}

@@ -1,0 +1,60 @@
+{
+  "version": "scarce-native-dispatch.v1",
+  "study": "direct-no-read-comparison.v1",
+  "role": "supplement registered after the random timing scores; same known windows and current build",
+  "primaryProtocolSha256": "ec1dee915ea5f10c130763309afd12b99c38a6404216e3928df29df00d7e11d1",
+  "panels": [
+    {
+      "id": "weekly-eslint-late",
+      "paths": [
+        "eslint/package.json",
+        "prettier/package.json"
+      ],
+      "first": "2025-09-14",
+      "last": "2026-11-29",
+      "tip": "week-2026-11-29",
+      "parents": 63,
+      "train": 21
+    },
+    {
+      "id": "weekly-webpack-late",
+      "paths": [
+        "webpack/package.json",
+        "stylelint/package.json"
+      ],
+      "first": "2025-09-14",
+      "last": "2026-11-29",
+      "tip": "week-2026-11-29",
+      "parents": 63,
+      "train": 21
+    }
+  ],
+  "scopes": [
+    "root",
+    "secondary"
+  ],
+  "models": [
+    "joint-pair.v1"
+  ],
+  "frozenBuildSha256": "b4de5bd00962286dc4ea692bc247bbd7dec41d3059184b92d38594dce14e9924",
+  "sourceInputs": {
+    "weekly-eslint-late": "807e556da3a77afc71788ae393b0b45848e09ab589e308fd6fbca7686404ec16",
+    "weekly-webpack-late": "6dc82046236a7e12322825c1acc41c379f0d5a24d5fa6fb85d4e39295ffa67af"
+  },
+  "sourceKind": "npm-release-weeks.v1",
+  "informationBudget": 21,
+  "metric": "work-credit per unique task. Same 10 benefit, 0.2 reasoning, 0.1 waiting, 0.4 full verification, 1 per attempted business action, 0.5 per unsuccessful executed target, 0.4 per information attempt. Charge 2 for a timely verified changed window without a captured changed file, for either skipped or wrong dispatch. Unknown, late or invalid results cannot score a verified opportunity. Resource charge and missed-opportunity loss are reported separately.",
+  "arms": [
+    [
+      "static",
+      "none",
+      "observed-value"
+    ],
+    [
+      "full",
+      "none",
+      "observed-value"
+    ]
+  ],
+  "estimand": "direct difference under equal maximum resource budgets and fixed action draws; compare against each modes own paired-random run; observation cost charged per actual attempt"
+}

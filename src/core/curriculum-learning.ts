@@ -216,6 +216,15 @@ export interface MasteryOptions {
   demoteS?: number;
 }
 
+/** Durable mastery state. Policy configuration remains constructor-owned. */
+export interface MasteryCurriculumState {
+  level: number;
+  promoteStreak: number;
+  demoteStreak: number;
+  successes: number[];
+  failures: number[];
+}
+
 /**
  * 掌握门限课程（固定阶梯 + 升降级状态机）。
  *
@@ -235,8 +244,8 @@ export class MasteryCurriculum implements CurriculumPolicy {
   private level = 0;
   private promoteStreak = 0;
   private demoteStreak = 0;
-  private readonly successes: number[];
-  private readonly failures: number[];
+  private successes: number[];
+  private failures: number[];
 
   constructor(options: MasteryOptions) {
     const levelCount = Math.floor(options.levelCount);
@@ -254,6 +263,43 @@ export class MasteryCurriculum implements CurriculumPolicy {
     this.demoteS = demoteS;
     this.successes = new Array<number>(levelCount).fill(0);
     this.failures = new Array<number>(levelCount).fill(0);
+  }
+
+  /** Return a defensive JSON-compatible copy of the learned state. */
+  serialize(): MasteryCurriculumState {
+    return {
+      level: this.level,
+      promoteStreak: this.promoteStreak,
+      demoteStreak: this.demoteStreak,
+      successes: [...this.successes],
+      failures: [...this.failures],
+    };
+  }
+
+  /** Validate learned mastery against the configured policy without mutating it. */
+  validate(state: unknown): MasteryCurriculumState {
+    const input = masteryStateObject(state);
+    const level = masteryCounter(input.level, 'level');
+    const promoteStreak = masteryCounter(input.promoteStreak, 'promoteStreak');
+    const demoteStreak = masteryCounter(input.demoteStreak, 'demoteStreak');
+    if (level >= this.levelCount) throw new Error('curriculum-learning: restored level is out of bounds');
+    return {
+      level,
+      promoteStreak,
+      demoteStreak,
+      successes: masteryCounters(input.successes, this.levelCount, 'successes'),
+      failures: masteryCounters(input.failures, this.levelCount, 'failures'),
+    };
+  }
+
+  /** Validate into locals before replacing any live mastery state. */
+  deserialize(state: unknown): void {
+    const restored = this.validate(state);
+    this.level = restored.level;
+    this.promoteStreak = restored.promoteStreak;
+    this.demoteStreak = restored.demoteStreak;
+    this.successes = restored.successes;
+    this.failures = restored.failures;
   }
 
   /** 当前所在层 */
@@ -320,6 +366,37 @@ export class MasteryCurriculum implements CurriculumPolicy {
 /** 掌握门限课程工厂（规格签名：masteryCurriculum({threshold, promoteR, demoteS})） */
 export function masteryCurriculum(options: MasteryOptions): MasteryCurriculum {
   return new MasteryCurriculum(options);
+}
+
+function masteryStateObject(value: unknown): Record<string, unknown> {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('curriculum-learning: restored state must be an object');
+  }
+  const input = value as Record<string, unknown>;
+  const prototype = Object.getPrototypeOf(input);
+  const allowed = new Set(['level', 'promoteStreak', 'demoteStreak', 'successes', 'failures']);
+  if (prototype !== Object.prototype && prototype !== null) throw new Error('curriculum-learning: restored state must be plain');
+  for (const key of Reflect.ownKeys(input)) {
+    if (typeof key !== 'string' || !allowed.has(key)) throw new Error('curriculum-learning: restored state contains an unknown key');
+    const descriptor = Object.getOwnPropertyDescriptor(input, key)!;
+    if (!('value' in descriptor) || !descriptor.enumerable) throw new Error('curriculum-learning: restored state must contain data fields');
+  }
+  for (const key of allowed) if (!Object.hasOwn(input, key)) throw new Error(`curriculum-learning: restored state is missing ${key}`);
+  return input;
+}
+
+function masteryCounter(value: unknown, label: string): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
+    throw new Error(`curriculum-learning: restored ${label} must be a nonnegative safe integer`);
+  }
+  return value;
+}
+
+function masteryCounters(value: unknown, levelCount: number, label: string): number[] {
+  if (!Array.isArray(value) || value.length !== levelCount || Reflect.ownKeys(value).length !== levelCount + 1) {
+    throw new Error(`curriculum-learning: restored ${label} does not match levelCount`);
+  }
+  return value.map((entry) => masteryCounter(entry, label));
 }
 
 // ─────────────────────────── Thompson 采样课程 ───────────────────────────

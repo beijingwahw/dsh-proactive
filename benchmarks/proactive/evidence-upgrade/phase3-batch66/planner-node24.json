@@ -1,0 +1,38 @@
+{
+  "checks": 6,
+  "results": [
+    {
+      "name": "filter propagates an observed posterior exactly once per pair, including missing evidence",
+      "firstNextPrior": 0.9107142857142857,
+      "afterMissing": 0.8705357142857144
+    },
+    {
+      "name": "last complete pair is read by context; unpurchased and missing evidence cannot replace it",
+      "sourceA": "g0/finite-pair",
+      "sourceB": "g1/finite-pair"
+    },
+    {
+      "name": "two-pair utility averages over actual future mechanisms even for a frozen controller",
+      "modelValues": [
+        11.787499999999998,
+        2.3375000000000012
+      ],
+      "goals": 1.4499999999999993
+    },
+    {
+      "name": "independent trajectory enumeration covers both horizons, all five controls and three estimators",
+      "comparedChoices": 117
+    },
+    {
+      "name": "malformed temporal definitions and a mismatched reader cannot reinterpret an existing snapshot"
+    },
+    {
+      "name": "renewal can enter a state with zero initial mass while the policy stays frozen",
+      "expectedGoals": 1,
+      "nextPrior": [
+        0,
+        1
+      ]
+    }
+  ]
+}

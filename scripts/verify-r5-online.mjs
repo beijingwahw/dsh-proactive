@@ -31,12 +31,13 @@
  *   89.0 safe-policy-improvement（多候选 FWER）：
  *     - k=1 ≡ safePolicyImprove（1e-12）; bonferroniDelta = δ/k 精确;
  *     - δ 单调 ⟹ 接受集包含（数学保证）+ 500 种子 k=8 真退步 FWER ≤ δ+容差;
- *     - 固定序前缀结构 + 功效 ≥ Bonferroni（320 vs 311）+ 退化首序 FWER = 0;
+ *     - 固定序前缀结构 + 同批样本接受数对照+ 退化首序 FWER = 0;
  *     - 共享基线等价（1e-12）+ 耗时对照（k+1 遍 vs 2k 遍）
  *
  * 运行：node --experimental-transform-types scripts/verify-r5-online.mjs
  */
 
+import { finiteBounds, finiteEpisodes } from './lib/finite-ope-bounds.mjs';
 import {
   Hedge,
   AdaHedge,
@@ -740,14 +741,78 @@ section('89.0 多候选并发证书：Bonferroni 均分与固定序（union boun
   const env = makeChainMdp({ length: 5, horizon: 10, goalReward: 0.1 });
   const adv = (p) => constantActionPolicy(2, 1, p);
   const base = adv(0.5);
+  // Baseline = behavior, gamma = 1. Use every possible tape before sampling.
+  function populationBounds(candidates, behavior) {
+    const bounds = candidates.map(candidate => finiteBounds(env, episode => {
+      let weight = 1;
+      let difference = 0;
+      for (const [t, action] of episode.actions.entries()) {
+        const state = episode.states[t];
+        weight *= candidate.prob(state, action) / behavior.prob(state, action);
+        difference += episode.rewards[t] * (weight - 1);
+      }
+      return difference;
+    }));
+    return { lower: Math.min(...bounds.map(b => b.lower)), upper: Math.max(...bounds.map(b => b.upper)) };
+  }
+  ok(finiteEpisodes(env).length === 1024, '双动作十步链包含 1024 条不同轨迹');
+  const cands8 = Array.from({ length: 8 }, (_, i) => adv(0.62 - 0.01 * i));
+  const knownBounds = populationBounds([...cands8, adv(0.6)], base);
+
+  const rare = {
+    states: [0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4],
+    actions: [0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    rewards: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1],
+  };
+  const weightedDifference = 0.1 * ((0.6 / 0.15) ** 6 * (0.4 / 0.85) ** 4 - 1);
+  const rareInput = { episodes: Array(30).fill(rare), baseline: adv(0.85), behavior: adv(0.85) };
+  const valid = safePolicyImproveMulti({
+    ...rareInput, candidates: [adv(0.4)], diffBounds: populationBounds([adv(0.4)], rareInput.behavior),
+  }).results[0];
+  ok(near(valid.deltaHat, weightedDifference, 1e-12) && weightedDifference > 19,
+    '六退四进轨迹的配对贡献与解析值一致，超过原先声称的上界 4');
+  function rejectsWith(run, pattern) {
+    try { run(); } catch (error) { return pattern.test(error.message); }
+    return false;
+  }
+  for (const [name, evaluate] of [
+    ['single', (input, candidate) => safePolicyImprove({ ...input, candidate })],
+    ['multi', (input, candidate) => safePolicyImproveMulti({ ...input, candidates: [candidate] })],
+  ]) {
+    for (const n of [2, 30]) {
+      ok(rejectsWith(() => evaluate({ ...rareInput, episodes: rareInput.episodes.slice(0, n),
+        diffBounds: { lower: -4, upper: 4 } }, adv(0.4)), /outside claimed bounds/),
+      `${name} 在 n=${n} 时拒绝与配对贡献冲突的区间`);
+    }
+    const deterministic = adv(1);
+    const episode = { states: [0, 1], actions: [1], rewards: [0] };
+    ok(rejectsWith(() => evaluate({ episodes: Array(30).fill(episode), baseline: deterministic,
+      behavior: deterministic, estimator: () => 1, diffBounds: { lower: 0, upper: 0 } }, base),
+    /support is not covered/), `${name} 自定义估计器仍检查未选动作的支持域`);
+  }
 
   // k=1 退化 ≡ 单候选检验
   const eps = env.sampleEpisodes(base, 120, 42);
-  const single = safePolicyImprove({ episodes: eps, candidate: adv(0.6), baseline: base, behavior: base, delta: 0.05, minSamples: 30 });
-  const multi1 = safePolicyImproveMulti({ episodes: eps, candidates: [adv(0.6)], baseline: base, behavior: base, delta: 0.05, minSamples: 30 });
+  const single = safePolicyImprove({ episodes: eps, candidate: adv(0.6), baseline: base, behavior: base, delta: 0.05, minSamples: 30, diffBounds: knownBounds });
+  const multi1 = safePolicyImproveMulti({ episodes: eps, candidates: [adv(0.6)], baseline: base, behavior: base, delta: 0.05, minSamples: 30, diffBounds: knownBounds });
   ok(
     near(single.delta, multi1.results[0].deltaHat, 1e-12) && near(single.lcb, multi1.results[0].lcb, 1e-12) && single.accepted === multi1.results[0].accepted,
     `k=1 退化: 多候选接口 ≡ safePolicyImprove（Δ̂/LCB/决策逐位一致，1e-12）`,
+  );
+  const small = { episodes: eps.slice(0, 2), baseline: base, behavior: base, diffBounds: knownBounds };
+  const smallSingle = safePolicyImprove({ ...small, candidate: adv(0.6) });
+  const smallMulti = safePolicyImproveMulti({ ...small, candidates: [adv(0.6)] }).results[0];
+  ok(smallMulti.reason === 'insufficient-samples' && !smallMulti.accepted
+    && near(smallMulti.radius, smallSingle.radius, 1e-12), '已知界且样本不足时两条入口报告相同半径');
+  const unboundedSequence = safePolicyImproveMulti({ episodes: eps, candidates: cands8, baseline: base,
+    behavior: base, correction: MULTI_CORRECTION.fixedSequence }).results;
+  ok(unboundedSequence[0].reason === 'unknown-return-bounds' && unboundedSequence.slice(1).every(r => r.reason === 'not-tested'),
+    '固定序在首个候选缺少有效界时停止检验');
+  const missingBounds = safePolicyImproveMulti({ episodes: eps, candidates: [adv(0.6)], baseline: base, behavior: base, delta: 0.05, minSamples: 30 });
+  ok(
+    missingBounds.results[0].reason === 'unknown-return-bounds' && !missingBounds.results[0].accepted
+      && missingBounds.results[0].lcb === -Infinity && missingBounds.results[0].ucb === Infinity,
+    '缺少适用回报界时明确报告不可识别，不用样本极值伪造置信区间',
   );
   ok(
     near(bonferroniDelta(0.05, 8), 0.05 / 8, 1e-15) && ebRadius(0.5, 2, 200, 0.05 / 8) > ebRadius(0.5, 2, 200, 0.05),
@@ -755,13 +820,12 @@ section('89.0 多候选并发证书：Bonferroni 均分与固定序（union boun
   );
 
   // 接受集包含（同数据确定性后果）+ 共享基线等价
-  const cands8 = Array.from({ length: 8 }, (_, i) => adv(0.62 - 0.01 * i));
   const epsBig = env.sampleEpisodes(base, 640, 42);
-  const bf = safePolicyImproveMulti({ episodes: epsBig, candidates: cands8, baseline: base, behavior: base, delta: 0.05 });
+  const bf = safePolicyImproveMulti({ episodes: epsBig, candidates: cands8, baseline: base, behavior: base, delta: 0.05, diffBounds: knownBounds });
   let containOk = true;
   let equivOk = true;
   for (let j = 0; j < 8; j += 1) {
-    const ind = safePolicyImprove({ episodes: epsBig, candidate: cands8[j], baseline: base, behavior: base, delta: 0.05 / 8, minSamples: 30 });
+    const ind = safePolicyImprove({ episodes: epsBig, candidate: cands8[j], baseline: base, behavior: base, delta: 0.05 / 8, minSamples: 30, diffBounds: knownBounds });
     if (ind.accepted && !bf.results[j].accepted) containOk = false;
     if (!near(ind.delta, bf.results[j].deltaHat, 1e-12) || !near(ind.lcb, bf.results[j].lcb, 1e-12)) equivOk = false;
   }
@@ -770,10 +834,11 @@ section('89.0 多候选并发证书：Bonferroni 均分与固定序（union boun
 
   // FWER: 500 种子 k=8 真退步
   const regressions = [0.4, 0.35, 0.3, 0.25, 0.2, 0.15, 0.1, 0.05].map(adv);
+  const regressionBounds = populationBounds(regressions, adv(0.85));
   let violations = 0;
   for (let s = 0; s < 500; s += 1) {
     const e = env.sampleEpisodes(adv(0.85), 120, 3000 + s);
-    const r = safePolicyImproveMulti({ episodes: e, candidates: regressions, baseline: adv(0.85), behavior: adv(0.85), delta: 0.1 });
+    const r = safePolicyImproveMulti({ episodes: e, candidates: regressions, baseline: adv(0.85), behavior: adv(0.85), delta: 0.1, diffBounds: regressionBounds });
     if (r.acceptedIndices.length > 0) violations += 1;
   }
   ok(
@@ -782,18 +847,21 @@ section('89.0 多候选并发证书：Bonferroni 均分与固定序（union boun
   );
 
   // 固定序: 前缀结构 + 功效 + 退化首序
-  const fs = safePolicyImproveMulti({ episodes: epsBig, candidates: cands8, baseline: base, behavior: base, delta: 0.05, correction: MULTI_CORRECTION.fixedSequence });
+  const fs = safePolicyImproveMulti({ episodes: epsBig, candidates: cands8, baseline: base, behavior: base, delta: 0.05, correction: MULTI_CORRECTION.fixedSequence, diffBounds: knownBounds });
+  const firstRejected = fs.results.findIndex((r) => !r.accepted && r.reason === 'rejected-lcb-nonpositive');
   const prefixOk =
     fs.acceptedIndices.every((idx, i) => idx === fs.acceptedIndices[i - 1] + 1 || i === 0) &&
     (fs.acceptedIndices.length === 0 || fs.acceptedIndices[0] === 0) &&
-    fs.results.every((r, j) => (j < fs.acceptedIndices.length ? r.accepted : r.reason === 'not-tested' || r.accepted));
+    (firstRejected < 0
+      ? fs.results.every((r) => r.accepted)
+      : firstRejected === fs.acceptedIndices.length && fs.results.slice(firstRejected + 1).every((r) => r.reason === 'not-tested'));
   ok(prefixOk, `固定序前缀结构: 接受集 = [${fs.acceptedIndices.join(', ')}]（连续前缀; 首拒后其余 not-tested——不接受前缀之外的候选）`);
   let fsTotal = 0;
   let bfTotal = 0;
   for (let s = 0; s < 40; s += 1) {
     const e = env.sampleEpisodes(base, 640, 9000 + s);
-    fsTotal += safePolicyImproveMulti({ episodes: e, candidates: cands8, baseline: base, behavior: base, delta: 0.05, correction: MULTI_CORRECTION.fixedSequence }).acceptedIndices.length;
-    bfTotal += safePolicyImproveMulti({ episodes: e, candidates: cands8, baseline: base, behavior: base, delta: 0.05, correction: MULTI_CORRECTION.bonferroni }).acceptedIndices.length;
+    fsTotal += safePolicyImproveMulti({ episodes: e, candidates: cands8, baseline: base, behavior: base, delta: 0.05, correction: MULTI_CORRECTION.fixedSequence, diffBounds: knownBounds }).acceptedIndices.length;
+    bfTotal += safePolicyImproveMulti({ episodes: e, candidates: cands8, baseline: base, behavior: base, delta: 0.05, correction: MULTI_CORRECTION.bonferroni, diffBounds: knownBounds }).acceptedIndices.length;
   }
   ok(
     fsTotal >= bfTotal,
@@ -801,9 +869,10 @@ section('89.0 多候选并发证书：Bonferroni 均分与固定序（union boun
   );
   let mixViol = 0;
   const mix = [adv(0.3), adv(0.9), adv(0.8)];
+  const mixBounds = populationBounds(mix, adv(0.85));
   for (let s = 0; s < 100; s += 1) {
     const e = env.sampleEpisodes(adv(0.85), 120, 8000 + s);
-    const r = safePolicyImproveMulti({ episodes: e, candidates: mix, baseline: adv(0.85), behavior: adv(0.85), delta: 0.05, correction: MULTI_CORRECTION.fixedSequence });
+    const r = safePolicyImproveMulti({ episodes: e, candidates: mix, baseline: adv(0.85), behavior: adv(0.85), delta: 0.05, correction: MULTI_CORRECTION.fixedSequence, diffBounds: mixBounds });
     if (r.acceptedIndices.length > 0) mixViol += 1;
   }
   ok(
@@ -812,13 +881,13 @@ section('89.0 多候选并发证书：Bonferroni 均分与固定序（union boun
   );
 
   // 耗时对照（预热后）
-  safePolicyImproveMulti({ episodes: epsBig, candidates: cands8, baseline: base, behavior: base, delta: 0.05 });
-  for (const c of cands8) safePolicyImprove({ episodes: epsBig, candidate: c, baseline: base, behavior: base, delta: 0.05 / 8 });
+  safePolicyImproveMulti({ episodes: epsBig, candidates: cands8, baseline: base, behavior: base, delta: 0.05, diffBounds: knownBounds });
+  for (const c of cands8) safePolicyImprove({ episodes: epsBig, candidate: c, baseline: base, behavior: base, delta: 0.05 / 8, diffBounds: knownBounds });
   let t0 = performance.now();
-  safePolicyImproveMulti({ episodes: epsBig, candidates: cands8, baseline: base, behavior: base, delta: 0.05 });
+  safePolicyImproveMulti({ episodes: epsBig, candidates: cands8, baseline: base, behavior: base, delta: 0.05, diffBounds: knownBounds });
   const tMulti = performance.now() - t0;
   t0 = performance.now();
-  for (const c of cands8) safePolicyImprove({ episodes: epsBig, candidate: c, baseline: base, behavior: base, delta: 0.05 / 8 });
+  for (const c of cands8) safePolicyImprove({ episodes: epsBig, candidate: c, baseline: base, behavior: base, delta: 0.05 / 8, diffBounds: knownBounds });
   const tIndiv = performance.now() - t0;
   ok(
     tMulti <= tIndiv,

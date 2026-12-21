@@ -1,0 +1,3483 @@
+{
+  "version": "file-evidence-renewal-study.v1",
+  "design": "synthetic-matched-replay",
+  "unit": "work-credit",
+  "causalEffectIdentified": false,
+  "independentPopulationSamples": false,
+  "trainingTasksPerSource": 32,
+  "evaluationTasksPerPair": 72,
+  "costAccounting": "One training charge per pair of evaluations. No summation across reused evaluation templates.",
+  "traceFields": [
+    "preTerminalSourceProbabilityB",
+    "observedPrefixB",
+    "executedRole",
+    "verifiedGoal"
+  ],
+  "durationFields": [
+    "weightSwitch1PercentB",
+    "weightSwitch5PercentB",
+    "weightSwitch25PercentB",
+    "sourceProbabilityB",
+    "firstQuery"
+  ],
+  "experiments": {
+    "challenge": {
+      "summary": {
+        "adaptive": {
+          "goals": 38,
+          "reads": 24,
+          "net": 231,
+          "includingTraining": 328.6,
+          "experiments": 2
+        },
+        "open": {
+          "goals": 37,
+          "reads": 22,
+          "net": 221.3,
+          "includingTraining": 318.9,
+          "experiments": 2
+        },
+        "duration": {
+          "goals": 38,
+          "reads": 24,
+          "net": 231,
+          "includingTraining": 328.6,
+          "experiments": 4
+        },
+        "myopic": {
+          "goals": 35,
+          "reads": 2,
+          "net": 208.3,
+          "includingTraining": 305.9,
+          "experiments": 0
+        },
+        "frozen": {
+          "goals": 34,
+          "reads": 24,
+          "net": 189,
+          "includingTraining": 286.6,
+          "experiments": 0
+        },
+        "blind": {
+          "goals": 36,
+          "reads": 0,
+          "net": 219.6,
+          "includingTraining": 317.2,
+          "experiments": 0
+        }
+      },
+      "replicas": [
+        {
+          "scenario": "challenge",
+          "invert": false,
+          "training": "fixture",
+          "trainingGoals": 16,
+          "trainingNet": 97.6,
+          "pairs": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              4
+            ]
+          ],
+          "results": {
+            "adaptive": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 115.5,
+              "reads": 12,
+              "brier": 0.248426,
+              "experiments": 1
+            },
+            "open": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 105.4,
+              "reads": 11,
+              "brier": 0.246606,
+              "experiments": 1
+            },
+            "duration": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 115.5,
+              "reads": 12,
+              "brier": 0.250767,
+              "experiments": 2
+            },
+            "myopic": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.4,
+              "reads": 1,
+              "brier": 0.26127,
+              "experiments": 0
+            },
+            "frozen": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 105,
+              "reads": 12,
+              "brier": 0.295003,
+              "experiments": 0
+            },
+            "blind": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.250216,
+              "experiments": 0
+            }
+          },
+          "trace": [
+            [
+              0.9,
+              "1?",
+              "b",
+              false
+            ],
+            [
+              0.5,
+              "1?",
+              "b",
+              false
+            ],
+            [
+              0.14,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.06598984771574,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.05701018573996,
+              "1?",
+              "a",
+              false
+            ],
+            [
+              0.10130916716596,
+              "1?",
+              "a",
+              true
+            ],
+            [
+              0.14117825044936,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.06614373049062,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.0570275540642,
+              "1?",
+              "a",
+              false
+            ],
+            [
+              0.10132479865778,
+              "0?",
+              "b",
+              false
+            ],
+            [
+              0.50329260977772,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.86106121490148,
+              "0?",
+              "a",
+              true
+            ]
+          ],
+          "duration": [
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.9,
+              "inspect:b"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.5,
+              "inspect:b"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.182667,
+              "inspect:b"
+            ],
+            [
+              0.359745,
+              0.348426,
+              0.291829,
+              0.11086,
+              "inspect:b"
+            ],
+            [
+              0.390909,
+              0.363842,
+              0.24525,
+              0.091869,
+              "inspect:b"
+            ],
+            [
+              0.390909,
+              0.363842,
+              0.24525,
+              0.140001,
+              "inspect:b"
+            ],
+            [
+              0.390909,
+              0.363842,
+              0.24525,
+              0.172344,
+              "inspect:b"
+            ],
+            [
+              0.448554,
+              0.375745,
+              0.175701,
+              0.081985,
+              "inspect:b"
+            ],
+            [
+              0.477976,
+              0.381452,
+              0.140572,
+              0.06545,
+              "inspect:b"
+            ],
+            [
+              0.477976,
+              0.381452,
+              0.140572,
+              0.103059,
+              "inspect:b"
+            ],
+            [
+              0.30655,
+              0.378551,
+              0.314899,
+              0.455241,
+              "inspect:b"
+            ],
+            [
+              0.156008,
+              0.4099,
+              0.434092,
+              0.76824,
+              "inspect:b"
+            ]
+          ],
+          "unrelated": [
+            0.15,
+            0.314063,
+            0.302666,
+            0.220915,
+            0.155441,
+            0.168783,
+            0.181124,
+            0.133923,
+            0.100591,
+            0.118047,
+            0.314574,
+            0.315981
+          ]
+        },
+        {
+          "scenario": "challenge",
+          "invert": true,
+          "training": "fixture",
+          "trainingGoals": 16,
+          "trainingNet": 97.6,
+          "pairs": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              4
+            ]
+          ],
+          "results": {
+            "adaptive": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 115.5,
+              "reads": 12,
+              "brier": 0.248426,
+              "experiments": 1
+            },
+            "open": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 115.9,
+              "reads": 11,
+              "brier": 0.247423,
+              "experiments": 1
+            },
+            "duration": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 115.5,
+              "reads": 12,
+              "brier": 0.250767,
+              "experiments": 2
+            },
+            "myopic": {
+              "goals": 17,
+              "tasks": 36,
+              "net": 98.9,
+              "reads": 1,
+              "brier": 0.260453,
+              "experiments": 0
+            },
+            "frozen": {
+              "goals": 16,
+              "tasks": 36,
+              "net": 84,
+              "reads": 12,
+              "brier": 0.293369,
+              "experiments": 0
+            },
+            "blind": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.250216,
+              "experiments": 0
+            }
+          },
+          "trace": [
+            [
+              0.9,
+              "1?",
+              "b",
+              false
+            ],
+            [
+              0.5,
+              "1?",
+              "b",
+              false
+            ],
+            [
+              0.14,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.06598984771574,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.05701018573996,
+              "1?",
+              "a",
+              true
+            ],
+            [
+              0.10130916716596,
+              "1?",
+              "a",
+              false
+            ],
+            [
+              0.14117825044936,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.06614373049062,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.0570275540642,
+              "1?",
+              "a",
+              true
+            ],
+            [
+              0.10132479865778,
+              "0?",
+              "b",
+              false
+            ],
+            [
+              0.50329260977772,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.86106121490148,
+              "0?",
+              "a",
+              false
+            ]
+          ],
+          "duration": [
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.9,
+              "inspect:b"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.5,
+              "inspect:b"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.182667,
+              "inspect:b"
+            ],
+            [
+              0.359745,
+              0.348426,
+              0.291829,
+              0.11086,
+              "inspect:b"
+            ],
+            [
+              0.390909,
+              0.363842,
+              0.24525,
+              0.091869,
+              "inspect:b"
+            ],
+            [
+              0.390909,
+              0.363842,
+              0.24525,
+              0.140001,
+              "inspect:b"
+            ],
+            [
+              0.390909,
+              0.363842,
+              0.24525,
+              0.172344,
+              "inspect:b"
+            ],
+            [
+              0.448554,
+              0.375745,
+              0.175701,
+              0.081985,
+              "inspect:b"
+            ],
+            [
+              0.477976,
+              0.381452,
+              0.140572,
+              0.06545,
+              "inspect:b"
+            ],
+            [
+              0.477976,
+              0.381452,
+              0.140572,
+              0.103059,
+              "inspect:b"
+            ],
+            [
+              0.30655,
+              0.378551,
+              0.314899,
+              0.455241,
+              "inspect:b"
+            ],
+            [
+              0.156008,
+              0.4099,
+              0.434092,
+              0.76824,
+              "inspect:b"
+            ]
+          ],
+          "unrelated": [
+            0.15,
+            0.314063,
+            0.302666,
+            0.220915,
+            0.155441,
+            0.168783,
+            0.181124,
+            0.133923,
+            0.100591,
+            0.118047,
+            0.314574,
+            0.315981
+          ]
+        }
+      ]
+    },
+    "legacy": {
+      "summary": {
+        "adaptive": {
+          "goals": 39,
+          "reads": 24,
+          "net": 241.5,
+          "includingTraining": 339.1,
+          "experiments": 0
+        },
+        "open": {
+          "goals": 36,
+          "reads": 20,
+          "net": 211.6,
+          "includingTraining": 309.2,
+          "experiments": 0
+        },
+        "duration": {
+          "goals": 39,
+          "reads": 24,
+          "net": 241.5,
+          "includingTraining": 339.1,
+          "experiments": 0
+        },
+        "myopic": {
+          "goals": 37,
+          "reads": 10,
+          "net": 226.1,
+          "includingTraining": 323.7,
+          "experiments": 0
+        },
+        "frozen": {
+          "goals": 38,
+          "reads": 24,
+          "net": 231,
+          "includingTraining": 328.6,
+          "experiments": 0
+        },
+        "blind": {
+          "goals": 36,
+          "reads": 0,
+          "net": 219.6,
+          "includingTraining": 317.2,
+          "experiments": 0
+        }
+      },
+      "replicas": [
+        {
+          "scenario": "legacy",
+          "invert": false,
+          "training": "fixture",
+          "trainingGoals": 16,
+          "trainingNet": 97.6,
+          "pairs": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              4
+            ]
+          ],
+          "results": {
+            "adaptive": {
+              "goals": 20,
+              "tasks": 36,
+              "net": 126,
+              "reads": 12,
+              "brier": 0.254509,
+              "experiments": 0
+            },
+            "open": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 116.3,
+              "reads": 10,
+              "brier": 0.25572,
+              "experiments": 0
+            },
+            "duration": {
+              "goals": 20,
+              "tasks": 36,
+              "net": 126,
+              "reads": 12,
+              "brier": 0.248809,
+              "experiments": 0
+            },
+            "myopic": {
+              "goals": 20,
+              "tasks": 36,
+              "net": 128.8,
+              "reads": 5,
+              "brier": 0.250358,
+              "experiments": 0
+            },
+            "frozen": {
+              "goals": 22,
+              "tasks": 36,
+              "net": 147,
+              "reads": 12,
+              "brier": 0.255134,
+              "experiments": 0
+            },
+            "blind": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.250216,
+              "experiments": 0
+            }
+          },
+          "trace": [
+            [
+              0.9,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.9390243902439,
+              "0?",
+              "a",
+              true
+            ],
+            [
+              0.89512195121951,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.93843395098625,
+              "0?",
+              "a",
+              true
+            ],
+            [
+              0.89459055588763,
+              "1?",
+              "b",
+              false
+            ],
+            [
+              0.48679389065439,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.13580975941263,
+              "1?",
+              "a",
+              false
+            ],
+            [
+              0.17222878347137,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.07033619173669,
+              "1?",
+              "a",
+              false
+            ],
+            [
+              0.11330257256302,
+              "0?",
+              "b",
+              false
+            ],
+            [
+              0.53139998442409,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.86968692412669,
+              "0?",
+              "a",
+              true
+            ]
+          ],
+          "duration": [
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.9,
+              "inspect:b"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.886992,
+              "inspect:b"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.82852,
+              "inspect:b"
+            ],
+            [
+              0.382263,
+              0.356616,
+              0.261121,
+              0.899332,
+              "inspect:b"
+            ],
+            [
+              0.382263,
+              0.356616,
+              0.261121,
+              0.851468,
+              "inspect:b"
+            ],
+            [
+              0.207194,
+              0.300395,
+              0.492411,
+              0.474964,
+              "inspect:b"
+            ],
+            [
+              0.098162,
+              0.294928,
+              0.60691,
+              0.239996,
+              "inspect:b"
+            ],
+            [
+              0.098162,
+              0.294928,
+              0.60691,
+              0.319259,
+              "inspect:b"
+            ],
+            [
+              0.095843,
+              0.348747,
+              0.555411,
+              0.187638,
+              "inspect:b"
+            ],
+            [
+              0.095843,
+              0.348747,
+              0.555411,
+              0.263763,
+              "inspect:b"
+            ],
+            [
+              0.048425,
+              0.213774,
+              0.737802,
+              0.632507,
+              "inspect:b"
+            ],
+            [
+              0.034257,
+              0.18524,
+              0.780502,
+              0.756077,
+              "inspect:b"
+            ]
+          ],
+          "unrelated": [
+            0.15,
+            0.116283,
+            0.132562,
+            0.101688,
+            0.119062,
+            0.312988,
+            0.314514,
+            0.355722,
+            0.271513,
+            0.27615,
+            0.515212,
+            0.501571
+          ]
+        },
+        {
+          "scenario": "legacy",
+          "invert": true,
+          "training": "fixture",
+          "trainingGoals": 16,
+          "trainingNet": 97.6,
+          "pairs": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              4
+            ]
+          ],
+          "results": {
+            "adaptive": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 115.5,
+              "reads": 12,
+              "brier": 0.253692,
+              "experiments": 0
+            },
+            "open": {
+              "goals": 17,
+              "tasks": 36,
+              "net": 95.3,
+              "reads": 10,
+              "brier": 0.254086,
+              "experiments": 0
+            },
+            "duration": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 115.5,
+              "reads": 12,
+              "brier": 0.247992,
+              "experiments": 0
+            },
+            "myopic": {
+              "goals": 17,
+              "tasks": 36,
+              "net": 97.3,
+              "reads": 5,
+              "brier": 0.247907,
+              "experiments": 0
+            },
+            "frozen": {
+              "goals": 16,
+              "tasks": 36,
+              "net": 84,
+              "reads": 12,
+              "brier": 0.250232,
+              "experiments": 0
+            },
+            "blind": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.250216,
+              "experiments": 0
+            }
+          },
+          "trace": [
+            [
+              0.9,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.9390243902439,
+              "0?",
+              "a",
+              false
+            ],
+            [
+              0.89512195121951,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.93843395098625,
+              "0?",
+              "a",
+              false
+            ],
+            [
+              0.89459055588763,
+              "1?",
+              "b",
+              false
+            ],
+            [
+              0.48679389065439,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.13580975941263,
+              "1?",
+              "a",
+              true
+            ],
+            [
+              0.17222878347137,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.07033619173669,
+              "1?",
+              "a",
+              true
+            ],
+            [
+              0.11330257256302,
+              "0?",
+              "b",
+              false
+            ],
+            [
+              0.53139998442409,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.86968692412669,
+              "0?",
+              "a",
+              false
+            ]
+          ],
+          "duration": [
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.9,
+              "inspect:b"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.886992,
+              "inspect:b"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.82852,
+              "inspect:b"
+            ],
+            [
+              0.382263,
+              0.356616,
+              0.261121,
+              0.899332,
+              "inspect:b"
+            ],
+            [
+              0.382263,
+              0.356616,
+              0.261121,
+              0.851468,
+              "inspect:b"
+            ],
+            [
+              0.207194,
+              0.300395,
+              0.492411,
+              0.474964,
+              "inspect:b"
+            ],
+            [
+              0.098162,
+              0.294928,
+              0.60691,
+              0.239996,
+              "inspect:b"
+            ],
+            [
+              0.098162,
+              0.294928,
+              0.60691,
+              0.319259,
+              "inspect:b"
+            ],
+            [
+              0.095843,
+              0.348747,
+              0.555411,
+              0.187638,
+              "inspect:b"
+            ],
+            [
+              0.095843,
+              0.348747,
+              0.555411,
+              0.263763,
+              "inspect:b"
+            ],
+            [
+              0.048425,
+              0.213774,
+              0.737802,
+              0.632507,
+              "inspect:b"
+            ],
+            [
+              0.034257,
+              0.18524,
+              0.780502,
+              0.756077,
+              "inspect:b"
+            ]
+          ],
+          "unrelated": [
+            0.15,
+            0.116283,
+            0.132562,
+            0.101688,
+            0.119062,
+            0.312988,
+            0.314514,
+            0.355722,
+            0.271513,
+            0.27615,
+            0.515212,
+            0.501571
+          ]
+        }
+      ]
+    },
+    "stable": {
+      "summary": {
+        "adaptive": {
+          "goals": 42,
+          "reads": 24,
+          "net": 273,
+          "includingTraining": 370.6,
+          "experiments": 0
+        },
+        "open": {
+          "goals": 42,
+          "reads": 24,
+          "net": 273,
+          "includingTraining": 370.6,
+          "experiments": 0
+        },
+        "duration": {
+          "goals": 42,
+          "reads": 24,
+          "net": 273,
+          "includingTraining": 370.6,
+          "experiments": 0
+        },
+        "myopic": {
+          "goals": 42,
+          "reads": 24,
+          "net": 273,
+          "includingTraining": 370.6,
+          "experiments": 0
+        },
+        "frozen": {
+          "goals": 42,
+          "reads": 24,
+          "net": 273,
+          "includingTraining": 370.6,
+          "experiments": 0
+        },
+        "blind": {
+          "goals": 36,
+          "reads": 0,
+          "net": 219.6,
+          "includingTraining": 317.2,
+          "experiments": 0
+        }
+      },
+      "replicas": [
+        {
+          "scenario": "stable",
+          "invert": false,
+          "training": "fixture",
+          "trainingGoals": 16,
+          "trainingNet": 97.6,
+          "pairs": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              4
+            ]
+          ],
+          "results": {
+            "adaptive": {
+              "goals": 22,
+              "tasks": 36,
+              "net": 147,
+              "reads": 12,
+              "brier": 0.21654,
+              "experiments": 0
+            },
+            "open": {
+              "goals": 22,
+              "tasks": 36,
+              "net": 147,
+              "reads": 12,
+              "brier": 0.217565,
+              "experiments": 0
+            },
+            "duration": {
+              "goals": 22,
+              "tasks": 36,
+              "net": 147,
+              "reads": 12,
+              "brier": 0.217597,
+              "experiments": 0
+            },
+            "myopic": {
+              "goals": 22,
+              "tasks": 36,
+              "net": 147,
+              "reads": 12,
+              "brier": 0.21654,
+              "experiments": 0
+            },
+            "frozen": {
+              "goals": 22,
+              "tasks": 36,
+              "net": 147,
+              "reads": 12,
+              "brier": 0.211996,
+              "experiments": 0
+            },
+            "blind": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.250216,
+              "experiments": 0
+            }
+          },
+          "trace": [
+            [
+              0.9,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.9390243902439,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.94355300859599,
+              "0?",
+              "a",
+              false
+            ],
+            [
+              0.89919770773639,
+              "0?",
+              "a",
+              true
+            ],
+            [
+              0.85927793696275,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.9339158925572,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.94297917602373,
+              "0?",
+              "a",
+              false
+            ],
+            [
+              0.89868125842136,
+              "0?",
+              "a",
+              true
+            ],
+            [
+              0.85881313257922,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.93385514275135,
+              "0?",
+              "a",
+              true
+            ],
+            [
+              0.89046962847622,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.9378655486576,
+              "0?",
+              "a",
+              true
+            ]
+          ],
+          "duration": [
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.9,
+              "inspect:b"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.886992,
+              "inspect:b"
+            ],
+            [
+              0.363326,
+              0.350472,
+              0.286202,
+              0.898875,
+              "inspect:b"
+            ],
+            [
+              0.363326,
+              0.350472,
+              0.286202,
+              0.846648,
+              "inspect:b"
+            ],
+            [
+              0.363326,
+              0.350472,
+              0.286202,
+              0.812616,
+              "inspect:b"
+            ],
+            [
+              0.423636,
+              0.367914,
+              0.20845,
+              0.909397,
+              "inspect:b"
+            ],
+            [
+              0.45519,
+              0.376635,
+              0.168175,
+              0.92759,
+              "inspect:b"
+            ],
+            [
+              0.45519,
+              0.376635,
+              0.168175,
+              0.887266,
+              "inspect:b"
+            ],
+            [
+              0.45519,
+              0.376635,
+              0.168175,
+              0.858295,
+              "inspect:b"
+            ],
+            [
+              0.506513,
+              0.376833,
+              0.116654,
+              0.934362,
+              "inspect:b"
+            ],
+            [
+              0.506513,
+              0.376833,
+              0.116654,
+              0.90087,
+              "inspect:b"
+            ],
+            [
+              0.54401,
+              0.373013,
+              0.082977,
+              0.946427,
+              "inspect:b"
+            ]
+          ],
+          "unrelated": [
+            0.15,
+            0.116283,
+            0.090288,
+            0.108516,
+            0.125378,
+            0.098273,
+            0.079508,
+            0.098544,
+            0.116154,
+            0.092541,
+            0.110601,
+            0.088074
+          ]
+        },
+        {
+          "scenario": "stable",
+          "invert": true,
+          "training": "fixture",
+          "trainingGoals": 16,
+          "trainingNet": 97.6,
+          "pairs": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              4
+            ]
+          ],
+          "results": {
+            "adaptive": {
+              "goals": 20,
+              "tasks": 36,
+              "net": 126,
+              "reads": 12,
+              "brier": 0.214906,
+              "experiments": 0
+            },
+            "open": {
+              "goals": 20,
+              "tasks": 36,
+              "net": 126,
+              "reads": 12,
+              "brier": 0.215931,
+              "experiments": 0
+            },
+            "duration": {
+              "goals": 20,
+              "tasks": 36,
+              "net": 126,
+              "reads": 12,
+              "brier": 0.215963,
+              "experiments": 0
+            },
+            "myopic": {
+              "goals": 20,
+              "tasks": 36,
+              "net": 126,
+              "reads": 12,
+              "brier": 0.214906,
+              "experiments": 0
+            },
+            "frozen": {
+              "goals": 20,
+              "tasks": 36,
+              "net": 126,
+              "reads": 12,
+              "brier": 0.210362,
+              "experiments": 0
+            },
+            "blind": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.250216,
+              "experiments": 0
+            }
+          },
+          "trace": [
+            [
+              0.9,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.9390243902439,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.94355300859599,
+              "0?",
+              "a",
+              true
+            ],
+            [
+              0.89919770773639,
+              "0?",
+              "a",
+              false
+            ],
+            [
+              0.85927793696275,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.9339158925572,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.94297917602373,
+              "0?",
+              "a",
+              true
+            ],
+            [
+              0.89868125842136,
+              "0?",
+              "a",
+              false
+            ],
+            [
+              0.85881313257922,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.93385514275135,
+              "0?",
+              "a",
+              false
+            ],
+            [
+              0.89046962847622,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.9378655486576,
+              "0?",
+              "a",
+              false
+            ]
+          ],
+          "duration": [
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.9,
+              "inspect:b"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.886992,
+              "inspect:b"
+            ],
+            [
+              0.363326,
+              0.350472,
+              0.286202,
+              0.898875,
+              "inspect:b"
+            ],
+            [
+              0.363326,
+              0.350472,
+              0.286202,
+              0.846648,
+              "inspect:b"
+            ],
+            [
+              0.363326,
+              0.350472,
+              0.286202,
+              0.812616,
+              "inspect:b"
+            ],
+            [
+              0.423636,
+              0.367914,
+              0.20845,
+              0.909397,
+              "inspect:b"
+            ],
+            [
+              0.45519,
+              0.376635,
+              0.168175,
+              0.92759,
+              "inspect:b"
+            ],
+            [
+              0.45519,
+              0.376635,
+              0.168175,
+              0.887266,
+              "inspect:b"
+            ],
+            [
+              0.45519,
+              0.376635,
+              0.168175,
+              0.858295,
+              "inspect:b"
+            ],
+            [
+              0.506513,
+              0.376833,
+              0.116654,
+              0.934362,
+              "inspect:b"
+            ],
+            [
+              0.506513,
+              0.376833,
+              0.116654,
+              0.90087,
+              "inspect:b"
+            ],
+            [
+              0.54401,
+              0.373013,
+              0.082977,
+              0.946427,
+              "inspect:b"
+            ]
+          ],
+          "unrelated": [
+            0.15,
+            0.116283,
+            0.090288,
+            0.108516,
+            0.125378,
+            0.098273,
+            0.079508,
+            0.098544,
+            0.116154,
+            0.092541,
+            0.110601,
+            0.088074
+          ]
+        }
+      ]
+    },
+    "noise": {
+      "summary": {
+        "adaptive": {
+          "goals": 37,
+          "reads": 24,
+          "net": 220.5,
+          "includingTraining": 318.1,
+          "experiments": 0
+        },
+        "open": {
+          "goals": 37,
+          "reads": 14,
+          "net": 224.5,
+          "includingTraining": 322.1,
+          "experiments": 2
+        },
+        "duration": {
+          "goals": 37,
+          "reads": 24,
+          "net": 220.5,
+          "includingTraining": 318.1,
+          "experiments": 0
+        },
+        "myopic": {
+          "goals": 36,
+          "reads": 8,
+          "net": 216.4,
+          "includingTraining": 314,
+          "experiments": 0
+        },
+        "frozen": {
+          "goals": 36,
+          "reads": 24,
+          "net": 210,
+          "includingTraining": 307.6,
+          "experiments": 0
+        },
+        "blind": {
+          "goals": 36,
+          "reads": 0,
+          "net": 219.6,
+          "includingTraining": 317.2,
+          "experiments": 0
+        }
+      },
+      "replicas": [
+        {
+          "scenario": "noise",
+          "invert": false,
+          "training": "fixture",
+          "trainingGoals": 16,
+          "trainingNet": 97.6,
+          "pairs": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              4
+            ]
+          ],
+          "results": {
+            "adaptive": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 105,
+              "reads": 12,
+              "brier": 0.267376,
+              "experiments": 0
+            },
+            "open": {
+              "goals": 17,
+              "tasks": 36,
+              "net": 96.5,
+              "reads": 7,
+              "brier": 0.255006,
+              "experiments": 1
+            },
+            "duration": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 105,
+              "reads": 12,
+              "brier": 0.258742,
+              "experiments": 0
+            },
+            "myopic": {
+              "goals": 17,
+              "tasks": 36,
+              "net": 97.7,
+              "reads": 4,
+              "brier": 0.254309,
+              "experiments": 0
+            },
+            "frozen": {
+              "goals": 16,
+              "tasks": 36,
+              "net": 84,
+              "reads": 12,
+              "brier": 0.2718,
+              "experiments": 0
+            },
+            "blind": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.250216,
+              "experiments": 0
+            }
+          },
+          "trace": [
+            [
+              0.9,
+              "0?",
+              "a",
+              false
+            ],
+            [
+              0.86,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.93401015228426,
+              "0?",
+              "a",
+              false
+            ],
+            [
+              0.89060913705583,
+              "1?",
+              "b",
+              false
+            ],
+            [
+              0.47746345425012,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.13295228887959,
+              "1?",
+              "a",
+              true
+            ],
+            [
+              0.16965705999163,
+              "0?",
+              "b",
+              false
+            ],
+            [
+              0.6329752500972,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.8955255506578,
+              "0?",
+              "a",
+              false
+            ],
+            [
+              0.85597299559202,
+              "0?",
+              "a",
+              true
+            ],
+            [
+              0.82037569603282,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.9286246523143,
+              "1?",
+              "b",
+              false
+            ]
+          ],
+          "duration": [
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.9,
+              "inspect:b"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.817333,
+              "inspect:b"
+            ],
+            [
+              0.359745,
+              0.348426,
+              0.291829,
+              0.88914,
+              "inspect:b"
+            ],
+            [
+              0.359745,
+              0.348426,
+              0.291829,
+              0.837424,
+              "inspect:b"
+            ],
+            [
+              0.197087,
+              0.283987,
+              0.518926,
+              0.45447,
+              "inspect:b"
+            ],
+            [
+              0.106628,
+              0.274249,
+              0.619123,
+              0.235474,
+              "inspect:b"
+            ],
+            [
+              0.106628,
+              0.274249,
+              0.619123,
+              0.315567,
+              "inspect:b"
+            ],
+            [
+              0.096094,
+              0.183421,
+              0.720485,
+              0.676236,
+              "inspect:b"
+            ],
+            [
+              0.106787,
+              0.173518,
+              0.719695,
+              0.779188,
+              "inspect:b"
+            ],
+            [
+              0.106787,
+              0.173518,
+              0.719695,
+              0.690509,
+              "inspect:b"
+            ],
+            [
+              0.106787,
+              0.173518,
+              0.719695,
+              0.642954,
+              "inspect:b"
+            ],
+            [
+              0.148037,
+              0.213606,
+              0.638357,
+              0.796659,
+              "inspect:b"
+            ]
+          ],
+          "unrelated": [
+            0.15,
+            0.16375,
+            0.127275,
+            0.142729,
+            0.344744,
+            0.343888,
+            0.343097,
+            0.342365,
+            0.341687,
+            0.341061,
+            0.360018,
+            0.358017
+          ]
+        },
+        {
+          "scenario": "noise",
+          "invert": true,
+          "training": "fixture",
+          "trainingGoals": 16,
+          "trainingNet": 97.6,
+          "pairs": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              4
+            ]
+          ],
+          "results": {
+            "adaptive": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 115.5,
+              "reads": 12,
+              "brier": 0.268193,
+              "experiments": 0
+            },
+            "open": {
+              "goals": 20,
+              "tasks": 36,
+              "net": 128,
+              "reads": 7,
+              "brier": 0.257457,
+              "experiments": 1
+            },
+            "duration": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 115.5,
+              "reads": 12,
+              "brier": 0.259559,
+              "experiments": 0
+            },
+            "myopic": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 118.7,
+              "reads": 4,
+              "brier": 0.255943,
+              "experiments": 0
+            },
+            "frozen": {
+              "goals": 20,
+              "tasks": 36,
+              "net": 126,
+              "reads": 12,
+              "brier": 0.275068,
+              "experiments": 0
+            },
+            "blind": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.250216,
+              "experiments": 0
+            }
+          },
+          "trace": [
+            [
+              0.9,
+              "0?",
+              "a",
+              true
+            ],
+            [
+              0.86,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.93401015228426,
+              "0?",
+              "a",
+              true
+            ],
+            [
+              0.89060913705583,
+              "1?",
+              "b",
+              false
+            ],
+            [
+              0.47746345425012,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.13295228887959,
+              "1?",
+              "a",
+              false
+            ],
+            [
+              0.16965705999163,
+              "0?",
+              "b",
+              false
+            ],
+            [
+              0.6329752500972,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.8955255506578,
+              "0?",
+              "a",
+              true
+            ],
+            [
+              0.85597299559202,
+              "0?",
+              "a",
+              false
+            ],
+            [
+              0.82037569603282,
+              "1?",
+              "b",
+              true
+            ],
+            [
+              0.9286246523143,
+              "1?",
+              "b",
+              false
+            ]
+          ],
+          "duration": [
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.9,
+              "inspect:b"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.817333,
+              "inspect:b"
+            ],
+            [
+              0.359745,
+              0.348426,
+              0.291829,
+              0.88914,
+              "inspect:b"
+            ],
+            [
+              0.359745,
+              0.348426,
+              0.291829,
+              0.837424,
+              "inspect:b"
+            ],
+            [
+              0.197087,
+              0.283987,
+              0.518926,
+              0.45447,
+              "inspect:b"
+            ],
+            [
+              0.106628,
+              0.274249,
+              0.619123,
+              0.235474,
+              "inspect:b"
+            ],
+            [
+              0.106628,
+              0.274249,
+              0.619123,
+              0.315567,
+              "inspect:b"
+            ],
+            [
+              0.096094,
+              0.183421,
+              0.720485,
+              0.676236,
+              "inspect:b"
+            ],
+            [
+              0.106787,
+              0.173518,
+              0.719695,
+              0.779188,
+              "inspect:b"
+            ],
+            [
+              0.106787,
+              0.173518,
+              0.719695,
+              0.690509,
+              "inspect:b"
+            ],
+            [
+              0.106787,
+              0.173518,
+              0.719695,
+              0.642954,
+              "inspect:b"
+            ],
+            [
+              0.148037,
+              0.213606,
+              0.638357,
+              0.796659,
+              "inspect:b"
+            ]
+          ],
+          "unrelated": [
+            0.15,
+            0.16375,
+            0.127275,
+            0.142729,
+            0.344744,
+            0.343888,
+            0.343097,
+            0.342365,
+            0.341687,
+            0.341061,
+            0.360018,
+            0.358017
+          ]
+        }
+      ]
+    },
+    "ordinary": {
+      "summary": {
+        "adaptive": {
+          "goals": 37,
+          "reads": 0,
+          "net": 230.1,
+          "includingTraining": 390.7,
+          "experiments": 0
+        },
+        "open": {
+          "goals": 37,
+          "reads": 0,
+          "net": 230.1,
+          "includingTraining": 390.7,
+          "experiments": 0
+        },
+        "duration": {
+          "goals": 37,
+          "reads": 0,
+          "net": 230.1,
+          "includingTraining": 390.7,
+          "experiments": 0
+        },
+        "myopic": {
+          "goals": 37,
+          "reads": 0,
+          "net": 230.1,
+          "includingTraining": 390.7,
+          "experiments": 0
+        },
+        "frozen": {
+          "goals": 37,
+          "reads": 0,
+          "net": 230.1,
+          "includingTraining": 390.7,
+          "experiments": 0
+        },
+        "blind": {
+          "goals": 37,
+          "reads": 0,
+          "net": 230.1,
+          "includingTraining": 390.7,
+          "experiments": 0
+        },
+        "coupled-full": {
+          "goals": 40,
+          "reads": 0,
+          "net": 261.6,
+          "includingTraining": 422.2,
+          "experiments": 0
+        },
+        "coupled-reset": {
+          "goals": 37,
+          "reads": 0,
+          "net": 230.1,
+          "includingTraining": 390.7,
+          "experiments": 0
+        },
+        "coupled-shuffled": {
+          "goals": 33,
+          "reads": 0,
+          "net": 188.1,
+          "includingTraining": 348.7,
+          "experiments": 0
+        },
+        "coupled-static": {
+          "goals": 37,
+          "reads": 0,
+          "net": 230.1,
+          "includingTraining": 390.7,
+          "experiments": 0
+        },
+        "coupled-frozen": {
+          "goals": 37,
+          "reads": 0,
+          "net": 230.1,
+          "includingTraining": 390.7,
+          "experiments": 0
+        }
+      },
+      "replicas": [
+        {
+          "scenario": "challenge",
+          "invert": false,
+          "training": "ordinary",
+          "trainingGoals": 22,
+          "trainingNet": 160.6,
+          "pairs": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "results": {
+            "adaptive": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 120.3,
+              "reads": 0,
+              "brier": 0.293044,
+              "experiments": 0
+            },
+            "open": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 120.3,
+              "reads": 0,
+              "brier": 0.293044,
+              "experiments": 0
+            },
+            "duration": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 120.3,
+              "reads": 0,
+              "brier": 0.293044,
+              "experiments": 0
+            },
+            "myopic": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 120.3,
+              "reads": 0,
+              "brier": 0.293044,
+              "experiments": 0
+            },
+            "frozen": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 120.3,
+              "reads": 0,
+              "brier": 0.293044,
+              "experiments": 0
+            },
+            "blind": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 120.3,
+              "reads": 0,
+              "brier": 0.293044,
+              "experiments": 0
+            },
+            "coupled-full": {
+              "goals": 17,
+              "tasks": 36,
+              "net": 99.3,
+              "reads": 0,
+              "brier": 0.321336,
+              "experiments": 0
+            },
+            "coupled-reset": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 120.3,
+              "reads": 0,
+              "brier": 0.326389,
+              "experiments": 0
+            },
+            "coupled-shuffled": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.327849,
+              "experiments": 0
+            },
+            "coupled-static": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 120.3,
+              "reads": 0,
+              "brier": 0.362052,
+              "experiments": 0
+            },
+            "coupled-frozen": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 120.3,
+              "reads": 0,
+              "brier": 0.362052,
+              "experiments": 0
+            }
+          },
+          "trace": [
+            [
+              0.9,
+              "??",
+              "a",
+              false
+            ],
+            [
+              0.86,
+              "1?",
+              "a",
+              true
+            ],
+            [
+              0.824,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.7916,
+              "??",
+              "a",
+              true
+            ],
+            [
+              0.76244,
+              "??",
+              "a",
+              false
+            ],
+            [
+              0.736196,
+              "??",
+              "a",
+              true
+            ],
+            [
+              0.7125764,
+              "??",
+              "a",
+              false
+            ],
+            [
+              0.69131876,
+              "??",
+              "a",
+              true
+            ],
+            [
+              0.672186884,
+              "??",
+              "a",
+              false
+            ],
+            [
+              0.6549681956,
+              "??",
+              "a",
+              true
+            ],
+            [
+              0.63947137604,
+              "??",
+              "a",
+              false
+            ],
+            [
+              0.625524238436,
+              "??",
+              "a",
+              true
+            ]
+          ],
+          "duration": [
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.9,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.817333,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.769387,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.739359,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.718796,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.703421,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.691054,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.680565,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.671352,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.663083,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.655564,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.648671,
+              "none"
+            ]
+          ],
+          "unrelated": [
+            0.15,
+            0.16375,
+            0.176469,
+            0.188234,
+            0.199116,
+            0.209182,
+            0.218494,
+            0.227107,
+            0.235074,
+            0.242443,
+            0.24926,
+            0.255565
+          ]
+        },
+        {
+          "scenario": "challenge",
+          "invert": true,
+          "training": "ordinary",
+          "trainingGoals": 22,
+          "trainingNet": 160.6,
+          "pairs": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "results": {
+            "adaptive": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.307745,
+              "experiments": 0
+            },
+            "open": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.307745,
+              "experiments": 0
+            },
+            "duration": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.307745,
+              "experiments": 0
+            },
+            "myopic": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.307745,
+              "experiments": 0
+            },
+            "frozen": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.307745,
+              "experiments": 0
+            },
+            "blind": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.307745,
+              "experiments": 0
+            },
+            "coupled-full": {
+              "goals": 23,
+              "tasks": 36,
+              "net": 162.3,
+              "reads": 0,
+              "brier": 0.312511,
+              "experiments": 0
+            },
+            "coupled-reset": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.3125,
+              "experiments": 0
+            },
+            "coupled-shuffled": {
+              "goals": 15,
+              "tasks": 36,
+              "net": 78.3,
+              "reads": 0,
+              "brier": 0.420549,
+              "experiments": 0
+            },
+            "coupled-static": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.381339,
+              "experiments": 0
+            },
+            "coupled-frozen": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.381339,
+              "experiments": 0
+            }
+          },
+          "trace": [
+            [
+              0.9,
+              "??",
+              "a",
+              true
+            ],
+            [
+              0.86,
+              "1?",
+              "a",
+              false
+            ],
+            [
+              0.824,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.7916,
+              "??",
+              "a",
+              false
+            ],
+            [
+              0.76244,
+              "??",
+              "a",
+              true
+            ],
+            [
+              0.736196,
+              "??",
+              "a",
+              false
+            ],
+            [
+              0.7125764,
+              "??",
+              "a",
+              true
+            ],
+            [
+              0.69131876,
+              "??",
+              "a",
+              false
+            ],
+            [
+              0.672186884,
+              "??",
+              "a",
+              true
+            ],
+            [
+              0.6549681956,
+              "??",
+              "a",
+              false
+            ],
+            [
+              0.63947137604,
+              "??",
+              "a",
+              true
+            ],
+            [
+              0.625524238436,
+              "??",
+              "a",
+              false
+            ]
+          ],
+          "duration": [
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.9,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.817333,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.769387,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.739359,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.718796,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.703421,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.691054,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.680565,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.671352,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.663083,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.655564,
+              "none"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.648671,
+              "none"
+            ]
+          ],
+          "unrelated": [
+            0.15,
+            0.16375,
+            0.176469,
+            0.188234,
+            0.199116,
+            0.209182,
+            0.218494,
+            0.227107,
+            0.235074,
+            0.242443,
+            0.24926,
+            0.255565
+          ]
+        }
+      ]
+    },
+    "paired": {
+      "summary": {
+        "adaptive": {
+          "goals": 42,
+          "reads": 24,
+          "net": 273,
+          "includingTraining": 391.6,
+          "experiments": 2
+        },
+        "open": {
+          "goals": 43,
+          "reads": 24,
+          "net": 283.5,
+          "includingTraining": 402.1,
+          "experiments": 0
+        },
+        "duration": {
+          "goals": 42,
+          "reads": 24,
+          "net": 273,
+          "includingTraining": 391.6,
+          "experiments": 1
+        },
+        "myopic": {
+          "goals": 43,
+          "reads": 24,
+          "net": 283.5,
+          "includingTraining": 402.1,
+          "experiments": 0
+        },
+        "frozen": {
+          "goals": 40,
+          "reads": 24,
+          "net": 252,
+          "includingTraining": 370.6,
+          "experiments": 0
+        },
+        "blind": {
+          "goals": 39,
+          "reads": 0,
+          "net": 251.1,
+          "includingTraining": 369.7,
+          "experiments": 0
+        },
+        "coupled-full": {
+          "goals": 40,
+          "reads": 0,
+          "net": 261.6,
+          "includingTraining": 380.2,
+          "experiments": 0
+        },
+        "coupled-reset": {
+          "goals": 37,
+          "reads": 0,
+          "net": 230.1,
+          "includingTraining": 348.7,
+          "experiments": 0
+        },
+        "coupled-shuffled": {
+          "goals": 33,
+          "reads": 0,
+          "net": 188.1,
+          "includingTraining": 306.7,
+          "experiments": 0
+        },
+        "coupled-static": {
+          "goals": 37,
+          "reads": 0,
+          "net": 230.1,
+          "includingTraining": 348.7,
+          "experiments": 0
+        },
+        "coupled-frozen": {
+          "goals": 37,
+          "reads": 0,
+          "net": 230.1,
+          "includingTraining": 348.7,
+          "experiments": 0
+        }
+      },
+      "replicas": [
+        {
+          "scenario": "challenge",
+          "invert": false,
+          "training": "paired",
+          "trainingGoals": 18,
+          "trainingNet": 118.6,
+          "pairs": [
+            [
+              1,
+              1,
+              0,
+              1
+            ],
+            [
+              2,
+              0,
+              0,
+              2
+            ]
+          ],
+          "results": {
+            "adaptive": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 105,
+              "reads": 12,
+              "brier": 0.218134,
+              "experiments": 1
+            },
+            "open": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 115.5,
+              "reads": 12,
+              "brier": 0.216762,
+              "experiments": 0
+            },
+            "duration": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 105,
+              "reads": 12,
+              "brier": 0.218998,
+              "experiments": 1
+            },
+            "myopic": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 115.5,
+              "reads": 12,
+              "brier": 0.219697,
+              "experiments": 0
+            },
+            "frozen": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 115.5,
+              "reads": 12,
+              "brier": 0.253076,
+              "experiments": 0
+            },
+            "blind": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 120.3,
+              "reads": 0,
+              "brier": 0.2528,
+              "experiments": 0
+            },
+            "coupled-full": {
+              "goals": 17,
+              "tasks": 36,
+              "net": 99.3,
+              "reads": 0,
+              "brier": 0.301298,
+              "experiments": 0
+            },
+            "coupled-reset": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 120.3,
+              "reads": 0,
+              "brier": 0.326389,
+              "experiments": 0
+            },
+            "coupled-shuffled": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.286554,
+              "experiments": 0
+            },
+            "coupled-static": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 120.3,
+              "reads": 0,
+              "brier": 0.27415,
+              "experiments": 0
+            },
+            "coupled-frozen": {
+              "goals": 19,
+              "tasks": 36,
+              "net": 120.3,
+              "reads": 0,
+              "brier": 0.27415,
+              "experiments": 0
+            }
+          },
+          "trace": [
+            [
+              0.9,
+              "10",
+              "b",
+              false
+            ],
+            [
+              0.62857142857142,
+              "1?",
+              "b",
+              false
+            ],
+            [
+              0.24665570846914,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.11610308031064,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.0777395840415,
+              "10",
+              "a",
+              false
+            ],
+            [
+              0.11996562563735,
+              "1?",
+              "a",
+              true
+            ],
+            [
+              0.15796906307362,
+              "00",
+              "a",
+              false
+            ],
+            [
+              0.19217215676626,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.09901246058496,
+              "??",
+              "a",
+              false
+            ],
+            [
+              0.13911121452646,
+              "??",
+              "a",
+              true
+            ],
+            [
+              0.17520009307381,
+              "11",
+              "a",
+              false
+            ],
+            [
+              0.20768008376643,
+              "0?",
+              "b",
+              false
+            ]
+          ],
+          "duration": [
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.9,
+              "inspect:a"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.613333,
+              "inspect:a"
+            ],
+            [
+              0.318128,
+              0.324644,
+              0.357228,
+              0.27559,
+              "inspect:a"
+            ],
+            [
+              0.331261,
+              0.333643,
+              0.335096,
+              0.166605,
+              "inspect:a"
+            ],
+            [
+              0.357019,
+              0.348259,
+              0.294722,
+              0.125431,
+              "inspect:a"
+            ],
+            [
+              0.357019,
+              0.348259,
+              0.294722,
+              0.173246,
+              "inspect:a"
+            ],
+            [
+              0.357019,
+              0.348259,
+              0.294722,
+              0.204648,
+              "inspect:a"
+            ],
+            [
+              0.357019,
+              0.348259,
+              0.294722,
+              0.227224,
+              "inspect:a"
+            ],
+            [
+              0.412638,
+              0.359435,
+              0.227927,
+              0.122999,
+              "inspect:a"
+            ],
+            [
+              0.412638,
+              0.359435,
+              0.227927,
+              0.159598,
+              "inspect:a"
+            ],
+            [
+              0.412638,
+              0.359435,
+              0.227927,
+              0.185548,
+              "inspect:a"
+            ],
+            [
+              0.412638,
+              0.359435,
+              0.227927,
+              0.205559,
+              "inspect:a"
+            ]
+          ],
+          "unrelated": [
+            0.15,
+            0.269853,
+            0.274614,
+            0.311184,
+            0.277034,
+            0.281257,
+            0.285163,
+            0.288775,
+            0.244531,
+            0.251191,
+            0.257352,
+            0.263051
+          ]
+        },
+        {
+          "scenario": "challenge",
+          "invert": true,
+          "training": "paired",
+          "trainingGoals": 18,
+          "trainingNet": 118.6,
+          "pairs": [
+            [
+              1,
+              1,
+              0,
+              1
+            ],
+            [
+              2,
+              0,
+              0,
+              2
+            ]
+          ],
+          "results": {
+            "adaptive": {
+              "goals": 24,
+              "tasks": 36,
+              "net": 168,
+              "reads": 12,
+              "brier": 0.209941,
+              "experiments": 1
+            },
+            "open": {
+              "goals": 24,
+              "tasks": 36,
+              "net": 168,
+              "reads": 12,
+              "brier": 0.214963,
+              "experiments": 0
+            },
+            "duration": {
+              "goals": 24,
+              "tasks": 36,
+              "net": 168,
+              "reads": 12,
+              "brier": 0.218427,
+              "experiments": 0
+            },
+            "myopic": {
+              "goals": 24,
+              "tasks": 36,
+              "net": 168,
+              "reads": 12,
+              "brier": 0.218196,
+              "experiments": 0
+            },
+            "frozen": {
+              "goals": 21,
+              "tasks": 36,
+              "net": 136.5,
+              "reads": 12,
+              "brier": 0.277285,
+              "experiments": 0
+            },
+            "blind": {
+              "goals": 20,
+              "tasks": 36,
+              "net": 130.8,
+              "reads": 0,
+              "brier": 0.250681,
+              "experiments": 0
+            },
+            "coupled-full": {
+              "goals": 23,
+              "tasks": 36,
+              "net": 162.3,
+              "reads": 0,
+              "brier": 0.320984,
+              "experiments": 0
+            },
+            "coupled-reset": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.3125,
+              "experiments": 0
+            },
+            "coupled-shuffled": {
+              "goals": 15,
+              "tasks": 36,
+              "net": 78.3,
+              "reads": 0,
+              "brier": 0.425147,
+              "experiments": 0
+            },
+            "coupled-static": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.272382,
+              "experiments": 0
+            },
+            "coupled-frozen": {
+              "goals": 18,
+              "tasks": 36,
+              "net": 109.8,
+              "reads": 0,
+              "brier": 0.272382,
+              "experiments": 0
+            }
+          },
+          "trace": [
+            [
+              0.9,
+              "1?",
+              "b",
+              false
+            ],
+            [
+              0.58811363257439,
+              "11",
+              "b",
+              false
+            ],
+            [
+              0.20059952163936,
+              "0?",
+              "b",
+              true
+            ],
+            [
+              0.10154717262288,
+              "01",
+              "b",
+              true
+            ],
+            [
+              0.07346436164792,
+              "1?",
+              "a",
+              true
+            ],
+            [
+              0.11611792548313,
+              "11",
+              "a",
+              false
+            ],
+            [
+              0.15450613293482,
+              "0?",
+              "a",
+              true
+            ],
+            [
+              0.18905551964134,
+              "01",
+              "b",
+              true
+            ],
+            [
+              0.09709404506827,
+              "??",
+              "a",
+              true
+            ],
+            [
+              0.13738464056144,
+              "?1",
+              "a",
+              false
+            ],
+            [
+              0.1736461765053,
+              "1?",
+              "a",
+              true
+            ],
+            [
+              0.20628155885477,
+              "00",
+              "b",
+              false
+            ]
+          ],
+          "duration": [
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.9,
+              "inspect:a"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.577671,
+              "inspect:a"
+            ],
+            [
+              0.333333,
+              0.333333,
+              0.333333,
+              0.565935,
+              "inspect:a"
+            ],
+            [
+              0.320906,
+              0.32742,
+              0.351674,
+              0.300502,
+              "inspect:a"
+            ],
+            [
+              0.331757,
+              0.33568,
+              0.332564,
+              0.173097,
+              "inspect:a"
+            ],
+            [
+              0.331757,
+              0.33568,
+              0.332564,
+              0.220417,
+              "inspect:a"
+            ],
+            [
+              0.331757,
+              0.33568,
+              0.332564,
+              0.250436,
+              "inspect:a"
+            ],
+            [
+              0.331757,
+              0.33568,
+              0.332564,
+              0.271274,
+              "inspect:a"
+            ],
+            [
+              0.382658,
+              0.350293,
+              0.26705,
+              0.143001,
+              "inspect:a"
+            ],
+            [
+              0.382658,
+              0.350293,
+              0.26705,
+              0.181819,
+              "inspect:a"
+            ],
+            [
+              0.382658,
+              0.350293,
+              0.26705,
+              0.208413,
+              "inspect:a"
+            ],
+            [
+              0.382658,
+              0.350293,
+              0.26705,
+              0.228312,
+              "inspect:a"
+            ]
+          ],
+          "unrelated": [
+            0.15,
+            0.271679,
+            0.276303,
+            0.302318,
+            0.272392,
+            0.276963,
+            0.281191,
+            0.285101,
+            0.247206,
+            0.253665,
+            0.25964,
+            0.265167
+          ]
+        }
+      ]
+    }
+  }
+}

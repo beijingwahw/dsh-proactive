@@ -1761,7 +1761,8 @@ export class RaftEngine {
           }
           if (security) {
             release = security.concurrency.tryAcquire();
-            req.setTimeout(security.requestTimeoutMs);
+            // Body and processing deadlines are enforced separately below; a
+            // socket-level timeout can reset the connection before the 408 reply.
           }
           const raw = await readBoundedBody(req, {
             maxBytes: security?.maxBodyBytes ?? 1024 * 1024,

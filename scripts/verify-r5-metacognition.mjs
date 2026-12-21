@@ -86,6 +86,10 @@ function near(a, b, tol = 1e-6) {
 function section(title) {
   console.log(`\n■ ${title}`);
 }
+function median(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)];
+}
 function throws(fn) {
   try {
     fn();
@@ -214,22 +218,41 @@ section('A2 clinch 提前停机：≥200 种子 verdict 等价 + 耗时');
   ok(earlyStops > N * 0.3, `不对称世界大量提前停机（${earlyStops}/${N}——节省轮次比例见下方耗时对照的 roundsUsed）`);
   ok(bracketOk === bracketTotal, `停机区间双侧同号且包住 exact 终值（${bracketOk}/${bracketTotal}）`);
 
-  // 耗时：强不对称 + 长轮次下 exact 全程 vs clinch 早停
+  // 耗时：强不对称 + 长轮次下 exact 全程 vs clinch 早停。
+  // 交替测量 11 批并取中位数，同时要求多数批次成对胜出，避免单批 JIT/宿主调度噪声造成假失败。
   const ROUNDS = 3000;
   const poolPro = { successes: 400, failures: 5 };
-  const poolCon = { successes: 2, failures: 300 };
-  const t0 = performance.now();
-  for (let i = 0; i < 30; i += 1) {
-    simulateDebate(poolPro, poolCon, { rounds: ROUNDS, earlyStop: false });
+  const poolCon = { successes: 2, failures: 3000 };
+  simulateDebate(poolPro, poolCon, { rounds: ROUNDS, earlyStop: false });
+  simulateDebate(poolPro, poolCon, { rounds: ROUNDS, earlyStop: true });
+  const exactSamples = [];
+  const earlySamples = [];
+  for (let round = 0; round < 11; round += 1) {
+    if (round % 2 === 0) {
+      const t0 = performance.now();
+      for (let i = 0; i < 30; i += 1) simulateDebate(poolPro, poolCon, { rounds: ROUNDS, earlyStop: false });
+      exactSamples.push(performance.now() - t0);
+      const t1 = performance.now();
+      for (let i = 0; i < 30; i += 1) simulateDebate(poolPro, poolCon, { rounds: ROUNDS, earlyStop: true });
+      earlySamples.push(performance.now() - t1);
+    } else {
+      const t1 = performance.now();
+      for (let i = 0; i < 30; i += 1) simulateDebate(poolPro, poolCon, { rounds: ROUNDS, earlyStop: true });
+      earlySamples.push(performance.now() - t1);
+      const t0 = performance.now();
+      for (let i = 0; i < 30; i += 1) simulateDebate(poolPro, poolCon, { rounds: ROUNDS, earlyStop: false });
+      exactSamples.push(performance.now() - t0);
+    }
   }
-  const exactMs = performance.now() - t0;
-  const t1 = performance.now();
   let usedSum = 0;
   for (let i = 0; i < 30; i += 1) {
     usedSum += simulateDebate(poolPro, poolCon, { rounds: ROUNDS, earlyStop: true }).roundsUsed;
   }
-  const earlyMs = performance.now() - t1;
-  ok(earlyMs < exactMs, `耗时：exact ${exactMs.toFixed(1)}ms vs clinch ${earlyMs.toFixed(1)}ms（30 场 × ${ROUNDS} 轮，平均 ${Math.round(usedSum / 30)} 轮停机，提速 ${(exactMs / earlyMs).toFixed(1)}×）`);
+  const exactMs = median(exactSamples);
+  const earlyMs = median(earlySamples);
+  const pairedWins = earlySamples.filter((value, index) => value < exactSamples[index]).length;
+  ok(usedSum < 30 * ROUNDS * 0.95, `clinch 实际减少轮次：平均 ${Math.round(usedSum / 30)} / ${ROUNDS} 轮`);
+  ok(earlyMs < exactMs && pairedWins >= 9, `耗时（11 轮交替中位数，${pairedWins}/11 成对胜出）：exact ${exactMs.toFixed(1)}ms vs clinch ${earlyMs.toFixed(1)}ms（30 场 × ${ROUNDS} 轮，平均 ${Math.round(usedSum / 30)} 轮停机，提速 ${(exactMs / earlyMs).toFixed(1)}×）`);
 }
 
 section('A3 log 域成功概率：长计划下溢免疫');
@@ -629,26 +652,50 @@ section('C3 L1 倒排索引：与旧全表扫描逐位相等 + 扫描计数/耗�
     for (const k of p1) if (p2.has(k)) inter += 1;
     return inter / (p1.size + p2.size - inter);
   };
-  const t0 = performance.now();
-  for (let q = 0; q < 100; q += 1) absBig.hierarchicalPrior(`query#sk${q % 15}`, 'act0');
-  const idxMs = performance.now() - t0;
-  const t1 = performance.now();
-  for (let q = 0; q < 100; q += 1) {
-    // 旧口径：全表扫描每条边（过滤 + 相似度）——R5 前的内核路径
-    const sk = `sk${q % 15}`;
-    const queryDomain = 'query';
-    for (const e of edgesBig) {
-      if (e.domain === queryDomain || e.skeleton !== sk || e.action !== 'act0') continue;
-      const s = simBig(queryDomain, e.domain);
-      if (s < 0.3) continue;
-      const obs = e.successes + e.failures;
-      if (obs < 1) continue;
-      const w = s * (obs / (obs + 2));
-      void w; // 模拟旧口径的权重计算成本（等价性已由上一断言证明）
+  const indexRun = () => {
+    for (let q = 0; q < 1000; q += 1) absBig.hierarchicalPrior(`query#sk${q % 15}`, 'act0');
+  };
+  const scanRun = () => {
+    for (let q = 0; q < 1000; q += 1) {
+      // 旧口径：全表扫描每条边（过滤 + 相似度）——R5 前的内核路径
+      const sk = `sk${q % 15}`;
+      const queryDomain = 'query';
+      for (const e of edgesBig) {
+        if (e.domain === queryDomain || e.skeleton !== sk || e.action !== 'act0') continue;
+        const s = simBig(queryDomain, e.domain);
+        if (s < 0.3) continue;
+        const obs = e.successes + e.failures;
+        if (obs < 1) continue;
+        const w = s * (obs / (obs + 2));
+        void w; // 模拟旧口径的权重计算成本（等价性已由上一断言证明）
+      }
+    }
+  };
+  indexRun();
+  scanRun();
+  const indexSamples = [];
+  const scanSamples = [];
+  for (let round = 0; round < 9; round += 1) {
+    if (round % 2 === 0) {
+      let started = performance.now();
+      indexRun();
+      indexSamples.push(performance.now() - started);
+      started = performance.now();
+      scanRun();
+      scanSamples.push(performance.now() - started);
+    } else {
+      let started = performance.now();
+      scanRun();
+      scanSamples.push(performance.now() - started);
+      started = performance.now();
+      indexRun();
+      indexSamples.push(performance.now() - started);
     }
   }
-  const scanMs = performance.now() - t1;
-  ok(idxMs < scanMs, `耗时：索引路径 ${idxMs.toFixed(2)}ms < 旧口径忠实复刻 ${scanMs.toFixed(2)}ms（100 次查询 × ${edgesBig.length} 条边，提速 ${(scanMs / Math.max(idxMs, 0.01)).toFixed(1)}×）`);
+  const idxMs = median(indexSamples);
+  const scanMs = median(scanSamples);
+  const pairedWins = indexSamples.filter((value, index) => value < scanSamples[index]).length;
+  ok(idxMs < scanMs && pairedWins >= 7, `耗时（9 轮交替中位数，${pairedWins}/9 成对胜出）：索引路径 ${idxMs.toFixed(2)}ms < 旧口径忠实复刻 ${scanMs.toFixed(2)}ms（1000 次查询 × ${edgesBig.length} 条边，提速 ${(scanMs / Math.max(idxMs, 0.01)).toFixed(1)}×）`);
 }
 
 section('C4 商结构：投影幂等 + 商系统封闭一致');

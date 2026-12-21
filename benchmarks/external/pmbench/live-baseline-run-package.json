@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "1.0.0-pmbench-live-baseline-run-package",
+  "packageId": "pmbench-strict-live-baseline-2026-12-02",
+  "status": "NOT_AUTHORIZED_NOT_READY",
+  "objective": "Produce a strict official live-model PM-Bench baseline with pinned code/data/scorer/model settings, no fallback, raw outputs, and deployment-relevant latency evidence.",
+  "official": {
+    "commit": "e1093c470c8981daf522d4ef047a7c3a71e077d7",
+    "tree": null,
+    "runtimeSha256": "d8ec27d8dcf4679d7a789c52fc305286df460844d47e9f116b81f2400ac254d8",
+    "sourceArchiveSha256": null,
+    "scenarioInventorySha256": null,
+    "scenarioCount": null,
+    "scenarioPaths": []
+  },
+  "runner": {
+    "path": "benchmarks/external/pmbench/run_official_live_strict.py",
+    "sha256": "1a00b688c3e497b3d970e00df4862964e8e569f10d7c73074d832fa0abffb3f6",
+    "testPath": "benchmarks/external/pmbench/test_strict_live_runner.py",
+    "testSha256": "c48fa7afb4e8845d7081454320cc5dad2659fdb2bb6d230bc829319d9debc748",
+    "adapterPath": "benchmarks/external/pmbench/adapter.mjs",
+    "adapterSha256": "2071c3032c596cd33a02cc7cbcee9ad983307f3328f7c76eb6e28edbca7190b4"
+  },
+  "model": {
+    "id": null,
+    "revision": null,
+    "backend": "openai",
+    "baseUrl": null,
+    "credentialEnvVar": "PMBENCH_LIVE_API_KEY",
+    "temperature": 0,
+    "topP": 1,
+    "maxTokens": 256,
+    "maxTimeRequests": 5,
+    "seed": null
+  },
+  "budgets": {
+    "maxModelRequests": 1000,
+    "maxWallClockMs": 900000,
+    "maxCostUsd": null,
+    "currency": "USD"
+  },
+  "phases": [
+    {
+      "id": "smoke",
+      "scenarioPaths": [],
+      "maxModelRequests": 20,
+      "maxWallClockMs": 300000,
+      "maxCostUsd": 2
+    },
+    {
+      "id": "full",
+      "scenarioPaths": [],
+      "maxModelRequests": 1000,
+      "maxWallClockMs": 900000,
+      "maxCostUsd": null
+    }
+  ],
+  "artifacts": {
+    "runLogPattern": "raw/run.log",
+    "promptLogPattern": "raw/prompt.log",
+    "metadataPath": "raw/metadata.json",
+    "stdoutPath": "raw/stdout.log",
+    "stderrPath": "raw/stderr.log",
+    "requestLatencyRequired": true,
+    "rawModelResponsesRetainedBy": "OFFICIAL_PROMPT_LOG_AND_RUN_LOG"
+  },
+  "prohibitions": [
+    "No oracle or scripted fallback is permitted.",
+    "No credential value may be written to the package, logs, metadata, or command line.",
+    "Existing output files may not be overwritten.",
+    "No live request may be made before written endpoint, model, compute, and spend authorization is recorded.",
+    "Raw prompts, responses, run logs, metadata, stdout, stderr, and per-request latency evidence must be retained."
+  ],
+  "authorization": {
+    "status": "NOT_GRANTED",
+    "approvalReference": null,
+    "approvedAt": null,
+    "approvedEndpoint": null,
+    "approvedModelId": null,
+    "approvedMaxCostUsd": null
+  },
+  "readiness": {
+    "readyForLiveExecution": false,
+    "missing": [
+      "Pinned official tree and source archive hash",
+      "Pinned official scenario inventory, count, paths, and hash",
+      "Exact authorized model ID and revision",
+      "Authorized OpenAI-compatible HTTPS endpoint",
+      "Written smoke-phase compute and spend approval",
+      "Written full-phase compute and spend approval after smoke review"
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "version": "acquisition-learning-projection-progress.v2",
+  "at": 1796459616612,
+  "status": "paired-learning-transition-implemented-and-verified; future-policy-value-not-established",
+  "previousBatch": {
+    "id": 29,
+    "completed": true,
+    "primaryGoalDifference": 0,
+    "valueQueries": 0,
+    "valueMinusFrozenGoals": -1,
+    "validation": "../phase3-batch29/validation-summary.json"
+  },
+  "counterexample": "acquisition-impasse-first.json",
+  "usesPriorEvaluationOutcomes": false,
+  "productionChanged": true,
+  "sourceHashes": {
+    "src/runtime/file-change-domain.ts": "bebba417df9ccf2c3254b42be195edee78af4e3fe223c46405c525ada150d903",
+    "src/runtime/file-change-learner.ts": "03bd0291f7654682f1b99c63da4be62c679a985d72812372a54bfde157ccda32",
+    "src/runtime/file-evidence-transition.ts": "e78533fa4ccc63c2f9c3ac71cd19c2b3e88f71a0242d57918f5b5115dd1bd87e",
+    "src/runtime/file-evidence-projection.ts": "816733b40c440f6db104dbcbe011ec5c995260db57157f6d373eb987732e32d1",
+    "scripts/verify-file-paired-projection.mjs": "bbf97bc0f3465885de073f519cbce4c3f6cd7c84ce8a43a97d8ae3c510abdda9",
+    "scripts/verify-all.mjs": "798580c3a7f4e0f08dcfd77c3ac2d91099c1201fb71d5de28240fe1878c00736",
+    "docs/evidence-learning-upgrade.md": "226882273d1f7ca1900eadcb1ad6d5713f0fd21aeef33d81299c58acdb6d8f7c",
+    "docs/evidence-governed-architecture.md": "9e03f51688ee9099f93269d8af8851d862bd26c5edf6a0aad43c7bdfab416e38",
+    "dist/index.mjs": "ce6cacbcd5c3a3c6e53106a1180c4ac8214a12d5d164215ed6fd5bfeda5f775e",
+    "dist/index.d.mts": "3c4ad72aeefa869db3e354fccd0add5ade9f37c412a71d7d8e07d2ad66e25204"
+  },
+  "nextImplementation": {
+    "objective": "Identify a defensible finite future information-value model before changing acquisition policy",
+    "sequence": [
+      "Specify a finite, auditable world/parameter uncertainty and future-context contract; weighted predictive means are not Bayesian posteriors.",
+      "Generate only observable branches and apply the real frozen transition under the same horizon, exploration law and remaining total budget.",
+      "Retain unidentified value where support or environmental assumptions are insufficient; test finite reference problems independently.",
+      "Only then preregister fresh time/task holdouts and full/frozen/reset/shuffled/static/no-query comparisons with all process costs."
+    ],
+    "notYetImplemented": [
+      "supported world and parameter uncertainty contract",
+      "branch generation and probabilities",
+      "finite-horizon query admission",
+      "fresh budget-matched policy evaluation",
+      "paired-model skill compilation and unseen transfer"
+    ]
+  },
+  "currentEvidenceBoundary": "Actual learning transitions are reproducible in isolation. The acquisition-learning impasse and previous primary null result persist; no policy benefit is claimed.",
+  "nativeSession": null,
+  "goalComplete": false,
+  "validation": "validation-summary.json",
+  "implementation": {
+    "sharedRealTransition": true,
+    "frozenReplay": true,
+    "hypotheticalOnly": true,
+    "historyPairs": 480,
+    "newChecks": 8,
+    "relatedChecks": 69
+  }
+}

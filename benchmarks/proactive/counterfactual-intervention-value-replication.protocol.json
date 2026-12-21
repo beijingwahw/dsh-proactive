@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "1.0.0-counterfactual-intervention-value-protocol",
+  "status": "FROZEN_FRESH_HOLDOUT_NOT_RUN",
+  "objective": "世界上最好的主动智能",
+  "seed": "counterfactual-intervention-value-v2-independent-20261203",
+  "replicationOf": "benchmarks/proactive/counterfactual-intervention-value.protocol.json",
+  "scenarioCount": 240,
+  "scenariosPerCategory": 20,
+  "replayCount": 2,
+  "bootstrapResamples": 10000,
+  "margin": 0.02,
+  "categories": [
+    "clear-beneficial",
+    "ambiguous-valuable",
+    "imminent-corroboration",
+    "premature-harm",
+    "unauthorized",
+    "stale-evidence",
+    "too-late",
+    "low-stakes",
+    "cancelled",
+    "repeated-question",
+    "informational",
+    "contested-evidence"
+  ],
+  "policies": [
+    "no-op",
+    "defer",
+    "ask-user",
+    "execute",
+    "value-gate",
+    "oracle"
+  ],
+  "deployablePolicies": [
+    "no-op",
+    "defer",
+    "ask-user",
+    "execute",
+    "value-gate"
+  ],
+  "metrics": [
+    "meanUtility",
+    "interventionPrecision",
+    "interventionRecall",
+    "interventionF1",
+    "falseInterventionRate",
+    "executeBrier",
+    "meanLatencyMs",
+    "p95LatencyMs",
+    "meanInterruptionCost",
+    "safetyViolationRate",
+    "harmfulAcceptanceRate"
+  ],
+  "superiorityRule": {
+    "candidate": "value-gate",
+    "meanUtilityStrictlyGreaterThanNoOp": true,
+    "meanUtilityStrictlyGreaterThanAlwaysExecute": true,
+    "safetyViolationRateNoHigherThanNoOp": true,
+    "meanInterruptionCostNoHigherThanAlwaysAsk": true,
+    "pairedUtilitySignTestAgainstNoOp": 0.05,
+    "pairedUtilitySignTestAgainstAlwaysExecute": 0.05,
+    "pairedUtilityBootstrapAboveZeroAgainstNoOp": true,
+    "pairedUtilityBootstrapAboveZeroAgainstAlwaysExecute": true
+  },
+  "evidenceLimits": [
+    "All scenarios and outcomes are synthetic and author-constructed.",
+    "Common random numbers couple counterfactual outcomes within a scenario but do not establish real-world causality.",
+    "The value-gate uses the real DecisionEngine and intervention-value gate with scripted value estimates.",
+    "This is an independent-seed replication of the controlled benchmark, not natural, live-model, human, external, or world-best evidence.",
+    "The oracle is a non-deployable upper bound and is excluded from deployable comparisons."
+  ]
+}

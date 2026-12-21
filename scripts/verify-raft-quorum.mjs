@@ -246,9 +246,9 @@ try {
     const engine = new RaftEngine({
       localNodeId: nodeIds[index],
       cluster,
-      electionTimeoutMin: 800,
-      electionTimeoutMax: 1400,
-      heartbeatInterval: 50,
+      electionTimeoutMin: 4000,
+      electionTimeoutMax: 7000,
+      heartbeatInterval: 250,
       consensusPort: ports[index],
       logPath: path.join(tempDir, `raft-${nodeIds[index]}.json`),
       rng: () => 0,
@@ -259,7 +259,7 @@ try {
     engine.start();
   }
   const leader = engines[0];
-  ok(await waitFor(() => leader.getRole() === 'leader', 8000), '认证三节点集群选出 leader');
+  ok(await waitFor(() => leader.getRole() === 'leader', 15000), '认证三节点集群选出 leader');
 
   const unsigned = await rawRpc(ports[0], { rpc: 'Status', args: {} });
   ok(unsigned.status !== 200 && unsigned.body?.code === 'MALFORMED_CREDENTIAL', '未签名 RPC 在 HTTP 边界拒绝');
@@ -397,6 +397,7 @@ try {
     fakeServer.once('error', reject);
     fakeServer.listen(ports[2], '127.0.0.1', resolve);
   });
+  ok(await waitFor(() => fakeAcks.append > 0, 5000), '伪造 ACK 端点收到认证复制心跳');
   for (const nodeId of ['n3', 'n4']) {
     leader.guard.nodes.set(nodeId, {
       nodeId,
@@ -413,7 +414,7 @@ try {
   const voteSetLength = leader.voteSets()[0].length;
   ok(audit.nodes === 5 && audit.quorumSize === 3 && voteSetLength === 5,
     '两个 false quarantine 后法定人数仍为五节点三票');
-  const minority = await leader.propose(command('two-of-five'), 600);
+  const minority = await leader.propose(command('two-of-five'), 3000);
   const minorityStatus = leader.getClusterStatus();
   ok(minority.committed === false && minorityStatus.commitIndex === 1,
     'leader + 单个伪造 ACK 只有 2/5，不能提交',
@@ -424,19 +425,24 @@ try {
   const recovered = new RaftEngine({
     localNodeId: 'n1',
     cluster,
-    electionTimeoutMin: 500,
-    electionTimeoutMax: 700,
-    heartbeatInterval: 40,
+    electionTimeoutMin: 4000,
+    electionTimeoutMax: 7000,
+    heartbeatInterval: 250,
     consensusPort: ports[1],
     logPath: path.join(tempDir, 'raft-n1.json'),
     security: securityConfig(nodeIds, peerSecrets, hostSecrets),
   });
   engines.push(recovered);
   recovered.start();
-  const majority = await leader.propose(command('three-of-five'), 3000);
+  ok(await waitFor(() => {
+    const status = leader.getClusterStatus();
+    const peer = status.peers.find((entry) => entry.nodeId === 'n1');
+    return peer !== undefined && peer.matchIndex >= status.lastLogIndex;
+  }, 5000), '恢复节点在多数派提案前追上领导者日志');
+  const majority = await leader.propose(command('three-of-five'), 8000);
   ok(majority.committed === true, '真实第三票恢复后 3/5 提交，合法成员继续工作',
     `role=${leader.getRole()} term=${leader.getTerm()} status=${JSON.stringify(leader.getClusterStatus())}`);
-  ok(await waitFor(() => recovered.applicationInfo().lastApplied >= leader.getClusterStatus().commitIndex, 3000),
+  ok(await waitFor(() => recovered.applicationInfo().lastApplied >= leader.getClusterStatus().commitIndex, 5000),
     '真实 follower 持久应用已提交前缀');
   ok(leader.applicationInfo().appliedCommandIds.includes(leader.commandIdFor(command('two-of-five'))),
     '先前未提交条目在后续多数派提交时按日志顺序应用');

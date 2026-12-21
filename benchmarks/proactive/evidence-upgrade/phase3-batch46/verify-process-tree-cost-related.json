@@ -1,0 +1,465 @@
+{
+  "suite": "process-tree-cost",
+  "platform": "win32",
+  "results": [
+    {
+      "name": "native lifetime includes work before the internal meter and during process exit",
+      "passed": true
+    },
+    {
+      "name": "already exited descendants remain charged after their root has exited",
+      "passed": true
+    },
+    {
+      "name": "failed actions retain exit status, stderr and positive process cost",
+      "passed": true
+    },
+    {
+      "name": "budget termination preserves the effect and cannot replay through an existing report",
+      "passed": true
+    },
+    {
+      "name": "descendant CPU overrun is a failed run even when the root already exited successfully",
+      "passed": true
+    },
+    {
+      "name": "structured arguments preserve spaces, quotes, unicode and shell-looking text literally",
+      "passed": true
+    },
+    {
+      "name": "launch failure is unidentifiable rather than a zero-cost successful run",
+      "passed": true
+    },
+    {
+      "name": "independent scoring recomputes raw clocks and rejects missing or forged totals",
+      "passed": true
+    }
+  ],
+  "measurements": [
+    {
+      "worker": "import fs from 'node:fs';const burn=ms=>{const end=Date.now()+ms;while(Date.now()<end){Math.sqrt(Math.random());}};burn(140);const c=process.cpuUsage();burn(60);const u=process.cpuUsage(c);fs.writeFileSync('inner.json',JSON.stringify({cpuMs:(u.user+u.system)/1000}));process.on('exit',()=>burn(140));",
+      "rawRequest": "{\"version\":\"process-tree-request.v1\",\"executable\":\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\node\\\\bin\\\\node.exe\",\"args\":[\"C:\\\\Users\\\\28646\\\\AppData\\\\Local\\\\Temp\\\\process-cost-0gGC3p\\\\case 0\\\\worker.mjs\"],\"cwd\":\"C:\\\\Users\\\\28646\\\\AppData\\\\Local\\\\Temp\\\\process-cost-0gGC3p\\\\case 0\",\"budget\":{\"cpuMs\":5000,\"wallMs\":10000},\"pollMs\":10}",
+      "report": {
+        "version": "process-tree-report.v1",
+        "runId": "d493a917-8076-47c7-85a8-6a6b5a63a0a9",
+        "requestSha256": "0b5b76500d1f1943fa3064dbab791df5cbca36338d41ba4e8e85e988c8f65e59",
+        "request": {
+          "version": "process-tree-request.v1",
+          "executable": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt\\dependencies\\node\\bin\\node.exe",
+          "args": [
+            "C:\\Users\\28646\\AppData\\Local\\Temp\\process-cost-0gGC3p\\case 0\\worker.mjs"
+          ],
+          "cwd": "C:\\Users\\28646\\AppData\\Local\\Temp\\process-cost-0gGC3p\\case 0",
+          "budget": {
+            "cpuMs": 5000,
+            "wallMs": 10000
+          },
+          "pollMs": 10
+        },
+        "status": "observed",
+        "hostStartedAt": 1796501573639,
+        "rootPid": 11116,
+        "measurement": {
+          "clock": "QueryPerformanceCounter",
+          "scope": "windows-job-tree-through-zero-active",
+          "termination": "none",
+          "user100ns": 3593750,
+          "kernel100ns": 625000,
+          "frequency": 10000000,
+          "startTicks": "152925493324",
+          "endTicks": "152929723159",
+          "totalProcesses": 2,
+          "activeProcesses": 0,
+          "rootPid": 11116,
+          "rootExitCode": 0,
+          "peakActiveProcesses": 2,
+          "cpuMs": 421.875,
+          "wallMs": 422.9835,
+          "suspendedBeforeAssignment": true,
+          "breakawayAllowed": false
+        },
+        "hostFinishedAt": 1796501574981
+      },
+      "scored": {
+        "identifiable": true,
+        "cpuMs": 421.875,
+        "wallMs": 422.9835,
+        "cost": 0.46417335,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      }
+    },
+    {
+      "worker": "import {spawn} from 'node:child_process';import fs from 'node:fs';fs.writeFileSync('child.mjs',`import {spawn} from 'node:child_process';spawn(process.execPath,['grand.mjs'],{stdio:'ignore',detached:true,windowsHide:true});process.exit(0);`);fs.writeFileSync('grand.mjs',`import fs from 'node:fs';const c=process.cpuUsage();let u;do{u=process.cpuUsage(c);}while(u.user+u.system<150000);fs.writeFileSync('grand-effect',JSON.stringify({cpuMs:(u.user+u.system)/1000}));`);spawn(process.execPath,['child.mjs'],{stdio:'ignore',detached:true,windowsHide:true});process.exit(0);",
+      "rawRequest": "{\"version\":\"process-tree-request.v1\",\"executable\":\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\node\\\\bin\\\\node.exe\",\"args\":[\"C:\\\\Users\\\\28646\\\\AppData\\\\Local\\\\Temp\\\\process-cost-0gGC3p\\\\case 1\\\\worker.mjs\"],\"cwd\":\"C:\\\\Users\\\\28646\\\\AppData\\\\Local\\\\Temp\\\\process-cost-0gGC3p\\\\case 1\",\"budget\":{\"cpuMs\":5000,\"wallMs\":10000},\"pollMs\":10}",
+      "report": {
+        "version": "process-tree-report.v1",
+        "runId": "7b747cbc-e89c-4e98-a70e-0a776807ba99",
+        "requestSha256": "1d5ec77bc800f94fc6dd09fa758518cc53a1566085f7a2e8fb00f51fda6e9532",
+        "request": {
+          "version": "process-tree-request.v1",
+          "executable": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt\\dependencies\\node\\bin\\node.exe",
+          "args": [
+            "C:\\Users\\28646\\AppData\\Local\\Temp\\process-cost-0gGC3p\\case 1\\worker.mjs"
+          ],
+          "cwd": "C:\\Users\\28646\\AppData\\Local\\Temp\\process-cost-0gGC3p\\case 1",
+          "budget": {
+            "cpuMs": 5000,
+            "wallMs": 10000
+          },
+          "pollMs": 10
+        },
+        "status": "observed",
+        "hostStartedAt": 1796501575573,
+        "rootPid": 17528,
+        "measurement": {
+          "clock": "QueryPerformanceCounter",
+          "scope": "windows-job-tree-through-zero-active",
+          "termination": "none",
+          "user100ns": 1250000,
+          "kernel100ns": 2031250,
+          "frequency": 10000000,
+          "startTicks": "152939110105",
+          "endTicks": "152942679024",
+          "totalProcesses": 4,
+          "activeProcesses": 0,
+          "rootPid": 17528,
+          "rootExitCode": 0,
+          "peakActiveProcesses": 3,
+          "cpuMs": 328.125,
+          "wallMs": 356.8919,
+          "suspendedBeforeAssignment": true,
+          "breakawayAllowed": false
+        },
+        "hostFinishedAt": 1796501576276
+      },
+      "scored": {
+        "identifiable": true,
+        "cpuMs": 328.125,
+        "wallMs": 356.8919,
+        "cost": 0.36381419,
+        "totalProcesses": 4,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      }
+    },
+    {
+      "worker": "console.error('fixed failure');const t=Date.now()+80;while(Date.now()<t){};process.exit(7);",
+      "rawRequest": "{\"version\":\"process-tree-request.v1\",\"executable\":\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\node\\\\bin\\\\node.exe\",\"args\":[\"C:\\\\Users\\\\28646\\\\AppData\\\\Local\\\\Temp\\\\process-cost-0gGC3p\\\\case 2\\\\worker.mjs\"],\"cwd\":\"C:\\\\Users\\\\28646\\\\AppData\\\\Local\\\\Temp\\\\process-cost-0gGC3p\\\\case 2\",\"budget\":{\"cpuMs\":5000,\"wallMs\":10000},\"pollMs\":10}",
+      "report": {
+        "version": "process-tree-report.v1",
+        "runId": "7228db9c-214e-4f5e-a72d-33e15f86caaa",
+        "requestSha256": "d1ac002efb06de8c687c03173076f423d5ed41b0f808e3919cecc5e9ed454089",
+        "request": {
+          "version": "process-tree-request.v1",
+          "executable": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt\\dependencies\\node\\bin\\node.exe",
+          "args": [
+            "C:\\Users\\28646\\AppData\\Local\\Temp\\process-cost-0gGC3p\\case 2\\worker.mjs"
+          ],
+          "cwd": "C:\\Users\\28646\\AppData\\Local\\Temp\\process-cost-0gGC3p\\case 2",
+          "budget": {
+            "cpuMs": 5000,
+            "wallMs": 10000
+          },
+          "pollMs": 10
+        },
+        "status": "observed",
+        "hostStartedAt": 1796501576881,
+        "rootPid": 9656,
+        "measurement": {
+          "clock": "QueryPerformanceCounter",
+          "scope": "windows-job-tree-through-zero-active",
+          "termination": "none",
+          "user100ns": 937500,
+          "kernel100ns": 312500,
+          "frequency": 10000000,
+          "startTicks": "152951938899",
+          "endTicks": "152953478429",
+          "totalProcesses": 2,
+          "activeProcesses": 0,
+          "rootPid": 9656,
+          "rootExitCode": 7,
+          "peakActiveProcesses": 2,
+          "cpuMs": 125,
+          "wallMs": 153.953,
+          "suspendedBeforeAssignment": true,
+          "breakawayAllowed": false
+        },
+        "hostFinishedAt": 1796501577356
+      },
+      "scored": {
+        "identifiable": true,
+        "cpuMs": 125,
+        "wallMs": 153.953,
+        "cost": 0.1403953,
+        "totalProcesses": 2,
+        "rootExitCode": 7,
+        "termination": "none",
+        "withinBudget": true,
+        "success": false
+      }
+    },
+    {
+      "worker": "import fs from 'node:fs';import crypto from 'node:crypto';fs.writeFileSync('effect',crypto.randomUUID(),{flag:'wx'});while(true){}",
+      "rawRequest": "{\"version\":\"process-tree-request.v1\",\"executable\":\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\node\\\\bin\\\\node.exe\",\"args\":[\"C:\\\\Users\\\\28646\\\\AppData\\\\Local\\\\Temp\\\\process-cost-0gGC3p\\\\case 3\\\\worker.mjs\"],\"cwd\":\"C:\\\\Users\\\\28646\\\\AppData\\\\Local\\\\Temp\\\\process-cost-0gGC3p\\\\case 3\",\"budget\":{\"cpuMs\":5000,\"wallMs\":500},\"pollMs\":10}",
+      "report": {
+        "version": "process-tree-report.v1",
+        "runId": "c840c2e5-c588-4deb-9461-d0ac858411f0",
+        "requestSha256": "a83d986a7a1dfa864e58624666c3891c801358758f1aa79b4cfc12d1d44c8506",
+        "request": {
+          "version": "process-tree-request.v1",
+          "executable": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt\\dependencies\\node\\bin\\node.exe",
+          "args": [
+            "C:\\Users\\28646\\AppData\\Local\\Temp\\process-cost-0gGC3p\\case 3\\worker.mjs"
+          ],
+          "cwd": "C:\\Users\\28646\\AppData\\Local\\Temp\\process-cost-0gGC3p\\case 3",
+          "budget": {
+            "cpuMs": 5000,
+            "wallMs": 500
+          },
+          "pollMs": 10
+        },
+        "status": "observed",
+        "hostStartedAt": 1796501577977,
+        "rootPid": 22088,
+        "measurement": {
+          "clock": "QueryPerformanceCounter",
+          "scope": "windows-job-tree-through-zero-active",
+          "termination": "wall-budget",
+          "user100ns": 3906250,
+          "kernel100ns": 468750,
+          "frequency": 10000000,
+          "startTicks": "152962376372",
+          "endTicks": "152967633473",
+          "totalProcesses": 2,
+          "activeProcesses": 0,
+          "rootPid": 22088,
+          "rootExitCode": 137,
+          "peakActiveProcesses": 2,
+          "cpuMs": 437.5,
+          "wallMs": 525.7101,
+          "suspendedBeforeAssignment": true,
+          "breakawayAllowed": false
+        },
+        "hostFinishedAt": 1796501578771
+      },
+      "scored": {
+        "identifiable": true,
+        "cpuMs": 437.5,
+        "wallMs": 525.7101,
+        "cost": 0.49007101,
+        "totalProcesses": 2,
+        "rootExitCode": 137,
+        "termination": "wall-budget",
+        "withinBudget": false,
+        "success": false
+      }
+    },
+    {
+      "worker": "import fs from 'node:fs';import {spawn} from 'node:child_process';fs.writeFileSync('child.mjs',`import fs from 'node:fs';fs.writeFileSync('child-effect','retained');while(true){}`);spawn(process.execPath,['child.mjs'],{stdio:'ignore',detached:true,windowsHide:true});process.exit(0);",
+      "rawRequest": "{\"version\":\"process-tree-request.v1\",\"executable\":\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\node\\\\bin\\\\node.exe\",\"args\":[\"C:\\\\Users\\\\28646\\\\AppData\\\\Local\\\\Temp\\\\process-cost-0gGC3p\\\\case 4\\\\worker.mjs\"],\"cwd\":\"C:\\\\Users\\\\28646\\\\AppData\\\\Local\\\\Temp\\\\process-cost-0gGC3p\\\\case 4\",\"budget\":{\"cpuMs\":250,\"wallMs\":5000},\"pollMs\":10}",
+      "report": {
+        "version": "process-tree-report.v1",
+        "runId": "a05adc73-80d4-42c9-82ae-5db864ac5409",
+        "requestSha256": "138e632a2d94db499e209cbcb9619bc6eb4a2c17c1c81650e35bf00136a9f9b3",
+        "request": {
+          "version": "process-tree-request.v1",
+          "executable": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt\\dependencies\\node\\bin\\node.exe",
+          "args": [
+            "C:\\Users\\28646\\AppData\\Local\\Temp\\process-cost-0gGC3p\\case 4\\worker.mjs"
+          ],
+          "cwd": "C:\\Users\\28646\\AppData\\Local\\Temp\\process-cost-0gGC3p\\case 4",
+          "budget": {
+            "cpuMs": 250,
+            "wallMs": 5000
+          },
+          "pollMs": 10
+        },
+        "status": "observed",
+        "hostStartedAt": 1796501579955,
+        "rootPid": 17668,
+        "measurement": {
+          "clock": "QueryPerformanceCounter",
+          "scope": "windows-job-tree-through-zero-active",
+          "termination": "cpu-budget",
+          "user100ns": 1562500,
+          "kernel100ns": 1093750,
+          "frequency": 10000000,
+          "startTicks": "152986354253",
+          "endTicks": "152988723703",
+          "totalProcesses": 3,
+          "activeProcesses": 0,
+          "rootPid": 17668,
+          "rootExitCode": 0,
+          "peakActiveProcesses": 3,
+          "cpuMs": 265.625,
+          "wallMs": 236.945,
+          "suspendedBeforeAssignment": true,
+          "breakawayAllowed": false
+        },
+        "hostFinishedAt": 1796501580881
+      },
+      "scored": {
+        "identifiable": true,
+        "cpuMs": 265.625,
+        "wallMs": 236.945,
+        "cost": 0.2893195,
+        "totalProcesses": 3,
+        "rootExitCode": 0,
+        "termination": "cpu-budget",
+        "withinBudget": false,
+        "success": false
+      }
+    },
+    {
+      "worker": "import fs from 'node:fs';fs.writeFileSync('args.json',JSON.stringify(process.argv.slice(2)));",
+      "rawRequest": "{\"version\":\"process-tree-request.v1\",\"executable\":\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\node\\\\bin\\\\node.exe\",\"args\":[\"C:\\\\Users\\\\28646\\\\AppData\\\\Local\\\\Temp\\\\process-cost-0gGC3p\\\\case 5\\\\worker.mjs\",\"文字 with \\\"quotes\\\" and $(not_a_command) \\\\\"],\"cwd\":\"C:\\\\Users\\\\28646\\\\AppData\\\\Local\\\\Temp\\\\process-cost-0gGC3p\\\\case 5\",\"budget\":{\"cpuMs\":5000,\"wallMs\":10000},\"pollMs\":10}",
+      "report": {
+        "version": "process-tree-report.v1",
+        "runId": "2be6559e-620d-46e1-973f-22f0120aa439",
+        "requestSha256": "4be2f699299a9261b6bd3dacf84687159a89f0cf4d398e0ac7b4a43c97cb503d",
+        "request": {
+          "version": "process-tree-request.v1",
+          "executable": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt\\dependencies\\node\\bin\\node.exe",
+          "args": [
+            "C:\\Users\\28646\\AppData\\Local\\Temp\\process-cost-0gGC3p\\case 5\\worker.mjs",
+            "文字 with \"quotes\" and $(not_a_command) \\"
+          ],
+          "cwd": "C:\\Users\\28646\\AppData\\Local\\Temp\\process-cost-0gGC3p\\case 5",
+          "budget": {
+            "cpuMs": 5000,
+            "wallMs": 10000
+          },
+          "pollMs": 10
+        },
+        "status": "observed",
+        "hostStartedAt": 1796501581452,
+        "rootPid": 10156,
+        "measurement": {
+          "clock": "QueryPerformanceCounter",
+          "scope": "windows-job-tree-through-zero-active",
+          "termination": "none",
+          "user100ns": 468750,
+          "kernel100ns": 156250,
+          "frequency": 10000000,
+          "startTicks": "152997342628",
+          "endTicks": "152998237943",
+          "totalProcesses": 2,
+          "activeProcesses": 0,
+          "rootPid": 10156,
+          "rootExitCode": 0,
+          "peakActiveProcesses": 2,
+          "cpuMs": 62.5,
+          "wallMs": 89.5315,
+          "suspendedBeforeAssignment": true,
+          "breakawayAllowed": false
+        },
+        "hostFinishedAt": 1796501581832
+      },
+      "scored": {
+        "identifiable": true,
+        "cpuMs": 62.5,
+        "wallMs": 89.5315,
+        "cost": 0.07145314999999999,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      }
+    },
+    {
+      "worker": "",
+      "rawRequest": "{\"version\":\"process-tree-request.v1\",\"executable\":\"C:\\\\Users\\\\28646\\\\AppData\\\\Local\\\\Temp\\\\process-cost-0gGC3p\\\\absent.exe\",\"args\":[\"C:\\\\Users\\\\28646\\\\AppData\\\\Local\\\\Temp\\\\process-cost-0gGC3p\\\\case 6\\\\worker.mjs\"],\"cwd\":\"C:\\\\Users\\\\28646\\\\AppData\\\\Local\\\\Temp\\\\process-cost-0gGC3p\\\\case 6\",\"budget\":{\"cpuMs\":5000,\"wallMs\":10000},\"pollMs\":10}",
+      "report": {
+        "version": "process-tree-report.v1",
+        "runId": "49a6eec7-dd1e-4a5b-8b46-5a256727e16e",
+        "requestSha256": "c72d77650a02b4c33ff350a73a686a0c15da488bf23ab579f19d96be0cbc6f34",
+        "request": {
+          "version": "process-tree-request.v1",
+          "executable": "C:\\Users\\28646\\AppData\\Local\\Temp\\process-cost-0gGC3p\\absent.exe",
+          "args": [
+            "C:\\Users\\28646\\AppData\\Local\\Temp\\process-cost-0gGC3p\\case 6\\worker.mjs"
+          ],
+          "cwd": "C:\\Users\\28646\\AppData\\Local\\Temp\\process-cost-0gGC3p\\case 6",
+          "budget": {
+            "cpuMs": 5000,
+            "wallMs": 10000
+          },
+          "pollMs": 10
+        },
+        "status": "unidentifiable",
+        "hostStartedAt": 1796501582365,
+        "error": "Exception calling \"Run\" with \"9\" argument(s): \"Create suspended worker\"",
+        "hostFinishedAt": 1796501582696
+      },
+      "scored": {
+        "identifiable": false,
+        "cost": null,
+        "reason": "complete OS job lifetime unavailable",
+        "status": "unidentifiable"
+      }
+    },
+    {
+      "worker": "const t=Date.now()+40;while(Date.now()<t){};",
+      "rawRequest": "{\"version\":\"process-tree-request.v1\",\"executable\":\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\node\\\\bin\\\\node.exe\",\"args\":[\"C:\\\\Users\\\\28646\\\\AppData\\\\Local\\\\Temp\\\\process-cost-0gGC3p\\\\case 7\\\\worker.mjs\"],\"cwd\":\"C:\\\\Users\\\\28646\\\\AppData\\\\Local\\\\Temp\\\\process-cost-0gGC3p\\\\case 7\",\"budget\":{\"cpuMs\":5000,\"wallMs\":10000},\"pollMs\":10}",
+      "report": {
+        "version": "process-tree-report.v1",
+        "runId": "0847bbf5-f87d-46e9-b72f-c36e2fce0cb2",
+        "requestSha256": "1aef204fcbb24aeb8905c83a0c0481fe9ee047e924f5ebff2d4b29adc92edfc3",
+        "request": {
+          "version": "process-tree-request.v1",
+          "executable": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt\\dependencies\\node\\bin\\node.exe",
+          "args": [
+            "C:\\Users\\28646\\AppData\\Local\\Temp\\process-cost-0gGC3p\\case 7\\worker.mjs"
+          ],
+          "cwd": "C:\\Users\\28646\\AppData\\Local\\Temp\\process-cost-0gGC3p\\case 7",
+          "budget": {
+            "cpuMs": 5000,
+            "wallMs": 10000
+          },
+          "pollMs": 10
+        },
+        "status": "observed",
+        "hostStartedAt": 1796501584242,
+        "rootPid": 19384,
+        "measurement": {
+          "clock": "QueryPerformanceCounter",
+          "scope": "windows-job-tree-through-zero-active",
+          "termination": "none",
+          "user100ns": 781250,
+          "kernel100ns": 468750,
+          "frequency": 10000000,
+          "startTicks": "153025513007",
+          "endTicks": "153026827497",
+          "totalProcesses": 2,
+          "activeProcesses": 0,
+          "rootPid": 19384,
+          "rootExitCode": 0,
+          "peakActiveProcesses": 2,
+          "cpuMs": 125,
+          "wallMs": 131.449,
+          "suspendedBeforeAssignment": true,
+          "breakawayAllowed": false
+        },
+        "hostFinishedAt": 1796501584691
+      },
+      "scored": {
+        "identifiable": true,
+        "cpuMs": 125,
+        "wallMs": 131.449,
+        "cost": 0.13814490000000001,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      }
+    }
+  ]
+}

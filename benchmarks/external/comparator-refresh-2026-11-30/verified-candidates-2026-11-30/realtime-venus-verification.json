@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "1.0.0-external-model-verification",
+  "objective": "世界上最好的主动智能",
+  "assessedAt": "2026-11-30T17:44:03Z",
+  "status": "PINNED_SOURCE_REPOSITORY_VERIFIED_MODEL_DATA_AND_BENCHMARK_REPRODUCTION_BLOCKED",
+  "evidenceClass": "PRIMARY_SOURCE_PINNED_RAW_FILE_FETCH_NOT_MODEL_INFERENCE_OR_BENCHMARK_REPRODUCTION",
+  "identity": {
+    "repositoryUrl": "https://github.com/inclusionAI/Realtime-Venus",
+    "repositoryCommit": "e53ae8d5bde92b30364b26f2e4c13c9db7a8ffea",
+    "modelUrl": "https://huggingface.co/inclusionAI/Realtime-Venus",
+    "checkpointRevision": "a1d95d3ac61416c8db34736b152241396850a6ed",
+    "paperUrl": "https://arxiv.org/abs/2609.13814",
+    "fdbRepositoryUrl": "https://github.com/DanielLin94144/Full-Duplex-Bench"
+  },
+  "verifiedSources": [
+    {
+      "path": "README.md",
+      "url": "https://raw.githubusercontent.com/inclusionAI/Realtime-Venus/e53ae8d5bde92b30364b26f2e4c13c9db7a8ffea/README.md",
+      "sha256": "74cbb30a252ddceca7dba716175b524d24a9baac9fe4172baf863a646813370b"
+    },
+    {
+      "path": "LICENSE",
+      "url": "https://raw.githubusercontent.com/inclusionAI/Realtime-Venus/e53ae8d5bde92b30364b26f2e4c13c9db7a8ffea/LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    }
+  ],
+  "observedPrimarySourceFacts": [
+    "The repository describes Realtime-Venus as a full-duplex interaction system with asynchronous delegation.",
+    "Realtime-Venus-Omni 9B is described as a conversational model for streaming audio and video, proactive interaction, and native speech generation.",
+    "The README states that Omni observes streaming camera and microphone input and can initiate a response when the evolving scene calls for it.",
+    "The README states that the models process incoming speech while speaking and distinguish acknowledgments and background speech from interruptions.",
+    "Harness captures delegated requests, executes background work, and returns results to the originating conversation.",
+    "The source release includes Omni integration, the Harness package, and a browser demo using a Codex task backend.",
+    "The repository LICENSE is Apache License 2.0; the README limits that statement to repository source code and preserves separate component, font, and figure licenses.",
+    "The README requires Python 3.10, CUDA, and FFmpeg for standalone inference and states that the online demo requires at least one NVIDIA A100 GPU."
+  ],
+  "metricFit": [
+    "proactive audiovisual response initiation",
+    "full-duplex interruption handling and continuation",
+    "acknowledgments, backchannels, other-directed speech, and background speech",
+    "asynchronous delegated task completion and spoken delivery"
+  ],
+  "blockers": [
+    "The Hugging Face model metadata and model-card license could not be independently refetched because Hugging Face requests timed out; repository source-code licensing does not establish model or data licensing.",
+    "The separately supplied FDB v1.5 data and scorer are external to the pinned repository and were not obtained or verified.",
+    "No checkpoint was downloaded, no external model inference was executed, and no author baseline was reproduced.",
+    "No matched comparison against the local proactive system exists and no superiority is established."
+  ],
+  "strictNextGates": [
+    "Refetch and pin the official model card, checkpoint metadata, model license, and data licenses at the stated checkpoint revision.",
+    "Obtain immutable FDB v1.5 data, scorer, manifests, and hashes, then verify timing and protocol compatibility.",
+    "Reproduce released author outputs and offline/full-duplex inference before any comparison.",
+    "Keep paper noncommercial license constraints separate from code, model, and data permissions.",
+    "Preserve raw streaming outputs, interruptions, timestamps, parse failures, and per-record scores."
+  ],
+  "guards": {
+    "pinnedSourceRepositoryVerified": true,
+    "sourceCodeLicenseVerified": true,
+    "modelCardLicenseVerified": false,
+    "dataLicensesVerified": false,
+    "externalFdbDataVerified": false,
+    "externalCheckpointDownloaded": false,
+    "externalInferenceExecuted": false,
+    "authorBaselineReproduced": false,
+    "matchedComparisonExecuted": false,
+    "localSuperiorityEstablished": false,
+    "worldBestEstablished": false
+  },
+  "completionStatus": "NOT_ACHIEVED"
+}

@@ -1,0 +1,20 @@
+{
+  "version": "file-diagnostic-authority-regression.v1",
+  "node": "v24.22.3",
+  "built": false,
+  "before": true,
+  "results": [
+    {
+      "name": "separation keeps actual business actions on the fixed baseline after diagnostic authorization",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n's1' !== 's0'\n\n    at fixture.count (C:\\s\\dsh-proactive\\scripts\\verify-file-diagnostic-authority.mjs:30:9)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-diagnostic-authority.mjs:23:6)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-diagnostic-authority.mjs:25:89)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-diagnostic-authority.mjs:27:1)"
+    },
+    {
+      "name": "separation distinguishes hypothetical candidate value from executed baseline value",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'unactivated-model-continuation'\n\n    at fixture.count (C:\\s\\dsh-proactive\\scripts\\verify-file-diagnostic-authority.mjs:36:9)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-diagnostic-authority.mjs:23:6)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-diagnostic-authority.mjs:25:89)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-diagnostic-authority.mjs:34:1)"
+    }
+  ],
+  "readouts": [],
+  "passed": false
+}

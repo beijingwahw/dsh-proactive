@@ -1,0 +1,59 @@
+{
+  "suite": "shared-operations",
+  "results": [
+    {
+      "name": "ordinary tool completion prevents a prospective duplicate of the same business occurrence",
+      "passed": true
+    },
+    {
+      "name": "prospective execution claims one shared attempt and blocks a concurrent ordinary duplicate",
+      "passed": true
+    },
+    {
+      "name": "ordinary unknown failure retains its request reservation and blocks blind retry",
+      "passed": true
+    },
+    {
+      "name": "effectCommitted handler errors are recorded as effects, not failures that permit another attempt",
+      "passed": true
+    },
+    {
+      "name": "sync Promise refusal reports uncertainty until actual completion",
+      "passed": true
+    },
+    {
+      "name": "same payload may execute for distinct legal occurrences but not across tenant spoofing",
+      "passed": true
+    },
+    {
+      "name": "legacy persisted raw keys are not bypassed by key migration",
+      "passed": false,
+      "error": "Missing expected rejection."
+    },
+    {
+      "name": "legacy same-key calls cannot replay another tenant result",
+      "passed": false,
+      "error": "Missing expected rejection."
+    },
+    {
+      "name": "recovery queries before retry and refuses nonterminal absence or failed queries",
+      "passed": true
+    },
+    {
+      "name": "terminal no-effect query permits exactly one new attempt",
+      "passed": true
+    },
+    {
+      "name": "unknown retry requires a live remote operation-key guarantee and preserves its stable key",
+      "passed": true
+    },
+    {
+      "name": "positive reconciliation never invents which unknown attempt produced the effect",
+      "passed": true
+    },
+    {
+      "name": "cancellation requests do not erase effects and compensation is separately recorded",
+      "passed": true
+    }
+  ]
+}

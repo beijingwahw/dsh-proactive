@@ -220,8 +220,9 @@ async function runFutarchyCase({ goodSignals, governorBlocked }) {
 
   // 熔断：监管一票否决（安全主权不让渡）
   const blocked = await runFutarchyCase({ goodSignals: true, governorBlocked: true });
-  ok(blocked.t2.futarchyDecisions[0].decision === 'governor-vetoed', '熔断态：监管一票否决（kill-switch 高于市场）');
-  ok(blocked.cycleRuns === 0 && blocked.t2.grants.length === 0, '熔断轮零执行');
+  ok(blocked.t2.governance?.blocked === true && blocked.t2.governance.reason === 'circuit-breaker', '熔断态：治理门明确拒绝整轮副作用（fail-closed）');
+  ok(blocked.t2.futarchyDecisions.length === 0 && blocked.t2.proposals.length === 0 && blocked.t2.grants.length === 0, '熔断轮不产生决议、提案或资助');
+  ok(blocked.cycleRuns === 0, '熔断轮零执行');
 }
 
 // ═══════════════════ E 元认知对账 ═══════════════════

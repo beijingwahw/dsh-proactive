@@ -1,0 +1,59 @@
+{
+  "version": "file-inspection-cache-checks.v1",
+  "passed": false,
+  "results": [
+    {
+      "name": "exact repeat reuses a fact with a fresh operation and unchanged query charge",
+      "passed": false,
+      "error": "Error: file domain recovery contradicts original evidence\n    at FileChangeDomain.badRecovery (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:1041:37)\n    at FileChangeDomain.restore (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:1031:72)\n    at new FileChangeDomain (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:204:35)\n    at Object.reopen (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:11:80)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:19:237)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:13:194)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:16:1)"
+    },
+    {
+      "name": "cached schema validity is not a cached goal or changed-file fact",
+      "passed": true
+    },
+    {
+      "name": "same name size timestamp and declared revision do not prove unchanged bytes",
+      "passed": true
+    },
+    {
+      "name": "cache hits never renew original evidence expiry",
+      "passed": true
+    },
+    {
+      "name": "bounded eviction retains executed evidence and requires fresh validation",
+      "passed": true
+    },
+    {
+      "name": "bypass control observes the same bytes and keeps zero reusable entries",
+      "passed": true
+    },
+    {
+      "name": "cold validation survives artifact checkpoint loss without repeating the attempt",
+      "passed": false,
+      "error": "Error: file domain recovery contradicts original evidence\n    at FileChangeDomain.badRecovery (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:1041:37)\n    at FileChangeDomain.restore (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:1031:72)\n    at new FileChangeDomain (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:204:35)\n    at Object.reopen (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:11:80)\n    at crashAtArtifact (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:41:39)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:13:194)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:43:1)"
+    },
+    {
+      "name": "cache hit survives artifact checkpoint loss with the original source identity",
+      "passed": false,
+      "error": "Error: file domain recovery contradicts original evidence\n    at FileChangeDomain.badRecovery (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:1041:37)\n    at FileChangeDomain.restore (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:1031:72)\n    at new FileChangeDomain (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:204:35)\n    at Object.reopen (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:11:80)\n    at crashAtArtifact (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:41:39)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:13:194)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:44:1)"
+    },
+    {
+      "name": "restore and independent scoring reject altered values lineage and cache state",
+      "passed": false,
+      "error": "Error: file domain recovery contradicts original evidence\n    at FileChangeDomain.badRecovery (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:1041:37)\n    at FileChangeDomain.restore (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:1031:72)\n    at new FileChangeDomain (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:204:35)\n    at Object.reopen (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:11:80)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:49:22)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:13:194)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:45:1)"
+    },
+    {
+      "name": "cache configuration is validated and frozen before the first decision",
+      "passed": true
+    },
+    {
+      "name": "expired cache retains original facts and no-query tasks create no cache reward",
+      "passed": false,
+      "error": "Error: file domain recovery contradicts original evidence\n    at FileChangeDomain.badRecovery (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:1041:37)\n    at FileChangeDomain.restore (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:1031:72)\n    at new FileChangeDomain (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:204:35)\n    at Object.reopen (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:11:80)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:56:102)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:13:194)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:55:1)"
+    }
+  ],
+  "realFiles": true,
+  "syntheticTaskClocks": true,
+  "queryCostDiscounted": false,
+  "nativeCostImprovementClaimed": false
+}

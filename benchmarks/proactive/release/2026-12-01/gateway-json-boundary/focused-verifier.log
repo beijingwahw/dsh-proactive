@@ -1,0 +1,157 @@
+
+■ ① 公开 ABI 与插件元数据
+  ✓ 根运行时导出名保持 1247（实测 1247）
+  ✓ 连续多模态与干预价值根入口可用
+  ✓ 前瞻意向运行时公开入口可用
+  ✓ 默认导出即 apply（函数插件形态）
+  ✓ 插件 name 保持 dsh-proactive
+  ✓ provide 声明保持 [scheduler, schedulerTools]
+  ✓ Config schema 仍在默认导出上
+
+■ ② 真实 Cordis apply 与缺失上下文拒绝
+  ✓ 默认剖面注册 19 个 Tool（实测 19）
+  ✓ 官方宿主注册表收到全部桥接（19/19）
+  ✓ schedulerTools.list 方法形状保留
+  ✓ schedulerTools.schemas 方法形状保留
+  ✓ schedulerTools.stats 方法形状保留
+  ✓ schedulerTools.get 方法形状保留
+  ✓ schedulerTools.invoke 方法形状保留
+  ✓ schedulerTools.register 方法形状保留
+  ✓ schedulerTools.unregister 方法形状保留
+  ✓ schedulerTools.resetStats 方法形状保留
+  ✓ scheduler.submitTask 方法形状保留
+  ✓ registry.invoke 无上下文 → MISSING_CONTEXT
+  ✓ 拒绝以 InvocationDeniedError 形态抛出
+  ✓ get() 返回带 handler 的 facade
+  ✓ facade 只暴露公开 Tool 形状（description,handler,name,parameters）
+  ✓ 捕获的 facade.handler 无上下文 → MISSING_CONTEXT
+  ✓ 未知 Tool 的 get() 仍返回 undefined
+  ✓ submitTask 无同步票据 → 同步拒绝 MISSING_CONTEXT
+  ✓ submitTask 拒绝时不返回合成 Signal
+  ✓ submitTask 拒绝发生在 Sentinel 摄入之前
+  ✓ 封印后注册无上下文 → MISSING_CONTEXT
+  ✓ 注销无上下文 → MISSING_CONTEXT
+  ✓ 被拒注册/注销未改变注册表规模
+
+■ ②b 组合服务面：只读观察开放，原始变更调用拒绝
+  ✓ 服务面只读观察 getStatus 无上下文仍可用（观测 fail-open）
+  ✓ 绕过网关的 raw sentinel.ingest → 同步 MISSING_CONTEXT
+  ✓ 被拒的 raw ingest 未改变 Sentinel 状态
+  ✓ raw memory.dispose（跨引擎）同样被服务面拒绝
+  ✓ scheduler.tools 仍指向唯一网关注册表（不重复包装）
+
+■ ③ 官方桥接合法路径与请求冻结
+  ✓ 官方桥接暴露 execute 面
+  ✓ 桥接合法调用在可信 host-session 上下文下成功
+  ✓ 重复合法调用的输出结构稳定
+  ✓ model_dashboard 合法输出保持既有字段
+  ✓ 等待策略期间调用方改参不能改变已授权请求
+  ✓ 非法枚举在原始 handler 之前 SCHEMA_INVALID 拒绝
+  ✓ 附带额外键的合法调用通过 schema（额外键不扩大权限）
+  ✓ 真实 Cordis 桥接在 handler 前拒绝 __proto__ 参数
+  ✓ 12 路并发桥接调用全部成功（ALS 隔离）
+  ✓ 并发调用各自返回独立合法输出
+
+■ ③b 同步 Promise handler 的幂等结算（直接加载源码）
+(node:23428) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓ required：同步 handler 返回 Promise 时立即同步拒绝并标记效果已提交
+  ✓ required：同步入口未返回 Promise 或合成 pending 值
+  ✓ required：首个 handler 只执行一次
+  ✓ required：Promise 未结算时保留 intent，且不提前写 outcome
+  ✓ required：Promise 未结算时不提前结算预算
+  ✓ required：pending 期间重试 → IDEMPOTENCY_CONFLICT
+  ✓ required：pending 重试未调用 handler 或产生重复效果
+  ✓ required：兑现后重放首次结果
+  ✓ required：兑现与重放均未再次执行 handler
+  ✓ required：预算只结算一次 committed
+  ✓ required：兑现 outcome 与唯一 intent 按 decisionId 配对且 intent 在先
+  ✓ request-hash：同步 Promise 入口保持同步拒绝
+  ✓ request-hash：pending 重试冲突且不执行 handler
+  ✓ request-hash：兑现后重放结果且不再次执行 handler
+  ✓ request-hash：预算只结算一次 committed
+  ✓ request-hash：兑现 outcome 与 intent 精确配对
+  ✓ rejection：同步拒绝语义保持 effectCommitted
+  ✓ rejection：结算回调完整处理 handler 拒绝，无 unhandledRejection
+  ✓ rejection：预算只结算一次 failed
+  ✓ rejection：失败结算释放幂等预留，普通同步重试成功
+  ✓ rejection：失败后重试的预算结算各自恰好一次
+  ✓ rejection：失败 outcome 与首次 intent 配对，异常消息不落审计
+  ✓ rejection：审计不含 handler 异常消息
+
+■ ④ 持久化脱敏审计
+  ✓ invocation-audit.jsonl 已持久化
+  ✓ 审计每行均为合法 JSON
+  ✓ 审计 schemaVersion 稳定为 wp01.audit.v1
+  ✓ 审计主体仅来自受信 host-session
+  ✓ 审计绝不含原始参数/密文字面量
+  ✓ 审计记录无 args/rawArgs 字段
+  ✓ 审计同时包含 intent（17）与 outcome（17）
+  ✓ 每个 outcome 都有先写的 intent（decisionId 配对）
+  ✓ 成功调用均有 outcome（17 ≥ 16）
+  ✓ 每次调用使用独立可信上下文（contextId 唯一）
+  ✓ 审计只记录实际调用的 Tool（model_dashboard,query_memory）
+  ✓ query_memory 的每次合法调用恰有一条 intent（16）
+  ✓ 默认 effect manifest 的 action 与 Tool 名精确绑定
+
+■ ⑤ 生命周期：卸载即撤销与迟到拒绝
+  ✓ 卸载时全部桥接注册被释放
+  ✓ 桥接释放计数与注册数一致（19/19）
+  ✓ 卸载后 registry.invoke → TOOL_DISPOSED
+  ✓ 卸载后旧 facade.handler → TOOL_DISPOSED
+  ✓ 卸载后 submitTask → 同步 TOOL_DISPOSED
+  ✓ 卸载后 raw 服务变更 → 同步 TOOL_DISPOSED
+  ✓ 卸载后迟到桥接 → 上下文管理器 DISPOSED
+  ✓ 卸载后的迟到尝试不再写入审计（无副作用）
+
+■ ⑧ [execution-context-cardinality] 登记表清理、过期语义与派生回归
+  ✓ 1000 个活跃句柄全部登记在强引用索引
+  ✓ revoke/revokeById 均成功撤销 1000 个句柄
+  ✓ 撤销后强引用索引立即清空，不保留 1000 个记录
+  ✓ 已撤销句柄按 id/句柄重复撤销均返回 false
+  ✓ 删除强引用记录后，在途句柄仍精确拒绝为 CONTEXT_REVOKED
+  ✓ 永久上下文不受过期清扫影响
+  ✓ revokeAll 只统计索引内未撤销记录并清空索引
+  ✓ revokeAll 重复调用幂等
+  ✓ 批量撤销后旧句柄仍保持 CONTEXT_REVOKED
+  ✓ 1000 个已撤销句柄在 dispose 后仍不重新进入强引用索引
+  ✓ 销毁前单独撤销不增加批量销毁计数
+  ✓ dispose 撤销剩余记录并清空强引用索引
+  ✓ 重复 dispose 返回 0 且索引保持为空
+  ✓ 销毁后所有在途句柄精确拒绝为 DISPOSED
+  ✓ 销毁状态优先于既有撤销状态
+  ✓ issue 时清扫全部已过期记录但保留永久/新记录
+  ✓ issue 清扫后旧句柄仍精确拒绝为 CONTEXT_EXPIRED
+  ✓ 已过期记录不能经 id 再次撤销
+  ✓ resolve 时清扫其他已过期记录
+  ✓ resolve 清扫后旧句柄仍精确拒绝为 CONTEXT_EXPIRED
+  ✓ isActive 复用 resolve 的过期拒绝语义
+  ✓ 无 expiresAt 的永久上下文保持活跃
+  ✓ 过期前撤销成功
+  ✓ 已撤销上下文即使随后过期仍保持 CONTEXT_REVOKED 与原拒因
+  ✓ 过期清扫与 resolve 一致使用 clockSkewMs 边界
+  ✓ 跨 await 的 ALS 仍保留原句柄身份
+  ✓ 跨 await 后重新 resolve 拒绝已过期句柄，不沿用调用前授权
+  ✓ 在途过期上下文不会经 isActive 被重新接受
+  ✓ 同一在途任务中的独立永久上下文仍可正常解析
+  ✓ 在途任务签发新上下文同样清扫过期强引用
+  ✓ 异步上下文回归操作本身完成且 fail-closed
+  ✓ 派生默认行为不改变主体且不隐式继承 metadata
+  ✓ 默认派生保持能力、预算与过期时间
+  ✓ 派生溯源链与 trace 行为保持不变
+  ✓ 派生保持租户并允许收窄主体
+  ✓ 派生能力仍为去重排序后的父能力交集
+  ✓ 派生预算仍逐项取小
+  ✓ 派生过期时间仍取更早值并保留 attemptId
+  ✓ 显式派生 metadata 仍复制、排序、冻结且不受调用方修改影响
+  ✓ 派生未修改父上下文 metadata
+
+■ ⑨ [gateway-json-boundary] 不可信 JSON 边界拒绝原型污染与访问器
+  ✓ 顶层 __proto__ 在 handler 前拒绝且不污染参数原型
+  ✓ 嵌套 constructor/prototype 链在 handler 前拒绝
+  ✓ 对象访问器不被调用并在 handler 前拒绝
+  ✓ 稀疏数组在 handler 前拒绝
+  ✓ 符号键在 handler 前拒绝
+  ✓ 不可枚举属性在 handler 前拒绝
+
+结果：PASS 135 / FAIL 0

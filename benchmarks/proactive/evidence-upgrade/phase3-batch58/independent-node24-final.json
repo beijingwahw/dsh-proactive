@@ -1,0 +1,391 @@
+{
+  "version": "file-lifecycle-envelope-score.v1",
+  "kind": "one-fresh-paired-synthetic-stream-with-native-total-study-envelope",
+  "business": {
+    "tariff": 244.9999999999999,
+    "queries": 40,
+    "actions": 120
+  },
+  "evidenceDigest": "0731c7611559615761fda8569deeda5e9d4be8b73f847cb630c320686ab46470",
+  "accounting": {
+    "version": "nested-lifecycle-cost.v1",
+    "outer": {
+      "identifiable": true,
+      "cpuMs": 291093.75,
+      "wallMs": 510121.9179,
+      "cost": 342.10594179,
+      "totalProcesses": 68,
+      "rootExitCode": 0,
+      "termination": "none",
+      "withinBudget": true,
+      "success": true
+    },
+    "overhead": {
+      "cpuMs": 24281.25,
+      "wallMs": 10285.0601,
+      "cost": 25.30975601
+    },
+    "coveredWallMs": 499836.8578,
+    "sumChildWallMs": 985084.556,
+    "allocations": {
+      "full": {
+        "cpuMs": 55812.5,
+        "wallMs": 169622.08118333333,
+        "cost": 72.77470811833334,
+        "share": 0.16666666666666666,
+        "own": {
+          "identifiable": true,
+          "cpuMs": 51765.625,
+          "wallMs": 167907.9045,
+          "cost": 68.55641545,
+          "totalProcesses": 8,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "sharedCPU": 4046.875,
+        "sharedWall": 1714.1766833333334
+      },
+      "frozen": {
+        "cpuMs": 49843.75,
+        "wallMs": 165423.69138333332,
+        "cost": 66.38611913833333,
+        "share": 0.16666666666666666,
+        "own": {
+          "identifiable": true,
+          "cpuMs": 45796.875,
+          "wallMs": 163709.5147,
+          "cost": 62.16782647,
+          "totalProcesses": 8,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "sharedCPU": 4046.875,
+        "sharedWall": 1714.1766833333334
+      },
+      "reset": {
+        "cpuMs": 43437.5,
+        "wallMs": 166725.3246833333,
+        "cost": 60.11003246833333,
+        "share": 0.16666666666666666,
+        "own": {
+          "identifiable": true,
+          "cpuMs": 39390.625,
+          "wallMs": 165011.148,
+          "cost": 55.891739799999996,
+          "totalProcesses": 8,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "sharedCPU": 4046.875,
+        "sharedWall": 1714.1766833333334
+      },
+      "shuffled": {
+        "cpuMs": 51656.25,
+        "wallMs": 169868.88148333333,
+        "cost": 68.64313814833334,
+        "share": 0.16666666666666666,
+        "own": {
+          "identifiable": true,
+          "cpuMs": 47609.375,
+          "wallMs": 168154.7048,
+          "cost": 64.42484548,
+          "totalProcesses": 8,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "sharedCPU": 4046.875,
+        "sharedWall": 1714.1766833333334
+      },
+      "static": {
+        "cpuMs": 45390.625,
+        "wallMs": 162404.35238333332,
+        "cost": 61.63106023833333,
+        "share": 0.16666666666666666,
+        "own": {
+          "identifiable": true,
+          "cpuMs": 41343.75,
+          "wallMs": 160690.1757,
+          "cost": 57.41276757,
+          "totalProcesses": 8,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "sharedCPU": 4046.875,
+        "sharedWall": 1714.1766833333334
+      },
+      "no-query": {
+        "cpuMs": 44953.125,
+        "wallMs": 161325.28498333332,
+        "cost": 61.08565349833333,
+        "share": 0.16666666666666666,
+        "own": {
+          "identifiable": true,
+          "cpuMs": 40906.25,
+          "wallMs": 159611.1083,
+          "cost": 56.86736083,
+          "totalProcesses": 8,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "sharedCPU": 4046.875,
+        "sharedWall": 1714.1766833333334
+      }
+    },
+    "totalAttributedCost": 390.63071161,
+    "parallelOccupancyPremium": 48.52476982,
+    "wallSemantics": "sum of arm response-time occupancy plus shared time outside the union of arm lifetimes; not single study makespan",
+    "fullSystemCostsMeasured": false
+  },
+  "runs": [
+    {
+      "id": "full",
+      "allGoals": 19,
+      "evaluationGoals": 15,
+      "evaluationOriginalBrier": 0.07685177699799933,
+      "process": {
+        "cpuMs": 55812.5,
+        "wallMs": 169622.08118333333,
+        "cost": 72.77470811833334,
+        "share": 0.16666666666666666,
+        "own": {
+          "identifiable": true,
+          "cpuMs": 51765.625,
+          "wallMs": 167907.9045,
+          "cost": 68.55641545,
+          "totalProcesses": 8,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "sharedCPU": 4046.875,
+        "sharedWall": 1714.1766833333334
+      },
+      "business": {
+        "tariff": 44.49999999999998,
+        "queries": 20,
+        "actions": 20
+      },
+      "totalCost": 117.27470811833331,
+      "net": 72.72529188166669,
+      "withinAttributedBudget": true
+    },
+    {
+      "id": "frozen",
+      "allGoals": 15,
+      "evaluationGoals": 11,
+      "evaluationOriginalBrier": 0.25,
+      "process": {
+        "cpuMs": 49843.75,
+        "wallMs": 165423.69138333332,
+        "cost": 66.38611913833333,
+        "share": 0.16666666666666666,
+        "own": {
+          "identifiable": true,
+          "cpuMs": 45796.875,
+          "wallMs": 163709.5147,
+          "cost": 62.16782647,
+          "totalProcesses": 8,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "sharedCPU": 4046.875,
+        "sharedWall": 1714.1766833333334
+      },
+      "business": {
+        "tariff": 40.09999999999998,
+        "queries": 4,
+        "actions": 20
+      },
+      "totalCost": 106.48611913833331,
+      "net": 43.51388086166669,
+      "withinAttributedBudget": true
+    },
+    {
+      "id": "reset",
+      "allGoals": 15,
+      "evaluationGoals": 11,
+      "evaluationOriginalBrier": 0.25,
+      "process": {
+        "cpuMs": 43437.5,
+        "wallMs": 166725.3246833333,
+        "cost": 60.11003246833333,
+        "share": 0.16666666666666666,
+        "own": {
+          "identifiable": true,
+          "cpuMs": 39390.625,
+          "wallMs": 165011.148,
+          "cost": 55.891739799999996,
+          "totalProcesses": 8,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "sharedCPU": 4046.875,
+        "sharedWall": 1714.1766833333334
+      },
+      "business": {
+        "tariff": 40.09999999999998,
+        "queries": 4,
+        "actions": 20
+      },
+      "totalCost": 100.21003246833331,
+      "net": 49.78996753166669,
+      "withinAttributedBudget": true
+    },
+    {
+      "id": "shuffled",
+      "allGoals": 15,
+      "evaluationGoals": 11,
+      "evaluationOriginalBrier": 0.25,
+      "process": {
+        "cpuMs": 51656.25,
+        "wallMs": 169868.88148333333,
+        "cost": 68.64313814833334,
+        "share": 0.16666666666666666,
+        "own": {
+          "identifiable": true,
+          "cpuMs": 47609.375,
+          "wallMs": 168154.7048,
+          "cost": 64.42484548,
+          "totalProcesses": 8,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "sharedCPU": 4046.875,
+        "sharedWall": 1714.1766833333334
+      },
+      "business": {
+        "tariff": 40.09999999999998,
+        "queries": 4,
+        "actions": 20
+      },
+      "totalCost": 108.74313814833332,
+      "net": 41.256861851666685,
+      "withinAttributedBudget": true
+    },
+    {
+      "id": "static",
+      "allGoals": 15,
+      "evaluationGoals": 11,
+      "evaluationOriginalBrier": 0.25,
+      "process": {
+        "cpuMs": 45390.625,
+        "wallMs": 162404.35238333332,
+        "cost": 61.63106023833333,
+        "share": 0.16666666666666666,
+        "own": {
+          "identifiable": true,
+          "cpuMs": 41343.75,
+          "wallMs": 160690.1757,
+          "cost": 57.41276757,
+          "totalProcesses": 8,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "sharedCPU": 4046.875,
+        "sharedWall": 1714.1766833333334
+      },
+      "business": {
+        "tariff": 40.09999999999998,
+        "queries": 4,
+        "actions": 20
+      },
+      "totalCost": 101.73106023833331,
+      "net": 48.26893976166669,
+      "withinAttributedBudget": true
+    },
+    {
+      "id": "no-query",
+      "allGoals": 15,
+      "evaluationGoals": 11,
+      "evaluationOriginalBrier": 0.25,
+      "process": {
+        "cpuMs": 44953.125,
+        "wallMs": 161325.28498333332,
+        "cost": 61.08565349833333,
+        "share": 0.16666666666666666,
+        "own": {
+          "identifiable": true,
+          "cpuMs": 40906.25,
+          "wallMs": 159611.1083,
+          "cost": 56.86736083,
+          "totalProcesses": 8,
+          "rootExitCode": 0,
+          "termination": "none",
+          "withinBudget": true,
+          "success": true
+        },
+        "sharedCPU": 4046.875,
+        "sharedWall": 1714.1766833333334
+      },
+      "business": {
+        "tariff": 40.09999999999998,
+        "queries": 4,
+        "actions": 20
+      },
+      "totalCost": 101.18565349833331,
+      "net": 48.81434650166669,
+      "withinAttributedBudget": true
+    }
+  ],
+  "contrasts": [
+    {
+      "against": "frozen",
+      "evaluationGoals": 4,
+      "net": 29.21141102
+    },
+    {
+      "against": "reset",
+      "evaluationGoals": 4,
+      "net": 22.935324350000002
+    },
+    {
+      "against": "shuffled",
+      "evaluationGoals": 4,
+      "net": 31.468430030000007
+    },
+    {
+      "against": "static",
+      "evaluationGoals": 4,
+      "net": 24.456352120000005
+    },
+    {
+      "against": "no-query",
+      "evaluationGoals": 4,
+      "net": 23.91094538
+    }
+  ],
+  "allChildBudgetsSettledInsideMeasuredEnvelope": true,
+  "outerBudgetSettled": true,
+  "algorithmOverheadAllocationPredeclared": true,
+  "fullSystemCostsMeasured": false,
+  "policyPromoted": false,
+  "populationAdvantageIdentifiable": false,
+  "cacheBaselineIncluded": false,
+  "excluded": [
+    "outermost measurement supervisor",
+    "outer-envelope authorization and post-exit settlement",
+    "post-hoc scientific reanalysis"
+  ],
+  "uncertainty": "One fresh paired task stream and machine schedule; no population interval. Shared overhead is allocated equally by predeclared convention, not a causal standalone-cost estimate."
+}

@@ -1,0 +1,3293 @@
+{
+  "result": {
+    "paths": 30,
+    "matching": 2,
+    "ess": 2.0,
+    "maxWeight": 16.99999999999986,
+    "maxShare": 0.5,
+    "observed": {
+      "stay-miss": 13,
+      "stay-hit": 10,
+      "switch-miss": 3
+    },
+    "targetObserved": {
+      "stay-hit": 7,
+      "switch-hit": 11
+    },
+    "noSamples": [
+      "switch-hit"
+    ],
+    "immediateBounds": [
+      -0.4,
+      10.1
+    ],
+    "conditionalSupport": true,
+    "status": "insufficient evidence",
+    "reasons": [
+      "target cell without a realized audit",
+      "path ESS below diagnostic floor 10",
+      "one path exceeds 20% of matched weight"
+    ],
+    "estimatedAdvantage": null
+  },
+  "paths": [
+    {
+      "trace": "traces/f06967b483dbafd3-lottery.json.gz",
+      "block": 0,
+      "context": [
+        {
+          "decision": "decision.5d193fb9-dc92-4d16-9ead-f00e55774dfd",
+          "parent": "decision.1acfe5a9-701b-41d3-a82d-0bbe20f1f9ad",
+          "cell": "switch-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.22819190338460182
+        },
+        {
+          "decision": "decision.7deb6438-1f41-413f-a485-487ebf76aed0",
+          "parent": "decision.fa3d1801-e0de-4ae0-8381-e163c87c39b0",
+          "cell": "stay-miss",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7628258177016519
+        },
+        {
+          "decision": "decision.28728666-14b3-491d-995b-9db3173c1f41",
+          "parent": "decision.1fbd55f1-2582-4bfb-816b-d18d00892299",
+          "cell": "stay-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06755126734077077
+        },
+        {
+          "decision": "decision.fa026522-4f51-48bb-981e-28c676abded1",
+          "parent": "decision.2b2a2359-f67b-4c64-94b6-565bc5644bfe",
+          "cell": "stay-miss",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "inspect:s0",
+          "targetBuys": false,
+          "margin": -0.7508765955594864
+        }
+      ],
+      "window": 11,
+      "weight": 0.0,
+      "target": null,
+      "paidHit": 1,
+      "immediate": 10.1
+    },
+    {
+      "trace": "traces/a2b9eb55da61770f-lottery.json.gz",
+      "block": 0,
+      "context": [
+        {
+          "decision": "decision.37aa3e4a-89a7-41cf-8f73-4900d8c30d9a",
+          "parent": "decision.0954589b-cbc0-4ebc-989b-eca9beda50ec",
+          "cell": "switch-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.22819190338460182
+        },
+        {
+          "decision": "decision.e3304678-7e37-441e-bab3-50f6935be1ea",
+          "parent": "decision.d7b95d71-76a7-4027-b1c6-b168aaf404e8",
+          "cell": "stay-miss",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7628258177016519
+        },
+        {
+          "decision": "decision.6d4b953c-ab50-48f6-927a-ee4a05318cc2",
+          "parent": "decision.5f090f1d-86b2-4088-b67f-11db167983c5",
+          "cell": "stay-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06755126734077077
+        },
+        {
+          "decision": "decision.05f5822e-799c-4625-8947-abace47c5a65",
+          "parent": "decision.8ee42944-b0ca-437e-97bb-ae4dcde1a1c8",
+          "cell": "stay-miss",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7508765955594864
+        },
+        {
+          "decision": "decision.5338cc7f-5388-4914-b9cf-dc61fb5e6216",
+          "parent": "decision.10637e5b-e10c-41b5-8d99-3ec5a1924a6e",
+          "cell": "stay-miss",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7443900522605716
+        },
+        {
+          "decision": "decision.2f13b179-93dc-4e6e-973e-fe67bcf9b912",
+          "parent": "decision.fa78d8d6-3cef-41f3-b7cb-e3b053f6c883",
+          "cell": "stay-hit",
+          "window": 13,
+          "reach": 0.7058823529411786,
+          "probability": 0.08333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.04807196800679936
+        },
+        {
+          "decision": "decision.0eb655c4-06cc-4ddd-a0ae-a299a934df5e",
+          "parent": "decision.9482387b-000a-49f1-b822-fefbc26be085",
+          "cell": "stay-hit",
+          "window": 14,
+          "reach": 0.6470588235294146,
+          "probability": 0.09090909090908994,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.040830316249805154
+        },
+        {
+          "decision": "decision.16ff6b3a-0dc3-445d-98ed-1a445d0a33f1",
+          "parent": "decision.44a9e67c-c326-4e6e-b546-e0bede695408",
+          "cell": "switch-miss",
+          "window": 15,
+          "reach": 0.5882352941176502,
+          "probability": 0.09999999999999787,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.18251031047851596
+        },
+        {
+          "decision": "decision.e4645f41-75d8-429a-adc3-3abb0204b136",
+          "parent": "decision.3a5591d8-98c5-4fb7-b362-3b27a91bfbe0",
+          "cell": "stay-hit",
+          "window": 16,
+          "reach": 0.5294117647058865,
+          "probability": 0.11111111111111072,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.2692255725928665
+        },
+        {
+          "decision": "decision.455eb037-cd89-43ae-9a6f-d36460f7b7b7",
+          "parent": "decision.c906e92f-f1b2-4d77-9321-e082f8411de0",
+          "cell": "stay-hit",
+          "window": 17,
+          "reach": 0.4705882352941215,
+          "probability": 0.125,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.016551810112758858
+        },
+        {
+          "decision": "decision.d0688b16-b524-4e6c-b7a4-255f25ccc030",
+          "parent": "decision.d4ba638f-da1a-4cb1-8ab8-809748422583",
+          "cell": "stay-hit",
+          "window": 18,
+          "reach": 0.41176470588235636,
+          "probability": 0.14285714285714235,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.04293941542478019
+        },
+        {
+          "decision": "decision.b5616c68-0361-42e6-9407-0775f5f4713c",
+          "parent": "decision.f1828afa-45c5-4299-a908-90fbedb8d69a",
+          "cell": "stay-miss",
+          "window": 19,
+          "reach": 0.35294117647059137,
+          "probability": 0.1666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.6852016768249057
+        },
+        {
+          "decision": "decision.c40c68b8-fbe9-4a45-b7c8-539ea6ca5305",
+          "parent": "decision.b7f128d5-38fb-46d2-8cf7-2a2db61ca13b",
+          "cell": "stay-hit",
+          "window": 20,
+          "reach": 0.294117647058827,
+          "probability": 0.1999999999999993,
+          "logged": "inspect:s0",
+          "targetBuys": true,
+          "margin": 0.03066938880147707
+        }
+      ],
+      "window": 20,
+      "weight": 16.99999999999986,
+      "target": 20,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "traces/b8beea80901c7091-lottery.json.gz",
+      "block": 0,
+      "context": [
+        {
+          "decision": "decision.6b7562c2-098e-4b26-9940-57e464030248",
+          "parent": "decision.9a91a820-cf6a-4994-a019-eab6d03e9726",
+          "cell": "switch-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.26395237523038717
+        },
+        {
+          "decision": "decision.cd7d5bde-5fa0-43f2-9468-11db2d537691",
+          "parent": "decision.16c6daea-3811-4a8e-8013-a64bf50ac492",
+          "cell": "stay-hit",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.4610309775480852
+        },
+        {
+          "decision": "decision.1a933a0a-b79e-4434-a969-2b97930e9268",
+          "parent": "decision.07463661-9495-4bc2-9a3c-00650d6c5a80",
+          "cell": "stay-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06755126734077077
+        },
+        {
+          "decision": "decision.d518adfb-cda4-4fdf-9d24-2ad517f78299",
+          "parent": "decision.c685c430-5741-4773-bd43-f3449ea8aac6",
+          "cell": "stay-hit",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.2095423327380006
+        },
+        {
+          "decision": "decision.c12a8d74-bfc2-4c11-8fd8-66222b5e7206",
+          "parent": "decision.d2d4232e-d5d7-4054-81bd-99c57ee63dff",
+          "cell": "stay-hit",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.05492567413395455
+        },
+        {
+          "decision": "decision.bc6724de-79da-4217-a5ab-c56063196d50",
+          "parent": "decision.02d457d4-99c5-40fc-a74d-ff4512b082a8",
+          "cell": "stay-hit",
+          "window": 13,
+          "reach": 0.7058823529411786,
+          "probability": 0.08333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.04807196800679936
+        },
+        {
+          "decision": "decision.ddfb4bfe-167e-4de3-844b-66b1d3aefe52",
+          "parent": "decision.69486f0d-60a9-4ec2-a505-7bb57c8d2731",
+          "cell": "stay-hit",
+          "window": 14,
+          "reach": 0.6470588235294146,
+          "probability": 0.09090909090908994,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.040830316249805154
+        },
+        {
+          "decision": "decision.977603d9-d5ac-450b-8b1a-0824e8f15e09",
+          "parent": "decision.3e4be7f8-f57e-479c-8693-b670e2d4a2ea",
+          "cell": "stay-hit",
+          "window": 15,
+          "reach": 0.5882352941176502,
+          "probability": 0.09999999999999787,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.03317875967637729
+        },
+        {
+          "decision": "decision.35a853d9-7a88-4048-9879-e06bf194b77c",
+          "parent": "decision.a957d09b-596b-468c-b427-c7e5eb825d8c",
+          "cell": "stay-miss",
+          "window": 16,
+          "reach": 0.5294117647058865,
+          "probability": 0.11111111111111072,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.714558474253712
+        },
+        {
+          "decision": "decision.ebacba11-e56c-47f9-98db-fcb68564ca19",
+          "parent": "decision.d92021ff-a937-456b-a158-2fba401e4e19",
+          "cell": "stay-miss",
+          "window": 17,
+          "reach": 0.4705882352941215,
+          "probability": 0.125,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.706016188239376
+        },
+        {
+          "decision": "decision.c60bb4b1-5a2c-4f90-b3e5-5aa10f758378",
+          "parent": "decision.cb3762f7-c355-46f8-ba1e-c972b69ef9e0",
+          "cell": "stay-miss",
+          "window": 18,
+          "reach": 0.41176470588235636,
+          "probability": 0.14285714285714235,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.6969903766015869
+        },
+        {
+          "decision": "decision.f21499a1-9b39-4cb8-a0b2-6a0c5b4579db",
+          "parent": "decision.24f96e87-58b1-42ad-b4c5-85035a988799",
+          "cell": "stay-hit",
+          "window": 19,
+          "reach": 0.35294117647059137,
+          "probability": 0.1666666666666643,
+          "logged": "none",
+          "targetBuys": true,
+          "margin": 0.004262701301711358
+        },
+        {
+          "decision": "decision.34548e2a-b088-49ad-8e8e-d93d2fbd967a",
+          "parent": "decision.cb50ce09-f2d8-42db-8143-91e24303fbde",
+          "cell": "stay-miss",
+          "window": 20,
+          "reach": 0.294117647058827,
+          "probability": 0.1999999999999993,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.65879498932514
+        },
+        {
+          "decision": "decision.ebeb2673-ca24-4e62-aaf5-81d1d9bb396b",
+          "parent": "decision.24d1ec9e-8034-41ee-9f76-3c035d21c0f8",
+          "cell": "stay-hit",
+          "window": 21,
+          "reach": 0.2352941176470618,
+          "probability": 0.25,
+          "logged": "inspect:s0",
+          "targetBuys": false,
+          "margin": 0.08982036880095245
+        }
+      ],
+      "window": 21,
+      "weight": 0.0,
+      "target": 19,
+      "paidHit": 1,
+      "immediate": 10.1
+    },
+    {
+      "trace": "traces/316b71641356eebc-lottery.json.gz",
+      "block": 1,
+      "context": [
+        {
+          "decision": "decision.e5f079b2-1c99-4b9b-afdf-d8449b56af8b",
+          "parent": "decision.ea734809-6067-43da-bed1-3eb30de43812",
+          "cell": "stay-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7683247307090803
+        },
+        {
+          "decision": "decision.e8135108-5752-4fdb-8c2e-45587073625e",
+          "parent": "decision.8c58d1cd-6481-4401-ac3d-041db5d2d233",
+          "cell": "switch-hit",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.19710859841134498
+        },
+        {
+          "decision": "decision.ca8333a8-efed-4cae-b6ee-1b1243db82e6",
+          "parent": "decision.1d9cd5fb-ab6e-4811-a98a-d1e36469b170",
+          "cell": "switch-miss",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.21688281814290944
+        },
+        {
+          "decision": "decision.c5672c1f-1360-4405-9560-f944443daf0e",
+          "parent": "decision.425e6ebc-db72-40a0-bc04-8f4b6ab8db30",
+          "cell": "switch-hit",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.04372597682575341
+        },
+        {
+          "decision": "decision.f4502a1a-844f-4478-9c6e-cb473b9b2152",
+          "parent": "decision.f27b626a-3621-4ab8-a90f-88db6a93d348",
+          "cell": "switch-miss",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.20425722493609322
+        },
+        {
+          "decision": "decision.60ba777e-6790-40fb-b2bd-cccc9a600517",
+          "parent": "decision.82ca4dce-d220-4159-bbe2-ece5cabd03ed",
+          "cell": "stay-miss",
+          "window": 13,
+          "reach": 0.7058823529411786,
+          "probability": 0.08333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7375363461334165
+        },
+        {
+          "decision": "decision.a30ad541-0096-4606-a164-d4d594244c4c",
+          "parent": "decision.f18cf23c-ad43-4bf6-a788-2b3726240808",
+          "cell": "stay-hit",
+          "window": 14,
+          "reach": 0.6470588235294146,
+          "probability": 0.09090909090908994,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.040830316249805154
+        },
+        {
+          "decision": "decision.1a47a2fe-e962-48de-b361-ae4c1b3a60a0",
+          "parent": "decision.e5ab877b-29a4-4e76-8ce5-885ecca4b5c2",
+          "cell": "stay-miss",
+          "window": 15,
+          "reach": 0.5882352941176502,
+          "probability": 0.09999999999999787,
+          "logged": "inspect:s1",
+          "targetBuys": false,
+          "margin": -0.7226431378029944
+        }
+      ],
+      "window": 15,
+      "weight": 0.0,
+      "target": null,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "traces/1f6540197944ca7a-lottery.json.gz",
+      "block": 1,
+      "context": [
+        {
+          "decision": "decision.669d7a17-4d5a-43c8-920b-e3645244c2f5",
+          "parent": "decision.adbaff68-304a-4333-ac36-46f851254038",
+          "cell": "stay-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7683247307090803
+        },
+        {
+          "decision": "decision.1573b5e4-9116-4fad-a07e-681cf42fd621",
+          "parent": "decision.acf4cfa8-f502-4ae9-8531-b3cfdf21cc8e",
+          "cell": "stay-hit",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.110334119485199
+        },
+        {
+          "decision": "decision.68f89fae-9f00-4176-a622-4a07736fa8d7",
+          "parent": "decision.cb3b8e1b-c967-4b21-b926-0697d2b435e9",
+          "cell": "stay-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06755126734077077
+        },
+        {
+          "decision": "decision.a745c51e-3e34-4a15-807b-437a3b62baa8",
+          "parent": "decision.c1b6131b-ee17-41d7-bf1c-f29f481c81e5",
+          "cell": "stay-hit",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06141221743286929
+        },
+        {
+          "decision": "decision.4d4a8b8b-4bd7-49c0-8289-e985fd3bc391",
+          "parent": "decision.a420941f-682c-441d-b0de-2beb40bca06c",
+          "cell": "stay-miss",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7443900522605716
+        },
+        {
+          "decision": "decision.2a4eb2f5-6160-4cc3-ae98-91a66392ad9d",
+          "parent": "decision.67a6e08a-2dd0-40e2-aac5-85fdfb89f762",
+          "cell": "stay-miss",
+          "window": 13,
+          "reach": 0.7058823529411786,
+          "probability": 0.08333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7375363461334165
+        },
+        {
+          "decision": "decision.aff9cbdc-779e-41dd-a0f1-92af057c7a05",
+          "parent": "decision.479f7eb3-16ba-4659-85f3-0f865045b74b",
+          "cell": "stay-hit",
+          "window": 14,
+          "reach": 0.6470588235294146,
+          "probability": 0.09090909090908994,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.040830316249805154
+        },
+        {
+          "decision": "decision.9eae5a80-d722-460c-8649-95671e82b9b8",
+          "parent": "decision.c2aed09e-2707-4412-b0f8-7799702fc28b",
+          "cell": "stay-miss",
+          "window": 15,
+          "reach": 0.5882352941176502,
+          "probability": 0.09999999999999787,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7226431378029944
+        },
+        {
+          "decision": "decision.8e27ffbb-9ff2-4939-9dc1-83cafa4580d6",
+          "parent": "decision.21d1ea41-402b-4028-8490-7576b9b5add2",
+          "cell": "stay-hit",
+          "window": 16,
+          "reach": 0.5294117647058865,
+          "probability": 0.11111111111111072,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.0250940961270949
+        },
+        {
+          "decision": "decision.aa67af7d-d32b-4717-9749-a2fa36c6f797",
+          "parent": "decision.9a4b9c36-345b-45bb-94ac-2cb1fd522e53",
+          "cell": "stay-hit",
+          "window": 17,
+          "reach": 0.4705882352941215,
+          "probability": 0.125,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.016551810112758858
+        },
+        {
+          "decision": "decision.d96838fb-19e3-4311-b5ad-54860fd8478e",
+          "parent": "decision.673bc72f-9819-4437-a5b4-238caba12b49",
+          "cell": "stay-miss",
+          "window": 18,
+          "reach": 0.41176470588235636,
+          "probability": 0.14285714285714235,
+          "logged": "inspect:s1",
+          "targetBuys": false,
+          "margin": -0.6969903766015869
+        }
+      ],
+      "window": 18,
+      "weight": 0.0,
+      "target": null,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "traces/deaabcb0cacbd8ac-lottery.json.gz",
+      "block": 1,
+      "context": [
+        {
+          "decision": "decision.77f85ba3-ba8a-42d7-8692-225af37a72cf",
+          "parent": "decision.8adcc6f6-b4bd-444f-a30f-eeac1434dcc6",
+          "cell": "switch-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.22819190338460182
+        },
+        {
+          "decision": "decision.3132e0f5-23f4-46df-a269-cd7da0b0c5dd",
+          "parent": "decision.c33a3cdf-b2f2-466c-9073-8600bf883caf",
+          "cell": "stay-hit",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.07336143957503483
+        },
+        {
+          "decision": "decision.6b4dca5f-4a83-4def-8f0e-cfdf94b629d8",
+          "parent": "decision.2334933d-6098-4b78-825e-0a9afa54228e",
+          "cell": "stay-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06755126734077077
+        },
+        {
+          "decision": "decision.9610b814-342c-4d3f-bb0c-2a5b7e7c594a",
+          "parent": "decision.080341c7-5797-4098-a6d5-27b5652934e3",
+          "cell": "stay-hit",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06141221743286929
+        },
+        {
+          "decision": "decision.0ed2b8a0-234b-4bed-989c-49e1add0fa64",
+          "parent": "decision.69b543d8-2eed-4f62-aee1-9da05af513db",
+          "cell": "stay-miss",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7443900522605716
+        },
+        {
+          "decision": "decision.e570ab17-6134-4fdf-8100-faae36ecb270",
+          "parent": "decision.fe1a7091-46e8-4877-a855-e59205d793de",
+          "cell": "stay-miss",
+          "window": 13,
+          "reach": 0.7058823529411786,
+          "probability": 0.08333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7375363461334165
+        },
+        {
+          "decision": "decision.4d54cadc-5dca-4683-bb08-dff636c78d6b",
+          "parent": "decision.5b462e1b-22e2-4fd0-b867-b02f17f8e2cf",
+          "cell": "stay-hit",
+          "window": 14,
+          "reach": 0.6470588235294146,
+          "probability": 0.09090909090908994,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.040830316249805154
+        },
+        {
+          "decision": "decision.78c4efc5-27d9-4794-8161-834f99f2e8ce",
+          "parent": "decision.f14e4344-a169-4033-92c2-780c52bb0aa6",
+          "cell": "stay-miss",
+          "window": 15,
+          "reach": 0.5882352941176502,
+          "probability": 0.09999999999999787,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7226431378029944
+        },
+        {
+          "decision": "decision.083a0dbb-c09b-465c-b4de-ea07c0183e2f",
+          "parent": "decision.2e05830b-8bc7-4524-98ec-0e0c2d2dd678",
+          "cell": "stay-hit",
+          "window": 16,
+          "reach": 0.5294117647058865,
+          "probability": 0.11111111111111072,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.0250940961270949
+        },
+        {
+          "decision": "decision.da587fb6-68f8-4180-8f4a-16720a734c7c",
+          "parent": "decision.58232da9-4eb3-4aca-9ac2-d833c4713353",
+          "cell": "stay-hit",
+          "window": 17,
+          "reach": 0.4705882352941215,
+          "probability": 0.125,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.016551810112758858
+        },
+        {
+          "decision": "decision.2af174c0-2676-42e6-a088-b9770f975b36",
+          "parent": "decision.2ce75c70-d88d-423f-93f9-7a50fd7cdc4a",
+          "cell": "stay-hit",
+          "window": 18,
+          "reach": 0.41176470588235636,
+          "probability": 0.14285714285714235,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.0075259984749698194
+        },
+        {
+          "decision": "decision.e8e7aa6c-fe38-4c9c-aaf9-c08cc981ad7e",
+          "parent": "decision.8296e949-2546-4a30-baaa-92b72c2c223e",
+          "cell": "stay-hit",
+          "window": 19,
+          "reach": 0.35294117647059137,
+          "probability": 0.1666666666666643,
+          "logged": "none",
+          "targetBuys": true,
+          "margin": 0.004262701301711358
+        },
+        {
+          "decision": "decision.620a04dd-156d-42a1-8ad1-405fb71e8a66",
+          "parent": "decision.a75e2fbf-b8ea-430d-b78f-623ba5c1e385",
+          "cell": "stay-hit",
+          "window": 20,
+          "reach": 0.294117647058827,
+          "probability": 0.1999999999999993,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.03066938880147707
+        },
+        {
+          "decision": "decision.5953d3cc-6064-4204-a8b4-d38fcb32fd02",
+          "parent": "decision.aa8f767e-8d48-459e-9d75-849fedd5c60f",
+          "cell": "stay-hit",
+          "window": 21,
+          "reach": 0.2352941176470618,
+          "probability": 0.25,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.08982036880095245
+        },
+        {
+          "decision": "decision.078561c8-7944-45b8-bf48-597fb84e9c11",
+          "parent": "decision.02c4f540-567a-4534-ade3-db6d4875e483",
+          "cell": "stay-hit",
+          "window": 22,
+          "reach": 0.17647058823529635,
+          "probability": 0.33333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.24371130924736173
+        },
+        {
+          "decision": "decision.f868adc4-3595-4ef5-abae-65ac9b964fc5",
+          "parent": "decision.f3cb68b6-2ecd-41bb-ba7a-c18525c33bc7",
+          "cell": "stay-hit",
+          "window": 23,
+          "reach": 0.1176470588235311,
+          "probability": 0.5,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 1.5905080213903742
+        }
+      ],
+      "window": null,
+      "weight": 0.0,
+      "target": 19,
+      "paidHit": null,
+      "immediate": 0.0
+    },
+    {
+      "trace": "traces/3b63b70ac6687516-lottery.json.gz",
+      "block": 2,
+      "context": [
+        {
+          "decision": "decision.fcc26738-99c7-4ca5-a58b-0dc854dc96ae",
+          "parent": "decision.671c7de4-881f-453a-be78-9725a2090237",
+          "cell": "switch-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.22819190338460182
+        },
+        {
+          "decision": "decision.50d131c4-7c7b-4c23-b030-e8eb9430ec9a",
+          "parent": "decision.93b4aa30-920a-4a23-866a-bf6c71b0a3c0",
+          "cell": "switch-miss",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.2226929903771735
+        },
+        {
+          "decision": "decision.4a6c61e8-8e2c-4505-9ac2-decccfaac682",
+          "parent": "decision.2e78aea1-5839-49d7-9bad-8b008f12b85c",
+          "cell": "switch-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": true,
+          "margin": 0.10845654837292784
+        },
+        {
+          "decision": "decision.574dc024-8c17-4bf2-81c6-2b4e5e70ca34",
+          "parent": "decision.9505eb7d-63dc-4ddd-ad4c-643ed8cdbd2e",
+          "cell": "switch-miss",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "inspect:s1",
+          "targetBuys": false,
+          "margin": -0.21074376823500796
+        }
+      ],
+      "window": 11,
+      "weight": 0.0,
+      "target": 10,
+      "paidHit": 1,
+      "immediate": 10.1
+    },
+    {
+      "trace": "traces/487b4171d5dfbe13-lottery.json.gz",
+      "block": 2,
+      "context": [
+        {
+          "decision": "decision.c0e56627-9016-4bbf-b42f-84a2a3f3cccd",
+          "parent": "decision.bbcdcca8-dc45-499f-b445-985c6c56e593",
+          "cell": "stay-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7683247307090803
+        },
+        {
+          "decision": "decision.a567bfe4-d89e-4412-8da9-d0cc3a836e30",
+          "parent": "decision.c7fbfce4-b1cd-4339-82b2-e335885235ba",
+          "cell": "switch-hit",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": true,
+          "margin": 0.10264637613866379
+        },
+        {
+          "decision": "decision.c6a20f81-9502-40fd-870a-e85f1361e34c",
+          "parent": "decision.f72d5f6d-73bd-417e-9856-10d3a047cf76",
+          "cell": "switch-miss",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "inspect:s1",
+          "targetBuys": false,
+          "margin": -0.21688281814290944
+        }
+      ],
+      "window": 10,
+      "weight": 0.0,
+      "target": 9,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "traces/eec29b685477c174-lottery.json.gz",
+      "block": 2,
+      "context": [
+        {
+          "decision": "decision.807b588e-be04-4f48-8408-a0261c315b0b",
+          "parent": "decision.6efb271d-e023-45cc-ac33-a8e9297b9864",
+          "cell": "switch-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.22819190338460182
+        },
+        {
+          "decision": "decision.aab134e9-4ebb-48e4-9109-5311e0ead521",
+          "parent": "decision.7e4b4dc9-3e27-434e-a5bd-e7b10c3dcffa",
+          "cell": "switch-miss",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.4525673839539528
+        },
+        {
+          "decision": "decision.ef563b9f-8a52-4457-83f4-bda9859e8b57",
+          "parent": "decision.6bc96c5c-2e84-4eb1-9a43-2d74c6b378f7",
+          "cell": "stay-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.39836193053218993
+        },
+        {
+          "decision": "decision.da192597-de67-4451-bc96-edb4d9667493",
+          "parent": "decision.2cb5899e-fdaa-40b8-bb8c-b3daee396cf3",
+          "cell": "stay-miss",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7508765955594864
+        },
+        {
+          "decision": "decision.217d73fb-596b-4670-9529-9439d3d76aa6",
+          "parent": "decision.695d38e3-fa71-4290-9a7d-e5489aa236f0",
+          "cell": "stay-miss",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7443900522605716
+        },
+        {
+          "decision": "decision.c808a3f0-ba91-4f4a-90e1-0314d4be7bc8",
+          "parent": "decision.7cea15e2-2fc4-4d9b-b92e-66602de81e4c",
+          "cell": "stay-miss",
+          "window": 13,
+          "reach": 0.7058823529411786,
+          "probability": 0.08333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7375363461334165
+        },
+        {
+          "decision": "decision.ad3a35b1-316a-4949-b368-ff9af68bf137",
+          "parent": "decision.d60abcd8-423e-48db-8d63-3252845dad66",
+          "cell": "stay-hit",
+          "window": 14,
+          "reach": 0.6470588235294146,
+          "probability": 0.09090909090908994,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.040830316249805154
+        },
+        {
+          "decision": "decision.2ca28520-afc7-495c-9657-613ad74a84d0",
+          "parent": "decision.513574f5-d620-405e-9ebb-89e303892d3d",
+          "cell": "stay-hit",
+          "window": 15,
+          "reach": 0.5882352941176502,
+          "probability": 0.09999999999999787,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.03317875967637729
+        },
+        {
+          "decision": "decision.edc079c8-60c7-489f-8ce8-3afa45b89996",
+          "parent": "decision.ccaafa98-ae90-4f1b-bfe5-d7848ca040b5",
+          "cell": "stay-hit",
+          "window": 16,
+          "reach": 0.5294117647058865,
+          "probability": 0.11111111111111072,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.0250940961270949
+        },
+        {
+          "decision": "decision.422f4d22-96c4-446f-b7df-1d5db24b0810",
+          "parent": "decision.9b1d48cc-9c6e-493b-8fd2-2b06c0f20d0b",
+          "cell": "stay-hit",
+          "window": 17,
+          "reach": 0.4705882352941215,
+          "probability": 0.125,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.016551810112758858
+        },
+        {
+          "decision": "decision.317c4030-1345-4913-afa5-3b593986e2e0",
+          "parent": "decision.40cdb22f-6070-4456-8e16-76b3f24e5c46",
+          "cell": "stay-hit",
+          "window": 18,
+          "reach": 0.41176470588235636,
+          "probability": 0.14285714285714235,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.0075259984749698194
+        },
+        {
+          "decision": "decision.8bd5d94d-1771-4d5b-bc0c-d6e4a4134dea",
+          "parent": "decision.0db704a3-a73c-4985-b289-25028f51d031",
+          "cell": "stay-hit",
+          "window": 19,
+          "reach": 0.35294117647059137,
+          "probability": 0.1666666666666643,
+          "logged": "none",
+          "targetBuys": true,
+          "margin": 0.004262701301711358
+        },
+        {
+          "decision": "decision.4bb6e199-8b6b-45e8-b8bc-a96bfde409a8",
+          "parent": "decision.f4658d32-5132-480e-a2f4-495e8a1c886f",
+          "cell": "stay-hit",
+          "window": 20,
+          "reach": 0.294117647058827,
+          "probability": 0.1999999999999993,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.03066938880147707
+        },
+        {
+          "decision": "decision.efbbf9f1-55d6-4032-8c03-183eaea913df",
+          "parent": "decision.b020596f-c199-4830-a7e0-ffacc5a773c0",
+          "cell": "stay-hit",
+          "window": 21,
+          "reach": 0.2352941176470618,
+          "probability": 0.25,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.08982036880095245
+        },
+        {
+          "decision": "decision.a4ccbafc-14dd-4d3f-baf2-71a943152c55",
+          "parent": "decision.ecbae071-ed02-4fa1-8f3c-96c6f5ca432f",
+          "cell": "stay-hit",
+          "window": 22,
+          "reach": 0.17647058823529635,
+          "probability": 0.33333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.2036081881428924
+        },
+        {
+          "decision": "decision.e9d555dc-5992-41d5-a728-55d4a16c1f60",
+          "parent": "decision.f15ed5b3-e0f9-42bd-89a9-17f40da91cef",
+          "cell": "stay-hit",
+          "window": 23,
+          "reach": 0.1176470588235311,
+          "probability": 0.5,
+          "logged": "inspect:s1",
+          "targetBuys": false,
+          "margin": 1.350910611200471
+        }
+      ],
+      "window": 23,
+      "weight": 0.0,
+      "target": 19,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "traces/189b6328f8a32baf-lottery.json.gz",
+      "block": 3,
+      "context": [
+        {
+          "decision": "decision.82fea55d-88a3-46f1-aa19-c1a5504f34fe",
+          "parent": "decision.a6cfb54e-5b69-41ea-b467-87ed8057cb40",
+          "cell": "switch-hit",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": true,
+          "margin": 0.09714746313123546
+        },
+        {
+          "decision": "decision.0f5c3f4b-5d96-4e34-988d-193cb783a234",
+          "parent": "decision.1fc80e97-16e4-4031-b100-47fbdb6a214d",
+          "cell": "switch-hit",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.10264637613866379
+        },
+        {
+          "decision": "decision.ced1e5b1-5e65-489c-8432-acd9a852893e",
+          "parent": "decision.305d422a-bdd1-4a05-bf32-df567f04a049",
+          "cell": "switch-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.10845654837292784
+        },
+        {
+          "decision": "decision.8f7cd54e-ee36-4c16-aca6-ac82dd0ede42",
+          "parent": "decision.9e0eb669-c1a3-40ec-b8f7-f8a8f3a6e552",
+          "cell": "switch-miss",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.21074376823500796
+        },
+        {
+          "decision": "decision.1e2d2b83-bfd1-4dfc-a13d-ff70d9efcfe7",
+          "parent": "decision.f2d98b5d-d7b6-45d5-8c18-cd97506e2ee4",
+          "cell": "stay-miss",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7443900522605716
+        },
+        {
+          "decision": "decision.e4ebf559-9c9c-40dc-aa7b-5f383e8b1728",
+          "parent": "decision.98e31541-d1f7-46db-bd29-7ee057430573",
+          "cell": "stay-hit",
+          "window": 13,
+          "reach": 0.7058823529411786,
+          "probability": 0.08333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.04807196800679936
+        },
+        {
+          "decision": "decision.8e73a332-450e-4192-875d-1dc05e51af44",
+          "parent": "decision.8b7375db-dcec-45d9-9c70-b5f7f0ff69d4",
+          "cell": "stay-hit",
+          "window": 14,
+          "reach": 0.6470588235294146,
+          "probability": 0.09090909090908994,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.040830316249805154
+        },
+        {
+          "decision": "decision.c33450d2-43ba-46de-98d2-260f914619a2",
+          "parent": "decision.e54e0249-87cc-4f4e-b16e-2ee2e982992a",
+          "cell": "stay-miss",
+          "window": 15,
+          "reach": 0.5882352941176502,
+          "probability": 0.09999999999999787,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7226431378029944
+        },
+        {
+          "decision": "decision.aedd48d5-c3e9-41f1-82f2-88379602d899",
+          "parent": "decision.5a2c7b7a-55ff-4574-a4ff-7160f4a681d0",
+          "cell": "stay-hit",
+          "window": 16,
+          "reach": 0.5294117647058865,
+          "probability": 0.11111111111111072,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.0250940961270949
+        },
+        {
+          "decision": "decision.332bf2bf-fc50-4a20-97f1-b34886e30fd4",
+          "parent": "decision.144fe85e-e4c9-49a6-8ce5-f323975cfe57",
+          "cell": "stay-hit",
+          "window": 17,
+          "reach": 0.4705882352941215,
+          "probability": 0.125,
+          "logged": "inspect:s0",
+          "targetBuys": false,
+          "margin": -0.016551810112758858
+        }
+      ],
+      "window": 17,
+      "weight": 0.0,
+      "target": 8,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "traces/2f361e5f65f87834-lottery.json.gz",
+      "block": 3,
+      "context": [
+        {
+          "decision": "decision.d44ba218-e024-48c7-897e-dd5bdac73460",
+          "parent": "decision.971ca6d9-82ef-4a10-9eb2-d7aede7cc4a8",
+          "cell": "switch-hit",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": true,
+          "margin": 0.09714746313123546
+        },
+        {
+          "decision": "decision.920c0080-4f02-4feb-a6a1-4ec9eba3a77e",
+          "parent": "decision.2f6718c7-50ff-4b6e-bc6d-b679c033371e",
+          "cell": "stay-miss",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7628258177016519
+        },
+        {
+          "decision": "decision.e39e33ff-105b-403a-9340-988f5bc304a6",
+          "parent": "decision.4f9ef7ac-588b-47a3-a663-3be81d5612c9",
+          "cell": "switch-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.31987554059807577
+        },
+        {
+          "decision": "decision.dc0ced2c-0d29-4d8c-9400-156ffbe22bf5",
+          "parent": "decision.575bb6c6-1a73-4c58-93f3-83da42ea17b6",
+          "cell": "switch-miss",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.21074376823500796
+        },
+        {
+          "decision": "decision.0a76ddff-297f-4324-9a1f-9f1bc0f37240",
+          "parent": "decision.60eabdb1-b335-4657-b03d-c7bc49411c89",
+          "cell": "stay-miss",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "inspect:s0",
+          "targetBuys": false,
+          "margin": -0.7443900522605716
+        }
+      ],
+      "window": 12,
+      "weight": 0.0,
+      "target": 8,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "traces/0046737edf68accc-lottery.json.gz",
+      "block": 3,
+      "context": [
+        {
+          "decision": "decision.c4f44614-7566-43e5-9ab3-899896660ba2",
+          "parent": "decision.a11d7c7d-3175-4356-9a95-df090b74e705",
+          "cell": "switch-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.22819190338460182
+        },
+        {
+          "decision": "decision.6e3c1ed0-2b7b-4509-b803-347321145003",
+          "parent": "decision.a68bad94-69d6-41fe-91b3-7e6ccddbef5c",
+          "cell": "stay-hit",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.07336143957503483
+        },
+        {
+          "decision": "decision.db5eeb15-b741-4491-a826-ba12ba757ffd",
+          "parent": "decision.ff1f3cb3-f91c-47a4-8755-ca5280e600bf",
+          "cell": "stay-miss",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7570156454673879
+        },
+        {
+          "decision": "decision.b6faf9c6-5dd6-4932-b92c-abdd978f1fb7",
+          "parent": "decision.4241edeb-a908-4b7d-9125-65177da30324",
+          "cell": "stay-miss",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "inspect:s0",
+          "targetBuys": false,
+          "margin": -0.7508765955594864
+        }
+      ],
+      "window": 11,
+      "weight": 0.0,
+      "target": null,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "traces/b7e17fc50eb05b9e-lottery.json.gz",
+      "block": 4,
+      "context": [
+        {
+          "decision": "decision.5efe10a8-9b12-45f8-ac2b-4dc92ff4eee1",
+          "parent": "decision.48856372-a22e-4e70-b8fc-a9a074d10c0c",
+          "cell": "switch-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.22819190338460182
+        },
+        {
+          "decision": "decision.28e70444-3892-4bfd-88ca-b69733b53cc1",
+          "parent": "decision.0a4fe693-9923-493c-a9bb-61eb03f20b5c",
+          "cell": "switch-hit",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": true,
+          "margin": 0.10264637613866379
+        },
+        {
+          "decision": "decision.e10d792d-c097-4d47-a222-30f955e7b314",
+          "parent": "decision.fc5e872a-2087-4313-991d-6faba3411319",
+          "cell": "stay-miss",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7570156454673879
+        },
+        {
+          "decision": "decision.a50dae23-75bb-42ec-a53a-d9cb1b3f37a6",
+          "parent": "decision.7084f73e-0346-44c7-9d61-2ed7c4ed3d19",
+          "cell": "switch-hit",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.11459559828082932
+        },
+        {
+          "decision": "decision.40aec1ec-7a92-4b7f-bff3-7d55c700784f",
+          "parent": "decision.a1645621-c3c9-46fd-a510-92f97bbd56cb",
+          "cell": "switch-miss",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.20425722493609322
+        },
+        {
+          "decision": "decision.8322ffd6-71ed-499f-986b-40b5c99979a5",
+          "parent": "decision.be33e9df-3ff6-4668-80b8-fd5d845a6d34",
+          "cell": "switch-hit",
+          "window": 13,
+          "reach": 0.7058823529411786,
+          "probability": 0.08333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.12793584770689925
+        },
+        {
+          "decision": "decision.e959ea5a-de76-4fa0-9974-390dfe6c8fa5",
+          "parent": "decision.c90d3528-0e80-45f2-bf3e-823ca9ac7c9a",
+          "cell": "switch-miss",
+          "window": 14,
+          "reach": 0.6470588235294146,
+          "probability": 0.09090909090908994,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.19016186705194382
+        },
+        {
+          "decision": "decision.8b151073-73f4-4148-a280-15da1389edec",
+          "parent": "decision.2b994341-46bd-4432-a738-35ac98e2473b",
+          "cell": "stay-miss",
+          "window": 15,
+          "reach": 0.5882352941176502,
+          "probability": 0.09999999999999787,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7226431378029944
+        },
+        {
+          "decision": "decision.e8f4c3ce-bf41-40ab-8f34-a5dd55813982",
+          "parent": "decision.d2a4c90c-fc53-4472-943c-9e0b9cb2fd88",
+          "cell": "switch-miss",
+          "window": 16,
+          "reach": 0.5294117647058865,
+          "probability": 0.11111111111111072,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.17442564692923357
+        },
+        {
+          "decision": "decision.a69a38d0-0c18-4d5a-9715-62a561779c1b",
+          "parent": "decision.e6073a2c-e2e3-4393-882a-9bd9d3c09055",
+          "cell": "switch-miss",
+          "window": 17,
+          "reach": 0.4705882352941215,
+          "probability": 0.125,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.16588336091489753
+        },
+        {
+          "decision": "decision.4279921f-e6f5-40b3-a749-5f86b8d18e59",
+          "parent": "decision.aeb76415-be3c-49f9-beb6-096861b6c74f",
+          "cell": "stay-hit",
+          "window": 18,
+          "reach": 0.41176470588235636,
+          "probability": 0.14285714285714235,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.0075259984749698194
+        },
+        {
+          "decision": "decision.c705483e-31e4-4902-9d25-3e8419168f39",
+          "parent": "decision.3a7dae3f-b035-4860-9c75-16433e005224",
+          "cell": "stay-hit",
+          "window": 19,
+          "reach": 0.35294117647059137,
+          "probability": 0.1666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.004262701301711358
+        },
+        {
+          "decision": "decision.bbc40151-8839-4581-992e-f2b678d83638",
+          "parent": "decision.e3527187-af6d-470f-98e6-e9cf4666cdd7",
+          "cell": "stay-hit",
+          "window": 20,
+          "reach": 0.294117647058827,
+          "probability": 0.1999999999999993,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.03066938880147707
+        },
+        {
+          "decision": "decision.6a5cb118-088d-4e88-8967-4e4c1d12d452",
+          "parent": "decision.ddfc9ef9-1c5d-4b04-bea0-7c5e61a63b8c",
+          "cell": "stay-hit",
+          "window": 21,
+          "reach": 0.2352941176470618,
+          "probability": 0.25,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.08982036880095245
+        },
+        {
+          "decision": "decision.fcbbced0-b911-4951-828a-2216d3f4493b",
+          "parent": "decision.11778d2f-acf0-4c25-997d-df0957ac4b91",
+          "cell": "stay-hit",
+          "window": 22,
+          "reach": 0.17647058823529635,
+          "probability": 0.33333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.24371130924736173
+        },
+        {
+          "decision": "decision.6c49f057-af98-4971-9895-fab22b8980ca",
+          "parent": "decision.ff8b5e0b-564f-4b01-972a-7693c8c47d09",
+          "cell": "stay-miss",
+          "window": 23,
+          "reach": 0.1176470588235311,
+          "probability": 0.5,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.9010436432637571
+        }
+      ],
+      "window": null,
+      "weight": 0.0,
+      "target": 9,
+      "paidHit": null,
+      "immediate": 0.0
+    },
+    {
+      "trace": "traces/ca97f8af1679532e-lottery.json.gz",
+      "block": 4,
+      "context": [
+        {
+          "decision": "decision.7eea1a15-9c7b-4de5-b7d4-760384c48a5d",
+          "parent": "decision.5e517814-ca07-4b27-88aa-15148e7b8ddf",
+          "cell": "stay-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7683247307090803
+        },
+        {
+          "decision": "decision.6e4e3259-726d-4324-91e9-2c38237be0eb",
+          "parent": "decision.9ed9cee6-8a28-4405-952a-f19d48cb60e0",
+          "cell": "stay-miss",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7628258177016519
+        },
+        {
+          "decision": "decision.255ba233-d70e-42f5-af92-032e7dd380fb",
+          "parent": "decision.cfde24c1-6e26-42b8-b312-cf553af7e0bd",
+          "cell": "stay-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06755126734077077
+        },
+        {
+          "decision": "decision.b279fcf6-26d2-4ae4-8665-267a3ccdb689",
+          "parent": "decision.333df52d-bc30-4282-83df-6dfed40614c5",
+          "cell": "stay-miss",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7508765955594864
+        },
+        {
+          "decision": "decision.2f70da8c-9634-4053-81cb-9a7cab21cab7",
+          "parent": "decision.d85860a0-c709-4200-b6a3-cc04152b4203",
+          "cell": "stay-hit",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "inspect:s1",
+          "targetBuys": false,
+          "margin": -0.05492567413395455
+        }
+      ],
+      "window": 12,
+      "weight": 0.0,
+      "target": null,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "traces/28eb468ab2c33bc3-lottery.json.gz",
+      "block": 4,
+      "context": [
+        {
+          "decision": "decision.aa9f93ce-3109-427c-9c05-3e03d60688cc",
+          "parent": "decision.fac073da-0437-4592-8085-53c8c1d602f3",
+          "cell": "stay-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7683247307090803
+        },
+        {
+          "decision": "decision.49f21f5d-9d55-4a81-a191-0f84ab0d562b",
+          "parent": "decision.91485027-8d19-424f-b821-237df1a448c2",
+          "cell": "stay-miss",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7628258177016519
+        },
+        {
+          "decision": "decision.c5cee02e-799c-4e3c-a8ef-267ec822edd8",
+          "parent": "decision.9c281f9b-0b37-4708-a81b-d16f25b9cf21",
+          "cell": "stay-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06755126734077077
+        },
+        {
+          "decision": "decision.aa26e8ce-b2b8-4952-aa11-f1a6ddda3134",
+          "parent": "decision.cfd6b1c8-84e0-4630-8a9c-30677892bc5c",
+          "cell": "stay-miss",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "inspect:s1",
+          "targetBuys": false,
+          "margin": -0.7508765955594864
+        }
+      ],
+      "window": 11,
+      "weight": 0.0,
+      "target": null,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "mirror/f06967b483dbafd3-lottery.json.gz",
+      "block": 0,
+      "context": [
+        {
+          "decision": "decision.631eede5-44f6-43ea-af52-846c81a28348",
+          "parent": "decision.17fbf9bd-c87b-47bc-9eb3-694f57971918",
+          "cell": "stay-hit",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.07886035258246316
+        },
+        {
+          "decision": "decision.10d54226-9632-4370-98ea-1d8e42b64fc1",
+          "parent": "decision.0efd9928-c9e2-4cfa-a5ce-538ceab81ede",
+          "cell": "stay-miss",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7628258177016519
+        },
+        {
+          "decision": "decision.afbb138a-67a7-4efb-b88c-45008ea29658",
+          "parent": "decision.d353fc85-7a65-46e7-9aa5-45a61b2a0222",
+          "cell": "stay-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06755126734077077
+        },
+        {
+          "decision": "decision.7e705837-31d9-466d-8f7a-57ebd4bae5ff",
+          "parent": "decision.39dedea8-0040-4dd2-acba-f0f589c6d1c6",
+          "cell": "stay-miss",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "inspect:s1",
+          "targetBuys": false,
+          "margin": -0.7508765955594864
+        }
+      ],
+      "window": 11,
+      "weight": 0.0,
+      "target": null,
+      "paidHit": 1,
+      "immediate": 10.1
+    },
+    {
+      "trace": "mirror/a2b9eb55da61770f-lottery.json.gz",
+      "block": 0,
+      "context": [
+        {
+          "decision": "decision.e7a688e2-5f05-44ad-b2f7-cd69dae2ff14",
+          "parent": "decision.9992130f-12f4-4508-8715-b7ee445bdfe9",
+          "cell": "switch-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.536188238133634
+        },
+        {
+          "decision": "decision.f9f0e6d1-a95a-4392-9d45-eee582c1680d",
+          "parent": "decision.ed38d2e8-5f5c-4e8f-83b7-980e080f78ee",
+          "cell": "stay-miss",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7628258177016519
+        },
+        {
+          "decision": "decision.9b0e0566-7bfd-4a5a-a266-859f8450aa35",
+          "parent": "decision.d58f3ede-6b13-41ca-958b-5b1bf866a39d",
+          "cell": "stay-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.29726364953787376
+        },
+        {
+          "decision": "decision.aa808b54-cc61-4896-b22a-afcc0276326f",
+          "parent": "decision.970148b5-f32a-4ca3-b977-282e5b01a2cf",
+          "cell": "stay-miss",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7508765955594864
+        },
+        {
+          "decision": "decision.defd6111-78ba-4d14-b750-59df9afebb83",
+          "parent": "decision.065036cf-2502-41f6-b562-691121246f63",
+          "cell": "stay-miss",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7443900522605716
+        },
+        {
+          "decision": "decision.05679e15-e2ff-423c-ae1d-5282a9dc3060",
+          "parent": "decision.efa71afd-b2bf-484a-90fd-36099c7e49c7",
+          "cell": "stay-hit",
+          "window": 13,
+          "reach": 0.7058823529411786,
+          "probability": 0.08333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.21419076567293027
+        },
+        {
+          "decision": "decision.3811a5e6-bbb7-43cc-a0b0-1f9fa8f8242c",
+          "parent": "decision.b01228ab-a42b-4c9c-9901-8077d94bf855",
+          "cell": "stay-hit",
+          "window": 14,
+          "reach": 0.6470588235294146,
+          "probability": 0.09090909090908994,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.040830316249805154
+        },
+        {
+          "decision": "decision.3753a085-07bb-40ac-b40c-4746a6cd1926",
+          "parent": "decision.52dd1101-aab5-423d-88c3-3642adf65824",
+          "cell": "stay-hit",
+          "window": 15,
+          "reach": 0.5882352941176502,
+          "probability": 0.09999999999999787,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.03317875967637729
+        },
+        {
+          "decision": "decision.729e46fe-036f-453f-b68d-45babfb70f25",
+          "parent": "decision.5471e524-e70d-4944-9cc8-8d155f1172de",
+          "cell": "stay-hit",
+          "window": 16,
+          "reach": 0.5294117647058865,
+          "probability": 0.11111111111111072,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.0250940961270949
+        },
+        {
+          "decision": "decision.4de9d087-57ff-4a0b-9308-da8459e75abc",
+          "parent": "decision.c98e88f8-567e-406d-ad5a-582ef0ce3e2d",
+          "cell": "stay-hit",
+          "window": 17,
+          "reach": 0.4705882352941215,
+          "probability": 0.125,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.016551810112758858
+        },
+        {
+          "decision": "decision.8cc4799f-b99f-40d9-947c-08f812c36c69",
+          "parent": "decision.9482b453-fc04-4ad9-b3ce-bd535fd0392b",
+          "cell": "stay-hit",
+          "window": 18,
+          "reach": 0.41176470588235636,
+          "probability": 0.14285714285714235,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.0075259984749698194
+        },
+        {
+          "decision": "decision.3b478100-1535-4b7c-a061-07f2b88facf3",
+          "parent": "decision.07413b80-8cc5-4b77-8a7a-d0d470147073",
+          "cell": "stay-miss",
+          "window": 19,
+          "reach": 0.35294117647059137,
+          "probability": 0.1666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.6852016768249057
+        },
+        {
+          "decision": "decision.2109be66-eb48-4f62-8e6c-25960ac7e5cf",
+          "parent": "decision.d896d94b-036f-45bb-a7e0-75377fb360a9",
+          "cell": "stay-hit",
+          "window": 20,
+          "reach": 0.294117647058827,
+          "probability": 0.1999999999999993,
+          "logged": "inspect:s1",
+          "targetBuys": true,
+          "margin": 0.03066938880147707
+        }
+      ],
+      "window": 20,
+      "weight": 16.99999999999986,
+      "target": 20,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "mirror/b8beea80901c7091-lottery.json.gz",
+      "block": 0,
+      "context": [
+        {
+          "decision": "decision.c60a25d7-d8fd-45ed-b53e-75d683821c7a",
+          "parent": "decision.ab939c3a-966b-46b8-82fc-f65e4ad17362",
+          "cell": "stay-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7683247307090803
+        },
+        {
+          "decision": "decision.39ddf2f8-8c2f-4ea0-9eb2-42ae233304d9",
+          "parent": "decision.f6a03a26-529f-4168-abae-0e75bc822a16",
+          "cell": "stay-hit",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.07336143957503483
+        },
+        {
+          "decision": "decision.6270ab6e-be59-46bd-8fdd-8502ce9ef34e",
+          "parent": "decision.2478d868-3739-4076-8135-1fb856d2a311",
+          "cell": "stay-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06755126734077077
+        },
+        {
+          "decision": "decision.3c19731e-c008-4606-a37c-ebb3f16465d6",
+          "parent": "decision.f3cf81a3-b71f-472c-b25c-6395e7c628e3",
+          "cell": "stay-hit",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06141221743286929
+        },
+        {
+          "decision": "decision.0a817e21-7358-4468-8495-70ccd593b21f",
+          "parent": "decision.04436ac1-ef8a-466b-82b6-af7f20a2e958",
+          "cell": "stay-hit",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.05492567413395455
+        },
+        {
+          "decision": "decision.87862aa9-96b7-4e07-b3cf-8230eba41254",
+          "parent": "decision.a6b59c9e-92c9-453c-bac8-a2ba1e5c2f3e",
+          "cell": "stay-hit",
+          "window": 13,
+          "reach": 0.7058823529411786,
+          "probability": 0.08333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.04807196800679936
+        },
+        {
+          "decision": "decision.9f91d8d5-4e2e-4950-a906-134594a5faee",
+          "parent": "decision.85bc07f2-0071-411e-8861-5e3c22eee776",
+          "cell": "stay-hit",
+          "window": 14,
+          "reach": 0.6470588235294146,
+          "probability": 0.09090909090908994,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.040830316249805154
+        },
+        {
+          "decision": "decision.514fea41-e837-42b8-b9a5-665bd4da3ab1",
+          "parent": "decision.f5e1e721-82ee-45aa-a52b-96683832124e",
+          "cell": "stay-hit",
+          "window": 15,
+          "reach": 0.5882352941176502,
+          "probability": 0.09999999999999787,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.03317875967637729
+        },
+        {
+          "decision": "decision.c727c8cf-1fad-45be-b23c-cb0f4dbe7c11",
+          "parent": "decision.5278211c-7189-41bb-9962-c25d7e58c90c",
+          "cell": "stay-miss",
+          "window": 16,
+          "reach": 0.5294117647058865,
+          "probability": 0.11111111111111072,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.714558474253712
+        },
+        {
+          "decision": "decision.5343a392-9173-43a4-9c66-dc7a7ac1d0fd",
+          "parent": "decision.47843b2c-5ad7-45b1-833a-7c9f855a4a8b",
+          "cell": "stay-miss",
+          "window": 17,
+          "reach": 0.4705882352941215,
+          "probability": 0.125,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.706016188239376
+        },
+        {
+          "decision": "decision.8c92d956-faf2-4f3f-a83f-c2048fd89cbf",
+          "parent": "decision.dadbf1da-810e-41fc-93e9-b66a25ae7ffc",
+          "cell": "stay-miss",
+          "window": 18,
+          "reach": 0.41176470588235636,
+          "probability": 0.14285714285714235,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.6969903766015869
+        },
+        {
+          "decision": "decision.726901fc-327c-45b0-861d-a1dbb9580ce3",
+          "parent": "decision.e3e99365-b3d6-42dd-b90a-1a0bcdaa48aa",
+          "cell": "stay-hit",
+          "window": 19,
+          "reach": 0.35294117647059137,
+          "probability": 0.1666666666666643,
+          "logged": "none",
+          "targetBuys": true,
+          "margin": 0.004262701301711358
+        },
+        {
+          "decision": "decision.8d71dc86-220b-4ce4-b4c9-5360a92c041c",
+          "parent": "decision.3679c24b-ff8f-4d2d-acac-32b13951c694",
+          "cell": "stay-miss",
+          "window": 20,
+          "reach": 0.294117647058827,
+          "probability": 0.1999999999999993,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.65879498932514
+        },
+        {
+          "decision": "decision.9adc7310-2f83-4cee-96ee-1b836f01eaaa",
+          "parent": "decision.bce5793b-0f71-47a1-b39e-33410da8dee2",
+          "cell": "stay-hit",
+          "window": 21,
+          "reach": 0.2352941176470618,
+          "probability": 0.25,
+          "logged": "inspect:s1",
+          "targetBuys": false,
+          "margin": 0.08982036880095245
+        }
+      ],
+      "window": 21,
+      "weight": 0.0,
+      "target": 19,
+      "paidHit": 1,
+      "immediate": 10.1
+    },
+    {
+      "trace": "mirror/316b71641356eebc-lottery.json.gz",
+      "block": 1,
+      "context": [
+        {
+          "decision": "decision.9c27a733-b71e-49f2-830f-ba2b2b89b0af",
+          "parent": "decision.feb3ed86-a48a-4085-b693-80683b41a5b9",
+          "cell": "switch-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.22819190338460182
+        },
+        {
+          "decision": "decision.5b107bf4-89c0-41ad-8415-a0d5558c5b69",
+          "parent": "decision.a3fcae07-04fc-4ba3-af2b-927408e1e300",
+          "cell": "stay-hit",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.07336143957503483
+        },
+        {
+          "decision": "decision.7d3a7f75-79a2-4854-ad69-3a1048d34c1b",
+          "parent": "decision.3fa422f8-c758-4b40-a2d2-c28c2550ad9b",
+          "cell": "stay-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06755126734077077
+        },
+        {
+          "decision": "decision.ff176444-0ed9-4c4d-95ca-12009df4450c",
+          "parent": "decision.444604b1-3d5d-42fb-86d6-516eeb9232ee",
+          "cell": "stay-hit",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06141221743286929
+        },
+        {
+          "decision": "decision.a0119ed6-8108-4b1a-95d8-08c740783a4a",
+          "parent": "decision.0f88af81-18b7-463b-a1a8-2ab95a0d1f1e",
+          "cell": "stay-miss",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7443900522605716
+        },
+        {
+          "decision": "decision.b6fd528a-7b9e-43c3-b5eb-46393c5ba541",
+          "parent": "decision.03cfbcc8-c0ed-41bf-8b22-484586ba523f",
+          "cell": "stay-miss",
+          "window": 13,
+          "reach": 0.7058823529411786,
+          "probability": 0.08333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7375363461334165
+        },
+        {
+          "decision": "decision.3ec07ff2-df64-4d6a-8aaa-fa0446846a2f",
+          "parent": "decision.0514fd59-d010-45e4-8dd9-240ce79dbef9",
+          "cell": "stay-hit",
+          "window": 14,
+          "reach": 0.6470588235294146,
+          "probability": 0.09090909090908994,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.040830316249805154
+        },
+        {
+          "decision": "decision.ff7f30c5-8294-46ce-96dc-812179dd2714",
+          "parent": "decision.031c2e51-9cb5-4d02-91bf-0d90a999e5c3",
+          "cell": "stay-miss",
+          "window": 15,
+          "reach": 0.5882352941176502,
+          "probability": 0.09999999999999787,
+          "logged": "inspect:s0",
+          "targetBuys": false,
+          "margin": -0.7226431378029944
+        }
+      ],
+      "window": 15,
+      "weight": 0.0,
+      "target": null,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "mirror/1f6540197944ca7a-lottery.json.gz",
+      "block": 1,
+      "context": [
+        {
+          "decision": "decision.45bddf6d-8fe5-4d96-8843-a8599809dd79",
+          "parent": "decision.9832d3e8-fa4a-4132-b07c-a6b75d5cf6db",
+          "cell": "switch-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.22819190338460182
+        },
+        {
+          "decision": "decision.bfe70696-bec4-4055-bf53-67a57853035a",
+          "parent": "decision.2b5760ea-70e6-40a3-9d35-e00a80636edb",
+          "cell": "stay-hit",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.07336143957503483
+        },
+        {
+          "decision": "decision.462634d6-9f97-42e3-9e5b-18065bc7b526",
+          "parent": "decision.3866dc2a-1e07-4a14-9188-578f970ecaad",
+          "cell": "stay-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06755126734077077
+        },
+        {
+          "decision": "decision.c02cf9ee-5d04-4bc6-b73a-aa71230557dd",
+          "parent": "decision.51149589-dce8-488e-b7ab-d2e07ab74ea2",
+          "cell": "stay-hit",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06141221743286929
+        },
+        {
+          "decision": "decision.5563d8d6-f344-4702-92cc-1c22639f33dc",
+          "parent": "decision.e6aa37ad-dfd4-49c2-a22a-014ec8f643bd",
+          "cell": "stay-miss",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7443900522605716
+        },
+        {
+          "decision": "decision.1c0ecaab-9903-45dc-8692-34aad259a7b7",
+          "parent": "decision.ab95f715-ca93-4773-95c9-366e57d826e8",
+          "cell": "stay-miss",
+          "window": 13,
+          "reach": 0.7058823529411786,
+          "probability": 0.08333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7375363461334165
+        },
+        {
+          "decision": "decision.487a218e-404e-4363-8c4b-c476f091b232",
+          "parent": "decision.7a047041-d2dd-4a77-8ba1-c66f77a693b2",
+          "cell": "stay-hit",
+          "window": 14,
+          "reach": 0.6470588235294146,
+          "probability": 0.09090909090908994,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.040830316249805154
+        },
+        {
+          "decision": "decision.5f453fce-dc42-46e7-ab87-2c9d1e1be969",
+          "parent": "decision.a23a0057-777a-4b88-9081-8712694ac915",
+          "cell": "stay-miss",
+          "window": 15,
+          "reach": 0.5882352941176502,
+          "probability": 0.09999999999999787,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7226431378029944
+        },
+        {
+          "decision": "decision.e15f5db5-a68b-4fbc-8591-d31afd999a96",
+          "parent": "decision.bc9ba8af-396c-4bf9-b31f-e249f460c9dc",
+          "cell": "stay-hit",
+          "window": 16,
+          "reach": 0.5294117647058865,
+          "probability": 0.11111111111111072,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.0250940961270949
+        },
+        {
+          "decision": "decision.e14648a9-479e-42ae-8a22-309c567cfc09",
+          "parent": "decision.f8f20233-6f19-4dea-8cd3-9d5035714616",
+          "cell": "stay-hit",
+          "window": 17,
+          "reach": 0.4705882352941215,
+          "probability": 0.125,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.016551810112758858
+        },
+        {
+          "decision": "decision.12fcba60-84c9-4e9a-af6e-388ad1a1b0cc",
+          "parent": "decision.ab6072d1-55e4-4f50-978e-2619ebd956ba",
+          "cell": "stay-miss",
+          "window": 18,
+          "reach": 0.41176470588235636,
+          "probability": 0.14285714285714235,
+          "logged": "inspect:s0",
+          "targetBuys": false,
+          "margin": -0.6969903766015869
+        }
+      ],
+      "window": 18,
+      "weight": 0.0,
+      "target": null,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "mirror/deaabcb0cacbd8ac-lottery.json.gz",
+      "block": 1,
+      "context": [
+        {
+          "decision": "decision.e43bf24d-1bc7-4584-a2ba-30ebaf1db0f8",
+          "parent": "decision.92f82049-f1ad-4329-9c6d-2b1ace760b31",
+          "cell": "switch-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.22819190338460182
+        },
+        {
+          "decision": "decision.5c164c5a-052e-4470-bea0-7639cfb7df4a",
+          "parent": "decision.1cea4277-4d02-4b25-b724-262f83d9b4de",
+          "cell": "switch-hit",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": true,
+          "margin": 0.10264637613866379
+        },
+        {
+          "decision": "decision.a4d2dbf5-e520-4721-a68b-1f8f0f7aaccd",
+          "parent": "decision.1d6e7eab-aefc-42b3-8604-5b2254dc00cd",
+          "cell": "stay-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06755126734077077
+        },
+        {
+          "decision": "decision.597a78b6-b377-421e-943d-6b72a476705b",
+          "parent": "decision.3aa41e37-0923-41fc-8400-6382c9a844ac",
+          "cell": "stay-hit",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06141221743286929
+        },
+        {
+          "decision": "decision.e17b3097-07c6-4b46-8bf8-9e05db3b2a55",
+          "parent": "decision.a97ff04e-ad77-4788-a99c-7746f4eeae8b",
+          "cell": "stay-miss",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7443900522605716
+        },
+        {
+          "decision": "decision.8e0e8850-57de-4a43-a3c7-3813cf3b4d67",
+          "parent": "decision.6c782d24-45e7-4bc7-aeb0-873e977ac793",
+          "cell": "stay-miss",
+          "window": 13,
+          "reach": 0.7058823529411786,
+          "probability": 0.08333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7375363461334165
+        },
+        {
+          "decision": "decision.66bee29c-01f0-400a-99c3-3d020f075c12",
+          "parent": "decision.71b48b57-4245-4de6-ac80-340a38acc872",
+          "cell": "stay-hit",
+          "window": 14,
+          "reach": 0.6470588235294146,
+          "probability": 0.09090909090908994,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.040830316249805154
+        },
+        {
+          "decision": "decision.71556c05-b72d-45d3-b2b1-60cacf6cb104",
+          "parent": "decision.bded0c05-b19f-4e84-91ab-1fa0c75e8e68",
+          "cell": "switch-miss",
+          "window": 15,
+          "reach": 0.5882352941176502,
+          "probability": 0.09999999999999787,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.18251031047851596
+        },
+        {
+          "decision": "decision.6c12013d-8970-4fa9-96c5-1208d513a038",
+          "parent": "decision.c8840e72-c6b5-4fd0-a874-3b8e8a903304",
+          "cell": "stay-hit",
+          "window": 16,
+          "reach": 0.5294117647058865,
+          "probability": 0.11111111111111072,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.0250940961270949
+        },
+        {
+          "decision": "decision.27f6ecf3-b43e-41d2-8449-934dee940c2e",
+          "parent": "decision.9806fb31-5767-42ed-bb6e-cadf10c52fae",
+          "cell": "stay-hit",
+          "window": 17,
+          "reach": 0.4705882352941215,
+          "probability": 0.125,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.016551810112758858
+        },
+        {
+          "decision": "decision.24672a34-efec-46aa-8276-53e16d6cd4a0",
+          "parent": "decision.08172146-ddeb-44d3-8f11-08c595ac30dd",
+          "cell": "switch-miss",
+          "window": 18,
+          "reach": 0.41176470588235636,
+          "probability": 0.14285714285714235,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.1568575492771085
+        },
+        {
+          "decision": "decision.5f81d592-8c59-4790-8e85-2147af73fd56",
+          "parent": "decision.b4061af2-a653-41b1-bdd3-35854d4d60ad",
+          "cell": "stay-hit",
+          "window": 19,
+          "reach": 0.35294117647059137,
+          "probability": 0.1666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.004262701301711358
+        },
+        {
+          "decision": "decision.28f86e62-329f-458a-87cc-78d86837a7b3",
+          "parent": "decision.4ef2b2c5-8c68-448e-9505-ea1eaec393d5",
+          "cell": "stay-hit",
+          "window": 20,
+          "reach": 0.294117647058827,
+          "probability": 0.1999999999999993,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.03066938880147707
+        },
+        {
+          "decision": "decision.8026a561-df60-4f67-b0a6-6808768c357f",
+          "parent": "decision.f2527629-e47d-4875-ab89-02917420385d",
+          "cell": "stay-hit",
+          "window": 21,
+          "reach": 0.2352941176470618,
+          "probability": 0.25,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.08982036880095245
+        },
+        {
+          "decision": "decision.f9c78cdc-456a-4d59-b311-327ea2e44d7a",
+          "parent": "decision.c46c5fc9-badf-4408-af79-47eb5aa61cf1",
+          "cell": "stay-hit",
+          "window": 22,
+          "reach": 0.17647058823529635,
+          "probability": 0.33333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.24371130924736173
+        },
+        {
+          "decision": "decision.d1cc4a2c-b3db-467b-a2ee-1cfe106ee623",
+          "parent": "decision.bebfe044-cf1d-4eb3-8f2f-6e4c83bce83f",
+          "cell": "stay-hit",
+          "window": 23,
+          "reach": 0.1176470588235311,
+          "probability": 0.5,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 1.5905080213903742
+        }
+      ],
+      "window": null,
+      "weight": 0.0,
+      "target": 9,
+      "paidHit": null,
+      "immediate": 0.0
+    },
+    {
+      "trace": "mirror/3b63b70ac6687516-lottery.json.gz",
+      "block": 2,
+      "context": [
+        {
+          "decision": "decision.6f5bbf8c-c657-4046-8835-60d6623cbe5f",
+          "parent": "decision.22755f52-0699-41fd-a8c6-da3602338e52",
+          "cell": "switch-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.22819190338460182
+        },
+        {
+          "decision": "decision.a1c5e91a-88d3-4c2b-8328-18af0f645be9",
+          "parent": "decision.1224d759-7d45-4b4b-94e7-f6fcf117f08d",
+          "cell": "stay-hit",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.07336143957503483
+        },
+        {
+          "decision": "decision.0e5bf611-687d-40df-afca-6160043a3295",
+          "parent": "decision.d045ee45-4211-4be8-b0f6-84a8f12d26da",
+          "cell": "stay-miss",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7570156454673879
+        },
+        {
+          "decision": "decision.b0cffade-bf55-45f5-9cef-0a3a98a9a394",
+          "parent": "decision.5f603cb4-9d8c-4400-beb2-c48d2c7d38e2",
+          "cell": "stay-miss",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "inspect:s1",
+          "targetBuys": false,
+          "margin": -0.7508765955594864
+        }
+      ],
+      "window": 11,
+      "weight": 0.0,
+      "target": null,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "mirror/487b4171d5dfbe13-lottery.json.gz",
+      "block": 2,
+      "context": [
+        {
+          "decision": "decision.137c3632-8ccc-4e0e-a00e-228588ffc533",
+          "parent": "decision.8ea45856-f8ab-4221-863e-5b129885e14b",
+          "cell": "stay-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7683247307090803
+        },
+        {
+          "decision": "decision.f4ee565e-d6b2-445b-9a8a-488009646018",
+          "parent": "decision.0bffe2b7-64f1-4e76-a893-54b8510d5082",
+          "cell": "switch-hit",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": true,
+          "margin": 0.10264637613866379
+        },
+        {
+          "decision": "decision.d68add71-003d-42fb-9c3b-8500b05fad61",
+          "parent": "decision.1f5c158d-c107-44c3-929e-467ea0212a97",
+          "cell": "switch-miss",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "inspect:s0",
+          "targetBuys": false,
+          "margin": -0.21688281814290944
+        }
+      ],
+      "window": 10,
+      "weight": 0.0,
+      "target": 9,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "mirror/eec29b685477c174-lottery.json.gz",
+      "block": 2,
+      "context": [
+        {
+          "decision": "decision.3f7967df-f13f-4669-9528-79ae58f56df7",
+          "parent": "decision.9a9d2179-4ab6-4eb9-a003-a0806262d095",
+          "cell": "switch-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.22819190338460182
+        },
+        {
+          "decision": "decision.80229c86-cd88-4f34-9eab-28bb55c3fb4e",
+          "parent": "decision.b70fae5c-cda3-4dcd-8b91-8782d1338ed4",
+          "cell": "stay-hit",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.07336143957503483
+        },
+        {
+          "decision": "decision.0ac26dc0-40af-4b99-a13b-a9c8496e67fe",
+          "parent": "decision.48dc3276-6366-4795-9d26-4c4c8ce2a9cc",
+          "cell": "stay-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06755126734077077
+        },
+        {
+          "decision": "decision.4e4d4060-56e2-43b5-964a-bf55ce126030",
+          "parent": "decision.952b0fbd-2da7-4d9b-a7d5-ab7b2593a5c1",
+          "cell": "stay-miss",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7508765955594864
+        },
+        {
+          "decision": "decision.835544d3-e229-4441-8410-a8c28539dbef",
+          "parent": "decision.4f17103e-6784-45dc-8143-ec06b7c5b8ee",
+          "cell": "stay-miss",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7443900522605716
+        },
+        {
+          "decision": "decision.fc233e4b-6ecc-4a56-9f0c-90738f93aee4",
+          "parent": "decision.3a548520-7680-4ce0-a113-8e629f2ba61f",
+          "cell": "stay-miss",
+          "window": 13,
+          "reach": 0.7058823529411786,
+          "probability": 0.08333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7375363461334165
+        },
+        {
+          "decision": "decision.981245c0-9bf7-4624-8e7a-f8a0c0f83d61",
+          "parent": "decision.cf563161-8aaa-4ad2-96f9-349d9e2ad6a7",
+          "cell": "switch-miss",
+          "window": 14,
+          "reach": 0.6470588235294146,
+          "probability": 0.09090909090908994,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.19016186705194382
+        },
+        {
+          "decision": "decision.73133411-6382-482d-8d33-87d4b6162af8",
+          "parent": "decision.f6f31a76-5cef-48a8-910f-1de7b795602a",
+          "cell": "stay-hit",
+          "window": 15,
+          "reach": 0.5882352941176502,
+          "probability": 0.09999999999999787,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.13868679645378412
+        },
+        {
+          "decision": "decision.bd33e854-a6d3-4914-9982-1e77043bfe81",
+          "parent": "decision.2b671419-74fc-4d5b-a0d6-60988428cbdd",
+          "cell": "stay-hit",
+          "window": 16,
+          "reach": 0.5294117647058865,
+          "probability": 0.11111111111111072,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.0250940961270949
+        },
+        {
+          "decision": "decision.7cda41cd-d0fc-418c-85b2-97cc71208539",
+          "parent": "decision.c807e598-8d44-4a57-bce1-4d166978b9ce",
+          "cell": "switch-hit",
+          "window": 17,
+          "reach": 0.4705882352941215,
+          "probability": 0.125,
+          "logged": "none",
+          "targetBuys": true,
+          "margin": 0.15945600560093975
+        },
+        {
+          "decision": "decision.443e63b9-f6c7-4336-8220-5c18343b4a8b",
+          "parent": "decision.2a6038cd-fbce-41a1-83a1-1115fa49f77f",
+          "cell": "switch-hit",
+          "window": 18,
+          "reach": 0.41176470588235636,
+          "probability": 0.14285714285714235,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.1684818172387288
+        },
+        {
+          "decision": "decision.04b82ee7-ecf6-42e6-9cea-da833ed96881",
+          "parent": "decision.e1a2ffe1-56c4-446c-b585-fc4717f89fa3",
+          "cell": "switch-miss",
+          "window": 19,
+          "reach": 0.35294117647059137,
+          "probability": 0.1666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.1450688495004273
+        },
+        {
+          "decision": "decision.ea6c06a9-b01d-4b86-92cb-f73f20ddb43f",
+          "parent": "decision.a7da63ef-182c-4ce8-b546-ce3313f6d1af",
+          "cell": "stay-hit",
+          "window": 20,
+          "reach": 0.294117647058827,
+          "probability": 0.1999999999999993,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.03066938880147707
+        },
+        {
+          "decision": "decision.ee3601b1-e2b6-4fed-bedd-14312d89dfb1",
+          "parent": "decision.3442e384-3321-4500-af4d-8fb49d3107d6",
+          "cell": "stay-hit",
+          "window": 21,
+          "reach": 0.2352941176470618,
+          "probability": 0.25,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.08982036880095245
+        },
+        {
+          "decision": "decision.3eff8dea-ab69-4878-9cd2-75de27e0e924",
+          "parent": "decision.8225d5a1-ed12-4abd-ad6f-f039f0fa54e0",
+          "cell": "stay-hit",
+          "window": 22,
+          "reach": 0.17647058823529635,
+          "probability": 0.33333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.24371130924736173
+        },
+        {
+          "decision": "decision.abd52061-2018-4366-9a35-4f56355bb452",
+          "parent": "decision.1005c01b-cbca-49cc-a69e-5f58d61d60cd",
+          "cell": "stay-hit",
+          "window": 23,
+          "reach": 0.1176470588235311,
+          "probability": 0.5,
+          "logged": "inspect:s0",
+          "targetBuys": false,
+          "margin": 1.5905080213903742
+        }
+      ],
+      "window": 23,
+      "weight": 0.0,
+      "target": 17,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "mirror/189b6328f8a32baf-lottery.json.gz",
+      "block": 3,
+      "context": [
+        {
+          "decision": "decision.7a58d61d-998b-4cf3-b7cd-1c0f96ed384a",
+          "parent": "decision.b2f60d1e-38ac-4ad4-a505-97f4e07b05a5",
+          "cell": "stay-hit",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.07886035258246316
+        },
+        {
+          "decision": "decision.2c3e6922-6c8e-45a8-a7f0-7fde0728a607",
+          "parent": "decision.332e5007-6bfd-4b52-8685-4d311ba2d42c",
+          "cell": "stay-miss",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7628258177016519
+        },
+        {
+          "decision": "decision.cbe30a8f-9ff2-4a21-87c1-74241261e130",
+          "parent": "decision.25276599-67fe-43ae-b5cb-c371f2c6f7c0",
+          "cell": "switch-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": true,
+          "margin": 0.10845654837292784
+        },
+        {
+          "decision": "decision.479854cc-6d8b-4a3b-9b4a-e52f52650f3b",
+          "parent": "decision.f96be1b8-c556-492f-a9c2-5fd3204bf779",
+          "cell": "switch-miss",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.45189644572625065
+        },
+        {
+          "decision": "decision.d3572bc7-f7d3-4e27-913b-5c60b74c8a37",
+          "parent": "decision.f66d2c27-a24b-4698-a17f-7c850d5127ac",
+          "cell": "stay-miss",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7443900522605716
+        },
+        {
+          "decision": "decision.cd6e9173-16bc-479b-9374-8b515e44530a",
+          "parent": "decision.021f7707-aa6c-4607-9c1d-d9ece2097d92",
+          "cell": "stay-hit",
+          "window": 13,
+          "reach": 0.7058823529411786,
+          "probability": 0.08333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.2285301012457701
+        },
+        {
+          "decision": "decision.c08a72f3-7ae7-404e-8367-18a49d6453e0",
+          "parent": "decision.154a9e2f-ebdc-4b0f-8331-1b5167f42f07",
+          "cell": "stay-hit",
+          "window": 14,
+          "reach": 0.6470588235294146,
+          "probability": 0.09090909090908994,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.3752456753852189
+        },
+        {
+          "decision": "decision.26f032b4-e0f1-4353-8fe0-749f5f04c262",
+          "parent": "decision.c667ac32-fc9c-46b3-af9b-a732c5747301",
+          "cell": "stay-miss",
+          "window": 15,
+          "reach": 0.5882352941176502,
+          "probability": 0.09999999999999787,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7226431378029944
+        },
+        {
+          "decision": "decision.ce30d084-94e6-40c9-a7a0-0888e18493d1",
+          "parent": "decision.c0b10b49-5a64-44b1-81fc-aec43d97e0c5",
+          "cell": "stay-hit",
+          "window": 16,
+          "reach": 0.5294117647058865,
+          "probability": 0.11111111111111072,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.15196378334644178
+        },
+        {
+          "decision": "decision.0382a0fa-1a19-4083-8ca9-26c92085ff8c",
+          "parent": "decision.94794b2c-91d9-4fc3-b3fb-8bc137d57efc",
+          "cell": "stay-hit",
+          "window": 17,
+          "reach": 0.4705882352941215,
+          "probability": 0.125,
+          "logged": "inspect:s1",
+          "targetBuys": false,
+          "margin": -0.016551810112758858
+        }
+      ],
+      "window": 17,
+      "weight": 0.0,
+      "target": 10,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "mirror/2f361e5f65f87834-lottery.json.gz",
+      "block": 3,
+      "context": [
+        {
+          "decision": "decision.11387682-7f91-4ec4-b359-bb56382ec261",
+          "parent": "decision.c4a201c3-951a-4b18-bede-38f6a34067bf",
+          "cell": "stay-hit",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.07886035258246316
+        },
+        {
+          "decision": "decision.e44ce9ba-75fe-473c-8d80-fd6047c7c70e",
+          "parent": "decision.5aacc6dc-7fa2-42cd-80e3-f371dcdfc9ab",
+          "cell": "switch-hit",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": true,
+          "margin": 0.10264637613866379
+        },
+        {
+          "decision": "decision.ff1c7dcc-8308-46de-bcab-74f66be114a9",
+          "parent": "decision.3c5c8c24-1a0b-4782-bf4f-d7a906d0a7c6",
+          "cell": "switch-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 0.10845654837292784
+        },
+        {
+          "decision": "decision.3369be95-326d-43d4-ae50-235b4352320b",
+          "parent": "decision.29330226-4af7-4136-80ce-ff8a2c162ba4",
+          "cell": "switch-miss",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.21074376823500796
+        },
+        {
+          "decision": "decision.dba7b65b-8025-449f-b962-7cf1b82b1540",
+          "parent": "decision.97cc3f2a-8788-480f-a641-b810dd388104",
+          "cell": "stay-miss",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "inspect:s1",
+          "targetBuys": false,
+          "margin": -0.7443900522605716
+        }
+      ],
+      "window": 12,
+      "weight": 0.0,
+      "target": 9,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "mirror/0046737edf68accc-lottery.json.gz",
+      "block": 3,
+      "context": [
+        {
+          "decision": "decision.5f980985-54fe-45ae-9756-644a3c89f87c",
+          "parent": "decision.98287001-1f1f-402e-b8d3-d19441e734eb",
+          "cell": "stay-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7683247307090803
+        },
+        {
+          "decision": "decision.8556e03a-d71c-40b1-b950-73aae7203502",
+          "parent": "decision.d6e65c30-1036-4619-a545-bd02c224f0e1",
+          "cell": "switch-hit",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": true,
+          "margin": 0.10264637613866379
+        },
+        {
+          "decision": "decision.c19386a3-cf08-4e25-ac88-c74c42324a9c",
+          "parent": "decision.6754d849-637b-4efa-b40c-4d5b006a1383",
+          "cell": "switch-miss",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.21688281814290944
+        },
+        {
+          "decision": "decision.72b36a8b-f9f0-4708-8a5f-3d2b717477d1",
+          "parent": "decision.2ccd6654-b9aa-4244-a9d8-953801deb634",
+          "cell": "stay-miss",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "inspect:s1",
+          "targetBuys": false,
+          "margin": -0.7508765955594864
+        }
+      ],
+      "window": 11,
+      "weight": 0.0,
+      "target": 9,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "mirror/b7e17fc50eb05b9e-lottery.json.gz",
+      "block": 4,
+      "context": [
+        {
+          "decision": "decision.f2ab698a-c976-42ae-bc8d-9c925203303c",
+          "parent": "decision.0a4c9ff2-86e3-433e-8e0e-8e14dd333673",
+          "cell": "stay-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7683247307090803
+        },
+        {
+          "decision": "decision.994f8e5f-18a7-44ce-acd0-c44993fcdea1",
+          "parent": "decision.3d06d40e-b821-4e75-9727-d572545d6449",
+          "cell": "switch-miss",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.2227035913806339
+        },
+        {
+          "decision": "decision.b2f5c57b-e6ae-4096-9461-c2e69133823a",
+          "parent": "decision.b0d630b6-ba59-461d-8d8a-8db8a2c55043",
+          "cell": "stay-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.4011052820578662
+        },
+        {
+          "decision": "decision.d695de04-cfa6-4153-b91f-929b750cfdad",
+          "parent": "decision.9a490677-4bdc-4a1a-bf76-7f781a259f7e",
+          "cell": "stay-miss",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7508765955594864
+        },
+        {
+          "decision": "decision.508e059d-5920-4869-a134-528bb78af2a8",
+          "parent": "decision.15f54885-1dc0-407e-ab55-d9769a9e27de",
+          "cell": "stay-miss",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7443900522605716
+        },
+        {
+          "decision": "decision.a7e4bc7e-3ab3-4033-be4c-1e1996183313",
+          "parent": "decision.ace56cb0-b83d-4e12-94a1-3922c31d96a6",
+          "cell": "stay-miss",
+          "window": 13,
+          "reach": 0.7058823529411786,
+          "probability": 0.08333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7375363461334165
+        },
+        {
+          "decision": "decision.a0d175f6-5b2f-4ef0-9ea8-f39d47d208d0",
+          "parent": "decision.2d09e165-a44a-4504-9d63-a390d0008c78",
+          "cell": "stay-miss",
+          "window": 14,
+          "reach": 0.6470588235294146,
+          "probability": 0.09090909090908994,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7302946943764222
+        },
+        {
+          "decision": "decision.d6df5007-9eb3-4779-b9a6-b15a6f3e64d8",
+          "parent": "decision.3520af5c-86da-4b0c-bfca-f21d271d44ba",
+          "cell": "stay-hit",
+          "window": 15,
+          "reach": 0.5882352941176502,
+          "probability": 0.09999999999999787,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.03317875967637729
+        },
+        {
+          "decision": "decision.dd78ba1a-5c63-433d-9e9a-ac97a172380e",
+          "parent": "decision.bc6375be-610c-438a-8b80-64a8d3674287",
+          "cell": "stay-hit",
+          "window": 16,
+          "reach": 0.5294117647058865,
+          "probability": 0.11111111111111072,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.0250940961270949
+        },
+        {
+          "decision": "decision.3cee0d3c-bac5-4444-bba7-c3093ee4094e",
+          "parent": "decision.33158ca5-9881-4989-bf17-15028dd6d07c",
+          "cell": "stay-miss",
+          "window": 17,
+          "reach": 0.4705882352941215,
+          "probability": 0.125,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.706016188239376
+        },
+        {
+          "decision": "decision.953fa0e1-79f5-4fa6-b0c8-bd9a8150b3b0",
+          "parent": "decision.64617fc7-a81a-4ed4-bb63-d1ccb45717a9",
+          "cell": "stay-miss",
+          "window": 18,
+          "reach": 0.41176470588235636,
+          "probability": 0.14285714285714235,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.6969903766015869
+        },
+        {
+          "decision": "decision.c535436a-11be-40ca-bae5-b3eb364dc058",
+          "parent": "decision.9e74bdb0-8ebd-40f0-a140-618deaf87701",
+          "cell": "stay-hit",
+          "window": 19,
+          "reach": 0.35294117647059137,
+          "probability": 0.1666666666666643,
+          "logged": "none",
+          "targetBuys": true,
+          "margin": 0.004262701301711358
+        },
+        {
+          "decision": "decision.fbea5373-9e11-4ab1-b967-c68db197b3fd",
+          "parent": "decision.ca73ac5e-adb4-4528-b9e8-33a843b1916e",
+          "cell": "stay-miss",
+          "window": 20,
+          "reach": 0.294117647058827,
+          "probability": 0.1999999999999993,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.65879498932514
+        },
+        {
+          "decision": "decision.8e20b4ba-7dba-48a3-b2e6-c68339f1fa59",
+          "parent": "decision.bd5273ef-9352-4925-8330-d4d2d6d1043f",
+          "cell": "stay-miss",
+          "window": 21,
+          "reach": 0.2352941176470618,
+          "probability": 0.25,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.5996440093256646
+        },
+        {
+          "decision": "decision.1e5d9a47-ed03-45fe-99b6-73c9e3b10703",
+          "parent": "decision.6ccf1a24-eb18-458e-b51d-173bd689a3c0",
+          "cell": "stay-miss",
+          "window": 22,
+          "reach": 0.17647058823529635,
+          "probability": 0.33333333333333215,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.44575306887925537
+        },
+        {
+          "decision": "decision.042dfd32-43c6-475c-ad7a-1b5444e3410c",
+          "parent": "decision.5655aa4f-e97e-41fc-bfb8-8dc4b51c1bab",
+          "cell": "stay-hit",
+          "window": 23,
+          "reach": 0.1176470588235311,
+          "probability": 0.5,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": 1.5905080213903742
+        }
+      ],
+      "window": null,
+      "weight": 0.0,
+      "target": 19,
+      "paidHit": null,
+      "immediate": 0.0
+    },
+    {
+      "trace": "mirror/ca97f8af1679532e-lottery.json.gz",
+      "block": 4,
+      "context": [
+        {
+          "decision": "decision.d8c3a54e-8c94-443d-8794-0deee7bab9d8",
+          "parent": "decision.5e074bb7-29a8-460d-9fbb-d8f3720c46a7",
+          "cell": "stay-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7683247307090803
+        },
+        {
+          "decision": "decision.06e4f6ba-d462-415c-ab81-83a025a9f2ba",
+          "parent": "decision.2b680fec-af60-4f14-8548-1cbecf13e2ab",
+          "cell": "stay-miss",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7628258177016519
+        },
+        {
+          "decision": "decision.08452cf8-4a5f-413d-ae73-c43bd05df961",
+          "parent": "decision.7fa197ae-784c-46ea-baec-60a7eb267ad5",
+          "cell": "stay-hit",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.06755126734077077
+        },
+        {
+          "decision": "decision.fde0b6c7-eb87-400e-8dca-c748db723435",
+          "parent": "decision.4ab93904-29be-4c03-820c-d94e1ff9768e",
+          "cell": "stay-miss",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7508765955594864
+        },
+        {
+          "decision": "decision.8d3376d0-996a-4ae6-bcc8-ebe50ddb4d8e",
+          "parent": "decision.2500eeb6-b2ca-4d78-8311-96d8cce55f0f",
+          "cell": "stay-hit",
+          "window": 12,
+          "reach": 0.7647058823529432,
+          "probability": 0.07692307692307665,
+          "logged": "inspect:s0",
+          "targetBuys": false,
+          "margin": -0.05492567413395455
+        }
+      ],
+      "window": 12,
+      "weight": 0.0,
+      "target": null,
+      "paidHit": 0,
+      "immediate": -0.4
+    },
+    {
+      "trace": "mirror/28eb468ab2c33bc3-lottery.json.gz",
+      "block": 4,
+      "context": [
+        {
+          "decision": "decision.f15a5ccc-a4a0-48e0-8174-eada09ebf3af",
+          "parent": "decision.0d82efb5-7f0b-46a4-9b86-c13bcd408f5e",
+          "cell": "switch-miss",
+          "window": 8,
+          "reach": 1.0,
+          "probability": 0.0588235294117645,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.22819190338460182
+        },
+        {
+          "decision": "decision.89e3a25f-b322-4574-8f57-560b2de59a4f",
+          "parent": "decision.66539f72-bb15-4bc4-b9fa-4ba7199bb962",
+          "cell": "stay-miss",
+          "window": 9,
+          "reach": 0.9411764705882355,
+          "probability": 0.0625,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.7628258177016519
+        },
+        {
+          "decision": "decision.2639a000-10ce-4047-88e1-d739e6eee5b9",
+          "parent": "decision.7f23bece-b727-4c14-bbef-45d02737a342",
+          "cell": "switch-miss",
+          "window": 10,
+          "reach": 0.8823529411764708,
+          "probability": 0.06666666666666643,
+          "logged": "none",
+          "targetBuys": false,
+          "margin": -0.21688281814290944
+        },
+        {
+          "decision": "decision.021ca9cd-c435-4180-9776-828738b74133",
+          "parent": "decision.fd1471f0-44ee-48f2-af07-f24ab65f03f5",
+          "cell": "stay-miss",
+          "window": 11,
+          "reach": 0.8235294117647063,
+          "probability": 0.0714285714285694,
+          "logged": "inspect:s0",
+          "targetBuys": false,
+          "margin": -0.7508765955594864
+        }
+      ],
+      "window": 11,
+      "weight": 0.0,
+      "target": null,
+      "paidHit": 0,
+      "immediate": -0.4
+    }
+  ],
+  "unit": "work-credit per path vs no read at the stopping window",
+  "limits": "Matching the time does not identify arbitrary suffix policies. The matched controller uses reference feedback only. Pairs and orders share blocks."
+}

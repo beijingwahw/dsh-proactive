@@ -1,0 +1,16 @@
+// Sequential independent OS jobs per condition; no shared process allocation,
+// resume or business-task replay. Keep every failed or interrupted reservation.
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {spawnSync} from 'node:child_process';import {scoreProcessTree} from './lib/process-tree-cost.mjs';
+const root=path.resolve(process.argv[2]),protocolFile='benchmarks/proactive/file-lookahead.protocol.json',p=JSON.parse(fs.readFileSync(protocolFile)),hash=x=>crypto.createHash('sha256').update(x).digest('hex');if(process.platform!=='win32'||fs.existsSync(root))throw new Error('new output and Windows job host required');fs.mkdirSync(root,{recursive:true});
+const files=[protocolFile,'scripts/run-file-lookahead-worker.mjs','scripts/run-file-lookahead-pilot.mjs','scripts/score-file-lookahead-pilot.mjs','scripts/measure-process-tree.ps1','scripts/lib/ProcessTreeMeter.cs','scripts/lib/process-tree-cost.mjs','src/runtime/file-change-domain.ts','src/runtime/file-change-contract.ts','src/runtime/file-change-learner.ts','src/runtime/file-information-policy.ts','src/runtime/file-lookahead-policy.ts','src/runtime/task-resource-meter.ts','src/plasticity/loop.ts','src/scope-window.ts','src/world-model.ts'];
+const sourceFiles=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?sourceFiles(path.join(dir,e.name)):e.name.endsWith('.ts')?[path.join(dir,e.name).replaceAll('\\','/')]:[]);
+files.push(...sourceFiles('src'),'package.json',...(fs.existsSync('package-lock.json')?['package-lock.json']:[]));
+const sources={};for(const file of new Set(files)){const to=path.join(root,'source-snapshot',file);fs.mkdirSync(path.dirname(to),{recursive:true});fs.copyFileSync(file,to);sources[file]=hash(fs.readFileSync(file));}
+let state=p.worldSeed>>>0;const draw=()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/2**32;},labels=Array.from({length:p.tasks},(_,i)=>p.scopes.map((_,j)=>draw()<(i<p.switchAt?p.earlyAcceptance:p.lateAcceptance)[j]));
+const write=(file,value)=>{const fd=fs.openSync(file,'wx');try{fs.writeFileSync(fd,JSON.stringify(value,null,2));fs.fsyncSync(fd);}finally{fs.closeSync(fd);}};
+write(path.join(root,'registered-plan.json'),{protocol:p,labels,sources,registeredAt:Date.now(),costScope:'one complete independent Windows worker tree per condition; supervisors and scorer excluded'});fs.mkdirSync(path.join(root,'process-lifetimes'));
+for(const c of p.cases){const stem=path.join(root,'process-lifetimes',c.id),request={version:'process-tree-request.v1',executable:process.execPath,args:['--import','tsx','scripts/run-file-lookahead-worker.mjs',root,c.id],cwd:process.cwd(),budget:p.processBudget,pollMs:10};write(stem+'.request.json',request);
+ const child=spawnSync('pwsh',['-NoProfile','-File',path.resolve('scripts/measure-process-tree.ps1'),'-Request',stem+'.request.json','-Report',stem+'.report.json'],{encoding:'utf8',windowsHide:true,timeout:p.processBudget.wallMs+30000,maxBuffer:1024*1024});
+ let score;try{score=scoreProcessTree(JSON.parse(fs.readFileSync(stem+'.report.json')),fs.readFileSync(stem+'.request.json','utf8'));}catch(e){score={identifiable:false,error:e.message};}
+ write(stem+'.completion.json',{hostExitCode:child.status,error:child.error?.message??null,process:score});console.log(JSON.stringify({caseId:c.id,...score}));
+}

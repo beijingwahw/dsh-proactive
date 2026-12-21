@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "1.0.0-independent-natural-shadow-preflight-hashes",
+  "recordedAt": "2026-11-30T04:25:21.350Z",
+  "phase": "POST_FULL_AUDIT_VALIDATION",
+  "fullAuditStatus": "PASS",
+  "fifthIndependentAuditFindingStatus": "REMEDIATED",
+  "objectiveStatus": "NOT_ACHIEVED",
+  "worldBestEstablished": false,
+  "inputs": {
+    "benchmarks/proactive/independent-natural-shadow-deployment-protocol.json": "62d237e6c573046fe04f64fea36a817cba6c8f000c3b3ee831a5f7ec2c641b11",
+    "benchmarks/proactive/forecast-power-calibration-candidate.mjs": "006d55f80be37fe666ed73b61aac91c1cbd5b95a224187e53aaab1c01237784c",
+    "benchmarks/proactive/forecast-power-calibration-replication.protocol.json": "571473287849e2a52cb722d132486c23f7c2aa67a2cab4ec2120b69bffed87cf",
+    "benchmarks/proactive/independent-natural-shadow-verifier.mjs": "8d17caa59418e2673b937a27f50251b7145e28b175150103b97faa34861fd626",
+    "scripts/verify-independent-natural-shadow.mjs": "fee861b665408252f54337d47485e9ea422049d776970bbf41c15fbc38416b43",
+    "scripts/verify-r5-causal.mjs": "78fa52be30c9a3290fe3165338c66e34585dc9da87f3b69ec384a476bd345b7b",
+    "scripts/verify-all.mjs": "e633299300c599f14a93e914bc69cb7c7e6ddc9a66e8638f039b758f86df59dc",
+    "src/index.ts": "941ba682e134b3b3e37732c901b004a3d502b9be475a98c9535a1cd54de0d647",
+    "dist/index.mjs": "c9fbd6ac38e0ed9d820c7784283642769d339ae84268c1497788b2a684abc95d",
+    "dist/index.d.mts": "6c0baee191c354793768f17619906816afda786176c71d5ba494fea6be4845ee"
+  },
+  "remediation": {
+    "finding": "The preceding full audit failed only the load-sensitive causal cache microtiming comparison.",
+    "platform": "Warm both cache paths, use five rounds, compare seven alternating-batch medians, and preserve the original strict tHit < tMiss condition.",
+    "regressions": "Ten consecutive direct runs passed 78/78 with A4 ratios from 4.1x to 4.9x; the isolated selected verifier and fresh typecheck also passed."
+  },
+  "fullAudit": {
+    "log": "benchmarks/proactive/release/2026-11-30/independent-natural-shadow/verify-all-after-causal-stabilization.log",
+    "sha256": "bf6fc6f5f38eecffbaa60e2e71891f4ba380d34e8bddfa69957a161b3369f22b",
+    "bytes": 129445,
+    "status": "PASS",
+    "verificationStatus": "PASS",
+    "selection": "all",
+    "toolchain": {
+      "node": "v24.22.1",
+      "npm": "11.19.1",
+      "platform": "win32",
+      "arch": "x64"
+    },
+    "scriptCount": 198,
+    "executedScriptCount": 198,
+    "passCount": 198,
+    "failCount": 0,
+    "timeoutCount": 0,
+    "skippedCount": 0,
+    "workspaceDrift": [],
+    "tempCopyRemoved": true,
+    "fatalError": null,
+    "isolatedBuildInputTreeSha256": "a14ab9ad47b06d7b2238920b27715e3712470d292f2d78e98d1094644220f858",
+    "workspaceTreeSha256": "38d65f2342a5d77b9bd1d0f7807f784896604a62cfe085b22bb72645333eaa4e",
+    "canonicalInventorySha256": "f492ff0653d70c51ed2f3ae89e5e9911452748e2415d3df48b0c6a03844881f0",
+    "isolatedBuildOutputTreeSha256": "38d65f2342a5d77b9bd1d0f7807f784896604a62cfe085b22bb72645333eaa4e",
+    "isolatedDist": {
+      "fileCount": 2,
+      "totalBytes": 7138330,
+      "treeSha256": "09df88ce6f5dcbf2e14e659c65de9c4a8978003f014c8be8e9b1d31cabb6550a"
+    },
+    "originalDist": {
+      "fileCount": 2,
+      "totalBytes": 7138330,
+      "treeSha256": "09df88ce6f5dcbf2e14e659c65de9c4a8978003f014c8be8e9b1d31cabb6550a"
+    },
+    "freshness": {
+      "fresh": true,
+      "reason": "dist-not-stale"
+    },
+    "totalVerifierDurationMs": 1203342
+  },
+  "evidenceClasses": {
+    "fullAudit": "FROZEN_TREE_198_VERIFIER_RELEASE_PASS_NOT_NATURAL_DEPLOYMENT_OR_WORLD_BEST_PROOF",
+    "directCausalRuns": "CONTROLLED_REPEATED_TECHNICAL_INTEGRITY_EVIDENCE",
+    "selectedVerifier": "ISOLATED_SELECTED_VERIFIER_NOT_FULL_RELEASE_PROOF"
+  },
+  "limits": [
+    "No recruitment, consent, deployment, or natural data collection is authorized or executed.",
+    "The release PASS certifies only the recorded frozen source/verifier tree and is not natural-deployment, human-trust, independent-superiority, or world-best proof.",
+    "The verifier processes share a node_modules junction and are not network-isolated or an OS sandbox.",
+    "README and evidence-bookkeeping changes after the frozen audit do not alter source, verifier, or dist content; any later source or verifier change requires a fresh full audit.",
+    "The objective remains NOT_ACHIEVED because natural longitudinal outcomes, strict live-model baselines, external SOTA reproduction, real human trust, and independent superiority remain missing or incomplete."
+  ]
+}

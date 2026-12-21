@@ -183,9 +183,6 @@ export function fastNonDominatedSort(pop: number[][]): number[][] {
       if (dominates(pi, pj)) {
         dominatedBy[a]!.push(b);
         dominationCount[b]! += 1;
-      } else if (dominates(pj, pi)) {
-        dominatedBy[b]!.push(a);
-        dominationCount[a]! += 1;
       }
     }
   }

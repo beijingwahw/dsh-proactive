@@ -19,10 +19,11 @@
  *     ③ Tiger 经典值：最优首动作恒为「听」；V₁=−1、V₂=−2、V₃=2.72 手算
  *        一致；H=30 格点不动点 ≈5.159，H=30 时 |V−5.159|<0.01（γ=1 开门
  *        终局口径；容差 = 手算格点圆整）
- *     ④ QMDP ≥ 精确：V_QMDP(0.5)=9 精确（解析）≥ 5.63，差 ≈3.37 = 信息价值；
+ *     ④ QMDP ≥ 精确：V_QMDP(0.5)=9 精确（解析）≥ 5.16，差 ≈3.84 = 信息价值；
  *        信念网格逐点 ≥
  *     ⑤ 无信息观测退化：O 均匀 ⟹ POMDP = 信念开环 MDP（逐位）；恒定动作
  *        处处最优时 = 对应 MDP 值；反之严格小 2.0（构造域解析）
+ *     ⑥ PBVI 同视界下界：点集外负奖励与稀有观测的手算对照
  *
  * 全部确定性（83 的随机处只用内核种子化 mulberry32；84 无随机源）。
  * 运行：node --experimental-strip-types scripts/verify-model-pomdp.mjs
@@ -51,6 +52,8 @@ import {
   beliefTreeEvaluate,
   beliefValue,
   greedyActionAt,
+  pbvi,
+  finiteHorizonQmdp,
   qmdp,
   qmdpValueAt,
 } from '../src/core/pomdp-planning.ts';
@@ -69,6 +72,9 @@ function ok(cond, label) {
 }
 function near(a, b, tol = 1e-6) {
   return Math.abs(a - b) <= tol;
+}
+function throws(fn, prefix = '') {
+  try { fn(); return false; } catch (error) { return error instanceof Error && error.message.startsWith(prefix); }
 }
 function maxAbsDiff(u, v) {
   let d = 0;
@@ -356,6 +362,16 @@ section('84.0 ④ QMDP ≥ 精确 POMDP：信息免费的诚实上界');
   ok(near(q.V[0], 10, 1e-9) && near(q.V[2], 0, 1e-9), `底层 MDP V = [${q.V.map((v) => v.toFixed(2)).join(', ')}]（全观时开门 +10、done 0，解析一致）`);
   ok(near(q.Q[0][0], 9, 1e-9) && near(q.Q[0][2], 10, 1e-9), `Q(tiger-left, listen) = ${q.Q[0][0]} = −1+10 精确、Q(·, open-right) = 10`);
   const bHalf = [0.5, 0.5, 0];
+  const h1 = finiteHorizonQmdp(pom, 1);
+  const h2 = finiteHorizonQmdp(pom, 2);
+  const exactH1 = alphaVectorVI(pom, 1, { pruneSupport: [0, 1] });
+  const exactH2 = alphaVectorVI(pom, 2, { pruneSupport: [0, 1] });
+  ok(h1.horizon === 1 && h2.horizon === 2 && near(qmdpValueAt(h1.Q, bHalf), -1, 1e-9)
+    && near(qmdpValueAt(h2.Q, bHalf), 9, 1e-9),
+  `有限视界 H=1/H=2 保持独立且上下界使用相同 H（${qmdpValueAt(h1.Q, bHalf)} → ${qmdpValueAt(h2.Q, bHalf)}）`);
+  ok(qmdpValueAt(h1.Q, bHalf) >= beliefValue(exactH1.alphas, bHalf) - 1e-9
+    && qmdpValueAt(h2.Q, bHalf) >= beliefValue(exactH2.alphas, bHalf) - 1e-9,
+  '有限视界 QMDP 上界分别覆盖同视界 α-VI，未混入无限视界值');
   const vq = qmdpValueAt(q.Q, bHalf);
   const exact = alphaVectorVI(pom, 30, { pruneSupport: [0, 1] });
   const vExact = beliefValue(exact.alphas, bHalf);
@@ -368,6 +384,25 @@ section('84.0 ④ QMDP ≥ 精确 POMDP：信息免费的诚实上界');
     if (qmdpValueAt(q.Q, b) < beliefValue(exact.alphas, b) - 1e-9) allGe = false;
   }
   ok(allGe, '信念网格 b(tiger-left) ∈ {0.1..0.9} 上 QMDP 逐点 ≥ 精确值（上界方向无例外）');
+  ok(throws(() => qmdpValueAt([[1, 2], [3]], [0.5, 0.5])), 'QMDP 拒绝状态行与动作行混用的非矩形 Q');
+  ok(throws(() => qmdpValueAt([[1, 2], [3, 4]], [1, 1])), 'QMDP 拒绝未归一信念，避免数值被静默放大');
+  const sparse = [1, 0];
+  delete sparse[1];
+  for (const [Q, b, label] of [
+    [[[1, 2], sparse], [0.5, 0.5], '动作列缺项'],
+    [[[1], [2]], sparse, '信念分量缺项'],
+    [[[1], , [2]], [0.5, 0, 0.5], '状态行缺项'],
+    [[[1], [Infinity]], [1, 0], '零权重行含非有限值'],
+  ]) {
+    ok(throws(() => qmdpValueAt(Q, b), 'pomdp/qmdpValueAt:'), `QMDP 显式拒绝${label}`);
+  }
+  const badModel = { ...pom, states: pom.states.slice() };
+  delete badModel.states[1];
+  ok(throws(() => finiteHorizonQmdp(badModel, 2), 'pomdp:'), '有限视界 QMDP 拒绝状态缺项，避免稀疏初值传播 NaN');
+  const extraRow = [...pom.O[1], [1, 0, 0]];
+  ok(throws(() => finiteHorizonQmdp({ ...pom, O: [pom.O[0], extraRow, pom.O[2]] }, 2), 'pomdp:'), '各动作的观测矩阵都须与状态数匹配');
+  const extraReward = [pom.rewards[0], [...pom.rewards[1], 0], pom.rewards[2]];
+  ok(throws(() => finiteHorizonQmdp({ ...pom, rewards: extraReward }, 2), 'pomdp:'), '各状态的奖励行都须与动作数匹配');
 }
 
 // ═══════════════════ 84.0 ⑤ 无信息观测退化 ═══════════════════
@@ -453,6 +488,42 @@ section('84.0 ⑤ 无信息观测退化：O 均匀 ⟹ POMDP → 开环 MDP');
   const gap = mdpMix - vB;
   ok(near(vB, vA, 1e-9), `B: 盲最优仍是 safe 恒定（POMDP 值与 A 逐位同 = ${vB.toFixed(9)}）`);
   ok(near(gap, 2, 1e-9) && gap > 1, `B: Σb₀·V_H^mdp − V_POMDP = ${gap.toFixed(9)} = 2.0 精确（解析：0.5·(5−1)·(1−γ^H)/(1−γ) 的尾项恰消——信息不可得的损失）`);
+}
+
+section('84.0 ⑥ PBVI 同视界下界：点集外负奖励与稀有观测');
+
+{
+  // 单动作自环，任何两步计划在两个状态的收益只能是 (−2, −20)。
+  const pom = {
+    name: 'revealed-costs', states: ['low', 'high'], actions: ['stay'], observations: ['low', 'high'],
+    transitions: [[[1, 0]], [[0, 1]]], O: [[[1, 0], [0, 1]]], rewards: [[-1], [-10]], gamma: 1,
+  };
+  const unseen = [0, 1];
+  const upper = qmdpValueAt(finiteHorizonQmdp(pom, 2).Q, unseen);
+  for (const p of [0, 1e-16]) {
+    const plan = pbvi(pom, [[1 - p, p]], 2);
+    const value = plan.valueAt(unseen);
+    ok(plan.valueAt([1, 0]) === -2 && value === -20 && value === upper,
+      `P(high)=${p}：点集外 PBVI=${value}，两步手算与同视界 QMDP 均为 −20`);
+  }
+}
+
+{
+  // 仅第二态可能发出信号。无信号时保守得 0，见信号后冒险得 1/p。
+  // 第一步选保守，两步期望收益 = P(信号)·(1/p) = (p/4)·(1/p) = 1/4。
+  const p = 2 ** -51;
+  const pom = {
+    name: 'rare-signal', states: ['bad', 'good'], actions: ['safe', 'risk'], observations: ['none', 'signal'],
+    transitions: [[[1, 0], [1, 0]], [[0, 1], [0, 1]]],
+    O: [[[1, 0], [1 - p, p]], [[1, 0], [1 - p, p]]],
+    rewards: [[0, -1 / p], [0, 1 / p]], gamma: 1,
+  };
+  const b = [0.75, 0.25];
+  const plan = pbvi(pom, [b, [0, 1]], 2);
+  ok(plan.pointValues[1][0] === 0.25 && plan.valueAt(b) === 0.25, 'PBVI 按正概率稀有观测选择后续动作，收益 1/4');
+  ok(alphaVectorVI(pom, 2).valueAt(b) === 0.25 && beliefTreeEvaluate(pom, b, 2) === 0.25, '精确 α-VI 与信念树都保留稀有分支，收益 1/4');
+  const update = beliefUpdate(pom, b, 0, 1);
+  ok(update.pObservation === p / 4 && update.belief[1] === 1, '正概率稀有观测仍有精确后验');
 }
 
 // ─────────────────────────── 汇总 ───────────────────────────

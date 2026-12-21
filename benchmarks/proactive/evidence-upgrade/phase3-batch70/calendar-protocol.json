@@ -1,0 +1,73 @@
+{
+  "version": "native-previous-window.v1",
+  "sourceKind": "npm-release-weeks.v1",
+  "panels": [
+    {
+      "id": "weekly-earlier",
+      "tip": "week-2025-09-07",
+      "first": "2024-06-23",
+      "last": "2025-09-07",
+      "paths": [
+        "npm/package.json",
+        "pnpm/package.json"
+      ],
+      "parents": 63,
+      "train": 21
+    },
+    {
+      "id": "weekly-later",
+      "tip": "week-2026-11-29",
+      "first": "2025-09-14",
+      "last": "2026-11-29",
+      "paths": [
+        "npm/package.json",
+        "pnpm/package.json"
+      ],
+      "parents": 63,
+      "train": 21
+    }
+  ],
+  "scopes": [
+    "root",
+    "secondary"
+  ],
+  "models": [
+    "joint-pair.v1",
+    "lagged-pair.v1"
+  ],
+  "arms": [
+    [
+      "full",
+      "value"
+    ],
+    [
+      "full",
+      "none"
+    ],
+    [
+      "frozen",
+      "value"
+    ],
+    [
+      "reset",
+      "value"
+    ],
+    [
+      "shuffled",
+      "value"
+    ],
+    [
+      "static",
+      "none"
+    ],
+    [
+      "static",
+      "always"
+    ]
+  ],
+  "frame": "Two nonoverlapping 64-snapshot UTC Sunday grids ending on 2026-11-29, known calendar independently of releases. Compare the exact root package.json bytes shipped by npm and pnpm. Each snapshot uses the highest regular x.y.z npm version published by 00:00:00Z; ignore prereleases, tags and yanked versions absent from the registry at extraction. No alternate packages, dates or price. Keep rows even if neither or both change. Stop if sources cannot be verified.",
+  "provenance": "Freeze official registry metadata; tarball must match recorded SHA-512 integrity and contain a single regular package/package.json with matching name and version, <=65536 bytes. Policy receives only week ID, time schedule, past evidence and the single paid current read. Scorer receives full release inventory.",
+  "budgets": "Same 48-bit paired randomness, same two source roles, tariff and action/inspection caps as first protocol; logical task windows represent one calendar week for scoring purposes. Local verification timing is separate from the release interval. Do not claim overhead or online proprietary monitoring benefits.",
+  "comparisons": "Within both holdouts evaluate acquisition full/value minus full/none, historical forecasting full/none minus pooled/none, full/value minus full pooled/value, frozen/value, reset/value, paired-history permutation, static/none and static/always. Report realized and integrated value for every contrast, plus miss/hit and conditional lookup counts. Distinguish a strong fixed acquisition policy from learned improvement. No promotion based on retrospective public releases.",
+  "knowledgeAtRegistration": "Both single-repository npm holdouts already scored. Registry full release data and weekly labels not inspected. This is a second external sampling frame in the same native file-change objective."
+}

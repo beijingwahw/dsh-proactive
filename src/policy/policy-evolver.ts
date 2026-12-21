@@ -3,7 +3,7 @@
  *
  * 进化循环（变异/交叉 → 选择 → 保留）：
  * 1. 变异与交叉 generateCandidates：以当前策略与种群精英（Hall of Fame）为
- *    亲代，产出混合候选——高斯变异（自适应步长）、双亲交叉（标量均匀 + 
+ *    亲代，产出混合候选——高斯变异（自适应步长）、双亲交叉（标量均匀 +
  *    规则子集合并）、规则基因变异（增/删/改）、边界内探索者
  * 2. 选择 evaluateCandidate + selectBest：每个候选经沙盒多种子统计评估
  *    （历史回放 + 对抗任务），产出收益/风险/回归/LCB 四段式报告；
@@ -43,6 +43,9 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash, randomUUID } from 'node:crypto';
+import type { DecisionOutcomeRecord } from '../runtime/counterfactual-decision-ledger.js';
+import {goalPolicyFingerprint,validateGoalEvidence,type GoalEvidenceProvider,type GoalEvidenceAudit,type GoalEvidenceVerdict} from './goal-evidence.js';
 import type { EvaluationReport, Policy, PolicyRule, ScalarGeneKey, SchedulerPolicyParams } from './policy-types.js';
 import {
   MAX_POLICY_RULES,
@@ -108,6 +111,14 @@ export interface PolicyEvolverConfig {
   canarySuccessTolerance?: number;
   /** 金丝雀：质量劣化容忍（缺省 0.05） */
   canaryQualityTolerance?: number;
+  /** Live wiring requires original receipts; legacy proxy feedback is rejected. */
+  requireOutcomeProvenance?: boolean;
+  /** Independent host verification is required before admission and promotion. */
+  goalEvidence?:GoalEvidenceProvider;
+  /** Optional authoritative query of the actuator, including uncertain writes. */
+  deploymentState?:()=>{id:string;confirmed:boolean};
+  /** The actuator guarantees that repeating the same version assignment is idempotent. */
+  deploymentSetIdempotent?: boolean;
   /** 进化历史持久化路径（缺省不持久化） */
   persistPath?: string;
   /** 随机源（测试可注入确定性实现） */
@@ -157,12 +168,22 @@ export interface CanaryState {
   samples: number;
   successes: number;
   qualitySum: number;
+  qualitySamples?: number;
+  /** Operational quality is not independent verification of business value. */
+  evidenceMetric?: 'tool-quality' | 'legacy-proxy';
+  legacyUnattributedSamples?: number;
   /** 状态变更原因（回滚/晋升时填写） */
   reason?: string;
   /** 回滚失败时保留的已验证稳定策略 id */
   rollbackTargetId?: string;
+  /** Durable rejection and write intent for this canary deployment. */
+  rejectedPromotionSequence?: number;
+  rollbackWriteIssued?: boolean;
   /** 回滚失败时保留的原始触发原因，供重试复用 */
   rollbackBaseReason?: string;
+}
+interface OperationalEvidence {
+  fingerprint:string;policyId:string;deploymentAt:number;success:boolean;quality:number;
 }
 
 // ─────────────────────────── 第四轮升级：跨任务策略迁移 ───────────────────────────
@@ -312,6 +333,9 @@ export interface CertificateGateContext {
   baseline?: DiscretePolicy;
   /** 近似 Q 模型（可选；不破坏 DR 无偏性，只影响方差） */
   qModel?: QModel;
+  /** Population bounds on the weighted estimator contribution, not raw reward. */
+  contributionBounds?: (candidate:DiscretePolicy)=>{lower:number;upper:number};
+  diffBounds?: (candidate:DiscretePolicy,baseline:DiscretePolicy)=>{lower:number;upper:number};
 }
 
 /** 证书门裁决（四门：沙盒 → 88.0 OPE → 89.0 证书 → 金丝雀观察窗） */
@@ -412,8 +436,10 @@ export interface PolicyEvolverStatus {
  * reportOperationalOutcome 持续接收操作环真实结果。
  */
 export class PolicyEvolver implements IPolicyEvolver {
-  private config: Required<Omit<PolicyEvolverConfig, 'onDeploy' | 'onCanaryDecision' | 'onCycle' | 'persistPath' | 'rng' | 'knownTaskTypes'>> &
-    Pick<PolicyEvolverConfig, 'onDeploy' | 'onCanaryDecision' | 'onCycle' | 'persistPath' | 'rng' | 'knownTaskTypes'>;
+  private config: Required<Omit<PolicyEvolverConfig, 'onDeploy' | 'onCanaryDecision' | 'onCycle' | 'persistPath' | 'rng' | 'knownTaskTypes' | 'goalEvidence' | 'deploymentState'>> &
+    Pick<PolicyEvolverConfig, 'onDeploy' | 'onCanaryDecision' | 'onCycle' | 'persistPath' | 'rng' | 'knownTaskTypes' | 'goalEvidence' | 'deploymentState'>;
+  private goalAudits:GoalEvidenceAudit[]=[];
+  private goalBaselineFingerprint='';
   private current: Policy;
   /** 最近一次部署前的策略（人工回滚用） */
   private previousPolicy?: Policy;
@@ -433,6 +459,7 @@ export class PolicyEvolver implements IPolicyEvolver {
   private selectionWindow: boolean[] = [];
   /** 金丝雀观察窗（无活跃金丝雀为空） */
   private canary?: CanaryState;
+  private operationalEvents=new Map<string,OperationalEvidence>();
   /** 第三轮升级：证书门决策台账（全量留痕，可审计） */
   private certificateLedger: CertificateDecision[] = [];
   /** 第三轮升级：被吊销证书的策略 id（金丝雀观察窗确认漂移劣化 → 同 id 不再复证） */
@@ -465,6 +492,7 @@ export class PolicyEvolver implements IPolicyEvolver {
   constructor(config?: PolicyEvolverConfig, baseline?: Policy) {
     const { onDeploy, onCanaryDecision, onCycle, persistPath, rng, knownTaskTypes, ...rest } = config ?? {};
     this.config = {
+      deploymentSetIdempotent: false,
       candidateCount: 6,
       mutationRate: 0.6,
       mutationStrength: 0.25,
@@ -478,6 +506,7 @@ export class PolicyEvolver implements IPolicyEvolver {
       canaryPromoteSamples: 15,
       canarySuccessTolerance: 0.1,
       canaryQualityTolerance: 0.05,
+      requireOutcomeProvenance: false,
       ...rest,
       onDeploy,
       onCanaryDecision,
@@ -488,6 +517,7 @@ export class PolicyEvolver implements IPolicyEvolver {
     };
     this.rng = this.config.rng ?? Math.random;
     this.current = baseline ?? createBaselinePolicy();
+    this.goalBaselineFingerprint=goalPolicyFingerprint(this.current);
     this.stablePolicy = { ...this.current, params: cloneParams(this.current.params) };
     this.deployedHistory.push({ ...this.current, deployedAt: this.current.createdAt });
     this.loadPersisted();
@@ -693,17 +723,25 @@ export class PolicyEvolver implements IPolicyEvolver {
    * 金丝雀基线取沙盒评估期望，观察窗内 reportOperationalOutcome 持续校验。
    */
   async deployPolicy(policy: Policy): Promise<void> {
+    if(this.config.goalEvidence&&(!this.config.onDeploy||!this.config.deploymentState))throw new Error('goal-gated deployment requires a verifiable actuator');
+    if(this.config.goalEvidence&&this.revokedCertificates.has(policy.id))throw new Error('goal policy version was revoked; new evidence requires a new version');
     if (this.canary?.status === 'active' || this.canary?.status === 'rollback-failed') {
       throw new Error(`策略 ${policy.id} 部署被拒绝：当前金丝雀尚未终结`);
     }
-    const deployedAt = Date.now();
+    let deployedAt = Date.now();
     const normalized: Policy = {
       ...policy,
       params: normalizePolicyParams(policy.params),
       deployedAt,
     };
+    if(this.config.goalEvidence){
+      const evidence=this.evaluateGoalEvidence(normalized,this.getCurrentPolicy(),'admission');
+      if(evidence.status!=='accepted')throw new Error(`goal evidence ${evidence.status}: ${evidence.reason}`);
+    }
+    deployedAt=Date.now();normalized.deployedAt=deployedAt;
     const report = this.evaluatedReports.get(policy.id);
     const previous = this.current;
+    const oldPrevious=this.previousPolicy,oldCanary=this.canary;
     this.current = normalized;
     this.previousPolicy = {
       ...(this.stablePolicy ?? previous),
@@ -719,19 +757,70 @@ export class PolicyEvolver implements IPolicyEvolver {
       samples: 0,
       successes: 0,
       qualitySum: 0,
+      qualitySamples: 0,
+      evidenceMetric: this.config.requireOutcomeProvenance?'tool-quality':'legacy-proxy',
     };
-    this.persist();
+    try{this.persist();}catch(error){this.current=previous;this.previousPolicy=oldPrevious;this.canary=oldCanary;this.deployedHistory.pop();throw error;}
     try {
-      this.config.onDeploy?.(normalized);
+      this.config.onDeploy?.({...normalized,params:cloneParams(normalized.params)});
+      this.confirmDeployment(normalized.id);
     } catch {
-      // 部署回调失败回滚到前一策略（操作环一致性优先）
-      this.current = previous;
-      this.previousPolicy = undefined;
-      this.deployedHistory.pop();
-      this.canary = undefined;
-      this.persist();
-      throw new Error(`策略 ${policy.id} 部署回调失败，已回滚至 ${previous.id}`);
+      // A callback may throw AFTER changing the actuator. Reapply and confirm the
+      // old version; otherwise retain an explicit unresolved rollback state.
+      try { this.config.onDeploy?.({...previous,params:cloneParams(previous.params)});this.confirmDeployment(previous.id); }
+      catch { this.canary!.status='rollback-failed';this.canary!.reason='deployment failed; rollback not confirmed';this.canary!.rollbackTargetId=previous.id;this.persist(true);throw new Error('deployment failed; rollback not confirmed'); }
+      this.current=previous;this.previousPolicy=oldPrevious;this.deployedHistory.pop();this.canary=oldCanary;this.persist(true);
+      throw new Error(`策略 ${policy.id} 部署回调失败，已确认回滚至 ${previous.id}`);
     }
+  }
+
+  private confirmDeployment(id: string): void {
+    if (!this.config.deploymentState && !this.config.goalEvidence) return;
+    const actual = synchronousPolicyReadback(this.config.deploymentState?.());
+    if (!actual || actual.id !== id || synchronousPolicyReadback(actual.confirmed) !== true) {
+      throw new Error('actuator deployment is not confirmed');
+    }
+  }
+  private revalidateGoalEvidence(verdict: GoalEvidenceVerdict, candidate: Policy, baseline: Policy): boolean {
+    const valid = this.config.goalEvidence!.revalidate(structuredClone(verdict), structuredClone(candidate), structuredClone(baseline));
+    return synchronousPolicyReadback(valid) === true;
+  }
+  goalEvidenceHistory():GoalEvidenceAudit[]{return structuredClone(this.goalAudits);}
+  private evaluateGoalEvidence(candidate:Policy,baseline:Policy,phase:GoalEvidenceVerdict['phase']):GoalEvidenceVerdict {
+    const provider=this.config.goalEvidence;if(!provider)throw new Error('independent goal verifier is not configured');
+    for(const audit of this.goalAudits)for(const known of [audit.candidate,audit.baseline])if(known.id===candidate.id&&goalPolicyFingerprint(known)!==goalPolicyFingerprint(candidate))throw new Error('goal policy version definition conflict');
+    const c=structuredClone(candidate),b=structuredClone(baseline),verdict=structuredClone(synchronousPolicyReadback(provider.evaluate(structuredClone(c),structuredClone(b),phase)));
+    validateGoalEvidence(verdict,c,b,provider.metric);if(verdict.phase!==phase||verdict.window.end>Date.now())throw new Error('goal evidence phase or time mismatch');
+    if(verdict.status==='accepted'&&!this.revalidateGoalEvidence(verdict,c,b))throw new Error('independent goal evidence revalidation failed');
+    if(phase==='promotion'&&verdict.status!=='unidentifiable'){
+      const earlier=new Set(this.goalAudits.filter(a=>a.verdict.phase==='admission').flatMap(a=>a.verdict.decisionIds));
+      if(!this.canary||verdict.window.start<this.canary.deployedAt||verdict.decisionIds.some(id=>earlier.has(id)))throw new Error('promotion requires new post-deployment goal evidence');
+    }
+    let audit = this.goalAudits.find(a => JSON.stringify(a.verdict) === JSON.stringify(verdict) &&
+      (phase !== 'promotion' || a.candidate.deployedAt === c.deployedAt));
+    if (!audit) {
+      if (this.goalAudits.length >= 1024) throw new Error('goal evidence audit capacity reached');
+      audit = {sequence: this.goalAudits.length + 1, at: Date.now(), candidate: c, baseline: b, verdict};
+      this.goalAudits.push(audit);
+    }
+    if (phase === 'promotion' && verdict.status === 'rejected') this.recordRejectedPromotion(audit);
+    this.persist(true);return structuredClone(verdict);
+  }
+  /** Only independent verified goal value may graduate a goal-gated canary.
+   * Tool outcomes remain a health rollback channel, never promotion evidence. */
+  promoteWithGoalEvidence():CanaryState|undefined {
+    if(!this.config.goalEvidence)throw new Error('independent goal verifier is not configured');
+    if(this.canary?.status==='rollback-failed')return this.retryFailedRollback();
+    if(!this.canary||this.canary.status!=='active')return this.canary?{...this.canary}:undefined;
+    const baseline=this.previousPolicy??this.stablePolicy;if(!baseline)throw new Error('missing goal baseline policy');
+    const v=this.evaluateGoalEvidence(this.getCurrentPolicy(),baseline,'promotion');
+    if(v.status==='unidentifiable')return {...this.canary};
+    if(v.status==='rejected')return this.retryFailedRollback();
+    this.confirmDeployment(this.current.id);const oldStable=this.stablePolicy,oldCanary={...this.canary};
+    this.canary.status='promoted';this.canary.reason=`independent fixed-task goal acceptance: ${v.evidenceId}`;
+    this.stablePolicy={...this.current,params:cloneParams(this.current.params)};
+    try{this.persist(true);}catch(error){this.stablePolicy=oldStable;this.canary=oldCanary;throw error;}
+    this.config.onCanaryDecision?.({action:'promoted',policyId:this.current.id,reason:this.canary.reason});return {...this.canary};
   }
 
   // ─────────────────────────── 金丝雀（质级升级） ───────────────────────────
@@ -757,10 +846,12 @@ export class PolicyEvolver implements IPolicyEvolver {
     candidate: DiscretePolicy,
     behavior: DiscretePolicy,
     qModel?: QModel,
+    contributionBounds?: {lower:number;upper:number},
   ): OfflinePolicyAuditView | undefined {
     return this.opeGateConfig
       ? offlinePolicyAudit(episodes, candidate, behavior, {
           qModel,
+          contributionBounds,
           gamma: this.opeGateConfig.gamma,
           delta: this.opeGateConfig.delta,
         })
@@ -794,10 +885,12 @@ export class PolicyEvolver implements IPolicyEvolver {
     baseline: DiscretePolicy,
     behavior: DiscretePolicy,
     qModel?: QModel,
+    diffBounds?: {lower:number;upper:number},
   ): SafeImprovementGateView | undefined {
     return this.safeGateConfig
       ? safeImprovementGate(episodes, candidate, baseline, behavior, {
           qModel,
+          diffBounds,
           delta: this.safeGateConfig.delta,
           minSamples: this.safeGateConfig.minSamples,
           gamma: this.safeGateConfig.gamma,
@@ -817,11 +910,35 @@ export class PolicyEvolver implements IPolicyEvolver {
    * @returns 金丝雀状态（无活跃金丝雀返回 undefined）
    */
   reportOperationalOutcome(outcome: { success: boolean; quality?: number }): CanaryState | undefined {
+    if(this.config.requireOutcomeProvenance||this.config.goalEvidence)throw new Error('missing decision provenance for live canary');
+    const result=this.applyOperationalOutcome(outcome,true);this.persist();return result;
+  }
+
+  /** Consume the actual executed version, never the version active at arrival.
+   * Tool quality can trigger a health rollback but cannot certify goal value. */
+  reportDecisionOutcome(record:DecisionOutcomeRecord):CanaryState|undefined {
+    const d=record.decision;
+    if(!d || !d.id || !d.policyVersion || record.nodeId!==d.nodeId || record.chosenModel!==d.chosenModel || record.taskType!==d.taskType || record.at<d.at)throw new Error('invalid canary decision provenance');
+    if(record.outcome===null)return this.canary?{...this.canary}:undefined;
+    if(![0,1].includes(record.outcome)||!Number.isFinite(record.quality)||record.quality<0||record.quality>1)throw new Error('invalid canary outcome');
+    const fingerprint=createHash('sha256').update(JSON.stringify([d,record.outcome,record.quality,record.evidenceKind,record.costs??null,record.failureMode??null])).digest('hex');
+    const seen=this.operationalEvents.get(d.id);
+    if(seen!==undefined){if(seen.fingerprint!==fingerprint)throw new Error('canary outcome identity conflict');this.persist(true);return this.canary?{...this.canary}:undefined;}
+    if(!this.canary || this.canary.policyId!==d.policyVersion || d.at<this.canary.deployedAt || this.canary.status!=='active')return this.canary?{...this.canary}:undefined;
+    // Availability incidents and missing results do not supply quality labels.
+    if(record.evidenceKind!=='tool-completed'&&record.evidenceKind!=='capability-failure')return {...this.canary};
+    this.operationalEvents.set(d.id,{fingerprint,policyId:d.policyVersion,deploymentAt:this.canary.deployedAt,success:record.outcome===1,quality:record.quality});
+    try{return this.applyOperationalOutcome({success:record.outcome===1,quality:record.quality},false);}
+    finally{this.persist(true);}
+  }
+
+  private applyOperationalOutcome(outcome:{success:boolean;quality?:number},allowPromotion:boolean):CanaryState|undefined {
+    if(typeof outcome.success!=='boolean'||outcome.quality!==undefined&&(!Number.isFinite(outcome.quality)||outcome.quality<0||outcome.quality>1))throw new Error('invalid canary outcome');
     if (this.canary?.status === 'rollback-failed') return this.retryFailedRollback();
     if (!this.canary || this.canary.status !== 'active') return this.canary;
     this.canary.samples += 1;
     if (outcome.success) this.canary.successes += 1;
-    if (typeof outcome.quality === 'number' && outcome.quality > 0) this.canary.qualitySum += outcome.quality;
+    if (typeof outcome.quality === 'number') { this.canary.qualitySum += outcome.quality;this.canary.qualitySamples=(this.canary.qualitySamples??0)+1; }
 
     if (this.canary.samples >= this.config.canaryMinSamples) {
       const failures = this.canary.samples - this.canary.successes;
@@ -829,17 +946,17 @@ export class PolicyEvolver implements IPolicyEvolver {
       const successUB = wilsonUpperBound(this.canary.successes, failures);
       const successLB = wilsonLowerBound(this.canary.successes, failures);
       const successFloor = this.canary.expectedSuccessRate - this.config.canarySuccessTolerance;
-      const avgQuality = this.canary.qualitySum / Math.max(1, this.canary.samples);
+      const avgQuality = this.canary.qualitySum / Math.max(1, this.canary.qualitySamples??0);
       const successDegrade = successUB < successFloor;
       const qualityDegrade =
-        this.canary.qualitySum > 0 && this.canary.expectedAvgQuality - avgQuality > this.config.canaryQualityTolerance;
+        (this.canary.qualitySamples??0) > 0 && this.canary.expectedAvgQuality - avgQuality > this.config.canaryQualityTolerance;
       if (successDegrade || qualityDegrade) {
         const reason = successDegrade
           ? `成功率 Wilson 上界 ${successUB.toFixed(3)}（点估计 ${successRate.toFixed(3)}，n=${this.canary.samples}）仍低于底线 ${successFloor.toFixed(3)}（期望 ${this.canary.expectedSuccessRate.toFixed(3)} − 容忍 ${this.config.canarySuccessTolerance}），统计确认劣化`
           : `质量 ${avgQuality.toFixed(3)} 低于沙盒期望 ${this.canary.expectedAvgQuality.toFixed(3)} 超过容忍 ${this.config.canaryQualityTolerance}`;
         return this.rollbackCanary(reason);
       }
-      if (this.canary.samples >= this.config.canaryPromoteSamples) {
+      if (allowPromotion && this.canary.samples >= this.config.canaryPromoteSamples) {
         if (successRate < successFloor || successLB < successFloor) {
           // 点估计或保守边界未达标：不冒进晋升，继续观察累积样本
           return { ...this.canary };
@@ -857,7 +974,16 @@ export class PolicyEvolver implements IPolicyEvolver {
   }
 
   /** 金丝雀自动回滚：仅在操作环确认稳定策略已生效后终结回滚 */
-  private rollbackCanary(reason: string): CanaryState {
+  private recordRejectedPromotion(audit: GoalEvidenceAudit): void {
+    const canary = this.canary!;
+    // Older pending checkpoints may already have issued a compensation. An
+    // active checkpoint predates the first possible write for this rejection.
+    canary.rollbackWriteIssued ??= canary.status === 'rollback-failed';
+    canary.rejectedPromotionSequence = audit.sequence;
+    this.beginCanaryRollback(`verified goal holdout rejected: ${audit.verdict.reason}`);
+  }
+
+  private beginCanaryRollback(reason: string): void {
     const canary = this.canary!;
     const retrying = canary.status === 'rollback-failed';
     canary.status = 'rollback-failed';
@@ -876,6 +1002,12 @@ export class PolicyEvolver implements IPolicyEvolver {
         decidedAt: Date.now(),
       });
     }
+  }
+
+  private rollbackCanary(reason: string): CanaryState {
+    const canary = this.canary!;
+    this.beginCanaryRollback(reason);
+    const rollbackTarget = this.stablePolicy ?? this.previousPolicy;
     if (!rollbackTarget) {
       canary.reason = `${reason}；回滚失败：没有已验证稳定策略`;
       this.persist();
@@ -883,22 +1015,59 @@ export class PolicyEvolver implements IPolicyEvolver {
       return { ...canary };
     }
     this.persist();
+    let needsWrite = true;
     try {
-      this.config.onDeploy?.({ ...rollbackTarget, params: cloneParams(rollbackTarget.params) });
+      if (canary.rejectedPromotionSequence !== undefined) {
+        const actual = synchronousPolicyReadback(this.config.deploymentState?.());
+        if (!actual || synchronousPolicyReadback(actual.confirmed) !== true) throw new Error('unknown actuator state');
+        needsWrite = actual.id !== rollbackTarget.id;
+        if (needsWrite && (actual.id !== canary.policyId || !this.config.onDeploy ||
+            (canary.rollbackWriteIssued && this.config.deploymentSetIdempotent !== true))) {
+          throw new Error('unconfirmed or non-replayable compensation');
+        }
+      }
     } catch {
-      canary.reason = `${reason}；回滚失败：操作环未确认稳定策略生效`;
-      this.persist();
-      this.config.onCanaryDecision?.({ action: 'rollback-failed', policyId: canary.policyId, reason: canary.reason });
-      return { ...canary };
+      return this.unconfirmedRollback(reason);
     }
+    if (needsWrite) {
+      if (canary.rejectedPromotionSequence !== undefined && !canary.rollbackWriteIssued) {
+        canary.rollbackWriteIssued = true;
+        try { this.persist(true); }
+        catch (error) { canary.rollbackWriteIssued = false; throw error; }
+      }
+      try {
+        this.config.onDeploy?.({ ...rollbackTarget, params: cloneParams(rollbackTarget.params) });
+      } catch {
+        if (canary.rejectedPromotionSequence === undefined) return this.unconfirmedRollback(reason);
+        // A throw may follow the effect. Read the actuator before classifying it.
+      }
+      try { this.confirmDeployment(rollbackTarget.id); }
+      catch { return this.unconfirmedRollback(reason); }
+    }
+    const oldCurrent = this.current, oldPrevious = this.previousPolicy;
     this.current = { ...rollbackTarget, params: cloneParams(rollbackTarget.params) };
     this.previousPolicy = undefined;
     const lastEntry = this.deployedHistory[this.deployedHistory.length - 1];
-    if (lastEntry && lastEntry.id === canary.policyId) lastEntry.rolledBackAt = Date.now();
+    if (lastEntry?.id === canary.policyId) this.deployedHistory[this.deployedHistory.length - 1] = { ...lastEntry, rolledBackAt: Date.now() };
     canary.status = 'rolled-back';
     canary.reason = reason;
-    this.persist();
+    try { this.persist(); }
+    catch (error) {
+      this.current = oldCurrent;
+      this.previousPolicy = oldPrevious;
+      if (lastEntry) this.deployedHistory[this.deployedHistory.length - 1] = lastEntry;
+      canary.status = 'rollback-failed';
+      throw error;
+    }
     this.config.onCanaryDecision?.({ action: 'rolled-back', policyId: canary.policyId, reason });
+    return { ...canary };
+  }
+
+  private unconfirmedRollback(reason: string): CanaryState {
+    const canary = this.canary!;
+    canary.reason = `${reason}；回滚失败：操作环未确认稳定策略生效`;
+    this.persist();
+    this.config.onCanaryDecision?.({ action: 'rollback-failed', policyId: canary.policyId, reason: canary.reason });
     return { ...canary };
   }
 
@@ -917,6 +1086,7 @@ export class PolicyEvolver implements IPolicyEvolver {
     if (!rollbackTarget) return false;
     try {
       this.config.onDeploy?.({ ...rollbackTarget, params: cloneParams(rollbackTarget.params) });
+      this.confirmDeployment(rollbackTarget.id);
     } catch {
       return false;
     }
@@ -1001,6 +1171,7 @@ export class PolicyEvolver implements IPolicyEvolver {
     const candidatePi = gate.encode(policy.params);
     const opeView = offlinePolicyAudit([...gate.episodes], candidatePi, gate.behavior, {
       qModel: gate.qModel,
+      contributionBounds:gate.contributionBounds?.(candidatePi),
       gamma: this.opeGateConfig?.gamma ?? 1,
       delta: this.opeGateConfig?.delta ?? 0.05,
     });
@@ -1010,7 +1181,7 @@ export class PolicyEvolver implements IPolicyEvolver {
         verdict: 'insufficient-episodes',
         sandboxGain: report.gain,
         sandboxGainLCB,
-        reason: '88.0 OPE 评估失败（轨迹非法或数值异常），拒绝在无证书状态下上线',
+        reason: '88.0 OPE 无法识别：可能缺少适用于加权估计贡献的总体界、支持域或有效轨迹；不生成精确证书',
       };
     }
     if (opeView.ci.lower <= 0) {
@@ -1027,6 +1198,7 @@ export class PolicyEvolver implements IPolicyEvolver {
     // 门 3：89.0 证书——候选 vs 基准逐轨迹配对差的高置信下界 > 0
     const safeView = safeImprovementGate([...gate.episodes], candidatePi, gate.baseline ?? gate.behavior, gate.behavior, {
       qModel: gate.qModel,
+      diffBounds:gate.diffBounds?.(candidatePi,gate.baseline??gate.behavior),
       delta: this.safeGateConfig?.delta ?? 0.05,
       minSamples: this.safeGateConfig?.minSamples ?? 30,
       gamma: this.safeGateConfig?.gamma ?? 1,
@@ -1039,7 +1211,7 @@ export class PolicyEvolver implements IPolicyEvolver {
         sandboxGainLCB,
         opeDrEstimate: opeView.drEstimate,
         opeLower: opeView.ci.lower,
-        reason: '89.0 安全改进证书计算失败（轨迹非法或数值异常），拒绝在无证书状态下上线',
+        reason: '89.0 改进量无法识别：可能缺少配对贡献总体界、支持域或有效轨迹；不生成精确证书',
       };
     }
     if (!safeView.verdict.accepted) {
@@ -1364,6 +1536,9 @@ export class PolicyEvolver implements IPolicyEvolver {
    * @param challenger 挑战者（缺省 = 当前策略的变异体——版本树上的并行分支）
    */
   startABBranch(challenger?: Policy): ABBranchReport {
+    if (this.config.goalEvidence || this.config.requireOutcomeProvenance) {
+      throw new Error('legacy A/B feedback lacks an executed decision and policy version');
+    }
     if (!this.abCfg) this.attachABBranching();
     const cfg = this.abCfg!;
     const champ = this.getCurrentPolicy();
@@ -1857,8 +2032,8 @@ export class PolicyEvolver implements IPolicyEvolver {
 
   // ─────────────────────────── 持久化 ───────────────────────────
 
-  /** 持久化进化状态（原子写；失败不阻断进化流程） */
-  private persist(): void {
+  /** Strict result consumers may acknowledge only a durable commit. */
+  private persist(requireSuccess=false): void {
     const persistPath = this.config.persistPath;
     if (!persistPath) return;
     try {
@@ -1874,6 +2049,8 @@ export class PolicyEvolver implements IPolicyEvolver {
         selectionWindow: [...this.selectionWindow],
         sigmaScale: this.sigmaScale,
         canary: this.canary,
+        operationalEvents:[...this.operationalEvents],
+        ...(this.config.goalEvidence?{goalEvidenceRequired:true,goalBaselineFingerprint:this.goalBaselineFingerprint,goalAudits:this.goalAudits}:{}),
         totalCandidatesEvaluated: this.totalCandidatesEvaluated,
         totalCycles: this.totalCycles,
         cycleReports: this.cycleReports.slice(-20),
@@ -1891,21 +2068,88 @@ export class PolicyEvolver implements IPolicyEvolver {
         abHistory: this.abHistory.slice(-20),
         savedAt: Date.now(),
       };
-      const tmp = `${persistPath}.tmp.${process.pid}`;
-      fs.writeFileSync(tmp, JSON.stringify(payload, null, 2), 'utf-8');
+      const tmp = `${persistPath}.${randomUUID()}.tmp`;
+      const fd=fs.openSync(tmp,'wx',0o600);
+      try{fs.writeFileSync(fd,JSON.stringify(payload,null,2),'utf8');fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
       fs.renameSync(tmp, persistPath);
-    } catch {
-      /* 持久化失败静默（进化流程不受影响） */
+    } catch(error) {
+      if(requireSuccess||this.config.requireOutcomeProvenance||this.config.goalEvidence)throw error;
     }
+  }
+
+  /** A failed admission recheck must block activation. It must not grant a
+   * rejected candidate a veto over restoring its verified predecessor. */
+  private validateRecoveryTargets(state: {
+    currentPolicy: Policy; previousPolicy?: Policy; stablePolicy?: Policy;
+    canary?: CanaryState; revokedCertificates?: string[];
+  }, audits: GoalEvidenceAudit[]): GoalEvidenceAudit | undefined {
+    const { currentPolicy: current, stablePolicy: stable, previousPolicy: previous, canary } = state;
+    if (!stable) throw new Error('missing stable policy during goal recovery');
+    const revoked = new Set(state.revokedCertificates);
+    const rejected = new Map<string, GoalEvidenceAudit>();
+    for (const audit of audits) {
+      if (audit.verdict.phase === 'promotion' && audit.verdict.status === 'rejected') {
+        rejected.set(audit.candidate.id, audit);
+      }
+    }
+    const retired = (policy: Policy) => revoked.has(policy.id) || rejected.has(policy.id);
+    if (retired(stable) || (previous && retired(previous))) throw new Error('retired goal recovery target');
+    const pending = canary?.status === 'active' || canary?.status === 'rollback-failed';
+    const stableKey = goalPolicyFingerprint(stable);
+    const currentKey = goalPolicyFingerprint(current);
+    const rejection = canary && rejected.get(canary.policyId);
+    const admitted = audits.some(({verdict}) => verdict.status === 'accepted' && verdict.phase === 'admission' &&
+      verdict.candidateFingerprint === currentKey && (!pending || verdict.baselineFingerprint === stableKey));
+    const promoted = (policy: Policy) => {
+      const key = goalPolicyFingerprint(policy);
+      return key === this.goalBaselineFingerprint || audits.some(a => a.verdict.status === 'accepted' &&
+        a.verdict.phase === 'promotion' && a.verdict.candidateFingerprint === key && a.candidate.deployedAt === policy.deployedAt);
+    };
+    if ((currentKey !== this.goalBaselineFingerprint && !admitted) || !promoted(stable) || (previous && !promoted(previous))) {
+      throw new Error('policy recovery lacks independent goal admission or promotion');
+    }
+    if (pending) {
+      if (current.id !== canary.policyId || current.deployedAt !== canary.deployedAt ||
+          (previous && goalPolicyFingerprint(previous) !== stableKey)) {
+        throw new Error('goal canary does not match the deployment and comparator');
+      }
+      if (revoked.has(current.id) && canary.status === 'active' && !rejection) throw new Error('revoked active goal policy');
+    } else if (currentKey !== stableKey) {
+      throw new Error('unpromoted goal policy has no active recovery state');
+    }
+    if (canary?.rejectedPromotionSequence !== undefined && (!rejection ||
+        rejection.sequence !== canary.rejectedPromotionSequence || !revoked.has(canary.policyId) ||
+        canary.rollbackTargetId !== stable.id || typeof canary.rollbackWriteIssued !== 'boolean' ||
+        !['rollback-failed', 'rolled-back'].includes(canary.status))) {
+      throw new Error('inconsistent rejected promotion checkpoint');
+    }
+    if (canary && rejection && (rejection.candidate.deployedAt !== canary.deployedAt ||
+        rejection.verdict.baselineFingerprint !== stableKey || (pending && rejection.verdict.candidateFingerprint !== currentKey))) {
+      throw new Error('rejected promotion deployment or comparator mismatch');
+    }
+    for (const audit of audits) {
+      if (audit.verdict.status !== 'accepted') continue;
+      // Retain historical receipts. Rejected versions can only be the source
+      // of compensation, never a target or the returned stable policy.
+      if (rejected.has(audit.candidate.id) && (revoked.has(audit.candidate.id) || audit.candidate.id === rejection?.candidate.id)) {
+        continue;
+      }
+      if (!this.revalidateGoalEvidence(audit.verdict, audit.candidate, audit.baseline)) {
+        throw new Error('persisted goal evidence no longer verifies');
+      }
+    }
+    return rejection;
   }
 
   /** 启动时恢复上次部署策略与种群（无持久化文件或损坏时保持基准） */
   private loadPersisted(): void {
     const persistPath = this.config.persistPath;
     if (!persistPath || !fs.existsSync(persistPath)) return;
+    let requiresGoalEvidence=false;
     try {
       const parsed = JSON.parse(fs.readFileSync(persistPath, 'utf-8')) as {
         version?: number;
+        goalEvidenceRequired?:boolean;goalBaselineFingerprint?:string;goalAudits?:GoalEvidenceAudit[];
         currentPolicy: Policy;
         previousPolicy?: Policy;
         stablePolicy?: Policy;
@@ -1915,6 +2159,7 @@ export class PolicyEvolver implements IPolicyEvolver {
         selectionWindow?: boolean[];
         sigmaScale?: number;
         canary?: CanaryState;
+        operationalEvents?:Array<[string,OperationalEvidence]>;
         totalCandidatesEvaluated?: number;
         totalCycles?: number;
         policyCounter?: number;
@@ -1933,6 +2178,35 @@ export class PolicyEvolver implements IPolicyEvolver {
         };
         abHistory?: ABBranchOutcome[];
       };
+      requiresGoalEvidence=parsed.goalEvidenceRequired===true;
+      if(requiresGoalEvidence&&!this.config.goalEvidence)throw new Error('persisted policy requires an independent goal verifier');
+      let rejection: GoalEvidenceAudit | undefined;
+      if(this.config.goalEvidence){
+        if(!requiresGoalEvidence||parsed.goalBaselineFingerprint!==this.goalBaselineFingerprint||!Array.isArray(parsed.goalAudits)||parsed.goalAudits.length>1024)throw new Error('incompatible goal-gated policy recovery');
+        const admissionIds=new Set<string>();
+        for(const [i,a]of parsed.goalAudits.entries()){
+          if(!a||a.sequence!==i+1||!Number.isSafeInteger(a.at)||a.at<0)throw new Error('invalid goal audit sequence');
+          validateGoalEvidence(a.verdict,a.candidate,a.baseline,this.config.goalEvidence.metric);
+          if(a.verdict.window.end>a.at)throw new Error('goal audit precedes its evidence');
+          if(a.verdict.phase==='admission')for(const id of a.verdict.decisionIds)admissionIds.add(id);
+          else if(a.verdict.status!=='unidentifiable'){
+            const deployments=(parsed.deployedHistory??[]).filter(p=>goalPolicyFingerprint(p)===a.verdict.candidateFingerprint&&(p.deployedAt??Infinity)<=a.at);
+            const deployedAt=Math.max(...deployments.map(p=>p.deployedAt??Infinity));
+            if(!deployments.length||a.candidate.deployedAt!==deployedAt||a.verdict.window.start<deployedAt||a.verdict.decisionIds.some(id=>admissionIds.has(id)))throw new Error('persisted promotion lacks new postdeployment evidence');
+          }
+        }
+        rejection = this.validateRecoveryTargets(parsed, parsed.goalAudits);
+        if (parsed.abBranch?.status === 'active') throw new Error('goal-gated policy recovery cannot restart an active A/B branch');
+        this.goalAudits=structuredClone(parsed.goalAudits);
+      }
+      const events=parsed.operationalEvents??[];
+      if(!Array.isArray(events)||events.some(e=>!Array.isArray(e)||e.length!==2||typeof e[0]!=='string'||!e[0]||!e[1]||!/^[a-f0-9]{64}$/.test(e[1].fingerprint)||typeof e[1].policyId!=='string'||!e[1].policyId||!Number.isSafeInteger(e[1].deploymentAt)||e[1].deploymentAt<0||typeof e[1].success!=='boolean'||!Number.isFinite(e[1].quality)||e[1].quality<0||e[1].quality>1)||new Set(events.map(e=>e[0])).size!==events.length)throw new Error('invalid canary event identities');
+      if(parsed.canary){const c=parsed.canary;if(!Number.isSafeInteger(c.samples)||c.samples<0||!Number.isSafeInteger(c.successes)||c.successes<0||c.successes>c.samples||!Number.isFinite(c.qualitySum)||c.qualitySum<0||c.qualitySum>c.samples||(c.qualitySamples!==undefined&&(!Number.isSafeInteger(c.qualitySamples)||c.qualitySamples<0||c.qualitySamples>c.samples||c.qualitySum>c.qualitySamples)))throw new Error('invalid canary counters');}
+      if(parsed.canary?.evidenceMetric==='tool-quality'){
+        const c=parsed.canary, accepted=events.map(([,e])=>e).filter(e=>e.policyId===c.policyId&&e.deploymentAt===c.deployedAt);
+        if(c.samples!==accepted.length||c.successes!==accepted.filter(e=>e.success).length||c.qualitySamples!==accepted.length||Math.abs(c.qualitySum-accepted.reduce((sum,e)=>sum+e.quality,0))>1e-9)throw new Error('canary counters contradict accepted outcome evidence');
+      }
+      if(this.config.requireOutcomeProvenance&&!parsed.currentPolicy?.params)throw new Error('missing persisted policy');
       if (parsed.currentPolicy?.params) {
         this.current = { ...parsed.currentPolicy, params: normalizePolicyParams(parsed.currentPolicy.params) };
         this.deployedHistory = parsed.deployedHistory ?? [this.current];
@@ -1952,7 +2226,12 @@ export class PolicyEvolver implements IPolicyEvolver {
           ? parsed.selectionWindow.filter((value): value is boolean => typeof value === 'boolean').slice(-10)
           : [];
         this.sigmaScale = typeof parsed.sigmaScale === 'number' ? Math.max(0.25, Math.min(3, parsed.sigmaScale)) : 1;
-        this.canary = parsed.canary?.status === 'active' || parsed.canary?.status === 'rollback-failed' ? parsed.canary : undefined;
+        const keepCanary = rejection !== undefined || parsed.canary?.status === 'active' || parsed.canary?.status === 'rollback-failed';
+        this.canary = keepCanary ? parsed.canary : undefined;
+        this.operationalEvents=new Map(events);
+        if(this.canary && this.config.requireOutcomeProvenance && this.canary.evidenceMetric!=='tool-quality'){
+          this.canary={...this.canary,legacyUnattributedSamples:this.canary.samples,samples:0,successes:0,qualitySum:0,qualitySamples:0,evidenceMetric:'tool-quality'};
+        } else if(this.canary && this.canary.qualitySamples===undefined){this.canary.qualitySamples=this.canary.samples;}
         this.totalCandidatesEvaluated = parsed.totalCandidatesEvaluated ?? 0;
         this.totalCycles = parsed.totalCycles ?? 0;
         // 恢复策略 id 计数器：取持久化值与已恢复集合中出现过的
@@ -1991,11 +2270,30 @@ export class PolicyEvolver implements IPolicyEvolver {
           if (!this.abCfg) this.attachABBranching({ challengerTraffic: saved.trafficRatio });
         }
         this.abHistory = Array.isArray(parsed.abHistory) ? parsed.abHistory.filter((h) => h?.challengerPolicyId) : [];
-        // 恢复后立即热切换到上次策略（无需重启即恢复进化成果）
-        this.config.onDeploy?.(this.getCurrentPolicy());
+        if (rejection && this.canary && this.canary.status !== 'rolled-back' && this.canary.rejectedPromotionSequence === undefined) {
+          this.recordRejectedPromotion(rejection);
+          this.persist(true);
+        }
+        if (this.config.requireOutcomeProvenance && this.abBranch?.status === 'active') {
+          this.finalizeABBranch('retired', 'Legacy A/B samples do not identify the executed decision and policy version.');
+          this.persist(true);
+        }
+        // 恢复失败回滚时保留待核实状态，不在构造阶段自动触发远端副作用。
+        // 显式的 reportOperationalOutcome、deployPolicy 或 retryFailedRollback
+        // 路径会在恢复对账后重试。同一策略的普通恢复仍立即热切换。
+        if (this.canary?.status !== 'rollback-failed') {
+          if (rejection && this.canary?.status === 'rolled-back') {
+            // A terminal rejection has already confirmed its compensation.
+            // Divergence needs reconciliation by the owner of the actuator.
+            this.confirmDeployment(this.current.id);
+          } else {
+            this.config.onDeploy?.(this.getCurrentPolicy());
+            this.confirmDeployment(this.current.id);
+          }
+        }
       }
-    } catch {
-      /* 损坏文件忽略，保持基准策略 */
+    } catch(error) {
+      if(this.config.requireOutcomeProvenance||this.config.goalEvidence||requiresGoalEvidence)throw error;
     }
   }
 }
@@ -2008,4 +2306,15 @@ function clampDelta(v: number): number {
 
 function cloneParams(params: SchedulerPolicyParams): SchedulerPolicyParams {
   return { ...params, rules: (params.rules ?? []).map((r) => ({ ...r, when: { ...r.when }, action: { ...r.action } })) };
+}
+
+
+// A later resolution cannot confirm a synchronous deployment or recovery.
+function synchronousPolicyReadback<T>(value: T): T {
+  if (value !== null && (typeof value === 'object' || typeof value === 'function') &&
+      'then' in value && typeof value.then === 'function') {
+    void Promise.resolve(value).catch(() => undefined);
+    throw new Error('policy evidence and actuator readback must be synchronous');
+  }
+  return value;
 }

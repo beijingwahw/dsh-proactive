@@ -1,0 +1,53 @@
+{
+  "suite": "file-information",
+  "results": [
+    {
+      "name": "information value integrates actual epsilon-greedy downstream choices",
+      "passed": true
+    },
+    {
+      "name": "low-value information is declined and arbitrary unknown probabilities are not invented",
+      "passed": true
+    },
+    {
+      "name": "paid evidence changes the action but preserves all original pre-observation forecasts",
+      "passed": true
+    },
+    {
+      "name": "information alone never creates a goal dividend and actual query evidence survives restart",
+      "passed": true
+    },
+    {
+      "name": "verification uses completion time, not an earlier timestamp before reading evidence",
+      "passed": true
+    },
+    {
+      "name": "query effect survives post-effect checkpoint failure and is recovered without reading the changed source again",
+      "passed": true
+    },
+    {
+      "name": "missing query result stays unknown and never triggers a second automatic query",
+      "passed": true
+    },
+    {
+      "name": "query cancellation is orthogonal to the durable evidence fact",
+      "passed": true
+    },
+    {
+      "name": "a query and a selected goal on the same revision train once from the original forecast",
+      "passed": true
+    },
+    {
+      "name": "unselected inspection evidence is not labelled verified-goal or assigned a behavior probability",
+      "passed": true
+    },
+    {
+      "name": "no-query policy has the same available budget and a fresh final action receipt without a query charge",
+      "passed": true
+    },
+    {
+      "name": "restart rejects a substituted information forecast or a forged observation label",
+      "passed": true
+    }
+  ]
+}

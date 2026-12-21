@@ -1,0 +1,236 @@
+{
+  "version": "evidence-upgrade-phase3-batch16.v1",
+  "status": "observed-only-shuffled-feedback-control; matched-information-retest-still-no-learning-or-query-benefit",
+  "before": {
+    "total": 10,
+    "failed": 8
+  },
+  "checks": [
+    {
+      "file": "observed-after.json",
+      "count": 16,
+      "passed": true
+    },
+    {
+      "file": "observed-dist.json",
+      "count": 16,
+      "passed": true
+    },
+    {
+      "file": "existing-budget.json",
+      "count": 16,
+      "passed": true
+    },
+    {
+      "file": "existing-atomicity.json",
+      "count": 9,
+      "passed": true
+    },
+    {
+      "file": "existing-diagnostics.json",
+      "count": 10,
+      "passed": true
+    },
+    {
+      "file": "existing-score.json",
+      "count": 7,
+      "passed": true
+    },
+    {
+      "file": "existing-budget-score.json",
+      "count": 4,
+      "passed": true
+    },
+    {
+      "file": "diagnostic-score.json",
+      "count": 7,
+      "passed": true
+    }
+  ],
+  "typecheck": true,
+  "esmAndDeclarationsBuild": true,
+  "fullSuiteRun": false,
+  "compatibleSnapshots": 200,
+  "compatibilityPassed": true,
+  "exports": 1263,
+  "registeredVerifiers": 257,
+  "comparisons": [
+    {
+      "comparison": "full-two minus full-one",
+      "goals": 0,
+      "queries": 0,
+      "net": 0.12349801999999954
+    },
+    {
+      "comparison": "full-two minus full-none",
+      "goals": 0,
+      "queries": 2,
+      "net": -0.7821605599999941
+    },
+    {
+      "comparison": "full-two minus frozen-two",
+      "goals": 0,
+      "queries": 0,
+      "net": 0.03272503000000171
+    },
+    {
+      "comparison": "full-two minus reset-two",
+      "goals": 0,
+      "queries": 0,
+      "net": -0.04655550999999747
+    },
+    {
+      "comparison": "full-two minus shuffled-two",
+      "goals": -2,
+      "queries": 0,
+      "net": -20.85231912000002
+    },
+    {
+      "comparison": "full-two minus static-two",
+      "goals": 0,
+      "queries": 0,
+      "net": -0.02469022999999737
+    }
+  ],
+  "feedbackControl": {
+    "applicable": true,
+    "version": "observed-scope-permutation.v1",
+    "matchedInformationControl": true,
+    "syntheticLabels": 16,
+    "unacquiredLabelReads": 0,
+    "exposures": [
+      {
+        "index": 0,
+        "source": "s0",
+        "target": "s1",
+        "success": true,
+        "sourceAcquired": true
+      },
+      {
+        "index": 1,
+        "source": "s0",
+        "target": "s1",
+        "success": true,
+        "sourceAcquired": true
+      },
+      {
+        "index": 2,
+        "source": "s1",
+        "target": "s0",
+        "success": false,
+        "sourceAcquired": true
+      },
+      {
+        "index": 3,
+        "source": "s1",
+        "target": "s0",
+        "success": true,
+        "sourceAcquired": true
+      },
+      {
+        "index": 4,
+        "source": "s1",
+        "target": "s0",
+        "success": true,
+        "sourceAcquired": true
+      },
+      {
+        "index": 5,
+        "source": "s1",
+        "target": "s0",
+        "success": false,
+        "sourceAcquired": true
+      },
+      {
+        "index": 6,
+        "source": "s1",
+        "target": "s0",
+        "success": false,
+        "sourceAcquired": true
+      },
+      {
+        "index": 7,
+        "source": "s1",
+        "target": "s0",
+        "success": true,
+        "sourceAcquired": true
+      },
+      {
+        "index": 8,
+        "source": "s1",
+        "target": "s0",
+        "success": true,
+        "sourceAcquired": true
+      },
+      {
+        "index": 9,
+        "source": "s1",
+        "target": "s0",
+        "success": true,
+        "sourceAcquired": true
+      },
+      {
+        "index": 10,
+        "source": "s1",
+        "target": "s0",
+        "success": true,
+        "sourceAcquired": true
+      },
+      {
+        "index": 11,
+        "source": "s1",
+        "target": "s0",
+        "success": true,
+        "sourceAcquired": true
+      },
+      {
+        "index": 12,
+        "source": "s1",
+        "target": "s0",
+        "success": true,
+        "sourceAcquired": true
+      },
+      {
+        "index": 13,
+        "source": "s0",
+        "target": "s1",
+        "success": false,
+        "sourceAcquired": true
+      },
+      {
+        "index": 14,
+        "source": "s0",
+        "target": "s1",
+        "success": true,
+        "sourceAcquired": true
+      },
+      {
+        "index": 15,
+        "source": "s0",
+        "target": "s1",
+        "success": false,
+        "sourceAcquired": true
+      }
+    ],
+    "policyBenefitClaimed": false
+  },
+  "evidencePrediction": {
+    "n": 10,
+    "expectedAdditionalLabels": 2.5916666860711777,
+    "actualAdditionalLabels": 0,
+    "brier": 0.06778472322478865
+  },
+  "nextActionPrediction": {
+    "n": 5,
+    "brier": 0.08223624940238919
+  },
+  "processTotals": {
+    "cpuMs": 10953.125,
+    "wallMs": 330283.4537
+  },
+  "postCollectionScorerGuard": "Independent feedback audit additionally recomputes eligibility from bound artifact and revision. Complete goal and evidence scores deep-equal before and after; registered source snapshot retained.",
+  "policyBenefitIdentifiable": false,
+  "automaticPromotion": false,
+  "rollback": ".verifier-tmp/evidence-upgrade-batch26/",
+  "next": "Test nonstationary model adequacy and deferred query opportunity cost using only acquired evidence, without selecting favorable seeds or treating model sensitivity as utility."
+}

@@ -989,6 +989,8 @@ export class SelfModel {
         qualitySum: 0,
       }));
       for (const f of feedback) {
+        // A plan can span several node policies. Its completion time does not identify an owner.
+        if (f.executionPlanId || f.goalObservation) continue;
         let owner = 0;
         for (let i = 0; i < sortedDeployments.length; i += 1) {
           if (sortedDeployments[i].deployedAt <= f.timestamp) owner = i;

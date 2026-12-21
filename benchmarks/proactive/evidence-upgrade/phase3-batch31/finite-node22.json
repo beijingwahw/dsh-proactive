@@ -1,0 +1,671 @@
+{
+  "suite": "file-finite-evidence",
+  "runtime": "v22.22.1",
+  "classification": "explicit finite model counterexamples; no environmental policy-benefit claim",
+  "independentTrajectoryCases": 64,
+  "results": [
+    {
+      "name": "explicit prior and selected joint feedback identify a mechanism; separate marginals cannot",
+      "passed": true
+    },
+    {
+      "name": "duplicate evidence is idempotent, conflicts and unknown probabilities fail atomically, restore replays numerical weights",
+      "passed": true
+    },
+    {
+      "name": "a query has negative one-pair value but positive two-pair learning value under the declared finite law",
+      "passed": true
+    },
+    {
+      "name": "frozen and reset feedback eliminate the delayed learning value while retaining current observation conditioning",
+      "passed": true
+    },
+    {
+      "name": "missing future context and computation limits do not receive invented probabilities or precise advantages",
+      "passed": true
+    },
+    {
+      "name": "negative goal feedback is not missing feedback, and unsupported events are retained without a fabricated posterior",
+      "passed": true
+    },
+    {
+      "name": "all branches share a finite task horizon and enforce query and work-credit budgets",
+      "passed": true
+    },
+    {
+      "name": "an original result cannot be learned again through a different event identity or a reused query receipt",
+      "passed": true
+    },
+    {
+      "name": "independent complete trajectories reproduce values, costs, adaptive probabilities and paired model differences",
+      "passed": true
+    },
+    {
+      "name": "rare positive likelihood is numerically unresolved rather than impossible, and no normalization is invented",
+      "passed": true
+    }
+  ],
+  "finiteReadout": {
+    "full": {
+      "one": {
+        "version": "file-finite-evidence-plan.v1",
+        "horizon": 1,
+        "contexts": [
+          "c"
+        ],
+        "unit": "work-credit",
+        "policyValueIdentifiable": false,
+        "confidenceInterval": null,
+        "returnBoundClaimed": false,
+        "assumptions": [
+          "independent-pairs-given-model-and-context",
+          "all-scopes-revised",
+          "on-time-valid-manifest",
+          "query-does-not-alter-target",
+          "selection-uses-only-recorded-history-and-acquired-query"
+        ],
+        "additionalCostPerPair": 0,
+        "costScope": "fixed domain tariff plus declared additional cost; actual process costs require separate metering",
+        "status": "model-conditional",
+        "selected": "none",
+        "choices": {
+          "none": {
+            "value": 2.3499999999999996,
+            "increment": 0,
+            "expectedGoals": 0.5,
+            "expectedQueries": 0,
+            "expectedCost": 2.65,
+            "worstCaseCost": 2.9,
+            "modelValues": [
+              {
+                "id": "m0",
+                "value": 2.3499999999999996,
+                "increment": 0
+              },
+              {
+                "id": "m1",
+                "value": 2.3499999999999996,
+                "increment": 0
+              }
+            ],
+            "conditionalModelRange": [
+              0,
+              0
+            ]
+          },
+          "inspect:s0": {
+            "value": 1.9500000000000002,
+            "increment": -0.39999999999999947,
+            "expectedGoals": 0.5,
+            "expectedQueries": 1,
+            "expectedCost": 3.05,
+            "worstCaseCost": 3.3,
+            "modelValues": [
+              {
+                "id": "m0",
+                "value": 1.9500000000000004,
+                "increment": -0.39999999999999925
+              },
+              {
+                "id": "m1",
+                "value": 1.9500000000000002,
+                "increment": -0.39999999999999947
+              }
+            ],
+            "conditionalModelRange": [
+              -0.39999999999999947,
+              -0.39999999999999925
+            ]
+          },
+          "inspect:s1": {
+            "value": 1.9500000000000002,
+            "increment": -0.39999999999999947,
+            "expectedGoals": 0.5,
+            "expectedQueries": 1,
+            "expectedCost": 3.05,
+            "worstCaseCost": 3.3,
+            "modelValues": [
+              {
+                "id": "m0",
+                "value": 1.9500000000000002,
+                "increment": -0.39999999999999947
+              },
+              {
+                "id": "m1",
+                "value": 1.9500000000000004,
+                "increment": -0.39999999999999925
+              }
+            ],
+            "conditionalModelRange": [
+              -0.39999999999999947,
+              -0.39999999999999925
+            ]
+          }
+        },
+        "nodes": 26,
+        "weights": [
+          0.5,
+          0.5
+        ],
+        "rangeInterpretation": "paired value differences for the same learned policy within the supplied model collection; not a confidence or population bound"
+      },
+      "two": {
+        "version": "file-finite-evidence-plan.v1",
+        "horizon": 2,
+        "contexts": [
+          "c",
+          "c"
+        ],
+        "unit": "work-credit",
+        "policyValueIdentifiable": false,
+        "confidenceInterval": null,
+        "returnBoundClaimed": false,
+        "assumptions": [
+          "independent-pairs-given-model-and-context",
+          "all-scopes-revised",
+          "on-time-valid-manifest",
+          "query-does-not-alter-target",
+          "selection-uses-only-recorded-history-and-acquired-query"
+        ],
+        "additionalCostPerPair": 0,
+        "costScope": "fixed domain tariff plus declared additional cost; actual process costs require separate metering",
+        "status": "model-conditional",
+        "selected": "inspect:s0",
+        "choices": {
+          "none": {
+            "value": 4.7,
+            "increment": 0,
+            "expectedGoals": 1,
+            "expectedQueries": 0,
+            "expectedCost": 5.299999999999999,
+            "worstCaseCost": 5.8,
+            "modelValues": [
+              {
+                "id": "m0",
+                "value": 4.7,
+                "increment": 0
+              },
+              {
+                "id": "m1",
+                "value": 4.7,
+                "increment": 0
+              }
+            ],
+            "conditionalModelRange": [
+              0,
+              0
+            ]
+          },
+          "inspect:s0": {
+            "value": 8.62500000000001,
+            "increment": 3.9250000000000105,
+            "expectedGoals": 1.450000000000001,
+            "expectedQueries": 2,
+            "expectedCost": 5.874999999999999,
+            "worstCaseCost": 6.6,
+            "modelValues": [
+              {
+                "id": "m0",
+                "value": 8.62500000000001,
+                "increment": 3.9250000000000105
+              },
+              {
+                "id": "m1",
+                "value": 8.625000000000012,
+                "increment": 3.9250000000000123
+              }
+            ],
+            "conditionalModelRange": [
+              3.9250000000000105,
+              3.9250000000000123
+            ]
+          },
+          "inspect:s1": {
+            "value": 8.62500000000001,
+            "increment": 3.9250000000000105,
+            "expectedGoals": 1.450000000000001,
+            "expectedQueries": 2,
+            "expectedCost": 5.874999999999999,
+            "worstCaseCost": 6.6,
+            "modelValues": [
+              {
+                "id": "m0",
+                "value": 8.625000000000012,
+                "increment": 3.9250000000000123
+              },
+              {
+                "id": "m1",
+                "value": 8.62500000000001,
+                "increment": 3.9250000000000105
+              }
+            ],
+            "conditionalModelRange": [
+              3.9250000000000105,
+              3.9250000000000123
+            ]
+          }
+        },
+        "nodes": 418,
+        "weights": [
+          0.5,
+          0.5
+        ],
+        "rangeInterpretation": "paired value differences for the same learned policy within the supplied model collection; not a confidence or population bound"
+      }
+    },
+    "frozen": {
+      "one": {
+        "version": "file-finite-evidence-plan.v1",
+        "horizon": 1,
+        "contexts": [
+          "c"
+        ],
+        "unit": "work-credit",
+        "policyValueIdentifiable": false,
+        "confidenceInterval": null,
+        "returnBoundClaimed": false,
+        "assumptions": [
+          "independent-pairs-given-model-and-context",
+          "all-scopes-revised",
+          "on-time-valid-manifest",
+          "query-does-not-alter-target",
+          "selection-uses-only-recorded-history-and-acquired-query"
+        ],
+        "additionalCostPerPair": 0,
+        "costScope": "fixed domain tariff plus declared additional cost; actual process costs require separate metering",
+        "status": "model-conditional",
+        "selected": "none",
+        "choices": {
+          "none": {
+            "value": 2.3499999999999996,
+            "increment": 0,
+            "expectedGoals": 0.5,
+            "expectedQueries": 0,
+            "expectedCost": 2.65,
+            "worstCaseCost": 2.9,
+            "modelValues": [
+              {
+                "id": "m0",
+                "value": 2.3499999999999996,
+                "increment": 0
+              },
+              {
+                "id": "m1",
+                "value": 2.3499999999999996,
+                "increment": 0
+              }
+            ],
+            "conditionalModelRange": [
+              0,
+              0
+            ]
+          },
+          "inspect:s0": {
+            "value": 1.9500000000000002,
+            "increment": -0.39999999999999947,
+            "expectedGoals": 0.5,
+            "expectedQueries": 1,
+            "expectedCost": 3.05,
+            "worstCaseCost": 3.3,
+            "modelValues": [
+              {
+                "id": "m0",
+                "value": 1.9500000000000004,
+                "increment": -0.39999999999999925
+              },
+              {
+                "id": "m1",
+                "value": 1.9500000000000002,
+                "increment": -0.39999999999999947
+              }
+            ],
+            "conditionalModelRange": [
+              -0.39999999999999947,
+              -0.39999999999999925
+            ]
+          },
+          "inspect:s1": {
+            "value": 1.9500000000000002,
+            "increment": -0.39999999999999947,
+            "expectedGoals": 0.5,
+            "expectedQueries": 1,
+            "expectedCost": 3.05,
+            "worstCaseCost": 3.3,
+            "modelValues": [
+              {
+                "id": "m0",
+                "value": 1.9500000000000002,
+                "increment": -0.39999999999999947
+              },
+              {
+                "id": "m1",
+                "value": 1.9500000000000004,
+                "increment": -0.39999999999999925
+              }
+            ],
+            "conditionalModelRange": [
+              -0.39999999999999947,
+              -0.39999999999999925
+            ]
+          }
+        },
+        "nodes": 26,
+        "weights": [
+          0.5,
+          0.5
+        ],
+        "rangeInterpretation": "paired value differences for the same learned policy within the supplied model collection; not a confidence or population bound"
+      },
+      "two": {
+        "version": "file-finite-evidence-plan.v1",
+        "horizon": 2,
+        "contexts": [
+          "c",
+          "c"
+        ],
+        "unit": "work-credit",
+        "policyValueIdentifiable": false,
+        "confidenceInterval": null,
+        "returnBoundClaimed": false,
+        "assumptions": [
+          "independent-pairs-given-model-and-context",
+          "all-scopes-revised",
+          "on-time-valid-manifest",
+          "query-does-not-alter-target",
+          "selection-uses-only-recorded-history-and-acquired-query"
+        ],
+        "additionalCostPerPair": 0,
+        "costScope": "fixed domain tariff plus declared additional cost; actual process costs require separate metering",
+        "status": "model-conditional",
+        "selected": "none",
+        "choices": {
+          "none": {
+            "value": 4.7,
+            "increment": 0,
+            "expectedGoals": 1,
+            "expectedQueries": 0,
+            "expectedCost": 5.299999999999999,
+            "worstCaseCost": 5.8,
+            "modelValues": [
+              {
+                "id": "m0",
+                "value": 4.7,
+                "increment": 0
+              },
+              {
+                "id": "m1",
+                "value": 4.7,
+                "increment": 0
+              }
+            ],
+            "conditionalModelRange": [
+              0,
+              0
+            ]
+          },
+          "inspect:s0": {
+            "value": 4.3,
+            "increment": -0.40000000000000036,
+            "expectedGoals": 1,
+            "expectedQueries": 1,
+            "expectedCost": 5.699999999999999,
+            "worstCaseCost": 6.199999999999999,
+            "modelValues": [
+              {
+                "id": "m0",
+                "value": 4.3,
+                "increment": -0.40000000000000036
+              },
+              {
+                "id": "m1",
+                "value": 4.3,
+                "increment": -0.40000000000000036
+              }
+            ],
+            "conditionalModelRange": [
+              -0.40000000000000036,
+              -0.40000000000000036
+            ]
+          },
+          "inspect:s1": {
+            "value": 4.3,
+            "increment": -0.40000000000000036,
+            "expectedGoals": 1,
+            "expectedQueries": 1,
+            "expectedCost": 5.699999999999999,
+            "worstCaseCost": 6.199999999999999,
+            "modelValues": [
+              {
+                "id": "m0",
+                "value": 4.3,
+                "increment": -0.40000000000000036
+              },
+              {
+                "id": "m1",
+                "value": 4.3,
+                "increment": -0.40000000000000036
+              }
+            ],
+            "conditionalModelRange": [
+              -0.40000000000000036,
+              -0.40000000000000036
+            ]
+          }
+        },
+        "nodes": 546,
+        "weights": [
+          0.5,
+          0.5
+        ],
+        "rangeInterpretation": "paired value differences for the same learned policy within the supplied model collection; not a confidence or population bound"
+      }
+    },
+    "reset": {
+      "one": {
+        "version": "file-finite-evidence-plan.v1",
+        "horizon": 1,
+        "contexts": [
+          "c"
+        ],
+        "unit": "work-credit",
+        "policyValueIdentifiable": false,
+        "confidenceInterval": null,
+        "returnBoundClaimed": false,
+        "assumptions": [
+          "independent-pairs-given-model-and-context",
+          "all-scopes-revised",
+          "on-time-valid-manifest",
+          "query-does-not-alter-target",
+          "selection-uses-only-recorded-history-and-acquired-query"
+        ],
+        "additionalCostPerPair": 0,
+        "costScope": "fixed domain tariff plus declared additional cost; actual process costs require separate metering",
+        "status": "model-conditional",
+        "selected": "none",
+        "choices": {
+          "none": {
+            "value": 2.3499999999999996,
+            "increment": 0,
+            "expectedGoals": 0.5,
+            "expectedQueries": 0,
+            "expectedCost": 2.65,
+            "worstCaseCost": 2.9,
+            "modelValues": [
+              {
+                "id": "m0",
+                "value": 2.3499999999999996,
+                "increment": 0
+              },
+              {
+                "id": "m1",
+                "value": 2.3499999999999996,
+                "increment": 0
+              }
+            ],
+            "conditionalModelRange": [
+              0,
+              0
+            ]
+          },
+          "inspect:s0": {
+            "value": 1.9500000000000002,
+            "increment": -0.39999999999999947,
+            "expectedGoals": 0.5,
+            "expectedQueries": 1,
+            "expectedCost": 3.05,
+            "worstCaseCost": 3.3,
+            "modelValues": [
+              {
+                "id": "m0",
+                "value": 1.9500000000000004,
+                "increment": -0.39999999999999925
+              },
+              {
+                "id": "m1",
+                "value": 1.9500000000000002,
+                "increment": -0.39999999999999947
+              }
+            ],
+            "conditionalModelRange": [
+              -0.39999999999999947,
+              -0.39999999999999925
+            ]
+          },
+          "inspect:s1": {
+            "value": 1.9500000000000002,
+            "increment": -0.39999999999999947,
+            "expectedGoals": 0.5,
+            "expectedQueries": 1,
+            "expectedCost": 3.05,
+            "worstCaseCost": 3.3,
+            "modelValues": [
+              {
+                "id": "m0",
+                "value": 1.9500000000000002,
+                "increment": -0.39999999999999947
+              },
+              {
+                "id": "m1",
+                "value": 1.9500000000000004,
+                "increment": -0.39999999999999925
+              }
+            ],
+            "conditionalModelRange": [
+              -0.39999999999999947,
+              -0.39999999999999925
+            ]
+          }
+        },
+        "nodes": 26,
+        "weights": [
+          0.5,
+          0.5
+        ],
+        "rangeInterpretation": "paired value differences for the same learned policy within the supplied model collection; not a confidence or population bound"
+      },
+      "two": {
+        "version": "file-finite-evidence-plan.v1",
+        "horizon": 2,
+        "contexts": [
+          "c",
+          "c"
+        ],
+        "unit": "work-credit",
+        "policyValueIdentifiable": false,
+        "confidenceInterval": null,
+        "returnBoundClaimed": false,
+        "assumptions": [
+          "independent-pairs-given-model-and-context",
+          "all-scopes-revised",
+          "on-time-valid-manifest",
+          "query-does-not-alter-target",
+          "selection-uses-only-recorded-history-and-acquired-query"
+        ],
+        "additionalCostPerPair": 0,
+        "costScope": "fixed domain tariff plus declared additional cost; actual process costs require separate metering",
+        "status": "model-conditional",
+        "selected": "none",
+        "choices": {
+          "none": {
+            "value": 4.7,
+            "increment": 0,
+            "expectedGoals": 1,
+            "expectedQueries": 0,
+            "expectedCost": 5.299999999999999,
+            "worstCaseCost": 5.8,
+            "modelValues": [
+              {
+                "id": "m0",
+                "value": 4.7,
+                "increment": 0
+              },
+              {
+                "id": "m1",
+                "value": 4.7,
+                "increment": 0
+              }
+            ],
+            "conditionalModelRange": [
+              0,
+              0
+            ]
+          },
+          "inspect:s0": {
+            "value": 4.3,
+            "increment": -0.40000000000000036,
+            "expectedGoals": 1,
+            "expectedQueries": 1,
+            "expectedCost": 5.699999999999999,
+            "worstCaseCost": 6.199999999999999,
+            "modelValues": [
+              {
+                "id": "m0",
+                "value": 4.3,
+                "increment": -0.40000000000000036
+              },
+              {
+                "id": "m1",
+                "value": 4.3,
+                "increment": -0.40000000000000036
+              }
+            ],
+            "conditionalModelRange": [
+              -0.40000000000000036,
+              -0.40000000000000036
+            ]
+          },
+          "inspect:s1": {
+            "value": 4.3,
+            "increment": -0.40000000000000036,
+            "expectedGoals": 1,
+            "expectedQueries": 1,
+            "expectedCost": 5.699999999999999,
+            "worstCaseCost": 6.199999999999999,
+            "modelValues": [
+              {
+                "id": "m0",
+                "value": 4.3,
+                "increment": -0.40000000000000036
+              },
+              {
+                "id": "m1",
+                "value": 4.3,
+                "increment": -0.40000000000000036
+              }
+            ],
+            "conditionalModelRange": [
+              -0.40000000000000036,
+              -0.40000000000000036
+            ]
+          }
+        },
+        "nodes": 546,
+        "weights": [
+          0.5,
+          0.5
+        ],
+        "rangeInterpretation": "paired value differences for the same learned policy within the supplied model collection; not a confidence or population bound"
+      }
+    }
+  }
+}

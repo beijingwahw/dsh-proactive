@@ -1,0 +1,172 @@
+{
+  "version": "evidence-upgrade-phase3-batch18.v1",
+  "status": "common-verified-training-and-matched-query-opportunities; online-learning-worse-than-frozen-and-static",
+  "before": {
+    "hostEntropyCounterexamples": 6,
+    "failed": 6,
+    "fixtureCorrection": "Initial historical source path and then scope count were unsuitable; final skill integration test compiles its own two-scope real-file training source. No invalid fixture is counted as a reproduced skill defect."
+  },
+  "checks": [
+    {
+      "file": "matched-after.json",
+      "count": 9,
+      "passed": true
+    },
+    {
+      "file": "matched-dist.json",
+      "count": 9,
+      "passed": true
+    },
+    {
+      "file": "common-score-tests.json",
+      "count": 6,
+      "passed": true
+    },
+    {
+      "file": "pacing-score-tests.json",
+      "count": 5,
+      "passed": true
+    },
+    {
+      "file": "existing-pacing.json",
+      "count": 14,
+      "passed": true
+    },
+    {
+      "file": "existing-observed.json",
+      "count": 16,
+      "passed": true
+    },
+    {
+      "file": "existing-skill.json",
+      "count": 10,
+      "passed": true
+    },
+    {
+      "file": "existing-budget.json",
+      "count": 16,
+      "passed": true
+    },
+    {
+      "file": "existing-atomicity.json",
+      "count": 9,
+      "passed": true
+    },
+    {
+      "file": "existing-randomization.json",
+      "count": 7,
+      "passed": true
+    },
+    {
+      "file": "existing-score.json",
+      "count": 7,
+      "passed": true
+    },
+    {
+      "file": "existing-budget-score.json",
+      "count": 4,
+      "passed": true
+    },
+    {
+      "file": "diagnostic-score.json",
+      "count": 7,
+      "passed": true
+    }
+  ],
+  "typecheck": true,
+  "esmAndDeclarationsBuild": true,
+  "fullSuiteRun": false,
+  "compatibleSnapshots": 215,
+  "compatibilityPassed": true,
+  "exports": 1263,
+  "registeredVerifiers": 261,
+  "sourceTasks": 8,
+  "matchedQueryTasks": [
+    8,
+    14
+  ],
+  "training": {
+    "identifiable": true,
+    "tasks": 8,
+    "goals": 7,
+    "queries": 8,
+    "tariffNet": 52.699999999999996,
+    "process": {
+      "identifiable": true,
+      "cpuMs": 1203.125,
+      "wallMs": 23250.7744,
+      "cost": 3.52820244,
+      "totalProcesses": 2,
+      "rootExitCode": 0,
+      "termination": "none",
+      "withinBudget": true,
+      "success": true
+    },
+    "net": 49.171797559999995,
+    "originalBrier": 0.32678450823525323,
+    "allWithinBudget": true
+  },
+  "processTotals": {
+    "cpuMs": 22203.125,
+    "wallMs": 354161.9447
+  },
+  "comparisons": [
+    {
+      "comparison": "full-two minus full-frontloaded",
+      "goals": 0,
+      "queries": 0,
+      "net": -1.3169399399999868
+    },
+    {
+      "comparison": "full-two minus full-none",
+      "goals": 1,
+      "queries": 2,
+      "net": 8.237272400000005
+    },
+    {
+      "comparison": "full-two minus frozen-two",
+      "goals": -4,
+      "queries": 0,
+      "net": -42.12172998999999
+    },
+    {
+      "comparison": "full-two minus reset-two",
+      "goals": -1,
+      "queries": 0,
+      "net": -11.716649239999992
+    },
+    {
+      "comparison": "full-two minus shuffled-two",
+      "goals": -3,
+      "queries": 0,
+      "net": -31.563047099999995
+    },
+    {
+      "comparison": "full-two minus static-two",
+      "goals": -4,
+      "queries": 0,
+      "net": -42.313921879999995
+    }
+  ],
+  "evidencePrediction": {
+    "n": 12,
+    "expectedAdditionalLabels": 4.412797543664326,
+    "actualAdditionalLabels": 6,
+    "brier": 0.2554959696236843
+  },
+  "nextActionPrediction": {
+    "n": 6,
+    "brier": 0.227432099077596
+  },
+  "ope": {
+    "independentEpisodes": 1,
+    "observedWeightESS": 0,
+    "sequentialValue": null,
+    "confidenceInterval": null,
+    "fullLifecycleReturnBounds": null
+  },
+  "populationLearningBenefitIdentifiable": false,
+  "automaticPromotion": false,
+  "rollback": ".verifier-tmp/evidence-upgrade-batch28/",
+  "next": "Fix a two-regime counterexample for stale unobserved-arm evidence; evaluate an explicitly time-sensitive learner or query-object controller against frozen and static under the same common training and paired opportunities. Do not retune to this held-out seed."
+}

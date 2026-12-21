@@ -1,0 +1,1802 @@
+{
+  "interpretation": "post hoc. Marginal-only bounds on immediate modeled lift net of a read, before hardware costs. Each table is ordered by the prior preference. Full horizon quotes are model conditional.",
+  "repeatedTrajectories": 638,
+  "cohorts": {
+    "synthetic-common": {
+      "reads": 4,
+      "terminal": 0,
+      "possibleImmediateImprovement": 0,
+      "forecastImmediateNet": 1.9139705882353024,
+      "realizedImmediateNet": -1.6,
+      "forecastFullNet": 3.352570330897917,
+      "realizedFullNet": -1.6,
+      "lateCredits": 0.0
+    },
+    "synthetic-cycle": {
+      "reads": 4,
+      "terminal": 0,
+      "possibleImmediateImprovement": 1,
+      "forecastImmediateNet": 1.0024567972350298,
+      "realizedImmediateNet": 8.9,
+      "forecastFullNet": 2.806346843506,
+      "realizedFullNet": 8.9,
+      "lateCredits": -21.0
+    },
+    "synthetic-cycle-break": {
+      "reads": 4,
+      "terminal": 1,
+      "possibleImmediateImprovement": 2,
+      "forecastImmediateNet": 1.1630212431156637,
+      "realizedImmediateNet": 19.4,
+      "forecastFullNet": 2.3662659619602113,
+      "realizedFullNet": 40.4,
+      "lateCredits": 21.0
+    },
+    "synthetic-decoy": {
+      "reads": 4,
+      "terminal": 4,
+      "possibleImmediateImprovement": 0,
+      "forecastImmediateNet": 0.716768878096522,
+      "realizedImmediateNet": -1.6,
+      "forecastFullNet": 0.716768878096522,
+      "realizedFullNet": -1.6,
+      "lateCredits": 0.0
+    },
+    "synthetic-independent": {
+      "reads": 4,
+      "terminal": 0,
+      "possibleImmediateImprovement": 0,
+      "forecastImmediateNet": 1.7659217498995115,
+      "realizedImmediateNet": -1.6,
+      "forecastFullNet": 3.9617103430664518,
+      "realizedFullNet": -12.1,
+      "lateCredits": 0.0
+    },
+    "synthetic-recovery": {
+      "reads": 4,
+      "terminal": 3,
+      "possibleImmediateImprovement": 3,
+      "forecastImmediateNet": 1.0570330693991692,
+      "realizedImmediateNet": 29.9,
+      "forecastFullNet": 3.0733857109759493,
+      "realizedFullNet": 71.9,
+      "lateCredits": 42.0
+    },
+    "synthetic-reversal": {
+      "reads": 4,
+      "terminal": 2,
+      "possibleImmediateImprovement": 2,
+      "forecastImmediateNet": 1.103632212776113,
+      "realizedImmediateNet": 19.4,
+      "forecastFullNet": 2.094190346933957,
+      "realizedFullNet": 50.9,
+      "lateCredits": 0.0
+    },
+    "synthetic-stable": {
+      "reads": 2,
+      "terminal": 2,
+      "possibleImmediateImprovement": 0,
+      "forecastImmediateNet": 0.17103130220059715,
+      "realizedImmediateNet": -0.8,
+      "forecastFullNet": 0.1710313022005982,
+      "realizedFullNet": -0.8,
+      "lateCredits": 0.0
+    },
+    "synthetic-switchback": {
+      "reads": 8,
+      "terminal": 3,
+      "possibleImmediateImprovement": 4,
+      "forecastImmediateNet": 2.560339309702312,
+      "realizedImmediateNet": 28.299999999999997,
+      "forecastFullNet": 5.071840119650143,
+      "realizedFullNet": 17.799999999999997,
+      "lateCredits": -10.5
+    },
+    "timeout-x1": {
+      "reads": 0,
+      "terminal": 0,
+      "possibleImmediateImprovement": 0,
+      "forecastImmediateNet": 0,
+      "realizedImmediateNet": 0,
+      "forecastFullNet": 0,
+      "realizedFullNet": 0,
+      "lateCredits": 0
+    },
+    "timeout-x4": {
+      "reads": 3,
+      "terminal": 3,
+      "possibleImmediateImprovement": 0,
+      "forecastImmediateNet": 0.39177452156341164,
+      "realizedImmediateNet": -1.2000000000000002,
+      "forecastFullNet": 0.39177452156341075,
+      "realizedFullNet": -1.2000000000000002,
+      "lateCredits": 0.0
+    }
+  },
+  "paths": [
+    {
+      "key": "5fca2524db1ec4f8",
+      "cohort": "timeout-x1",
+      "paid": null
+    },
+    {
+      "key": "bbd9b540d42a1acc",
+      "cohort": "timeout-x4",
+      "paid": null
+    },
+    {
+      "key": "dc951fa363f15848",
+      "cohort": "timeout-x1",
+      "paid": null
+    },
+    {
+      "key": "29c8594c76d042d4",
+      "cohort": "timeout-x4",
+      "paid": null
+    },
+    {
+      "key": "25639b5ad8f5f2a7",
+      "cohort": "timeout-x1",
+      "paid": null
+    },
+    {
+      "key": "edf9875c953a7a9d",
+      "cohort": "timeout-x4",
+      "paid": {
+        "admission": "decision.88184ca6-4d75-4a5c-aeda-7e9d6f231129",
+        "index": 15,
+        "terminal": true,
+        "marginals": [
+          0.7887940468373824,
+          0.6088312541037426
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.2112059531626176,
+              0.0,
+              0.1799627927336398,
+              0.6088312541037426
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.0,
+              0.2112059531626176,
+              0.3911687458962574,
+              0.397625300941125
+            ],
+            "net": 1.595896257386741
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.12327642810243145,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.123276428102431,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "84923d64715726ea",
+      "cohort": "timeout-x1",
+      "paid": null
+    },
+    {
+      "key": "dd8a2b4fcd1d3723",
+      "cohort": "timeout-x4",
+      "paid": null
+    },
+    {
+      "key": "f0130a366f15f941",
+      "cohort": "timeout-x1",
+      "paid": null
+    },
+    {
+      "key": "7fe136c7a4bc7b07",
+      "cohort": "timeout-x4",
+      "paid": null
+    },
+    {
+      "key": "b4f3ce35416dbfed",
+      "cohort": "timeout-x1",
+      "paid": null
+    },
+    {
+      "key": "4f0953af78e018e1",
+      "cohort": "timeout-x4",
+      "paid": {
+        "admission": "decision.b0dfde28-e382-4db1-8270-8a0c8b8ed827",
+        "index": 15,
+        "terminal": true,
+        "marginals": [
+          0.6826666666666666,
+          0.341
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.31733333333333336,
+              0.0,
+              0.3416666666666666,
+              0.341
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              5.551115123125783e-17,
+              0.3173333333333333,
+              0.6589999999999999,
+              0.023666666666666725
+            ],
+            "net": 2.598800000000007
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.15125000000000222,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.15125000000000177,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "bf362790177e7acc",
+      "cohort": "timeout-x1",
+      "paid": null
+    },
+    {
+      "key": "c9d49752ad72b44c",
+      "cohort": "timeout-x4",
+      "paid": null
+    },
+    {
+      "key": "8a7badcc6fbd91ed",
+      "cohort": "timeout-x1",
+      "paid": null
+    },
+    {
+      "key": "f5b2c0c1fa60d398",
+      "cohort": "timeout-x4",
+      "paid": null
+    },
+    {
+      "key": "9b73749d5868b77a",
+      "cohort": "timeout-x1",
+      "paid": null
+    },
+    {
+      "key": "ed9563a477bb98d3",
+      "cohort": "timeout-x4",
+      "paid": {
+        "admission": "decision.cbdbcfb0-2eb6-4dcc-9fd0-f37c1a682467",
+        "index": 15,
+        "terminal": true,
+        "marginals": [
+          0.7971766996592569,
+          0.3866623397695927
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.20282330034074314,
+              0.0,
+              0.41051435988966417,
+              0.3866623397695927
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              5.551115123125783e-17,
+              0.20282330034074308,
+              0.6133376602304073,
+              0.1838390394288496
+            ],
+            "net": 1.5166801882200267
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.11724809346097798,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.11724809346097798,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "65f135a9908a3911",
+      "cohort": "synthetic-cycle",
+      "paid": {
+        "admission": "decision.1843fed2-8390-4b13-9fec-1583139352ff",
+        "index": 1,
+        "terminal": false,
+        "marginals": [
+          0.2207792207792208,
+          0.17613636363636365
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.7792207792207793,
+              0.0,
+              0.04464285714285715,
+              0.17613636363636365
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.6030844155844156,
+              0.17613636363636365,
+              0.2207792207792208,
+              0.0
+            ],
+            "net": 1.2644886363636405
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.02187500000000081,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.191141959817567,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "6bb602794d348482",
+      "cohort": "synthetic-cycle",
+      "paid": {
+        "admission": "decision.e7176c4a-f239-402b-8304-03e4697d4f00",
+        "index": 0,
+        "terminal": false,
+        "marginals": [
+          0.7,
+          0.6
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.30000000000000004,
+              0.0,
+              0.09999999999999998,
+              0.6
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              -1.1102230246251565e-16,
+              0.30000000000000016,
+              0.40000000000000013,
+              0.2999999999999998
+            ],
+            "net": 2.4350000000000085
+          }
+        },
+        "possibleImmediateImprovement": 1,
+        "forecastImmediateNet": 0.3087500000000024,
+        "realizedImmediateNet": 10.1,
+        "forecastFullNet": 1.1987802771170344,
+        "realizedFullNet": 20.6,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "15a59a71d564c19c",
+      "cohort": "synthetic-cycle",
+      "paid": {
+        "admission": "decision.5e045802-b2df-42d2-9eed-f206352f38cd",
+        "index": 2,
+        "terminal": false,
+        "marginals": [
+          0.7373271889400922,
+          0.7373271889400922
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.2626728110599078,
+              0.0,
+              0.0,
+              0.7373271889400922
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.0,
+              0.2626728110599078,
+              0.2626728110599078,
+              0.4746543778801844
+            ],
+            "net": 2.0822580645161346
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.28433179723502466,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.317154599216496,
+        "realizedFullNet": -10.9,
+        "lateCredits": -21.0
+      }
+    },
+    {
+      "key": "8cbe7f0da70378ee",
+      "cohort": "synthetic-cycle",
+      "paid": {
+        "admission": "decision.3c7575cc-0022-4e91-a809-db6562d06e1a",
+        "index": 1,
+        "terminal": false,
+        "marginals": [
+          0.4772727272727273,
+          0.3939393939393939
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.5227272727272727,
+              0.0,
+              0.08333333333333337,
+              0.3939393939393939
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.12878787878787878,
+              0.3939393939393939,
+              0.4772727272727273,
+              0.0
+            ],
+            "net": 3.3227272727272816
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.38750000000000184,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 1.0992700073549027,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "37d6231dbd919efa",
+      "cohort": "synthetic-cycle-break",
+      "paid": {
+        "admission": "decision.5e154ab3-bb4b-48d4-a875-db984bc082dd",
+        "index": 15,
+        "terminal": true,
+        "marginals": [
+          0.7650668764752164,
+          0.6963021243115657
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.23493312352478357,
+              0.0,
+              0.06876475216365074,
+              0.6963021243115657
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.0,
+              0.23493312352478357,
+              0.3036978756884343,
+              0.4613690007867821
+            ],
+            "net": 1.82011801730921
+          }
+        },
+        "possibleImmediateImprovement": 1,
+        "forecastImmediateNet": 0.11302124311565775,
+        "realizedImmediateNet": 10.1,
+        "forecastFullNet": 0.11302124311565864,
+        "realizedFullNet": 10.1,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "391cdae5275da339",
+      "cohort": "synthetic-cycle-break",
+      "paid": {
+        "admission": "decision.ad3a7503-10c2-46e6-9ac9-4366668b34b2",
+        "index": 1,
+        "terminal": false,
+        "marginals": [
+          0.7224025974025974,
+          0.7045454545454546
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.2775974025974026,
+              0.0,
+              0.017857142857142794,
+              0.7045454545454546
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.0,
+              0.2775974025974026,
+              0.2954545454545454,
+              0.42694805194805197
+            ],
+            "net": 2.223295454545461
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.27500000000000224,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.3286108026153892,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "cc829afff46ded70",
+      "cohort": "synthetic-cycle-break",
+      "paid": {
+        "admission": "decision.d6c2bfad-1ffb-4eda-ae95-79f71be071e4",
+        "index": 0,
+        "terminal": false,
+        "marginals": [
+          0.6111111111111112,
+          0.5555555555555556
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.38888888888888884,
+              0.0,
+              0.05555555555555558,
+              0.5555555555555556
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.0,
+              0.38888888888888884,
+              0.4444444444444444,
+              0.16666666666666674
+            ],
+            "net": 3.2750000000000083
+          }
+        },
+        "possibleImmediateImprovement": 1,
+        "forecastImmediateNet": 0.38750000000000184,
+        "realizedImmediateNet": 10.1,
+        "forecastFullNet": 0.8253639088742607,
+        "realizedFullNet": 31.1,
+        "lateCredits": 21.0
+      }
+    },
+    {
+      "key": "b35615fce47f8b44",
+      "cohort": "synthetic-cycle-break",
+      "paid": {
+        "admission": "decision.ccc96890-b7f2-4118-906b-860114c2b9ae",
+        "index": 1,
+        "terminal": false,
+        "marginals": [
+          0.4772727272727273,
+          0.3939393939393939
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.5227272727272727,
+              0.0,
+              0.08333333333333337,
+              0.3939393939393939
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.12878787878787878,
+              0.3939393939393939,
+              0.4772727272727273,
+              0.0
+            ],
+            "net": 3.3227272727272816
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.38750000000000184,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 1.0992700073549027,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "c77757d42fbfb973",
+      "cohort": "synthetic-stable",
+      "paid": null
+    },
+    {
+      "key": "2707a3735c8ea3dd",
+      "cohort": "synthetic-stable",
+      "paid": {
+        "admission": "decision.044f253c-de70-493c-9c7c-488520c6d803",
+        "index": 15,
+        "terminal": true,
+        "marginals": [
+          0.718576512455516,
+          0.24384341637010676
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.281423487544484,
+              0.0,
+              0.47473309608540926,
+              0.24384341637010676
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.03758007117437723,
+              0.24384341637010676,
+              0.718576512455516,
+              0.0
+            ],
+            "net": 1.9043202846975142
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.06409252669039267,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.06409252669039339,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "1f473f30667079a8",
+      "cohort": "synthetic-stable",
+      "paid": {
+        "admission": "decision.43264353-a89d-4fe6-89d2-012642c22152",
+        "index": 15,
+        "terminal": true,
+        "marginals": [
+          0.8029154518950438,
+          0.4944606413994169
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.19708454810495624,
+              0.0,
+              0.30845481049562684,
+              0.4944606413994169
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.0,
+              0.19708454810495624,
+              0.5055393586005831,
+              0.2973760932944607
+            ],
+            "net": 1.4624489795918407
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.10693877551020448,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.10693877551020481,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "4214a543003411ae",
+      "cohort": "synthetic-stable",
+      "paid": null
+    },
+    {
+      "key": "24b9c148def992a6",
+      "cohort": "synthetic-reversal",
+      "paid": {
+        "admission": "decision.32bd3123-afa6-404c-94f6-8ede4bb8676e",
+        "index": 0,
+        "terminal": false,
+        "marginals": [
+          0.7,
+          0.6
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.30000000000000004,
+              0.0,
+              0.09999999999999998,
+              0.6
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              -1.1102230246251565e-16,
+              0.30000000000000016,
+              0.40000000000000013,
+              0.2999999999999998
+            ],
+            "net": 2.4350000000000085
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.3087500000000024,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 1.1987802771170344,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "1f66cdef4315ccb1",
+      "cohort": "synthetic-reversal",
+      "paid": {
+        "admission": "decision.6183c342-48d0-48d0-8309-5b190962725c",
+        "index": 15,
+        "terminal": true,
+        "marginals": [
+          0.6978947368421053,
+          0.4610526315789474
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.30210526315789465,
+              0.0,
+              0.23684210526315796,
+              0.4610526315789474
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.0,
+              0.30210526315789465,
+              0.5389473684210526,
+              0.15894736842105273
+            ],
+            "net": 2.4548947368421112
+          }
+        },
+        "possibleImmediateImprovement": 1,
+        "forecastImmediateNet": 0.18026315789473746,
+        "realizedImmediateNet": 10.1,
+        "forecastFullNet": 0.18026315789473835,
+        "realizedFullNet": 10.1,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "db4f61d4fbc9c2a2",
+      "cohort": "synthetic-reversal",
+      "paid": {
+        "admission": "decision.da9bcd85-23e9-4182-a06a-87b9c33fff20",
+        "index": 12,
+        "terminal": false,
+        "marginals": [
+          0.5947426067907995,
+          0.5525739320920044
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.4052573932092005,
+              0.0,
+              0.04216867469879504,
+              0.5525739320920044
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.0,
+              0.4052573932092005,
+              0.44742606790799555,
+              0.14731653888280394
+            ],
+            "net": 3.429682365826954
+          }
+        },
+        "possibleImmediateImprovement": 1,
+        "forecastImmediateNet": 0.39698795180723134,
+        "realizedImmediateNet": 10.1,
+        "forecastFullNet": 0.49751580884804214,
+        "realizedFullNet": 41.6,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "0cfcdf1fc64d300b",
+      "cohort": "synthetic-reversal",
+      "paid": {
+        "admission": "decision.8c5437ca-3a3e-4715-95d9-f17f863de217",
+        "index": 15,
+        "terminal": true,
+        "marginals": [
+          0.6956858692844227,
+          0.5976491862567812
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.30431413071557734,
+              0.0,
+              0.09803668302764146,
+              0.5976491862567812
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              1.1102230246251565e-16,
+              0.3043141307155772,
+              0.4023508137432187,
+              0.293335055541204
+            ],
+            "net": 2.475768535262212
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.21763110307414169,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.21763110307414202,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "5dfcc592a6385f5d",
+      "cohort": "synthetic-recovery",
+      "paid": {
+        "admission": "decision.e800da34-617f-4796-99a5-0dff9c9f4463",
+        "index": 15,
+        "terminal": true,
+        "marginals": [
+          0.7281415929203541,
+          0.3299115044247788
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.2718584070796459,
+              0.0,
+              0.3982300884955753,
+              0.3299115044247788
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              1.1102230246251565e-16,
+              0.2718584070796458,
+              0.6700884955752211,
+              0.058053097345132976
+            ],
+            "net": 2.169061946902659
+          }
+        },
+        "possibleImmediateImprovement": 1,
+        "forecastImmediateNet": 0.10176991150442694,
+        "realizedImmediateNet": 10.1,
+        "forecastFullNet": 0.1017699115044266,
+        "realizedFullNet": 10.1,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "dc95240f1ed04580",
+      "cohort": "synthetic-recovery",
+      "paid": {
+        "admission": "decision.18fafc7d-ed2e-4fed-9220-6bf2efb117c6",
+        "index": 15,
+        "terminal": true,
+        "marginals": [
+          0.6559999999999999,
+          0.45599999999999996
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.3440000000000001,
+              0.0,
+              0.19999999999999996,
+              0.45599999999999996
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.0,
+              0.3440000000000001,
+              0.544,
+              0.11199999999999988
+            ],
+            "net": 2.8508000000000084
+          }
+        },
+        "possibleImmediateImprovement": 1,
+        "forecastImmediateNet": 0.23000000000000165,
+        "realizedImmediateNet": 10.1,
+        "forecastFullNet": 0.23000000000000187,
+        "realizedFullNet": 10.1,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "b3f9de1762a2168a",
+      "cohort": "synthetic-recovery",
+      "paid": {
+        "admission": "decision.4fb8ff2d-c9b5-49db-9a20-08d9bd37ac5b",
+        "index": 0,
+        "terminal": false,
+        "marginals": [
+          0.6,
+          0.55
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.4,
+              0.0,
+              0.04999999999999993,
+              0.55
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              -1.1102230246251565e-16,
+              0.40000000000000013,
+              0.45000000000000007,
+              0.1499999999999999
+            ],
+            "net": 3.38000000000001
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.5450000000000031,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 2.5613526415767827,
+        "realizedFullNet": 41.6,
+        "lateCredits": 42.0
+      }
+    },
+    {
+      "key": "520b3964d3e94d21",
+      "cohort": "synthetic-recovery",
+      "paid": {
+        "admission": "decision.c48a9bc0-c923-4e92-bcb9-0f63d76acdcf",
+        "index": 15,
+        "terminal": true,
+        "marginals": [
+          0.6978947368421053,
+          0.4610526315789474
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.30210526315789465,
+              0.0,
+              0.23684210526315796,
+              0.4610526315789474
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.0,
+              0.30210526315789465,
+              0.5389473684210526,
+              0.15894736842105273
+            ],
+            "net": 2.4548947368421112
+          }
+        },
+        "possibleImmediateImprovement": 1,
+        "forecastImmediateNet": 0.18026315789473746,
+        "realizedImmediateNet": 10.1,
+        "forecastFullNet": 0.18026315789473835,
+        "realizedFullNet": 10.1,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "37c4aa5b4b3d4183",
+      "cohort": "synthetic-decoy",
+      "paid": {
+        "admission": "decision.2ac5c3bd-80d3-4e3d-89f0-1e538d71ec8e",
+        "index": 15,
+        "terminal": true,
+        "marginals": [
+          0.5541561712846347,
+          0.22586062132661627
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.4458438287153653,
+              0.0,
+              0.3282955499580184,
+              0.22586062132661627
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.21998320738874905,
+              0.22586062132661627,
+              0.5541561712846347,
+              0.0
+            ],
+            "net": 1.7343828715365288
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.14748110831234407,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.1474811083123443,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "06f2f3412aa2fbaf",
+      "cohort": "synthetic-decoy",
+      "paid": {
+        "admission": "decision.2f72beeb-878f-44ce-8e22-663ce656764c",
+        "index": 15,
+        "terminal": true,
+        "marginals": [
+          0.657074340527578,
+          0.20203836930455635
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.34292565947242204,
+              0.0,
+              0.45503597122302164,
+              0.20203836930455635
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.1408872901678657,
+              0.20203836930455635,
+              0.657074340527578,
+              0.0
+            ],
+            "net": 1.509262589928062
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.07778776978417457,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.07778776978417412,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "79e718a11d7485b7",
+      "cohort": "synthetic-decoy",
+      "paid": {
+        "admission": "decision.79a6b85f-7a60-4c60-ba97-9c26ab8bdbbc",
+        "index": 15,
+        "terminal": true,
+        "marginals": [
+          0.72,
+          0.61
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.28,
+              0.0,
+              0.10999999999999999,
+              0.61
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              1.1102230246251565e-16,
+              0.2799999999999999,
+              0.3899999999999999,
+              0.33000000000000007
+            ],
+            "net": 2.2460000000000058
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.26150000000000173,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.26150000000000173,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "d40e0543b32567e8",
+      "cohort": "synthetic-decoy",
+      "paid": {
+        "admission": "decision.dd1b34f1-99a1-4fbb-8b4a-f4dffbfbc149",
+        "index": 15,
+        "terminal": true,
+        "marginals": [
+          0.6559999999999999,
+          0.45599999999999996
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.3440000000000001,
+              0.0,
+              0.19999999999999996,
+              0.45599999999999996
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.0,
+              0.3440000000000001,
+              0.544,
+              0.11199999999999988
+            ],
+            "net": 2.8508000000000084
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.23000000000000165,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.23000000000000187,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "cb14a6c745b775ee",
+      "cohort": "synthetic-switchback",
+      "paid": {
+        "admission": "decision.139c286d-491a-4140-8344-7d1af13cbb1c",
+        "index": 0,
+        "terminal": false,
+        "marginals": [
+          0.7,
+          0.6
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.30000000000000004,
+              0.0,
+              0.09999999999999998,
+              0.6
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              -1.1102230246251565e-16,
+              0.30000000000000016,
+              0.40000000000000013,
+              0.2999999999999998
+            ],
+            "net": 2.4350000000000085
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.3087500000000024,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 1.1987802771170344,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "18eb1c407a3cef4b",
+      "cohort": "synthetic-switchback",
+      "paid": {
+        "admission": "decision.6cd42fee-1603-4d01-84b2-97befa7d2261",
+        "index": 0,
+        "terminal": false,
+        "marginals": [
+          0.6,
+          0.5882352941176471
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.4,
+              0.0,
+              0.0117647058823529,
+              0.5882352941176471
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.0,
+              0.4,
+              0.4117647058823529,
+              0.18823529411764706
+            ],
+            "net": 3.380000000000009
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.48941176470588477,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.5628674270743178,
+        "realizedFullNet": 10.1,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "cb0044a31aa24398",
+      "cohort": "synthetic-switchback",
+      "paid": {
+        "admission": "decision.076fb903-8434-4c6b-88a9-17bcccb9c253",
+        "index": 15,
+        "terminal": true,
+        "marginals": [
+          0.6182178217821782,
+          0.4998019801980198
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.3817821782178218,
+              0.0,
+              0.11841584158415841,
+              0.4998019801980198
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              1.1102230246251565e-16,
+              0.3817821782178217,
+              0.5001980198019801,
+              0.11801980198019812
+            ],
+            "net": 3.2078415841584236
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.28863366336633833,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.28863366336633867,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "38d67b013f362756",
+      "cohort": "synthetic-switchback",
+      "paid": {
+        "admission": "decision.d155175f-b96f-49ee-9c87-6a4d0129d222",
+        "index": 3,
+        "terminal": false,
+        "marginals": [
+          0.4093981332475056,
+          0.3633730286449952
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.5906018667524944,
+              0.0,
+              0.046025104602510414,
+              0.3633730286449952
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.22722883810749916,
+              0.3633730286449952,
+              0.4093981332475056,
+              0.0
+            ],
+            "net": 3.033875120695213
+          }
+        },
+        "possibleImmediateImprovement": 1,
+        "forecastImmediateNet": 0.3248953974895419,
+        "realizedImmediateNet": 10.1,
+        "forecastFullNet": 0.5026371283714568,
+        "realizedFullNet": 10.1,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "d5eb5d97f0ec3abb",
+      "cohort": "synthetic-switchback",
+      "paid": {
+        "admission": "decision.2febd32d-bdae-4782-aad7-b5fdda99451c",
+        "index": 15,
+        "terminal": true,
+        "marginals": [
+          0.7084085510688836,
+          0.5117339667458433
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.29159144893111644,
+              0.0,
+              0.1966745843230403,
+              0.5117339667458433
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              -1.1102230246251565e-16,
+              0.29159144893111655,
+              0.48826603325415685,
+              0.2201425178147267
+            ],
+            "net": 2.355539192399058
+          }
+        },
+        "possibleImmediateImprovement": 1,
+        "forecastImmediateNet": 0.2195249406175782,
+        "realizedImmediateNet": 10.1,
+        "forecastFullNet": 0.2195249406175791,
+        "realizedFullNet": 10.1,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "618562f6a8b893a8",
+      "cohort": "synthetic-switchback",
+      "paid": {
+        "admission": "decision.0a51cd73-e82f-40cb-9247-56a4fab06415",
+        "index": 15,
+        "terminal": true,
+        "marginals": [
+          0.4917066483893078,
+          0.32618231665524333
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.5082933516106922,
+              0.0,
+              0.16552433173406444,
+              0.32618231665524333
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.1821110349554489,
+              0.32618231665524333,
+              0.4917066483893078,
+              0.0
+            ],
+            "net": 2.682422892392057
+          }
+        },
+        "possibleImmediateImprovement": 1,
+        "forecastImmediateNet": 0.27037354352296217,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.2703735435229626,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "5702913a4e401ebb",
+      "cohort": "synthetic-switchback",
+      "paid": {
+        "admission": "decision.ae507e86-362b-44c5-b638-fd612e700486",
+        "index": 0,
+        "terminal": false,
+        "marginals": [
+          0.7,
+          0.6
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.30000000000000004,
+              0.0,
+              0.09999999999999998,
+              0.6
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              -1.1102230246251565e-16,
+              0.30000000000000016,
+              0.40000000000000013,
+              0.2999999999999998
+            ],
+            "net": 2.4350000000000085
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.3087500000000024,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 1.1987802771170344,
+        "realizedFullNet": -10.9,
+        "lateCredits": -10.5
+      }
+    },
+    {
+      "key": "61dbb751ce6890d8",
+      "cohort": "synthetic-switchback",
+      "paid": {
+        "admission": "decision.9154b6e4-0db8-4003-8a95-067d5be4c5be",
+        "index": 2,
+        "terminal": false,
+        "marginals": [
+          0.5238095238095237,
+          0.4126984126984127
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.4761904761904763,
+              0.0,
+              0.11111111111111105,
+              0.4126984126984127
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.0634920634920636,
+              0.4126984126984127,
+              0.5238095238095237,
+              0.0
+            ],
+            "net": 3.5000000000000093
+          }
+        },
+        "possibleImmediateImprovement": 1,
+        "forecastImmediateNet": 0.350000000000002,
+        "realizedImmediateNet": 10.1,
+        "forecastFullNet": 0.8302428624634194,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "87631e9b11cde984",
+      "cohort": "synthetic-common",
+      "paid": {
+        "admission": "decision.460cf9ab-ec63-468d-b9a1-20c8971d6f79",
+        "index": 1,
+        "terminal": false,
+        "marginals": [
+          0.4772727272727273,
+          0.3939393939393939
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.5227272727272727,
+              0.0,
+              0.08333333333333337,
+              0.3939393939393939
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.12878787878787878,
+              0.3939393939393939,
+              0.4772727272727273,
+              0.0
+            ],
+            "net": 3.3227272727272816
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.38750000000000184,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 1.0992700073549027,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "1ea06860570e297b",
+      "cohort": "synthetic-common",
+      "paid": {
+        "admission": "decision.88659b0c-bb86-4fb5-998d-2164a5c325e5",
+        "index": 0,
+        "terminal": false,
+        "marginals": [
+          0.5294117647058824,
+          0.4117647058823529
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.47058823529411764,
+              0.0,
+              0.11764705882352944,
+              0.4117647058823529
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.05882352941176472,
+              0.4117647058823529,
+              0.5294117647058824,
+              0.0
+            ],
+            "net": 3.491176470588244
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.3411764705882373,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.8665616153530468,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "f6b8ca1ed50a5b74",
+      "cohort": "synthetic-common",
+      "paid": {
+        "admission": "decision.7d96b129-032e-4a75-8432-caa10f7b900a",
+        "index": 0,
+        "terminal": false,
+        "marginals": [
+          0.5,
+          0.5
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.5,
+              0.0,
+              0.0,
+              0.5
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.0,
+              0.5,
+              0.5,
+              0.0
+            ],
+            "net": 4.325000000000011
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.6125000000000022,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.6845110197009582,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "cea2b3d289c7a5af",
+      "cohort": "synthetic-common",
+      "paid": {
+        "admission": "decision.7376765f-a922-4297-9c5b-e2c22d3813f3",
+        "index": 0,
+        "terminal": false,
+        "marginals": [
+          0.5,
+          0.5
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.5,
+              0.0,
+              0.0,
+              0.5
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.0,
+              0.5,
+              0.5,
+              0.0
+            ],
+            "net": 4.325000000000011
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.5727941176470611,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.7022276884890096,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "2d516695a576b4e7",
+      "cohort": "synthetic-independent",
+      "paid": {
+        "admission": "decision.03605218-ffc8-4875-a7c7-bffbf4876232",
+        "index": 0,
+        "terminal": false,
+        "marginals": [
+          0.42105263157894735,
+          0.3684210526315789
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.5789473684210527,
+              0.0,
+              0.05263157894736842,
+              0.3684210526315789
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.21052631578947373,
+              0.3684210526315789,
+              0.42105263157894735,
+              0.0
+            ],
+            "net": 3.0815789473684294
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.4289473684210552,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 1.3818854407908052,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "2279582bcd8e6eb4",
+      "cohort": "synthetic-independent",
+      "paid": {
+        "admission": "decision.9192d3d9-808e-4733-8c03-9bbd991a204c",
+        "index": 0,
+        "terminal": false,
+        "marginals": [
+          0.42105263157894735,
+          0.3684210526315789
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.5789473684210527,
+              0.0,
+              0.05263157894736842,
+              0.3684210526315789
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.21052631578947373,
+              0.3684210526315789,
+              0.42105263157894735,
+              0.0
+            ],
+            "net": 3.0815789473684294
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.42894736842105463,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 1.5066679013826079,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "e3221a3a919b3a39",
+      "cohort": "synthetic-independent",
+      "paid": {
+        "admission": "decision.d4dd84d6-6c09-44b6-82e3-5e6b20c6d082",
+        "index": 0,
+        "terminal": false,
+        "marginals": [
+          0.5,
+          0.5
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.5,
+              0.0,
+              0.0,
+              0.5
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.0,
+              0.5,
+              0.5,
+              0.0
+            ],
+            "net": 4.325000000000011
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.5727941176470611,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.7022276884890096,
+        "realizedFullNet": -10.9,
+        "lateCredits": 0.0
+      }
+    },
+    {
+      "key": "0804745d67dba7af",
+      "cohort": "synthetic-independent",
+      "paid": {
+        "admission": "decision.839190a0-afcd-4f06-be67-7aec693617dd",
+        "index": 12,
+        "terminal": false,
+        "marginals": [
+          0.5113461866575669,
+          0.47244497526019447
+        ],
+        "conditionalOnMarginals": {
+          "lower": {
+            "cells": [
+              0.4886538133424331,
+              0.0,
+              0.03890121139737246,
+              0.47244497526019447
+            ],
+            "net": -0.4
+          },
+          "upper": {
+            "cells": [
+              0.016208838082238608,
+              0.47244497526019447,
+              0.5113461866575669,
+              0.0
+            ],
+            "net": 4.064605016208848
+          }
+        },
+        "possibleImmediateImprovement": 0,
+        "forecastImmediateNet": 0.3352328954103406,
+        "realizedImmediateNet": -0.4,
+        "forecastFullNet": 0.37092931240402904,
+        "realizedFullNet": -0.4,
+        "lateCredits": 0.0
+      }
+    }
+  ]
+}

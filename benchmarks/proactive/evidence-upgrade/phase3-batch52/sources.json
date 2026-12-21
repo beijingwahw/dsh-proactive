@@ -1,0 +1,57 @@
+{
+  "reviewDate": "2026-12-06",
+  "productionImprovementEstablished": false,
+  "sources": [
+    {
+      "title": "Efficient Adaptive Data Acquisition via Pretrained Belief Representations",
+      "url": "https://arxiv.org/html/2606.25197v2",
+      "version": "v2, 2026-11-29",
+      "status": "NeurIPS 2026 accepted; official conference download directory and author version checked",
+      "publicationEvidence": "https://neurips.cc/Downloads/2026",
+      "read": ["Sections 3 and 4", "Section 6.1", "Appendices D.6 and E"],
+      "decision": "Reuse a predictive representation and a small acquisition head only after testing joint-state sufficiency, horizon and full costs; do not add a new foundation model to a fixed-model comparison."
+    },
+    {
+      "title": "When Should Agents Check External State? Budgeting Observations for Stored Intentions",
+      "url": "https://arxiv.org/html/2609.37125v3",
+      "version": "v3, 2026-10-16",
+      "status": "author-preprint; no formal acceptance established in this review",
+      "read": ["Sections 3 and 5", "Appendices A.2-A.3 and B.1-B.3"],
+      "decision": "Measure temporal competition first. Hindsight teachers need a valid frozen-world intervention model; scores are not calibrated or behavioral probabilities."
+    },
+    {
+      "title": "Conformal Policy Control",
+      "url": "https://arxiv.org/html/2603.02196v4",
+      "version": "v4, 2026-08-19; later than the July proceedings",
+      "status": "ICML 2026; latest author theorem version checked separately",
+      "publicationEvidence": "https://proceedings.mlr.press/v306/prinster26a.html",
+      "read": ["Sections 4.1 and 4.2, including Theorems 4.2 and 4.6", "Section 6"],
+      "decision": "Do not drop stability slack, confuse marginal and trajectory risk, or transfer an exact-weight theorem to empirical-max and adaptive-mixture approximations without validation."
+    },
+    {
+      "title": "Safe Meta-Policy Design with Risk Control",
+      "url": "https://arxiv.org/html/2610.10393v1",
+      "version": "v1, 2026-10-07",
+      "status": "author-preprint",
+      "read": ["Sections 2 and 3.1", "Appendix B.6"],
+      "decision": "Evaluate the whole update process, but retain the distinction between fixed offline schedules and deployment-dependent future data; bootstrap copies are not independent population trajectories."
+    }
+  ],
+  "screenedOnly": [
+    {
+      "title": "What Type of Inference is Active Inference?",
+      "url": "https://proceedings.mlr.press/v337/nuijten26a.html",
+      "status": "UAI 2026",
+      "read": "official abstract and metadata; author v2 introduction inspected, latest v4 metadata checked; latest full method not reviewed",
+      "decision": "No production adoption claim from this screening."
+    },
+    {
+      "title": "CostBench: Evaluating Multi-Turn Cost-Optimal Planning and Adaptation in Dynamic Environments for LLM Tool-Use Agents",
+      "url": "https://aclanthology.org/2026.acl-long.584/",
+      "status": "ACL 2026 long paper",
+      "read": "official abstract and publication metadata only",
+      "decision": "Relevant dynamic-cost benchmark; no external replication or detailed method claim."
+    }
+  ],
+  "scope": "Primary sources only for conclusions; four focused method reviews, two abstract screenings. No universal SOTA or equal-total-budget superiority established."
+}

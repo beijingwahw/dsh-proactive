@@ -1,0 +1,67 @@
+{
+  "version": "native-previous-window.v1",
+  "panels": [
+    {
+      "id": "npm-11-14",
+      "tip": "409a717d8acee2c81bbcfeed7d3451ee2c8f9b4e",
+      "origin": "https://github.com/npm/cli.git",
+      "paths": [
+        "package.json",
+        "workspaces/arborist/package.json"
+      ],
+      "parents": 63,
+      "train": 21
+    },
+    {
+      "id": "npm-11-18",
+      "tip": "a9c8c06d245347da89c798ebc82fdceb221de08b",
+      "origin": "https://github.com/npm/cli.git",
+      "paths": [
+        "package.json",
+        "workspaces/arborist/package.json"
+      ],
+      "parents": 63,
+      "train": 21
+    }
+  ],
+  "arms": [
+    [
+      "full",
+      "value"
+    ],
+    [
+      "full",
+      "none"
+    ],
+    [
+      "frozen",
+      "value"
+    ],
+    [
+      "reset",
+      "value"
+    ],
+    [
+      "shuffled",
+      "value"
+    ],
+    [
+      "static",
+      "none"
+    ]
+  ],
+  "scopes": [
+    "root",
+    "secondary"
+  ],
+  "models": [
+    "joint-pair.v1",
+    "lagged-pair.v1"
+  ],
+  "selection": "Same two native scopes and one-step tariff as batch69. Successive named npm releases 11.14 and 11.18, fixed before opening new file revisions. All first-parent transitions. Each later baseline descends from the former panel tip.",
+  "history": "One pre-decision bit from immediately preceding settled verified task, indicating whether either file changed. Unavailable is distinct. Current source receipt available to frozen and reset too. No current commit metadata, labels, path names as hints or classifier access to unreleased bytes.",
+  "learner": "Recent 32 complete verified tasks. Equal prior odds for pooled four-cell KT or separate four-cell KT per preceding bit including unavailable. Prequential evidence and joint predictive mixture. No searched thresholds. Shuffle control for lagged model permutes outcome/preceding-context pairing among available past inputs by fixed SHA256 ordering conditional on windowStart, retaining both margins. Full learns as outcomes arrive. Frozen locks learned parameters at train cutoff. Reset clears learned rows at each eval.",
+  "controls": "Two models times six arms per panel, share exactly one fresh cryptographic 48-bit action tape, price 0.4 and equal 2.6 maximum work-credit/task. Ten work-credits per timely independently verified change; 0.5 failure penalty. Report CPU and elapsed separately. Keep controls even if identical.",
+  "decision": "On each holdout compare lagged/value vs lagged/none (incremental acquisition), lagged/none vs pooled/none (prior context), and lagged/value vs frozen/value, shuffled/value, pooled/value and static/none. Strong natural claim requires positive realized and grid-integrated net over every named comparator on each panel; no pooling to erase a negative. No online policy release.",
+  "mechanismControl": "Label separately. Exercise opposite next-window conditionals under different prior signals at identical pooled counts, check a sparse or unverifiable predecessor and case where query is unprofitable. Do not count fixtures as natural evidence."
+}

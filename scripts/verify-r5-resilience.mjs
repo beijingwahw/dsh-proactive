@@ -618,24 +618,47 @@ section('B3 向量化阈值扫描：等价（逐位 + 分布）+ 单调 + 耗时
     Math.abs(meanSweep - meanSim) < 1 && Math.abs(meanSweep - 111.0) < 1,
     `期望口径双估计: sweep 均值 = ${meanSweep.toFixed(3)} vs simulateHandoff 均值 = ${meanSim.toFixed(3)}（|Δ| < 1）, 且 ≈ 解析期望 111.0（100 安全步 × 0.01 + 100 危险步 × 1.1）`,
   );
-  // ⑤ 耗时对照: 240 阈值 × 3 种子 × 2000 步
-  const grid = Array.from({ length: 240 }, (_, i) => i * 0.025);
+  // ⑤ 耗时对照: 1200 阈值 × 3 种子 × 2000 步；双侧预热后交替顺序，取 7 批中位数
+  const grid = Array.from({ length: 1200 }, (_, i) => i * 0.005);
   const bigSeeds = [11, 22, 33];
-  const t0 = now();
-  const bigSweep = handoffThresholdSweep(world, grid, { seeds: bigSeeds, stepsPerSeed: 2000 });
-  const tSweep = now() - t0;
-  const t1 = now();
-  naiveReplay(world, grid, bigSeeds, 2000);
-  const tNaive = now() - t1;
+  for (let warmup = 0; warmup < 2; warmup += 1) {
+    handoffThresholdSweep(world, grid, { seeds: bigSeeds, stepsPerSeed: 2000 });
+    naiveReplay(world, grid, bigSeeds, 2000);
+  }
+  const sweepTimes = [];
+  const naiveTimes = [];
+  let bigSweep;
+  let naiveBig;
+  for (let batch = 0; batch < 7; batch += 1) {
+    const runSweep = () => {
+      const start = now();
+      bigSweep = handoffThresholdSweep(world, grid, { seeds: bigSeeds, stepsPerSeed: 2000 });
+      sweepTimes.push(now() - start);
+    };
+    const runNaive = () => {
+      const start = now();
+      naiveBig = naiveReplay(world, grid, bigSeeds, 2000);
+      naiveTimes.push(now() - start);
+    };
+    if (batch % 2 === 0) {
+      runSweep();
+      runNaive();
+    } else {
+      runNaive();
+      runSweep();
+    }
+  }
+  const median = (values) => [...values].sort((a, b) => a - b)[3];
+  const tSweep = median(sweepTimes);
+  const tNaive = median(naiveTimes);
   let bigExact = true;
-  const naiveBig = naiveReplay(world, grid, bigSeeds, 2000);
   for (let i = 0; i < grid.length; i += 1) {
     if (bigSweep.points[i].handoffs !== naiveBig[i].handoffs || bigSweep.points[i].errors !== naiveBig[i].errors) bigExact = false;
   }
-  ok(bigExact, `240 阈值 × 6000 步大网格: 向量化结果与朴素重放逐位一致（handoffs/errors）`);
+  ok(bigExact, `1200 阈值 × 6000 步大网格: 向量化结果与朴素重放逐位一致（handoffs/errors）`);
   ok(
     tSweep < tNaive,
-    `耗时对照: 向量化扫描 ${tSweep.toFixed(1)} ms vs 朴素逐阈值重放 ${tNaive.toFixed(1)} ms（加速 ${((tNaive / tSweep)).toFixed(1)}×; 复杂度 O((steps+nτ)·log) vs O(nτ·steps)）`,
+    `耗时对照: 向量化扫描 ${tSweep.toFixed(1)} ms vs 朴素逐阈值重放 ${tNaive.toFixed(1)} ms（7 批中位数，加速 ${((tNaive / tSweep)).toFixed(1)}×; 复杂度 O((steps+nτ)·log) vs O(nτ·steps)）`,
   );
 }
 

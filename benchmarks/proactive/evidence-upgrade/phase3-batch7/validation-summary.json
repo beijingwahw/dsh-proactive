@@ -1,0 +1,147 @@
+{
+  "stage": "phase3-batch7",
+  "goalComplete": false,
+  "tests": {
+    "before.json": {
+      "count": 5,
+      "passed": 0
+    },
+    "after-initial.json": {
+      "count": 5,
+      "passed": 5
+    },
+    "after-expanded.json": {
+      "count": 10,
+      "passed": 9
+    },
+    "after.json": {
+      "count": 10,
+      "passed": 10
+    },
+    "after-dist.json": {
+      "count": 10,
+      "passed": 10
+    },
+    "scorer-before.json": {
+      "count": 8,
+      "passed": 7
+    },
+    "scorer-after.json": {
+      "count": 8,
+      "passed": 8
+    }
+  },
+  "relatedChecks": {
+    "window": 10,
+    "information": 15,
+    "resultReconciliation": 9,
+    "policyRevisions": 5,
+    "invocationGateway": 135,
+    "queryMemory": 59,
+    "cordisPlugin": 35
+  },
+  "typecheck": true,
+  "esmBuild": true,
+  "rootRuntimeExports": 1263,
+  "registeredVerifiers": 241,
+  "fullSuiteRun": false,
+  "compatibleSnapshots": 110,
+  "trial": {
+    "sourceTasks": 12,
+    "targetTasks": 120,
+    "allWithinBudget": true,
+    "classification": "synthetic-mechanism-with-real-file-execution",
+    "runs": [
+      {
+        "id": "full",
+        "goals": 5,
+        "tasks": 20,
+        "netAfterSetup": 4.211614289999997
+      },
+      {
+        "id": "frozen",
+        "goals": 5,
+        "tasks": 20,
+        "netAfterSetup": 4.2401695699999955
+      },
+      {
+        "id": "reset",
+        "goals": 2,
+        "tasks": 20,
+        "netAfterSetup": -26.319796140000005
+      },
+      {
+        "id": "shuffled",
+        "goals": 5,
+        "tasks": 20,
+        "netAfterSetup": 4.227973870000009
+      },
+      {
+        "id": "static",
+        "goals": 5,
+        "tasks": 20,
+        "netAfterSetup": 3.9043549700000004
+      },
+      {
+        "id": "cold",
+        "goals": 14,
+        "tasks": 20,
+        "netAfterSetup": 100.8099282
+      }
+    ],
+    "comparisons": [
+      {
+        "comparison": "full-frozen",
+        "goalDifference": 0,
+        "netDifference": -0.028555279999998184
+      },
+      {
+        "comparison": "full-reset",
+        "goalDifference": 3,
+        "netDifference": 30.53141043
+      },
+      {
+        "comparison": "full-shuffled",
+        "goalDifference": 0,
+        "netDifference": -0.01635958000001203
+      },
+      {
+        "comparison": "full-static",
+        "goalDifference": 0,
+        "netDifference": 0.3072593199999969
+      },
+      {
+        "comparison": "full-cold",
+        "goalDifference": -9,
+        "netDifference": -96.59831391
+      }
+    ],
+    "populationBenefitIdentifiable": false,
+    "automaticPromotion": false
+  },
+  "scorerCorrection": {
+    "reason": "nested hidden-label alias rejection",
+    "registeredPlanChanged": false,
+    "scoreFormulaChanged": false,
+    "originalScorerRetained": "experiment-v1/source-snapshot/scripts/score-file-skill-transfer.mjs",
+    "validatedScorer": "validated-scorer.mjs",
+    "sha256": "fec1ed747c85c2ccb7eaada8e88ce29446609f4841d55cc3156834c672b015da"
+  },
+  "iterationNotes": [
+    "The initial execution.at-- test did not necessarily violate chronology. Replaced with an explicit time before the original receipt; after-expanded.json remains.",
+    "Initial ESM test referenced dist/index.js instead of the real dist/index.mjs; corrected and rerun.",
+    "Initial ABI command used a positional output instead of --write=; initial failure log remains.",
+    "Two documentation patches failed atomically due to incomplete context lines; successful final update made no partial edits."
+  ],
+  "interpretation": "Negative transfer; full, frozen and shuffled have identical goal counts. Parameter changes did not alter the selected action. This is evidence against the current import strategy, not proof of a remedy.",
+  "design": "docs/evidence-governed-architecture.md",
+  "next": "Separate source/local hypotheses and applicability conclusions, freeze original parallel predictions, test monitor/recovery invariants, then evaluate paid observation on a new future-only protocol.",
+  "rollbackBackup": ".verifier-tmp/evidence-upgrade-batch17/",
+  "limitations": [
+    "No natural-task or cross-domain benefit demonstrated.",
+    "No anytime-valid monitor or hypothesis portfolio is implemented by this batch.",
+    "Source replay correctness is not transfer validity.",
+    "Whole-process work outside task/import envelopes remains separately reported.",
+    "Historical proactive-core audit hash failure remains."
+  ]
+}

@@ -1,0 +1,229 @@
+import { createHash } from 'node:crypto';
+import type { ScopeWindowEvidence } from '../scope-window.js';
+import { priceActiveInformation } from './active-information-value.js';
+import { fileActionDistribution } from './file-action-sampling.js';
+import { FILE_CHANGE_CONTRACT as tariff, FILE_INFORMATION_COST as fee, type FileLearningMode } from './file-change-contract.js';
+
+export const ADAPTIVE_WINDOW = 'adaptive-window-budget.v1' as const;
+export const ADAPTIVE_SIGNAL = 'adaptive-window-budget.v2' as const;
+export function isAdaptiveWindow(rule: unknown): rule is typeof ADAPTIVE_WINDOW | typeof ADAPTIVE_SIGNAL {
+  return rule === ADAPTIVE_WINDOW || rule === ADAPTIVE_SIGNAL;
+}
+const risks = [0, 1 / 64, 1 / 8, 1 / 2] as const;
+const cells = [0, 1, 2, 3] as const; // 00, 01, 10, 11 in the registered scope order
+const cold = () => [{ counts: [0, 0, 0, 0], weights: risks.map(() => 1 / risks.length) }];
+type Filter = ReturnType<typeof cold>;
+const sum = (values: number[]) => values.reduce((x, y) => x + y, 0);
+const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const predictive = (filter: Filter) => {
+  const law = [0, 0, 0, 0];
+  for (let r = 0; r < filter.length; r++) {
+    const { counts, weights } = filter[r];
+    const scale = sum(weights) / (r + 2);
+    for (const y of cells) law[y] += scale * (counts[y] + .5);
+  }
+  return law;
+};
+
+// At a boundary, all paths of age r have the same r suffix counts. Keep
+// the joint mass of age and change rate. A restart forgets the counts but
+// preserves evidence about the rate. No hard switch or fitted expiry timer.
+function advance(filter: Filter, y: number): Filter {
+  const restart = risks.map(() => 0);
+  const next: Filter = [{ counts: [0, 0, 0, 0], weights: restart }];
+  let evidence = 0;
+  for (let r = 0; r < filter.length; r++) {
+    const counts = filter[r].counts.slice();
+    const likelihood = (counts[y] + .5) / (r + 2);
+    counts[y]++;
+    const weights = filter[r].weights.map((prior, i) => {
+      const mass = prior * likelihood;
+      evidence += mass;
+      restart[i] += mass * risks[i];
+      return mass * (1 - risks[i]);
+    });
+    next.push({ counts, weights });
+  }
+  if (!(evidence > 0) || !Number.isFinite(evidence)) throw Error('invalid file window evidence mass');
+  for (const row of next) for (let i = 0; i < risks.length; i++) row.weights[i] /= evidence;
+  return next;
+}
+
+function actionModel(scopes: string[]) {
+  const [a, b] = scopes;
+  const laws = scopes.map(s => fileActionDistribution(scopes, s).probabilities);
+  const hit = (p: number[], arm: number) => p[3] + p[2] * laws[arm][a] + p[1] * laws[arm][b];
+  const net = (success: number) => (tariff.benefit + tariff.failedGoal) * success
+    - tariff.reasoning - 1000 * tariff.waitPerMs - tariff.action - tariff.verification - tariff.failedGoal;
+  const uplift = (tariff.benefit + tariff.failedGoal) * (laws[0][a] - laws[1][a]);
+  return { hit, net, uplift };
+}
+
+// Beyond the branching horizon, schedule the best remaining dates *without*
+// seeing any further labels. For each hazard, the current segment survives
+// lag transitions with probability (1-h)^lag. After any break the symmetric
+// prior gives probability 1/4 to each cell. Only singleton cells can add value.
+function tailSchedule(filter: Filter, mode: FileLearningMode, fixed: number | undefined,
+  length: number, budget: number, uplift: number): number[] {
+  const values = Array<number>(budget + 1).fill(0);
+  if (!length) return values;
+  const evolves = mode === 'full' || mode === 'shuffled';
+  const deviations = risks.map((risk, i) => ({
+    decay: evolves ? 1 - risk : 1,
+    left: sum(filter.map(({ counts, weights }, r) => weights[i] * ((counts[2] + .5) / (r + 2) - .25))),
+    right: sum(filter.map(({ counts, weights }, r) => weights[i] * ((counts[1] + .5) / (r + 2) - .25))),
+  }));
+  const opportunities: number[] = [];
+  for (let lag = 1; lag <= length; lag++) {
+    let a = .25, b = .25;
+    for (const component of deviations) {
+      component.left *= component.decay;
+      component.right *= component.decay;
+      a += component.left;
+      b += component.right;
+    }
+    const other = fixed === 0 ? b : fixed === 1 ? a : Math.min(a, b);
+    opportunities.push(Math.max(0, uplift * other - fee));
+  }
+  opportunities.sort((a, b) => b - a);
+  for (let k = 1; k <= budget; k++) values[k] = values[k - 1] + (opportunities[k - 1] ?? 0);
+  return values;
+}
+
+// Future information is the complete verified pair even when no read was
+// bought. The same transition therefore prices both sides of the comparison.
+// Tail appointments are re-planned when another verified window arrives.
+function continuation(filter: Filter, mode: FileLearningMode, fixed: number | undefined,
+  depth: number, budget: number, uplift: number, tail: number): number[] {
+  if (!depth) return tailSchedule(filter, mode, fixed, tail, budget, uplift);
+  const future = Array<number>(budget + 1).fill(0);
+  const p = predictive(filter);
+  for (const y of cells) {
+    const label = mode === 'shuffled' ? [0, 2, 1, 3][y] : y;
+    const next = mode === 'reset' ? cold() : mode === 'frozen' || mode === 'static' ? filter : advance(filter, label);
+    const q = predictive(next);
+    const preferred = fixed ?? Number(q[1] > q[2]);
+    const gain = uplift * q[preferred === 0 ? 1 : 2] - fee;
+    const later = continuation(next, mode, fixed, depth - 1, budget, uplift, tail);
+    for (let k = 1; k <= budget; k++) future[k] += p[y] * Math.max(later[k], gain + later[k - 1]);
+  }
+  return future;
+}
+
+interface WindowInput {
+  scopes: string[];
+  records: readonly ScopeWindowEvidence[];
+  before: number;
+  mode: FileLearningMode;
+  staticArm: string;
+  remainingTasks: number;
+  remainingReads: number;
+}
+
+export function adaptivePrefix(input: WindowInput) {
+  const { scopes, records, before, mode, remainingTasks, remainingReads } = input;
+  if (scopes.length !== 2 || scopes[0] === scopes[1] || !Number.isSafeInteger(before)
+    || !Number.isSafeInteger(remainingTasks) || remainingTasks < 1 || remainingTasks > 128
+    || !Number.isSafeInteger(remainingReads) || remainingReads < 0 || remainingReads > 128
+    || !['full', 'static', 'reset', 'frozen', 'shuffled'].includes(mode)) throw Error('invalid adaptive window');
+  const [a, b] = scopes;
+  let filter = cold();
+  const sources: [string, number, number][] = [];
+  const ids = new Set<string>();
+  let last = -1;
+  for (const row of records) {
+    if (row.context !== 'file-task/1000' || row.windowEnd - row.windowStart !== 1000) continue;
+    if (ids.has(row.id) || row.observedAt > before || row.observedAt < row.windowEnd || row.windowStart < last ||
+      typeof row.changes[a] !== 'boolean' || typeof row.changes[b] !== 'boolean') throw Error('invalid adaptive window prefix');
+    const y = 2 * Number(row.changes[a]) + Number(row.changes[b]);
+    filter = advance(filter, y);
+    sources.push([row.id, row.observedAt, y]);
+    ids.add(row.id);
+    last = row.observedAt;
+  }
+  const p = predictive(filter);
+  const fixed = mode === 'static' ? scopes.indexOf(input.staticArm) : undefined;
+  const best = fixed ?? Number(p[1] > p[2]);
+  if (best !== 0 && best !== 1) throw Error('missing frozen action');
+  const rates = risks.map((risk, i) => ({ risk, mass: sum(filter.map(row => row.weights[i])) }));
+  const survival = [1, 4, 16].map(tasks => ({
+    tasks, probability: sum(rates.map(({ risk, mass }) => mass * (1 - risk) ** tasks)),
+    // P(the label from this many windows ago belongs to today's segment).
+    // No such label is different from a label with zero relevance.
+    retained: tasks > sources.length ? null : sum(filter.slice(tasks).map(row => sum(row.weights))),
+  }));
+  return { filter, fixed, summary: {
+    mode, prefixDigest: digest([scopes, sources]), windows: sources.length,
+    rates, survival, cells: p, preferred: scopes[best], predictions: { [a]: p[2] + p[3], [b]: p[1] + p[3] },
+  } };
+}
+
+export function forecastAdaptiveWindow(input: WindowInput) {
+  const { scopes, mode, remainingTasks, remainingReads } = input;
+  const { filter, fixed, summary } = adaptivePrefix(input);
+  const horizon = Math.min(4, remainingTasks);
+  const { uplift } = actionModel(scopes);
+  const tailTasks = remainingTasks - horizon;
+  const values = remainingReads > 0 && remainingReads < remainingTasks
+    ? continuation(filter, mode, fixed, horizon - 1, remainingReads, uplift, tailTasks) : undefined;
+  const reserve = values ? Math.max(0, values[remainingReads] - values[remainingReads - 1]) : 0;
+  return { version: ADAPTIVE_WINDOW, ...summary, horizon, tailTasks, remainingTasks, remainingReads, reserve };
+}
+export type AdaptiveWindow = ReturnType<typeof forecastAdaptiveWindow>;
+
+/** Internal primitives shared by both versions. Old receipts retain their
+ * original perfect-read and transition assumptions. */
+export { advance, predictive, risks, actionModel, digest, type WindowInput, type Filter };
+
+/** A perfect inspection of either side implements the same optimal response
+ * on the two discordant outcomes. On 00 and 11 allocation cannot change reward.
+ * Freeze the first-scope tie break and the two possible posterior forecasts. */
+export function planAdaptiveRead(scopes: string[], window: AdaptiveWindow, enabled: boolean, decisionId: string) {
+  const [a, b] = scopes;
+  const { cells: p, preferred, horizon, reserve, remainingReads } = window;
+  const { net, hit } = actionModel(scopes);
+  const contextDigest = digest([decisionId, scopes, window]);
+  const priorHit = hit(p, scopes.indexOf(preferred));
+  const point = (value: number) => ({ low: value, high: value });
+  const responses = [false, true].map(changed => {
+    const offset = changed ? 2 : 0;
+    const mass = p[offset] + p[offset + 1];
+    const peer = p[offset + 1] / mass;
+    const predictions = { [a]: Number(changed), [b]: peer };
+    const law = fileActionDistribution(scopes, changed ? a : b).probabilities;
+    const success = law[a] * predictions[a] + law[b] * predictions[b];
+    return { changed, mass, predictions, success, action: changed ? a : b };
+  });
+  const price = priceActiveInformation({
+    version: 'active-information-value.v1', contextDigest, candidates: scopes,
+    acquisitionSource: ADAPTIVE_WINDOW, acquisitionCost: fee, margin: reserve + 1e-12,
+    baseline: { action: preferred, downstreamNetReturn: point(net(priorHit)) },
+    branches: responses.map(row => ({
+      id: row.changed ? 'changed' : 'unchanged', probability: row.mass, probabilitySource: ADAPTIVE_WINDOW,
+      evidenceDigest: window.prefixDigest, action: row.action, downstreamNetReturn: point(net(row.success)),
+    })),
+  });
+  if (price.status !== 'identified' || price.expectedDelta === null) throw Error('incomplete adaptive window forecast');
+  const immediateNet = price.expectedDelta;
+  const selected = enabled && remainingReads > 0 && price.selected ? 'inspect:' + a : 'none';
+  const postHit = sum(responses.map(r => r.mass * r.success));
+  const candidates = ['none', 'inspect:' + a, 'inspect:' + b];
+  return {
+    candidates, selected,
+    predictions: Object.fromEntries(candidates.map(k => [k, k === 'none' ? priorHit : postHit])),
+    probabilities: Object.fromEntries(candidates.map(k => [k, Number(k === selected)])),
+    predictedGain: Object.fromEntries(candidates.map(k => [k, k === 'none' ? 0 : immediateNet])),
+    windowPlan: {
+      version: ADAPTIVE_WINDOW, contextDigest, horizon, tailTasks: window.tailTasks,
+      reserve, gross: immediateNet + fee, immediateNet,
+      selected, probe: a, responses, reason: !enabled ? 'disabled' : !remainingReads ? 'exhausted'
+        : price.selected ? 'buy' : immediateNet <= 0 ? 'nonpositive' : 'reserve',
+    },
+  };
+}
+
+export function respondToAdaptiveRead(plan: ReturnType<typeof planAdaptiveRead>['windowPlan'], scope: string, changed: boolean) {
+  if (plan.version !== ADAPTIVE_WINDOW || plan.probe !== scope || plan.selected !== 'inspect:' + scope)
+    throw Error('inspection differs from frozen adaptive read');
+  return plan.responses[Number(changed)].predictions;
+}

@@ -1,0 +1,48 @@
+{
+  "version": "finite-process-cost-verifier.v1",
+  "passed": false,
+  "results": [
+    {
+      "name": "query-specific cost reverses the same model decision with exact numerical values",
+      "passed": false,
+      "error": "Error: finite evidence: invalid finite horizon or budget\n    at insist (C:\\s\\dsh-proactive\\src\\runtime\\file-finite-evidence.ts:35:71)\n    at FileFiniteEvidence.plan (C:\\s\\dsh-proactive\\src\\runtime\\file-finite-evidence.ts:161:5)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:24:47)\n    at test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:20:200)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:22:7)"
+    },
+    {
+      "name": "future cost and remaining query budget use the same observable continuation",
+      "passed": false,
+      "error": "Error: finite evidence: invalid finite horizon or budget\n    at insist (C:\\s\\dsh-proactive\\src\\runtime\\file-finite-evidence.ts:35:71)\n    at FileFiniteEvidence.plan (C:\\s\\dsh-proactive\\src\\runtime\\file-finite-evidence.ts:161:5)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:31:16)\n    at test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:20:200)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:29:7)"
+    },
+    {
+      "name": "process forecasts do not silently become spent tariff or a hard cost bound",
+      "passed": false,
+      "error": "Error: finite evidence: invalid finite horizon or budget\n    at insist (C:\\s\\dsh-proactive\\src\\runtime\\file-finite-evidence.ts:35:71)\n    at FileFiniteEvidence.plan (C:\\s\\dsh-proactive\\src\\runtime\\file-finite-evidence.ts:161:5)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:38:16)\n    at test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:20:200)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:35:7)"
+    },
+    {
+      "name": "missing nonfinite negative or foreign branch estimates are never filled with zero",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /process|cost|branch/. Input:\n\n'Error: finite evidence: invalid finite horizon or budget'\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:43:239)\n    at test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:20:200)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:41:7)"
+    },
+    {
+      "name": "declared cost changes actual acquisition and original decision is frozen through settlement",
+      "passed": false,
+      "error": "Error: incompatible finite policy configuration\n    at new FileChangeDomain (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:165:75)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:18:23)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:47:12)\n    at test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:20:200)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:45:7)"
+    },
+    {
+      "name": "cost provenance tenant validity and scope are enforced before decisions",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /cost|profile|tenant|forecast/. Input:\n\n'Error: incompatible finite policy configuration'\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:59:66)\n    at test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:20:200)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:57:7)"
+    },
+    {
+      "name": "recovery rejects rewritten cost forecast even after a new digest is supplied",
+      "passed": false,
+      "error": "Error: incompatible finite policy configuration\n    at new FileChangeDomain (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:165:75)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:18:23)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:63:10)\n    at test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:20:200)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:62:7)"
+    },
+    {
+      "name": "versioned source can compile and reserve a release without changing its cost forecast",
+      "passed": false,
+      "error": "Error: incompatible finite policy configuration\n    at new FileChangeDomain (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:165:75)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:18:23)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:71:10)\n    at test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:20:200)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-process-cost.mjs:70:7)"
+    }
+  ],
+  "kind": "synthetic-cost-and-task-mechanisms-with-real-files",
+  "nativePerformanceClaimed": false
+}

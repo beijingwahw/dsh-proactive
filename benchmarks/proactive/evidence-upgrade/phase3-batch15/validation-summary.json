@@ -1,0 +1,116 @@
+{
+  "version": "evidence-upgrade-phase3-batch15.v1",
+  "status": "original-marginal-evidence-and-next-action-forecasts-independently-scored; no-policy-benefit",
+  "before": {
+    "total": 10,
+    "failed": 10
+  },
+  "checks": [
+    {
+      "file": "diagnostics-after.json",
+      "count": 10,
+      "passed": true
+    },
+    {
+      "file": "diagnostics-dist.json",
+      "count": 10,
+      "passed": true
+    },
+    {
+      "file": "score-regressions-final.json",
+      "count": 7,
+      "passed": true
+    },
+    {
+      "file": "existing-policy.json",
+      "count": 6,
+      "passed": true
+    },
+    {
+      "file": "existing-score.json",
+      "count": 7,
+      "passed": true
+    },
+    {
+      "file": "existing-budget-score.json",
+      "count": 4,
+      "passed": true
+    },
+    {
+      "file": "existing-budget.json",
+      "count": 16,
+      "passed": true
+    },
+    {
+      "file": "existing-atomicity.json",
+      "count": 9,
+      "passed": true
+    }
+  ],
+  "typecheck": true,
+  "esmAndDeclarationsBuild": true,
+  "fullSuiteRun": false,
+  "compatibleSnapshots": 193,
+  "compatibilityPassed": true,
+  "exports": 1263,
+  "registeredVerifiers": 256,
+  "goalScore": "independent-goal-score.json",
+  "evidenceScore": "independent-evidence-score.json",
+  "comparisons": [
+    {
+      "comparison": "full-two minus full-one",
+      "goals": 0,
+      "queries": 0,
+      "net": -0.10854763999999761
+    },
+    {
+      "comparison": "full-two minus full-none",
+      "goals": 0,
+      "queries": 2,
+      "net": -0.9539020999999934
+    },
+    {
+      "comparison": "full-two minus frozen-two",
+      "goals": 0,
+      "queries": 0,
+      "net": 0.26805885999999646
+    },
+    {
+      "comparison": "full-two minus reset-two",
+      "goals": 0,
+      "queries": 0,
+      "net": -0.1568208300000009
+    },
+    {
+      "comparison": "full-two minus shuffled-two",
+      "goals": -3,
+      "queries": 0,
+      "net": -31.49861478000001
+    },
+    {
+      "comparison": "full-two minus static-two",
+      "goals": 0,
+      "queries": 0,
+      "net": -0.20742933000000363
+    }
+  ],
+  "evidencePrediction": {
+    "n": 10,
+    "expectedAdditionalLabels": 2.591666686031065,
+    "actualAdditionalLabels": 1,
+    "brier": 0.10111805655604951
+  },
+  "nextActionPrediction": {
+    "n": 5,
+    "brier": 0.039486250229362335
+  },
+  "processTotals": {
+    "cpuMs": 12000,
+    "wallMs": 330314.5762
+  },
+  "postCollectionScorerGuard": "Missing worker evidence is now unidentifiable with null scores; frozen source snapshot retained, complete score deep equality checked.",
+  "policyBenefitIdentifiable": false,
+  "automaticPromotion": false,
+  "rollback": ".verifier-tmp/evidence-upgrade-batch25/",
+  "next": "Identify budget timing and nonstationary-model failure without using label counts or model sensitivity as rewards."
+}

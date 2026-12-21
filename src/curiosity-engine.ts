@@ -122,6 +122,8 @@ export interface CuriosityEngineConfig {
   noveltyExposureWeight: number;
   /** 新颖度评分中探索稀缺度的权重 */
   noveltyScarcityWeight: number;
+  /** 同一任务连续无收获多少次后暂停探索；≤0 关闭 */
+  maxNoYieldExplorations?: number;
 }
 
 /** 默认配置 */
@@ -132,7 +134,25 @@ export const DEFAULT_CURIOSITY_CONFIG: CuriosityEngineConfig = {
   noveltyUnknownWeight: 0.5,
   noveltyExposureWeight: 0.3,
   noveltyScarcityWeight: 0.2,
+  maxNoYieldExplorations: 3,
 };
+
+export const CURIOSITY_MAX_SNAPSHOT_BYTES = 1_048_576;
+const CURIOSITY_MAX_MAP_ENTRIES = 10_000;
+const CURIOSITY_MAX_HISTORY = 200;
+const CURIOSITY_UNSAFE_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
+
+export type CuriosityStateErrorCode = 'INVALID_SNAPSHOT' | 'SNAPSHOT_TOO_LARGE' | 'UNSUPPORTED_VERSION' | 'UNSAFE_KEY';
+
+export class CuriosityStateError extends Error {
+  readonly code: CuriosityStateErrorCode;
+
+  constructor(code: CuriosityStateErrorCode, message: string) {
+    super(message);
+    this.name = 'CuriosityStateError';
+    this.code = code;
+  }
+}
 
 /**
  * 第四轮升级：探索-利用预算自动平衡配置（attachAdaptiveExploration）。
@@ -147,6 +167,25 @@ export interface AdaptiveExplorationOptions {
   maxRatio?: number;
   /** 回报率 EWMA 平滑系数（缺省 0.4；越大近期样本权重越高） */
   alpha?: number;
+}
+
+export interface CuriosityAdaptiveLearningState {
+  yieldEwma: number;
+  samples: number;
+  trend: 'expand' | 'steady' | 'tighten';
+}
+
+/** Durable curiosity state; provider callbacks and attachment/configuration are excluded. */
+export interface CuriosityEngineSnapshot {
+  version: 1;
+  explorationCounts: Array<[string, number]>;
+  inFlightExplorations: string[];
+  noYieldCounts: Array<[string, number]>;
+  explorations: ExplorationRecord[];
+  causalExplorations: CausalExplorationRecord[];
+  topoAxes: Array<[string, { sparsity: number; frontier: number; isolation: number }]>;
+  adaptiveLearning?: CuriosityAdaptiveLearningState;
+  curriculumLearning?: ReturnType<ExplorationCurriculum['serialize']>;
 }
 
 /** 探索-利用预算自动平衡遥测（adaptiveExplorationView 读数） */
@@ -187,6 +226,8 @@ export class CuriosityEngine {
   private explorations: ExplorationRecord[] = [];
   /** 各类型历史探索次数 */
   private explorationCounts = new Map<string, number>();
+  private inFlightExplorations = new Set<string>();
+  private noYieldCounts = new Map<string, number>();
   /** 5.0：因果内核（挂载后好奇心升级为假设驱动的实验设计） */
   private causal?: import('./core/causal-kernel.js').CausalKernel;
   /** 10.0：科学家内核（挂载后实验建议升级为 Lindley EIG 最优设计） */
@@ -197,6 +238,83 @@ export class CuriosityEngine {
   constructor(provider: KnowledgeProvider, config?: Partial<CuriosityEngineConfig>) {
     this.provider = provider;
     this.config = { ...DEFAULT_CURIOSITY_CONFIG, ...config };
+  }
+
+  /** Canonical, bounded JSON for durable learning only (never providers or configuration). */
+  serialize(): string {
+    const snapshot: CuriosityEngineSnapshot = {
+      version: 1,
+      explorationCounts: [...this.explorationCounts.entries()].sort(([a], [b]) => compareCuriosityText(a, b)),
+      inFlightExplorations: [...this.inFlightExplorations].sort(compareCuriosityText),
+      noYieldCounts: [...this.noYieldCounts.entries()].sort(([a], [b]) => compareCuriosityText(a, b)),
+      explorations: this.explorations.map((entry) => ({ ...entry })),
+      causalExplorations: this.causalExplorations.map((entry) => ({ ...entry })),
+      topoAxes: [...this.topoAxes.entries()].sort(([a], [b]) => compareCuriosityText(a, b)).map(([key, axes]) => [key, { ...axes }]),
+      ...(this.adaptiveExplorationState === undefined ? {} : {
+        adaptiveLearning: {
+          yieldEwma: this.adaptiveExplorationState.yieldEwma,
+          samples: this.adaptiveExplorationState.samples,
+          trend: this.adaptiveExplorationState.trend,
+        },
+      }),
+      ...(this.curriculum === undefined ? {} : { curriculumLearning: this.curriculum.serialize() }),
+    };
+    const serialized = JSON.stringify(parseCuriositySnapshot(snapshot));
+    if (Buffer.byteLength(serialized, 'utf8') > CURIOSITY_MAX_SNAPSHOT_BYTES) {
+      throw new CuriosityStateError('SNAPSHOT_TOO_LARGE', 'curiosity state exceeds the serialization bound');
+    }
+    return serialized;
+  }
+
+  /** Validate a snapshot against the current attachments without changing live state. */
+  validateSerialized(serialized: string): string {
+    return JSON.stringify(this.parseSnapshot(serialized));
+  }
+
+  /** Strictly validate all durable state before swapping any live field. */
+  deserialize(serialized: string): void {
+    const state = this.parseSnapshot(serialized);
+    this.explorationCounts = new Map(state.explorationCounts);
+    this.inFlightExplorations = new Set(state.inFlightExplorations);
+    this.noYieldCounts = new Map(state.noYieldCounts);
+    this.explorations = state.explorations;
+    this.causalExplorations = state.causalExplorations;
+    this.topoAxes = new Map(state.topoAxes);
+    if (state.adaptiveLearning !== undefined) {
+      Object.assign(this.adaptiveExplorationState!, state.adaptiveLearning);
+    } else {
+      this.resetAdaptiveLearning();
+    }
+    if (state.curriculumLearning === undefined) this.curriculum?.reset();
+    else this.curriculum!.deserialize(state.curriculumLearning);
+  }
+
+  private parseSnapshot(serialized: string): CuriosityEngineSnapshot {
+    if (typeof serialized !== 'string') throw new CuriosityStateError('INVALID_SNAPSHOT', 'curiosity snapshot must be a JSON string');
+    if (Buffer.byteLength(serialized, 'utf8') > CURIOSITY_MAX_SNAPSHOT_BYTES) {
+      throw new CuriosityStateError('SNAPSHOT_TOO_LARGE', 'curiosity snapshot exceeds the deserialization bound');
+    }
+    let raw: unknown;
+    try {
+      raw = JSON.parse(serialized);
+    } catch {
+      throw new CuriosityStateError('INVALID_SNAPSHOT', 'curiosity snapshot is not valid JSON');
+    }
+    const state = parseCuriositySnapshot(raw);
+    if (state.adaptiveLearning !== undefined && this.adaptiveExplorationState === undefined) {
+      throw new CuriosityStateError('INVALID_SNAPSHOT', 'adaptive learning state requires attachAdaptiveExploration before restore');
+    }
+    if (state.curriculumLearning !== undefined) {
+      if (this.curriculum === undefined) {
+        throw new CuriosityStateError('INVALID_SNAPSHOT', 'curriculum learning state requires attachCurriculum before restore');
+      }
+      try {
+        this.curriculum.validate(state.curriculumLearning);
+      } catch {
+        throw new CuriosityStateError('INVALID_SNAPSHOT', 'curriculum learning state is invalid for the attached policy');
+      }
+    }
+    return state;
   }
 
   /** 5.0：挂载因果内核（幂等） */
@@ -354,7 +472,11 @@ export class CuriosityEngine {
     gaps.sort((a, b) => b.noveltyScore - a.noveltyScore);
 
     // 第三轮 69.0：拓扑盲区定向融合 + topological 成因补全（未挂载零漂移）
-    return this.applyMapperDirection(gaps);
+    const maxNoYield = Math.max(0, Math.floor(this.config.maxNoYieldExplorations ?? 0));
+    return this.applyMapperDirection(gaps).filter((gap) =>
+      !this.inFlightExplorations.has(gap.taskType)
+      && (maxNoYield === 0 || (this.noYieldCounts.get(gap.taskType) ?? 0) < maxNoYield),
+    );
   }
 
   /**
@@ -415,8 +537,21 @@ export class CuriosityEngine {
     const minRatio = Math.max(0.01, Math.min(options?.minRatio ?? Math.max(0.05, base / 2), base));
     const maxRatio = Math.max(base, Math.min(options?.maxRatio ?? Math.min(1, base * 1.5), 1));
     const alpha = Math.max(0.01, Math.min(1, options?.alpha ?? 0.4));
-    const yieldEwma = maxRatio > minRatio ? Math.max(0, Math.min(1, (base - minRatio) / (maxRatio - minRatio))) : 0.5;
+    const yieldEwma = this.initialAdaptiveYield(minRatio, maxRatio);
     this.adaptiveExplorationState = { minRatio, maxRatio, alpha, yieldEwma, samples: 0, trend: 'steady' };
+  }
+
+  private initialAdaptiveYield(minRatio: number, maxRatio: number): number {
+    const base = Math.max(0.01, Math.min(1, this.config.explorationBudgetRatio));
+    return maxRatio > minRatio ? Math.max(0, Math.min(1, (base - minRatio) / (maxRatio - minRatio))) : 0.5;
+  }
+
+  private resetAdaptiveLearning(): void {
+    const state = this.adaptiveExplorationState;
+    if (state === undefined) return;
+    state.yieldEwma = this.initialAdaptiveYield(state.minRatio, state.maxRatio);
+    state.samples = 0;
+    state.trend = 'steady';
   }
 
   /** 自适应探索预算遥测（未挂载 undefined） */
@@ -467,17 +602,18 @@ export class CuriosityEngine {
     // 探索预算：探索比例（固定或回报率自适应）× 健康度调节（退化时收敛探索）
     const healthFactor = Math.max(0.2, Math.min(1, healthScore));
     const ratio = this.adaptiveExplorationState ? this.effectiveExplorationRatio() : this.config.explorationBudgetRatio;
-    const budget = Math.floor(dispatchSlots * ratio * healthFactor);
-    if (budget <= 0) return [];
+    const slots = Math.max(0, Math.floor(dispatchSlots));
+    if (slots === 0 || ratio <= 0) return [];
+    const budget = Math.min(slots, Math.max(1, Math.floor(slots * ratio * healthFactor)));
 
     const gaps = this.scanKnowledgeGaps();
     if (gaps.length <= budget) {
-      return gaps.map((gap) => ({
+      return this.reserveProposals(gaps.map((gap) => ({
         taskType: gap.taskType,
         description: this.describeExploration(gap),
         noveltyScore: gap.noveltyScore,
         expectedGain: this.describeGain(gap),
-      }));
+      })));
     }
 
     // 44.0 公平预算路径：按域（任务家族 = 类型首 token，如 gen-* / review-*）
@@ -532,7 +668,7 @@ export class CuriosityEngine {
           });
         }
       }
-      return proposals.slice(0, budget);
+      return this.reserveProposals(proposals.slice(0, budget));
     }
 
     // 30.0 次模路径：加权覆盖（主题 = 共享 token）惰性贪心
@@ -554,7 +690,7 @@ export class CuriosityEngine {
           expectedGain: this.describeGain(gap),
         });
       }
-      if (proposals.length > 0) return proposals.slice(0, budget);
+      if (proposals.length > 0) return this.reserveProposals(proposals.slice(0, budget));
     }
 
     // 原路径（未挂载次模选择器）：新颖度 top-k
@@ -568,7 +704,16 @@ export class CuriosityEngine {
         expectedGain: this.describeGain(gap),
       });
     }
+    return this.reserveProposals(proposals);
+  }
+
+  private reserveProposals(proposals: ExplorationProposal[]): ExplorationProposal[] {
+    for (const proposal of proposals) this.inFlightExplorations.add(proposal.taskType);
     return proposals;
+  }
+
+  releaseExplorations(taskTypes: Iterable<string>): void {
+    for (const taskType of taskTypes) this.inFlightExplorations.delete(taskType);
   }
 
   /**
@@ -578,6 +723,8 @@ export class CuriosityEngine {
    * @param note 备注
    */
   recordExploration(taskType: string, gainedKnowledge: boolean, note?: string): void {
+    this.inFlightExplorations.delete(taskType);
+    this.noYieldCounts.set(taskType, gainedKnowledge ? 0 : (this.noYieldCounts.get(taskType) ?? 0) + 1);
     this.explorations.push({ taskType, timestamp: Date.now(), gainedKnowledge, note });
     this.explorationCounts.set(taskType, (this.explorationCounts.get(taskType) ?? 0) + 1);
     if (this.explorations.length > 200) this.explorations.splice(0, this.explorations.length - 200);
@@ -875,4 +1022,161 @@ export class CuriosityEngine {
         return `增强「${gap.taskType}」的处理能力`;
     }
   }
+}
+
+function parseCuriositySnapshot(value: unknown): CuriosityEngineSnapshot {
+  const root = curiosityObject(value, 'snapshot', [
+    'version', 'explorationCounts', 'inFlightExplorations', 'noYieldCounts',
+    'explorations', 'causalExplorations', 'topoAxes',
+  ], ['adaptiveLearning', 'curriculumLearning']);
+  if (root.version !== 1) throw new CuriosityStateError('UNSUPPORTED_VERSION', 'unsupported curiosity snapshot version');
+  const inFlight = curiosityArray(root.inFlightExplorations, 'inFlightExplorations', CURIOSITY_MAX_MAP_ENTRIES)
+    .map((entry) => curiosityKey(entry, 'inFlight task type'));
+  if (new Set(inFlight).size !== inFlight.length) invalidCuriosity('duplicate in-flight task type');
+  const adaptiveRaw = root.adaptiveLearning;
+  let adaptiveLearning: CuriosityAdaptiveLearningState | undefined;
+  if (adaptiveRaw !== undefined) {
+    const adaptive = curiosityObject(adaptiveRaw, 'adaptiveLearning', ['yieldEwma', 'samples', 'trend']);
+    const yieldEwma = curiosityNumber(adaptive.yieldEwma, 'yieldEwma', 0, 1);
+    const samples = curiosityCounter(adaptive.samples, 'samples');
+    if (adaptive.trend !== 'expand' && adaptive.trend !== 'steady' && adaptive.trend !== 'tighten') {
+      invalidCuriosity('invalid adaptive trend');
+    }
+    if (samples === 0 && adaptive.trend !== 'steady') invalidCuriosity('zero-sample adaptive trend must be steady');
+    adaptiveLearning = { yieldEwma, samples, trend: adaptive.trend };
+  }
+  const topoAxes = curiosityArray(root.topoAxes, 'topoAxes', CURIOSITY_MAX_MAP_ENTRIES).map((entry) => {
+    const pair = curiosityArray(entry, 'topoAxes entry', 2);
+    const axes = curiosityObject(pair[1], 'topoAxes', ['sparsity', 'frontier', 'isolation']);
+    return [
+      curiosityKey(pair[0], 'topoAxes task type'),
+      {
+        sparsity: curiosityNumber(axes.sparsity, 'topoAxes.sparsity', 0, 1),
+        frontier: curiosityNumber(axes.frontier, 'topoAxes.frontier', 0, 1),
+        isolation: curiosityNumber(axes.isolation, 'topoAxes.isolation', 0, 1),
+      },
+    ] as [string, { sparsity: number; frontier: number; isolation: number }];
+  });
+  if (new Set(topoAxes.map(([key]) => key)).size !== topoAxes.length) invalidCuriosity('duplicate topoAxes task type');
+  return {
+    version: 1,
+    explorationCounts: curiosityCountMap(root.explorationCounts, 'explorationCounts'),
+    inFlightExplorations: inFlight,
+    noYieldCounts: curiosityCountMap(root.noYieldCounts, 'noYieldCounts'),
+    explorations: curiosityArray(root.explorations, 'explorations', CURIOSITY_MAX_HISTORY).map((entry) => {
+      const record = curiosityObject(entry, 'exploration', ['taskType', 'timestamp', 'gainedKnowledge'], ['note']);
+      return {
+        taskType: curiosityKey(record.taskType, 'exploration.taskType'),
+        timestamp: curiosityTimestamp(record.timestamp, 'exploration.timestamp'),
+        gainedKnowledge: curiosityBoolean(record.gainedKnowledge, 'exploration.gainedKnowledge'),
+        ...(record.note === undefined ? {} : { note: curiosityText(record.note, 'exploration.note', 4_096, true) }),
+      };
+    }),
+    causalExplorations: curiosityArray(root.causalExplorations, 'causalExplorations', CURIOSITY_MAX_HISTORY).map((entry) => {
+      const record = curiosityObject(entry, 'causal exploration', [
+        'from', 'to', 'hypothesis', 'setTo', 'observedY', 'timestamp',
+        'uncertaintyBefore', 'uncertaintyAfter', 'hypothesisSupported',
+      ]);
+      return {
+        from: curiosityKey(record.from, 'causal.from'),
+        to: curiosityKey(record.to, 'causal.to'),
+        hypothesis: curiosityText(record.hypothesis, 'causal.hypothesis', 4_096),
+        setTo: curiosityBoolean(record.setTo, 'causal.setTo'),
+        observedY: curiosityBoolean(record.observedY, 'causal.observedY'),
+        timestamp: curiosityTimestamp(record.timestamp, 'causal.timestamp'),
+        uncertaintyBefore: curiosityNumber(record.uncertaintyBefore, 'causal.uncertaintyBefore', 0),
+        uncertaintyAfter: curiosityNumber(record.uncertaintyAfter, 'causal.uncertaintyAfter', 0),
+        hypothesisSupported: curiosityBoolean(record.hypothesisSupported, 'causal.hypothesisSupported'),
+      };
+    }),
+    topoAxes,
+    ...(adaptiveLearning === undefined ? {} : { adaptiveLearning }),
+    ...(root.curriculumLearning === undefined ? {} : {
+      curriculumLearning: root.curriculumLearning as CuriosityEngineSnapshot['curriculumLearning'],
+    }),
+  };
+}
+
+function curiosityCountMap(value: unknown, label: string): Array<[string, number]> {
+  const entries = curiosityArray(value, label, CURIOSITY_MAX_MAP_ENTRIES).map((entry) => {
+    const pair = curiosityArray(entry, `${label} entry`, 2);
+    return [curiosityKey(pair[0], `${label} task type`), curiosityCounter(pair[1], `${label} count`)] as [string, number];
+  });
+  if (new Set(entries.map(([key]) => key)).size !== entries.length) invalidCuriosity(`duplicate ${label} task type`);
+  return entries;
+}
+
+function curiosityObject(value: unknown, label: string, required: readonly string[], optional: readonly string[] = []): Record<string, unknown> {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) invalidCuriosity(`${label} must be an object`);
+  const input = value as Record<string, unknown>;
+  const prototype = Object.getPrototypeOf(input);
+  if (prototype !== Object.prototype && prototype !== null) invalidCuriosity(`${label} must be a plain object`);
+  const allowed = new Set([...required, ...optional]);
+  for (const key of Reflect.ownKeys(input)) {
+    if (typeof key !== 'string') invalidCuriosity(`${label} contains a symbol`);
+    if (CURIOSITY_UNSAFE_KEYS.has(key)) throw new CuriosityStateError('UNSAFE_KEY', `${label} contains unsafe key ${key}`);
+    if (!allowed.has(key)) invalidCuriosity(`${label} contains unknown field ${key}`);
+    const descriptor = Object.getOwnPropertyDescriptor(input, key)!;
+    if (!('value' in descriptor) || !descriptor.enumerable) invalidCuriosity(`${label} contains a non-data field`);
+  }
+  for (const key of required) if (!Object.hasOwn(input, key)) invalidCuriosity(`${label} is missing ${key}`);
+  return input;
+}
+
+function curiosityArray(value: unknown, label: string, max: number): unknown[] {
+  if (!Array.isArray(value) || value.length > max) invalidCuriosity(`${label} must be a bounded array`);
+  for (const key of Reflect.ownKeys(value)) {
+    if (key === 'length') continue;
+    if (typeof key !== 'string' || !/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= value.length) {
+      invalidCuriosity(`${label} contains an unknown array field`);
+    }
+    const descriptor = Object.getOwnPropertyDescriptor(value, key)!;
+    if (!('value' in descriptor) || !descriptor.enumerable) invalidCuriosity(`${label} contains a non-data array field`);
+  }
+  for (let index = 0; index < value.length; index += 1) {
+    if (!Object.hasOwn(value, index)) invalidCuriosity(`${label} contains a sparse array`);
+  }
+  return value;
+}
+
+function curiosityText(value: unknown, label: string, max: number, allowEmpty = false): string {
+  if (typeof value !== 'string' || value.length > max || (!allowEmpty && !value.trim())) invalidCuriosity(`${label} must be a bounded string`);
+  return value;
+}
+
+function curiosityKey(value: unknown, label: string): string {
+  const key = curiosityText(value, label, 512);
+  if (CURIOSITY_UNSAFE_KEYS.has(key)) throw new CuriosityStateError('UNSAFE_KEY', `${label} contains unsafe key ${key}`);
+  return key;
+}
+
+function curiosityBoolean(value: unknown, label: string): boolean {
+  if (typeof value !== 'boolean') invalidCuriosity(`${label} must be boolean`);
+  return value;
+}
+
+function curiosityTimestamp(value: unknown, label: string): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) invalidCuriosity(`${label} must be a nonnegative safe integer`);
+  return value;
+}
+
+function curiosityCounter(value: unknown, label: string): number {
+  const counter = curiosityTimestamp(value, label);
+  if (counter >= Number.MAX_SAFE_INTEGER) invalidCuriosity(`${label} is exhausted`);
+  return counter;
+}
+
+function curiosityNumber(value: unknown, label: string, min = 0, max = Number.MAX_VALUE): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) {
+    invalidCuriosity(`${label} must be a finite number in [${min}, ${max}]`);
+  }
+  return value;
+}
+
+function compareCuriosityText(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function invalidCuriosity(message: string): never {
+  throw new CuriosityStateError('INVALID_SNAPSHOT', message);
 }

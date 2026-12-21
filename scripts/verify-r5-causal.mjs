@@ -237,14 +237,35 @@ section('A4 effect 缓存：命中逐位一致 + 写路径失效 + 耗时对照'
   const e3 = kernel.effect('m:9', 'y', NOW);
   e3.ate = 999;
   ok(kernel.effect('m:9', 'y', NOW).ate !== 999, '返回值为防御性拷贝（调用方改写不污染缓存）');
-  // 耗时对照：强制 miss（每问唯一 now）vs 命中（同 now）
-  const ROUNDS = 3;
-  const t0 = performance.now();
-  for (let r = 0; r < ROUNDS; r += 1) for (let i = 0; i < 300; i += 1) kernel.effect(names[i], 'y', NOW + r * 4000 + i);
-  const tMiss = performance.now() - t0;
-  const t1 = performance.now();
-  for (let r = 0; r < ROUNDS; r += 1) for (let i = 0; i < 300; i += 1) kernel.effect(names[i], 'y', NOW);
-  const tHit = performance.now() - t1;
+  // 耗时对照：双侧预热后交替顺序，取 7 批中位数，避免并行验证负载吞掉严格判据
+  const ROUNDS = 5;
+  const runMiss = () => {
+    for (let r = 0; r < ROUNDS; r += 1) for (let i = 0; i < 300; i += 1) kernel.effect(names[i], 'y', NOW + r * 4000 + i);
+  };
+  const runHit = () => {
+    for (let r = 0; r < ROUNDS; r += 1) for (let i = 0; i < 300; i += 1) kernel.effect(names[i], 'y', NOW);
+  };
+  const measure = (run) => {
+    const started = performance.now();
+    run();
+    return performance.now() - started;
+  };
+  runMiss();
+  runHit();
+  const missTimes = [];
+  const hitTimes = [];
+  for (let batch = 0; batch < 7; batch += 1) {
+    if (batch % 2 === 0) {
+      missTimes.push(measure(runMiss));
+      hitTimes.push(measure(runHit));
+    } else {
+      hitTimes.push(measure(runHit));
+      missTimes.push(measure(runMiss));
+    }
+  }
+  const median = (values) => [...values].sort((a, b) => a - b)[3];
+  const tMiss = median(missTimes);
+  const tHit = median(hitTimes);
   ok(tHit < tMiss, `耗时对照：${(tMiss / 1000).toFixed(3)}s（无缓存口径） → ${(tHit / 1000).toFixed(3)}s（缓存口径，${(tMiss / Math.max(tHit, 1e-9)).toFixed(1)}×）`);
 }
 

@@ -1,0 +1,148 @@
+{
+  "version": "evidence-upgrade-phase3-batch12.v1",
+  "status": "bounded-rollout-implemented-no-learning-advantage-demonstrated",
+  "checks": [
+    {
+      "file": "policy-after.json",
+      "passed": true,
+      "count": 6
+    },
+    {
+      "file": "domain-after.json",
+      "passed": true,
+      "count": 12
+    },
+    {
+      "file": "score-regressions.json",
+      "passed": true,
+      "count": 7
+    },
+    {
+      "file": "domain-dist.json",
+      "passed": true,
+      "count": 12
+    },
+    {
+      "file": "existing-information.json",
+      "passed": true,
+      "count": 15
+    },
+    {
+      "file": "existing-window.json",
+      "passed": true,
+      "count": 10
+    },
+    {
+      "file": "existing-reconciliation.json",
+      "passed": true,
+      "count": 9
+    },
+    {
+      "file": "existing-revisions.json",
+      "passed": true,
+      "count": 5
+    }
+  ],
+  "typecheck": true,
+  "esmAndDeclarationsBuild": true,
+  "exports": 1263,
+  "compatibleSnapshots": 172,
+  "compatible": true,
+  "registeredVerifiers": 251,
+  "fullSuiteRun": false,
+  "independentTasks": 112,
+  "allProcessAndTaskBudgetsPassed": true,
+  "runs": [
+    {
+      "caseId": "full-two",
+      "tasks": 16,
+      "goals": 15,
+      "queries": 16,
+      "net": 108.53618057000003
+    },
+    {
+      "caseId": "full-one",
+      "tasks": 16,
+      "goals": 15,
+      "queries": 16,
+      "net": 109.48853839000003
+    },
+    {
+      "caseId": "full-none",
+      "tasks": 16,
+      "goals": 10,
+      "queries": 0,
+      "net": 63.615596659999966
+    },
+    {
+      "caseId": "frozen-two",
+      "tasks": 16,
+      "goals": 15,
+      "queries": 16,
+      "net": 108.82413684000004
+    },
+    {
+      "caseId": "reset-two",
+      "tasks": 16,
+      "goals": 15,
+      "queries": 16,
+      "net": 109.45947142000003
+    },
+    {
+      "caseId": "shuffled-two",
+      "tasks": 16,
+      "goals": 15,
+      "queries": 16,
+      "net": 108.32056246000003
+    },
+    {
+      "caseId": "static-two",
+      "tasks": 16,
+      "goals": 15,
+      "queries": 16,
+      "net": 108.99349996000004
+    }
+  ],
+  "comparisons": [
+    {
+      "comparison": "full-two minus full-one",
+      "goals": 0,
+      "queries": 0,
+      "net": -0.9523578200000031
+    },
+    {
+      "comparison": "full-two minus full-none",
+      "goals": 5,
+      "queries": 16,
+      "net": 44.92058391000006
+    },
+    {
+      "comparison": "full-two minus frozen-two",
+      "goals": 0,
+      "queries": 0,
+      "net": -0.28795627000000934
+    },
+    {
+      "comparison": "full-two minus reset-two",
+      "goals": 0,
+      "queries": 0,
+      "net": -0.9232908500000008
+    },
+    {
+      "comparison": "full-two minus shuffled-two",
+      "goals": 0,
+      "queries": 0,
+      "net": 0.2156181099999941
+    },
+    {
+      "comparison": "full-two minus static-two",
+      "goals": 0,
+      "queries": 0,
+      "net": -0.4573193900000092
+    }
+  ],
+  "populationBenefitIdentifiable": false,
+  "automaticPromotion": false,
+  "rollback": ".verifier-tmp/evidence-upgrade-batch22/",
+  "next": "Bind cross-task information availability and total quota to original decisions; test actual no-query future tasks on new held-out trajectories."
+}

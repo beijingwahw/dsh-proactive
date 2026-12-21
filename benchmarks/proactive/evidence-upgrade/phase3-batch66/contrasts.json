@@ -1,0 +1,574 @@
+{
+  "protocol": "e7c63cf8e477e88b4302a8997ac252ca2a0eaede9133a961124593b70c0282c4",
+  "worlds": 8,
+  "arms": 8,
+  "evaluationTasks": 512,
+  "perCell": "two fixed opposite initial directions, 8 tasks each",
+  "sameObservableSchedule": true,
+  "rawTrajectoriesMatched": true,
+  "noQueryMatchesStaticTasks": 64,
+  "filteredMinusOther": {
+    "filtered/full/none": {
+      "isolated-noise": {
+        "goals": 2,
+        "evalNet": 15.096852619999993,
+        "lifetimeNet": 15.689008830000006,
+        "brier": -0.0946921612694856
+      },
+      "reversal": {
+        "goals": 6,
+        "evalNet": 55.97886412,
+        "lifetimeNet": 55.927074800000014,
+        "brier": -0.10845666080871824
+      },
+      "return": {
+        "goals": 1,
+        "evalNet": 4.514410799999993,
+        "lifetimeNet": 4.986485250000001,
+        "brier": -0.014747172929805957
+      },
+      "alternating": {
+        "goals": -4,
+        "evalNet": -49.6072602,
+        "lifetimeNet": -49.79124103,
+        "brier": 0.20575928803215227
+      }
+    },
+    "filtered/frozen/value": {
+      "isolated-noise": {
+        "goals": -1,
+        "evalNet": -10.282141700000011,
+        "lifetimeNet": -10.347296409999998,
+        "brier": 0.0374369575642574
+      },
+      "reversal": {
+        "goals": 11,
+        "evalNet": 115.41672256,
+        "lifetimeNet": 115.24048802000002,
+        "brier": -0.482455343424774
+      },
+      "return": {
+        "goals": 2,
+        "evalNet": 21.029125389999997,
+        "lifetimeNet": 20.989105999999992,
+        "brier": -0.027225997367434057
+      },
+      "alternating": {
+        "goals": -5,
+        "evalNet": -52.76408613999999,
+        "lifetimeNet": -52.83862607999999,
+        "brier": 0.12097649195883864
+      }
+    },
+    "filtered/reset/value": {
+      "isolated-noise": {
+        "goals": 3,
+        "evalNet": 28.996101749999994,
+        "lifetimeNet": 28.900679170000004,
+        "brier": -0.10909216126948562
+      },
+      "reversal": {
+        "goals": 5,
+        "evalNet": 49.93681484,
+        "lifetimeNet": 49.87574669,
+        "brier": -0.12285666080871821
+      },
+      "return": {
+        "goals": 2,
+        "evalNet": 18.395136539999996,
+        "lifetimeNet": 18.085732320000005,
+        "brier": -0.029147172929806037
+      },
+      "alternating": {
+        "goals": -5,
+        "evalNet": -55.680718420000005,
+        "lifetimeNet": -55.57169108,
+        "brier": 0.19135928803215224
+      }
+    },
+    "filtered/static/value": {
+      "isolated-noise": {
+        "goals": 2,
+        "evalNet": 13.877070160000002,
+        "lifetimeNet": 13.838001610000006,
+        "brier": -0.0946921612694856
+      },
+      "reversal": {
+        "goals": 6,
+        "evalNet": 56.05687268,
+        "lifetimeNet": 56.057359800000015,
+        "brier": -0.10845666080871824
+      },
+      "return": {
+        "goals": 1,
+        "evalNet": 3.3581800299999998,
+        "lifetimeNet": 3.1467332199999873,
+        "brier": -0.014747172929805957
+      },
+      "alternating": {
+        "goals": -4,
+        "evalNet": -49.41875095,
+        "lifetimeNet": -49.46370497,
+        "brier": 0.20575928803215227
+      }
+    },
+    "filtered/shuffled/value": {
+      "isolated-noise": {
+        "goals": 0,
+        "evalNet": -3.1146236600000066,
+        "lifetimeNet": -3.122390689999989,
+        "brier": -0.05914246568040177
+      },
+      "reversal": {
+        "goals": 7,
+        "evalNet": 70.0417788,
+        "lifetimeNet": 70.20786429,
+        "brier": -0.2083345982654931
+      },
+      "return": {
+        "goals": 0,
+        "evalNet": -2.2330376700000087,
+        "lifetimeNet": -1.647345030000011,
+        "brier": -0.0326170019347892
+      },
+      "alternating": {
+        "goals": -6,
+        "evalNet": -65.72774367,
+        "lifetimeNet": -65.81654974,
+        "brier": 0.15623463436786067
+      }
+    },
+    "stationary/full/value": {
+      "isolated-noise": {
+        "goals": -1,
+        "evalNet": -10.148421220000003,
+        "lifetimeNet": -21.06212165000001,
+        "brier": 0.04530778801799415
+      },
+      "reversal": {
+        "goals": 8,
+        "evalNet": 84.31313576,
+        "lifetimeNet": 73.97999567000001,
+        "brier": -0.4817304938004718
+      },
+      "return": {
+        "goals": 2,
+        "evalNet": 21.175719609999994,
+        "lifetimeNet": 10.454383039999982,
+        "brier": -0.07474722305065648
+      },
+      "alternating": {
+        "goals": -5,
+        "evalNet": -51.74131935,
+        "lifetimeNet": -61.392601379999995,
+        "brier": 0.04575928789659989
+      }
+    },
+    "last-pair/full/value": {
+      "isolated-noise": {
+        "goals": 1,
+        "evalNet": 11.02281778999999,
+        "lifetimeNet": 21.419617650000006,
+        "brier": -0.03777430388985162
+      },
+      "reversal": {
+        "goals": -1,
+        "evalNet": -10.46772202000001,
+        "lifetimeNet": -0.2506675999999999,
+        "brier": 0.02571077212269844
+      },
+      "return": {
+        "goals": -2,
+        "evalNet": -20.73387525000001,
+        "lifetimeNet": -10.523196040000016,
+        "brier": 0.04217068444982802
+      },
+      "alternating": {
+        "goals": 1,
+        "evalNet": 10.007335260000005,
+        "lifetimeNet": 20.470992670000008,
+        "brier": -0.2008203078989098
+      }
+    }
+  },
+  "recovery": [
+    {
+      "history": "inverse",
+      "future": "return",
+      "estimator": "filtered",
+      "startTask": 3,
+      "endTask": 5,
+      "firstVerifiedOffset": 2,
+      "goals": [
+        0,
+        1,
+        1
+      ],
+      "queries": 3
+    },
+    {
+      "history": "inverse",
+      "future": "return",
+      "estimator": "filtered",
+      "startTask": 6,
+      "endTask": 8,
+      "firstVerifiedOffset": 1,
+      "goals": [
+        1,
+        0,
+        1
+      ],
+      "queries": 3
+    },
+    {
+      "history": "inverse",
+      "future": "return",
+      "estimator": "last-pair",
+      "startTask": 3,
+      "endTask": 5,
+      "firstVerifiedOffset": 2,
+      "goals": [
+        0,
+        1,
+        1
+      ],
+      "queries": 3
+    },
+    {
+      "history": "inverse",
+      "future": "return",
+      "estimator": "last-pair",
+      "startTask": 6,
+      "endTask": 8,
+      "firstVerifiedOffset": 1,
+      "goals": [
+        1,
+        1,
+        1
+      ],
+      "queries": 3
+    },
+    {
+      "history": "inverse",
+      "future": "reversal",
+      "estimator": "last-pair",
+      "startTask": 1,
+      "endTask": 8,
+      "firstVerifiedOffset": 1,
+      "goals": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "queries": 8
+    },
+    {
+      "history": "direct",
+      "future": "reversal",
+      "estimator": "filtered",
+      "startTask": 1,
+      "endTask": 8,
+      "firstVerifiedOffset": 3,
+      "goals": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "queries": 8
+    },
+    {
+      "history": "direct",
+      "future": "return",
+      "estimator": "last-pair",
+      "startTask": 3,
+      "endTask": 5,
+      "firstVerifiedOffset": 2,
+      "goals": [
+        0,
+        1,
+        1
+      ],
+      "queries": 3
+    },
+    {
+      "history": "direct",
+      "future": "return",
+      "estimator": "last-pair",
+      "startTask": 6,
+      "endTask": 8,
+      "firstVerifiedOffset": 1,
+      "goals": [
+        1,
+        1,
+        1
+      ],
+      "queries": 3
+    },
+    {
+      "history": "direct",
+      "future": "return",
+      "estimator": "filtered",
+      "startTask": 3,
+      "endTask": 5,
+      "firstVerifiedOffset": 3,
+      "goals": [
+        0,
+        0,
+        1
+      ],
+      "queries": 3
+    },
+    {
+      "history": "direct",
+      "future": "return",
+      "estimator": "filtered",
+      "startTask": 6,
+      "endTask": 8,
+      "firstVerifiedOffset": 1,
+      "goals": [
+        1,
+        1,
+        1
+      ],
+      "queries": 3
+    },
+    {
+      "history": "direct",
+      "future": "reversal",
+      "estimator": "last-pair",
+      "startTask": 1,
+      "endTask": 8,
+      "firstVerifiedOffset": 2,
+      "goals": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "queries": 8
+    },
+    {
+      "history": "direct",
+      "future": "return",
+      "estimator": "stationary",
+      "startTask": 3,
+      "endTask": 5,
+      "firstVerifiedOffset": null,
+      "goals": [
+        0,
+        0,
+        0
+      ],
+      "queries": 3
+    },
+    {
+      "history": "direct",
+      "future": "return",
+      "estimator": "stationary",
+      "startTask": 6,
+      "endTask": 8,
+      "firstVerifiedOffset": 1,
+      "goals": [
+        1,
+        1,
+        1
+      ],
+      "queries": 3
+    },
+    {
+      "history": "inverse",
+      "future": "reversal",
+      "estimator": "stationary",
+      "startTask": 1,
+      "endTask": 8,
+      "firstVerifiedOffset": 1,
+      "goals": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "queries": 8
+    },
+    {
+      "history": "inverse",
+      "future": "return",
+      "estimator": "stationary",
+      "startTask": 3,
+      "endTask": 5,
+      "firstVerifiedOffset": null,
+      "goals": [
+        0,
+        0,
+        0
+      ],
+      "queries": 3
+    },
+    {
+      "history": "inverse",
+      "future": "return",
+      "estimator": "stationary",
+      "startTask": 6,
+      "endTask": 8,
+      "firstVerifiedOffset": 1,
+      "goals": [
+        1,
+        1,
+        1
+      ],
+      "queries": 3
+    },
+    {
+      "history": "direct",
+      "future": "reversal",
+      "estimator": "stationary",
+      "startTask": 1,
+      "endTask": 8,
+      "firstVerifiedOffset": 8,
+      "goals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "queries": 8
+    },
+    {
+      "history": "inverse",
+      "future": "reversal",
+      "estimator": "filtered",
+      "startTask": 1,
+      "endTask": 8,
+      "firstVerifiedOffset": 1,
+      "goals": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "queries": 8
+    }
+  ],
+  "forecastStatuses": {
+    "filtered/full/none": {
+      "model-conditional": 64
+    },
+    "stationary/full/value": {
+      "model-conditional": 64
+    },
+    "filtered/shuffled/value": {
+      "model-conditional": 64
+    },
+    "filtered/full/value": {
+      "model-conditional": 64
+    },
+    "last-pair/full/value": {
+      "model-conditional": 64
+    },
+    "filtered/static/value": {
+      "model-conditional": 64
+    },
+    "filtered/reset/value": {
+      "model-conditional": 64
+    },
+    "filtered/frozen/value": {
+      "model-conditional": 64
+    }
+  },
+  "observedTransitions": {
+    "stationary/full/value": {
+      "alternating": {
+        "same": 0,
+        "different": 14,
+        "unobserved": 0
+      },
+      "return": {
+        "same": 10,
+        "different": 4,
+        "unobserved": 0
+      },
+      "reversal": {
+        "same": 14,
+        "different": 0,
+        "unobserved": 0
+      },
+      "isolated-noise": {
+        "same": 10,
+        "different": 4,
+        "unobserved": 0
+      }
+    },
+    "filtered/full/value": {
+      "return": {
+        "same": 10,
+        "different": 4,
+        "unobserved": 0
+      },
+      "alternating": {
+        "same": 0,
+        "different": 14,
+        "unobserved": 0
+      },
+      "reversal": {
+        "same": 14,
+        "different": 0,
+        "unobserved": 0
+      },
+      "isolated-noise": {
+        "same": 10,
+        "different": 4,
+        "unobserved": 0
+      }
+    },
+    "last-pair/full/value": {
+      "alternating": {
+        "same": 0,
+        "different": 14,
+        "unobserved": 0
+      },
+      "return": {
+        "same": 10,
+        "different": 4,
+        "unobserved": 0
+      },
+      "isolated-noise": {
+        "same": 10,
+        "different": 4,
+        "unobserved": 0
+      },
+      "reversal": {
+        "same": 14,
+        "different": 0,
+        "unobserved": 0
+      }
+    }
+  },
+  "transitionStatistic": "consecutive observed pair relations; no imputation across a missing inspection",
+  "populationAdvantageIdentified": false
+}

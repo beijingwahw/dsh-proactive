@@ -1,0 +1,40 @@
+{
+  "passed": 1,
+  "total": 7,
+  "tests": [
+    {
+      "name": "authoritative tool-completed on cancellation survives timeout and process restore",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'in-flight'\n- 'tool-completed'\n"
+    },
+    {
+      "name": "authoritative effect-confirmed on cancellation survives timeout and process restore",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'in-flight'\n- 'effect-confirmed'\n"
+    },
+    {
+      "name": "authoritative goal-verified on cancellation survives timeout and process restore",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'in-flight'\n- 'goal-verified'\n"
+    },
+    {
+      "name": "query begun earlier can return authoritative evidence while another attempt owns execution",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'in-flight'\n- 'effect-confirmed'\n"
+    },
+    {
+      "name": "equal-strength status polling preserves original receipted evidence",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    at: 123,\n+   evidence: 'status-summary',\n-   evidence: 'a2d384937dbb0762a2b589a16f499496c1315d40c4a3e02c75d4b192a972ad22',\n-   receiptId: 'effect/equal-rank',\n    state: 'effect-confirmed'\n  }\n"
+    },
+    {
+      "name": "cancellation acknowledgement and negative reply cannot settle a live execution",
+      "passed": true
+    },
+    {
+      "name": "post-confirmation persistence fault keeps known fact and rejects duplicate dispatch",
+      "passed": false,
+      "error": "Missing expected rejection."
+    }
+  ]
+}

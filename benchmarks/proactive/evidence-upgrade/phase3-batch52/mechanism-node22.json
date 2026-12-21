@@ -1,0 +1,181 @@
+{
+  "version": "budget-belief-review.v1",
+  "kind": "synthetic-exact-mechanism-checks",
+  "productionImprovementEstablished": false,
+  "paperReproduction": false,
+  "externalOrBusinessCalls": 0,
+  "results": [
+    {
+      "name": "target-and-observation-marginals-do-not-preserve-query-decisions",
+      "passed": true,
+      "evidence": {
+        "marginals": [
+          {
+            "target": 0.5,
+            "q0": 0.5,
+            "q1": 0.5
+          },
+          {
+            "target": 0.5,
+            "q0": 0.5,
+            "q1": 0.5
+          }
+        ],
+        "choices": [
+          {
+            "action": "q0",
+            "cost": 0.1,
+            "value": 0.9
+          },
+          {
+            "action": "q1",
+            "cost": 0.1,
+            "value": 0.9
+          }
+        ],
+        "bestMarginalOnlyValue": 0.65,
+        "fullBeliefValue": 0.9,
+        "zeroBudgetAction": "none",
+        "unit": "synthetic-credit",
+        "learnedImprovement": false
+      }
+    },
+    {
+      "name": "temporal-allocation-gain-depends-on-competition-for-capacity",
+      "passed": true,
+      "evidence": {
+        "gains": [
+          1,
+          5
+        ],
+        "fee": 0.25,
+        "scarce": {
+          "myopic": {
+            "selected": [
+              0
+            ],
+            "gross": 1,
+            "cost": 0.25,
+            "net": 0.75
+          },
+          "planned": {
+            "selected": [
+              1
+            ],
+            "gross": 5,
+            "cost": 0.25,
+            "net": 4.75
+          }
+        },
+        "sufficient": {
+          "myopic": {
+            "selected": [
+              0,
+              1
+            ],
+            "gross": 6,
+            "cost": 0.5,
+            "net": 5.5
+          },
+          "planned": {
+            "selected": [
+              0,
+              1
+            ],
+            "gross": 6,
+            "cost": 0.5,
+            "net": 5.5
+          }
+        },
+        "unit": "synthetic-credit",
+        "learnedImprovement": false
+      }
+    },
+    {
+      "name": "hindsight-headroom-is-not-an-online-achievable-improvement",
+      "passed": true,
+      "evidence": {
+        "currentGain": 0.6,
+        "fee": 0.1,
+        "futures": [
+          {
+            "mass": 0.5,
+            "gain": 0
+          },
+          {
+            "mass": 0.5,
+            "gain": 1
+          }
+        ],
+        "now": 0.5,
+        "wait": 0.45,
+        "causal": 0.5,
+        "hindsight": 0.7,
+        "headroom": 0.19999999999999996,
+        "unit": "synthetic-credit",
+        "oracleUsesHiddenFuture": true
+      }
+    },
+    {
+      "name": "clipped-policy-must-log-its-normalized-action-probabilities",
+      "passed": true,
+      "evidence": {
+        "reference": [
+          0.99,
+          0.01
+        ],
+        "candidate": [
+          0.1,
+          0.9
+        ],
+        "beta": 2,
+        "raw": [
+          0.1,
+          0.02
+        ],
+        "normalizer": 0.12000000000000001,
+        "probabilities": [
+          0.8333333333333333,
+          0.16666666666666666
+        ],
+        "ratios": [
+          0.8417508417508417,
+          16.666666666666664
+        ],
+        "interpretation": "beta bounds the unnormalized clip; actual probabilities and ratios include the normalizer"
+      }
+    },
+    {
+      "name": "observed-weight-maximum-does-not-certify-unseen-action-weight",
+      "passed": true,
+      "evidence": {
+        "n": 100,
+        "observedMaximum": 0.8417508417508417,
+        "supportMaximum": 16.666666666666664,
+        "estimatedTestWeight": 0.009900990099009905,
+        "exactWorstTestWeight": 0.16527545909849753,
+        "alpha": 0.05,
+        "actualRisk": 0.16666666666666666,
+        "probabilityOfThisAllCommonSample": 0.36603234127322914,
+        "interpretation": "an empirical maximum alone is not a valid support-wide upper bound; no claim to refute CPC"
+      }
+    },
+    {
+      "name": "marginal-risk-does-not-imply-per-context-or-trajectory-safety",
+      "passed": true,
+      "evidence": {
+        "alpha": 0.02,
+        "marginal": 0.01,
+        "rareContextRisk": 1,
+        "steps": 100,
+        "independentStepRisk": 0.01,
+        "trajectoryRisk": 0.6339676587267709,
+        "exampleStability": 0.1,
+        "lossUpperBound": 1,
+        "cpcTheoremExpression": 0.11800000000000001,
+        "interpretation": "risk levels and stability slack must be explicit; not an estimated stability certificate"
+      }
+    }
+  ],
+  "passed": true
+}

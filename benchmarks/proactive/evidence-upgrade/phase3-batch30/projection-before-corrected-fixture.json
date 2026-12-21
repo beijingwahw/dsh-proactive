@@ -1,0 +1,36 @@
+{
+  "suite": "file-paired-projection",
+  "classification": "synthetic real-update projection equivalence; not a future policy value certificate",
+  "results": [
+    {
+      "name": "a frozen projection reproduces the complete live paired learning state numerically without changing the live learner",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: paired learner transition projection is missing\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n\n    at projector (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:12:28)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:14:38)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:10:372)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:13:1)"
+    },
+    {
+      "name": "none, frozen, reset, shuffled and static projections obey the same real update controls",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: paired learner transition projection is missing\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n\n    at projector (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:12:28)\n    at fixture.policy.policy (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:17:264)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:10:372)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:17:204)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:16:1)"
+    },
+    {
+      "name": "branch calls and returned checkpoint mutation cannot contaminate the frozen source or another branch",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: paired learner transition projection is missing\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n\n    at projector (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:12:28)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:19:151)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:10:372)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:19:1)"
+    },
+    {
+      "name": "unacquired and unselected semantic labels cannot train projected target models",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: paired learner transition projection is missing\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n\n    at projector (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:12:28)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:20:129)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:10:372)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:20:1)"
+    },
+    {
+      "name": "foreign context, changed original forecast, false goal result and unknown attempts are rejected before projection",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: paired learner transition projection is missing\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n\n    at projector (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:12:28)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:21:164)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:10:372)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:21:1)"
+    },
+    {
+      "name": "bounded-log and active calibration state are projected exactly and remain restartable",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: paired learner transition projection is missing\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n\n    at projector (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:12:28)\n    at fixture.training (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:22:158)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:10:372)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:5:34)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-paired-projection.mjs:22:1)"
+    }
+  ]
+}

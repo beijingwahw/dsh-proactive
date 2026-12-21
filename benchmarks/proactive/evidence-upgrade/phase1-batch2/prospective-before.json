@@ -1,0 +1,35 @@
+{
+  "suite": "prospective-execution-facts",
+  "results": [
+    {
+      "name": "successful handler crossing proposal TTL remains issued and cannot repeat",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'not-issued'\n- 'issued'\n"
+    },
+    {
+      "name": "effectCommitted exception preserves actual effect and blocks a second execution",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n2 !== 1\n"
+    },
+    {
+      "name": "unknown error survives snapshot and forbids blind retry",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n2 !== 1\n"
+    },
+    {
+      "name": "expiry sweep during handler cannot erase the late execution fact",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'not-issued'\n- 'issued'\n"
+    },
+    {
+      "name": "cancellation is retained separately from a late completed operation",
+      "passed": false,
+      "error": "memory.executionRecords is not a function"
+    },
+    {
+      "name": "crossing TTL while handler is live does not launch a concurrent duplicate",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n2 !== 1\n"
+    }
+  ]
+}

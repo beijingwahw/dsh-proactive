@@ -1,0 +1,498 @@
+{
+  "version": "evidence-horizon.v1",
+  "type": "synthetic-order-sensitivity",
+  "unit": "work-credit",
+  "causalEffectIdentified": false,
+  "independentReplications": false,
+  "trainingTasksPerOrder": 32,
+  "evaluationEpisodesPerOrder": 16,
+  "tasksPerEpisode": 3,
+  "sourceAndBundleMainMatched": true,
+  "scope": "Fixed file fixtures. Brier uses the pre-inspection prediction for the executed role. Comparison wins and losses are from the active policy perspective.",
+  "totals": {
+    "trainingNetDelta": -42,
+    "transferWithoutReadsNetDelta": 147,
+    "paidReads": 32,
+    "additionalVerifiedFromReads": 7,
+    "paidReadNetDelta": 60.7,
+    "fullNetDelta": 165.7
+  },
+  "orderStudy": [
+    {
+      "offset": 0,
+      "paired": {
+        "support": {
+          "a": {
+            "observations": 18,
+            "firstToThird": [
+              1,
+              1,
+              0,
+              2
+            ],
+            "supported": true
+          },
+          "b": {
+            "observations": 14,
+            "firstToThird": [
+              2,
+              0,
+              0,
+              1
+            ],
+            "supported": false
+          }
+        },
+        "train": {
+          "goals": 17,
+          "net": 108.1
+        },
+        "active": {
+          "verified": 27,
+          "tasks": 48,
+          "reads": 0,
+          "net": 177.9,
+          "brier": 0.22921
+        },
+        "blind": {
+          "verified": 27,
+          "tasks": 48,
+          "reads": 0,
+          "net": 177.9,
+          "brier": 0.22921,
+          "activeWins": 0,
+          "ties": 16,
+          "activeLosses": 0
+        },
+        "total": 286
+      },
+      "ordinary": {
+        "support": {
+          "a": {
+            "observations": 20,
+            "firstToThird": [
+              2,
+              0,
+              0,
+              2
+            ],
+            "supported": true
+          },
+          "b": {
+            "observations": 12,
+            "firstToThird": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "supported": false
+          }
+        },
+        "train": {
+          "goals": 18,
+          "net": 118.6
+        },
+        "active": {
+          "verified": 25,
+          "tasks": 48,
+          "reads": 0,
+          "net": 156.9,
+          "brier": 0.281148
+        },
+        "blind": {
+          "verified": 25,
+          "tasks": 48,
+          "reads": 0,
+          "net": 156.9,
+          "brier": 0.281148,
+          "activeWins": 0,
+          "ties": 16,
+          "activeLosses": 0
+        },
+        "total": 275.5
+      },
+      "delta": 10.5
+    },
+    {
+      "offset": 1,
+      "paired": {
+        "support": {
+          "a": {
+            "observations": 14,
+            "firstToThird": [
+              1,
+              1,
+              0,
+              1
+            ],
+            "supported": false
+          },
+          "b": {
+            "observations": 18,
+            "firstToThird": [
+              2,
+              0,
+              0,
+              2
+            ],
+            "supported": true
+          }
+        },
+        "train": {
+          "goals": 18,
+          "net": 118.6
+        },
+        "active": {
+          "verified": 31,
+          "tasks": 48,
+          "reads": 16,
+          "net": 213.5,
+          "brier": 0.183782
+        },
+        "blind": {
+          "verified": 28,
+          "tasks": 48,
+          "reads": 0,
+          "net": 188.4,
+          "brier": 0.218497,
+          "activeWins": 3,
+          "ties": 0,
+          "activeLosses": 13
+        },
+        "total": 332.1
+      },
+      "ordinary": {
+        "support": {
+          "a": {
+            "observations": 18,
+            "firstToThird": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "supported": false
+          },
+          "b": {
+            "observations": 14,
+            "firstToThird": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "supported": false
+          }
+        },
+        "train": {
+          "goals": 22,
+          "net": 160.6
+        },
+        "active": {
+          "verified": 24,
+          "tasks": 48,
+          "reads": 0,
+          "net": 146.4,
+          "brier": 0.298354
+        },
+        "blind": {
+          "verified": 24,
+          "tasks": 48,
+          "reads": 0,
+          "net": 146.4,
+          "brier": 0.298354,
+          "activeWins": 0,
+          "ties": 16,
+          "activeLosses": 0
+        },
+        "total": 307
+      },
+      "delta": 25.1
+    },
+    {
+      "offset": 2,
+      "paired": {
+        "support": {
+          "a": {
+            "observations": 18,
+            "firstToThird": [
+              1,
+              1,
+              0,
+              2
+            ],
+            "supported": true
+          },
+          "b": {
+            "observations": 14,
+            "firstToThird": [
+              1,
+              0,
+              0,
+              2
+            ],
+            "supported": false
+          }
+        },
+        "train": {
+          "goals": 18,
+          "net": 118.6
+        },
+        "active": {
+          "verified": 27,
+          "tasks": 48,
+          "reads": 0,
+          "net": 177.9,
+          "brier": 0.236808
+        },
+        "blind": {
+          "verified": 27,
+          "tasks": 48,
+          "reads": 0,
+          "net": 177.9,
+          "brier": 0.236808,
+          "activeWins": 0,
+          "ties": 16,
+          "activeLosses": 0
+        },
+        "total": 296.5
+      },
+      "ordinary": {
+        "support": {
+          "a": {
+            "observations": 16,
+            "firstToThird": [
+              2,
+              0,
+              0,
+              1
+            ],
+            "supported": false
+          },
+          "b": {
+            "observations": 16,
+            "firstToThird": [
+              2,
+              0,
+              0,
+              0
+            ],
+            "supported": false
+          }
+        },
+        "train": {
+          "goals": 15,
+          "net": 87.1
+        },
+        "active": {
+          "verified": 24,
+          "tasks": 48,
+          "reads": 0,
+          "net": 146.4,
+          "brier": 0.298501
+        },
+        "blind": {
+          "verified": 24,
+          "tasks": 48,
+          "reads": 0,
+          "net": 146.4,
+          "brier": 0.298501,
+          "activeWins": 0,
+          "ties": 16,
+          "activeLosses": 0
+        },
+        "total": 233.5
+      },
+      "delta": 63
+    },
+    {
+      "offset": 3,
+      "paired": {
+        "support": {
+          "a": {
+            "observations": 14,
+            "firstToThird": [
+              1,
+              1,
+              0,
+              1
+            ],
+            "supported": false
+          },
+          "b": {
+            "observations": 18,
+            "firstToThird": [
+              2,
+              0,
+              0,
+              2
+            ],
+            "supported": true
+          }
+        },
+        "train": {
+          "goals": 17,
+          "net": 108.1
+        },
+        "active": {
+          "verified": 32,
+          "tasks": 48,
+          "reads": 16,
+          "net": 224,
+          "brier": 0.177431
+        },
+        "blind": {
+          "verified": 28,
+          "tasks": 48,
+          "reads": 0,
+          "net": 188.4,
+          "brier": 0.212929,
+          "activeWins": 4,
+          "ties": 0,
+          "activeLosses": 12
+        },
+        "total": 332.1
+      },
+      "ordinary": {
+        "support": {
+          "a": {
+            "observations": 15,
+            "firstToThird": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "supported": false
+          },
+          "b": {
+            "observations": 17,
+            "firstToThird": [
+              2,
+              0,
+              0,
+              0
+            ],
+            "supported": false
+          }
+        },
+        "train": {
+          "goals": 19,
+          "net": 129.1
+        },
+        "active": {
+          "verified": 23,
+          "tasks": 48,
+          "reads": 0,
+          "net": 135.9,
+          "brier": 0.265712
+        },
+        "blind": {
+          "verified": 23,
+          "tasks": 48,
+          "reads": 0,
+          "net": 135.9,
+          "brier": 0.265712,
+          "activeWins": 0,
+          "ties": 16,
+          "activeLosses": 0
+        },
+        "total": 265
+      },
+      "delta": 67.1
+    }
+  ],
+  "mechanism": {
+    "status": "PASS",
+    "design": "synthetic-paired-replay",
+    "causalEffectIdentified": false,
+    "rejectedMutations": 16,
+    "delay": {
+      "queries": [
+        "none",
+        "inspect:b",
+        "none",
+        "none"
+      ],
+      "optionValue": 1.243135195652286
+    },
+    "aligned": {
+      "active": {
+        "verified": 14,
+        "tasks": 24,
+        "reads": 8,
+        "net": 91,
+        "brier": 0.211179
+      },
+      "blind": {
+        "verified": 12,
+        "tasks": 24,
+        "reads": 0,
+        "net": 73.2,
+        "brier": 0.250216,
+        "activeWins": 2,
+        "ties": 0,
+        "activeLosses": 6
+      },
+      "successor": {
+        "verified": 13,
+        "tasks": 24,
+        "reads": 0,
+        "net": 83.7,
+        "brier": 0.257705,
+        "activeWins": 3,
+        "ties": 0,
+        "activeLosses": 5
+      }
+    },
+    "reversed": {
+      "active": {
+        "verified": 10,
+        "tasks": 24,
+        "reads": 8,
+        "net": 49,
+        "brier": 0.335689
+      },
+      "blind": {
+        "verified": 12,
+        "tasks": 24,
+        "reads": 0,
+        "net": 73.2,
+        "brier": 0.250216,
+        "activeWins": 0,
+        "ties": 0,
+        "activeLosses": 8
+      }
+    },
+    "balanced": {
+      "active": {
+        "verified": 31,
+        "tasks": 48,
+        "reads": 16,
+        "net": 213.5,
+        "brier": 0.17402
+      },
+      "blind": {
+        "verified": 27,
+        "tasks": 48,
+        "reads": 0,
+        "net": 177.9,
+        "brier": 0.204873,
+        "activeWins": 4,
+        "ties": 0,
+        "activeLosses": 12
+      },
+      "successor": {
+        "verified": 23,
+        "tasks": 48,
+        "reads": 0,
+        "net": 135.9,
+        "brier": 0.295964,
+        "activeWins": 10,
+        "ties": 0,
+        "activeLosses": 6
+      }
+    }
+  }
+}

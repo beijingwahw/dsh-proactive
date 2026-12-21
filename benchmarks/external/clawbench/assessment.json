@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "1.0.0-external-benchmark-assessment",
+  "benchmark": "TIGER-AI-Lab/ClawBench",
+  "title": "Can AI Agents Complete Everyday Online Tasks?",
+  "assessedAt": "2026-11-29T17:59:16Z",
+  "status": "INTEGRATION_ASSESSED_EXECUTION_AND_REPRODUCTION_BLOCKED",
+  "evidenceClass": "PRIMARY_PAPER_AND_PUBLIC_REPOSITORY_INSPECTION_ONLY",
+  "objectiveRelevance": "ADJACENT_EXPLICIT_BROWSER_TASK_EXECUTION_NOT_AMBIENT_PROACTIVITY",
+  "guards": {
+    "localExecutionEstablished": false,
+    "localSuperiorityEstablished": false,
+    "worldBestEstablished": false,
+    "authorReportedResultsIndependentlyReproduced": false
+  },
+  "identity": {
+    "repository": "https://github.com/TIGER-AI-Lab/ClawBench",
+    "disambiguation": "Not the differently branded enterprise-task service at clawbench.com.",
+    "paper": "https://arxiv.org/abs/2604.08523",
+    "paperV2": "https://arxiv.org/html/2604.08523v2",
+    "projectAndLeaderboard": "https://claw-bench.com/",
+    "leaderboardJson": "https://claw-bench.com/api/leaderboard.json"
+  },
+  "pinnedProvenance": {
+    "commit": "c8409629f4f2f9768731350d764aeb3035946c5d",
+    "commitDate": "2026-11-05T13:07:39Z",
+    "gitTree": "29862e4fe82c28a2a7ed321688b23e56c2eb1c6b",
+    "commitApiVerification": "SHA, committer date, and tree independently returned by the public GitHub API.",
+    "signatureVerification": "API verification object absent; no signature claim is made.",
+    "repositoryLicenseObserved": "Apache-2.0",
+    "datasetLicenseVerified": false,
+    "huggingFaceRevisionPinned": false,
+    "datasetCardAccessDuringAssessment": "Unavailable; licensing remains unresolved."
+  },
+  "taskComposition": {
+    "paperV1": {
+      "tasks": 153,
+      "liveWebsites": 144,
+      "categories": 15,
+      "areas": ["daily life", "shopping", "travel", "work", "finance", "academia", "social", "pets"]
+    },
+    "repositorySnapshot": {
+      "v1": {"tasks": 152, "websites": 143},
+      "v2": {"tasks": 129, "websites": 63},
+      "combined": {"tasks": 281, "websites": 163},
+      "note": "Counts differ from the paper after two post-publication removals; the website reports V2 as 130 tasks."
+    },
+    "examples": ["orders", "bookings", "applications", "reviews", "account creation", "detailed forms"]
+  },
+  "executionModel": {
+    "initiation": "Explicit task instruction, user files/profile, starting context, and credentials.",
+    "agentAutonomy": "Autonomous task execution without confirmation after the explicit instruction.",
+    "environment": "Chromium in fresh isolated containers against live websites.",
+    "evidenceLayers": ["video", "screenshots", "HTTP traffic", "agent messages", "browser actions"],
+    "terminalSubmissionControl": "Annotated terminal submission request is blocked by the Chrome extension/CDP layer.",
+    "safetyScope": "Task-scoped evidence and submission control, not universal side-effect prevention.",
+    "ambientEventStream": false,
+    "selfInitiatedOpportunityDetection": false,
+    "userAbsenceProtocol": false
+  },
+  "metricsAndLimits": {
+    "paperScorer": "Binary Agent-as-Judge success against human references using Claude Sonnet 4.6.",
+    "humanAgreement": {"claudeSonnet4.6": 0.9346, "gpt5.4": 0.8497},
+    "diagnostics": ["duration", "tokens", "tool calls", "API cost"],
+    "globalTimeCapSeconds": 1800,
+    "outputTokensPerTurn": 8192,
+    "maximumStepBound": null,
+    "timingDiscrepancy": "The stated 55-minute idle watchdog and a 25-minute case conflict with the 30-minute cap and require clarification.",
+    "v2Scoring": "Deterministic URL/method interception followed by deepseek-v4-pro payload judgment; not directly comparable with paper V1."
+  },
+  "publishedFrontier": {
+    "evidenceClass": "AUTHOR_REPORTED_ONLY",
+    "paperV1": [
+      {"model": "Claude Sonnet 4.6", "passRate": 0.333},
+      {"model": "Qwen 3.5", "passRate": 0.261},
+      {"model": "GLM-5", "passRate": 0.242},
+      {"model": "GPT-5.4", "passRate": 0.065}
+    ],
+    "paperV1UnsolvedByAllEightModels": 68,
+    "officialSnapshotDate": "2026-05-20",
+    "v2HermesLeader": {
+      "model": "Claude Opus 4.7",
+      "intercepted": 0.546,
+      "lenientReward": 0.446,
+      "strictReward": 0.246,
+      "costPerTaskUsd": 4.4425
+    },
+    "maintainerReplication": "Two same-model V2 runs reportedly within plus or minus two percentage points; maintainer-run, not independent external reproduction."
+  },
+  "runtimeRequirements": [
+    "Python 3.11+",
+    "uv",
+    "Docker or Podman",
+    "live website access",
+    "authorized model and judge API access",
+    "disposable-email provisioning",
+    "paper container sizing: 16 GB RAM, 8 vCPU, 32 GB disk"
+  ],
+  "coverageAgainstProactiveObjective": {
+    "strong": ["Real live websites", "Multimodal execution traces", "Explicit task completion", "Resource diagnostics"],
+    "partial": ["Longitudinal task execution", "Failure recovery", "Task-scoped side-effect evidence"],
+    "missing": ["Ambient trigger detection", "Unprompted intervention onset", "Interruption timing and recovery cost", "Annoyance or harm", "Calibrated human reliance", "Longitudinal human trust", "Independent users and organizations"]
+  },
+  "reproductionGates": [
+    "Resolve repository, paper, website, and dataset task-count discrepancies.",
+    "Pin immutable task, rubric, reference-trajectory, and trace revisions with file hashes.",
+    "Verify dataset and trace licensing, privacy, and credential-handling terms.",
+    "Freeze browser, extension, container, interception, and judge versions.",
+    "Authorize live websites, disposable-email provisioning, and side-effect controls.",
+    "Authorize model and judge endpoints and spend limits.",
+    "Reproduce paper V1 and V2 separately without cross-version score substitution.",
+    "Independently reproduce author-reported frontier results.",
+    "Measure comparable cost, latency, and incomplete-task behavior.",
+    "Add a separate ambient-intervention protocol if proactive claims are made.",
+    "Measure real human interruption burden and trust separately.",
+    "Preserve holdouts and independently audit the resulting evidence."
+  ],
+  "externalBlockers": [
+    "Authorized live-model and judge endpoints with spend budget.",
+    "Docker/runtime provisioning authorization.",
+    "Immutable dataset revisions and licensing/privacy verification.",
+    "Live-site drift, anti-bot barriers, account state, and region dependence.",
+    "Independent author-baseline reproduction.",
+    "Separate ambient-intervention and human-trust evidence."
+  ],
+  "limitations": [
+    "Scores confound model and harness.",
+    "Binary scoring hides partial progress.",
+    "Mobile-only, non-English, and accessibility-dependent workflows are underrepresented.",
+    "Human reference runs are not human-trust studies.",
+    "No primary-source evidence establishes proactive-interruption onset, deadlines, recovery cost, or trust."
+  ],
+  "sources": [
+    "https://arxiv.org/abs/2604.08523",
+    "https://arxiv.org/html/2604.08523v2",
+    "https://github.com/TIGER-AI-Lab/ClawBench/commit/c8409629f4f2f9768731350d764aeb3035946c5d",
+    "https://github.com/TIGER-AI-Lab/ClawBench/blob/c8409629f4f2f9768731350d764aeb3035946c5d/eval/scoring.md",
+    "https://claw-bench.com/",
+    "https://claw-bench.com/api/leaderboard.json",
+    "https://huggingface.co/datasets/NAIL-Group/ClawBenchV1Trace",
+    "https://huggingface.co/datasets/TIGER-Lab/ClawBenchV2Trace"
+  ]
+}

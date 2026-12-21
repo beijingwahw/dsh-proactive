@@ -291,6 +291,7 @@ const runtimeFixtureCases = [
   runtimeFixtureCase('manage_autonomy', { action: 'list-goals' }),
   runtimeFixtureCase('manage_autonomy', { action: 'introspect' }),
   runtimeFixtureCase('manage_keys', { action: 'list' }),
+  runtimeFixtureCase('prospective_memory', { action: 'list' }),
 ];
 const conditionalRuntimeFixtureCases = [
   runtimeFixtureCase('sheaf_consensus', {
@@ -299,6 +300,38 @@ const conditionalRuntimeFixtureCases = [
     observations: [{ id: 'left', values: [0.8] }, { id: 'right', values: [0.8] }],
   }),
 ];
+const reviewWindow = Date.UTC(2024, 0, 7);
+const reviewTenant = 'abi-review';
+const reviewFixtureCases = [runtimeFixtureCase('review_release', {provider: 'lib', at: reviewWindow})];
+
+const createReviewCatalog = (root) => {
+  const catalogRoot = path.join(root, 'catalog');
+  for (const dir of ['members', 'offers']) fs.mkdirSync(path.join(catalogRoot, dir), {recursive: true});
+  const member = {name: 'client', version: '1.0.0'};
+  const bytes = JSON.stringify({...member, dependencies: {lib: '^1.0.0'}});
+  const digest = sha256(bytes);
+  const key = sha256(JSON.stringify([reviewTenant, 'lib', reviewWindow]));
+  fs.writeFileSync(path.join(catalogRoot, 'members', digest + '.json'), bytes);
+  fs.writeFileSync(path.join(catalogRoot, 'offers', key + '.json'), JSON.stringify({
+    schema: 'release-offer.v1', tenant: reviewTenant, provider: 'lib', at: reviewWindow,
+    upstream: '1.1.0', candidates: [{...member, digest}],
+  }));
+  return {catalogRoot, calibrateThrough: reviewWindow};
+};
+
+const invokeReviewFixture = async (plugin, tools, args) => {
+  const contexts = tools.gateway.contexts;
+  const handle = contexts.issue({
+    scope: 'tenant', tenantId: reviewTenant, principal: {kind: 'agent', id: 'abi-fixture'},
+    capabilities: ['tool:invoke:review_release'], budget: {tokens: 0, cost: 1, wallClockMs: 60_000},
+    expiresAt: Date.now() + 60_000, audience: 'tool-execute', purpose: 'abi-fixture',
+  });
+  try {
+    return await plugin.runWithExecutionContext(handle, () => tools.invoke('review_release', args));
+  } finally {
+    contexts.revoke(handle, 'done');
+  }
+};
 
 const runtimeStringShape = (value, key = '') => {
   if (safeLiteral(value) !== value) return '<redacted-sensitive-literal>';
@@ -356,14 +389,18 @@ const runRuntimeFixtureProfile = async (root, profile, cases) => {
   fs.mkdirSync(profileRoot, { recursive: true });
   const ctx = new Context();
   try {
-    plugin.apply(ctx, runtimeProfileConfig(profileRoot, profile === 'sheaf-consensus'));
+    const config = runtimeProfileConfig(profileRoot, profile === 'sheaf-consensus');
+    if (profile === 'release-review') config.releaseReview = createReviewCatalog(profileRoot);
+    plugin.apply(ctx, config);
     const tools = ctx.get('schedulerTools');
     const registeredTools = tools.list().map((tool) => tool.name).sort();
     const fixtures = [];
     for (const fixtureCase of cases) {
       const args = typeof fixtureCase.args === 'function' ? fixtureCase.args(profileRoot) : fixtureCase.args;
       try {
-        const output = await tools.invoke(fixtureCase.name, args);
+        const output = fixtureCase.name === 'review_release'
+          ? await invokeReviewFixture(plugin, tools, args)
+          : await tools.invoke(fixtureCase.name, args);
         const jsonOutput = JSON.stringify(output);
         fixtures.push({
           name: fixtureCase.name,
@@ -406,6 +443,7 @@ const runRuntimeFixtureChild = async (root) => {
     const profiles = [
       await runRuntimeFixtureProfile(root, 'default', runtimeFixtureCases),
       await runRuntimeFixtureProfile(root, 'sheaf-consensus', conditionalRuntimeFixtureCases),
+      await runRuntimeFixtureProfile(root, 'release-review', reviewFixtureCases),
     ];
     fs.writeFileSync(resultFile, `${JSON.stringify({ status: 'PASS', profiles })}\n`);
   } catch (error) {
@@ -430,7 +468,14 @@ const captureRuntimeFixtures = (expectedToolNames) => {
     if (run.status !== 0 || result.status !== 'PASS') throw new Error(`Runtime fixture child failed: ${stableStringify(result.error ?? { exitCode: run.status })}`);
     const coveredTools = [...new Set(result.profiles.flatMap((profile) => profile.fixtures.map((fixture) => fixture.name)))].sort();
     if (stableStringify(coveredTools) !== stableStringify([...expectedToolNames].sort())) throw new Error('Runtime fixtures do not cover every declared tool exactly');
-    if (result.profiles[0]?.registeredTools.length !== 18 || result.profiles[1]?.registeredTools.length !== 19) throw new Error('Runtime fixture profile tool counts changed');
+    const [defaults, consensus, reviews] = result.profiles;
+    if (defaults.registeredTools.length !== 19 || consensus.registeredTools.length !== 20 ||
+        reviews.registeredTools.length !== 20 || defaults.registeredTools.includes('review_release') ||
+        !reviews.registeredTools.includes('review_release')) throw new Error('Runtime fixture profile tool counts changed');
+    const review = reviews.fixtures[0];
+    if (review?.outcome !== 'returned' || review.output?.fields?.declarationStatus?.literal !== 'allowed') {
+      throw new Error('Tenant release review did not verify the registered fixture');
+    }
     const content = { schemaVersion: '1.0.0', capture: 'real-apply-isolated-temporary-state', profiles: result.profiles };
     return { ...content, sha256: sha256(stableStringify(content)) };
   } finally {
@@ -510,14 +555,29 @@ const buildSnapshot = async (includeRuntimeFixtures = false) => {
   const sourceDeclarationMatchesDist = declarationDifferences.length === 0;
   const root = await import(pathToFileURL(distFile).href);
   const exportNames = Object.keys(root).sort();
-  if (exportNames.length !== 1221) throw new Error(`Expected 1221 root runtime exports, found ${exportNames.length}`);
-  if (typeof root.ToolRegistry !== 'function') throw new Error('ToolRegistry runtime export is missing');
+  if (exportNames.length !== 1271) throw new Error(`Expected 1271 root runtime exports, found ${exportNames.length}`);
+  for (const name of [
+    'ToolRegistry',
+    'ProspectiveMemoryRuntime',
+    'ProspectiveObservationBridge',
+    'observationFromSignal',
+    'ContinuousMultimodalLifecycle',
+    'validateMultimodalContent',
+    'validateObservation',
+    'validateBatch',
+    'observationDigest',
+    'evaluateInterventionValue',
+    'isInterventionValue',
+    'isDecisionEvidence',
+  ]) {
+    if (typeof root[name] !== 'function') throw new Error(`Required runtime export is missing: ${name}`);
+  }
 
   const sourceTools = extractTools(source);
-  if (sourceTools.length !== 19 || sourceTools.filter((tool) => tool.registrationCondition === null).length !== 18) {
-    throw new Error(`Expected 19 declared tools and 18 default tools, found ${sourceTools.length}/${sourceTools.filter((tool) => tool.registrationCondition === null).length}`);
+  if (sourceTools.length !== 21 || sourceTools.filter((tool) => tool.registrationCondition === null).length !== 19) {
+    throw new Error(`Expected 21 declared tools and 19 default tools, found ${sourceTools.length}/${sourceTools.filter((tool) => tool.registrationCondition === null).length}`);
   }
-  if (sourceShapes.schedulerService.filter((member) => member.kind === 'property').length !== 28) throw new Error('Expected 28 SchedulerService properties');
+  if (sourceShapes.schedulerService.filter((member) => member.kind === 'property').length !== 29) throw new Error('Expected 29 SchedulerService properties');
 
   const registry = new root.ToolRegistry({ now: () => 0 });
   for (const tool of sourceTools) registry.register({ name: tool.name, description: tool.description, parameters: tool.parameters, handler: () => { throw new Error('ABI snapshot handlers are inert'); } });

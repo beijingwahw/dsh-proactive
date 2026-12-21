@@ -1,0 +1,98 @@
+{
+  "processStatus": 1,
+  "stdout": "",
+  "stderr": "",
+  "attempt": {
+    "id": "native-failed-complete-v1",
+    "operationId": "native-failed-complete-v1-collection",
+    "occurrence": "once",
+    "outputRoot": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch48\\native-failed-complete-v1",
+    "request": {
+      "version": "process-tree-request.v1",
+      "executable": "C:\\Users\\28646\\AppData\\Local\\Programs\\cursor\\resources\\app\\resources\\helpers\\node.exe",
+      "args": [
+        "--import",
+        "tsx",
+        "C:\\s\\dsh-proactive\\scripts\\run-file-failed-collector-native.mjs",
+        "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch48\\native-failed-complete-v1"
+      ],
+      "cwd": "C:\\s\\dsh-proactive",
+      "budget": {
+        "cpuMs": 180000,
+        "wallMs": 180000
+      },
+      "pollMs": 10
+    },
+    "toolBudget": {
+      "tariff": 30,
+      "queries": 6,
+      "actions": 6
+    },
+    "sequence": 0,
+    "at": 1796503364918,
+    "state": "observed",
+    "reportPath": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch48\\native-budget-v1\\attempts\\native-failed-complete-v1\\report.json",
+    "requestPath": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch48\\native-budget-v1\\attempts\\native-failed-complete-v1\\request.json",
+    "process": {
+      "cpuMs": 19390.625,
+      "wallMs": 56285.3874,
+      "success": false,
+      "withinBudget": true,
+      "reportDigest": "a867f760ba4a279b3da3fd7093b18733f025225cc64d379ea621a4cf230c6963",
+      "report": {
+        "version": "process-tree-report.v1",
+        "runId": "9ca4fd6a-68cc-487c-87c7-8f5937eae59c",
+        "requestSha256": "c261aed98c01bda447ddfcbda302830885bc3ac74efab1401fe2052fad344f78",
+        "request": {
+          "version": "process-tree-request.v1",
+          "executable": "C:\\Users\\28646\\AppData\\Local\\Programs\\cursor\\resources\\app\\resources\\helpers\\node.exe",
+          "args": [
+            "--import",
+            "tsx",
+            "C:\\s\\dsh-proactive\\scripts\\run-file-failed-collector-native.mjs",
+            "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch48\\native-failed-complete-v1"
+          ],
+          "cwd": "C:\\s\\dsh-proactive",
+          "budget": {
+            "cpuMs": 180000,
+            "wallMs": 180000
+          },
+          "pollMs": 10
+        },
+        "status": "observed",
+        "hostStartedAt": 1796503365519,
+        "rootPid": 5736,
+        "measurement": {
+          "clock": "QueryPerformanceCounter",
+          "scope": "windows-job-tree-through-zero-active",
+          "termination": "none",
+          "user100ns": 145000000,
+          "kernel100ns": 48906250,
+          "frequency": 10000000,
+          "startTicks": "170843507857",
+          "endTicks": "171406361731",
+          "totalProcesses": 26,
+          "activeProcesses": 0,
+          "rootPid": 5736,
+          "rootExitCode": 7,
+          "peakActiveProcesses": 6,
+          "cpuMs": 19390.625,
+          "wallMs": 56285.3874,
+          "suspendedBeforeAssignment": true,
+          "breakawayAllowed": false
+        },
+        "hostFinishedAt": 1796503422648
+      }
+    },
+    "business": null,
+    "launchAt": 1796503364963
+  },
+  "liability": {
+    "cpuMs": 19390.625,
+    "wallMs": 56285.3874,
+    "credits": 55.01916374,
+    "queries": 6,
+    "actions": 6,
+    "modelTokens": 0
+  }
+}

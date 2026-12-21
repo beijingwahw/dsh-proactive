@@ -1,0 +1,87 @@
+{
+  "primary": {
+    "@sentry/core": {
+      "heldoutWindows": 134,
+      "candidates": {
+        "allowed": 504,
+        "absent": 72,
+        "excluded": 43
+      },
+      "detectableWindows": 13,
+      "detectablePeriods": 9,
+      "hindsightMaxAlerts": 12,
+      "hindsightMaxNet": 9.0,
+      "maxPredecisionJointBid": 0.13315339631129106,
+      "windowsAboveReadPrice": 0,
+      "skipReasons": {
+        "period-budget-exhausted": 5,
+        "price": 129
+      },
+      "excludedCandidateSources": {
+        "paidSameMajor": 24,
+        "noPaidSameMajor": 19
+      }
+    },
+    "@opentelemetry/core": {
+      "heldoutWindows": 45,
+      "candidates": {
+        "allowed": 182,
+        "absent": 52,
+        "excluded": 3
+      },
+      "detectableWindows": 1,
+      "detectablePeriods": 1,
+      "hindsightMaxAlerts": 1,
+      "hindsightMaxNet": 0.75,
+      "maxPredecisionJointBid": 0.1411290322580645,
+      "windowsAboveReadPrice": 0,
+      "skipReasons": {
+        "price": 45
+      },
+      "excludedCandidateSources": {
+        "noPaidSameMajor": 3
+      }
+    }
+  },
+  "development": {
+    "acorn": {
+      "heldoutWindows": 48,
+      "candidates": {
+        "absent": 1,
+        "allowed": 51
+      },
+      "detectableWindows": 0,
+      "detectablePeriods": 0,
+      "hindsightMaxAlerts": 0,
+      "hindsightMaxNet": 0.0,
+      "maxPredecisionJointBid": 0.03691428571428571,
+      "windowsAboveReadPrice": 0,
+      "skipReasons": {
+        "price": 48
+      },
+      "excludedCandidateSources": {}
+    },
+    "@babel/parser": {
+      "heldoutWindows": 95,
+      "candidates": {
+        "allowed": 140,
+        "absent": 10,
+        "excluded": 20
+      },
+      "detectableWindows": 13,
+      "detectablePeriods": 4,
+      "hindsightMaxAlerts": 8,
+      "hindsightMaxNet": 6.0,
+      "maxPredecisionJointBid": 0.8319805194805194,
+      "windowsAboveReadPrice": 13,
+      "skipReasons": {
+        "period-budget-exhausted": 11,
+        "price": 76
+      },
+      "excludedCandidateSources": {
+        "paidSameMajor": 19,
+        "noPaidSameMajor": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "suite": "prospective-execution-facts",
+  "results": [
+    {
+      "name": "successful handler crossing proposal TTL remains issued and cannot repeat",
+      "passed": true
+    },
+    {
+      "name": "effectCommitted exception preserves actual effect and blocks a second execution",
+      "passed": true
+    },
+    {
+      "name": "unknown error survives snapshot and forbids blind retry",
+      "passed": true
+    },
+    {
+      "name": "expiry sweep during handler cannot erase the late execution fact",
+      "passed": true
+    },
+    {
+      "name": "cancellation is retained separately from a late completed operation",
+      "passed": true
+    },
+    {
+      "name": "crossing TTL while handler is live does not launch a concurrent duplicate",
+      "passed": true
+    },
+    {
+      "name": "write-ahead state recovers running attempt as unknown; pre-write failure never invokes issuer",
+      "passed": true
+    },
+    {
+      "name": "post-completion persistence failure retains memory facts and cannot cause retry",
+      "passed": true
+    },
+    {
+      "name": "oversized receipt cannot erase a completed execution",
+      "passed": true
+    },
+    {
+      "name": "identity separates tenants and legal occurrences; retry requires no-effect evidence and a fresh attempt",
+      "passed": true
+    },
+    {
+      "name": "legacy intention snapshots migrate; contradictory operation snapshots fail atomically",
+      "passed": true
+    },
+    {
+      "name": "gateway proves preflight non-execution, but cannot carry that proof out of a started handler",
+      "passed": true
+    }
+  ]
+}

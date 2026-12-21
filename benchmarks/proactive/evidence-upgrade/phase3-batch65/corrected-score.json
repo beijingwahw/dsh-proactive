@@ -1,0 +1,5447 @@
+{
+  "version": "file-history-intervention-score.v1",
+  "protocol": "e360f6f2e87747dcb4431d1a4e3df25b08b0bb4c82600f29197dde07d7ca2458",
+  "pilot": false,
+  "summary": {
+    "full/value": {
+      "aligned": {
+        "tasks": 16,
+        "goals": 16,
+        "firstGoals": 2,
+        "queries": 16,
+        "brier": 0.010004110325859097,
+        "evalNet": 106.91011017000002,
+        "lifetimeNet": 165.51664437000002
+      },
+      "unrelated": {
+        "tasks": 16,
+        "goals": 15,
+        "firstGoals": 1,
+        "queries": 16,
+        "brier": 0.045722070220856975,
+        "evalNet": 96.57267804000001,
+        "lifetimeNet": 81.86444747000002
+      },
+      "reversed": {
+        "tasks": 16,
+        "goals": 7,
+        "firstGoals": 0,
+        "queries": 16,
+        "brier": 0.42362297640909596,
+        "evalNet": 12.319223970000001,
+        "lifetimeNet": 70.90501409000001
+      }
+    },
+    "full/none": {
+      "aligned": {
+        "tasks": 16,
+        "goals": 8,
+        "firstGoals": 1,
+        "queries": 0,
+        "brier": 0.25,
+        "evalNet": 30.307752729999994,
+        "lifetimeNet": 88.85673462999998
+      },
+      "unrelated": {
+        "tasks": 16,
+        "goals": 8,
+        "firstGoals": 1,
+        "queries": 0,
+        "brier": 0.25,
+        "evalNet": 30.332118689999994,
+        "lifetimeNet": 15.579982009999995
+      },
+      "reversed": {
+        "tasks": 16,
+        "goals": 8,
+        "firstGoals": 1,
+        "queries": 0,
+        "brier": 0.25,
+        "evalNet": 30.025536239999994,
+        "lifetimeNet": 88.52889417999998
+      }
+    },
+    "frozen/value": {
+      "aligned": {
+        "tasks": 16,
+        "goals": 16,
+        "firstGoals": 2,
+        "queries": 16,
+        "brier": 0.010029231067710798,
+        "evalNet": 107.13377391000002,
+        "lifetimeNet": 165.84619634
+      },
+      "unrelated": {
+        "tasks": 16,
+        "goals": 9,
+        "firstGoals": 1,
+        "queries": 14,
+        "brier": 0.2476,
+        "evalNet": 34.501686940000006,
+        "lifetimeNet": 19.650498170000013
+      },
+      "reversed": {
+        "tasks": 16,
+        "goals": 1,
+        "firstGoals": 0,
+        "queries": 15,
+        "brier": 0.7747626629839104,
+        "evalNet": -50.23682285,
+        "lifetimeNet": 8.271299369999994
+      }
+    },
+    "reset/value": {
+      "aligned": {
+        "tasks": 16,
+        "goals": 8,
+        "firstGoals": 1,
+        "queries": 16,
+        "brier": 0.26439999999999997,
+        "evalNet": 25.506270910000012,
+        "lifetimeNet": 84.10662639
+      },
+      "unrelated": {
+        "tasks": 16,
+        "goals": 9,
+        "firstGoals": 1,
+        "queries": 14,
+        "brier": 0.2476,
+        "evalNet": 36.95268662000001,
+        "lifetimeNet": 22.006751140000006
+      },
+      "reversed": {
+        "tasks": 16,
+        "goals": 8,
+        "firstGoals": 1,
+        "queries": 16,
+        "brier": 0.26439999999999997,
+        "evalNet": 25.614763460000006,
+        "lifetimeNet": 84.11295446000001
+      }
+    },
+    "static/value": {
+      "aligned": {
+        "tasks": 16,
+        "goals": 8,
+        "firstGoals": 1,
+        "queries": 0,
+        "brier": 0.25,
+        "evalNet": 30.062906519999995,
+        "lifetimeNet": 88.57028346999999
+      },
+      "unrelated": {
+        "tasks": 16,
+        "goals": 8,
+        "firstGoals": 1,
+        "queries": 0,
+        "brier": 0.25,
+        "evalNet": 30.388603339999996,
+        "lifetimeNet": 15.300930799999996
+      },
+      "reversed": {
+        "tasks": 16,
+        "goals": 8,
+        "firstGoals": 1,
+        "queries": 0,
+        "brier": 0.25,
+        "evalNet": 30.115388499999995,
+        "lifetimeNet": 88.49743104
+      }
+    },
+    "shuffled/value": {
+      "aligned": {
+        "tasks": 16,
+        "goals": 16,
+        "firstGoals": 2,
+        "queries": 16,
+        "brier": 0.010007917499903748,
+        "evalNet": 106.81865238000002,
+        "lifetimeNet": 165.43498722
+      },
+      "unrelated": {
+        "tasks": 16,
+        "goals": 8,
+        "firstGoals": 1,
+        "queries": 2,
+        "brier": 0.2518,
+        "evalNet": 28.605587839999995,
+        "lifetimeNet": 13.755393999999997
+      },
+      "reversed": {
+        "tasks": 16,
+        "goals": 0,
+        "firstGoals": 0,
+        "queries": 14,
+        "brier": 0.7234707507193274,
+        "evalNet": -60.37107872,
+        "lifetimeNet": -1.8949809600000016
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "ff9b3c1f57849cca",
+      "history": "uncorrelated",
+      "future": "direct",
+      "mode": "reset",
+      "queryControl": "value",
+      "train": {
+        "goals": 2,
+        "queries": 8,
+        "tariffNet": -5.399999999999999,
+        "net": -7.450584249999999,
+        "brier": 0.4604897979655311,
+        "process": {
+          "cpuMs": 1859.375,
+          "wallMs": 1912.0925,
+          "cost": 2.05058425
+        }
+      },
+      "eval": {
+        "goals": 8,
+        "queries": 8,
+        "tariffNet": 57.60000000000001,
+        "net": 54.830371850000006,
+        "brier": 0.1444,
+        "process": {
+          "cpuMs": 2515.625,
+          "wallMs": 2540.0315,
+          "cost": 2.76962815
+        }
+      },
+      "lifetimeNet": 47.37978760000001,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        }
+      ]
+    },
+    {
+      "id": "1c8fdc67be40fbb3",
+      "history": "inverse",
+      "future": "direct",
+      "mode": "shuffled",
+      "queryControl": "value",
+      "train": {
+        "goals": 5,
+        "queries": 8,
+        "tariffNet": 26.099999999999998,
+        "net": 24.03537243,
+        "brier": 0.26310198944437363,
+        "process": {
+          "cpuMs": 1875,
+          "wallMs": 1896.2757,
+          "cost": 2.06462757
+        }
+      },
+      "eval": {
+        "goals": 0,
+        "queries": 6,
+        "tariffNet": -25.599999999999998,
+        "net": -29.730434529999997,
+        "brier": 0.6369925619020265,
+        "process": {
+          "cpuMs": 3750,
+          "wallMs": 3804.3453,
+          "cost": 4.13043453
+        }
+      },
+      "lifetimeNet": -5.695062099999998,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.8095925632210552,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999748400894144,
+          "weights": [
+            0.000031449888231935665,
+            0.999968550111768
+          ],
+          "brier": 0.809954712793967,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.8095925632210552,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8979671618451915,
+          "weights": [
+            0.002541047693510555,
+            0.9974589523064894
+          ],
+          "brier": 0.8063450237523084,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8820689655172413,
+          "weights": [
+            0.022413793103448276,
+            0.9775862068965517
+          ],
+          "brier": 0.7780456599286563,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.17105263157894735,
+            0.8289473684210527
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.17105263157894735,
+            0.8289473684210527
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.7631578947368421,
+          "weights": [
+            0.17105263157894735,
+            0.8289473684210527
+          ],
+          "brier": 0.582409972299169,
+          "tariffNet": -3.3
+        }
+      ]
+    },
+    {
+      "id": "90ec0dbaef25b4b6",
+      "history": "inverse",
+      "future": "direct",
+      "mode": "full",
+      "queryControl": "none",
+      "train": {
+        "goals": 5,
+        "queries": 8,
+        "tariffNet": 26.099999999999998,
+        "net": 24.014323219999998,
+        "brier": 0.26310198944437363,
+        "process": {
+          "cpuMs": 1890.625,
+          "wallMs": 1950.5178,
+          "cost": 2.08567678
+        }
+      },
+      "eval": {
+        "goals": 4,
+        "queries": 0,
+        "tariffNet": 18.799999999999997,
+        "net": 14.909532689999997,
+        "brier": 0.25,
+        "process": {
+          "cpuMs": 3546.875,
+          "wallMs": 3435.9231,
+          "cost": 3.89046731
+        }
+      },
+      "lifetimeNet": 38.92385590999999,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.000282977797126687,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.000282977797126687,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.000282977797126687,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.000282977797126687,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.000282977797126687,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.000282977797126687,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.000282977797126687,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        }
+      ]
+    },
+    {
+      "id": "b4fa88dcd7c93290",
+      "history": "uncorrelated",
+      "future": "inverse",
+      "mode": "shuffled",
+      "queryControl": "value",
+      "train": {
+        "goals": 2,
+        "queries": 8,
+        "tariffNet": -5.399999999999999,
+        "net": -7.401265129999999,
+        "brier": 0.4604897979655311,
+        "process": {
+          "cpuMs": 1812.5,
+          "wallMs": 1887.6513,
+          "cost": 2.00126513
+        }
+      },
+      "eval": {
+        "goals": 4,
+        "queries": 1,
+        "tariffNet": 18.399999999999995,
+        "net": 14.167815789999995,
+        "brier": 0.26680000000000004,
+        "process": {
+          "cpuMs": 3859.375,
+          "wallMs": 3728.0921,
+          "cost": 4.23218421
+        }
+      },
+      "lifetimeNet": 6.7665506599999965,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000001,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000001,
+            0.34999999999999987
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000002,
+            0.34999999999999987
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000001,
+            0.3499999999999998
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000002,
+            0.3499999999999998
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000002,
+            0.3499999999999998
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.6200000000000002,
+          "weights": [
+            0.6500000000000002,
+            0.3499999999999998
+          ],
+          "brier": 0.3844000000000003,
+          "tariffNet": -3.3
+        }
+      ]
+    },
+    {
+      "id": "97959b2a68573c7a",
+      "history": "inverse",
+      "future": "direct",
+      "mode": "frozen",
+      "queryControl": "value",
+      "train": {
+        "goals": 5,
+        "queries": 8,
+        "tariffNet": 26.099999999999998,
+        "net": 23.990386909999998,
+        "brier": 0.26310198944437363,
+        "process": {
+          "cpuMs": 1921.875,
+          "wallMs": 1877.3809,
+          "cost": 2.10961309
+        }
+      },
+      "eval": {
+        "goals": 1,
+        "queries": 7,
+        "tariffNet": -15.500000000000002,
+        "net": -19.4472117,
+        "brier": 0.7396434928184232,
+        "process": {
+          "cpuMs": 3578.125,
+          "wallMs": 3690.867,
+          "cost": 3.9472117
+        }
+      },
+      "lifetimeNet": 4.543175209999998,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.8095925632210552,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.8095925632210552,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.8095925632210552,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.8095925632210552,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.8095925632210552,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.8095925632210552,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.8095925632210552,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        }
+      ]
+    },
+    {
+      "id": "cd0087ff1a97e3c8",
+      "history": "uncorrelated",
+      "future": "direct",
+      "mode": "full",
+      "queryControl": "none",
+      "train": {
+        "goals": 2,
+        "queries": 8,
+        "tariffNet": -5.399999999999999,
+        "net": -7.3675503199999985,
+        "brier": 0.4604897979655311,
+        "process": {
+          "cpuMs": 1781.25,
+          "wallMs": 1863.0032,
+          "cost": 1.96755032
+        }
+      },
+      "eval": {
+        "goals": 4,
+        "queries": 0,
+        "tariffNet": 18.799999999999997,
+        "net": 15.267845479999997,
+        "brier": 0.25,
+        "process": {
+          "cpuMs": 3187.5,
+          "wallMs": 3446.5452,
+          "cost": 3.53215452
+        }
+      },
+      "lifetimeNet": 7.900295159999998,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000001,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000001,
+            0.34999999999999987
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000002,
+            0.34999999999999987
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000001,
+            0.3499999999999998
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000002,
+            0.3499999999999998
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000002,
+            0.3499999999999998
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000002,
+            0.3499999999999998
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        }
+      ]
+    },
+    {
+      "id": "757d55394dcb4470",
+      "history": "inverse",
+      "future": "direct",
+      "mode": "static",
+      "queryControl": "value",
+      "train": {
+        "goals": 5,
+        "queries": 8,
+        "tariffNet": 26.099999999999998,
+        "net": 23.956656979999998,
+        "brier": 0.26310198944437363,
+        "process": {
+          "cpuMs": 1953.125,
+          "wallMs": 1902.1802,
+          "cost": 2.14334302
+        }
+      },
+      "eval": {
+        "goals": 4,
+        "queries": 0,
+        "tariffNet": 18.799999999999997,
+        "net": 15.047309379999998,
+        "brier": 0.25,
+        "process": {
+          "cpuMs": 3406.25,
+          "wallMs": 3464.4062,
+          "cost": 3.75269062
+        }
+      },
+      "lifetimeNet": 39.00396635999999,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        }
+      ]
+    },
+    {
+      "id": "fe7f88f5c7ec67c8",
+      "history": "uncorrelated",
+      "future": "inverse",
+      "mode": "full",
+      "queryControl": "value",
+      "train": {
+        "goals": 2,
+        "queries": 8,
+        "tariffNet": -5.399999999999999,
+        "net": -7.321491949999999,
+        "brier": 0.4604897979655311,
+        "process": {
+          "cpuMs": 1734.375,
+          "wallMs": 1871.1695,
+          "cost": 1.92149195
+        }
+      },
+      "eval": {
+        "goals": 7,
+        "queries": 8,
+        "tariffNet": 47.10000000000001,
+        "net": 43.08373470000001,
+        "brier": 0.06310794916887653,
+        "process": {
+          "cpuMs": 3640.625,
+          "wallMs": 3756.403,
+          "cost": 4.0162653
+        }
+      },
+      "lifetimeNet": 35.76224275000001,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.763157894736842,
+          "weights": [
+            0.1710526315789474,
+            0.8289473684210527
+          ],
+          "brier": 0.0560941828254848,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8820689655172413,
+          "weights": [
+            0.02241379310344828,
+            0.9775862068965517
+          ],
+          "brier": 0.013907728894173611,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8979671618451915,
+          "weights": [
+            0.0025410476935105552,
+            0.9974589523064894
+          ],
+          "brier": 0.010410700061925337,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.000282977797126687,
+            0.9997170222028733
+          ],
+          "brier": 0.010045327696457808,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999748400894144,
+          "weights": [
+            0.00003144988823193567,
+            0.999968550111768
+          ],
+          "brier": 0.010005032615138217,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999972043762264,
+          "weights": [
+            0.0000034945297169430945,
+            0.9999965054702831
+          ],
+          "brier": 0.010000559132570225,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999996893741714,
+          "weights": [
+            3.882822857616649e-7,
+            0.9999996117177142
+          ],
+          "brier": 0.010000062125262207,
+          "tariffNet": 7.2
+        }
+      ]
+    },
+    {
+      "id": "c430b3b701c77aae",
+      "history": "direct",
+      "future": "inverse",
+      "mode": "full",
+      "queryControl": "value",
+      "train": {
+        "goals": 6,
+        "queries": 8,
+        "tariffNet": 36.6,
+        "net": 34.50455367,
+        "brier": 0.22833437942411006,
+        "process": {
+          "cpuMs": 1906.25,
+          "wallMs": 1891.9633,
+          "cost": 2.09544633
+        }
+      },
+      "eval": {
+        "goals": 3,
+        "queries": 8,
+        "tariffNet": 5.1,
+        "net": 0.7499142299999999,
+        "brier": 0.4518624558487829,
+        "process": {
+          "cpuMs": 3968.75,
+          "wallMs": 3813.3577,
+          "cost": 4.35008577
+        }
+      },
+      "lifetimeNet": 35.2544679,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.8098818331493975,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8994095318431041,
+          "weights": [
+            0.9992619148038802,
+            0.0007380851961197804
+          ],
+          "brier": 0.8089375059702317,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8947169811320754,
+          "weights": [
+            0.9933962264150944,
+            0.006603773584905659
+          ],
+          "brier": 0.8005184763260946,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8548387096774194,
+          "weights": [
+            0.9435483870967741,
+            0.05645161290322579
+          ],
+          "brier": 0.7307492195629552,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.6200000000000001,
+          "weights": [
+            0.6500000000000001,
+            0.3499999999999999
+          ],
+          "brier": 0.38440000000000013,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.763157894736842,
+          "weights": [
+            0.17105263157894743,
+            0.8289473684210527
+          ],
+          "brier": 0.0560941828254848,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8820689655172413,
+          "weights": [
+            0.022413793103448286,
+            0.9775862068965517
+          ],
+          "brier": 0.013907728894173611,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8979671618451915,
+          "weights": [
+            0.002541047693510556,
+            0.9974589523064894
+          ],
+          "brier": 0.010410700061925337,
+          "tariffNet": 7.2
+        }
+      ]
+    },
+    {
+      "id": "acc85326cfbbe50e",
+      "history": "uncorrelated",
+      "future": "inverse",
+      "mode": "full",
+      "queryControl": "none",
+      "train": {
+        "goals": 2,
+        "queries": 8,
+        "tariffNet": -5.399999999999999,
+        "net": -7.384586359999998,
+        "brier": 0.4604897979655311,
+        "process": {
+          "cpuMs": 1796.875,
+          "wallMs": 1877.1136,
+          "cost": 1.98458636
+        }
+      },
+      "eval": {
+        "goals": 4,
+        "queries": 0,
+        "tariffNet": 18.799999999999997,
+        "net": 15.064273209999996,
+        "brier": 0.25,
+        "process": {
+          "cpuMs": 3390.625,
+          "wallMs": 3451.0179,
+          "cost": 3.73572679
+        }
+      },
+      "lifetimeNet": 7.679686849999998,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000001,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000001,
+            0.34999999999999987
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000001,
+            0.3499999999999998
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000002,
+            0.3499999999999998
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000002,
+            0.3499999999999998
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000002,
+            0.3499999999999998
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000002,
+            0.3499999999999998
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        }
+      ]
+    },
+    {
+      "id": "811b302c0be0dfdf",
+      "history": "inverse",
+      "future": "inverse",
+      "mode": "frozen",
+      "queryControl": "value",
+      "train": {
+        "goals": 5,
+        "queries": 8,
+        "tariffNet": 26.099999999999998,
+        "net": 24.033860249999996,
+        "brier": 0.26310198944437363,
+        "process": {
+          "cpuMs": 1875,
+          "wallMs": 1911.3975,
+          "cost": 2.06613975
+        }
+      },
+      "eval": {
+        "goals": 8,
+        "queries": 8,
+        "tariffNet": 57.60000000000001,
+        "net": 53.54515159000001,
+        "brier": 0.010045327696457808,
+        "process": {
+          "cpuMs": 3671.875,
+          "wallMs": 3829.7341,
+          "cost": 4.05484841
+        }
+      },
+      "lifetimeNet": 77.57901184,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.010045327696457808,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.010045327696457808,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.010045327696457808,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.010045327696457808,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.010045327696457808,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.010045327696457808,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.010045327696457808,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.010045327696457808,
+          "tariffNet": 7.2
+        }
+      ]
+    },
+    {
+      "id": "8836c1758c5383be",
+      "history": "direct",
+      "future": "inverse",
+      "mode": "shuffled",
+      "queryControl": "value",
+      "train": {
+        "goals": 6,
+        "queries": 8,
+        "tariffNet": 36.6,
+        "net": 34.44072533,
+        "brier": 0.22833437942411006,
+        "process": {
+          "cpuMs": 1968.75,
+          "wallMs": 1905.2467,
+          "cost": 2.15927467
+        }
+      },
+      "eval": {
+        "goals": 0,
+        "queries": 8,
+        "tariffNet": -26.400000000000002,
+        "net": -30.640644190000003,
+        "brier": 0.8099489395366283,
+        "process": {
+          "cpuMs": 3859.375,
+          "wallMs": 3812.6919,
+          "cost": 4.24064419
+        }
+      },
+      "lifetimeNet": 3.800081139999996,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.8098818331493975,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999927049517745,
+          "weights": [
+            0.9999908811897182,
+            0.000009118810281849397
+          ],
+          "brier": 0.8099868689664119,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999991894325159,
+          "weights": [
+            0.9999989867906449,
+            0.0000010132093551067198
+          ],
+          "brier": 0.8099985409791857,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999927049517745,
+          "weights": [
+            0.9999908811897181,
+            0.000009118810281849397
+          ],
+          "brier": 0.8099868689664119,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.8098818331493975,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999927049517745,
+          "weights": [
+            0.9999908811897182,
+            0.000009118810281849397
+          ],
+          "brier": 0.8099868689664119,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889797
+          ],
+          "brier": 0.8098818331493975,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999927049517745,
+          "weights": [
+            0.9999908811897182,
+            0.000009118810281849396
+          ],
+          "brier": 0.8099868689664119,
+          "tariffNet": -3.3
+        }
+      ]
+    },
+    {
+      "id": "0836ee06c6f89fe5",
+      "history": "uncorrelated",
+      "future": "direct",
+      "mode": "shuffled",
+      "queryControl": "value",
+      "train": {
+        "goals": 2,
+        "queries": 8,
+        "tariffNet": -5.399999999999999,
+        "net": -7.448928709999999,
+        "brier": 0.4604897979655311,
+        "process": {
+          "cpuMs": 1859.375,
+          "wallMs": 1895.5371,
+          "cost": 2.04892871
+        }
+      },
+      "eval": {
+        "goals": 4,
+        "queries": 1,
+        "tariffNet": 18.4,
+        "net": 14.43777205,
+        "brier": 0.23679999999999998,
+        "process": {
+          "cpuMs": 3593.75,
+          "wallMs": 3684.7795,
+          "cost": 3.96222795
+        }
+      },
+      "lifetimeNet": 6.988843340000001,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000001,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000001,
+            0.34999999999999987
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000001,
+            0.3499999999999998
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000002,
+            0.3499999999999998
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000002,
+            0.3499999999999998
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.6500000000000002,
+            0.3499999999999998
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.6200000000000002,
+          "weights": [
+            0.6500000000000002,
+            0.3499999999999998
+          ],
+          "brier": 0.14439999999999983,
+          "tariffNet": 7.2
+        }
+      ]
+    },
+    {
+      "id": "20258e6afc0a05dd",
+      "history": "uncorrelated",
+      "future": "inverse",
+      "mode": "frozen",
+      "queryControl": "value",
+      "train": {
+        "goals": 2,
+        "queries": 8,
+        "tariffNet": -5.399999999999999,
+        "net": -7.465409299999998,
+        "brier": 0.4604897979655311,
+        "process": {
+          "cpuMs": 1875,
+          "wallMs": 1904.093,
+          "cost": 2.0654093
+        }
+      },
+      "eval": {
+        "goals": 1,
+        "queries": 6,
+        "tariffNet": -15.100000000000001,
+        "net": -19.01891295,
+        "brier": 0.3508,
+        "process": {
+          "cpuMs": 3546.875,
+          "wallMs": 3720.3795,
+          "cost": 3.91891295
+        }
+      },
+      "lifetimeNet": -26.484322249999998,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        }
+      ]
+    },
+    {
+      "id": "fe824c4fa2f99313",
+      "history": "direct",
+      "future": "inverse",
+      "mode": "reset",
+      "queryControl": "value",
+      "train": {
+        "goals": 6,
+        "queries": 8,
+        "tariffNet": 36.6,
+        "net": 34.64099598,
+        "brier": 0.22833437942411006,
+        "process": {
+          "cpuMs": 1765.625,
+          "wallMs": 1933.7902,
+          "cost": 1.95900402
+        }
+      },
+      "eval": {
+        "goals": 0,
+        "queries": 8,
+        "tariffNet": -26.400000000000002,
+        "net": -29.185767650000003,
+        "brier": 0.38439999999999996,
+        "process": {
+          "cpuMs": 2531.25,
+          "wallMs": 2545.1765,
+          "cost": 2.78576765
+        }
+      },
+      "lifetimeNet": 5.455228329999997,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        }
+      ]
+    },
+    {
+      "id": "94ea01ebee1da9c4",
+      "history": "direct",
+      "future": "inverse",
+      "mode": "full",
+      "queryControl": "none",
+      "train": {
+        "goals": 6,
+        "queries": 8,
+        "tariffNet": 36.6,
+        "net": 34.48903472,
+        "brier": 0.22833437942411006,
+        "process": {
+          "cpuMs": 1921.875,
+          "wallMs": 1890.9028,
+          "cost": 2.11096528
+        }
+      },
+      "eval": {
+        "goals": 4,
+        "queries": 0,
+        "tariffNet": 18.799999999999997,
+        "net": 15.116003549999997,
+        "brier": 0.25,
+        "process": {
+          "cpuMs": 3343.75,
+          "wallMs": 3402.4645,
+          "cost": 3.68399645
+        }
+      },
+      "lifetimeNet": 49.605038269999994,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940212,
+            0.000082063305978898
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940212,
+            0.000082063305978898
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940212,
+            0.000082063305978898
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940212,
+            0.000082063305978898
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940212,
+            0.000082063305978898
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940212,
+            0.000082063305978898
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940212,
+            0.000082063305978898
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        }
+      ]
+    },
+    {
+      "id": "c08ee18c528e309a",
+      "history": "inverse",
+      "future": "inverse",
+      "mode": "full",
+      "queryControl": "none",
+      "train": {
+        "goals": 5,
+        "queries": 8,
+        "tariffNet": 26.099999999999998,
+        "net": 24.017000689999996,
+        "brier": 0.26310198944437363,
+        "process": {
+          "cpuMs": 1890.625,
+          "wallMs": 1923.7431,
+          "cost": 2.08299931
+        }
+      },
+      "eval": {
+        "goals": 4,
+        "queries": 0,
+        "tariffNet": 18.799999999999997,
+        "net": 15.051214069999997,
+        "brier": 0.25,
+        "process": {
+          "cpuMs": 3406.25,
+          "wallMs": 3425.3593,
+          "cost": 3.74878593
+        }
+      },
+      "lifetimeNet": 39.06821475999999,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.000282977797126687,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.000282977797126687,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.000282977797126687,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.000282977797126687,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.000282977797126687,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.000282977797126687,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.000282977797126687,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        }
+      ]
+    },
+    {
+      "id": "057cf735d2b9a15f",
+      "history": "uncorrelated",
+      "future": "inverse",
+      "mode": "reset",
+      "queryControl": "value",
+      "train": {
+        "goals": 2,
+        "queries": 8,
+        "tariffNet": -5.399999999999999,
+        "net": -7.495351229999999,
+        "brier": 0.4604897979655311,
+        "process": {
+          "cpuMs": 1906.25,
+          "wallMs": 1891.0123,
+          "cost": 2.09535123
+        }
+      },
+      "eval": {
+        "goals": 1,
+        "queries": 6,
+        "tariffNet": -15.100000000000001,
+        "net": -17.87768523,
+        "brier": 0.3508,
+        "process": {
+          "cpuMs": 2531.25,
+          "wallMs": 2464.3523,
+          "cost": 2.77768523
+        }
+      },
+      "lifetimeNet": -25.37303646,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        }
+      ]
+    },
+    {
+      "id": "d4d19978e7250cc6",
+      "history": "uncorrelated",
+      "future": "inverse",
+      "mode": "static",
+      "queryControl": "value",
+      "train": {
+        "goals": 2,
+        "queries": 8,
+        "tariffNet": -5.399999999999999,
+        "net": -7.541594349999999,
+        "brier": 0.4604897979655311,
+        "process": {
+          "cpuMs": 1953.125,
+          "wallMs": 1884.6935,
+          "cost": 2.14159435
+        }
+      },
+      "eval": {
+        "goals": 4,
+        "queries": 0,
+        "tariffNet": 18.799999999999997,
+        "net": 15.272271959999998,
+        "brier": 0.25,
+        "process": {
+          "cpuMs": 3187.5,
+          "wallMs": 3402.2804,
+          "cost": 3.52772804
+        }
+      },
+      "lifetimeNet": 7.730677609999999,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        }
+      ]
+    },
+    {
+      "id": "af34264b30bd4995",
+      "history": "uncorrelated",
+      "future": "direct",
+      "mode": "full",
+      "queryControl": "value",
+      "train": {
+        "goals": 2,
+        "queries": 8,
+        "tariffNet": -5.399999999999999,
+        "net": -7.386738619999999,
+        "brier": 0.4604897979655311,
+        "process": {
+          "cpuMs": 1796.875,
+          "wallMs": 1898.6362,
+          "cost": 1.9867386200000001
+        }
+      },
+      "eval": {
+        "goals": 8,
+        "queries": 8,
+        "tariffNet": 57.60000000000001,
+        "net": 53.488943340000006,
+        "brier": 0.028336191272837413,
+        "process": {
+          "cpuMs": 3734.375,
+          "wallMs": 3766.8166,
+          "cost": 4.11105666
+        }
+      },
+      "lifetimeNet": 46.10220472,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8548387096774194,
+          "weights": [
+            0.9435483870967741,
+            0.05645161290322579
+          ],
+          "brier": 0.02107180020811654,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8947169811320754,
+          "weights": [
+            0.9933962264150944,
+            0.00660377358490566
+          ],
+          "brier": 0.011084514061943761,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8994095318431041,
+          "weights": [
+            0.9992619148038803,
+            0.0007380851961197805
+          ],
+          "brier": 0.010118442284023482,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.000082063305978898
+          ],
+          "brier": 0.010013134438963785,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999927049517745,
+          "weights": [
+            0.9999908811897182,
+            0.000009118810281849399
+          ],
+          "brier": 0.010001459062862823,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999991894325159,
+          "weights": [
+            0.9999989867906449,
+            0.0000010132093551067198
+          ],
+          "brier": 0.010000162114153843,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999999099368651,
+          "weights": [
+            0.9999998874210814,
+            1.1257891862609203e-7
+          ],
+          "brier": 0.010000018012635097,
+          "tariffNet": 7.2
+        }
+      ]
+    },
+    {
+      "id": "7863ce5d82951128",
+      "history": "inverse",
+      "future": "direct",
+      "mode": "full",
+      "queryControl": "value",
+      "train": {
+        "goals": 5,
+        "queries": 8,
+        "tariffNet": 26.099999999999998,
+        "net": 24.08123645,
+        "brier": 0.26310198944437363,
+        "process": {
+          "cpuMs": 1828.125,
+          "wallMs": 1906.3855,
+          "cost": 2.01876355
+        }
+      },
+      "eval": {
+        "goals": 4,
+        "queries": 8,
+        "tariffNet": 15.600000000000001,
+        "net": 11.569309740000001,
+        "brier": 0.3953834969694091,
+        "process": {
+          "cpuMs": 3656.25,
+          "wallMs": 3744.4026,
+          "cost": 4.03069026
+        }
+      },
+      "lifetimeNet": 35.65054619,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.8095925632210552,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8979671618451915,
+          "weights": [
+            0.002541047693510555,
+            0.9974589523064894
+          ],
+          "brier": 0.8063450237523084,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8820689655172413,
+          "weights": [
+            0.022413793103448276,
+            0.9775862068965517
+          ],
+          "brier": 0.7780456599286563,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.7631578947368421,
+          "weights": [
+            0.17105263157894735,
+            0.8289473684210527
+          ],
+          "brier": 0.582409972299169,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.6499999999999999,
+            0.35000000000000003
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8548387096774194,
+          "weights": [
+            0.9435483870967741,
+            0.05645161290322581
+          ],
+          "brier": 0.02107180020811654,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8947169811320754,
+          "weights": [
+            0.9933962264150944,
+            0.0066037735849056615
+          ],
+          "brier": 0.011084514061943761,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8994095318431041,
+          "weights": [
+            0.9992619148038803,
+            0.0007380851961197808
+          ],
+          "brier": 0.010118442284023482,
+          "tariffNet": 7.2
+        }
+      ]
+    },
+    {
+      "id": "5285d1d82a125a36",
+      "history": "direct",
+      "future": "inverse",
+      "mode": "static",
+      "queryControl": "value",
+      "train": {
+        "goals": 6,
+        "queries": 8,
+        "tariffNet": 36.6,
+        "net": 34.42538556,
+        "brier": 0.22833437942411006,
+        "process": {
+          "cpuMs": 1984.375,
+          "wallMs": 1902.3944,
+          "cost": 2.17461444
+        }
+      },
+      "eval": {
+        "goals": 4,
+        "queries": 0,
+        "tariffNet": 18.799999999999997,
+        "net": 15.068079119999997,
+        "brier": 0.25,
+        "process": {
+          "cpuMs": 3390.625,
+          "wallMs": 3412.9588,
+          "cost": 3.73192088
+        }
+      },
+      "lifetimeNet": 49.49346468,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        }
+      ]
+    },
+    {
+      "id": "02e855533ea9de40",
+      "history": "direct",
+      "future": "direct",
+      "mode": "shuffled",
+      "queryControl": "value",
+      "train": {
+        "goals": 6,
+        "queries": 8,
+        "tariffNet": 36.6,
+        "net": 34.54976764,
+        "brier": 0.22833437942411006,
+        "process": {
+          "cpuMs": 1859.375,
+          "wallMs": 1908.5736,
+          "cost": 2.05023236
+        }
+      },
+      "eval": {
+        "goals": 8,
+        "queries": 8,
+        "tariffNet": 57.60000000000001,
+        "net": 53.37211413000001,
+        "brier": 0.010001846984981381,
+        "process": {
+          "cpuMs": 3843.75,
+          "wallMs": 3841.3587,
+          "cost": 4.22788587
+        }
+      },
+      "lifetimeNet": 87.92188177,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.010013134438963785,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999927049517745,
+          "weights": [
+            0.9999908811897182,
+            0.000009118810281849397
+          ],
+          "brier": 0.010001459062862823,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999991894325159,
+          "weights": [
+            0.9999989867906449,
+            0.0000010132093551067198
+          ],
+          "brier": 0.010000162114153843,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999999099368651,
+          "weights": [
+            0.9999998874210814,
+            1.1257891862609203e-7
+          ],
+          "brier": 0.010000018012635097,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.899999989992984,
+          "weights": [
+            0.9999999874912301,
+            1.2508769987986936e-8
+          ],
+          "brier": 0.010000002001403295,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999999988881093,
+          "weights": [
+            0.9999999986101367,
+            1.3898633474523094e-9
+          ],
+          "brier": 0.010000000222378135,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999999998764566,
+          "weights": [
+            0.9999999998455706,
+            1.5442926101882152e-10
+          ],
+          "brier": 0.010000000024708675,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.899999999986273,
+          "weights": [
+            0.9999999999828412,
+            1.7158806782224456e-11
+          ],
+          "brier": 0.0100000000027454,
+          "tariffNet": 7.2
+        }
+      ]
+    },
+    {
+      "id": "c016901cf7f64ed8",
+      "history": "inverse",
+      "future": "direct",
+      "mode": "reset",
+      "queryControl": "value",
+      "train": {
+        "goals": 5,
+        "queries": 8,
+        "tariffNet": 26.099999999999998,
+        "net": 23.85719502,
+        "brier": 0.26310198944437363,
+        "process": {
+          "cpuMs": 2046.875,
+          "wallMs": 1959.2998,
+          "cost": 2.24280498
+        }
+      },
+      "eval": {
+        "goals": 8,
+        "queries": 8,
+        "tariffNet": 57.60000000000001,
+        "net": 54.80053111000001,
+        "brier": 0.1444,
+        "process": {
+          "cpuMs": 2546.875,
+          "wallMs": 2525.9389,
+          "cost": 2.79946889
+        }
+      },
+      "lifetimeNet": 78.65772613000001,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        }
+      ]
+    },
+    {
+      "id": "18c1c4194b44a2b4",
+      "history": "direct",
+      "future": "direct",
+      "mode": "reset",
+      "queryControl": "value",
+      "train": {
+        "goals": 6,
+        "queries": 8,
+        "tariffNet": 36.6,
+        "net": 34.64521936,
+        "brier": 0.22833437942411006,
+        "process": {
+          "cpuMs": 1765.625,
+          "wallMs": 1891.5564,
+          "cost": 1.95478064
+        }
+      },
+      "eval": {
+        "goals": 8,
+        "queries": 8,
+        "tariffNet": 57.60000000000001,
+        "net": 54.78406869000001,
+        "brier": 0.1444,
+        "process": {
+          "cpuMs": 2562.5,
+          "wallMs": 2534.3131,
+          "cost": 2.81593131
+        }
+      },
+      "lifetimeNet": 89.42928805000001,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        }
+      ]
+    },
+    {
+      "id": "7f9036699aecba55",
+      "history": "uncorrelated",
+      "future": "direct",
+      "mode": "frozen",
+      "queryControl": "value",
+      "train": {
+        "goals": 2,
+        "queries": 8,
+        "tariffNet": -5.399999999999999,
+        "net": -7.385779469999998,
+        "brier": 0.4604897979655311,
+        "process": {
+          "cpuMs": 1796.875,
+          "wallMs": 1889.0447,
+          "cost": 1.98577947
+        }
+      },
+      "eval": {
+        "goals": 8,
+        "queries": 8,
+        "tariffNet": 57.60000000000001,
+        "net": 53.52059989000001,
+        "brier": 0.1444,
+        "process": {
+          "cpuMs": 3703.125,
+          "wallMs": 3762.7511,
+          "cost": 4.07940011
+        }
+      },
+      "lifetimeNet": 46.13482042000001,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.1444,
+          "tariffNet": 7.2
+        }
+      ]
+    },
+    {
+      "id": "80a5046fa1ba8c84",
+      "history": "direct",
+      "future": "direct",
+      "mode": "full",
+      "queryControl": "none",
+      "train": {
+        "goals": 6,
+        "queries": 8,
+        "tariffNet": 36.6,
+        "net": 34.53198121,
+        "brier": 0.22833437942411006,
+        "process": {
+          "cpuMs": 1875,
+          "wallMs": 1930.1879,
+          "cost": 2.06801879
+        }
+      },
+      "eval": {
+        "goals": 4,
+        "queries": 0,
+        "tariffNet": 18.799999999999997,
+        "net": 15.256538659999997,
+        "brier": 0.25,
+        "process": {
+          "cpuMs": 3203.125,
+          "wallMs": 3403.3634,
+          "cost": 3.54346134
+        }
+      },
+      "lifetimeNet": 49.788519869999995,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940212,
+            0.000082063305978898
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940212,
+            0.000082063305978898
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940212,
+            0.000082063305978898
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940212,
+            0.000082063305978898
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940212,
+            0.000082063305978898
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940212,
+            0.000082063305978898
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940212,
+            0.000082063305978898
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        }
+      ]
+    },
+    {
+      "id": "0b2141e166cc8bcc",
+      "history": "inverse",
+      "future": "inverse",
+      "mode": "static",
+      "queryControl": "value",
+      "train": {
+        "goals": 5,
+        "queries": 8,
+        "tariffNet": 26.099999999999998,
+        "net": 24.114827549999998,
+        "brier": 0.26310198944437363,
+        "process": {
+          "cpuMs": 1796.875,
+          "wallMs": 1882.9745,
+          "cost": 1.98517245
+        }
+      },
+      "eval": {
+        "goals": 4,
+        "queries": 0,
+        "tariffNet": 18.799999999999997,
+        "net": 15.077998339999997,
+        "brier": 0.25,
+        "process": {
+          "cpuMs": 3375,
+          "wallMs": 3470.0166,
+          "cost": 3.72200166
+        }
+      },
+      "lifetimeNet": 39.192825889999995,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        }
+      ]
+    },
+    {
+      "id": "90e17925cb1df0c5",
+      "history": "direct",
+      "future": "direct",
+      "mode": "static",
+      "queryControl": "value",
+      "train": {
+        "goals": 6,
+        "queries": 8,
+        "tariffNet": 36.6,
+        "net": 34.3925494,
+        "brier": 0.22833437942411006,
+        "process": {
+          "cpuMs": 2015.625,
+          "wallMs": 1918.256,
+          "cost": 2.2074506
+        }
+      },
+      "eval": {
+        "goals": 4,
+        "queries": 0,
+        "tariffNet": 18.799999999999997,
+        "net": 14.984908179999998,
+        "brier": 0.25,
+        "process": {
+          "cpuMs": 3468.75,
+          "wallMs": 3463.4182,
+          "cost": 3.81509182
+        }
+      },
+      "lifetimeNet": 49.37745758,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        }
+      ]
+    },
+    {
+      "id": "9428714495cab6b5",
+      "history": "direct",
+      "future": "direct",
+      "mode": "frozen",
+      "queryControl": "value",
+      "train": {
+        "goals": 6,
+        "queries": 8,
+        "tariffNet": 36.6,
+        "net": 34.67856218,
+        "brier": 0.22833437942411006,
+        "process": {
+          "cpuMs": 1734.375,
+          "wallMs": 1870.6282,
+          "cost": 1.92143782
+        }
+      },
+      "eval": {
+        "goals": 8,
+        "queries": 8,
+        "tariffNet": 57.60000000000001,
+        "net": 53.588622320000006,
+        "brier": 0.010013134438963787,
+        "process": {
+          "cpuMs": 3640.625,
+          "wallMs": 3707.5268,
+          "cost": 4.01137768
+        }
+      },
+      "lifetimeNet": 88.26718450000001,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.010013134438963785,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.010013134438963785,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.010013134438963785,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.010013134438963785,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.010013134438963785,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.010013134438963785,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.010013134438963785,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.010013134438963785,
+          "tariffNet": 7.2
+        }
+      ]
+    },
+    {
+      "id": "ad137f50d968f3d6",
+      "history": "inverse",
+      "future": "inverse",
+      "mode": "shuffled",
+      "queryControl": "value",
+      "train": {
+        "goals": 5,
+        "queries": 8,
+        "tariffNet": 26.099999999999998,
+        "net": 24.066567199999998,
+        "brier": 0.26310198944437363,
+        "process": {
+          "cpuMs": 1843.75,
+          "wallMs": 1896.828,
+          "cost": 2.0334328
+        }
+      },
+      "eval": {
+        "goals": 8,
+        "queries": 8,
+        "tariffNet": 57.60000000000001,
+        "net": 53.44653825000001,
+        "brier": 0.010013988014826116,
+        "process": {
+          "cpuMs": 3765.625,
+          "wallMs": 3878.3675,
+          "cost": 4.15346175
+        }
+      },
+      "lifetimeNet": 77.51310545000001,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.010045327696457808,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999748400894144,
+          "weights": [
+            0.000031449888231935665,
+            0.999968550111768
+          ],
+          "brier": 0.010005032615138217,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.010045327696457808,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999748400894144,
+          "weights": [
+            0.000031449888231935665,
+            0.999968550111768
+          ],
+          "brier": 0.010005032615138217,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999972043762264,
+          "weights": [
+            0.0000034945297169430932,
+            0.9999965054702831
+          ],
+          "brier": 0.010000559132570225,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999748400894144,
+          "weights": [
+            0.00003144988823193567,
+            0.9999685501117681
+          ],
+          "brier": 0.010005032615138217,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999972043762264,
+          "weights": [
+            0.000003494529716943094,
+            0.9999965054702831
+          ],
+          "brier": 0.010000559132570225,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999748400894144,
+          "weights": [
+            0.00003144988823193568,
+            0.9999685501117681
+          ],
+          "brier": 0.010005032615138217,
+          "tariffNet": 7.2
+        }
+      ]
+    },
+    {
+      "id": "17113c082b50ff7a",
+      "history": "direct",
+      "future": "direct",
+      "mode": "full",
+      "queryControl": "value",
+      "train": {
+        "goals": 6,
+        "queries": 8,
+        "tariffNet": 36.6,
+        "net": 34.594243590000005,
+        "brier": 0.22833437942411006,
+        "process": {
+          "cpuMs": 1812.5,
+          "wallMs": 1932.5641,
+          "cost": 2.00575641
+        }
+      },
+      "eval": {
+        "goals": 8,
+        "queries": 8,
+        "tariffNet": 57.60000000000001,
+        "net": 53.43669037000001,
+        "brier": 0.010001846984981381,
+        "process": {
+          "cpuMs": 3781.25,
+          "wallMs": 3820.5963,
+          "cost": 4.16330963
+        }
+      },
+      "lifetimeNet": 88.03093396000001,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.010013134438963785,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999927049517745,
+          "weights": [
+            0.9999908811897182,
+            0.000009118810281849397
+          ],
+          "brier": 0.010001459062862823,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999991894325159,
+          "weights": [
+            0.9999989867906449,
+            0.0000010132093551067198
+          ],
+          "brier": 0.010000162114153843,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999999099368651,
+          "weights": [
+            0.9999998874210814,
+            1.1257891862609203e-7
+          ],
+          "brier": 0.010000018012635097,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.899999989992984,
+          "weights": [
+            0.9999999874912301,
+            1.2508769987986936e-8
+          ],
+          "brier": 0.010000002001403295,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999999988881093,
+          "weights": [
+            0.9999999986101367,
+            1.3898633474523094e-9
+          ],
+          "brier": 0.010000000222378135,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999999998764566,
+          "weights": [
+            0.9999999998455706,
+            1.5442926101882152e-10
+          ],
+          "brier": 0.010000000024708675,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.899999999986273,
+          "weights": [
+            0.9999999999828412,
+            1.7158806782224456e-11
+          ],
+          "brier": 0.0100000000027454,
+          "tariffNet": 7.2
+        }
+      ]
+    },
+    {
+      "id": "985b18d8c10e59b5",
+      "history": "direct",
+      "future": "inverse",
+      "mode": "frozen",
+      "queryControl": "value",
+      "train": {
+        "goals": 6,
+        "queries": 8,
+        "tariffNet": 36.6,
+        "net": 34.51773531,
+        "brier": 0.22833437942411006,
+        "process": {
+          "cpuMs": 1890.625,
+          "wallMs": 1916.3969,
+          "cost": 2.08226469
+        }
+      },
+      "eval": {
+        "goals": 0,
+        "queries": 8,
+        "tariffNet": -26.400000000000002,
+        "net": -30.789611150000002,
+        "brier": 0.8098818331493974,
+        "process": {
+          "cpuMs": 4015.625,
+          "wallMs": 3739.8615,
+          "cost": 4.38961115
+        }
+      },
+      "lifetimeNet": 3.7281241599999966,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.8098818331493975,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.8098818331493975,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.8098818331493975,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.8098818331493975,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.8098818331493975,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.8098818331493975,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.8098818331493975,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999343493552169,
+          "weights": [
+            0.9999179366940211,
+            0.00008206330597889798
+          ],
+          "brier": 0.8098818331493975,
+          "tariffNet": -3.3
+        }
+      ]
+    },
+    {
+      "id": "d67a1fdc7526a444",
+      "history": "uncorrelated",
+      "future": "direct",
+      "mode": "static",
+      "queryControl": "value",
+      "train": {
+        "goals": 2,
+        "queries": 8,
+        "tariffNet": -5.399999999999999,
+        "net": -7.5460781899999985,
+        "brier": 0.4604897979655311,
+        "process": {
+          "cpuMs": 1953.125,
+          "wallMs": 1929.5319,
+          "cost": 2.14607819
+        }
+      },
+      "eval": {
+        "goals": 4,
+        "queries": 0,
+        "tariffNet": 18.799999999999997,
+        "net": 15.116331379999997,
+        "brier": 0.25,
+        "process": {
+          "cpuMs": 3343.75,
+          "wallMs": 3399.1862,
+          "cost": 3.68366862
+        }
+      },
+      "lifetimeNet": 7.570253189999998,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": null,
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": -2.9
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": null,
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.5,
+          "weights": [
+            0.65,
+            0.3499999999999999
+          ],
+          "brier": 0.25,
+          "tariffNet": 7.6
+        }
+      ]
+    },
+    {
+      "id": "64ec99fc0571fe3e",
+      "history": "inverse",
+      "future": "inverse",
+      "mode": "reset",
+      "queryControl": "value",
+      "train": {
+        "goals": 5,
+        "queries": 8,
+        "tariffNet": 26.099999999999998,
+        "net": 23.95513612,
+        "brier": 0.26310198944437363,
+        "process": {
+          "cpuMs": 1953.125,
+          "wallMs": 1917.3888,
+          "cost": 2.14486388
+        }
+      },
+      "eval": {
+        "goals": 0,
+        "queries": 8,
+        "tariffNet": -26.400000000000002,
+        "net": -29.27779778,
+        "brier": 0.38439999999999996,
+        "process": {
+          "cpuMs": 2609.375,
+          "wallMs": 2684.2278,
+          "cost": 2.87779778
+        }
+      },
+      "lifetimeNet": -5.322661660000001,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": false,
+          "probability": 0.9500000000000028,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": false,
+          "probability": 0.9499999999999993,
+          "prediction": 0.62,
+          "weights": [
+            0.65,
+            0.35
+          ],
+          "brier": 0.3844,
+          "tariffNet": -3.3
+        }
+      ]
+    },
+    {
+      "id": "6a1dbf054a23c14b",
+      "history": "inverse",
+      "future": "inverse",
+      "mode": "full",
+      "queryControl": "value",
+      "train": {
+        "goals": 5,
+        "queries": 8,
+        "tariffNet": 26.099999999999998,
+        "net": 24.012290609999997,
+        "brier": 0.26310198944437363,
+        "process": {
+          "cpuMs": 1890.625,
+          "wallMs": 1970.8439,
+          "cost": 2.08770939
+        }
+      },
+      "eval": {
+        "goals": 8,
+        "queries": 8,
+        "tariffNet": 57.60000000000001,
+        "net": 53.47341980000001,
+        "brier": 0.010006373666736812,
+        "process": {
+          "cpuMs": 3750,
+          "wallMs": 3765.802,
+          "cost": 4.1265802
+        }
+      },
+      "lifetimeNet": 77.48571041000001,
+      "evaluation": [
+        {
+          "task": "8d1d84120efcc3f34115737e",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8997736177622987,
+          "weights": [
+            0.00028297779712668693,
+            0.9997170222028733
+          ],
+          "brier": 0.010045327696457808,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "8ab753c5006a2dc5f5adb302",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999748400894144,
+          "weights": [
+            0.000031449888231935665,
+            0.999968550111768
+          ],
+          "brier": 0.010005032615138217,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "4108ce04620b6e776015fb70",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999972043762264,
+          "weights": [
+            0.0000034945297169430932,
+            0.9999965054702831
+          ],
+          "brier": 0.010000559132570225,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "ae1070921b7ef063687c1ddc",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999996893741714,
+          "weights": [
+            3.8828228576166474e-7,
+            0.9999996117177142
+          ],
+          "brier": 0.010000062125262207,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "c21ec27b7a51a1598cc1940e",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999999654860071,
+          "weights": [
+            4.314249108593169e-8,
+            0.999999956857509
+          ],
+          "brier": 0.010000006902799764,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "23f5d205e4a81e9b3c2da5d9",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999999961651117,
+          "weights": [
+            4.793610304488667e-9,
+            0.9999999952063897
+          ],
+          "brier": 0.010000000766977669,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "d8b46f14d1e540c1e7dd81cf",
+          "query": "s0",
+          "chosen": "s0",
+          "goal": true,
+          "probability": 0.9499999999999993,
+          "prediction": 0.8999999995739013,
+          "weights": [
+            5.326233694349087e-10,
+            0.9999999994673767
+          ],
+          "brier": 0.010000000085219738,
+          "tariffNet": 7.2
+        },
+        {
+          "task": "938599e5f2dbc0a4bd390ad8",
+          "query": "s0",
+          "chosen": "s1",
+          "goal": true,
+          "probability": 0.9500000000000028,
+          "prediction": 0.8999999999526557,
+          "weights": [
+            5.918037440967506e-11,
+            0.9999999999408197
+          ],
+          "brier": 0.010000000009468865,
+          "tariffNet": 7.2
+        }
+      ]
+    }
+  ],
+  "unit": "work-credit",
+  "scope": "synthetic mechanism, fixed tasks, shared random draws; measured train and eval jobs",
+  "excludedCosts": [
+    "supervisor outside Windows job",
+    "independent evaluator"
+  ],
+  "populationConfidence": null,
+  "policyPromoted": false
+}

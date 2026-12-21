@@ -1,0 +1,4197 @@
+{
+  "postHoc": true,
+  "onlyCurrentDraw": true,
+  "unpaidOnly": true,
+  "grid": 281474976710656,
+  "pooled": {
+    "blind": {
+      "switches": 48,
+      "won": 13,
+      "lost": 10,
+      "observed": 3,
+      "conditional": 2.6999999999999957,
+      "tails": 1
+    },
+    "anchor": {
+      "switches": 55,
+      "won": 12,
+      "lost": 13,
+      "observed": -1,
+      "conditional": -0.8999999999999986,
+      "tails": 1
+    },
+    "track": {
+      "switches": 14,
+      "won": 3,
+      "lost": 3,
+      "observed": 0,
+      "conditional": 0.0,
+      "tails": 3
+    },
+    "noProbe": {
+      "switches": 79,
+      "won": 18,
+      "lost": 6,
+      "observed": 12,
+      "conditional": 10.799999999999983,
+      "tails": 7
+    },
+    "passive": {
+      "switches": 111,
+      "won": 21,
+      "lost": 16,
+      "observed": 5,
+      "conditional": 4.499999999999993,
+      "tails": 8
+    }
+  },
+  "sources": {
+    "1": {
+      "blind": {
+        "switches": 25,
+        "won": 10,
+        "lost": 9,
+        "observed": 1,
+        "conditional": 0.8999999999999986,
+        "tails": 0
+      },
+      "anchor": {
+        "switches": 26,
+        "won": 10,
+        "lost": 10,
+        "observed": 0,
+        "conditional": 0.0,
+        "tails": 0
+      },
+      "track": {
+        "switches": 0,
+        "won": 0,
+        "lost": 0,
+        "observed": 0,
+        "conditional": 0.0,
+        "tails": 0
+      },
+      "noProbe": {
+        "switches": 20,
+        "won": 12,
+        "lost": 2,
+        "observed": 10,
+        "conditional": 8.999999999999986,
+        "tails": 0
+      },
+      "passive": {
+        "switches": 20,
+        "won": 12,
+        "lost": 2,
+        "observed": 10,
+        "conditional": 8.999999999999986,
+        "tails": 0
+      }
+    },
+    "3": {
+      "blind": {
+        "switches": 23,
+        "won": 3,
+        "lost": 1,
+        "observed": 2,
+        "conditional": 1.7999999999999972,
+        "tails": 1
+      },
+      "anchor": {
+        "switches": 29,
+        "won": 2,
+        "lost": 3,
+        "observed": -1,
+        "conditional": -0.8999999999999986,
+        "tails": 1
+      },
+      "track": {
+        "switches": 14,
+        "won": 3,
+        "lost": 3,
+        "observed": 0,
+        "conditional": 0.0,
+        "tails": 3
+      },
+      "noProbe": {
+        "switches": 59,
+        "won": 6,
+        "lost": 4,
+        "observed": 2,
+        "conditional": 1.7999999999999972,
+        "tails": 7
+      },
+      "passive": {
+        "switches": 91,
+        "won": 9,
+        "lost": 14,
+        "observed": -5,
+        "conditional": -4.499999999999993,
+        "tails": 8
+      }
+    }
+  },
+  "paths": [
+    {
+      "key": "847bf8759852a54d",
+      "source": 1,
+      "events": []
+    },
+    {
+      "key": "9c14fac10c454a6f",
+      "source": 1,
+      "events": []
+    },
+    {
+      "key": "62b390013879a963",
+      "source": 1,
+      "events": [
+        {
+          "index": 77,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 77,
+          "reference": "anchor",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 78,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 78,
+          "reference": "anchor",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 79,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 79,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 81,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 81,
+          "reference": "anchor",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 82,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 82,
+          "reference": "anchor",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 83,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 83,
+          "reference": "anchor",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 85,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 85,
+          "reference": "anchor",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 86,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 86,
+          "reference": "anchor",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 87,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 87,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 89,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 89,
+          "reference": "anchor",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 90,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 90,
+          "reference": "anchor",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 91,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 91,
+          "reference": "anchor",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 93,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 93,
+          "reference": "anchor",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 94,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 94,
+          "reference": "anchor",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 95,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 95,
+          "reference": "anchor",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        }
+      ]
+    },
+    {
+      "key": "3375f2b9a73ae992",
+      "source": 1,
+      "events": [
+        {
+          "index": 77,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 77,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 78,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 78,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 79,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 79,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 81,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 81,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 82,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 83,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 83,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 85,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 85,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 86,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 86,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 87,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 87,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 89,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 89,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 90,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 90,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 91,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 91,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 93,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 93,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 94,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 94,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 95,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 95,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        }
+      ]
+    },
+    {
+      "key": "b926bbbc3baf184a",
+      "source": 1,
+      "events": [
+        {
+          "index": 66,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 66,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 74,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 74,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 77,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 77,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 78,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 78,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 82,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 82,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 91,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 91,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 93,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 93,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 95,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 95,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        }
+      ]
+    },
+    {
+      "key": "5a014c508282b6be",
+      "source": 1,
+      "events": [
+        {
+          "index": 66,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 66,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 74,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 74,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 77,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 77,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 78,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 78,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 82,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 82,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 91,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 91,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 93,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 93,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 95,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 95,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        }
+      ]
+    },
+    {
+      "key": "dfdf78141492b249",
+      "source": 3,
+      "events": [
+        {
+          "index": 33,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 34,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 35,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 37,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 38,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 39,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 41,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 42,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 43,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 45,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 46,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 47,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 49,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 50,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 51,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 53,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 54,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 55,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 57,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 58,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 73,
+          "reference": "track",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 74,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 75,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 75,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 75,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 75,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 77,
+          "reference": "track",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 78,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 78,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 78,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 78,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 79,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 79,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 79,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 79,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 81,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 81,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 81,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 81,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 82,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 82,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 82,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 82,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 83,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 83,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 83,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 83,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 85,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 85,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 85,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 85,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 86,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 86,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 86,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 86,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 87,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 87,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 87,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 87,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 89,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 89,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 89,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 89,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 90,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 90,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 90,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 90,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 91,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 91,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 91,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 91,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 93,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 93,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 93,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 93,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        }
+      ]
+    },
+    {
+      "key": "5cd9013b7c67868c",
+      "source": 3,
+      "events": [
+        {
+          "index": 58,
+          "reference": "track",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 59,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 61,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 62,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 63,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 65,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 66,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 67,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 69,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 69,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 70,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 70,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 71,
+          "reference": "blind",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 71,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 73,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 73,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 74,
+          "reference": "track",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 75,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 75,
+          "reference": "track",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 77,
+          "reference": "anchor",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 77,
+          "reference": "track",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 78,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 78,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 79,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 79,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 81,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 81,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 82,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 82,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 83,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 83,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 85,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 85,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 86,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 86,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 87,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 87,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 89,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 89,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 90,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 90,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 91,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 91,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 93,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 93,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 94,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 94,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 95,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 95,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        }
+      ]
+    },
+    {
+      "key": "c76400d239dd0b9e",
+      "source": 3,
+      "events": [
+        {
+          "index": 35,
+          "reference": "track",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 35,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 35,
+          "reference": "noProbe",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 37,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 37,
+          "reference": "track",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 38,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 38,
+          "reference": "track",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 39,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 39,
+          "reference": "track",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 42,
+          "reference": "track",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 43,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 45,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 46,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 47,
+          "reference": "blind",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 89,
+          "reference": "track",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        }
+      ]
+    },
+    {
+      "key": "85d51ed24da54e5f",
+      "source": 3,
+      "events": [
+        {
+          "index": 35,
+          "reference": "track",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 35,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 35,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 37,
+          "reference": "anchor",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 37,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 38,
+          "reference": "anchor",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 38,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 39,
+          "reference": "anchor",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 39,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 41,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 42,
+          "reference": "anchor",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 42,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 43,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 45,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 46,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 47,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 49,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 50,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 51,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 53,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 54,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 55,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 57,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 58,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 59,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 77,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": true
+        },
+        {
+          "index": 78,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 79,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 81,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 82,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 83,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 85,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 86,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 87,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 89,
+          "reference": "track",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 89,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 90,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 91,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 93,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 94,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 95,
+          "reference": "noProbe",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        }
+      ]
+    },
+    {
+      "key": "713f69ff2788738c",
+      "source": 3,
+      "events": [
+        {
+          "index": 35,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 37,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 38,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 39,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 41,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 42,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 43,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 45,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 46,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 47,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 49,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 50,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 51,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 53,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 54,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 55,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 57,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 58,
+          "reference": "passive",
+          "order": 1,
+          "other": 0,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        }
+      ]
+    },
+    {
+      "key": "4e547bcce59090e4",
+      "source": 3,
+      "events": [
+        {
+          "index": 35,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 37,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 38,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 39,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 41,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 42,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 43,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 45,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 46,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 47,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 49,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 50,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        },
+        {
+          "index": 51,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            1
+          ],
+          "delta": -1,
+          "expectedNumerator": -253327479039590,
+          "tail": false
+        },
+        {
+          "index": 53,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 54,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 55,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            1
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 57,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            0,
+            0
+          ],
+          "delta": 0,
+          "expectedNumerator": 0,
+          "tail": false
+        },
+        {
+          "index": 58,
+          "reference": "passive",
+          "order": 0,
+          "other": 1,
+          "truth": [
+            1,
+            0
+          ],
+          "delta": 1,
+          "expectedNumerator": 253327479039590,
+          "tail": false
+        }
+      ]
+    }
+  ]
+}

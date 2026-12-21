@@ -1,0 +1,97 @@
+{
+  "version": "file-inspection-cache-checks.v1",
+  "passed": true,
+  "results": [
+    {
+      "name": "exact repeat reuses a fact with a fresh operation and unchanged query charge",
+      "passed": true,
+      "score": {
+        "hits": 1,
+        "misses": 2,
+        "guardReads": 3,
+        "guardBytes": 174,
+        "details": [
+          {
+            "taskId": "t0",
+            "operationId": "op1.d37174005cdd0625a3c3400468a65d40111ac0f251479e6966e608e14a5de5b6",
+            "sourceOperationId": "op1.d37174005cdd0625a3c3400468a65d40111ac0f251479e6966e608e14a5de5b6",
+            "hit": false,
+            "accepted": true,
+            "qualifies": true,
+            "bytesRead": 58
+          },
+          {
+            "taskId": "t1",
+            "operationId": "op1.44ab0a58497d5b6259bb65f59805b35480d02def2d0d1462d9dc85e1de813453",
+            "sourceOperationId": "op1.44ab0a58497d5b6259bb65f59805b35480d02def2d0d1462d9dc85e1de813453",
+            "hit": false,
+            "accepted": false,
+            "qualifies": false,
+            "bytesRead": 58
+          },
+          {
+            "taskId": "t2",
+            "operationId": "op1.d630a126d2071893d5ffa85e734567aadcebfc210108ee7a8d5cfe0448f235f3",
+            "sourceOperationId": "op1.d37174005cdd0625a3c3400468a65d40111ac0f251479e6966e608e14a5de5b6",
+            "hit": true,
+            "accepted": true,
+            "qualifies": true,
+            "bytesRead": 58
+          }
+        ],
+        "queryTariffDiscount": 0,
+        "goalReuse": false,
+        "independentlyReplayed": true
+      },
+      "goalResults": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "cached schema validity is not a cached goal or changed-file fact",
+      "passed": true
+    },
+    {
+      "name": "same name size timestamp and declared revision do not prove unchanged bytes",
+      "passed": true
+    },
+    {
+      "name": "cache hits never renew original evidence expiry",
+      "passed": true
+    },
+    {
+      "name": "bounded eviction retains executed evidence and requires fresh validation",
+      "passed": true
+    },
+    {
+      "name": "bypass control observes the same bytes and keeps zero reusable entries",
+      "passed": true
+    },
+    {
+      "name": "cold validation survives artifact checkpoint loss without repeating the attempt",
+      "passed": true
+    },
+    {
+      "name": "cache hit survives artifact checkpoint loss with the original source identity",
+      "passed": true
+    },
+    {
+      "name": "restore and independent scoring reject altered values lineage and cache state",
+      "passed": true
+    },
+    {
+      "name": "cache configuration is validated and frozen before the first decision",
+      "passed": true
+    },
+    {
+      "name": "expired cache retains original facts and no-query tasks create no cache reward",
+      "passed": true
+    }
+  ],
+  "realFiles": true,
+  "syntheticTaskClocks": true,
+  "queryCostDiscounted": false,
+  "nativeCostImprovementClaimed": false
+}

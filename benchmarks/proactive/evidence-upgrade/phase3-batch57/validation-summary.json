@@ -1,0 +1,264 @@
+{
+  "version": "file-finite-lifecycle-validation.v1",
+  "status": "independent-learning-lifetimes-delivery-recovery-and-native-scoring-verified",
+  "nativeArms": 6,
+  "records": 240,
+  "originalOutcomeEvents": 400,
+  "businessCompletions": 120,
+  "verifiedGoals": 68,
+  "lostAcknowledgements": 6,
+  "duplicateDeliveries": 6,
+  "checksPerRuntime": {
+    "consumer": 8,
+    "score": 9
+  },
+  "nodeVersions": [
+    "v22.22.1",
+    "v24.22.3"
+  ],
+  "crossRuntimeNumericFields": 430,
+  "maxAbsoluteDifference": 0,
+  "wholeStateAndRawBytesRecovery": true,
+  "typecheck": "passed",
+  "verifierRegistry": 313,
+  "fullRegistryExecuted": false,
+  "productionFilesUnchanged": 222,
+  "existingFilesChanged": [
+    "scripts/run-file-finite-native-worker.mjs",
+    "scripts/verify-all.mjs"
+  ],
+  "native": {
+    "runs": [
+      {
+        "id": "full",
+        "evaluationGoals": 15,
+        "allGoals": 17,
+        "cost": {
+          "executionCost": 45.49999999999998,
+          "processCost": 67.63470417,
+          "totalCost": 113.13470416999999,
+          "net": 56.86529583000002
+        },
+        "extraBeyondWorker": {
+          "cpuMs": 35562.5,
+          "wallMs": 45534.5119,
+          "cost": 40.115951190000004
+        }
+      },
+      {
+        "id": "frozen",
+        "evaluationGoals": 8,
+        "allGoals": 10,
+        "cost": {
+          "executionCost": 42.59999999999998,
+          "processCost": 61.93478165,
+          "totalCost": 104.53478164999999,
+          "net": -4.534781649999978
+        },
+        "extraBeyondWorker": {
+          "cpuMs": 30921.875,
+          "wallMs": 43169.46849999999,
+          "cost": 35.238821849999994
+        }
+      },
+      {
+        "id": "reset",
+        "evaluationGoals": 8,
+        "allGoals": 10,
+        "cost": {
+          "executionCost": 42.59999999999998,
+          "processCost": 51.66080626,
+          "totalCost": 94.26080625999998,
+          "net": 5.739193740000019
+        },
+        "extraBeyondWorker": {
+          "cpuMs": 24875,
+          "wallMs": 35826.062000000005,
+          "cost": 28.4576062
+        }
+      },
+      {
+        "id": "shuffled",
+        "evaluationGoals": 9,
+        "allGoals": 11,
+        "cost": {
+          "executionCost": 42.09999999999998,
+          "processCost": 63.27065195,
+          "totalCost": 105.37065194999998,
+          "net": 4.629348050000019
+        },
+        "extraBeyondWorker": {
+          "cpuMs": 31312.5,
+          "wallMs": 43391.28619999999,
+          "cost": 35.65162862
+        }
+      },
+      {
+        "id": "static",
+        "evaluationGoals": 8,
+        "allGoals": 10,
+        "cost": {
+          "executionCost": 42.59999999999998,
+          "processCost": 53.176170670000005,
+          "totalCost": 95.77617066999998,
+          "net": 4.223829330000015
+        },
+        "extraBeyondWorker": {
+          "cpuMs": 24515.625,
+          "wallMs": 35697.13500000001,
+          "cost": 28.085338500000006
+        }
+      },
+      {
+        "id": "no-query",
+        "evaluationGoals": 8,
+        "allGoals": 10,
+        "cost": {
+          "executionCost": 42.59999999999998,
+          "processCost": 55.881758950000005,
+          "totalCost": 98.48175894999999,
+          "net": 1.5182410500000145
+        },
+        "extraBeyondWorker": {
+          "cpuMs": 27281.25,
+          "wallMs": 36862.45390000001,
+          "cost": 30.967495390000003
+        }
+      }
+    ],
+    "contrasts": [
+      {
+        "against": "frozen",
+        "evaluationGoals": 7,
+        "lifecycleNet": 61.40007748
+      },
+      {
+        "against": "reset",
+        "evaluationGoals": 7,
+        "lifecycleNet": 51.12610209
+      },
+      {
+        "against": "shuffled",
+        "evaluationGoals": 6,
+        "lifecycleNet": 52.235947780000004
+      },
+      {
+        "against": "static",
+        "evaluationGoals": 7,
+        "lifecycleNet": 52.64146650000001
+      },
+      {
+        "against": "no-query",
+        "evaluationGoals": 7,
+        "lifecycleNet": 55.34705478000001
+      }
+    ],
+    "fullSystemCostsMeasured": false,
+    "cacheBaselineIncluded": false,
+    "policyPromoted": false,
+    "populationAdvantageIdentifiable": false
+  },
+  "activeGoalComplete": false,
+  "files": [
+    {
+      "file": "docs/file-finite-lifecycle-experiment.md",
+      "sha256": "df41fdac2aab426ee4865b843bc0e06402db9fd23e1c131d37bb52ab87bcaa1d"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch57/README.md",
+      "sha256": "149a4f17713ca53c7d1acf444657df46a3fca046fb59d79da045f93ff729f4f6"
+    },
+    {
+      "file": "scripts/run-file-finite-lifecycle.mjs",
+      "sha256": "4008c415ee22eef8234e0ba08fc0f203732f8845e977af9846e1b0198dcd3983"
+    },
+    {
+      "file": "scripts/lib/file-finite-lifecycle-audit.mjs",
+      "sha256": "efded98760524371ddeb329862d19464645b05bed69209fe52d6cb523a8aa355"
+    },
+    {
+      "file": "scripts/score-file-finite-lifecycle.mjs",
+      "sha256": "942ef6cb3911372d6d3bfc5dfd0824089b64c3ce43441daf295293b249f95981"
+    },
+    {
+      "file": "scripts/verify-file-lifecycle-audit.mjs",
+      "sha256": "a34bbb9ffa820d9ca7e9189c144cfd7d15bc660f8f685485a08129ba7a3f12df"
+    },
+    {
+      "file": "scripts/run-file-lifecycle-score-faults.mjs",
+      "sha256": "3db53cdfd56c4a5e60500b13b6fad7e0375ed0629a92caa08f687e0bb1b83359"
+    },
+    {
+      "file": "scripts/replay-file-lifecycle-batch57.mjs",
+      "sha256": "fb9b20e7e54cbe865ab28f3b39b33477829719952fcffc3ccfa52f074170a6e2"
+    },
+    {
+      "file": "scripts/finalize-file-lifecycle-batch57.mjs",
+      "sha256": "20abbea27cfb1877ff938b38200e0ad6709585b3539887b49e5a8c5e9b1550cc"
+    },
+    {
+      "file": "scripts/run-file-finite-native-worker.mjs",
+      "sha256": "71e4c539cc221c217a39039b7cc912397ac85c4ac1777c53cc7b1ebe3a38dafb"
+    },
+    {
+      "file": "scripts/verify-all.mjs",
+      "sha256": "7cc83d8eab482ef1b2fb33e1b1505e093e600f254dbae81d625eb130136039fd"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch57/audit-node22-final.json",
+      "sha256": "79afebddacd65436d5788012ed7fc75cde964cb9b77845c471444919a05e6d1b"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch57/audit-node22-v1.json",
+      "sha256": "3ca4b9fefa8dfc2d9304f7ae1ba721e482a77e0e03ffaf1ec8fedb90180093ad"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch57/audit-node22-v2.json",
+      "sha256": "79afebddacd65436d5788012ed7fc75cde964cb9b77845c471444919a05e6d1b"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch57/audit-node24-final.json",
+      "sha256": "79afebddacd65436d5788012ed7fc75cde964cb9b77845c471444919a05e6d1b"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch57/audit-node24-v1.json",
+      "sha256": "76605715fe57a37d933136e7f285ccdd8096c87556dbf0b16044dfefa5070849"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch57/audit-node24-v2.json",
+      "sha256": "79afebddacd65436d5788012ed7fc75cde964cb9b77845c471444919a05e6d1b"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch57/independent-node22-final.json",
+      "sha256": "96fc424169bbd8e9a365220ce0cc7c613059517d1b5370d2da96c812337a9782"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch57/independent-node22-v1.json",
+      "sha256": "96fc424169bbd8e9a365220ce0cc7c613059517d1b5370d2da96c812337a9782"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch57/independent-node24-final.json",
+      "sha256": "96fc424169bbd8e9a365220ce0cc7c613059517d1b5370d2da96c812337a9782"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch57/independent-node24-v1.json",
+      "sha256": "96fc424169bbd8e9a365220ce0cc7c613059517d1b5370d2da96c812337a9782"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch57/recovery-node22.json",
+      "sha256": "77c24e28da01d259c05970063b9b82c355ce65df6bef5b18c00bbd68d7f69d5d"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch57/recovery-node24.json",
+      "sha256": "2e9c8e7be4bb7f4f84f89ef00e757ca42c25429e54d51122811fbb4a21a708de"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch57/score-faults-node22.json",
+      "sha256": "e356d2e79398ba62b4f9a2eed648d6d741dc47e8c51a5ebdc3c84b0b1d215f61"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch57/score-faults-node24.json",
+      "sha256": "e356d2e79398ba62b4f9a2eed648d6d741dc47e8c51a5ebdc3c84b0b1d215f61"
+    }
+  ]
+}

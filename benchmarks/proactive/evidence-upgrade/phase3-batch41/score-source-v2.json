@@ -1,0 +1,169 @@
+{
+  "version": "file-candidate-transfer-score.v1",
+  "classification": "selected deterministic transfer counterexamples; synthetic mechanism and fake task clock",
+  "candidateInversePrior": 0.9999999999999952,
+  "source": {
+    "pairs": 18,
+    "goals": 5,
+    "queries": 15,
+    "tariffCost": 55.69999999999998,
+    "rejectedFamilyPreserved": true
+  },
+  "cases": [
+    {
+      "id": "inverse-continues-full",
+      "mode": "full",
+      "scenario": "inverse-continues",
+      "goals": 6,
+      "queries": 6,
+      "tariffCost": 16.8,
+      "tariffNet": 43.2,
+      "sourceTariffCost": 55.69999999999998,
+      "originalGoalBrier": 0.010000000000000148
+    },
+    {
+      "id": "inverse-continues-frozen",
+      "mode": "frozen",
+      "scenario": "inverse-continues",
+      "goals": 6,
+      "queries": 6,
+      "tariffCost": 16.8,
+      "tariffNet": 43.2,
+      "sourceTariffCost": 55.69999999999998,
+      "originalGoalBrier": 0.010000000000000772
+    },
+    {
+      "id": "inverse-continues-static",
+      "mode": "static",
+      "scenario": "inverse-continues",
+      "goals": 3,
+      "queries": 0,
+      "tariffCost": 15.900000000000002,
+      "tariffNet": 14.099999999999998,
+      "sourceTariffCost": 55.69999999999998,
+      "originalGoalBrier": 0.25
+    },
+    {
+      "id": "copy-returns-full",
+      "mode": "full",
+      "scenario": "copy-returns",
+      "goals": 0,
+      "queries": 6,
+      "tariffCost": 19.8,
+      "tariffNet": -19.8,
+      "sourceTariffCost": 55.69999999999998,
+      "originalGoalBrier": 0.8099999999225648
+    },
+    {
+      "id": "copy-returns-frozen",
+      "mode": "frozen",
+      "scenario": "copy-returns",
+      "goals": 0,
+      "queries": 6,
+      "tariffCost": 19.8,
+      "tariffNet": -19.8,
+      "sourceTariffCost": 55.69999999999998,
+      "originalGoalBrier": 0.8099999999999931
+    },
+    {
+      "id": "copy-returns-static",
+      "mode": "static",
+      "scenario": "copy-returns",
+      "goals": 3,
+      "queries": 0,
+      "tariffCost": 15.900000000000002,
+      "tariffNet": 14.099999999999998,
+      "sourceTariffCost": 55.69999999999998,
+      "originalGoalBrier": 0.25
+    },
+    {
+      "id": "copy-then-inverse-full",
+      "mode": "full",
+      "scenario": "copy-then-inverse",
+      "goals": 3,
+      "queries": 6,
+      "tariffCost": 18.3,
+      "tariffNet": 11.7,
+      "sourceTariffCost": 55.69999999999998,
+      "originalGoalBrier": 0.4099999999999999
+    },
+    {
+      "id": "copy-then-inverse-frozen",
+      "mode": "frozen",
+      "scenario": "copy-then-inverse",
+      "goals": 3,
+      "queries": 6,
+      "tariffCost": 18.3,
+      "tariffNet": 11.7,
+      "sourceTariffCost": 55.69999999999998,
+      "originalGoalBrier": 0.40999999999999687
+    },
+    {
+      "id": "copy-then-inverse-static",
+      "mode": "static",
+      "scenario": "copy-then-inverse",
+      "goals": 4,
+      "queries": 0,
+      "tariffCost": 15.400000000000002,
+      "tariffNet": 24.599999999999998,
+      "sourceTariffCost": 55.69999999999998,
+      "originalGoalBrier": 0.25
+    }
+  ],
+  "comparisons": [
+    {
+      "scenario": "inverse-continues",
+      "control": "full",
+      "goalsDelta": 3,
+      "tariffNetDelta": 29.100000000000005,
+      "totalProcessNetDelta": null
+    },
+    {
+      "scenario": "inverse-continues",
+      "control": "frozen",
+      "goalsDelta": 3,
+      "tariffNetDelta": 29.100000000000005,
+      "totalProcessNetDelta": null
+    },
+    {
+      "scenario": "copy-returns",
+      "control": "full",
+      "goalsDelta": -3,
+      "tariffNetDelta": -33.9,
+      "totalProcessNetDelta": null
+    },
+    {
+      "scenario": "copy-returns",
+      "control": "frozen",
+      "goalsDelta": -3,
+      "tariffNetDelta": -33.9,
+      "totalProcessNetDelta": null
+    },
+    {
+      "scenario": "copy-then-inverse",
+      "control": "full",
+      "goalsDelta": -1,
+      "tariffNetDelta": -12.899999999999999,
+      "totalProcessNetDelta": null
+    },
+    {
+      "scenario": "copy-then-inverse",
+      "control": "frozen",
+      "goalsDelta": -1,
+      "tariffNetDelta": -12.899999999999999,
+      "totalProcessNetDelta": null
+    }
+  ],
+  "checks": [
+    "source raw bytes, original forecasts and effects independently verified",
+    "refit posterior reconstructed from original selected evidence",
+    "new decisions after cutoff; source identities never reused",
+    "fixed hidden task outcomes and actual selection draws verified",
+    "frozen original predictions scored against actual file results",
+    "source cost retained; whole-process advantage is unidentified"
+  ],
+  "productionPromotion": false,
+  "learningAdvantageFullVsFrozen": 0,
+  "populationConfidenceInterval": null,
+  "conclusion": "A high fitted posterior changes actual actions, but fails on the declared returning mechanism; independent post-cutoff acceptance remains necessary."
+}

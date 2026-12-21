@@ -1,0 +1,22 @@
+{
+  "id":"file-window-information.v1",
+  "classification":"controlled task-exposure and active-information mechanism; real files and clocks; descriptive only",
+  "worldSeeds":[10434,10435],"policySeed":5931,"scopes":["s0","s1","s2","s3"],
+  "trainTasks":12,"evalTasks":24,"windowMs":1000,"planningLeadMs":400,"deadlineSlackMs":1000,
+  "changeProbability":0.8,"validProbability":{"preferred":0.7,"other":0.3},
+  "source":"independent change and schema-validity draws per scope/task; preferred scope = worldSeed mod 4, unchanged throughout train/eval; unchanged scopes retain exact bytes",
+  "worldForecast":"Beta(1,1) posterior predictive over latest 32 known matching task exposures, including unchanged windows; calendar hazard remains a separate model",
+  "training":"one full/always parent per world; every evaluation case receives the exact same learned state, receipts, source bytes and known operation facts; common training cost charged to every case",
+  "cases":[{"id":"full-value","mode":"full","information":"value"},{"id":"full-none","mode":"full","information":"none"},{"id":"frozen-value","mode":"frozen","information":"value"},{"id":"frozen-none","mode":"frozen","information":"none"},{"id":"reset-value","mode":"reset","information":"value"},{"id":"shuffled-value","mode":"shuffled","information":"value"},{"id":"static-none","mode":"static","information":"none"}],
+  "ablations":"frozen/static freeze learned parameters including age decay at training evidence cutoff; reset clears state before each evaluation task; shuffled rotates conditional labels with the existing nonzero timestamp-derived offset and labels them synthetic; full learns genuine trajectories and outcomes",
+  "information":"one exact local inspection at cost 0.4, chosen from frozen predictions under independent-Bernoulli VOI with actual epsilon=0.1 downstream; original and post-observation forecasts separately retained",
+  "permissions":["one selected source query","one selected source action","exclusive evidence and manifest writes","host all-scope verification after action"],
+  "budget":{"cpuMs":500,"wallMs":3000,"credits":3.3,"queryAttempts":1,"actionAttempts":1,"modelTokens":0},
+  "tariff":{"benefit":10,"reasoning":0.2,"query":0.4,"action":1,"verification":0.4,"failedGoal":0.5,"wallPerMs":0.0001,"cpuPerMs":0.001},
+  "measurement":"whole-process CPU and monotonic wall from task entry through final settlement; includes unnamed work, actual waiting, controller writes and pre-action journals inside the envelope; final result serialization after meter close and one-time orchestration reported separately; synchronous overruns retained",
+  "scheduling":"one case owns each real window; rotate evaluation order by step; all model inference deterministic local code; no LLM; same per-task and total training/evaluation budgets",
+  "split":"common training tasks 0..11; distinct evaluation tasks 12..35; reload each branch at evaluation step 12 and after completion",
+  "primary":"paired full-value minus full-none net return including whole-task resource cost; also report training plus evaluation",
+  "secondary":["frozen query versus no-query with identical priors","full versus frozen/reset/shuffled/static","own pre-action goal and world Brier","query costs and frequencies","budget failures","state recovery"],
+  "inference":"two predefined worlds, descriptive contrasts; no statistical superiority, natural generalization or OPE certificate; no outcome-dependent task or tariff changes"
+}

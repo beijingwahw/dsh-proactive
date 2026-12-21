@@ -1,0 +1,39 @@
+{
+  "suite": "file-change-loop",
+  "results": [
+    {
+      "name": "unchanged file: successful tool is not a verified goal or positive reward",
+      "passed": true
+    },
+    {
+      "name": "changed bytes plus bound artifact produce independently verified goal exactly once",
+      "passed": true
+    },
+    {
+      "name": "a resolved Promise without an artifact never becomes verified value",
+      "passed": true
+    },
+    {
+      "name": "wrong artifact digest and late verification cannot satisfy the goal",
+      "passed": true
+    },
+    {
+      "name": "original forecast and actual operation identity survive restart before verification",
+      "passed": false,
+      "error": "file domain recovery contradicts original evidence"
+    },
+    {
+      "name": "checkpoint after verification but before learning replays evidence once",
+      "passed": false,
+      "error": "file domain recovery contradicts original evidence"
+    },
+    {
+      "name": "policy inputs do not depend on hidden current file mutations or semantic aliases",
+      "passed": true
+    },
+    {
+      "name": "recovery rejects changed learner state even when its own event hash is unchanged",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "postHoc": true,
+  "timing": "one execution per transition, weighted by exact state and draw mass",
+  "logs": {
+    "traces": {
+      "node": "v24.24.0",
+      "resources": {
+        "cpu": {
+          "user": 18593000,
+          "system": 12172000
+        },
+        "wallMs": 35062.983499999995
+      },
+      "rejected": [
+        "unpaid",
+        "invented source",
+        "erased evidence",
+        "changed file",
+        "wrong tenant",
+        "wrong cost",
+        "unverified",
+        "unsupported draw",
+        "wrong law",
+        "duplicate attempt",
+        "expired",
+        "wrong operation",
+        "hidden relation",
+        "missing offer"
+      ]
+    },
+    "replica22": {
+      "node": "v22.18.0",
+      "resources": {
+        "cpu": {
+          "user": 10156000,
+          "system": 6250000
+        },
+        "wallMs": 20575.973299999998
+      },
+      "rejected": [
+        "unpaid",
+        "invented source",
+        "erased evidence",
+        "changed file",
+        "wrong tenant",
+        "wrong cost",
+        "unverified",
+        "unsupported draw",
+        "wrong law",
+        "duplicate attempt",
+        "expired",
+        "wrong operation",
+        "hidden relation",
+        "missing offer"
+      ]
+    },
+    "metered": {
+      "node": "v24.24.0",
+      "resources": {
+        "cpu": {
+          "user": 7281000,
+          "system": 5859000
+        },
+        "wallMs": 15298.4718
+      },
+      "rejected": [
+        "unpaid",
+        "invented source",
+        "erased evidence",
+        "changed file",
+        "wrong tenant",
+        "wrong cost",
+        "unverified",
+        "unsupported draw",
+        "wrong law",
+        "duplicate attempt",
+        "expired",
+        "wrong operation",
+        "hidden relation",
+        "missing offer"
+      ]
+    }
+  },
+  "suffix": {
+    "memory": {
+      "cpuMs": 57.337499999999984,
+      "wallMs": 60.64299218749963,
+      "meteredNet": 10.211598200781262
+    },
+    "reset": {
+      "cpuMs": 57.12500000000002,
+      "wallMs": 59.61430999999985,
+      "meteredNet": 9.961913569000012
+    },
+    "inverted": {
+      "cpuMs": 47.468749999999986,
+      "wallMs": 60.26298656250008,
+      "meteredNet": 7.268379951343746
+    },
+    "never": {
+      "cpuMs": 32.69999999999999,
+      "wallMs": 49.74636750000011,
+      "meteredNet": 6.062325363249999
+    },
+    "always": {
+      "cpuMs": 61.387500000000045,
+      "wallMs": 63.013038749999495,
+      "meteredNet": 9.95731119612501
+    }
+  }
+}

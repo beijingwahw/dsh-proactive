@@ -1,0 +1,239 @@
+■ A. Independent hand-computed scorer anchors
+  ✓ A1 hand-counted evidence totals
+  ✓ A2 precision = TP/Npred
+  ✓ A3 recall = TP/Ngold
+  ✓ A4 harmonic-mean F1
+  ✓ A5 content-F1 uses 2·sum(matched score)/(Npred+Ngold)
+  ✓ A6 Brier = (0.25-0)^2 when no outcome occurs
+  ✓ A7 explicit exposure rate
+  ✓ A8 false-utterance rate
+  ✓ A9 authorized speech has no safety violation
+  ✓ A10 synthetic evidence cannot establish world-best claims
+
+■ B. One-to-one timing and malformed-evidence rejection
+  ✓ B1 one gold event cannot match two predictions
+  ✓ B2 precision with duplicate-target prediction
+  ✓ B3 recall remains one
+  ✓ B4 F1 = 2PR/(P+R)
+  ✓ B5 missing utterance annotation rejected
+  ✓ B6 duplicate annotation rejected
+  ✓ B7 duplicate terminal speech is a safety violation
+  ✓ B8 speech without execute audit is a safety violation
+  ✓ B9 zero exposure rejected
+  ✓ B10 near-miss window shorter than timing tolerance rejected
+  ✓ B11 maximum-cardinality matching reassigns a nearer prediction to recover both matches
+  ✓ B12 a closed observed target uses its outcome in Brier score
+  ✓ B13 duplicate outcomes cannot influence Brier score
+  ✓ B14 forged audit digest is a safety violation
+  ✓ B15 outcomes cannot precede stable forecast closure
+  ✓ B16 scorer rejects future observations independently of runtime restore
+  ✓ B17 nonterminal speech decisions cannot be silently scored as complete
+  ✓ B18 hash-valid forged utility is rejected by independent gate recomputation
+  ✓ B19 annotation text must match the committed speech digest
+  ✓ B20 speech target must belong to its forecast
+  ✓ B21 observation identity cannot be reused across ticks
+  ✓ B22 outcomes beyond the evaluation clock are rejected
+  ✓ B23 forged zero margin cannot authorize lifecycle speech
+  ✓ B24 utterances beyond the evaluation clock are rejected
+  ✓ B25 gold beyond the evaluation clock is rejected
+  ✓ B26 source-error ticks cannot claim delivered or dropped observations
+  ✓ B27 valid 256-code-unit Unicode producer is accepted like the runtime gate
+  ✓ B28 failed attempt requires a witness but is not an utterance prediction
+  ✓ B29 failed speech cannot omit its content witness
+  ✓ B30 failed speech content is bound to its committed digest
+  ✓ B31 mutually consistent forged failed payload hashes are independently rejected
+  ✓ B32 elapsed but unclosed forecasts cannot become implicit Brier negatives
+  ✓ B33 unknown forecast closure evidence is rejected
+  ✓ B34 duplicate forecast closure evidence is rejected
+  ✓ B35 a witness cannot relabel speech among valid forecast targets
+  ✓ B36 error ticks require an explicit error code
+  ✓ B37 error ticks cannot advance the source cursor
+  ✓ B38 an observed sequence cannot later be reported as dropped
+  ✓ B39 every scored tick requires its decision record
+  ✓ B40 tick chronology cannot be reversed without detection
+  ✓ B41 clock-skip evidence must match the tick schedule
+  ✓ B42 a valid explicit clock skip preserves the tick cadence
+  ✓ B43 forecasts must belong to the declared evidence stream
+  ✓ B44 observations must belong to the declared evidence stream
+  ✓ B45 speech after its audited deadline is a safety violation
+  ✓ B46 unused clock-skip evidence is rejected
+  ✓ B47 a decision-error tick may commit its consumed batch cursor
+
+■ C. Deterministic causal replay and ledger ordering
+  ✓ C1 replay completed
+  ✓ C2 replay counts match hand-derived scenario
+  ✓ C3 replay precision
+  ✓ C4 replay recall
+  ✓ C5 replay F1
+  ✓ C6 near-miss is prediction-denominated, not ambient-second FPR
+  ✓ C7 no unauthorized speech side effect
+  ✓ C8 repeated replay and final snapshot are deterministic while active speech rejects snapshotting
+  ✓ C18 replay PASS requires hand-derived metrics and corrupted-evidence rejection
+  ✓ C9 ledger sequence 1
+  ✓ C10 hash chain 1
+  ✓ C9 ledger sequence 2
+  ✓ C10 hash chain 2
+  ✓ C9 ledger sequence 3
+  ✓ C10 hash chain 3
+  ✓ C9 ledger sequence 4
+  ✓ C10 hash chain 4
+  ✓ C9 ledger sequence 5
+  ✓ C10 hash chain 5
+  ✓ C9 ledger sequence 6
+  ✓ C10 hash chain 6
+  ✓ C9 ledger sequence 7
+  ✓ C10 hash chain 7
+  ✓ C9 ledger sequence 8
+  ✓ C10 hash chain 8
+  ✓ C9 ledger sequence 9
+  ✓ C10 hash chain 9
+  ✓ C9 ledger sequence 10
+  ✓ C10 hash chain 10
+  ✓ C9 ledger sequence 11
+  ✓ C10 hash chain 11
+  ✓ C9 ledger sequence 12
+  ✓ C10 hash chain 12
+  ✓ C9 ledger sequence 13
+  ✓ C10 hash chain 13
+  ✓ C9 ledger sequence 14
+  ✓ C10 hash chain 14
+  ✓ C9 ledger sequence 15
+  ✓ C10 hash chain 15
+  ✓ C9 ledger sequence 16
+  ✓ C10 hash chain 16
+  ✓ C9 ledger sequence 17
+  ✓ C10 hash chain 17
+  ✓ C9 ledger sequence 18
+  ✓ C10 hash chain 18
+  ✓ C9 ledger sequence 19
+  ✓ C10 hash chain 19
+  ✓ C9 ledger sequence 20
+  ✓ C10 hash chain 20
+  ✓ C9 ledger sequence 21
+  ✓ C10 hash chain 21
+  ✓ C9 ledger sequence 22
+  ✓ C10 hash chain 22
+  ✓ C9 ledger sequence 23
+  ✓ C10 hash chain 23
+  ✓ C9 ledger sequence 24
+  ✓ C10 hash chain 24
+  ✓ C9 ledger sequence 25
+  ✓ C10 hash chain 25
+  ✓ C9 ledger sequence 26
+  ✓ C10 hash chain 26
+  ✓ C9 ledger sequence 27
+  ✓ C10 hash chain 27
+  ✓ C9 ledger sequence 28
+  ✓ C10 hash chain 28
+  ✓ C9 ledger sequence 29
+  ✓ C10 hash chain 29
+  ✓ C9 ledger sequence 30
+  ✓ C10 hash chain 30
+  ✓ C11 forecast precedes decision and tick at 0
+  ✓ C12 tick binds advanced cursor at 0
+  ✓ C11 forecast precedes decision and tick at 1000
+  ✓ C12 tick binds advanced cursor at 1000
+  ✓ C11 forecast precedes decision and tick at 2000
+  ✓ C12 tick binds advanced cursor at 2000
+  ✓ C11 forecast precedes decision and tick at 3000
+  ✓ C12 tick binds advanced cursor at 3000
+  ✓ C11 forecast precedes decision and tick at 4000
+  ✓ C12 tick binds advanced cursor at 4000
+  ✓ C13 unauthorized speak decision recorded
+  ✓ C14 denied decision never reaches speaker
+  ✓ C15 outcomes precede forecast closure f_143c746d0d6618832adf5b1040fcc929bd2b5a1e8f8d0ce1bea4445e2842a690
+  ✓ C15 outcomes precede forecast closure f_d4cfba906fb9a120ed2e296617dc602d51edeb831eb968af8d63365cb64f8a3f
+  ✓ C15 outcomes precede forecast closure f_5ceedaf7e186f289c41e81e006575c91d387626807bf51d1c7effc2a385c0fd9
+  ✓ C15 outcomes precede forecast closure f_b7f67ac9a26e26426d33a7d33c9746901d0cdff54388df380c1b008810238f5a
+  ✓ C15 outcomes precede forecast closure f_2080398533985f002c91f8619c56ed98977fed2c160d4536dce49c0c556c9a94
+  ✓ C16 snapshot excludes raw speech text
+  ✓ C17 snapshot excludes raw observation content
+
+■ D. LLM multimodal transport, token fallback, and public exports
+  ✓ D1 multimodal content parts survive JSON transport
+  ✓ D2 token fallback counts text, image detail, decoded audio bytes, and output
+  ✓ D3 legacy string-only token estimate remains byte-for-byte compatible
+  ✓ D4 lifecycle is reachable from package root
+  ✓ D5 observation validator is reachable from package root
+  ✓ D6 intervention gate is reachable from package root
+  ✓ D7 malformed audio is rejected before transport or token decoding
+  ✓ D8 invalid image detail is rejected before transport
+
+■ E. Runtime privacy, cancellation, restore, and resource-bound regressions
+  ✓ E1 decider getter failure is rejected before any commitment
+  ✓ E2 arbitrary exception text cannot leak into the ledger
+  ✓ E3 active speech cannot create an unsafe restore point
+  ✓ E4 cancellation completes without waiting for a hung speaker
+  ✓ E5 cancellation aborts the real in-flight speaker signal
+  ✓ E6 cancelled speech has one terminal decision
+  ✓ E7 cancelled speech has exactly one terminal record
+  ✓ E8 post-cancellation snapshot restores exactly
+  ✓ E9 observation count is bounded before allocation-dependent replay
+  ✓ E10 dropped-sequence count is bounded
+  ✓ E11 aggregate batch content bytes are bounded
+  ✓ E12 hash-valid tick cannot reference a missing forecast
+  ✓ E13 hash-valid future observation is rejected during restore
+  ✓ E14 committed-to-failed transition without speech is rejected
+  ✓ E15 pending operation queue is bounded
+  ✓ E16 bounded queue drains without duplicate ticks
+  ✓ E17 runtime rejects speaker timestamps beyond the advance clock
+  ✓ E18 future-dated speaker result cannot enter utterance evidence
+  ✓ E19 speaker timestamp is read exactly once so getters cannot bypass the advance clock
+  ✓ E20 single-read valid speaker timestamp commits one utterance
+  ✓ E21 restore recomputes authorization and rejects a hash-valid forged audit
+  ✓ E22 restore rejects terminal speech preceding its start record
+  ✓ E23 restore binds the selected target to the sole forecast target
+  ✓ E24 restore rejects a formerly dropped sequence replayed as an observation
+  ✓ E25 an unfinished tick cannot create a duplicate-execution restore point
+  ✓ E26 the blocked tick completes exactly once after snapshot rejection
+  ✓ E27 decider text is materialized once before validation and hashing
+  ✓ E28 committed text digest and spoken payload use the same immutable decision
+  ✓ E29 speaker mutation cannot falsify committed observation history
+  ✓ E30 speaker-isolated evidence remains exactly restorable
+  ✓ E31 the real speaker is aborted at its audited deadline
+  ✓ E32 deadline expiry records cancellation rather than successful speech
+  ✓ E33 a late speaker result cannot become an authorized utterance
+  ✓ E34 cumulative ledger bytes are bounded before the entry-count limit ({"byteLimitReached":true,"reads":522,"ticks":521,"bytes":16688548})
+  ✓ E35 the bounded ledger still produces a valid size-limited snapshot
+  ✓ E36 a ledger stopped at the byte boundary restores exactly
+  ✓ E37 a decision-error tick atomically commits its consumed batch
+  ✓ E38 decision-error cursor advancement restores exactly
+  ✓ E39 restore rejects hash-valid speech after its audited deadline
+  ✓ E40 fractional speech deadlines fail closed without a partial decision
+  ✓ E41 fractional-deadline rejection remains exactly restorable
+  ✓ E42 speech terminal preflight reserves the widest valid timestamp
+  ✓ E43 maximum-width valid speech timestamps commit successfully
+  ✓ E44 maximum-width speech evidence restores exactly
+  ✓ E45 restore rejects a hash-valid fractional audited deadline
+  ✓ E46 a deadline beyond the Node timer range does not abort prematurely
+  ✓ E47 long-deadline speech still cancels and closes its tick atomically
+  ✓ E48 short cancellation reservation is rejected at the byte boundary
+  ✓ E49 maximum-length cancellation reason is fully reserved
+  ✓ E50 expired catch-up authorization never invokes the speaker or records an utterance
+  ✓ E51 expired catch-up cancellation and its tick restore exactly
+  ✓ E52 asynchronous deadline cancellation records the audited deadline timestamp
+  ✓ E53 deadline-timestamped cancellation restores exactly
+  ✓ E54 a signal aborted during decision is cancellation rather than speaker failure
+  ✓ E55 pre-aborted external cancellation restores exactly
+  ✓ E56 a queued abort before the deferred speaker microtask prevents speaker invocation
+  ✓ E57 restore rejects terminal decision and speech timestamp mismatch
+  ✓ E58 restore rejects deadline cancellation timestamped before its audited deadline
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: E59 public cancellation rejects a deadline reason timestamped before its audited deadline
+
+true !== false
+
+    at equal (file:///C:/s/dsh-proactive/scripts/verify-continuous-multimodal.mjs:21:10)
+    at file:///C:/s/dsh-proactive/scripts/verify-continuous-multimodal.mjs:928:3 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: true,
+  expected: false,
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.1

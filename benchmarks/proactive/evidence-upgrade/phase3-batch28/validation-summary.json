@@ -1,0 +1,1185 @@
+{
+  "version": "evidence-upgrade-phase3-batch28.v1",
+  "status": "verified-joint-target; equal-goal-and-tariff; measured-process-cost-difference-only",
+  "before": {
+    "independentCounterexample": "goal-gap-before.json",
+    "initialAuditAndTestAuthoringFailure": "goal-audit-before.json"
+  },
+  "checks": [
+    {
+      "file": "goal-after.json",
+      "count": 9,
+      "passed": true
+    },
+    {
+      "file": "goal-dist-final.json",
+      "count": 9,
+      "passed": true
+    },
+    {
+      "file": "goal-node22-final.json",
+      "count": 9,
+      "passed": true
+    },
+    {
+      "file": "goal-controls-final.json",
+      "count": 1,
+      "passed": true
+    },
+    {
+      "file": "previous-native-score-final.json",
+      "count": 14,
+      "passed": true
+    },
+    {
+      "file": "native-score-checks.json",
+      "count": 16,
+      "passed": true
+    },
+    {
+      "file": "joint-value-checks.json",
+      "count": 2,
+      "passed": true
+    }
+  ],
+  "newDistinctChecks": 28,
+  "registeredNewChecks": 26,
+  "additionalNumericalProperties": 2,
+  "relatedChecks": 150,
+  "typecheck": true,
+  "esmDeclarationBuild": true,
+  "verifierRegistry": 287,
+  "exports": 1263,
+  "fullSuiteRun": false,
+  "compatibility": {
+    "node24": "v24.22.3",
+    "node24Legacy": 363,
+    "node24New": 11,
+    "node24Total": 374,
+    "node22": "v22.22.1",
+    "node22Legacy": 98,
+    "node22New": 11,
+    "node22Total": 109,
+    "passed": true
+  },
+  "registeredSourceIntegrity": {
+    "at": 1796451074797,
+    "registeredFiles": 216,
+    "unchanged": true,
+    "changed": []
+  },
+  "experiment": {
+    "classification": "synthetic-coherent-query-goal-stage-pilot",
+    "taskRecords": 672,
+    "businessActionAttempts": 336,
+    "queries": 176,
+    "wholeProcessCpuMs": 184953.125,
+    "wholeProcessWallMs": 2015504.3666,
+    "allWithinBudget": true,
+    "matchedInformationExposure": true,
+    "trainingNet": 6.550981840000002,
+    "primary": {
+      "comparison": "full minus no-goal-marginal-updates",
+      "goals": 0,
+      "queries": 0,
+      "tariff": 0,
+      "net": 0.10512294000000111,
+      "changedActions": 2,
+      "changedActionDistributions": 3,
+      "changedOriginalPredictions": 30
+    },
+    "secondary": {
+      "comparison": "full minus no-query-updates",
+      "goals": 0,
+      "queries": 0,
+      "tariff": 0,
+      "net": 0.45330505000001153,
+      "changedActions": 0,
+      "changedActionDistributions": 0,
+      "changedOriginalPredictions": 8
+    },
+    "frozen": {
+      "comparison": "full minus frozen",
+      "goals": 1,
+      "queries": 0,
+      "tariff": 10.500000000000014,
+      "net": 10.498789050000017,
+      "changedActions": 1,
+      "changedActionDistributions": 2,
+      "changedOriginalPredictions": 30
+    },
+    "comparisons": [
+      {
+        "comparison": "full minus no-label-updates",
+        "goals": 0,
+        "queries": 0,
+        "tariff": 0,
+        "net": -0.22914181000000156,
+        "changedActions": 0,
+        "changedActionDistributions": 0,
+        "changedOriginalPredictions": 6
+      },
+      {
+        "comparison": "full minus no-transition-updates",
+        "goals": 0,
+        "queries": 0,
+        "tariff": 0,
+        "net": 0.08650081000000398,
+        "changedActions": 0,
+        "changedActionDistributions": 0,
+        "changedOriginalPredictions": 8
+      },
+      {
+        "comparison": "full minus no-query-updates",
+        "goals": 0,
+        "queries": 0,
+        "tariff": 0,
+        "net": 0.45330505000001153,
+        "changedActions": 0,
+        "changedActionDistributions": 0,
+        "changedOriginalPredictions": 8
+      },
+      {
+        "comparison": "full minus no-direct-use",
+        "goals": 0,
+        "queries": 0,
+        "tariff": 0,
+        "net": 0.3340053100000091,
+        "changedActions": 0,
+        "changedActionDistributions": 0,
+        "changedOriginalPredictions": 10
+      },
+      {
+        "comparison": "full minus no-goal-marginal-updates",
+        "goals": 0,
+        "queries": 0,
+        "tariff": 0,
+        "net": 0.10512294000000111,
+        "changedActions": 2,
+        "changedActionDistributions": 3,
+        "changedOriginalPredictions": 30
+      },
+      {
+        "comparison": "full minus frozen",
+        "goals": 1,
+        "queries": 0,
+        "tariff": 10.500000000000014,
+        "net": 10.498789050000017,
+        "changedActions": 1,
+        "changedActionDistributions": 2,
+        "changedOriginalPredictions": 30
+      },
+      {
+        "comparison": "full minus reset",
+        "goals": 1,
+        "queries": 0,
+        "tariff": 10.500000000000014,
+        "net": 3.6800410400000203,
+        "changedActions": 1,
+        "changedActionDistributions": 2,
+        "changedOriginalPredictions": 32
+      },
+      {
+        "comparison": "full minus shuffled",
+        "goals": -2,
+        "queries": 0,
+        "tariff": -21,
+        "net": -20.73299433999999,
+        "changedActions": 6,
+        "changedActionDistributions": 8,
+        "changedOriginalPredictions": 30
+      },
+      {
+        "comparison": "full minus static",
+        "goals": -2,
+        "queries": 0,
+        "tariff": -21.000000000000014,
+        "net": -20.61221255000001,
+        "changedActions": 26,
+        "changedActionDistributions": 28,
+        "changedOriginalPredictions": 30
+      }
+    ],
+    "partitions": {
+      "all": {
+        "rows": 32,
+        "fullGoals": 16,
+        "noGoalMarginalUpdateGoals": 16,
+        "goalDifference": 0,
+        "changedActions": 2,
+        "changedActionLaws": 3,
+        "changedPredictions": 30
+      },
+      "scheduledExperimental": {
+        "rows": 16,
+        "fullGoals": 12,
+        "noGoalMarginalUpdateGoals": 12,
+        "goalDifference": 0,
+        "changedActions": 0,
+        "changedActionLaws": 1,
+        "changedPredictions": 15
+      },
+      "scheduledUse": {
+        "rows": 16,
+        "fullGoals": 4,
+        "noGoalMarginalUpdateGoals": 4,
+        "goalDifference": 0,
+        "changedActions": 2,
+        "changedActionLaws": 2,
+        "changedPredictions": 15
+      },
+      "actualExperimental": {
+        "rows": 8,
+        "fullGoals": 5,
+        "noGoalMarginalUpdateGoals": 5,
+        "goalDifference": 0,
+        "changedActions": 0,
+        "changedActionLaws": 0,
+        "changedPredictions": 7
+      },
+      "queriedWithoutExperiment": {
+        "rows": 8,
+        "fullGoals": 1,
+        "noGoalMarginalUpdateGoals": 1,
+        "goalDifference": 0,
+        "changedActions": 2,
+        "changedActionLaws": 2,
+        "changedPredictions": 7
+      },
+      "unqueried": {
+        "rows": 16,
+        "fullGoals": 10,
+        "noGoalMarginalUpdateGoals": 10,
+        "goalDifference": 0,
+        "changedActions": 0,
+        "changedActionLaws": 1,
+        "changedPredictions": 16
+      },
+      "inversion": {
+        "rows": 16,
+        "fullGoals": 6,
+        "noGoalMarginalUpdateGoals": 6,
+        "goalDifference": 0,
+        "changedActions": 0,
+        "changedActionLaws": 0,
+        "changedPredictions": 15
+      },
+      "newPersistence": {
+        "rows": 16,
+        "fullGoals": 10,
+        "noGoalMarginalUpdateGoals": 10,
+        "goalDifference": 0,
+        "changedActions": 2,
+        "changedActionLaws": 3,
+        "changedPredictions": 15
+      }
+    },
+    "primaryActionsAndDistributionsEqual": false,
+    "primaryMeasuredDifferenceOnlyProcessCost": true,
+    "finiteTraceGoalAndNetGain": false,
+    "costRepeatabilityEstablished": false,
+    "populationGoalMarginalEffectIdentifiable": false,
+    "learnedAcquisitionOptimalityDemonstrated": false,
+    "crossBatchMatchedBenefitIdentifiable": false,
+    "confidenceInterval": null
+  },
+  "diagnostics": {
+    "failureSummary": {
+      "tasks": 32,
+      "failedGoals": 16,
+      "primaryActionChanges": 2,
+      "primaryGains": 1,
+      "primaryLosses": 1,
+      "conditionalUseChangedPreferred": 0,
+      "experimentalPreferenceChangedPreferred": 2,
+      "explorationChangedAction": 2,
+      "failedFromWrongPreferred": 15,
+      "failedFromExplorationAwayFromCorrectPreferred": 1,
+      "succeededAgainstWrongPreferred": 1
+    },
+    "taskLaw": {
+      "marginalShiftPresent": false,
+      "queryGoalRelationshipShiftPresent": true,
+      "interpretation": "The registered cohort changes query/goal dependence while keeping each context/action marginal balanced. It tests sensitivity to dependence change, but contains no persistent context-level marginal preference for the added goal-stage estimator to learn."
+    },
+    "originalPredictionScores": [
+      {
+        "caseId": "full",
+        "partitions": {
+          "all": {
+            "tasks": 32,
+            "queryJointBrier": 0.27544672757660055,
+            "queryConditionalBrier": 0.27352663851281445,
+            "goalOriginalBrier": 0.31684509404148814,
+            "goals": 16
+          },
+          "queried": {
+            "tasks": 16,
+            "queryJointBrier": 0.2779396547988068,
+            "queryConditionalBrier": 0.27593093805570135,
+            "goalOriginalBrier": 0.3447932352872455,
+            "goals": 6
+          },
+          "unqueried": {
+            "tasks": 16,
+            "queryJointBrier": 0.2729538003543942,
+            "queryConditionalBrier": 0.27112233896992755,
+            "goalOriginalBrier": 0.2888969527957308,
+            "goals": 10
+          },
+          "firstHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.2678275643514146,
+            "queryConditionalBrier": 0.2655525390132905,
+            "goalOriginalBrier": 0.28317809107191544,
+            "goals": 8
+          },
+          "secondHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.2830658908017864,
+            "queryConditionalBrier": 0.2815007380123384,
+            "goalOriginalBrier": 0.3505120970110608,
+            "goals": 8
+          },
+          "inversion": {
+            "tasks": 16,
+            "queryJointBrier": 0.2923344426235568,
+            "queryConditionalBrier": 0.2895507424517673,
+            "goalOriginalBrier": 0.36723751387618037,
+            "goals": 6
+          },
+          "newPersistence": {
+            "tasks": 16,
+            "queryJointBrier": 0.2585590125296442,
+            "queryConditionalBrier": 0.2575025345738617,
+            "goalOriginalBrier": 0.26645267420679586,
+            "goals": 10
+          }
+        }
+      },
+      {
+        "caseId": "no-label-updates",
+        "partitions": {
+          "all": {
+            "tasks": 32,
+            "queryJointBrier": 0.2801465331843522,
+            "queryConditionalBrier": 0.27724729938271603,
+            "goalOriginalBrier": 0.3175456753413063,
+            "goals": 16
+          },
+          "queried": {
+            "tasks": 16,
+            "queryJointBrier": 0.2658236165176855,
+            "queryConditionalBrier": 0.26249035493827166,
+            "goalOriginalBrier": 0.34619439788688167,
+            "goals": 6
+          },
+          "unqueried": {
+            "tasks": 16,
+            "queryJointBrier": 0.2944694498510188,
+            "queryConditionalBrier": 0.2920042438271605,
+            "goalOriginalBrier": 0.2888969527957308,
+            "goals": 10
+          },
+          "firstHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.27904020351247116,
+            "queryConditionalBrier": 0.27620442708333337,
+            "goalOriginalBrier": 0.2835754678776168,
+            "goals": 8
+          },
+          "secondHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.2812528628562332,
+            "queryConditionalBrier": 0.2782901716820988,
+            "goalOriginalBrier": 0.3515158828049957,
+            "goals": 8
+          },
+          "inversion": {
+            "tasks": 16,
+            "queryJointBrier": 0.29236726859861584,
+            "queryConditionalBrier": 0.2890625,
+            "goalOriginalBrier": 0.36668323229069777,
+            "goals": 6
+          },
+          "newPersistence": {
+            "tasks": 16,
+            "queryJointBrier": 0.2679257977700884,
+            "queryConditionalBrier": 0.2654320987654321,
+            "goalOriginalBrier": 0.26840811839191475,
+            "goals": 10
+          }
+        }
+      },
+      {
+        "caseId": "no-transition-updates",
+        "partitions": {
+          "all": {
+            "tasks": 32,
+            "queryJointBrier": 0.27544672757660055,
+            "queryConditionalBrier": 0.27352663851281445,
+            "goalOriginalBrier": 0.3270913663336675,
+            "goals": 16
+          },
+          "queried": {
+            "tasks": 16,
+            "queryJointBrier": 0.2779396547988068,
+            "queryConditionalBrier": 0.27593093805570135,
+            "goalOriginalBrier": 0.36528577987160415,
+            "goals": 6
+          },
+          "unqueried": {
+            "tasks": 16,
+            "queryJointBrier": 0.2729538003543942,
+            "queryConditionalBrier": 0.27112233896992755,
+            "goalOriginalBrier": 0.2888969527957308,
+            "goals": 10
+          },
+          "firstHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.2678275643514146,
+            "queryConditionalBrier": 0.2655525390132905,
+            "goalOriginalBrier": 0.2856713844897452,
+            "goals": 8
+          },
+          "secondHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.2830658908017864,
+            "queryConditionalBrier": 0.2815007380123384,
+            "goalOriginalBrier": 0.36851134817758957,
+            "goals": 8
+          },
+          "inversion": {
+            "tasks": 16,
+            "queryJointBrier": 0.2923344426235568,
+            "queryConditionalBrier": 0.2895507424517673,
+            "goalOriginalBrier": 0.3766215966842774,
+            "goals": 6
+          },
+          "newPersistence": {
+            "tasks": 16,
+            "queryJointBrier": 0.2585590125296442,
+            "queryConditionalBrier": 0.2575025345738617,
+            "goalOriginalBrier": 0.27756113598305737,
+            "goals": 10
+          }
+        }
+      },
+      {
+        "caseId": "no-query-updates",
+        "partitions": {
+          "all": {
+            "tasks": 32,
+            "queryJointBrier": 0.2801465331843522,
+            "queryConditionalBrier": 0.27724729938271603,
+            "goalOriginalBrier": 0.3267513724223683,
+            "goals": 16
+          },
+          "queried": {
+            "tasks": 16,
+            "queryJointBrier": 0.2658236165176855,
+            "queryConditionalBrier": 0.26249035493827166,
+            "goalOriginalBrier": 0.3646057920490058,
+            "goals": 6
+          },
+          "unqueried": {
+            "tasks": 16,
+            "queryJointBrier": 0.2944694498510188,
+            "queryConditionalBrier": 0.2920042438271605,
+            "goalOriginalBrier": 0.2888969527957308,
+            "goals": 10
+          },
+          "firstHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.27904020351247116,
+            "queryConditionalBrier": 0.27620442708333337,
+            "goalOriginalBrier": 0.2856713844897452,
+            "goals": 8
+          },
+          "secondHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.2812528628562332,
+            "queryConditionalBrier": 0.2782901716820988,
+            "goalOriginalBrier": 0.3678313603549913,
+            "goals": 8
+          },
+          "inversion": {
+            "tasks": 16,
+            "queryJointBrier": 0.29236726859861584,
+            "queryConditionalBrier": 0.2890625,
+            "goalOriginalBrier": 0.37606476612090634,
+            "goals": 6
+          },
+          "newPersistence": {
+            "tasks": 16,
+            "queryJointBrier": 0.2679257977700884,
+            "queryConditionalBrier": 0.2654320987654321,
+            "goalOriginalBrier": 0.27743797872383014,
+            "goals": 10
+          }
+        }
+      },
+      {
+        "caseId": "no-direct-use",
+        "partitions": {
+          "all": {
+            "tasks": 32,
+            "queryJointBrier": 0.27544672757660055,
+            "queryConditionalBrier": 0.27352663851281445,
+            "goalOriginalBrier": 0.31034830785780126,
+            "goals": 16
+          },
+          "queried": {
+            "tasks": 16,
+            "queryJointBrier": 0.2779396547988068,
+            "queryConditionalBrier": 0.27593093805570135,
+            "goalOriginalBrier": 0.33179966291987156,
+            "goals": 6
+          },
+          "unqueried": {
+            "tasks": 16,
+            "queryJointBrier": 0.2729538003543942,
+            "queryConditionalBrier": 0.27112233896992755,
+            "goalOriginalBrier": 0.2888969527957308,
+            "goals": 10
+          },
+          "firstHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.2678275643514146,
+            "queryConditionalBrier": 0.2655525390132905,
+            "goalOriginalBrier": 0.28713137050689935,
+            "goals": 8
+          },
+          "secondHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.2830658908017864,
+            "queryConditionalBrier": 0.2815007380123384,
+            "goalOriginalBrier": 0.333565245208703,
+            "goals": 8
+          },
+          "inversion": {
+            "tasks": 16,
+            "queryJointBrier": 0.2923344426235568,
+            "queryConditionalBrier": 0.2895507424517673,
+            "goalOriginalBrier": 0.34048530394462956,
+            "goals": 6
+          },
+          "newPersistence": {
+            "tasks": 16,
+            "queryJointBrier": 0.2585590125296442,
+            "queryConditionalBrier": 0.2575025345738617,
+            "goalOriginalBrier": 0.28021131177097275,
+            "goals": 10
+          }
+        }
+      },
+      {
+        "caseId": "no-goal-marginal-updates",
+        "partitions": {
+          "all": {
+            "tasks": 32,
+            "queryJointBrier": 0.27544672757660055,
+            "queryConditionalBrier": 0.27352663851281445,
+            "goalOriginalBrier": 0.2824511187842162,
+            "goals": 16
+          },
+          "queried": {
+            "tasks": 16,
+            "queryJointBrier": 0.2779396547988068,
+            "queryConditionalBrier": 0.27593093805570135,
+            "goalOriginalBrier": 0.3015089032317226,
+            "goals": 6
+          },
+          "unqueried": {
+            "tasks": 16,
+            "queryJointBrier": 0.2729538003543942,
+            "queryConditionalBrier": 0.27112233896992755,
+            "goalOriginalBrier": 0.2633933343367098,
+            "goals": 10
+          },
+          "firstHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.2678275643514146,
+            "queryConditionalBrier": 0.2655525390132905,
+            "goalOriginalBrier": 0.2719543353759458,
+            "goals": 8
+          },
+          "secondHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.2830658908017864,
+            "queryConditionalBrier": 0.2815007380123384,
+            "goalOriginalBrier": 0.29294790219248656,
+            "goals": 8
+          },
+          "inversion": {
+            "tasks": 16,
+            "queryJointBrier": 0.2923344426235568,
+            "queryConditionalBrier": 0.2895507424517673,
+            "goalOriginalBrier": 0.3198432034861806,
+            "goals": 6
+          },
+          "newPersistence": {
+            "tasks": 16,
+            "queryJointBrier": 0.2585590125296442,
+            "queryConditionalBrier": 0.2575025345738617,
+            "goalOriginalBrier": 0.24505903408225177,
+            "goals": 10
+          }
+        }
+      },
+      {
+        "caseId": "frozen",
+        "partitions": {
+          "all": {
+            "tasks": 32,
+            "queryJointBrier": 0.2801465331843522,
+            "queryConditionalBrier": 0.27724729938271603,
+            "goalOriginalBrier": 0.2937231590206895,
+            "goals": 15
+          },
+          "queried": {
+            "tasks": 16,
+            "queryJointBrier": 0.2658236165176855,
+            "queryConditionalBrier": 0.26249035493827166,
+            "goalOriginalBrier": 0.3240529837046691,
+            "goals": 5
+          },
+          "unqueried": {
+            "tasks": 16,
+            "queryJointBrier": 0.2944694498510188,
+            "queryConditionalBrier": 0.2920042438271605,
+            "goalOriginalBrier": 0.2633933343367098,
+            "goals": 10
+          },
+          "firstHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.27904020351247116,
+            "queryConditionalBrier": 0.27620442708333337,
+            "goalOriginalBrier": 0.2744628367480971,
+            "goals": 8
+          },
+          "secondHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.2812528628562332,
+            "queryConditionalBrier": 0.2782901716820988,
+            "goalOriginalBrier": 0.3129834812932819,
+            "goals": 7
+          },
+          "inversion": {
+            "tasks": 16,
+            "queryJointBrier": 0.29236726859861584,
+            "queryConditionalBrier": 0.2890625,
+            "goalOriginalBrier": 0.32792439809847773,
+            "goals": 6
+          },
+          "newPersistence": {
+            "tasks": 16,
+            "queryJointBrier": 0.2679257977700884,
+            "queryConditionalBrier": 0.2654320987654321,
+            "goalOriginalBrier": 0.2595219199429012,
+            "goals": 9
+          }
+        }
+      },
+      {
+        "caseId": "reset",
+        "partitions": {
+          "all": {
+            "tasks": 32,
+            "queryJointBrier": 0.3125,
+            "queryConditionalBrier": 0.25,
+            "goalOriginalBrier": 0.3125,
+            "goals": 15
+          },
+          "queried": {
+            "tasks": 16,
+            "queryJointBrier": 0.3125,
+            "queryConditionalBrier": 0.25,
+            "goalOriginalBrier": 0.3125,
+            "goals": 5
+          },
+          "unqueried": {
+            "tasks": 16,
+            "queryJointBrier": 0.3125,
+            "queryConditionalBrier": 0.25,
+            "goalOriginalBrier": 0.3125,
+            "goals": 10
+          },
+          "firstHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.3125,
+            "queryConditionalBrier": 0.25,
+            "goalOriginalBrier": 0.3125,
+            "goals": 8
+          },
+          "secondHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.3125,
+            "queryConditionalBrier": 0.25,
+            "goalOriginalBrier": 0.3125,
+            "goals": 7
+          },
+          "inversion": {
+            "tasks": 16,
+            "queryJointBrier": 0.3125,
+            "queryConditionalBrier": 0.25,
+            "goalOriginalBrier": 0.3125,
+            "goals": 6
+          },
+          "newPersistence": {
+            "tasks": 16,
+            "queryJointBrier": 0.3125,
+            "queryConditionalBrier": 0.25,
+            "goalOriginalBrier": 0.3125,
+            "goals": 9
+          }
+        }
+      },
+      {
+        "caseId": "shuffled",
+        "partitions": {
+          "all": {
+            "tasks": 32,
+            "queryJointBrier": 0.2728849531800126,
+            "queryConditionalBrier": 0.27102110393116585,
+            "goalOriginalBrier": 0.27319897806948884,
+            "goals": 18
+          },
+          "queried": {
+            "tasks": 16,
+            "queryJointBrier": 0.25977647651985036,
+            "queryConditionalBrier": 0.2574451209041684,
+            "goalOriginalBrier": 0.2876150081873494,
+            "goals": 6
+          },
+          "unqueried": {
+            "tasks": 16,
+            "queryJointBrier": 0.28599342984017484,
+            "queryConditionalBrier": 0.2845970869581634,
+            "goalOriginalBrier": 0.25878294795162826,
+            "goals": 12
+          },
+          "firstHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.2959156503057718,
+            "queryConditionalBrier": 0.2942137780105346,
+            "goalOriginalBrier": 0.2803103574756161,
+            "goals": 9
+          },
+          "secondHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.24985425605425343,
+            "queryConditionalBrier": 0.2478284298517971,
+            "goalOriginalBrier": 0.26608759866336146,
+            "goals": 9
+          },
+          "inversion": {
+            "tasks": 16,
+            "queryJointBrier": 0.27944783804508466,
+            "queryConditionalBrier": 0.27607436208731395,
+            "goalOriginalBrier": 0.27621061969726773,
+            "goals": 9
+          },
+          "newPersistence": {
+            "tasks": 16,
+            "queryJointBrier": 0.26632206831494054,
+            "queryConditionalBrier": 0.26596784577501775,
+            "goalOriginalBrier": 0.27018733644171,
+            "goals": 9
+          }
+        }
+      },
+      {
+        "caseId": "static",
+        "partitions": {
+          "all": {
+            "tasks": 32,
+            "queryJointBrier": 0.2801465331843522,
+            "queryConditionalBrier": 0.27724729938271603,
+            "goalOriginalBrier": 0.2937231590206895,
+            "goals": 18
+          },
+          "queried": {
+            "tasks": 16,
+            "queryJointBrier": 0.2658236165176855,
+            "queryConditionalBrier": 0.26249035493827166,
+            "goalOriginalBrier": 0.3240529837046691,
+            "goals": 10
+          },
+          "unqueried": {
+            "tasks": 16,
+            "queryJointBrier": 0.2944694498510188,
+            "queryConditionalBrier": 0.2920042438271605,
+            "goalOriginalBrier": 0.2633933343367098,
+            "goals": 8
+          },
+          "firstHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.27904020351247116,
+            "queryConditionalBrier": 0.27620442708333337,
+            "goalOriginalBrier": 0.2744628367480971,
+            "goals": 9
+          },
+          "secondHalf": {
+            "tasks": 16,
+            "queryJointBrier": 0.2812528628562332,
+            "queryConditionalBrier": 0.2782901716820988,
+            "goalOriginalBrier": 0.3129834812932819,
+            "goals": 9
+          },
+          "inversion": {
+            "tasks": 16,
+            "queryJointBrier": 0.29236726859861584,
+            "queryConditionalBrier": 0.2890625,
+            "goalOriginalBrier": 0.32792439809847773,
+            "goals": 9
+          },
+          "newPersistence": {
+            "tasks": 16,
+            "queryJointBrier": 0.2679257977700884,
+            "queryConditionalBrier": 0.2654320987654321,
+            "goalOriginalBrier": 0.2595219199429012,
+            "goals": 9
+          }
+        }
+      }
+    ],
+    "routing": [
+      {
+        "caseId": "full",
+        "goalTasks": 32,
+        "actualQueries": 16,
+        "matchingAcquiredScopes": 13,
+        "retainedEvaluationGoalStageEvents": 32,
+        "unpairedGoalStageEvents": 19,
+        "goalMarginalUsedInPairedForecast": true,
+        "genericGoalCalibratorComposed": false
+      },
+      {
+        "caseId": "no-label-updates",
+        "goalTasks": 32,
+        "actualQueries": 16,
+        "matchingAcquiredScopes": 13,
+        "retainedEvaluationGoalStageEvents": 32,
+        "unpairedGoalStageEvents": 19,
+        "goalMarginalUsedInPairedForecast": true,
+        "genericGoalCalibratorComposed": false
+      },
+      {
+        "caseId": "no-transition-updates",
+        "goalTasks": 32,
+        "actualQueries": 16,
+        "matchingAcquiredScopes": 13,
+        "retainedEvaluationGoalStageEvents": 32,
+        "unpairedGoalStageEvents": 19,
+        "goalMarginalUsedInPairedForecast": true,
+        "genericGoalCalibratorComposed": false
+      },
+      {
+        "caseId": "no-query-updates",
+        "goalTasks": 32,
+        "actualQueries": 16,
+        "matchingAcquiredScopes": 13,
+        "retainedEvaluationGoalStageEvents": 32,
+        "unpairedGoalStageEvents": 19,
+        "goalMarginalUsedInPairedForecast": true,
+        "genericGoalCalibratorComposed": false
+      },
+      {
+        "caseId": "no-direct-use",
+        "goalTasks": 32,
+        "actualQueries": 16,
+        "matchingAcquiredScopes": 13,
+        "retainedEvaluationGoalStageEvents": 32,
+        "unpairedGoalStageEvents": 19,
+        "goalMarginalUsedInPairedForecast": true,
+        "genericGoalCalibratorComposed": false
+      },
+      {
+        "caseId": "no-goal-marginal-updates",
+        "goalTasks": 32,
+        "actualQueries": 16,
+        "matchingAcquiredScopes": 11,
+        "retainedEvaluationGoalStageEvents": 0,
+        "unpairedGoalStageEvents": 0,
+        "goalMarginalUsedInPairedForecast": true,
+        "genericGoalCalibratorComposed": false
+      },
+      {
+        "caseId": "frozen",
+        "goalTasks": 32,
+        "actualQueries": 16,
+        "matchingAcquiredScopes": 12,
+        "retainedEvaluationGoalStageEvents": 0,
+        "unpairedGoalStageEvents": 0,
+        "goalMarginalUsedInPairedForecast": true,
+        "genericGoalCalibratorComposed": false
+      },
+      {
+        "caseId": "reset",
+        "goalTasks": 32,
+        "actualQueries": 16,
+        "matchingAcquiredScopes": 12,
+        "retainedEvaluationGoalStageEvents": 1,
+        "unpairedGoalStageEvents": 1,
+        "goalMarginalUsedInPairedForecast": true,
+        "genericGoalCalibratorComposed": false
+      },
+      {
+        "caseId": "shuffled",
+        "goalTasks": 32,
+        "actualQueries": 16,
+        "matchingAcquiredScopes": 13,
+        "retainedEvaluationGoalStageEvents": 32,
+        "unpairedGoalStageEvents": 19,
+        "goalMarginalUsedInPairedForecast": true,
+        "genericGoalCalibratorComposed": false
+      },
+      {
+        "caseId": "static",
+        "goalTasks": 32,
+        "actualQueries": 16,
+        "matchingAcquiredScopes": 7,
+        "retainedEvaluationGoalStageEvents": 0,
+        "unpairedGoalStageEvents": 0,
+        "goalMarginalUsedInPairedForecast": true,
+        "genericGoalCalibratorComposed": false
+      }
+    ],
+    "weights": [
+      {
+        "caseId": "full",
+        "summary": {
+          "forecastScopes": 64,
+          "withGoalEvidence": 64,
+          "zeroGoalEvidence": 0,
+          "minEffectiveSampleSize": 1,
+          "maxEffectiveSampleSize": 19.000000000000014,
+          "meanEffectiveSampleSize": 6.751523711218389,
+          "meanEssFraction": 0.8751225243924693,
+          "projectedContrasts": 5,
+          "boundaryConditionalForecasts": 5,
+          "supportedPairBranches": 59,
+          "meanAbsoluteMarginalDifference": 0.08713857692033337
+        }
+      },
+      {
+        "caseId": "no-label-updates",
+        "summary": {
+          "forecastScopes": 64,
+          "withGoalEvidence": 64,
+          "zeroGoalEvidence": 0,
+          "minEffectiveSampleSize": 1,
+          "maxEffectiveSampleSize": 19.000000000000014,
+          "meanEffectiveSampleSize": 6.751523711218389,
+          "meanEssFraction": 0.8751225243924693,
+          "projectedContrasts": 5,
+          "boundaryConditionalForecasts": 5,
+          "supportedPairBranches": 59,
+          "meanAbsoluteMarginalDifference": 0.0929187772040287
+        }
+      },
+      {
+        "caseId": "no-transition-updates",
+        "summary": {
+          "forecastScopes": 64,
+          "withGoalEvidence": 64,
+          "zeroGoalEvidence": 0,
+          "minEffectiveSampleSize": 1,
+          "maxEffectiveSampleSize": 19.000000000000014,
+          "meanEffectiveSampleSize": 6.751523711218389,
+          "meanEssFraction": 0.8751225243924693,
+          "projectedContrasts": 6,
+          "boundaryConditionalForecasts": 6,
+          "supportedPairBranches": 32,
+          "meanAbsoluteMarginalDifference": 0.10819251932121528
+        }
+      },
+      {
+        "caseId": "no-query-updates",
+        "summary": {
+          "forecastScopes": 64,
+          "withGoalEvidence": 64,
+          "zeroGoalEvidence": 0,
+          "minEffectiveSampleSize": 1,
+          "maxEffectiveSampleSize": 19.000000000000014,
+          "meanEffectiveSampleSize": 6.751523711218389,
+          "meanEssFraction": 0.8751225243924693,
+          "projectedContrasts": 6,
+          "boundaryConditionalForecasts": 6,
+          "supportedPairBranches": 32,
+          "meanAbsoluteMarginalDifference": 0.10398614608561384
+        }
+      },
+      {
+        "caseId": "no-direct-use",
+        "summary": {
+          "forecastScopes": 64,
+          "withGoalEvidence": 64,
+          "zeroGoalEvidence": 0,
+          "minEffectiveSampleSize": 1,
+          "maxEffectiveSampleSize": 19.000000000000014,
+          "meanEffectiveSampleSize": 6.751523711218389,
+          "meanEssFraction": 0.8751225243924693,
+          "projectedContrasts": 5,
+          "boundaryConditionalForecasts": 5,
+          "supportedPairBranches": 59,
+          "meanAbsoluteMarginalDifference": 0.08713857692033337
+        }
+      },
+      {
+        "caseId": "no-goal-marginal-updates",
+        "summary": {
+          "forecastScopes": 64,
+          "withGoalEvidence": 64,
+          "zeroGoalEvidence": 0,
+          "minEffectiveSampleSize": 1,
+          "maxEffectiveSampleSize": 7.000000000000002,
+          "meanEffectiveSampleSize": 4,
+          "meanEssFraction": 1,
+          "projectedContrasts": 0,
+          "boundaryConditionalForecasts": 0,
+          "supportedPairBranches": 59,
+          "meanAbsoluteMarginalDifference": 0.043566126875618776
+        }
+      },
+      {
+        "caseId": "frozen",
+        "summary": {
+          "forecastScopes": 64,
+          "withGoalEvidence": 64,
+          "zeroGoalEvidence": 0,
+          "minEffectiveSampleSize": 1,
+          "maxEffectiveSampleSize": 7.000000000000002,
+          "meanEffectiveSampleSize": 4,
+          "meanEssFraction": 1,
+          "projectedContrasts": 0,
+          "boundaryConditionalForecasts": 0,
+          "supportedPairBranches": 32,
+          "meanAbsoluteMarginalDifference": 0.038486803596681704
+        }
+      },
+      {
+        "caseId": "reset",
+        "summary": {
+          "forecastScopes": 64,
+          "withGoalEvidence": 0,
+          "zeroGoalEvidence": 64,
+          "minEffectiveSampleSize": null,
+          "maxEffectiveSampleSize": null,
+          "meanEffectiveSampleSize": null,
+          "meanEssFraction": null,
+          "projectedContrasts": 0,
+          "boundaryConditionalForecasts": 0,
+          "supportedPairBranches": 0,
+          "meanAbsoluteMarginalDifference": 0
+        }
+      },
+      {
+        "caseId": "shuffled",
+        "summary": {
+          "forecastScopes": 64,
+          "withGoalEvidence": 64,
+          "zeroGoalEvidence": 0,
+          "minEffectiveSampleSize": 1,
+          "maxEffectiveSampleSize": 21.00000000000003,
+          "meanEffectiveSampleSize": 7.750000000000002,
+          "meanEssFraction": 1,
+          "projectedContrasts": 0,
+          "boundaryConditionalForecasts": 0,
+          "supportedPairBranches": 50,
+          "meanAbsoluteMarginalDifference": 0.06337737672398172
+        }
+      },
+      {
+        "caseId": "static",
+        "summary": {
+          "forecastScopes": 64,
+          "withGoalEvidence": 64,
+          "zeroGoalEvidence": 0,
+          "minEffectiveSampleSize": 1,
+          "maxEffectiveSampleSize": 7.000000000000002,
+          "meanEffectiveSampleSize": 4,
+          "meanEssFraction": 1,
+          "projectedContrasts": 0,
+          "boundaryConditionalForecasts": 0,
+          "supportedPairBranches": 32,
+          "meanAbsoluteMarginalDifference": 0.038486803596681704
+        }
+      }
+    ]
+  },
+  "ope": {
+    "featureContract": "current random cell is retained as sampling evidence and excluded from target-policy inputs",
+    "supportGaps": 0,
+    "effectiveSampleSize": 7,
+    "maxWeight": 4,
+    "weightSum": 28,
+    "trajectoryPolicyValueIdentifiable": false,
+    "value": null,
+    "advantage": null,
+    "confidenceInterval": null,
+    "applicableFullCostReturnBounds": null
+  },
+  "rollback": {
+    "path": ".verifier-tmp/evidence-upgrade-batch38",
+    "files": 10,
+    "backupHashesVerified": true,
+    "newStateDowngradeSupported": false,
+    "retainOperationFacts": true
+  },
+  "productionPromotion": false,
+  "goalComplete": false,
+  "sourceHashes": {
+    ".verifier-tmp/check-goal-joint-value.mjs": "4b88c6c191675374107a0fe00f6827faf6a3f4703dabec0188f9cb7d4b45348c",
+    "scripts/audit-file-goal-stage-failures.mjs": "c23841aac416788990f41c00e602df5bfe589503e14fd371495290aff1df7d88",
+    "scripts/audit-file-goal-stage-task-law.mjs": "2e9e004155245fe439601de4cd9c4da6db2876f0d74d4797ad31d6d7c74d3b9e",
+    "src/runtime/file-goal-stage.ts": "99ea2cde5217a65c83c098c61153e4928ef7e62e3a00d28b7bbee7ab4a917497",
+    "src/runtime/file-query-stage.ts": "4e5355312bb1d3b77d2af84d2d6b7ac82aa8201c0c7d794610b2362369bae7b6",
+    "src/runtime/file-change-domain.ts": "e328c9aae08a2de691d123168e4220d785dec8502caf093d4e6be78494e2aa14",
+    "src/runtime/file-change-learner.ts": "03bd0291f7654682f1b99c63da4be62c679a985d72812372a54bfde157ccda32",
+    "src/runtime/file-evidence-persistence.ts": "1b59734013a90464eee2fb184486b9872ac470dcf0d45e51671674534b479180",
+    "src/runtime/file-evidence-intervention.ts": "357198d72cfb197091696505b51d222e020b190ffc80f22c1bd0efc80e3f78f3",
+    "scripts/lib/file-goal-stage-audit.mjs": "2eed9117ee794c8be0f54d43f07f19cc2534b11c7cf1125d2b5335fe224fd847",
+    "scripts/lib/file-persistence-audit.mjs": "c3d58386e8d34ccfab41677189555f8747b9a07148982ec4f4e6fed8a4ab4343",
+    "scripts/run-file-goal-stage-pilot.mjs": "e557db2d5f9d23492e9364acdabc80caf5ca4be8ab377716341975c50de7d15b",
+    "scripts/run-file-query-stage-worker.mjs": "af33946fbba3e15c8734bab95c2ce78e9764b58b29607f6c529101edd1bd8009",
+    "scripts/score-file-goal-stage-pilot.mjs": "4f032a13f5da928615db66b329c38db844a29ccd69ade9ce7c009b4f6347f699",
+    "scripts/score-file-query-stage-pilot.mjs": "3c3d9777ac12433a7d32366a40bf0ea2cf4e37d366b6416aedaf9ea5aa7ebb61",
+    "scripts/verify-file-goal-stage.mjs": "771a1ecdd75c831d191fc71e8205f8474b8467c1df922a0b0ccbccc03f079dfd",
+    "scripts/verify-file-goal-stage-controls.mjs": "262d5cdffac57f1d8c373794c3699dbdf674926e7de8f4b4400fd7fb92a7c694",
+    "scripts/verify-file-goal-stage-score.mjs": "f8a932be5cb76b1fec1a19a11668d4dba7bf3469cb86e006a670dceb870b4ac1",
+    "scripts/audit-file-goal-stage-learning.mjs": "0447ae3f562d3268ece1be393636f231419f87b6a6424c2d1746b67528ae0e20",
+    "scripts/audit-file-goal-stage-support.mjs": "27c720846934e21d3af83e0765f120af0aa464e79899fbd4e14762360451c135",
+    "scripts/audit-file-goal-stage-predictions.mjs": "c3e36ee87627a24cb9bc3b631c88a68b324e7f3301942673cc643fd915a4264f",
+    "scripts/audit-file-goal-stage-routing.mjs": "457d54e87ac706466efe92a0ff659b8e9fe2d159d1d753f3a454cdfb1ea623a9",
+    "scripts/audit-file-goal-stage-behavior.mjs": "aa3759e6787cba8649074cc7c2016597ef8d2f1ff7e63610125151255326d0db",
+    "scripts/audit-file-goal-stage-weights.mjs": "f8523df82e0752ade01938938775cad268d7ba5b70fc6aeb762f86f2df4484b3",
+    "scripts/verify-all.mjs": "b971540696728fd1942b6b5659e5f4c092f2494d6994fd78834234dd1e68302d",
+    "benchmarks/proactive/file-goal-stage.protocol.json": "0d219b7dff1eb587bc8c8b6279be2a054fdc08274450b4b2b89a7da3bf7f18c6",
+    "docs/evidence-governed-architecture.md": "378d8e8019d9efde4ac1f580ae0838540f58b7574012af05038c872636cd8536",
+    "docs/evidence-learning-upgrade.md": "9ed613b7c4d09239acc25dac890cc62788557c25c888d7e5b1e9d2be12745cc3",
+    "dist/index.mjs": "4caf85abb07eed48d6c73479b83c019a109c791a1b1a83ab56dcf23d5d6ba1e2",
+    "dist/index.d.mts": "7545c7bd627a3975fb471707704c4a4df3e6a4aabbbeef1d93c5ec793b7d3e6b"
+  },
+  "evidenceHashes": {
+    "experiment-v1/registered-plan.json": "39f47bcdeea03a2ee0ec125b924e45c274c9fe0d17811c10ab9b3ed881174dec",
+    "preflight-summary.json": "3fbaa1d560c64ba9f8a010494e06b6ea617cba0db8e5522bc57ea997c8044873",
+    "independent-score.json": "9fffa50ae14d17ae88820bad66283df436c19af9ea27e1286db3fbfc26fdc5be",
+    "learning-diagnostic.json": "482c63139ae3d4ac7d0faa938b20b8c02fa5347a8fb04246d8d1e998ed6c1040",
+    "behavior-diagnostic.json": "7c2c84fbcf9c5b69ead4102fb6b25efab3c4bf6d98b4690ffb80394ba9cdfcba",
+    "prediction-diagnostic.json": "fac2ae144f872958150c28e2896cb85c6e92cede713e5c20d72267a91bfec48a",
+    "learning-routing.json": "8a567e3e69708ecc93ca12fcda8f0f2f5cb1ecb173ca75f7487848c4707b6164",
+    "weight-diagnostic.json": "ca90cc757888ca0485f2680d56d550be62f63e9ce6485103bba622cbaf701d04",
+    "ope-support.json": "c212ae4f10d072a6e8dc894f6d71fc3bb41a154262df9e9dd3baa880a4cbed72",
+    "failure-diagnostic.json": "0d5ea5825b0630e17295b180072689a85a781fbcdfa23c04b42b2af3cf8cb7aa",
+    "task-law-diagnostic.json": "e2a631831438acc70c8ebe1ea18b72467b77bbe195f3ca7d261f7755c54c015f",
+    "joint-value-checks.json": "f6deda589059457229bc0debb987a0f83f1d1b5999445bd9ad913977e8181c93"
+  },
+  "next": [
+    "Separate dependence-shift and marginal-signal research tasks before further benefit claims; the current marginal-balanced cohort provides no persistent marginal preference.",
+    "Do not promote a policy based on a process-cost-only difference or on lower prediction error without useful decisions.",
+    "Investigate why acquired conditional evidence never changes the preferred action; independently test the declared stationarity assumption and finite-sample weight sensitivity before changing the model.",
+    "Learned acquisition, cheaper static/history baselines, natural task transfer and skill generalization remain outside this fixed-exposure mechanism certificate."
+  ]
+}

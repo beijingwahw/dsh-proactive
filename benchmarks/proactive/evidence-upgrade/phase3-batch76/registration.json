@@ -1,0 +1,58 @@
+{
+  "version": "paired-age-registration.v1",
+  "sourceKind": "npm-release-weeks.v1",
+  "scopes": [
+    "root",
+    "secondary"
+  ],
+  "models": [
+    "joint-pair.v1"
+  ],
+  "informationBudget": 21,
+  "fitPanels": [
+    "weekly-rollup-early",
+    "weekly-vite-early",
+    "weekly-vue-early"
+  ],
+  "fitLast": "2025-09-07",
+  "candidateOrder": [
+    "paired-first.v1",
+    "paired-second.v1",
+    "paired-age-a1-first.v1",
+    "paired-age-a1-second.v1",
+    "paired-age-a2-first.v1",
+    "paired-age-a2-second.v1",
+    "paired-age-b1-first.v1",
+    "paired-age-b1-second.v1",
+    "paired-age-b2-first.v1",
+    "paired-age-b2-second.v1"
+  ],
+  "fit": "Choose the first candidate maximizing pooled final-action-integrated net credits of actual first/second schedules across the 63 source pairs, rounded to 6 decimal places. Constants eligible. No tuning on later dates. The rule checks whether all preceding one or two verified windows for the specified scope were quiet. If unavailable, choose first. Otherwise follow named slot when quiet and opposite slot when active. Only one actual inspection attempt per pair; unused first-slot allowance can be spent in second slot. No raw task ID, package name, or future label features.",
+  "gate": "Positive realized AND final-action-integrated net improvement over both fixed schedules, batch75 opportunity, greedy, none, frozen/reset/swapped-feedback versions of the selected policy, and both static schedules, on both held-out package pairs. Duplicate candidates count as ties. No promotion on failure. Exogenous full byte verification is part of this domain; use separate direct executions. Prices and metric same as batch75.",
+  "panels": [
+    {
+      "id": "weekly-eslint-late",
+      "paths": [
+        "eslint/package.json",
+        "prettier/package.json"
+      ],
+      "first": "2025-09-14",
+      "last": "2026-11-29",
+      "tip": "week-2026-11-29",
+      "parents": 63,
+      "train": 21
+    },
+    {
+      "id": "weekly-webpack-late",
+      "paths": [
+        "webpack/package.json",
+        "stylelint/package.json"
+      ],
+      "first": "2025-09-14",
+      "last": "2026-11-29",
+      "tip": "week-2026-11-29",
+      "parents": 63,
+      "train": 21
+    }
+  ]
+}

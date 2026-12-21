@@ -1,0 +1,668 @@
+{
+  "version": "evidence-upgrade-phase3-batch30.v1",
+  "at": 1796459616612,
+  "status": "paired-learning-transition-implemented-and-verified; future-policy-value-not-established",
+  "checks": [
+    {
+      "file": "projection-final-node24.json",
+      "checks": 8,
+      "passed": true
+    },
+    {
+      "file": "projection-final-node22.json",
+      "checks": 8,
+      "passed": true
+    }
+  ],
+  "newDistinctRegisteredChecks": 8,
+  "relatedSemanticChecks": 69,
+  "fullSuiteRun": false,
+  "historyProjection": {
+    "cases": 10,
+    "pairs": 480,
+    "fullCheckpointsEqual": true,
+    "newEnvironmentalTrials": false
+  },
+  "recovery": {
+    "node24": {
+      "runtime": "v24.22.3",
+      "sourceBatch": 29,
+      "snapshots": 11,
+      "records": 1312,
+      "exports": 1263,
+      "publicExportsUnchanged": true,
+      "oldEvidenceUnmodified": true,
+      "passed": true,
+      "rows": [
+        {
+          "caseId": "source",
+          "records": 32,
+          "goalEvents": 16,
+          "queryEvents": 16,
+          "pairEvents": 16,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 16,
+            "totalAdmittedLabels": 16,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "full",
+          "records": 128,
+          "goalEvents": 64,
+          "queryEvents": 41,
+          "pairEvents": 33,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "no-goal-marginal-updates",
+          "records": 128,
+          "goalEvents": 16,
+          "queryEvents": 41,
+          "pairEvents": 33,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "no-query-updates",
+          "records": 128,
+          "goalEvents": 64,
+          "queryEvents": 16,
+          "pairEvents": 16,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "frozen",
+          "records": 128,
+          "goalEvents": 16,
+          "queryEvents": 16,
+          "pairEvents": 16,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 16,
+            "totalAdmittedLabels": 16,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "reset",
+          "records": 128,
+          "goalEvents": 1,
+          "queryEvents": 0,
+          "pairEvents": 0,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 1,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "shuffled",
+          "records": 128,
+          "goalEvents": 64,
+          "queryEvents": 41,
+          "pairEvents": 37,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "value",
+          "records": 128,
+          "goalEvents": 64,
+          "queryEvents": 16,
+          "pairEvents": 16,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "no-observation",
+          "records": 128,
+          "goalEvents": 64,
+          "queryEvents": 16,
+          "pairEvents": 16,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "frozen-value",
+          "records": 128,
+          "goalEvents": 16,
+          "queryEvents": 16,
+          "pairEvents": 16,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 16,
+            "totalAdmittedLabels": 16,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "static-cheap",
+          "records": 128,
+          "goalEvents": 16,
+          "queryEvents": 16,
+          "pairEvents": 16,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 16,
+            "totalAdmittedLabels": 16,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        }
+      ]
+    },
+    "node22": {
+      "runtime": "v22.22.1",
+      "sourceBatch": 29,
+      "snapshots": 11,
+      "records": 1312,
+      "exports": 1263,
+      "publicExportsUnchanged": true,
+      "oldEvidenceUnmodified": true,
+      "passed": true,
+      "rows": [
+        {
+          "caseId": "source",
+          "records": 32,
+          "goalEvents": 16,
+          "queryEvents": 16,
+          "pairEvents": 16,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 16,
+            "totalAdmittedLabels": 16,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "full",
+          "records": 128,
+          "goalEvents": 64,
+          "queryEvents": 41,
+          "pairEvents": 33,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "no-goal-marginal-updates",
+          "records": 128,
+          "goalEvents": 16,
+          "queryEvents": 41,
+          "pairEvents": 33,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "no-query-updates",
+          "records": 128,
+          "goalEvents": 64,
+          "queryEvents": 16,
+          "pairEvents": 16,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "frozen",
+          "records": 128,
+          "goalEvents": 16,
+          "queryEvents": 16,
+          "pairEvents": 16,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 16,
+            "totalAdmittedLabels": 16,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "reset",
+          "records": 128,
+          "goalEvents": 1,
+          "queryEvents": 0,
+          "pairEvents": 0,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 1,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "shuffled",
+          "records": 128,
+          "goalEvents": 64,
+          "queryEvents": 41,
+          "pairEvents": 37,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "value",
+          "records": 128,
+          "goalEvents": 64,
+          "queryEvents": 16,
+          "pairEvents": 16,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "no-observation",
+          "records": 128,
+          "goalEvents": 64,
+          "queryEvents": 16,
+          "pairEvents": 16,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 64,
+            "totalAdmittedLabels": 64,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "frozen-value",
+          "records": 128,
+          "goalEvents": 16,
+          "queryEvents": 16,
+          "pairEvents": 16,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 16,
+            "totalAdmittedLabels": 16,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        },
+        {
+          "caseId": "static-cheap",
+          "records": 128,
+          "goalEvents": 16,
+          "queryEvents": 16,
+          "pairEvents": 16,
+          "calibrationActive": false,
+          "semanticAudit": {
+            "labels": 16,
+            "totalAdmittedLabels": 16,
+            "worldPrefixesVerified": true,
+            "conditionalWeightsVerified": true,
+            "calibrationVerified": true,
+            "calibrationActive": false,
+            "calibrationActivatedAt": null,
+            "costProfilesVerified": true,
+            "consumedIdentitiesVerified": true,
+            "auditAnchorVerified": true,
+            "scope": "discounted evidence with actual full/frozen/reset/static/acquired-shuffle rules and Platt gate"
+          },
+          "passed": true
+        }
+      ]
+    }
+  },
+  "verifierRegistry": 291,
+  "publicExports": 1263,
+  "publicExportKeysUnchanged": true,
+  "stateFormatChanged": false,
+  "typecheck": {
+    "command": "node node_modules/typescript/bin/tsc --noEmit",
+    "exitCode": 0,
+    "observedInToolResult": true
+  },
+  "build": {
+    "command": "node node_modules/tsdown/dist/run.mjs src/index.ts --format esm --dts",
+    "exitCode": 0,
+    "observedInToolResult": true
+  },
+  "activeCalibration": {
+    "mechanism": "60 observed goal feedback events activate the real gate; event 61 is failure",
+    "activatedAt": 60,
+    "finalSteps": 61,
+    "independentlyRecomputed": true,
+    "trimmedEventLimit": 10
+  },
+  "counterexample": {
+    "unchanged": true,
+    "queryCounts": {
+      "value": 0,
+      "always": 8
+    },
+    "pairEventCounts": {
+      "value": [
+        1,
+        1
+      ],
+      "always": [
+        1,
+        9
+      ]
+    },
+    "goalEventCounts": [
+      4,
+      12
+    ],
+    "usesBatch29Outcomes": false,
+    "policyImprovementClaimed": false
+  },
+  "failuresRetained": [
+    {
+      "file": "projection-before.json",
+      "reason": "fixture reopened an entropy identity without its callable draw; not an implementation counterexample"
+    },
+    {
+      "file": "projection-before-corrected-fixture.json",
+      "reason": "six checks reached the missing interface before implementation"
+    },
+    {
+      "file": "projection-first-implementation.json",
+      "reason": "hidden-label fixture changed inventory but not its baseline receipt; corrected truthful receipt binding and compared learned state separately from audit receipts"
+    }
+  ],
+  "calibrationTestAmendment": "early test name said active although its 40-event gate was inactive; renamed accumulated and added a separately verified actual activation at event 60",
+  "reportAssemblyCorrection": "validation-count-correction.json",
+  "changedPriorRuntimeFiles": [
+    "src/runtime/file-change-domain.ts"
+  ],
+  "newRuntimeFiles": [
+    "src/runtime/file-evidence-transition.ts",
+    "src/runtime/file-evidence-projection.ts"
+  ],
+  "existingLearnerUnchanged": true,
+  "previousPrimaryResult": {
+    "batch": 29,
+    "marginalGoalDifference": 0,
+    "valueQueries": 0,
+    "valueMinusFrozenGoals": -1,
+    "unchanged": true
+  },
+  "limitations": [
+    "One complete on-time observed/hypothetical pair only, not branch generation or an environment likelihood.",
+    "Checkpoint bytes and entropy inputs are hypothetical; consistency checks do not authenticate environmental evidence.",
+    "No query-budget, result-query-recovery or revised-policy projection; unsupported configurations are rejected.",
+    "No learned long-horizon acquisition, new matched-budget policy evaluation, paired skill transfer, or promotion.",
+    "Existing one-step value admission and persistence/lookahead mutual exclusion remain unchanged."
+  ],
+  "rollback": {
+    "backup": ".verifier-tmp/evidence-upgrade-batch40",
+    "backedUpFiles": 7,
+    "restoreOnlyChangedExistingFiles": true,
+    "keepOperationFacts": true,
+    "noStateDowngradeNeeded": true
+  },
+  "sourceHashes": {
+    "src/runtime/file-change-domain.ts": "bebba417df9ccf2c3254b42be195edee78af4e3fe223c46405c525ada150d903",
+    "src/runtime/file-change-learner.ts": "03bd0291f7654682f1b99c63da4be62c679a985d72812372a54bfde157ccda32",
+    "src/runtime/file-evidence-transition.ts": "e78533fa4ccc63c2f9c3ac71cd19c2b3e88f71a0242d57918f5b5115dd1bd87e",
+    "src/runtime/file-evidence-projection.ts": "816733b40c440f6db104dbcbe011ec5c995260db57157f6d373eb987732e32d1",
+    "scripts/verify-file-paired-projection.mjs": "bbf97bc0f3465885de073f519cbce4c3f6cd7c84ce8a43a97d8ae3c510abdda9",
+    "scripts/verify-all.mjs": "798580c3a7f4e0f08dcfd77c3ac2d91099c1201fb71d5de28240fe1878c00736",
+    "docs/evidence-learning-upgrade.md": "226882273d1f7ca1900eadcb1ad6d5713f0fd21aeef33d81299c58acdb6d8f7c",
+    "docs/evidence-governed-architecture.md": "9e03f51688ee9099f93269d8af8851d862bd26c5edf6a0aad43c7bdfab416e38",
+    "dist/index.mjs": "ce6cacbcd5c3a3c6e53106a1180c4ac8214a12d5d164215ed6fd5bfeda5f775e",
+    "dist/index.d.mts": "3c4ad72aeefa869db3e354fccd0add5ade9f37c412a71d7d8e07d2ad66e25204"
+  },
+  "evidenceHashes": {
+    "progress-before-implementation.json": "0482515bfc51ed0b2254bd6c7e0f5a5ad1b6d45c71637ae6d9a5aa694664c3fb",
+    "projection-before.json": "51810cdf93e8b209d7aa8c5a09bd9fc85e0cadd7e5206abe4d5e8892fe38da73",
+    "projection-before-corrected-fixture.json": "6fdf3e02578a244f61b6d4b6290a2917bdaf12be5652f0c0287a57c4a5f259f7",
+    "projection-first-implementation.json": "dd375316331170feb552aa94005e1954caa82e8205c8cd3600571c5d78ebce3e",
+    "projection-final-node24.json": "f4ff90dce7cddb1754ab5f69683ee7b010dd447323934367df53a46656243ef7",
+    "projection-final-node22.json": "f4ff90dce7cddb1754ab5f69683ee7b010dd447323934367df53a46656243ef7",
+    "projection-history.json": "18988035b0d8f19fad2e21ef4dec0e5e0b0ac358a3ea8416749a78063f9011b3",
+    "related-summary.json": "ac86ec4d97e2566bd206cd32e3d6ca50f3788379675d6940a125c42dcf44ba77",
+    "related-evidence-persistence.json": "ed2b9c688e6ec79cc1846eab5e5540d240f78f09134db1fd051abe3f1cf74978",
+    "related-evidence-training.json": "b208f3b05a19de54cfef6d90d6b3144111b76f646335b07c38942fcfd06d2c81",
+    "related-evidence-review.json": "08bf0d88c3acf6628c431129231290dd10e76f434d936fe88e31ed5cfc53484d",
+    "related-observation-learning.json": "8d38bd19c6ce7466c56816024f3dbf568f76ed573ac479c09029f79f1e7afbd6",
+    "related-evidence-intervention.json": "ad05a36c66f6921720eaa5c357031798ce742aec887f42761930a64f4bb1e465",
+    "related-query-stage.json": "5457dcd6b03f8972b7b5f9ebb8d438653be0f52c7a5e637f7b6f25f5e0ad4eac",
+    "related-goal-stage.json": "b1a8254019e569d962c420b81f04f0823ad3ebc295051268fef693da525c3e6c",
+    "recovery-node24.json": "69ab282ce80828a403cbed2863620b88e38d7daa0be5768c1aedf0bd2a9b6c83",
+    "recovery-node22.json": "ec65692fcfcf66da45909053f5411c332fbd67c2cb32e06136fc1718698cd4f9",
+    "registry.json": "9238371a4eab89e1c681c37b01195d2d0c71a607c6ec623205354cb0a4c327b9",
+    "acquisition-impasse-first.json": "ad20acceb64ad72b96eba03d9d3395086c6b7f248ec4c9670d81bdd3ad35e491",
+    "acquisition-impasse-after.json": "ad20acceb64ad72b96eba03d9d3395086c6b7f248ec4c9670d81bdd3ad35e491",
+    "validation-count-correction.json": "e1c236424d54d149909bf8c0c791c347212f18021c5d6a960e0c7801c1266e84"
+  },
+  "next": [
+    "Specify a finite, auditable world/parameter uncertainty and future-context contract; weighted predictive means are not Bayesian posteriors.",
+    "Generate only observable branches and apply the real frozen transition under the same horizon, exploration law and remaining total budget.",
+    "Retain unidentified value where support or environmental assumptions are insufficient; test finite reference problems independently.",
+    "Only then preregister fresh time/task holdouts and full/frozen/reset/shuffled/static/no-query comparisons with all process costs."
+  ],
+  "goalComplete": false,
+  "automaticPromotion": false
+}

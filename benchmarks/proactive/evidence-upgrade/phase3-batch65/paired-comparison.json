@@ -1,0 +1,641 @@
+{
+  "version": "file-history-paired-replay-comparison.v1",
+  "original": "e40a8887f9ba8da921a84c9b58ca324846d9b1f4e7d80713b537c4a2f58a0e23",
+  "corrected": {
+    "full/value": {
+      "aligned": {
+        "tasks": 16,
+        "goals": 16,
+        "firstGoals": 2,
+        "queries": 16,
+        "brier": 0.010004110325859097,
+        "evalNet": 106.91011017000002,
+        "lifetimeNet": 165.51664437000002
+      },
+      "unrelated": {
+        "tasks": 16,
+        "goals": 15,
+        "firstGoals": 1,
+        "queries": 16,
+        "brier": 0.045722070220856975,
+        "evalNet": 96.57267804000001,
+        "lifetimeNet": 81.86444747000002
+      },
+      "reversed": {
+        "tasks": 16,
+        "goals": 7,
+        "firstGoals": 0,
+        "queries": 16,
+        "brier": 0.42362297640909596,
+        "evalNet": 12.319223970000001,
+        "lifetimeNet": 70.90501409000001
+      }
+    },
+    "full/none": {
+      "aligned": {
+        "tasks": 16,
+        "goals": 8,
+        "firstGoals": 1,
+        "queries": 0,
+        "brier": 0.25,
+        "evalNet": 30.307752729999994,
+        "lifetimeNet": 88.85673462999998
+      },
+      "unrelated": {
+        "tasks": 16,
+        "goals": 8,
+        "firstGoals": 1,
+        "queries": 0,
+        "brier": 0.25,
+        "evalNet": 30.332118689999994,
+        "lifetimeNet": 15.579982009999995
+      },
+      "reversed": {
+        "tasks": 16,
+        "goals": 8,
+        "firstGoals": 1,
+        "queries": 0,
+        "brier": 0.25,
+        "evalNet": 30.025536239999994,
+        "lifetimeNet": 88.52889417999998
+      }
+    },
+    "frozen/value": {
+      "aligned": {
+        "tasks": 16,
+        "goals": 16,
+        "firstGoals": 2,
+        "queries": 16,
+        "brier": 0.010029231067710798,
+        "evalNet": 107.13377391000002,
+        "lifetimeNet": 165.84619634
+      },
+      "unrelated": {
+        "tasks": 16,
+        "goals": 9,
+        "firstGoals": 1,
+        "queries": 14,
+        "brier": 0.2476,
+        "evalNet": 34.501686940000006,
+        "lifetimeNet": 19.650498170000013
+      },
+      "reversed": {
+        "tasks": 16,
+        "goals": 1,
+        "firstGoals": 0,
+        "queries": 15,
+        "brier": 0.7747626629839104,
+        "evalNet": -50.23682285,
+        "lifetimeNet": 8.271299369999994
+      }
+    },
+    "reset/value": {
+      "aligned": {
+        "tasks": 16,
+        "goals": 8,
+        "firstGoals": 1,
+        "queries": 16,
+        "brier": 0.26439999999999997,
+        "evalNet": 25.506270910000012,
+        "lifetimeNet": 84.10662639
+      },
+      "unrelated": {
+        "tasks": 16,
+        "goals": 9,
+        "firstGoals": 1,
+        "queries": 14,
+        "brier": 0.2476,
+        "evalNet": 36.95268662000001,
+        "lifetimeNet": 22.006751140000006
+      },
+      "reversed": {
+        "tasks": 16,
+        "goals": 8,
+        "firstGoals": 1,
+        "queries": 16,
+        "brier": 0.26439999999999997,
+        "evalNet": 25.614763460000006,
+        "lifetimeNet": 84.11295446000001
+      }
+    },
+    "static/value": {
+      "aligned": {
+        "tasks": 16,
+        "goals": 8,
+        "firstGoals": 1,
+        "queries": 0,
+        "brier": 0.25,
+        "evalNet": 30.062906519999995,
+        "lifetimeNet": 88.57028346999999
+      },
+      "unrelated": {
+        "tasks": 16,
+        "goals": 8,
+        "firstGoals": 1,
+        "queries": 0,
+        "brier": 0.25,
+        "evalNet": 30.388603339999996,
+        "lifetimeNet": 15.300930799999996
+      },
+      "reversed": {
+        "tasks": 16,
+        "goals": 8,
+        "firstGoals": 1,
+        "queries": 0,
+        "brier": 0.25,
+        "evalNet": 30.115388499999995,
+        "lifetimeNet": 88.49743104
+      }
+    },
+    "shuffled/value": {
+      "aligned": {
+        "tasks": 16,
+        "goals": 16,
+        "firstGoals": 2,
+        "queries": 16,
+        "brier": 0.010007917499903748,
+        "evalNet": 106.81865238000002,
+        "lifetimeNet": 165.43498722
+      },
+      "unrelated": {
+        "tasks": 16,
+        "goals": 8,
+        "firstGoals": 1,
+        "queries": 2,
+        "brier": 0.2518,
+        "evalNet": 28.605587839999995,
+        "lifetimeNet": 13.755393999999997
+      },
+      "reversed": {
+        "tasks": 16,
+        "goals": 0,
+        "firstGoals": 0,
+        "queries": 14,
+        "brier": 0.7234707507193274,
+        "evalNet": -60.37107872,
+        "lifetimeNet": -1.8949809600000016
+      }
+    }
+  },
+  "sameRegisteredTasksAndDraws": true,
+  "correctedNoQueryMatchesStaticOnEveryEvaluation": true,
+  "choiceChanges": [
+    {
+      "id": "b4fa88dcd7c93290",
+      "history": "uncorrelated",
+      "future": "inverse",
+      "mode": "shuffled",
+      "queryControl": "value",
+      "index": 3,
+      "old": {
+        "task": "4108ce04620b6e776015fb70",
+        "query": null,
+        "chosen": "s1",
+        "goal": true,
+        "probability": 0.9500000000000028,
+        "prediction": 0.5000000000000001,
+        "weights": [
+          0.6500000000000001,
+          0.34999999999999987
+        ],
+        "brier": 0.2499999999999999,
+        "tariffNet": 7.6
+      },
+      "corrected": {
+        "task": "4108ce04620b6e776015fb70",
+        "query": null,
+        "chosen": "s0",
+        "goal": false,
+        "probability": 0.9499999999999993,
+        "prediction": 0.5,
+        "weights": [
+          0.6500000000000001,
+          0.34999999999999987
+        ],
+        "brier": 0.25,
+        "tariffNet": -2.9
+      }
+    },
+    {
+      "id": "cd0087ff1a97e3c8",
+      "history": "uncorrelated",
+      "future": "direct",
+      "mode": "full",
+      "queryControl": "none",
+      "index": 3,
+      "old": {
+        "task": "4108ce04620b6e776015fb70",
+        "query": null,
+        "chosen": "s1",
+        "goal": false,
+        "probability": 0.9500000000000028,
+        "prediction": 0.5000000000000001,
+        "weights": [
+          0.6500000000000001,
+          0.34999999999999987
+        ],
+        "brier": 0.2500000000000001,
+        "tariffNet": -2.9
+      },
+      "corrected": {
+        "task": "4108ce04620b6e776015fb70",
+        "query": null,
+        "chosen": "s0",
+        "goal": true,
+        "probability": 0.9499999999999993,
+        "prediction": 0.5,
+        "weights": [
+          0.6500000000000001,
+          0.34999999999999987
+        ],
+        "brier": 0.25,
+        "tariffNet": 7.6
+      }
+    },
+    {
+      "id": "cd0087ff1a97e3c8",
+      "history": "uncorrelated",
+      "future": "direct",
+      "mode": "full",
+      "queryControl": "none",
+      "index": 4,
+      "old": {
+        "task": "ae1070921b7ef063687c1ddc",
+        "query": null,
+        "chosen": "s1",
+        "goal": true,
+        "probability": 0.9500000000000028,
+        "prediction": 0.5000000000000001,
+        "weights": [
+          0.6500000000000002,
+          0.34999999999999987
+        ],
+        "brier": 0.2499999999999999,
+        "tariffNet": 7.6
+      },
+      "corrected": {
+        "task": "ae1070921b7ef063687c1ddc",
+        "query": null,
+        "chosen": "s0",
+        "goal": false,
+        "probability": 0.9499999999999993,
+        "prediction": 0.5,
+        "weights": [
+          0.6500000000000002,
+          0.34999999999999987
+        ],
+        "brier": 0.25,
+        "tariffNet": -2.9
+      }
+    },
+    {
+      "id": "acc85326cfbbe50e",
+      "history": "uncorrelated",
+      "future": "inverse",
+      "mode": "full",
+      "queryControl": "none",
+      "index": 3,
+      "old": {
+        "task": "4108ce04620b6e776015fb70",
+        "query": null,
+        "chosen": "s1",
+        "goal": true,
+        "probability": 0.9500000000000028,
+        "prediction": 0.5000000000000001,
+        "weights": [
+          0.6500000000000001,
+          0.34999999999999987
+        ],
+        "brier": 0.2499999999999999,
+        "tariffNet": 7.6
+      },
+      "corrected": {
+        "task": "4108ce04620b6e776015fb70",
+        "query": null,
+        "chosen": "s0",
+        "goal": false,
+        "probability": 0.9499999999999993,
+        "prediction": 0.5,
+        "weights": [
+          0.6500000000000001,
+          0.34999999999999987
+        ],
+        "brier": 0.25,
+        "tariffNet": -2.9
+      }
+    },
+    {
+      "id": "0836ee06c6f89fe5",
+      "history": "uncorrelated",
+      "future": "direct",
+      "mode": "shuffled",
+      "queryControl": "value",
+      "index": 3,
+      "old": {
+        "task": "4108ce04620b6e776015fb70",
+        "query": null,
+        "chosen": "s1",
+        "goal": false,
+        "probability": 0.9500000000000028,
+        "prediction": 0.5000000000000001,
+        "weights": [
+          0.6500000000000001,
+          0.34999999999999987
+        ],
+        "brier": 0.2500000000000001,
+        "tariffNet": -2.9
+      },
+      "corrected": {
+        "task": "4108ce04620b6e776015fb70",
+        "query": null,
+        "chosen": "s0",
+        "goal": true,
+        "probability": 0.9499999999999993,
+        "prediction": 0.5,
+        "weights": [
+          0.6500000000000001,
+          0.34999999999999987
+        ],
+        "brier": 0.25,
+        "tariffNet": 7.6
+      }
+    },
+    {
+      "id": "0836ee06c6f89fe5",
+      "history": "uncorrelated",
+      "future": "direct",
+      "mode": "shuffled",
+      "queryControl": "value",
+      "index": 4,
+      "old": {
+        "task": "ae1070921b7ef063687c1ddc",
+        "query": null,
+        "chosen": "s1",
+        "goal": true,
+        "probability": 0.9500000000000028,
+        "prediction": 0.5000000000000001,
+        "weights": [
+          0.6500000000000002,
+          0.34999999999999987
+        ],
+        "brier": 0.2499999999999999,
+        "tariffNet": 7.6
+      },
+      "corrected": {
+        "task": "ae1070921b7ef063687c1ddc",
+        "query": null,
+        "chosen": "s0",
+        "goal": false,
+        "probability": 0.9499999999999993,
+        "prediction": 0.5,
+        "weights": [
+          0.6500000000000001,
+          0.3499999999999998
+        ],
+        "brier": 0.25,
+        "tariffNet": -2.9
+      }
+    },
+    {
+      "id": "0836ee06c6f89fe5",
+      "history": "uncorrelated",
+      "future": "direct",
+      "mode": "shuffled",
+      "queryControl": "value",
+      "index": 5,
+      "old": {
+        "task": "c21ec27b7a51a1598cc1940e",
+        "query": null,
+        "chosen": "s1",
+        "goal": false,
+        "probability": 0.9500000000000028,
+        "prediction": 0.5000000000000001,
+        "weights": [
+          0.6500000000000002,
+          0.34999999999999987
+        ],
+        "brier": 0.2500000000000001,
+        "tariffNet": -2.9
+      },
+      "corrected": {
+        "task": "c21ec27b7a51a1598cc1940e",
+        "query": null,
+        "chosen": "s0",
+        "goal": true,
+        "probability": 0.9499999999999993,
+        "prediction": 0.5,
+        "weights": [
+          0.6500000000000002,
+          0.3499999999999998
+        ],
+        "brier": 0.25,
+        "tariffNet": 7.6
+      }
+    }
+  ],
+  "delays": [
+    {
+      "history": "uncorrelated",
+      "future": "inverse",
+      "firstVerifiedGoal": 2,
+      "goalSequence": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "initialWeights": [
+        0.65,
+        0.3499999999999999
+      ]
+    },
+    {
+      "history": "direct",
+      "future": "inverse",
+      "firstVerifiedGoal": 6,
+      "goalSequence": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "initialWeights": [
+        0.9999179366940211,
+        0.00008206330597889798
+      ]
+    },
+    {
+      "history": "uncorrelated",
+      "future": "direct",
+      "firstVerifiedGoal": 1,
+      "goalSequence": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "initialWeights": [
+        0.65,
+        0.3499999999999999
+      ]
+    },
+    {
+      "history": "inverse",
+      "future": "direct",
+      "firstVerifiedGoal": 5,
+      "goalSequence": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "initialWeights": [
+        0.00028297779712668693,
+        0.9997170222028733
+      ]
+    },
+    {
+      "history": "direct",
+      "future": "direct",
+      "firstVerifiedGoal": 1,
+      "goalSequence": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "initialWeights": [
+        0.9999179366940211,
+        0.00008206330597889798
+      ]
+    },
+    {
+      "history": "inverse",
+      "future": "inverse",
+      "firstVerifiedGoal": 1,
+      "goalSequence": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "initialWeights": [
+        0.00028297779712668693,
+        0.9997170222028733
+      ]
+    }
+  ],
+  "fullMinusControl": {
+    "full/none": {
+      "aligned": {
+        "goals": 8,
+        "postTrainingNet": 76.60235744000003,
+        "lifetimeNet": 76.65990974000005
+      },
+      "unrelated": {
+        "goals": 7,
+        "postTrainingNet": 66.24055935000001,
+        "lifetimeNet": 66.28446546000002
+      },
+      "reversed": {
+        "goals": -1,
+        "postTrainingNet": -17.70631226999999,
+        "lifetimeNet": -17.62388008999997
+      }
+    },
+    "frozen/value": {
+      "aligned": {
+        "goals": 0,
+        "postTrainingNet": -0.22366373999999212,
+        "lifetimeNet": -0.32955196999998293
+      },
+      "unrelated": {
+        "goals": 6,
+        "postTrainingNet": 62.07099110000001,
+        "lifetimeNet": 62.2139493
+      },
+      "reversed": {
+        "goals": 6,
+        "postTrainingNet": 62.556046820000006,
+        "lifetimeNet": 62.633714720000015
+      }
+    },
+    "reset/value": {
+      "aligned": {
+        "goals": 8,
+        "postTrainingNet": 81.40383926000001,
+        "lifetimeNet": 81.41001798000002
+      },
+      "unrelated": {
+        "goals": 6,
+        "postTrainingNet": 59.619991420000005,
+        "lifetimeNet": 59.85769633000001
+      },
+      "reversed": {
+        "goals": -1,
+        "postTrainingNet": -13.295539490000005,
+        "lifetimeNet": -13.207940370000003
+      }
+    },
+    "static/value": {
+      "aligned": {
+        "goals": 8,
+        "postTrainingNet": 76.84720365000003,
+        "lifetimeNet": 76.94636090000003
+      },
+      "unrelated": {
+        "goals": 7,
+        "postTrainingNet": 66.18407470000002,
+        "lifetimeNet": 66.56351667000001
+      },
+      "reversed": {
+        "goals": -1,
+        "postTrainingNet": -17.79616452999999,
+        "lifetimeNet": -17.592416949999986
+      }
+    },
+    "shuffled/value": {
+      "aligned": {
+        "goals": 0,
+        "postTrainingNet": 0.09145779000000687,
+        "lifetimeNet": 0.08165715000001228
+      },
+      "unrelated": {
+        "goals": 7,
+        "postTrainingNet": 67.96709020000002,
+        "lifetimeNet": 68.10905347000002
+      },
+      "reversed": {
+        "goals": 7,
+        "postTrainingNet": 72.69030269,
+        "lifetimeNet": 72.79999505
+      }
+    }
+  },
+  "independentPopulationDraws": null,
+  "policyPromoted": false
+}

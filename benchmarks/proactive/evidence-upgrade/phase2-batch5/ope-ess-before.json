@@ -1,0 +1,42 @@
+{
+  "suite": "ope-identifiability",
+  "results": [
+    {
+      "name": "support includes unchosen target actions, not only the sampled action",
+      "passed": true
+    },
+    {
+      "name": "state-independent callbacks cannot hide incompatible action spaces",
+      "passed": true
+    },
+    {
+      "name": "constant observed samples cannot establish a zero-width population confidence interval",
+      "passed": true
+    },
+    {
+      "name": "known bounds must contain actual samples",
+      "passed": true
+    },
+    {
+      "name": "negative outcomes retain valid known-range uncertainty",
+      "passed": true
+    },
+    {
+      "name": "missing return bounds cannot issue a safe-improvement certificate",
+      "passed": true
+    },
+    {
+      "name": "a claimed paired-return bound cannot exclude the observed difference",
+      "passed": true
+    },
+    {
+      "name": "legacy consultation cannot manufacture precise evidence without supplied population bounds",
+      "passed": true
+    },
+    {
+      "name": "nominal sample count cannot hide one dominating importance weight",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ {\n+   ci: {\n+     lower: -13.377997593083098,\n+     mean: 1,\n+     n: 100,\n+     radius: 14.377997593083098,\n+     range: 100,\n+     sigma: 10,\n+     upper: 15.377997593083098\n+   },\n+   drEstimate: 1,\n+   episodes: 100,\n+   insight: 'DR 估计 1.000（在给定贡献界和独立样本假设下的 95.0% 固定样本区间 [-13.378, 15.378]；naive 1.000 / WIS 1.000）。不是随时有效的置信序列。',\n+   naiveBaseline: 1,\n+   wisEstimate: 1\n+ }\n- undefined\n"
+    }
+  ]
+}

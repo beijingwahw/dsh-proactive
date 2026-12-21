@@ -1,0 +1,114 @@
+{
+  "selected": [
+    "@aws-sdk/types"
+  ],
+  "candidates": {
+    "@aws-sdk/types": {
+      "qualifies": true,
+      "qualifiedLines": [
+        [
+          "@aws-sdk/core",
+          "3"
+        ],
+        [
+          "@aws-sdk/middleware-host-header",
+          "3"
+        ],
+        [
+          "@aws-sdk/middleware-user-agent",
+          "3"
+        ],
+        [
+          "@aws-sdk/util-endpoints",
+          "3"
+        ]
+      ],
+      "preflight": {
+        "discoveryWindows": {
+          "training": 21,
+          "evaluation": 105
+        },
+        "maxDiscoveries": 4,
+        "relaxedMatching": {
+          "@aws-sdk/core": 351,
+          "@aws-sdk/middleware-host-header": 347,
+          "@aws-sdk/middleware-user-agent": 346,
+          "@aws-sdk/util-endpoints": 345
+        },
+        "coldStartPossible": [
+          "@aws-sdk/core",
+          "@aws-sdk/middleware-host-header",
+          "@aws-sdk/middleware-user-agent",
+          "@aws-sdk/util-endpoints"
+        ],
+        "unreachableFromEmpty": []
+      }
+    },
+    "@jest/types": {
+      "qualifies": false,
+      "qualifiedLines": [],
+      "preflight": {
+        "discoveryWindows": {
+          "training": 3,
+          "evaluation": 7
+        },
+        "maxDiscoveries": 4,
+        "relaxedMatching": {
+          "jest-cli": 362,
+          "jest-config": 361,
+          "jest-runtime": 350,
+          "jest-util": 349
+        },
+        "coldStartPossible": [
+          "jest-cli",
+          "jest-config",
+          "jest-runtime",
+          "jest-util"
+        ],
+        "unreachableFromEmpty": []
+      }
+    },
+    "@pnpm/error": {
+      "qualifies": false,
+      "qualifiedLines": [],
+      "preflight": {
+        "discoveryWindows": {
+          "training": 10,
+          "evaluation": 22
+        },
+        "maxDiscoveries": 3,
+        "relaxedMatching": {
+          "@pnpm/fetcher-base": 358,
+          "@pnpm/parse-wanted-dependency": 345,
+          "@pnpm/read-project-manifest": 347
+        },
+        "coldStartPossible": [
+          "@pnpm/config",
+          "@pnpm/fetcher-base",
+          "@pnpm/parse-wanted-dependency",
+          "@pnpm/read-project-manifest"
+        ],
+        "unreachableFromEmpty": []
+      }
+    },
+    "@remix-run/server-runtime": {
+      "qualifies": false,
+      "qualifiedLines": [],
+      "preflight": {
+        "discoveryWindows": {
+          "training": 0,
+          "evaluation": 0
+        },
+        "maxDiscoveries": 0,
+        "relaxedMatching": {},
+        "coldStartPossible": [],
+        "unreachableFromEmpty": [
+          "@remix-run/cloudflare",
+          "@remix-run/deno",
+          "@remix-run/express",
+          "@remix-run/node"
+        ]
+      }
+    }
+  }
+}

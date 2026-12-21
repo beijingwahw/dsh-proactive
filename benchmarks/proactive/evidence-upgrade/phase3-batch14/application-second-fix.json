@@ -1,0 +1,42 @@
+{
+  "suite": "file-application-atomicity",
+  "results": [
+    {
+      "name": "goal bookkeeping failure before its mutation rolls back the model and goal together",
+      "passed": true
+    },
+    {
+      "name": "goal bookkeeping failure after its mutation rolls back the model and goal together",
+      "passed": true
+    },
+    {
+      "name": "a nonterminal goal result cannot acknowledge application of success evidence",
+      "passed": true
+    },
+    {
+      "name": "a nonterminal goal result cannot acknowledge application of failure evidence",
+      "passed": true
+    },
+    {
+      "name": "operation acknowledgment failure before goal confirmation retains facts but rolls back model application",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'tool-completed'\n- 'effect-confirmed'\n"
+    },
+    {
+      "name": "operation acknowledgment failure after goal confirmation retains facts but rolls back model application",
+      "passed": true
+    },
+    {
+      "name": "failed model batch cannot erase a previously verified operation fact or cancellation",
+      "passed": true
+    },
+    {
+      "name": "lost final checkpoint acknowledgment retains one applied model and one goal count",
+      "passed": true
+    },
+    {
+      "name": "failed fact checkpoint after internal application error preserves monotone in-memory facts and the earlier durable evidence",
+      "passed": true
+    }
+  ]
+}

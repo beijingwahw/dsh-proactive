@@ -1,0 +1,35 @@
+{
+  "suite": "goal-policy-gate",
+  "results": [
+    {
+      "name": "unidentifiable goal evidence blocks deployment before the actuator runs",
+      "passed": false,
+      "error": "Missing expected rejection."
+    },
+    {
+      "name": "a changed policy cannot consume another candidate fingerprint",
+      "passed": false,
+      "error": "Missing expected rejection."
+    },
+    {
+      "name": "tool completion and admission evidence cannot promote a policy without a new goal holdout",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "goal holdout degradation rolls back through the actual deployment callback",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "promotion may not recycle admission decisions or predeployment measurements",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "restart revalidates accepted evidence and refuses removing the required verifier",
+      "passed": false,
+      "error": "Missing expected exception."
+    }
+  ]
+}

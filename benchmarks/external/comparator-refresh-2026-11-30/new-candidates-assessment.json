@@ -1,0 +1,268 @@
+{
+  "schemaVersion": "1.0.0-external-benchmark-candidate-assessment",
+  "objective": "世界上最好的主动智能",
+  "assessedAt": "2026-11-30T17:59:45.693Z",
+  "status": "PARTIAL_SOURCE_AND_OFFICIAL_EXAMPLE_SCORER_VERIFIED_NO_MODEL_BASELINE_OR_SUPERIORITY",
+  "evidenceClass": "PRIMARY_SOURCE_SCOUT_WITH_PARTIAL_INDEPENDENT_REFETCH_OFFICIAL_EXAMPLE_SCORER_EXECUTION_AND_RELEASED_AGGREGATE_RECOMPUTATION_NOT_MODEL_BASELINE_OR_SUPERIORITY",
+  "guards": {
+    "localBenchmarkExecutionEstablished": false,
+    "authorReportedResultsIndependentlyReproduced": false,
+    "externalInferenceExecuted": false,
+    "externalDatasetFullyVerified": false,
+    "externalCheckpointDownloaded": false,
+    "credentialsInspected": false,
+    "localSuperiorityEstablished": false,
+    "worldBestEstablished": false,
+    "officialExampleScorerExecuted": true,
+    "pinnedRealtimeVenusSourceVerified": true,
+    "releasedOmniLifeAggregateTablesRecomputed": true,
+    "officialOmniLifeScorerExecuted": false,
+    "modelCardLicensesVerified": false,
+    "authorBaselineReproduced": false,
+    "matchedComparisonExecuted": false
+  },
+  "benchmarks": [
+    {
+      "benchmark": "HEARTBEAT Challenge",
+      "status": "OFFICIAL_EXAMPLE_SCORER_REPRODUCED_FULL_DATASET_MODEL_AND_CONTENT_JUDGE_BLOCKED",
+      "verification": "PINNED_SOURCE_AND_RELEASED_EXAMPLE_SCORER_INDEPENDENTLY_EXECUTED",
+      "identity": {
+        "repositoryUrl": "https://github.com/heartbeat-challenge/HEARTBEAT_challenge_baseline",
+        "repositoryCommit": "9065e1bc0aa7664823ccec5f6062fe09111d384b",
+        "commitDate": "2026-11-19T04:18:36Z",
+        "datasetUrl": "https://huggingface.co/inclusionAI/Realtime-Venus/tree/007097ab5d304ff1fff154bedf415b088717ec8d/data/HEARTBEAT_Challenge",
+        "datasetCommit": "007097ab5d304ff1fff154bedf415b088717ec8d"
+      },
+      "releasedArtifacts": {
+        "codeLicense": "Apache-2.0",
+        "records": 132571,
+        "partitions": 9,
+        "packedSizeGbApproximate": 599.83,
+        "components": [
+          "SHA256-pinned downloader",
+          "Parquet/JSON/Zarr export",
+          "Track II LoRA training",
+          "streaming inference",
+          "Dev scorer",
+          "Track I duplex training/inference/scoring"
+        ],
+        "dataMediaModelLicenseStatus": "Source licenses remain applicable and are not consolidated in the inspected repository page.",
+        "audioDevPartition": {
+          "records": 1200,
+          "bytes": 3532286215,
+          "sha256": "ddc5dba2d96c958665919f5421d04851bf731120ecd39bf392523a676491db49",
+          "defaultTimingWindowSeconds": 3,
+          "contentJudge": "gemini-3.8-flash"
+        },
+        "officialExampleScorerReproduced": true,
+        "missingNoticeAttribution": true
+      },
+      "metricFit": [
+        "Track II precision/recall/F1 over every chunk including silence",
+        "misses, false activations, and duplicates penalized",
+        "plus-or-minus 3 second timing",
+        "Track I interruption stopping and continuation"
+      ],
+      "blockers": [
+        "Complete content scoring requires hosted gemini-3.8-flash; no authorized endpoint or credentials are available.",
+        "The pinned repository lacks the NOTICE file referenced by Track 2/README.md; dataset/media/model terms remain unverified.",
+        "The 3,532,286,215-byte Audio Dev pack and full 599.83 GB release were not downloaded or verified.",
+        "The example scorer ran on Python 3.13.3, outside the stated 3.10-3.12 support range.",
+        "No author baseline, external model inference, or matched project comparison has been reproduced."
+      ],
+      "strictNextGates": [
+        "Verify dataset/media/model licenses and the missing NOTICE attribution before acquisition or redistribution.",
+        "Pin and verify the Audio Dev pack and all required partition manifests and hashes.",
+        "Use an authorized supported Python 3.10-3.12 environment and verify the complete official dependency lock or requirements.",
+        "Run the official scorer on released author outputs before any model inference.",
+        "Obtain authorization and a compatible endpoint for gemini-3.8-flash content judging, or reproduce only explicitly time-only/rule-based subsets without claiming the headline joint metric.",
+        "Run the pinned Venus Audio checkpoint and a matched project adapter on identical inputs, timing, prompts, decoding, and judge settings before any comparison."
+      ],
+      "reproductionEvidence": {
+        "path": "benchmarks/external/comparator-refresh-2026-11-30/verified-candidates-2026-11-30/heartbeat-scorer-reproduction.json",
+        "sha256": "6ecb5a78d89a59aed30824f010ae24f68d1528db31b41ed6300036df0c096ca8"
+      }
+    },
+    {
+      "benchmark": "Omni-Life",
+      "status": "PINNED_SOURCE_AND_RELEASED_AGGREGATE_TABLES_VERIFIED_OFFICIAL_SCORER_AND_INFERENCE_BLOCKED",
+      "verification": "INDEPENDENT_PINNED_ARCHIVE_REFETCH_AND_RELEASED_AGGREGATE_TABLE_RECOMPUTATION",
+      "identity": {
+        "repositoryUrl": "https://github.com/todayai-labs/omni-life",
+        "repositoryCommit": "ef2469816cf7f242364a09ece2d3d4be70d07ca5",
+        "datasetUrl": "https://huggingface.co/datasets/mengze-hong/omni-life",
+        "datasetRevision": "5deda5205700b978f2c00fcc0475988379cb8cdc",
+        "publishedSnapshotRevision": "5f776e25cb1f1eb51b42bc2ddf82eab795544755",
+        "paperUrl": "https://arxiv.org/abs/2611.02835"
+      },
+      "releasedArtifacts": {
+        "evaluationCodeLicense": "Apache-2.0",
+        "components": [
+          "standard-library reproduce/check",
+          "QA",
+          "streaming scorer",
+          "ablation scorer",
+          "native/API drivers"
+        ],
+        "dataMediaResultsTerms": "Delegated to the Hugging Face card, which the scout could not retrieve."
+      },
+      "metricFit": [
+        "400 scenes",
+        "Full Correct requires every intervention correct and timely with no extras",
+        "103 silence-only scenes",
+        "unwanted replies per minute"
+      ],
+      "blockers": [
+        "Hugging Face connections failed, so the official dataset files, streaming protocol, and dataset/media/results license terms remain unverified.",
+        "The official evaluation reproduce/check command was not executed.",
+        "Stored verdicts and released outputs were recomputed only at the aggregate-table level; semantic adjudication and model inference were not reproduced.",
+        "The separately supplied OMNI_LIFE_HANDOFF prepared-input cache remains unavailable.",
+        "No matched comparison against the local proactive system exists and no superiority is established."
+      ],
+      "strictNextGates": [
+        "Refetch and pin the official dataset card, license, protocol, QA files, scene roster, and media manifests at the published and latest revisions.",
+        "Run the official standard-library reproduce/check and QA scorers on the released outputs.",
+        "Reproduce native/API drivers only after immutable inputs, licenses, and the prepared-input handoff cache are established.",
+        "Preserve raw captures, adjudications, timestamps, parse failures, and per-record scores.",
+        "Run a matched local project adapter on identical inputs and timing before any comparison."
+      ],
+      "verificationEvidence": {
+        "path": "benchmarks/external/comparator-refresh-2026-11-30/verified-candidates-2026-11-30/omni-life-verification.json",
+        "sha256": "8be0e17a5a749dd6c561208a4bfc5aa57a9bae0929589603edc9615e7973ce36"
+      },
+      "aggregateRecomputationEvidence": {
+        "path": "benchmarks/external/comparator-refresh-2026-11-30/verified-candidates-2026-11-30/omni-life-aggregate-recomputation.json",
+        "sha256": "c780f2cfe259bd0201ad814e01b1d15b77fd68b91dcdf56eb3d87c7097d1f532",
+        "models": 11,
+        "qaAnswers": 8800,
+        "streamingScenes": 4400,
+        "ablationConditions": 18,
+        "ablationScenes": 7200,
+        "judgePanelRows": 1600,
+        "resultFileCount": 59,
+        "resultTreeSha256": "5fd579d383e82a213fa5c248e1b26fcb93fb55d7f3341b62322138eac121b37d"
+      }
+    },
+    {
+      "benchmark": "Realtime-Venus",
+      "status": "PINNED_SOURCE_VERIFIED_MODEL_DATA_AND_FDB_REPRODUCTION_BLOCKED",
+      "verification": "INDEPENDENT_PINNED_RAW_SOURCE_REFETCH_CONFIRMED_PROACTIVE_DUPLEX_CAPABILITIES_AND_APACHE_2_0_SOURCE_CODE",
+      "identity": {
+        "repositoryUrl": "https://github.com/inclusionAI/Realtime-Venus",
+        "repositoryCommit": "e53ae8d5bde92b30364b26f2e4c13c9db7a8ffea",
+        "modelUrl": "https://huggingface.co/inclusionAI/Realtime-Venus",
+        "checkpointRevision": "a1d95d3ac61416c8db34736b152241396850a6ed",
+        "paperUrl": "https://arxiv.org/abs/2609.13814",
+        "fdbRepositoryUrl": "https://github.com/DanielLin94144/Full-Duplex-Bench"
+      },
+      "releasedArtifacts": {
+        "paperLicense": "CC BY-NC-SA",
+        "components": [
+          "Omni/Audio 9B offline inference",
+          "full-duplex inference",
+          "browser demo",
+          "Harness"
+        ],
+        "codeLicense": "Apache-2.0",
+        "modelLicenseStatus": "UNVERIFIED_MODEL_CARD_AND_CHECKPOINT_LICENSE_REQUESTS_TIMED_OUT",
+        "dataLicenseStatus": "UNVERIFIED_EXTERNAL_FDB_DATA_TERMS_NOT_OBTAINED"
+      },
+      "metricFit": [
+        "proactive audiovisual response",
+        "Full-Duplex-Bench v1.5 interruption response and continuation",
+        "backchannels, other-directed speech, and background speech"
+      ],
+      "blockers": [
+        "Hugging Face model metadata and model-card license requests timed out; repository source-code licensing does not establish model or data licensing.",
+        "The separately supplied FDB v1.5 data and scorer are external to the pinned repository and were not obtained or verified.",
+        "No checkpoint was downloaded, no external model inference was executed, and no author baseline was reproduced.",
+        "No matched comparison against the local proactive system exists and no superiority is established."
+      ],
+      "strictNextGates": [
+        "Refetch and pin the official model card, checkpoint metadata, model license, and data licenses at the stated checkpoint revision.",
+        "Obtain immutable FDB v1.5 data, scorer, manifests, and hashes, then verify timing and protocol compatibility.",
+        "Reproduce released author outputs and offline/full-duplex inference before any comparison.",
+        "Keep paper noncommercial license constraints separate from code, model, and data permissions.",
+        "Preserve raw streaming outputs, interruptions, timestamps, parse failures, and per-record scores."
+      ],
+      "verificationEvidence": {
+        "path": "benchmarks/external/comparator-refresh-2026-11-30/verified-candidates-2026-11-30/realtime-venus-verification.json",
+        "sha256": "ba153bbeb034f27299014c59ff01d253881a89f7fc22cbb710d8a86893a442bf"
+      }
+    },
+    {
+      "benchmark": "ProactiveCoach",
+      "status": "NEAR_MISS_INCOMPLETE_TRAINING_DATA_AND_CHECKPOINTS",
+      "verification": "SCOUT_REPORTED_NOT_INDEPENDENTLY_REFETCHED",
+      "identity": {
+        "repositoryUrl": "https://github.com/JINSUBY/ProactiveCoach",
+        "repositoryCommit": "361a33ad50e418f2c835423f763f71f1a3811b69",
+        "paperUrl": "https://arxiv.org/abs/2610.06505"
+      },
+      "releasedArtifacts": {
+        "codeLicense": "MIT",
+        "components": [
+          "train",
+          "infer",
+          "evaluate",
+          "route"
+        ],
+        "metrics": [
+          "sF1",
+          "gF1",
+          "PQS",
+          "response/silence",
+          "guidance timing"
+        ]
+      },
+      "blockers": [
+        "Full training data, benchmark anchors, and trained checkpoints are explicitly absent.",
+        "Example media has separate terms."
+      ],
+      "strictNextGates": [
+        "Wait for immutable complete data, anchors, checkpoints, and scorer outputs before reproduction."
+      ]
+    },
+    {
+      "benchmark": "ProactEgoMem",
+      "status": "NEAR_MISS_LICENSE_AND_PUBLIC_GROUND_TRUTH_BLOCKED",
+      "verification": "SCOUT_REPORTED_NOT_INDEPENDENTLY_REFETCHED",
+      "identity": {
+        "repositoryUrl": "https://github.com/mayhugotong/ProactEgoMem",
+        "repositoryCommit": "312c50ee3e5938d990c2e3702ca6529a2f571825",
+        "datasetUrl": "https://huggingface.co/datasets/Meikel/ProactEgoMem",
+        "paperUrl": "https://arxiv.org/abs/2610.30089"
+      },
+      "releasedArtifacts": {
+        "codeDataLicense": "No license found in the official repository; usage restriction only.",
+        "components": [
+          "trace generation",
+          "intervention/notification scoring",
+          "dev submission scorer"
+        ],
+        "publicGroundTruthClips": 50
+      },
+      "metricFit": [
+        "ambient capture/state/location tracking",
+        "notification timing",
+        "tool start/stop lifecycle"
+      ],
+      "blockers": [
+        "Missing license.",
+        "Only 50 dev clips have public ground truth."
+      ],
+      "strictNextGates": [
+        "Require an explicit license and complete immutable ground truth before any acquisition or reproduction."
+      ]
+    }
+  ],
+  "completionStatus": "NOT_ACHIEVED",
+  "worldBestEstablished": false,
+  "verifiedCandidateEvidence": {
+    "path": "benchmarks/external/comparator-refresh-2026-11-30/verified-candidates-2026-11-30/manifest.json",
+    "sha256": "25bf07534ae320103c2bbcb75222a428cee25df6f73f2a7b073c8541b7be226b",
+    "verifierPath": "benchmarks/external/comparator-refresh-2026-11-30/verified-candidates-2026-11-30/verify.mjs",
+    "verificationPath": "benchmarks/external/comparator-refresh-2026-11-30/verified-candidates-2026-11-30/verification.json",
+    "scope": "Source integrity, official-example scorer reproduction, and released aggregate-table recomputation only; no model baseline, matched comparison, or superiority."
+  }
+}

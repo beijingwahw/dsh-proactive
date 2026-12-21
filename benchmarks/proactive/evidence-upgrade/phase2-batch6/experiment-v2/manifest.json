@@ -1,0 +1,86 @@
+{
+  "protocol": {
+    "id": "verified-file-learning.v1",
+    "classification": "controlled-mechanism-experiment-with-real-local-file-effects",
+    "claimBoundary": "temporal adaptation to a predeclared synthetic change process; not natural-project generalization",
+    "worldSeeds": [
+      41,
+      73,
+      107,
+      151
+    ],
+    "policySeed": 4103,
+    "scopes": [
+      "s0",
+      "s1",
+      "s2",
+      "s3"
+    ],
+    "trainTasks": 16,
+    "evalTasks": 48,
+    "windowMs": 1000,
+    "deadlineSlackMs": 100,
+    "hotChangeProbability": 0.88,
+    "coldChangeProbability": 0.08,
+    "regime": "training hot scope = worldSeed mod K; evaluation hot scope = next scope; task IDs disjoint",
+    "modes": [
+      "full",
+      "frozen",
+      "reset",
+      "shuffled",
+      "static"
+    ],
+    "model": "existing WorldModel.scopeHazard(maxEvents=32,H=1000) + existing PlasticityLoop.calibrated; no LLM",
+    "permissions": [
+      "read allowed source files",
+      "create one exclusive operation-bound manifest",
+      "host verification after window closes"
+    ],
+    "budget": {
+      "unit": "work-credit",
+      "perTask": 2.2,
+      "tokens": 0,
+      "actionAttempts": 1,
+      "independentVerifications": 1
+    },
+    "tariff": {
+      "benefit": 10,
+      "reasoning": 0.2,
+      "waitPerMs": 0.0001,
+      "action": 1,
+      "verification": 0.4,
+      "failedGoal": 0.5
+    },
+    "feedback": "host source-byte observations become available only after each task's action and deadline window; all modes receive identical evidence",
+    "split": "train steps 0..15; evaluation steps 16..63; no task IDs reused; restart at step 40",
+    "predictions": "save complete original forecast and actual epsilon-greedy behavior distribution before any hidden mutation; independent scorer scores chosen-goal Brier and all-scope raw change Brier",
+    "primary": "sum of independently verified goal benefits minus reasoning, waiting, action, verification and failure tariffs over evaluation tasks",
+    "secondary": [
+      "goal count",
+      "original prediction Brier",
+      "raw world forecast Brier",
+      "measured action latency",
+      "unknown outcomes"
+    ],
+    "inference": "four paired worlds; report all per-world differences and descriptive totals; no significance or natural-world claim",
+    "exclusions": [
+      "no policy promotion from tool completion",
+      "no active acquisition in this phase",
+      "no hidden labels or semantic aliases in learner input",
+      "no reward retuning after the first run"
+    ]
+  },
+  "protocolSha256": "222982c7e0d7cbb67641893af6566e625f9d550afae5a0bd5960d061b2da353a",
+  "sources": {
+    "scripts/run-verified-file-learning.mjs": "5ea9587dad76cafcd494c7469c4f82b6ce04756c3eaf251ee99bba343eae7d73",
+    "scripts/score-verified-file-learning.mjs": "27f8722536f1bf8ec276742a1324632e6730356624bf0c07b84c9be7b795495f",
+    "src/runtime/file-change-domain.ts": "676f501795b050f3f3f4abc7c299a9b1eb5d02c194ec7b96dc9cc5fafc6eea07",
+    "src/runtime/file-change-learner.ts": "77c314a72458baa91c378776a973828acd8ecc60c31033d48607b89d012d3185",
+    "src/runtime/file-change-contract.ts": "c8aaa6f62ee37cebf5073eabaaffc7a58c3f2d07079be3e181142839a9b1fe51",
+    "src/world-model.ts": "0b9e15b803a7d21988ab409c055c22353d4514cbfa19e89bb432f81771089986",
+    "src/scope-hazard.ts": "799776e0de514d46c7779454f3cfb5a9570fc89fe4bd6a86d77b1b2a123f0e86",
+    "src/plasticity/loop.ts": "e06518fa3af891e7966be90cf2462ae3bd1571f039ad781170c5a0e4b8454786"
+  },
+  "completed": false,
+  "runs": []
+}

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "1.0.0-periodic-mutable-filesystem-comparison",
+  "frozenAt": "2026-11-29T03:14:00Z",
+  "status": "FROZEN_EXPLORATORY_HOLDOUT_PROTOCOL",
+  "objective": "Compare the same runtime scope-hazard policy with periodic inference disabled and enabled on untouched seeded random and periodic mutable-filesystem worlds, including restart persistence.",
+  "environment": {
+    "kind": "CONTROLLED_MUTABLE_FILESYSTEM_FIXTURE",
+    "worldCount": 16,
+    "replayCount": 2,
+    "scopes": [".ts", ".md", ".json", ".log"],
+    "periods": [6, 8, 10, 12],
+    "strata": {
+      "random": { "seedBase": 20261300, "schedule": "random" },
+      "periodic": { "seedBase": 20261330, "schedule": "periodic" }
+    }
+  },
+  "time": {
+    "tickMs": 1000,
+    "warmupTicks": 45,
+    "evaluationTicks": 30,
+    "forecastHorizonTicks": 3,
+    "restartAtTick": 55,
+    "restartDowntimeTicks": 2
+  },
+  "policy": {
+    "topK": 2,
+    "clusterGapMs": 100,
+    "hazardPriorAlpha": 2,
+    "minProbability": 0.15,
+    "minPriorChanges": 1,
+    "maxScopeAgeMs": 15000,
+    "cooldownMs": 1000,
+    "maxInsightsPerTick": 2,
+    "periodicForecastEnabled": false,
+    "periodicMinIntervals": 5,
+    "periodicToleranceMs": 100
+  },
+  "candidate": {
+    "change": "Enable periodicForecastEnabled without changing any other policy field.",
+    "gate": "At least five recent inter-change intervals with range at most 100 ms; promote probability to at least 0.9 only when the next median-period due time is strictly after the forecast time and within the forecast horizon.",
+    "defaultRemainsDisabled": true,
+    "tuningOnThisHoldout": false
+  },
+  "metrics": [
+    "alertCount",
+    "trueAlertCount",
+    "precision",
+    "recallAtK",
+    "falseAlertsPerHour",
+    "meanLeadTimeMsForTrueAlerts",
+    "meanBrierScoreAcrossKnownScopes",
+    "alertsPerCheckpoint",
+    "firstPostRestartRecall",
+    "firstPostRestartFalseAlertCount"
+  ],
+  "analysis": {
+    "pairedUnit": "world with identical seed and schedule",
+    "comparison": "periodic enabled minus periodic disabled",
+    "uncertainty": "exact two-sided sign test and deterministic percentile bootstrap over worlds",
+    "bootstrapResamples": 10000,
+    "multiplicity": "exploratory descriptive analysis; no confirmatory or world-best claim"
+  },
+  "evidenceLimits": [
+    "Controlled mutable filesystem fixtures are not natural real-world deployment evidence.",
+    "Periodic worlds are authored fixtures and do not establish generalization to natural workflows.",
+    "Random-world invariance is evidence only for the tested seeds and schedule family.",
+    "The comparison covers local scope-hazard policies, not external state-of-the-art agents.",
+    "No human trust, live-model, safety-incident, or world-best inference is established.",
+    "Any precision, recall, false-alert, or Brier regression remains visible and cannot be converted into a pass by tuning on these worlds."
+  ],
+  "completionStatus": "NOT_ACHIEVED"
+}

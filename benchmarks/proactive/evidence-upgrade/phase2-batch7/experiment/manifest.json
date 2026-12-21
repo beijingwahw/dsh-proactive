@@ -1,0 +1,300 @@
+{
+  "protocol": {
+    "id": "file-goal-value.v1",
+    "classification": "controlled-semantic-acceptance-mechanism; real local files and effects",
+    "claimBoundary": "causal contribution of verified goal feedback under identical change trajectories; no natural-project or actual-compute-budget claim",
+    "objective": "valid-config",
+    "worldSeeds": [
+      501,
+      602,
+      703,
+      804
+    ],
+    "policySeed": 4103,
+    "scopes": [
+      "s0",
+      "s1",
+      "s2",
+      "s3"
+    ],
+    "trainTasks": 16,
+    "evalTasks": 64,
+    "windowMs": 1000,
+    "deadlineSlackMs": 100,
+    "timeBase": "virtual window and deadline; physical action duration recorded separately",
+    "sourceChanges": "every scope gets a new revision each task; trajectories identical for all policies and all scopes",
+    "acceptance": "config.v1 JSON object, exactly schema/revision/value/unit; nonnegative safe integer revision; finite value in [0,1000]; unit ms",
+    "validProbability": {
+      "preferred": 0.9,
+      "other": 0.1
+    },
+    "regime": "preferred training scope = worldSeed mod 4; preferred evaluation scope = next scope; private controller state, never a learner input",
+    "modes": [
+      "full",
+      "frozen",
+      "reset",
+      "shuffled",
+      "static",
+      "value-frozen",
+      "world-frozen"
+    ],
+    "model": "existing ScopeHazard plus Plasticity conditional-goal posterior and unchanged calibration gate; conditional receipt captured before action",
+    "decision": "epsilon=0.1 over all allowed scopes, else maximum expected net work-credit return; canonical scope order breaks ties",
+    "conditionalEvidence": "only selected changed files with correctly bound content and timely verification; unchanged, unknown, invalid artifact and expired observations are censored for conditional acceptance",
+    "permissions": [
+      "read selected source during action",
+      "exclusive manifest write",
+      "host all-scope verification after execution"
+    ],
+    "budget": {
+      "unit": "work-credit",
+      "perTask": 2.2,
+      "modelTokens": 0,
+      "actionAttempts": 1,
+      "verifications": 1
+    },
+    "tariff": {
+      "benefit": 10,
+      "reasoning": 0.2,
+      "waitPerMs": 0.0001,
+      "action": 1,
+      "verification": 0.4,
+      "failedGoal": 0.5
+    },
+    "ablations": {
+      "frozen": "freeze both learning channels after training",
+      "reset": "reset both learned states before each evaluation decision",
+      "shuffled": "keep world trajectories intact; cyclically permute observed schema acceptance labels across scopes within each evaluation step",
+      "static": "keep the first evaluation greedy action; freeze learning",
+      "value-frozen": "freeze goal posterior and calibrator after training; keep learning real world trajectories",
+      "world-frozen": "freeze world trajectories after training; keep learning verified goal outcomes"
+    },
+    "split": "tasks 0..15 training; distinct tasks 16..79 evaluation; actual domain restart at step 48 and at end",
+    "primary": "paired total net return of full versus value-frozen on the same fixed worlds",
+    "secondary": [
+      "full versus world-frozen, frozen, reset, shuffled, static",
+      "joint goal Brier",
+      "conditional goal Brier",
+      "world Brier",
+      "decision distribution changes",
+      "failure cases",
+      "actual action latency"
+    ],
+    "inference": "four paired worlds; descriptive per-world and aggregate effects only; no significance or off-policy advantage certificate",
+    "constraints": [
+      "no post-result tuning of reward or schedule",
+      "retain failures and negative comparisons",
+      "independent scorer must reconstruct file bytes and semantic validity, not consume reported goal or reward"
+    ]
+  },
+  "protocolSha256": "9eaa9e141790c89d9a7d13a511deabf144d2b6362b7dad2781303835670e640c",
+  "sources": {
+    "scripts/run-file-goal-value.mjs": "0a7b6b1aa977fdf434349f81bf19dbc4f14f7887810b96ccfd5b1f17e0df82e8",
+    "scripts/score-file-goal-value.mjs": "a335e9792e4cbe11d79dbc7595c8a728de4966c92e906182ca0b01eb838362f9",
+    "src/runtime/file-change-domain.ts": "0c407d422d494691cfe6adc75a5ecb7d260e259cfd9108896b808a940b67014a",
+    "src/runtime/file-change-learner.ts": "6826a60a1941716dc38cbe7169d1b0fc935d11d655db69d46fdd15970ff4ec9f",
+    "src/runtime/file-change-contract.ts": "ddcbd3937749b5b42d3748efb39e4eaf4e37919a19554c404c82198487cef7a1",
+    "src/scope-hazard.ts": "799776e0de514d46c7779454f3cfb5a9570fc89fe4bd6a86d77b1b2a123f0e86",
+    "src/plasticity/loop.ts": "e06518fa3af891e7966be90cf2462ae3bd1571f039ad781170c5a0e4b8454786",
+    "src/core/evidence.ts": "c03580fc4dd4869597ca17c9ea8e7e843ab627407c438267beb6f241bbb3e972"
+  },
+  "completed": true,
+  "runs": [
+    {
+      "world": 0,
+      "mode": "full",
+      "runId": "world-0-full",
+      "beforeSha256": "9a94d2adead5ef428c61ac58bfe07a76ec82c30c6bed65c65f57378cda1caaa7",
+      "resultsSha256": "3ff567ca5fa9f1e37b4361f23d8616318c5b8214f59ebcfeb744b19d951cec5b"
+    },
+    {
+      "world": 0,
+      "mode": "frozen",
+      "runId": "world-0-frozen",
+      "beforeSha256": "5f4de1d928692078cd5be8fb5b17c8897dd62d7c9ddb9f4f33e256d031cd340c",
+      "resultsSha256": "7abff12a4d2c2e40e522b2a8d36b9f6895878be9f005ba7fd0db60e39643857a"
+    },
+    {
+      "world": 0,
+      "mode": "reset",
+      "runId": "world-0-reset",
+      "beforeSha256": "0fe6b23779a95074ec50a76481db428e600029d60d476652b95e6527dff3bfa2",
+      "resultsSha256": "95090eb89ef1c26fb8be929ae91455e2db9ca855bc804efcc2bf681db0b9c005"
+    },
+    {
+      "world": 0,
+      "mode": "shuffled",
+      "runId": "world-0-shuffled",
+      "beforeSha256": "8f39941573f8b372dace27528ce42baf5d4ce26224e006aedd7c177684f1adc4",
+      "resultsSha256": "9cd26b4d98237403b587d5d0a266ac538c8705383da1f8ec32277cb45fc175d2"
+    },
+    {
+      "world": 0,
+      "mode": "static",
+      "runId": "world-0-static",
+      "beforeSha256": "c56885b0c7c9c2c4911b61ca8abb9801ee8b3d24499f15a198d5675143a899eb",
+      "resultsSha256": "fb2a23e6ea4c49207edea0ffddfdb4c3ca41e53d94562601fd63c51d1c960508"
+    },
+    {
+      "world": 0,
+      "mode": "value-frozen",
+      "runId": "world-0-value-frozen",
+      "beforeSha256": "79b58b78072992ae99a11070166333c12190e14870c81a939a1af14e8b60d7a1",
+      "resultsSha256": "a9d4e707c08c861dfcb5a03a80babeeb7d3687c1fc77a760a150565b534597e9"
+    },
+    {
+      "world": 0,
+      "mode": "world-frozen",
+      "runId": "world-0-world-frozen",
+      "beforeSha256": "aa28d306d857e92f761a352efba3d93b9fe61491f86e06e7946c0fe61a6fd594",
+      "resultsSha256": "6c7225e3654e7cf14248dac6cd74df990a1c8290ddf4f82fab7de40c36c803aa"
+    },
+    {
+      "world": 1,
+      "mode": "full",
+      "runId": "world-1-full",
+      "beforeSha256": "6631a46f7db200e35b6accec40414443e6cd114f4e62df42ad06fd0af741d5e9",
+      "resultsSha256": "86bc751d9da41d8a036b166214490793815a0d07c6728bdbcf0598ca97c639ac"
+    },
+    {
+      "world": 1,
+      "mode": "frozen",
+      "runId": "world-1-frozen",
+      "beforeSha256": "5fa27a5f6cba02f14f14e5738dfaa4b634f6098b319f375b3b95222546c45e90",
+      "resultsSha256": "2b949bf363a5b85d8bf0865230ea9107b693d14a8ddbdaa23958cf04dc40921a"
+    },
+    {
+      "world": 1,
+      "mode": "reset",
+      "runId": "world-1-reset",
+      "beforeSha256": "0acdafc6e1e4097f03bb7cb4f88bb278934011f418f1f95b899b11e85c50c866",
+      "resultsSha256": "a7394673fa54db8aad9ef58e4e1da440740ff8a3aff0dddf3c1576948a329754"
+    },
+    {
+      "world": 1,
+      "mode": "shuffled",
+      "runId": "world-1-shuffled",
+      "beforeSha256": "81e6c7b8f995e8ed9a2a3b2b488002ec82763689dcc27850dfa43f69edd82e2d",
+      "resultsSha256": "4c2508b9026161b4ade8cb1450398179fcbe76983e7d3a4003cc3900752e3a64"
+    },
+    {
+      "world": 1,
+      "mode": "static",
+      "runId": "world-1-static",
+      "beforeSha256": "371a3becc713b37a36b9b8f4396cbdafd40c345df29b239b6825b8a32c622d20",
+      "resultsSha256": "a519cd3e99f15cf4606855a283bd5c6e8d13b2009a88b08ffafc4186289d0092"
+    },
+    {
+      "world": 1,
+      "mode": "value-frozen",
+      "runId": "world-1-value-frozen",
+      "beforeSha256": "39d43c10a51e5e96e98b53882e3ef1ad7023b53f6654ca2987384b671bf13d23",
+      "resultsSha256": "adee48f37645bf3c489e2ecea685dba762b291e8d052f683343a4bb10779857f"
+    },
+    {
+      "world": 1,
+      "mode": "world-frozen",
+      "runId": "world-1-world-frozen",
+      "beforeSha256": "b9617c999950d44b19d5570b7ca03ea49e4d5c2b906186e88703e4b886f46d50",
+      "resultsSha256": "679e2ef4d08b25ed3e1c8889597611f65b90674c74bdd3fc0173b0d304ed242e"
+    },
+    {
+      "world": 2,
+      "mode": "full",
+      "runId": "world-2-full",
+      "beforeSha256": "01caa4c198806766ed149fb468905493c345366d5872adda22b861ea3bcd9041",
+      "resultsSha256": "2f707f21736eef4a3cc0170d403a6435f96b4948ac5754b6eee8b0fb7644299c"
+    },
+    {
+      "world": 2,
+      "mode": "frozen",
+      "runId": "world-2-frozen",
+      "beforeSha256": "a4aeba1042e4ea2ccee6765aea527cc5d7720bbbed52b584709a1bf951ef425c",
+      "resultsSha256": "69cc0c12505a20505226016c3c734b84f5d88786f73801cba5b10293fe99cadd"
+    },
+    {
+      "world": 2,
+      "mode": "reset",
+      "runId": "world-2-reset",
+      "beforeSha256": "e6ff33e6b3624ac2f1ac709e90d524f32fb88ce76ca2e175c649e3b444f5d18d",
+      "resultsSha256": "537390485f6be1713ef0919abcf63eadf2e2fe26ddbee40cb53871748d2a49bb"
+    },
+    {
+      "world": 2,
+      "mode": "shuffled",
+      "runId": "world-2-shuffled",
+      "beforeSha256": "ee8a742670d8a3578892e08ee14913f9dee3d88ebab6f160fe368042990af639",
+      "resultsSha256": "0980af78ecd00aa32c3eabdb4b4fe343fe05605b07c97d683e6e83892398bb6e"
+    },
+    {
+      "world": 2,
+      "mode": "static",
+      "runId": "world-2-static",
+      "beforeSha256": "e650efa23526c4e27def97db194dc66b99d66586d9e23b564d2d9f7e5944b783",
+      "resultsSha256": "88f3adc7cf24aa2e949bc45301d0ef21a1e689d92162a2fab586d9ae53ba0fa7"
+    },
+    {
+      "world": 2,
+      "mode": "value-frozen",
+      "runId": "world-2-value-frozen",
+      "beforeSha256": "8a45526577d6a5dc3cc79659b47b343dd82e5da6e6cc9c0ffac12e6b795c0de8",
+      "resultsSha256": "7fea7315ef68e72b23f3c91c22f8167278920021cfd1dbe83df6a34eadf9aac2"
+    },
+    {
+      "world": 2,
+      "mode": "world-frozen",
+      "runId": "world-2-world-frozen",
+      "beforeSha256": "bdf2b55e9b3c568fc4e30f5bc8239cc95ea5c52e54034f031d8b91c975a2fee5",
+      "resultsSha256": "0b11216d3b529cc80f25b4970a0ff9a54bacf7ccf59e6af2e5b48a903f368d6c"
+    },
+    {
+      "world": 3,
+      "mode": "full",
+      "runId": "world-3-full",
+      "beforeSha256": "33b5549deced81fdc7bd8328f1ce1401b2b5c2ddc485f9616f845d5bde3bfee1",
+      "resultsSha256": "e08742b6648dc9771eee70b35496b20db3952e00803dc074e382603b754d945d"
+    },
+    {
+      "world": 3,
+      "mode": "frozen",
+      "runId": "world-3-frozen",
+      "beforeSha256": "b3e28739c25646497d0541485e081620bb7018238093a272437d996f27985ed1",
+      "resultsSha256": "fc2bb9c20fbb9a3186989d6c60cdad8815cbeb101ed708c1b8003a413c8009c2"
+    },
+    {
+      "world": 3,
+      "mode": "reset",
+      "runId": "world-3-reset",
+      "beforeSha256": "108260bee898da6deb43f6db8de8de999b8a4f45cb0b711d94d942ea5ad5d1cc",
+      "resultsSha256": "4dc15c76645c9c6b13c6920712fa72680465d3217d44a16a90ae16ea14e6db93"
+    },
+    {
+      "world": 3,
+      "mode": "shuffled",
+      "runId": "world-3-shuffled",
+      "beforeSha256": "fa5b2119269c04d5c8f12f0a5b1b9cb6d640d1bdf69bd88841a7b01271c72cdd",
+      "resultsSha256": "b550533311d9fef554bf86b5f079d7c09d23b18da46a8c9611eb5677b3567bb5"
+    },
+    {
+      "world": 3,
+      "mode": "static",
+      "runId": "world-3-static",
+      "beforeSha256": "9eb0b7433684968ca429a4f7e26c30eba27896eed48bac7114a075e3024f8596",
+      "resultsSha256": "ecefa9946f79ebf659b1cc0e0802ad6dab1a2c39ce7e76c7b252e5d097d11495"
+    },
+    {
+      "world": 3,
+      "mode": "value-frozen",
+      "runId": "world-3-value-frozen",
+      "beforeSha256": "51be6fe12f55aa708a1c5b97be8bc49fcb6fd5cda1aef6e868fff07ef9811837",
+      "resultsSha256": "4030478a7bc11924a746b7d1bccfdc356e4e0d2927921ad4357697fa56f98f16"
+    },
+    {
+      "world": 3,
+      "mode": "world-frozen",
+      "runId": "world-3-world-frozen",
+      "beforeSha256": "d3e7359193e50e239d7e3c4766efd8a0bd006030b0146b68152615a10252b81a",
+      "resultsSha256": "93d2ade1434feab5f5696fd2841ab65de7e9362b8ee4aab775059ab5a62bf5ce"
+    }
+  ]
+}

@@ -1,0 +1,5563 @@
+{
+  "classification": "post-hoc simulator, fixed files and draws, no CPU or wall, not an executable oracle policy",
+  "cohorts": {
+    "synthetic-break": {
+      "paths": 4,
+      "distinctLabels": 60,
+      "changed": 25,
+      "positive": 12,
+      "negative": 4,
+      "nextPositive": 0,
+      "pathsWithOpportunity": 2
+    },
+    "synthetic-stable": {
+      "paths": 4,
+      "distinctLabels": 60,
+      "changed": 14,
+      "positive": 3,
+      "negative": 3,
+      "nextPositive": 0,
+      "pathsWithOpportunity": 1
+    },
+    "timeout-x1": {
+      "paths": 6,
+      "distinctLabels": 90,
+      "changed": 5,
+      "positive": 0,
+      "negative": 0,
+      "nextPositive": 0,
+      "pathsWithOpportunity": 0
+    },
+    "timeout-x4": {
+      "paths": 6,
+      "distinctLabels": 90,
+      "changed": 6,
+      "positive": 4,
+      "negative": 1,
+      "nextPositive": 1,
+      "pathsWithOpportunity": 2
+    }
+  },
+  "paths": [
+    {
+      "key": "7772b852211bc84d",
+      "cohort": "timeout-x1",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    },
+    {
+      "key": "a9a6e6694fa9e78a",
+      "cohort": "timeout-x4",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    },
+    {
+      "key": "d22744ded7647e74",
+      "cohort": "timeout-x1",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    },
+    {
+      "key": "31727beb4fa9d0df",
+      "cohort": "timeout-x4",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    },
+    {
+      "key": "a43e8f8fc9763dc5",
+      "cohort": "timeout-x1",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    },
+    {
+      "key": "28859b461c5052b2",
+      "cohort": "timeout-x4",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 1,
+          "laterGoalDelta": 1,
+          "logicalDelta": 10.1
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": -1,
+          "logicalDelta": -10.9
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    },
+    {
+      "key": "0e9e76e37a2cc739",
+      "cohort": "timeout-x1",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    },
+    {
+      "key": "53fe716d932ac798",
+      "cohort": "timeout-x4",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    },
+    {
+      "key": "16f96acb48973653",
+      "cohort": "timeout-x1",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    },
+    {
+      "key": "c1d1f5c0b922a1b2",
+      "cohort": "timeout-x4",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    },
+    {
+      "key": "fcca55a8e7829b52",
+      "cohort": "timeout-x1",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 2,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 3,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 2,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    },
+    {
+      "key": "f7ad13c7d971c93f",
+      "cohort": "timeout-x4",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 1,
+          "logicalDelta": 10.1
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 1,
+          "logicalDelta": 10.1
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 1,
+          "logicalDelta": 10.1
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    },
+    {
+      "key": "b7401824897de39a",
+      "cohort": "synthetic-stable",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": -1,
+          "logicalDelta": -10.9
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    },
+    {
+      "key": "9aefbef70956d7a9",
+      "cohort": "synthetic-stable",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    },
+    {
+      "key": "60395c852e87b079",
+      "cohort": "synthetic-stable",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 5,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 5,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 5,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 4,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": -2,
+          "logicalDelta": -21.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 2,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": -1,
+          "logicalDelta": -10.9
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 2,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 2,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    },
+    {
+      "key": "7669798ad6c55bf4",
+      "cohort": "synthetic-stable",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 1,
+          "logicalDelta": 10.1
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 2,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 1,
+          "logicalDelta": 10.1
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 1,
+          "logicalDelta": 10.1
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    },
+    {
+      "key": "68141521d73d084d",
+      "cohort": "synthetic-break",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 2,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 3,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": -2,
+          "logicalDelta": -21.4
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 3,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": -2,
+          "logicalDelta": -21.4
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 3,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": -1,
+          "logicalDelta": -10.9
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 4,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 2,
+          "nextGoalDelta": -1,
+          "laterGoalDelta": -1,
+          "logicalDelta": -10.9
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    },
+    {
+      "key": "5edc027d42121c14",
+      "cohort": "synthetic-break",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 1,
+          "logicalDelta": 10.1
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 1,
+          "logicalDelta": 10.1
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 2,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 1,
+          "logicalDelta": 10.1
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 1,
+          "logicalDelta": 10.1
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 2,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 2,
+          "logicalDelta": 20.6
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 1,
+          "logicalDelta": 10.1
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    },
+    {
+      "key": "70108b41a4a82b9d",
+      "cohort": "synthetic-break",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 1,
+          "logicalDelta": 10.1
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 1,
+          "logicalDelta": 10.1
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 1,
+          "logicalDelta": 10.1
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 1,
+          "logicalDelta": 10.1
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 1,
+          "logicalDelta": 10.1
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 1,
+          "logicalDelta": 10.1
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    },
+    {
+      "key": "3ba8d1f91d167b38",
+      "cohort": "synthetic-break",
+      "alternatives": [
+        {
+          "window": 0,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 0,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 1,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 2,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 3,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 4,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 5,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 6,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 7,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 8,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 9,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 10,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 11,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 12,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 1,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s0",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 13,
+          "scope": "s1",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s0",
+          "redundant": true,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        },
+        {
+          "window": 14,
+          "scope": "s1",
+          "redundant": false,
+          "actionChanges": 0,
+          "nextGoalDelta": 0,
+          "laterGoalDelta": 0,
+          "logicalDelta": -0.4
+        }
+      ]
+    }
+  ]
+}

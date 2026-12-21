@@ -1,0 +1,126 @@
+{
+  "schemaVersion": "1.0.1",
+  "status": "PASS",
+  "verificationStatus": "PASS",
+  "failureReason": null,
+  "selection": "only",
+  "toolchain": {
+    "node": "v24.22.1",
+    "npm": "11.19.1",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "build": {
+    "label": "build",
+    "status": "PASS",
+    "exitCode": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 2370,
+    "stdoutBytes": 451,
+    "stderrBytes": 110,
+    "stdoutSha256": "4a181a3797c67826e049dd92162cd3fd8bfe58b2d24825fc00ff8d80c212c840",
+    "stderrSha256": "09781b507724ffb41fcb5ca934ee1341c3d845af61fce31bee1587d472f0c0df",
+    "failureSignalCount": 0,
+    "failureSignals": [],
+    "errorClasses": [],
+    "errorCodes": [],
+    "compilerErrorCodes": []
+  },
+  "buildInOriginalWorkspace": false,
+  "copiedDist": false,
+  "isolatedBuildInputTreeSha256": "2cc5b954d1fe020052ace3ce96f0b4c5ea73289f866ed951703561fd5b78da18",
+  "isolatedBuildOutputTreeSha256": "864e41a7e0bc7be1fd14aa507f464ac0b2c6792914c9ee955a4870f6de4d9f59",
+  "buildWorkspaceDrift": [
+    "dist/index.d.mts",
+    "dist/index.mjs"
+  ],
+  "buildMutationWithinDist": true,
+  "isolatedDist": {
+    "fileCount": 2,
+    "totalBytes": 7138330,
+    "treeSha256": "09df88ce6f5dcbf2e14e659c65de9c4a8978003f014c8be8e9b1d31cabb6550a",
+    "files": [
+      {
+        "path": "index.d.mts",
+        "bytes": 2451287,
+        "sha256": "6c0baee191c354793768f17619906816afda786176c71d5ba494fea6be4845ee"
+      },
+      {
+        "path": "index.mjs",
+        "bytes": 4687043,
+        "sha256": "c9fbd6ac38e0ed9d820c7784283642769d339ae84268c1497788b2a684abc95d"
+      }
+    ]
+  },
+  "originalDist": {
+    "fileCount": 2,
+    "totalBytes": 7138330,
+    "treeSha256": "09df88ce6f5dcbf2e14e659c65de9c4a8978003f014c8be8e9b1d31cabb6550a",
+    "files": [
+      {
+        "path": "index.d.mts",
+        "bytes": 2451287,
+        "sha256": "6c0baee191c354793768f17619906816afda786176c71d5ba494fea6be4845ee"
+      },
+      {
+        "path": "index.mjs",
+        "bytes": 4687043,
+        "sha256": "c9fbd6ac38e0ed9d820c7784283642769d339ae84268c1497788b2a684abc95d"
+      }
+    ]
+  },
+  "freshness": {
+    "fresh": true,
+    "reason": "dist-not-stale",
+    "sourceFileCount": 174,
+    "distFileCount": 2
+  },
+  "scriptCount": 198,
+  "executedScriptCount": 1,
+  "passCount": 1,
+  "failCount": 0,
+  "timeoutCount": 0,
+  "skippedCount": 0,
+  "failedScripts": [],
+  "nodeInvocationCounts": {
+    "default": 121,
+    "tsx": 20,
+    "transform-types": 17,
+    "strip-types": 40
+  },
+  "canonicalInventorySha256": "2e770a83a2d1c34c5efc01a5260cd90d41f04fa562df8cc391bb8db6ead861c5",
+  "workspaceTreeSha256": "864e41a7e0bc7be1fd14aa507f464ac0b2c6792914c9ee955a4870f6de4d9f59",
+  "workspaceDrift": [],
+  "tempCopyRemoved": true,
+  "rawOutputPersisted": false,
+  "fatalError": null,
+  "isolationLimitations": [
+    "Build and verifier processes run in a temporary repository copy; the original workspace and dist are not build outputs.",
+    "Verifier processes share a node_modules junction and are not network-isolated.",
+    "Filesystem/process isolation is not an OS sandbox; the junction is not enforced read-only.",
+    "Workspace hashes detect additional drift but cannot prevent out-of-copy writes.",
+    "Timing-sensitive outcomes may vary with host load; failures remain visible."
+  ],
+  "results": [
+    {
+      "file": "scripts/verify-independent-natural-shadow.mjs",
+      "nodeMode": "default",
+      "label": "scripts/verify-independent-natural-shadow.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 83252,
+      "stdoutBytes": 9397,
+      "stderrBytes": 0,
+      "stdoutSha256": "2c1047397ece694979b6d9986fe723e38e3a9f3fd26866c6883b8a835e727bc1",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "failureSignalCount": 0,
+      "failureSignals": [],
+      "errorClasses": [],
+      "errorCodes": [],
+      "compilerErrorCodes": []
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "version": "native-file-observation-validation.v1",
+  "sourceDomain": "local filesystem change verification",
+  "experiment": "registered exogenous first-parent Git transitions, executable isolated actor and post-action verification",
+  "nodeVersions": [
+    "v22.22.1",
+    "v24.22.3"
+  ],
+  "distinctHeldoutTasks": 110,
+  "trajectoriesPerNode": 24,
+  "settledTasksPerNode": 1368,
+  "tapeReplayIndependentScoreMatches": true,
+  "scorerForgeriesRejected": 21,
+  "checkpointsRecoveredPerNode": 24,
+  "checkpointForgeriesRejectedPerNode": 24,
+  "registeredVerifiers": 322,
+  "targetedRegressionCommands": [
+    "native-file-observation",
+    "evidence-numerics",
+    "learning-recovery",
+    "decision-provenance",
+    "ope-identifiability",
+    "prospective-execution-facts",
+    "shared-operations",
+    "file-temporal-evidence",
+    "file-transition-families",
+    "file-regime-filter",
+    "file-finite-marginals",
+    "file-inspection-cache"
+  ],
+  "isolatedRegisteredTest": {
+    "sourceFixture": "complete src, scripts, dist, package and tsconfig, shared dependency junction, empty historical benchmark directory",
+    "status": "PASS",
+    "file": "scripts/verify-native-file-observation.mjs",
+    "fullSuiteRun": false
+  },
+  "runtimeExportNamesAndKindsUnchanged": 1270,
+  "tscNoEmitPassed": true,
+  "esmAndDeclarationsBuilt": true,
+  "gitReextractionMatches": true,
+  "npmFirstParentDistanceOldTipToNewBaseline": 97,
+  "operations": "alternating ordinary and prospective entries; one attempt per task, paid inspections carry a distinct operation identity",
+  "scopeOfCosts": "registered work-credit tariff, CPU and wall separately measured; no production monetary effect estimate",
+  "netCredits": {
+    "local/independent": {
+      "full/value": 14.7,
+      "full/none": 16.3,
+      "frozen/value": 5.9,
+      "reset/value": 5.9,
+      "shuffled/value": -4.2,
+      "static/none": 16.3
+    },
+    "npm/independent": {
+      "full/value": -8.3,
+      "full/none": 2.1,
+      "frozen/value": -14.7,
+      "reset/value": -14.7,
+      "shuffled/value": -81.8,
+      "static/none": 2.1
+    },
+    "npm-next/independent": {
+      "full/value": 69.3,
+      "full/none": 75.6,
+      "frozen/value": 69.3,
+      "reset/value": 69.3,
+      "shuffled/value": 69.3,
+      "static/none": 75.6
+    },
+    "npm-next/joint-pair.v1": {
+      "full/value": 62.8,
+      "full/none": 75.6,
+      "frozen/value": 75.6,
+      "reset/value": 69.3,
+      "shuffled/value": 60.4,
+      "static/none": 75.6
+    }
+  },
+  "promotion": {
+    "approved": false,
+    "jointVersusIndependentNet": -6.5,
+    "jointVersusNoQueryNet": -12.8,
+    "jointVersusStaticNet": -12.8,
+    "productionValue": null
+  },
+  "rollback": {
+    "preflight": true,
+    "isolatedRestoredSourceFiles": 11,
+    "removedAutoTest": true,
+    "prebatchBundleAndTypesByteIdenticalAfterRebuild": true
+  },
+  "build": {
+    "index.mjs": "07732d012b9cd80776766f5f3d742edfa8f0b6c31d8e0ba958658e4765110481",
+    "index.d.mts": "052deee10b5a67a68d2f0cc8c5d00622cb32d50205248bac14b7f27330ad787b"
+  },
+  "evidenceSha256": {
+    "counterexamples.json": "15dce95d983f8c76cb49711dd2ec6c90f62443e4bfec9bf5f3c2aaf7e49cc7d1",
+    "joint-protocol.json": "3cdd30276e4f757c5453e25180e0bc3d590a2617b20d5da72fd401def979a60f",
+    "local-frozen-value.json.gz": "de4939186b15a350a285b1b6af5342e66b868ca4d27893dda6ec2fb6a4c0a437",
+    "local-full-none.json.gz": "3db17e39d5eacf2ee6bdba86e844ea915ab9502591d985dcf631a65f7a8063af",
+    "local-full-value.json.gz": "ffd7f1bb3822a0a54f791abcb9699736f23b59e497b297a867a13d690fce2483",
+    "local-reset-value.json.gz": "4d8091264a51357bfef2bfa6652530de6b052eab06fc1947a90003fbcf5e306e",
+    "local-score.json": "1ce5bfc370d901f0d1135f20c1866ddfb3aeb9f450eff90fa58f9b611f710496",
+    "local-shuffled-value.json.gz": "0cf6319c9fbacfb40b5c0456a8e985bfebb7034a973d79f05e880f0df2005e7f",
+    "local-static-none.json.gz": "5d5d131dbbd788505f7fd68128e93e652a5f723ba84de9a57ba1eb2da80b7fdc",
+    "local-tape.json": "d4bc6b7447bf9a7a06197104daa6546b48bd29199971954e628359e827115ce8",
+    "node22-replay.zip": "367b730dbb24439c385d11a2e7ac349d40973d067f9f1a7479830f7548ae891e",
+    "npm-frozen-value.json.gz": "43df621d498b2d8b286210d59bf4bb7f72603ab8e38c09deb466ae1d2d607968",
+    "npm-full-none.json.gz": "d3178240ff15196b9b282f991627321796292a97aea56f8187bebc59eea32d93",
+    "npm-full-value.json.gz": "753a35812a2e2052f21d1705dd110ba8e14908595bcd6e6cc2e6e5b7a4bb5f8c",
+    "npm-next-frozen-value-joint-pair.v1.json.gz": "cf6e6382cbf1973b0718295c82ef63e13a9d0fab42cb7f87eaf0cbae8ad981be",
+    "npm-next-frozen-value.json.gz": "cc34986d424dffed7b4a99f220d4ddd15930677e850ff9c15befe128935f6462",
+    "npm-next-full-none-joint-pair.v1.json.gz": "bcf72e07b2879ad64581cb6bff5190e9a34f997e142e04cdaed603f940d72c8a",
+    "npm-next-full-none.json.gz": "3c1b9089b3615fa14f3d6cbb6bea25e048d8e1762bb6154a80633a9320692c91",
+    "npm-next-full-value-joint-pair.v1.json.gz": "14949c089ee3d358e5251eb2c5160527c107d2b02b857a1f6e4340f86a39d984",
+    "npm-next-full-value.json.gz": "3fe82acf9ba72ea08406c027420ed880296ecb1c53b3c3a0161983a05e86392e",
+    "npm-next-independent-score.json": "ff8aa3b527aa001b626be49853f0b7ed0268e2ed0e0df2c433118493b509be79",
+    "npm-next-joint-score.json": "134a959cb48b3facd35bd1234f6aa510c332ba5e5f00457b62ce11aba0d6b2ff",
+    "npm-next-reset-value-joint-pair.v1.json.gz": "63a16292835092ade5075f8d5630a7c2a609b44a8e4bcdad8ce30ce24de60b0b",
+    "npm-next-reset-value.json.gz": "80292e974a869bf3611b792f4be68ec8ee0bdf80c600eff516eeae3c22f7c3fc",
+    "npm-next-shuffled-value-joint-pair.v1.json.gz": "86ffb06c0f82c6e96cf13168426ec335b2a8cd0289ca52b084747fc1396ed50b",
+    "npm-next-shuffled-value.json.gz": "e5f27d3ddefe88b63f4ba43791ffaf0f8e89885a77f7a195511337e43dcaf401",
+    "npm-next-static-none-joint-pair.v1.json.gz": "b66a5c71836aeac10fa8398a6c2b410e4b27e101a3b6d0c8958e6fbf9600c718",
+    "npm-next-static-none.json.gz": "4bde76a61bf7f2cdee08d8ebaf1824118ab59bc6d6f42b5aa6fe74b3d805e764",
+    "npm-next-tape.json": "b9ac75a5fd7a9e67722d3969b8bb6e8338e85466d8f54190e31ae07a91ad8316",
+    "npm-reset-value.json.gz": "de241b61cc6e384424df2c824ce9b31a791a57248b383a17c13c7b43ffaff090",
+    "npm-score.json": "2a1e4dda476acdd5f5cf0db502e4b2b4717e2b1e96e1a8cb37bfe187913dab0a",
+    "npm-shuffled-value.json.gz": "be83a01146a6191c2b1b19c8c607455b6363c3a7465e353c151dd3d9421034c3",
+    "npm-static-none.json.gz": "77bf697f525118e4d93189553969e2f440ab7fcb0a3a93e1e1d07533baa25107",
+    "npm-tape.json": "8f47bb63e8388aa0515a77d0bc2e104667ff1aa39520a016fe93659a58aaf3c3",
+    "protocol.json": "2e796a6a5fb2bb28342a26258178c82b34b3a1f218b1ff2a0048f861377e1852",
+    "recovery-node22.json": "424b0dd8d85fa295460cd9eabe81858875343a8985e5349b30f36bcfb4f69779",
+    "recovery-node24.json": "6079028aead818f458375eb5830cac498974ea3f24744243e8eeca114e8850d3",
+    "regression-outputs.zip": "aee03eddfd61b6efb0c99850ae97b250af455b9f2c8e6fa762b32f7a5efdfb78",
+    "replay-inputs.zip": "72ceff694f6f6f0745369943431e24c62a367bb115d777c994c7f4f478110a96",
+    "rollback.patch": "6ff2945c0833be32f47a6a79088bf64391ca78e7c7bc061e81305266cdce7475",
+    "score-audit.json": "27648805aff1c8647eb1ef49f2925b5f17505dc03a4d25f0d0c47d1f495af957"
+  }
+}

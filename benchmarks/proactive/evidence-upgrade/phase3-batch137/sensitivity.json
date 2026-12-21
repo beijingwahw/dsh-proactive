@@ -1,0 +1,7089 @@
+{
+  "seed": "b137-evaluation-sensitivity-1",
+  "trainingFixed": true,
+  "engine": "conditional simulation",
+  "robust": false,
+  "primary": false,
+  "passes": false,
+  "promotion": false,
+  "reserve": {
+    "reserve": {
+      "mean": 0,
+      "win": 0,
+      "tie": 64,
+      "loss": 0,
+      "min": 0,
+      "max": 0
+    },
+    "fifo": {
+      "mean": 19.21875,
+      "win": 59,
+      "tie": 0,
+      "loss": 5,
+      "min": -13,
+      "max": 59
+    },
+    "fixed": {
+      "mean": -10.3125,
+      "win": 13,
+      "tie": 2,
+      "loss": 49,
+      "min": -46,
+      "max": 19
+    },
+    "adapt": {
+      "mean": 8.6875,
+      "win": 49,
+      "tie": 2,
+      "loss": 13,
+      "min": -30,
+      "max": 34
+    },
+    "masked": {
+      "mean": 18.15625,
+      "win": 59,
+      "tie": 0,
+      "loss": 5,
+      "min": -13,
+      "max": 50
+    },
+    "frozen": {
+      "mean": 162.421875,
+      "win": 64,
+      "tie": 0,
+      "loss": 0,
+      "min": 107,
+      "max": 207
+    },
+    "reset": {
+      "mean": 243.046875,
+      "win": 64,
+      "tie": 0,
+      "loss": 0,
+      "min": 207,
+      "max": 290
+    },
+    "shuffle": {
+      "mean": 156.265625,
+      "win": 64,
+      "tie": 0,
+      "loss": 0,
+      "min": 101,
+      "max": 192
+    },
+    "static": {
+      "mean": 243.046875,
+      "win": 64,
+      "tie": 0,
+      "loss": 0,
+      "min": 207,
+      "max": 290
+    },
+    "noRead": {
+      "mean": 28.734375,
+      "win": 53,
+      "tie": 1,
+      "loss": 10,
+      "min": -66,
+      "max": 157
+    }
+  },
+  "trials": [
+    {
+      "reserve": {
+        "hits": 2476,
+        "unpaid": 1749,
+        "conditional": 1773,
+        "peak": 4,
+        "losses": 4,
+        "charges": 162,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2446,
+        "unpaid": 1719,
+        "conditional": 1744.2000000000005,
+        "peak": 3,
+        "losses": 4,
+        "charges": 177,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2490,
+        "unpaid": 1763,
+        "conditional": 1783.8000000000002,
+        "peak": 3,
+        "losses": 4,
+        "charges": 119,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2459,
+        "unpaid": 1732,
+        "conditional": 1755.9,
+        "peak": 4,
+        "losses": 10,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 2457,
+        "unpaid": 1730,
+        "conditional": 1761.2999999999995,
+        "peak": 3,
+        "losses": 3,
+        "charges": 157,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2317,
+        "unpaid": 1590,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2248,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 21,
+        "charges": 0,
+        "over": 21
+      },
+      "shuffle": {
+        "hits": 2324,
+        "unpaid": 1597,
+        "conditional": 1600.2000000000007,
+        "peak": 3,
+        "losses": 4,
+        "charges": 214,
+        "over": 0
+      },
+      "static": {
+        "hits": 2248,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 21,
+        "charges": 0,
+        "over": 21
+      },
+      "noRead": {
+        "hits": 2320,
+        "unpaid": 1740,
+        "conditional": 1761.3,
+        "peak": 3,
+        "losses": 4,
+        "charges": 192,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2477,
+        "unpaid": 1754,
+        "conditional": 1748.7000000000003,
+        "peak": 3,
+        "losses": 4,
+        "charges": 164,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2442,
+        "unpaid": 1719,
+        "conditional": 1715.4000000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 192,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2488,
+        "unpaid": 1765,
+        "conditional": 1769.3999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 121,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2474,
+        "unpaid": 1751,
+        "conditional": 1755.0000000000002,
+        "peak": 5,
+        "losses": 9,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2471,
+        "unpaid": 1748,
+        "conditional": 1745.1,
+        "peak": 3,
+        "losses": 4,
+        "charges": 175,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2337,
+        "unpaid": 1614,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2244,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 23
+      },
+      "shuffle": {
+        "hits": 2318,
+        "unpaid": 1595,
+        "conditional": 1598.3999999999996,
+        "peak": 4,
+        "losses": 4,
+        "charges": 208,
+        "over": 0
+      },
+      "static": {
+        "hits": 2244,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 23
+      },
+      "noRead": {
+        "hits": 2284,
+        "unpaid": 1713,
+        "conditional": 1715.3999999999996,
+        "peak": 3,
+        "losses": 3,
+        "charges": 188,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2492,
+        "unpaid": 1771,
+        "conditional": 1769.3999999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 162,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2464,
+        "unpaid": 1743,
+        "conditional": 1737.0000000000007,
+        "peak": 4,
+        "losses": 4,
+        "charges": 182,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2523,
+        "unpaid": 1802,
+        "conditional": 1791.8999999999996,
+        "peak": 2,
+        "losses": 3,
+        "charges": 113,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2484,
+        "unpaid": 1763,
+        "conditional": 1758.6,
+        "peak": 5,
+        "losses": 10,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 2485,
+        "unpaid": 1764,
+        "conditional": 1752.2999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 164,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2323,
+        "unpaid": 1602,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2242,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 23,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 2349,
+        "unpaid": 1628,
+        "conditional": 1633.4999999999993,
+        "peak": 4,
+        "losses": 4,
+        "charges": 207,
+        "over": 0
+      },
+      "static": {
+        "hits": 2242,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 23,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 2400,
+        "unpaid": 1800,
+        "conditional": 1782.8999999999994,
+        "peak": 3,
+        "losses": 3,
+        "charges": 164,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2507,
+        "unpaid": 1780,
+        "conditional": 1773.8999999999999,
+        "peak": 4,
+        "losses": 4,
+        "charges": 165,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2467,
+        "unpaid": 1740,
+        "conditional": 1737.8999999999999,
+        "peak": 4,
+        "losses": 4,
+        "charges": 186,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2512,
+        "unpaid": 1785,
+        "conditional": 1776.5999999999997,
+        "peak": 4,
+        "losses": 4,
+        "charges": 124,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2487,
+        "unpaid": 1760,
+        "conditional": 1754.0999999999995,
+        "peak": 5,
+        "losses": 9,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 2479,
+        "unpaid": 1752,
+        "conditional": 1748.6999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 166,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2341,
+        "unpaid": 1614,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2248,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 18,
+        "losses": 25,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 2352,
+        "unpaid": 1625,
+        "conditional": 1614.6000000000004,
+        "peak": 4,
+        "losses": 4,
+        "charges": 213,
+        "over": 0
+      },
+      "static": {
+        "hits": 2248,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 18,
+        "losses": 25,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 2316,
+        "unpaid": 1737,
+        "conditional": 1736.9999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 192,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2475,
+        "unpaid": 1754,
+        "conditional": 1752.2999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 172,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2459,
+        "unpaid": 1738,
+        "conditional": 1727.0999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 189,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2473,
+        "unpaid": 1752,
+        "conditional": 1746.8999999999994,
+        "peak": 4,
+        "losses": 4,
+        "charges": 131,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2475,
+        "unpaid": 1754,
+        "conditional": 1754.0999999999995,
+        "peak": 6,
+        "losses": 9,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 2473,
+        "unpaid": 1752,
+        "conditional": 1745.1,
+        "peak": 4,
+        "losses": 4,
+        "charges": 164,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2341,
+        "unpaid": 1620,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2242,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 19,
+        "losses": 26,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 2374,
+        "unpaid": 1653,
+        "conditional": 1616.4000000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 198,
+        "over": 0
+      },
+      "static": {
+        "hits": 2242,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 19,
+        "losses": 26,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 2340,
+        "unpaid": 1755,
+        "conditional": 1747.8,
+        "peak": 3,
+        "losses": 4,
+        "charges": 164,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2466,
+        "unpaid": 1746,
+        "conditional": 1761.2999999999997,
+        "peak": 4,
+        "losses": 4,
+        "charges": 161,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2468,
+        "unpaid": 1748,
+        "conditional": 1755.9000000000003,
+        "peak": 3,
+        "losses": 4,
+        "charges": 180,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2475,
+        "unpaid": 1755,
+        "conditional": 1763.9999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 122,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2454,
+        "unpaid": 1734,
+        "conditional": 1761.3000000000002,
+        "peak": 8,
+        "losses": 12,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2428,
+        "unpaid": 1708,
+        "conditional": 1723.5,
+        "peak": 4,
+        "losses": 4,
+        "charges": 163,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2316,
+        "unpaid": 1596,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2241,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 12,
+        "losses": 22,
+        "charges": 0,
+        "over": 21
+      },
+      "shuffle": {
+        "hits": 2335,
+        "unpaid": 1615,
+        "conditional": 1609.1999999999996,
+        "peak": 4,
+        "losses": 4,
+        "charges": 200,
+        "over": 0
+      },
+      "static": {
+        "hits": 2241,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 12,
+        "losses": 22,
+        "charges": 0,
+        "over": 21
+      },
+      "noRead": {
+        "hits": 2304,
+        "unpaid": 1728,
+        "conditional": 1728.9,
+        "peak": 3,
+        "losses": 4,
+        "charges": 196,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2456,
+        "unpaid": 1733,
+        "conditional": 1740.6000000000001,
+        "peak": 4,
+        "losses": 4,
+        "charges": 168,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2452,
+        "unpaid": 1729,
+        "conditional": 1735.2000000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 196,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2486,
+        "unpaid": 1763,
+        "conditional": 1765.7999999999993,
+        "peak": 3,
+        "losses": 4,
+        "charges": 117,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2471,
+        "unpaid": 1748,
+        "conditional": 1757.7000000000003,
+        "peak": 5,
+        "losses": 8,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2436,
+        "unpaid": 1713,
+        "conditional": 1715.3999999999996,
+        "peak": 4,
+        "losses": 4,
+        "charges": 174,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2331,
+        "unpaid": 1608,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2244,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 23,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 2319,
+        "unpaid": 1596,
+        "conditional": 1590.3000000000009,
+        "peak": 4,
+        "losses": 4,
+        "charges": 209,
+        "over": 0
+      },
+      "static": {
+        "hits": 2244,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 23,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 2284,
+        "unpaid": 1713,
+        "conditional": 1720.8,
+        "peak": 3,
+        "losses": 3,
+        "charges": 160,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2499,
+        "unpaid": 1780,
+        "conditional": 1772.0999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 163,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2496,
+        "unpaid": 1777,
+        "conditional": 1771.2,
+        "peak": 4,
+        "losses": 4,
+        "charges": 176,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2515,
+        "unpaid": 1796,
+        "conditional": 1788.3000000000002,
+        "peak": 2,
+        "losses": 3,
+        "charges": 123,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2494,
+        "unpaid": 1775,
+        "conditional": 1760.3999999999996,
+        "peak": 5,
+        "losses": 9,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 2449,
+        "unpaid": 1730,
+        "conditional": 1725.2999999999997,
+        "peak": 4,
+        "losses": 4,
+        "charges": 163,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2345,
+        "unpaid": 1626,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2240,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 24,
+        "charges": 0,
+        "over": 23
+      },
+      "shuffle": {
+        "hits": 2339,
+        "unpaid": 1620,
+        "conditional": 1601.1000000000006,
+        "peak": 3,
+        "losses": 4,
+        "charges": 217,
+        "over": 0
+      },
+      "static": {
+        "hits": 2240,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 24,
+        "charges": 0,
+        "over": 23
+      },
+      "noRead": {
+        "hits": 2376,
+        "unpaid": 1782,
+        "conditional": 1777.499999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 180,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2467,
+        "unpaid": 1746,
+        "conditional": 1757.6999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 176,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2462,
+        "unpaid": 1741,
+        "conditional": 1746.0000000000007,
+        "peak": 3,
+        "losses": 4,
+        "charges": 198,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2493,
+        "unpaid": 1772,
+        "conditional": 1777.4999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 129,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2455,
+        "unpaid": 1734,
+        "conditional": 1746.9000000000003,
+        "peak": 6,
+        "losses": 10,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 2465,
+        "unpaid": 1744,
+        "conditional": 1755.8999999999999,
+        "peak": 4,
+        "losses": 4,
+        "charges": 165,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2341,
+        "unpaid": 1620,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2242,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 17,
+        "losses": 23,
+        "charges": 0,
+        "over": 21
+      },
+      "shuffle": {
+        "hits": 2339,
+        "unpaid": 1618,
+        "conditional": 1606.5,
+        "peak": 4,
+        "losses": 4,
+        "charges": 216,
+        "over": 0
+      },
+      "static": {
+        "hits": 2242,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 17,
+        "losses": 23,
+        "charges": 0,
+        "over": 21
+      },
+      "noRead": {
+        "hits": 2324,
+        "unpaid": 1743,
+        "conditional": 1758.6,
+        "peak": 3,
+        "losses": 3,
+        "charges": 172,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2466,
+        "unpaid": 1746,
+        "conditional": 1754.1,
+        "peak": 4,
+        "losses": 4,
+        "charges": 169,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2407,
+        "unpaid": 1687,
+        "conditional": 1697.4,
+        "peak": 4,
+        "losses": 4,
+        "charges": 193,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2481,
+        "unpaid": 1761,
+        "conditional": 1773,
+        "peak": 2,
+        "losses": 3,
+        "charges": 116,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2445,
+        "unpaid": 1725,
+        "conditional": 1731.5999999999995,
+        "peak": 5,
+        "losses": 9,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2446,
+        "unpaid": 1726,
+        "conditional": 1737.8999999999992,
+        "peak": 4,
+        "losses": 4,
+        "charges": 161,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2298,
+        "unpaid": 1578,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2241,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 21,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 2314,
+        "unpaid": 1594,
+        "conditional": 1602.8999999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 205,
+        "over": 0
+      },
+      "static": {
+        "hits": 2241,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 21,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 2224,
+        "unpaid": 1668,
+        "conditional": 1701.9000000000008,
+        "peak": 2,
+        "losses": 2,
+        "charges": 172,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2473,
+        "unpaid": 1752,
+        "conditional": 1745.0999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 157,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2460,
+        "unpaid": 1739,
+        "conditional": 1733.3999999999996,
+        "peak": 4,
+        "losses": 4,
+        "charges": 170,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2493,
+        "unpaid": 1772,
+        "conditional": 1772.0999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 127,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2480,
+        "unpaid": 1759,
+        "conditional": 1751.3999999999994,
+        "peak": 4,
+        "losses": 9,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 2442,
+        "unpaid": 1721,
+        "conditional": 1715.3999999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 169,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2335,
+        "unpaid": 1614,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2242,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 24,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 2339,
+        "unpaid": 1618,
+        "conditional": 1610.1000000000001,
+        "peak": 4,
+        "losses": 4,
+        "charges": 205,
+        "over": 0
+      },
+      "static": {
+        "hits": 2242,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 24,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 2264,
+        "unpaid": 1698,
+        "conditional": 1691.1,
+        "peak": 3,
+        "losses": 3,
+        "charges": 196,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2463,
+        "unpaid": 1743,
+        "conditional": 1735.2000000000003,
+        "peak": 3,
+        "losses": 4,
+        "charges": 177,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2423,
+        "unpaid": 1703,
+        "conditional": 1699.2,
+        "peak": 4,
+        "losses": 4,
+        "charges": 194,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2473,
+        "unpaid": 1753,
+        "conditional": 1742.3999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 133,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2486,
+        "unpaid": 1766,
+        "conditional": 1752.2999999999995,
+        "peak": 5,
+        "losses": 8,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2476,
+        "unpaid": 1756,
+        "conditional": 1745.0999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 182,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2340,
+        "unpaid": 1620,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2241,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 22,
+        "charges": 0,
+        "over": 22
+      },
+      "shuffle": {
+        "hits": 2342,
+        "unpaid": 1622,
+        "conditional": 1601.1000000000006,
+        "peak": 3,
+        "losses": 4,
+        "charges": 206,
+        "over": 0
+      },
+      "static": {
+        "hits": 2241,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 22,
+        "charges": 0,
+        "over": 22
+      },
+      "noRead": {
+        "hits": 2412,
+        "unpaid": 1809,
+        "conditional": 1790.9999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 188,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2494,
+        "unpaid": 1772,
+        "conditional": 1764.9,
+        "peak": 3,
+        "losses": 4,
+        "charges": 163,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2502,
+        "unpaid": 1780,
+        "conditional": 1766.7000000000005,
+        "peak": 4,
+        "losses": 4,
+        "charges": 172,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2520,
+        "unpaid": 1798,
+        "conditional": 1781.0999999999997,
+        "peak": 2,
+        "losses": 3,
+        "charges": 114,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2470,
+        "unpaid": 1748,
+        "conditional": 1745.1000000000001,
+        "peak": 5,
+        "losses": 10,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2491,
+        "unpaid": 1769,
+        "conditional": 1762.1999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 158,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2330,
+        "unpaid": 1608,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2243,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 23,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 2328,
+        "unpaid": 1606,
+        "conditional": 1602.8999999999999,
+        "peak": 4,
+        "losses": 4,
+        "charges": 209,
+        "over": 0
+      },
+      "static": {
+        "hits": 2243,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 23,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 2372,
+        "unpaid": 1779,
+        "conditional": 1763.9999999999989,
+        "peak": 2,
+        "losses": 2,
+        "charges": 148,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2470,
+        "unpaid": 1755,
+        "conditional": 1765.8000000000002,
+        "peak": 4,
+        "losses": 4,
+        "charges": 175,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2459,
+        "unpaid": 1744,
+        "conditional": 1754.1000000000004,
+        "peak": 4,
+        "losses": 4,
+        "charges": 193,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2477,
+        "unpaid": 1762,
+        "conditional": 1773.9,
+        "peak": 3,
+        "losses": 3,
+        "charges": 132,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2445,
+        "unpaid": 1730,
+        "conditional": 1743.3000000000004,
+        "peak": 6,
+        "losses": 10,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 2451,
+        "unpaid": 1736,
+        "conditional": 1746.8999999999992,
+        "peak": 4,
+        "losses": 4,
+        "charges": 174,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2305,
+        "unpaid": 1590,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2236,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 2329,
+        "unpaid": 1614,
+        "conditional": 1608.3,
+        "peak": 3,
+        "losses": 4,
+        "charges": 204,
+        "over": 0
+      },
+      "static": {
+        "hits": 2236,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 2296,
+        "unpaid": 1722,
+        "conditional": 1734.2999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 180,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2463,
+        "unpaid": 1746,
+        "conditional": 1773.8999999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 152,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2466,
+        "unpaid": 1749,
+        "conditional": 1776.6,
+        "peak": 3,
+        "losses": 4,
+        "charges": 173,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2459,
+        "unpaid": 1742,
+        "conditional": 1770.2999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 103,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2467,
+        "unpaid": 1750,
+        "conditional": 1763.0999999999995,
+        "peak": 4,
+        "losses": 9,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 2460,
+        "unpaid": 1743,
+        "conditional": 1760.3999999999996,
+        "peak": 3,
+        "losses": 3,
+        "charges": 154,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2277,
+        "unpaid": 1560,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2238,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 22,
+        "charges": 0,
+        "over": 18
+      },
+      "shuffle": {
+        "hits": 2284,
+        "unpaid": 1567,
+        "conditional": 1605.6,
+        "peak": 3,
+        "losses": 3,
+        "charges": 206,
+        "over": 0
+      },
+      "static": {
+        "hits": 2238,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 22,
+        "charges": 0,
+        "over": 18
+      },
+      "noRead": {
+        "hits": 2304,
+        "unpaid": 1728,
+        "conditional": 1745.0999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 148,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2511,
+        "unpaid": 1787,
+        "conditional": 1758.5999999999992,
+        "peak": 3,
+        "losses": 4,
+        "charges": 165,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2488,
+        "unpaid": 1764,
+        "conditional": 1734.2999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 185,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2535,
+        "unpaid": 1811,
+        "conditional": 1780.1999999999994,
+        "peak": 3,
+        "losses": 4,
+        "charges": 123,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2510,
+        "unpaid": 1786,
+        "conditional": 1755.9,
+        "peak": 5,
+        "losses": 11,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 2513,
+        "unpaid": 1789,
+        "conditional": 1753.1999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 173,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2374,
+        "unpaid": 1650,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2245,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 17,
+        "losses": 23,
+        "charges": 0,
+        "over": 21
+      },
+      "shuffle": {
+        "hits": 2373,
+        "unpaid": 1649,
+        "conditional": 1602.0000000000002,
+        "peak": 4,
+        "losses": 4,
+        "charges": 210,
+        "over": 0
+      },
+      "static": {
+        "hits": 2245,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 17,
+        "losses": 23,
+        "charges": 0,
+        "over": 21
+      },
+      "noRead": {
+        "hits": 2344,
+        "unpaid": 1758,
+        "conditional": 1728.8999999999996,
+        "peak": 4,
+        "losses": 4,
+        "charges": 216,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2475,
+        "unpaid": 1760,
+        "conditional": 1752.2999999999993,
+        "peak": 3,
+        "losses": 4,
+        "charges": 166,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2457,
+        "unpaid": 1742,
+        "conditional": 1736.0999999999997,
+        "peak": 4,
+        "losses": 4,
+        "charges": 194,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2493,
+        "unpaid": 1778,
+        "conditional": 1766.6999999999991,
+        "peak": 3,
+        "losses": 4,
+        "charges": 114,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2470,
+        "unpaid": 1755,
+        "conditional": 1745.9999999999993,
+        "peak": 5,
+        "losses": 8,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 2472,
+        "unpaid": 1757,
+        "conditional": 1749.5999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 165,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2335,
+        "unpaid": 1620,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2236,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 25,
+        "charges": 0,
+        "over": 22
+      },
+      "shuffle": {
+        "hits": 2336,
+        "unpaid": 1621,
+        "conditional": 1603.8000000000002,
+        "peak": 3,
+        "losses": 4,
+        "charges": 204,
+        "over": 0
+      },
+      "static": {
+        "hits": 2236,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 25,
+        "charges": 0,
+        "over": 22
+      },
+      "noRead": {
+        "hits": 2360,
+        "unpaid": 1770,
+        "conditional": 1750.5,
+        "peak": 3,
+        "losses": 4,
+        "charges": 172,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2501,
+        "unpaid": 1768,
+        "conditional": 1761.2999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 155,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2474,
+        "unpaid": 1741,
+        "conditional": 1733.4,
+        "peak": 3,
+        "losses": 4,
+        "charges": 179,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2501,
+        "unpaid": 1768,
+        "conditional": 1766.6999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 120,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2483,
+        "unpaid": 1750,
+        "conditional": 1741.4999999999995,
+        "peak": 5,
+        "losses": 10,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 2496,
+        "unpaid": 1763,
+        "conditional": 1756.7999999999995,
+        "peak": 3,
+        "losses": 3,
+        "charges": 152,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2323,
+        "unpaid": 1590,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2254,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 21
+      },
+      "shuffle": {
+        "hits": 2323,
+        "unpaid": 1590,
+        "conditional": 1606.4999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 211,
+        "over": 0
+      },
+      "static": {
+        "hits": 2254,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 21
+      },
+      "noRead": {
+        "hits": 2344,
+        "unpaid": 1758,
+        "conditional": 1755.8999999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 168,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2500,
+        "unpaid": 1773,
+        "conditional": 1765.8,
+        "peak": 3,
+        "losses": 4,
+        "charges": 154,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2491,
+        "unpaid": 1764,
+        "conditional": 1754.1,
+        "peak": 3,
+        "losses": 4,
+        "charges": 179,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2516,
+        "unpaid": 1789,
+        "conditional": 1782.0000000000002,
+        "peak": 4,
+        "losses": 4,
+        "charges": 111,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2489,
+        "unpaid": 1762,
+        "conditional": 1748.6999999999996,
+        "peak": 5,
+        "losses": 8,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2469,
+        "unpaid": 1742,
+        "conditional": 1732.499999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 154,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2305,
+        "unpaid": 1578,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2248,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 2335,
+        "unpaid": 1608,
+        "conditional": 1602.8999999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 207,
+        "over": 0
+      },
+      "static": {
+        "hits": 2248,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 2320,
+        "unpaid": 1740,
+        "conditional": 1739.6999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 196,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2491,
+        "unpaid": 1771,
+        "conditional": 1771.1999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 144,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2479,
+        "unpaid": 1759,
+        "conditional": 1762.2,
+        "peak": 3,
+        "losses": 4,
+        "charges": 171,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2493,
+        "unpaid": 1773,
+        "conditional": 1776.5999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 116,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2491,
+        "unpaid": 1771,
+        "conditional": 1765.7999999999995,
+        "peak": 5,
+        "losses": 7,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2465,
+        "unpaid": 1745,
+        "conditional": 1747.8000000000002,
+        "peak": 3,
+        "losses": 4,
+        "charges": 149,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2286,
+        "unpaid": 1566,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2241,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 17
+      },
+      "shuffle": {
+        "hits": 2316,
+        "unpaid": 1596,
+        "conditional": 1631.7000000000005,
+        "peak": 4,
+        "losses": 4,
+        "charges": 200,
+        "over": 0
+      },
+      "static": {
+        "hits": 2241,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 17
+      },
+      "noRead": {
+        "hits": 2304,
+        "unpaid": 1728,
+        "conditional": 1739.6999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 152,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2482,
+        "unpaid": 1751,
+        "conditional": 1754.9999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 179,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2452,
+        "unpaid": 1721,
+        "conditional": 1726.1999999999996,
+        "peak": 4,
+        "losses": 4,
+        "charges": 191,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2502,
+        "unpaid": 1771,
+        "conditional": 1774.7999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 140,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2472,
+        "unpaid": 1741,
+        "conditional": 1749.5999999999995,
+        "peak": 5,
+        "losses": 11,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 2473,
+        "unpaid": 1742,
+        "conditional": 1741.4999999999993,
+        "peak": 4,
+        "losses": 4,
+        "charges": 171,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2351,
+        "unpaid": 1620,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2252,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 21
+      },
+      "shuffle": {
+        "hits": 2347,
+        "unpaid": 1616,
+        "conditional": 1606.4999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 219,
+        "over": 0
+      },
+      "static": {
+        "hits": 2252,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 21
+      },
+      "noRead": {
+        "hits": 2336,
+        "unpaid": 1752,
+        "conditional": 1750.4999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 184,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2462,
+        "unpaid": 1741,
+        "conditional": 1767.5999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 162,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2422,
+        "unpaid": 1701,
+        "conditional": 1733.4000000000003,
+        "peak": 3,
+        "losses": 3,
+        "charges": 193,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2465,
+        "unpaid": 1744,
+        "conditional": 1773.9,
+        "peak": 2,
+        "losses": 4,
+        "charges": 120,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2446,
+        "unpaid": 1725,
+        "conditional": 1753.1999999999996,
+        "peak": 5,
+        "losses": 10,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2434,
+        "unpaid": 1713,
+        "conditional": 1744.1999999999994,
+        "peak": 3,
+        "losses": 4,
+        "charges": 168,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2311,
+        "unpaid": 1590,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2242,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 18
+      },
+      "shuffle": {
+        "hits": 2296,
+        "unpaid": 1575,
+        "conditional": 1602,
+        "peak": 4,
+        "losses": 4,
+        "charges": 209,
+        "over": 0
+      },
+      "static": {
+        "hits": 2242,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 18
+      },
+      "noRead": {
+        "hits": 2276,
+        "unpaid": 1707,
+        "conditional": 1742.3999999999996,
+        "peak": 2,
+        "losses": 3,
+        "charges": 164,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2475,
+        "unpaid": 1749,
+        "conditional": 1742.4,
+        "peak": 3,
+        "losses": 3,
+        "charges": 165,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2466,
+        "unpaid": 1740,
+        "conditional": 1721.7,
+        "peak": 3,
+        "losses": 4,
+        "charges": 186,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2518,
+        "unpaid": 1792,
+        "conditional": 1777.4999999999995,
+        "peak": 2,
+        "losses": 4,
+        "charges": 131,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2505,
+        "unpaid": 1779,
+        "conditional": 1762.1999999999998,
+        "peak": 4,
+        "losses": 7,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 2472,
+        "unpaid": 1746,
+        "conditional": 1736.1000000000001,
+        "peak": 4,
+        "losses": 4,
+        "charges": 168,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2352,
+        "unpaid": 1626,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2247,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 23,
+        "charges": 0,
+        "over": 22
+      },
+      "shuffle": {
+        "hits": 2359,
+        "unpaid": 1633,
+        "conditional": 1616.3999999999999,
+        "peak": 4,
+        "losses": 4,
+        "charges": 212,
+        "over": 0
+      },
+      "static": {
+        "hits": 2247,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 23,
+        "charges": 0,
+        "over": 22
+      },
+      "noRead": {
+        "hits": 2284,
+        "unpaid": 1713,
+        "conditional": 1704.5999999999995,
+        "peak": 2,
+        "losses": 3,
+        "charges": 164,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2447,
+        "unpaid": 1728,
+        "conditional": 1761.3,
+        "peak": 3,
+        "losses": 4,
+        "charges": 140,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2411,
+        "unpaid": 1692,
+        "conditional": 1728.8999999999996,
+        "peak": 4,
+        "losses": 4,
+        "charges": 156,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2474,
+        "unpaid": 1755,
+        "conditional": 1787.3999999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 107,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2445,
+        "unpaid": 1726,
+        "conditional": 1759.4999999999998,
+        "peak": 5,
+        "losses": 10,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 2448,
+        "unpaid": 1729,
+        "conditional": 1762.1999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 150,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2285,
+        "unpaid": 1566,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2240,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 13,
+        "losses": 23,
+        "charges": 0,
+        "over": 18
+      },
+      "shuffle": {
+        "hits": 2328,
+        "unpaid": 1609,
+        "conditional": 1612.7999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 210,
+        "over": 0
+      },
+      "static": {
+        "hits": 2240,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 13,
+        "losses": 23,
+        "charges": 0,
+        "over": 18
+      },
+      "noRead": {
+        "hits": 2340,
+        "unpaid": 1755,
+        "conditional": 1785.5999999999995,
+        "peak": 3,
+        "losses": 3,
+        "charges": 140,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2516,
+        "unpaid": 1790,
+        "conditional": 1768.4999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 140,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2501,
+        "unpaid": 1775,
+        "conditional": 1754.9999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 168,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2513,
+        "unpaid": 1787,
+        "conditional": 1769.3999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 107,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2491,
+        "unpaid": 1765,
+        "conditional": 1747.7999999999995,
+        "peak": 5,
+        "losses": 9,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2495,
+        "unpaid": 1769,
+        "conditional": 1749.5999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 145,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2322,
+        "unpaid": 1596,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2247,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 22,
+        "charges": 0,
+        "over": 21
+      },
+      "shuffle": {
+        "hits": 2335,
+        "unpaid": 1609,
+        "conditional": 1607.4000000000005,
+        "peak": 4,
+        "losses": 4,
+        "charges": 199,
+        "over": 0
+      },
+      "static": {
+        "hits": 2247,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 22,
+        "charges": 0,
+        "over": 21
+      },
+      "noRead": {
+        "hits": 2352,
+        "unpaid": 1764,
+        "conditional": 1745.0999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 156,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2482,
+        "unpaid": 1755,
+        "conditional": 1738.7999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 158,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2449,
+        "unpaid": 1722,
+        "conditional": 1703.7000000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 175,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2496,
+        "unpaid": 1769,
+        "conditional": 1744.1999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 118,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2502,
+        "unpaid": 1775,
+        "conditional": 1758.6000000000001,
+        "peak": 5,
+        "losses": 9,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2476,
+        "unpaid": 1749,
+        "conditional": 1729.7999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 171,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2353,
+        "unpaid": 1626,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2248,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 24,
+        "charges": 0,
+        "over": 23
+      },
+      "shuffle": {
+        "hits": 2347,
+        "unpaid": 1620,
+        "conditional": 1601.0999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 209,
+        "over": 0
+      },
+      "static": {
+        "hits": 2248,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 24,
+        "charges": 0,
+        "over": 23
+      },
+      "noRead": {
+        "hits": 2176,
+        "unpaid": 1632,
+        "conditional": 1620.8999999999996,
+        "peak": 4,
+        "losses": 4,
+        "charges": 204,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2470,
+        "unpaid": 1745,
+        "conditional": 1758.6,
+        "peak": 3,
+        "losses": 4,
+        "charges": 173,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2467,
+        "unpaid": 1742,
+        "conditional": 1754.0999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 202,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2464,
+        "unpaid": 1739,
+        "conditional": 1751.3999999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 137,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2447,
+        "unpaid": 1722,
+        "conditional": 1736.0999999999995,
+        "peak": 7,
+        "losses": 12,
+        "charges": 0,
+        "over": 4
+      },
+      "masked": {
+        "hits": 2464,
+        "unpaid": 1739,
+        "conditional": 1747.7999999999997,
+        "peak": 4,
+        "losses": 4,
+        "charges": 159,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2321,
+        "unpaid": 1596,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2246,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 2322,
+        "unpaid": 1597,
+        "conditional": 1611.0000000000002,
+        "peak": 4,
+        "losses": 4,
+        "charges": 215,
+        "over": 0
+      },
+      "static": {
+        "hits": 2246,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 2296,
+        "unpaid": 1722,
+        "conditional": 1728.8999999999994,
+        "peak": 3,
+        "losses": 4,
+        "charges": 160,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2520,
+        "unpaid": 1801,
+        "conditional": 1774.7999999999995,
+        "peak": 3,
+        "losses": 3,
+        "charges": 152,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2516,
+        "unpaid": 1797,
+        "conditional": 1771.1999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 170,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2516,
+        "unpaid": 1797,
+        "conditional": 1776.6,
+        "peak": 3,
+        "losses": 3,
+        "charges": 105,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2499,
+        "unpaid": 1780,
+        "conditional": 1752.2999999999995,
+        "peak": 7,
+        "losses": 13,
+        "charges": 0,
+        "over": 6
+      },
+      "masked": {
+        "hits": 2497,
+        "unpaid": 1778,
+        "conditional": 1757.6999999999994,
+        "peak": 4,
+        "losses": 4,
+        "charges": 164,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2339,
+        "unpaid": 1620,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2240,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 24,
+        "charges": 0,
+        "over": 23
+      },
+      "shuffle": {
+        "hits": 2343,
+        "unpaid": 1624,
+        "conditional": 1602.9000000000005,
+        "peak": 3,
+        "losses": 4,
+        "charges": 211,
+        "over": 0
+      },
+      "static": {
+        "hits": 2240,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 24,
+        "charges": 0,
+        "over": 23
+      },
+      "noRead": {
+        "hits": 2380,
+        "unpaid": 1785,
+        "conditional": 1774.799999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 176,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2522,
+        "unpaid": 1797,
+        "conditional": 1762.2000000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 160,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2504,
+        "unpaid": 1779,
+        "conditional": 1744.2000000000005,
+        "peak": 4,
+        "losses": 4,
+        "charges": 176,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2541,
+        "unpaid": 1816,
+        "conditional": 1784.7,
+        "peak": 2,
+        "losses": 3,
+        "charges": 117,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2509,
+        "unpaid": 1784,
+        "conditional": 1750.5000000000005,
+        "peak": 6,
+        "losses": 9,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 2498,
+        "unpaid": 1773,
+        "conditional": 1744.1999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 153,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2351,
+        "unpaid": 1626,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2246,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 24,
+        "charges": 0,
+        "over": 25
+      },
+      "shuffle": {
+        "hits": 2369,
+        "unpaid": 1644,
+        "conditional": 1624.5000000000007,
+        "peak": 4,
+        "losses": 4,
+        "charges": 212,
+        "over": 0
+      },
+      "static": {
+        "hits": 2246,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 24,
+        "charges": 0,
+        "over": 25
+      },
+      "noRead": {
+        "hits": 2352,
+        "unpaid": 1764,
+        "conditional": 1728.9000000000003,
+        "peak": 3,
+        "losses": 3,
+        "charges": 172,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2489,
+        "unpaid": 1770,
+        "conditional": 1761.2999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 160,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2463,
+        "unpaid": 1744,
+        "conditional": 1737.9000000000003,
+        "peak": 3,
+        "losses": 4,
+        "charges": 183,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2502,
+        "unpaid": 1783,
+        "conditional": 1772.9999999999995,
+        "peak": 2,
+        "losses": 3,
+        "charges": 125,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2473,
+        "unpaid": 1754,
+        "conditional": 1755.8999999999999,
+        "peak": 7,
+        "losses": 12,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 2453,
+        "unpaid": 1734,
+        "conditional": 1727.0999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 171,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2345,
+        "unpaid": 1626,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2240,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 24
+      },
+      "shuffle": {
+        "hits": 2303,
+        "unpaid": 1584,
+        "conditional": 1577.7000000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 208,
+        "over": 0
+      },
+      "static": {
+        "hits": 2240,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 24
+      },
+      "noRead": {
+        "hits": 2336,
+        "unpaid": 1752,
+        "conditional": 1739.6999999999994,
+        "peak": 2,
+        "losses": 3,
+        "charges": 184,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2464,
+        "unpaid": 1745,
+        "conditional": 1742.4,
+        "peak": 4,
+        "losses": 4,
+        "charges": 183,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2425,
+        "unpaid": 1706,
+        "conditional": 1700.1000000000004,
+        "peak": 3,
+        "losses": 4,
+        "charges": 202,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2510,
+        "unpaid": 1791,
+        "conditional": 1776.6,
+        "peak": 4,
+        "losses": 4,
+        "charges": 133,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2473,
+        "unpaid": 1754,
+        "conditional": 1736.1000000000004,
+        "peak": 5,
+        "losses": 11,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 2461,
+        "unpaid": 1742,
+        "conditional": 1730.6999999999996,
+        "peak": 4,
+        "losses": 4,
+        "charges": 173,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2345,
+        "unpaid": 1626,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2240,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 19,
+        "losses": 24,
+        "charges": 0,
+        "over": 21
+      },
+      "shuffle": {
+        "hits": 2354,
+        "unpaid": 1635,
+        "conditional": 1603.7999999999997,
+        "peak": 4,
+        "losses": 4,
+        "charges": 208,
+        "over": 0
+      },
+      "static": {
+        "hits": 2240,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 19,
+        "losses": 24,
+        "charges": 0,
+        "over": 21
+      },
+      "noRead": {
+        "hits": 2372,
+        "unpaid": 1779,
+        "conditional": 1758.5999999999992,
+        "peak": 3,
+        "losses": 4,
+        "charges": 204,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2461,
+        "unpaid": 1739,
+        "conditional": 1742.3999999999996,
+        "peak": 4,
+        "losses": 4,
+        "charges": 181,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2450,
+        "unpaid": 1728,
+        "conditional": 1728.9000000000005,
+        "peak": 4,
+        "losses": 4,
+        "charges": 197,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2474,
+        "unpaid": 1752,
+        "conditional": 1750.5000000000002,
+        "peak": 4,
+        "losses": 4,
+        "charges": 141,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2460,
+        "unpaid": 1738,
+        "conditional": 1752.3,
+        "peak": 6,
+        "losses": 8,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 2434,
+        "unpaid": 1712,
+        "conditional": 1709.0999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 190,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2354,
+        "unpaid": 1632,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2243,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 17,
+        "losses": 23,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 2351,
+        "unpaid": 1629,
+        "conditional": 1602.0000000000002,
+        "peak": 4,
+        "losses": 4,
+        "charges": 213,
+        "over": 0
+      },
+      "static": {
+        "hits": 2243,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 17,
+        "losses": 23,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 2244,
+        "unpaid": 1683,
+        "conditional": 1666.799999999999,
+        "peak": 4,
+        "losses": 4,
+        "charges": 200,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2473,
+        "unpaid": 1748,
+        "conditional": 1754.1,
+        "peak": 3,
+        "losses": 4,
+        "charges": 172,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2468,
+        "unpaid": 1743,
+        "conditional": 1747.8000000000002,
+        "peak": 3,
+        "losses": 4,
+        "charges": 194,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2487,
+        "unpaid": 1762,
+        "conditional": 1766.6999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 131,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2474,
+        "unpaid": 1749,
+        "conditional": 1753.2,
+        "peak": 5,
+        "losses": 8,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2483,
+        "unpaid": 1758,
+        "conditional": 1761.2999999999988,
+        "peak": 4,
+        "losses": 4,
+        "charges": 172,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2327,
+        "unpaid": 1602,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2246,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 2342,
+        "unpaid": 1617,
+        "conditional": 1625.3999999999999,
+        "peak": 4,
+        "losses": 4,
+        "charges": 207,
+        "over": 0
+      },
+      "static": {
+        "hits": 2246,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 2324,
+        "unpaid": 1743,
+        "conditional": 1753.1999999999994,
+        "peak": 3,
+        "losses": 4,
+        "charges": 192,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2528,
+        "unpaid": 1797,
+        "conditional": 1791,
+        "peak": 3,
+        "losses": 3,
+        "charges": 136,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2504,
+        "unpaid": 1773,
+        "conditional": 1769.4000000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 150,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2537,
+        "unpaid": 1806,
+        "conditional": 1799.0999999999995,
+        "peak": 2,
+        "losses": 2,
+        "charges": 98,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2515,
+        "unpaid": 1784,
+        "conditional": 1779.3000000000002,
+        "peak": 4,
+        "losses": 8,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 2481,
+        "unpaid": 1750,
+        "conditional": 1748.6999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 145,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2321,
+        "unpaid": 1590,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2252,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 24,
+        "charges": 0,
+        "over": 21
+      },
+      "shuffle": {
+        "hits": 2348,
+        "unpaid": 1617,
+        "conditional": 1616.3999999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 205,
+        "over": 0
+      },
+      "static": {
+        "hits": 2252,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 24,
+        "charges": 0,
+        "over": 21
+      },
+      "noRead": {
+        "hits": 2396,
+        "unpaid": 1797,
+        "conditional": 1790.9999999999993,
+        "peak": 1,
+        "losses": 1,
+        "charges": 144,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2448,
+        "unpaid": 1729,
+        "conditional": 1776.6,
+        "peak": 3,
+        "losses": 4,
+        "charges": 141,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2412,
+        "unpaid": 1693,
+        "conditional": 1735.2000000000003,
+        "peak": 3,
+        "losses": 4,
+        "charges": 159,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2441,
+        "unpaid": 1722,
+        "conditional": 1773.9000000000003,
+        "peak": 3,
+        "losses": 4,
+        "charges": 103,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2442,
+        "unpaid": 1723,
+        "conditional": 1765.8,
+        "peak": 5,
+        "losses": 10,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2421,
+        "unpaid": 1702,
+        "conditional": 1748.6999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 144,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2285,
+        "unpaid": 1566,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2240,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 21,
+        "charges": 0,
+        "over": 18
+      },
+      "shuffle": {
+        "hits": 2285,
+        "unpaid": 1566,
+        "conditional": 1602.9,
+        "peak": 3,
+        "losses": 4,
+        "charges": 221,
+        "over": 0
+      },
+      "static": {
+        "hits": 2240,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 21,
+        "charges": 0,
+        "over": 18
+      },
+      "noRead": {
+        "hits": 2152,
+        "unpaid": 1614,
+        "conditional": 1669.4999999999995,
+        "peak": 1,
+        "losses": 2,
+        "charges": 160,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2496,
+        "unpaid": 1770,
+        "conditional": 1764.8999999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 160,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2471,
+        "unpaid": 1745,
+        "conditional": 1738.8000000000004,
+        "peak": 4,
+        "losses": 4,
+        "charges": 185,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2511,
+        "unpaid": 1785,
+        "conditional": 1778.3999999999999,
+        "peak": 2,
+        "losses": 3,
+        "charges": 125,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2492,
+        "unpaid": 1766,
+        "conditional": 1759.4999999999995,
+        "peak": 5,
+        "losses": 10,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2480,
+        "unpaid": 1754,
+        "conditional": 1748.6999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 165,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2340,
+        "unpaid": 1614,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2247,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 22,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 2327,
+        "unpaid": 1601,
+        "conditional": 1600.1999999999996,
+        "peak": 4,
+        "losses": 4,
+        "charges": 214,
+        "over": 0
+      },
+      "static": {
+        "hits": 2247,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 22,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 2296,
+        "unpaid": 1722,
+        "conditional": 1723.5000000000002,
+        "peak": 3,
+        "losses": 3,
+        "charges": 192,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2486,
+        "unpaid": 1765,
+        "conditional": 1760.3999999999994,
+        "peak": 4,
+        "losses": 4,
+        "charges": 165,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2472,
+        "unpaid": 1751,
+        "conditional": 1744.2000000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 181,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2511,
+        "unpaid": 1790,
+        "conditional": 1784.7000000000003,
+        "peak": 3,
+        "losses": 4,
+        "charges": 131,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2484,
+        "unpaid": 1763,
+        "conditional": 1758.6,
+        "peak": 5,
+        "losses": 10,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2476,
+        "unpaid": 1755,
+        "conditional": 1749.5999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 171,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2335,
+        "unpaid": 1614,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2242,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 2307,
+        "unpaid": 1586,
+        "conditional": 1595.6999999999996,
+        "peak": 4,
+        "losses": 4,
+        "charges": 213,
+        "over": 0
+      },
+      "static": {
+        "hits": 2242,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 2364,
+        "unpaid": 1773,
+        "conditional": 1769.3999999999987,
+        "peak": 4,
+        "losses": 4,
+        "charges": 200,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2522,
+        "unpaid": 1798,
+        "conditional": 1775.6999999999994,
+        "peak": 3,
+        "losses": 4,
+        "charges": 150,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2506,
+        "unpaid": 1782,
+        "conditional": 1759.4999999999993,
+        "peak": 4,
+        "losses": 4,
+        "charges": 170,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2508,
+        "unpaid": 1784,
+        "conditional": 1761.2999999999995,
+        "peak": 3,
+        "losses": 3,
+        "charges": 113,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2498,
+        "unpaid": 1774,
+        "conditional": 1763.0999999999997,
+        "peak": 5,
+        "losses": 10,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2509,
+        "unpaid": 1785,
+        "conditional": 1760.3999999999992,
+        "peak": 3,
+        "losses": 4,
+        "charges": 153,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2338,
+        "unpaid": 1614,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2245,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 23,
+        "charges": 0,
+        "over": 23
+      },
+      "shuffle": {
+        "hits": 2362,
+        "unpaid": 1638,
+        "conditional": 1633.5,
+        "peak": 4,
+        "losses": 4,
+        "charges": 209,
+        "over": 0
+      },
+      "static": {
+        "hits": 2245,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 23,
+        "charges": 0,
+        "over": 23
+      },
+      "noRead": {
+        "hits": 2372,
+        "unpaid": 1779,
+        "conditional": 1753.1999999999987,
+        "peak": 2,
+        "losses": 2,
+        "charges": 180,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2497,
+        "unpaid": 1774,
+        "conditional": 1773.8999999999996,
+        "peak": 3,
+        "losses": 3,
+        "charges": 140,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2490,
+        "unpaid": 1767,
+        "conditional": 1767.6,
+        "peak": 3,
+        "losses": 4,
+        "charges": 156,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2489,
+        "unpaid": 1766,
+        "conditional": 1772.1000000000001,
+        "peak": 3,
+        "losses": 4,
+        "charges": 102,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2487,
+        "unpaid": 1764,
+        "conditional": 1764.8999999999996,
+        "peak": 4,
+        "losses": 9,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 2453,
+        "unpaid": 1730,
+        "conditional": 1732.5,
+        "peak": 4,
+        "losses": 4,
+        "charges": 155,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2313,
+        "unpaid": 1590,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2244,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 2308,
+        "unpaid": 1585,
+        "conditional": 1600.1999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 212,
+        "over": 0
+      },
+      "static": {
+        "hits": 2244,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 2340,
+        "unpaid": 1755,
+        "conditional": 1747.7999999999993,
+        "peak": 2,
+        "losses": 4,
+        "charges": 160,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2496,
+        "unpaid": 1775,
+        "conditional": 1772.9999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 154,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2483,
+        "unpaid": 1762,
+        "conditional": 1759.5,
+        "peak": 4,
+        "losses": 4,
+        "charges": 178,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2506,
+        "unpaid": 1785,
+        "conditional": 1787.3999999999996,
+        "peak": 3,
+        "losses": 3,
+        "charges": 108,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2472,
+        "unpaid": 1751,
+        "conditional": 1754.9999999999993,
+        "peak": 6,
+        "losses": 10,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 2481,
+        "unpaid": 1760,
+        "conditional": 1748.6999999999996,
+        "peak": 4,
+        "losses": 4,
+        "charges": 155,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2305,
+        "unpaid": 1584,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2242,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 22
+      },
+      "shuffle": {
+        "hits": 2359,
+        "unpaid": 1638,
+        "conditional": 1624.5,
+        "peak": 4,
+        "losses": 4,
+        "charges": 206,
+        "over": 0
+      },
+      "static": {
+        "hits": 2242,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 22
+      },
+      "noRead": {
+        "hits": 2356,
+        "unpaid": 1767,
+        "conditional": 1769.3999999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 148,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2484,
+        "unpaid": 1763,
+        "conditional": 1763.9999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 155,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2463,
+        "unpaid": 1742,
+        "conditional": 1743.3,
+        "peak": 3,
+        "losses": 4,
+        "charges": 174,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2505,
+        "unpaid": 1784,
+        "conditional": 1782.8999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 109,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2489,
+        "unpaid": 1768,
+        "conditional": 1773.8999999999996,
+        "peak": 6,
+        "losses": 11,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 2457,
+        "unpaid": 1736,
+        "conditional": 1741.4999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 173,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2329,
+        "unpaid": 1608,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2242,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 21
+      },
+      "shuffle": {
+        "hits": 2327,
+        "unpaid": 1606,
+        "conditional": 1611.9,
+        "peak": 4,
+        "losses": 4,
+        "charges": 213,
+        "over": 0
+      },
+      "static": {
+        "hits": 2242,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 21
+      },
+      "noRead": {
+        "hits": 2328,
+        "unpaid": 1746,
+        "conditional": 1761.2999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 176,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2496,
+        "unpaid": 1777,
+        "conditional": 1780.1999999999991,
+        "peak": 3,
+        "losses": 4,
+        "charges": 151,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2490,
+        "unpaid": 1771,
+        "conditional": 1773,
+        "peak": 3,
+        "losses": 4,
+        "charges": 171,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2506,
+        "unpaid": 1787,
+        "conditional": 1789.1999999999994,
+        "peak": 3,
+        "losses": 3,
+        "charges": 110,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2475,
+        "unpaid": 1756,
+        "conditional": 1761.2999999999997,
+        "peak": 9,
+        "losses": 12,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2476,
+        "unpaid": 1757,
+        "conditional": 1763.9999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 160,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2303,
+        "unpaid": 1584,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2240,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 22,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 2339,
+        "unpaid": 1620,
+        "conditional": 1606.5000000000002,
+        "peak": 4,
+        "losses": 4,
+        "charges": 212,
+        "over": 0
+      },
+      "static": {
+        "hits": 2240,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 22,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 2332,
+        "unpaid": 1749,
+        "conditional": 1758.5999999999992,
+        "peak": 2,
+        "losses": 2,
+        "charges": 160,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2497,
+        "unpaid": 1763,
+        "conditional": 1773,
+        "peak": 4,
+        "losses": 4,
+        "charges": 156,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2472,
+        "unpaid": 1738,
+        "conditional": 1746.8999999999999,
+        "peak": 4,
+        "losses": 4,
+        "charges": 178,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2515,
+        "unpaid": 1781,
+        "conditional": 1789.2,
+        "peak": 3,
+        "losses": 3,
+        "charges": 112,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2469,
+        "unpaid": 1735,
+        "conditional": 1745.9999999999998,
+        "peak": 6,
+        "losses": 11,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 2470,
+        "unpaid": 1736,
+        "conditional": 1746.8999999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 159,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2330,
+        "unpaid": 1596,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2255,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 22,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 2328,
+        "unpaid": 1594,
+        "conditional": 1610.1000000000004,
+        "peak": 3,
+        "losses": 4,
+        "charges": 210,
+        "over": 0
+      },
+      "static": {
+        "hits": 2255,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 22,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 2276,
+        "unpaid": 1707,
+        "conditional": 1715.3999999999994,
+        "peak": 3,
+        "losses": 3,
+        "charges": 156,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2518,
+        "unpaid": 1788,
+        "conditional": 1773.9000000000003,
+        "peak": 3,
+        "losses": 4,
+        "charges": 169,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2498,
+        "unpaid": 1768,
+        "conditional": 1755.9,
+        "peak": 4,
+        "losses": 4,
+        "charges": 189,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2526,
+        "unpaid": 1796,
+        "conditional": 1782.8999999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 129,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2507,
+        "unpaid": 1777,
+        "conditional": 1762.2,
+        "peak": 5,
+        "losses": 10,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2489,
+        "unpaid": 1759,
+        "conditional": 1742.4000000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 171,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2344,
+        "unpaid": 1614,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2251,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 22
+      },
+      "shuffle": {
+        "hits": 2329,
+        "unpaid": 1599,
+        "conditional": 1605.6000000000001,
+        "peak": 3,
+        "losses": 3,
+        "charges": 217,
+        "over": 0
+      },
+      "static": {
+        "hits": 2251,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 22
+      },
+      "noRead": {
+        "hits": 2356,
+        "unpaid": 1767,
+        "conditional": 1742.399999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 188,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2484,
+        "unpaid": 1767,
+        "conditional": 1773.0000000000005,
+        "peak": 4,
+        "losses": 4,
+        "charges": 164,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2471,
+        "unpaid": 1754,
+        "conditional": 1757.7,
+        "peak": 4,
+        "losses": 4,
+        "charges": 186,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2488,
+        "unpaid": 1771,
+        "conditional": 1774.8,
+        "peak": 3,
+        "losses": 4,
+        "charges": 127,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2450,
+        "unpaid": 1733,
+        "conditional": 1738.8000000000002,
+        "peak": 5,
+        "losses": 10,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 2473,
+        "unpaid": 1756,
+        "conditional": 1764.8999999999996,
+        "peak": 4,
+        "losses": 4,
+        "charges": 174,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2325,
+        "unpaid": 1608,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2238,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 24,
+        "charges": 0,
+        "over": 21
+      },
+      "shuffle": {
+        "hits": 2315,
+        "unpaid": 1598,
+        "conditional": 1606.5,
+        "peak": 4,
+        "losses": 4,
+        "charges": 215,
+        "over": 0
+      },
+      "static": {
+        "hits": 2238,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 24,
+        "charges": 0,
+        "over": 21
+      },
+      "noRead": {
+        "hits": 2308,
+        "unpaid": 1731,
+        "conditional": 1742.3999999999996,
+        "peak": 4,
+        "losses": 4,
+        "charges": 212,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2460,
+        "unpaid": 1740,
+        "conditional": 1772.1000000000004,
+        "peak": 3,
+        "losses": 4,
+        "charges": 164,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2473,
+        "unpaid": 1753,
+        "conditional": 1776.6000000000001,
+        "peak": 3,
+        "losses": 4,
+        "charges": 183,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2465,
+        "unpaid": 1745,
+        "conditional": 1771.1999999999994,
+        "peak": 3,
+        "losses": 3,
+        "charges": 109,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2437,
+        "unpaid": 1717,
+        "conditional": 1744.2000000000005,
+        "peak": 4,
+        "losses": 10,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 2436,
+        "unpaid": 1716,
+        "conditional": 1752.2999999999995,
+        "peak": 3,
+        "losses": 3,
+        "charges": 154,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2292,
+        "unpaid": 1572,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2241,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 13,
+        "losses": 23,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 2328,
+        "unpaid": 1608,
+        "conditional": 1617.2999999999993,
+        "peak": 3,
+        "losses": 4,
+        "charges": 204,
+        "over": 0
+      },
+      "static": {
+        "hits": 2241,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 13,
+        "losses": 23,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 2276,
+        "unpaid": 1707,
+        "conditional": 1742.3999999999996,
+        "peak": 2,
+        "losses": 2,
+        "charges": 172,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2510,
+        "unpaid": 1786,
+        "conditional": 1777.4999999999993,
+        "peak": 3,
+        "losses": 4,
+        "charges": 152,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2494,
+        "unpaid": 1770,
+        "conditional": 1757.6999999999991,
+        "peak": 3,
+        "losses": 4,
+        "charges": 179,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2519,
+        "unpaid": 1795,
+        "conditional": 1790.9999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 116,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2489,
+        "unpaid": 1765,
+        "conditional": 1754.9999999999998,
+        "peak": 7,
+        "losses": 11,
+        "charges": 0,
+        "over": 4
+      },
+      "masked": {
+        "hits": 2504,
+        "unpaid": 1780,
+        "conditional": 1768.499999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 161,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2332,
+        "unpaid": 1608,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2245,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 24,
+        "charges": 0,
+        "over": 24
+      },
+      "shuffle": {
+        "hits": 2342,
+        "unpaid": 1618,
+        "conditional": 1613.6999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 198,
+        "over": 0
+      },
+      "static": {
+        "hits": 2245,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 24,
+        "charges": 0,
+        "over": 24
+      },
+      "noRead": {
+        "hits": 2172,
+        "unpaid": 1629,
+        "conditional": 1634.3999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 200,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2506,
+        "unpaid": 1782,
+        "conditional": 1777.5000000000002,
+        "peak": 3,
+        "losses": 4,
+        "charges": 147,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2477,
+        "unpaid": 1753,
+        "conditional": 1749.6000000000004,
+        "peak": 3,
+        "losses": 4,
+        "charges": 167,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2524,
+        "unpaid": 1800,
+        "conditional": 1788.2999999999993,
+        "peak": 2,
+        "losses": 3,
+        "charges": 104,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2496,
+        "unpaid": 1772,
+        "conditional": 1761.2999999999997,
+        "peak": 5,
+        "losses": 7,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2464,
+        "unpaid": 1740,
+        "conditional": 1736.0999999999997,
+        "peak": 4,
+        "losses": 4,
+        "charges": 158,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2320,
+        "unpaid": 1596,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2245,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 22,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 2330,
+        "unpaid": 1606,
+        "conditional": 1611.8999999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 191,
+        "over": 0
+      },
+      "static": {
+        "hits": 2245,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 22,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 2372,
+        "unpaid": 1779,
+        "conditional": 1769.3999999999994,
+        "peak": 3,
+        "losses": 3,
+        "charges": 172,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2442,
+        "unpaid": 1730,
+        "conditional": 1746.8999999999994,
+        "peak": 3,
+        "losses": 3,
+        "charges": 149,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2433,
+        "unpaid": 1721,
+        "conditional": 1735.1999999999998,
+        "peak": 2,
+        "losses": 4,
+        "charges": 173,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2454,
+        "unpaid": 1742,
+        "conditional": 1768.499999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 109,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2463,
+        "unpaid": 1751,
+        "conditional": 1756.7999999999997,
+        "peak": 3,
+        "losses": 9,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 2430,
+        "unpaid": 1718,
+        "conditional": 1728.8999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 155,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2278,
+        "unpaid": 1566,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2233,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 22,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 2302,
+        "unpaid": 1590,
+        "conditional": 1611.9000000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 207,
+        "over": 0
+      },
+      "static": {
+        "hits": 2233,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 22,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 2300,
+        "unpaid": 1725,
+        "conditional": 1747.7999999999986,
+        "peak": 1,
+        "losses": 2,
+        "charges": 156,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2468,
+        "unpaid": 1742,
+        "conditional": 1757.6999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 160,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2448,
+        "unpaid": 1722,
+        "conditional": 1737.9,
+        "peak": 3,
+        "losses": 4,
+        "charges": 185,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2482,
+        "unpaid": 1756,
+        "conditional": 1775.6999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 110,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2446,
+        "unpaid": 1720,
+        "conditional": 1734.2999999999995,
+        "peak": 7,
+        "losses": 10,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 2459,
+        "unpaid": 1733,
+        "conditional": 1753.2,
+        "peak": 4,
+        "losses": 4,
+        "charges": 165,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2310,
+        "unpaid": 1584,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2247,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 13,
+        "losses": 22,
+        "charges": 0,
+        "over": 21
+      },
+      "shuffle": {
+        "hits": 2315,
+        "unpaid": 1589,
+        "conditional": 1598.4,
+        "peak": 3,
+        "losses": 4,
+        "charges": 209,
+        "over": 0
+      },
+      "static": {
+        "hits": 2247,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 13,
+        "losses": 22,
+        "charges": 0,
+        "over": 21
+      },
+      "noRead": {
+        "hits": 2316,
+        "unpaid": 1737,
+        "conditional": 1764,
+        "peak": 3,
+        "losses": 3,
+        "charges": 160,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2494,
+        "unpaid": 1777,
+        "conditional": 1767.5999999999997,
+        "peak": 4,
+        "losses": 4,
+        "charges": 153,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2447,
+        "unpaid": 1730,
+        "conditional": 1725.2999999999997,
+        "peak": 4,
+        "losses": 4,
+        "charges": 180,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2503,
+        "unpaid": 1786,
+        "conditional": 1779.2999999999995,
+        "peak": 3,
+        "losses": 3,
+        "charges": 115,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2476,
+        "unpaid": 1759,
+        "conditional": 1747.7999999999997,
+        "peak": 7,
+        "losses": 9,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2473,
+        "unpaid": 1756,
+        "conditional": 1745.0999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 163,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2295,
+        "unpaid": 1578,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2238,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 17,
+        "losses": 23,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 2304,
+        "unpaid": 1587,
+        "conditional": 1607.3999999999994,
+        "peak": 4,
+        "losses": 4,
+        "charges": 203,
+        "over": 0
+      },
+      "static": {
+        "hits": 2238,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 17,
+        "losses": 23,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 2308,
+        "unpaid": 1731,
+        "conditional": 1720.8000000000002,
+        "peak": 3,
+        "losses": 3,
+        "charges": 192,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2508,
+        "unpaid": 1792,
+        "conditional": 1773.9,
+        "peak": 3,
+        "losses": 4,
+        "charges": 171,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2480,
+        "unpaid": 1764,
+        "conditional": 1748.7000000000012,
+        "peak": 3,
+        "losses": 4,
+        "charges": 186,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2508,
+        "unpaid": 1792,
+        "conditional": 1770.2999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 134,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2487,
+        "unpaid": 1771,
+        "conditional": 1760.4,
+        "peak": 6,
+        "losses": 10,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 2486,
+        "unpaid": 1770,
+        "conditional": 1754.0999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 169,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2336,
+        "unpaid": 1620,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2237,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 24,
+        "charges": 0,
+        "over": 23
+      },
+      "shuffle": {
+        "hits": 2328,
+        "unpaid": 1612,
+        "conditional": 1601.1000000000001,
+        "peak": 4,
+        "losses": 4,
+        "charges": 213,
+        "over": 0
+      },
+      "static": {
+        "hits": 2237,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 24,
+        "charges": 0,
+        "over": 23
+      },
+      "noRead": {
+        "hits": 2364,
+        "unpaid": 1773,
+        "conditional": 1753.2000000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 180,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2488,
+        "unpaid": 1767,
+        "conditional": 1763.9999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 151,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2475,
+        "unpaid": 1754,
+        "conditional": 1750.5000000000002,
+        "peak": 4,
+        "losses": 4,
+        "charges": 170,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2502,
+        "unpaid": 1781,
+        "conditional": 1774.7999999999993,
+        "peak": 3,
+        "losses": 4,
+        "charges": 114,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2484,
+        "unpaid": 1763,
+        "conditional": 1760.3999999999996,
+        "peak": 5,
+        "losses": 9,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2454,
+        "unpaid": 1733,
+        "conditional": 1731.6,
+        "peak": 3,
+        "losses": 4,
+        "charges": 152,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2329,
+        "unpaid": 1608,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2242,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 24,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 2316,
+        "unpaid": 1595,
+        "conditional": 1596.6000000000004,
+        "peak": 3,
+        "losses": 3,
+        "charges": 211,
+        "over": 0
+      },
+      "static": {
+        "hits": 2242,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 24,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 2196,
+        "unpaid": 1647,
+        "conditional": 1650.6,
+        "peak": 1,
+        "losses": 2,
+        "charges": 168,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2510,
+        "unpaid": 1793,
+        "conditional": 1767.5999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 158,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2490,
+        "unpaid": 1773,
+        "conditional": 1749.5999999999992,
+        "peak": 4,
+        "losses": 4,
+        "charges": 179,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2498,
+        "unpaid": 1781,
+        "conditional": 1751.4000000000003,
+        "peak": 3,
+        "losses": 4,
+        "charges": 117,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2493,
+        "unpaid": 1776,
+        "conditional": 1752.2999999999995,
+        "peak": 4,
+        "losses": 7,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 2476,
+        "unpaid": 1759,
+        "conditional": 1737,
+        "peak": 4,
+        "losses": 4,
+        "charges": 166,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2331,
+        "unpaid": 1614,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2238,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 24,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 2343,
+        "unpaid": 1626,
+        "conditional": 1611.8999999999996,
+        "peak": 4,
+        "losses": 4,
+        "charges": 197,
+        "over": 0
+      },
+      "static": {
+        "hits": 2238,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 24,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 2372,
+        "unpaid": 1779,
+        "conditional": 1753.2,
+        "peak": 2,
+        "losses": 3,
+        "charges": 164,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2517,
+        "unpaid": 1791,
+        "conditional": 1765.8,
+        "peak": 4,
+        "losses": 4,
+        "charges": 159,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2485,
+        "unpaid": 1759,
+        "conditional": 1738.7999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 178,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2513,
+        "unpaid": 1787,
+        "conditional": 1765.799999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 121,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2501,
+        "unpaid": 1775,
+        "conditional": 1758.6000000000001,
+        "peak": 5,
+        "losses": 8,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2495,
+        "unpaid": 1769,
+        "conditional": 1749.5999999999997,
+        "peak": 4,
+        "losses": 4,
+        "charges": 158,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2346,
+        "unpaid": 1620,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2247,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 21
+      },
+      "shuffle": {
+        "hits": 2329,
+        "unpaid": 1603,
+        "conditional": 1605.5999999999997,
+        "peak": 4,
+        "losses": 4,
+        "charges": 220,
+        "over": 0
+      },
+      "static": {
+        "hits": 2247,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 21
+      },
+      "noRead": {
+        "hits": 2344,
+        "unpaid": 1758,
+        "conditional": 1739.6999999999991,
+        "peak": 4,
+        "losses": 4,
+        "charges": 188,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2510,
+        "unpaid": 1787,
+        "conditional": 1769.4,
+        "peak": 3,
+        "losses": 4,
+        "charges": 152,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2462,
+        "unpaid": 1739,
+        "conditional": 1731.6,
+        "peak": 3,
+        "losses": 4,
+        "charges": 177,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2491,
+        "unpaid": 1768,
+        "conditional": 1761.2999999999995,
+        "peak": 3,
+        "losses": 3,
+        "charges": 123,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2489,
+        "unpaid": 1766,
+        "conditional": 1748.6999999999996,
+        "peak": 5,
+        "losses": 10,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2488,
+        "unpaid": 1765,
+        "conditional": 1753.1999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 154,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2325,
+        "unpaid": 1602,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2244,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 23
+      },
+      "shuffle": {
+        "hits": 2336,
+        "unpaid": 1613,
+        "conditional": 1614.6,
+        "peak": 4,
+        "losses": 4,
+        "charges": 208,
+        "over": 0
+      },
+      "static": {
+        "hits": 2244,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 23
+      },
+      "noRead": {
+        "hits": 2364,
+        "unpaid": 1773,
+        "conditional": 1758.5999999999992,
+        "peak": 3,
+        "losses": 4,
+        "charges": 148,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2455,
+        "unpaid": 1742,
+        "conditional": 1775.6999999999998,
+        "peak": 2,
+        "losses": 3,
+        "charges": 158,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2449,
+        "unpaid": 1736,
+        "conditional": 1768.4999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 181,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2458,
+        "unpaid": 1745,
+        "conditional": 1778.3999999999996,
+        "peak": 3,
+        "losses": 3,
+        "charges": 122,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2446,
+        "unpaid": 1733,
+        "conditional": 1760.3999999999996,
+        "peak": 4,
+        "losses": 9,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 2452,
+        "unpaid": 1739,
+        "conditional": 1771.2,
+        "peak": 3,
+        "losses": 3,
+        "charges": 161,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2279,
+        "unpaid": 1566,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2234,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 20,
+        "charges": 0,
+        "over": 21
+      },
+      "shuffle": {
+        "hits": 2274,
+        "unpaid": 1561,
+        "conditional": 1591.2000000000005,
+        "peak": 3,
+        "losses": 4,
+        "charges": 211,
+        "over": 0
+      },
+      "static": {
+        "hits": 2234,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 20,
+        "charges": 0,
+        "over": 21
+      },
+      "noRead": {
+        "hits": 2156,
+        "unpaid": 1617,
+        "conditional": 1645.2,
+        "peak": 2,
+        "losses": 3,
+        "charges": 172,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2460,
+        "unpaid": 1736,
+        "conditional": 1770.2999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 154,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2448,
+        "unpaid": 1724,
+        "conditional": 1759.4999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 175,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2459,
+        "unpaid": 1735,
+        "conditional": 1765.8,
+        "peak": 3,
+        "losses": 4,
+        "charges": 115,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2471,
+        "unpaid": 1747,
+        "conditional": 1763.999999999999,
+        "peak": 4,
+        "losses": 7,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 2451,
+        "unpaid": 1727,
+        "conditional": 1760.3999999999994,
+        "peak": 3,
+        "losses": 3,
+        "charges": 164,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2296,
+        "unpaid": 1572,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2245,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 2313,
+        "unpaid": 1589,
+        "conditional": 1593.0000000000002,
+        "peak": 4,
+        "losses": 4,
+        "charges": 202,
+        "over": 0
+      },
+      "static": {
+        "hits": 2245,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 2264,
+        "unpaid": 1698,
+        "conditional": 1739.7,
+        "peak": 4,
+        "losses": 4,
+        "charges": 208,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2535,
+        "unpaid": 1811,
+        "conditional": 1781.9999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 150,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2504,
+        "unpaid": 1780,
+        "conditional": 1755.8999999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 174,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2530,
+        "unpaid": 1806,
+        "conditional": 1779.2999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 119,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2515,
+        "unpaid": 1791,
+        "conditional": 1754.9999999999998,
+        "peak": 4,
+        "losses": 7,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 2516,
+        "unpaid": 1792,
+        "conditional": 1764.9,
+        "peak": 4,
+        "losses": 4,
+        "charges": 169,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2332,
+        "unpaid": 1608,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2245,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 17,
+        "losses": 24,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 2349,
+        "unpaid": 1625,
+        "conditional": 1605.6,
+        "peak": 3,
+        "losses": 4,
+        "charges": 206,
+        "over": 0
+      },
+      "static": {
+        "hits": 2245,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 17,
+        "losses": 24,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 2364,
+        "unpaid": 1773,
+        "conditional": 1753.1999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 172,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2491,
+        "unpaid": 1766,
+        "conditional": 1770.3,
+        "peak": 3,
+        "losses": 4,
+        "charges": 163,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2459,
+        "unpaid": 1734,
+        "conditional": 1737.9,
+        "peak": 3,
+        "losses": 4,
+        "charges": 179,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2504,
+        "unpaid": 1779,
+        "conditional": 1780.1999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 124,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2484,
+        "unpaid": 1759,
+        "conditional": 1763.999999999999,
+        "peak": 7,
+        "losses": 11,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2492,
+        "unpaid": 1767,
+        "conditional": 1769.3999999999999,
+        "peak": 4,
+        "losses": 4,
+        "charges": 172,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2333,
+        "unpaid": 1608,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2246,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 23,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 2330,
+        "unpaid": 1605,
+        "conditional": 1596.6000000000004,
+        "peak": 4,
+        "losses": 4,
+        "charges": 220,
+        "over": 0
+      },
+      "static": {
+        "hits": 2246,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 15,
+        "losses": 23,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 2256,
+        "unpaid": 1692,
+        "conditional": 1691.1000000000001,
+        "peak": 3,
+        "losses": 3,
+        "charges": 168,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2470,
+        "unpaid": 1750,
+        "conditional": 1763.0999999999997,
+        "peak": 4,
+        "losses": 4,
+        "charges": 157,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2443,
+        "unpaid": 1723,
+        "conditional": 1731.6,
+        "peak": 4,
+        "losses": 4,
+        "charges": 175,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2478,
+        "unpaid": 1758,
+        "conditional": 1770.2999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 133,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2461,
+        "unpaid": 1741,
+        "conditional": 1751.3999999999994,
+        "peak": 5,
+        "losses": 10,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2438,
+        "unpaid": 1718,
+        "conditional": 1736.1,
+        "peak": 4,
+        "losses": 4,
+        "charges": 165,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2328,
+        "unpaid": 1608,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2241,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 17,
+        "losses": 22,
+        "charges": 0,
+        "over": 22
+      },
+      "shuffle": {
+        "hits": 2347,
+        "unpaid": 1627,
+        "conditional": 1605.5999999999997,
+        "peak": 4,
+        "losses": 4,
+        "charges": 200,
+        "over": 0
+      },
+      "static": {
+        "hits": 2241,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 17,
+        "losses": 22,
+        "charges": 0,
+        "over": 22
+      },
+      "noRead": {
+        "hits": 2256,
+        "unpaid": 1692,
+        "conditional": 1707.3000000000002,
+        "peak": 4,
+        "losses": 4,
+        "charges": 168,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2467,
+        "unpaid": 1748,
+        "conditional": 1775.6999999999998,
+        "peak": 2,
+        "losses": 4,
+        "charges": 156,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2479,
+        "unpaid": 1760,
+        "conditional": 1781.0999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 177,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2474,
+        "unpaid": 1755,
+        "conditional": 1783.8000000000002,
+        "peak": 3,
+        "losses": 4,
+        "charges": 123,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2470,
+        "unpaid": 1751,
+        "conditional": 1771.1999999999998,
+        "peak": 4,
+        "losses": 10,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 2432,
+        "unpaid": 1713,
+        "conditional": 1742.4,
+        "peak": 4,
+        "losses": 4,
+        "charges": 166,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2297,
+        "unpaid": 1578,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2240,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 2289,
+        "unpaid": 1570,
+        "conditional": 1593.8999999999999,
+        "peak": 4,
+        "losses": 4,
+        "charges": 207,
+        "over": 0
+      },
+      "static": {
+        "hits": 2240,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 16,
+        "losses": 23,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 2272,
+        "unpaid": 1704,
+        "conditional": 1739.6999999999996,
+        "peak": 2,
+        "losses": 3,
+        "charges": 152,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2502,
+        "unpaid": 1784,
+        "conditional": 1784.7,
+        "peak": 3,
+        "losses": 4,
+        "charges": 149,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2476,
+        "unpaid": 1758,
+        "conditional": 1754.0999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 169,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2504,
+        "unpaid": 1786,
+        "conditional": 1777.5,
+        "peak": 3,
+        "losses": 4,
+        "charges": 110,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2493,
+        "unpaid": 1775,
+        "conditional": 1767.6,
+        "peak": 9,
+        "losses": 11,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 2464,
+        "unpaid": 1746,
+        "conditional": 1737.899999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 137,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2326,
+        "unpaid": 1608,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2239,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 19,
+        "losses": 24,
+        "charges": 0,
+        "over": 21
+      },
+      "shuffle": {
+        "hits": 2310,
+        "unpaid": 1592,
+        "conditional": 1592.1000000000001,
+        "peak": 4,
+        "losses": 4,
+        "charges": 219,
+        "over": 0
+      },
+      "static": {
+        "hits": 2239,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 19,
+        "losses": 24,
+        "charges": 0,
+        "over": 21
+      },
+      "noRead": {
+        "hits": 2352,
+        "unpaid": 1764,
+        "conditional": 1745.0999999999995,
+        "peak": 1,
+        "losses": 3,
+        "charges": 132,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 2483,
+        "unpaid": 1764,
+        "conditional": 1772.1,
+        "peak": 3,
+        "losses": 3,
+        "charges": 153,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 2473,
+        "unpaid": 1754,
+        "conditional": 1757.7000000000003,
+        "peak": 3,
+        "losses": 4,
+        "charges": 173,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 2506,
+        "unpaid": 1787,
+        "conditional": 1783.8000000000002,
+        "peak": 3,
+        "losses": 3,
+        "charges": 112,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 2491,
+        "unpaid": 1772,
+        "conditional": 1766.6999999999996,
+        "peak": 4,
+        "losses": 9,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 2463,
+        "unpaid": 1744,
+        "conditional": 1745.1,
+        "peak": 4,
+        "losses": 4,
+        "charges": 149,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 2309,
+        "unpaid": 1590,
+        "conditional": 1604.7000000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 2240,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 2329,
+        "unpaid": 1610,
+        "conditional": 1610.1000000000001,
+        "peak": 4,
+        "losses": 4,
+        "charges": 212,
+        "over": 0
+      },
+      "static": {
+        "hits": 2240,
+        "unpaid": 1521,
+        "conditional": 1521,
+        "peak": 14,
+        "losses": 23,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 2340,
+        "unpaid": 1755,
+        "conditional": 1758.6,
+        "peak": 2,
+        "losses": 2,
+        "charges": 168,
+        "over": 0
+      }
+    }
+  ],
+  "sources": {
+    "0": {
+      "reserve": {
+        "hits": 11557,
+        "unpaid": 8392,
+        "conditional": 8395.799999999997,
+        "peak": 2,
+        "losses": 2,
+        "charges": 1528,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 11573,
+        "unpaid": 8408,
+        "conditional": 8413.799999999994,
+        "peak": 2,
+        "losses": 2,
+        "charges": 1896,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 11630,
+        "unpaid": 8465,
+        "conditional": 8465.10000000001,
+        "peak": 2,
+        "losses": 2,
+        "charges": 921,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 11708,
+        "unpaid": 8543,
+        "conditional": 8567.699999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 11554,
+        "unpaid": 8389,
+        "conditional": 8403.899999999989,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1710,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 11613,
+        "unpaid": 8448,
+        "conditional": 8448,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 11613,
+        "unpaid": 8448,
+        "conditional": 8448,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "shuffle": {
+        "hits": 11571,
+        "unpaid": 8406,
+        "conditional": 8413.799999999983,
+        "peak": 2,
+        "losses": 2,
+        "charges": 1488,
+        "over": 0
+      },
+      "static": {
+        "hits": 11613,
+        "unpaid": 8448,
+        "conditional": 8448,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "noRead": {
+        "hits": 11336,
+        "unpaid": 8502,
+        "conditional": 8502.000000000004,
+        "peak": 1,
+        "losses": 1,
+        "charges": 1768,
+        "over": 0
+      }
+    },
+    "1": {
+      "reserve": {
+        "hits": 17148,
+        "unpaid": 12314,
+        "conditional": 12313.200000000015,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1071,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 17070,
+        "unpaid": 12236,
+        "conditional": 12239.4,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1122,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 17186,
+        "unpaid": 12352,
+        "conditional": 12352.800000000017,
+        "peak": 3,
+        "losses": 3,
+        "charges": 709,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 17011,
+        "unpaid": 12177,
+        "conditional": 12177.300000000003,
+        "peak": 5,
+        "losses": 5,
+        "charges": 0,
+        "over": 7
+      },
+      "masked": {
+        "hits": 17102,
+        "unpaid": 12268,
+        "conditional": 12266.400000000009,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1176,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 17296,
+        "unpaid": 12462,
+        "conditional": 12460.800000000028,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 15394,
+        "unpaid": 10560,
+        "conditional": 10560,
+        "peak": 14,
+        "losses": 16,
+        "charges": 0,
+        "over": 256
+      },
+      "shuffle": {
+        "hits": 16666,
+        "unpaid": 11832,
+        "conditional": 11834.400000000005,
+        "peak": 3,
+        "losses": 3,
+        "charges": 2045,
+        "over": 0
+      },
+      "static": {
+        "hits": 15394,
+        "unpaid": 10560,
+        "conditional": 10560,
+        "peak": 14,
+        "losses": 16,
+        "charges": 0,
+        "over": 256
+      },
+      "noRead": {
+        "hits": 16636,
+        "unpaid": 12477,
+        "conditional": 12452.700000000024,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1444,
+        "over": 0
+      }
+    },
+    "2": {
+      "reserve": {
+        "hits": 21928,
+        "unpaid": 15701,
+        "conditional": 15714.300000000027,
+        "peak": 2,
+        "losses": 4,
+        "charges": 1026,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 21155,
+        "unpaid": 14928,
+        "conditional": 14941.200000000015,
+        "peak": 3,
+        "losses": 4,
+        "charges": 1085,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 22097,
+        "unpaid": 15870,
+        "conditional": 15868.200000000024,
+        "peak": 3,
+        "losses": 4,
+        "charges": 808,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 22536,
+        "unpaid": 16309,
+        "conditional": 16306.500000000044,
+        "peak": 4,
+        "losses": 7,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 21517,
+        "unpaid": 15290,
+        "conditional": 15302.999999999996,
+        "peak": 2,
+        "losses": 4,
+        "charges": 1016,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 13079,
+        "unpaid": 6852,
+        "conditional": 6931.19999999997,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 16787,
+        "unpaid": 10560,
+        "conditional": 10560,
+        "peak": 12,
+        "losses": 16,
+        "charges": 0,
+        "over": 175
+      },
+      "shuffle": {
+        "hits": 16855,
+        "unpaid": 10628,
+        "conditional": 10651.799999999997,
+        "peak": 4,
+        "losses": 4,
+        "charges": 735,
+        "over": 0
+      },
+      "static": {
+        "hits": 16787,
+        "unpaid": 10560,
+        "conditional": 10560,
+        "peak": 12,
+        "losses": 16,
+        "charges": 0,
+        "over": 175
+      },
+      "noRead": {
+        "hits": 19560,
+        "unpaid": 14670,
+        "conditional": 14658.599999999968,
+        "peak": 1,
+        "losses": 4,
+        "charges": 1224,
+        "over": 0
+      }
+    },
+    "3": {
+      "reserve": {
+        "hits": 20144,
+        "unpaid": 14350,
+        "conditional": 14335.800000000045,
+        "peak": 3,
+        "losses": 4,
+        "charges": 1497,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 19661,
+        "unpaid": 13867,
+        "conditional": 13852.500000000011,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1630,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 19710,
+        "unpaid": 13916,
+        "conditional": 13914.60000000001,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1412,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 20230,
+        "unpaid": 14436,
+        "conditional": 14413.200000000013,
+        "peak": 6,
+        "losses": 9,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 19653,
+        "unpaid": 13859,
+        "conditional": 13857.900000000014,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1530,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 17926,
+        "unpaid": 12132,
+        "conditional": 12192.000000000065,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 17122,
+        "unpaid": 11328,
+        "conditional": 11328,
+        "peak": 17,
+        "losses": 20,
+        "charges": 0,
+        "over": 254
+      },
+      "shuffle": {
+        "hits": 17483,
+        "unpaid": 11689,
+        "conditional": 11674.499999999985,
+        "peak": 3,
+        "losses": 3,
+        "charges": 2046,
+        "over": 0
+      },
+      "static": {
+        "hits": 17122,
+        "unpaid": 11328,
+        "conditional": 11328,
+        "peak": 17,
+        "losses": 20,
+        "charges": 0,
+        "over": 254
+      },
+      "noRead": {
+        "hits": 17868,
+        "unpaid": 13401,
+        "conditional": 13425.900000000012,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1716,
+        "over": 0
+      }
+    },
+    "4": {
+      "reserve": {
+        "hits": 26354,
+        "unpaid": 18944,
+        "conditional": 18961.800000000036,
+        "peak": 4,
+        "losses": 4,
+        "charges": 751,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 26345,
+        "unpaid": 18935,
+        "conditional": 18948.30000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 901,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 26570,
+        "unpaid": 19160,
+        "conditional": 19186.800000000007,
+        "peak": 4,
+        "losses": 4,
+        "charges": 424,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 26299,
+        "unpaid": 18889,
+        "conditional": 18896.10000000002,
+        "peak": 7,
+        "losses": 9,
+        "charges": 0,
+        "over": 11
+      },
+      "masked": {
+        "hits": 26356,
+        "unpaid": 18946,
+        "conditional": 18951.00000000004,
+        "peak": 4,
+        "losses": 4,
+        "charges": 782,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 26880,
+        "unpaid": 19470,
+        "conditional": 19507.2,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 26226,
+        "unpaid": 18816,
+        "conditional": 18816,
+        "peak": 9,
+        "losses": 13,
+        "charges": 0,
+        "over": 62
+      },
+      "shuffle": {
+        "hits": 26886,
+        "unpaid": 19476,
+        "conditional": 19446.000000000015,
+        "peak": 3,
+        "losses": 4,
+        "charges": 1731,
+        "over": 0
+      },
+      "static": {
+        "hits": 26226,
+        "unpaid": 18816,
+        "conditional": 18816,
+        "peak": 9,
+        "losses": 13,
+        "charges": 0,
+        "over": 62
+      },
+      "noRead": {
+        "hits": 25736,
+        "unpaid": 19302,
+        "conditional": 19307.39999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 320,
+        "over": 0
+      }
+    },
+    "5": {
+      "reserve": {
+        "hits": 20653,
+        "unpaid": 14680,
+        "conditional": 14614.2,
+        "peak": 3,
+        "losses": 4,
+        "charges": 1791,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 20812,
+        "unpaid": 14839,
+        "conditional": 14721.299999999965,
+        "peak": 3,
+        "losses": 3,
+        "charges": 2045,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 20743,
+        "unpaid": 14770,
+        "conditional": 14659.199999999992,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1963,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 19769,
+        "unpaid": 13796,
+        "conditional": 13705.200000000012,
+        "peak": 9,
+        "losses": 13,
+        "charges": 0,
+        "over": 33
+      },
+      "masked": {
+        "hits": 20494,
+        "unpaid": 14521,
+        "conditional": 14458.500000000018,
+        "peak": 3,
+        "losses": 4,
+        "charges": 1824,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 19461,
+        "unpaid": 13488,
+        "conditional": 13420.8,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 19221,
+        "unpaid": 13248,
+        "conditional": 13248,
+        "peak": 11,
+        "losses": 16,
+        "charges": 0,
+        "over": 64
+      },
+      "shuffle": {
+        "hits": 19134,
+        "unpaid": 13161,
+        "conditional": 13103.09999999999,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1232,
+        "over": 0
+      },
+      "static": {
+        "hits": 19221,
+        "unpaid": 13248,
+        "conditional": 13248,
+        "peak": 11,
+        "losses": 16,
+        "charges": 0,
+        "over": 64
+      },
+      "noRead": {
+        "hits": 18920,
+        "unpaid": 14190,
+        "conditional": 14203.800000000025,
+        "peak": 1,
+        "losses": 4,
+        "charges": 1932,
+        "over": 0
+      }
+    },
+    "6": {
+      "reserve": {
+        "hits": 19619,
+        "unpaid": 13230,
+        "conditional": 13198.200000000028,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1151,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 19554,
+        "unpaid": 13165,
+        "conditional": 13143.300000000023,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1254,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 20062,
+        "unpaid": 13673,
+        "conditional": 13640.10000000002,
+        "peak": 4,
+        "losses": 4,
+        "charges": 420,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 19468,
+        "unpaid": 13079,
+        "conditional": 13051.50000000003,
+        "peak": 6,
+        "losses": 8,
+        "charges": 0,
+        "over": 25
+      },
+      "masked": {
+        "hits": 19545,
+        "unpaid": 13156,
+        "conditional": 13115.400000000023,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1119,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 20339,
+        "unpaid": 13950,
+        "conditional": 13919.999999999998,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 17717,
+        "unpaid": 11328,
+        "conditional": 11328,
+        "peak": 19,
+        "losses": 26,
+        "charges": 0,
+        "over": 256
+      },
+      "shuffle": {
+        "hits": 19507,
+        "unpaid": 13118,
+        "conditional": 13083.000000000025,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2041,
+        "over": 0
+      },
+      "static": {
+        "hits": 17717,
+        "unpaid": 11328,
+        "conditional": 11328,
+        "peak": 19,
+        "losses": 26,
+        "charges": 0,
+        "over": 256
+      },
+      "noRead": {
+        "hits": 17224,
+        "unpaid": 12918,
+        "conditional": 12904.800000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1548,
+        "over": 0
+      }
+    },
+    "7": {
+      "reserve": {
+        "hits": 21710,
+        "unpaid": 15288,
+        "conditional": 15406.800000000016,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1377,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 21713,
+        "unpaid": 15291,
+        "conditional": 15409.500000000027,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1576,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 21775,
+        "unpaid": 15353,
+        "conditional": 15461.70000000004,
+        "peak": 3,
+        "losses": 4,
+        "charges": 960,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 21536,
+        "unpaid": 15114,
+        "conditional": 15206.999999999996,
+        "peak": 9,
+        "losses": 11,
+        "charges": 0,
+        "over": 9
+      },
+      "masked": {
+        "hits": 21730,
+        "unpaid": 15308,
+        "conditional": 15399.600000000011,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1243,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 22124,
+        "unpaid": 15702,
+        "conditional": 15820.800000000003,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 19478,
+        "unpaid": 13056,
+        "conditional": 13056,
+        "peak": 19,
+        "losses": 24,
+        "charges": 0,
+        "over": 253
+      },
+      "shuffle": {
+        "hits": 21010,
+        "unpaid": 14588,
+        "conditional": 14627.399999999981,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2048,
+        "over": 0
+      },
+      "static": {
+        "hits": 19478,
+        "unpaid": 13056,
+        "conditional": 13056,
+        "peak": 19,
+        "losses": 24,
+        "charges": 0,
+        "over": 253
+      },
+      "noRead": {
+        "hits": 20800,
+        "unpaid": 15600,
+        "conditional": 15675.000000000015,
+        "peak": 2,
+        "losses": 3,
+        "charges": 1208,
+        "over": 0
+      }
+    }
+  },
+  "phases": [
+    {
+      "reserve": {
+        "hits": 39560,
+        "unpaid": 28280,
+        "conditional": 28275.79999999994,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2366,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 39398,
+        "unpaid": 28118,
+        "conditional": 28115.599999999966,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2750,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 39675,
+        "unpaid": 28395,
+        "conditional": 28399.100000000002,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1581,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 39579,
+        "unpaid": 28299,
+        "conditional": 28298.299999999952,
+        "peak": 6,
+        "losses": 9,
+        "charges": 0,
+        "over": 27
+      },
+      "masked": {
+        "hits": 39299,
+        "unpaid": 28019,
+        "conditional": 28033.699999999986,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2563,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 36764,
+        "unpaid": 25484,
+        "conditional": 25548.80000000025,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 35792,
+        "unpaid": 24512,
+        "conditional": 24512,
+        "peak": 17,
+        "losses": 24,
+        "charges": 0,
+        "over": 272
+      },
+      "shuffle": {
+        "hits": 36553,
+        "unpaid": 25273,
+        "conditional": 25292.300000000072,
+        "peak": 4,
+        "losses": 4,
+        "charges": 3331,
+        "over": 0
+      },
+      "static": {
+        "hits": 35792,
+        "unpaid": 24512,
+        "conditional": 24512,
+        "peak": 17,
+        "losses": 24,
+        "charges": 0,
+        "over": 272
+      },
+      "noRead": {
+        "hits": 37020,
+        "unpaid": 27776,
+        "conditional": 27807.799999999985,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2790,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 39991,
+        "unpaid": 28443,
+        "conditional": 28414.900000000016,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2425,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 39821,
+        "unpaid": 28273,
+        "conditional": 28238.500000000007,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2703,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 40021,
+        "unpaid": 28473,
+        "conditional": 28438.30000000004,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2025,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 39613,
+        "unpaid": 28065,
+        "conditional": 28022.500000000007,
+        "peak": 9,
+        "losses": 11,
+        "charges": 0,
+        "over": 18
+      },
+      "masked": {
+        "hits": 39627,
+        "unpaid": 28079,
+        "conditional": 28056.700000000033,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2518,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 37246,
+        "unpaid": 25698,
+        "conditional": 25696.00000000007,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 35804,
+        "unpaid": 24256,
+        "conditional": 24256,
+        "peak": 19,
+        "losses": 26,
+        "charges": 0,
+        "over": 353
+      },
+      "shuffle": {
+        "hits": 36946,
+        "unpaid": 25398,
+        "conditional": 25341.40000000008,
+        "peak": 4,
+        "losses": 4,
+        "charges": 3379,
+        "over": 0
+      },
+      "static": {
+        "hits": 35804,
+        "unpaid": 24256,
+        "conditional": 24256,
+        "peak": 19,
+        "losses": 26,
+        "charges": 0,
+        "over": 353
+      },
+      "noRead": {
+        "hits": 37020,
+        "unpaid": 27727,
+        "conditional": 27694.89999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2790,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 39759,
+        "unpaid": 29139,
+        "conditional": 29193.899999999947,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2252,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 39187,
+        "unpaid": 28567,
+        "conditional": 28608.89999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2590,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 39951,
+        "unpaid": 29331,
+        "conditional": 29348.6999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 1446,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 39544,
+        "unpaid": 28924,
+        "conditional": 28958.999999999905,
+        "peak": 7,
+        "losses": 13,
+        "charges": 0,
+        "over": 11
+      },
+      "masked": {
+        "hits": 39505,
+        "unpaid": 28885,
+        "conditional": 28909.500000000007,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2290,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 37078,
+        "unpaid": 26458,
+        "conditional": 26534.400000000012,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 35772,
+        "unpaid": 25152,
+        "conditional": 25152,
+        "peak": 16,
+        "losses": 26,
+        "charges": 0,
+        "over": 322
+      },
+      "shuffle": {
+        "hits": 37873,
+        "unpaid": 27253,
+        "conditional": 27239.100000000082,
+        "peak": 4,
+        "losses": 4,
+        "charges": 3297,
+        "over": 0
+      },
+      "static": {
+        "hits": 35772,
+        "unpaid": 25152,
+        "conditional": 25152,
+        "peak": 16,
+        "losses": 26,
+        "charges": 0,
+        "over": 322
+      },
+      "noRead": {
+        "hits": 37020,
+        "unpaid": 28635,
+        "conditional": 28673.69999999996,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2790,
+        "over": 0
+      }
+    },
+    {
+      "reserve": {
+        "hits": 39803,
+        "unpaid": 27037,
+        "conditional": 27055.49999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 3149,
+        "over": 0
+      },
+      "fifo": {
+        "hits": 39477,
+        "unpaid": 26711,
+        "conditional": 26706.299999999963,
+        "peak": 4,
+        "losses": 4,
+        "charges": 3466,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 40126,
+        "unpaid": 27360,
+        "conditional": 27362.400000000005,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2565,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 39821,
+        "unpaid": 27055,
+        "conditional": 27044.699999999983,
+        "peak": 9,
+        "losses": 12,
+        "charges": 0,
+        "over": 31
+      },
+      "masked": {
+        "hits": 39520,
+        "unpaid": 26754,
+        "conditional": 26755.8,
+        "peak": 4,
+        "losses": 4,
+        "charges": 3029,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 37630,
+        "unpaid": 24864,
+        "conditional": 24921.600000000057,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 36190,
+        "unpaid": 23424,
+        "conditional": 23424,
+        "peak": 15,
+        "losses": 23,
+        "charges": 0,
+        "over": 373
+      },
+      "shuffle": {
+        "hits": 37740,
+        "unpaid": 24974,
+        "conditional": 24961.20000000001,
+        "peak": 3,
+        "losses": 3,
+        "charges": 3359,
+        "over": 0
+      },
+      "static": {
+        "hits": 36190,
+        "unpaid": 23424,
+        "conditional": 23424,
+        "peak": 15,
+        "losses": 23,
+        "charges": 0,
+        "over": 373
+      },
+      "noRead": {
+        "hits": 37020,
+        "unpaid": 26922,
+        "conditional": 26953.800000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2790,
+        "over": 0
+      }
+    }
+  ]
+}

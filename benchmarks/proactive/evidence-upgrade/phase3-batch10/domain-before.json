@@ -1,0 +1,30 @@
+{
+  "suite": "file-source-claim",
+  "results": [
+    {
+      "name": "the actual final receipt freezes the source forecast claim before any business effect",
+      "passed": false,
+      "error": "Cannot read properties of undefined (reading 'version')"
+    },
+    {
+      "name": "actual verified failure updates the original source claim without granting local-policy advantage",
+      "passed": false,
+      "error": "The expression evaluated to a falsy value:\n\n  assert.ok(s.sourceClaims)\n"
+    },
+    {
+      "name": "result loss is unidentifiable until explicit paid reconciliation and does not cause a second action",
+      "passed": false,
+      "error": "f.domain.sourceClaimDiagnostics is not a function"
+    },
+    {
+      "name": "verified no-attempt closure excludes the reservation without fabricating successful or failed goal evidence",
+      "passed": false,
+      "error": "f.domain.sourceClaimDiagnostics is not a function"
+    },
+    {
+      "name": "removing or resetting the claim family cannot erase old evidence during restart",
+      "passed": false,
+      "error": "The expression evaluated to a falsy value:\n\n  assert.ok(s.sourceClaims)\n"
+    }
+  ]
+}

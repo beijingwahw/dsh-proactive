@@ -1,0 +1,29 @@
+{
+  "suite": "consolidation-recovery",
+  "results": [
+    {
+      "name": "restart preserves actual bank state, last outcome and next consolidation boundary",
+      "passed": true
+    },
+    {
+      "name": "an intact archive cannot authorize altered numerical rule influence",
+      "passed": true
+    },
+    {
+      "name": "archive corruption and orphan active rules fail atomically before affecting scheduling",
+      "passed": true
+    },
+    {
+      "name": "consolidation timing persists even when no rule or archive entry is produced",
+      "passed": true
+    },
+    {
+      "name": "new recovery rejects incompatible rules configuration rather than changing influence silently",
+      "passed": true
+    },
+    {
+      "name": "legacy snapshot remains readable and explicitly reports missing trigger and evidence state",
+      "passed": true
+    }
+  ]
+}

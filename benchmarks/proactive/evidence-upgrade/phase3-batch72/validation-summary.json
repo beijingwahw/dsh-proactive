@@ -1,0 +1,477 @@
+{
+  "version": "optional-native-dispatch.v1/validation-summary.v1",
+  "protocolSha256": "70fb8d7e1b32faf9285869d97a9e2f197f1cfcf532cc8de900553f1acbadc673",
+  "protocolVersion": "optional-native-dispatch.v1",
+  "checks": {
+    "typecheck": "passed",
+    "build": "passed",
+    "nativeObservation": "passed",
+    "optionalDispatchRecovery": "passed",
+    "executorRegression": "passed",
+    "evidenceNumerics": "passed",
+    "independentScorer": "passed",
+    "longHorizonReplay": "passed:531/531",
+    "longHorizonAutoExecute": "passed:1710 actions across 10 worlds",
+    "deterministicAttemptIdentity": "passed:opt-in factory with duplicate rejection",
+    "policyRecovery": "passed:37/37",
+    "multiCandidatePolicyCertificate": "85/85 R5 assertions; 59/59 OPE/SPI assertions; exact finite support of 1024 trajectories",
+    "publicAbiSnapshot": "passed:1271-root-exports",
+    "fullVerifierPreviousSnapshot": "284/322 passed, 38 residual, 0 timeout",
+    "protocolTapeReplay": "32 archived trajectories independently re-scored across original and protocol-directory tapes",
+    "fullVerifier": "315/323 passed; 8 failures, 0 timeout, empty workspace drift before publishing sign-test revision",
+    "correctedSignTest": "12/12 independent binomial comparisons; E4 report suite passed at its isolated entry after full run"
+  },
+  "promotion": "withheld",
+  "promotionReason": "Neither panel passes the registered all-arm gate on either tape. Both tapes share holdout labels; this is a post hoc reproducibility check.",
+  "panels": {
+    "weekly-rollup-early": {
+      "train": 21,
+      "holdout": 42,
+      "patterns": {
+        "neither": 9,
+        "rootOnly": 27,
+        "secondaryOnly": 2,
+        "both": 4
+      },
+      "active": {
+        "goals": 31,
+        "queries": 42,
+        "net": 213.8,
+        "integratedNet": 221.875,
+        "priorBrier": 0.16916467341825595,
+        "actionBrier": 0.10173764213552679,
+        "uninspectedForecast": {
+          "n": 42,
+          "priorBrier": 0.19975801352447012,
+          "actionBrier": 0.20347528427105357
+        }
+      },
+      "comparison": {
+        "full/none/value": {
+          "realizedDifference": -2.8,
+          "integratedDifference": 8.4
+        },
+        "full/always/value": {
+          "realizedDifference": 0,
+          "integratedDifference": 0
+        },
+        "frozen/value/value": {
+          "realizedDifference": 0,
+          "integratedDifference": 0
+        },
+        "reset/value/value": {
+          "realizedDifference": 0,
+          "integratedDifference": 0
+        },
+        "shuffled/value/value": {
+          "realizedDifference": 1.5,
+          "integratedDifference": 1.35
+        },
+        "static/none/skip": {
+          "realizedDifference": 309.2,
+          "integratedDifference": 317.275
+        },
+        "static/none/execute": {
+          "realizedDifference": -2.8,
+          "integratedDifference": 8.4
+        }
+      },
+      "fixed": {
+        "skip": -95.4,
+        "root": 229.1,
+        "secondary": -83.4,
+        "inspectRoot": 237.3
+      },
+      "trainingSelectedFixed": {
+        "rule": "inspectRoot",
+        "trainingNets": {
+          "skip": -46.7,
+          "root": 84.3,
+          "secondary": 9.3,
+          "inspectRoot": 113.4
+        },
+        "secondaryGivenRootUnchanged": 0.3888888888888889,
+        "trySecond": true,
+        "holdoutNet": 237.3,
+        "realizedDifference": -23.5,
+        "integratedDifference": -15.425
+      },
+      "tapeStatus": "different-run-tape",
+      "gatePassed": false,
+      "failureCases": [
+        {
+          "arm": "full/none/value",
+          "realizedDifference": -2.8,
+          "integratedDifference": 8.4
+        },
+        {
+          "arm": "full/always/value",
+          "realizedDifference": 0,
+          "integratedDifference": 0
+        },
+        {
+          "arm": "frozen/value/value",
+          "realizedDifference": 0,
+          "integratedDifference": 0
+        },
+        {
+          "arm": "reset/value/value",
+          "realizedDifference": 0,
+          "integratedDifference": 0
+        },
+        {
+          "arm": "static/none/execute",
+          "realizedDifference": -2.8,
+          "integratedDifference": 8.4
+        }
+      ],
+      "noQuerySupport": {
+        "target": "never query",
+        "behavior": "full/value/value",
+        "supportGaps": 42,
+        "effectiveSampleSize": 0,
+        "weightSum": 0,
+        "maxWeight": 0,
+        "oneTaskNoQueryNetBounds": [
+          -4.2,
+          8.3
+        ],
+        "trajectoryValue": null,
+        "reason": "unsupported-query-action"
+      }
+    },
+    "weekly-rollup-late": {
+      "train": 21,
+      "holdout": 42,
+      "patterns": {
+        "neither": 6,
+        "rootOnly": 17,
+        "secondaryOnly": 10,
+        "both": 9
+      },
+      "active": {
+        "goals": 34,
+        "queries": 42,
+        "net": 249.8,
+        "integratedNet": 235.75,
+        "priorBrier": 0.26288812729577477,
+        "actionBrier": 0.11711599710416663,
+        "uninspectedForecast": {
+          "n": 42,
+          "priorBrier": 0.22848273656165616,
+          "actionBrier": 0.23423199420833327
+        }
+      },
+      "comparison": {
+        "full/none/value": {
+          "realizedDifference": 87.7,
+          "integratedDifference": 81.2
+        },
+        "full/always/value": {
+          "realizedDifference": 0,
+          "integratedDifference": 0
+        },
+        "frozen/value/value": {
+          "realizedDifference": 82,
+          "integratedDifference": 82.25
+        },
+        "reset/value/value": {
+          "realizedDifference": -20.5,
+          "integratedDifference": -17.9
+        },
+        "shuffled/value/value": {
+          "realizedDifference": -20.5,
+          "integratedDifference": -18.475
+        },
+        "static/none/skip": {
+          "realizedDifference": 351.2,
+          "integratedDifference": 337.15
+        },
+        "static/none/execute": {
+          "realizedDifference": 89.2,
+          "integratedDifference": 79.525
+        }
+      },
+      "fixed": {
+        "skip": -101.4,
+        "root": 160.6,
+        "secondary": 73.1,
+        "inspectRoot": 167.8
+      },
+      "trainingSelectedFixed": {
+        "rule": "inspectRoot",
+        "trainingNets": {
+          "skip": -36.7,
+          "root": 69.3,
+          "secondary": -68.2,
+          "inspectRoot": 75.9
+        },
+        "secondaryGivenRootUnchanged": 0.045454545454545456,
+        "trySecond": false,
+        "holdoutNet": 167.8,
+        "realizedDifference": 82,
+        "integratedDifference": 67.95
+      },
+      "tapeStatus": "different-run-tape",
+      "gatePassed": false,
+      "failureCases": [
+        {
+          "arm": "full/always/value",
+          "realizedDifference": 0,
+          "integratedDifference": 0
+        },
+        {
+          "arm": "reset/value/value",
+          "realizedDifference": -20.5,
+          "integratedDifference": -17.9
+        },
+        {
+          "arm": "shuffled/value/value",
+          "realizedDifference": -20.5,
+          "integratedDifference": -18.475
+        }
+      ],
+      "noQuerySupport": {
+        "target": "never query",
+        "behavior": "full/value/value",
+        "supportGaps": 42,
+        "effectiveSampleSize": 0,
+        "weightSum": 0,
+        "maxWeight": 0,
+        "oneTaskNoQueryNetBounds": [
+          -4.2,
+          8.3
+        ],
+        "trajectoryValue": null,
+        "reason": "unsupported-query-action"
+      }
+    }
+  },
+  "replayRepair": {
+    "defaultAttemptIdentity": "randomUUID",
+    "evaluationAttemptIdentity": "injected attemptIdFactory",
+    "deterministicTrajectories": 50,
+    "longHorizonVerifier": "531 passed / 0 failed"
+  },
+  "protocolTapeReplay": {
+    "weekly-rollup-early": {
+      "train": 21,
+      "holdout": 42,
+      "patterns": {
+        "neither": 9,
+        "rootOnly": 27,
+        "secondaryOnly": 2,
+        "both": 4
+      },
+      "active": {
+        "goals": 32,
+        "queries": 42,
+        "net": 226.3,
+        "integratedNet": 221.875,
+        "priorBrier": 0.16916467341825595,
+        "actionBrier": 0.10173764213552679,
+        "uninspectedForecast": {
+          "n": 42,
+          "priorBrier": 0.19975801352447012,
+          "actionBrier": 0.20347528427105357
+        }
+      },
+      "comparison": {
+        "full/none/value": {
+          "realizedDifference": 9.7,
+          "integratedDifference": 8.4
+        },
+        "full/always/value": {
+          "realizedDifference": 0,
+          "integratedDifference": 0
+        },
+        "frozen/value/value": {
+          "realizedDifference": 0,
+          "integratedDifference": 0
+        },
+        "reset/value/value": {
+          "realizedDifference": 0,
+          "integratedDifference": 0
+        },
+        "shuffled/value/value": {
+          "realizedDifference": 1.5,
+          "integratedDifference": 1.35
+        },
+        "static/none/skip": {
+          "realizedDifference": 321.7,
+          "integratedDifference": 317.275
+        },
+        "static/none/execute": {
+          "realizedDifference": 9.7,
+          "integratedDifference": 8.4
+        }
+      },
+      "fixed": {
+        "skip": -95.4,
+        "root": 229.1,
+        "secondary": -83.4,
+        "inspectRoot": 237.3
+      },
+      "trainingSelectedFixed": {
+        "rule": "inspectRoot",
+        "trainingNets": {
+          "skip": -46.7,
+          "root": 84.3,
+          "secondary": 9.3,
+          "inspectRoot": 113.4
+        },
+        "secondaryGivenRootUnchanged": 0.3888888888888889,
+        "trySecond": true,
+        "holdoutNet": 237.3,
+        "realizedDifference": -11,
+        "integratedDifference": -15.425
+      },
+      "tapeStatus": "matches-protocol-directory",
+      "gatePassed": false,
+      "failureCases": [
+        {
+          "arm": "full/always/value",
+          "realizedDifference": 0,
+          "integratedDifference": 0
+        },
+        {
+          "arm": "frozen/value/value",
+          "realizedDifference": 0,
+          "integratedDifference": 0
+        },
+        {
+          "arm": "reset/value/value",
+          "realizedDifference": 0,
+          "integratedDifference": 0
+        }
+      ],
+      "noQuerySupport": {
+        "target": "never query",
+        "behavior": "full/value/value",
+        "supportGaps": 42,
+        "effectiveSampleSize": 0,
+        "weightSum": 0,
+        "maxWeight": 0,
+        "oneTaskNoQueryNetBounds": [
+          -4.2,
+          8.3
+        ],
+        "trajectoryValue": null,
+        "reason": "unsupported-query-action"
+      }
+    },
+    "weekly-rollup-late": {
+      "train": 21,
+      "holdout": 42,
+      "patterns": {
+        "neither": 6,
+        "rootOnly": 17,
+        "secondaryOnly": 10,
+        "both": 9
+      },
+      "active": {
+        "goals": 33,
+        "queries": 42,
+        "net": 238.8,
+        "integratedNet": 235.75,
+        "priorBrier": 0.26288812729577477,
+        "actionBrier": 0.11711599710416663,
+        "uninspectedForecast": {
+          "n": 42,
+          "priorBrier": 0.22848273656165616,
+          "actionBrier": 0.23423199420833327
+        }
+      },
+      "comparison": {
+        "full/none/value": {
+          "realizedDifference": 90.7,
+          "integratedDifference": 81.2
+        },
+        "full/always/value": {
+          "realizedDifference": 0,
+          "integratedDifference": 0
+        },
+        "frozen/value/value": {
+          "realizedDifference": 93,
+          "integratedDifference": 82.25
+        },
+        "reset/value/value": {
+          "realizedDifference": -19,
+          "integratedDifference": -17.9
+        },
+        "shuffled/value/value": {
+          "realizedDifference": -20.5,
+          "integratedDifference": -18.475
+        },
+        "static/none/skip": {
+          "realizedDifference": 340.2,
+          "integratedDifference": 337.15
+        },
+        "static/none/execute": {
+          "realizedDifference": 90.7,
+          "integratedDifference": 79.525
+        }
+      },
+      "fixed": {
+        "skip": -101.4,
+        "root": 160.6,
+        "secondary": 73.1,
+        "inspectRoot": 167.8
+      },
+      "trainingSelectedFixed": {
+        "rule": "inspectRoot",
+        "trainingNets": {
+          "skip": -36.7,
+          "root": 69.3,
+          "secondary": -68.2,
+          "inspectRoot": 75.9
+        },
+        "secondaryGivenRootUnchanged": 0.045454545454545456,
+        "trySecond": false,
+        "holdoutNet": 167.8,
+        "realizedDifference": 71,
+        "integratedDifference": 67.95
+      },
+      "tapeStatus": "matches-protocol-directory",
+      "gatePassed": false,
+      "failureCases": [
+        {
+          "arm": "full/always/value",
+          "realizedDifference": 0,
+          "integratedDifference": 0
+        },
+        {
+          "arm": "reset/value/value",
+          "realizedDifference": -19,
+          "integratedDifference": -17.9
+        },
+        {
+          "arm": "shuffled/value/value",
+          "realizedDifference": -20.5,
+          "integratedDifference": -18.475
+        }
+      ],
+      "noQuerySupport": {
+        "target": "never query",
+        "behavior": "full/value/value",
+        "supportGaps": 42,
+        "effectiveSampleSize": 0,
+        "weightSum": 0,
+        "maxWeight": 0,
+        "oneTaskNoQueryNetBounds": [
+          -4.2,
+          8.3
+        ],
+        "trajectoryValue": null,
+        "reason": "unsupported-query-action"
+      }
+    }
+  },
+  "evidenceSources": {
+    "releaseArchivesChecked": 116,
+    "source": "inputs/",
+    "original": "runs/",
+    "protocolDirectoryReplay": "protocol-tape-replay/",
+    "tapeChronology": "Registration time relative to first inspection of outcomes is not externally attested."
+  }
+}

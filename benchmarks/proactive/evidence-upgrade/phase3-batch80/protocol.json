@@ -1,0 +1,82 @@
+{
+  "version": "revision-lifetime-read.v1",
+  "registeredAt": "2026-12-08T03:31:39.923051+00:00",
+  "sourceKind": "npm-release-weeks.v1",
+  "panels": [
+    {
+      "id": "electron-builder",
+      "consumer": "electron-builder",
+      "provider": "app-builder-lib",
+      "paths": [
+        "electron-builder/package.json",
+        "app-builder-lib/package.json"
+      ],
+      "first": "2025-05-25",
+      "last": "2026-12-06",
+      "parents": 80,
+      "tip": "week-2026-12-06"
+    },
+    {
+      "id": "autoprefixer",
+      "consumer": "autoprefixer",
+      "provider": "browserslist",
+      "paths": [
+        "autoprefixer/package.json",
+        "browserslist/package.json"
+      ],
+      "first": "2025-05-25",
+      "last": "2026-12-06",
+      "parents": 80,
+      "tip": "week-2026-12-06"
+    },
+    {
+      "id": "webpack-dev-server",
+      "consumer": "webpack-dev-server",
+      "provider": "webpack-dev-middleware",
+      "paths": [
+        "webpack-dev-server/package.json",
+        "webpack-dev-middleware/package.json"
+      ],
+      "first": "2025-05-25",
+      "last": "2026-12-06",
+      "parents": 80,
+      "tip": "week-2026-12-06"
+    },
+    {
+      "id": "eslint-plugin-import",
+      "consumer": "eslint-plugin-import",
+      "provider": "resolve",
+      "paths": [
+        "eslint-plugin-import/package.json",
+        "resolve/package.json"
+      ],
+      "first": "2025-05-25",
+      "last": "2026-12-06",
+      "parents": 80,
+      "tip": "week-2026-12-06"
+    }
+  ],
+  "train": 40,
+  "evaluation": 40,
+  "readsPerPhase": 80,
+  "horizon": 8,
+  "readCost": 1,
+  "coldPremium": 1,
+  "arms": [
+    "lifetime",
+    "frozen",
+    "reset",
+    "shuffled",
+    "weekly",
+    "prefetch",
+    "reactive",
+    "per-offer"
+  ],
+  "tasks": "Every numeric canonical stable provider release strictly after the start and at or before the next UTC Sunday is a separate task. Use consumer revision of greatest stable numeric version published as of that start. Score direct dependencies only. Answer supported exact, caret or tilde complete three-part ranges. Unsupported/absent declarations abstain, count as missing. No replacement panel. No runtime-install claims.",
+  "information": "Open each week with current immutable consumer metadata, week index, and known study horizon. Require an immutable read decision before supplying real archived bytes. Train every arm with reactive cache; keep exact-identity evidence across the boundary except per-offer evaluation. Nothing is spent for merely observing exogenous publication events. All execution legs receive identical bytes and budget. Record actual read bytes and exclusive durable judgment artifacts. No model API calls.",
+  "estimator": "Age = consecutive completed weeks since this revision first appeared, initial age 0. At risk until first demand per consecutive revision. At each new boundary label previous at-risk week demand if any stable offer arrived, otherwise replaced if next revision differs, otherwise survived. For age buckets 0,1,2-3,4+ fit 3-category empirical counts, shrinking local counts by three pseudo-observations from pooled Dirichlet(1,1,1) categorical mean. Every label comes from an earlier completed week. Use all at-risk labels observed within this 80-week panel. Unknown after study gives no training label.",
+  "decision": "Finite H=min(8,number of weeks remaining before study end). Scope the Bellman value to current uncached revision. V(0)=0. Wait loss D*(1+premium)+S*V(age+1,H-1). Buy cost 1. Buy only if wait loss strictly exceeds 1; ties wait. Also save D and recursive P(first demand before replacement within H). One-week comparator uses last eight all-week demand indicators with decay .75 and Beta(1,1), buying if p>.5. Train always reactive. Costs are symbolic. Historical forecasts recorded before bytes; score saved values.",
+  "controls": "Frozen uses at-risk labels from training only. Reset fits no labels in evaluation. Shuffled reverses labels, keeping ages fixed, in each fully observed successive block of four evaluation at-risk labels; leave unfinished blocks chronological. Full includes all observed labels. Static prefetch every uncached current revision, reactive only on demand, per-offer discards facts for evaluation.",
+  "primary": "Every supported verdict must match independent range semantics and original source/operation, all offered tasks answered. Lifetime must incur strictly less eval reads+coldReads than frozen, reset, shuffled, weekly, prefetch and reactive on every panel having any eval offers. Empty panels provide no evidence. Ties fail. No pooling, no promotion on a subset. Also report all panels, true/false mixes, cold and wasted reads, prices 0/.5/1/2, prior-only and one-week prediction scores. No off-policy counterfactual assertion without support.",
+  "scope": "Panels not previously used as consumer/provider pairs for this project. Historical mechanism replay, prospective holdout by package identity plus per-panel temporal separation. No production deployment or distribution-free claim."
+}

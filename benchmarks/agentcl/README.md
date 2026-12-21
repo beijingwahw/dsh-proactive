@@ -66,7 +66,10 @@ The legacy capture enforces or verifies:
 - Fresh B contexts, ordered F contexts, and disposable S/H contexts initialized from frozen snapshots.
 - Snapshot file hash binding, strict import-result validation and exact imported-record accounting.
 - Independent digest grading, paired statistics, Holm correction and report/code/fixture/policy/seed identity.
-- Outer wall-time enforcement and observed step/tool/token/cost envelope checks.
+- Atomic pre-work reservations for steps, tools, output tokens, cost and wall time; actual usage is committed, unused reservations are refunded or released, and failed commits leave reservations intact.
+- Optional adapter-level pre-work reservations through `createAgentCLModelAdapter(host, { budget })`; governed hosts must return exact `outputTokens`. Missing output usage fails closed while still committing the attempted step and other known usage.
+- Task deadlines abort the injected model fetch and block queued model calls; arbitrary synchronous host-tool work cannot be forcibly stopped.
+- Outer wall-time enforcement and observed step/tool/token/cost envelope checks as defense in depth.
 - Offline injected fetch, excluded host credentials, no raw model-output persistence and temporary-root cleanup.
 - Production runtime/state fingerprints before and after capture.
 - Negative regressions for substituted task ids, escaped JSON answer leakage, answer echoing, arbitrary Windows host paths and partial migration failure.
@@ -77,7 +80,7 @@ The captured baseline is not full WP-08 conformance. The following remain requir
 
 - Full perception-to-learning pipeline adapter beyond the legacy ten-step composition path. The typed `ModelAdapter.call(modelId, messages, options, signal)` contract and benchmark deadline/cancellation handling are implemented separately; the legacy B/F/S/H report remains historical and is not relabeled as full target conformance.
 - Strict runtime read-only S/H memory; the legacy runtime may mutate its disposable in-memory copy, while the checksummed source snapshot remains unchanged.
-- Atomic step/tool/token/cost reservations and cancellation of underlying model/tool work.
+- Exact output-token accounting requires production hosts to expose completion usage; governed adapter calls without `outputTokens` are rejected rather than guessing from total tokens.
 - Tenant, filesystem, crypto-key and log isolation beyond process/temporary-directory isolation; this is not an OS or network sandbox.
 - Independent production grader integration and complete operational accounting.
 - Formal artifact-store/report governance and CI gate.
@@ -95,6 +98,7 @@ node scripts/verify-agentcl-determinism.mjs
 node scripts/verify-agentcl-old-version-baseline.mjs
 node scripts/verify-agentcl-old-version-baseline.mjs --report=<report.json>
 node scripts/verify-benchmark-wiring.mjs
+node scripts/verify-agentcl-resource-budget.mjs
 node --experimental-strip-types scripts/verify-agentcl-model-contract.mjs
 ```
 

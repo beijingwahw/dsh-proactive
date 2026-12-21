@@ -1,0 +1,102 @@
+{
+  "suite": "file-evidence-intervention-controls",
+  "classification": "fixed-cell mechanism regression; not randomized policy evaluation",
+  "results": [
+    {
+      "name": "ten component and learning controls preserve exposure, original training, numerical learning and restart state",
+      "passed": true
+    }
+  ],
+  "details": [
+    {
+      "id": "full",
+      "records": 72,
+      "labels": 66,
+      "acquiredPairs": 27,
+      "calibrationVerified": true,
+      "exposureMatched": true,
+      "restartExact": true
+    },
+    {
+      "id": "no-label-updates",
+      "records": 72,
+      "labels": 60,
+      "acquiredPairs": 27,
+      "calibrationVerified": true,
+      "exposureMatched": true,
+      "restartExact": true
+    },
+    {
+      "id": "no-transition-updates",
+      "records": 72,
+      "labels": 66,
+      "acquiredPairs": 24,
+      "calibrationVerified": true,
+      "exposureMatched": true,
+      "restartExact": true
+    },
+    {
+      "id": "no-query-updates",
+      "records": 72,
+      "labels": 60,
+      "acquiredPairs": 24,
+      "calibrationVerified": true,
+      "exposureMatched": true,
+      "restartExact": true
+    },
+    {
+      "id": "no-direct-use",
+      "records": 72,
+      "labels": 66,
+      "acquiredPairs": 28,
+      "calibrationVerified": true,
+      "exposureMatched": true,
+      "restartExact": true
+    },
+    {
+      "id": "no-experimental-preference",
+      "records": 72,
+      "labels": 66,
+      "acquiredPairs": 26,
+      "calibrationVerified": true,
+      "exposureMatched": true,
+      "restartExact": true
+    },
+    {
+      "id": "frozen",
+      "records": 72,
+      "labels": 48,
+      "acquiredPairs": 24,
+      "calibrationVerified": true,
+      "exposureMatched": true,
+      "restartExact": true
+    },
+    {
+      "id": "reset",
+      "records": 72,
+      "labels": 1,
+      "acquiredPairs": 0,
+      "calibrationVerified": true,
+      "exposureMatched": true,
+      "restartExact": true
+    },
+    {
+      "id": "shuffled",
+      "records": 72,
+      "labels": 66,
+      "acquiredPairs": 27,
+      "calibrationVerified": true,
+      "exposureMatched": true,
+      "restartExact": true
+    },
+    {
+      "id": "static",
+      "records": 72,
+      "labels": 48,
+      "acquiredPairs": 24,
+      "calibrationVerified": true,
+      "exposureMatched": true,
+      "restartExact": true
+    }
+  ]
+}

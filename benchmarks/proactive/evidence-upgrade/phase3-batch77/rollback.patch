@@ -1,0 +1,445 @@
+diff --git a/src/benchmark/benchmark-engine.ts b/src/benchmark/benchmark-engine.ts
+--- a/src/benchmark/benchmark-engine.ts
++++ b/src/benchmark/benchmark-engine.ts
+@@ -64,10 +64,10 @@
+ import { hyperbandTune } from '../engines-frontier/autonomy25.js';
+ import type { HyperbandResult, ConfigSource } from '../core/automl-hyperband.js';
+ import type { ChatMessage, ChatOptions, LLMResponse } from '../llm-client.js';
+-import { LongTermMemory } from '../memory/long-term-memory.js';
++import type { LongTermMemory } from '../memory/long-term-memory.js';
++import { BenchmarkMemory, isolatedMemoryIteration, memoryIteration } from './benchmark-memory.js';
+ import type { CryptoEngine } from '../security/crypto-engine.js';
+ import { Sentinel } from '../sentinel.js';
+-import { DistributedSync } from '../sync/distributed-sync.js';
+ import { RaftEngine } from '../consensus/raft-engine.js';
+ import { CircuitBreakerRegistry, backoffDelayMs, classifyError } from '../core/resilience.js';
+ 
+@@ -428,7 +428,8 @@
+    *   缺省时注册为"跳过型"场景（执行时立即标注 skipped 原因）
+    */
+   registerBuiltinScenarios(context: BuiltinScenarioContext): void {
+-    const { memory, cryptoEngine, modelAdapter, models } = context;
++    const { cryptoEngine, modelAdapter, models } = context;
++    const primaryCodec=context.memory.backendKind==='json'?cryptoEngine:undefined;
+     const benchStamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+ 
+     // ── memory：记忆写入 + 模式检索压测 ──
+@@ -440,9 +441,10 @@
+       totalRequests: 500,
+       warmupRequests: 50,
+       timeout: 5000,
+-      execute: async (iteration: number) => {
++      execute: isolatedMemoryIteration(primaryCodec,async (iteration,scope) => {
+         const startedAt = Date.now();
+         try {
++          const memory=scope.memory();
+           if (iteration % 2 === 0) {
+             memory.findPattern('code-generation', (iteration % 10) / 10, ['typescript']);
+           } else {
+@@ -458,7 +460,7 @@
+         } catch (err) {
+           return { success: false, latency: Date.now() - startedAt, error: err instanceof Error ? err.message : String(err) };
+         }
+-      },
++      }),
+     });
+ 
+     // ── encryption：字段级加解密回环压测 ──
+@@ -558,19 +560,6 @@
+     });
+ 
+     // ── sync：双节点变更登记 + 增量批次 + 对端幂等应用（离线，真实模块） ──
+-    const syncNodeA = new DistributedSync(
+-      'bench-node-a',
+-      memory,
+-      path.join(os.tmpdir(), `dsh-bench-sync-a-${benchStamp}.json`),
+-      null,
+-    );
+-    const syncMemB = new LongTermMemory(path.join(os.tmpdir(), `dsh-bench-sync-memb-${benchStamp}.json`));
+-    const syncNodeB = new DistributedSync(
+-      'bench-node-b',
+-      syncMemB,
+-      path.join(os.tmpdir(), `dsh-bench-sync-b-${benchStamp}.json`),
+-      null,
+-    );
+     this.registerScenario({
+       name: 'sync-batch-roundtrip',
+       description: '分布式同步：变更登记 + 增量批次创建 + 对端哈希校验/幂等应用',
+@@ -579,9 +568,10 @@
+       totalRequests: 200,
+       warmupRequests: 20,
+       timeout: 5000,
+-      execute: async (iteration: number) => {
++      execute: isolatedMemoryIteration(primaryCodec,async (iteration,scope) => {
+         const startedAt = Date.now();
+         try {
++          const syncNodeA=scope.node('a'),syncNodeB=scope.node('b');
+           syncNodeA.recordChange('feedback-created', `bench-fb-${iteration}`, {
+             id: `bench-fb-${iteration}`,
+             timestamp: Date.now(),
+@@ -603,11 +593,7 @@
+         } catch (err) {
+           return { success: false, latency: Date.now() - startedAt, error: err instanceof Error ? err.message : String(err) };
+         }
+-      },
+-      teardown: () => {
+-        syncNodeA.stop();
+-        syncNodeB.stop();
+-      },
++      }),
+     });
+ 
+     // ── consensus：认证单节点 Raft 提案-提交压测（离线，真实模块；端口随机防冲突） ──
+@@ -703,13 +689,13 @@
+     // ── full-pipeline：端到端链路压测（需要 modelAdapter） ──
+     this.registerScenario({
+       name: 'full-pipeline-e2e',
+-      description: '信号 → 决策 → 计划 → 执行 → 沉淀全链路',
++      description: '模型调用与隔离记忆中的合成反馈写入耗时',
+       target: 'full-pipeline',
+       concurrency: 1,
+       totalRequests: 5,
+       warmupRequests: 0,
+       timeout: 120000,
+-      execute: async (iteration: number) => {
++      execute: isolatedMemoryIteration(primaryCodec,async (iteration,scope) => {
+         const startedAt = Date.now();
+         if (!modelAdapter || !models[0]) {
+           return { success: false, latency: 0, error: 'skipped: modelAdapter 或 models 未提供' };
+@@ -722,7 +708,7 @@
+             undefined,
+             120_000,
+           );
+-          memory.recordDecisionFeedback({
++          scope.memory().recordDecisionFeedback({
+             signalType: 'benchmark-pipeline',
+             signalDescription: `e2e-${iteration}`,
+             decision: 'execute',
+@@ -733,7 +719,7 @@
+         } catch (err) {
+           return { success: false, latency: Date.now() - startedAt, error: err instanceof Error ? err.message : String(err) };
+         }
+-      },
++      }),
+     });
+   }
+ 
+@@ -760,6 +746,9 @@
+     let peakMemoryMB = 0;
+ 
+     // 高精度计时：Date.now() 整毫秒在亚毫秒负载下差值为 0，吞吐被误判为 0
++    const scoped=memoryIteration(scenario.execute);
++    const memory=scoped?new BenchmarkMemory(scoped.primaryCodec):undefined;
++    const execute=(i:number)=>scoped&&memory?scoped.run(i,memory):scenario.execute(i);
+     const startedAt = performance.now();
+     let cursor = 0;
+ 
+@@ -774,7 +763,7 @@
+         let timeoutId: ReturnType<typeof setTimeout> | undefined;
+         try {
+           result = await Promise.race<BenchmarkResult>([
+-            scenario.execute(iteration),
++            execute(iteration),
+             new Promise<BenchmarkResult>((_, reject) => {
+               timeoutId = setTimeout(() => reject(new Error(`scenario timeout after ${scenario.timeout}ms`)), scenario.timeout);
+             }),
+@@ -802,14 +791,19 @@
+       }
+     };
+ 
+-    await Promise.all(Array.from({ length: Math.max(1, scenario.concurrency) }, () => worker()));
+-    const totalDuration = performance.now() - startedAt;
+-
+-    // 场景资源回收（失败不阻断报告生成）
++    let totalDuration:number;
+     try {
+-      await scenario.teardown?.();
+-    } catch {
+-      /* teardown 失败忽略 */
++      const workers=Array.from({length:Math.max(1,scenario.concurrency)},()=>worker().catch(error=>{
++        cursor=total;
++        throw error;
++      }));
++      const results=await Promise.allSettled(workers);
++      const failed=results.find(r=>r.status==='rejected');
++      if(failed)throw failed.reason;
++      totalDuration=performance.now()-startedAt;
++    } finally {
++      try{await scenario.teardown?.();}catch{/* Existing optional user hook. */}
++      memory?.close();
+     }
+ 
+     const stats = this.computeStats(latencies, successCount, failCount, errors, totalDuration, peakMemoryMB);
+diff --git a/src/memory/long-term-memory.ts b/src/memory/long-term-memory.ts
+--- a/src/memory/long-term-memory.ts
++++ b/src/memory/long-term-memory.ts
+@@ -430,6 +430,16 @@
+ }
+ 
+ /** outcome → 数值映射（用于决策成功率统计） */
++// Old built-in benchmark runs wrote these exact synthetic records to the
++// host store. Keep the raw migration/audit view and exclude them from evidence.
++function operationalFeedback(f:DecisionFeedback){
++  if(f.outcomeReason!=='benchmark synthetic'||f.decision!=='execute'||f.outcome!=='good'||f.executionPlanId)return true;
++  if(f.signalType==='benchmark')return !/^bench-\d+$/.test(f.signalDescription);
++  if(f.signalType==='benchmark-pipeline')return !/^e2e-\d+$/.test(f.signalDescription);
++  if(f.signalType==='benchmark-sync')return !/^sync-\d+$/.test(f.signalDescription);
++  return true;
++}
++
+ const OUTCOME_SCORE: Record<DecisionFeedback['outcome'], number> = {
+   excellent: 1.0,
+   good: 0.8,
+@@ -1818,7 +1828,7 @@
+   }
+ 
+   getRecentFeedback(limit = 20): DecisionFeedback[] {
+-    return this.store.decisionFeedback.slice(-limit).reverse();
++    return this.store.decisionFeedback.filter(operationalFeedback).slice(-limit).reverse();
+   }
+ 
+   /**
+@@ -1826,7 +1836,7 @@
+    * @param signalType 信号类型
+    */
+   getDecisionSuccessRate(signalType: string, plansOnly = false): { total: number; successRate: number; avgOutcome: string } {
+-    const relevant = this.store.decisionFeedback.filter((f) => f.signalType === signalType && (!plansOnly || (f.decision === 'execute' && !!f.executionPlanId)));
++    const relevant = this.store.decisionFeedback.filter((f) => f.signalType === signalType && operationalFeedback(f) && (!plansOnly || (f.decision === 'execute' && !!f.executionPlanId)));
+     if (relevant.length === 0) {
+       return { total: 0, successRate: 0, avgOutcome: 'n/a' };
+     }
+@@ -2759,8 +2769,15 @@
+   dispose(): void {
+     if (this.disposed) return;
+     this.disposed = true; // 封账：此后一切定时器与落盘为 no-op
+-    this.flushSync();
+     process.removeListener('beforeExit', this.flushOnExit);
++    try{
++      this.flushSync();
++    }catch(saveError){
++      try{this.backend.close();}catch(closeError){
++        throw new AggregateError([saveError,closeError],'memory persistence and close both failed');
++      }
++      throw saveError;
++    }
+     this.backend.close();
+   }
+ 
+diff --git a/scripts/verify-benchmark-wiring.mjs b/scripts/verify-benchmark-wiring.mjs
+--- a/scripts/verify-benchmark-wiring.mjs
++++ b/scripts/verify-benchmark-wiring.mjs
+@@ -281,6 +281,9 @@
+     assert.equal(result.stats.successCount, 2);
+   });
+ 
++  await check('isolated-memory-and-legacy-feedback', async () => {
++    await import('./check-benchmark-evidence-isolation.mjs');
++  });
+   await check('production-wiring', async () => {
+     const source = fs.readFileSync(path.join(repoRoot, 'src/index.ts'), 'utf8');
+     assert.match(source, /modelAdapter:\s*\{/);
+@@ -296,8 +299,8 @@
+ 
+ console.log(JSON.stringify({
+   status: failures.length === 0 ? 'PASS' : 'FAIL',
+-  testCount: 9,
+-  checks: ['typed-scenario-contract', 'active-fetch-abort', 'external-abort-no-retry', 'backoff-abort-no-retry', 'preaborted-no-work', 'queued-abort-removes-entry', 'late-completion-cannot-pass', 'consensus-singleton', 'production-wiring'],
++  testCount: 10,
++  checks: ['typed-scenario-contract', 'active-fetch-abort', 'external-abort-no-retry', 'backoff-abort-no-retry', 'preaborted-no-work', 'queued-abort-removes-entry', 'late-completion-cannot-pass', 'consensus-singleton', 'isolated-memory-and-legacy-feedback', 'production-wiring'],
+   failures,
+ }, null, 2));
+ if (failures.length > 0) process.exitCode = 1;
+diff --git a/src/benchmark/benchmark-memory.ts b/src/benchmark/benchmark-memory.ts
+new file mode 100644
+--- /dev/null
++++ b/src/benchmark/benchmark-memory.ts
+@@ -0,0 +1,63 @@
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import {LongTermMemory} from '../memory/long-term-memory.js';
++import {DistributedSync} from '../sync/distributed-sync.js';
++import type {CryptoEngine} from '../security/crypto-engine.js';
++import type {BenchmarkScenario} from './benchmark-engine.js';
++
++/** Owned by one invocation, even when the same scenario runs concurrently. */
++export class BenchmarkMemory {
++  private directory?:string;
++  private stores=new Map<string,LongTermMemory>();
++  private nodes=new Map<string,DistributedSync>();
++  private closed=false;
++  constructor(private readonly primaryCodec?:CryptoEngine){}
++
++  private root(){
++    if(this.closed)throw Error('benchmark run already ended');
++    return this.directory??=fs.mkdtempSync(path.join(os.tmpdir(),'dsh-bench-memory-'));
++  }
++  memory(name='a'){
++    const root=this.root();
++    let memory=this.stores.get(name);
++    if(!memory){
++      memory=new LongTermMemory(path.join(root,name+'.json'),name==='a'?this.primaryCodec:undefined);
++      this.stores.set(name,memory);
++    }
++    return memory;
++  }
++  node(name:'a'|'b'){
++    const root=this.root();
++    let node=this.nodes.get(name);
++    if(!node){
++      node=new DistributedSync('bench-node-'+name,this.memory(name),path.join(root,'sync-'+name+'.json'),null);
++      this.nodes.set(name,node);
++    }
++    return node;
++  }
++  close(){
++    this.closed=true;
++    const failures:unknown[]=[];
++    for(const node of this.nodes.values())try{node.stop();}catch(error){failures.push(error);}
++    for(const memory of this.stores.values())try{memory.dispose();}catch(error){failures.push(error);}
++    this.nodes.clear();this.stores.clear();
++    if(failures.length)throw new AggregateError(failures,'benchmark memory cleanup failed');
++    if(this.directory)fs.rmSync(this.directory,{recursive:true,force:true});
++  }
++}
++
++type Execute=BenchmarkScenario['execute'];
++type MemoryIteration=(iteration:number,scope:BenchmarkMemory)=>ReturnType<Execute>;
++const iterations=new WeakMap<Execute,{run:MemoryIteration;primaryCodec?:CryptoEngine}>();
++
++export function isolatedMemoryIteration(primaryCodec:CryptoEngine|undefined,run:MemoryIteration):Execute{
++  // A direct call outside runScenario owns a single-iteration fixture.
++  const execute:Execute=async i=>{
++    const scope=new BenchmarkMemory(primaryCodec);
++    try{return await run(i,scope);}finally{scope.close();}
++  };
++  iterations.set(execute,{run,primaryCodec});
++  return execute;
++}
++export function memoryIteration(execute:Execute){return iterations.get(execute);}
+diff --git a/scripts/check-benchmark-evidence-isolation.mjs b/scripts/check-benchmark-evidence-isolation.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/check-benchmark-evidence-isolation.mjs
+@@ -0,0 +1,121 @@
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import {BenchmarkEngine,LongTermMemory,CryptoEngine} from '../dist/index.mjs';
++
++const root=fs.mkdtempSync(path.join(os.tmpdir(),'bench-evidence-test-'));
++const memoryFile=path.join(root,'host.json'),host=new LongTermMemory(memoryFile);
++const listeners=()=>process.listenerCount('beforeExit');
++const original=LongTermMemory.prototype.recordDecisionFeedback,writes=[];
++const create=(adapter)=>{
++  const e=new BenchmarkEngine(path.join(root,'reports'));
++  e.registerBuiltinScenarios({memory:host,models:[{id:'local'}],modelAdapter:adapter,
++    cryptoEngine:new CryptoEngine({enabled:false,masterKey:'test',algorithm:'aes-256-gcm',sensitiveFields:[],fullFileEncryption:false})});
++  return e;
++};
++const run=(engine,name,totalRequests,onProgress,timeout=1000)=>engine.runScenario(
++  {...engine.scenarios.get(name),totalRequests,warmupRequests:0,concurrency:1,timeout},onProgress);
++try{
++  host.recordDecisionFeedback({signalType:'user',signalDescription:'real receipt',decision:'execute',outcome:'good',outcomeReason:'verified host result'});
++  const baseline=host.snapshotState(),priorListeners=listeners();
++  LongTermMemory.prototype.recordDecisionFeedback=function(value){
++    original.call(this,value);
++    if(value.signalType.startsWith('benchmark'))writes.push({memory:this,kind:value.signalType,stored:this.getAllDecisionFeedback().at(-1).signalType});
++  };
++  const engine=create({id:'local',version:'1',call:async()=>({content:'ok',model:'local',tokensUsed:0})});
++  const registering=listeners()-priorListeners;
++  const results=await Promise.all([
++    run(engine,'memory-write-read',4),run(engine,'full-pipeline-e2e',2),run(engine,'full-pipeline-e2e',2),
++    run(engine,'sync-batch-roundtrip',3),
++  ]);
++  assert.deepEqual(results.map(r=>r.stats.successCount),[4,2,2,3]);
++  const beforeLate=host.snapshotState().decisionFeedback.length-baseline.decisionFeedback.length;
++  let resolve;
++  const delayed=create({id:'local',version:'1',call:()=>new Promise(done=>{resolve=done;})});
++  assert.equal((await run(delayed,'full-pipeline-e2e',1,undefined,10)).stats.failCount,1);
++  resolve({content:'late',model:'local',tokensUsed:0});
++  await new Promise(done=>setImmediate(done));
++  const lateWrites=host.snapshotState().decisionFeedback.length-baseline.decisionFeedback.length-beforeLate;
++  await assert.rejects(run(engine,'memory-write-read',2,()=>{throw Error('observer failed');}),/observer failed/);
++  console.log(JSON.stringify({registering,syntheticInHost:beforeLate,lateSyntheticInHost:lateWrites,retainedListeners:listeners()-priorListeners}));
++  assert.equal(registering,0);
++  assert.equal(beforeLate,0);
++  assert.equal(lateWrites,0);
++  assert.equal(listeners(),priorListeners);
++  assert.equal(writes.length,6);
++  assert.ok(writes.every(w=>w.memory!==host&&w.kind===w.stored));
++  assert.equal(new Set(writes.map(w=>w.memory)).size,3);
++  for(const {memory} of writes)assert.equal(fs.existsSync(path.dirname(memory.persistPath)),false);
++  assert.deepEqual(host.snapshotState(),baseline);
++  for(let i=1;i<500;i++)host.recordDecisionFeedback({signalType:'user',signalDescription:'verified-'+i,
++    decision:'execute',outcome:'good',outcomeReason:'verified host result'});
++  const atCapacity=host.getAllDecisionFeedback();
++  assert.equal(atCapacity.length,500);
++  await run(engine,'memory-write-read',4);
++  assert.deepEqual(host.getAllDecisionFeedback(),atCapacity);
++  host.dispose();
++  const reopened=new LongTermMemory(memoryFile);
++  try{assert.deepEqual(reopened.getAllDecisionFeedback(),atCapacity);}finally{reopened.dispose();}
++}finally{
++  LongTermMemory.prototype.recordDecisionFeedback=original;
++  host.dispose();
++  fs.rmSync(root,{recursive:true,force:true});
++}
++
++const legacyRoot=fs.mkdtempSync(path.join(os.tmpdir(),'bench-legacy-feedback-'));
++try{
++  const file=path.join(legacyRoot,'memory.json'),seed=new LongTermMemory(file);
++  const historical={decision:'execute',outcome:'good',outcomeReason:'benchmark synthetic'};
++  const genuine={...historical,signalType:'benchmark',signalDescription:'bench-42',outcomeReason:'verified by real user'};
++  seed.recordDecisionFeedback(genuine);
++  for(const [signalType,prefix] of [['benchmark','bench-'],['benchmark-pipeline','e2e-'],['benchmark-sync','sync-']])
++    seed.recordDecisionFeedback({...historical,signalType,signalDescription:prefix+'42'});
++  seed.dispose();
++  const reopened=new LongTermMemory(file);
++  try{
++    assert.equal(reopened.getAllDecisionFeedback().length,4);
++    assert.equal(reopened.getRecentFeedback(10).length,1,'synthetic archive rows entered the normal feedback view');
++    assert.equal(reopened.getRecentFeedback(1)[0].outcomeReason,genuine.outcomeReason);
++    assert.equal(reopened.getDecisionSuccessRate('benchmark').total,1);
++    assert.equal(reopened.getDecisionSuccessRate('benchmark-sync').total,0);
++    assert.equal(reopened.getDecisionSuccessRate('benchmark-pipeline').total,0);
++  }finally{reopened.dispose();}
++}finally{fs.rmSync(legacyRoot,{recursive:true,force:true});}
++
++const faultRoot=fs.mkdtempSync(path.join(os.tmpdir(),'bench-flush-fault-'));
++try{
++  for(const both of [false,true]){
++    const count=listeners(),m=new LongTermMemory(path.join(faultRoot,String(both)+'.json'));
++    const close=m.backend.close.bind(m.backend),writeError=Error('injected write failure'),closeError=Error('injected close failure');
++    let closes=0;
++    m.recordDecisionFeedback({signalType:'user',signalDescription:'retained',decision:'execute',outcome:'good',outcomeReason:'verified'});
++    m.backend.save=()=>{throw writeError;};
++    m.backend.close=()=>{closes++;close();if(both)throw closeError;};
++    assert.throws(()=>m.dispose(),error=>both?error instanceof AggregateError&&error.errors[0]===writeError&&error.errors[1]===closeError:error===writeError);
++    assert.equal(listeners(),count);
++    assert.equal(m.getAllDecisionFeedback()[0].signalDescription,'retained');
++    m.dispose();assert.equal(closes,1);
++  }
++}finally{fs.rmSync(faultRoot,{recursive:true,force:true});}
++
++const encryptedRoot=fs.mkdtempSync(path.join(os.tmpdir(),'bench-encrypted-store-'));
++const codec=new CryptoEngine({enabled:true,masterKey:'test-only-key',algorithm:'aes-256-gcm',sensitiveFields:[],fullFileEncryption:true});
++const encryptedHost=new LongTermMemory(path.join(encryptedRoot,'host.json'),codec);
++try{
++  const engine=new BenchmarkEngine(path.join(encryptedRoot,'reports'));
++  engine.registerBuiltinScenarios({memory:encryptedHost,models:[],cryptoEngine:codec});
++  let measured;
++  LongTermMemory.prototype.recordDecisionFeedback=function(value){
++    original.call(this,value);this.flushSync();
++    measured={backend:this.backendKind,data:fs.readFileSync(this.persistPath,'utf8'),separate:this!==encryptedHost};
++  };
++  assert.equal((await run(engine,'memory-write-read',2)).stats.successCount,2);
++  assert.equal(measured.backend,encryptedHost.backendKind);
++  assert.equal(measured.separate,true);
++  assert.ok(!measured.data.includes('benchmark synthetic'));
++  assert.deepEqual(encryptedHost.getAllDecisionFeedback(),[]);
++}finally{
++  LongTermMemory.prototype.recordDecisionFeedback=original;
++  encryptedHost.dispose();fs.rmSync(encryptedRoot,{recursive:true,force:true});
++}

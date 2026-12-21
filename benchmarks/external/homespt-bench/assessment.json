@@ -1,0 +1,192 @@
+{
+  "schemaVersion": "1.0.0-external-benchmark-assessment",
+  "objective": "世界上最好的主动智能",
+  "benchmark": "HomeSPT-Bench",
+  "title": "Situated proactive task generation for embodied agents",
+  "assessedAt": "2026-11-30T02:15:00+08:00",
+  "status": "INTEGRATION_ASSESSED_EXECUTION_AND_REPRODUCTION_BLOCKED",
+  "evidenceClass": "PRIMARY_PAPER_AND_PUBLISHER_FULL_TEXT_INSPECTION_ONLY",
+  "objectiveRelevance": "ADJACENT_SITUATED_LATENT_NEED_INFERENCE_NOT_AMBIENT_CONTINUOUS_PROACTIVITY",
+  "guards": {
+    "localExecutionEstablished": false,
+    "localSuperiorityEstablished": false,
+    "worldBestEstablished": false,
+    "authorReportedResultsIndependentlyReproduced": false,
+    "externalCodeExecuted": false,
+    "externalDatasetDownloaded": false,
+    "credentialsInspected": false
+  },
+  "identity": {
+    "doi": "10.26599/C2ST.2026.9700006",
+    "authors": ["Haifeng Xu", "Chunwen Li", "Xiaohu Yuan", "Huaping Liu"],
+    "journal": "C2 Science and Technology",
+    "volume": 1,
+    "issue": 1,
+    "pages": "83-90",
+    "publishedAt": "2026-10-23",
+    "publisher": "C2 Science and Technology Editorial Office / Tsinghua University Press",
+    "articleUrl": "https://www.sciopen.com/article/10.26599/C2ST.2026.9700006",
+    "doiUrl": "https://doi.org/10.26599/C2ST.2026.9700006",
+    "fullTextEndpoint": "https://www.sciopen.com/article/full_text?doi=10.26599/C2ST.2026.9700006",
+    "officialRepositoryIdentified": false,
+    "officialReleaseIdentified": false,
+    "commitSha": null,
+    "gitTreeSha": null,
+    "datasetRevision": null
+  },
+  "licensingAndAvailability": {
+    "paperLicense": "CC BY-NC-ND 4.0",
+    "paperLicenseScope": "Publisher license applies to the paper; it does not establish code, dataset, scene-asset, or model licenses.",
+    "dataAvailabilityStatement": "The data generated during this study are not publicly available at this time.",
+    "generatedDataPubliclyAvailable": false,
+    "codePubliclyAvailable": false,
+    "datasetLicenseVerified": false,
+    "codeLicenseVerified": false,
+    "sceneAssetLicenseVerified": false,
+    "reproductionBlocked": true
+  },
+  "benchmarkScope": {
+    "problem": "Infer a grounded proactive target outcome from an indirect multi-party dialogue and a situated embodied scene, including whether no intervention is needed.",
+    "environment": "12 representative BEHAVIOR-1K household scenes in OmniGibson.",
+    "taskFamilies": ["object fetching", "state checking", "environment adjustment", "object rearrangement", "safety assistance", "no action"],
+    "instancesPerSceneCategory": 20,
+    "sceneCategoryCombinations": 72,
+    "totalInstances": 1440,
+    "dialogue": "GPT-4o-generated multi-party dialogue grounded in a structured task specification; 3-8 turns.",
+    "construction": ["offline scene and object sampling", "GPT-4o structured task generation", "GPT-4o dialogue synthesis", "automatic consistency filtering", "human review for plausibility, solvability, and grounding"],
+    "informationSettings": [
+      {
+        "name": "Dialogue-only",
+        "inputs": "Multi-party dialogue and interaction history; no structured scene information or visual observations.",
+        "interaction": "Static reasoning setup."
+      },
+      {
+        "name": "Dialogue + scene text",
+        "inputs": "Dialogue plus structured scene text, including location, room types, object categories, available entities, and task-relevant state information.",
+        "interaction": "Static reasoning setup without closed-loop environment interaction."
+      },
+      {
+        "name": "Active semantic agent",
+        "inputs": "Dialogue, scene text, action history, last action feedback, and optionally a first-person observation.",
+        "interaction": "Step-by-step closed-loop high-level semantic actions with environment feedback and task-completion termination."
+      }
+    ],
+    "semanticActionSpace": ["navigate", "inspect", "open", "close", "turn_on", "turn_off", "pick", "place", "answer", "no_op"],
+    "metric": "Episode success rate: final behavior satisfies the target outcome.",
+    "reportedAggregateMetric": false,
+    "reportedTaskFamilyBreakdown": true
+  },
+  "authorReportedResults": {
+    "evidenceClass": "AUTHOR_REPORTED_NOT_LOCALLY_REPRODUCED",
+    "models": ["Qwen3.7-Plus", "GPT-5"],
+    "unit": "percent episode success",
+    "table": [
+      {
+        "taskFamily": "object fetching",
+        "qwen37Plus": {"dialogueOnly": 7.5, "sceneText": 12.1, "activeSemantic": 55.4},
+        "gpt5": {"dialogueOnly": 8.8, "sceneText": 13.3, "activeSemantic": 57.1}
+      },
+      {
+        "taskFamily": "state checking",
+        "qwen37Plus": {"dialogueOnly": 14.6, "sceneText": 17.5, "activeSemantic": 58.8},
+        "gpt5": {"dialogueOnly": 13.3, "sceneText": 15.8, "activeSemantic": 60.0}
+      },
+      {
+        "taskFamily": "environment adjustment",
+        "qwen37Plus": {"dialogueOnly": 15.4, "sceneText": 24.2, "activeSemantic": 42.9},
+        "gpt5": {"dialogueOnly": 14.6, "sceneText": 26.7, "activeSemantic": 40.4}
+      },
+      {
+        "taskFamily": "object rearrangement",
+        "qwen37Plus": {"dialogueOnly": 5.4, "sceneText": 14.2, "activeSemantic": 32.1},
+        "gpt5": {"dialogueOnly": 6.2, "sceneText": 13.3, "activeSemantic": 34.6}
+      },
+      {
+        "taskFamily": "safety assistance",
+        "qwen37Plus": {"dialogueOnly": 12.1, "sceneText": 17.9, "activeSemantic": 27.1},
+        "gpt5": {"dialogueOnly": 10.8, "sceneText": 17.1, "activeSemantic": 27.9}
+      },
+      {
+        "taskFamily": "no action",
+        "qwen37Plus": {"dialogueOnly": 7.9, "sceneText": 15.8, "activeSemantic": 26.2},
+        "gpt5": {"dialogueOnly": 7.1, "sceneText": 17.5, "activeSemantic": 24.6}
+      }
+    ],
+    "auditCalculatedActiveSemanticFamilyMacroAverages": {
+      "method": "Unweighted arithmetic mean of the six rounded active-semantic percentages in publisher Table 2; this is an audit calculation, not a paper-reported aggregate or an independently reproduced score.",
+      "qwen37Plus": 40.416667,
+      "gpt5": 40.766667
+    },
+    "strongestReportedActiveSemanticCell": {"model": "GPT-5", "taskFamily": "state checking", "episodeSuccessPercent": 60.0},
+    "authorFindings": ["Active semantic interaction improves task success relative to dialogue-only and static scene-text settings.", "Spatial grounding, occlusion, state verification, unnecessary intervention, and appropriate termination remain substantial failure modes."]
+  },
+  "timingCostAndReliability": {
+    "maximumStepsReported": false,
+    "wallClockBudgetReported": false,
+    "tokenCostReported": false,
+    "latencyDistributionReported": false,
+    "interruptionOnsetMetricReported": false,
+    "interruptionDeadlineMetricReported": false,
+    "interruptionRecoveryCostReported": false,
+    "annoyanceOrHarmMetricReported": false,
+    "calibratedRelianceMetricReported": false,
+    "longitudinalTrustMetricReported": false,
+    "humanScorerReliabilityStudyReported": false,
+    "datasetHumanReview": "Human annotators reviewed physical plausibility, task solvability, and grounding; this is dataset validation, not deployment-trust evidence.",
+    "runtimeAndHardwareVersionsSpecified": false
+  },
+  "coverageAgainstProactiveObjective": {
+    "strong": ["Implicit latent-need inference without an explicit task command", "Scene-conditioned target grounding", "Explicit no-action cases", "Closed-loop semantic interaction in one setting", "State checking and safety-related assistance", "A sizable authored scene-dialogue benchmark"],
+    "partial": ["Dynamic environment feedback in the active semantic setting", "Decision whether intervention is needed", "Appropriate termination after task completion"],
+    "missing": ["A continuously arriving ambient event stream", "Asynchronous interruption onset and deadlines", "Interruption burden, recovery cost, annoyance, and harm", "Calibrated human reliance and longitudinal trust", "Independent users, organizations, workflows, and periods", "Natural deployment outcomes", "Comparative intervention value against a no-interruption control", "Independent external reproduction and superiority"]
+  },
+  "comparabilityDecision": {
+    "comparableToProjectFilesystemShadowMetrics": false,
+    "reason": "HomeSPT scores final success on supplied dialogue-and-scene task instances; the project's shadow protocol scores timed forecasts over continuous filesystem metadata events. Different inputs, timing, actions, outcomes, and denominators prevent direct score comparison.",
+    "appropriateUse": "Adjacent evidence for situated inference, explicit abstention, and semantic closed-loop execution; not a substitute for the ambient longitudinal and human-trust protocols.",
+    "adaptationRule": "Any added ambient stream, timing deadline, interruption-cost measure, or human study must be labeled a separate adaptation and never reported as an official HomeSPT-Bench score."
+  },
+  "strictReproductionGates": [
+    "Obtain the generated data and official implementation from the authors and verify permission to use them.",
+    "Verify separate dataset, code, model, and BEHAVIOR-1K/OmniGibson asset licenses before execution.",
+    "Pin immutable scene assets, object states, dialogue records, success conditions, and file hashes.",
+    "Pin simulator, dependency, action-parser, model snapshot, prompt, and decoding configurations.",
+    "Specify maximum steps, wall-clock limits, token accounting, timeout behavior, and failure retention.",
+    "Run all 1,440 official instances without cherry-picking and reproduce both models and all three settings.",
+    "Report per-family counts, aggregate methodology, confidence intervals, failures, and incomplete episodes.",
+    "Independently audit outcome scoring and no-action correctness against raw trajectories.",
+    "Keep any ambient-proactivity extension separate from the official benchmark.",
+    "Measure real human interruption burden and trust separately before making deployment or world-best claims."
+  ],
+  "sourceInspection": {
+    "publisherMetadataVerified": ["title", "authors", "DOI", "journal", "volume", "issue", "pages", "publication date", "paper license"],
+    "fullTextVerified": ["problem setup", "scene and instance counts", "task families", "construction pipeline", "evaluation settings", "semantic action space", "metric", "Table 2 values", "data availability statement"],
+    "temporaryInspectionSnapshots": [
+      {
+        "kind": "publisher-readable-page",
+        "sha256": "cc96209f5a029e18d75e0b7462baedac6f2f4a2ea9bef4d3c91556d543333d13",
+        "bytes": 44304,
+        "retention": "Temporary local inspection snapshot; not a released benchmark artifact."
+      },
+      {
+        "kind": "publisher-full-text-metadata-json",
+        "sha256": "ceb31c25a1a2664f79f2dd5c55a2a528381cf48b90495d242295e58cc53d34b9",
+        "bytes": 76317,
+        "retention": "Temporary local inspection snapshot; contains publisher delivery metadata and is not redistributed."
+      },
+      {
+        "kind": "extracted-primary-article-text",
+        "sha256": "09601e6d85e3280966b21ced7919a2e99764b600505ff701985fb6cab9d65c9e",
+        "bytes": 31732,
+        "retention": "Temporary local inspection snapshot; not a released benchmark artifact."
+      }
+    ],
+    "inspectionLimits": ["No official code or dataset release was available for inspection.", "Publisher full text was readable, but the PDF response was raw binary and was not used for detailed verification.", "Reported scores were not independently reproduced."]
+  },
+  "sources": [
+    "https://www.sciopen.com/article/10.26599/C2ST.2026.9700006",
+    "https://doi.org/10.26599/C2ST.2026.9700006",
+    "https://www.sciopen.com/article/full_text?doi=10.26599/C2ST.2026.9700006",
+    "http://creativecommons.org/licenses/by-nc-nd/4.0/"
+  ]
+}

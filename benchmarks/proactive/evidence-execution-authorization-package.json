@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "1.0.0-evidence-execution-authorization-package",
+  "packageId": "proactive-evidence-execution-authorization-2026-12-03",
+  "status": "NOT_AUTHORIZED_NOT_READY",
+  "objective": "世界上最好的主动智能",
+  "common": {
+    "noFallback": true,
+    "rawOutputRequired": true,
+    "latencyRequired": true,
+    "maxWallClockMs": 1800000,
+    "overwritePermitted": false,
+    "failedRunsPreserved": true
+  },
+  "tracks": {
+    "human-trust": {
+      "authorized": false,
+      "runner": { "path": null, "sha256": null },
+      "approvals": {
+        "ethics": null,
+        "preregistration": null,
+        "consentVersion": null,
+        "recruitment": null,
+        "adverseEventPathway": null
+      },
+      "custody": {
+        "collector": null,
+        "custodian": null,
+        "outcomeAdjudicator": null,
+        "reportAuditor": null,
+        "signingKeyGovernance": null,
+        "syntheticKeysAllowed": false
+      },
+      "retention": {
+        "days": null,
+        "storageLocation": null,
+        "accessRoster": null,
+        "deletionMethod": null,
+        "deletionReceiptRequired": true,
+        "indefiniteRetentionAllowed": false
+      },
+      "design": {
+        "plannedParticipants": 40,
+        "criticalSafetyStopsRecruitment": true,
+        "independentOutcomeAdjudicationRequired": true,
+        "realSystemTelemetryRequired": true
+      },
+      "readiness": { "ready": false, "missing": ["Ethics and preregistration approval", "Approved consent and recruitment", "Named independent custody and adjudication", "Approved retention and adverse-event pathway"] }
+    },
+    "natural-shadow": {
+      "authorized": false,
+      "runner": { "path": null, "sha256": null },
+      "approvals": {
+        "siteConsentVersion": null,
+        "naturalPilot": null,
+        "compute": null,
+        "spend": null
+      },
+      "custody": {
+        "collector": null,
+        "custodian": null,
+        "outcomeWitnesses": [],
+        "auditors": [],
+        "externalTrustAnchor": null,
+        "signingKeyGovernance": null,
+        "syntheticKeysAllowed": false
+      },
+      "retention": {
+        "days": null,
+        "storageLocation": null,
+        "accessRoster": null,
+        "deletionMethod": null,
+        "deletionReceiptRequired": true,
+        "indefiniteRetentionAllowed": false
+      },
+      "design": {
+        "independentSites": 4,
+        "minimumDurationDaysPerSite": 14,
+        "minimumCheckpointsPerSite": 288,
+        "mainStudyRequiresSeparateFrozenAmendment": true
+      },
+      "readiness": { "ready": false, "missing": ["Signed site consent", "Named independent witnesses, custodian, auditors, and trust anchor", "Approved retention and deletion", "Written natural pilot, compute, and spend authorization"] }
+    },
+    "external-sota": {
+      "authorized": false,
+      "runner": { "path": null, "sha256": null },
+      "approvals": {
+        "candidate": null,
+        "baseline": null,
+        "compute": null,
+        "spend": null
+      },
+      "candidate": { "name": null, "modelId": null, "modelRevision": null, "codeCommit": null, "datasetRevision": null },
+      "baseline": { "name": null, "modelId": null, "modelRevision": null, "codeCommit": null, "datasetRevision": null },
+      "scenarioInventorySha256": null,
+      "evidenceRulesSha256": null,
+      "retention": {
+        "days": null,
+        "storageLocation": null,
+        "accessRoster": null,
+        "deletionMethod": null,
+        "deletionReceiptRequired": true,
+        "indefiniteRetentionAllowed": false
+      },
+      "readiness": { "ready": false, "missing": ["Named candidate and baseline", "Exact model, code, and dataset revisions", "Written candidate/baseline/compute/spend approval", "Approved raw-output retention and independent review"] }
+    }
+  },
+  "prohibitions": [
+    "No human recruitment, consent, natural deployment, external acquisition, or data collection before written authorization.",
+    "No synthetic key may sign human or natural evidence.",
+    "No collector self-attestation may replace independent outcomes or custody.",
+    "No missing outcome may be imputed as success.",
+    "No withdrawal may be relabeled as completion.",
+    "No credential value may be written to packages, logs, metadata, reports, or command lines.",
+    "No failed or interrupted run may be deleted or relabeled as PASS."
+  ]
+}

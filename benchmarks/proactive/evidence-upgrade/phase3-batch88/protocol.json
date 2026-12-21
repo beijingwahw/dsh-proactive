@@ -1,0 +1,49 @@
+{
+  "version": "selective-release-review.v1",
+  "start": "2024-01-07T00:00:00Z",
+  "split": "2025-07-06T00:00:00Z",
+  "end": "2026-12-06T00:00:00Z",
+  "streams": {
+    "picomatch": [
+      "anymatch",
+      "chokidar",
+      "fast-glob",
+      "fdir",
+      "globby",
+      "micromatch",
+      "readdirp",
+      "tinyglobby"
+    ],
+    "ajv": [
+      "ajv-formats",
+      "ajv-keywords",
+      "better-ajv-errors",
+      "conf",
+      "eslint",
+      "har-validator",
+      "schema-utils",
+      "table"
+    ]
+  },
+  "prices": [
+    0.25,
+    0.5
+  ],
+  "arms": [
+    "probe",
+    "myopic",
+    "forced",
+    "frozen",
+    "reset",
+    "shuffled",
+    "erased",
+    "always",
+    "never"
+  ],
+  "calendar": "At every Sunday UTC boundary from start+7d through end inclusive, choose among consumers which published canonical numeric stable versions in (previous boundary,current boundary]. Use latest by timestamp then lexical version. Upstream target is greatest stable numeric version actually published by boundary. Distinct provider and package-version tasks; no repeats of the same candidate identity across weeks. Weeks ending <=split train, later weeks evaluate. No panel replacement. Exogenous calendar advances after skips.",
+  "truth": "Verified alert is a supported direct numeric exact/caret/tilde declaration excluding that upstream release. Independent readback needs original receipt, identity, paid bytes, and signed verdict. Allowed, absent, unsupported and unread are distinct. Alerts-actual paid reads times price is realized fixed-window net utility, in alert units. Skips consume zero reads, have no goal and no observed content. No reward for negative judgment or defer. No live installation claims.",
+  "model": "Reuse batch86 greedy posterior from actual paid observations only, pooling last 24 in provider, last six per candidate weighted by matching downstream major. On training windows all arms inspect least previously bought candidate then lexical name. At evaluation choose greatest predicted probability (lexical tie at 1e-12), provided it exceeds price+1e-12, else skip. Probe arm when all estimates too low buys least previously inspected eligible candidate on every eighth nonempty evaluation window (1-indexed), except within final four calendar weeks. Score later decisions separately from probe-window utility. Track probe count and outcome; deterministic, no unknown behavior probabilities imputed.",
+  "controls": "myopic uses identical gating with no probes. forced uses same posterior ranking and always buys. frozen with probes uses training-only evidence, reset with probes empty evidence, shuffled with probes reverses purchased evaluation outcomes in complete blocks of four, erased with probes replaces acquired ranges by unknown while preserving paid identities and counts. Probe allocation uses same least-seen rule over declared evidence history (for frozen only training; reset none); never and always use lexical default and fixed skip/read in evaluation. No fitted forecasts for static arms in evaluation. Unknown initial demand is the declared 1/3 model prior in adaptive arms. All arms share rotation in training. Late weeks cannot learn from unbought feedback.",
+  "budgets": "One permitted bounded immutable read (<=65536 bytes), one direct check per nonempty window, 0 external model calls for all. 5 s actor CPU and 60 s host wall per execution including recovery; host records observation waits, source preparation separate. Identical fixed price and paid training histories for each comparison.",
+  "gate": "Primary price 0.25. Both streams must have >=10 nonempty evaluation windows, positive attainable headroom vs both always and never, pass budget, strictly improve net over all eight controls including myopic, frozen, erased and forced separately in each stream. Report matched windows and costs, probe immediate reward and subsequent non-probe net relative to myopic, and pre-action calibration. Price 0.5 secondary stress. Exact-score program recomputes all options from manifests; no estimated deployment gain, unseen-task transfer, or causal value beyond these executed sequences."
+}

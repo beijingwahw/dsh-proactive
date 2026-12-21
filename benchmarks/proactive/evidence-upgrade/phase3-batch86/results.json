@@ -1,0 +1,3037 @@
+{
+  "binding": "1c1e864ce9ba062da595302269329223a410e8688a68290aee2cb760507b4c83",
+  "streams": {
+    "minimatch": {
+      "coverage": false,
+      "gate": false,
+      "activeAgainst": {
+        "greedy": {
+          "changed": 0,
+          "alertDelta": 0
+        },
+        "frozen": {
+          "changed": 3,
+          "alertDelta": 0
+        },
+        "reset": {
+          "changed": 3,
+          "alertDelta": 0
+        },
+        "shuffled": {
+          "changed": 1,
+          "alertDelta": 0
+        },
+        "pooled": {
+          "changed": 3,
+          "alertDelta": 0
+        },
+        "rotation": {
+          "changed": 5,
+          "alertDelta": 2
+        },
+        "static": {
+          "changed": 3,
+          "alertDelta": 0
+        },
+        "erased": {
+          "changed": 5,
+          "alertDelta": 0
+        }
+      },
+      "arms": {
+        "active": {
+          "training": {
+            "reads": 23,
+            "bytes": 64586,
+            "alerts": 8,
+            "allowed": 8,
+            "absent": 7,
+            "unsupported": 0,
+            "unselected": 24,
+            "emptyWindows": 46,
+            "contested": 11,
+            "attainable": 16,
+            "candidates": 47,
+            "reasoningMs": 40.63070000000002,
+            "actionMs": 31.961099999999973,
+            "waitingMs": 0.8669000000001574,
+            "netAlertUnits": 2.25,
+            "brier": 0.14801725470588115
+          },
+          "evaluation": {
+            "reads": 15,
+            "bytes": 76274,
+            "alerts": 6,
+            "allowed": 7,
+            "absent": 2,
+            "unsupported": 0,
+            "unselected": 11,
+            "emptyWindows": 31,
+            "contested": 7,
+            "attainable": 6,
+            "candidates": 26,
+            "reasoningMs": 38.2424,
+            "actionMs": 23.368199999999973,
+            "waitingMs": 0.6046000000002323,
+            "netAlertUnits": 2.25,
+            "brier": 0.3051593673304296
+          },
+          "trace": [
+            {
+              "upstream": "10.0.2",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "ignore-walk",
+                "readdir-glob",
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "10.1.0",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            },
+            {
+              "upstream": "10.1.2",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "10.1.3",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "10.2.1",
+              "chosen": "rimraf",
+              "outcome": "absent",
+              "candidates": [
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "9.0.6",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "multimatch",
+                "readdir-glob"
+              ]
+            },
+            {
+              "upstream": "10.2.3",
+              "chosen": "readdir-glob",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "readdir-glob",
+                "test-exclude"
+              ]
+            },
+            {
+              "upstream": "10.2.5",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "10.2.6",
+              "chosen": "ignore-walk",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            },
+            {
+              "upstream": "11.0.0",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.4",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.5",
+              "chosen": "rimraf",
+              "outcome": "absent",
+              "candidates": [
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "11.0.6",
+              "chosen": "readdir-glob",
+              "outcome": "allowed",
+              "candidates": [
+                "readdir-glob"
+              ]
+            },
+            {
+              "upstream": "11.0.9",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.10",
+              "chosen": "ignore-walk",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            }
+          ],
+          "cpuMs": 483,
+          "wallMs": 586.4667999999999,
+          "budgetPass": true
+        },
+        "greedy": {
+          "training": {
+            "reads": 23,
+            "bytes": 64586,
+            "alerts": 8,
+            "allowed": 8,
+            "absent": 7,
+            "unsupported": 0,
+            "unselected": 24,
+            "emptyWindows": 46,
+            "contested": 11,
+            "attainable": 16,
+            "candidates": 47,
+            "reasoningMs": 42.2513,
+            "actionMs": 32.68809999999998,
+            "waitingMs": 0.7784000000000333,
+            "netAlertUnits": 2.25,
+            "brier": 0.14801725470588115
+          },
+          "evaluation": {
+            "reads": 15,
+            "bytes": 76274,
+            "alerts": 6,
+            "allowed": 7,
+            "absent": 2,
+            "unsupported": 0,
+            "unselected": 11,
+            "emptyWindows": 31,
+            "contested": 7,
+            "attainable": 6,
+            "candidates": 26,
+            "reasoningMs": 43.12279999999993,
+            "actionMs": 24.312599999999946,
+            "waitingMs": 0.792100000000346,
+            "netAlertUnits": 2.25,
+            "brier": 0.3051593673304296
+          },
+          "trace": [
+            {
+              "upstream": "10.0.2",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "ignore-walk",
+                "readdir-glob",
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "10.1.0",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            },
+            {
+              "upstream": "10.1.2",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "10.1.3",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "10.2.1",
+              "chosen": "rimraf",
+              "outcome": "absent",
+              "candidates": [
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "9.0.6",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "multimatch",
+                "readdir-glob"
+              ]
+            },
+            {
+              "upstream": "10.2.3",
+              "chosen": "readdir-glob",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "readdir-glob",
+                "test-exclude"
+              ]
+            },
+            {
+              "upstream": "10.2.5",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "10.2.6",
+              "chosen": "ignore-walk",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            },
+            {
+              "upstream": "11.0.0",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.4",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.5",
+              "chosen": "rimraf",
+              "outcome": "absent",
+              "candidates": [
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "11.0.6",
+              "chosen": "readdir-glob",
+              "outcome": "allowed",
+              "candidates": [
+                "readdir-glob"
+              ]
+            },
+            {
+              "upstream": "11.0.9",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.10",
+              "chosen": "ignore-walk",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            }
+          ],
+          "cpuMs": 404,
+          "wallMs": 614.3195999999999,
+          "budgetPass": true
+        },
+        "frozen": {
+          "training": {
+            "reads": 23,
+            "bytes": 64586,
+            "alerts": 8,
+            "allowed": 8,
+            "absent": 7,
+            "unsupported": 0,
+            "unselected": 24,
+            "emptyWindows": 46,
+            "contested": 11,
+            "attainable": 16,
+            "candidates": 47,
+            "reasoningMs": 44.6078,
+            "actionMs": 31.237100000000012,
+            "waitingMs": 0.743099999999913,
+            "netAlertUnits": 2.25,
+            "brier": 0.14801725470588115
+          },
+          "evaluation": {
+            "reads": 15,
+            "bytes": 93903,
+            "alerts": 6,
+            "allowed": 7,
+            "absent": 2,
+            "unsupported": 0,
+            "unselected": 11,
+            "emptyWindows": 31,
+            "contested": 7,
+            "attainable": 6,
+            "candidates": 26,
+            "reasoningMs": 37.710800000000035,
+            "actionMs": 20.73570000000001,
+            "waitingMs": 0.5645999999997002,
+            "netAlertUnits": 2.25,
+            "brier": 0.37833134373753197
+          },
+          "trace": [
+            {
+              "upstream": "10.0.2",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "ignore-walk",
+                "readdir-glob",
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "10.1.0",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            },
+            {
+              "upstream": "10.1.2",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "10.1.3",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "10.2.1",
+              "chosen": "rimraf",
+              "outcome": "absent",
+              "candidates": [
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "9.0.6",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "multimatch",
+                "readdir-glob"
+              ]
+            },
+            {
+              "upstream": "10.2.3",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "readdir-glob",
+                "test-exclude"
+              ]
+            },
+            {
+              "upstream": "10.2.5",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "10.2.6",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            },
+            {
+              "upstream": "11.0.0",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.4",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.5",
+              "chosen": "rimraf",
+              "outcome": "absent",
+              "candidates": [
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "11.0.6",
+              "chosen": "readdir-glob",
+              "outcome": "allowed",
+              "candidates": [
+                "readdir-glob"
+              ]
+            },
+            {
+              "upstream": "11.0.9",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.10",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            }
+          ],
+          "cpuMs": 436,
+          "wallMs": 581.7878000000001,
+          "budgetPass": true
+        },
+        "reset": {
+          "training": {
+            "reads": 23,
+            "bytes": 64586,
+            "alerts": 8,
+            "allowed": 8,
+            "absent": 7,
+            "unsupported": 0,
+            "unselected": 24,
+            "emptyWindows": 46,
+            "contested": 11,
+            "attainable": 16,
+            "candidates": 47,
+            "reasoningMs": 42.08330000000004,
+            "actionMs": 35.645399999999995,
+            "waitingMs": 0.8643000000010943,
+            "netAlertUnits": 2.25,
+            "brier": 0.24586288416075652
+          },
+          "evaluation": {
+            "reads": 15,
+            "bytes": 93903,
+            "alerts": 6,
+            "allowed": 7,
+            "absent": 2,
+            "unsupported": 0,
+            "unselected": 11,
+            "emptyWindows": 31,
+            "contested": 7,
+            "attainable": 6,
+            "candidates": 26,
+            "reasoningMs": 30.049399999999963,
+            "actionMs": 23.387500000000017,
+            "waitingMs": 0.555699999999888,
+            "netAlertUnits": 2.25,
+            "brier": 0.23931623931623924
+          },
+          "trace": [
+            {
+              "upstream": "10.0.2",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "ignore-walk",
+                "readdir-glob",
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "10.1.0",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            },
+            {
+              "upstream": "10.1.2",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "10.1.3",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "10.2.1",
+              "chosen": "rimraf",
+              "outcome": "absent",
+              "candidates": [
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "9.0.6",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "multimatch",
+                "readdir-glob"
+              ]
+            },
+            {
+              "upstream": "10.2.3",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "readdir-glob",
+                "test-exclude"
+              ]
+            },
+            {
+              "upstream": "10.2.5",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "10.2.6",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            },
+            {
+              "upstream": "11.0.0",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.4",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.5",
+              "chosen": "rimraf",
+              "outcome": "absent",
+              "candidates": [
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "11.0.6",
+              "chosen": "readdir-glob",
+              "outcome": "allowed",
+              "candidates": [
+                "readdir-glob"
+              ]
+            },
+            {
+              "upstream": "11.0.9",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.10",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            }
+          ],
+          "cpuMs": 325,
+          "wallMs": 571.2481,
+          "budgetPass": true
+        },
+        "shuffled": {
+          "training": {
+            "reads": 23,
+            "bytes": 64586,
+            "alerts": 8,
+            "allowed": 8,
+            "absent": 7,
+            "unsupported": 0,
+            "unselected": 24,
+            "emptyWindows": 46,
+            "contested": 11,
+            "attainable": 16,
+            "candidates": 47,
+            "reasoningMs": 44.49880000000003,
+            "actionMs": 32.31470000000009,
+            "waitingMs": 0.8335999999999331,
+            "netAlertUnits": 2.25,
+            "brier": 0.14801725470588115
+          },
+          "evaluation": {
+            "reads": 15,
+            "bytes": 82388,
+            "alerts": 6,
+            "allowed": 7,
+            "absent": 2,
+            "unsupported": 0,
+            "unselected": 11,
+            "emptyWindows": 31,
+            "contested": 7,
+            "attainable": 6,
+            "candidates": 26,
+            "reasoningMs": 36.55430000000004,
+            "actionMs": 21.90419999999986,
+            "waitingMs": 0.5659999999993488,
+            "netAlertUnits": 2.25,
+            "brier": 0.29023158655630493
+          },
+          "trace": [
+            {
+              "upstream": "10.0.2",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "ignore-walk",
+                "readdir-glob",
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "10.1.0",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            },
+            {
+              "upstream": "10.1.2",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "10.1.3",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "10.2.1",
+              "chosen": "rimraf",
+              "outcome": "absent",
+              "candidates": [
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "9.0.6",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "multimatch",
+                "readdir-glob"
+              ]
+            },
+            {
+              "upstream": "10.2.3",
+              "chosen": "readdir-glob",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "readdir-glob",
+                "test-exclude"
+              ]
+            },
+            {
+              "upstream": "10.2.5",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "10.2.6",
+              "chosen": "ignore-walk",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            },
+            {
+              "upstream": "11.0.0",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.4",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.5",
+              "chosen": "rimraf",
+              "outcome": "absent",
+              "candidates": [
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "11.0.6",
+              "chosen": "readdir-glob",
+              "outcome": "allowed",
+              "candidates": [
+                "readdir-glob"
+              ]
+            },
+            {
+              "upstream": "11.0.9",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.10",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            }
+          ],
+          "cpuMs": 498,
+          "wallMs": 591.7790999999997,
+          "budgetPass": true
+        },
+        "pooled": {
+          "training": {
+            "reads": 23,
+            "bytes": 64586,
+            "alerts": 8,
+            "allowed": 8,
+            "absent": 7,
+            "unsupported": 0,
+            "unselected": 24,
+            "emptyWindows": 46,
+            "contested": 11,
+            "attainable": 16,
+            "candidates": 47,
+            "reasoningMs": 40.46130000000002,
+            "actionMs": 33.81649999999995,
+            "waitingMs": 0.7742999999995845,
+            "netAlertUnits": 2.25,
+            "brier": 0.2598764182081218
+          },
+          "evaluation": {
+            "reads": 15,
+            "bytes": 93903,
+            "alerts": 6,
+            "allowed": 7,
+            "absent": 2,
+            "unsupported": 0,
+            "unselected": 11,
+            "emptyWindows": 31,
+            "contested": 7,
+            "attainable": 6,
+            "candidates": 26,
+            "reasoningMs": 34.13140000000004,
+            "actionMs": 21.098600000000033,
+            "waitingMs": 0.5836000000003878,
+            "netAlertUnits": 2.25,
+            "brier": 0.3119505148871794
+          },
+          "trace": [
+            {
+              "upstream": "10.0.2",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "ignore-walk",
+                "readdir-glob",
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "10.1.0",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            },
+            {
+              "upstream": "10.1.2",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "10.1.3",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "10.2.1",
+              "chosen": "rimraf",
+              "outcome": "absent",
+              "candidates": [
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "9.0.6",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "multimatch",
+                "readdir-glob"
+              ]
+            },
+            {
+              "upstream": "10.2.3",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "readdir-glob",
+                "test-exclude"
+              ]
+            },
+            {
+              "upstream": "10.2.5",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "10.2.6",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            },
+            {
+              "upstream": "11.0.0",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.4",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.5",
+              "chosen": "rimraf",
+              "outcome": "absent",
+              "candidates": [
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "11.0.6",
+              "chosen": "readdir-glob",
+              "outcome": "allowed",
+              "candidates": [
+                "readdir-glob"
+              ]
+            },
+            {
+              "upstream": "11.0.9",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.10",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            }
+          ],
+          "cpuMs": 404,
+          "wallMs": 562.2125999999998,
+          "budgetPass": true
+        },
+        "rotation": {
+          "training": {
+            "reads": 23,
+            "bytes": 64586,
+            "alerts": 8,
+            "allowed": 8,
+            "absent": 7,
+            "unsupported": 0,
+            "unselected": 24,
+            "emptyWindows": 46,
+            "contested": 11,
+            "attainable": 16,
+            "candidates": 47,
+            "reasoningMs": 43.265299999999996,
+            "actionMs": 32.568299999999965,
+            "waitingMs": 0.7500999999983833,
+            "netAlertUnits": 2.25,
+            "brier": 0.14801725470588115
+          },
+          "evaluation": {
+            "reads": 15,
+            "bytes": 53345,
+            "alerts": 4,
+            "allowed": 8,
+            "absent": 3,
+            "unsupported": 0,
+            "unselected": 11,
+            "emptyWindows": 31,
+            "contested": 7,
+            "attainable": 6,
+            "candidates": 26,
+            "reasoningMs": 42.23810000000006,
+            "actionMs": 20.880599999999987,
+            "waitingMs": 0.5664999999976317,
+            "netAlertUnits": 0.25,
+            "brier": 0.3228631244158381
+          },
+          "trace": [
+            {
+              "upstream": "10.0.2",
+              "chosen": "readdir-glob",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "ignore-walk",
+                "readdir-glob",
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "10.1.0",
+              "chosen": "ignore-walk",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            },
+            {
+              "upstream": "10.1.2",
+              "chosen": "rimraf",
+              "outcome": "absent",
+              "candidates": [
+                "eslint",
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "10.1.3",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "10.2.1",
+              "chosen": "rimraf",
+              "outcome": "absent",
+              "candidates": [
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "9.0.6",
+              "chosen": "multimatch",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "multimatch",
+                "readdir-glob"
+              ]
+            },
+            {
+              "upstream": "10.2.3",
+              "chosen": "test-exclude",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "readdir-glob",
+                "test-exclude"
+              ]
+            },
+            {
+              "upstream": "10.2.5",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "10.2.6",
+              "chosen": "ignore-walk",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            },
+            {
+              "upstream": "11.0.0",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.4",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.5",
+              "chosen": "rimraf",
+              "outcome": "absent",
+              "candidates": [
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "11.0.6",
+              "chosen": "readdir-glob",
+              "outcome": "allowed",
+              "candidates": [
+                "readdir-glob"
+              ]
+            },
+            {
+              "upstream": "11.0.9",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.10",
+              "chosen": "ignore-walk",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            }
+          ],
+          "cpuMs": 468,
+          "wallMs": 591.4807999999998,
+          "budgetPass": true
+        },
+        "static": {
+          "training": {
+            "reads": 23,
+            "bytes": 64586,
+            "alerts": 8,
+            "allowed": 8,
+            "absent": 7,
+            "unsupported": 0,
+            "unselected": 24,
+            "emptyWindows": 46,
+            "contested": 11,
+            "attainable": 16,
+            "candidates": 47,
+            "reasoningMs": 40.984699999999975,
+            "actionMs": 32.31750000000004,
+            "waitingMs": 0.6777999999985695,
+            "netAlertUnits": 2.25,
+            "brier": 0.14801725470588115
+          },
+          "evaluation": {
+            "reads": 15,
+            "bytes": 93903,
+            "alerts": 6,
+            "allowed": 7,
+            "absent": 2,
+            "unsupported": 0,
+            "unselected": 11,
+            "emptyWindows": 31,
+            "contested": 7,
+            "attainable": 6,
+            "candidates": 26,
+            "reasoningMs": 37.80890000000002,
+            "actionMs": 19.901500000000055,
+            "waitingMs": 0.5229999999974098,
+            "netAlertUnits": 2.25,
+            "brier": 0.2937123894545782
+          },
+          "trace": [
+            {
+              "upstream": "10.0.2",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "ignore-walk",
+                "readdir-glob",
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "10.1.0",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            },
+            {
+              "upstream": "10.1.2",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "10.1.3",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "10.2.1",
+              "chosen": "rimraf",
+              "outcome": "absent",
+              "candidates": [
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "9.0.6",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "multimatch",
+                "readdir-glob"
+              ]
+            },
+            {
+              "upstream": "10.2.3",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "readdir-glob",
+                "test-exclude"
+              ]
+            },
+            {
+              "upstream": "10.2.5",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "10.2.6",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            },
+            {
+              "upstream": "11.0.0",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.4",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.5",
+              "chosen": "rimraf",
+              "outcome": "absent",
+              "candidates": [
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "11.0.6",
+              "chosen": "readdir-glob",
+              "outcome": "allowed",
+              "candidates": [
+                "readdir-glob"
+              ]
+            },
+            {
+              "upstream": "11.0.9",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.10",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            }
+          ],
+          "cpuMs": 436,
+          "wallMs": 581.8748999999998,
+          "budgetPass": true
+        },
+        "erased": {
+          "training": {
+            "reads": 23,
+            "bytes": 64586,
+            "alerts": 8,
+            "allowed": 8,
+            "absent": 7,
+            "unsupported": 0,
+            "unselected": 24,
+            "emptyWindows": 46,
+            "contested": 11,
+            "attainable": 16,
+            "candidates": 47,
+            "reasoningMs": 41.41369999999995,
+            "actionMs": 31.876700000000085,
+            "waitingMs": 0.6894000000002052,
+            "netAlertUnits": 2.25,
+            "brier": 0.3871226166460543
+          },
+          "evaluation": {
+            "reads": 15,
+            "bytes": 82284,
+            "alerts": 6,
+            "allowed": 7,
+            "absent": 2,
+            "unsupported": 0,
+            "unselected": 11,
+            "emptyWindows": 31,
+            "contested": 7,
+            "attainable": 6,
+            "candidates": 26,
+            "reasoningMs": 43.07699999999997,
+            "actionMs": 24.80860000000007,
+            "waitingMs": 0.6183999999984735,
+            "netAlertUnits": 2.25,
+            "brier": 0.3751543408913717
+          },
+          "trace": [
+            {
+              "upstream": "10.0.2",
+              "chosen": "readdir-glob",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "ignore-walk",
+                "readdir-glob",
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "10.1.0",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            },
+            {
+              "upstream": "10.1.2",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "10.1.3",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "10.2.1",
+              "chosen": "rimraf",
+              "outcome": "absent",
+              "candidates": [
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "9.0.6",
+              "chosen": "multimatch",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint",
+                "multimatch",
+                "readdir-glob"
+              ]
+            },
+            {
+              "upstream": "10.2.3",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "readdir-glob",
+                "test-exclude"
+              ]
+            },
+            {
+              "upstream": "10.2.5",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "10.2.6",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            },
+            {
+              "upstream": "11.0.0",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.4",
+              "chosen": "eslint",
+              "outcome": "excluded",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.5",
+              "chosen": "rimraf",
+              "outcome": "absent",
+              "candidates": [
+                "rimraf"
+              ]
+            },
+            {
+              "upstream": "11.0.6",
+              "chosen": "readdir-glob",
+              "outcome": "allowed",
+              "candidates": [
+                "readdir-glob"
+              ]
+            },
+            {
+              "upstream": "11.0.9",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint"
+              ]
+            },
+            {
+              "upstream": "11.0.10",
+              "chosen": "eslint",
+              "outcome": "allowed",
+              "candidates": [
+                "eslint",
+                "ignore-walk"
+              ]
+            }
+          ],
+          "cpuMs": 481,
+          "wallMs": 597.3299999999999,
+          "budgetPass": true
+        }
+      }
+    },
+    "semver": {
+      "coverage": false,
+      "gate": false,
+      "activeAgainst": {
+        "greedy": {
+          "changed": 4,
+          "alertDelta": 0
+        },
+        "frozen": {
+          "changed": 3,
+          "alertDelta": 0
+        },
+        "reset": {
+          "changed": 3,
+          "alertDelta": 0
+        },
+        "shuffled": {
+          "changed": 0,
+          "alertDelta": 0
+        },
+        "pooled": {
+          "changed": 3,
+          "alertDelta": 0
+        },
+        "rotation": {
+          "changed": 6,
+          "alertDelta": 0
+        },
+        "static": {
+          "changed": 4,
+          "alertDelta": 0
+        },
+        "erased": {
+          "changed": 7,
+          "alertDelta": 0
+        }
+      },
+      "arms": {
+        "active": {
+          "training": {
+            "reads": 12,
+            "bytes": 15444,
+            "alerts": 1,
+            "allowed": 8,
+            "absent": 3,
+            "unsupported": 0,
+            "unselected": 33,
+            "emptyWindows": 4,
+            "contested": 9,
+            "attainable": 1,
+            "candidates": 45,
+            "reasoningMs": 24.05040000000004,
+            "actionMs": 18.991699999999938,
+            "waitingMs": 0.36560000000099535,
+            "netAlertUnits": -2.0,
+            "brier": 0.11296206567095762
+          },
+          "evaluation": {
+            "reads": 11,
+            "bytes": 15074,
+            "alerts": 0,
+            "allowed": 8,
+            "absent": 3,
+            "unsupported": 0,
+            "unselected": 23,
+            "emptyWindows": 3,
+            "contested": 8,
+            "attainable": 0,
+            "candidates": 34,
+            "reasoningMs": 25.66770000000001,
+            "actionMs": 17.609100000000026,
+            "waitingMs": 0.37259999999878346,
+            "netAlertUnits": -2.75,
+            "brier": 0.007689768466699013
+          },
+          "trace": [
+            {
+              "upstream": "7.7.0",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.7.1",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi"
+              ]
+            },
+            {
+              "upstream": "7.7.2",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp"
+              ]
+            },
+            {
+              "upstream": "7.7.3",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "make-dir",
+                "node-abi",
+                "node-gyp",
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.7.4",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.0",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.1",
+              "chosen": "npm-pick-manifest",
+              "outcome": "allowed",
+              "candidates": [
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest"
+              ]
+            },
+            {
+              "upstream": "7.8.3",
+              "chosen": "node-gyp",
+              "outcome": "allowed",
+              "candidates": [
+                "node-gyp"
+              ]
+            },
+            {
+              "upstream": "7.8.4",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.5",
+              "chosen": "node-gyp",
+              "outcome": "allowed",
+              "candidates": [
+                "node-gyp",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.6",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "pacote"
+              ]
+            }
+          ],
+          "cpuMs": 342,
+          "wallMs": 456.34289999999964,
+          "budgetPass": true
+        },
+        "greedy": {
+          "training": {
+            "reads": 12,
+            "bytes": 15444,
+            "alerts": 1,
+            "allowed": 8,
+            "absent": 3,
+            "unsupported": 0,
+            "unselected": 33,
+            "emptyWindows": 4,
+            "contested": 9,
+            "attainable": 1,
+            "candidates": 45,
+            "reasoningMs": 21.34470000000003,
+            "actionMs": 17.064399999999964,
+            "waitingMs": 0.3524999999990541,
+            "netAlertUnits": -2.0,
+            "brier": 0.11296206567095762
+          },
+          "evaluation": {
+            "reads": 11,
+            "bytes": 14378,
+            "alerts": 0,
+            "allowed": 9,
+            "absent": 2,
+            "unsupported": 0,
+            "unselected": 23,
+            "emptyWindows": 3,
+            "contested": 8,
+            "attainable": 0,
+            "candidates": 34,
+            "reasoningMs": 24.28359999999998,
+            "actionMs": 13.519600000000011,
+            "waitingMs": 0.26779999999962456,
+            "netAlertUnits": -2.75,
+            "brier": 0.00769244551412544
+          },
+          "trace": [
+            {
+              "upstream": "7.7.0",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.7.1",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi"
+              ]
+            },
+            {
+              "upstream": "7.7.2",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp"
+              ]
+            },
+            {
+              "upstream": "7.7.3",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "make-dir",
+                "node-abi",
+                "node-gyp",
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.7.4",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.0",
+              "chosen": "node-gyp",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.1",
+              "chosen": "normalize-package-data",
+              "outcome": "allowed",
+              "candidates": [
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest"
+              ]
+            },
+            {
+              "upstream": "7.8.3",
+              "chosen": "node-gyp",
+              "outcome": "allowed",
+              "candidates": [
+                "node-gyp"
+              ]
+            },
+            {
+              "upstream": "7.8.4",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.5",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "node-gyp",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.6",
+              "chosen": "node-gyp",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "pacote"
+              ]
+            }
+          ],
+          "cpuMs": 357,
+          "wallMs": 430.4394000000002,
+          "budgetPass": true
+        },
+        "frozen": {
+          "training": {
+            "reads": 12,
+            "bytes": 15444,
+            "alerts": 1,
+            "allowed": 8,
+            "absent": 3,
+            "unsupported": 0,
+            "unselected": 33,
+            "emptyWindows": 4,
+            "contested": 9,
+            "attainable": 1,
+            "candidates": 45,
+            "reasoningMs": 21.06240000000001,
+            "actionMs": 18.75070000000001,
+            "waitingMs": 0.3447999999998501,
+            "netAlertUnits": -2.0,
+            "brier": 0.11296206567095762
+          },
+          "evaluation": {
+            "reads": 11,
+            "bytes": 14471,
+            "alerts": 0,
+            "allowed": 9,
+            "absent": 2,
+            "unsupported": 0,
+            "unselected": 23,
+            "emptyWindows": 3,
+            "contested": 8,
+            "attainable": 0,
+            "candidates": 34,
+            "reasoningMs": 24.752300000000062,
+            "actionMs": 14.915200000000041,
+            "waitingMs": 0.313600000000406,
+            "netAlertUnits": -2.75,
+            "brier": 0.020592411038489467
+          },
+          "trace": [
+            {
+              "upstream": "7.7.0",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.7.1",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi"
+              ]
+            },
+            {
+              "upstream": "7.7.2",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp"
+              ]
+            },
+            {
+              "upstream": "7.7.3",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "make-dir",
+                "node-abi",
+                "node-gyp",
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.7.4",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.0",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.1",
+              "chosen": "npm-pick-manifest",
+              "outcome": "allowed",
+              "candidates": [
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest"
+              ]
+            },
+            {
+              "upstream": "7.8.3",
+              "chosen": "node-gyp",
+              "outcome": "allowed",
+              "candidates": [
+                "node-gyp"
+              ]
+            },
+            {
+              "upstream": "7.8.4",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.5",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "node-gyp",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.6",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "pacote"
+              ]
+            }
+          ],
+          "cpuMs": 373,
+          "wallMs": 433.5105000000003,
+          "budgetPass": true
+        },
+        "reset": {
+          "training": {
+            "reads": 12,
+            "bytes": 15444,
+            "alerts": 1,
+            "allowed": 8,
+            "absent": 3,
+            "unsupported": 0,
+            "unselected": 33,
+            "emptyWindows": 4,
+            "contested": 9,
+            "attainable": 1,
+            "candidates": 45,
+            "reasoningMs": 19.69470000000004,
+            "actionMs": 16.23260000000002,
+            "waitingMs": 0.2878000000009706,
+            "netAlertUnits": -2.0,
+            "brier": 0.11851851851851854
+          },
+          "evaluation": {
+            "reads": 11,
+            "bytes": 14471,
+            "alerts": 0,
+            "allowed": 9,
+            "absent": 2,
+            "unsupported": 0,
+            "unselected": 23,
+            "emptyWindows": 3,
+            "contested": 8,
+            "attainable": 0,
+            "candidates": 34,
+            "reasoningMs": 20.65589999999993,
+            "actionMs": 15.555999999999955,
+            "waitingMs": 0.2808999999979278,
+            "netAlertUnits": -2.75,
+            "brier": 0.11111111111111112
+          },
+          "trace": [
+            {
+              "upstream": "7.7.0",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.7.1",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi"
+              ]
+            },
+            {
+              "upstream": "7.7.2",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp"
+              ]
+            },
+            {
+              "upstream": "7.7.3",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "make-dir",
+                "node-abi",
+                "node-gyp",
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.7.4",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.0",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.1",
+              "chosen": "npm-pick-manifest",
+              "outcome": "allowed",
+              "candidates": [
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest"
+              ]
+            },
+            {
+              "upstream": "7.8.3",
+              "chosen": "node-gyp",
+              "outcome": "allowed",
+              "candidates": [
+                "node-gyp"
+              ]
+            },
+            {
+              "upstream": "7.8.4",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.5",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "node-gyp",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.6",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "pacote"
+              ]
+            }
+          ],
+          "cpuMs": 310,
+          "wallMs": 424.5496000000003,
+          "budgetPass": true
+        },
+        "shuffled": {
+          "training": {
+            "reads": 12,
+            "bytes": 15444,
+            "alerts": 1,
+            "allowed": 8,
+            "absent": 3,
+            "unsupported": 0,
+            "unselected": 33,
+            "emptyWindows": 4,
+            "contested": 9,
+            "attainable": 1,
+            "candidates": 45,
+            "reasoningMs": 22.15489999999997,
+            "actionMs": 18.36499999999998,
+            "waitingMs": 0.4083999999984371,
+            "netAlertUnits": -2.0,
+            "brier": 0.11296206567095762
+          },
+          "evaluation": {
+            "reads": 11,
+            "bytes": 15074,
+            "alerts": 0,
+            "allowed": 8,
+            "absent": 3,
+            "unsupported": 0,
+            "unselected": 23,
+            "emptyWindows": 3,
+            "contested": 8,
+            "attainable": 0,
+            "candidates": 34,
+            "reasoningMs": 23.898299999999992,
+            "actionMs": 15.029699999999934,
+            "waitingMs": 0.30159999999978027,
+            "netAlertUnits": -2.75,
+            "brier": 0.007689768466699013
+          },
+          "trace": [
+            {
+              "upstream": "7.7.0",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.7.1",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi"
+              ]
+            },
+            {
+              "upstream": "7.7.2",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp"
+              ]
+            },
+            {
+              "upstream": "7.7.3",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "make-dir",
+                "node-abi",
+                "node-gyp",
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.7.4",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.0",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.1",
+              "chosen": "npm-pick-manifest",
+              "outcome": "allowed",
+              "candidates": [
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest"
+              ]
+            },
+            {
+              "upstream": "7.8.3",
+              "chosen": "node-gyp",
+              "outcome": "allowed",
+              "candidates": [
+                "node-gyp"
+              ]
+            },
+            {
+              "upstream": "7.8.4",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.5",
+              "chosen": "node-gyp",
+              "outcome": "allowed",
+              "candidates": [
+                "node-gyp",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.6",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "pacote"
+              ]
+            }
+          ],
+          "cpuMs": 310,
+          "wallMs": 441.2539999999999,
+          "budgetPass": true
+        },
+        "pooled": {
+          "training": {
+            "reads": 12,
+            "bytes": 15444,
+            "alerts": 1,
+            "allowed": 8,
+            "absent": 3,
+            "unsupported": 0,
+            "unselected": 33,
+            "emptyWindows": 4,
+            "contested": 9,
+            "attainable": 1,
+            "candidates": 45,
+            "reasoningMs": 20.899600000000007,
+            "actionMs": 16.486400000000003,
+            "waitingMs": 0.31370000000060827,
+            "netAlertUnits": -2.0,
+            "brier": 0.10243422915273288
+          },
+          "evaluation": {
+            "reads": 11,
+            "bytes": 14471,
+            "alerts": 0,
+            "allowed": 9,
+            "absent": 2,
+            "unsupported": 0,
+            "unselected": 23,
+            "emptyWindows": 3,
+            "contested": 8,
+            "attainable": 0,
+            "candidates": 34,
+            "reasoningMs": 23.207599999999985,
+            "actionMs": 15.060799999999958,
+            "waitingMs": 0.3499000000019805,
+            "netAlertUnits": -2.75,
+            "brier": 0.01170354163023875
+          },
+          "trace": [
+            {
+              "upstream": "7.7.0",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.7.1",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi"
+              ]
+            },
+            {
+              "upstream": "7.7.2",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp"
+              ]
+            },
+            {
+              "upstream": "7.7.3",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "make-dir",
+                "node-abi",
+                "node-gyp",
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.7.4",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.0",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.1",
+              "chosen": "npm-pick-manifest",
+              "outcome": "allowed",
+              "candidates": [
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest"
+              ]
+            },
+            {
+              "upstream": "7.8.3",
+              "chosen": "node-gyp",
+              "outcome": "allowed",
+              "candidates": [
+                "node-gyp"
+              ]
+            },
+            {
+              "upstream": "7.8.4",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.5",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "node-gyp",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.6",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "pacote"
+              ]
+            }
+          ],
+          "cpuMs": 341,
+          "wallMs": 423.5054,
+          "budgetPass": true
+        },
+        "rotation": {
+          "training": {
+            "reads": 12,
+            "bytes": 15444,
+            "alerts": 1,
+            "allowed": 8,
+            "absent": 3,
+            "unsupported": 0,
+            "unselected": 33,
+            "emptyWindows": 4,
+            "contested": 9,
+            "attainable": 1,
+            "candidates": 45,
+            "reasoningMs": 20.949400000000026,
+            "actionMs": 17.17920000000001,
+            "waitingMs": 0.3327000000008411,
+            "netAlertUnits": -2.0,
+            "brier": 0.11296206567095762
+          },
+          "evaluation": {
+            "reads": 11,
+            "bytes": 15571,
+            "alerts": 0,
+            "allowed": 9,
+            "absent": 2,
+            "unsupported": 0,
+            "unselected": 23,
+            "emptyWindows": 3,
+            "contested": 8,
+            "attainable": 0,
+            "candidates": 34,
+            "reasoningMs": 23.726700000000022,
+            "actionMs": 15.571999999999974,
+            "waitingMs": 0.347700000003897,
+            "netAlertUnits": -2.75,
+            "brier": 0.012839901233187748
+          },
+          "trace": [
+            {
+              "upstream": "7.7.0",
+              "chosen": "normalize-package-data",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.7.1",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi"
+              ]
+            },
+            {
+              "upstream": "7.7.2",
+              "chosen": "node-gyp",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp"
+              ]
+            },
+            {
+              "upstream": "7.7.3",
+              "chosen": "npm-pick-manifest",
+              "outcome": "allowed",
+              "candidates": [
+                "make-dir",
+                "node-abi",
+                "node-gyp",
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.7.4",
+              "chosen": "npm-install-checks",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.0",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.1",
+              "chosen": "normalize-package-data",
+              "outcome": "allowed",
+              "candidates": [
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest"
+              ]
+            },
+            {
+              "upstream": "7.8.3",
+              "chosen": "node-gyp",
+              "outcome": "allowed",
+              "candidates": [
+                "node-gyp"
+              ]
+            },
+            {
+              "upstream": "7.8.4",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.5",
+              "chosen": "node-gyp",
+              "outcome": "allowed",
+              "candidates": [
+                "node-gyp",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.6",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "pacote"
+              ]
+            }
+          ],
+          "cpuMs": 280,
+          "wallMs": 432.1986000000006,
+          "budgetPass": true
+        },
+        "static": {
+          "training": {
+            "reads": 12,
+            "bytes": 15444,
+            "alerts": 1,
+            "allowed": 8,
+            "absent": 3,
+            "unsupported": 0,
+            "unselected": 33,
+            "emptyWindows": 4,
+            "contested": 9,
+            "attainable": 1,
+            "candidates": 45,
+            "reasoningMs": 22.656399999999948,
+            "actionMs": 18.6879,
+            "waitingMs": 0.3585999999977503,
+            "netAlertUnits": -2.0,
+            "brier": 0.11296206567095762
+          },
+          "evaluation": {
+            "reads": 11,
+            "bytes": 13857,
+            "alerts": 0,
+            "allowed": 9,
+            "absent": 2,
+            "unsupported": 0,
+            "unselected": 23,
+            "emptyWindows": 3,
+            "contested": 8,
+            "attainable": 0,
+            "candidates": 34,
+            "reasoningMs": 23.96929999999999,
+            "actionMs": 15.644100000000066,
+            "waitingMs": 0.3503999999975349,
+            "netAlertUnits": -2.75,
+            "brier": 0.008293939603627948
+          },
+          "trace": [
+            {
+              "upstream": "7.7.0",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.7.1",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi"
+              ]
+            },
+            {
+              "upstream": "7.7.2",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp"
+              ]
+            },
+            {
+              "upstream": "7.7.3",
+              "chosen": "make-dir",
+              "outcome": "absent",
+              "candidates": [
+                "make-dir",
+                "node-abi",
+                "node-gyp",
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.7.4",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.0",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.1",
+              "chosen": "normalize-package-data",
+              "outcome": "allowed",
+              "candidates": [
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest"
+              ]
+            },
+            {
+              "upstream": "7.8.3",
+              "chosen": "node-gyp",
+              "outcome": "allowed",
+              "candidates": [
+                "node-gyp"
+              ]
+            },
+            {
+              "upstream": "7.8.4",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.5",
+              "chosen": "node-gyp",
+              "outcome": "allowed",
+              "candidates": [
+                "node-gyp",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.6",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "pacote"
+              ]
+            }
+          ],
+          "cpuMs": 311,
+          "wallMs": 449.2013999999999,
+          "budgetPass": true
+        },
+        "erased": {
+          "training": {
+            "reads": 12,
+            "bytes": 15444,
+            "alerts": 1,
+            "allowed": 8,
+            "absent": 3,
+            "unsupported": 0,
+            "unselected": 33,
+            "emptyWindows": 4,
+            "contested": 9,
+            "attainable": 1,
+            "candidates": 45,
+            "reasoningMs": 21.729299999999995,
+            "actionMs": 17.219799999999992,
+            "waitingMs": 0.3356000000021595,
+            "netAlertUnits": -2.0,
+            "brier": 0.032802396238878484
+          },
+          "evaluation": {
+            "reads": 11,
+            "bytes": 16740,
+            "alerts": 0,
+            "allowed": 8,
+            "absent": 3,
+            "unsupported": 0,
+            "unselected": 23,
+            "emptyWindows": 3,
+            "contested": 8,
+            "attainable": 0,
+            "candidates": 34,
+            "reasoningMs": 21.808300000000003,
+            "actionMs": 13.925599999999974,
+            "waitingMs": 0.25960000000304717,
+            "netAlertUnits": -2.75,
+            "brier": 0.0006365285147188253
+          },
+          "trace": [
+            {
+              "upstream": "7.7.0",
+              "chosen": "normalize-package-data",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.7.1",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi"
+              ]
+            },
+            {
+              "upstream": "7.7.2",
+              "chosen": "node-gyp",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp"
+              ]
+            },
+            {
+              "upstream": "7.7.3",
+              "chosen": "npm-pick-manifest",
+              "outcome": "allowed",
+              "candidates": [
+                "make-dir",
+                "node-abi",
+                "node-gyp",
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.7.4",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "npm-install-checks",
+                "npm-pick-manifest",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.0",
+              "chosen": "node-abi",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.1",
+              "chosen": "npm-pick-manifest",
+              "outcome": "allowed",
+              "candidates": [
+                "normalize-package-data",
+                "npm-install-checks",
+                "npm-pick-manifest"
+              ]
+            },
+            {
+              "upstream": "7.8.3",
+              "chosen": "node-gyp",
+              "outcome": "allowed",
+              "candidates": [
+                "node-gyp"
+              ]
+            },
+            {
+              "upstream": "7.8.4",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.5",
+              "chosen": "pacote",
+              "outcome": "absent",
+              "candidates": [
+                "node-gyp",
+                "pacote"
+              ]
+            },
+            {
+              "upstream": "7.8.6",
+              "chosen": "node-gyp",
+              "outcome": "allowed",
+              "candidates": [
+                "node-abi",
+                "node-gyp",
+                "pacote"
+              ]
+            }
+          ],
+          "cpuMs": 279,
+          "wallMs": 439.1333999999988,
+          "budgetPass": true
+        }
+      }
+    }
+  }
+}

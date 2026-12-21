@@ -1,0 +1,20 @@
+{
+  "suite": "learning-recovery",
+  "results": [
+    {
+      "name": "trimmed rollback restores predictions, costs, calibrator, event set and both audit anchors",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n0 !== 15\n"
+    },
+    {
+      "name": "trimmed restart preserves full learner state, including registered but unobserved arms",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    anchor: '3f18ba8f85abe428a4857be9bb306a6f4c57b4476a2ebaea53d17899450d4003',\n    calibrated: [\n+     0.10186187466216279,\n+     0.5468784951187619,\n+     0.9277639975664415\n-     0.1063281499934204,\n-     0.6518275868590202,\n-     0.9671681461888918\n    ],\n    calibrator: {\n+     a: 1.0762543372383309,\n-     a: 1.25425998951283,\n      activatedAt: 1,\n      active: true,\n+     b: 0.18806633595211586,\n-     b: 0.6270822924792889,\n      drift: {\n+       checks: 10,\n-       checks: 40,\n        miscalibrated: true,\n+       n: 10,\n-       n: 40,\n        worstBucket: 6,\n+       worstGap: 0.40000000000000013,\n+       worstZ: 2.581988897471612\n-       worstGap: 0.3999999999999997,\n-       worstZ: 5.16397779494322\n      },\n+     steps: 10,\n-     steps: 40,\n      strategy: 'platt',\n+     window: 0\n-     window: 1\n    },\n    events: [\n      {\n        at: 1700000000000,\n        contributors: [\n...\n      availabilityIncidents: 0,\n+     calibratedMean: 0.91531031548309,\n+     effectiveSamples: 11,\n+     posteriorMean: 0.8846153846153846,\n+     tokensMean: 134.5\n-     calibratedMean: 0.99176842141708,\n-     effectiveSamples: 41,\n-     posteriorMean: 0.9651162790697675,\n-     tokensMean: 119.5\n    },\n    stats: [\n      {\n-       agentId: 'unseen',\n-       calibratedMean: 0.6518,\n-       costMean: 0,\n-       effectiveSamples: 1,\n-       posteriorMean: 0.5,\n-       tokensMean: 0,\n-       tokensVar: 0,\n-       wilsonLower: 0.0546\n-     },\n-     {\n        agentId: 'arm',\n+       calibratedMean: 0.9153,\n-       calibratedMean: 0.9918,\n        costMean: 0.2,\n+       effectiveSamples: 11,\n+       posteriorMean: 0.8846,\n+       tokensMean: 134.5,\n+       tokensVar: 9.2,\n+       wilsonLower: 0.6785\n-       effectiveSamples: 41,\n-       posteriorMean: 0.9651,\n-       tokensMean: 119.5,\n-       tokensVar: 136.7,\n-       wilsonLower: 0.8933\n      }\n    ]\n  }\n"
+    },
+    {
+      "name": "caller mutation cannot rewrite accepted learning events",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n10000 !== 10\n"
+    }
+  ]
+}

@@ -1,0 +1,338 @@
+{
+  "protocol": {
+    "id": "file-skill-transfer.v1",
+    "classification": "synthetic-mechanism-with-real-file-execution",
+    "scopes": [
+      "s0",
+      "s1",
+      "s2",
+      "s3"
+    ],
+    "sourceTasks": 12,
+    "targetTasks": 20,
+    "controllerSeed": 3418127,
+    "policySeed": 96327,
+    "planningLeadMs": 150,
+    "sourceValidProbability": [
+      0.1,
+      0.7,
+      0.3,
+      0.1
+    ],
+    "targetSwitchAt": 6,
+    "targetLateValidProbability": [
+      0.1,
+      0.1,
+      0.9,
+      0.1
+    ],
+    "information": "none",
+    "budget": {
+      "cpuMs": 1500,
+      "wallMs": 3500
+    },
+    "cases": [
+      {
+        "id": "full",
+        "mode": "full",
+        "transfer": true
+      },
+      {
+        "id": "frozen",
+        "mode": "frozen",
+        "transfer": true
+      },
+      {
+        "id": "reset",
+        "mode": "reset",
+        "transfer": true
+      },
+      {
+        "id": "shuffled",
+        "mode": "shuffled",
+        "transfer": true
+      },
+      {
+        "id": "static",
+        "mode": "static",
+        "transfer": true
+      },
+      {
+        "id": "cold",
+        "mode": "full",
+        "transfer": false
+      }
+    ],
+    "metric": "10*verified-goals - .2*reasoning - .4*queries - attempts - .4*verification - .5*failed-goals - .001*whole-CPU-ms - .0001*whole-wall-ms",
+    "comparisons": [
+      "full-cold",
+      "full-frozen",
+      "full-reset",
+      "full-shuffled",
+      "full-static"
+    ],
+    "decision": "All fixed target tasks must finish within budget; report every comparison including failures. One synthetic trajectory supplies no population confidence interval or automatic promotion.",
+    "split": "Source training precedes newly instantiated target tenants. Target task IDs, file revisions and feedback have not been used by source compilation. One drift point is fixed before collection.",
+    "resourceScope": "Identical model-free program, zero model tokens, local allowlisted file capabilities. Each comparison includes its full target setup plus evaluation; common source training is reported and charged equally to all cases. Cold deliberately discards that state."
+  },
+  "registeredAt": 1796392653861,
+  "sources": {
+    "benchmarks/proactive/file-skill-transfer.protocol.json": "86756e6a6f9d96b0a2309b0b01196a944a75c551b3acfbc5bb02602dc4e46941",
+    "scripts/run-file-skill-transfer.mjs": "e27151ca27e05902d6f11570bbe0d4e23900960a21b642afaa181fe480ee89b8",
+    "scripts/score-file-skill-transfer.mjs": "20857977b41ce74f16b693c54e3fe7ff5eb1d2622cc4eb9e7506727266ffe745",
+    "src/runtime/file-change-skill.ts": "5f5612f4aff32129339b770fc91ddd9a0258a4a6800335682d68ef70541f57ed",
+    "src/runtime/file-change-domain.ts": "31e212b1c72d7801452c6b0cf59869d43f8a7275e051a37056470ac1f9a9e7d3",
+    "src/runtime/file-change-learner.ts": "3e5ffff87a9b9a04754d632bd5c3f8699ffdd9ea4b80a7e111e5ba3d5e352f28",
+    "src/runtime/task-resource-meter.ts": "a45c0a5b5a6c1217582cc97a30504302b3a7d71a5e773eef3bcd3b2c22edfc35"
+  },
+  "completed": true,
+  "runs": [
+    {
+      "id": "full",
+      "mode": "full",
+      "transfer": true,
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 1390000,
+            "system": 640000
+          },
+          "wall": 16198.3736,
+          "calendarAt": 1796392669509
+        },
+        "end": {
+          "cpu": {
+            "user": 1484000,
+            "system": 703000
+          },
+          "wall": 16339.2008,
+          "calendarAt": 1796392669650
+        },
+        "cpuMs": 157,
+        "elapsedMs": 140.82719999999972,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 157,
+        "outsidePhaseWallMs": 140.82719999999972,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "id": "frozen",
+      "mode": "frozen",
+      "transfer": true,
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 1484000,
+            "system": 703000
+          },
+          "wall": 16339.3917,
+          "calendarAt": 1796392669650
+        },
+        "end": {
+          "cpu": {
+            "user": 1625000,
+            "system": 734000
+          },
+          "wall": 16470.7141,
+          "calendarAt": 1796392669781
+        },
+        "cpuMs": 172,
+        "elapsedMs": 131.32240000000093,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 172,
+        "outsidePhaseWallMs": 131.32240000000093,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "id": "reset",
+      "mode": "reset",
+      "transfer": true,
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 1625000,
+            "system": 734000
+          },
+          "wall": 16470.8883,
+          "calendarAt": 1796392669781
+        },
+        "end": {
+          "cpu": {
+            "user": 1718000,
+            "system": 765000
+          },
+          "wall": 16603.5737,
+          "calendarAt": 1796392669914
+        },
+        "cpuMs": 124,
+        "elapsedMs": 132.68540000000212,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 124,
+        "outsidePhaseWallMs": 132.68540000000212,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "id": "shuffled",
+      "mode": "shuffled",
+      "transfer": true,
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 1718000,
+            "system": 765000
+          },
+          "wall": 16603.6712,
+          "calendarAt": 1796392669914
+        },
+        "end": {
+          "cpu": {
+            "user": 1875000,
+            "system": 781000
+          },
+          "wall": 16746.8202,
+          "calendarAt": 1796392670057
+        },
+        "cpuMs": 173,
+        "elapsedMs": 143.1489999999976,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 173,
+        "outsidePhaseWallMs": 143.1489999999976,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "id": "static",
+      "mode": "static",
+      "transfer": true,
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 1875000,
+            "system": 781000
+          },
+          "wall": 16746.972,
+          "calendarAt": 1796392670057
+        },
+        "end": {
+          "cpu": {
+            "user": 2015000,
+            "system": 781000
+          },
+          "wall": 16920.8402,
+          "calendarAt": 1796392670231
+        },
+        "cpuMs": 140,
+        "elapsedMs": 173.86819999999716,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 140,
+        "outsidePhaseWallMs": 173.86819999999716,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "id": "cold",
+      "mode": "full",
+      "transfer": false,
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 2015000,
+            "system": 781000
+          },
+          "wall": 16920.9468,
+          "calendarAt": 1796392670231
+        },
+        "end": {
+          "cpu": {
+            "user": 2015000,
+            "system": 781000
+          },
+          "wall": 16926.7414,
+          "calendarAt": 1796392670237
+        },
+        "cpuMs": 0,
+        "elapsedMs": 5.794599999997445,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 0,
+        "outsidePhaseWallMs": 5.794599999997445,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    }
+  ],
+  "planHash": "709d01ab168af7ad29dea67e6486e03652d2d33d8ab0a999936ee5884618db9f",
+  "compilation": {
+    "start": {
+      "cpu": {
+        "user": 1343000,
+        "system": 609000
+      },
+      "wall": 16111.0698,
+      "calendarAt": 1796392669422
+    },
+    "end": {
+      "cpu": {
+        "user": 1390000,
+        "system": 640000
+      },
+      "wall": 16191.2766,
+      "calendarAt": 1796392669502
+    },
+    "cpuMs": 78,
+    "elapsedMs": 80.20679999999993,
+    "phaseCpuMs": 0,
+    "phaseWallMs": 0,
+    "outsidePhaseCpuMs": 78,
+    "outsidePhaseWallMs": 80.20679999999993,
+    "budget": {
+      "cpuMs": 1500,
+      "wallMs": 3500
+    },
+    "phases": [],
+    "withinBudget": true
+  },
+  "measurement": {
+    "cpuMs": 21359,
+    "wallMs": 174276.8915,
+    "envelopeCpuMs": 20078,
+    "outsideEnvelopeCpuMs": 1281
+  }
+}

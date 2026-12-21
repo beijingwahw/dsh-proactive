@@ -1,0 +1,29 @@
+{
+  "suite": "learning-recovery",
+  "results": [
+    {
+      "name": "trimmed rollback restores predictions, costs, calibrator, event set and both audit anchors",
+      "passed": true
+    },
+    {
+      "name": "trimmed restart preserves full learner state, including registered but unobserved arms",
+      "passed": true
+    },
+    {
+      "name": "caller mutation cannot rewrite accepted learning events",
+      "passed": true
+    },
+    {
+      "name": "restart mid automatic window retains frozen probes and rolls back the whole trimmed window",
+      "passed": true
+    },
+    {
+      "name": "empty rejected batch restores the genesis chain and registered arm",
+      "passed": true
+    },
+    {
+      "name": "accepted batch closes before restart; manual nested batches are rejected",
+      "passed": true
+    }
+  ]
+}

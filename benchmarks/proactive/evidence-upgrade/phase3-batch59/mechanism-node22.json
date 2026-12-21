@@ -1,0 +1,235 @@
+{
+  "version": "consultation-value-review.v1",
+  "kind": "independent-finite-mechanism-diagnostics",
+  "results": [
+    {
+      "name": "information-value-depends-on-the-executing-version",
+      "passed": true,
+      "baseline": 0.5,
+      "understands": 1,
+      "misinterprets": 0,
+      "cost": 0.1,
+      "gains": [
+        0.4,
+        -0.6
+      ],
+      "observedBits": 1,
+      "inference": "Identical evidence can have opposite net value for two executor versions. Freeze and validate the actual consumer."
+    },
+    {
+      "name": "positive-myopic-value-can-lose-scarce-future-budget",
+      "passed": true,
+      "gains": [
+        2,
+        6
+      ],
+      "queryCost": 0.25,
+      "budget": 1,
+      "policies": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "values": [
+        0,
+        1.75,
+        5.75
+      ],
+      "continuationIncrement": -4,
+      "inference": "The no-query comparator must retain its future budget; it is not forced to stop learning."
+    },
+    {
+      "name": "individually-useless-observations-can-be-complementary",
+      "passed": true,
+      "sets": [
+        [],
+        [
+          "x"
+        ],
+        [
+          "y"
+        ],
+        [
+          "x",
+          "y"
+        ]
+      ],
+      "queryCost": 0.1,
+      "accuracies": [
+        0.5,
+        0.5,
+        0.5,
+        1
+      ],
+      "netIncrements": [
+        0,
+        -0.1,
+        -0.1,
+        0.3
+      ],
+      "inference": "A singleton-only screen can miss complementary evidence. This does not justify unrestricted exponential search."
+    },
+    {
+      "name": "a-masked-prompt-is-not-necessarily-the-feedback-marginal",
+      "passed": true,
+      "factual": [
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.5
+        ]
+      ],
+      "mask": [
+        0.9,
+        0.1
+      ],
+      "marginal": [
+        0.5,
+        0.5
+      ],
+      "mutualInformation": 0,
+      "proxy": 0.5108256237659907,
+      "unit": "nats",
+      "expectedTaskGain": 0,
+      "evaluationCost": 0.05,
+      "inference": "Placeholder-induced likelihood shift can be positive without information or task benefit. The example uses one-token actions, so length normalization is not involved."
+    },
+    {
+      "name": "branch-specific-process-cost-can-reverse-query-selection",
+      "passed": true,
+      "successBefore": 0.5,
+      "successAfter": 0.9,
+      "goalCredit": 10,
+      "tariff": 1.5,
+      "extraCPUms": 2500,
+      "extraWallMs": 5000,
+      "extraProcessCost": 3,
+      "grossIncrement": 4,
+      "tariffOnlyIncrement": 2.5,
+      "measuredScopeIncrement": -0.5,
+      "unit": "synthetic-work-credit",
+      "inference": "These costs are specified, not newly measured. A constant cost shared by both branches cannot correct an omitted query-specific cost."
+    },
+    {
+      "name": "shared-hidden-world-does-not-license-splicing-execution-prefixes",
+      "passed": true,
+      "a": {
+        "actions": [
+          "skip",
+          "finish"
+        ],
+        "states": [
+          {
+            "ready": false,
+            "goal": false
+          },
+          {
+            "ready": false,
+            "goal": false
+          }
+        ],
+        "goal": false
+      },
+      "b": {
+        "actions": [
+          "prepare",
+          "finish"
+        ],
+        "states": [
+          {
+            "ready": true,
+            "goal": false
+          },
+          {
+            "ready": true,
+            "goal": true
+          }
+        ],
+        "goal": true
+      },
+      "spliced": {
+        "actions": [
+          "skip",
+          "finish"
+        ],
+        "states": [
+          {
+            "ready": false,
+            "goal": false
+          },
+          {
+            "ready": true,
+            "goal": true
+          }
+        ],
+        "goal": true
+      },
+      "chronological": {
+        "actions": [
+          "skip",
+          "finish"
+        ],
+        "states": [
+          {
+            "ready": false,
+            "goal": false
+          },
+          {
+            "ready": false,
+            "goal": false
+          }
+        ],
+        "goal": false
+      },
+      "inference": "A counterfactual branch needs its own valid chronological prefix. Shared labels or hidden worlds are insufficient."
+    },
+    {
+      "name": "a-valid-exact-cache-can-explain-an-apparent-learning-gain",
+      "passed": true,
+      "staticGoals": 3,
+      "repeatedQueryGoals": 6,
+      "cachedGoals": 6,
+      "cacheQueries": 2,
+      "repeatNet": 54,
+      "cacheNet": 58,
+      "inference": "Constructed exact-repeat mechanism only. A real cache must validate scope, current revision and expiry; the current no-query control is not this baseline."
+    },
+    {
+      "name": "resetting-explicit-memory-does-not-remove-history-aliases",
+      "passed": true,
+      "trials": [
+        {
+          "cue": 0,
+          "memory": {},
+          "visibleTick": 10
+        },
+        {
+          "cue": 1,
+          "memory": {},
+          "visibleTick": 11
+        }
+      ],
+      "viaClock": 1,
+      "withoutAlias": 0.5,
+      "inference": "A memory ablation must audit every policy-visible channel, including timing and artifacts. Preserve real audit facts; isolate evaluator visibility instead of deleting facts."
+    }
+  ],
+  "passed": true,
+  "paperReproduction": false,
+  "productionImprovementEstablished": false,
+  "llmCalls": 0,
+  "businessActions": 0,
+  "empiricalClaim": "None; all mechanisms, rewards and costs are specified examples."
+}

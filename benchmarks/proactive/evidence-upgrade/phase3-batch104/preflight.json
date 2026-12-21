@@ -1,0 +1,73 @@
+{
+  "primary": {
+    "@typescript-eslint/types": {
+      "discoveryWindows": {
+        "training": 0,
+        "evaluation": 0
+      },
+      "maxDiscoveries": 0,
+      "relaxedMatching": {},
+      "coldStartPossible": [],
+      "unreachableFromEmpty": [
+        "@typescript-eslint/scope-manager",
+        "@typescript-eslint/typescript-estree",
+        "@typescript-eslint/utils",
+        "@typescript-eslint/visitor-keys"
+      ]
+    },
+    "@changesets/types": {
+      "discoveryWindows": {
+        "training": 1,
+        "evaluation": 9
+      },
+      "maxDiscoveries": 1,
+      "relaxedMatching": {
+        "@changesets/assemble-release-plan": 348
+      },
+      "coldStartPossible": [
+        "@changesets/assemble-release-plan",
+        "@changesets/get-release-plan",
+        "@changesets/parse",
+        "@changesets/write"
+      ],
+      "unreachableFromEmpty": []
+    }
+  },
+  "development": {
+    "@angular-devkit/core": {
+      "discoveryWindows": {
+        "training": 0,
+        "evaluation": 0
+      },
+      "maxDiscoveries": 0,
+      "relaxedMatching": {},
+      "coldStartPossible": [
+        "@angular-devkit/architect",
+        "@angular-devkit/schematics",
+        "@angular-devkit/schematics-cli",
+        "@schematics/angular"
+      ],
+      "unreachableFromEmpty": []
+    },
+    "@tanstack/query-core": {
+      "discoveryWindows": {
+        "training": 21,
+        "evaluation": 39
+      },
+      "maxDiscoveries": 4,
+      "relaxedMatching": {
+        "@tanstack/react-query": 346,
+        "@tanstack/solid-query": 350,
+        "@tanstack/svelte-query": 345,
+        "@tanstack/vue-query": 348
+      },
+      "coldStartPossible": [
+        "@tanstack/react-query",
+        "@tanstack/solid-query",
+        "@tanstack/svelte-query",
+        "@tanstack/vue-query"
+      ],
+      "unreachableFromEmpty": []
+    }
+  }
+}

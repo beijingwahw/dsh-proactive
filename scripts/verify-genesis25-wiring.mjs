@@ -840,16 +840,16 @@ section('74.0 镜像下降（DecisionEngine.attachNoRegretRouter）');
 section('75.0 在线校准（DecisionEngine.attachProbabilityCalibrator）');
 
 {
-  const engine = new DecisionEngine();
-  const history = new Map([['gen25-cal', { totalDecisions: 5, successRate: 0.5, avgExecutionTime: 800, avgTokenCost: 900 }]]);
   const signal = mkSignal('gen25-cal', '校准探针任务', 0.55);
+  const engine = new DecisionEngine({ strategist: async () => new Map([[signal.id, { urgency: 0.55, decision: 'execute', confidence: 0.65, reason: 'calibration-fixture' }]]) });
+  const history = new Map([['gen25-cal', { totalDecisions: 0, successRate: 0.5, avgExecutionTime: 800, avgTokenCost: 900 }]]);
   const fp = engine.fingerprint(signal);
   const offDecision = (await engine.decide([signal], history)).get(signal.id);
-  ok(offDecision.confidence === 0.5 && !offDecision.reason.includes('75.0'), `旗标关 → 决策逐位原口径（confidence 0.5，reason 无标注——零漂移）`);
+  ok(offDecision.confidence === 0.65 && !offDecision.reason.includes('75.0'), `旗标关 → 决策逐位原口径（confidence 0.65，reason 无标注——零漂移）`);
   engine.attachProbabilityCalibrator({ strategy: 'platt', lr: 0.2, drift: { minCount: 5, checkPeriod: 5, consecutive: 2, thresholdK: 3 } });
   const gateClosed = (await engine.decide([signal], history)).get(signal.id);
   ok(
-    gateClosed.confidence === 0.5 && !gateClosed.reason.includes('75.0'),
+    gateClosed.confidence === 0.65 && !gateClosed.reason.includes('75.0'),
     '挂载但门控未开 → 恒等直通（未确证失准时输出逐位不变——门控设计的零漂移）',
   );
   // 喂系统性失准流：预报 ~0.5/0.85 却总失败（y=0）→ 漂移哨兵确证 → 门控锁存

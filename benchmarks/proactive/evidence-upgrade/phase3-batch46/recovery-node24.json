@@ -1,0 +1,2223 @@
+{
+  "version": "finite-release-recovery.v1",
+  "node": "v24.22.3",
+  "oldExports": 1269,
+  "newExports": 1270,
+  "addedExports": [
+    "FileCollectionBudget"
+  ],
+  "states": 179,
+  "records": 4566,
+  "releases": [
+    {
+      "root": "phase3-batch42/fixtures-source/deployment-rollback",
+      "runs": 3,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "phase3-batch42/fixtures-source/effect-reconciliation",
+      "runs": 1,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "phase3-batch42/fixtures-source/evolver-actuator",
+      "runs": 3,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "phase3-batch42/fixtures-source/ownership",
+      "runs": 1,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "phase3-batch42/fixtures-source/trial",
+      "runs": 1,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "phase3-batch42/fixtures-source/unknown-query",
+      "runs": 1,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "phase3-batch42/fixtures-built/deployment-rollback",
+      "runs": 3,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "phase3-batch42/fixtures-built/effect-reconciliation",
+      "runs": 1,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "phase3-batch42/fixtures-built/evolver-actuator",
+      "runs": 3,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "phase3-batch42/fixtures-built/ownership",
+      "runs": 1,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "phase3-batch42/fixtures-built/trial",
+      "runs": 1,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "phase3-batch42/fixtures-built/unknown-query",
+      "runs": 1,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "native-pilot-v2",
+      "runs": 2,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "native-envelope-v1",
+      "runs": 2,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "fixtures-source-complete/01",
+      "runs": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "fixtures-source-complete/15",
+      "runs": 6,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "fixtures-built-node22/01",
+      "runs": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "fixtures-built-node22/15",
+      "runs": 6,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "native-admission-v1",
+      "runs": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "fixtures-source/0/suite",
+      "runs": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "fixtures-built-node22/0/suite",
+      "runs": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "native-admission-v1",
+      "runs": 2,
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    }
+  ],
+  "rows": [
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch29\\experiment-v1\\frozen",
+      "records": 128,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "c70b7c8115e380119c1a21b18fd2b802d616e667f26ab39fccbcbfb795f11eba"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch29\\experiment-v1\\frozen-value",
+      "records": 128,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "9ebcf5ab3c4dfb440359bc87a9b3dcaebecf747f9d935b5d16647c3cf66e4867"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch29\\experiment-v1\\full",
+      "records": 128,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "6b16c0d51007f1336a00a7e95fad504893fddf00534dfc8c486880ff8347edf1"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch29\\experiment-v1\\no-goal-marginal-updates",
+      "records": 128,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "e603fa30caef07312b02d976dd09d96fed143f4d8cc1697ad187b74f0def378c"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch29\\experiment-v1\\no-observation",
+      "records": 128,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "9580f7b1fa63df03312400447c3d39d588e518401d52fe949c150b050bf8f521"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch29\\experiment-v1\\no-query-updates",
+      "records": 128,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "8d5056ec2d15a344e94ee8a1895dee831113ef2d57b8ee661d8d90fba945825c"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch29\\experiment-v1\\reset",
+      "records": 128,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "2d1c79a8d4e469af58bf636a3dd01cf9211d1a2d61c1b35612e790d504839fe4"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch29\\experiment-v1\\shuffled",
+      "records": 128,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "630ce8610c314cb93c31bd94a24d3939dcc5bf451e102fe30f71f26f5084e004"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch29\\experiment-v1\\source",
+      "records": 32,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "6aa1e2e1257427d1bbdc6546f60432950fbd3d4e13a5fda01e11f5bf2c12c796"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch29\\experiment-v1\\static-cheap",
+      "records": 128,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "c9a635475bcaa4d3cb1ef2e12330bffa4b71afcb6928ec09408a734a70cd576e"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch29\\experiment-v1\\value",
+      "records": 128,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "34228750b850a38110de2b27e1bae94bba2e02146ce22eb24b5666d9d5f20b09"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch32\\fixtures-v1\\bounded-log",
+      "records": 64,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "6524b8e2555d788f6acba2aa9f8034e202a454e8ae7b088a0e106f62ab6ede1b"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch32\\fixtures-v1\\frozen",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "c743c58938020f2218d521886ce06fc68c5843144106efeb2ae2a03c89b954f3"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch32\\fixtures-v1\\full",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "13430a618e9131225716848b615f4b3c0c5249960d79c7e0a3658f7e125516df"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch32\\fixtures-v1\\reset",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "925c518a9a45bc04ec07c643bb9f1ad0acf931db3727658c01e01c31b39fa945"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch32\\fixtures-v1\\static",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "08b2ebeab382052372880bec03274d172e9e4785aaf47c558d427d089a3d8972"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch33\\experiment-v1\\frozen",
+      "records": 40,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "86ddeecdec5246685e3bfd42c8bc7075517dba2ae3711b27d6b514c64ae8d327"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch33\\experiment-v1\\full",
+      "records": 40,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "ff812b961cb1d451086a799a4c6d8298ab7a4950552eeea3aaa2b107e1ce6fb3"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch33\\experiment-v1\\no-query",
+      "records": 40,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "535d867912123e4b497e3bab1f4c2206a5b9e1d44fe17298365743cf87a178b9"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch33\\experiment-v1\\reset",
+      "records": 40,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "a1294448bc4a8132ca69fe7f8b4001200decc801c3a1fdfe92479932ee41a24e"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch33\\experiment-v1\\shuffled",
+      "records": 40,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "a023fe59ab4fbdd364883daf679753a52a733983236a95ffa00d801452e2f5ad"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch33\\experiment-v1\\static",
+      "records": 40,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "37e5a5f79db62ae4cdc1267d351369b7bb9c343a28569e0414804a23404586f5"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch35\\fixtures-v1\\delayed-shift",
+      "records": 48,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "dcf06d2fbd91ca9d5267bda7f39fd5e101b25a6842eac54d9efc5b0de485b0b0"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch35\\fixtures-v1\\learning-retry",
+      "records": 2,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "d96644fc9515d0e9ec3ac883e71ea6acc32df43fffbf9413df8fcc395b84cf6e"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch35\\fixtures-v1\\legacy-optimism",
+      "records": 48,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "970e8a79d262d036a2ef3ef655a5b0d64acbba2bbe2b338da141469c72752910"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch35\\fixtures-v1\\missing-result",
+      "records": 2,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "455df7c89daad76517abf0d5b45604aa097bd127e9065fab4c04d27926d379be"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch35\\fixtures-v1\\persistent-optimism",
+      "records": 48,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "47b29e44ca1a2ad0d454039d40cb6f7ec16d2a3e7ccf1c2d48e9b8dfc5aae270"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch35\\fixtures-v1\\recovery-without-reset",
+      "records": 48,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "909ba40ee59a89d0aa9c2d2e135914ada139b24329613169042884cde927bf7c"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch35\\fixtures-v1\\supported-mechanism",
+      "records": 48,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "7ab2a2df634c7124cb2ae708c92ffb12a4ed8537767078b35281ed2df82336bf"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch35\\fixtures-v1\\unexecuted",
+      "records": 2,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "2232f9e2523bab1972c779d0b07d2d85eca0ffae8c43c65ca43895fc83a45770"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch37\\fixtures-v2\\frozen",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "4b7ffbd39fecfa9bb18755665a015559964db9a45e151fff53d96a6d9d476d5d"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch37\\fixtures-v2\\full",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "a337e6cbf64f9768149b7e7fc8f54d17fc21af8a406db46799267b0d575f7db7"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch37\\fixtures-v2\\learning-retry",
+      "records": 24,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "001d5b06cdc6a989e9e7cc503d3b7b33948cd4bee3b55f7ef2f1b07298c44d6c"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch37\\fixtures-v2\\legacy",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "dc506b968e62ee27d46d4bafe4fe89151ba8dd6fc12d47c7ab56aae9192fbe3f"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch37\\fixtures-v2\\query-reconcile",
+      "records": 20,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "e57e6e991f0c3f045f0f397116710093bfaa3e1af87d2b3b3979f02d3352bfb6"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch37\\fixtures-v2\\tamper-base",
+      "records": 22,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "71feab88bc9f413fdd112993e8946e31b2902e862258c5f618ed7d38f198582d"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch37\\fixtures-v2\\unknown-query",
+      "records": 19,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "477d227fe4a8be4f120ec9c102548ba86741b9e378eee778faa1db7befdde45a"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch37\\fixtures-v2\\zero-budget",
+      "records": 24,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "a5fc5abbeb1c974788f8ec6139c898c426ad89dd46a5912f7d7bec637802e6ee"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r030b432e72cbcad3a9ecdf8c",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "391001e00a2d0e0585ba04d58fb7d768eb735139e164b9562d6148449d32d282"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r05ea5639c02b748d8530ab9b",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "cfd3660f1abd15ca3efaf0c034ae3281da63cf9caad40e936fde5b38d457402e"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r0735c91392434bb446f953cb",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "a2f6ff61a5ddef4fc0f73f2a7db3de607a36f46c87159cdf110c2208f7d37ceb"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r12759d5d4aa975854bea321c",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "5a2d0e09b65e9cf022a26366484f63e7973e6a8c4d9543241a998d2e962508ad"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r1d86d5e50e0cc885e3916b2e",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "19212766a4b6f31104c87b9703bec25f321108b00837a5dd17b3185edfcd5006"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r1e8e7e321bc72d0a9864cdc4",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "11aa5d8e16cbc636e478713dc1266214127d5f7fdd84b0583bfb7a2ff84c6485"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r2971eed891fa812707918645",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "ee235abb527b4501636ff26b16a2684a407b2550d95cea464795332db912e078"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r2c0f44818282a88154dca599",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "397d8bc5f2623c2cc22e29a27d5bc9202a0b5b7d2a5e6a959a45f103c8c588b0"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r307edbcb34a2dc9ec06a9eb0",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "1c5afc6170823ed22ff574125819dada2fe90a80a122cf6c1bd90efd58ebf7b4"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r3bc3fda8fba46f1f62e38b0d",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "fa6a3406de6bbcb7002a28ccb76915ef6f571e362570cf77053fdc4ad82275c2"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r4267f15d2f98e2fe008c824f",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "85e36fd02d2557a7919057c1031f4b9a0d79c98cf636bbb551f1fc0f175a3822"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r437e60c7c3af29ba488e5b0f",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "e7bbaa41795d13384db81a1e7628e643fded89ea5c5291a1170f36162ae6dc64"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r452aad1c4fc582a0b721c1b6",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "108e663d2534b0174c8f5749f587d37a30c802a58f621270c7a5bf0031bb2eb1"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r579fb4a34d72c8a0ddd36cf4",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "80b40d8f93291654d39b22e59f82e5a46ff5ebee5166f564489e9626112d28a4"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r6dd59ba923b24d92367d05d5",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "1cbd916e2aea9d2578e7ee70b7adb4730dac4614814672b8383c4d4cd87fce89"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r7dd157ca655510b871a3e9f0",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "36f663e6bfc5a9cd88aaa462c25b08f61db70a0413e5e0e173f7a67a5c9644d5"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r8104b08374c558419387922c",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "5fd47953c1a4c708e24f4634893881de0fb0b9d7a1d57b10cd5e85ab8f53a004"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r844d6e98dd26907811ddc071",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "be98cf8f946b0ba874785f33147f74496fd8efa0eb0e55a7e2b60d9f893c8108"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r85f0faf6de9f3acd998949a4",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "0f04f8d5a5d47187052614c60a4de0e8a2b215296274dbcf490b90f30321ee3d"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r8bac6e42965d0fefe0fe5e2c",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "cf5ef44c8b3175d2486a43b2335c9aa1b44204404d7f9cb62eb0a673eab7a3fa"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r92391644b2fd91b3c40b5698",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "f7d4aaef43ea7d3b7a85aaaff0c7d73d96ff0704d8743f0a8c03271389e845a4"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r9c350a4d2c673fd3de0ae2ca",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "a221541a8032cb0cdadaa14bb93922b0074314b1022c511dca06c19d84629a10"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\r9d08cd9348cacb656f8fbd23",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "b81767c33cc7180248cd6de1e61a70b04dc8639dabc8739bbaf3cf788043f202"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\ra195d4ec6fbc210b0040976a",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "b2fc5eda18d3f7f8a56caa633db471a1ef31f0322b87e3b2d52e1e7fea2cd03b"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\ra502989d2a891420b6f5387b",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "7fb6f417950bbb0bbe0d02c1888b7e583fef071e178cb1dbeb250a004b6c9e4d"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\ra784f05c2f55baceff9026f3",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "169f63f57c44be0a89e44410bc3ea1688ad9530c22862b20392d0f91f7864725"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\ra7a068f03433786831539de7",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "f22605ea799525fe78510f56bc28c57615fe6c4e98b67158b0c48b316a384ce9"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\rafea229be0bc7504a1620ebf",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "80dbe0f51b6c30972ebbac9af1c284deebc87edc72ae172f55674b73fc1e87aa"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\rb0271eb7b128cfe32d430ce0",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "c5ba7050a5b204a1e7035940e6e37a22130d3648f42f75522e1b7b7d1be345a9"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\rb3186d8900be6ce139ce472a",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "0875c577d5c503e91efc314a7ae3e814a9610fc14271a736d9a200cd7e70d90f"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\rb3a6100ebe9a138974f65b65",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "e04d77b991e7f4f73f09beacb5bce1c70091ef60cb81ad13f01c528cc44b189b"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\rb89ed2f1bf0af801faa012f4",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "a65cb9a3b68677a0dcdd749eedae68a3134d41f35ce26d39f99ea4142759390e"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\rb92c9bb57ae16b5612dc6d84",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "126c3ce808f6a62517d4eb9e39b6377194dbdee0fe206e5b4fce68d8f39b7e73"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\rbd68d9993b4856989828afb1",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "6ee29b4a9bf94c196b7f9091d85f94a132624ab52db3ae82b93acca1b8f5814d"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\rbfdb0423aa0465056c379f78",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "73cb27d3487b441f68ca80fee7c6ace699e87fa19a786b1e2b612f6f8c9184c0"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\rcb25267984b7a08e9f03dc43",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "20cc96d9dc725aa0c3383777a42594020439babb1676388a1a5e7507a513f3dd"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\rcf9f9b6d7db9a71bd84322a1",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "8ed2de309b8ec314c5f03f0e78f039ec36caba68ec4f9fc6a7caeecb9295f3eb"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\rd217dc6c55be77203b5f4c1b",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "8d6b7964f4b4ce1e159974a09b006d3d447aed2c9179095cc86cccf13bda2064"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\rd994bc0edea087160f7043b5",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "6c6ac841a74db2357e96d6fa0eef07a70cd7dba1f9cbea0d6c3657be95a8b92e"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\rdb9d12412797f0faa3e1a23a",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "508bb7b507f796ffb67604974b673b00d391220cba83768c6f3de4ed7b4fe052"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\rdc4633cc981085c5378c6886",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "bc0acdfbb171308246e615d5c549f2af8460bb725cd23355de7b45ef7263d341"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\re43455e3f4305b7e7be75477",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "5aa78d9109aecc0e0c6349d1f69af57265574992e1f7a416e0fdf6a4230a2a3a"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\red44c932fcd9174fb7c9a0db",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "d960d3dd170defd847f7b6e856bb54af0a0e0bfb962fd742330eafc337dcb87d"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\red9abc16b0b0b7e5bc441978",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "33d9a1ae6c151cda9a8ac92906868df52423404179cff275924463e13e2d500d"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\rf003c5e51a654670e2f3f274",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "0d1051ab58536b268d2b2cd0328764da90fb0f7749c50889c3091267860fa27a"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\rf1125242920c9710792c1fc6",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "ff2a0f3cedd76ca770521dc5f964f498f33c89dab855cab0688518ecc76f9d5b"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\rf5223e1a460ef16806ae7451",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "35432a2fd57438ed90fe5a54d8d4a5292b961f23498b4d7086852ad6f57c9363"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch38\\experiment-v1\\rfe73121b3ca076525ed8c8d0",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "2759614ae86f4d6f1482cce67e2b6b58eb63bbc4ae81712bb437eb65c7dfb8b6"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch40\\fixtures-source-v2\\business-reconcile",
+      "records": 20,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "f9e7c07bd0bcfd3eaf793b597a7d5f931030ff4043e3a576145dc7332ebb6ced"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch40\\fixtures-source-v2\\frozen",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "bf35603b987698bb2a94ce25b09ee67ec19df4cf1b99eec6208b02bbd652df2c"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch40\\fixtures-source-v2\\full",
+      "records": 36,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "5e8d8dd6c8aa9411b90f1bb8dbac4dfdaed5c467af8ffd1439713cfeba692a60"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch40\\fixtures-source-v2\\horizon-two",
+      "records": 24,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "d10e5e3f18c6a25fefa53dae668374476b7eb8b51ba65ac24c345a6eabcf9169"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch40\\fixtures-source-v2\\learning-retry",
+      "records": 24,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "519d168be0de2e606b3fe940f7ba7e156b69fbb417b615f3e1a8b278544f6919"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch40\\fixtures-source-v2\\legacy-v4",
+      "records": 20,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "53106715c6ce8ad493d18180f70f67f4c7e83110314085bc962d7a78fd52c712"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch40\\fixtures-source-v2\\query-reconcile",
+      "records": 20,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "c9381e5a0c2b26aa4af1dd679124acd9fd4122bc893a2e92909f25dcd81186e5"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch40\\fixtures-source-v2\\separation-action",
+      "records": 20,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "6360a026ae42f33829fb334936bc93077b56efd84e211058e5ff32d23366191e"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch40\\fixtures-source-v2\\separation-value",
+      "records": 20,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "dd119e718b981ace3cb37d868a605ba8ecb0515940e999893d60276dd7abf69e"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch40\\fixtures-source-v2\\static-training",
+      "records": 8,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "a27f8bfb2f06498189738ece0fc622f5a837879cef7ee3905a48f72a7ecd5292"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch40\\fixtures-source-v2\\tamper-base",
+      "records": 20,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "ee538f7c871867d9f16bf690006f65af21926173fc19cc77d9df892c5a92057e"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch40\\fixtures-source-v2\\unknown-query",
+      "records": 19,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "412134b7649e7bf911667e58235ef6ca4c0353eed847ce937d294bac23ed57f2"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch40\\fixtures-source-v2\\zero-budget",
+      "records": 24,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "7a42ea230ad808c5df9418973ac9e668fc132f1f5eaf9e11ef6acc82aa6a2df2"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch41\\source-runs-v2\\copy-returns-frozen",
+      "records": 12,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "a38960ee5dc02aa1619257dda9ce0d680bd065c77871cb2bb12e5a9bba26e879"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch41\\source-runs-v2\\copy-returns-full",
+      "records": 12,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "34383dff2435f81de1eb0a43472d52c8f8986f82a575bfd9a390ac34fc86baad"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch41\\source-runs-v2\\copy-returns-static",
+      "records": 12,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "9affa6f8e0aab3422d5b0c857a4ce3760fece9be938baba996a7c7447e4a68ff"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch41\\source-runs-v2\\copy-then-inverse-frozen",
+      "records": 12,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "05fb5d5c343440dccf3c6f033a93b57a8b2ffd9b8b13bcb138bfdb6e8ab06164"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch41\\source-runs-v2\\copy-then-inverse-full",
+      "records": 12,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "afa40f1ad422e610e4ac1ccd26181ac1376a430c20b62b303e77630bbc89a036"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch41\\source-runs-v2\\copy-then-inverse-static",
+      "records": 12,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "4df66b90bd87fc6014b95a18948c8404a90989783b7ac0571da200c528888898"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch41\\source-runs-v2\\inverse-continues-frozen",
+      "records": 12,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "b196984140fd99d452d3ffcb5c0172e121fbf5fff39d56c91857b497541279e4"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch41\\source-runs-v2\\inverse-continues-full",
+      "records": 12,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "d293e221c95aed5211fe5f52239048bc43f95b3cb8e9349d7ac23a60ad2a9918"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch41\\source-runs-v2\\inverse-continues-static",
+      "records": 12,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "331a3399195bdb465cc7d067887c53d8ca42c55ec5a99d50728d32466014eed0"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch41\\built-node22-runs\\copy-returns-frozen",
+      "records": 12,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "92fb170ce8224bf19be5f84282d9451e8ad14068b327b24db53854981bf2cb6c"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch41\\built-node22-runs\\copy-returns-full",
+      "records": 12,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "0dce585edfe5ff56fde29f8b49faa15333eb95704639f86c8db1ffb943d937ab"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch41\\built-node22-runs\\copy-returns-static",
+      "records": 12,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "4052d0e96c28aada214941814aab4e8b6df5054a6dbab3c0881efcc0505462d9"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch41\\built-node22-runs\\copy-then-inverse-frozen",
+      "records": 12,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "58188355a5dfcd0ae20bca4fac7ae1f21dc32c3f4374936e7e885bd35fedea52"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch41\\built-node22-runs\\copy-then-inverse-full",
+      "records": 12,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "6c454b469d60646c5d884be43c0a2af8159761611db196799f5950606c1a1feb"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch41\\built-node22-runs\\copy-then-inverse-static",
+      "records": 12,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "59529d75f8bc32494918f83e0c4484d2330cc7e8d40d833de09fc578c1ca9c15"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch41\\built-node22-runs\\inverse-continues-frozen",
+      "records": 12,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "3cde9c8427d0c326c27d1213d5f5b590bf09f662759452b3f7e1ae124431d0a2"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch41\\built-node22-runs\\inverse-continues-full",
+      "records": 12,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "167ef5316be2b3b2e68514f9f553ca0a77ce36f1c84ec95fea890f497d66a195"
+    },
+    {
+      "path": "benchmarks\\proactive\\evidence-upgrade\\phase3-batch41\\built-node22-runs\\inverse-continues-static",
+      "records": 12,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "d4f961d1a376c9c1658d2c3a61c4d37f2015d02ee67182e36d546cd087be0136"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-source\\deployment-rollback\\run-de5f2cbf4c10a0d146f2a671aac363e8640fefc469ad42ac25364f19e4bc194f",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "b75d5eaf1d4e8ebfc4777802ac8ae3a3dcbe4f3378bb99e96b354b6f316a6fc0"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-source\\deployment-rollback\\run-38e452b56a63d9b5f397354cbd207b0e548ef8e4f49729a6f6dd8d6a9a57ab23",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "5998953d5544e4285c020de06bd0ff86ceb9c5213987c6a4b2063974b4d55323"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-source\\deployment-rollback\\run-ea78c003ee5891498f3c40d2dc20aab6016711b05bd70c1e636566cd96daf10a",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "6aec94a4e835fc72c750bbb9cc4ace18b016fef97a2265deb559dd41bbd84b0b"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-source\\effect-reconciliation\\run-4ee2137acd308d0e0228020ac3a075799cf8937f66b1c5220072a722314e9cc9",
+      "records": 1,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "52ae9f394dcfc02a4ef915214988046695a97313e96c25c7bcc2371f6e3e4468"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-source\\evolver-actuator\\run-c0882c56cba62d5925c02303e56e11c476668a395e517a1ed2f0ede48f39102f",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "41445a17df6d8a7217d23d77107d200d23575319b7de48322733d40b8a77fb3c"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-source\\evolver-actuator\\run-76c288c3a6764e89fae018f2589eae0953b81b3ddfd15feec51546c55f24ffcf",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "c4169d1fd7baed9af4a8e536fce3fb639decdbdde15c52d20adbaa43b1218c8f"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-source\\evolver-actuator\\run-844546be553b9dcbf71ae16326983127739feae905c1551d89e328690e57b0ed",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "b925371991d1c850a359a4b52ca2aaeae9487ddfba2384d62685909ae4027544"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-source\\ownership\\run-49e9fcfb5617aad332d56d58ffd0c7020d29ec1d0d0a03b7d7c47f268820acf3",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "d44ba3e729bce9929f6833750ecd1caeaaecf2e9673ca732afcdaab6d974d032"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-source\\trial\\run-814446f3443d7c99b50a3e1aea4ed6f01d7aa4f2c70a59154c8a3ce3e0bf34c9",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "ee01ccee24906d9503ed31e522e4de94548c0fb3f9288be26fecdc58983e2792"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-source\\unknown-query\\run-eb8bf0d80db323992f6b634aab492b1e6d9e96a8e87a511c2a0db75ab929452c",
+      "records": 1,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "58998eeb0dca45de32b3dafac0028d7ba29eebdb679e7364745c6786203aaba5"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-built\\deployment-rollback\\run-de5f2cbf4c10a0d146f2a671aac363e8640fefc469ad42ac25364f19e4bc194f",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "408980e9eeb375a9a515713c34110f655523654f95e665a32845dbe1bd5a459a"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-built\\deployment-rollback\\run-38e452b56a63d9b5f397354cbd207b0e548ef8e4f49729a6f6dd8d6a9a57ab23",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "0b32ba92e6ef064cf74aab14aac1682ca9e2d0eeee9948c0e7870d0a63d7fd4f"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-built\\deployment-rollback\\run-ea78c003ee5891498f3c40d2dc20aab6016711b05bd70c1e636566cd96daf10a",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "cad8f880d3cfc262ec7be19f8be18b0519f6bdba9995160b8892e885eada9e85"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-built\\effect-reconciliation\\run-4ee2137acd308d0e0228020ac3a075799cf8937f66b1c5220072a722314e9cc9",
+      "records": 1,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "2bf314ab101281fce9efd51c6469168bb2c3e99b6acdf9d3d074d5fec0faed28"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-built\\evolver-actuator\\run-c0882c56cba62d5925c02303e56e11c476668a395e517a1ed2f0ede48f39102f",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "4ef613f93a404ef3d74744e59a6aaa96c6627928b321965f4e8e925b9490b37a"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-built\\evolver-actuator\\run-76c288c3a6764e89fae018f2589eae0953b81b3ddfd15feec51546c55f24ffcf",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "76065cd478f22085d5b8f13571574d6620b190bc5781f20b773c24408cd4cf87"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-built\\evolver-actuator\\run-844546be553b9dcbf71ae16326983127739feae905c1551d89e328690e57b0ed",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "d1f2ec242593d56ef060b32fd1d4d42e6aac43aad3f48c1104b29b65401b0cbf"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-built\\ownership\\run-49e9fcfb5617aad332d56d58ffd0c7020d29ec1d0d0a03b7d7c47f268820acf3",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "5618b0bba42467caab4f1e904cfa9fd8dfd0407e0bd87c56629e8cb00f79589f"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-built\\trial\\run-814446f3443d7c99b50a3e1aea4ed6f01d7aa4f2c70a59154c8a3ce3e0bf34c9",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "acb3979827209280fb48f873491c6a7d76385f3fbe16cea0d6c9616a8f96da6b"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch42\\fixtures-built\\unknown-query\\run-eb8bf0d80db323992f6b634aab492b1e6d9e96a8e87a511c2a0db75ab929452c",
+      "records": 1,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "cf88cd13b9a187419ae2432ace2acaa6737f55a89b91581603e46b6be58f0223"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch44\\native-pilot-v2\\source",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "4d95232c42938e8f1e15947939b8076d7466f458e8ca8ad0e4b5a2aee5d11867"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch44\\native-pilot-v2\\release\\run-676bf125bd389c9597fcc7e1bdc01e1ed818865a2d349b9149030904bb737612",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "1f138badecbb7fddc9d5d30845ad8a133382b9e76c4cb2e96f43bc99e6ea156d"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch44\\native-pilot-v2\\release\\run-636236af27bb8a34eaede5f9014de6a14bb20d2a55fbc7356e68331bfaf39d23",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "bccaa74113dc0fb97a6fa610f2411288fe50a0a551ed9f0ad0ce98dc360f2506"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch44\\native-envelope-v1\\source",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "6cfd386c9718b16ae76c7d8c27d913f4d7dd779a99601f1860b09fdc3e0f3993"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch44\\native-envelope-v1\\release\\run-676bf125bd389c9597fcc7e1bdc01e1ed818865a2d349b9149030904bb737612",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "0796a13fb111b8f0d5a3100780b5567d95eb8a44e7e461dc364e9e0a1c6c1209"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch44\\native-envelope-v1\\release\\run-636236af27bb8a34eaede5f9014de6a14bb20d2a55fbc7356e68331bfaf39d23",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "939283fa541f2f55c85897ccd4b9c0c684c4dfbb53b7ebf02dffedde88e946fe"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-source-complete\\01\\release\\run-676bf125bd389c9597fcc7e1bdc01e1ed818865a2d349b9149030904bb737612",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "6cc4e9a2422855dc0a9a088052e3e1e776c8177b87d3348871e3659827470304"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-source-complete\\01\\release\\run-636236af27bb8a34eaede5f9014de6a14bb20d2a55fbc7356e68331bfaf39d23",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "6acb2311e01de4c06ae4ef66fa28481d6d4f1a1a4e96061526d07a343e9ed513"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-source-complete\\01\\release\\run-65aa93a8bac02de81b7e730a8ecbae989d5d952bbedb923f2d544c746c3a98df",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "a4d35a8b84490c376bdc548281a8de4fc244628bff0768f911d34ba5340495f2"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-source-complete\\01\\release\\run-7d591c44219533e504f3322a6711d7179013d6363f9f1a31276bab1851da140a",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "711ece32633232c60b81959ff46f945617032660c26e9c3e2d5c722d65415d33"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-source-complete\\15\\release\\run-676bf125bd389c9597fcc7e1bdc01e1ed818865a2d349b9149030904bb737612",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "7dcaa657561c60b51788ebd6358223e1b6b86f312f58ff50722c2a2aea69e501"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-source-complete\\15\\release\\run-636236af27bb8a34eaede5f9014de6a14bb20d2a55fbc7356e68331bfaf39d23",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "7fe8ec38798cdfced542b1ef5fd16a6c714a79644ec6aaa2ca74c52d7701ca8f"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-source-complete\\15\\release\\run-1067a0b89bc3fbf28c3983ecf20f022caeee7c250155f0709045e4edae8bb81d",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "32d6a63226902f9b5d98dfa1368d2ec6824d290444f70edac71b8873c6f69dbd"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-source-complete\\15\\release\\run-068a9f121297ebd6f2ab2252fd758c421a679f731065c6933f6996d7ccecf4ea",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "51b2e87f590f166c000bf43b31351820c64c36c07f51852a211df6a091e19045"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-source-complete\\15\\release\\run-9794304fd4bf17fedd5b025974c56d74113a2ae605796b4b9c245f2fef9bce2c",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "bc59a1cf805fbddda2751adf9ca42aebdd8586a37a588cc983156ad2765afc47"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-source-complete\\15\\release\\run-d674ee652f01daea51dd2a4dd54b785ab1676441927820c74d0c143488f813d8",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "03660d6184675ffe9d61b681cb21c3e64db96eb91ddde55865192872042475aa"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-built-node22\\01\\release\\run-676bf125bd389c9597fcc7e1bdc01e1ed818865a2d349b9149030904bb737612",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "56215176e117f88741cc7149329ffbe043dca0c61e8da015367c81d6c718e8e5"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-built-node22\\01\\release\\run-636236af27bb8a34eaede5f9014de6a14bb20d2a55fbc7356e68331bfaf39d23",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "6fe664ce41aad4257a299737908db7c4c2f55112e638624e5a1dbadd9f51e4a3"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-built-node22\\01\\release\\run-65aa93a8bac02de81b7e730a8ecbae989d5d952bbedb923f2d544c746c3a98df",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "80bbaacdd462bf509a1642d22d480e7dd21295a4fd7464fb8f3277252d84ed67"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-built-node22\\01\\release\\run-7d591c44219533e504f3322a6711d7179013d6363f9f1a31276bab1851da140a",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "ddc1cb3b0eb2ea95397072f67ddbfb8a15bafee536715adbedfda01f7083e376"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-built-node22\\15\\release\\run-676bf125bd389c9597fcc7e1bdc01e1ed818865a2d349b9149030904bb737612",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "77a5ffb1c10db9707bdfc197dfeebea9198b74576bfe54888ce341fd953121b0"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-built-node22\\15\\release\\run-636236af27bb8a34eaede5f9014de6a14bb20d2a55fbc7356e68331bfaf39d23",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "2eaaf61876139e4773f3342170150322d43b0b10e87e460757cf924a1d3548b7"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-built-node22\\15\\release\\run-1067a0b89bc3fbf28c3983ecf20f022caeee7c250155f0709045e4edae8bb81d",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "d6d110c6f24ab90c3b8b2c39079a1877198ba2040cc8f06cec5a0e3ad7f1d541"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-built-node22\\15\\release\\run-068a9f121297ebd6f2ab2252fd758c421a679f731065c6933f6996d7ccecf4ea",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "5dc1758a1fd179dccd6df750ad2312f8f20b5475c2931b3316f59ccdd3256550"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-built-node22\\15\\release\\run-9794304fd4bf17fedd5b025974c56d74113a2ae605796b4b9c245f2fef9bce2c",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "5944810d32204ea2377f365e0f2dc53abebf75b74f0c0716418d6f848b23e3cf"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\fixtures-built-node22\\15\\release\\run-d674ee652f01daea51dd2a4dd54b785ab1676441927820c74d0c143488f813d8",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "5870a9405a2407fb464a8cc78235749e792e52eef8fc0da2262fd2a011cd42b1"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\native-admission-v1\\release\\run-f86c9cfa3bbb6f644937efe2e05f2ae67f1ad9ddd05e309e94d2cd97ad196ee6",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "9457ca67c1bdfca4a96fa1de8c6734dc0f32d846753381570bc4661d319dcabf"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\native-admission-v1\\release\\run-302fc524b3ea5f80caf78c9066241117b1a3a251327d18e0a397ebd383ffd38f",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "323cde9e4d34d5f20103d36df9ac0b6fe350dc1c049eafc4db22ce1172fe315f"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\native-admission-v1\\release\\run-6f05fb47d9f868a2dc278a14e1962b9c9fd2b74a0a3c5d37617de1e011f2f63e",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "b6f26e2fe6e5c652ede56eeb38018cffca8627ed733897d3f2d2d2f83e039283"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\native-admission-v1\\release\\run-5895a8c3fc7a31321dd6d19c29622ec0ba21904d4f3a57ef939e49d9c0fa88f3",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "49976aab16a0a5f7ab66b9f870e40628655b95d5d3186153abc35d6352c411cc"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch45\\native-admission-v1\\source",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "3f4cdbef0a64ebb4dc7982826446f2aed7936eec2999d1090481618dcbb18e24"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch46\\fixtures-source\\0\\suite\\release\\run-676bf125bd389c9597fcc7e1bdc01e1ed818865a2d349b9149030904bb737612",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "0095a22f2aed4f4d40d17194e043ea935e106acbc16336e594c628ba836a4ace"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch46\\fixtures-source\\0\\suite\\release\\run-636236af27bb8a34eaede5f9014de6a14bb20d2a55fbc7356e68331bfaf39d23",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "effac729d3e76a7357ec631b7dd5fa0a49f7eda818d802ceef076b8982846eed"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch46\\fixtures-source\\0\\suite\\release\\run-a27c6ef704fd26a4698c07effcfca800e96a1ab782bf58cc68698b0aa5165a71",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "d610e40aedfb245e3c091d6147f7bb1a6552b4bb1f3047b8ba61178fd40b08d8"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch46\\fixtures-source\\0\\suite\\release\\run-c36b20f2672db18825322b4daeee21ec7b8613061209abaca9d366907b9a2ca5",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "72b42bf8e3418f895ed2a218e88215dcdf49205efee97e2bf01d24d7adf4aaa2"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch46\\fixtures-built-node22\\0\\suite\\release\\run-676bf125bd389c9597fcc7e1bdc01e1ed818865a2d349b9149030904bb737612",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "06cb66cb6a3494864e40c5ad797a7f188ef7fda6a8070ee2b09a9ff845b81b5b"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch46\\fixtures-built-node22\\0\\suite\\release\\run-636236af27bb8a34eaede5f9014de6a14bb20d2a55fbc7356e68331bfaf39d23",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "7314412de18e1a950a46bfa31fd50d04ab1bb134a0dd8ba3e00c9578d2fb2c6e"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch46\\fixtures-built-node22\\0\\suite\\release\\run-a27c6ef704fd26a4698c07effcfca800e96a1ab782bf58cc68698b0aa5165a71",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "ed20f08cf95e1f2084e1e37c7b05dedf0fda3e29a7dd610c6193008c8f104002"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch46\\fixtures-built-node22\\0\\suite\\release\\run-c36b20f2672db18825322b4daeee21ec7b8613061209abaca9d366907b9a2ca5",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "de34b6272e44c45520f8834668016e17fd523fbbf850b393e408a9fc45fb5406"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch46\\native-admission-v1\\release\\run-f86c9cfa3bbb6f644937efe2e05f2ae67f1ad9ddd05e309e94d2cd97ad196ee6",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "93cbb24e4da79444901b0cb367fb56a995bab16d30ed108812d10f6a7d92b2c8"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch46\\native-admission-v1\\release\\run-302fc524b3ea5f80caf78c9066241117b1a3a251327d18e0a397ebd383ffd38f",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "367b609732a8749fdd791143fdc3bc60b1cdacc76d815b1e698403f3ee9ec3cb"
+    },
+    {
+      "path": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch46\\native-admission-v1\\source",
+      "records": 4,
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "47fed4baf913669458c39ec3f72fcd531d6eb8af4c29687dbcc1c46a2bb837ef"
+    }
+  ],
+  "seriesRows": [
+    {
+      "root": "fixtures-source-complete/01",
+      "entries": 2,
+      "actual": [
+        {
+          "cpuMs": 700,
+          "wallMs": 252000,
+          "credits": 79.3,
+          "queries": 17,
+          "actions": 22,
+          "modelTokens": 0
+        },
+        {
+          "cpuMs": 400,
+          "wallMs": 53999,
+          "credits": 14.299900000000001,
+          "queries": 2,
+          "actions": 4,
+          "modelTokens": 0
+        }
+      ],
+      "verdicts": [
+        {
+          "evidenceId": "finite-fixture",
+          "phase": "admission",
+          "status": "accepted",
+          "candidateFingerprint": "1dbaeb0db39a9643b39f5894844ee6741cc196ad54de25475e55b2748c123b14",
+          "baselineFingerprint": "3053f9466457150ca871bed9d2af4e496a44b7bf7fdf24a9853cbae2fe4210d1",
+          "metric": {
+            "id": "file-finite-lifecycle-net.v1",
+            "unit": "work-credit",
+            "aggregation": "sum-per-fixed-suite",
+            "negativeValue": "verified evaluation benefits minus source tariffs and measured source, fit, execution and audit worker lifetimes; shared costs split equally"
+          },
+          "scope": "fixed-task-suite",
+          "evidenceDigest": "ee6fd037f7eaac68fd3dfb53970858615fd396bec8ca005d6848b645536366f3",
+          "reason": "independent current-suite net value; historical source and fit already owned once in cumulative series budget; no population or future-policy certificate",
+          "window": {
+            "start": 200000,
+            "end": 240000
+          },
+          "decisionIds": [
+            "decision.e1c01f2e-119f-4ec9-a7e5-938f77f3fb2b",
+            "decision.e82be7e7-3e7e-4847-b6ac-f7d7419bd922",
+            "decision.151a6c27-b1aa-4c5d-a557-d29e9b014d38",
+            "decision.5e58fb59-6057-42f2-b6e7-9908e764cdf5",
+            "decision.56cdafb2-7240-4569-9cca-bea4cbbc7216",
+            "decision.bbf0de63-7647-4bed-a306-9478972616c2",
+            "decision.f109292a-8019-4a43-a883-e4ad3ff679e9",
+            "decision.edd3c916-7965-47f1-ad10-4f3bec5a2fdb",
+            "decision.15171f7f-ca55-4427-a0b0-814f02f4221a",
+            "decision.c698ce42-3a70-411e-ab8f-1da64ada19ca",
+            "decision.be3cd6d9-1b4a-45f8-848f-39e2eb24115b",
+            "decision.a71cfbf6-69c6-414b-8dfd-efea4bc34d22",
+            "decision.779816d4-e1b8-48f6-b85b-553e03b26b7e",
+            "decision.de5effda-782d-41c9-bc0b-a8572dca2701",
+            "decision.2278f9be-e4ee-47f8-bee3-342014a5bf39",
+            "decision.ba5ffee8-2544-40c1-a645-b6142b0476df",
+            "decision.6d7240e4-5152-42be-8f56-cd254b8510db",
+            "decision.5ff07740-d38e-496b-813e-dd2f3f070cb7",
+            "decision.0bcd347b-21e2-4b9b-80cd-fbdcdd343d06",
+            "decision.fd0137d4-bd3f-4a91-af6f-915a735374dd"
+          ],
+          "budgetVerified": true,
+          "comparison": {
+            "candidate": -19.799999999999997,
+            "baseline": -29.5,
+            "difference": 9.700000000000003,
+            "minimum": 0
+          }
+        },
+        {
+          "evidenceId": "promotion-one",
+          "phase": "promotion",
+          "status": "accepted",
+          "candidateFingerprint": "1dbaeb0db39a9643b39f5894844ee6741cc196ad54de25475e55b2748c123b14",
+          "baselineFingerprint": "3053f9466457150ca871bed9d2af4e496a44b7bf7fdf24a9853cbae2fe4210d1",
+          "metric": {
+            "id": "file-finite-lifecycle-net.v1",
+            "unit": "work-credit",
+            "aggregation": "sum-per-fixed-suite",
+            "negativeValue": "verified evaluation benefits minus source tariffs and measured source, fit, execution and audit worker lifetimes; shared costs split equally"
+          },
+          "scope": "fixed-task-suite",
+          "evidenceDigest": "1927752199ba218409efdea15516ebeef2a5cc819c16892852d63a409ec862b1",
+          "reason": "independent current-suite net value; historical source and fit already owned once in cumulative series budget; no population or future-policy certificate",
+          "window": {
+            "start": 290000,
+            "end": 330000
+          },
+          "decisionIds": [
+            "decision.10cfb2d2-4c4c-4a03-a894-dfc9863e3e93",
+            "decision.b7faca1b-427e-467f-9e43-87fc0d01b923",
+            "decision.8677da3f-a92f-4c61-af2e-ecf303028e02",
+            "decision.afedfaef-b152-492d-a3b0-a35d10210bb7",
+            "decision.b0a145cf-d52f-4289-a02f-f95eea9c4671",
+            "decision.6facd5b9-799c-4f38-81f6-9efe6f729015",
+            "decision.39703a95-c3c9-4b42-91fd-fae7cb1efb0a",
+            "decision.75a95985-4909-4324-8c44-442e94dda245",
+            "decision.b3d8d5a9-3bff-430b-a2d0-f1c9e8fe99c1",
+            "decision.f26ca324-2bcd-4015-9641-443a2e4a85de",
+            "decision.ba03bbf3-9e50-4682-8a9a-0fe04a5520b6",
+            "decision.98c88ca8-e53b-4318-ad61-98bdefbc34d5",
+            "decision.1f520804-eadb-4cc8-a6eb-73493f89d8ce",
+            "decision.577b2785-b6b6-465d-b47e-b7132ae2e848",
+            "decision.5367e671-5126-4f5f-92f0-9df710ed0164",
+            "decision.4003c913-7e79-4c8a-9ab6-74cac9504481",
+            "decision.50584c90-e457-44e8-9a89-2f57d4025cd5",
+            "decision.a799d10e-60c5-4b93-8b6b-63a5d006925b",
+            "decision.b663496a-74de-4cdc-b301-318a5cedfc02",
+            "decision.b35717ba-cff2-4963-8088-b61317e99c1a"
+          ],
+          "budgetVerified": true,
+          "comparison": {
+            "candidate": 12.700050000000001,
+            "baseline": 3.000049999999999,
+            "difference": 9.700000000000003,
+            "minimum": 0
+          }
+        }
+      ],
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "fixtures-source-complete/15",
+      "entries": 3,
+      "actual": [
+        {
+          "cpuMs": 700,
+          "wallMs": 252000,
+          "credits": 79.3,
+          "queries": 17,
+          "actions": 22,
+          "modelTokens": 0
+        },
+        {
+          "cpuMs": 400,
+          "wallMs": 53999,
+          "credits": 14.299900000000001,
+          "queries": 2,
+          "actions": 4,
+          "modelTokens": 0
+        },
+        {
+          "cpuMs": 400,
+          "wallMs": 53999,
+          "credits": 14.299900000000001,
+          "queries": 2,
+          "actions": 4,
+          "modelTokens": 0
+        }
+      ],
+      "verdicts": [
+        {
+          "evidenceId": "finite-fixture",
+          "phase": "admission",
+          "status": "accepted",
+          "candidateFingerprint": "1dbaeb0db39a9643b39f5894844ee6741cc196ad54de25475e55b2748c123b14",
+          "baselineFingerprint": "3053f9466457150ca871bed9d2af4e496a44b7bf7fdf24a9853cbae2fe4210d1",
+          "metric": {
+            "id": "file-finite-lifecycle-net.v1",
+            "unit": "work-credit",
+            "aggregation": "sum-per-fixed-suite",
+            "negativeValue": "verified evaluation benefits minus source tariffs and measured source, fit, execution and audit worker lifetimes; shared costs split equally"
+          },
+          "scope": "fixed-task-suite",
+          "evidenceDigest": "c1e53a1f3e6086974072c365062ba9b679598907b2d42dfa6e28a75b739c3083",
+          "reason": "independent current-suite net value; historical source and fit already owned once in cumulative series budget; no population or future-policy certificate",
+          "window": {
+            "start": 200000,
+            "end": 240000
+          },
+          "decisionIds": [
+            "decision.8ce906c4-b2a1-4044-9afc-f13e5ed40414",
+            "decision.2bccd231-00bb-4a7c-881f-f6b2ff49dc5e",
+            "decision.87fd4bf4-afda-4627-a6bb-c443abb93f5b",
+            "decision.a3948fd3-f4a7-47d8-81c9-52596ba31b4e",
+            "decision.917f5b79-e862-4f07-863f-3f3b4ccfaccb",
+            "decision.1e73dfb6-becd-4f35-b128-ecfc38924f1f",
+            "decision.b628dee5-daa9-4eee-aba3-26b030f4c8d2",
+            "decision.aa5c95a6-e481-457a-bc5b-90c7bffeefde",
+            "decision.bd9d4105-fc4b-4ae6-ad83-afd725445833",
+            "decision.fd33217d-2f01-4d33-aab0-767dce9b1970",
+            "decision.e03d42a1-1cdf-45e1-93f0-cafd1b6aef45",
+            "decision.9979e332-1b88-470e-b043-e6f65ca4fd90",
+            "decision.7247eae7-64a6-4e0f-8d1e-a78dd5d9d841",
+            "decision.ef784d8c-5b04-46be-8725-51e0d95c060f",
+            "decision.db3734c7-902f-450d-8eb7-90459faeef45",
+            "decision.dfdfcb12-d3a9-4f82-b0b5-bdb44daf56b0",
+            "decision.d4ac61c1-fb23-4f10-90cf-26c86a161353",
+            "decision.cdf266ad-6fdf-40d4-aa62-ab3733570861",
+            "decision.ac46fc54-5288-4de1-9194-e54912ae1244",
+            "decision.0d0d8320-ddd2-4c47-b358-1df56c55d8fc"
+          ],
+          "budgetVerified": true,
+          "comparison": {
+            "candidate": -19.799999999999997,
+            "baseline": -29.5,
+            "difference": 9.700000000000003,
+            "minimum": 0
+          }
+        },
+        {
+          "evidenceId": "second",
+          "phase": "promotion",
+          "status": "accepted",
+          "candidateFingerprint": "1dbaeb0db39a9643b39f5894844ee6741cc196ad54de25475e55b2748c123b14",
+          "baselineFingerprint": "3053f9466457150ca871bed9d2af4e496a44b7bf7fdf24a9853cbae2fe4210d1",
+          "metric": {
+            "id": "file-finite-lifecycle-net.v1",
+            "unit": "work-credit",
+            "aggregation": "sum-per-fixed-suite",
+            "negativeValue": "verified evaluation benefits minus source tariffs and measured source, fit, execution and audit worker lifetimes; shared costs split equally"
+          },
+          "scope": "fixed-task-suite",
+          "evidenceDigest": "da249d28df630ce819b03eeb8dd1a6b711bedb5734b34cf5178fb9657f32635d",
+          "reason": "independent current-suite net value; historical source and fit already owned once in cumulative series budget; no population or future-policy certificate",
+          "window": {
+            "start": 290000,
+            "end": 330000
+          },
+          "decisionIds": [
+            "decision.57373182-b3c6-4cfc-9e0a-249b5650fd31",
+            "decision.3235c44c-276b-4b11-9cc6-bf0e8ba08118",
+            "decision.b70b07f0-9343-43d3-a7c5-8f7be4dd9eb2",
+            "decision.486fcd87-890f-4cfa-8170-b2395e36c1ac",
+            "decision.7cf191d1-feeb-4e89-be68-ef0d657d63a4",
+            "decision.d84473cd-14b6-4db5-a7a0-1ccaf953d852",
+            "decision.5295704e-18b2-41f8-b668-ce3becd705c9",
+            "decision.a9395cf5-643a-438b-975d-0215b659fd0c",
+            "decision.285bda57-3bed-488f-8679-f9c88884b99f",
+            "decision.9e1ac169-780a-408c-b828-e7374246cf47",
+            "decision.04230797-8138-4dfd-854c-e4130286d687",
+            "decision.c6a86d48-c150-4179-a9e3-87440573169f",
+            "decision.b0b5131e-3d1d-473b-b920-408ad7ed4162",
+            "decision.c3c811c1-6479-4431-b38a-08ba4b33b2d9",
+            "decision.037318f4-d77f-4fc0-b27e-6c1d4adf53e2",
+            "decision.d0d758e9-e9a0-4c7a-a592-cbac85e1e951",
+            "decision.382d2c5f-dc8d-46f3-b105-b551940e060d",
+            "decision.f723f919-f688-4bdc-9a5d-4b14ab33e407",
+            "decision.8b966342-bad6-4ce8-8961-4c747fac1160",
+            "decision.77496fad-6a6a-47bc-b0d7-aab774d24f07"
+          ],
+          "budgetVerified": true,
+          "comparison": {
+            "candidate": 12.700050000000001,
+            "baseline": 3.000049999999999,
+            "difference": 9.700000000000003,
+            "minimum": 0
+          }
+        },
+        {
+          "evidenceId": "third",
+          "phase": "promotion",
+          "status": "accepted",
+          "candidateFingerprint": "1dbaeb0db39a9643b39f5894844ee6741cc196ad54de25475e55b2748c123b14",
+          "baselineFingerprint": "3053f9466457150ca871bed9d2af4e496a44b7bf7fdf24a9853cbae2fe4210d1",
+          "metric": {
+            "id": "file-finite-lifecycle-net.v1",
+            "unit": "work-credit",
+            "aggregation": "sum-per-fixed-suite",
+            "negativeValue": "verified evaluation benefits minus source tariffs and measured source, fit, execution and audit worker lifetimes; shared costs split equally"
+          },
+          "scope": "fixed-task-suite",
+          "evidenceDigest": "1e632de9f171390bde7e6df15364452bc30008c191ace2f63f54602c5acc00fd",
+          "reason": "independent current-suite net value; historical source and fit already owned once in cumulative series budget; no population or future-policy certificate",
+          "window": {
+            "start": 410000,
+            "end": 450000
+          },
+          "decisionIds": [
+            "decision.19367fac-62fa-4fee-93ca-1aac1fb0c63e",
+            "decision.4549ed09-6b03-4208-8ad1-2ff7552d3a3d",
+            "decision.82c86261-c889-41d7-a6a6-df81fc095b82",
+            "decision.f50c799d-bd2c-4881-be79-7697468124e4",
+            "decision.329eab4a-4cc1-4692-a3e6-eccca59240dd",
+            "decision.508c4c9d-b3ad-475e-b823-b9b2e904491b",
+            "decision.98be293e-9035-4b9e-a44b-0f7459401541",
+            "decision.017f468c-a997-4444-ad1a-8be385df695a",
+            "decision.075a2ee5-17df-41f1-b832-6d07a5d1f949",
+            "decision.8db9cd58-1950-4bc5-b344-2c4a2787362d",
+            "decision.7731e927-af37-4176-b85c-59102db1766c",
+            "decision.63531734-3151-44d5-9738-3497cca6af27",
+            "decision.e3198c86-1e7c-4d07-ab86-1dbbd137d949",
+            "decision.a7d4fb53-9f3a-4e39-acbd-2655e2ebf6c3",
+            "decision.58c8f8f8-a288-4e9d-9949-1e49fc536157",
+            "decision.f32dc92d-5b44-4f14-bd17-e0c099bb2a37",
+            "decision.33ad915c-c7c7-48f9-946d-631d0c6a743f",
+            "decision.d01da23e-9301-4d53-8914-bba9619e9029",
+            "decision.441a9d25-776f-4d1e-ad4b-876c157dd576",
+            "decision.c3e15f85-1509-484d-8ba5-da9cc7ad9e4c"
+          ],
+          "budgetVerified": true,
+          "comparison": {
+            "candidate": 12.700050000000001,
+            "baseline": 3.000049999999999,
+            "difference": 9.700000000000003,
+            "minimum": 0
+          }
+        }
+      ],
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "fixtures-built-node22/01",
+      "entries": 2,
+      "actual": [
+        {
+          "cpuMs": 700,
+          "wallMs": 252000,
+          "credits": 79.3,
+          "queries": 17,
+          "actions": 22,
+          "modelTokens": 0
+        },
+        {
+          "cpuMs": 400,
+          "wallMs": 53999,
+          "credits": 14.299900000000001,
+          "queries": 2,
+          "actions": 4,
+          "modelTokens": 0
+        }
+      ],
+      "verdicts": [
+        {
+          "evidenceId": "finite-fixture",
+          "phase": "admission",
+          "status": "accepted",
+          "candidateFingerprint": "1dbaeb0db39a9643b39f5894844ee6741cc196ad54de25475e55b2748c123b14",
+          "baselineFingerprint": "3053f9466457150ca871bed9d2af4e496a44b7bf7fdf24a9853cbae2fe4210d1",
+          "metric": {
+            "id": "file-finite-lifecycle-net.v1",
+            "unit": "work-credit",
+            "aggregation": "sum-per-fixed-suite",
+            "negativeValue": "verified evaluation benefits minus source tariffs and measured source, fit, execution and audit worker lifetimes; shared costs split equally"
+          },
+          "scope": "fixed-task-suite",
+          "evidenceDigest": "2a7d3e2deb64a8b53412fa3757854565fda61c0cce2027a5dca30c7538473ea9",
+          "reason": "independent current-suite net value; historical source and fit already owned once in cumulative series budget; no population or future-policy certificate",
+          "window": {
+            "start": 200000,
+            "end": 240000
+          },
+          "decisionIds": [
+            "decision.59cbfeaf-35eb-4cee-a8df-c45e94231f40",
+            "decision.f2c0dbe8-7cee-4788-a123-c2db4284a854",
+            "decision.cf02d0d1-ff57-4b71-87b3-884c2a5567ca",
+            "decision.f58f92b4-cb0e-4897-99b7-7e721da07256",
+            "decision.8751c5ed-a75c-4aab-bed1-f4ca5298dcb3",
+            "decision.95e22a99-47ce-469f-803d-ef05ad626810",
+            "decision.fb962016-1827-4aab-b340-77e54ed28e63",
+            "decision.de2b16f9-0d0f-4638-9993-8f8cd00f269e",
+            "decision.046a03e6-019e-42a5-b79a-86e7b55ae083",
+            "decision.61e33b01-8529-42a2-b0ff-8deffcfe88e5",
+            "decision.8be5fc5f-10a2-4df7-ad91-b5735097927e",
+            "decision.71b97bf7-52f6-4a68-82df-b7a29b431925",
+            "decision.a7f4d6fb-63f9-41ca-8c8c-3afc459ed367",
+            "decision.e5d94b41-6ec9-415a-abd3-9177d2f38eae",
+            "decision.c3e495bb-347b-4d62-80c7-7797f8ded7b7",
+            "decision.04f5665f-fb76-475f-a929-9c49ff6e1f40",
+            "decision.85ffb796-002e-44bf-afaf-6b11f7bda741",
+            "decision.38c85e2e-5a88-419b-843f-aa968377da1e",
+            "decision.a81950a2-6c8b-4d10-a697-788db78a9fb0",
+            "decision.e823163e-9bc5-40f7-acf9-60721c296e24"
+          ],
+          "budgetVerified": true,
+          "comparison": {
+            "candidate": -19.799999999999997,
+            "baseline": -29.5,
+            "difference": 9.700000000000003,
+            "minimum": 0
+          }
+        },
+        {
+          "evidenceId": "promotion-one",
+          "phase": "promotion",
+          "status": "accepted",
+          "candidateFingerprint": "1dbaeb0db39a9643b39f5894844ee6741cc196ad54de25475e55b2748c123b14",
+          "baselineFingerprint": "3053f9466457150ca871bed9d2af4e496a44b7bf7fdf24a9853cbae2fe4210d1",
+          "metric": {
+            "id": "file-finite-lifecycle-net.v1",
+            "unit": "work-credit",
+            "aggregation": "sum-per-fixed-suite",
+            "negativeValue": "verified evaluation benefits minus source tariffs and measured source, fit, execution and audit worker lifetimes; shared costs split equally"
+          },
+          "scope": "fixed-task-suite",
+          "evidenceDigest": "0913f0edb5cb408a1555f825350686d748b4f1e3251a36436b46cdc6ee020336",
+          "reason": "independent current-suite net value; historical source and fit already owned once in cumulative series budget; no population or future-policy certificate",
+          "window": {
+            "start": 290000,
+            "end": 330000
+          },
+          "decisionIds": [
+            "decision.9f6c7ff5-5f31-4158-99ee-e794cf8b5783",
+            "decision.df82acce-11db-4965-9887-af653f9dae9e",
+            "decision.ac9977df-de1f-4467-9819-6c75cad2d618",
+            "decision.ec104bb8-8108-48bb-a496-3fbf33595c47",
+            "decision.5b4dfaa2-a41d-4bc6-93b4-7bde1e3e4af2",
+            "decision.c65cfa5e-5e01-4b93-b16e-497512eaa6cf",
+            "decision.b7e5de1d-2abb-4dbd-b9dd-5809ffea1f74",
+            "decision.20780d1e-6504-4869-b81e-48d3bb045385",
+            "decision.82ac937f-9c10-4a39-8094-7eba40b3e3a3",
+            "decision.9262a1ba-55bf-4688-8cf7-fbe9f6f4b920",
+            "decision.27c820bc-ce96-4f65-bd62-e43b071b527d",
+            "decision.8ef7b50c-fec5-4543-9e46-15976846d98e",
+            "decision.eaadb159-4ff2-4c89-8082-c405732166bc",
+            "decision.18b41c8d-a647-4f6a-aca2-b5d01d9a72cc",
+            "decision.04c20a85-c331-4286-b3d6-86ba404b809a",
+            "decision.5d808aaf-28b9-4dcf-a3c5-23798c81d7ad",
+            "decision.249ec887-d718-451a-bd5a-cda30f63c941",
+            "decision.f1b5d598-9445-49c4-a2e9-bd93f11e7381",
+            "decision.f3a4c3d0-3996-412c-9575-3b2f454d8d67",
+            "decision.2ea87df8-b580-4f4f-9af0-9c1ef74da8d7"
+          ],
+          "budgetVerified": true,
+          "comparison": {
+            "candidate": 12.700050000000001,
+            "baseline": 3.000049999999999,
+            "difference": 9.700000000000003,
+            "minimum": 0
+          }
+        }
+      ],
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "fixtures-built-node22/15",
+      "entries": 3,
+      "actual": [
+        {
+          "cpuMs": 700,
+          "wallMs": 252000,
+          "credits": 79.3,
+          "queries": 17,
+          "actions": 22,
+          "modelTokens": 0
+        },
+        {
+          "cpuMs": 400,
+          "wallMs": 53999,
+          "credits": 14.299900000000001,
+          "queries": 2,
+          "actions": 4,
+          "modelTokens": 0
+        },
+        {
+          "cpuMs": 400,
+          "wallMs": 53999,
+          "credits": 14.299900000000001,
+          "queries": 2,
+          "actions": 4,
+          "modelTokens": 0
+        }
+      ],
+      "verdicts": [
+        {
+          "evidenceId": "finite-fixture",
+          "phase": "admission",
+          "status": "accepted",
+          "candidateFingerprint": "1dbaeb0db39a9643b39f5894844ee6741cc196ad54de25475e55b2748c123b14",
+          "baselineFingerprint": "3053f9466457150ca871bed9d2af4e496a44b7bf7fdf24a9853cbae2fe4210d1",
+          "metric": {
+            "id": "file-finite-lifecycle-net.v1",
+            "unit": "work-credit",
+            "aggregation": "sum-per-fixed-suite",
+            "negativeValue": "verified evaluation benefits minus source tariffs and measured source, fit, execution and audit worker lifetimes; shared costs split equally"
+          },
+          "scope": "fixed-task-suite",
+          "evidenceDigest": "6277a0fba4f4928c3e7a094c994014db9e0601cf7f65eacd5e938a7beafa7348",
+          "reason": "independent current-suite net value; historical source and fit already owned once in cumulative series budget; no population or future-policy certificate",
+          "window": {
+            "start": 200000,
+            "end": 240000
+          },
+          "decisionIds": [
+            "decision.d68ace8a-ddc1-44d4-bd3f-89afae70b1c0",
+            "decision.fff00a9e-f2dc-488d-aa43-3c964dbf15cd",
+            "decision.15893f94-8429-41b8-890c-df36961c0f2c",
+            "decision.54f03835-837c-417c-b71b-f339c949bd21",
+            "decision.125700b7-ebc0-4915-aba2-a7898ddcd5cd",
+            "decision.e5e28944-a499-45e1-b7a6-229c442c2aa2",
+            "decision.d3faf22f-38bd-4cb7-9112-669c507cff6e",
+            "decision.67b8dd3c-484e-4b35-aff6-7047f42239dd",
+            "decision.b09dda67-41cd-42d8-ba06-bfd33c166e35",
+            "decision.6456a468-2be1-4b7d-851a-5d2c493271ef",
+            "decision.d7e11861-29d2-47fe-ad79-df4b55e9842a",
+            "decision.c383a210-e108-45b9-8ef0-9b8de90a1b4d",
+            "decision.2e01e90d-064c-40f2-b329-cdee827de397",
+            "decision.5941abc8-aa86-4f11-9e87-05b3f79a66d8",
+            "decision.6a6c27b9-d30e-437a-84d1-fdbcf738b5a3",
+            "decision.bda7d3c3-fcd2-42b8-9e36-548216a98aca",
+            "decision.bbfdcebe-786a-4acc-b97e-9050545d7400",
+            "decision.ebb13bbb-2b31-46bb-bb1d-2c8efae68f97",
+            "decision.25df94ad-1f92-4d52-8c34-e045a5f2fa84",
+            "decision.5f86f16f-abcc-42a7-88a6-eee10e20e8bd"
+          ],
+          "budgetVerified": true,
+          "comparison": {
+            "candidate": -19.799999999999997,
+            "baseline": -29.5,
+            "difference": 9.700000000000003,
+            "minimum": 0
+          }
+        },
+        {
+          "evidenceId": "second",
+          "phase": "promotion",
+          "status": "accepted",
+          "candidateFingerprint": "1dbaeb0db39a9643b39f5894844ee6741cc196ad54de25475e55b2748c123b14",
+          "baselineFingerprint": "3053f9466457150ca871bed9d2af4e496a44b7bf7fdf24a9853cbae2fe4210d1",
+          "metric": {
+            "id": "file-finite-lifecycle-net.v1",
+            "unit": "work-credit",
+            "aggregation": "sum-per-fixed-suite",
+            "negativeValue": "verified evaluation benefits minus source tariffs and measured source, fit, execution and audit worker lifetimes; shared costs split equally"
+          },
+          "scope": "fixed-task-suite",
+          "evidenceDigest": "f134b3d800daf2bcb8b617f89405e771c34b886c1000daa1855b564c8c35b513",
+          "reason": "independent current-suite net value; historical source and fit already owned once in cumulative series budget; no population or future-policy certificate",
+          "window": {
+            "start": 290000,
+            "end": 330000
+          },
+          "decisionIds": [
+            "decision.16e7927b-96d1-4f68-9ae6-1ab0422872d7",
+            "decision.66fee47a-1041-4481-8c7b-9b1980f5877c",
+            "decision.0399e4b7-ecce-45fd-af7e-246ad7e75f76",
+            "decision.9684e36d-65b1-4dae-af1b-5d87f1d4e504",
+            "decision.3eb2e93b-5838-4925-9792-10f7fad1f3a7",
+            "decision.bec3bea1-1bff-415e-b279-11964b992ba4",
+            "decision.ba365692-49ad-4e68-94d2-76bf8292c09f",
+            "decision.93b2e27a-b0a2-4044-9e1b-79321f03070a",
+            "decision.78fe3006-c58e-4a9b-bc76-3bd5c796534a",
+            "decision.864b56f6-7d6b-44d1-a13f-ac4a618380cc",
+            "decision.4aa544e1-5f8b-40f7-a719-b6bc207682aa",
+            "decision.8bfb1da6-f0d3-438e-99fa-494a4e63eedb",
+            "decision.4e44cc7a-6c0d-4b9b-9744-99f51124f637",
+            "decision.6d705b9e-8475-4e59-9abc-6231c274c59c",
+            "decision.ae4d5aa0-6af0-400d-9507-a13c3ca5d835",
+            "decision.3294cf80-c484-473a-a6bb-8ebe70c61c2a",
+            "decision.e7fa91ef-3207-4a04-95fa-750c8049879e",
+            "decision.1720a962-7b5c-4b22-afac-7613de85d3f1",
+            "decision.ce3e0261-9d31-427b-8892-856fdc925c9c",
+            "decision.887c426f-8688-4236-8c9c-1eaf35d5caa0"
+          ],
+          "budgetVerified": true,
+          "comparison": {
+            "candidate": 12.700050000000001,
+            "baseline": 3.000049999999999,
+            "difference": 9.700000000000003,
+            "minimum": 0
+          }
+        },
+        {
+          "evidenceId": "third",
+          "phase": "promotion",
+          "status": "accepted",
+          "candidateFingerprint": "1dbaeb0db39a9643b39f5894844ee6741cc196ad54de25475e55b2748c123b14",
+          "baselineFingerprint": "3053f9466457150ca871bed9d2af4e496a44b7bf7fdf24a9853cbae2fe4210d1",
+          "metric": {
+            "id": "file-finite-lifecycle-net.v1",
+            "unit": "work-credit",
+            "aggregation": "sum-per-fixed-suite",
+            "negativeValue": "verified evaluation benefits minus source tariffs and measured source, fit, execution and audit worker lifetimes; shared costs split equally"
+          },
+          "scope": "fixed-task-suite",
+          "evidenceDigest": "fd0e4f78b5f5bf0379706d02b6c835e46f30ab99921d49085061991a60c73289",
+          "reason": "independent current-suite net value; historical source and fit already owned once in cumulative series budget; no population or future-policy certificate",
+          "window": {
+            "start": 410000,
+            "end": 450000
+          },
+          "decisionIds": [
+            "decision.053bdd6e-911c-49ff-aa43-692b06d1ca3f",
+            "decision.836139b2-27e8-42c9-ad28-d17c2116e869",
+            "decision.298b67d7-1d14-4bb5-b1ce-3caea25f742e",
+            "decision.be22f0d4-acc0-4ed2-bb1d-29064cb5e6b8",
+            "decision.eba0b333-25f5-4d44-87cd-ef445a74f7ff",
+            "decision.1b1c3d8e-f0db-4ae9-a9e0-ce235d9281be",
+            "decision.0d4a7952-9dbf-4cc7-8820-2e2b5a55f032",
+            "decision.4b497325-036b-4b41-a597-66428987fcdf",
+            "decision.97e2e92e-5427-48a4-b7ba-7caa00243a8a",
+            "decision.1ff90cad-bf87-46cd-a168-712c56bfedb3",
+            "decision.0647a1e2-00f8-4d73-8eb1-b967eb4eea6c",
+            "decision.79cda278-9197-4e4a-9ee9-380f19a79cf5",
+            "decision.d99a0163-20c7-4381-8e99-ff85aed152ff",
+            "decision.f533bd3d-c263-46d3-a15c-00867622cea5",
+            "decision.c83213f6-fdcf-401b-883c-7508aab394ec",
+            "decision.d652aa6d-c045-4c11-9e9d-1a065d3be59a",
+            "decision.0caace51-ac83-41e2-a56a-4e95eee4f444",
+            "decision.3743e4cf-7e2f-43a8-a2ba-24f8939a7945",
+            "decision.acd5298b-2935-44b3-9aac-aca54526f941",
+            "decision.e2aa345d-ac82-4aa7-aea0-ef205e16acb0"
+          ],
+          "budgetVerified": true,
+          "comparison": {
+            "candidate": 12.700050000000001,
+            "baseline": 3.000049999999999,
+            "difference": 9.700000000000003,
+            "minimum": 0
+          }
+        }
+      ],
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    },
+    {
+      "root": "native-admission-v1",
+      "entries": 2,
+      "actual": [
+        {
+          "cpuMs": 18500,
+          "wallMs": 56350.147899999996,
+          "credits": 37.035014790000005,
+          "queries": 4,
+          "actions": 6,
+          "modelTokens": 0
+        },
+        {
+          "cpuMs": 10625,
+          "wallMs": 39693.26920000001,
+          "credits": 23.09432692,
+          "queries": 2,
+          "actions": 4,
+          "modelTokens": 0
+        }
+      ],
+      "verdicts": [
+        {
+          "evidenceId": "native-admission-v1",
+          "phase": "admission",
+          "status": "accepted",
+          "candidateFingerprint": "1dbaeb0db39a9643b39f5894844ee6741cc196ad54de25475e55b2748c123b14",
+          "baselineFingerprint": "3053f9466457150ca871bed9d2af4e496a44b7bf7fdf24a9853cbae2fe4210d1",
+          "metric": {
+            "id": "file-finite-lifecycle-net.v1",
+            "unit": "work-credit",
+            "aggregation": "sum-per-fixed-suite",
+            "negativeValue": "verified evaluation benefits minus source tariffs and measured source, fit, execution and audit worker lifetimes; shared costs split equally"
+          },
+          "scope": "fixed-task-suite",
+          "evidenceDigest": "062b9d47fb16bdd819c416f37389fb650898c048ccd96192468f26dd7b107918",
+          "reason": "independent current-suite net value; historical source and fit already owned once in cumulative series budget; no population or future-policy certificate",
+          "window": {
+            "start": 1796499481240,
+            "end": 1796499513794
+          },
+          "decisionIds": [
+            "decision.8296048e-be84-41cf-a757-165ddd93b328",
+            "decision.6aaa8e5f-788e-458b-b7ac-9c2e175148c1",
+            "decision.512c1f53-e0e0-4ebb-a2db-afae62908018",
+            "decision.79ac6eeb-92d2-4145-bd5f-71a0de46468c",
+            "decision.f75727ef-85f0-4436-8b99-27b628556547",
+            "decision.e63f0988-761a-4ae5-aeee-f46a8b46184a",
+            "decision.7a182cec-943e-4b7f-8f9b-676aa037bebb",
+            "decision.f30aace6-908b-454f-82d9-c1f67c335a44",
+            "decision.37a5ff87-5ec7-48dd-8723-44cc3c22f5a5",
+            "decision.ce034d78-d594-4103-872c-87a4fc8fbe74",
+            "decision.2bf2dc1d-9a8a-4ce8-b055-89f42e45dc8f",
+            "decision.3dde5f54-a456-412a-9603-8fb5bacaa12e",
+            "decision.53e7dfa4-fd5f-4b67-a9b9-b0f39c9b435e",
+            "decision.cb0201e2-f159-4ee8-ace2-9628142a0951",
+            "decision.e1c47eb9-3a7a-4573-b073-516bdf34a1cc",
+            "decision.f55dc7a4-f4b6-45ed-86e9-ab316517cbf4",
+            "decision.6ecfbb9f-2821-46f7-85bd-90aceac495bb",
+            "decision.894712af-1413-450a-84cb-ea2e85d9ab5d",
+            "decision.af1b81fe-5773-4991-9186-94e281f71499",
+            "decision.54707e35-cf15-43d2-8ca7-6f274e94fc01"
+          ],
+          "budgetVerified": true,
+          "comparison": {
+            "candidate": 0.8824595550000005,
+            "baseline": -7.917474345000002,
+            "difference": 8.799933900000003,
+            "minimum": 0
+          }
+        },
+        {
+          "evidenceId": "native-promotion-v1",
+          "phase": "promotion",
+          "status": "accepted",
+          "candidateFingerprint": "1dbaeb0db39a9643b39f5894844ee6741cc196ad54de25475e55b2748c123b14",
+          "baselineFingerprint": "3053f9466457150ca871bed9d2af4e496a44b7bf7fdf24a9853cbae2fe4210d1",
+          "metric": {
+            "id": "file-finite-lifecycle-net.v1",
+            "unit": "work-credit",
+            "aggregation": "sum-per-fixed-suite",
+            "negativeValue": "verified evaluation benefits minus source tariffs and measured source, fit, execution and audit worker lifetimes; shared costs split equally"
+          },
+          "scope": "fixed-task-suite",
+          "evidenceDigest": "2518f47e315238696819765fb8b910fddcc4a93d05441e8d36c8caf7f10ecb28",
+          "reason": "independent current-suite net value; historical source and fit already owned once in cumulative series budget; no population or future-policy certificate",
+          "window": {
+            "start": 1796499587699,
+            "end": 1796499620249
+          },
+          "decisionIds": [
+            "decision.2debc3d0-0123-4cb0-947e-e8eb65f39fe6",
+            "decision.c1ac8c31-4ff8-4c79-aa80-51fc8cf91eeb",
+            "decision.bc389812-215a-473f-aac3-a3ca0126a2c7",
+            "decision.0cf7bb2e-20af-4091-ab0d-6de7ff0ce5b3",
+            "decision.2e88b92a-2045-4cef-a43b-935bef885055",
+            "decision.61b61c93-6730-4253-bf0b-3f7b2dac9bc6",
+            "decision.9c871e58-0ea7-4743-a1c4-62c440fca39d",
+            "decision.b0ed6a06-805c-4be6-9e86-ec52574c9f84",
+            "decision.76a4a6d6-d603-425b-81ee-d8cb704c8709",
+            "decision.d78d003c-e1ea-4cd0-8d64-c2a5f1f5c9c1",
+            "decision.e2e30010-3b59-4f7a-9d8b-f28dfca2c0bb",
+            "decision.0e9a2f1a-1108-4867-8b7d-00e8a46c4bbc",
+            "decision.f6b7bf16-6e1e-45df-a55c-0e3131f74879",
+            "decision.03e7c9bb-d0ff-45ee-ab09-898a42eb8b58",
+            "decision.69a35856-6ac0-46bf-b70e-859452d0ada2",
+            "decision.6dfa3d2f-4672-467d-94ed-2b16a20ce701",
+            "decision.a20caab5-e069-44de-b3ff-d1136e511b10",
+            "decision.4b646f2e-bec3-4998-8e18-bb2bc05775b8",
+            "decision.30947625-8c26-4d31-8e8a-c0caf6446b5b",
+            "decision.8beb18eb-6906-41d6-9809-d3650e283f0f"
+          ],
+          "budgetVerified": true,
+          "comparison": {
+            "candidate": 7.8277795900000005,
+            "baseline": -0.9221065100000025,
+            "difference": 8.749886100000003,
+            "minimum": 0
+          }
+        }
+      ],
+      "fullStateEqual": true,
+      "bytesUnchanged": true
+    }
+  ],
+  "collectionRows": [
+    {
+      "root": "fixtures-source/0/suite",
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "attempts": 2,
+      "liability": {
+        "cpuMs": 1100,
+        "wallMs": 305999,
+        "credits": 93.59989999999999,
+        "queries": 19,
+        "actions": 26,
+        "modelTokens": 0
+      }
+    },
+    {
+      "root": "fixtures-built-node22/0/suite",
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "attempts": 2,
+      "liability": {
+        "cpuMs": 1100,
+        "wallMs": 305999,
+        "credits": 93.59989999999999,
+        "queries": 19,
+        "actions": 26,
+        "modelTokens": 0
+      }
+    },
+    {
+      "root": "native-admission-v1",
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "attempts": 1,
+      "liability": {
+        "cpuMs": 18312.5,
+        "wallMs": 56391.219,
+        "credits": 36.8516219,
+        "queries": 4,
+        "actions": 6,
+        "modelTokens": 0
+      }
+    },
+    {
+      "root": "nonzero",
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "attempts": 1,
+      "liability": {
+        "cpuMs": 46.875,
+        "wallMs": 84.2774,
+        "credits": 1.05530274,
+        "queries": 1,
+        "actions": 1,
+        "modelTokens": 0
+      }
+    },
+    {
+      "root": "timeout",
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "attempts": 1,
+      "liability": {
+        "cpuMs": 46.875,
+        "wallMs": 216.2411,
+        "credits": 1.06849911,
+        "queries": 1,
+        "actions": 1,
+        "modelTokens": 0
+      }
+    },
+    {
+      "root": "launch-failure",
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "attempts": 1,
+      "liability": {
+        "cpuMs": 2000,
+        "wallMs": 5000,
+        "credits": 3.5,
+        "queries": 1,
+        "actions": 1,
+        "modelTokens": 0
+      }
+    }
+  ],
+  "passed": true
+}

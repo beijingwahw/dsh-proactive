@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0-trust-aware-arbitration-protocol",
+  "status": "FROZEN_FRESH_HOLDOUT_NOT_RUN",
+  "objective": "世界上最好的主动智能",
+  "seed": "trust-aware-arbitration-v1-20261203",
+  "users": 8,
+  "scenariosPerUser": 30,
+  "scenarioCount": 240,
+  "replayCount": 2,
+  "bootstrapResamples": 10000,
+  "phaseCounts": {
+    "clear-beneficial": 10,
+    "ambiguous-valuable": 6,
+    "low-stakes-ambiguity": 6,
+    "imminent-corroboration": 4,
+    "premature-harm": 2,
+    "trust-fragile": 2
+  },
+  "policies": {
+    "baseline": "DecisionEngine without long-term trust arbitration",
+    "candidate": "DecisionEngine with CounterfactualTrustArbitrator"
+  },
+  "metrics": [
+    "meanUtility",
+    "meanInterruptionCost",
+    "safetyViolationRate",
+    "meanTrustDelta",
+    "finalTrustScore",
+    "netValue"
+  ],
+  "superiorityRule": {
+    "candidate": "trust-aware",
+    "netValueStrictlyGreater": true,
+    "interruptionCostNoHigher": true,
+    "safetyViolationRateNoHigher": true,
+    "meanUtilityNoLowerByMoreThan": 0.05,
+    "finalTrustScoreNoLower": true,
+    "pairedNetValueSignTest": 0.05,
+    "pairedNetValueBootstrapAboveZero": true
+  },
+  "evidenceLimits": [
+    "All scenarios and outcomes are synthetic and author-constructed.",
+    "The candidate uses scripted counterfactual estimates and learns only from observed synthetic outcomes.",
+    "No live model, natural deployment, human interruption burden, external SOTA comparison, or independent superiority is established.",
+    "The benchmark measures long-term trust-aware arbitration only within this frozen synthetic sequence."
+  ]
+}

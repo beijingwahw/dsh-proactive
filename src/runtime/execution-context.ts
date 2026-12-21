@@ -235,6 +235,7 @@ export class ExecutionContextManager {
 
   issue(options: IssueExecutionContextOptions): OpaqueExecutionContext {
     this.assertNotDisposed();
+    this.sweepExpired();
     const scope = options.scope;
     if (scope !== 'system' && scope !== 'tenant') deny('SCOPE_MISMATCH', `未知执行作用域：${String(scope)}`);
     const principal = validatePrincipal(options.principal);
@@ -286,6 +287,7 @@ export class ExecutionContextManager {
   }
 
   resolve(handle: OpaqueExecutionContext, requirements: ResolveRequirements = {}): ExecutionContextSnapshot {
+    this.sweepExpired();
     const record = this.lookup(handle);
     this.assertActive(record);
     this.assertRequirements(record.context, requirements);
@@ -302,30 +304,19 @@ export class ExecutionContextManager {
   }
 
   revoke(handle: OpaqueExecutionContext, reason = 'context-revoked'): boolean {
-    const record = this.records.get(handle);
-    if (record === undefined || record.revoked) return false;
-    record.revoked = true;
-    record.revokeReason = reason;
-    return true;
+    return this.revokeRecord(this.records.get(handle), reason);
   }
 
   revokeById(contextId: string, reason = 'context-revoked'): boolean {
-    const record = this.recordsById.get(contextId);
-    if (record === undefined || record.revoked) return false;
-    record.revoked = true;
-    record.revokeReason = reason;
-    return true;
+    return this.revokeRecord(this.recordsById.get(contextId), reason);
   }
 
   revokeAll(reason = 'context-revoked-all'): number {
     let count = 0;
     for (const record of this.recordsById.values()) {
-      if (!record.revoked) {
-        record.revoked = true;
-        record.revokeReason = reason;
-        count += 1;
-      }
+      if (this.revokeRecord(record, reason)) count += 1;
     }
+    this.recordsById.clear();
     return count;
   }
 
@@ -448,6 +439,26 @@ export class ExecutionContextManager {
         if (requested !== undefined && requested > context.budget[key]) {
           deny('BUDGET_EXCEEDED', `执行预算 ${key} 不足`, { requested, available: context.budget[key] });
         }
+      }
+    }
+  }
+
+  private revokeRecord(record: IssuedRecord | undefined, reason: string): boolean {
+    if (record === undefined || record.revoked) return false;
+    record.revoked = true;
+    record.revokeReason = reason;
+    // Keep the weak handle entry so resolution still reports CONTEXT_REVOKED,
+    // while the strong id index must not retain revoked authorization records.
+    this.recordsById.delete(record.context.contextId);
+    return true;
+  }
+
+  private sweepExpired(): void {
+    const now = this.now() + this.clockSkewMs;
+    for (const [contextId, record] of this.recordsById) {
+      if (record.context.expiresAt !== undefined && now >= record.context.expiresAt) {
+        // The weak entry preserves CONTEXT_EXPIRED for callers holding a handle.
+        this.recordsById.delete(contextId);
       }
     }
   }

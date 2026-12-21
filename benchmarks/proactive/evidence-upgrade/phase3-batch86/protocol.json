@@ -1,0 +1,45 @@
+{
+  "version": "release-triage.v1",
+  "start": "2021-01-01T00:00:00Z",
+  "split": "2025-01-01T00:00:00Z",
+  "end": "2026-12-06T00:00:00Z",
+  "streams": {
+    "minimatch": [
+      "eslint",
+      "globule",
+      "ignore-walk",
+      "multimatch",
+      "readdir-glob",
+      "recursive-readdir",
+      "rimraf",
+      "test-exclude"
+    ],
+    "semver": [
+      "eslint-plugin-node",
+      "make-dir",
+      "node-abi",
+      "node-gyp",
+      "normalize-package-data",
+      "npm-install-checks",
+      "npm-pick-manifest",
+      "pacote"
+    ]
+  },
+  "arms": [
+    "active",
+    "greedy",
+    "frozen",
+    "reset",
+    "shuffled",
+    "pooled",
+    "rotation",
+    "static",
+    "erased"
+  ],
+  "calendar": "For each numeric stable upstream release (start,end], ordered by UTC publication then version string, inspect downstream stable releases in (previous upstream timestamp,current timestamp], initially start. Per named consumer use most recently published version in the window, lexical version tie break. No candidate window produces no operation; report these and singleton windows. One paid read/reviewer slot per nonempty window. Refs never recur across windows. No replacement streams. Actual upstream releases (including maintenance lines) are separate decisions.",
+  "truth": "Detect directly declared complete exact, caret or tilde numeric stable dependency ranges that exclude the triggering upstream version. Only an exclusive durable original-decision-linked incompatible verdict earns one alert. A verified compatible verdict, absent direct declaration, unsupported declaration, or no selection earn zero alerts; record separately. Not a vulnerability or installation test. Unselected candidates never feed policy. Counters by training/evaluation.",
+  "model": "Each arm shares deterministic training queries: least previously selected eligible consumer, then lexical id. All use identical tools and candidate metadata. During evaluation infer an upstream exclusion from each historical paid direct declaration applied to the current upstream version, 0 if absent/unsupported or accepting. Start with global prior (1+h)/(3+n) over last 24 paid observations in this provider. Within each candidate's last six paid records weight 2 for same consumer major, else 1. Posterior (2*global+sum(weight*excludes))/(2+sum(weight)). 'active' adds decision-only bonus 0.25*(1+past windows offering consumer)/(2+past nonempty windows)/(1+number of selected local records); greedy omits it. Tie within 1e-12 uses lexical id. Probabilities are forecasts, distinct from deterministic choice propensities. Store source decision IDs and original slot IDs for shuffle.",
+  "controls": "frozen estimates and local sample counts fixed at training cutoff with the same bonus from current public frequencies; reset empties fitted evidence each evaluation step; shuffled reverses outcome observations within each complete chronological block of four evaluation observations before selecting last 24 and last six per slot consumer, maintaining slot identity and original outcome refs. pooled uses global only and identical active bonus with zero local records. rotation continues least-selected coverage, static uses lexical first. All comparisons are newly executed on policy. Future events unavailable to actor.",
+  "budget": "One read, at most 65536 bytes and one reviewer action per nonempty window; zero model calls. Aggregate per-arm CPU <=5 s and wall <=60 s per stream. Count actual reasoning, action, journal I/O and host wait. Primary verified exclusions; secondary net utility=exclusions-0.25*reads in alert equivalents (illustrative price); label every unselected candidate. Independent scorer rederives eligibility, reads, declarations, goals and calibration. Hidden labels all-candidate oracle for scoring only.",
+  "gate": "Each of two separately held-out time streams must include >=10 contested evaluation windows and >=1 oracle-possible exclusion. All arms must meet budgets. Active must strictly exceed each other arm in verified exclusions in each stream for overall promotion. Also compare greedy vs frozen/reset/shuffled/rotation/static; report ties, costs, coverage and failures. Judgment-sensitive evidence requires changed selections vs a content-erased active control added as a ninth arm (replace every purchased declaration with unknown, retain identity, counts, public frequencies); execute it on policy. Register before collecting target manifests."
+}

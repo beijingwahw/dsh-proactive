@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "1.0.0-external-benchmark-verification",
+  "objective": "世界上最好的主动智能",
+  "assessedAt": "2026-11-30T17:51:03Z",
+  "status": "PINNED_SOURCE_AND_RELEASED_AGGREGATE_TABLES_VERIFIED_OFFICIAL_SCORER_AND_INFERENCE_BLOCKED",
+  "evidenceClass": "PRIMARY_SOURCE_PINNED_ARCHIVE_AND_RELEASED_RESULT_RECORD_RECOMPUTATION_NOT_OFFICIAL_DATASET_OR_AUTHOR_BASELINE_REPRODUCTION",
+  "identity": {
+    "repositoryUrl": "https://github.com/todayai-labs/omni-life",
+    "repositoryCommit": "ef2469816cf7f242364a09ece2d3d4be70d07ca5",
+    "sourceArchiveUrl": "https://codeload.github.com/todayai-labs/omni-life/zip/ef2469816cf7f242364a09ece2d3d4be70d07ca5",
+    "sourceArchiveSha256": "5d08e654bfb2c431b0a79cc9c21208f3ec4e85b1f31746acf08afda144a51028",
+    "datasetUrl": "https://huggingface.co/datasets/mengze-hong/omni-life",
+    "publishedDatasetRevision": "5f776e25cb1f1eb51b42bc2ddf82eab795544755",
+    "latestDatasetRevision": "5deda5205700b978f2c00fcc0475988379cb8cdc",
+    "paperUrl": "https://arxiv.org/abs/2611.02835"
+  },
+  "verifiedSources": [
+    {
+      "path": "README.md",
+      "sha256": "0a6cb899eead9921f0c17d3a362bbb639a34227f6462a20d9db41f2409f9be64"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "evaluation/README.md",
+      "sha256": "e5c8c5a5e323c0612f07555a4d4e2fbd47f8b93d2f47865219c34fecdb4b796e"
+    },
+    {
+      "path": "evaluation/reproduce.py",
+      "sha256": "92e8e05aa2fe05ff290ce362b81332341e93c42cf6a748dbecb50564c8301ac6"
+    }
+  ],
+  "observedPrimarySourceFacts": [
+    "Omni-Life evaluates useful real-time help and silence across 400 scenes, 500 required interventions, and 103 silence-only episodes.",
+    "The release contains 277 synthetic and 123 real-world videos, 400 Content questions, and 400 Timing questions.",
+    "Streaming Full Correct requires every required response to be correct and on time with no extra responses.",
+    "The evaluation guide states that reproduce/check, QA, streaming, and ablation scoring use the Python standard library and run offline.",
+    "The published tables use dataset revision 5f776e25cb1f1eb51b42bc2ddf82eab795544755, while the latest dataset release is 5deda5205700b978f2c00fcc0475988379cb8cdc.",
+    "Exact native inference requires the separately supplied OMNI_LIFE_HANDOFF prepared-input cache.",
+    "Evaluation code is Apache-2.0; data, media, and benchmark-result terms are delegated to the Hugging Face dataset card."
+  ],
+  "aggregateRecomputation": {
+    "reportPath": "omni-life-aggregate-recomputation.json",
+    "models": 11,
+    "qaAnswers": 8800,
+    "streamingScenes": 4400,
+    "ablationConditions": 18,
+    "ablationScenes": 7200,
+    "judgePanelRows": 1600,
+    "summaryTableMatched": true,
+    "ablationTableMatched": true,
+    "resultFileCount": 59,
+    "resultTreeSha256": "5fd579d383e82a213fa5c248e1b26fcb93fb55d7f3341b62322138eac121b37d"
+  },
+  "blockers": [
+    "Hugging Face connections failed, so the official dataset files, streaming protocol, and dataset/media/results license terms remain unverified.",
+    "The official evaluation reproduce/check command was not executed.",
+    "Stored verdicts and released outputs were recomputed only at the aggregate-table level; semantic adjudication and model inference were not reproduced.",
+    "The separately supplied OMNI_LIFE_HANDOFF prepared-input cache remains unavailable.",
+    "No matched comparison against the local proactive system exists and no superiority is established."
+  ],
+  "strictNextGates": [
+    "Refetch and pin the official dataset card, license, protocol, QA files, scene roster, and media manifests at the published and latest revisions.",
+    "Run the official standard-library reproduce/check and QA scorers on the released outputs.",
+    "Reproduce native/API drivers only after immutable inputs, licenses, and the prepared-input handoff cache are established.",
+    "Preserve raw captures, adjudications, timestamps, parse failures, and per-record scores.",
+    "Run a matched local project adapter on identical inputs and timing before any comparison."
+  ],
+  "guards": {
+    "pinnedSourceArchiveVerified": true,
+    "sourceCodeLicenseVerified": true,
+    "releasedAggregateTablesIndependentlyRecomputed": true,
+    "officialDatasetFullyVerified": false,
+    "officialScorerExecuted": false,
+    "externalModelInferenceExecuted": false,
+    "authorBaselineFullyReproduced": false,
+    "matchedComparisonExecuted": false,
+    "localSuperiorityEstablished": false,
+    "worldBestEstablished": false
+  },
+  "completionStatus": "NOT_ACHIEVED"
+}

@@ -1,0 +1,19 @@
+{
+  "study": "release-review-scarce-credits.v1",
+  "designFrozenBeforeNewManifestCollection": true,
+  "primaryProviders": ["vite", "type-fest"],
+  "providerRule": "Use both remaining B98 calendar panels, irrespective of outcomes. B98 jsdom and happy-dom were already graded and are not independent replications here.",
+  "index": "phase3-batch98/release-times.json",
+  "indexSha256": "39b1fb755a882a69e69906dc0f4e13b2705e8ef5d5180fe4215008b0920e3f95",
+  "calendar": "Use the B98 public calendar and candidate definitions, all weeks from 2022-01-09 through 2026-12-06 inclusive. For each consumer choose the last stable publication in the week. For the upstream choose the greatest stable version published by the close of the week.",
+  "split": "2024-01-07T00:00:00Z",
+  "calibration": "All live arms use priced review from the first observation, even before the reporting split. Only manifest bytes from completed purchases update that arm. No model calls. Same candidates, permissions and resource ceilings.",
+  "cost": 0.25,
+  "benefit": "One alert unit only for a verified dependency declaration excluding the current upstream. Net = verified exclusions minus 0.25 per paid grant. Record reasoning, gateway and read durations separately in ms. No monetary interpretation of timings.",
+  "credits": "Two binding purchase commitments per tenant and provider in each consecutive block of eight UTC weeks anchored on 1970-01-04. Frozen buys consume capacity even before delivery. Replays consume none. No carry or credit for a failed read.",
+  "arrival": "Follow the original priced policy while credits last.",
+  "opportunity": "Estimate the distribution of max(0,best logged prediction minus price) from the previous 24 elapsed weeks since the first observed offer, including zero for weeks without offers. Finite-horizon i.i.d. Bellman recursion for the marginal future value of one remaining credit. Buy only when the net bid is positive and at least this marginal value, with numeric tolerance 1e-12.",
+  "evidence": "Use the same marginal price, adding a decision-sensitive one-week information bonus to each candidate. Compute binary hit transition counts from adjacent verified reads of the same consumer within the current upstream major. Require observed predecessors of both signs, use add-one Bernoulli smoothing. Mix the two resulting next-hit forecasts using the original pre-action prediction. For each past offered week with this consumer in the current major, use the greater of the historical best alternative forecast and the next week's price plus marginal credit cost as outside option. Compute expected best value after learning minus the best value before learning and average over all elapsed sampled weeks. The bonus is zero at period end or with fewer than two credits. It is a predictive model to test, not a guaranteed value bound.",
+  "controls": "Run arrival, opportunity and evidence in separate real Cordis data directories. Restart evidence once at the split. Independently simulate frozen-at-split, reset-at-every-step, block-shuffled test feedback and always-skip with the same price/cap. Report both lifetime and held-out scores. Opportunity versus evidence isolates the information bonus. At every distinct extra held-out purchase selected only by the bonus, replay through period end with evidence disclosed, paid but masked, or skipped with the credit retained.",
+  "gate": "Promote no defaults unless both providers gain held-out net over arrival, neither loses lifetime net, the evidence bonus improves held-out net versus opportunity on both, and at least three distinct held-out periods show positive paired downstream content value in total. Publish support, shortfalls, and negative results. No alternate providers, changed periods or retuned threshold after grading."
+}

@@ -1,0 +1,48 @@
+{
+  "version": "paired-release-evidence.v1",
+  "start": "2022-01-02T00:00:00Z",
+  "split": "2024-01-07T00:00:00Z",
+  "end": "2026-12-06T00:00:00Z",
+  "streams": {
+    "glob": [
+      "c8",
+      "copyfiles",
+      "glob-all",
+      "mocha",
+      "node-gyp",
+      "nyc",
+      "rimraf",
+      "test-exclude"
+    ],
+    "postcss": [
+      "autoprefixer",
+      "css-loader",
+      "cssnano",
+      "postcss-import",
+      "postcss-loader",
+      "postcss-nested",
+      "postcss-preset-env",
+      "tailwindcss"
+    ]
+  },
+  "price": 0.25,
+  "horizon": 12,
+  "historyWeeks": 24,
+  "calendar": "Use the audited batch88 weekly calendar, manifest evidence and per-week exclusion reward. All weeks, all pairs, no substitution. The registered test providers differ from batches 88/90. Select stable consumer releases by latest time since previous UTC Sunday; upstream by greatest already published numeric stable version. Named dates are UTC midnight. At most one read of at most 65536 bytes per nonempty window, no model calls. Independent paths have identical permissions, prices and budgets. Net = verified exclusion count minus .25 per read, summed in alert units. Train with least-purchased eligible consumer, lexical ties.",
+  "model": "Consumer-specific paid binary outcomes are verified declaration exclusions at acquisition; absent/unsupported declarations count as observed non-alert. Missing, masked or unbought outcomes contribute no label. Current context=(upstream major,consumer major.minor). For each offered consumer, all older visible labels in other contexts get pooled with Beta(1,1) into q=(1+hits)/(2+n). In current context fit Beta with mass 2 and mean q plus all visible hits/non-hits in that context. No pooling across consumers. Context identity uses public versions. Ex-ante next 12 weeks' consumer recurrence forecast = (1+number of preceding 24 weekly calendars containing that consumer)/(2+number of those calendars) times min(12,remaining calendar weeks after now); public previous calendars include skipped and empty weeks. At a read estimate EVSI for one future opportunity as p*max(p_success-price,0)+(1-p)*max(p_failure-price,0)-max(p-price,0), with posterior updating only the current Beta. Multiply by forecast recurrence for a one-observation lookahead approximation. Ignore future competition or subsequent updates in this approximation; measure actual value by intervention. Acquire arm scores p-price+future value only at public change for that consumer; otherwise p-price. Myopic always scores p-price. Choose highest positive score over skip=0, lexical consumer tie tolerance 1e-12. Change means current context differs from last publicly offered context for same consumer, which must exist, including training. Content-only model never treats a purchase count as a result.",
+  "arms": [
+    "acquire",
+    "myopic",
+    "frozen",
+    "reset",
+    "shuffled",
+    "erased",
+    "always",
+    "never",
+    "frequency"
+  ],
+  "controls": "frozen uses acquisition policy with only training labels, reset and erased have no usable labels in evaluation; reset drops all funded history, erased retains public purchase identity, both see same public calendars. shuffled keeps full training and maps evaluation label bits within each complete chronological block of four paid observations in reverse order while preserving slot consumer/context. always/never and frozen consumer-specific Beta(1,1) frequency are the batch90 controls. Every arm follows identical rotation during training. All receipts before actions. Public change and forecast-of-opportunity computed before current bytes.",
+  "intervention": "Trunk is the unmodified myopic path. From the first evaluation week onward choose the first calendar week with a public change and at least 12 future calendar weeks. If multiple changed candidates use highest forecast future information value alone then lexical tie. Enroll regardless of predicted sign, outcome or eventual recurrence. Advance enrollment scan by 13 calendar weeks after selection. At each event from exactly the same predecision history, force one eligible read once; duplicate the resulting verified receipt, operation and snapshot into two isolated policy continuations. Visible sees result; masked knows the paid identity but cannot use its label, the read is logged with exactly the same identity and bytes. Third branch skips the event. All three then use myopic action selection for next 12 calendar weeks with their own subsequent paid feedback. The force and skip manipulations are diagnostic, not the deployed acquire rule. No arm gets future identities or labels. Use original common receipt IDs for prefix and shared trigger; branch-specific subsequent receipts. Score diagnostic immediate utility separately from future visible-minus-masked content value, masked-minus-skipped path difference, full visible-minus-skipped net. Compare score difference to actual read charge; no credit from skip. No overlapping suffixes within a provider. Branches do not update the trunk.",
+  "gate": "Both streams must have >=3 enrolled changes, and >=1 later eligible recurrence of an enrolled consumer. Evidence for incremental FUTURE value requires strictly positive aggregate visible-minus-masked future utility in EACH stream. To claim paid observation pays for itself from subsequent decisions additionally require future delta > all triggered read costs in EACH stream. To claim end-to-end policy improvement require acquire net strictly above myopic, frozen, reset, shuffled, erased, always, never and frequency in EACH stream. Show empty/reduced support, realized outcome and choices even when gates fail. Historical read-only domain, not deployment evidence.",
+  "resources": "0 external model calls, per-policy 5s actor CPU and 60s host wall per stream (diagnostic prefix reuse and branch continuation overhead reported separately), receipts must record model probabilities versus behavior probabilities, actual read sizes, reasoning, action and wait timers. Logical time recovery checked against uninterrupted continuation on identical archives."
+}

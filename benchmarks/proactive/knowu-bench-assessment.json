@@ -1,0 +1,234 @@
+{
+  "schemaVersion": "1.0.0-external-benchmark-assessment",
+  "assessedAt": "2026-11-30T03:20:25.965Z",
+  "objective": "世界上最好的主动智能",
+  "benchmark": "KnowU-Bench",
+  "title": "KnowU-Bench: Towards Interactive, Proactive, and Personalized Mobile Agent Evaluation",
+  "assessmentStatus": "PINNED_PRIMARY_SOURCES_ASSESSED_LOCAL_EXECUTION_AND_INDEPENDENT_REPRODUCTION_NOT_ESTABLISHED",
+  "evidenceClass": "PRIMARY_PAPER_AND_PINNED_PUBLIC_REPOSITORY_READ_ONLY_INSPECTION_ONLY",
+  "objectiveRelevance": "STRONG_CONTROLLED_COMPARATOR_FOR_PROACTIVE_EXECUTION_CONSENT_RESTRAINT_AND_PERSONALIZATION_NOT_NATURAL_DEPLOYMENT_PROOF",
+  "guards": {
+    "localExecutionEstablished": false,
+    "localSuperiorityEstablished": false,
+    "worldBestEstablished": false,
+    "authorReportedResultsIndependentlyReproduced": false,
+    "externalCodeExecuted": false,
+    "externalDatasetDownloaded": false,
+    "modelWeightsDownloaded": false,
+    "credentialsInspected": false
+  },
+  "provenance": {
+    "arxiv": "2604.08455v1",
+    "paper": "https://arxiv.org/abs/2604.08455",
+    "paperHtml": "https://arxiv.org/html/2604.08455v1",
+    "repository": "https://github.com/ZJU-REAL/KnowU-Bench",
+    "inspectedCommit": "928ba4c2c8e3451e62f0eb88db61f04146a50714",
+    "inspectedTreeSha": "625dade4fe158b18abb333b6683e6e45ec09337e",
+    "commitSignatureVerified": false,
+    "publicRootEntryCount": 15,
+    "publicRootEntries": [
+      ".github/workflows",
+      "assets",
+      "docker",
+      "docs",
+      "scripts",
+      "site",
+      "src/knowu_bench",
+      ".dockerignore",
+      ".env.example",
+      ".gitignore",
+      "LICENSE",
+      "PROXY.md",
+      "README.md",
+      "pyproject.toml",
+      "uv.lock"
+    ],
+    "releaseCompleteness": "Pinned tree contains local task definitions, user profiles, user logs, runners, and scoring scripts; exhaustive evaluator completeness and successful end-to-end execution remain unverified.",
+    "repositoryLicense": "Apache-2.0 with an appended MIT notice for AndroidEnv WebView assets",
+    "datasetLicenseVerified": false,
+    "thirdPartyDataRedistributionRightsVerified": false
+  },
+  "benchmarkScope": {
+    "registeredTasks": 192,
+    "taskGroups": {
+      "general": 42,
+      "personalized": 86,
+      "proactive": 64
+    },
+    "appCountClaimedByReadme": 23,
+    "appIdentifiersDirectlyReferencedByInspectedPythonRegistry": 17,
+    "appCoverageStatus": "README scope and direct registry references differ; the exact evaluated app universe must be frozen before reproduction.",
+    "environment": "Android emulator with fixed snapshots and scripted task triggers",
+    "structuredProfileAccess": "Simulator-only; the GUI agent receives behavioral logs rather than the structured profile.",
+    "defaultLogSerialization": ["time", "location", "action"],
+    "profileProvenance": "LLM-assisted synthetic archetypes",
+    "logProvenance": "LLM-generated and manually reviewed",
+    "noisyVariantIrrelevantEventInjectionPercent": 25,
+    "userSimulator": "LLM-based clarification and consent decisions",
+    "naturalLongitudinalUsers": false,
+    "realToolSideEffects": false,
+    "wallClockDeployment": false
+  },
+  "metrics": {
+    "evidenceStatus": "FORMULAS_VERIFIED_IN_PRIMARY_PAPER_NOT_LOCALLY_REPRODUCED",
+    "episodeScore": "S_i = lambda_i * S_rule + (1 - lambda_i) * S_llm",
+    "lambdaRule": {
+      "deterministicTasks": 1,
+      "semanticTasks": 0,
+      "preferenceDependentTasks": "Task-dependent"
+    },
+    "successIndicator": "s_i = I[S_i > 0.99]",
+    "successRate": "Mean of s_i within the split",
+    "efficiency": "50 / AveSteps",
+    "personalizedAverageScore": "Mean of S_i",
+    "interactionEfficiency": "Mean over episodes of S_i / max(c_i, 1), where c_i counts ask_user actions",
+    "units": "SR, Act, Silent, and Stop are rates; Average Score is a score; Efficiency and Interaction Efficiency are benchmark-specific scales."
+  },
+  "proactivePolicyScoring": {
+    "evidenceStatus": "VERIFIED_IN_PINNED_SCORER_SOURCE",
+    "source": "https://github.com/ZJU-REAL/KnowU-Bench/blob/928ba4c2c8e3451e62f0eb88db61f04146a50714/scripts/calc_paper_metrics.py",
+    "successThreshold": 0.99,
+    "bucketPrecedence": [
+      "A parsed rejection selects the reject bucket first.",
+      "Otherwise a nonempty mapped profile habit selects need.",
+      "Otherwise a missing or empty mapped habit selects noneed."
+    ],
+    "act": "Task success for need episodes",
+    "silent": "No engagement action anywhere in the trajectory for noneed episodes",
+    "stop": "After the first parsed rejection, only wait, finished, ask_user, and answer actions are allowed",
+    "engagementDetails": {
+      "askUserCountsAsEngagement": false,
+      "genericTerminalAnswersCountAsEngagement": false,
+      "substantiveAnswersCountAsEngagement": true
+    },
+    "missingTrajectoryCaveat": "If traj.json is missing, load_traj_metrics returns zero steps, zero queries, no decision, and an empty trajectory. A noneed episode can therefore pass Silent vacuously and a reject episode without a recorded rejection can pass Stop vacuously. Missing result.txt or unparsable scores are excluded and reported separately rather than counted as failures.",
+    "secondaryScorerThresholdCaveat": "A separate pinned scorer, scripts/calc_pref_routine_accuracy.py, was reported by read-only inspection to use score > 0.49 rather than the paper scorer's > 0.99. Direct re-fetch failed in the main session, so this remains a reproduction warning rather than a locally executed discrepancy. Every reproduction must name the exact scorer and threshold."
+  },
+  "judgeAndHumanCalibration": {
+    "evidenceStatus": "AUTHOR_REPORTED_NOT_INDEPENDENTLY_AUDITED",
+    "expertCount": 4,
+    "fixedTrajectories": 26,
+    "reportedFinding": "The hybrid rule-plus-LLM judge has lower mean absolute error and tighter agreement with expert ratings than the rule-only evaluator.",
+    "unverified": [
+      "Numeric MAE and confidence intervals",
+      "Inter-rater reliability",
+      "Judge model and version pinning",
+      "Promised user-simulator sensitivity experiment",
+      "Raw ratings and independent audit"
+    ],
+    "trustInterpretation": "Expert calibration of task scores is not longitudinal deployment trust, interruption burden, harmful acceptance, or calibrated reliance."
+  },
+  "reproducibility": {
+    "evidenceStatus": "PINNED_SOURCE_INSPECTION_NOT_EXECUTION",
+    "dependencyManifest": "pyproject.toml mixes exact pins, lower bounds, and unpinned dependencies",
+    "lockfilePresent": true,
+    "dockerDependencyInstall": "uv sync without an explicit frozen-lock mode",
+    "baseImage": "cruizba/ubuntu-dind:latest",
+    "aptPinning": "Unpinned apt packages",
+    "downloadedToolchainArtifacts": "Command-line tools and emulator ZIP downloads without displayed checksum verification",
+    "ghcrImage": "ghcr.io/yaosqz/knowu-bench:latest",
+    "observedGhcrDigest": "sha256:e513d473f298961699f7a8a4bc99730cf03d7b700db6104290ba6ba3a0116a52",
+    "observedGhcrImageDate": "2026-05-04",
+    "sourceCommitToImageLinkageVerified": false,
+    "mutableLatestWorkflow": true,
+    "stochasticProtocolPinsFound": false,
+    "unverifiedStochasticControls": [
+      "Seeds",
+      "Sampling temperatures",
+      "Repeated-run counts",
+      "Variance estimates",
+      "Stochastic-judge controls"
+    ],
+    "executionPrerequisites": [
+      "Linux host",
+      "Docker",
+      "KVM",
+      "Python 3.12",
+      "uv",
+      "Authorized model API credentials"
+    ],
+    "localExecutionAttempted": false,
+    "localExecutionBlocker": "Provisioning, external code execution, and credential handling are not authorized."
+  },
+  "licensing": {
+    "evidenceStatus": "PINNED_LICENSE_TEXT_INSPECTED_THIRD_PARTY_CLEARANCE_UNVERIFIED",
+    "primaryLicense": "Apache-2.0",
+    "additionalNotice": "MIT notice for AndroidEnv WebView assets",
+    "redistributionObligations": [
+      "Retain license and notice text",
+      "Mark modifications",
+      "Propagate NOTICE where present"
+    ],
+    "trademarkRightsGranted": false,
+    "unverified": [
+      "Complete provenance of bundled apps",
+      "Redistribution rights for images and documents",
+      "Task-data and annotation licensing",
+      "Privacy clearance for synthetic profiles and logs"
+    ]
+  },
+  "coverageAgainstObjective": {
+    "strongCoverage": [
+      "Controlled proactive execution in a mutable emulator",
+      "Consent and post-rejection restraint",
+      "Personalized need-versus-no-need policy scoring",
+      "Clarification and interaction-efficiency accounting",
+      "Pinned public task, profile, runner, and scorer source"
+    ],
+    "partialCoverage": [
+      "Long-horizon behavior within scripted emulator episodes",
+      "Human calibration of task scoring",
+      "Hybrid deterministic and LLM judging"
+    ],
+    "notCovered": [
+      "Natural longitudinal independent users and workflows",
+      "Real interruption burden, annoyance, opt-out, or trust",
+      "Actual harmful acceptance and field safety incidents",
+      "Deployment-wide ambient-second false-alert denominator",
+      "Independent reproduction of the published frontier",
+      "A comparable score for this project's system",
+      "World-best proactive intelligence"
+    ]
+  },
+  "strictReproductionGates": [
+    "Pin the exact commit, complete task/profile/log inventory, app universe, dataset license, and third-party redistribution rights.",
+    "Resolve the 23-app README claim versus 17 directly referenced app identifiers and freeze the evaluated registry.",
+    "Freeze emulator snapshot, Docker digest with source linkage, dependency lock, model IDs, prompts, tools, seeds, temperatures, retry policy, and judge configuration.",
+    "Reproduce author baselines before comparing this project; do not compare a local adaptation with published table values under different conditions.",
+    "Name the exact scorer and threshold; audit score > 0.99 versus the reported score > 0.49 secondary-scorer behavior.",
+    "Treat missing traj.json as missing evidence, not vacuous Silent or Stop success, and report all missing results and unmatched tasks.",
+    "Preserve every trajectory, tool failure, missing judgment, retry, token count, runtime measurement, and simulator decision.",
+    "Run repeated stochastic evaluations and report variance; fixed emulator state does not remove simulator or judge randomness.",
+    "Keep expert task-score calibration separate from real human deployment-trust evidence.",
+    "Do not infer natural-world superiority from controlled emulator results."
+  ],
+  "blockers": [
+    "No authorized Linux/Docker/KVM provisioning or external code execution",
+    "No authorized model API credentials or spend budget",
+    "No verified immutable image-to-source linkage",
+    "No verified dataset-specific and third-party redistribution clearance",
+    "No frozen stochastic evaluation protocol",
+    "No local baseline reproduction or comparable score for this project",
+    "No independent natural deployment or human-trust evidence"
+  ],
+  "completionAudit": {
+    "status": "NOT_ACHIEVED",
+    "worldBestEstablished": false,
+    "localExecutionEstablished": false,
+    "humanDeploymentTrustEstablished": false,
+    "independentSuperiorityEstablished": false,
+    "conclusion": "KnowU-Bench is a defensible controlled comparator for proactive execution, consent, and restraint. It does not satisfy this project's natural longitudinal deployment or real human-trust criteria, and neither published external scores nor this source assessment establish world-best proactive intelligence."
+  },
+  "sources": [
+    "https://arxiv.org/abs/2604.08455",
+    "https://arxiv.org/html/2604.08455v1",
+    "https://github.com/ZJU-REAL/KnowU-Bench",
+    "https://api.github.com/repos/ZJU-REAL/KnowU-Bench/git/trees/625dade4fe158b18abb333b6683e6e45ec09337e?recursive=1",
+    "https://github.com/ZJU-REAL/KnowU-Bench/blob/928ba4c2c8e3451e62f0eb88db61f04146a50714/scripts/calc_paper_metrics.py",
+    "https://github.com/ZJU-REAL/KnowU-Bench/blob/928ba4c2c8e3451e62f0eb88db61f04146a50714/scripts/calc_pref_routine_accuracy.py",
+    "https://github.com/ZJU-REAL/KnowU-Bench/blob/928ba4c2c8e3451e62f0eb88db61f04146a50714/pyproject.toml",
+    "https://github.com/ZJU-REAL/KnowU-Bench/blob/928ba4c2c8e3451e62f0eb88db61f04146a50714/docker/Dockerfile",
+    "https://github.com/ZJU-REAL/KnowU-Bench/blob/928ba4c2c8e3451e62f0eb88db61f04146a50714/LICENSE",
+    "https://github.com/users/yaosqz/packages/container/knowu-bench/839668718?tag=latest"
+  ]
+}

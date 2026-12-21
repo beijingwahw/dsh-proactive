@@ -1,0 +1,682 @@
+{
+  "passed": false,
+  "promotion": false,
+  "gates": {
+    "enough": false,
+    "reference": true,
+    "majority": true,
+    "omission": true,
+    "logical": true,
+    "metered": true,
+    "redraw": true
+  },
+  "scope": {
+    "1": {
+      "hosts": 2,
+      "unknown": 0,
+      "training": 0,
+      "previous": 0,
+      "peers": []
+    },
+    "4": {
+      "hosts": 2,
+      "unknown": 0,
+      "training": 0,
+      "previous": 0,
+      "peers": []
+    }
+  },
+  "clean": [
+    "1",
+    "4"
+  ],
+  "cleanLogical": 190.3,
+  "history": true,
+  "paidMemory": true,
+  "fullVsGuard": {
+    "logical": {
+      "fixed": 84.0,
+      "mean": 6.0703125,
+      "wins": 33,
+      "losses": 28,
+      "minimum": -126.0,
+      "maximum": 168.0
+    },
+    "later": {
+      "fixed": 7.0,
+      "mean": 0.5625,
+      "wins": 32,
+      "losses": 28,
+      "minimum": -12.0,
+      "maximum": 14.0
+    },
+    "hits": {
+      "fixed": 8.0,
+      "mean": 0.578125,
+      "wins": 33,
+      "losses": 28,
+      "minimum": -12.0,
+      "maximum": 16.0
+    },
+    "reads": {
+      "fixed": 0.0,
+      "mean": 0.0,
+      "wins": 0,
+      "losses": 0,
+      "minimum": 0.0,
+      "maximum": 0.0
+    }
+  },
+  "contrasts": {
+    "free": {
+      "logical": {
+        "fixed": 190.3,
+        "mean": 228.1984375,
+        "wins": 64,
+        "losses": 0,
+        "minimum": 137.8,
+        "maximum": 274.3
+      },
+      "later": {
+        "fixed": 0.0,
+        "mean": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "minimum": 0.0,
+        "maximum": 0.0
+      },
+      "hits": {
+        "fixed": 23.0,
+        "mean": 26.609375,
+        "wins": 64,
+        "losses": 0,
+        "minimum": 18.0,
+        "maximum": 31.0
+      },
+      "reads": {
+        "fixed": 128.0,
+        "mean": 128.0,
+        "wins": 64,
+        "losses": 0,
+        "minimum": 128.0,
+        "maximum": 128.0
+      }
+    },
+    "full": {
+      "logical": {
+        "fixed": -84.0,
+        "mean": -6.0703125,
+        "wins": 28,
+        "losses": 33,
+        "minimum": -168.0,
+        "maximum": 126.0
+      },
+      "later": {
+        "fixed": -7.0,
+        "mean": -0.5625,
+        "wins": 28,
+        "losses": 32,
+        "minimum": -14.0,
+        "maximum": 12.0
+      },
+      "hits": {
+        "fixed": -8.0,
+        "mean": -0.578125,
+        "wins": 28,
+        "losses": 33,
+        "minimum": -16.0,
+        "maximum": 12.0
+      },
+      "reads": {
+        "fixed": 0.0,
+        "mean": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "minimum": 0.0,
+        "maximum": 0.0
+      }
+    },
+    "frozen": {
+      "logical": {
+        "fixed": 241.5,
+        "mean": 226.734375,
+        "wins": 63,
+        "losses": 1,
+        "minimum": -52.5,
+        "maximum": 535.5
+      },
+      "later": {
+        "fixed": 25.0,
+        "mean": 21.546875,
+        "wins": 63,
+        "losses": 1,
+        "minimum": -7.0,
+        "maximum": 52.0
+      },
+      "hits": {
+        "fixed": 23.0,
+        "mean": 21.59375,
+        "wins": 63,
+        "losses": 1,
+        "minimum": -5.0,
+        "maximum": 51.0
+      },
+      "reads": {
+        "fixed": 0.0,
+        "mean": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "minimum": 0.0,
+        "maximum": 0.0
+      }
+    },
+    "static": {
+      "logical": {
+        "fixed": 388.5,
+        "mean": 438.703125,
+        "wins": 64,
+        "losses": 0,
+        "minimum": 241.5,
+        "maximum": 567.0
+      },
+      "later": {
+        "fixed": 39.0,
+        "mean": 41.734375,
+        "wins": 64,
+        "losses": 0,
+        "minimum": 23.0,
+        "maximum": 55.0
+      },
+      "hits": {
+        "fixed": 37.0,
+        "mean": 41.78125,
+        "wins": 64,
+        "losses": 0,
+        "minimum": 23.0,
+        "maximum": 54.0
+      },
+      "reads": {
+        "fixed": 0.0,
+        "mean": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "minimum": 0.0,
+        "maximum": 0.0
+      }
+    },
+    "reset": {
+      "logical": {
+        "fixed": 388.5,
+        "mean": 438.703125,
+        "wins": 64,
+        "losses": 0,
+        "minimum": 241.5,
+        "maximum": 567.0
+      },
+      "later": {
+        "fixed": 39.0,
+        "mean": 41.734375,
+        "wins": 64,
+        "losses": 0,
+        "minimum": 23.0,
+        "maximum": 55.0
+      },
+      "hits": {
+        "fixed": 37.0,
+        "mean": 41.78125,
+        "wins": 64,
+        "losses": 0,
+        "minimum": 23.0,
+        "maximum": 54.0
+      },
+      "reads": {
+        "fixed": 0.0,
+        "mean": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "minimum": 0.0,
+        "maximum": 0.0
+      }
+    },
+    "shuffle": {
+      "logical": {
+        "fixed": 724.5,
+        "mean": 445.7578125,
+        "wins": 63,
+        "losses": 1,
+        "minimum": -52.5,
+        "maximum": 934.5
+      },
+      "later": {
+        "fixed": 70.0,
+        "mean": 42.484375,
+        "wins": 63,
+        "losses": 1,
+        "minimum": -5.0,
+        "maximum": 89.0
+      },
+      "hits": {
+        "fixed": 69.0,
+        "mean": 42.453125,
+        "wins": 63,
+        "losses": 1,
+        "minimum": -5.0,
+        "maximum": 89.0
+      },
+      "reads": {
+        "fixed": 0.0,
+        "mean": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "minimum": 0.0,
+        "maximum": 0.0
+      }
+    },
+    "actual": {
+      "logical": {
+        "fixed": -115.5,
+        "mean": -6.5625,
+        "wins": 19,
+        "losses": 36,
+        "minimum": -147.0,
+        "maximum": 220.5
+      },
+      "later": {
+        "fixed": -10.0,
+        "mean": -0.671875,
+        "wins": 19,
+        "losses": 36,
+        "minimum": -14.0,
+        "maximum": 21.0
+      },
+      "hits": {
+        "fixed": -11.0,
+        "mean": -0.625,
+        "wins": 19,
+        "losses": 36,
+        "minimum": -14.0,
+        "maximum": 21.0
+      },
+      "reads": {
+        "fixed": 0.0,
+        "mean": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "minimum": 0.0,
+        "maximum": 0.0
+      }
+    }
+  },
+  "differences": {
+    "1": 100.4,
+    "4": 89.9
+  },
+  "omissions": {
+    "1": 89.9,
+    "4": 100.4
+  },
+  "native": {
+    "guard": {
+      "hits": 312.0,
+      "later": 221.0,
+      "reads": 128.0,
+      "redirects": 47.0,
+      "rescues": 23.0,
+      "logical": 2098.4,
+      "net": 2070.83461671,
+      "cpuMs": 24281.0,
+      "wallMs": 32843.8329,
+      "credits": 1546.36538329
+    },
+    "free": {
+      "hits": 289.0,
+      "later": 221.0,
+      "reads": 0.0,
+      "redirects": 0.0,
+      "rescues": 0.0,
+      "logical": 1908.1,
+      "net": 1881.38393614,
+      "cpuMs": 23531.0,
+      "wallMs": 31850.6386,
+      "credits": 1505.81606386
+    }
+  },
+  "fixed": {
+    "guard": {
+      "hits": 312.0,
+      "later": 221.0,
+      "reads": 128.0,
+      "redirects": 47.0,
+      "logical": 2098.4
+    },
+    "free": {
+      "hits": 289.0,
+      "later": 221.0,
+      "reads": 0.0,
+      "redirects": 0.0,
+      "logical": 1908.1
+    },
+    "full": {
+      "hits": 320.0,
+      "later": 228.0,
+      "reads": 128.0,
+      "redirects": 49.0,
+      "logical": 2182.4
+    },
+    "frozen": {
+      "hits": 289.0,
+      "later": 196.0,
+      "reads": 128.0,
+      "redirects": 48.0,
+      "logical": 1856.9
+    },
+    "static": {
+      "hits": 275.0,
+      "later": 182.0,
+      "reads": 128.0,
+      "redirects": 49.0,
+      "logical": 1709.9
+    },
+    "reset": {
+      "hits": 275.0,
+      "later": 182.0,
+      "reads": 128.0,
+      "redirects": 49.0,
+      "logical": 1709.9
+    },
+    "shuffle": {
+      "hits": 243.0,
+      "later": 151.0,
+      "reads": 128.0,
+      "redirects": 46.0,
+      "logical": 1373.9
+    },
+    "actual": {
+      "hits": 323.0,
+      "later": 231.0,
+      "reads": 128.0,
+      "redirects": 48.0,
+      "logical": 2213.9
+    }
+  },
+  "sources": {
+    "1": {
+      "guard": {
+        "hits": 181.0,
+        "later": 130.0,
+        "reads": 64.0,
+        "redirects": 16.0,
+        "rescues": 12.0,
+        "logical": 1311.7,
+        "net": 1296.90076004,
+        "cpuMs": 13062.0,
+        "wallMs": 17372.3996,
+        "credits": 758.69923996
+      },
+      "free": {
+        "hits": 169.0,
+        "later": 130.0,
+        "reads": 0.0,
+        "redirects": 0.0,
+        "rescues": 0.0,
+        "logical": 1211.3,
+        "net": 1197.19338699,
+        "cpuMs": 12422.0,
+        "wallMs": 16846.1301,
+        "credits": 738.40661301
+      }
+    },
+    "4": {
+      "guard": {
+        "hits": 131.0,
+        "later": 91.0,
+        "reads": 64.0,
+        "redirects": 31.0,
+        "rescues": 11.0,
+        "logical": 786.7,
+        "net": 773.93385667,
+        "cpuMs": 11219.0,
+        "wallMs": 15471.4333,
+        "credits": 787.66614333
+      },
+      "free": {
+        "hits": 120.0,
+        "later": 91.0,
+        "reads": 0.0,
+        "redirects": 0.0,
+        "rescues": 0.0,
+        "logical": 696.8,
+        "net": 684.19054915,
+        "cpuMs": 11109.0,
+        "wallMs": 15004.5085,
+        "credits": 767.40945085
+      }
+    }
+  },
+  "series": [
+    {
+      "key": "86edff3a3d61f052",
+      "source": 1,
+      "guard": {
+        "hits": 47,
+        "later": 35,
+        "reads": 16,
+        "redirects": 3,
+        "rescues": 2,
+        "logical": 346.3,
+        "net": 342.64971352000003,
+        "cpuMs": 3218.0,
+        "wallMs": 4322.8648,
+        "credits": 186.75028648
+      },
+      "free": {
+        "hits": 45,
+        "later": 35,
+        "reads": 0,
+        "redirects": 0,
+        "rescues": 0,
+        "logical": 331.7,
+        "net": 328.09380533999996,
+        "cpuMs": 3187.0,
+        "wallMs": 4191.9466,
+        "credits": 181.30619466
+      }
+    },
+    {
+      "key": "e80cd758ed889a21",
+      "source": 1,
+      "guard": {
+        "hits": 46,
+        "later": 34,
+        "reads": 16,
+        "redirects": 4,
+        "rescues": 3,
+        "logical": 335.8,
+        "net": 332.25975463000003,
+        "cpuMs": 3109.0,
+        "wallMs": 4312.4537,
+        "credits": 191.14024537
+      },
+      "free": {
+        "hits": 43,
+        "later": 34,
+        "reads": 0,
+        "redirects": 0,
+        "rescues": 0,
+        "logical": 310.7,
+        "net": 307.46836052,
+        "cpuMs": 2814.0,
+        "wallMs": 4176.3948,
+        "credits": 185.93163948000003
+      }
+    },
+    {
+      "key": "baf50554a97c06fb",
+      "source": 1,
+      "guard": {
+        "hits": 36,
+        "later": 23,
+        "reads": 16,
+        "redirects": 4,
+        "rescues": 3,
+        "logical": 230.8,
+        "net": 226.97933003,
+        "cpuMs": 3391.0,
+        "wallMs": 4296.6997,
+        "credits": 194.92066997
+      },
+      "free": {
+        "hits": 33,
+        "later": 23,
+        "reads": 0,
+        "redirects": 0,
+        "rescues": 0,
+        "logical": 205.7,
+        "net": 202.09673388,
+        "cpuMs": 3187.0,
+        "wallMs": 4162.6612000000005,
+        "credits": 189.80326612000002
+      }
+    },
+    {
+      "key": "a3eeb58a19a090c1",
+      "source": 1,
+      "guard": {
+        "hits": 52,
+        "later": 38,
+        "reads": 16,
+        "redirects": 5,
+        "rescues": 4,
+        "logical": 398.8,
+        "net": 395.01196186,
+        "cpuMs": 3344.0,
+        "wallMs": 4440.3814,
+        "credits": 185.88803814
+      },
+      "free": {
+        "hits": 48,
+        "later": 38,
+        "reads": 0,
+        "redirects": 0,
+        "rescues": 0,
+        "logical": 363.2,
+        "net": 359.53448725,
+        "cpuMs": 3234.0,
+        "wallMs": 4315.1275,
+        "credits": 181.36551275
+      }
+    },
+    {
+      "key": "38abd86acdaec378",
+      "source": 4,
+      "guard": {
+        "hits": 33,
+        "later": 23,
+        "reads": 16,
+        "redirects": 8,
+        "rescues": 3,
+        "logical": 199.3,
+        "net": 195.66484202,
+        "cpuMs": 3188.0,
+        "wallMs": 4471.5798,
+        "credits": 198.73515798
+      },
+      "free": {
+        "hits": 30,
+        "later": 23,
+        "reads": 0,
+        "redirects": 0,
+        "rescues": 0,
+        "logical": 174.2,
+        "net": 170.64376858,
+        "cpuMs": 3125.0,
+        "wallMs": 4312.3142,
+        "credits": 193.75623142
+      }
+    },
+    {
+      "key": "62723452462b132a",
+      "source": 4,
+      "guard": {
+        "hits": 32,
+        "later": 22,
+        "reads": 16,
+        "redirects": 7,
+        "rescues": 2,
+        "logical": 188.8,
+        "net": 185.08940801,
+        "cpuMs": 3265.0,
+        "wallMs": 4455.9199,
+        "credits": 196.31059199
+      },
+      "free": {
+        "hits": 30,
+        "later": 22,
+        "reads": 0,
+        "redirects": 0,
+        "rescues": 0,
+        "logical": 174.2,
+        "net": 170.59069008999998,
+        "cpuMs": 3172.0,
+        "wallMs": 4373.099099999999,
+        "credits": 190.80930991000002
+      }
+    },
+    {
+      "key": "5f75877631ac8739",
+      "source": 4,
+      "guard": {
+        "hits": 33,
+        "later": 23,
+        "reads": 16,
+        "redirects": 8,
+        "rescues": 3,
+        "logical": 199.3,
+        "net": 196.65897337,
+        "cpuMs": 2313.0,
+        "wallMs": 3280.2662999999993,
+        "credits": 195.24102663
+      },
+      "free": {
+        "hits": 30,
+        "later": 23,
+        "reads": 0,
+        "redirects": 0,
+        "rescues": 0,
+        "logical": 174.2,
+        "net": 171.27455691,
+        "cpuMs": 2609.0,
+        "wallMs": 3164.430900000001,
+        "credits": 190.62544309
+      }
+    },
+    {
+      "key": "cc7a748b75a65faa",
+      "source": 4,
+      "guard": {
+        "hits": 33,
+        "later": 23,
+        "reads": 16,
+        "redirects": 8,
+        "rescues": 3,
+        "logical": 199.3,
+        "net": 196.52063327000002,
+        "cpuMs": 2453.0,
+        "wallMs": 3263.667299999999,
+        "credits": 197.37936673
+      },
+      "free": {
+        "hits": 30,
+        "later": 23,
+        "reads": 0,
+        "redirects": 0,
+        "rescues": 0,
+        "logical": 174.2,
+        "net": 171.68153357,
+        "cpuMs": 2203.0,
+        "wallMs": 3154.6642999999985,
+        "credits": 192.21846643
+      }
+    }
+  ]
+}

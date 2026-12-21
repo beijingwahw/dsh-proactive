@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "1.0.0-external-benchmark-assessment",
+  "assessedAt": "2026-11-30T07:26:00.000Z",
+  "objective": "世界上最好的主动智能",
+  "assessmentStatus": "PRIMARY_SOURCES_AND_PINNED_RELEASES_ASSESSED_NO_LOCAL_EXECUTION_OR_INDEPENDENT_REPRODUCTION",
+  "evidenceClass": "PRIMARY_PAPER_AND_PINNED_PUBLIC_REPOSITORY_READ_ONLY_RESEARCH",
+  "objectiveRelevance": "EXTERNAL_TIMING_AND_LONGITUDINAL_COMPARATOR_CANDIDATES_NOT_NATURAL_DEPLOYMENT_OR_WORLD_BEST_PROOF",
+  "guards": {
+    "externalCodeExecuted": false,
+    "externalDatasetDownloaded": false,
+    "modelWeightsDownloaded": false,
+    "officialInferenceReproduced": false,
+    "authorReportedScoresIndependentlyReproduced": false,
+    "localSuperiorityEstablished": false,
+    "naturalDeploymentEstablished": false,
+    "humanTrustEstablished": false,
+    "worldBestEstablished": false
+  },
+  "selection": {
+    "firstComparator": "InteractionBench",
+    "firstComparatorReason": "Directly evaluates timed responses and silence over continuous audiovisual interaction, including explicit silence-only and near-miss slices.",
+    "secondComparator": "EgoServe",
+    "secondComparatorReason": "Evaluates proactive-service event windows across longer egocentric video and multiple memory horizons.",
+    "selectionLimit": "These are the closest inspected public comparators for timing and longitudinal intervention, not a claim that they are the strongest possible baselines or sufficient evidence of deployment quality."
+  },
+  "benchmarks": [
+    {
+      "name": "InteractionBench",
+      "provenance": {
+        "paper": "https://arxiv.org/abs/2610.05775",
+        "repository": "https://github.com/Espere-1119-Song/InteractionBench",
+        "pinnedCodeRevision": "67ce8f34bfb015245c85200bdf4054f81846cfc8",
+        "dataset": "https://huggingface.co/datasets/InteractionBench/InteractionBench",
+        "pinnedDatasetRevision": "ae2b9436f1731a1f7c65e49bb18e209450271289",
+        "revisionSignatureVerification": "NOT_PERFORMED"
+      },
+      "scope": {
+        "publicPlatformVideos": 812,
+        "hours": 35.9,
+        "interactions": 1060,
+        "timedResponses": 3780,
+        "silenceOnlyItems": 69,
+        "nearMissSuites": 53,
+        "timingAccuracyToleranceSeconds": 5,
+        "continuousAudiovisualInteraction": true,
+        "speakVersusSilenceEvaluation": true,
+        "naturalLongitudinalUsers": false,
+        "deploymentTrustMeasurement": false
+      },
+      "scoring": {
+        "deterministicCpuPathForSuppliedPredictionsWithoutJudge": true,
+        "pathVerification": "RELEASE_SCORER_INSPECTED_NOT_EXECUTED",
+        "officialInferenceHardware": "B200 GPU",
+        "comparableProjectSlice": "Timed response correctness, silence-only precision, near-miss discrimination, and response timing with the official 5-second tolerance.",
+        "nonComparableProjectClaim": "Official InteractionBench scores would not establish this project's natural deployment precision, interruption burden, trust, or world-best status."
+      },
+      "reproductionBlockers": [
+        "No declared code or dataset license was found in the inspected release.",
+        "Source-video copyright remains with the original owners; benchmark availability does not grant redistribution rights.",
+        "Full video acquisition is approximately 54 GB and was not performed.",
+        "Official inference used B200 GPU hardware; no compatible local run or authorized remote compute is established.",
+        "No project adapter, frozen prediction artifact, or independent paired baseline run exists.",
+        "No human interruption-burden or longitudinal deployment outcomes are provided by this benchmark."
+      ]
+    },
+    {
+      "name": "EgoServe",
+      "provenance": {
+        "paper": "https://arxiv.org/abs/2607.11523",
+        "repository": "https://github.com/SitongGong/EgoMemo",
+        "pinnedCodeRevision": "0029a33fd83bb93cb6a7bb012bbdd3477b4c6b35",
+        "dataset": "https://huggingface.co/datasets/SitongGong/EgoServe",
+        "pinnedDatasetRevision": "494c06cfec69a38454824409ad4aa4de0b0eac54",
+        "revisionSignatureVerification": "NOT_PERFORMED"
+      },
+      "scope": {
+        "proactiveServiceEvents": 3437,
+        "hours": 128.5,
+        "serviceSubtypes": 10,
+        "memoryHorizons": [
+          "instant",
+          "short-term",
+          "episodic",
+          "long-term"
+        ],
+        "eventWindowMatchingTolerancesSeconds": {
+          "long": 60,
+          "short": 10,
+          "near": 25
+        },
+        "continuousEgocentricVideo": true,
+        "naturalLongitudinalUsers": false,
+        "deploymentTrustMeasurement": false
+      },
+      "scoring": {
+        "deterministicCpuPathForSuppliedPredictions": true,
+        "pathVerification": "RELEASE_SCORER_INSPECTED_NOT_EXECUTED",
+        "metrics": "Event-window precision, recall, and F1 under subtype-specific matching tolerances.",
+        "officialInferenceEnvironment": "GPU/API-oriented",
+        "comparableProjectSlice": "Proactive event-window precision/recall/F1 across instant, short-term, episodic, and long-term service horizons.",
+        "nonComparableProjectClaim": "EgoServe event annotations are not observed natural deployment interactions and cannot establish human trust or interruption cost."
+      },
+      "reproductionBlockers": [
+        "Source videos require separate downloads and retain their original terms.",
+        "Official inference is GPU/API-oriented; no frozen local execution environment exists.",
+        "The released scorer is not a turnkey single-system adapter for this project's decision and speech audit format.",
+        "Dialogues were semi-automatically generated and verified rather than collected as observed deployment interactions.",
+        "No human interruption-burden outcomes are supplied.",
+        "No independent reproduction of author-reported scores or paired project-versus-baseline result exists."
+      ]
+    }
+  ],
+  "requiredBeforeAnyComparableResultClaim": [
+    "Freeze the exact code, dataset, model, prompt, decoding, timing, adapter, and prediction-artifact hashes.",
+    "Record license and source-video usage authorization before downloading or redistributing data.",
+    "Execute the official deterministic scorer on supplied predictions without substituting a project-specific metric.",
+    "Run this project and each strong baseline on identical visible inputs, timing clocks, and retry policies.",
+    "Report paired per-item outcomes, confidence intervals, failures, and all excluded items.",
+    "Keep benchmark results separate from natural deployment, human trust, safety, and world-best evidence classes."
+  ],
+  "conclusion": "InteractionBench and EgoServe are concrete external comparator targets for speak/silence timing and longitudinal proactive event windows respectively. Neither has been executed or independently reproduced here, and neither can by itself establish natural deployment quality, human trust, or world-best proactive intelligence."
+}

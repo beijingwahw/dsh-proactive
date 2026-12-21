@@ -1,0 +1,35 @@
+{
+  "suite": "file-query-stage",
+  "results": [
+    {
+      "name": "query probabilities depend on queried labels, not the opposite future goals",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(q)\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:7:276)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:4:1250)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:3:154)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:7:1)"
+    },
+    {
+      "name": "the unqueried marginal uses the pre-query mixture, not labels learned while closing the query",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 0.6223645882853387\n- 0.75\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:8:478)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:4:1250)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:3:154)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:8:1)"
+    },
+    {
+      "name": "query contexts and unobserved scopes stay separated",
+      "passed": false,
+      "error": "Error: invalid file task window\n    at FileChangeDomain.validateTask (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:237:105)\n    at FileChangeDomain.plan (C:\\s\\dsh-proactive\\src\\runtime\\file-change-domain.ts:400:117)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:9:190)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:4:1250)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:3:154)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:9:1)"
+    },
+    {
+      "name": "label-update controls suppress query-stage updates but preserve observations and action learning",
+      "passed": false,
+      "error": "TypeError: Cannot read properties of undefined (reading 'events')\n    at fixture.evidenceIntervention.version (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:10:258)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:4:1250)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:3:154)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:10:1)"
+    },
+    {
+      "name": "restart rejects fabricated query labels and counters without deleting operation facts",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(s.learner.queryStage)\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:11:170)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:4:1250)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:3:154)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:11:1)"
+    },
+    {
+      "name": "unknown target contracts and unsupported task shapes fail closed",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'query-stage.v1'\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:12:108)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:4:1256)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:12:83)\n    at test (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:3:160)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:12:7)"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "version": "observed-native-dispatch.v1",
+  "sourceKind": "npm-release-weeks.v1",
+  "scopes": [
+    "root",
+    "secondary"
+  ],
+  "models": [
+    "joint-pair.v1"
+  ],
+  "panels": [
+    {
+      "id": "weekly-rollup-early",
+      "tip": "week-2025-09-07",
+      "first": "2024-06-23",
+      "last": "2025-09-07",
+      "paths": [
+        "rollup/package.json",
+        "postcss/package.json"
+      ],
+      "parents": 63,
+      "train": 21
+    },
+    {
+      "id": "weekly-rollup-late",
+      "tip": "week-2026-11-29",
+      "first": "2025-09-14",
+      "last": "2026-11-29",
+      "paths": [
+        "rollup/package.json",
+        "postcss/package.json"
+      ],
+      "parents": 63,
+      "train": 21
+    }
+  ],
+  "arms": [
+    [
+      "full",
+      "value",
+      "observed-value"
+    ],
+    [
+      "full",
+      "none",
+      "observed-value"
+    ],
+    [
+      "full",
+      "always",
+      "observed-value"
+    ],
+    [
+      "frozen",
+      "value",
+      "observed-value"
+    ],
+    [
+      "reset",
+      "value",
+      "observed-value"
+    ],
+    [
+      "shuffled",
+      "value",
+      "observed-value"
+    ],
+    [
+      "full",
+      "value",
+      "value"
+    ],
+    [
+      "full",
+      "always",
+      "value"
+    ],
+    [
+      "static",
+      "none",
+      "skip"
+    ],
+    [
+      "static",
+      "none",
+      "execute"
+    ]
+  ],
+  "metric": "work-credit per unique task. Same 10 benefit, 0.2 reasoning, 0.1 waiting, 0.4 full verification, 1 per attempted business action, 0.5 per unsuccessful executed target, 0.4 per information attempt. Charge 2 for a timely verified changed window without a captured changed file, for either skipped or wrong dispatch. Unknown, late or invalid results cannot score a verified opportunity. Resource charge and missed-opportunity loss are reported separately.",
+  "selection": "Learn the joint four-cell table over the last 32 verified windows. Use the half-count prior per cell. A successful exact paid observation activates a deterministic best posterior file, protocol order breaks ties. Keep the 48-bit epsilon-uniform action law without an observation. Evaluate read value against these same conditional dispatch laws, including skip and the read charge. Train without paid queries using forced dispatch. The two value-policy controls keep their original final exploration. Shuffled swaps the verified file labels during evaluation.",
+  "fixedBaseline": "At training end select one static rule from skip, always execute root, always execute secondary, or buy root every time then execute a changed first file if available, otherwise try the second file. This last policy skips when conditional expected gain for the second file is nonpositive using exactly the frozen training joint table. Evaluate this exact deterministic rule on the holdout without exploration. Also report both fixed files and raw all-skip.",
+  "gate": "In each panel require strictly positive realized and action-lottery-integrated net credit differences over every registered arm and the training-selected static rule. No promotion from retrospective historical replay. Report ties and negative results. Separate acquisition, response and history effects.",
+  "registration": "Previously inspected rollup/postcss windows. Retrospective engineering comparison on the batch72 protocol-directory tapes."
+}

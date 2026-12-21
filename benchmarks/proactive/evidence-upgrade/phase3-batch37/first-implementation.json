@@ -1,0 +1,43 @@
+{
+  "suite": "file-finite-diagnostic",
+  "node": "v24.22.3",
+  "before": false,
+  "classification": "deterministic actual-file semantic cases; not native-budget performance",
+  "results": [
+    {
+      "name": "bounded observations after rejection recover the inverse decision and retain the rejected family",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: false == true\n    at auditFileFiniteControlState (file:///C:/s/dsh-proactive/scripts/lib/file-finite-control-audit.mjs:13:9)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-diagnostic.mjs:29:15)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-diagnostic.mjs:20:6)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-diagnostic.mjs:22:123)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-diagnostic.mjs:23:1)"
+    }
+  ],
+  "readouts": [
+    {
+      "mode": "full",
+      "queries": 15,
+      "goals": 6,
+      "weights": [
+        0.00004856699862341308,
+        0.9999514330013767
+      ],
+      "forecastGuard": {
+        "familyId": "771c3ba7f9d0970405cc8008b8e1f9fc5f2b6eaac11f5d3a471f816c0dff6a6d",
+        "alpha": 0.05,
+        "bet": 0.5,
+        "scope": "conditional-source-forecast-claim",
+        "status": "rejected",
+        "logEValue": 3.3204957592129047,
+        "eValue": 27.674066831841817,
+        "eValueRepresentation": "finite",
+        "maxLogEValue": 4.001534902165,
+        "resolved": 18,
+        "excluded": 0,
+        "pending": 0,
+        "missing": 0,
+        "rejectedAt": 9,
+        "sourceClaimSupported": false,
+        "policyAdvantageIdentifiable": false,
+        "lifetimeScope": "one-persisted-family"
+      }
+    }
+  ]
+}

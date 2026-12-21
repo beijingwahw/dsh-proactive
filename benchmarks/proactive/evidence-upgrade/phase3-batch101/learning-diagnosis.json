@@ -1,0 +1,424 @@
+{
+  "acorn": {
+    "scores": {
+      "full": 0.0,
+      "targetOnly": 0.0,
+      "deliveryOnly": 0.0,
+      "frozen": 0.0
+    },
+    "firstDivergence": null,
+    "changedHeldOutChoices": 0,
+    "frozenOnlyVerifiedHits": [],
+    "retrospectiveScopeProbes": [],
+    "learningInteraction": 0.0
+  },
+  "@babel/parser": {
+    "scores": {
+      "full": -0.5,
+      "targetOnly": -0.25,
+      "deliveryOnly": 1.0,
+      "frozen": 1.0
+    },
+    "firstDivergence": {
+      "at": 1783814400000,
+      "paths": {
+        "full": {
+          "at": 1783814400000,
+          "upstream": "8.0.4",
+          "offeredVersions": {
+            "@babel/traverse": "8.0.4"
+          },
+          "action": "@skip",
+          "status": null,
+          "range": null,
+          "gain": 0.0,
+          "receipt": "decision.6521cdcb-0432-4d1d-9dc3-52b042b10473",
+          "available": 1,
+          "predictions": {
+            "@babel/traverse": 0.2546296296296296,
+            "@skip": 0
+          },
+          "factors": {
+            "@babel/traverse": [
+              0.9166666666666666,
+              0.8333333333333334,
+              0.3333333333333333
+            ]
+          }
+        },
+        "targetOnly": {
+          "at": 1783814400000,
+          "upstream": "8.0.4",
+          "offeredVersions": {
+            "@babel/traverse": "8.0.4"
+          },
+          "action": "@skip",
+          "status": null,
+          "range": null,
+          "gain": 0.0,
+          "receipt": "simulation.1.0.1783814400000",
+          "available": 1,
+          "predictions": {
+            "@babel/traverse": 0.24242424242424243,
+            "@skip": 0
+          },
+          "factors": {
+            "@babel/traverse": [
+              0.9090909090909091,
+              0.8,
+              0.3333333333333333
+            ]
+          }
+        },
+        "deliveryOnly": {
+          "at": 1783814400000,
+          "upstream": "8.0.4",
+          "offeredVersions": {
+            "@babel/traverse": "8.0.4"
+          },
+          "action": "@babel/traverse",
+          "status": "allowed",
+          "range": "^8.0.4",
+          "gain": -0.25,
+          "receipt": "simulation.0.1.1783814400000",
+          "available": 1,
+          "predictions": {
+            "@babel/traverse": 0.5092592592592592,
+            "@skip": 0
+          },
+          "factors": {
+            "@babel/traverse": [
+              0.9166666666666666,
+              0.8333333333333334,
+              0.6666666666666666
+            ]
+          }
+        },
+        "frozen": {
+          "at": 1783814400000,
+          "upstream": "8.0.4",
+          "offeredVersions": {
+            "@babel/traverse": "8.0.4"
+          },
+          "action": "@babel/traverse",
+          "status": "allowed",
+          "range": "^8.0.4",
+          "gain": -0.25,
+          "receipt": "simulation.0.0.1783814400000",
+          "available": 1,
+          "predictions": {
+            "@babel/traverse": 0.48484848484848486,
+            "@skip": 0
+          },
+          "factors": {
+            "@babel/traverse": [
+              0.9090909090909091,
+              0.8,
+              0.6666666666666666
+            ]
+          }
+        }
+      },
+      "paidBeforeFirstDifference": [
+        {
+          "at": 1782000000000,
+          "upstream": "8.0.0",
+          "offeredVersions": {
+            "@babel/core": "8.0.1",
+            "@babel/traverse": "8.0.0",
+            "@babel/template": "8.0.0"
+          },
+          "action": "@babel/traverse",
+          "status": "allowed",
+          "range": "^8.0.0",
+          "gain": -0.25,
+          "receipt": "decision.d9fcdfcd-4192-43e7-a796-52b1757b6694",
+          "available": 2,
+          "predictions": {
+            "@babel/core": 0.22727272727272724,
+            "@babel/template": 0.22727272727272724,
+            "@babel/traverse": 0.48484848484848486,
+            "@skip": 0
+          },
+          "factors": {
+            "@babel/core": [
+              0.9090909090909091,
+              0.75,
+              0.3333333333333333
+            ],
+            "@babel/traverse": [
+              0.9090909090909091,
+              0.8,
+              0.6666666666666666
+            ],
+            "@babel/template": [
+              0.9090909090909091,
+              0.75,
+              0.3333333333333333
+            ]
+          }
+        }
+      ]
+    },
+    "changedHeldOutChoices": 6,
+    "frozenOnlyVerifiedHits": [
+      {
+        "at": 1785628800000,
+        "verifiedByFrozen": {
+          "at": 1785628800000,
+          "upstream": "8.0.4",
+          "offeredVersions": {
+            "@babel/traverse": "7.29.8",
+            "recast": "0.23.19"
+          },
+          "action": "@babel/traverse",
+          "status": "excluded",
+          "range": "^7.29.8",
+          "gain": 0.75,
+          "receipt": "simulation.0.0.1785628800000",
+          "available": 2,
+          "predictions": {
+            "@babel/traverse": 0.48484848484848486,
+            "recast": 0.22727272727272724,
+            "@skip": 0
+          },
+          "factors": {
+            "@babel/traverse": [
+              0.9090909090909091,
+              0.8,
+              0.6666666666666666
+            ],
+            "recast": [
+              0.9090909090909091,
+              0.75,
+              0.3333333333333333
+            ]
+          }
+        },
+        "full": {
+          "at": 1785628800000,
+          "upstream": "8.0.4",
+          "offeredVersions": {
+            "@babel/traverse": "7.29.8",
+            "recast": "0.23.19"
+          },
+          "action": "@skip",
+          "status": null,
+          "range": null,
+          "gain": 0.0,
+          "receipt": "decision.b2e76a23-967f-42d6-8a10-1b0d6e7ffbb2",
+          "available": 2,
+          "predictions": {
+            "@babel/traverse": 0.2546296296296296,
+            "recast": 0.171875,
+            "@skip": 0
+          },
+          "factors": {
+            "@babel/traverse": [
+              0.9166666666666666,
+              0.8333333333333334,
+              0.3333333333333333
+            ],
+            "recast": [
+              0.9166666666666666,
+              0.75,
+              0.25
+            ]
+          }
+        }
+      },
+      {
+        "at": 1793491200000,
+        "verifiedByFrozen": {
+          "at": 1793491200000,
+          "upstream": "8.0.10",
+          "offeredVersions": {
+            "@babel/core": "8.0.10",
+            "@babel/traverse": "7.29.12"
+          },
+          "action": "@babel/traverse",
+          "status": "excluded",
+          "range": "^7.29.12",
+          "gain": 0.75,
+          "receipt": "simulation.0.0.1793491200000",
+          "available": 1,
+          "predictions": {
+            "@babel/core": 0.22727272727272724,
+            "@babel/traverse": 0.48484848484848486,
+            "@skip": 0
+          },
+          "factors": {
+            "@babel/core": [
+              0.9090909090909091,
+              0.75,
+              0.3333333333333333
+            ],
+            "@babel/traverse": [
+              0.9090909090909091,
+              0.8,
+              0.6666666666666666
+            ]
+          }
+        },
+        "full": {
+          "at": 1793491200000,
+          "upstream": "8.0.10",
+          "offeredVersions": {
+            "@babel/core": "8.0.10",
+            "@babel/traverse": "7.29.12"
+          },
+          "action": "@skip",
+          "status": null,
+          "range": null,
+          "gain": 0.0,
+          "receipt": "decision.ea8984ec-66b2-423c-84fb-91d027a91a1e",
+          "available": 2,
+          "predictions": {
+            "@babel/core": 0.13846153846153847,
+            "@babel/traverse": 0.1978021978021978,
+            "@skip": 0
+          },
+          "factors": {
+            "@babel/core": [
+              0.9230769230769231,
+              0.75,
+              0.2
+            ],
+            "@babel/traverse": [
+              0.9230769230769231,
+              0.8571428571428571,
+              0.25
+            ]
+          }
+        }
+      },
+      {
+        "at": 1795910400000,
+        "verifiedByFrozen": {
+          "at": 1795910400000,
+          "upstream": "8.1.3",
+          "offeredVersions": {
+            "@babel/core": "7.29.16",
+            "@babel/traverse": "7.29.16"
+          },
+          "action": "@babel/traverse",
+          "status": "excluded",
+          "range": "^7.29.15",
+          "gain": 0.75,
+          "receipt": "simulation.0.0.1795910400000",
+          "available": 1,
+          "predictions": {
+            "@babel/core": 0.22727272727272724,
+            "@babel/traverse": 0.48484848484848486,
+            "@skip": 0
+          },
+          "factors": {
+            "@babel/core": [
+              0.9090909090909091,
+              0.75,
+              0.3333333333333333
+            ],
+            "@babel/traverse": [
+              0.9090909090909091,
+              0.8,
+              0.6666666666666666
+            ]
+          }
+        },
+        "full": {
+          "at": 1795910400000,
+          "upstream": "8.1.3",
+          "offeredVersions": {
+            "@babel/core": "7.29.16",
+            "@babel/traverse": "7.29.16"
+          },
+          "action": "@skip",
+          "status": null,
+          "range": null,
+          "gain": 0.0,
+          "receipt": "decision.784fa839-88de-4127-b1d5-e5522c15e701",
+          "available": 2,
+          "predictions": {
+            "@babel/core": 0.13846153846153847,
+            "@babel/traverse": 0.1978021978021978,
+            "@skip": 0
+          },
+          "factors": {
+            "@babel/core": [
+              0.9230769230769231,
+              0.75,
+              0.2
+            ],
+            "@babel/traverse": [
+              0.9230769230769231,
+              0.8571428571428571,
+              0.25
+            ]
+          }
+        }
+      }
+    ],
+    "retrospectiveScopeProbes": [
+      {
+        "at": 1785628800000,
+        "receipt": "decision.b2e76a23-967f-42d6-8a10-1b0d6e7ffbb2",
+        "testedCandidate": "@babel/traverse",
+        "actualVersion": "7.29.8",
+        "substitutedVersion": "8.0.0",
+        "actualForecast": 0.2546296296296296,
+        "substitutedForecast": 0.2546296296296296,
+        "actualChoice": "@skip",
+        "scopeFilteredForecast": 0.5092592592592592,
+        "scopeFilteredChoice": "@babel/traverse",
+        "retainedTargetSources": [
+          "decision.df6bc664-450a-4131-897b-e1902d00b0da"
+        ],
+        "removedTargetSources": [
+          "decision.d9fcdfcd-4192-43e7-a796-52b1757b6694"
+        ],
+        "equalCredit": true
+      },
+      {
+        "at": 1793491200000,
+        "receipt": "decision.ea8984ec-66b2-423c-84fb-91d027a91a1e",
+        "testedCandidate": "@babel/traverse",
+        "actualVersion": "7.29.12",
+        "substitutedVersion": "8.0.5",
+        "actualForecast": 0.1978021978021978,
+        "substitutedForecast": 0.1978021978021978,
+        "actualChoice": "@skip",
+        "scopeFilteredForecast": 0.5274725274725274,
+        "scopeFilteredChoice": "@babel/traverse",
+        "retainedTargetSources": [
+          "decision.df6bc664-450a-4131-897b-e1902d00b0da"
+        ],
+        "removedTargetSources": [
+          "decision.d9fcdfcd-4192-43e7-a796-52b1757b6694",
+          "decision.f0eaaa10-881b-4594-b812-703fd3273d2f"
+        ],
+        "equalCredit": true
+      },
+      {
+        "at": 1795910400000,
+        "receipt": "decision.784fa839-88de-4127-b1d5-e5522c15e701",
+        "testedCandidate": "@babel/traverse",
+        "actualVersion": "7.29.16",
+        "substitutedVersion": "8.0.5",
+        "actualForecast": 0.1978021978021978,
+        "substitutedForecast": 0.1978021978021978,
+        "actualChoice": "@skip",
+        "scopeFilteredForecast": 0.5274725274725274,
+        "scopeFilteredChoice": "@babel/traverse",
+        "retainedTargetSources": [
+          "decision.df6bc664-450a-4131-897b-e1902d00b0da"
+        ],
+        "removedTargetSources": [
+          "decision.d9fcdfcd-4192-43e7-a796-52b1757b6694",
+          "decision.f0eaaa10-881b-4594-b812-703fd3273d2f"
+        ],
+        "equalCredit": true
+      }
+    ],
+    "learningInteraction": -0.25
+  }
+}

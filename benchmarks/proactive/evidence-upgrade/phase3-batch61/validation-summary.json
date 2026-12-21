@@ -1,0 +1,133 @@
+{
+  "version": "file-process-cost-validation.v1",
+  "status": "branch-forecast-original-receipt-and-recovery-verified",
+  "checks": {
+    "source-v6": 11,
+    "built-node22-v2": 11,
+    "built-node24-v2": 11
+  },
+  "relatedScripts": 17,
+  "relatedChecks": 206,
+  "recoveries": [
+    {
+      "name": "historical-recovery",
+      "states": 222,
+      "records": 4738,
+      "releases": 43,
+      "passed": true
+    },
+    {
+      "name": "generation-recovery",
+      "states": 68,
+      "records": 268,
+      "releases": 30,
+      "passed": true
+    },
+    {
+      "name": "nonexecution-recovery",
+      "states": 4,
+      "records": 20,
+      "releases": 1,
+      "passed": true
+    },
+    {
+      "name": "delivery-recovery",
+      "states": 114,
+      "records": 487,
+      "releases": 23,
+      "passed": true
+    },
+    {
+      "name": "batch-recovery",
+      "states": 94,
+      "records": 478,
+      "releases": 12,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-recovery",
+      "states": 6,
+      "records": 240,
+      "releases": 0,
+      "passed": true
+    },
+    {
+      "name": "envelope-recovery",
+      "states": 6,
+      "records": 240,
+      "releases": 0,
+      "passed": true
+    },
+    {
+      "name": "new-recovery",
+      "states": 36,
+      "records": 102,
+      "releases": 3,
+      "passed": true
+    }
+  ],
+  "recoveryPerRuntime": {
+    "states": 550,
+    "records": 6573,
+    "releases": 112
+  },
+  "builtChecksExactlyEqualAcrossRuntimes": true,
+  "exportsUnchanged": 1270,
+  "oldReaderRejectsV6": true,
+  "typecheckPassed": true,
+  "esmAndDeclarationsBuilt": true,
+  "registryCount": 316,
+  "fullVerifierRegistryExecuted": false,
+  "existingFilesChanged": [
+    "dist/index.d.mts",
+    "dist/index.mjs",
+    "scripts/verify-all.mjs",
+    "src/runtime/file-change-domain.ts",
+    "src/runtime/file-finite-binding.ts",
+    "src/runtime/file-finite-evidence.ts",
+    "src/runtime/file-finite-goal-evidence.ts",
+    "src/runtime/file-finite-policy.ts",
+    "src/runtime/file-finite-release.ts",
+    "src/runtime/finite-evidence-audit/file-finite-control-audit.mjs",
+    "src/runtime/finite-evidence-audit/file-finite-reference.mjs"
+  ],
+  "newImplementationAndCheckFiles": [
+    "src/runtime/file-finite-process-cost.ts",
+    "src/runtime/finite-evidence-audit/file-process-cost-audit.mjs",
+    "scripts/verify-file-finite-process-cost.mjs",
+    "scripts/replay-file-process-cost-batch61.mjs"
+  ],
+  "codeDigests": {
+    "dist/index.d.mts": "5d28ba8f505c0d4ae4bd9ddb843713842f021754ca94d8091afe5589def53a25",
+    "dist/index.mjs": "d601e3b01a53c6e9828ba9319516499b5caa3d358ccb49d7ceb3957597a1d1ac",
+    "scripts/verify-all.mjs": "4f7a249257945d69df087a9d97ba9c6e46f7519a7e447785541ea28ebe186acb",
+    "src/runtime/file-change-domain.ts": "3522e4f6bfdf19447043470662cc50846f20fb3a7a2fa454a9dd04b72d653d19",
+    "src/runtime/file-finite-binding.ts": "a1459c789f4c048a6211f014969de7f2e97c4785e7fcdfef511a918932e792d5",
+    "src/runtime/file-finite-evidence.ts": "6ea2c63b0b817bf428e40cc57baeb8c500a57f90f4ec2edde910837c753ac76f",
+    "src/runtime/file-finite-goal-evidence.ts": "61f0a764f3da8aa7207ce9d31b959963a92272668fc6785eff942bb35af9af46",
+    "src/runtime/file-finite-policy.ts": "be738ce903f8d89d4452ff667bcd95d5273ea160f76ed404739ab40785310890",
+    "src/runtime/file-finite-release.ts": "6d81df067ebd05e33f05e5f81f20b464c19a2d791f7e6ddce360d2c4ab3d57bc",
+    "src/runtime/finite-evidence-audit/file-finite-control-audit.mjs": "01c08529192e6bcbbccb8dc7c79f1773b6d8cd01169b6670411b4ed33c2a7935",
+    "src/runtime/finite-evidence-audit/file-finite-reference.mjs": "84a27b3da4a6b7c07def069ca5de292af0079239e5ae0433e1a3bce3c4555313",
+    "src/runtime/file-finite-process-cost.ts": "3ca6e7ea3401b474aacd641acd40ea8a6c694acdc825f1015f32e159f1232891",
+    "src/runtime/finite-evidence-audit/file-process-cost-audit.mjs": "091fe701d63d0becdf944524b8ea64e5522e0cb940ca58b4bf3e08759f82dc84",
+    "scripts/verify-file-finite-process-cost.mjs": "aac7a621a69192df65c93fe726bd81f4eaf9c0171349fdce204d4be52f6b6bff",
+    "scripts/replay-file-process-cost-batch61.mjs": "45bf57deee03c564ad5b95696b9a7d65a380f1422bcdb2a8863a1e50f2ee62dc"
+  },
+  "backup": ".verifier-tmp/evidence-upgrade-batch63",
+  "checkedLocalLinks": 10,
+  "costProfileSource": "declared host estimates; evidence references are not automatically authenticated measurements",
+  "costProfileScope": "pair-processing-excluding-domain-tariff",
+  "actualFilesExecuted": true,
+  "nativePerformanceMeasured": false,
+  "fullSystemCostsMeasured": false,
+  "llmCalls": 0,
+  "policyPromoted": false,
+  "learningGainClaimed": false,
+  "limitations": [
+    "No effective-cache arm yet",
+    "No temporal cost fitting or calibration interval",
+    "No new v6 promotion experiment",
+    "Legacy rollback must retain a v6 reader for existing v6 runs"
+  ]
+}

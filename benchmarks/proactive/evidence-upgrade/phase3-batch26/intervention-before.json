@@ -1,0 +1,40 @@
+{
+  "suite": "file-evidence-intervention",
+  "results": [
+    {
+      "name": "all three exact acquisition cells retain their joint probability, independent of forecast values",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'none'\n- 'inspect:s0'\n"
+    },
+    {
+      "name": "query-label and transition learning are independent switches with real negative outcomes",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n0 !== 1\n"
+    },
+    {
+      "name": "experimental preference alternates on observation ordinal, not on learned value or outcome",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n"
+    },
+    {
+      "name": "disabling experimental preference preserves paid exposure but permits the predicted preferred action",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'none'\n- 'inspect:s1'\n"
+    },
+    {
+      "name": "direct label use is disabled separately from matching observations and learning",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\nnull !== true\n"
+    },
+    {
+      "name": "the intervention contract is copied and malformed or confounded contracts fail closed",
+      "passed": false,
+      "error": "Cannot read properties of undefined (reading 'labelUpdates')"
+    },
+    {
+      "name": "restoration rejects altered intervention ordinals and original random cells",
+      "passed": false,
+      "error": "Cannot read properties of undefined (reading 'ordinal')"
+    }
+  ]
+}

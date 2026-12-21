@@ -1,0 +1,1333 @@
+{
+  "version": "independent-common-pacing.v1",
+  "identifiable": true,
+  "classification": "one-fixed-synthetic-world; common-verified-training; paired-query-timing",
+  "training": {
+    "identifiable": true,
+    "tasks": 8,
+    "goals": 7,
+    "queries": 8,
+    "tariffNet": 52.699999999999996,
+    "process": {
+      "identifiable": true,
+      "cpuMs": 1203.125,
+      "wallMs": 23250.7744,
+      "cost": 3.52820244,
+      "totalProcesses": 2,
+      "rootExitCode": 0,
+      "termination": "none",
+      "withinBudget": true,
+      "success": true
+    },
+    "net": 49.171797559999995,
+    "originalBrier": 0.32678450823525323,
+    "allWithinBudget": true
+  },
+  "runs": [
+    {
+      "feedbackControl": {
+        "applicable": false
+      },
+      "caseId": "full-two",
+      "tasks": 16,
+      "goals": 7,
+      "queries": 2,
+      "tariffNet": 37.5,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 3640.625,
+        "wallMs": 47288.2254,
+        "cost": 8.36944754,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 29.13055246,
+      "originalBrier": 0.28088285219695747,
+      "actionBrier": 0.258290274434711,
+      "taskCpuMs": 2827,
+      "taskWallMs": 28583.515299999995,
+      "allWithinBudget": true,
+      "informationBudget": 2,
+      "details": [
+        {
+          "task": "full-two-0",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713480871817,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-two-1",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5113633325382911,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-two-2",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5041668269360055,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-two-3",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.4615380010996573,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-two-4",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5487015727504921,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-two-5",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5833337245578538,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-two-6",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5408655086830596,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-two-7",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5714288279406147,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-two-8",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s0",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-two-9",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6217109851990339,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-two-10",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5867648988800664,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-two-11",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.608465912533341,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-two-12",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5777512546206007,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-two-13",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5499998401269309,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-two-14",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s1",
+          "forecast": 0.4312494611850175,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-two-15",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5018176507701068,
+          "tariffNet": -2.2
+        }
+      ],
+      "netIncludingCommonTraining": 78.30235001999999,
+      "cpuIncludingCommonTraining": 4843.75,
+      "wallIncludingCommonTraining": 70538.9998
+    },
+    {
+      "feedbackControl": {
+        "applicable": false
+      },
+      "caseId": "full-frontloaded",
+      "tasks": 16,
+      "goals": 7,
+      "queries": 2,
+      "tariffNet": 37.499999999999986,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 2328.125,
+        "wallMs": 47243.826,
+        "cost": 7.0525076,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 30.447492399999987,
+      "originalBrier": 0.2842956164275699,
+      "actionBrier": 0.24509244301910707,
+      "taskCpuMs": 1640,
+      "taskWallMs": 28531.89110000001,
+      "allWithinBudget": true,
+      "informationBudget": 2,
+      "details": [
+        {
+          "task": "full-frontloaded-0",
+          "goal": false,
+          "queried": "s1",
+          "chosen": "s1",
+          "forecast": 0,
+          "tariffNet": -2.6
+        },
+        {
+          "task": "full-frontloaded-1",
+          "goal": true,
+          "queried": "s1",
+          "chosen": "s0",
+          "forecast": 0.5000000479335198,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-frontloaded-2",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5416671809027495,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-frontloaded-3",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.461536665599379,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-frontloaded-4",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5803579814384972,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-frontloaded-5",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6102575117197405,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-frontloaded-6",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5691969017474521,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-frontloaded-7",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5960791623921925,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-frontloaded-8",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6197926014476327,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-frontloaded-9",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6408679706836823,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-frontloaded-10",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6069450420243384,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-frontloaded-11",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6265671897095192,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-frontloaded-12",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5965912540795542,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-frontloaded-13",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5693581507759414,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-frontloaded-14",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5445072229833596,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-frontloaded-15",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5217384914517014,
+          "tariffNet": -2.2
+        }
+      ],
+      "netIncludingCommonTraining": 79.61928995999997,
+      "cpuIncludingCommonTraining": 3531.25,
+      "wallIncludingCommonTraining": 70494.6004
+    },
+    {
+      "feedbackControl": {
+        "applicable": false
+      },
+      "caseId": "full-none",
+      "tasks": 16,
+      "goals": 6,
+      "queries": 0,
+      "tariffNet": 27.799999999999997,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 2187.5,
+        "wallMs": 47192.1994,
+        "cost": 6.90671994,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 20.893280059999995,
+      "originalBrier": 0.2825158160627499,
+      "actionBrier": 0.26537900579515766,
+      "taskCpuMs": 1483,
+      "taskWallMs": 28401.807200000003,
+      "allWithinBudget": true,
+      "informationBudget": 2,
+      "details": [
+        {
+          "task": "full-none-0",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785703962595009,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-none-1",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5113613084298188,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-none-2",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5041665894180231,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-none-3",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.46153534366010823,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-none-4",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5487020698949676,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-none-5",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5833347321440712,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-none-6",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.540865724226444,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-none-7",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5714294500370242,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-none-8",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5981494390843778,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-none-9",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6217121357579022,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-none-10",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5867655375963036,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-none-11",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.608466750132085,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-none-12",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5777516998453415,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-none-13",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5499999639069665,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-none-14",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5248010912547713,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-none-15",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5018172912177828,
+          "tariffNet": -2.2
+        }
+      ],
+      "netIncludingCommonTraining": 70.06507761999998,
+      "cpuIncludingCommonTraining": 3390.625,
+      "wallIncludingCommonTraining": 70442.97379999999
+    },
+    {
+      "feedbackControl": {
+        "applicable": false
+      },
+      "caseId": "frozen-two",
+      "tasks": 16,
+      "goals": 11,
+      "queries": 2,
+      "tariffNet": 79.5,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 3515.625,
+        "wallMs": 47320.9255,
+        "cost": 8.24771755,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 71.25228245,
+      "originalBrier": 0.23805460839697024,
+      "actionBrier": 0.21560906578526126,
+      "taskCpuMs": 2828,
+      "taskWallMs": 28503.493699999985,
+      "allWithinBudget": true,
+      "informationBudget": 2,
+      "details": [
+        {
+          "task": "frozen-two-0",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "frozen-two-1",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "frozen-two-2",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "frozen-two-3",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "frozen-two-4",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "frozen-two-5",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "frozen-two-6",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "frozen-two-7",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "frozen-two-8",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s0",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "frozen-two-9",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "frozen-two-10",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "frozen-two-11",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "frozen-two-12",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "frozen-two-13",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "frozen-two-14",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "frozen-two-15",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 8.3
+        }
+      ],
+      "netIncludingCommonTraining": 120.42408000999998,
+      "cpuIncludingCommonTraining": 4718.75,
+      "wallIncludingCommonTraining": 70571.69989999999
+    },
+    {
+      "feedbackControl": {
+        "applicable": false
+      },
+      "caseId": "reset-two",
+      "tasks": 16,
+      "goals": 8,
+      "queries": 2,
+      "tariffNet": 47.99999999999999,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 2421.875,
+        "wallMs": 47309.233,
+        "cost": 7.152798300000001,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 40.84720169999999,
+      "originalBrier": 0.34375,
+      "actionBrier": 0.27734375,
+      "taskCpuMs": 1563,
+      "taskWallMs": 28340.907299999984,
+      "allWithinBudget": true,
+      "informationBudget": 2,
+      "details": [
+        {
+          "task": "reset-two-0",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.25,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "reset-two-1",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "reset-two-2",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "reset-two-3",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.25,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "reset-two-4",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "reset-two-5",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "reset-two-6",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "reset-two-7",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "reset-two-8",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s0",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "reset-two-9",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "reset-two-10",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "reset-two-11",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "reset-two-12",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "reset-two-13",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "reset-two-14",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s1",
+          "forecast": 0.25,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "reset-two-15",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": -2.2
+        }
+      ],
+      "netIncludingCommonTraining": 90.01899925999999,
+      "cpuIncludingCommonTraining": 3625,
+      "wallIncludingCommonTraining": 70560.0074
+    },
+    {
+      "feedbackControl": {
+        "applicable": true,
+        "version": "observed-scope-permutation.v1",
+        "matchedInformationControl": true,
+        "syntheticLabels": 17,
+        "sourceLabels": 11,
+        "unacquiredLabelReads": 0,
+        "exposures": [
+          {
+            "index": 8,
+            "source": "s1",
+            "target": "s0",
+            "success": false,
+            "sourceAcquired": true
+          },
+          {
+            "index": 9,
+            "source": "s1",
+            "target": "s0",
+            "success": false,
+            "sourceAcquired": true
+          },
+          {
+            "index": 10,
+            "source": "s1",
+            "target": "s0",
+            "success": false,
+            "sourceAcquired": true
+          },
+          {
+            "index": 11,
+            "source": "s1",
+            "target": "s0",
+            "success": false,
+            "sourceAcquired": true
+          },
+          {
+            "index": 12,
+            "source": "s1",
+            "target": "s0",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 13,
+            "source": "s1",
+            "target": "s0",
+            "success": false,
+            "sourceAcquired": true
+          },
+          {
+            "index": 14,
+            "source": "s1",
+            "target": "s0",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 15,
+            "source": "s1",
+            "target": "s0",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 16,
+            "source": "s1",
+            "target": "s0",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 17,
+            "source": "s1",
+            "target": "s0",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 18,
+            "source": "s1",
+            "target": "s0",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 19,
+            "source": "s1",
+            "target": "s0",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 20,
+            "source": "s1",
+            "target": "s0",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 21,
+            "source": "s1",
+            "target": "s0",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 22,
+            "source": "s0",
+            "target": "s1",
+            "success": false,
+            "sourceAcquired": true
+          },
+          {
+            "index": 22,
+            "source": "s1",
+            "target": "s0",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 23,
+            "source": "s0",
+            "target": "s1",
+            "success": false,
+            "sourceAcquired": true
+          }
+        ],
+        "policyBenefitClaimed": false
+      },
+      "caseId": "shuffled-two",
+      "tasks": 16,
+      "goals": 10,
+      "queries": 2,
+      "tariffNet": 69,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 3578.125,
+        "wallMs": 47282.7544,
+        "cost": 8.30640044,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 60.693599559999996,
+      "originalBrier": 0.2548368544534046,
+      "actionBrier": 0.21662475911798162,
+      "taskCpuMs": 2906,
+      "taskWallMs": 28552.311000000005,
+      "allWithinBudget": true,
+      "informationBudget": 2,
+      "details": [
+        {
+          "task": "shuffled-two-0",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785689732823586,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "shuffled-two-1",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5844130745564831,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "shuffled-two-2",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5892831534939025,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "shuffled-two-3",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5934039844800075,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "shuffled-two-4",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5969361206472205,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "shuffled-two-5",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5999973009593172,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "shuffled-two-6",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.6026758296391302,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "shuffled-two-7",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.6050392334452955,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "shuffled-two-8",
+          "goal": true,
+          "queried": "s1",
+          "chosen": "s1",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "shuffled-two-9",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.6090196926726646,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "shuffled-two-10",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.610711382932361,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "shuffled-two-11",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.6122419567152998,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "shuffled-two-12",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.6136333844501283,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "shuffled-two-13",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.614903815621381,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "shuffled-two-14",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s1",
+          "forecast": 0.6160683747995035,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "shuffled-two-15",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5952020784423927,
+          "tariffNet": -2.2
+        }
+      ],
+      "netIncludingCommonTraining": 109.86539711999998,
+      "cpuIncludingCommonTraining": 4781.25,
+      "wallIncludingCommonTraining": 70533.5288
+    },
+    {
+      "feedbackControl": {
+        "applicable": false
+      },
+      "caseId": "static-two",
+      "tasks": 16,
+      "goals": 11,
+      "queries": 2,
+      "tariffNet": 79.5,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 3328.125,
+        "wallMs": 47274.0066,
+        "cost": 8.05552566,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 71.44447434,
+      "originalBrier": 0.23805460839697024,
+      "actionBrier": 0.21560906578526126,
+      "taskCpuMs": 2735,
+      "taskWallMs": 28555.679900000014,
+      "allWithinBudget": true,
+      "informationBudget": 2,
+      "details": [
+        {
+          "task": "static-two-0",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "static-two-1",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "static-two-2",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "static-two-3",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "static-two-4",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "static-two-5",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "static-two-6",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "static-two-7",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "static-two-8",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s0",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "static-two-9",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "static-two-10",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "static-two-11",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "static-two-12",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "static-two-13",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "static-two-14",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "static-two-15",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5785713700722606,
+          "tariffNet": 8.3
+        }
+      ],
+      "netIncludingCommonTraining": 120.61627189999999,
+      "cpuIncludingCommonTraining": 4531.25,
+      "wallIncludingCommonTraining": 70524.781
+    }
+  ],
+  "matchedQueryTasks": [
+    8,
+    14
+  ],
+  "comparisons": [
+    {
+      "comparison": "full-two minus full-frontloaded",
+      "goals": 0,
+      "queries": 0,
+      "net": -1.3169399399999868
+    },
+    {
+      "comparison": "full-two minus full-none",
+      "goals": 1,
+      "queries": 2,
+      "net": 8.237272400000005
+    },
+    {
+      "comparison": "full-two minus frozen-two",
+      "goals": -4,
+      "queries": 0,
+      "net": -42.12172998999999
+    },
+    {
+      "comparison": "full-two minus reset-two",
+      "goals": -1,
+      "queries": 0,
+      "net": -11.716649239999992
+    },
+    {
+      "comparison": "full-two minus shuffled-two",
+      "goals": -3,
+      "queries": 0,
+      "net": -31.563047099999995
+    },
+    {
+      "comparison": "full-two minus static-two",
+      "goals": -4,
+      "queries": 0,
+      "net": -42.313921879999995
+    }
+  ],
+  "populationLearningBenefitIdentifiable": false,
+  "automaticPromotion": false,
+  "limitations": [
+    "The same full training and compilation cost is charged to each alternative; it is not divided to improve a score.",
+    "One shared random tape matches opportunities, not queried objects, acquired labels or resulting learner trajectories.",
+    "One environment and one tape do not establish a population causal advantage.",
+    "Reset discards the common learned state before each task; frozen/static retain it.",
+    "Whole independent worker costs include skill import; supervisor and scorer costs remain outside scope."
+  ]
+}

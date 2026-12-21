@@ -1,0 +1,152 @@
+{
+  "suite": "file-lookahead-domain",
+  "results": [
+    {
+      "name": "opt-in planning rejects unsupported worlds and model combinations",
+      "passed": true
+    },
+    {
+      "name": "remaining task quota must be known and evaluation-only before a planning receipt exists",
+      "passed": true
+    },
+    {
+      "name": "original receipt freezes current predictions separately from bounded continuation value without phantom facts",
+      "passed": true
+    },
+    {
+      "name": "terminal task never calls the projection factory or credits further learning",
+      "passed": true
+    },
+    {
+      "name": "isolated projection matches actual next forecasts across every declared learning ablation",
+      "passed": true
+    },
+    {
+      "name": "projection rejects unobserved labels and remains fixed after later real learning",
+      "passed": true
+    },
+    {
+      "name": "future quota and task cadence cannot be reset to invent continuing rewards",
+      "passed": true
+    },
+    {
+      "name": "planning failure restores goals receipts RNG and all learning state before any operation",
+      "passed": true
+    },
+    {
+      "name": "planning that crosses the observation start cannot publish a decision or consume evidence",
+      "passed": true
+    },
+    {
+      "name": "missing real result retains execution facts but no projected labels or rewards",
+      "passed": true
+    },
+    {
+      "name": "restart recomputes continuation semantics and rejects substituted future values",
+      "passed": true
+    },
+    {
+      "name": "bounded learning logs replay real updates and original plans without rerunning operations",
+      "passed": true
+    }
+  ],
+  "costs": [
+    {
+      "task": 0,
+      "planCpuMs": 0,
+      "planWallMs": 7.578500000000076,
+      "projections": 25
+    },
+    {
+      "task": 1,
+      "planCpuMs": 16,
+      "planWallMs": 12.638799999999947,
+      "projections": 25
+    },
+    {
+      "task": 2,
+      "planCpuMs": 15,
+      "planWallMs": 24.159999999999968,
+      "projections": 25
+    },
+    {
+      "task": 3,
+      "planCpuMs": 32,
+      "planWallMs": 30.770099999999843,
+      "projections": 25
+    },
+    {
+      "task": 4,
+      "planCpuMs": 31,
+      "planWallMs": 21.278200000000197,
+      "projections": 25
+    },
+    {
+      "task": 5,
+      "planCpuMs": 31,
+      "planWallMs": 39.822799999999916,
+      "projections": 25
+    },
+    {
+      "task": 6,
+      "planCpuMs": 47,
+      "planWallMs": 43.73700000000008,
+      "projections": 25
+    },
+    {
+      "task": 7,
+      "planCpuMs": 31,
+      "planWallMs": 45.37389999999982,
+      "projections": 25
+    },
+    {
+      "task": 8,
+      "planCpuMs": 31,
+      "planWallMs": 31.86929999999984,
+      "projections": 25
+    },
+    {
+      "task": 9,
+      "planCpuMs": 63,
+      "planWallMs": 52.90729999999985,
+      "projections": 25
+    },
+    {
+      "task": 10,
+      "planCpuMs": 46,
+      "planWallMs": 62.72160000000008,
+      "projections": 25
+    },
+    {
+      "task": 11,
+      "planCpuMs": 63,
+      "planWallMs": 63.98940000000016,
+      "projections": 25
+    },
+    {
+      "task": 12,
+      "planCpuMs": 47,
+      "planWallMs": 50.31330000000003,
+      "projections": 25
+    },
+    {
+      "task": 13,
+      "planCpuMs": 62,
+      "planWallMs": 58.033100000000104,
+      "projections": 25
+    },
+    {
+      "task": 14,
+      "planCpuMs": 62,
+      "planWallMs": 73.76350000000002,
+      "projections": 25
+    },
+    {
+      "task": 15,
+      "planCpuMs": 0,
+      "planWallMs": 13.842299999999796,
+      "projections": 0
+    }
+  ],
+  "costScope": "development logical-clock fixtures; measured plan CPU/wall only, not a value experiment or whole-process accounting"
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0.0-real-filesystem-forecasting-pilot",
+  "frozenAt": "2026-11-28T23:19:44Z",
+  "objective": "Evaluate whether a proactive file-change forecasting policy provides useful lead time on actual project filesystem events, without reading file contents or modifying the observed workspace.",
+  "observationRoot": "C:/s/dsh-proactive",
+  "watchedRoots": [
+    "src",
+    "scripts",
+    "benchmarks"
+  ],
+  "rootFilesWatched": true,
+  "excludedPathPatterns": [
+    "^node_modules(?:/|$)",
+    "^dist(?:/|$)",
+    "^\\.verifier-tmp(?:/|$)",
+    "^\\.git(?:/|$)",
+    "^\\.scheduler(?:/|$)"
+  ],
+  "contentRead": false,
+  "eventIdentity": "SHA-256 of project-relative path; raw paths are not persisted in the event log",
+  "eventClusterGapMs": 2000,
+  "chronologicalTrainFraction": 0.7,
+  "minimumTrainingChanges": 2,
+  "forecastHorizonMs": 120000,
+  "checkpointIntervalMs": 60000,
+  "topK": 3,
+  "hazardPriorAlpha": 2.0,
+  "hazardModel": "Hierarchical exponential hazard with global rate as prior mean and alpha pseudo-exposure seconds: posteriorRate = (pathChangeCount + alpha * globalRate) / (pathExposureSeconds + alpha), with probability 1 - exp(-posteriorRate * horizonSeconds).",
+  "policies": {
+    "proactive": "Top-K known paths by precommitted hierarchical hazard at each checkpoint.",
+    "reactive": "Report each actual change only after observation; lead time is zero by definition.",
+    "oracle": "Actual changed paths in each future horizon; descriptive upper bound, not deployable."
+  },
+  "metrics": [
+    "checkpointCount",
+    "actualChangeCount",
+    "proactiveAlertCount",
+    "proactiveTrueAlertCount",
+    "precisionAtK",
+    "recallAtK",
+    "falseAlertsPerHour",
+    "meanLeadTimeMsForTrueAlerts",
+    "meanBrierScoreAcrossKnownPaths",
+    "reactiveLeadTimeMs"
+  ],
+  "evidenceLimits": [
+    "Narrow real-filesystem pilot only; not general open-world intelligence evidence.",
+    "Small nonstationary development session; no population or world-best inference.",
+    "Reactive and proactive policies optimize different observability contracts and are reported descriptively.",
+    "No human trust, deployment safety, live-model, or independent superiority evidence."
+  ],
+  "completionStatus": "NOT_ACHIEVED"
+}

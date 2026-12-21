@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "1.0.0-history-only-power-calibration-comparison",
+  "frozenAt": "2026-11-29T22:30:10Z",
+  "status": "FROZEN_FRESH_HOLDOUT_NOT_RUN",
+  "objective": "Replicate the unchanged history-only power-calibration candidate on a second unused seed set without retuning any candidate or calibration constant.",
+  "environment": {
+    "kind": "CONTROLLED_MUTABLE_FILESYSTEM_FIXTURE",
+    "root": "fresh OS temporary directory per world and replay",
+    "observation": "directory-entry metadata polling; file contents are never read by policies",
+    "mutation": "runner writes deterministic file-size changes according to a hidden precomputed schedule",
+    "worldCount": 32,
+    "seedBase": 91827400,
+    "seedSetVerification": "No seedBase or seed field in the repository used 91827400-91827431 before freezing; candidate and calibration constants are unchanged from seed base 91827300.",
+    "replayCount": 2,
+    "schedule": "random",
+    "scopes": [".ts", ".md", ".json", ".log"],
+    "excludedScopes": [".tmp", ".swp"]
+  },
+  "time": {
+    "tickMs": 1000,
+    "warmupTicks": 60,
+    "evaluationTicks": 40,
+    "forecastHorizonTicks": 5,
+    "restartAtTick": 75,
+    "restartDowntimeTicks": 2
+  },
+  "temporalContract": {
+    "initialization": "Apply schedule tick 0 before the first observation at tick 1.",
+    "normalTickOrder": [
+      "apply current tick mutations",
+      "scan metadata",
+      "observe and ingest changes",
+      "forecast",
+      "score against future ticks"
+    ],
+    "forecastOutcomeWindow": "schedule.slice(tick + 1, tick + forecastHorizonTicks + 1)",
+    "restartOrder": "Snapshot and forecast at restartAtTick, then apply that tick's mutations without observing them.",
+    "downtimeOrder": "Apply each downtime tick's mutations without observing them.",
+    "resumeOrder": "Restore the snapshot, apply resumed-tick mutations, then observe restart, downtime, and resumed-tick changes before forecasting.",
+    "candidateInformationBoundary": "At each checkpoint, fit calibration only from strictly earlier checkpoints' raw blend forecasts and their already completed future-scope outcomes. Current actualScopes and schedule are scoring-only and are appended after the current forecast is fixed."
+  },
+  "policy": {
+    "topK": 2,
+    "clusterGapMs": 100,
+    "hazardPriorAlpha": 2,
+    "minProbability": 0.15,
+    "minPriorChanges": 1,
+    "maxScopeAgeMs": 5000,
+    "cooldownMs": 1000,
+    "maxInsightsPerTick": 2
+  },
+  "baseBlend": {
+    "name": "horizonHitProductionBlend",
+    "defaultRemainsDisabled": true,
+    "windowAlignment": "global-first-observed-event",
+    "completedWindowsOnly": true,
+    "windowHitDefinition": "At most one hit per scope per completed nonoverlapping forecast-horizon window, regardless of event count.",
+    "pooledHitRate": "Total scope-window hits divided by completed windows times currently known scope count; 0.5 when no window is complete.",
+    "horizonHitPriorStrength": 2,
+    "horizonHitProbability": "(scope hits + 2 * pooled hit rate) / (completed windows + 2)",
+    "frequencyProbability": "observed scope change count / (observed scope change count + 2)",
+    "horizonHitWeight": 0.25,
+    "frequencyWeight": 0.75,
+    "horizonHitFrequencyProbability": "0.25 * horizonHitProbability + 0.75 * frequencyProbability",
+    "productionBlendWeight": 0.5,
+    "horizonHitFrequencyBlendWeight": 0.5,
+    "finalProbability": "0.5 * horizonHitFrequencyProbability + 0.5 * unchanged production ScopeHazardPolicy forecast probability; a missing component receives probability zero",
+    "forecastUniverse": "Union of horizon-hit/frequency scopes and unchanged production forecast scopes at the same checkpoint.",
+    "unseenActualScopeForecastProbability": 0
+  },
+  "calibration": {
+    "name": "expandingHistoryPowerCalibration",
+    "defaultRemainsDisabled": true,
+    "tuningOnPriorHoldout": false,
+    "tuningOnFreshHoldout": false,
+    "formula": "calibratedProbability = clamp(rawBlendProbability, 0, 1) ** gamma",
+    "gammaObjective": "Minimize mean squared error over all raw blend scope forecasts from strictly earlier evaluation checkpoints.",
+    "minimumSamples": 16,
+    "gammaMin": 0.25,
+    "gammaMax": 4,
+    "goldenSectionIterations": 80,
+    "coldStartGamma": 1,
+    "sampleUniverse": "Emitted raw blend forecasts only; missing actual scopes retain probability zero under the cold-start-inclusive scoring rule.",
+    "rankingContract": "Power calibration is monotone on [0,1]. The already sorted raw forecast order is retained exactly, so top-K alerts, precision, recall, lead time, and false alerts are identical to the base blend at every checkpoint."
+  },
+  "policies": {
+    "candidate": "Power-calibrated horizon-hit/production blend; benchmark-only and disabled.",
+    "proactive": "Unchanged runtime ScopeHazardPolicy over WorldModel with the frozen configuration.",
+    "frequency": "Unchanged top-K scopes by observed change count with probability count/(count+2).",
+    "noAlert": "No alerts; interruption-cost control.",
+    "oracle": "Actual future scopes from the hidden schedule; descriptive non-deployable upper bound."
+  },
+  "metrics": [
+    "alertCount",
+    "trueAlertCount",
+    "precision",
+    "recallAtK",
+    "falseAlertsPerHour",
+    "meanLeadTimeMsForTrueAlerts",
+    "meanBrierScoreAcrossKnownScopes",
+    "meanColdStartInclusiveBrierScore",
+    "checkpointsWithUnseenActualScope",
+    "unseenActualScopeCount",
+    "alertsPerCheckpoint",
+    "firstPostRestartRecall",
+    "firstPostRestartFalseAlertCount"
+  ],
+  "metricDefinitions": {
+    "meanBrierScoreAcrossKnownScopes": "Mean squared error over emitted forecasts only; retained for comparability and not sufficient for superiority.",
+    "meanColdStartInclusiveBrierScore": "Mean squared error over the union of emitted forecast scopes and actual future scopes; an actual scope with no emitted forecast receives probability zero.",
+    "checkpointsWithUnseenActualScope": "Count of evaluation checkpoints where at least one actual future scope is absent from the policy's forecast universe.",
+    "unseenActualScopeCount": "Total actual future scope occurrences absent from the policy's forecast universe."
+  },
+  "analysis": {
+    "pairedUnit": "world",
+    "comparisons": ["candidate minus proactive", "candidate minus frequency", "candidate minus raw blend"],
+    "uncertainty": "exact two-sided sign test and deterministic percentile bootstrap over worlds",
+    "bootstrapResamples": 10000,
+    "multiplicity": "descriptive only; no confirmatory multiplicity-adjusted claim",
+    "superiorityRule": "Candidate mean recall must be strictly above both proactive and frequency; precision no worse than both; cold-start-inclusive Brier no worse than both; false alerts/hour no higher than both. Failure of any condition means superiority is not established.",
+    "rawBlendInvarianceRequired": true
+  },
+  "evidenceLimits": [
+    "Controlled mutable filesystem fixtures are not natural real-world deployment evidence.",
+    "The runner authors both the environment and the schedules; independence is statistical, not adversarial.",
+    "The comparison covers local scope-hazard policies, not external state-of-the-art agents.",
+    "The prior failed holdout was used only to diagnose overconfidence; no numeric calibration constant was selected from it.",
+    "The calibration exponent is fitted online from earlier evaluation outcomes, not from current or future outcomes.",
+    "This single fresh holdout is not independent external replication.",
+    "No human trust, live-model, safety-incident, or world-best inference is established.",
+    "A failed result must be preserved and cannot be converted into a pass by tuning on these worlds.",
+    "The candidate is offline research and is not a deployable production default."
+  ],
+  "completionStatus": "NOT_ACHIEVED"
+}

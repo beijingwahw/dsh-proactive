@@ -1,0 +1,42 @@
+{
+  "suite": "goal-policy-gate",
+  "results": [
+    {
+      "name": "unidentifiable goal evidence blocks deployment before the actuator runs",
+      "passed": true
+    },
+    {
+      "name": "a changed policy cannot consume another candidate fingerprint",
+      "passed": true
+    },
+    {
+      "name": "tool completion and admission evidence cannot promote a policy without a new goal holdout",
+      "passed": true
+    },
+    {
+      "name": "goal holdout degradation rolls back through the actual deployment callback",
+      "passed": true
+    },
+    {
+      "name": "promotion may not recycle admission decisions or predeployment measurements",
+      "passed": true
+    },
+    {
+      "name": "restart revalidates accepted evidence and refuses removing the required verifier",
+      "passed": true
+    },
+    {
+      "name": "admission alone cannot authorize a forged stable policy during recovery",
+      "passed": false,
+      "error": "Missing expected exception."
+    },
+    {
+      "name": "a callback that throws after changing the actuator must actually restore the baseline",
+      "passed": true
+    },
+    {
+      "name": "failed compensation stays unresolved until the real actuator confirms rollback",
+      "passed": true
+    }
+  ]
+}

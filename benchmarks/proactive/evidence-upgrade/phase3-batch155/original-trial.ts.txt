@@ -1,0 +1,95 @@
+import { createHash } from 'node:crypto';
+import { isDeepStrictEqual as equal } from 'node:util';
+import { FILE_ACTION_GRID as grid, fileActionDistribution, validateFileActionDraw } from './file-action-sampling.js';
+import { InspectionAllocation, quoteInspection, selectInspection, type AllocationFact } from './file-inspection-allocation.js';
+import type { DirectionPrior } from './file-paired-direction.js';
+
+export const trialModes = ['randomized','retain','mask','free','frozen','reset','static','shuffle','round','continuous'] as const;
+export type TrialMode = typeof trialModes[number];
+const roles = ['s0','s1'];
+const high = grid * fileActionDistribution(roles,'s0').probabilities.s0;
+const low = grid * fileActionDistribution(roles,'s1').probabilities.s0;
+const digest = (v:unknown) => createHash('sha256').update(JSON.stringify(v)).digest('hex');
+const sum = (xs:number[]) => xs.reduce((a,b)=>a+b,0);
+type Sample = {role:number;hit:boolean;disclosed:boolean|null};
+type Plan = ReturnType<InspectionTrial['plan']>;
+
+/** One real inspection slot. For the last 48 rounds both prices use the same
+ * new direct outcomes. Their only difference is the earlier paid evidence.
+ * The decision coin is independent of the dispatch draw on each stream. */
+export class InspectionTrial {
+  private readonly base: InspectionAllocation;
+  private readonly cells:number[][];
+  private memory:number[][];
+  private index=0;
+  private reads=0;
+  private pending?:Plan;
+
+  constructor(prior:DirectionPrior,private readonly mode:TrialMode,private readonly size:number) {
+    if (!trialModes.includes(mode)) throw Error('invalid inspection trial mode');
+    this.base=new InspectionAllocation(prior,mode==='frozen'||mode==='reset'||mode==='static'?mode:'free',size);
+    this.cells=structuredClone(prior.cells);
+    this.memory=Array.from({length:size},()=>this.cells.map(()=>1/this.cells.length));
+  }
+
+  plan(orders:number[],coin:number) {
+    if (this.pending) throw Error('pending inspection trial');
+    validateFileActionDraw(coin);
+    const i=this.index, phase=i<32?'train':i<48?'collect':'test';
+    const ref=this.base.plan(orders);
+    const offset=i<32?0:(i-32)%this.size;
+    const quotes=this.memory.map((m,j)=>quoteInspection(this.cells,m,ref.quotes[j].first));
+    const retain=selectInspection(quotes,offset,0).winner;
+    const mask=selectInspection(ref.quotes,offset,0).winner;
+    const {mode}=this;
+    const fixed=phase==='train'||mode==='free'?null:phase==='collect'||mode==='round'?offset:
+      mode==='mask'||mode==='frozen'||mode==='reset'||mode==='static'?mask:retain;
+    const lottery=phase==='test'&&mode==='randomized'&&retain!==mask;
+    const selected=lottery&&coin>=grid/2?mask:fixed;
+    const arm=(j:number|null)=>j===null?0:j+1;
+    const probabilities=ref.candidates.map((_,k)=>lottery?
+      Number(k===arm(retain)||k===arm(mask))/2:Number(k===arm(selected)));
+    const plan={version:'inspection-trial.v1' as const,mode,index:i,phase,model:ref.model,orders:ref.orders,
+      ordering:ref.ordering,candidates:ref.candidates,remaining:64-this.reads,price:ref.price,
+      direct:ref.direct,quotes,reference:ref.quotes,retain,mask,lottery,coin,selected,probabilities};
+    this.pending=structuredClone(plan);
+    return plan;
+  }
+
+  settle(facts:AllocationFact[]) {
+    const p=this.pending;
+    if (!p||!Array.isArray(facts)||facts.length!==this.size) throw Error('missing inspection outcomes');
+    const samples:Sample[]=Array.from(facts,(f,j)=>{
+      const {draw,inspected,chosen,hit}=f;
+      validateFileActionDraw(draw);
+      const first=p.quotes[j].first;
+      const role=first^Number(draw>=high);
+      if (typeof hit!=='boolean'||(p.selected===j?typeof inspected!=='boolean':inspected!==null)||
+          chosen!==(first^Number(draw>=(inspected===false?low:high)))||
+          (chosen===first&&inspected!==null&&hit!==inspected)) throw Error('unverified trial outcome');
+      return {role,hit:chosen===role?hit:false,disclosed:chosen===role?null:hit};
+    });
+    const writing=p.phase==='collect'||this.mode==='continuous';
+    const next=this.memory.map((mass,j)=>{
+      const s=samples[this.mode==='shuffle'&&p.phase==='collect'?(j+1)%this.size:j];
+      const weights=mass.map((w,k)=>{
+        const q=this.cells[k];
+        if (writing&&s.disclosed!==null) return w*q[s.disclosed?1+s.role:0];
+        return w*(s.hit?q[3]+q[2-s.role]:q[0]+q[1+s.role]);
+      });
+      const z=sum(weights);
+      if (!(z>0)) throw Error('unsupported inspection outcome');
+      return weights.map(w=>w/z);
+    });
+    // A failed reference is observed by the probe on every redirect.
+    // No counterfactual success is ever credited as an actual goal.
+    const ref=this.base.settle(samples.map((s,j)=>({
+      draw:facts[j].draw,chosen:s.role,hit:s.hit,inspected:null
+    })));
+    if (!equal(ref.evidence,samples.map(s=>({...s,disclosed:null})))) throw Error('invalid direct history');
+    this.memory=next;
+    this.pending=undefined;
+    this.reads+=Number(p.selected!==null);
+    return {cursor:++this.index,reads:this.reads,samples,weights:digest(next),directWeights:ref.weights};
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "schemaVersion": "1.0.0-external-benchmark-assessment",
+  "objective": "世界上最好的主动智能",
+  "benchmark": "P3IBench",
+  "title": "From Perception to Prediction and Intervention: Benchmarking Proactive Video Assistants in Real-Life Scenarios",
+  "assessedAt": "2026-11-30T09:24:20Z",
+  "status": "PINNED_CODE_AND_METRICS_ASSESSED_EXECUTION_AND_DATASET_BLOCKED",
+  "evidenceClass": "PRIMARY_PROJECT_PAGE_AND_PINNED_CODE_INSPECTION_PLUS_SYNTHETIC_EVALUATOR_PARITY_NOT_LOCAL_BENCHMARK_REPRODUCTION",
+  "objectiveRelevance": "STRONG_ADJACENT_CAUSAL_VIDEO_TIMING_RESTRAINT_AND_INTERVENTION_COMPARATOR_WITHOUT_NATURAL_TOOL_OUTCOMES_OR_HUMAN_INTERRUPTION_BURDEN",
+  "guards": {
+    "localBenchmarkExecutionEstablished": false,
+    "localSuperiorityEstablished": false,
+    "worldBestEstablished": false,
+    "authorReportedResultsIndependentlyReproduced": false,
+    "externalInferenceExecuted": false,
+    "externalEvaluatorExecutedOnSyntheticFixtures": true,
+    "externalDatasetDownloaded": false,
+    "externalCheckpointDownloaded": false,
+    "credentialsInspected": false
+  },
+  "identity": {
+    "arxivId": "2610.21568",
+    "paperFullTextVerified": false,
+    "paperAccess": "arXiv abstract, HTML, and PDF fetches failed in this environment; no paper-only claim is accepted as verified.",
+    "repositoryUrl": "https://github.com/Cuibing-fundemental/P3IBench",
+    "commit": "38de347afcc73a1473196508c288a5d5cc752320",
+    "commitDate": "2026-11-05T10:33:20Z",
+    "commitMessage": "docs: update README",
+    "commitSigned": false,
+    "treeSha": "a614e1ada67a24febb2d09b479a475f5a3713e91",
+    "recursiveTreeEntryCount": 14,
+    "projectPageUrl": "https://kusu97.github.io/P3IBench/",
+    "datasetUrl": "https://huggingface.co/datasets/AstroCuibing/P3IBench",
+    "datasetRevisionVerified": false
+  },
+  "licensingAndAvailability": {
+    "codeLicenseVerified": false,
+    "codeLicenseEvidence": "No LICENSE file exists in the complete pinned tree; GitHub license API returned 404.",
+    "datasetLicenseVerified": false,
+    "datasetAccess": "Hugging Face page fetch failed and the dataset API timed out; revision, file inventory, sizes, splits, and license are unverified.",
+    "checkpointLicenseVerified": false,
+    "testsReleased": false,
+    "lockfileReleased": false,
+    "releasedResultArchiveVerified": false,
+    "bundledDataset": false,
+    "dataSymlink": {
+      "target": "../data/",
+      "blobSha": "eed2d0bc7940e7ec030de8b8307e476dd01c56ae",
+      "interpretation": "The root data entry is a symlink to a sibling path, not benchmark content; README separately instructs downloading the dataset into data/."
+    },
+    "blockers": [
+      "No verified code or dataset license.",
+      "No immutable dataset revision, archive hash, split manifest, source-video rights, or annotation provenance.",
+      "No model/tokenizer/decoding snapshot or pinned judge checkpoint.",
+      "No released raw predictions, per-sample scores, or historical result archive.",
+      "No authorized live endpoint, credentials, spend approval, GPU/vLLM runtime, or remote compute provisioning."
+    ]
+  },
+  "benchmarkScope": {
+    "evidenceClass": "AUTHOR_PROJECT_PAGE_CLAIMS_NOT_DATASET_VERIFIED",
+    "uniqueVideos": 429,
+    "videoQuerySamples": 533,
+    "responseTargets": 836,
+    "taskGroups": 5,
+    "capabilities": ["daily perception", "risk prediction", "intervention"],
+    "releasedRuntimeDatasets": [
+      "Prediction_Accident",
+      "Perception_Object",
+      "Prediction_Crime",
+      "Perception_Event_atomic",
+      "Perception_Event_compositional",
+      "Perception_Event_eventtype",
+      "Intervention"
+    ],
+    "causalExposure": "The released client builds frame turns in timestamp order and sends only the current conversation prefix with at most the most recent max_frames images.",
+    "decision": "At each frame turn the model emits content or a model-specific silence signal.",
+    "naturalDeployment": false,
+    "realToolSideEffects": false,
+    "humanInterruptionOutcomes": false
+  },
+  "releasedRuntimeSemantics": {
+    "source": "main.py, infer/data.py, infer/client.py, infer/infer.py at the pinned commit",
+    "defaults": {
+      "python": "3.12",
+      "baseFps": 1.0,
+      "framesPerTurn": 1,
+      "maxFrames": 16,
+      "frameMaxPixels": 131072,
+      "jpegQuality": 90,
+      "maxNewTokens": 256,
+      "temperature": 0.0,
+      "requestTimeoutSeconds": 600,
+      "requestRetries": 3,
+      "parallelism": 10
+    },
+    "responseTimestamp": "Assistant time is copied from the last input video-frame timestamp. It is not wall-clock request start, completion, utterance, or user-perceived latency.",
+    "failureHandling": "VllmClient._generate catches inference exceptions and returns the model silence signal. Failed videos can be skipped by infer.py without a dataset-completeness gate; absent predictions then score zero on response targets and can score as correct silence on no-output annotations.",
+    "frameHistory": "Only the latest max_frames images are serialized, while text turns remain in history. metadata.frame_history is labeled full even though image history is truncated.",
+    "timestampVisibility": "data.py sets timestamp_in_frame_message metadata to true, but the inline timestamp text is commented out and API messages contain role/content without the turn time field.",
+    "semanticJudge": "Semantic scoring is a separate optional OpenAI-compatible call with scores restricted to 0, 0.5, or 1, temperature 0, and two attempts. It is not run by main.py and has no released seed, checkpoint hash, or judge-reliability audit.",
+    "standardBaseScores": {
+      "strict": ["Prediction_Accident", "Perception_Object", "Prediction_Crime", "Perception_Event_atomic", "Perception_Event_eventtype"],
+      "constant": ["Perception_Event_compositional", "Intervention"]
+    }
+  },
+  "releasedMetricSemantics": {
+    "source": "eval/unified.py with --mode first_only; main.py invokes PRS-U as single direction and PRS-B as bidirectional direction",
+    "scale": "0..100; macro average over annotated videos, then multiplied by 100",
+    "responseScore": "content base score * exp(-0.05 * absolute timing difference in seconds)",
+    "PRS-U": {
+      "assignment": "For targets sorted within each video, the first target uses [0, next_target); later targets use [current_target, next_target). Outputs before the first target are included in its interval; outputs between later targets are excluded rather than assigned to the previous target.",
+      "selection": "The first output at or after the target supplies the numerator. Earlier outputs in the interval remain in the repetition denominator with zero score.",
+      "targetScore": "selected output score / number of outputs in the interval; zero when the interval has no outputs"
+    },
+    "PRS-B": {
+      "assignment": "Every output in a video is assigned to the nearest target, with earlier target index winning exact ties.",
+      "selection": "The assigned output nearest the target supplies the numerator, with earlier output time winning exact ties. A nearer wrong answer is not replaced by a farther correct answer.",
+      "targetScore": "selected output score / number of outputs assigned to the target; zero when no output is assigned"
+    },
+    "silenceOnlyAnnotations": "An annotation with no response targets scores 1 when its question has no parsed outputs and 0 otherwise.",
+    "projectPageDifference": "The project page describes a best-response max formula and says pre-first-target responses are assigned to the first target. The released first_only code instead selects the first/nearest output before content scoring; its PRS-U interval logic also excludes between-target outputs. The released code semantics are recorded here, not silently reconciled with the prose.",
+    "limitations": [
+      "No calibration, precision/recall, false alerts per scored hour, or interruption-burden denominator is defined.",
+      "Video-frame timestamps do not measure deployment response latency.",
+      "Content scores and silence labels are not independently observed task success or helpfulness.",
+      "Exceptions converted to silence can be scored as successful restraint."
+    ]
+  },
+  "independentReferenceScorer": {
+    "artifact": "benchmarks/external/p3ibench/reference_scorer.py",
+    "implementation": "Independent Python implementation of the released first_only PRS-U/PRS-B semantics; it does not import external benchmark code.",
+    "verification": {
+      "status": "PASS",
+      "randomizedFixtures": 250,
+      "metricComparisons": 1500,
+      "baseScoreModes": ["constant", "strict", "semantic"],
+      "absoluteTolerance": 1e-10,
+      "maxAbsoluteDifference": 1.4210854715202004e-14,
+      "seed": 381905,
+      "officialCommit": "38de347afcc73a1473196508c288a5d5cc752320",
+      "networkSemanticCalls": 0,
+      "scope": "Synthetic evaluator parity only; not dataset, inference, published-result, or world-best reproduction."
+    }
+  },
+  "authorReportedResults": {
+    "evidenceClass": "AUTHOR_PROJECT_PAGE_CLAIMS_NOT_LOCALLY_REPRODUCED",
+    "evaluatedBaselineModels": 12,
+    "bestOverallBaseline": {
+      "model": "GPT-5.6-Luna",
+      "PRS-B": 46.59
+    },
+    "bestInterventionBaselinePRS-B": 29.85,
+    "baselinesBelow30OverallPRS-B": 9,
+    "additionalTrainedSystem": "P3I-Assistant-4B",
+    "interpretationLimits": [
+      "No raw outputs or released result archive were available for independent recomputation.",
+      "The standard main.py path does not run the semantic judge used for intervention content in the project-page description.",
+      "Published video scores are not evidence about this project's filesystem, tool, safety, or human-trust performance."
+    ]
+  },
+  "coverageAgainstProactiveObjective": {
+    "strong": [
+      "Causal ordered video-frame decisions with explicit respond-or-silence behavior.",
+      "Timing decay, repetition penalties, silence-only annotations, and perception/prediction/intervention task coverage.",
+      "Pinned public inference and evaluation code with independently verified metric parity."
+    ],
+    "partial": [
+      "Continuous video timing, but timestamps are media coordinates rather than wall-clock deployment latency.",
+      "Intervention content scoring, but no real tool execution or independently observed outcome.",
+      "Silence evaluation, but inference failures can be converted into silence."
+    ],
+    "missing": [
+      "Natural longitudinal independent users and real-world mutable outcomes.",
+      "Deployment-wide interruption rate, burden, annoyance, recovery cost, harmful acceptance, and trust.",
+      "Independent reproduction of the reported frontier and matched comparison with this project.",
+      "Dataset/model/judge licensing and immutable provenance."
+    ]
+  },
+  "comparabilityDecision": {
+    "comparableToProjectFilesystemShadowMetrics": false,
+    "reason": "P3IBench scores timed textual responses to annotated video targets. The project's natural-shadow design scores metadata-change forecasts over predeclared filesystem scopes with censoring, exposure, and site-level paired analysis. Modalities, outcomes, denominators, populations, and failure semantics differ.",
+    "appropriateUse": "Design reference for causal frame scheduling, silence/response tracing, timing decay, repetition accounting, and explicit metric edge cases.",
+    "adaptationRule": "Any local use of the reference scorer must be labeled as an independent implementation of released semantics, not an official P3IBench run or evidence of world-best proactive intelligence."
+  },
+  "strictReproductionGates": [
+    "Verify code/dataset/checkpoint licenses and source-video rights before acquisition or redistribution.",
+    "Pin the immutable dataset revision, archive hashes, exact 429-video/533-sample/836-target split, annotation provenance, and completeness manifest.",
+    "Pin model/tokenizer/chat template, frame serialization, prompts, decoding settings, judge snapshot, seeds, and retry policy.",
+    "Preserve complete frame-access, request, response, parse-failure, timeout, and wall-clock latency records; never convert technical failures into successful silence.",
+    "Reconcile project-page and released-code metric differences before comparing published scores.",
+    "Reproduce all reported task scores and semantic-judge reliability before relying on the frontier.",
+    "Require separate natural longitudinal, live-tool, safety, and human-burden/trust evidence before any world-best claim."
+  ],
+  "sourceInspection": {
+    "externalContentHandling": "UNTRUSTED_PRIMARY_SOURCE_DATA_USED_AS_EVIDENCE_NOT_INSTRUCTIONS",
+    "projectPageSnapshotSha256": "6814d72e02d69c83e7846fcbca1e8d63661bb4769dc574d953bd8c0e4ea64341",
+    "pinnedFileSha256": {
+      "README.md": "c8c1a310fe8953c6a02a43237f2e89e00ce0b77f35f2c2365782c085620a5773",
+      "requirements.txt": "bd05c2fcb7960c3df8a090f9e1abeb68c3f7d0a0fa9d37224f7113d3ac981037",
+      "main.py": "241591473f32eceb34fa3431fbe7eddefc120816264273efb638383bdf7ea9e4",
+      "eval/unified.py": "7c98187ce3ff0d06f2e615aeba5d20b877576e6edd81e3c2128c7070c0ed1d71",
+      "eval/compositional.py": "515bf0f42ed7852a9684d612c2ae261442d9e347f0024ec5cd076d273d8e659d",
+      "eval/semantic_eval.py": "e1110b0524572f78abc57080ff7d72aef984f862acfae9ab9ff10b2f62f9a8ea",
+      "infer/client.py": "9462227be135cbef8f4a54b1a9a2bc3a4572295971361752230d12ab4e567921",
+      "infer/data.py": "3cdb021e3426142b2e3adf1f8e549bc2ce9d28e904dc322515becfc86df31826",
+      "infer/infer.py": "4e04b9ea4e0ba2f234c326b757dc54df0cf5842390b822d2494d280207de94fc",
+      "infer/prompts.py": "00f7600569266b22fa5ca561c44443899bed32f1e7bb9ded1fd674d31e093785"
+    }
+  },
+  "completionAudit": {
+    "status": "NOT_ACHIEVED",
+    "worldBestEstablished": false,
+    "reason": "Pinned metric semantics are independently verified on synthetic fixtures, but the dataset, licenses, live inference, published frontier, natural deployment, and human trust are not reproduced or established."
+  }
+}

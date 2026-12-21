@@ -1,0 +1,19 @@
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import assert from 'node:assert/strict';
+const root='benchmarks/proactive/evidence-upgrade/phase3-batch54',read=p=>JSON.parse(fs.readFileSync(p)),hash=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+for(const name of ['validation-summary.json','progress.json'])assert.ok(!fs.existsSync(`${root}/${name}`));
+const baseline=read(`${root}/baseline.json`);assert.equal(baseline.length,280);for(const row of baseline)assert.equal(hash(row.file),row.sha256,row.file);
+const a=read(`${root}/mechanism-node22.json`),b=read(`${root}/mechanism-node24.json`);for(const r of [a,b]){assert.equal(r.passed,true);assert.equal(r.results.length,6);assert.ok(r.results.every(x=>x.passed));assert.equal(r.paperReproduction,false);assert.equal(r.productionImprovementEstablished,false);assert.equal(r.llmCalls,0);assert.equal(r.businessActions,0);}
+let numericFields=0,maxAbsoluteDifference=0;
+function compare(x,y){
+ if(typeof x==='number'){assert.equal(typeof y,'number');assert.ok(Number.isFinite(x)&&Number.isFinite(y));const d=Math.abs(x-y);assert.ok(d<=1e-12);numericFields++;maxAbsoluteDifference=Math.max(maxAbsoluteDifference,d);return;}
+ if(x===null||typeof x!=='object'){assert.deepEqual(x,y);return;}
+ assert.deepEqual(Object.keys(x),Object.keys(y));for(const k of Object.keys(x))compare(x[k],y[k]);
+}
+compare(a,b);const sources=read(`${root}/sources.json`);assert.equal(sources.sources.length,4);assert.ok(sources.sources.every(s=>s.url.startsWith('https://arxiv.org/html/')&&s.read.length>0));
+const previous=read('benchmarks/proactive/evidence-upgrade/phase3-batch53/validation-summary.json');assert.equal(previous.native.fullAlgorithmImprovementEstablished,false);assert.equal(previous.activeGoalComplete,false);
+const docs=['docs/proactive-evidence-gate-review-2026-12-06.md',`${root}/README.md`];for(const file of docs){const body=fs.readFileSync(file,'utf8');assert.ok(!body.includes('\uFFFD'));for(const m of body.matchAll(/\]\(([^)]+)\)/g))if(!/^https?:|^#/.test(m[1]))assert.ok(fs.existsSync(path.resolve(path.dirname(file),m[1])),m[1]);}
+const files=[...docs,'scripts/run-evidence-gate-review.mjs','scripts/finalize-evidence-gate-review-batch54.mjs',...fs.readdirSync(root).filter(f=>f.endsWith('.json')).map(f=>`${root}/${f}`)];
+const summary={version:'evidence-gate-review-validation.v1',status:'targeted-primary-source-review-and-independent-mechanisms-verified',sourceCount:4,checksPerRuntime:6,nodeVersions:['22.22.1','24.22.3'],numericFields,maxAbsoluteDifference,tolerance:1e-12,protectedFiles:baseline.length,protectedFilesUnchanged:true,productionCodeChanged:false,productionImprovementEstablished:false,paperReproduction:false,activeGoalComplete:false,files:files.map(file=>({file,sha256:hash(file)}))};
+fs.writeFileSync(`${root}/validation-summary.json`,JSON.stringify(summary,null,2)+'\n',{flag:'wx'});
+fs.writeFileSync(`${root}/progress.json`,JSON.stringify({status:summary.status,activeGoalComplete:false,decision:'Prioritize scoped candidate admission with fresh independent probes and full process costs before a more complex acquisition policy.',next:['Close the remaining metering scope and actual-version event delivery in the single file task domain.','Compare independently budgeted full learning, frozen, reset, shuffled, static and cache trajectories on temporal holdouts.','Only evaluate a lightweight temporal acquisition head when observations compete for limited capacity.'],rollback:'Do not activate research candidates. No production state migration was introduced; preserve all prior receipts and costs.'},null,2)+'\n',{flag:'wx'});
+console.log(JSON.stringify({status:summary.status,checksPerRuntime:6,numericFields,maxAbsoluteDifference,protectedFiles:baseline.length,productionImprovementEstablished:false}));

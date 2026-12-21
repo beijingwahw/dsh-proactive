@@ -1,0 +1,142 @@
+{
+  "version": "evidence-upgrade-phase3-batch17.v1",
+  "status": "durable-budget-paced-queries-with-real-propensities; fixed-pilot-acquisition-gain-without-learning-advantage",
+  "before": {
+    "total": 12,
+    "failed": 10
+  },
+  "checks": [
+    {
+      "file": "pacing-after.json",
+      "count": 14,
+      "passed": true
+    },
+    {
+      "file": "pacing-dist.json",
+      "count": 14,
+      "passed": true
+    },
+    {
+      "file": "pacing-score.json",
+      "count": 5,
+      "passed": true
+    },
+    {
+      "file": "existing-policy.json",
+      "count": 6,
+      "passed": true
+    },
+    {
+      "file": "existing-budget.json",
+      "count": 16,
+      "passed": true
+    },
+    {
+      "file": "existing-atomicity.json",
+      "count": 9,
+      "passed": true
+    },
+    {
+      "file": "existing-randomization.json",
+      "count": 7,
+      "passed": true
+    },
+    {
+      "file": "existing-observed-feedback.json",
+      "count": 16,
+      "passed": true
+    },
+    {
+      "file": "existing-ope.json",
+      "count": 9,
+      "passed": true
+    },
+    {
+      "file": "existing-score.json",
+      "count": 7,
+      "passed": true
+    },
+    {
+      "file": "existing-budget-score.json",
+      "count": 4,
+      "passed": true
+    },
+    {
+      "file": "diagnostic-score.json",
+      "count": 7,
+      "passed": true
+    }
+  ],
+  "typecheck": true,
+  "esmAndDeclarationsBuild": true,
+  "fullSuiteRun": false,
+  "compatibleSnapshots": 207,
+  "compatibilityPassed": true,
+  "exports": 1263,
+  "registeredVerifiers": 259,
+  "processTotals": {
+    "cpuMs": 14187.5,
+    "wallMs": 330243.4762
+  },
+  "comparisons": [
+    {
+      "comparison": "full-two minus full-frontloaded",
+      "goals": -1,
+      "queries": 0,
+      "net": -10.905211799999996
+    },
+    {
+      "comparison": "full-two minus full-none",
+      "goals": 3,
+      "queries": 2,
+      "net": 30.414696009999982
+    },
+    {
+      "comparison": "full-two minus frozen-two",
+      "goals": 0,
+      "queries": 0,
+      "net": 0.19251000999999945
+    },
+    {
+      "comparison": "full-two minus reset-two",
+      "goals": 0,
+      "queries": 0,
+      "net": -0.24799793999999764
+    },
+    {
+      "comparison": "full-two minus shuffled-two",
+      "goals": -1,
+      "queries": 0,
+      "net": -10.296300930000015
+    },
+    {
+      "comparison": "full-two minus static-two",
+      "goals": 0,
+      "queries": 0,
+      "net": 0.30153019999999486
+    }
+  ],
+  "evidencePrediction": {
+    "n": 12,
+    "expectedAdditionalLabels": 4.085496563038419,
+    "actualAdditionalLabels": 6,
+    "brier": 0.29253393455430504
+  },
+  "nextActionPrediction": {
+    "n": 5,
+    "brier": 0.12085869702049437
+  },
+  "offlinePolicyEvaluation": {
+    "observedHistorySupportGaps": [],
+    "independentEpisodes": 1,
+    "trajectoryWeight": 0,
+    "observedWeightESS": 0,
+    "fullLifecycleReturnBounds": null,
+    "sequentialValue": null,
+    "confidenceInterval": null
+  },
+  "populationLearningBenefitIdentifiable": false,
+  "automaticPromotion": false,
+  "rollback": ".verifier-tmp/evidence-upgrade-batch27/",
+  "next": "Separate initial-learning error from later evidence use with a common training origin, matched or replicated acquisition randomness, and prespecified temporal holdouts. Retain static acquisition baseline and full process costs."
+}

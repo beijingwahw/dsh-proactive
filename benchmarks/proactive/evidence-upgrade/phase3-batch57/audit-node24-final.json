@@ -1,0 +1,39 @@
+{
+  "version": "file-lifecycle-audit-regressions.v1",
+  "results": [
+    {
+      "name": "all twelve original events and goal references survive the ten-event tail",
+      "passed": true
+    },
+    {
+      "name": "re-signed changed original forecast fails semantic equality",
+      "passed": true
+    },
+    {
+      "name": "re-signed changed execution cost fails original timing check",
+      "passed": true
+    },
+    {
+      "name": "a consumer cannot convert tool completion into a different goal verdict",
+      "passed": true
+    },
+    {
+      "name": "a replacement policy version cannot take historical credit",
+      "passed": true
+    },
+    {
+      "name": "missing outcome cannot be hidden by trimming the audit tail",
+      "passed": true
+    },
+    {
+      "name": "a re-signed duplicate decision cannot replace another execution",
+      "passed": true
+    },
+    {
+      "name": "acknowledgement loss is not an extra goal outcome",
+      "passed": true
+    }
+  ],
+  "classification": "independent consumer scoring against a fresh real-file fixture with synthetic clock; in-memory fault mutations only",
+  "productionImprovementEstablished": false
+}

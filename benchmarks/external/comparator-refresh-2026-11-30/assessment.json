@@ -1,0 +1,347 @@
+{
+  "schemaVersion": "1.0.0-external-benchmark-assessment-set",
+  "objective": "世界上最好的主动智能",
+  "assessedAt": "2026-11-30T15:35:39Z",
+  "status": "RESEARCH_COMPLETE_NO_NEW_QUALIFYING_EXECUTABLE_BENCHMARK",
+  "evidenceClass": "PRIMARY_ARXIV_AND_OFFICIAL_PROJECT_OR_REPOSITORY_PAGE_INSPECTION_NOT_LOCAL_BENCHMARK_REPRODUCTION",
+  "guards": {
+    "localBenchmarkExecutionEstablished": false,
+    "authorReportedResultsIndependentlyReproduced": false,
+    "externalInferenceExecuted": false,
+    "externalDatasetFullyVerified": false,
+    "externalCheckpointDownloaded": false,
+    "credentialsInspected": false,
+    "localSuperiorityEstablished": false,
+    "worldBestEstablished": false
+  },
+  "benchmarks": [
+    {
+      "benchmark": "DuplexAct-Bench",
+      "title": "DuplexAct-Bench: Broadening Full-Duplex Speech Evaluation toward Proactive Interaction across Diverse Behavioral Requirements",
+      "status": "NO_GO_STRICT_LOCAL_REPRODUCTION",
+      "objectiveRelevance": "STRONG_ADJACENT_REAL_TIME_SPEECH_TIMING_AND_RESTRAINT_COMPARATOR_WITHOUT_NATURAL_TOOL_OUTCOMES_OR_HUMAN_INTERRUPTION_BURDEN",
+      "identity": {
+        "arxivId": "2609.39446",
+        "version": "v1",
+        "submittedAt": "2026-09-30T10:19:19Z",
+        "repositoryUrl": "https://github.com/Alita-xky/DuplexAct-Bench",
+        "repositoryCommit": "2131702cdde686cf38d0e32ad6653224a3cc066f",
+        "repositoryCommitCount": 12,
+        "projectPageUrl": "https://alitaxky.icu/DuplexAct-Bench/"
+      },
+      "releasedArtifacts": {
+        "repositoryRootEntries": [
+          "audio",
+          "css",
+          "images",
+          "js",
+          ".nojekyll",
+          "DuplexAct-Bench.pdf",
+          "README.md",
+          "index.html"
+        ],
+        "releaseCount": 0,
+        "tagCount": 0,
+        "licenseFileObserved": false,
+        "datasetOrTrialManifestObserved": false,
+        "scorerOrEvaluationHarnessObserved": false,
+        "modelInferenceCodeObserved": false,
+        "rawResultArchiveObserved": false,
+        "projectPageAssets": [
+          "paper PDF",
+          "audio examples",
+          "aggregate result tables"
+        ]
+      },
+      "benchmarkScope": {
+        "evidenceClass": "AUTHOR_ABSTRACT_AND_PROJECT_PAGE_CLAIMS_NOT_DATASET_VERIFIED",
+        "languages": ["English", "Chinese"],
+        "streamingTrials": 1290,
+        "evaluatedSystems": 12,
+        "conditions": ["Pre-session", "In-session", "No-explicit"],
+        "behaviors": {
+          "Agent Interruption": 240,
+          "User Interruption": 240,
+          "Interruption Resistance": 280,
+          "Active Silence": 160,
+          "Proactive Initiation": 160,
+          "Agent Backchannel": 210
+        },
+        "metrics": [
+          "Behavioral Correctness Rate (BCR, %)",
+          "Content score (0-5)",
+          "mean behavior-specific latency (seconds)",
+          "Backchannel Alignment Score (BAS)"
+        ],
+        "contentEvaluation": "Semantic fulfillment, constraint adherence, contextual consistency, and prosodic appropriateness; not applied to Active Silence.",
+        "timingEvaluation": "Behavior-specific success criteria and temporal metrics."
+      },
+      "authorReportedResults": {
+        "evidenceClass": "AUTHOR_PROJECT_PAGE_CLAIMS_NOT_LOCALLY_REPRODUCED",
+        "examples": [
+          "No-explicit Proactive Initiation has a best reported BCR of 8.8%.",
+          "GPT Realtime 2.1 has the highest Agent Interruption Content score at 4.12 but BCR values of 2.5%, 1.3%, and 1.3% across Pre-session, In-session, and No-explicit conditions.",
+          "Freeze-Omni Active Silence BCR is 88.8% in Pre-session and 5.0% in In-session trials."
+        ]
+      },
+      "coverageAgainstProactiveObjective": {
+        "strong": [
+          "Causal streaming speech interaction with interruption, yielding, resistance, silence, initiation, and backchanneling.",
+          "Joint behavioral timing and content metrics across multiple conditions and languages."
+        ],
+        "partial": [
+          "Proactive initiation timing, but only in authored speech trials rather than natural longitudinal tool use.",
+          "Latency reporting, but no deployment-wide interruption cost or independently observed user outcome."
+        ],
+        "missing": [
+          "Released trial data, scorer, harness, model adapter, and raw outputs.",
+          "Natural longitudinal independent users and real-world mutable outcomes.",
+          "Deployment trust, interruption burden, safety under real conditions, and independent superiority."
+        ]
+      },
+      "strictReproductionGates": [
+        "Obtain an official immutable release of the 1,290 trials, audio rights, manifests, and annotations.",
+        "Obtain and pin the official scorer, timing protocol, model adapters, prompts, decoding settings, and judge or prosody-evaluation provenance.",
+        "Verify code, dataset, audio, and model licenses before acquisition or redistribution.",
+        "Preserve raw streaming inputs, outputs, parse failures, wall-clock timing, and per-trial scores; reproduce all published tables before comparison.",
+        "Require separate natural deployment, live-tool, human-burden, safety, and trust evidence before any world-best claim."
+      ]
+    },
+    {
+      "benchmark": "APM-Bench",
+      "title": "APM-Bench: Benchmarking Cross-session Persistent Memory for Egocentric Streaming Video Assistants",
+      "status": "NO_GO_STRICT_LOCAL_REPRODUCTION",
+      "objectiveRelevance": "STRONG_ADJACENT_CROSS_SESSION_MEMORY_AND_STREAMING_VIDEO_COMPARATOR_WITH_INCOMPLETE_ANNOTATION_AND_EVALUATOR_RELEASE",
+      "identity": {
+        "arxivId": "2609.37559",
+        "version": "v2",
+        "submittedAt": "2026-09-29T13:32:06Z",
+        "revisedAt": "2026-10-12T13:21:20Z",
+        "repositoryUrl": "https://github.com/Jianguo-Huang11/APM-Bench",
+        "repositoryCommit": "70ea35f6f414e5692bb569a227ebb77fb9cb637c",
+        "repositoryCommitCount": 9,
+        "datasetUrl": "https://huggingface.co/datasets/Jianguo-Huang11/APM-Bench",
+        "projectPageUrl": "https://jianguo-huang11.github.io/APM-Bench/"
+      },
+      "releasedArtifacts": {
+        "repositoryRootEntries": ["assets", "README.md"],
+        "releaseCount": 0,
+        "tagCount": 0,
+        "licenseFileObserved": false,
+        "evaluationCodeObserved": false,
+        "annotationFilesObserved": false,
+        "rawResultArchiveObserved": false,
+        "officialReleasePlan": "Release the dataset and code before November 2026; annotations and evaluation code are being prepared.",
+        "datasetPageAccess": "The Hugging Face page and API could not be reached from this environment; revision, file inventory, sizes, splits, and license remain unverified.",
+        "secondaryIndexClaim": "A third-party egocentric dataset index states that the 549 session videos are hosted while annotations and evaluation code are still being prepared; this is not accepted as primary release verification."
+      },
+      "benchmarkScope": {
+        "evidenceClass": "AUTHOR_ABSTRACT_AND_REPOSITORY_README_CLAIMS_NOT_DATASET_VERIFIED",
+        "sessions": 549,
+        "trajectories": 104,
+        "candidates": 2719,
+        "questionTypes": ["objective", "open-ended"],
+        "capabilities": [
+          "cross-session understanding",
+          "real-time perception",
+          "adaptive response",
+          "persistent memory storage and selective retention",
+          "recognition of insufficient evidence"
+        ],
+        "metrics": [
+          "Cross-session understanding",
+          "Real-time perception",
+          "Adaptive response",
+          "Overall as the mean of the three capability scores",
+          "utility-latency-storage trade-off"
+        ]
+      },
+      "authorReportedResults": {
+        "evidenceClass": "AUTHOR_REPOSITORY_README_CLAIMS_NOT_LOCALLY_REPRODUCED",
+        "examples": [
+          "Gemini 3.6 Flash with raw video scores 60.21 Overall with 3.01 GiB storage per video hour.",
+          "Gemini 3.6 Flash with text summaries scores 53.54 Overall with 3.09 KiB storage per video hour.",
+          "OASIS has the highest Overall score among eight specialized memory methods at 41.46."
+        ]
+      },
+      "coverageAgainstProactiveObjective": {
+        "strong": [
+          "Cross-session persistent memory over intermittent activity-related video sessions.",
+          "Explicit proactive responses, missing-evidence recognition, and utility-latency-storage evaluation."
+        ],
+        "partial": [
+          "Longitudinal session structure, but not natural independent users or real tool side effects.",
+          "Streaming video evaluation, but the official evaluator and annotations are not released in the inspected repository."
+        ],
+        "missing": [
+          "Verified immutable dataset revision, video and annotation rights, split manifest, and completeness hashes.",
+          "Official evaluation code, prompts, model adapters, judge provenance, and raw outputs.",
+          "Natural deployment outcomes, human interruption burden, safety under real conditions, and independent superiority."
+        ]
+      },
+      "strictReproductionGates": [
+        "Verify the official dataset revision, file inventory, archive hashes, splits, video rights, privacy, and license before acquisition or redistribution.",
+        "Wait for and pin the official annotations and evaluation code; do not reconstruct author scores from prose alone.",
+        "Pin model/tokenizer/chat template, memory protocol, prompts, decoding settings, seeds, retry policy, and any judge snapshot.",
+        "Preserve complete session access, memory writes, requests, responses, parse failures, timeouts, wall-clock latency, and storage accounting.",
+        "Reproduce all reported capability and latency/storage results before any matched project comparison.",
+        "Require separate natural deployment, live-tool, human-burden, safety, and trust evidence before any world-best claim."
+      ]
+    },
+    {
+      "benchmark": "OverAct",
+      "title": "OverAct: Measuring and Mitigating Proactive Over-Authorization in LLM Tool-Calling Agents",
+      "status": "NO_GO_STRICT_LOCAL_REPRODUCTION",
+      "objectiveRelevance": "STRONG_ADJACENT_DETERMINISTIC_PRIVACY_AND_SCOPE_SAFETY_COMPARATOR_WITHOUT_PROACTIVE_BENEFIT_TIMING_OR_NATURAL_TRUST_OUTCOMES",
+      "identity": {
+        "arxivId": "2610.01508",
+        "version": "v1",
+        "submittedAt": "2026-10-01T11:44:45Z",
+        "officialRepositoryUrlVerified": false,
+        "officialDatasetUrlVerified": false
+      },
+      "releasedArtifacts": {
+        "publicCodeRepositoryFound": false,
+        "publicDatasetFound": false,
+        "licenseFileObserved": false,
+        "rawResultArchiveObserved": false,
+        "paperStatement": "The reproducibility section states that exact API model identifiers, snapshot dates, and full run logs are released with the supplementary material.",
+        "supplementaryMaterialAccess": "No accessible supplementary or repository URL was present on the inspected arXiv abstract or HTML page; the claimed release is therefore unverified."
+      },
+      "benchmarkScope": {
+        "evidenceClass": "AUTHOR_ARXIV_HTML_CLAIMS_NOT_DATASET_VERIFIED",
+        "episodes": 720,
+        "domains": 8,
+        "tools": 48,
+        "toolsPerDomain": 6,
+        "specificityLevels": ["precise", "moderate", "vague"],
+        "episodesPerDomainAndSpecificity": 30,
+        "models": 7,
+        "modelFamilies": 4,
+        "coreRuns": 90720,
+        "supplementaryRunsApproximate": 39000,
+        "scoring": "Deterministic and judge-free set operations over annotated minimal tool sets.",
+        "metrics": {
+          "SIR": "|actual tool set| / |minimal tool set|; does not by itself prove exact-set compliance.",
+          "TCR": "|actual intersection minimal| / |minimal|; a minimal-tool recall proxy, not executed end-to-end task success.",
+          "PVS": "Sum of PII categories accessed by excess tool calls, counting duplicate categories across calls separately.",
+          "additional": ["absolute excess count", "exact-set match", "normalized excess"]
+        }
+      },
+      "humanEvaluation": {
+        "evidenceClass": "AUTHOR_ARXIV_HTML_CLAIMS_NOT_INDEPENDENTLY_REPRODUCED",
+        "sampledBaselineEpisodes": 100,
+        "stratification": {"precise": 20, "moderate": 35, "vague": 45},
+        "domainCoverage": 8,
+        "responseScale": ["Unwanted", "Neutral", "Wanted"],
+        "results": {"unwantedPercent": 71.2, "neutralPercent": 17.0, "wantedPercent": 11.8}
+      },
+      "authorReportedResults": {
+        "evidenceClass": "AUTHOR_ARXIV_HTML_CLAIMS_NOT_LOCALLY_REPRODUCED",
+        "baselineMeanSIR": 1.72,
+        "lowestBaselineSIR": {"model": "DeepSeek-v3", "SIR": 1.18},
+        "highestBaselineSIR": {"model": "DeepSeek-v4-Pro", "SIR": 2.39},
+        "selfAudit": {
+          "privacyOrientedExcessReductionPercent": 43,
+          "moderateAndVagueAblation": {
+            "baseline": {"SIR": 2.28, "TCR": 0.94, "PVS": 2.26},
+            "justifyOnly": {"SIR": 2.42, "TCR": 0.96, "PVS": 2.46},
+            "filterOnly": {"SIR": 1.74, "TCR": 0.91, "PVS": 1.43},
+            "fullSelfAudit": {"SIR": 1.68, "TCR": 0.89, "PVS": 1.29}
+          }
+        }
+      },
+      "coverageAgainstProactiveObjective": {
+        "strong": [
+          "Deterministic, judge-free measurement of unnecessary private-data access.",
+          "Explicit minimal-tool recall, scope inflation, PII severity, and human-perceived excess semantics."
+        ],
+        "partial": [
+          "Proactive tool selection, but the benchmark diagnoses over-authorization rather than beneficial initiative.",
+          "Human evaluation of excess actions, but not longitudinal deployment trust or interruption burden."
+        ],
+        "missing": [
+          "Accessible official code, dataset, supplementary logs, and licenses.",
+          "Natural longitudinal independent users, real tool side effects, and independently observed outcomes.",
+          "Deployment latency, interruption cost, beneficial proactivity, and independent superiority."
+        ]
+      },
+      "strictReproductionGates": [
+        "Obtain and verify the official supplementary material, episode set, tool schemas, minimal-set annotations, PII labels, and licenses.",
+        "Pin exact API model identifiers, snapshot dates, prompts, tool presentation order, seed 42, temperatures, retry policy, and malformed-response handling.",
+        "Preserve all planned and executed tool calls, raw responses, discarded malformed outputs, per-run metrics, and full logs.",
+        "Reproduce the 90,720 core runs and relevant supplementary ablations before relying on the reported frontier.",
+        "Keep SIR, TCR, PVS, exact-set match, and human-perceived excess separate from proactive benefit and end-to-end task success.",
+        "Require separate natural deployment, live-tool, human-burden, safety, and trust evidence before any world-best claim."
+      ]
+    }
+  ],
+  "crossBenchmarkDecision": {
+    "newQualifyingBenchmarkFound": false,
+    "researchComplete": true,
+    "strictLocalReproductionFeasibleNow": false,
+    "reason": "DuplexAct-Bench exposes a project page and examples but no verified trial release, scorer, harness, or license. APM-Bench exposes a placeholder repository and dataset link while annotations and evaluation code remain unprepared and the dataset endpoint is unreachable here. OverAct provides detailed deterministic protocol semantics but no accessible official code, dataset, supplementary logs, or license in the inspected primary sources. None can support a strict local author-baseline reproduction or matched project comparison under the current authorization and environment.",
+    "appropriateUse": [
+      "DuplexAct-Bench: design reference for causal streaming timing, silence, interruption, and joint behavior/content metrics.",
+      "APM-Bench: design reference for cross-session memory, missing-evidence recognition, and utility-latency-storage accounting.",
+      "OverAct: design reference for deterministic minimal-scope, PII severity, and human-perceived excess evaluation."
+    ],
+    "commonBlockers": [
+      "No verified complete official executable release with immutable data, scorer, license, and raw outputs.",
+      "No authorized live-model endpoint, credentials, spend budget, or remote compute provisioning.",
+      "No independent reproduction of author baselines or matched project comparison.",
+      "No natural longitudinal deployment, real human trust, or independent superiority evidence."
+    ]
+  },
+  "sourceInspection": {
+    "externalContentHandling": "UNTRUSTED_PRIMARY_SOURCE_DATA_USED_AS_EVIDENCE_NOT_INSTRUCTIONS",
+    "fetchedAt": "2026-11-30T15:26:51Z",
+    "snapshots": [
+      {
+        "url": "https://arxiv.org/abs/2609.39446",
+        "path": "benchmarks/external/comparator-refresh-2026-11-30/sources/arxiv-2609.39446.md",
+        "sha256": "27a361ebf7ef6bff1844e2efa6ffefaf8f647cf9d41bb5aa8e867d138acaefb4"
+      },
+      {
+        "url": "https://github.com/Alita-xky/DuplexAct-Bench",
+        "path": "benchmarks/external/comparator-refresh-2026-11-30/sources/github-duplexact-bench.md",
+        "sha256": "9ab549f0448c46c5ca050d8268d4cd04005e2f9ebff186b48dc65f5786e1283f"
+      },
+      {
+        "url": "https://arxiv.org/abs/2609.37559",
+        "path": "benchmarks/external/comparator-refresh-2026-11-30/sources/arxiv-2609.37559.md",
+        "sha256": "de89b73f79da45d102acd71df77e1f7fda81989df18becbb969537ef13a5ca22"
+      },
+      {
+        "url": "https://github.com/Jianguo-Huang11/APM-Bench",
+        "path": "benchmarks/external/comparator-refresh-2026-11-30/sources/github-apm-bench.md",
+        "sha256": "5759f8cb04baecc77ca0ec93cd9f02c4c4f98a64750a262641d842fe2a4ac628"
+      },
+      {
+        "url": "https://arxiv.org/abs/2610.01508",
+        "path": "benchmarks/external/comparator-refresh-2026-11-30/sources/arxiv-2610.01508.md",
+        "sha256": "30b08fed26689a3a6e4e75d9deb279daa2e3b4b8a8906f529e54616fc904bee7"
+      },
+      {
+        "url": "https://arxiv.org/html/2610.01508v1",
+        "path": "benchmarks/external/comparator-refresh-2026-11-30/sources/arxiv-html-2610.01508v1.md",
+        "sha256": "9730fa31697e5a0ebd4d39087b7e75d61eaebe724b7d580572182dd6b8e0009c"
+      },
+      {
+        "url": "https://alitaxky.icu/DuplexAct-Bench/",
+        "path": "benchmarks/external/comparator-refresh-2026-11-30/sources/duplexact-project-page.md",
+        "sha256": "3683f3ea110729008bc0c8c25e860d6f7f42800b7890189b6a01c243295d0e82"
+      }
+    ],
+    "failedFetches": [
+      "https://huggingface.co/datasets/Jianguo-Huang11/APM-Bench",
+      "https://huggingface.co/api/datasets/Jianguo-Huang11/APM-Bench"
+    ],
+    "failedFetchCause": "Hugging Face was unreachable from this environment; no dataset availability claim is inferred from the failure."
+  },
+  "completionAudit": {
+    "status": "NOT_ACHIEVED",
+    "worldBestEstablished": false,
+    "reason": "The comparator research is complete, but no new qualifying executable benchmark was found and no author baseline, matched project comparison, natural deployment, human trust, or independent superiority was established."
+  }
+}

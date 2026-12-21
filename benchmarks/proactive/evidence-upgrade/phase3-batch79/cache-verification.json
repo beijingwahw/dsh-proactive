@@ -1,0 +1,1414 @@
+{
+  "version": "file-inspection-cache-checks.v1",
+  "passed": true,
+  "results": [
+    {
+      "name": "exact repeat reuses a fact with a fresh operation and unchanged query charge",
+      "passed": true,
+      "score": {
+        "hits": 1,
+        "misses": 2,
+        "guardReads": 3,
+        "guardBytes": 174,
+        "details": [
+          {
+            "taskId": "t0",
+            "operationId": "op1.d37174005cdd0625a3c3400468a65d40111ac0f251479e6966e608e14a5de5b6",
+            "sourceOperationId": "op1.d37174005cdd0625a3c3400468a65d40111ac0f251479e6966e608e14a5de5b6",
+            "hit": false,
+            "accepted": true,
+            "qualifies": true,
+            "bytesRead": 58
+          },
+          {
+            "taskId": "t1",
+            "operationId": "op1.44ab0a58497d5b6259bb65f59805b35480d02def2d0d1462d9dc85e1de813453",
+            "sourceOperationId": "op1.44ab0a58497d5b6259bb65f59805b35480d02def2d0d1462d9dc85e1de813453",
+            "hit": false,
+            "accepted": false,
+            "qualifies": false,
+            "bytesRead": 58
+          },
+          {
+            "taskId": "t2",
+            "operationId": "op1.d630a126d2071893d5ffa85e734567aadcebfc210108ee7a8d5cfe0448f235f3",
+            "sourceOperationId": "op1.d37174005cdd0625a3c3400468a65d40111ac0f251479e6966e608e14a5de5b6",
+            "hit": true,
+            "accepted": true,
+            "qualifies": true,
+            "bytesRead": 58
+          }
+        ],
+        "queryTariffDiscount": 0,
+        "goalReuse": false,
+        "independentlyReplayed": true
+      },
+      "goalResults": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "cached schema validity is not a cached goal or changed-file fact",
+      "passed": true
+    },
+    {
+      "name": "same name size timestamp and declared revision do not prove unchanged bytes",
+      "passed": true
+    },
+    {
+      "name": "cache hits never renew original evidence expiry",
+      "passed": true
+    },
+    {
+      "name": "bounded eviction retains executed evidence and requires fresh validation",
+      "passed": true
+    },
+    {
+      "name": "bypass control observes the same bytes and keeps zero reusable entries",
+      "passed": true
+    },
+    {
+      "name": "cold validation survives artifact checkpoint loss without repeating the attempt",
+      "passed": true
+    },
+    {
+      "name": "cache hit survives artifact checkpoint loss with the original source identity",
+      "passed": true
+    },
+    {
+      "name": "restore and independent scoring reject altered values lineage and cache state",
+      "passed": true
+    },
+    {
+      "name": "cache configuration is validated and frozen before the first decision",
+      "passed": true
+    },
+    {
+      "name": "expired cache retains original facts and no-query tasks create no cache reward",
+      "passed": true
+    },
+    {
+      "name": "v6 learning controls preserve decisions and goals with cache reuse or bypass",
+      "passed": true,
+      "rows": [
+        {
+          "mode": "full",
+          "scores": [
+            {
+              "cacheMode": "reuse",
+              "queries": 2,
+              "goals": 2,
+              "tariffCost": 5.6,
+              "hits": 1,
+              "choices": [
+                "s0",
+                "s1",
+                "s0",
+                "s1"
+              ],
+              "model": {
+                "version": "file-finite-evidence-state.v1",
+                "world": {
+                  "version": "file-finite-evidence-world.v1",
+                  "scopes": [
+                    "s0",
+                    "s1"
+                  ],
+                  "assumptions": [
+                    "independent-pairs-given-model-and-context",
+                    "all-scopes-revised",
+                    "on-time-valid-manifest",
+                    "query-does-not-alter-target",
+                    "selection-uses-only-recorded-history-and-acquired-query"
+                  ],
+                  "models": [
+                    {
+                      "prior": 1,
+                      "contexts": {
+                        "c": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ],
+                        "later": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "events": [
+                  {
+                    "context": "c",
+                    "phase": "eval",
+                    "at": 14000,
+                    "query": {
+                      "scope": "s0",
+                      "label": false,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s1",
+                      "outcome": true,
+                      "behaviorProbability": 0.9500000000000028
+                    }
+                  },
+                  {
+                    "context": "later",
+                    "phase": "eval",
+                    "at": 20000,
+                    "query": {
+                      "scope": "s0",
+                      "label": false,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s1",
+                      "outcome": true,
+                      "behaviorProbability": 0.9500000000000028
+                    }
+                  }
+                ],
+                "weights": [
+                  1
+                ],
+                "status": "ready",
+                "logPredictiveProbability": -1.3862943611198906,
+                "failureEventId": null
+              }
+            },
+            {
+              "cacheMode": "bypass",
+              "queries": 2,
+              "goals": 2,
+              "tariffCost": 5.6,
+              "hits": 0,
+              "choices": [
+                "s0",
+                "s1",
+                "s0",
+                "s1"
+              ],
+              "model": {
+                "version": "file-finite-evidence-state.v1",
+                "world": {
+                  "version": "file-finite-evidence-world.v1",
+                  "scopes": [
+                    "s0",
+                    "s1"
+                  ],
+                  "assumptions": [
+                    "independent-pairs-given-model-and-context",
+                    "all-scopes-revised",
+                    "on-time-valid-manifest",
+                    "query-does-not-alter-target",
+                    "selection-uses-only-recorded-history-and-acquired-query"
+                  ],
+                  "models": [
+                    {
+                      "prior": 1,
+                      "contexts": {
+                        "c": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ],
+                        "later": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "events": [
+                  {
+                    "context": "c",
+                    "phase": "eval",
+                    "at": 14000,
+                    "query": {
+                      "scope": "s0",
+                      "label": false,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s1",
+                      "outcome": true,
+                      "behaviorProbability": 0.9500000000000028
+                    }
+                  },
+                  {
+                    "context": "later",
+                    "phase": "eval",
+                    "at": 20000,
+                    "query": {
+                      "scope": "s0",
+                      "label": false,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s1",
+                      "outcome": true,
+                      "behaviorProbability": 0.9500000000000028
+                    }
+                  }
+                ],
+                "weights": [
+                  1
+                ],
+                "status": "ready",
+                "logPredictiveProbability": -1.3862943611198906,
+                "failureEventId": null
+              }
+            }
+          ]
+        },
+        {
+          "mode": "frozen",
+          "scores": [
+            {
+              "cacheMode": "reuse",
+              "queries": 2,
+              "goals": 2,
+              "tariffCost": 5.6,
+              "hits": 1,
+              "choices": [
+                "s0",
+                "s1",
+                "s0",
+                "s1"
+              ],
+              "model": {
+                "version": "file-finite-evidence-state.v1",
+                "world": {
+                  "version": "file-finite-evidence-world.v1",
+                  "scopes": [
+                    "s0",
+                    "s1"
+                  ],
+                  "assumptions": [
+                    "independent-pairs-given-model-and-context",
+                    "all-scopes-revised",
+                    "on-time-valid-manifest",
+                    "query-does-not-alter-target",
+                    "selection-uses-only-recorded-history-and-acquired-query"
+                  ],
+                  "models": [
+                    {
+                      "prior": 1,
+                      "contexts": {
+                        "c": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ],
+                        "later": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "events": [
+                  {
+                    "context": "c",
+                    "phase": "eval",
+                    "at": 14000,
+                    "query": {
+                      "scope": "s0",
+                      "label": false,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s1",
+                      "outcome": true,
+                      "behaviorProbability": 0.9500000000000028
+                    }
+                  },
+                  {
+                    "context": "later",
+                    "phase": "eval",
+                    "at": 20000,
+                    "query": {
+                      "scope": "s0",
+                      "label": false,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s1",
+                      "outcome": true,
+                      "behaviorProbability": 0.9500000000000028
+                    }
+                  }
+                ],
+                "weights": [
+                  1
+                ],
+                "status": "ready",
+                "logPredictiveProbability": -1.3862943611198906,
+                "failureEventId": null
+              }
+            },
+            {
+              "cacheMode": "bypass",
+              "queries": 2,
+              "goals": 2,
+              "tariffCost": 5.6,
+              "hits": 0,
+              "choices": [
+                "s0",
+                "s1",
+                "s0",
+                "s1"
+              ],
+              "model": {
+                "version": "file-finite-evidence-state.v1",
+                "world": {
+                  "version": "file-finite-evidence-world.v1",
+                  "scopes": [
+                    "s0",
+                    "s1"
+                  ],
+                  "assumptions": [
+                    "independent-pairs-given-model-and-context",
+                    "all-scopes-revised",
+                    "on-time-valid-manifest",
+                    "query-does-not-alter-target",
+                    "selection-uses-only-recorded-history-and-acquired-query"
+                  ],
+                  "models": [
+                    {
+                      "prior": 1,
+                      "contexts": {
+                        "c": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ],
+                        "later": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "events": [
+                  {
+                    "context": "c",
+                    "phase": "eval",
+                    "at": 14000,
+                    "query": {
+                      "scope": "s0",
+                      "label": false,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s1",
+                      "outcome": true,
+                      "behaviorProbability": 0.9500000000000028
+                    }
+                  },
+                  {
+                    "context": "later",
+                    "phase": "eval",
+                    "at": 20000,
+                    "query": {
+                      "scope": "s0",
+                      "label": false,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s1",
+                      "outcome": true,
+                      "behaviorProbability": 0.9500000000000028
+                    }
+                  }
+                ],
+                "weights": [
+                  1
+                ],
+                "status": "ready",
+                "logPredictiveProbability": -1.3862943611198906,
+                "failureEventId": null
+              }
+            }
+          ]
+        },
+        {
+          "mode": "reset",
+          "scores": [
+            {
+              "cacheMode": "reuse",
+              "queries": 2,
+              "goals": 2,
+              "tariffCost": 5.6,
+              "hits": 1,
+              "choices": [
+                "s0",
+                "s1",
+                "s0",
+                "s1"
+              ],
+              "model": {
+                "version": "file-finite-evidence-state.v1",
+                "world": {
+                  "version": "file-finite-evidence-world.v1",
+                  "scopes": [
+                    "s0",
+                    "s1"
+                  ],
+                  "assumptions": [
+                    "independent-pairs-given-model-and-context",
+                    "all-scopes-revised",
+                    "on-time-valid-manifest",
+                    "query-does-not-alter-target",
+                    "selection-uses-only-recorded-history-and-acquired-query"
+                  ],
+                  "models": [
+                    {
+                      "prior": 1,
+                      "contexts": {
+                        "c": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ],
+                        "later": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "events": [
+                  {
+                    "context": "c",
+                    "phase": "eval",
+                    "at": 14000,
+                    "query": {
+                      "scope": "s0",
+                      "label": false,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s1",
+                      "outcome": true,
+                      "behaviorProbability": 0.9500000000000028
+                    }
+                  },
+                  {
+                    "context": "later",
+                    "phase": "eval",
+                    "at": 20000,
+                    "query": {
+                      "scope": "s0",
+                      "label": false,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s1",
+                      "outcome": true,
+                      "behaviorProbability": 0.9500000000000028
+                    }
+                  }
+                ],
+                "weights": [
+                  1
+                ],
+                "status": "ready",
+                "logPredictiveProbability": -1.3862943611198906,
+                "failureEventId": null
+              }
+            },
+            {
+              "cacheMode": "bypass",
+              "queries": 2,
+              "goals": 2,
+              "tariffCost": 5.6,
+              "hits": 0,
+              "choices": [
+                "s0",
+                "s1",
+                "s0",
+                "s1"
+              ],
+              "model": {
+                "version": "file-finite-evidence-state.v1",
+                "world": {
+                  "version": "file-finite-evidence-world.v1",
+                  "scopes": [
+                    "s0",
+                    "s1"
+                  ],
+                  "assumptions": [
+                    "independent-pairs-given-model-and-context",
+                    "all-scopes-revised",
+                    "on-time-valid-manifest",
+                    "query-does-not-alter-target",
+                    "selection-uses-only-recorded-history-and-acquired-query"
+                  ],
+                  "models": [
+                    {
+                      "prior": 1,
+                      "contexts": {
+                        "c": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ],
+                        "later": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "events": [
+                  {
+                    "context": "c",
+                    "phase": "eval",
+                    "at": 14000,
+                    "query": {
+                      "scope": "s0",
+                      "label": false,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s1",
+                      "outcome": true,
+                      "behaviorProbability": 0.9500000000000028
+                    }
+                  },
+                  {
+                    "context": "later",
+                    "phase": "eval",
+                    "at": 20000,
+                    "query": {
+                      "scope": "s0",
+                      "label": false,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s1",
+                      "outcome": true,
+                      "behaviorProbability": 0.9500000000000028
+                    }
+                  }
+                ],
+                "weights": [
+                  1
+                ],
+                "status": "ready",
+                "logPredictiveProbability": -1.3862943611198906,
+                "failureEventId": null
+              }
+            }
+          ]
+        },
+        {
+          "mode": "shuffled",
+          "scores": [
+            {
+              "cacheMode": "reuse",
+              "queries": 2,
+              "goals": 2,
+              "tariffCost": 5.6,
+              "hits": 1,
+              "choices": [
+                "s0",
+                "s1",
+                "s0",
+                "s1"
+              ],
+              "model": {
+                "version": "file-finite-evidence-state.v1",
+                "world": {
+                  "version": "file-finite-evidence-world.v1",
+                  "scopes": [
+                    "s0",
+                    "s1"
+                  ],
+                  "assumptions": [
+                    "independent-pairs-given-model-and-context",
+                    "all-scopes-revised",
+                    "on-time-valid-manifest",
+                    "query-does-not-alter-target",
+                    "selection-uses-only-recorded-history-and-acquired-query"
+                  ],
+                  "models": [
+                    {
+                      "prior": 1,
+                      "contexts": {
+                        "c": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ],
+                        "later": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "events": [
+                  {
+                    "context": "c",
+                    "phase": "eval",
+                    "at": 14000,
+                    "query": {
+                      "scope": "s0",
+                      "label": false,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s1",
+                      "outcome": true,
+                      "behaviorProbability": 0.9500000000000028
+                    }
+                  },
+                  {
+                    "context": "later",
+                    "phase": "eval",
+                    "at": 20000,
+                    "query": {
+                      "scope": "s0",
+                      "label": false,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s1",
+                      "outcome": true,
+                      "behaviorProbability": 0.9500000000000028
+                    }
+                  }
+                ],
+                "weights": [
+                  1
+                ],
+                "status": "ready",
+                "logPredictiveProbability": -1.3862943611198906,
+                "failureEventId": null,
+                "feedback": [
+                  {
+                    "draw": {
+                      "version": "file-finite-feedback-draw.v1",
+                      "method": "host-uniform-48.v1",
+                      "sourceId": "cache-feedback-fixture",
+                      "numerator": 0
+                    },
+                    "borrowedTargetDecisionId": null,
+                    "selectionProbability": null,
+                    "label": null,
+                    "kind": "no-prior-goal"
+                  },
+                  {
+                    "draw": {
+                      "version": "file-finite-feedback-draw.v1",
+                      "method": "host-uniform-48.v1",
+                      "sourceId": "cache-feedback-fixture",
+                      "numerator": 0
+                    },
+                    "borrowedTargetDecisionId": null,
+                    "selectionProbability": null,
+                    "label": null,
+                    "kind": "no-prior-goal"
+                  }
+                ]
+              }
+            },
+            {
+              "cacheMode": "bypass",
+              "queries": 2,
+              "goals": 2,
+              "tariffCost": 5.6,
+              "hits": 0,
+              "choices": [
+                "s0",
+                "s1",
+                "s0",
+                "s1"
+              ],
+              "model": {
+                "version": "file-finite-evidence-state.v1",
+                "world": {
+                  "version": "file-finite-evidence-world.v1",
+                  "scopes": [
+                    "s0",
+                    "s1"
+                  ],
+                  "assumptions": [
+                    "independent-pairs-given-model-and-context",
+                    "all-scopes-revised",
+                    "on-time-valid-manifest",
+                    "query-does-not-alter-target",
+                    "selection-uses-only-recorded-history-and-acquired-query"
+                  ],
+                  "models": [
+                    {
+                      "prior": 1,
+                      "contexts": {
+                        "c": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ],
+                        "later": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "events": [
+                  {
+                    "context": "c",
+                    "phase": "eval",
+                    "at": 14000,
+                    "query": {
+                      "scope": "s0",
+                      "label": false,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s1",
+                      "outcome": true,
+                      "behaviorProbability": 0.9500000000000028
+                    }
+                  },
+                  {
+                    "context": "later",
+                    "phase": "eval",
+                    "at": 20000,
+                    "query": {
+                      "scope": "s0",
+                      "label": false,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s1",
+                      "outcome": true,
+                      "behaviorProbability": 0.9500000000000028
+                    }
+                  }
+                ],
+                "weights": [
+                  1
+                ],
+                "status": "ready",
+                "logPredictiveProbability": -1.3862943611198906,
+                "failureEventId": null,
+                "feedback": [
+                  {
+                    "draw": {
+                      "version": "file-finite-feedback-draw.v1",
+                      "method": "host-uniform-48.v1",
+                      "sourceId": "cache-feedback-fixture",
+                      "numerator": 0
+                    },
+                    "borrowedTargetDecisionId": null,
+                    "selectionProbability": null,
+                    "label": null,
+                    "kind": "no-prior-goal"
+                  },
+                  {
+                    "draw": {
+                      "version": "file-finite-feedback-draw.v1",
+                      "method": "host-uniform-48.v1",
+                      "sourceId": "cache-feedback-fixture",
+                      "numerator": 0
+                    },
+                    "borrowedTargetDecisionId": null,
+                    "selectionProbability": null,
+                    "label": null,
+                    "kind": "no-prior-goal"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "mode": "static",
+          "scores": [
+            {
+              "cacheMode": "reuse",
+              "queries": 0,
+              "goals": 0,
+              "tariffCost": 5.800000000000001,
+              "hits": 0,
+              "choices": [
+                "s0",
+                "s0",
+                "s0",
+                "s0"
+              ],
+              "model": {
+                "version": "file-finite-evidence-state.v1",
+                "world": {
+                  "version": "file-finite-evidence-world.v1",
+                  "scopes": [
+                    "s0",
+                    "s1"
+                  ],
+                  "assumptions": [
+                    "independent-pairs-given-model-and-context",
+                    "all-scopes-revised",
+                    "on-time-valid-manifest",
+                    "query-does-not-alter-target",
+                    "selection-uses-only-recorded-history-and-acquired-query"
+                  ],
+                  "models": [
+                    {
+                      "prior": 1,
+                      "contexts": {
+                        "c": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ],
+                        "later": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "events": [
+                  {
+                    "context": "c",
+                    "phase": "eval",
+                    "at": 14000,
+                    "query": {
+                      "scope": null,
+                      "label": null,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s0",
+                      "outcome": false,
+                      "behaviorProbability": 0.9499999999999993
+                    }
+                  },
+                  {
+                    "context": "later",
+                    "phase": "eval",
+                    "at": 20000,
+                    "query": {
+                      "scope": null,
+                      "label": null,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s0",
+                      "outcome": false,
+                      "behaviorProbability": 0.9499999999999993
+                    }
+                  }
+                ],
+                "weights": [
+                  1
+                ],
+                "status": "ready",
+                "logPredictiveProbability": -1.3862943611198906,
+                "failureEventId": null
+              }
+            },
+            {
+              "cacheMode": "bypass",
+              "queries": 0,
+              "goals": 0,
+              "tariffCost": 5.800000000000001,
+              "hits": 0,
+              "choices": [
+                "s0",
+                "s0",
+                "s0",
+                "s0"
+              ],
+              "model": {
+                "version": "file-finite-evidence-state.v1",
+                "world": {
+                  "version": "file-finite-evidence-world.v1",
+                  "scopes": [
+                    "s0",
+                    "s1"
+                  ],
+                  "assumptions": [
+                    "independent-pairs-given-model-and-context",
+                    "all-scopes-revised",
+                    "on-time-valid-manifest",
+                    "query-does-not-alter-target",
+                    "selection-uses-only-recorded-history-and-acquired-query"
+                  ],
+                  "models": [
+                    {
+                      "prior": 1,
+                      "contexts": {
+                        "c": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ],
+                        "later": [
+                          {
+                            "query": [
+                              false,
+                              true
+                            ],
+                            "goal": [
+                              false,
+                              true
+                            ],
+                            "probability": 0.5
+                          },
+                          {
+                            "query": [
+                              true,
+                              false
+                            ],
+                            "goal": [
+                              true,
+                              false
+                            ],
+                            "probability": 0.5
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "events": [
+                  {
+                    "context": "c",
+                    "phase": "eval",
+                    "at": 14000,
+                    "query": {
+                      "scope": null,
+                      "label": null,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s0",
+                      "outcome": false,
+                      "behaviorProbability": 0.9499999999999993
+                    }
+                  },
+                  {
+                    "context": "later",
+                    "phase": "eval",
+                    "at": 20000,
+                    "query": {
+                      "scope": null,
+                      "label": null,
+                      "behaviorProbability": 1
+                    },
+                    "goal": {
+                      "scope": "s0",
+                      "outcome": false,
+                      "behaviorProbability": 0.9499999999999993
+                    }
+                  }
+                ],
+                "weights": [
+                  1
+                ],
+                "status": "ready",
+                "logPredictiveProbability": -1.3862943611198906,
+                "failureEventId": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "versioned release binds the inspection cache contract to its actual execution",
+      "passed": true
+    }
+  ],
+  "realFiles": true,
+  "syntheticTaskClocks": true,
+  "queryCostDiscounted": false,
+  "nativeCostImprovementClaimed": false
+}

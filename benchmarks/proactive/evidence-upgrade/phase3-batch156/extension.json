@@ -1,0 +1,68 @@
+{
+  "minimum": 9,
+  "completions": 8192,
+  "verdict": "positive",
+  "fullBounds": [
+    31.5,
+    31.5
+  ],
+  "reads": {
+    "arrival": 11,
+    "width": 11,
+    "uniform": 11,
+    "forecast": 10,
+    "exhaustive": 13
+  },
+  "meter": {
+    "arrival": {
+      "cpuMs": 56.2,
+      "wallMs": 115.08528,
+      "credits": 4.46770853
+    },
+    "width": {
+      "cpuMs": 47.2,
+      "wallMs": 118.0051,
+      "credits": 4.45900051
+    },
+    "uniform": {
+      "cpuMs": 180.6,
+      "wallMs": 249.9928,
+      "credits": 4.60559928
+    },
+    "forecast": {
+      "cpuMs": 150.2,
+      "wallMs": 218.80122,
+      "credits": 4.17208012
+    },
+    "exhaustive": {
+      "cpuMs": 78.2,
+      "wallMs": 136.47354,
+      "credits": 5.29184735
+    }
+  },
+  "limits": {
+    "arrival": [
+      10.5,
+      31.5
+    ],
+    "width": [
+      10.5,
+      31.5
+    ],
+    "uniform": [
+      10.5,
+      31.5
+    ],
+    "forecast": [
+      10.5,
+      42
+    ],
+    "exhaustive": [
+      31.5,
+      31.5
+    ]
+  },
+  "exploratory": true,
+  "deploy": false,
+  "attempts": 280
+}

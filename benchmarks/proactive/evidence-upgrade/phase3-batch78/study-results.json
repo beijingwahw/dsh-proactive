@@ -1,0 +1,1314 @@
+{
+  "schema": "native-randomized-timing-score.v1",
+  "protocolSha256": "ec1dee915ea5f10c130763309afd12b99c38a6404216e3928df29df00d7e11d1",
+  "panels": {
+    "weekly-eslint-late": {
+      "arms": {
+        "full/paired-random.v1": {
+          "goals": 23,
+          "reads": 21,
+          "net": 132.7,
+          "actionIntegratedNet": 165.2,
+          "priorBrier": 0.23085549810237546,
+          "atActionBrier": 0.16345926144544828,
+          "cpuMs": 8156,
+          "wallMs": 8707.1622
+        },
+        "frozen/paired-random.v1": {
+          "goals": 23,
+          "reads": 21,
+          "net": 132.7,
+          "actionIntegratedNet": 165.2,
+          "priorBrier": 0.24147087946709883,
+          "atActionBrier": 0.17867183983706897,
+          "cpuMs": 7718,
+          "wallMs": 9973.7275
+        },
+        "reset/paired-random.v1": {
+          "goals": 23,
+          "reads": 21,
+          "net": 132.7,
+          "actionIntegratedNet": 165.2,
+          "priorBrier": 0.25,
+          "atActionBrier": 0.1875,
+          "cpuMs": 6281,
+          "wallMs": 9298.7475
+        },
+        "shuffled/paired-random.v1": {
+          "goals": 19,
+          "reads": 21,
+          "net": 82.7,
+          "actionIntegratedNet": 86.45,
+          "priorBrier": 0.2678491115072451,
+          "atActionBrier": 0.1863500239056314,
+          "cpuMs": 7657,
+          "wallMs": 10945.5544
+        },
+        "static/paired-random.v1": {
+          "goals": 23,
+          "reads": 21,
+          "net": 132.7,
+          "actionIntegratedNet": 165.2,
+          "priorBrier": 0.24147087946709883,
+          "atActionBrier": 0.17867183983706897,
+          "cpuMs": 7625,
+          "wallMs": 10531.5146
+        },
+        "full/paired-first.v1": {
+          "goals": 24,
+          "reads": 21,
+          "net": 145.2,
+          "actionIntegratedNet": 173.95,
+          "priorBrier": 0.23085549810237546,
+          "atActionBrier": 0.17685718073395834,
+          "cpuMs": 7453,
+          "wallMs": 10905.3184
+        },
+        "full/paired-second.v1": {
+          "goals": 23,
+          "reads": 21,
+          "net": 132.7,
+          "actionIntegratedNet": 133.95,
+          "priorBrier": 0.23085549810237546,
+          "atActionBrier": 0.15938826409560697,
+          "cpuMs": 10266,
+          "wallMs": 13335.4257
+        },
+        "full/paired-age-a1-first.v1": {
+          "goals": 23,
+          "reads": 21,
+          "net": 132.7,
+          "actionIntegratedNet": 133.95,
+          "priorBrier": 0.23085549810237546,
+          "atActionBrier": 0.15938826409560697,
+          "cpuMs": 10625,
+          "wallMs": 13677.3185
+        }
+      },
+      "pairs": [
+        {
+          "tasks": [
+            "week-2026-02-15",
+            "week-2026-02-22"
+          ],
+          "contextId": "decision.b0c7821d-912c-4dc5-9650-1784dd1ae0e1",
+          "decisionId": "decision.074dca17-523a-4a97-a856-c0ab444e5498",
+          "continuationDecisionId": "decision.b1c8d850-5890-41e4-a67a-35b09d06fe56",
+          "priorLabelDecisionId": "decision.a4682ae4-c7eb-488b-828f-9d0c11bd9a90",
+          "contextCounts": [
+            10,
+            4,
+            7,
+            0
+          ],
+          "priorRootChanged": true,
+          "slot": 1,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-03-01",
+            "week-2026-03-08"
+          ],
+          "contextId": "decision.3e194566-db95-40aa-b926-116feeb0e47b",
+          "decisionId": "decision.0cdbecf2-05c9-4353-9df2-f5bffe8f36aa",
+          "continuationDecisionId": "decision.96cedfb5-f56e-47e3-9cd6-6b3f43788e45",
+          "priorLabelDecisionId": "decision.1f20ec30-9395-4dec-8b55-c4e837d65152",
+          "contextCounts": [
+            11,
+            4,
+            8,
+            0
+          ],
+          "priorRootChanged": true,
+          "slot": 1,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 16.2
+        },
+        {
+          "tasks": [
+            "week-2026-03-15",
+            "week-2026-03-22"
+          ],
+          "contextId": "decision.42762e01-f6a1-4b23-a30b-2707f5906c43",
+          "decisionId": "decision.2b1dc7a7-1f78-42f8-af07-3178b79efa8b",
+          "continuationDecisionId": "decision.b2db6b12-a1b6-41c1-a08d-ebb3b1636d45",
+          "priorLabelDecisionId": "decision.a0114001-bbeb-4298-92a4-58d73da34846",
+          "contextCounts": [
+            11,
+            4,
+            10,
+            0
+          ],
+          "priorRootChanged": true,
+          "slot": 1,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-03-29",
+            "week-2026-04-05"
+          ],
+          "contextId": "decision.ff0cee4d-e87c-4150-ae36-3843881116c0",
+          "decisionId": "decision.7c5fce71-090f-4b5a-8626-36a931a65410",
+          "continuationDecisionId": "decision.07f3b8a1-08b4-405a-8cb8-c8fa127af87c",
+          "priorLabelDecisionId": "decision.97b15f80-5ebc-4787-9a5e-41242d3e4162",
+          "contextCounts": [
+            12,
+            4,
+            11,
+            0
+          ],
+          "priorRootChanged": true,
+          "slot": 0,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-04-12",
+            "week-2026-04-19"
+          ],
+          "contextId": "decision.2f1c0b2e-e06e-46b5-8f58-1918764608fa",
+          "decisionId": "decision.7029f8e5-7744-4166-acea-e8488865b399",
+          "continuationDecisionId": "decision.2b03626d-64b8-4bae-9515-1871ea4874c9",
+          "priorLabelDecisionId": "decision.8804ab2c-5c18-4708-8508-4c715f48c542",
+          "contextCounts": [
+            13,
+            4,
+            12,
+            0
+          ],
+          "priorRootChanged": true,
+          "slot": 0,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 16.2
+        },
+        {
+          "tasks": [
+            "week-2026-04-26",
+            "week-2026-05-03"
+          ],
+          "contextId": "decision.152dcc83-17b1-4f5c-ad94-df440d053e9a",
+          "decisionId": "decision.b89ef0bb-4d48-4752-8ca3-beeda197df8b",
+          "continuationDecisionId": "decision.7f0c8c35-8779-4980-be94-46cf4ed98859",
+          "priorLabelDecisionId": "decision.9750fa46-c722-4a0c-91e9-abf260493f95",
+          "contextCounts": [
+            13,
+            5,
+            12,
+            1
+          ],
+          "priorRootChanged": true,
+          "slot": 0,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-05-10",
+            "week-2026-05-17"
+          ],
+          "contextId": "decision.f0f9bee5-7e47-4e4a-89ed-514c527fad0f",
+          "decisionId": "decision.88668b66-8893-4058-98d9-ef4e77b3ba23",
+          "continuationDecisionId": "decision.613d6da1-7072-484d-b9c5-17f87cac3f4e",
+          "priorLabelDecisionId": "decision.66f199dd-a2ff-48c2-bb92-c90aceaa44c9",
+          "contextCounts": [
+            14,
+            5,
+            12,
+            1
+          ],
+          "priorRootChanged": true,
+          "slot": 1,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-05-24",
+            "week-2026-05-31"
+          ],
+          "contextId": "decision.275f8b6c-ebb8-4837-bbd9-3c5b3afaad3b",
+          "decisionId": "decision.262a973e-8826-4667-9dc8-4a134b09a98d",
+          "continuationDecisionId": "decision.6830ef27-a76e-4125-b8b8-476243e5fc73",
+          "priorLabelDecisionId": "decision.a70d783a-9b65-475a-a5b6-ecee802e6ac4",
+          "contextCounts": [
+            14,
+            5,
+            12,
+            1
+          ],
+          "priorRootChanged": true,
+          "slot": 0,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": -6.8
+        },
+        {
+          "tasks": [
+            "week-2026-06-07",
+            "week-2026-06-14"
+          ],
+          "contextId": "decision.69cbf812-b440-4402-b9ba-64e2a6e9f553",
+          "decisionId": "decision.6ab80972-5e74-4359-aeee-65ac8b22c60b",
+          "continuationDecisionId": "decision.b8dbf9c6-b3d6-44a1-a774-88ce8c28cb7d",
+          "priorLabelDecisionId": "decision.04c4885d-9319-4a63-9f4b-c52ad86005aa",
+          "contextCounts": [
+            14,
+            5,
+            12,
+            1
+          ],
+          "priorRootChanged": true,
+          "slot": 1,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-06-21",
+            "week-2026-06-28"
+          ],
+          "contextId": "decision.a4df28f1-ef62-4284-af1d-3c2139631b93",
+          "decisionId": "decision.32823f8c-fe39-47b1-85c1-53bceaf0a47d",
+          "continuationDecisionId": "decision.6917a90f-32d1-48b3-b092-110d3186dc61",
+          "priorLabelDecisionId": "decision.7784ed4f-852f-42b8-807d-7c45a255c13d",
+          "contextCounts": [
+            14,
+            5,
+            11,
+            2
+          ],
+          "priorRootChanged": true,
+          "slot": 1,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-07-05",
+            "week-2026-07-12"
+          ],
+          "contextId": "decision.7f8b59c1-a288-412c-a3ba-6300cc422bc7",
+          "decisionId": "decision.a921dcb1-650d-4fc1-8e08-931cb0ff9fc3",
+          "continuationDecisionId": "decision.7851c3eb-62e0-4a77-98be-e1a9ab02eeb5",
+          "priorLabelDecisionId": "decision.6342dd36-7bbb-4741-9483-66cc83657785",
+          "contextCounts": [
+            14,
+            5,
+            10,
+            3
+          ],
+          "priorRootChanged": true,
+          "slot": 1,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 3.7
+        },
+        {
+          "tasks": [
+            "week-2026-07-19",
+            "week-2026-07-26"
+          ],
+          "contextId": "decision.5bde02ab-7dc8-4749-a7e3-913a66f44297",
+          "decisionId": "decision.269ecbec-2a89-4fa8-ab8b-b559dc9706f4",
+          "continuationDecisionId": "decision.38ccc67a-232e-43b0-9ec2-5e56ce26f4b0",
+          "priorLabelDecisionId": "decision.b1613d85-31e4-4270-a58a-a0ea065841cc",
+          "contextCounts": [
+            13,
+            5,
+            10,
+            4
+          ],
+          "priorRootChanged": true,
+          "slot": 1,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-08-02",
+            "week-2026-08-09"
+          ],
+          "contextId": "decision.a402d29f-f1a0-4b25-9c33-1d576fc9e898",
+          "decisionId": "decision.db0702c2-752a-4962-930a-1a9f1313d13b",
+          "continuationDecisionId": "decision.3bc9c1f9-5425-4c68-89f1-2feb9cb5ed66",
+          "priorLabelDecisionId": "decision.b7e437a0-44b8-44b0-8809-f4af550d1c7a",
+          "contextCounts": [
+            14,
+            4,
+            9,
+            5
+          ],
+          "priorRootChanged": true,
+          "slot": 0,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-08-16",
+            "week-2026-08-23"
+          ],
+          "contextId": "decision.958bddbc-82af-4f55-aa79-7bd65cecef59",
+          "decisionId": "decision.17ad9a4b-c6c7-4bb3-8ee1-3a5b17849b21",
+          "continuationDecisionId": "decision.cff4c289-f0ef-4f01-9945-eab04a5e0dd3",
+          "priorLabelDecisionId": "decision.5b3366c9-c7d9-4cde-85ee-da11822e7efe",
+          "contextCounts": [
+            13,
+            4,
+            10,
+            5
+          ],
+          "priorRootChanged": true,
+          "slot": 1,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-08-30",
+            "week-2026-09-06"
+          ],
+          "contextId": "decision.7fa0a88a-3eb2-4667-a645-a6493f8bd65b",
+          "decisionId": "decision.7627db43-5c9a-4509-8192-2d6328e25063",
+          "continuationDecisionId": "decision.ff3541e6-6279-42b1-8b79-8a7700db1b8d",
+          "priorLabelDecisionId": "decision.3a1d7645-4d43-43e7-9d42-2c7328becc25",
+          "contextCounts": [
+            12,
+            4,
+            11,
+            5
+          ],
+          "priorRootChanged": true,
+          "slot": 0,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 16.2
+        },
+        {
+          "tasks": [
+            "week-2026-09-13",
+            "week-2026-09-20"
+          ],
+          "contextId": "decision.2b10084f-9684-43cc-9fe2-a4a804b9f8c5",
+          "decisionId": "decision.b4fcca4a-b871-454f-b058-c5189202bb34",
+          "continuationDecisionId": "decision.cf222709-df4b-4695-9802-7de80eacb3fd",
+          "priorLabelDecisionId": "decision.36d52aed-6d35-410c-a541-3827fe053795",
+          "contextCounts": [
+            12,
+            2,
+            13,
+            5
+          ],
+          "priorRootChanged": true,
+          "slot": 1,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-09-27",
+            "week-2026-10-04"
+          ],
+          "contextId": "decision.586bdfb0-54aa-4249-acca-298db764cd7a",
+          "decisionId": "decision.56c78386-7247-46d6-b19e-77693e2604a5",
+          "continuationDecisionId": "decision.5f7c823e-d770-442e-b343-0e0aa4a96fec",
+          "priorLabelDecisionId": "decision.81a373a6-c699-428e-b949-27513a655534",
+          "contextCounts": [
+            12,
+            2,
+            12,
+            6
+          ],
+          "priorRootChanged": true,
+          "slot": 0,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 3.7
+        },
+        {
+          "tasks": [
+            "week-2026-10-11",
+            "week-2026-10-18"
+          ],
+          "contextId": "decision.5ef58524-161a-43b5-a39f-e2843b13e7e8",
+          "decisionId": "decision.ed441973-6420-4b6c-a2ff-44507af479eb",
+          "continuationDecisionId": "decision.d30cbe12-f984-4269-bf4c-8714fef6080b",
+          "priorLabelDecisionId": "decision.c20ffa3b-8fa3-45ef-bcbc-7dcd285e18f7",
+          "contextCounts": [
+            11,
+            3,
+            12,
+            6
+          ],
+          "priorRootChanged": true,
+          "slot": 0,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 16.2
+        },
+        {
+          "tasks": [
+            "week-2026-10-25",
+            "week-2026-11-01"
+          ],
+          "contextId": "decision.e7dddf64-3194-4507-a5b1-60a411ed4657",
+          "decisionId": "decision.ce9340c4-b551-4a4c-bdaf-44e0ee8352f0",
+          "continuationDecisionId": "decision.2209869e-226a-4e55-ae31-e53909e081f0",
+          "priorLabelDecisionId": "decision.e86bc707-6fb9-4bba-b6ca-71996d14417b",
+          "contextCounts": [
+            11,
+            4,
+            11,
+            6
+          ],
+          "priorRootChanged": true,
+          "slot": 0,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": -6.8
+        },
+        {
+          "tasks": [
+            "week-2026-11-08",
+            "week-2026-11-15"
+          ],
+          "contextId": "decision.7d1e923b-71ea-4dde-b4d3-6182fb6fec52",
+          "decisionId": "decision.b31ecad0-6592-47a1-809a-a38224bcf46b",
+          "continuationDecisionId": "decision.09fe0062-cfe6-4668-8c4e-7f4c5f441cfa",
+          "priorLabelDecisionId": "decision.233b3463-c5fd-4f48-bbd4-68dbdf3175e5",
+          "contextCounts": [
+            11,
+            4,
+            11,
+            6
+          ],
+          "priorRootChanged": true,
+          "slot": 0,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-11-22",
+            "week-2026-11-29"
+          ],
+          "contextId": "decision.f2f471cf-101c-42a5-b0ed-1282e1815fd2",
+          "decisionId": "decision.ef11a633-b06a-42f4-9413-679427191aa0",
+          "continuationDecisionId": "decision.d83b3e16-8cf6-486e-b692-6029813b7375",
+          "priorLabelDecisionId": "decision.f6041915-dad2-45d5-b0f3-19f2b2467214",
+          "contextCounts": [
+            11,
+            4,
+            10,
+            7
+          ],
+          "priorRootChanged": true,
+          "slot": 1,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        }
+      ],
+      "ope": {
+        "status": "estimated",
+        "estimate": 12,
+        "discordant": 21,
+        "weights": {
+          "target": {
+            "effectiveSampleSize": 11,
+            "sum": 22,
+            "maxObservedWeight": 2,
+            "sameActionCount": 11
+          },
+          "comparator": {
+            "effectiveSampleSize": 10,
+            "sum": 20,
+            "maxObservedWeight": 2,
+            "sameActionCount": 10
+          }
+        },
+        "interval": [
+          -327.158074,
+          351.158074
+        ]
+      },
+      "directContrast": -12.5,
+      "designCheck": {
+        "assignmentsOnDiscordantPairs": 2097152,
+        "mean": -12.5,
+        "percentile05": -87,
+        "percentile95": 62,
+        "probabilityEstimatePositive": 0.39681243896484375
+      },
+      "learningContrasts": {
+        "static": {
+          "changedPrior": 41,
+          "changedQuery": 0,
+          "changedDispatch": 0,
+          "changedNet": 0,
+          "netDifference": 0
+        },
+        "frozen": {
+          "changedPrior": 41,
+          "changedQuery": 0,
+          "changedDispatch": 0,
+          "changedNet": 0,
+          "netDifference": 0
+        },
+        "reset": {
+          "changedPrior": 42,
+          "changedQuery": 0,
+          "changedDispatch": 0,
+          "changedNet": 0,
+          "netDifference": 0
+        },
+        "shuffled": {
+          "changedPrior": 40,
+          "changedQuery": 0,
+          "changedDispatch": 15,
+          "changedNet": 6,
+          "netDifference": 50
+        }
+      },
+      "neverReadValueFromTimingLaw": null,
+      "neverReadSupport": "neither assignment can skip both reads",
+      "promotionEligible": false
+    },
+    "weekly-webpack-late": {
+      "arms": {
+        "full/paired-random.v1": {
+          "goals": 23,
+          "reads": 21,
+          "net": 134.7,
+          "actionIntegratedNet": 122.825,
+          "priorBrier": 0.2606620668952259,
+          "atActionBrier": 0.20631434534917817,
+          "cpuMs": 8204,
+          "wallMs": 9150.224
+        },
+        "frozen/paired-random.v1": {
+          "goals": 23,
+          "reads": 21,
+          "net": 134.7,
+          "actionIntegratedNet": 134.075,
+          "priorBrier": 0.2563237015032856,
+          "atActionBrier": 0.19921957371295007,
+          "cpuMs": 7891,
+          "wallMs": 10695.3242
+        },
+        "reset/paired-random.v1": {
+          "goals": 24,
+          "reads": 21,
+          "net": 147.2,
+          "actionIntegratedNet": 122.825,
+          "priorBrier": 0.25,
+          "atActionBrier": 0.1875,
+          "cpuMs": 6968,
+          "wallMs": 9717.8174
+        },
+        "shuffled/paired-random.v1": {
+          "goals": 25,
+          "reads": 21,
+          "net": 159.7,
+          "actionIntegratedNet": 145.325,
+          "priorBrier": 0.25162014954342815,
+          "atActionBrier": 0.19672814601067698,
+          "cpuMs": 8360,
+          "wallMs": 11514.7307
+        },
+        "static/paired-random.v1": {
+          "goals": 23,
+          "reads": 21,
+          "net": 134.7,
+          "actionIntegratedNet": 134.075,
+          "priorBrier": 0.2563237015032856,
+          "atActionBrier": 0.19921957371295007,
+          "cpuMs": 7953,
+          "wallMs": 10911.3957
+        },
+        "full/paired-first.v1": {
+          "goals": 20,
+          "reads": 21,
+          "net": 97.2,
+          "actionIntegratedNet": 99.7,
+          "priorBrier": 0.2606620668952259,
+          "atActionBrier": 0.1936410012964906,
+          "cpuMs": 8703,
+          "wallMs": 12243.3861
+        },
+        "full/paired-second.v1": {
+          "goals": 21,
+          "reads": 21,
+          "net": 109.7,
+          "actionIntegratedNet": 98.45,
+          "priorBrier": 0.2606620668952259,
+          "atActionBrier": 0.20493443304679615,
+          "cpuMs": 10641,
+          "wallMs": 13955.93
+        },
+        "full/paired-age-a1-first.v1": {
+          "goals": 20,
+          "reads": 21,
+          "net": 97.2,
+          "actionIntegratedNet": 99.075,
+          "priorBrier": 0.2606620668952259,
+          "atActionBrier": 0.21135333804509684,
+          "cpuMs": 10719,
+          "wallMs": 13831.3345
+        }
+      },
+      "pairs": [
+        {
+          "tasks": [
+            "week-2026-02-15",
+            "week-2026-02-22"
+          ],
+          "contextId": "decision.56dad3df-73d9-4e80-ad88-b5197c338460",
+          "decisionId": "decision.284b5ff5-b3f8-4bc0-93cc-f47406ddabe2",
+          "continuationDecisionId": "decision.846796d1-e64e-40d0-8cbb-a6aaab08f2b3",
+          "priorLabelDecisionId": "decision.f08d9d91-fd46-453b-921f-0db636699b05",
+          "contextCounts": [
+            13,
+            3,
+            2,
+            3
+          ],
+          "priorRootChanged": true,
+          "slot": 1,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-03-01",
+            "week-2026-03-08"
+          ],
+          "contextId": "decision.37a41ea1-b68c-4cb3-8fcb-cea811ff6199",
+          "decisionId": "decision.d724d1bc-630f-47dc-a718-af6c72593fb1",
+          "continuationDecisionId": "decision.e5f612e0-3ed8-40a8-80a4-c38e55b9315d",
+          "priorLabelDecisionId": "decision.266937c1-5fcb-4218-bc1b-b3ffc9ec2351",
+          "contextCounts": [
+            14,
+            3,
+            2,
+            4
+          ],
+          "priorRootChanged": false,
+          "slot": 0,
+          "targetSlot": 0,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 3.7
+        },
+        {
+          "tasks": [
+            "week-2026-03-15",
+            "week-2026-03-22"
+          ],
+          "contextId": "decision.eaf788c8-f5fa-4256-85a9-10bb0bf5c1fe",
+          "decisionId": "decision.88c91d05-508b-4fb0-8fa6-76bfd481732f",
+          "continuationDecisionId": "decision.423e281e-cab8-467c-96d0-eb0a4981cbc9",
+          "priorLabelDecisionId": "decision.da64a0bd-b320-4d72-bb3b-d4f39551bd14",
+          "contextCounts": [
+            14,
+            3,
+            3,
+            5
+          ],
+          "priorRootChanged": true,
+          "slot": 1,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-03-29",
+            "week-2026-04-05"
+          ],
+          "contextId": "decision.db12372f-61ae-4285-ba2c-ade1753e9f31",
+          "decisionId": "decision.a4ba0086-6977-47ea-bedd-ab3438e04a5e",
+          "continuationDecisionId": "decision.9d6e7ba5-25b9-49e2-a0c3-bb4d6a23d543",
+          "priorLabelDecisionId": "decision.47f13546-ef4f-4853-b0f2-ebad3792756e",
+          "contextCounts": [
+            15,
+            4,
+            3,
+            5
+          ],
+          "priorRootChanged": false,
+          "slot": 1,
+          "targetSlot": 0,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-04-12",
+            "week-2026-04-19"
+          ],
+          "contextId": "decision.2b6767b1-b498-4f11-ada3-889c24104817",
+          "decisionId": "decision.e8226f8e-6f6a-4aff-b758-fa5a54bad83e",
+          "continuationDecisionId": "decision.161e38ab-fbe5-462e-be11-1b2c18d9e21c",
+          "priorLabelDecisionId": "decision.35bdf1e3-cae9-4a75-9c43-84d522928754",
+          "contextCounts": [
+            16,
+            5,
+            3,
+            5
+          ],
+          "priorRootChanged": false,
+          "slot": 0,
+          "targetSlot": 0,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 16.2
+        },
+        {
+          "tasks": [
+            "week-2026-04-26",
+            "week-2026-05-03"
+          ],
+          "contextId": "decision.35d6c0ae-8e30-4d0a-a44b-481fd39f682c",
+          "decisionId": "decision.b15649f0-2bd4-4b80-b64f-e92484b0acc2",
+          "continuationDecisionId": "decision.aec73bce-aefc-47b3-b84f-0681e4ddc176",
+          "priorLabelDecisionId": "decision.49467330-9fc0-4123-87df-346b7c2371a9",
+          "contextCounts": [
+            16,
+            5,
+            4,
+            6
+          ],
+          "priorRootChanged": true,
+          "slot": 1,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 16.2
+        },
+        {
+          "tasks": [
+            "week-2026-05-10",
+            "week-2026-05-17"
+          ],
+          "contextId": "decision.3446c0b2-755d-4fc4-bfb6-039be5b658bd",
+          "decisionId": "decision.940cbf0c-6705-4e85-bf88-a1e5a169c3d4",
+          "continuationDecisionId": "decision.01402f0e-8415-4bfd-8763-2dd88f7da587",
+          "priorLabelDecisionId": "decision.7689bb43-80e2-40f8-9674-163edba9b557",
+          "contextCounts": [
+            15,
+            7,
+            4,
+            6
+          ],
+          "priorRootChanged": false,
+          "slot": 0,
+          "targetSlot": 0,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 16.2
+        },
+        {
+          "tasks": [
+            "week-2026-05-24",
+            "week-2026-05-31"
+          ],
+          "contextId": "decision.d09d715a-6a81-4402-b261-890c46747a35",
+          "decisionId": "decision.84a01b53-bdca-444f-9a54-0f400ca876dc",
+          "continuationDecisionId": "decision.3e326073-2964-4aee-868c-83b72c1c5518",
+          "priorLabelDecisionId": "decision.17ab2b8d-4808-4e54-b264-7054a842184d",
+          "contextCounts": [
+            14,
+            9,
+            4,
+            5
+          ],
+          "priorRootChanged": false,
+          "slot": 1,
+          "targetSlot": 0,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 16.2
+        },
+        {
+          "tasks": [
+            "week-2026-06-07",
+            "week-2026-06-14"
+          ],
+          "contextId": "decision.3a3d766e-54ea-426e-8337-63509c01cbba",
+          "decisionId": "decision.23baaa0d-3b6d-4876-8a54-ca72fdbec420",
+          "continuationDecisionId": "decision.b18eeeda-82b7-411b-b963-b558c0677f4d",
+          "priorLabelDecisionId": "decision.40cf870f-3fc4-49e7-a840-f464d0ddc94e",
+          "contextCounts": [
+            13,
+            9,
+            4,
+            6
+          ],
+          "priorRootChanged": true,
+          "slot": 0,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-06-21",
+            "week-2026-06-28"
+          ],
+          "contextId": "decision.b12a5a92-e08f-4980-8e5b-aef67067f156",
+          "decisionId": "decision.d05747ba-e6bb-4bd7-9a5f-dbe5e4c06bf3",
+          "continuationDecisionId": "decision.6a881065-c7c0-4085-ae00-7f194b0fd9fc",
+          "priorLabelDecisionId": "decision.f2938f60-fffe-4d40-b283-a0a06af33a09",
+          "contextCounts": [
+            12,
+            10,
+            4,
+            6
+          ],
+          "priorRootChanged": false,
+          "slot": 0,
+          "targetSlot": 0,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-07-05",
+            "week-2026-07-12"
+          ],
+          "contextId": "decision.81934e1a-08da-456f-8acd-109ec33b0043",
+          "decisionId": "decision.0de7795a-5609-45dc-a96a-1356d24c4951",
+          "continuationDecisionId": "decision.3013ac4f-8321-401c-8d3b-7d479fa8c79a",
+          "priorLabelDecisionId": "decision.71efc70b-ab49-467f-93b1-2a52ab69d95b",
+          "contextCounts": [
+            11,
+            10,
+            4,
+            7
+          ],
+          "priorRootChanged": true,
+          "slot": 0,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-07-19",
+            "week-2026-07-26"
+          ],
+          "contextId": "decision.6733a2f0-e7f9-4f40-9ff3-091db12a2a3e",
+          "decisionId": "decision.c98a1306-52eb-4471-8b7e-af8cee3707c3",
+          "continuationDecisionId": "decision.aa1125d0-6fae-4e28-9d21-5913899785d1",
+          "priorLabelDecisionId": "decision.c110dfad-2eb0-4531-a5a7-9fe1113b84bf",
+          "contextCounts": [
+            12,
+            9,
+            5,
+            6
+          ],
+          "priorRootChanged": false,
+          "slot": 0,
+          "targetSlot": 0,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-08-02",
+            "week-2026-08-09"
+          ],
+          "contextId": "decision.bc68e494-eade-4175-ad7f-0da17f525a63",
+          "decisionId": "decision.50c7f874-b2e2-4197-b397-ad33a8195d1d",
+          "continuationDecisionId": "decision.70ae270e-7aa8-4fda-a6f2-de501f88f35c",
+          "priorLabelDecisionId": "decision.02659cd8-f676-480a-b4d4-e924cd95cf18",
+          "contextCounts": [
+            11,
+            9,
+            5,
+            7
+          ],
+          "priorRootChanged": true,
+          "slot": 0,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-08-16",
+            "week-2026-08-23"
+          ],
+          "contextId": "decision.c0d6c79b-f45e-41eb-8631-7c0b8e3b3572",
+          "decisionId": "decision.4801875d-1bc4-43de-b0a3-83c85f188b87",
+          "continuationDecisionId": "decision.b718135d-e1af-4d00-8d21-c6e4de5e3ec8",
+          "priorLabelDecisionId": "decision.16b4ae1a-41a1-41b0-b481-ea67f661c042",
+          "contextCounts": [
+            11,
+            9,
+            5,
+            7
+          ],
+          "priorRootChanged": false,
+          "slot": 1,
+          "targetSlot": 0,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": -4.8
+        },
+        {
+          "tasks": [
+            "week-2026-08-30",
+            "week-2026-09-06"
+          ],
+          "contextId": "decision.23c804ab-6eda-4f9e-a510-1be25c7ee8b9",
+          "decisionId": "decision.a0bde8f2-f95b-4eae-8ee3-239a02ef99c3",
+          "continuationDecisionId": "decision.c998e53c-b79a-462d-acce-452c0393deee",
+          "priorLabelDecisionId": "decision.21bd8ba8-5851-4a1e-b220-401040e878c5",
+          "contextCounts": [
+            11,
+            9,
+            5,
+            7
+          ],
+          "priorRootChanged": false,
+          "slot": 1,
+          "targetSlot": 0,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 3.7
+        },
+        {
+          "tasks": [
+            "week-2026-09-13",
+            "week-2026-09-20"
+          ],
+          "contextId": "decision.b8c27bd8-8571-4696-b0a9-7109f207a53f",
+          "decisionId": "decision.4925600f-b091-427f-9950-0655504a5789",
+          "continuationDecisionId": "decision.38abc5c0-5355-4e4f-8b1e-31c8b656355d",
+          "priorLabelDecisionId": "decision.6ef2248f-895a-4ca1-84e7-5e90e2beefde",
+          "contextCounts": [
+            10,
+            8,
+            6,
+            8
+          ],
+          "priorRootChanged": true,
+          "slot": 1,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-09-27",
+            "week-2026-10-04"
+          ],
+          "contextId": "decision.b382d084-74d1-4975-829c-b48087abb1d7",
+          "decisionId": "decision.eeea0cf3-1531-4fec-a462-12a59b326e9d",
+          "continuationDecisionId": "decision.691fa017-5181-4169-99ae-a06867198778",
+          "priorLabelDecisionId": "decision.3347c92f-0cba-4850-8641-5fd3e3611e2d",
+          "contextCounts": [
+            11,
+            7,
+            7,
+            7
+          ],
+          "priorRootChanged": true,
+          "slot": 1,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-10-11",
+            "week-2026-10-18"
+          ],
+          "contextId": "decision.5e47126d-e33f-4cbd-a149-0cbc8a719a4e",
+          "decisionId": "decision.31049fcc-c981-4d68-ae29-867ae4c58496",
+          "continuationDecisionId": "decision.a6316f6c-b140-479c-b8bc-59e93fa90abe",
+          "priorLabelDecisionId": "decision.92ce7742-eb30-41af-86b7-e11b5cd85970",
+          "contextCounts": [
+            11,
+            8,
+            7,
+            6
+          ],
+          "priorRootChanged": false,
+          "slot": 0,
+          "targetSlot": 0,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": -6.8
+        },
+        {
+          "tasks": [
+            "week-2026-10-25",
+            "week-2026-11-01"
+          ],
+          "contextId": "decision.cef4e41c-4f19-4487-8c3c-6ca934559808",
+          "decisionId": "decision.7a157c38-663c-47fe-9df7-4f50bcb85e2a",
+          "continuationDecisionId": "decision.e5d60985-3c06-404a-9a11-239100d880e8",
+          "priorLabelDecisionId": "decision.e9881b07-f40a-4652-85fb-0256e2ccea99",
+          "contextCounts": [
+            12,
+            8,
+            7,
+            5
+          ],
+          "priorRootChanged": true,
+          "slot": 0,
+          "targetSlot": 1,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-11-08",
+            "week-2026-11-15"
+          ],
+          "contextId": "decision.e8a7c743-3540-4dfd-ba87-0010e33288f8",
+          "decisionId": "decision.b169706b-2c7a-487a-b9b0-4a09986b227e",
+          "continuationDecisionId": "decision.cce97800-369d-401d-9816-57be43f26d1c",
+          "priorLabelDecisionId": "decision.7b5b0599-4bb2-4c67-974a-67854ffe903e",
+          "contextCounts": [
+            12,
+            7,
+            8,
+            5
+          ],
+          "priorRootChanged": false,
+          "slot": 1,
+          "targetSlot": 0,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        },
+        {
+          "tasks": [
+            "week-2026-11-22",
+            "week-2026-11-29"
+          ],
+          "contextId": "decision.790e1e57-fa0d-4112-a662-98ce82aa4b86",
+          "decisionId": "decision.5528e74a-fbc8-4fa2-b1a3-b7028f831f32",
+          "continuationDecisionId": "decision.33528290-a71e-4a88-b335-86ddac38d11b",
+          "priorLabelDecisionId": "decision.a01c55ba-09b8-4a76-ab2c-833b259dad21",
+          "contextCounts": [
+            12,
+            7,
+            8,
+            5
+          ],
+          "priorRootChanged": false,
+          "slot": 0,
+          "targetSlot": 0,
+          "law": [
+            0.5,
+            0.5
+          ],
+          "net": 5.7
+        }
+      ],
+      "ope": {
+        "status": "estimated",
+        "estimate": 25,
+        "discordant": 9,
+        "weights": {
+          "target": {
+            "effectiveSampleSize": 12,
+            "sum": 24,
+            "maxObservedWeight": 2,
+            "sameActionCount": 12
+          },
+          "comparator": {
+            "effectiveSampleSize": 11,
+            "sum": 22,
+            "maxObservedWeight": 2,
+            "sameActionCount": 11
+          }
+        },
+        "interval": [
+          -197.031078,
+          225
+        ]
+      },
+      "directContrast": 0,
+      "designCheck": {
+        "assignmentsOnDiscordantPairs": 512,
+        "mean": 0,
+        "percentile05": -51,
+        "percentile95": 51,
+        "probabilityEstimatePositive": 0.470703125
+      },
+      "learningContrasts": {
+        "static": {
+          "changedPrior": 41,
+          "changedQuery": 0,
+          "changedDispatch": 3,
+          "changedNet": 0,
+          "netDifference": 0
+        },
+        "frozen": {
+          "changedPrior": 41,
+          "changedQuery": 0,
+          "changedDispatch": 3,
+          "changedNet": 0,
+          "netDifference": 0
+        },
+        "reset": {
+          "changedPrior": 42,
+          "changedQuery": 0,
+          "changedDispatch": 12,
+          "changedNet": 5,
+          "netDifference": -12.5
+        },
+        "shuffled": {
+          "changedPrior": 31,
+          "changedQuery": 0,
+          "changedDispatch": 9,
+          "changedNet": 2,
+          "netDifference": -25
+        }
+      },
+      "neverReadValueFromTimingLaw": null,
+      "neverReadSupport": "neither assignment can skip both reads",
+      "promotionEligible": false
+    }
+  }
+}

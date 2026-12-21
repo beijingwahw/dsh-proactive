@@ -1,0 +1,71 @@
+{
+  "id": "file-delayed-evidence-pilot.v1",
+  "episodes": 8,
+  "policySeed": 17,
+  "labelLaw": "balanced-hidden-bit-random-permutation.v1",
+  "queryAvailability": "probe-only",
+  "currentPolicyView": "opaque-role-time-budget-and-fresh-entropy; verifier-bytes-excluded",
+  "observationChoice": "fixed-maximum-variance; admission-not-optimized",
+  "conditionalMemory": {
+    "version": "discounted-task-evidence.v1",
+    "halfLifeTasks": 4
+  },
+  "entropySource": "delayed-evidence/actions",
+  "taskBudget": {
+    "cpuMs": 1500,
+    "wallMs": 3500
+  },
+  "processBudget": {
+    "cpuMs": 16000,
+    "wallMs": 53000
+  },
+  "cost": {
+    "cpuMs": 0.001,
+    "wallMs": 0.0001
+  },
+  "cases": [
+    {
+      "id": "full-observe",
+      "mode": "full",
+      "information": "always"
+    },
+    {
+      "id": "action-only-observe",
+      "mode": "full",
+      "information": "always",
+      "informationLearning": "action-only-feedback.v1"
+    },
+    {
+      "id": "no-observe",
+      "mode": "full",
+      "information": "none"
+    },
+    {
+      "id": "frozen-observe",
+      "mode": "frozen",
+      "information": "always"
+    },
+    {
+      "id": "reset-observe",
+      "mode": "reset",
+      "information": "always"
+    },
+    {
+      "id": "shuffled-observe",
+      "mode": "shuffled",
+      "information": "always",
+      "feedbackAblation": "observed-scope-permutation.v1"
+    },
+    {
+      "id": "static-observe",
+      "mode": "static",
+      "information": "always"
+    }
+  ],
+  "registration": {
+    "sampleSize": "8 balanced independent-role episodes; randomized order; one draw only",
+    "analysis": "Full versus all controls, original forecast and actual goal net, whole worker costs; no favorable episode selection",
+    "bound": "Expected history-free policy-class bound, not a pathwise or arbitrary-agent bound",
+    "failure": "All incomplete runs retained and comparison unidentified; no retry of business episodes"
+  }
+}

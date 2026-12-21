@@ -1,0 +1,68 @@
+{
+  "version": "file-lookahead-posthoc-diagnosis.v1",
+  "classification": "posthoc-mechanism-diagnosis",
+  "fixedSuiteIdentifiable": true,
+  "conditionalSuccessFormula": "0 when both invalid; 1 when both valid; 0.95 when exactly one valid",
+  "assumptions": "exact current query; two candidates; unqueried original prediction strictly inside (0,1); epsilon=0.1",
+  "rows": [
+    {
+      "caseId": "full-two",
+      "queryChoices": 16,
+      "conditionalSuccessInvariantToQueriedScope": true,
+      "actualContinuationQueries": 15,
+      "goals": 15,
+      "net": 108.53618057000003
+    },
+    {
+      "caseId": "full-one",
+      "queryChoices": 16,
+      "conditionalSuccessInvariantToQueriedScope": true,
+      "actualContinuationQueries": 0,
+      "goals": 15,
+      "net": 109.48853839000003
+    },
+    {
+      "caseId": "full-none",
+      "queryChoices": 0,
+      "conditionalSuccessInvariantToQueriedScope": true,
+      "actualContinuationQueries": 0,
+      "goals": 10,
+      "net": 63.615596659999966
+    },
+    {
+      "caseId": "frozen-two",
+      "queryChoices": 16,
+      "conditionalSuccessInvariantToQueriedScope": true,
+      "actualContinuationQueries": 15,
+      "goals": 15,
+      "net": 108.82413684000004
+    },
+    {
+      "caseId": "reset-two",
+      "queryChoices": 16,
+      "conditionalSuccessInvariantToQueriedScope": true,
+      "actualContinuationQueries": 15,
+      "goals": 15,
+      "net": 109.45947142000003
+    },
+    {
+      "caseId": "shuffled-two",
+      "queryChoices": 16,
+      "conditionalSuccessInvariantToQueriedScope": true,
+      "actualContinuationQueries": 15,
+      "goals": 15,
+      "net": 108.32056246000003
+    },
+    {
+      "caseId": "static-two",
+      "queryChoices": 16,
+      "conditionalSuccessInvariantToQueriedScope": true,
+      "actualContinuationQueries": 15,
+      "goals": 15,
+      "net": 108.99349996000004
+    }
+  ],
+  "conclusion": "All querying cases on this pilot achieve the same goal count. Exact current inspection makes current success independent of the learned ranking or queried scope. The rollout assumes a no-query next task, but actual future tasks query again; these data do not identify a learning benefit.",
+  "nextTest": "Bind shared information availability/budget across tasks before decisions, and require an actual later task without a fresh query. Preserve this pilot as a negative result; use new fixed held-out trajectories.",
+  "populationBenefitIdentifiable": false
+}

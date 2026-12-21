@@ -57,10 +57,11 @@
  *    在有限信念点集 B 上做 Bellman 备份——每个点 b 取
  *        argmax_a [ r_a·b + γ Σ_o max_{α∈Γ} α·τ(b,a,o) ]
  *    的支撑向量（α*_o 按点逐观测选取——点基近似的全部近似性所在），
- *    Γ 每轮替换为 |B| 个备份向量。数学保证：Γ₀={0}（V₀≡0 ≤ V*）起，
- *    **单调 Bellman 算子**保证各备份点的值逐轮不降且恒 ≤ V*（下界
- *    近似）——与 QMDP 上界夹出真值的区间 [PBVI, QMDP]，区间宽即
- *    「信息价值的可解释残差」。与精确 α-VI 的分工：α-VI 指数爆炸
+ *    Γ 每轮替换为 |B| 个备份向量。数学保证：Γ₀={0}（V₀≡0）起，第 H 轮
+ *    向量是一个 H 步条件计划，逐点不超过同视界真值——这是有限视界的
+ *    下界近似。点集更新后非点处的值可能下降，所以点值跨轮不保证单调。
+ *    与同视界 finite-horizon QMDP 上界夹出真值的区间 [PBVI, QMDP]，区间宽即「信息价值的可解释残差」。
+ *    与精确 α-VI 的分工：α-VI 指数爆炸
  *    （|Γ| 随视界 |O|^H 增长），PBVI 复杂度 O(迭代 × |B| × |A||O||S|²·|Γ|)，
  *    长视界/大域上唯一可负担的口径。
  *
@@ -140,25 +141,31 @@ export interface AlphaVIResult {
 
 /** 结构校验（维度、概率行和、γ），非法即 throw——所有入口共用 */
 export function validatePomdp(pomdp: POMDP): void {
+  if (pomdp === null || typeof pomdp !== 'object') throw new Error('pomdp: 模型必须是对象');
+  if (!Array.isArray(pomdp.states) || !Array.isArray(pomdp.actions) || !Array.isArray(pomdp.observations)) {
+    throw new Error('pomdp: states/actions/observations 必须是稠密数组');
+  }
+  for (const [name, values] of [['states', pomdp.states], ['actions', pomdp.actions], ['observations', pomdp.observations]] as const) {
+    for (let i = 0; i < values.length; i += 1) if (!(i in values)) throw new Error(`pomdp: ${name} 必须是稠密数组`);
+  }
   const nS = pomdp.states.length;
   const nA = pomdp.actions.length;
   const nO = pomdp.observations.length;
   if (nS === 0 || nA === 0 || nO === 0) throw new Error('pomdp: states/actions/observations 不得为空');
-  if (pomdp.transitions.length !== nS) throw new Error('pomdp: T 第一维与状态数不匹配');
-  if (pomdp.O.length !== nA || (pomdp.O[0]?.length ?? 0) !== nS) {
-    throw new Error('pomdp: O 维度必须为 [动作][后继状态][观测]');
-  }
-  if (pomdp.rewards.length !== nS || (pomdp.rewards[0]?.length ?? 0) !== nA) {
-    throw new Error('pomdp: R 维度必须为 [状态][动作]');
-  }
-  if (!(pomdp.gamma > 0 && pomdp.gamma <= 1)) throw new Error(`pomdp: gamma ∈ (0,1]（收到 ${pomdp.gamma}）`);
+  if (!Array.isArray(pomdp.transitions) || pomdp.transitions.length !== nS) throw new Error('pomdp: T 第一维与状态数不匹配');
+  if (!Array.isArray(pomdp.O) || pomdp.O.length !== nA) throw new Error('pomdp: O 维度必须为 [动作][后继状态][观测]');
+  if (!Array.isArray(pomdp.rewards) || pomdp.rewards.length !== nS) throw new Error('pomdp: R 维度必须为 [状态][动作]');
+  if (!Number.isFinite(pomdp.gamma) || !(pomdp.gamma > 0 && pomdp.gamma <= 1)) throw new Error(`pomdp: gamma ∈ (0,1]（收到 ${pomdp.gamma}）`);
   for (let s = 0; s < nS; s += 1) {
-    if (pomdp.transitions[s]!.length !== nA) throw new Error('pomdp: T 第二维与动作数不匹配');
+    if (!Array.isArray(pomdp.transitions[s]) || pomdp.transitions[s]!.length !== nA) throw new Error('pomdp: T 第二维与动作数不匹配');
+    if (!Array.isArray(pomdp.rewards[s]) || pomdp.rewards[s]!.length !== nA) throw new Error('pomdp: R 第二维与动作数不匹配');
     for (let a = 0; a < nA; a += 1) {
       const row = pomdp.transitions[s]![a]!;
-      if (row.length !== nS) throw new Error('pomdp: T 第三维与状态数不匹配');
+      if (!Array.isArray(row) || row.length !== nS) throw new Error('pomdp: T 第三维与状态数不匹配');
       let sum = 0;
-      for (const p of row) {
+      for (let s2 = 0; s2 < nS; s2 += 1) {
+        if (!(s2 in row)) throw new Error('pomdp: T 必须是稠密数组');
+        const p = row[s2]!;
         if (!Number.isFinite(p) || p < 0) throw new Error('pomdp: 转移概率必须有限非负');
         sum += p;
       }
@@ -167,11 +174,14 @@ export function validatePomdp(pomdp: POMDP): void {
     }
   }
   for (let a = 0; a < nA; a += 1) {
+    if (!Array.isArray(pomdp.O[a]) || pomdp.O[a]!.length !== nS) throw new Error('pomdp: O 第二维与状态数不匹配');
     for (let s2 = 0; s2 < nS; s2 += 1) {
       const row = pomdp.O[a]![s2]!;
-      if (row.length !== nO) throw new Error('pomdp: O 第三维与观测数不匹配');
+      if (!Array.isArray(row) || row.length !== nO) throw new Error('pomdp: O 第三维与观测数不匹配');
       let sum = 0;
-      for (const p of row) {
+      for (let o = 0; o < nO; o += 1) {
+        if (!(o in row)) throw new Error('pomdp: O 必须是稠密数组');
+        const p = row[o]!;
         if (!Number.isFinite(p) || p < 0) throw new Error('pomdp: 观测概率必须有限非负');
         sum += p;
       }
@@ -180,10 +190,12 @@ export function validatePomdp(pomdp: POMDP): void {
   }
 }
 
-function validateBelief(pomdp: POMDP, b: number[], who: string): void {
-  if (b.length !== pomdp.states.length) throw new Error(`${who}: 信念维度与状态数不匹配`);
+export function validateBelief(pomdp: POMDP, b: number[], who: string): void {
+  if (!Array.isArray(b) || b.length !== pomdp.states.length) throw new Error(`${who}: 信念维度与状态数不匹配`);
   let sum = 0;
-  for (const p of b) {
+  for (let s = 0; s < b.length; s += 1) {
+    if (!(s in b)) throw new Error(`${who}: 信念必须是稠密数组`);
+    const p = b[s]!;
     if (!Number.isFinite(p) || p < 0 || p > 1 + 1e-9) throw new Error(`${who}: 信念分量必须是 [0,1] 内有限数`);
     sum += p;
   }
@@ -218,7 +230,7 @@ export function beliefUpdate(pomdp: POMDP, b: number[], a: number, o: number): {
     unnorm[s2] = pomdp.O[a]![s2]![o]! * forward;
     pObs += unnorm[s2]!;
   }
-  if (pObs < 1e-12) throw new Error(`pomdp/beliefUpdate: 观测 ${pomdp.observations[o]} 在动作 ${pomdp.actions[a]} 下概率 ≈ 0（${pObs}），信念无定义`);
+  if (pObs <= 0) throw new Error(`pomdp/beliefUpdate: 观测 ${pomdp.observations[o]} 在动作 ${pomdp.actions[a]} 下概率为 0，信念无定义`);
   const belief = unnorm.map((v) => v / pObs);
   return { belief, pObservation: pObs };
 }
@@ -401,7 +413,7 @@ function prefilter(
  */
 export function alphaVectorVI(pomdp: POMDP, horizon: number, opts: AlphaVIOptions = {}): AlphaVIResult {
   validatePomdp(pomdp);
-  if (!Number.isInteger(horizon) || horizon < 0) throw new Error(`pomdp/alphaVectorVI: horizon ≥0 整数（收到 ${horizon}）`);
+  if (!Number.isSafeInteger(horizon) || horizon < 0) throw new Error(`pomdp/alphaVectorVI: horizon ≥0 safe integer（收到 ${horizon}）`);
   let support: number[] | null = null;
   if (opts.pruneSupport !== undefined) {
     if (opts.pruneSupport.length === 0) throw new Error('pomdp/alphaVectorVI: pruneSupport 非空');
@@ -428,7 +440,8 @@ export function alphaVectorVI(pomdp: POMDP, horizon: number, opts: AlphaVIOption
     for (let o = 0; o < nO; o += 1) {
       let p = 0;
       for (let s = 0; s < nS; s += 1) for (let s2 = 0; s2 < nS; s2 += 1) p += pomdp.transitions[s]![a]![s2]! * pomdp.O[a]![s2]![o]!;
-      if (p > 1e-12) list.push(o);
+      // 只排除全局不可能的观测。极小的正概率仍是合法分支，不能截断其 α 贡献。
+      if (p > 0) list.push(o);
     }
     if (list.length === 0) throw new Error(`pomdp/alphaVectorVI: 动作 ${pomdp.actions[a]} 下无任何可能观测`);
     obsOfAction.push(list);
@@ -504,6 +517,7 @@ export function beliefValue(alphas: number[][], b: number[]): number {
   if (alphas.length === 0) return 0;
   const nS = alphas[0]!.length;
   if (b.length !== nS) throw new Error(`pomdp/beliefValue: 信念维度与 α 维度不匹配（${b.length} vs ${nS}）`);
+  for (const alpha of alphas) if (!Array.isArray(alpha) || alpha.length !== nS || alpha.some(value => !Number.isFinite(value))) throw new Error('pomdp/beliefValue: α 集必须是有限矩形');
   let best = Number.NEGATIVE_INFINITY;
   for (const alpha of alphas) {
     let acc = 0;
@@ -543,7 +557,7 @@ export function greedyActionAt(alphas: number[][], actions: number[], b: number[
 export function beliefTreeEvaluate(pomdp: POMDP, b0: number[], horizon: number): number {
   validatePomdp(pomdp);
   validateBelief(pomdp, b0, 'pomdp/beliefTreeEvaluate');
-  if (!Number.isInteger(horizon) || horizon < 0) throw new Error(`pomdp/beliefTreeEvaluate: horizon ≥0 整数（收到 ${horizon}）`);
+  if (!Number.isSafeInteger(horizon) || horizon < 0) throw new Error(`pomdp/beliefTreeEvaluate: horizon ≥0 safe integer（收到 ${horizon}）`);
   const nS = pomdp.states.length;
   const nA = pomdp.actions.length;
   const nO = pomdp.observations.length;
@@ -565,7 +579,9 @@ export function beliefTreeEvaluate(pomdp: POMDP, b0: number[], horizon: number):
           unnorm[s2] = pomdp.O[a]![s2]![o]! * forward;
           pObs += unnorm[s2]!;
         }
-        if (pObs <= 1e-15) continue;
+        // 信念树的期望值中可跳过精确零概率。极小的正概率仍须展开，
+        // 不能用数值阈值截断稀有观测分支。
+        if (pObs <= 0) continue;
         const nb = unnorm.map((v) => v / pObs);
         future += pObs * rec(nb, h - 1);
       }
@@ -587,7 +603,7 @@ export interface PbviResult {
   readonly actions: number[];
   /** 备份轮数 */
   readonly iterations: number;
-  /** 每轮各信念点的备份值（轮 × 点；Bellman 单调性审计——逐轮不降） */
+  /** 每轮各信念点的有限视界备份值（轮 × 点；负奖励时可以下降） */
   readonly pointValues: number[][];
   /** V(b) = max_α α·b（点基下界；信念只读闭包） */
   readonly valueAt: (b: number[]) => number;
@@ -602,9 +618,13 @@ export interface PbviResult {
  * 逐观测选取正是「信息条件下的最优未来」的点基近似），备份向量
  *   v(s) = r(s,a*) + γ Σ_o Σ_{s'} T(s'|s,a*)·O(o|s',a*)·α*_{o}(s')
  * Γ ← {v_b : b ∈ B}（每点一向量）。
+ * 即使当前点的 P(o|b,a)=0，也必须为该观测选择一个并列最优的 α 参与向量
+ * 构造。该分支在当前点的标量贡献虽为零，向量的其他状态坐标仍代表条件计划。
+ * 只有对所有状态都不可能的观测才能从 α-VI 的观测直和中排除。
  *
- * 数学保证：Γ₀ = {0}（V₀ ≡ 0 ≤ V*）起，单调 Bellman 算子保证各点值
- * 逐轮不降且恒 ≤ V*（下界）；与 QMDP 上界夹出 [PBVI, QMDP] 值区间。
+ * 数学保证：Γ₀ = {0} 是零终值。第 H 轮向量是 H 步可执行条件计划的值，
+ * 因而是同视界 V*_H 的下界，可与 finiteHorizonQmdp(H) 配对。
+ * 任意符号奖励下不保证逐轮不降，也不能直接称为无限视界 V* 的下界。
  * 点集越密逼近越紧（|B| → 稠密 → V' → 精确备份）。
  * @param beliefPoints 信念点集（每个点需为合法信念分布）
  * @param iterations 备份轮数（≥ 1；0 = Γ₀={0}）
@@ -612,7 +632,7 @@ export interface PbviResult {
 export function pbvi(pomdp: POMDP, beliefPoints: readonly (readonly number[])[], iterations: number): PbviResult {
   validatePomdp(pomdp);
   if (!Array.isArray(beliefPoints) || beliefPoints.length === 0) throw new Error('pomdp/pbvi: beliefPoints 需为非空信念数组');
-  if (!Number.isInteger(iterations) || iterations < 0) throw new Error(`pomdp/pbvi: iterations ≥ 0 整数（收到 ${iterations}）`);
+  if (!Number.isSafeInteger(iterations) || iterations < 0) throw new Error(`pomdp/pbvi: iterations ≥ 0 safe integer（收到 ${iterations}）`);
   const nS = pomdp.states.length;
   const nA = pomdp.actions.length;
   const nO = pomdp.observations.length;
@@ -644,16 +664,17 @@ export function pbvi(pomdp: POMDP, beliefPoints: readonly (readonly number[])[],
         let future = 0;
         for (let o = 0; o < nO; o += 1) {
           const tau = new Array<number>(nS).fill(0);
-          let pObs = 0;
           for (let s2 = 0; s2 < nS; s2 += 1) {
             let forward = 0;
             for (let s = 0; s < nS; s += 1) forward += pomdp.transitions[s]![a]![s2]! * b[s]!;
             tau[s2] = pomdp.O[a]![s2]![o]! * forward;
-            pObs += tau[s2]!;
           }
-          if (pObs <= 1e-15) continue;
           // max_{α∈Γ} α·τ（Γ 空 = {0}）
-          let bestDot = 0;
+          // Γ₀ is the zero terminal value, but once a previous PBVI round
+          // exists the maximum must range over its actual (possibly negative)
+          // α values. Initialising to zero would silently erase every
+          // negative continuation and invalidate the lower-bound guarantee.
+          let bestDot = alphas.length === 0 ? 0 : Number.NEGATIVE_INFINITY;
           let bestAlpha: number[] | null = null;
           for (const alpha of alphas) {
             let dot = 0;
@@ -699,10 +720,28 @@ export function pbvi(pomdp: POMDP, beliefPoints: readonly (readonly number[])[],
 
 // ─────────────────────────── QMDP 上界近似 ───────────────────────────
 
+/** Finite-horizon QMDP: one blind action, then free state information, zero terminal value.
+ * Q is indexed by [state][action]; its belief value bounds the SAME horizon POMDP,
+ * including negative rewards and gamma=1. No convergence assumption is needed.
+ */
+export function finiteHorizonQmdp(pomdp: POMDP, horizon: number): { Q: number[][]; V: number[]; horizon: number } {
+  validatePomdp(pomdp);
+  if (!Number.isSafeInteger(horizon) || horizon < 1) throw new Error('pomdp/finiteHorizonQmdp: horizon must be a positive integer');
+  let V = pomdp.states.map(() => 0);
+  let Q: number[][] = [];
+  for (let h = 0; h < horizon; h += 1) {
+    Q = pomdp.rewards.map((row, s) => row.map((r, a) =>
+      r + pomdp.gamma * pomdp.transitions[s]![a]!.reduce((sum, p, next) => sum + p * V[next]!, 0)));
+    V = Q.map(row => Math.max(...row));
+  }
+  return { Q, V, horizon };
+}
+
 /** QMDP：底层 MDP 值迭代（γ=1 需正常 MDP——吸收可达；残差字段诚实回报） */
 export function qmdp(pomdp: POMDP, tol = 1e-12, maxIter = 100000): { Q: number[][]; V: number[]; iterations: number; residual: number } {
   validatePomdp(pomdp);
-  if (!(tol > 0)) throw new Error(`pomdp/qmdp: tol > 0（收到 ${tol}）`);
+  if (!Number.isFinite(tol) || !(tol > 0)) throw new Error(`pomdp/qmdp: tol must be finite and > 0（收到 ${tol}）`);
+  if (!Number.isSafeInteger(maxIter) || maxIter < 1) throw new Error(`pomdp/qmdp: maxIter must be a positive safe integer (received ${maxIter})`);
   const nS = pomdp.states.length;
   const nA = pomdp.actions.length;
   const gamma = pomdp.gamma;
@@ -746,10 +785,41 @@ export function qmdp(pomdp: POMDP, tol = 1e-12, maxIter = 100000): { Q: number[]
 
 /** 信念处的 QMDP 值：max_a Σ_s b(s)Q(s,a)（信息免费的近似口径） */
 export function qmdpValueAt(Q: number[][], b: number[]): number {
-  if (Q.length === 0) throw new Error('pomdp/qmdpValueAt: Q 非空');
+  if (!Array.isArray(Q) || Q.length === 0) throw new Error('pomdp/qmdpValueAt: Q 非空');
   const nS = Q.length;
+  if (!Array.isArray(Q[0])) throw new Error('pomdp/qmdpValueAt: Q 必须是有限的矩形 [状态][动作]');
   const nA = Q[0]!.length;
-  if (b.length !== nS) throw new Error('pomdp/qmdpValueAt: 信念维度与 Q 不匹配');
+  let validQ = nA > 0;
+  for (let s = 0; s < nS && validQ; s += 1) {
+    const row = Q[s];
+    if (!Array.isArray(row) || row.length !== nA) {
+      validQ = false;
+      break;
+    }
+    for (let a = 0; a < nA; a += 1) {
+      if (!(a in row) || !Number.isFinite(row[a])) {
+        validQ = false;
+        break;
+      }
+    }
+  }
+  if (!validQ) {
+    throw new Error('pomdp/qmdpValueAt: Q 必须是有限的矩形 [状态][动作]');
+  }
+  let validBelief = Array.isArray(b) && b.length === nS;
+  let beliefSum = 0;
+  if (validBelief) {
+    for (let s = 0; s < nS; s += 1) {
+      if (!(s in b) || !Number.isFinite(b[s]) || b[s]! < 0 || b[s]! > 1 + 1e-9) {
+        validBelief = false;
+        break;
+      }
+      beliefSum += b[s]!;
+    }
+  }
+  if (!validBelief || Math.abs(beliefSum - 1) > 1e-9) {
+    throw new Error('pomdp/qmdpValueAt: 信念必须是与 Q 状态维度匹配的归一分布');
+  }
   let best = Number.NEGATIVE_INFINITY;
   for (let a = 0; a < nA; a += 1) {
     let acc = 0;

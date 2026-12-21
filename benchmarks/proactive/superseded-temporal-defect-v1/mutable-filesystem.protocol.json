@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "1.0.0-controlled-mutable-filesystem-comparison",
+  "frozenAt": "2026-11-29T02:29:00Z",
+  "status": "FROZEN_PROTOCOL_NOT_RUN",
+  "objective": "Compare precommitted proactive policies in independently seeded mutable filesystem worlds under identical observation and alert budgets, including interruption and restart.",
+  "environment": {
+    "kind": "CONTROLLED_MUTABLE_FILESYSTEM_FIXTURE",
+    "root": "fresh OS temporary directory per world and replay",
+    "observation": "directory-entry metadata polling; file contents are never read by policies",
+    "mutation": "runner writes deterministic file-size changes according to a hidden precomputed schedule",
+    "worldCount": 8,
+    "seedBase": 20261129,
+    "replayCount": 2,
+    "scopes": [".ts", ".md", ".json", ".log"],
+    "excludedScopes": [".tmp", ".swp"]
+  },
+  "time": {
+    "tickMs": 1000,
+    "warmupTicks": 3,
+    "evaluationTicks": 10,
+    "forecastHorizonTicks": 3,
+    "restartAtTick": 7,
+    "restartDowntimeTicks": 1
+  },
+  "policy": {
+    "topK": 2,
+    "clusterGapMs": 100,
+    "hazardPriorAlpha": 2,
+    "minProbability": 0.15,
+    "minPriorChanges": 1,
+    "maxScopeAgeMs": 5000,
+    "cooldownMs": 1000,
+    "maxInsightsPerTick": 2
+  },
+  "policies": {
+    "proactive": "Runtime ScopeHazardPolicy over WorldModel with the frozen configuration above.",
+    "frequency": "Top-K scopes by observed cluster count; probability count/(count+2).",
+    "recency": "Top-K most recently observed scopes; probability exp(-age/horizon).",
+    "globalRate": "Top-K known scopes by deterministic scope order using the global exponential-hazard probability.",
+    "noAlert": "No alerts; interruption-cost control.",
+    "reactive": "Report scopes observed in the current tick after observation; zero lead time by definition.",
+    "oracle": "Actual future scopes from the hidden schedule; descriptive non-deployable upper bound."
+  },
+  "metrics": [
+    "alertCount",
+    "trueAlertCount",
+    "precision",
+    "recallAtK",
+    "falseAlertsPerHour",
+    "meanLeadTimeMsForTrueAlerts",
+    "meanBrierScoreAcrossKnownScopes",
+    "alertsPerCheckpoint",
+    "firstPostRestartRecall",
+    "firstPostRestartFalseAlertCount"
+  ],
+  "analysis": {
+    "pairedUnit": "world",
+    "comparison": "proactive minus each deployable baseline",
+    "uncertainty": "exact two-sided sign test and deterministic percentile bootstrap over worlds",
+    "bootstrapResamples": 10000,
+    "multiplicity": "descriptive only; no confirmatory multiplicity-adjusted claim",
+    "superiorityRule": "Require proactive mean recall strictly above every deployable predictive baseline, precision no worse than every baseline, and mean Brier no worse than every baseline. Failure of any condition means superiority is not established."
+  },
+  "evidenceLimits": [
+    "Controlled mutable filesystem fixtures are not natural real-world deployment evidence.",
+    "The runner authors both the environment and the schedules; independence is statistical, not adversarial.",
+    "The comparison covers local scope-hazard policies, not external state-of-the-art agents.",
+    "No human trust, live-model, safety-incident, or world-best inference is established.",
+    "A failed superiority rule is preserved and cannot be converted into a pass by tuning on these worlds."
+  ],
+  "completionStatus": "NOT_ACHIEVED"
+}

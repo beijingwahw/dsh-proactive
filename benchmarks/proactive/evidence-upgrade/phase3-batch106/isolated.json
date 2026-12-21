@@ -1,0 +1,128 @@
+{
+  "schemaVersion": "1.0.1",
+  "status": "PASS",
+  "verificationStatus": "PASS",
+  "failureReason": null,
+  "selection": "only",
+  "toolchain": {
+    "node": "v24.24.0",
+    "npm": null,
+    "buildDriver": "direct-tsdown",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "build": {
+    "label": "build",
+    "status": "PASS",
+    "exitCode": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 2288,
+    "stdoutBytes": 652,
+    "stderrBytes": 110,
+    "stdoutSha256": "c1f574b5ada9652cefc2fe9565b2f416d5a920d7f646b0216aded232499bf307",
+    "stderrSha256": "09781b507724ffb41fcb5ca934ee1341c3d845af61fce31bee1587d472f0c0df",
+    "failureSignalCount": 0,
+    "failureSignals": [],
+    "errorClasses": [],
+    "errorCodes": [],
+    "compilerErrorCodes": []
+  },
+  "buildInOriginalWorkspace": false,
+  "copiedDist": false,
+  "copiedEvidenceLogCount": 543,
+  "isolatedBuildInputTreeSha256": "0cd434f9360cb7cad61bc8a76b209f382b9f1df74d1ba02cdcff16d7dabf0f3a",
+  "isolatedBuildOutputTreeSha256": "9da98ea51e61cec64093265ef06362b55dc0241bcc11be7480c9bb9ac23b917e",
+  "buildWorkspaceDrift": [
+    "dist/index.d.mts",
+    "dist/index.mjs"
+  ],
+  "buildMutationWithinDist": true,
+  "isolatedDist": {
+    "fileCount": 2,
+    "totalBytes": 8042240,
+    "treeSha256": "10f35364bc4b8484bd8a6625709a453b60f4bf6ee8356f02cbcec831b8e05104",
+    "files": [
+      {
+        "path": "index.d.mts",
+        "bytes": 2594984,
+        "sha256": "9315ef231c292582f226347171884093dc5a72ee0e0534a9ca5be99f4960c4ca"
+      },
+      {
+        "path": "index.mjs",
+        "bytes": 5447256,
+        "sha256": "933221b1e55563cbc8cc01f73f1416c97c4c286438cda05eceafd13c785c14f1"
+      }
+    ]
+  },
+  "originalDist": {
+    "fileCount": 2,
+    "totalBytes": 8042206,
+    "treeSha256": "cda10a512e3cd46c9b4fc95f8125c21d16e929de10ea986529ff8b3125c7d43e",
+    "files": [
+      {
+        "path": "index.d.mts",
+        "bytes": 2594950,
+        "sha256": "3fb722a06cb24c48e13c6a66be474c9c9a7e697e1a658db5b50d4ee4c7d34773"
+      },
+      {
+        "path": "index.mjs",
+        "bytes": 5447256,
+        "sha256": "933221b1e55563cbc8cc01f73f1416c97c4c286438cda05eceafd13c785c14f1"
+      }
+    ]
+  },
+  "freshness": {
+    "fresh": true,
+    "reason": "dist-not-stale",
+    "sourceFileCount": 238,
+    "distFileCount": 2
+  },
+  "scriptCount": 337,
+  "executedScriptCount": 1,
+  "passCount": 1,
+  "failCount": 0,
+  "timeoutCount": 0,
+  "skippedCount": 0,
+  "failedScripts": [],
+  "nodeInvocationCounts": {
+    "default": 172,
+    "tsx": 108,
+    "transform-types": 17,
+    "strip-types": 40
+  },
+  "canonicalInventorySha256": "5976fb3c01a06574f1c039c741c531941ad6d30be19cc2908db187cfb77b6b47",
+  "workspaceTreeSha256": "9e13a486b6cea6131c5e53e2fb98841e997a09dbdbd6fc935e9a9ab9f82393a8",
+  "workspaceDrift": [],
+  "tempCopyRemoved": true,
+  "rawOutputPersisted": false,
+  "fatalError": null,
+  "isolationLimitations": [
+    "Build and verifier processes run in a temporary repository copy; the original workspace and dist are not build outputs.",
+    "Verifier processes share a node_modules junction and are not network-isolated.",
+    "Filesystem/process isolation is not an OS sandbox; the junction is not enforced read-only.",
+    "Workspace hashes detect additional drift but cannot prevent out-of-copy writes.",
+    "Timing-sensitive outcomes may vary with host load; failures remain visible."
+  ],
+  "results": [
+    {
+      "file": "scripts/verify-file-task-memory.mjs",
+      "nodeMode": "tsx",
+      "label": "scripts/verify-file-task-memory.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 3971,
+      "stdoutBytes": 3543,
+      "stderrBytes": 0,
+      "stdoutSha256": "11bd581c03bfbcc00351541f5c40a11dfb902fce48a3b73eabc58be44094ae40",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "failureSignalCount": 0,
+      "failureSignals": [],
+      "errorClasses": [],
+      "errorCodes": [],
+      "compilerErrorCodes": []
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "version": "file-history-validation.v1",
+  "experiment": "matched synthetic histories and fixed future task streams; measured real filesystem operations, no LLM calls",
+  "originalProtocol": "e40a8887f9ba8da921a84c9b58ca324846d9b1f4e7d80713b537c4a2f58a0e23",
+  "pairedProtocol": "e360f6f2e87747dcb4431d1a4e3df25b08b0bb4c82600f29197dde07d7ca2458",
+  "measuredEngines": {
+    "original": "dc7d1aeef0a1c64c37c41eaf459e09ea0dd9804301699474fc80f41b8392f71b",
+    "corrected": "98982e1c12af66bcf7fd78bc11c073929c23baa3045130af1c8719beef08283f"
+  },
+  "finalEngine": "ee9245efd4eb190fc5c2eb6b6a2c4209bafdf06f3ab004781f027c73bb85cab6",
+  "finalBuildChangeAfterRegistration": "strengthened independent receipt audit; final build recovered and re-audited all registered checkpoints",
+  "perVersion": {
+    "conditions": 36,
+    "trainingJobs": 36,
+    "evaluationJobs": 36,
+    "trainingPairsPerCondition": 8,
+    "evaluationPairsPerCondition": 8,
+    "originalEvaluationSelections": 288
+  },
+  "changedEvaluationSelections": 7,
+  "correctedNoQueryEqualsStaticEvaluations": 48,
+  "regressionSuites": {
+    "regression-finite-control-domain.json": 5,
+    "regression-finite-controls.json": 8,
+    "regression-finite-forecast-guard.json": 13,
+    "regression-finite-process-cost.json": 11,
+    "regression-finite-release.json": 16,
+    "regression-inspection-cache.json": 13
+  },
+  "targetedRegressions": 66,
+  "buildAndTypes": {
+    "esm": true,
+    "declarations": true,
+    "tscNoEmit": true
+  },
+  "numericChecksPerRuntime": 10,
+  "recovery": {
+    "node22": {
+      "node": "v22.22.1",
+      "totals": [
+        {
+          "world": "file-finite-evidence-world.v1",
+          "recovered": 36,
+          "pairs": 576
+        },
+        {
+          "world": "file-finite-evidence-world.v2",
+          "recovered": 36,
+          "pairs": 576
+        }
+      ]
+    },
+    "node24": {
+      "node": "v24.22.3",
+      "totals": [
+        {
+          "world": "file-finite-evidence-world.v1",
+          "recovered": 36,
+          "pairs": 576
+        },
+        {
+          "world": "file-finite-evidence-world.v2",
+          "recovered": 36,
+          "pairs": 576
+        }
+      ]
+    }
+  },
+  "portableArchiveScoresByteIdentical": true,
+  "isolatedRollback": {
+    "dist/index.mjs": "dc7d1aeef0a1c64c37c41eaf459e09ea0dd9804301699474fc80f41b8392f71b",
+    "dist/index.d.mts": "3bb574ca192d0460cc2d89a94317c9ad23067b80a02763e254933c281186d41b"
+  },
+  "failures": [
+    "Node permission-mode pilot blocked fsync before the first decision",
+    "pilot assumption of exactly two OS processes rejected an actual job with three",
+    "v1 equal marginal ranking inverted the dispatched action",
+    "tolerance-only audit accepted a modified business prediction",
+    "opposing history delayed first full-learning goal to tasks five and six"
+  ],
+  "limits": [
+    "constructed finite candidate laws and fixed traces",
+    "matched budgets and draw tape, one measured lifetime per cell per implementation; no population interval",
+    "no strong retrieval control or unseen mechanism transfer",
+    "synthetic windows; real Job process costs exclude supervisor and independent scorer",
+    "trusted local adapter, not an OS security boundary",
+    "not a production promotion"
+  ],
+  "sourceHashes": {
+    "src/runtime/file-finite-evidence.ts": "f54d97c5749656429142e9e6b49e1f5224d25e9d114ebfa682fd9357a46f7320",
+    "src/runtime/file-finite-marginals.ts": "1ce29b0580241ed9553be63f64564838f4e121c779e6069846f5bbad5bae15e9",
+    "src/runtime/finite-evidence-audit/file-finite-control-audit.mjs": "e36a1ea2231871e73bd5f1b38b2b18c64b76c275a829067e14c26d357a29dbe1",
+    "src/runtime/finite-evidence-audit/file-finite-reference.mjs": "62d4ba1ae4aff44cec45fdf17c8d807ae32782140791fe51eba8427043044961",
+    "scripts/run-file-history-intervention.mjs": "9ec31dc9ea98f60557b2fae1da324080fd735c40fd3d7312a9cc23e13f054d29",
+    "scripts/lib/file-history-design.mjs": "12c86fc224a36c0e7c4000f80b26151c370a9a6203df7dab3abaebbcaf2bdffa",
+    "scripts/lib/file-history-actor.mjs": "739fee9f696a469cb141055c5e35d5498c1682c6fe6b6ad0d42a3491fc6cd949",
+    "scripts/score-file-history-intervention.mjs": "4c48f5f2b418cb509f8766c96324dca4e126b8a69def6d6fae64f002aff9c803",
+    "scripts/verify-file-history-isolation.mjs": "9113671b713f8465024edb36bab0b19a7fa24449c543738dda24d4cf93766220",
+    "scripts/verify-file-history-checkpoints.mjs": "1a7f251279b9b96001e96a35150a1919c033ec7bbf791510fc4da1878a5b9b9b",
+    "scripts/compare-file-history-replay.mjs": "27fbaaeb4e22f8ecf8f65c803224cbb3ed42c989fbe4cb1e2061465556885144",
+    "scripts/verify-file-finite-marginals.mjs": "3bc30cf2e3223480cb799909f1ce43be00b7aa27d747000d8a0351aeea74efa0",
+    "dist/index.mjs": "ee9245efd4eb190fc5c2eb6b6a2c4209bafdf06f3ab004781f027c73bb85cab6",
+    "dist/index.d.mts": "d47fc3a3fd3b8d4bcc354b0a7b04efe634dd62537f508289c4bda8974e4a7ff2"
+  },
+  "evidenceHashes": {
+    "corrected-evidence.zip": "720c1b7dc6a71af828f35ecc6c84d777bddd994c4a73fd93100ed6276f2be0f8",
+    "corrected-score.json": "8acb14bf5960fe59d62f6c6507d4dba132a7666312778757364550aca6ff9f00",
+    "marginals-final-node22.log": "3fcc22cd76ad5aaed4f2b8b20c1c90dd000da4b625be357b0227df617a463cff",
+    "marginals-final-node24.log": "3fcc22cd76ad5aaed4f2b8b20c1c90dd000da4b625be357b0227df617a463cff",
+    "marginals-node22.log": "3fcc22cd76ad5aaed4f2b8b20c1c90dd000da4b625be357b0227df617a463cff",
+    "marginals-node24.log": "3fcc22cd76ad5aaed4f2b8b20c1c90dd000da4b625be357b0227df617a463cff",
+    "marginals-source.log": "3fcc22cd76ad5aaed4f2b8b20c1c90dd000da4b625be357b0227df617a463cff",
+    "original-counterexample.log": "00b61009f49212fef74825d95406f43aab8c5635507eeb88361b16e540ec6453",
+    "original-isolation.json": "7b86755c8782e972384df6cda440cd097c0a9f701455d6203bf4bcd43b8668fb",
+    "paired-comparison.json": "917d32ee902debf1877c890760f2e724d00e2aa5c8bc858f7299ae9803ebaa86",
+    "paired-isolation.json": "7b86755c8782e972384df6cda440cd097c0a9f701455d6203bf4bcd43b8668fb",
+    "recovery-node22.json": "3d2ee960c59786f7d5458ba8f670fae6f787c7ffee87edfb2626437e52620fe2",
+    "recovery-node24.json": "d3fa88fa22c6127a41b6a3603d6cc47af3b5828233aeb3c5e1fe9f33b69dbb47",
+    "registered-evidence.zip": "4ab79e50923af3c37223cd4d9462583b0ca065d4c63f2f6ecace01abed986ee6",
+    "regression-finite-control-domain.json": "01230e76dbdae0f6eeeb0e07711f06cd01dd17bbb44161466c378443ba2d3309",
+    "regression-finite-controls.json": "9566a9770add3fd0c504c1c7f0d4bae965902f223410e1cbc82a7a3864929708",
+    "regression-finite-forecast-guard.json": "791205067df6fa9a5196d5b58873fb2bf7e75d9fd171663412f794032ab24970",
+    "regression-finite-process-cost.json": "c5d1ea1b166a22fe22a2919fa5b70a183c94c47ff4f8d8e7c34c4e636ad4366b",
+    "regression-finite-release.json": "260be44f824951100587f7e7c83970d3a3b8804e494b665f2f0530ee8be70303",
+    "regression-inspection-cache.json": "11d1d430466dd43d105539cf7e8d58397e3728b49256f0420238904ede22997d",
+    "rollback-numeric-upgrade.patch": "c37951464269b16cb92f00a96e58c307ffbf19b74656e1b451a4a074acd5fdeb",
+    "score.json": "4fde2c8f825dccdd8bdbf1d7dc18a15d2cf63366380a3909369c2db48c2dff82",
+    "scorer-one-ulp-red.log": "7c6a0f910f1748109635ff291ebdd2faf18cb33c83fa39caded86c8971273273"
+  }
+}

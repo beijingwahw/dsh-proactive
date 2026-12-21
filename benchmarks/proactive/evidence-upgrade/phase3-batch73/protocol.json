@@ -1,0 +1,78 @@
+{
+  "version": "native-previous-window.v1",
+  "sourceKind": "npm-release-weeks.v1",
+  "panels": [
+    {
+      "id": "weekly-history-early",
+      "tip": "week-2023-03-26",
+      "first": "2022-01-09",
+      "last": "2023-03-26",
+      "paths": [
+        "rollup/package.json",
+        "postcss/package.json"
+      ],
+      "parents": 63,
+      "train": 21
+    },
+    {
+      "id": "weekly-history-late",
+      "tip": "week-2024-06-16",
+      "first": "2023-04-02",
+      "last": "2024-06-16",
+      "paths": [
+        "rollup/package.json",
+        "postcss/package.json"
+      ],
+      "parents": 63,
+      "train": 21
+    }
+  ],
+  "scopes": [
+    "root",
+    "secondary"
+  ],
+  "models": [
+    "joint-pair.v1",
+    "lagged-pair.v1"
+  ],
+  "arms": [
+    [
+      "full",
+      "value"
+    ],
+    [
+      "full",
+      "none"
+    ],
+    [
+      "frozen",
+      "value"
+    ],
+    [
+      "reset",
+      "value"
+    ],
+    [
+      "shuffled",
+      "value"
+    ],
+    [
+      "static",
+      "none"
+    ],
+    [
+      "static",
+      "always"
+    ]
+  ],
+  "frame": "Two consecutive disjoint 64-Sunday grids ending on the last Sunday before the first batch-72 snapshot. Use identical package paths, exact manifest-member criteria, and both existing forecast implementations. Select all fixed dates before inspecting week outcomes. No alternative panels, tuning or seed replacements.",
+  "provenance": "Freeze official registry metadata; tarball must match recorded SHA-512 integrity and contain a single regular package/package.json with matching name and version, <=65536 bytes. Policy receives only week ID, time schedule, past evidence and the single paid current read. Scorer receives full release inventory.",
+  "budgets": "Same 48-bit paired randomness, same two source roles, tariff and action/inspection caps as first protocol; logical task windows represent one calendar week for scoring purposes. Local verification timing is separate from the release interval. Do not claim overhead or online proprietary monitoring benefits.",
+  "comparisons": "Within both holdouts evaluate acquisition full/value minus full/none, historical forecasting full/none minus pooled/none, full/value minus full pooled/value, frozen/value, reset/value, paired-history permutation, static/none and static/always. Report realized and integrated value for every contrast, plus miss/hit and conditional lookup counts. Distinguish a strong fixed acquisition policy from learned improvement. No promotion based on retrospective public releases. History claim additionally requires lower mean held-out joint log loss in nats for full lagged than full pooled AND full lagged with permuted historical associations, on both panels. Independent weekly actor runs and full raw-byte scores are mandatory. No deployment.",
+  "knowledgeAtRegistration": "Batch-72 results for later months and the existence of package registry caches are known. No outcome tables from these two earlier windows have been extracted for this experiment. Historical and locally registered, without independent timestamp. The same pair across periods does not establish cross-task transfer.",
+  "question": "Can the last completed window improve a frozen next-week joint probability forecast and realized net in the existing mandatory-dispatch file task? This diagnostic isolates temporal memory; its tariff and figures must be reported separately from optional dispatch.",
+  "actionTapeSha256": {
+    "weekly-history-early-tape.json": "ada735e18f7c44f8e067254e3e938c36c7ede614246478541368686aab0fcbf8",
+    "weekly-history-late-tape.json": "56d844d620aac39da89d7661d96e08e1b8381311eaa58d2bf84bfb4a6352e660"
+  }
+}

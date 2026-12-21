@@ -1,0 +1,34 @@
+{
+  "suite": "file-observation-learning",
+  "results": [
+    {
+      "name": "a verified query can train future prediction without claiming an executed business goal",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n"
+    },
+    {
+      "name": "the subsequent action is changed by retained evidence, not a repeated inspection",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n's0' !== 's1'\n"
+    },
+    {
+      "name": "observation-only admission reserves zero business actions and blocks both execution entries",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'observation-only'\n"
+    },
+    {
+      "name": "closure and the separate learning cursor survive sealed-log persistence and restart",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n"
+    },
+    {
+      "name": "frozen reset static and action-only controls cannot inherit query learning at the next decision",
+      "passed": true
+    },
+    {
+      "name": "unknown purpose, implicit enablement and unsupported planning contracts fail before admission",
+      "passed": false,
+      "error": "Missing expected rejection."
+    }
+  ]
+}

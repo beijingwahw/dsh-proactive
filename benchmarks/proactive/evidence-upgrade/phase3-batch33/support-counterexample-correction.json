@@ -1,0 +1,11 @@
+{
+  "classification": "independent reference-value correction, not changed experimental data",
+  "before": "synthetic-support-after.json",
+  "correctedCheck": "synthetic belief elimination cannot erase a still-possible true mechanism from continuation value",
+  "initialExpectedIncrement": -0.4,
+  "independentReferenceIncrement": -0.8,
+  "reason": "With a prior borrowed true label, the first query produces unwarranted certainty. That controller then pays for another query. Expected goal count is unchanged, so the two-query cost difference is -0.8. The empty-bank case still has increment -0.4.",
+  "implementationDefect": "The first implementation erased the continuation value of true mechanisms eliminated only by synthetic feedback; it selected inspect:s0. Correct evaluation retains those mechanisms while the policy uses its own learned belief.",
+  "after": "core-node24-final.json",
+  "historicalEvidenceRewritten": false
+}

@@ -1,0 +1,75 @@
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+
+const logPath = process.argv[2];
+if (!logPath) throw new Error('Usage: node verify-full-audit.mjs <log-path>');
+const bytes = fs.readFileSync(logPath);
+const audit = JSON.parse(bytes.toString('utf8'));
+const checks = {
+  status: audit.status === 'PASS',
+  verificationStatus: audit.verificationStatus === 'PASS',
+  failureReason: audit.failureReason === null,
+  selection: audit.selection === 'all',
+  scriptCount: audit.scriptCount === 200,
+  executedScriptCount: audit.executedScriptCount === 200,
+  passCount: audit.passCount === 200,
+  failCount: audit.failCount === 0,
+  timeoutCount: audit.timeoutCount === 0,
+  skippedCount: audit.skippedCount === 0,
+  failedScripts: Array.isArray(audit.failedScripts) && audit.failedScripts.length === 0,
+  workspaceDrift: Array.isArray(audit.workspaceDrift) && audit.workspaceDrift.length === 0,
+  tempCopyRemoved: audit.tempCopyRemoved === true,
+  fatalError: audit.fatalError === null,
+  build: audit.build?.status === 'PASS' && audit.build?.exitCode === 0 && audit.build?.timedOut === false,
+  freshness: audit.freshness?.fresh === true,
+  buildMutationWithinDist: audit.buildMutationWithinDist === true,
+  distMatch: audit.originalDist?.treeSha256 === audit.isolatedDist?.treeSha256,
+  resultCount: Array.isArray(audit.results) && audit.results.length === 200,
+  resultFilesUnique: Array.isArray(audit.results) && new Set(audit.results.map((entry) => entry.file)).size === 200,
+  resultFilesCanonical: Array.isArray(audit.results) && audit.results.every((entry) => typeof entry.file === 'string' && entry.file.startsWith('scripts/verify-') && entry.file.endsWith('.mjs') && entry.file !== 'scripts/verify-all.mjs'),
+  everyResultPass: Array.isArray(audit.results) && audit.results.every((entry) => entry.status === 'PASS' && entry.exitCode === 0 && entry.timedOut === false),
+  nodeInvocationTotal: audit.nodeInvocationCounts && Object.values(audit.nodeInvocationCounts).every((value) => Number.isInteger(value) && value >= 0) && Object.values(audit.nodeInvocationCounts).reduce((sum, value) => sum + value, 0) === 200,
+  isolatedBuildNotOriginal: audit.buildInOriginalWorkspace === false,
+  copiedDistFalse: audit.copiedDist === false,
+  evidenceLogsCopied: Number.isInteger(audit.copiedEvidenceLogCount) && audit.copiedEvidenceLogCount > 0,
+  rawOutputNotPersisted: audit.rawOutputPersisted === false,
+  distFileCountsMatch: audit.originalDist?.fileCount === audit.isolatedDist?.fileCount,
+  hashBindingsWellFormed: [audit.canonicalInventorySha256, audit.isolatedBuildInputTreeSha256, audit.isolatedBuildOutputTreeSha256, audit.workspaceTreeSha256, audit.originalDist?.treeSha256, audit.isolatedDist?.treeSha256].every((value) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)),
+  canonicalInventoryRecomputed: Array.isArray(audit.results) && audit.canonicalInventorySha256 === crypto.createHash('sha256').update(audit.results.map((entry) => `${entry.file}\0${entry.nodeMode}\0${entry.status}\0${entry.exitCode ?? 'null'}`).join('\n')).digest('hex'),
+  nodeInvocationCountsRecomputed: Array.isArray(audit.results) && audit.nodeInvocationCounts && Object.entries(audit.nodeInvocationCounts).every(([mode, count]) => count === audit.results.filter((entry) => entry.nodeMode === mode).length) && Object.values(audit.nodeInvocationCounts).reduce((sum, value) => sum + value, 0) === audit.results.length,
+  resultTelemetryWellFormed: Array.isArray(audit.results) && audit.results.every((entry) => Number.isInteger(entry.durationMs) && entry.durationMs >= 0 && Number.isInteger(entry.stdoutBytes) && entry.stdoutBytes >= 0 && Number.isInteger(entry.stderrBytes) && entry.stderrBytes >= 0 && /^[a-f0-9]{64}$/.test(entry.stdoutSha256) && /^[a-f0-9]{64}$/.test(entry.stderrSha256)),
+  distTreesRecomputed: [audit.originalDist, audit.isolatedDist].every((tree) => tree && Array.isArray(tree.files) && tree.treeSha256 === crypto.createHash('sha256').update(tree.files.map((file) => `${file.path}\0${file.sha256}\n`).join('')).digest('hex')),
+};
+const passed = Object.values(checks).every(Boolean);
+const summary = {
+  status: passed ? 'PASS' : 'FAIL',
+  logPath,
+  logSha256: crypto.createHash('sha256').update(bytes).digest('hex'),
+  checkCount: Object.keys(checks).length,
+  checks,
+  schemaVersion: audit.schemaVersion,
+  selection: audit.selection,
+  toolchain: audit.toolchain,
+  scriptCount: audit.scriptCount,
+  executedScriptCount: audit.executedScriptCount,
+  passCount: audit.passCount,
+  failCount: audit.failCount,
+  timeoutCount: audit.timeoutCount,
+  skippedCount: audit.skippedCount,
+  failedScripts: audit.failedScripts,
+  canonicalInventorySha256: audit.canonicalInventorySha256,
+  isolatedBuildInputTreeSha256: audit.isolatedBuildInputTreeSha256,
+  isolatedBuildOutputTreeSha256: audit.isolatedBuildOutputTreeSha256,
+  workspaceTreeSha256: audit.workspaceTreeSha256,
+  originalDistTreeSha256: audit.originalDist?.treeSha256 ?? null,
+  isolatedDistTreeSha256: audit.isolatedDist?.treeSha256 ?? null,
+  workspaceDrift: audit.workspaceDrift,
+  tempCopyRemoved: audit.tempCopyRemoved,
+  fatalError: audit.fatalError,
+  build: audit.build,
+  freshness: audit.freshness,
+  copiedEvidenceLogCount: audit.copiedEvidenceLogCount,
+  nodeInvocationCounts: audit.nodeInvocationCounts,
+};
+console.log(JSON.stringify(summary, null, 2));
+if (!passed) process.exitCode = 1;

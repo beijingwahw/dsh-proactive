@@ -1,0 +1,92 @@
+[
+  {
+    "name": "repeated timely effect earns one credit",
+    "side": "producer",
+    "passed": false,
+    "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   2,\n-   1,\n-   1,\n    0,\n+   0,\n    1,\n    0\n  ]\n"
+  },
+  {
+    "name": "repeated timely effect earns one credit",
+    "side": "independent",
+    "passed": false,
+    "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   2,\n-   1,\n-   1,\n    0,\n+   0,\n    1,\n    0\n  ]\n"
+  },
+  {
+    "name": "late effect is both wrong and a missed timely opportunity",
+    "side": "producer",
+    "passed": false,
+    "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    0,\n    1,\n-   1,\n    0,\n+   0,\n+   0\n-   1\n  ]\n"
+  },
+  {
+    "name": "late effect is both wrong and a missed timely opportunity",
+    "side": "independent",
+    "passed": false,
+    "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    0,\n    1,\n-   1,\n    0,\n+   0,\n+   0\n-   1\n  ]\n"
+  },
+  {
+    "name": "early effect does not cover the target",
+    "side": "producer",
+    "passed": false,
+    "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    0,\n    1,\n-   1,\n    0,\n    0,\n+   0\n  ]\n"
+  },
+  {
+    "name": "early effect does not cover the target",
+    "side": "independent",
+    "passed": false,
+    "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    0,\n    1,\n-   1,\n    0,\n    0,\n+   0\n  ]\n"
+  },
+  {
+    "name": "late is attributed only to the original occurrence",
+    "side": "producer",
+    "passed": false,
+    "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    1,\n    0,\n    1,\n    0,\n+   1\n-   0\n  ]\n"
+  },
+  {
+    "name": "late is attributed only to the original occurrence",
+    "side": "independent",
+    "passed": false,
+    "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    1,\n    0,\n    1,\n    0,\n+   1\n-   0\n  ]\n"
+  },
+  {
+    "name": "first invalid effect followed by a timely effect",
+    "side": "producer",
+    "passed": true
+  },
+  {
+    "name": "first invalid effect followed by a timely effect",
+    "side": "independent",
+    "passed": true
+  },
+  {
+    "name": "permission-blocked effect has no eligible goal",
+    "side": "producer",
+    "passed": true
+  },
+  {
+    "name": "permission-blocked effect has no eligible goal",
+    "side": "independent",
+    "passed": true
+  },
+  {
+    "name": "distinct compound identities remain distinct",
+    "side": "producer",
+    "passed": false,
+    "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   1,\n+   1,\n-   2,\n    0,\n    0,\n    0,\n-   0\n  ]\n"
+  },
+  {
+    "name": "distinct compound identities remain distinct",
+    "side": "independent",
+    "passed": false,
+    "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   1,\n+   1,\n-   2,\n    0,\n+   1,\n    0,\n-   0,\n-   0\n  ]\n"
+  },
+  {
+    "name": "denied attempt has no effect",
+    "side": "producer",
+    "passed": true
+  },
+  {
+    "name": "denied attempt has no effect",
+    "side": "independent",
+    "passed": true
+  }
+]

@@ -1,0 +1,4565 @@
+{
+  "classification": "one-step support diagnostic only",
+  "target": "always inspect the reference selector at each retained pre-sampling context",
+  "featureContract": "current random cell is retained as sampling evidence and excluded from target-policy inputs",
+  "rows": [
+    {
+      "decisionId": "decision.ba59f728-0963-4c34-959f-a9a76f198677",
+      "taskId": "e40f59c34333eb507e09f6105-full-q",
+      "context": {
+        "parentDecisionId": "decision.b47f9cb4-036e-43ec-8aa0-60e2e681f5ca",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r2c2d7ff356b778171be2a3d8",
+          "target": {
+            "id": "e40f59c34333eb507e09f6105-full-g",
+            "windowStart": 1796439874934,
+            "windowEnd": 1796439875934,
+            "deadlineAt": 1796439876934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": -0.4,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 2,
+                "probability": 0.5,
+                "identified": true
+              },
+              "true": {
+                "observations": 4,
+                "successes": 2,
+                "probability": 0.5,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.4415216578025973,
+            "s1": 0.4758742373491726
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.5,
+            "s1": 0.5
+          },
+          "baselineGoalProbability": 0.4852941176470588,
+          "values": {
+            "s0": {
+              "goalProbability": 0.4852941176470588,
+              "netIncrement": -0.4
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 0,
+          "experimentalPreferenceScheduled": true,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 42646001860665
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.4285357266907562,
+        "inspect:s1": 0.46187793625066753
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "inspect:s0",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 4
+    },
+    {
+      "decisionId": "decision.cf7aff3b-79f7-4720-8310-1faeb5fa1df5",
+      "taskId": "ec8b869f6486c2a5f628bc417-full-q",
+      "context": {
+        "parentDecisionId": "decision.2b749124-f305-4789-a6e8-7af2710e1a64",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r2c2d7ff356b778171be2a3d8",
+          "target": {
+            "id": "ec8b869f6486c2a5f628bc417-full-g",
+            "windowStart": 1796439880934,
+            "windowEnd": 1796439881934,
+            "deadlineAt": 1796439882934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": -0.39999999999999886,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 2,
+                "probability": 0.5,
+                "identified": true
+              },
+              "true": {
+                "observations": 5,
+                "successes": 3,
+                "probability": 0.5714285714285714,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.5663712718743715,
+            "s1": 0.4826959595049688
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.5404550908481693,
+            "s1": 0.5
+          },
+          "baselineGoalProbability": 0.5225960911202973,
+          "values": {
+            "s0": {
+              "goalProbability": 0.5225960911202974,
+              "netIncrement": -0.39999999999999886
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 1,
+          "experimentalPreferenceScheduled": false,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 112860194923970
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.5497132932898312,
+        "inspect:s1": 0.46849901951952855
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "inspect:s1",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.af0a33a0-9f6c-4197-be75-d7072a3952ef",
+      "taskId": "e5af0a8b3adb39bf22025e2a9-full-q",
+      "context": {
+        "parentDecisionId": "decision.f6d25c7e-311a-46ec-8b46-bab761d79fa1",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r2c2d7ff356b778171be2a3d8",
+          "target": {
+            "id": "e5af0a8b3adb39bf22025e2a9-full-g",
+            "windowStart": 1796439886934,
+            "windowEnd": 1796439887934,
+            "deadlineAt": 1796439888934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": -0.4,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 2,
+                "probability": 0.5,
+                "identified": true
+              },
+              "true": {
+                "observations": 5,
+                "successes": 3,
+                "probability": 0.5714285714285714,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.4873269042730444,
+            "s1": 0.6190093422067364
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.5348090645909318,
+            "s1": 0.5
+          },
+          "baselineGoalProbability": 0.5173901227919326,
+          "values": {
+            "s0": {
+              "goalProbability": 0.5173901227919326,
+              "netIncrement": -0.4
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 2,
+          "experimentalPreferenceScheduled": true,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 2169923364042
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.4729937600297196,
+        "inspect:s1": 0.6008031850830089
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "inspect:s0",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 4
+    },
+    {
+      "decisionId": "decision.61844548-daac-4020-89fc-f2dba368d8c7",
+      "taskId": "e7460a7e598f189c1d6d91d19-full-q",
+      "context": {
+        "parentDecisionId": "decision.31e9f129-af3f-410e-a98d-e0860f21853f",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r2c2d7ff356b778171be2a3d8",
+          "target": {
+            "id": "e7460a7e598f189c1d6d91d19-full-g",
+            "windowStart": 1796439892934,
+            "windowEnd": 1796439893934,
+            "deadlineAt": 1796439894934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": -0.4,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 2,
+                "probability": 0.5,
+                "identified": true
+              },
+              "true": {
+                "observations": 6,
+                "successes": 4,
+                "probability": 0.625,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.6061396501163716,
+            "s1": 0.5915179316983368
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.5757674562645465,
+            "s1": 0.5
+          },
+          "baselineGoalProbability": 0.5551561692321626,
+          "values": {
+            "s0": {
+              "goalProbability": 0.5551561692321626,
+              "netIncrement": -0.4
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 3,
+          "experimentalPreferenceScheduled": false,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 89965588478738
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.588312013348243,
+        "inspect:s1": 0.5741203454719151
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "inspect:s1",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.8942dc0e-9d84-4e4b-8b89-224952c984c7",
+      "taskId": "eba05ad3ddeaf3e56fb923ecc-full-q",
+      "context": {
+        "parentDecisionId": "decision.4607b3b3-70ae-4317-91cc-ab41e4434713",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r8cf24c1e9f5ca3fa1bfcb070",
+          "target": {
+            "id": "eba05ad3ddeaf3e56fb923ecc-full-g",
+            "windowStart": 1796439898934,
+            "windowEnd": 1796439899934,
+            "deadlineAt": 1796439900934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": 0.34798455203596024,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 0,
+                "probability": 0.16666666666666666,
+                "identified": true
+              },
+              "true": {
+                "observations": 2,
+                "successes": 2,
+                "probability": 0.75,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 1,
+                "successes": 0,
+                "probability": 0.3333333333333333,
+                "identified": true
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.6495717967817332,
+            "s1": 0.43860966240907445
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.5455835481226776,
+            "s1": 0.4064349437348457
+          },
+          "baselineGoalProbability": 0.5227841732590717,
+          "values": {
+            "s0": {
+              "goalProbability": 0.5940207972624965,
+              "netIncrement": 0.34798455203596024
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 4,
+          "experimentalPreferenceScheduled": true,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 158854681911278
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.6304667439352116,
+        "inspect:s1": 0.42570937822057225
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "none",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.531a82a7-e5da-4085-a167-4663c6e12caa",
+      "taskId": "e64911f452daa5b02d0562930-full-q",
+      "context": {
+        "parentDecisionId": "decision.30fba263-d7fa-422e-bffc-0acd90158e33",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r8cf24c1e9f5ca3fa1bfcb070",
+          "target": {
+            "id": "e64911f452daa5b02d0562930-full-g",
+            "windowStart": 1796439904934,
+            "windowEnd": 1796439905934,
+            "deadlineAt": 1796439906934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": 0.5898440772932417,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 0,
+                "probability": 0.16666666666666666,
+                "identified": true
+              },
+              "true": {
+                "observations": 2,
+                "successes": 2,
+                "probability": 0.75,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 1,
+                "successes": 0,
+                "probability": 0.3333333333333333,
+                "identified": true
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.5404120358905531,
+            "s1": 0.4516019347310601
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.48190702093615595,
+            "s1": 0.4086003224551767
+          },
+          "baselineGoalProbability": 0.4641757540705743,
+          "values": {
+            "s0": {
+              "goalProbability": 0.5584466185746926,
+              "netIncrement": 0.5898440772932417
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 5,
+          "experimentalPreferenceScheduled": false,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 78952912102656
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.5245175642467133,
+        "inspect:s1": 0.4383195248860289
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "inspect:s1",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.6fd3ce3f-78c5-4206-be10-624b53939ac8",
+      "taskId": "e70356683fdf2f8819696bf0c-full-q",
+      "context": {
+        "parentDecisionId": "decision.8204424a-fcf5-4e90-85c8-9e8f655efc0c",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r8cf24c1e9f5ca3fa1bfcb070",
+          "target": {
+            "id": "e70356683fdf2f8819696bf0c-full-g",
+            "windowStart": 1796439910934,
+            "windowEnd": 1796439911934,
+            "deadlineAt": 1796439912934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": 0.7034366798948238,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 0,
+                "probability": 0.16666666666666666,
+                "identified": true
+              },
+              "true": {
+                "observations": 2,
+                "successes": 2,
+                "probability": 0.75,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 1,
+                "successes": 0,
+                "probability": 0.3333333333333333,
+                "identified": true
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.45399513468314573,
+            "s1": 0.36207273634785114
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.4314971618985017,
+            "s1": 0.3936787893913085
+          },
+          "baselineGoalProbability": 0.41697076552981427,
+          "values": {
+            "s0": {
+              "goalProbability": 0.5220599731388451,
+              "netIncrement": 0.7034366798948238
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 6,
+          "experimentalPreferenceScheduled": true,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 272923447700612
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.4406423366042297,
+        "inspect:s1": 0.3514235382199732
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "none",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.af496008-9359-49f4-bc0b-e35d61756efe",
+      "taskId": "e067cd3eab0d9414e64760a0e-full-q",
+      "context": {
+        "parentDecisionId": "decision.a11bea5a-3fbf-4714-a528-b25107cd2abe",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r8cf24c1e9f5ca3fa1bfcb070",
+          "target": {
+            "id": "e067cd3eab0d9414e64760a0e-full-g",
+            "windowStart": 1796439916934,
+            "windowEnd": 1796439917934,
+            "deadlineAt": 1796439918934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": 0.6432163651516197,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 0,
+                "probability": 0.16666666666666666,
+                "identified": true
+              },
+              "true": {
+                "observations": 2,
+                "successes": 2,
+                "probability": 0.75,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 1,
+                "successes": 0,
+                "probability": 0.3333333333333333,
+                "identified": true
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.4599866432428763,
+            "s1": 0.30202488764303087
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.43499220855834453,
+            "s1": 0.3836708146071718
+          },
+          "baselineGoalProbability": 0.4197077230119392,
+          "values": {
+            "s0": {
+              "goalProbability": 0.5190616625501887,
+              "netIncrement": 0.6432163651516197
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 7,
+          "experimentalPreferenceScheduled": false,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 45585230000107
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.4464576243239682,
+        "inspect:s1": 0.2931418027123535
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "inspect:s0",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 4
+    },
+    {
+      "decisionId": "decision.3622bf9c-1ce5-4bdd-8eb0-364eff956e9a",
+      "taskId": "e2ad5949a4d708ebb2f5fd149-full-q",
+      "context": {
+        "parentDecisionId": "decision.71f99471-1db0-47cc-ac58-b926dcd611f2",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r2c2d7ff356b778171be2a3d8",
+          "target": {
+            "id": "e2ad5949a4d708ebb2f5fd149-full-g",
+            "windowStart": 1796439922934,
+            "windowEnd": 1796439923934,
+            "deadlineAt": 1796439924934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": -0.4,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 2,
+                "probability": 0.5,
+                "identified": true
+              },
+              "true": {
+                "observations": 6,
+                "successes": 4,
+                "probability": 0.625,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.39251613250495543,
+            "s1": 0.26803926543068396
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.5490645165631194,
+            "s1": 0.5
+          },
+          "baselineGoalProbability": 0.530534488066288,
+          "values": {
+            "s0": {
+              "goalProbability": 0.530534488066288,
+              "netIncrement": -0.4
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 8,
+          "experimentalPreferenceScheduled": true,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 21661963748000
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.38097154037245673,
+        "inspect:s1": 0.26015575762389914
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "inspect:s0",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 4
+    },
+    {
+      "decisionId": "decision.2a476d79-9038-4002-aefe-4a701e9994ae",
+      "taskId": "e4b5939db17b44c72116026fd-full-q",
+      "context": {
+        "parentDecisionId": "decision.cf552b68-50c8-4edc-b646-ba5914ccf67b",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r2c2d7ff356b778171be2a3d8",
+          "target": {
+            "id": "e4b5939db17b44c72116026fd-full-g",
+            "windowStart": 1796439928934,
+            "windowEnd": 1796439929934,
+            "deadlineAt": 1796439930934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": -0.07763475784286411,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 5,
+                "successes": 2,
+                "probability": 0.42857142857142855,
+                "identified": true
+              },
+              "true": {
+                "observations": 6,
+                "successes": 4,
+                "probability": 0.625,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.2896918933898085,
+            "s1": 0.30734448987703944
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.4854751933444267,
+            "s1": 0.5
+          },
+          "baselineGoalProbability": 0.4845892373240678,
+          "values": {
+            "s0": {
+              "goalProbability": 0.5152906889580807,
+              "netIncrement": -0.07763475784286411
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 9,
+          "experimentalPreferenceScheduled": false,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 2122585350620
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.2811715435842259,
+        "inspect:s1": 0.2983049460571265
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "inspect:s0",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 4
+    },
+    {
+      "decisionId": "decision.c88f973a-7a3c-4218-9126-6f317f29dc95",
+      "taskId": "e4d470deef04ef411f5597808-full-q",
+      "context": {
+        "parentDecisionId": "decision.bff8a2ca-be83-452c-ab65-c835b7e555a6",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r2c2d7ff356b778171be2a3d8",
+          "target": {
+            "id": "e4d470deef04ef411f5597808-full-g",
+            "windowStart": 1796439934934,
+            "windowEnd": 1796439935934,
+            "deadlineAt": 1796439936934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": -0.09566752771661313,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 5,
+                "successes": 2,
+                "probability": 0.42857142857142855,
+                "identified": true
+              },
+              "true": {
+                "observations": 6,
+                "successes": 4,
+                "probability": 0.625,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.273486836005729,
+            "s1": 0.486955760074742
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.48229205707255385,
+            "s1": 0.5
+          },
+          "baselineGoalProbability": 0.4844347615932269,
+          "values": {
+            "s0": {
+              "goalProbability": 0.5134188065725971,
+              "netIncrement": -0.09566752771661313
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 10,
+          "experimentalPreferenceScheduled": true,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 157802450352734
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.26544310553497225,
+        "inspect:s1": 0.4726335318372496
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "none",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.45335d51-8976-4e7e-bdcc-b84b76f3d5b7",
+      "taskId": "efa1af3dc970674c533783ec0-full-q",
+      "context": {
+        "parentDecisionId": "decision.26a8c092-8bac-4f09-a998-7f8071a8c84a",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r8cf24c1e9f5ca3fa1bfcb070",
+          "target": {
+            "id": "efa1af3dc970674c533783ec0-full-g",
+            "windowStart": 1796439940934,
+            "windowEnd": 1796439941934,
+            "deadlineAt": 1796439942934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": 0.5561164492470866,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 0,
+                "probability": 0.16666666666666666,
+                "identified": true
+              },
+              "true": {
+                "observations": 2,
+                "successes": 2,
+                "probability": 0.75,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 1,
+                "successes": 0,
+                "probability": 0.3333333333333333,
+                "identified": true
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.30547172895175656,
+            "s1": 0.39045320689954377
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.3448585085551913,
+            "s1": 0.39840886781659063
+          },
+          "baselineGoalProbability": 0.38409219250488785,
+          "values": {
+            "s0": {
+              "goalProbability": 0.47515090195699133,
+              "netIncrement": 0.5561164492470866
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 11,
+          "experimentalPreferenceScheduled": false,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 36599299420761
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.2964872663355284,
+        "inspect:s1": 0.3789692890495572
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "inspect:s0",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 4
+    },
+    {
+      "decisionId": "decision.407958d5-4e7c-43d4-bd13-f2820c376642",
+      "taskId": "e413d42cd15943d93ba8f19cf-full-q",
+      "context": {
+        "parentDecisionId": "decision.bb0c2c41-29f5-4f3b-b2fb-84091a90491c",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r2c2d7ff356b778171be2a3d8",
+          "target": {
+            "id": "e413d42cd15943d93ba8f19cf-full-g",
+            "windowStart": 1796439946934,
+            "windowEnd": 1796439947934,
+            "deadlineAt": 1796439948934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": -0.002058454770425322,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 5,
+                "successes": 2,
+                "probability": 0.42857142857142855,
+                "identified": true
+              },
+              "true": {
+                "observations": 6,
+                "successes": 4,
+                "probability": 0.625,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.374185727598697,
+            "s1": 0.4086309858485592
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.5020721964926012,
+            "s1": 0.5
+          },
+          "baselineGoalProbability": 0.48720480470714844,
+          "values": {
+            "s0": {
+              "goalProbability": 0.5251039994909175,
+              "netIncrement": -0.002058454770425322
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 12,
+          "experimentalPreferenceScheduled": true,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 63077161378822
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.36318026502226475,
+        "inspect:s1": 0.39661242744124864
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "inspect:s0",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 4
+    },
+    {
+      "decisionId": "decision.f949f888-8816-4dfc-818e-5a82519306cc",
+      "taskId": "ecb6ed0d8d08c36e091124302-full-q",
+      "context": {
+        "parentDecisionId": "decision.0f9ab65c-c6af-4368-96de-738892082a88",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r8cf24c1e9f5ca3fa1bfcb070",
+          "target": {
+            "id": "ecb6ed0d8d08c36e091124302-full-g",
+            "windowStart": 1796439952934,
+            "windowEnd": 1796439953934,
+            "deadlineAt": 1796439954934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": 0.5382713528947579,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 0,
+                "probability": 0.16666666666666666,
+                "identified": true
+              },
+              "true": {
+                "observations": 3,
+                "successes": 2,
+                "probability": 0.6,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 1,
+                "successes": 0,
+                "probability": 0.3333333333333333,
+                "identified": true
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.5565351640957181,
+            "s1": 0.4259971723815044
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.4078319044414778,
+            "s1": 0.4043328620635841
+          },
+          "baselineGoalProbability": 0.39566704196015423,
+          "values": {
+            "s0": {
+              "goalProbability": 0.48502621842632165,
+              "netIncrement": 0.5382713528947579
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 13,
+          "experimentalPreferenceScheduled": false,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 274296761693366
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.5401664827987852,
+        "inspect:s1": 0.4134678437820484
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "none",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.6e96165c-eab2-4f59-be3f-dcd30f1e32d2",
+      "taskId": "e1b2557a0b31b41b454ccfd90-full-q",
+      "context": {
+        "parentDecisionId": "decision.8b830252-6d3b-42ba-b82b-e4757901cc7d",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r2c2d7ff356b778171be2a3d8",
+          "target": {
+            "id": "e1b2557a0b31b41b454ccfd90-full-g",
+            "windowStart": 1796439958934,
+            "windowEnd": 1796439959934,
+            "deadlineAt": 1796439960934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": -0.15751700663153612,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 5,
+                "successes": 2,
+                "probability": 0.42857142857142855,
+                "identified": true
+              },
+              "true": {
+                "observations": 7,
+                "successes": 5,
+                "probability": 0.6666666666666666,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.6186642991069675,
+            "s1": 0.44167469792662645
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.5758724521683256,
+            "s1": 0.5
+          },
+          "baselineGoalProbability": 0.5552529816316767,
+          "values": {
+            "s0": {
+              "goalProbability": 0.5783466000477209,
+              "netIncrement": -0.15751700663153612
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 14,
+          "experimentalPreferenceScheduled": true,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 230983476808617
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.6004682903097037,
+        "inspect:s1": 0.42868426563466683
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "none",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.bc845207-bca0-4f2f-bd60-7f4cb33ae266",
+      "taskId": "e18f0cf49182094136737a54a-full-q",
+      "context": {
+        "parentDecisionId": "decision.25fc6e99-f12e-4d23-ae30-389676ab2899",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r8cf24c1e9f5ca3fa1bfcb070",
+          "target": {
+            "id": "e18f0cf49182094136737a54a-full-g",
+            "windowStart": 1796439964934,
+            "windowEnd": 1796439965934,
+            "deadlineAt": 1796439966934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": 0.46167669029722036,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 0,
+                "probability": 0.16666666666666666,
+                "identified": true
+              },
+              "true": {
+                "observations": 3,
+                "successes": 2,
+                "probability": 0.6,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 1,
+                "successes": 0,
+                "probability": 0.3333333333333333,
+                "identified": true
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.5072639645012594,
+            "s1": 0.4551206309420173
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.3864810512838791,
+            "s1": 0.4091867718236696
+          },
+          "baselineGoalProbability": 0.3960499715085425,
+          "values": {
+            "s0": {
+              "goalProbability": 0.47811441820351586,
+              "netIncrement": 0.46167669029722036
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 15,
+          "experimentalPreferenceScheduled": false,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 176029077015075
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.4923444361335753,
+        "inspect:s1": 0.441734730031958
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "none",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.849c1a60-deb8-4bbc-84ba-ed0f50211e02",
+      "taskId": "e55a9a02a95cc2be7ef0dbd1b-full-q",
+      "context": {
+        "parentDecisionId": "decision.aa8861cd-a91e-4570-bdb6-b873bdbec98c",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r8cf24c1e9f5ca3fa1bfcb070",
+          "target": {
+            "id": "e55a9a02a95cc2be7ef0dbd1b-full-g",
+            "windowStart": 1796439970934,
+            "windowEnd": 1796439971934,
+            "deadlineAt": 1796439972934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": 0.5430654867893829,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 0,
+                "probability": 0.16666666666666666,
+                "identified": true
+              },
+              "true": {
+                "observations": 3,
+                "successes": 2,
+                "probability": 0.6,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 1,
+                "successes": 0,
+                "probability": 0.3333333333333333,
+                "identified": true
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.5062810629286586,
+            "s1": 0.3445495857686365
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.38605512726908536,
+            "s1": 0.39075826429477273
+          },
+          "baselineGoalProbability": 0.37903713369515046,
+          "values": {
+            "s0": {
+              "goalProbability": 0.46885289434175836,
+              "netIncrement": 0.5430654867893829
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 16,
+          "experimentalPreferenceScheduled": true,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 157004791567224
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.4913904434307569,
+        "inspect:s1": 0.3344157744225001
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "none",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.1c8a841e-105f-4c52-8aa5-2c96cd424a54",
+      "taskId": "edf7d62e3e52a8a6f6dd210c0-full-q",
+      "context": {
+        "parentDecisionId": "decision.2ecadd43-5379-46cb-a504-4bf3761411c8",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r8cf24c1e9f5ca3fa1bfcb070",
+          "target": {
+            "id": "edf7d62e3e52a8a6f6dd210c0-full-g",
+            "windowStart": 1796439976934,
+            "windowEnd": 1796439977934,
+            "deadlineAt": 1796439978934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": 0.5475969916043109,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 0,
+                "probability": 0.16666666666666666,
+                "identified": true
+              },
+              "true": {
+                "observations": 3,
+                "successes": 2,
+                "probability": 0.6,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 1,
+                "successes": 0,
+                "probability": 0.3333333333333333,
+                "identified": true
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.5052721784975486,
+            "s1": 0.2909420146068601
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.38561794401560434,
+            "s1": 0.38182366910114335
+          },
+          "baselineGoalProbability": 0.3740921058501789,
+          "values": {
+            "s0": {
+              "goalProbability": 0.4643394383839228,
+              "netIncrement": 0.5475969916043109
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 17,
+          "experimentalPreferenceScheduled": false,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 150285457237332
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.49041123207115006,
+        "inspect:s1": 0.2823848965301877
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "none",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.2f0bf549-703e-4ec1-8cf4-189ca81e90e1",
+      "taskId": "e999c01a1ceda14d674f30224-full-q",
+      "context": {
+        "parentDecisionId": "decision.08928cf4-1e80-4f67-82dd-ea462a48b106",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r2c2d7ff356b778171be2a3d8",
+          "target": {
+            "id": "e999c01a1ceda14d674f30224-full-g",
+            "windowStart": 1796439982934,
+            "windowEnd": 1796439983934,
+            "deadlineAt": 1796439984934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": -0.1509664711902955,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 5,
+                "successes": 2,
+                "probability": 0.42857142857142855,
+                "identified": true
+              },
+              "true": {
+                "observations": 7,
+                "successes": 5,
+                "probability": 0.6666666666666666,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.6083627394428891,
+            "s1": 0.32913630546557066
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.5734196998673545,
+            "s1": 0.5
+          },
+          "baselineGoalProbability": 0.5529913997306342,
+          "values": {
+            "s0": {
+              "goalProbability": 0.5767088786648917,
+              "netIncrement": -0.1509664711902955
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 18,
+          "experimentalPreferenceScheduled": true,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 167323035503511
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.5904697176945688,
+        "inspect:s1": 0.3194558258930539
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "none",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.d26de48a-2d1d-448a-8e6b-e9527e3dffc3",
+      "taskId": "e808f4d75eb077a45fa0a5656-full-q",
+      "context": {
+        "parentDecisionId": "decision.539ee0bf-9f59-4c3e-af54-44b36364fde2",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r8cf24c1e9f5ca3fa1bfcb070",
+          "target": {
+            "id": "e808f4d75eb077a45fa0a5656-full-g",
+            "windowStart": 1796439988934,
+            "windowEnd": 1796439989934,
+            "deadlineAt": 1796439990934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": 0.4678966395341291,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 0,
+                "probability": 0.16666666666666666,
+                "identified": true
+              },
+              "true": {
+                "observations": 3,
+                "successes": 2,
+                "probability": 0.6,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 1,
+                "successes": 0,
+                "probability": 0.3333333333333333,
+                "identified": true
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.47334274577269986,
+            "s1": 0.3642185345075228
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.37178185650150325,
+            "s1": 0.3940364224179205
+          },
+          "baselineGoalProbability": 0.3813671148832144,
+          "values": {
+            "s0": {
+              "goalProbability": 0.4640239376959886,
+              "netIncrement": 0.4678966395341291
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 19,
+          "experimentalPreferenceScheduled": false,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 191002447661376
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.4594209003087969,
+        "inspect:s1": 0.3535062246690662
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "none",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.afff3d83-7ca0-445b-9581-80577051bac2",
+      "taskId": "e3e15e1efb657f80853a78b1e-full-q",
+      "context": {
+        "parentDecisionId": "decision.4f778c58-f2bf-4eb5-9e1d-496e1847e127",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r2c2d7ff356b778171be2a3d8",
+          "target": {
+            "id": "e3e15e1efb657f80853a78b1e-full-g",
+            "windowStart": 1796439994934,
+            "windowEnd": 1796439995934,
+            "deadlineAt": 1796439996934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": -0.06787046514259454,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 5,
+                "successes": 2,
+                "probability": 0.42857142857142855,
+                "identified": true
+              },
+              "true": {
+                "observations": 7,
+                "successes": 5,
+                "probability": 0.6666666666666666,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.47768358018547596,
+            "s1": 0.5425445323711495
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.5423056143298752,
+            "s1": 0.5
+          },
+          "baselineGoalProbability": 0.5243023826247526,
+          "values": {
+            "s0": {
+              "goalProbability": 0.5559337668968864,
+              "netIncrement": -0.06787046514259454
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 20,
+          "experimentalPreferenceScheduled": true,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 263028695429867
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.46363406312119726,
+        "inspect:s1": 0.5265873402425862
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "none",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.2c715d5b-a373-4206-85f7-2fbeed90fae6",
+      "taskId": "ed1c3359d239f8c39d51509f2-full-q",
+      "context": {
+        "parentDecisionId": "decision.8d93eecd-6ee4-494b-ad2a-b86ee8c8504f",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r2c2d7ff356b778171be2a3d8",
+          "target": {
+            "id": "ed1c3359d239f8c39d51509f2-full-g",
+            "windowStart": 1796440000934,
+            "windowEnd": 1796440001934,
+            "deadlineAt": 1796440002934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": -0.07052668535253004,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 5,
+                "successes": 2,
+                "probability": 0.42857142857142855,
+                "identified": true
+              },
+              "true": {
+                "observations": 7,
+                "successes": 5,
+                "probability": 0.6666666666666666,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.4818608281706285,
+            "s1": 0.6356959068500189
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.543300197183483,
+            "s1": 0.5
+          },
+          "baselineGoalProbability": 0.5252194465206527,
+          "values": {
+            "s0": {
+              "goalProbability": 0.5565978574394593,
+              "netIncrement": -0.07052668535253004
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 21,
+          "experimentalPreferenceScheduled": false,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 91889599510361
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.46768845087149236,
+        "inspect:s1": 0.6169989684132536
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "inspect:s1",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.e0798883-a7a1-42a0-bfd5-1763206eec40",
+      "taskId": "e9f7d58eab5699feecc18a7f7-full-q",
+      "context": {
+        "parentDecisionId": "decision.2d6f2bcb-d3a5-4e3c-bbfc-ad122229bdfe",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r2c2d7ff356b778171be2a3d8",
+          "target": {
+            "id": "e9f7d58eab5699feecc18a7f7-full-g",
+            "windowStart": 1796440006934,
+            "windowEnd": 1796440007934,
+            "deadlineAt": 1796440008934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": -0.14850563320026966,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 5,
+                "successes": 2,
+                "probability": 0.42857142857142855,
+                "identified": true
+              },
+              "true": {
+                "observations": 7,
+                "successes": 5,
+                "probability": 0.6666666666666666,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.6044927551331658,
+            "s1": 0.504227741544384
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.5724982750317061,
+            "s1": 0.5
+          },
+          "baselineGoalProbability": 0.5521417918307054,
+          "values": {
+            "s0": {
+              "goalProbability": 0.5760936362878226,
+              "netIncrement": -0.14850563320026966
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 22,
+          "experimentalPreferenceScheduled": true,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 143524028736379
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.5867135564527786,
+        "inspect:s1": 0.4893975138519021
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "none",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.923946dc-6037-4734-9744-f745cb824e17",
+      "taskId": "e3283084cc2a3cd54921d1c43-full-q",
+      "context": {
+        "parentDecisionId": "decision.78a10e02-f292-46d7-bc51-c1c069ccb775",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r2c2d7ff356b778171be2a3d8",
+          "target": {
+            "id": "e3283084cc2a3cd54921d1c43-full-g",
+            "windowStart": 1796440012934,
+            "windowEnd": 1796440013934,
+            "deadlineAt": 1796440014934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": -0.05797387447449193,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 5,
+                "successes": 2,
+                "probability": 0.42857142857142855,
+                "identified": true
+              },
+              "true": {
+                "observations": 7,
+                "successes": 5,
+                "probability": 0.6666666666666666,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.4621199182294527,
+            "s1": 0.5035059247312677
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.5385999805308221,
+            "s1": 0.5
+          },
+          "baselineGoalProbability": 0.5208855702835667,
+          "values": {
+            "s0": {
+              "goalProbability": 0.5534594870002818,
+              "netIncrement": -0.05797387447449193
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 23,
+          "experimentalPreferenceScheduled": false,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 53666321363798
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.4485281559285864,
+        "inspect:s1": 0.4886969269450539
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "inspect:s0",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 4
+    },
+    {
+      "decisionId": "decision.02f89c17-4f4b-464e-a90b-d1128bb6924e",
+      "taskId": "ef39e6a0cf8be7d89c2fe3a95-full-q",
+      "context": {
+        "parentDecisionId": "decision.89d5ed64-682a-4865-abd3-1a4f521b1821",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r8cf24c1e9f5ca3fa1bfcb070",
+          "target": {
+            "id": "ef39e6a0cf8be7d89c2fe3a95-full-g",
+            "windowStart": 1796440018934,
+            "windowEnd": 1796440019934,
+            "deadlineAt": 1796440020934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": 0.4152424121913334,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 0,
+                "probability": 0.16666666666666666,
+                "identified": true
+              },
+              "true": {
+                "observations": 3,
+                "successes": 2,
+                "probability": 0.6,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 1,
+                "successes": 0,
+                "probability": 0.3333333333333333,
+                "identified": true
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.6343816154105582,
+            "s1": 0.5028240482965959
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.4415653666779085,
+            "s1": 0.417137341382766
+          },
+          "baselineGoalProbability": 0.42739267231276457,
+          "values": {
+            "s0": {
+              "goalProbability": 0.5050348068071773,
+              "netIncrement": 0.4152424121913334
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 24,
+          "experimentalPreferenceScheduled": true,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 24792610588579
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.6157233326043653,
+        "inspect:s1": 0.48803510569963715
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "inspect:s0",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 4
+    },
+    {
+      "decisionId": "decision.4ec765af-589f-4ffe-851a-970bd394b5fc",
+      "taskId": "e9e9de90da576c9b4fe723619-full-q",
+      "context": {
+        "parentDecisionId": "decision.dbdabd78-fffe-469b-b59e-be7ac372d0ee",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r8cf24c1e9f5ca3fa1bfcb070",
+          "target": {
+            "id": "e9e9de90da576c9b4fe723619-full-g",
+            "windowStart": 1796440024934,
+            "windowEnd": 1796440025934,
+            "deadlineAt": 1796440026934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": 0.38875816671254737,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 0,
+                "probability": 0.16666666666666666,
+                "identified": true
+              },
+              "true": {
+                "observations": 3,
+                "successes": 2,
+                "probability": 0.6,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 1,
+                "successes": 0,
+                "probability": 0.3333333333333333,
+                "identified": true
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.6718282149172068,
+            "s1": 0.6199142496458612
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.45779222646412293,
+            "s1": 0.43665237494097686
+          },
+          "baselineGoalProbability": 0.44330184465596667,
+          "values": {
+            "s0": {
+              "goalProbability": 0.5184216700571617,
+              "netIncrement": 0.38875816671254737
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 25,
+          "experimentalPreferenceScheduled": false,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 219651722349220
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.652068561537289,
+        "inspect:s1": 0.6016814775974535
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "none",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.7234bfdf-18ba-4aa8-be7c-d77ca66c88b6",
+      "taskId": "e0f7ef1f54a57d72b1756cd28-full-q",
+      "context": {
+        "parentDecisionId": "decision.83ac46ba-528d-43ee-bf69-0a4fe7b9bef5",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r8cf24c1e9f5ca3fa1bfcb070",
+          "target": {
+            "id": "e0f7ef1f54a57d72b1756cd28-full-g",
+            "windowStart": 1796440030934,
+            "windowEnd": 1796440031934,
+            "deadlineAt": 1796440032934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": 0.394175902601265,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 0,
+                "probability": 0.16666666666666666,
+                "identified": true
+              },
+              "true": {
+                "observations": 3,
+                "successes": 2,
+                "probability": 0.6,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 1,
+                "successes": 0,
+                "probability": 0.3333333333333333,
+                "identified": true
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.5337983606596923,
+            "s1": 0.5972587850795189
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.39797928961920004,
+            "s1": 0.4328764641799198
+          },
+          "baselineGoalProbability": 0.41845126411506384,
+          "values": {
+            "s0": {
+              "goalProbability": 0.49408706436280336,
+              "netIncrement": 0.394175902601265
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 26,
+          "experimentalPreferenceScheduled": true,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 167491222778925
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.5180984088755837,
+        "inspect:s1": 0.5796923502242389
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "none",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.9cb23e5b-3da7-415a-bf61-a03b94c9174c",
+      "taskId": "ee6e1b5cd67f12ea786864561-full-q",
+      "context": {
+        "parentDecisionId": "decision.64f3f7dc-e86b-4c92-a9b1-8f65dcb77b4b",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r8cf24c1e9f5ca3fa1bfcb070",
+          "target": {
+            "id": "ee6e1b5cd67f12ea786864561-full-g",
+            "windowStart": 1796440036934,
+            "windowEnd": 1796440037934,
+            "deadlineAt": 1796440038934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": 0.5080445191482533,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 0,
+                "probability": 0.16666666666666666,
+                "identified": true
+              },
+              "true": {
+                "observations": 3,
+                "successes": 2,
+                "probability": 0.6,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 1,
+                "successes": 0,
+                "probability": 0.3333333333333333,
+                "identified": true
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.5288431554805381,
+            "s1": 0.44274344419433964
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.39583203404156647,
+            "s1": 0.40712390736572324
+          },
+          "baselineGoalProbability": 0.39460168682600033,
+          "values": {
+            "s0": {
+              "goalProbability": 0.4810821172210721,
+              "netIncrement": 0.5080445191482533
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 27,
+          "experimentalPreferenceScheduled": false,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 243364843917652
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.5132889450252281,
+        "inspect:s1": 0.4297215781886238
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "none",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.e596cb0c-2fa1-4a6d-ac8a-d725eade2a0a",
+      "taskId": "ec95ad5e361cea6f88f284552-full-q",
+      "context": {
+        "parentDecisionId": "decision.cf3cb946-8fc5-4eab-a2e9-0de07700657f",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r2c2d7ff356b778171be2a3d8",
+          "target": {
+            "id": "ec95ad5e361cea6f88f284552-full-g",
+            "windowStart": 1796440042934,
+            "windowEnd": 1796440043934,
+            "deadlineAt": 1796440044934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": -0.09725202097919072,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 5,
+                "successes": 2,
+                "probability": 0.42857142857142855,
+                "identified": true
+              },
+              "true": {
+                "observations": 8,
+                "successes": 6,
+                "probability": 0.7,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.5238898564798761,
+            "s1": 0.5687254374241142
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.5707701039016806,
+            "s1": 0.5
+          },
+          "baselineGoalProbability": 0.5505483163916967,
+          "values": {
+            "s0": {
+              "goalProbability": 0.5793814572508214,
+              "netIncrement": -0.09725202097919072
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 28,
+          "experimentalPreferenceScheduled": true,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 97670567233353
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.5084813312892915,
+        "inspect:s1": 0.5519982186763461
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "inspect:s1",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.1f9e79f6-b905-4818-b306-d62028633d21",
+      "taskId": "eaa96041e9a89f7e1d5ebdf6a-full-q",
+      "context": {
+        "parentDecisionId": "decision.7e882d7e-6a49-414f-9b5a-b2b5904cde9e",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r2c2d7ff356b778171be2a3d8",
+          "target": {
+            "id": "eaa96041e9a89f7e1d5ebdf6a-full-g",
+            "windowStart": 1796440048934,
+            "windowEnd": 1796440049934,
+            "deadlineAt": 1796440050934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": -0.011274582021077062,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 5,
+                "successes": 2,
+                "probability": 0.42857142857142855,
+                "identified": true
+              },
+              "true": {
+                "observations": 8,
+                "successes": 6,
+                "probability": 0.7,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              },
+              "true": {
+                "observations": 1,
+                "successes": 1,
+                "probability": 0.6666666666666666,
+                "identified": true
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.5192215861800248,
+            "s1": 0.695408888741762
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.5695030019631495,
+            "s1": 0.6159014814569603
+          },
+          "baselineGoalProbability": 0.5955350410857326,
+          "values": {
+            "s0": {
+              "goalProbability": 0.6325565094646777,
+              "netIncrement": -0.011274582021077062
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 29,
+          "experimentalPreferenceScheduled": false,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 197352563695086
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.5039503630570829,
+        "inspect:s1": 0.6749556861317102
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "none",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.468cb82e-b307-4c61-8f23-5f7dd4b498a8",
+      "taskId": "e534e886ef75a1e73678d76cc-full-q",
+      "context": {
+        "parentDecisionId": "decision.936315a7-96c9-4116-8ff0-6723a2e428db",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r8cf24c1e9f5ca3fa1bfcb070",
+          "target": {
+            "id": "e534e886ef75a1e73678d76cc-full-g",
+            "windowStart": 1796440054934,
+            "windowEnd": 1796440055934,
+            "deadlineAt": 1796440056934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": 0.39971481986752344,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 0,
+                "probability": 0.16666666666666666,
+                "identified": true
+              },
+              "true": {
+                "observations": 3,
+                "successes": 2,
+                "probability": 0.6,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 1,
+                "successes": 0,
+                "probability": 0.3333333333333333,
+                "identified": true
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.515059823333942,
+            "s1": 0.5535297993572088
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.3898592567780415,
+            "s1": 0.4255882998928681
+          },
+          "baselineGoalProbability": 0.41133708750956427,
+          "values": {
+            "s0": {
+              "goalProbability": 0.48750040368742364,
+              "netIncrement": 0.39971481986752344
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 30,
+          "experimentalPreferenceScheduled": true,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 216713198816348
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.4999110050005907,
+        "inspect:s1": 0.5372495111408203
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "none",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 0
+    },
+    {
+      "decisionId": "decision.7e7c115c-fe3f-4cbc-835c-db997e95a9b3",
+      "taskId": "e0e38d5ab1bc49de9c394d058-full-q",
+      "context": {
+        "parentDecisionId": "decision.5b3c95f2-d61b-4f27-9860-887aa26926b3",
+        "purpose": "observation-only",
+        "evidencePlan": {
+          "context": "r8cf24c1e9f5ca3fa1bfcb070",
+          "target": {
+            "id": "e0e38d5ab1bc49de9c394d058-full-g",
+            "windowStart": 1796440060934,
+            "windowEnd": 1796440061934,
+            "deadlineAt": 1796440062934
+          }
+        },
+        "evidenceValue": {
+          "version": "file-delayed-evidence-value.v1",
+          "identified": true,
+          "reason": "conditional-model-projection",
+          "bestScope": "s0",
+          "netIncrement": 0.4710045433044966,
+          "model": {
+            "s0": {
+              "false": {
+                "observations": 4,
+                "successes": 0,
+                "probability": 0.16666666666666666,
+                "identified": true
+              },
+              "true": {
+                "observations": 3,
+                "successes": 2,
+                "probability": 0.6,
+                "identified": true
+              }
+            },
+            "s1": {
+              "false": {
+                "observations": 1,
+                "successes": 0,
+                "probability": 0.3333333333333333,
+                "identified": true
+              },
+              "true": {
+                "observations": 0,
+                "successes": 0,
+                "probability": 0.5,
+                "identified": false
+              }
+            }
+          },
+          "currentChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "currentAcceptance": {
+            "s0": 0.5115295056390209,
+            "s1": 0.45237730751506877
+          },
+          "futureChange": {
+            "s0": 0.9705882352941176,
+            "s1": 0.9705882352941176
+          },
+          "marginal": {
+            "s0": 0.3883294524435757,
+            "s1": 0.4087295512525114
+          },
+          "baselineGoalProbability": 0.3957180890675922,
+          "values": {
+            "s0": {
+              "goalProbability": 0.4786709027156395,
+              "netIncrement": 0.4710045433044966
+            },
+            "s1": null
+          },
+          "cost": 0.4,
+          "unit": "work-credit",
+          "modelReadinessOnly": true,
+          "policyValueIdentifiable": false,
+          "returnBoundClaimed": false,
+          "assumptions": [
+            "conditional stability by context, scope and query label",
+            "future change uses the original same-window forecast",
+            "unobserved scopes remain marginal; no inferred hidden label",
+            "fixed on-time execution and one subsequent task",
+            "process cost outside fixed tariff is not predicted here"
+          ]
+        },
+        "intervention": {
+          "version": "factorial-evidence.v1",
+          "acquisition": "half-uniform-two-scope.v1",
+          "directUse": true,
+          "labelUpdates": true,
+          "transitionUpdates": true,
+          "experimentalPreference": "alternating",
+          "ordinal": 31,
+          "experimentalPreferenceScheduled": false,
+          "evidenceValueTarget": "reference-myopic-policy",
+          "longTermGainClaimed": false
+        },
+        "predictionTarget": "inspected-revision-changed-and-config-valid",
+        "quotedCost": 0.4,
+        "unit": "work-credit",
+        "resourceBudget": {
+          "unit": "work-credit",
+          "total": 1.1,
+          "modelTokens": 0,
+          "actionAttempts": 0,
+          "informationAttempts": 1
+        }
+      },
+      "contextStage": "before-current-query-randomization",
+      "samplingEvidence": {
+        "method": "host-uniform-48.v1",
+        "sourceId": "registered-crypto48-factorial-query.v1",
+        "numerator": 23473286301679
+      },
+      "originalPredictions": {
+        "none": 0,
+        "inspect:s0": 0.4964845201790497,
+        "inspect:s1": 0.439072092588155
+      },
+      "budget": {
+        "tokens": 0,
+        "cost": null,
+        "wallClockMs": 2000
+      },
+      "candidates": [
+        "none",
+        "inspect:s0",
+        "inspect:s1"
+      ],
+      "behaviorProbabilities": {
+        "none": 0.5,
+        "inspect:s0": 0.25,
+        "inspect:s1": 0.25
+      },
+      "chosen": "inspect:s0",
+      "target": "inspect:s0",
+      "supportGap": false,
+      "weight": 4
+    }
+  ],
+  "supportGaps": 0,
+  "effectiveSampleSize": 10,
+  "weightSum": 40,
+  "maxWeight": 4,
+  "trajectoryPolicyValueIdentifiable": false,
+  "estimatedReturn": null,
+  "advantage": null,
+  "confidenceInterval": null,
+  "applicableFullCostReturnBounds": null,
+  "reasons": [
+    "Nonzero single-query support does not reconstruct the target distribution over adaptive future histories.",
+    "The target requires a specified conditional action and experimental-preference policy at off-path contexts.",
+    "Selected observed transition pairs and complete process costs do not supply certified population return bounds."
+  ]
+}

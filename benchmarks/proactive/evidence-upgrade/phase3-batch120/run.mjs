@@ -1,0 +1,106 @@
+// Run the packaged domain against real local inputs. No policy gets the
+// scenario key, generator, labels, or future revisions via its task payload.
+import { FileChangeDomain } from '../../../../dist/index.mjs';
+import { fork } from 'node:child_process';
+import { once } from 'node:events';
+import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { resolve, join, dirname } from 'node:path';
+import assert from 'node:assert/strict';
+
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const protocol = readFileSync(new URL('./inputs.json',import.meta.url));
+assert.equal(hash(protocol),'fbfef0670d6ef87ab32c2bb195dcdef0cf086ca8dab56de23577fe96907465ac');
+const spec = JSON.parse(protocol);
+const mirror=process.argv.includes('--mirror');
+if(mirror){
+  spec.cases=spec.cases.map(c=>({...c,values:c.values.map(([x,y])=>[y,x])}));
+}
+const arms=spec.arms, count=spec.train+spec.evaluate;
+const scopes=['s0','s1'];
+const out=resolve(process.argv[2]);
+const workers=3;
+const shard=process.argv[3]===undefined||process.argv[3]==='--mirror'?null:Number(process.argv[3]);
+if(shard===null){
+  mkdirSync(out);
+  await Promise.all(Array.from({length:workers},async (_,index)=>{
+    const worker=fork(new URL(import.meta.url),[out,String(index),...(mirror?['--mirror']:[])],{windowsHide:true});
+    const [code]=await once(worker,'exit');
+    assert.equal(code,0);
+  }));
+}
+
+function options(root, arm, draws, now) {
+  const mode=['static','reset','frozen','shuffled'].includes(arm)?arm:'full';
+  const rule=({guard:'reference-viable.v1',lottery:'audit-lottery.v1',
+    learned:'audit-learned.v1',timing:'audit-timing.v1',permuted:'audit-permuted.v1',
+    responsive:'responsive-audit.v1'})[arm];
+  const information=rule?'value':'none';
+  const version='tracking-task-evidence.v1';
+  return {root, tenantId:'task-series', scopes, seed:5931, mode, now, objective:'valid-config', forecast:'task-window',
+    information, trainingInformation:'none', informationBudget:spec.budget.reads,
+    conditionalMemory:{version,halfLifeTasks:8},
+    ...(rule?{acquisitionRule:rule}:{}),
+    ...(arm==='lottery'?{informationEntropy:{method:'host-uniform-48.v1',sourceId:'audit-draws',
+      draw:id=>draws[Number(id.slice(7))][2]}}:{}),
+    ...(mode==='shuffled'?{feedbackAblation:'observed-scope-permutation.v1'}:{}),
+    actionSampling:'epsilon-uniform-48.v1',actionEntropy:{method:'host-uniform-48.v1',sourceId:'common-draws',
+      draw:(id,stage)=>draws[Number(id.slice(7))][stage==='prior'?0:1]}};
+}
+
+async function run(root,arm,scenario) {
+  let at = 10000;
+  const params = options(root,arm,structuredClone(scenario.draws),()=>at);
+  const receipts = [], meters = [];
+  function revise(revision, values) {
+    for(const [j,s] of scopes.entries())writeFileSync(join(root,'input',s+'.txt'),
+      JSON.stringify({schema:'config.v1',revision,value:revision===0?1:values[j],unit:'ms'}));
+  }
+  mkdirSync(join(root,'input'));
+  revise(0,null);
+  const start = performance.now(), cpu = process.cpuUsage();
+  let domain = new FileChangeDomain(params);
+  for(let i=0;i<count;i++){
+    const id='window-'+i, windowStart=10000+i*3000, phase=i<spec.train?'train':'eval';
+    at=windowStart;
+    if(i===spec.train||i===spec.train+spec.evaluate/2||i===count-1){
+      const checkpoint=domain.snapshot();
+      domain=new FileChangeDomain(params);
+      assert.deepEqual(domain.snapshot(),checkpoint);
+    }
+    const before=await domain.plan({id,phase,windowStart,windowEnd:at+1000,deadlineAt:at+2000,
+      ...(phase==='eval'?{remainingTasks:count-i}:{})});
+    const admission=JSON.stringify([before.decision,before.information.decision]);
+    at+=1000;
+    revise(i+1,scenario.values[i]);
+    const prepared=await domain.prepareAction(id);
+    assert.deepEqual(JSON.parse(admission),[prepared.priorDecision,prepared.information.decision]);
+    receipts.push({admission,action:JSON.stringify(prepared.decision)});
+    await domain.execute(id,i%2?'prospective':'ordinary');
+    domain.settle(id);
+    const used=process.cpuUsage(cpu);
+    meters.push({user:used.user,system:used.system,wall:performance.now()-start});
+  }
+  const state = domain.snapshot();
+  assert.deepEqual(new FileChangeDomain(params).snapshot(),state);
+  const artifacts = Object.fromEntries(readdirSync(join(root,'artifacts')).map(file=>
+    [file,readFileSync(join(root,'artifacts',file),'utf8')]));
+  const trace={...(mirror?{transform:'swap-columns.v1'}:{}),node:process.version,protocol:spec.protocol,inputs:hash(protocol),arm,key:scenario.key,meters,receipts,state,artifacts};
+  writeFileSync(join(out,scenario.key+'-'+arm+'.json.gz'),gzipSync(JSON.stringify(trace)),{flag:'wx'});
+}
+for(const [index,scenario] of spec.cases.entries()){
+  if(index%workers!==shard)continue;
+  // Rotate wall-clock order across paths to avoid a constant cold-start advantage.
+  for(let k=0;k<arms.length;k++){
+    const arm=arms[(k+index)%arms.length];
+    const root=mkdtempSync(join(tmpdir(),'b120-'));
+    try {await run(root,arm,scenario);}
+    finally {
+      assert.equal(dirname(resolve(root)),resolve(tmpdir()));
+      rmSync(root,{recursive:true,force:true});
+    }
+  }
+  console.log(index+1,'paths persisted');
+}

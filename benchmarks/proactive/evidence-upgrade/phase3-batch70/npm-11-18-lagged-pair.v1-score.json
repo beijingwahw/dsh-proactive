@@ -1,0 +1,279 @@
+{
+  "panel": "npm-11-18",
+  "alwaysQueryBound": {
+    "scope": "root",
+    "price": 0.4,
+    "secondOnly": 0,
+    "maximumExpectedIncrementAtQuotedPrice": -16.8,
+    "breakEvenReadPrice": 0,
+    "breakEvenSecondOnlyRate": 0.042328,
+    "assumption": "same 48-bit exploration, fixed bytes, every candidate can write a timely manifest, one exact read on every task"
+  },
+  "rareCases": [],
+  "model": "lagged-pair.v1",
+  "firstEval": "05b6f0f5bb356891678eb7d3840b6899f04fbfaf",
+  "lastEval": "a9c8c06d245347da89c798ebc82fdceb221de08b",
+  "train": 21,
+  "holdout": 42,
+  "rawTestChanges": {
+    "neither": 38,
+    "firstOnly": 3,
+    "secondOnly": 0,
+    "both": 1
+  },
+  "alwaysChoose": [
+    {
+      "scope": "root",
+      "goals": 4,
+      "net": -50.4
+    },
+    {
+      "scope": "secondary",
+      "goals": 1,
+      "net": -81.9
+    }
+  ],
+  "perfectInformationGoalCeiling": 4,
+  "summaries": {
+    "full/value": {
+      "tasks": 42,
+      "goals": 4,
+      "queries": 2,
+      "net": -51.2,
+      "fixedBytesTimelyManifestExpectedGoals": 3.85,
+      "fixedBytesTimelyManifestExpectedNet": -52.775,
+      "predictedQueryGain": 1.804808,
+      "priorBrierOnExecuted": 0.101496,
+      "finalBrierOnExecuted": 0.090015,
+      "allCandidatePriorBrier": 0.06685,
+      "jointLogLossNats": 0.495089,
+      "byPreviousWindow": {
+        "quiet": {
+          "tasks": 39,
+          "queries": 0,
+          "goals": 3,
+          "net": -54.3
+        },
+        "active": {
+          "tasks": 3,
+          "queries": 2,
+          "goals": 1,
+          "net": 3.1
+        },
+        "unavailable": {
+          "tasks": 0,
+          "queries": 0,
+          "goals": 0,
+          "net": 0
+        }
+      },
+      "fullRunCpuMs": 10515,
+      "fullRunWallMs": 11218.2016
+    },
+    "full/none": {
+      "tasks": 42,
+      "goals": 4,
+      "queries": 0,
+      "net": -50.4,
+      "fixedBytesTimelyManifestExpectedGoals": 3.85,
+      "fixedBytesTimelyManifestExpectedNet": -51.975,
+      "predictedQueryGain": 0,
+      "priorBrierOnExecuted": 0.101496,
+      "finalBrierOnExecuted": 0.101496,
+      "allCandidatePriorBrier": 0.06685,
+      "jointLogLossNats": 0.495089,
+      "byPreviousWindow": {
+        "quiet": {
+          "tasks": 39,
+          "queries": 0,
+          "goals": 3,
+          "net": -54.3
+        },
+        "active": {
+          "tasks": 3,
+          "queries": 0,
+          "goals": 1,
+          "net": 3.9
+        },
+        "unavailable": {
+          "tasks": 0,
+          "queries": 0,
+          "goals": 0,
+          "net": 0
+        }
+      },
+      "fullRunCpuMs": 10125,
+      "fullRunWallMs": 12937.3522
+    },
+    "frozen/value": {
+      "tasks": 42,
+      "goals": 4,
+      "queries": 0,
+      "net": -50.4,
+      "fixedBytesTimelyManifestExpectedGoals": 3.85,
+      "fixedBytesTimelyManifestExpectedNet": -51.975,
+      "predictedQueryGain": 0,
+      "priorBrierOnExecuted": 0.100015,
+      "finalBrierOnExecuted": 0.100015,
+      "allCandidatePriorBrier": 0.066036,
+      "jointLogLossNats": 0.454106,
+      "byPreviousWindow": {
+        "quiet": {
+          "tasks": 39,
+          "queries": 0,
+          "goals": 3,
+          "net": -54.3
+        },
+        "active": {
+          "tasks": 3,
+          "queries": 0,
+          "goals": 1,
+          "net": 3.9
+        },
+        "unavailable": {
+          "tasks": 0,
+          "queries": 0,
+          "goals": 0,
+          "net": 0
+        }
+      },
+      "fullRunCpuMs": 9642,
+      "fullRunWallMs": 12797.1794
+    },
+    "reset/value": {
+      "tasks": 42,
+      "goals": 4,
+      "queries": 42,
+      "net": -67.2,
+      "fixedBytesTimelyManifestExpectedGoals": 3.85,
+      "fixedBytesTimelyManifestExpectedNet": -68.775,
+      "predictedQueryGain": 82.425,
+      "priorBrierOnExecuted": 0.25,
+      "finalBrierOnExecuted": 0.214286,
+      "allCandidatePriorBrier": 0.25,
+      "jointLogLossNats": 1.386294,
+      "byPreviousWindow": {
+        "quiet": {
+          "tasks": 39,
+          "queries": 39,
+          "goals": 3,
+          "net": -69.9
+        },
+        "active": {
+          "tasks": 3,
+          "queries": 3,
+          "goals": 1,
+          "net": 2.7
+        },
+        "unavailable": {
+          "tasks": 0,
+          "queries": 0,
+          "goals": 0,
+          "net": 0
+        }
+      },
+      "fullRunCpuMs": 9405,
+      "fullRunWallMs": 14056.4279
+    },
+    "shuffled/value": {
+      "tasks": 42,
+      "goals": 4,
+      "queries": 2,
+      "net": -51.2,
+      "fixedBytesTimelyManifestExpectedGoals": 3.85,
+      "fixedBytesTimelyManifestExpectedNet": -52.775,
+      "predictedQueryGain": 0.90354,
+      "priorBrierOnExecuted": 0.094757,
+      "finalBrierOnExecuted": 0.08225,
+      "allCandidatePriorBrier": 0.062849,
+      "jointLogLossNats": 0.475866,
+      "byPreviousWindow": {
+        "quiet": {
+          "tasks": 39,
+          "queries": 0,
+          "goals": 3,
+          "net": -54.3
+        },
+        "active": {
+          "tasks": 3,
+          "queries": 2,
+          "goals": 1,
+          "net": 3.1
+        },
+        "unavailable": {
+          "tasks": 0,
+          "queries": 0,
+          "goals": 0,
+          "net": 0
+        }
+      },
+      "fullRunCpuMs": 10094,
+      "fullRunWallMs": 13592.2277
+    },
+    "static/none": {
+      "tasks": 42,
+      "goals": 4,
+      "queries": 0,
+      "net": -50.4,
+      "fixedBytesTimelyManifestExpectedGoals": 3.85,
+      "fixedBytesTimelyManifestExpectedNet": -51.975,
+      "predictedQueryGain": 0,
+      "priorBrierOnExecuted": 0.100015,
+      "finalBrierOnExecuted": 0.100015,
+      "allCandidatePriorBrier": 0.066036,
+      "jointLogLossNats": 0.454106,
+      "byPreviousWindow": {
+        "quiet": {
+          "tasks": 39,
+          "queries": 0,
+          "goals": 3,
+          "net": -54.3
+        },
+        "active": {
+          "tasks": 3,
+          "queries": 0,
+          "goals": 1,
+          "net": 3.9
+        },
+        "unavailable": {
+          "tasks": 0,
+          "queries": 0,
+          "goals": 0,
+          "net": 0
+        }
+      },
+      "fullRunCpuMs": 9813,
+      "fullRunWallMs": 12915.7764
+    }
+  },
+  "comparison": {
+    "full/none": {
+      "netDifference": -0.8,
+      "gainedGoals": [],
+      "lostGoals": []
+    },
+    "frozen/value": {
+      "netDifference": -0.8,
+      "gainedGoals": [],
+      "lostGoals": []
+    },
+    "reset/value": {
+      "netDifference": 16,
+      "gainedGoals": [],
+      "lostGoals": []
+    },
+    "shuffled/value": {
+      "netDifference": 0,
+      "gainedGoals": [],
+      "lostGoals": []
+    },
+    "static/none": {
+      "netDifference": -0.8,
+      "gainedGoals": [],
+      "lostGoals": []
+    }
+  },
+  "gatePassed": null,
+  "historicalBehaviorProbability": null,
+  "productionValue": null
+}

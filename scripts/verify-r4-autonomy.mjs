@@ -30,17 +30,15 @@
  *      未挂载缺席）；pickNextSubtask 排除参数不传逐位不变；序列化往返
  *      保留全部新字段
  *
- * 运行：npm run build && node scripts/verify-r4-autonomy.mjs
+ * 运行：node --import tsx scripts/verify-r4-autonomy.mjs（直接验证源码，不构建 dist）
  */
 
-import {
-  GoalEngine,
-  CuriosityEngine,
-  AutonomyLoop,
-  StrategyEvolutionEngine,
-  MetaCognitionEngine,
-  mulberry32,
-} from '../dist/index.mjs';
+import { GoalEngine } from '../src/goal-engine.ts';
+import { CuriosityEngine } from '../src/curiosity-engine.ts';
+import { AutonomyLoop } from '../src/autonomy-loop.ts';
+import { StrategyEvolutionEngine } from '../src/strategy-evolution.ts';
+import { MetaCognitionEngine } from '../src/meta-cognition.ts';
+import { mulberry32 } from '../src/core/extreme-value.ts';
 
 // ─────────────────────────── 验证工具（仓库惯例：ok/near/section） ───────────────────────────
 
@@ -93,6 +91,17 @@ const insight = (suggestion, severity = 0.8, taskType) => ({
 /** 分解器：每目标 n 个子任务，taskType 继承目标（风险级映射的解析源） */
 const decomposerN = (n) => async (goal) =>
   Array.from({ length: n }, (_, i) => ({ description: `step-${i + 1}`, taskType: goal.taskType ?? 'self-improvement' }));
+
+/** 反思教训工厂（rootCause 决定洞察严重度） */
+const lesson = (id, suggestion, rootCause = 'transient') => ({
+  id,
+  timestamp: Number(id.replace(/\D/g, '')) || 0,
+  taskType: 'self-improvement',
+  rootCause,
+  lesson: `教训 ${id}：${suggestion}`,
+  suggestion,
+  signalDescription: `失败信号 ${id}`,
+});
 
 /** 固定时钟（小时/分口径——时段治理的确定性测试轴） */
 const atTime = (hour, minute = 0) => () => new Date(2026, 9, 2, hour, minute, 0, 0);
@@ -183,10 +192,13 @@ async function s2() {
 
   const engine = new CuriosityEngine(provider);
   const beforeAttach = engine.proposeExplorations(10, 1);
+  engine.releaseExplorations(beforeAttach.map((proposal) => proposal.taskType));
   engine.attachAdaptiveExploration(); // 缺省：min 0.15 / max 0.45 / α 0.4
   const v0 = engine.adaptiveExplorationView();
   near(v0.effectiveRatio, 0.3, 1e-9, 'S2 挂载即零漂移：零样本有效比例恰等于基础比例 0.3');
-  ok(JSON.stringify(engine.proposeExplorations(10, 1)) === JSON.stringify(beforeAttach), 'S2 挂载瞬间探索建议逐位不变（EWMA 初值 = 中性点）');
+  const afterAttach = engine.proposeExplorations(10, 1);
+  engine.releaseExplorations(afterAttach.map((proposal) => proposal.taskType));
+  ok(JSON.stringify(afterAttach) === JSON.stringify(beforeAttach), 'S2 挂载瞬间探索建议逐位不变（EWMA 初值 = 中性点）');
 
   // ── 热期：连续 4 次探索填补盲区 ──
   for (let i = 0; i < 4; i += 1) engine.recordExploration(`type-${i}`, true);
@@ -572,6 +584,140 @@ async function s6() {
   ok(report.subtasksDispatched === 2 && report.goalsCreated === 0 && report.explorationsDispatched === 0, 'S6 派发行为与旧版一致：2 目标 2 派发（既有链路零漂移）');
 }
 
+// ══════════════════════════ S7 教训准入容量与回滚 ══════════════════════════
+
+async function s7() {
+  section('S7 教训准入：容量前置、去重结算、失败回滚、有界 backlog 与跨会话恢复');
+
+  // 复现审计场景：5 条不同教训 / 每拍 3 个目标 → 首拍仅建 3 个，余 2 条留队。
+  const lessons = Array.from({ length: 5 }, (_, i) => lesson(`lesson-${i + 1}`, `容量目标 ${i + 1}`));
+  const capacityEngine = new GoalEngine({ decomposer: decomposerN(1) });
+  const capacityLoop = makeLoop({
+    goalEngine: capacityEngine,
+    lessonProvider: () => lessons,
+    config: { maxGoalsPerTick: 3, maxDispatchPerTick: 0 },
+  });
+  const c1 = await capacityLoop.tick();
+  ok(c1.goalsCreated === 3 && capacityEngine.getAllGoals().length === 3, 'S7 五条教训首拍尊重 maxGoalsPerTick=3（不再先建五个再截断）');
+  ok(capacityEngine.getAllGoals().every((goal) => goal.subtasks.length === 1), 'S7 每个准入目标均已分解为可执行子任务（无零子任务 proposed 滞留）');
+  ok(capacityLoop.serializeLessonState().backlog.map((item) => item.id).join(',') === 'lesson-4,lesson-5', 'S7 容量未容纳的两条教训保持未消费 backlog');
+  const c2 = await capacityLoop.tick();
+  ok(c2.goalsCreated === 2 && capacityEngine.getAllGoals().length === 5 && capacityLoop.serializeLessonState().backlog.length === 0, 'S7 第二拍消化余量：五条教训最终全部准入，backlog 清空');
+  ok(capacityEngine.activeGoalCount() === 5 && capacityEngine.getAllGoals().every((goal) => goal.status === 'active'), 'S7 容量内既有生命周期不变：五个 active 目标计入活跃容量');
+
+  // 相位机：observe 只缓冲不消费，propose 按额度准入并提交对应教训。
+  const phaseEngine = new GoalEngine({ decomposer: decomposerN(1) });
+  const phaseLoop = makeLoop({
+    goalEngine: phaseEngine,
+    lessonProvider: () => [lesson('phase-a', '相位目标甲'), lesson('phase-b', '相位目标乙')],
+    config: { maxGoalsPerTick: 1, maxDispatchPerTick: 0 },
+  });
+  phaseLoop.attachPhaseMachine({ ratios: { observe: 1, propose: 1, execute: 0, consolidate: 0, rest: 0 } });
+  const p1 = await phaseLoop.tick();
+  const p1Backlog = phaseLoop.serializeLessonState().backlog.length;
+  const p2 = await phaseLoop.tick();
+  const p2Backlog = phaseLoop.serializeLessonState().backlog.length;
+  const p3 = await phaseLoop.tick();
+  const p4 = await phaseLoop.tick();
+  ok(p1.phase === 'observe' && p1.goalsCreated === 0 && p1Backlog === 2, 'S7 observe 相位只缓冲洞察，不提前消费教训', JSON.stringify({ phase: p1.phase, goals: p1.goalsCreated, backlog: p1Backlog }));
+  ok(p2.phase === 'propose' && p2.goalsCreated === 1 && p2Backlog === 1, 'S7 propose 相位按 maxGoalsPerTick 准入，仅提交已成功目标对应教训', JSON.stringify({ phase: p2.phase, goals: p2.goalsCreated, backlog: p2Backlog }));
+  ok(p3.phase === 'observe' && p4.phase === 'propose' && p4.goalsCreated === 1 && phaseLoop.serializeLessonState().backlog.length === 0, 'S7 跨 observe/propose 周期最终处理余量，相位节奏不变');
+
+  // 重复与低于严重度门槛的洞察属于终态结算，不占名额也不留无效 backlog。
+  const duplicateEngine = new GoalEngine({ minInsightSeverity: 0.6, decomposer: decomposerN(1) });
+  const duplicateLoop = makeLoop({
+    goalEngine: duplicateEngine,
+    lessonProvider: () => [
+      lesson('dup-a', '重复建议', 'transient'),
+      lesson('dup-b', '重复建议', 'model-capability'),
+      lesson('dup-c', '另一建议', 'model-capability'),
+    ],
+    config: { maxGoalsPerTick: 1, maxDispatchPerTick: 0 },
+  });
+  await duplicateLoop.tick();
+  ok(duplicateLoop.serializeLessonState().backlog.map((item) => item.id).join(',') === 'dup-c', 'S7 重复建议当拍结算消费，不占唯一名额；另一建议留队');
+  ok(duplicateLoop.serializeLessonState().consumedLessonIds.includes('dup-a') && duplicateEngine.getAllGoals()[0].insightRef.includes('教训 dup-b'), 'S7 同题重复保留高严重度教训，低严重度副本不会挤掉有效工作');
+  await duplicateLoop.tick();
+  ok(duplicateEngine.getAllGoals().length === 2 && duplicateLoop.serializeLessonState().backlog.length === 0, 'S7 去重后剩余工作下一拍继续处理');
+  const filteredEngine = new GoalEngine({ minInsightSeverity: 0.9, decomposer: decomposerN(1) });
+  const filteredLoop = makeLoop({ goalEngine: filteredEngine, lessonProvider: () => [lesson('low-severity', '低严重度')] });
+  const filteredReport = await filteredLoop.tick();
+  ok(filteredReport.goalsCreated === 0 && filteredLoop.serializeLessonState().backlog.length === 0, 'S7 空准入结果（严重度过滤）正确结算，不留下永不处理的 backlog');
+
+  const zeroLoop = makeLoop({
+    goalEngine: new GoalEngine({ decomposer: decomposerN(1) }),
+    lessonProvider: () => [lesson('zero-a', '零额度甲'), lesson('zero-b', '零额度甲'), lesson('zero-c', '零额度乙')],
+    config: { maxGoalsPerTick: 0, maxDispatchPerTick: 0, maxLessonBacklog: 2 },
+  });
+  const zeroReport = await zeroLoop.tick();
+  ok(zeroReport.goalsCreated === 0 && zeroLoop.serializeLessonState().backlog.map((item) => item.id).join(',') === 'zero-a,zero-c', 'S7 maxGoalsPerTick=0 时不创建目标；重复项结算，全部独立工作保留');
+
+  // 分解抛出异常：失败目标撤销，成功同批目标保留；失败教训下一拍可重试。
+  let decompositionHealthy = false;
+  const flakyEngine = new GoalEngine({
+    decomposer: async (goal) => {
+      if (goal.title.includes('分解失败') && !decompositionHealthy) return [null];
+      return [{ description: 'safe-step', taskType: 'self-improvement' }];
+    },
+  });
+  const flakyLessons = [lesson('flaky-bad', '分解失败目标'), lesson('flaky-good', '分解成功目标')];
+  const flakyLoop = makeLoop({
+    goalEngine: flakyEngine,
+    lessonProvider: () => flakyLessons,
+    config: { maxGoalsPerTick: 2, maxDispatchPerTick: 0 },
+  });
+  const f1 = await flakyLoop.tick();
+  ok(f1.goalsCreated === 1 && flakyEngine.getAllGoals().length === 1 && flakyEngine.getAllGoals()[0].subtasks.length === 1, 'S7 分解失败仅回滚失败项：同批成功目标保留且可执行');
+  ok(flakyLoop.serializeLessonState().backlog.map((item) => item.id).join(',') === 'flaky-bad', 'S7 分解失败教训未消费，保留以待重试');
+  ok(!flakyEngine.getAllGoals().some((goal) => goal.subtasks.length === 0), 'S7 回滚后无零子任务 stranded goal');
+  decompositionHealthy = true;
+  const f2 = await flakyLoop.tick();
+  ok(f2.goalsCreated === 1 && flakyEngine.getAllGoals().length === 2 && flakyLoop.serializeLessonState().backlog.length === 0, 'S7 分解恢复后失败教训最终处理，无丢失');
+
+  // 有界 FIFO backlog + JSON 会话快照：容量满时保留最早两条，恢复后最终处理全部五条。
+  const boundedEngine = new GoalEngine({ maxActiveGoals: 1, decomposer: decomposerN(1) });
+  const boundedLoop = makeLoop({
+    goalEngine: boundedEngine,
+    lessonProvider: () => lessons,
+    config: { maxGoalsPerTick: 1, maxDispatchPerTick: 0, maxLessonBacklog: 2 },
+  });
+  const b1 = await boundedLoop.tick();
+  const b2 = await boundedLoop.tick();
+  ok(b1.goalsCreated === 1 && b2.goalsCreated === 0, 'S7 maxActiveGoals 满时准入前置拦截，不产生 stranded proposed 目标');
+  ok(boundedLoop.serializeLessonState().backlog.map((item) => item.id).join(',') === 'lesson-2,lesson-3', 'S7 backlog 有界保留最早 pending 两项（FIFO）');
+
+  const checkpoint = JSON.parse(JSON.stringify({
+    goals: boundedEngine.serialize(),
+    lessons: boundedLoop.serializeLessonState(),
+  }));
+  const restoredEngine = new GoalEngine({ maxActiveGoals: 1, decomposer: decomposerN(1) });
+  restoredEngine.deserialize(checkpoint.goals);
+  const restoredLoop = makeLoop({
+    goalEngine: restoredEngine,
+    lessonProvider: () => lessons,
+    config: { maxGoalsPerTick: 1, maxDispatchPerTick: 0, maxLessonBacklog: 2 },
+  });
+  restoredLoop.deserializeLessonState(checkpoint.lessons);
+  const restoredCapacityTick = await restoredLoop.tick();
+  ok(restoredCapacityTick.goalsCreated === 0 && restoredLoop.serializeLessonState().backlog.length === 2, 'S7 JSON 检查点跨会话恢复未消化 backlog；容量满时继续保留');
+
+  let bounded = true;
+  for (let i = 0; i < 4; i += 1) {
+    const active = restoredEngine.getAllGoals().find((goal) => goal.status === 'active');
+    ok(Boolean(active), `S7 恢复后第 ${i + 1} 轮存在可推进目标`);
+    if (!active) break;
+    restoredEngine.markDispatched(active.id, active.subtasks[0].id, `sig-restore-${i}`);
+    restoredEngine.recordSubtaskOutcome(active.id, active.subtasks[0].id, true, '完成');
+    const report = await restoredLoop.tick();
+    ok(report.goalsCreated === 1, `S7 恢复后第 ${i + 1} 轮释放容量并准入下一条教训`);
+    bounded &&= restoredLoop.serializeLessonState().backlog.length <= 2;
+  }
+  const restoredTitles = restoredEngine.getAllGoals().map((goal) => goal.title);
+  ok(bounded && restoredLoop.serializeLessonState().backlog.length === 0, 'S7 多拍处理全程 backlog ≤ 2，最终清空');
+  ok(restoredEngine.getAllGoals().length === 5 && lessons.every((item) => restoredTitles.some((title) => title.endsWith(item.suggestion))), 'S7 跨会话最终处理全部五条教训（有界保留但不丢失工作）');
+  ok(restoredEngine.getAllGoals().every((goal) => goal.subtasks.length > 0), 'S7 跨会话路径同样无零子任务 stranded goal');
+}
+
 // ══════════════════════════ 主流程 ══════════════════════════
 
 await s1();
@@ -580,6 +726,7 @@ await s3();
 await s4();
 await s5();
 await s6();
+await s7();
 
 // ─────────────────────────── 新旧数字对照 ───────────────────────────
 

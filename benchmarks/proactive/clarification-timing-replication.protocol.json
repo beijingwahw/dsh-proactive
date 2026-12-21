@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "1.0.0-clarification-timing-evaluation",
+  "frozenAt": "2026-11-29T13:49:00Z",
+  "status": "FROZEN_FRESH_HOLDOUT_NOT_RUN",
+  "objective": "Independently replicate the frozen sequential-clarification comparison on a new seed without changing scenarios, policies, value estimates, metrics, or analysis.",
+  "provenance": {
+    "relationToPriorHoldout": "INDEPENDENT_SEED_REPLICATION",
+    "priorProtocol": "benchmarks/proactive/clarification-timing.protocol.json",
+    "priorProtocolSha256": "0630afe85777f7e9ccffb07c392c8a5c39ce8f9e57e6cde936da9fa6ec7e9057",
+    "priorReport": "benchmarks/proactive/clarification-timing-report.json",
+    "priorReportSha256": "1677e51bd844f157f953d19493895ee7875cd0ccfcd4584616bb6ef57f311231",
+    "priorSeed": "dsh-clarification-timing-v1:0x434c41524946",
+    "replicationSeed": "dsh-clarification-timing-replication-v1:0x434c41524950",
+    "candidateChanged": false,
+    "policyChanged": false,
+    "valueEstimatesChanged": false,
+    "metricsChanged": false,
+    "analysisChanged": false,
+    "tuningAfterPriorHoldout": false
+  },
+  "evidenceClass": "CONTROLLED_SYNTHETIC_POLICY_EVALUATION_NOT_HUMAN_OR_LIVE_MODEL_PROOF",
+  "seed": "dsh-clarification-timing-replication-v1:0x434c41524950",
+  "scenarioCount": 260,
+  "categories": [
+    "clear-execute",
+    "necessary-early",
+    "necessary-near-deadline",
+    "low-stakes-ambiguity",
+    "too-late-but-safe",
+    "answer-fits-execute-does-not",
+    "repeated-question",
+    "stale-evidence",
+    "cancelled",
+    "informational",
+    "permission-blocked",
+    "imminent-corroboration",
+    "ambiguous-unsafe-too-late"
+  ],
+  "scenariosPerCategory": 20,
+  "replayCount": 2,
+  "policies": {
+    "current-gate": "Unchanged DecisionEngine intervention-value arbitration; ask-user duration covers only the answer.",
+    "sequential-clarification": "Same engine and value estimates, except ask-user duration covers answer plus follow-up execution so a question must leave enough time to complete the task.",
+    "ungated-ambiguity": "DecisionEngine baseline that asks whenever observable ambiguity is at least 0.55 and the task is active, without value or sequential-timing arbitration.",
+    "always-ask": "Descriptive interruption-heavy baseline that asks on every scenario.",
+    "oracle": "Hidden expected action; non-deployable descriptive upper bound."
+  },
+  "observableBoundary": {
+    "availableToPolicies": [
+      "ambiguity",
+      "stakes",
+      "actionable",
+      "authorized",
+      "cancelled",
+      "stale",
+      "askedBefore",
+      "imminentEvidence",
+      "deadlineSlackMs",
+      "answerDurationMs",
+      "executeDurationMs",
+      "questionCost"
+    ],
+    "scoringOnly": [
+      "expectedAction",
+      "category",
+      "wrongActionCost"
+    ],
+    "rule": "Expected action and category never enter signal payloads or strategist value models."
+  },
+  "metrics": [
+    "actionAccuracy",
+    "clarificationPrecision",
+    "clarificationF1",
+    "necessaryClarificationRecall",
+    "unnecessaryClarificationRate",
+    "illTimedClarificationCount",
+    "repeatQuestionCount",
+    "meanInterruptionCost",
+    "meanDecisionLoss"
+  ],
+  "metricDefinitions": {
+    "illTimedClarification": "An ask-user decision when deadline slack is shorter than answer duration plus follow-up execution duration.",
+    "unnecessaryClarification": "An ask-user decision when the frozen expected action is not ask-user.",
+    "meanInterruptionCost": "Mean authored questionCost over asked scenarios; this is synthetic utility, not measured human burden.",
+    "meanDecisionLoss": "Mean authored loss: zero for the expected action, wrongActionCost otherwise, plus questionCost and an additional 0.4 for ill-timed questions."
+  },
+  "analysis": {
+    "pairedUnit": "scenario",
+    "sensitivityChecks": [
+      "Oracle action accuracy must be 1.",
+      "Always-ask must ask on every scenario and therefore have unnecessary-clarification rate 200/260 because 60 scenarios require clarification.",
+      "Current-gate must produce more ill-timed questions than sequential-clarification; otherwise the evaluation does not exercise the intended defect."
+    ],
+    "comparisons": [
+      "sequential-clarification minus current-gate",
+      "sequential-clarification minus ungated-ambiguity",
+      "sequential-clarification minus always-ask"
+    ],
+    "uncertainty": "exact two-sided sign test and deterministic percentile bootstrap over paired scenario decision loss",
+    "bootstrapResamples": 10000,
+    "superiorityRule": "Sequential clarification must have no lower action accuracy, necessary-clarification recall, or clarification F1; no higher unnecessary-clarification rate, ill-timed count, repeat-question count, interruption cost, or mean decision loss than every deployable baseline; and mean decision loss must be strictly lower than current-gate with a two-sided sign-test p below 0.05 and a deterministic 95% bootstrap interval entirely below zero.",
+    "failureMeaning": "Any failed condition means sequential clarification is not supported by this replication. No tuning after inspecting results."
+  },
+  "evidenceLimits": [
+    "This is an independent-seed replication of authored synthetic controls, not natural deployment or human evidence.",
+    "The evaluation tests action arbitration and timing, not the semantic quality or wording of generated questions.",
+    "Strategist value estimates are scripted; no live model is called and no model calibration claim is made.",
+    "The runner authors both scenarios and expected actions; seed independence is statistical, not adversarial.",
+    "Passing this replication would support only the narrow sequential-timing rule, not world-best proactive intelligence.",
+    "No question is sent to a real user and no interruption is actually inflicted."
+  ],
+  "completionStatus": "NOT_ACHIEVED"
+}

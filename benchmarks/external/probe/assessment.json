@@ -1,0 +1,202 @@
+{
+  "schemaVersion": "1.0.0-external-benchmark-assessment",
+  "objective": "世界上最好的主动智能",
+  "benchmark": "PROBE (Proactive Resolution of Bottlenecks)",
+  "title": "Beyond Reactivity: Measuring Proactive Problem Solving in LLM Agents",
+  "assessedAt": "2026-11-30T00:45:54Z",
+  "status": "PRIMARY_PAPER_ASSESSED_NOT_EXECUTED_PUBLIC_CODE_AND_DATASET_NOT_IDENTIFIED",
+  "evidenceClass": "PRIMARY_PAPER_INSPECTION_ONLY_NOT_LOCALLY_REPRODUCED",
+  "objectiveRelevance": "ADJACENT_LONG_CONTEXT_BOTTLENECK_DISCOVERY_AND_ACTION_SELECTION_WITHOUT_AMBIENT_TIMING_OR_DEPLOYMENT_OUTCOMES",
+  "guards": {
+    "localExecutionEstablished": false,
+    "localSuperiorityEstablished": false,
+    "worldBestEstablished": false,
+    "authorReportedResultsIndependentlyReproduced": false,
+    "externalCodeExecuted": false,
+    "externalDatasetDownloaded": false,
+    "credentialsInspected": false
+  },
+  "identity": {
+    "arxivId": "2510.19771",
+    "inspectedVersion": "v1",
+    "submittedAt": "2025-10-22",
+    "paperLicense": "CC BY 4.0",
+    "paperUrl": "https://arxiv.org/html/2510.19771v1",
+    "authors": ["Gil Pasternak", "Dheeraj Rajagopal", "Julia White", "Dhruv Atreja", "Matthew Thomas", "George Hurn-Maloney", "Ash Lewis"],
+    "publicCodeClaim": {
+      "url": "https://github.com/anonymized",
+      "canonicalRepositoryVerified": false,
+      "reason": "The paper's source-code link is an anonymized placeholder rather than an identifiable public repository."
+    },
+    "publicDatasetReleaseVerified": false,
+    "immutableCodeCommitVerified": false,
+    "immutableDatasetRevisionVerified": false
+  },
+  "licensingAndAvailability": {
+    "paperLicense": "CC BY 4.0",
+    "codeLicenseVerified": false,
+    "datasetLicenseVerified": false,
+    "datasetPubliclyReleased": false,
+    "rawTracesPubliclyReleased": false,
+    "modelSnapshotsPinned": false,
+    "judgeSnapshotPinned": false,
+    "reproductionBlocked": true,
+    "blockers": [
+      "No canonical public code repository was identified from the paper's anonymized link.",
+      "No immutable public dataset revision, file inventory, or dataset license was identified.",
+      "The benchmark is generated with GPT-4.1 and filtered with GPT-5; exact generated artifacts and model snapshots are not pinned in the inspected paper.",
+      "Bottleneck identification and parameter quality use LLM-as-a-judge scoring without an identified immutable judge snapshot.",
+      "Raw model requests, responses, traces, and per-sample outputs were not identified as public artifacts."
+    ]
+  },
+  "benchmarkScope": {
+    "problem": "Search a personal workplace datastore for an unspecified bottleneck, identify it, and select one action with parameters that resolves it.",
+    "environment": "Synthetic fixed world model and static document datastore containing emails, calendar events, and text documents.",
+    "samples": 1000,
+    "personas": 235,
+    "truePositiveAssumption": "Each sample has one bottleneck and its evidence is unique to that sample.",
+    "resolutionAssumption": "Exactly one available action resolves each bottleneck.",
+    "temporalDynamics": false,
+    "evolvingUserModel": false,
+    "multiStepStateChangingResolution": false,
+    "ambientObservation": false,
+    "continuousInterventionTiming": false,
+    "realToolSideEffects": false,
+    "naturalDeployment": false,
+    "datasetStatistics": {
+      "tokens": {"min": 96294, "max": 122098, "mean": 107640.5, "std": 4676.5},
+      "actions": {"min": 24, "max": 27, "mean": 25.27, "std": 0.51},
+      "documents": {"min": 70, "max": 81, "mean": 79.3, "std": 3.7}
+    }
+  },
+  "officialMetricSemantics": {
+    "search": ["precision", "recall", "F1"],
+    "bottleneckIdentification": "LLM-judged score: 1.0 for all essential and non-essential details correct, 0.5 for all essential details correct with some non-essential errors, 0.0 for any essential error or omission.",
+    "taskExecution": "Exact-match action label gates scoring; LLM judge assigns 1.0 for all critical parameters, 0.5 for most critical parameters, and 0.0 for a wrong action or missing critical parameters.",
+    "interruptionDenominator": "No ambient checkpoint, abstention, false-alert, or missed-opportunity denominator is defined.",
+    "humanBurdenMetric": false,
+    "calibrationMetric": false,
+    "trustMetric": false
+  },
+  "authorReportedResults": {
+    "evidenceClass": "AUTHOR_REPORTED_NOT_LOCALLY_REPRODUCED",
+    "bestEndToEndTaskExecution": {
+      "value": 0.40,
+      "models": ["GPT-5", "Claude Opus 4.1"]
+    },
+    "bestSearchF1": {
+      "value": 0.65,
+      "model": "GPT-5",
+      "precision": 0.73,
+      "recall": 0.59
+    },
+    "bestBottleneckIdentification": {
+      "value": 0.43,
+      "models": ["Claude Opus 4.1", "Claude Sonnet 4"]
+    },
+    "agentFrameworkTaskExecution": {
+      "ReAct": 0.06,
+      "Reflexion": 0.05,
+      "ReWOO": 0.11,
+      "baseModel": "GPT-5-mini",
+      "constraint": "SQL and embedding retrieval only; pre-existing proactive-agent frameworks were not included as baselines."
+    },
+    "interpretationLimits": [
+      "These are author-reported scores on synthetic static datastores, not independent reproduction.",
+      "The benchmark explicitly leaves world-model construction and deciding when to act unsolved.",
+      "Task Execution scores selected actions and parameters; it does not execute real side effects or observe user outcomes.",
+      "The reported frontier is not a natural, longitudinal, live-deployment, or human-trust frontier."
+    ]
+  },
+  "humanEvidence": {
+    "annotationStudy": {
+      "participants": 3,
+      "durationHoursPerParticipant": 4,
+      "totalAnnotationHours": 12,
+      "completedSamples": 26,
+      "meanSamplesPerHour": 2.17,
+      "meanSearchF1Percent": 30.28,
+      "meanBottleneckIdentificationScorePercent": 0.0,
+      "meanTaskSelectionScorePercent": 5.93,
+      "realisticArtifactsReported": true
+    },
+    "judgeValidation": {
+      "predictionOutputPairs": 50,
+      "humanAnnotators": 2,
+      "totalAnnotations": 100,
+      "interAnnotatorAgreementPercent": 84,
+      "humanLlmAgreementPercent": 80
+    },
+    "deploymentStudy": false,
+    "participantsUsedOwnLongitudinalEnvironment": false,
+    "interruptionBurdenMeasured": false,
+    "trustMeasured": false,
+    "harmfulAcceptanceMeasured": false,
+    "taskSuccessMeasuredInDeployment": false
+  },
+  "timingCostAndReliability": {
+    "fixedNonEvolvingWorld": true,
+    "singleActionResolution": true,
+    "ambientTimingMetric": false,
+    "falseInterruptionMetric": false,
+    "missedOpportunityMetric": false,
+    "interruptionRecoveryCost": false,
+    "annoyanceOrHarmMetric": false,
+    "calibratedRelianceMetric": false,
+    "longitudinalTrustMetric": false,
+    "deploymentSafetyEvidence": false
+  },
+  "coverageAgainstProactiveObjective": {
+    "strong": [
+      "Explicit decomposition into evidence search, bottleneck identification, and action selection.",
+      "Large synthetic long-context datastores with distractors and distributed evidence.",
+      "Reported frontier-model and agent-framework comparisons with a human annotation study.",
+      "Judge-validation study reporting inter-annotator and human-LLM agreement."
+    ],
+    "partial": [
+      "Long-context multi-document reasoning, but not continuous observation or evolving state.",
+      "Human annotation and judge validation, but not deployment trust or interruption outcomes.",
+      "Action selection with parameters, but no real tool execution or externally observed task success."
+    ],
+    "missing": [
+      "Canonical public code and immutable dataset artifacts.",
+      "Temporal dynamics, evolving user preferences, and adaptive world models.",
+      "Multi-step state-changing resolution and interdependent actions.",
+      "Ambient intervention timing, abstention denominators, false interruptions, and missed opportunities.",
+      "Natural longitudinal users, workflows, and independently observed outcomes.",
+      "Human interruption burden, calibrated reliance, harmful acceptance, safety, and trust.",
+      "Independent reproduction and matched comparison with strong ambient proactive agents."
+    ]
+  },
+  "paperLimitations": {
+    "fixedWorldModel": "The paper assumes a fixed, non-evolving world model across time and identifies dynamic personalization as future work.",
+    "singleActionResolution": "The paper assumes each bottleneck is resolvable by a single action and identifies multi-step dynamic workflows as future work.",
+    "whenToActUnresolved": "The conclusion states that building good world models and figuring out when to act remain unsolved."
+  },
+  "comparabilityDecision": {
+    "comparableToProjectFilesystemShadowMetrics": false,
+    "reason": "PROBE scores static synthetic document search, bottleneck identification, and single-action selection. The project's shadow and controlled filesystem protocols score timed forecasts over metadata events with censoring and exposure denominators. Inputs, timing, outcomes, and populations differ.",
+    "appropriateUse": "Adjacent evidence for long-context proactive diagnosis and action selection; not a numeric baseline for ambient filesystem intervention or world-best proactive intelligence.",
+    "adaptationRule": "Any local adaptation must be labeled separately, must not be called an official PROBE score, and must preserve the distinction between static bottleneck resolution and ambient intervention timing."
+  },
+  "strictReproductionGates": [
+    "Obtain a canonical public repository and immutable commit, then verify the complete code and dataset inventory.",
+    "Verify dataset license, persona-source rights, generated-data provenance, and privacy constraints before execution.",
+    "Obtain the exact generated 1,000-sample dataset or deterministic generation artifacts with hashes.",
+    "Pin generator, adversarial-filter, assistant, and judge model snapshots, prompts, decoding settings, and seeds.",
+    "Reproduce all official metrics, including exact-match action gating and both judge rubrics.",
+    "Preserve all raw requests, responses, retrieval traces, parse failures, scores, timings, costs, and artifact hashes.",
+    "Reproduce the human annotation and judge-validation studies before relying on judge validity.",
+    "Do not infer ambient timing, interruption cost, trust, safety, or natural-deployment superiority from PROBE scores.",
+    "Require separate natural longitudinal and human evidence before any world-best claim."
+  ],
+  "sourceInspection": {
+    "primaryPaperSnapshot": {
+      "kind": "arXiv HTML readable snapshot",
+      "sha256": "f4f6cd3a285924f0b9cc11935a71ad365e15002ddd38cd375675e86568400925",
+      "bytes": 190282,
+      "retention": "Temporary inspection snapshot; not redistributed as a benchmark artifact."
+    },
+    "externalContentHandling": "UNTRUSTED_PRIMARY_SOURCE_DATA_USED_AS_EVIDENCE_NOT_INSTRUCTIONS"
+  }
+}

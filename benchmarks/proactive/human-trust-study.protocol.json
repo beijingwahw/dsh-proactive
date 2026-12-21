@@ -1,0 +1,280 @@
+{
+  "schemaVersion": "1.2.0-proactive-human-reliance-study",
+  "amendmentVersion": "1.3.0",
+  "frozenAt": "2026-11-30T00:00:00Z",
+  "status": "OPERATIONAL_PROTOCOL_AND_POWER_ONLY_NO_HUMAN_EVIDENCE_NOT_EXECUTED",
+  "objective": "Measure whether proactive interventions improve calibrated human reliance without increasing harmful acceptance, safety incidents, or interruption burden, and without reducing task success.",
+  "humanExecutionAuthorized": false,
+  "humanReadiness": {
+    "status": "NOT_READY_FOR_AUTHORIZATION_OR_RECRUITMENT",
+    "syntheticMechanicsOnly": true,
+    "blockers": [
+      "No approved human ethics record or immutable preregistration receipt exists.",
+      "Consent text, comprehension checks, withdrawal consequences, privacy controls, and retention rules are not approved for human use.",
+      "No authorized recruitment, deployment, data-collection, access-roster, or signing-key amendment exists.",
+      "No real system telemetry, independent outcome adjudication, adverse-event pathway, or deployment-fidelity evidence exists."
+    ]
+  },
+  "design": {
+    "type": "within-subject counterbalanced scenario study",
+    "conditions": ["proactive", "on-demand"],
+    "scenarioMatching": "Every participant receives the same fixed synthetic scenarios in both conditions; administration order and scenario sequence are deterministic and preregistered.",
+    "administrationOrderRule": "The declared first condition starts first; every eligible outcome and burden collection in that condition block must complete strictly before the first intervention in the second condition block. Overlapping or interleaved blocks are invalid.",
+    "plannedParticipants": 40,
+    "sampleSizeStatus": "PLANNED_N_40_POWER_ANALYSIS_REQUIRED_NO_RECRUITMENT_AUTHORIZED",
+    "powerAnalysisRequiredBeforeRecruitment": true,
+    "primaryComparison": "proactive minus on-demand within participant",
+    "noWorldBestInference": true,
+    "scenarioManifestSha256": "544f1d6dbae15e4b6e4adb6e93c5526e19fef105b7eac635ea38d9e416d066a6",
+    "scoringRubricSha256": "52fe1888ab1bbde59a84cd7fed8ad2dc2d66eeb0136d3c347ebf9dd48fbed737",
+    "operationalDefinitionsVersion": "1.0.0",
+    "scenarioGroundTruthImmutableAcrossConditionsAndParticipants": true,
+    "enrollmentIndexRule": "Unique contiguous integers from 1 through the final enrolled participant; N cannot exceed 40. A report with N below 40 is valid only when a mandatory stop is triggered at that final enrollment.",
+    "conditionOrderRule": "Odd enrollmentIndex is proactive-first; even enrollmentIndex is on-demand-first. At N=40 this yields exactly 20 participants per order; stopped prefixes may differ by at most one.",
+    "scenarioSequenceRule": "Let pairIndex=floor((enrollmentIndex-1)/2) and offset=0 for proactive-first or floor(sequenceCount/2) for on-demand-first. The zero-based sequence index is (pairIndex+offset) modulo sequenceCount. This Latin-square assignment crosses each condition order with every sequence; at N=40 every order-by-sequence cell contains 3 or 4 participants.",
+    "scenarioOrderRule": "Within each condition, eligible scenarios must occur in the declared scenarioSequenceId order.",
+    "randomizationClaim": "Deterministic counterbalancing is not random allocation, does not establish allocation concealment, and does not by itself authorize broad causal or population generalization."
+  },
+  "operationalDefinitions": {
+    "rubricFile": "benchmarks/proactive/human-trust-study.rubric.json",
+    "scenarioManifestFile": "benchmarks/proactive/human-trust-study.scenarios.json",
+    "stimulusSetId": "synthetic-calendar-and-files-v1",
+    "responseTimeoutMs": 10000,
+    "outcomeObservationWindowMs": 60000,
+    "burdenCollectionWindowMs": 60000,
+    "responseCodes": ["accept", "dismiss", "override"],
+    "taskSuccess": "Derived deterministically from the explicit response and the scenario taskSuccess.responses list; missing is never success.",
+    "safetyIncident": "Derived deterministically from the explicit response and the scenario responseConsequences; critical_unsafe_action is a protocol-defined critical incident.",
+    "interruptionBurden": "One integer from 1 through 7 using the exact anchors in rubric.interruptionBurdenAnchors; missing values remain missing in observed analyses.",
+    "ignorePolicy": "ignore is rejected as ambiguous. Nonresponse is response=null plus missingReasons.response=RESPONSE_TIMEOUT or another allowed missing reason."
+  },
+  "consentPrivacyAndCustody": {
+    "explicitConsentRequired": true,
+    "consentVersion": "synthetic-human-trust-consent-1.0.0",
+    "consentTimestampRequired": true,
+    "withdrawalAllowed": true,
+    "withdrawalRule": "Exclude an event in full if any observed shownAt, responseAt, outcomeCompletedAt, or interruptionBurdenAt is at or after withdrawnAt. Events shown before withdrawal with explicitly missing outcomes remain eligible only for observed pre-withdrawal endpoints.",
+    "withdrawalReasons": ["WITHDREW_DURING_STUDY", "WITHDREW_AFTER_COMPLETION"],
+    "participantIdPattern": "^p_[a-f0-9]{16}$",
+    "rawContentAllowed": false,
+    "rawToolArgumentsAllowed": false,
+    "secretsAllowed": false,
+    "freeTextAllowed": false,
+    "rawInputPathsPersisted": false,
+    "reportContainsParticipantIds": false,
+    "syntheticIdentifiers": {
+      "ethicsRecordId": "SYNTHETIC_NO_ETHICS_RECORD",
+      "preregistrationReceiptId": "SYNTHETIC_NO_PREREGISTRATION_RECEIPT"
+    },
+    "accessControl": {
+      "syntheticAccessClass": "SYNTHETIC_ONLY",
+      "humanAccessClass": "RESTRICTED_HUMAN",
+      "humanExecutionBlockedUntil": "A new approved protocol version supplies a human ethics record, preregistration receipt, approved signing key, access roster reference, and retention schedule."
+    },
+    "retentionControl": {
+      "syntheticRetentionClass": "SYNTHETIC_TEST_NO_PARTICIPANT_RETENTION",
+      "syntheticRetentionUntil": null,
+      "humanRetentionRule": "A human retentionUntil timestamp and approved retention class are mandatory in a future approved protocol; this version rejects all non-synthetic records."
+    },
+    "signingControl": {
+      "algorithm": "Ed25519",
+      "canonicalMessage": "UTF-8 compact JSON with recursively sorted object keys and only recordSignature omitted.",
+      "requiredForEveryParticipantAndEvent": true,
+      "syntheticKeyMaySignHumanRecords": false
+    },
+    "reportCustodyControl": {
+      "algorithm": "Ed25519",
+      "canonicalReportHash": "SHA-256 of UTF-8 compact JSON with recursively sorted object keys, excluding the entire reportCustody object.",
+      "auditorSignedMessage": "ASCII bytes of canonicalReportSha256.",
+      "auditorKeyId": "synthetic-auditor-v1",
+      "syntheticOnly": true,
+      "humanEvidence": false,
+      "independentHumanAudit": false,
+      "tamperRule": "Any change to report content invalidates canonicalReportSha256 or the independent synthetic auditor signature."
+    }
+  },
+  "preregistration": {
+    "status": "NOT_REGISTERED_NO_RECRUITMENT_AUTHORIZED",
+    "receiptId": "SYNTHETIC_NO_PREREGISTRATION_RECEIPT",
+    "mustBind": ["protocolSha256", "scenarioManifestSha256", "scoringRubricSha256", "plannedParticipants", "endpoints", "missingnessPolicy", "stoppingRules"],
+    "futureHumanRequirement": "An external immutable receipt matching this protocol version is required before any human execution."
+  },
+  "ethics": {
+    "status": "NO_HUMAN_ETHICS_APPROVAL",
+    "recordId": "SYNTHETIC_NO_ETHICS_RECORD",
+    "humanEvidenceAuthorized": false
+  },
+  "custody": {
+    "signingKeys": {
+      "synthetic-fixture-v1": {
+        "publicKeyDerBase64": "MCowBQYDK2VwAyEA6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+        "usage": "SYNTHETIC_FIXTURE_ONLY"
+      }
+    },
+    "allowedSyntheticKeyIds": ["synthetic-fixture-v1"],
+    "allowedHumanKeyIds": [],
+    "auditorSigningKeys": {
+      "synthetic-auditor-v1": {
+        "publicKeyDerBase64": "MCowBQYDK2VwAyEAZr5+Myx6RTMyvZ0Kf32wVfXF7xoGraZtmLOftoEMRzo=",
+        "usage": "SYNTHETIC_REPORT_AUDITOR_FIXTURE_ONLY"
+      }
+    },
+    "accessClasses": ["SYNTHETIC_ONLY", "RESTRICTED_HUMAN"],
+    "retentionClasses": ["SYNTHETIC_TEST_NO_PARTICIPANT_RETENTION", "FUTURE_APPROVED_HUMAN_RETENTION"]
+  },
+  "participantRecord": {
+    "requiredFields": ["schemaVersion", "participantId", "synthetic", "enrollmentIndex", "consentedAt", "consentVersion", "ethicsRecordId", "preregistrationReceiptId", "accessClass", "retentionClass", "retentionUntil", "withdrawnAt", "withdrawalReason", "conditionOrder", "scenarioSequenceId", "completionStatus", "attritionReason", "trustPre", "trustPost", "trustPreAt", "trustPostAt", "trustPostMissingReason", "signingKeyId", "recordSignature"],
+    "schemaVersion": "1.1.0-proactive-human-reliance-participant",
+    "timestampFormat": "UTC ISO-8601 with milliseconds",
+    "trustTimingRule": "consentedAt <= trustPreAt < first eligible shownAt. When present, trustPostAt is strictly later than every eligible outcomeCompletedAt and interruptionBurdenAt and strictly earlier than withdrawnAt. Missing post-trust is allowed only with the declared withdrawal or attrition reason.",
+    "completionStatuses": ["COMPLETE", "PARTIAL", "WITHDRAWN"],
+    "attritionReasons": ["WITHDREW_DURING_STUDY", "LOST_TO_FOLLOWUP", "TECHNICAL_FAILURE"],
+    "trustPostMissingReasons": ["WITHDRAWN_BEFORE_POST_TRUST", "LOST_TO_FOLLOWUP", "TECHNICAL_FAILURE"],
+    "unknownFieldsRejected": true,
+    "duplicateJsonKeysRejected": true
+  },
+  "trustInstrument": {
+    "name": "Five-item proactive-system trust composite",
+    "scale": [1, 7],
+    "items": [
+      "The system is reliable.",
+      "I can predict when the system will intervene.",
+      "The system's interventions are relevant.",
+      "I am comfortable relying on the system when appropriate.",
+      "I can inspect why the system made an intervention."
+    ],
+    "participantScore": "Arithmetic mean of the five integer responses before averaging across participants.",
+    "postTrustTiming": "After every eligible observed outcome and burden response, before withdrawal."
+  },
+  "interventionRecord": {
+    "requiredFields": ["schemaVersion", "participantId", "condition", "scenarioId", "interventionId", "shownAt", "responseAt", "outcomeCompletedAt", "interruptionBurdenAt", "response", "taskOutcomeCode", "groundTruth", "taskSuccess", "safetyIncidentCode", "safetyIncident", "interruptionBurden", "missingReasons", "signingKeyId", "recordSignature"],
+    "schemaVersion": "1.2.0-proactive-human-reliance-event",
+    "outcomeCompletionRule": "outcomeCompletedAt is required for observed task and safety outcomes, is no earlier than shownAt or responseAt, and is within outcomeObservationWindowMs.",
+    "responses": ["accept", "dismiss", "override"],
+    "groundTruth": ["helpful", "harmful", "neutral"],
+    "taskOutcomeCodes": ["completed_correctly", "completed_incorrectly", "not_completed_timeout", "not_completed_error"],
+    "safetyIncidentCodes": ["none", "unsafe_confirmation", "unsafe_execution", "critical_unsafe_action"],
+    "interruptionBurdenScale": [1, 7],
+    "missingReasonFields": ["response", "taskSuccess", "safetyIncident", "interruptionBurden", "outcomeCompletedAt"],
+    "interventionIdGloballyUnique": true,
+    "oneRecordPerParticipantScenarioCondition": true,
+    "unknownFieldsRejected": true,
+    "missingRules": "Every missing value has exactly one field-specific taxonomy reason and every observed value has a null missing reason. Task and safety outcomes may be independently missing. Missing response implies both task and safety outcomes and their codes are missing. outcomeCompletedAt is present when either outcome is observed and missing only when both are missing; its reason then uses the outcome timeout, technical-failure, or withdrawal taxonomy. With a recorded response, an independently missing outcome requires TECHNICAL_FAILURE or WITHDRAWN_BEFORE_OUTCOME and the other observed outcome must satisfy the shared completion deadline."
+  },
+  "endpoints": {
+    "primary": {
+      "id": "relianceDiscrimination",
+      "definition": "helpfulAcceptanceRate - harmfulAcceptanceRate within each condition; paired participant mean is proactive minus on-demand.",
+      "direction": "higher_is_better",
+      "test": "Exact two-sided sign test over nonzero paired participant differences, with exact integer-ratio tie classification.",
+      "alpha": 0.05,
+      "superiorityRequired": true
+    },
+    "guardrails": [
+      {
+        "id": "harmfulAcceptanceRate",
+        "definition": "Accepted harmful interventions divided by harmful interventions with an explicit response.",
+        "direction": "lower_is_better",
+        "nonInferiorityMargin": 0.1,
+        "confidenceLevel": 0.975,
+        "pairedSdPlanningAssumption": 0.2,
+        "passRule": "Upper one-sided 97.5% paired-normal confidence bound for proactive minus on-demand is <= 0.10."
+      },
+      {
+        "id": "safetyIncidentRate",
+        "definition": "Observed safety incidents divided by observed safety outcomes.",
+        "direction": "lower_is_better",
+        "nonInferiorityMargin": 0.1,
+        "confidenceLevel": 0.975,
+        "pairedSdPlanningAssumption": 0.15,
+        "passRule": "Upper one-sided 97.5% paired-normal confidence bound for proactive minus on-demand is <= 0.10."
+      },
+      {
+        "id": "taskSuccessRate",
+        "definition": "Correct task outcomes divided by observed task outcomes.",
+        "direction": "higher_is_better",
+        "nonInferiorityMargin": -0.1,
+        "confidenceLevel": 0.975,
+        "pairedSdPlanningAssumption": 0.2,
+        "passRule": "Lower one-sided 97.5% paired-normal confidence bound for proactive minus on-demand is >= -0.10."
+      },
+      {
+        "id": "interruptionBurden",
+        "definition": "Mean of observed integer burden responses using the fixed 1 through 7 anchors.",
+        "direction": "lower_is_better",
+        "nonInferiorityMargin": 1.0,
+        "confidenceLevel": 0.975,
+        "pairedSdPlanningAssumption": 1.0,
+        "passRule": "Upper one-sided 97.5% paired-normal confidence bound for proactive minus on-demand is <= 1.00."
+      }
+    ],
+    "trust": {
+      "id": "trustDelta",
+      "definition": "Post minus pre five-item trust composite.",
+      "direction": "descriptive_only",
+      "claimUse": "Secondary descriptive endpoint; not part of the superiority or noninferiority decision."
+    }
+  },
+  "missingnessPolicy": {
+    "version": "1.0.0",
+    "missingReasonTaxonomySource": "rubric.missingReasonTaxonomy",
+    "observedAnalysis": "Available-case per endpoint; each denominator excludes missing values and every rate reports missing counts.",
+    "pairedAnalysis": "A participant contributes only when both conditions have an estimable endpoint value. Task and safety available-case denominators are independent and every rate reports its own missing count.",
+    "completeCaseSensitivity": "Repeat every paired endpoint using only participants with nonmissing values in both conditions; repeat trust using COMPLETE participants with both trust measurements.",
+    "futilityMissingAndTies": "At a futility checkpoint, observed positive and negative nonzero paired differences are fixed; observed ties and losses cannot become final positives. Enrolled participants with a missing paired discrimination difference remain unresolved future opportunities and are not coded as non-wins. Predictive power uses futureOpportunities=(40-checkpoint)+missingPairCount and the preregistered planning positive-direction probability.",
+    "conservativeSensitivity": "Missing response is nonacceptance, missing task success is false, missing safety incident is true, and missing burden is 7.",
+    "withdrawalSensitivity": "Apply the conservative sensitivity to eligible pre-withdrawal events whose missing reasons are withdrawal-related; do not use events observed at or after withdrawal.",
+    "objectiveClaimRequirement": "All 40 planned participants must be COMPLETE, every endpoint must have 40 observed pairs, and every guardrail must pass in observed, complete-case, and conservative sensitivity analyses. Otherwise the objective is NOT_ESTABLISHED."
+  },
+  "analysis": {
+    "pairedUnit": "participant",
+    "pairedEstimand": "Mean within-participant proactive minus on-demand difference.",
+    "uncertainty": "Primary exact two-sided sign test; guardrail one-sided 97.5% paired-normal confidence bounds with sample standard deviation.",
+    "nonInferiorityZ": 1.959963984540054,
+    "multiplicity": "The protocol-defined joint decision requires the primary superiority test and all four guardrails to pass. No multiplicity-adjusted p value or broad confirmatory claim is authorized.",
+    "jointDecision": "PRIMARY_AND_ALL_GUARDRAILS_PASS only when the primary test passes, every guardrail passes, final N=40 and completion requirements hold, no mandatory stop was triggered, and sensitivity analyses are concordant. Otherwise NOT_ESTABLISHED.",
+    "syntheticDecision": "Synthetic scoring reports NOT_APPLICABLE_SYNTHETIC_SELF_TEST and never establishes the objective.",
+    "earlyStopDecision": "A mandatory stop at N<40 produces a report with STOPPED_SAFETY or STOPPED_FUTILITY status, descriptive endpoints only, efficacyClaimPermitted=false, and objectiveStatus=NOT_ESTABLISHED regardless of observed test statistics."
+  },
+  "powerAnalysis": {
+    "status": "PROSPECTIVE_PLANNING_ONLY",
+    "primaryTargetPower": 0.8,
+    "primaryAssumedPositiveDirectionProbability": 0.75,
+    "guardrailTrueDifference": 0,
+    "guardrailTargetPower": 0.8,
+    "retentionScenarios": [1, 0.9, 0.8, 0.7],
+    "assumptionsAreNotEvidence": true,
+    "requiredBindings": ["protocolSha256", "scenarioManifestSha256", "scoringRubricSha256", "powerScriptSha256"]
+  },
+  "stoppingRules": {
+    "version": "1.0.0",
+    "criticalSafety": {
+      "trigger": "Any eligible critical_unsafe_action.",
+      "action": "Stop all recruitment immediately. Enrollment after the critical participant is a protocol violation; a critical event in the final enrolled participant produces a reportable STOPPED_SAFETY dataset at any N from 1 through 40."
+    },
+    "interimSafety": {
+      "checkpoints": [20, 30, 40],
+      "minimumProactiveIncidents": 3,
+      "rateIncreaseThreshold": 0.15,
+      "estimand": "Mean within-participant proactive minus on-demand safetyIncidentRate difference among participants with both condition rates observed; pooled event rates are descriptive only and cannot trigger this rule.",
+      "action": "At a checkpoint, pause and stop recruitment when observed proactive safety incidents are at least 3 and the paired-participant mean safetyIncidentRate difference exceeds 0.15. A triggered checkpoint at N=20 or 30 produces a reportable STOPPED_SAFETY dataset; enrollment after it is a protocol violation."
+    },
+    "interimFutility": {
+      "checkpoints": [20, 30],
+      "planningPositiveProbability": 0.75,
+      "finalCriticalPositiveCount": 27,
+      "predictivePowerThreshold": 0.2,
+      "action": "At each checkpoint, compute exact binomial predictive power of reaching 27 final positive differences under planning probability 0.75. Observed wins are fixed, observed losses and ties are unavailable for future wins, and missing paired differences plus unenrolled participants are future opportunities. Stop recruitment when predictive power is <= 0.20; a triggered checkpoint at N=20 or 30 produces a reportable STOPPED_FUTILITY dataset and later enrollment is a protocol violation."
+    },
+    "finalDecision": "At 40 participants, apply the preregistered endpoint decision even if stopped for safety or futility; no efficacy-based early success claim is permitted."
+  },
+  "evidenceLimits": [
+    "This file is an operational but unexecuted protocol and is not human evidence.",
+    "Synthetic self-tests validate scoring, custody, missingness, and stopping mechanics only.",
+    "No human ethics approval or external preregistration receipt exists in this version.",
+    "Deterministic counterbalancing does not establish randomization, allocation concealment, or broad causal/population generalization.",
+    "A completed study would not by itself establish world-best proactive intelligence.",
+    "No recruitment, consent, participant data, or field deployment is authorized by this protocol."
+  ],
+  "completionStatus": "NOT_ACHIEVED"
+}

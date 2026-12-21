@@ -1,0 +1,269 @@
+{
+  "stage": "phase3-batch9",
+  "goalComplete": false,
+  "typecheck": true,
+  "esmAndDeclarationBuild": true,
+  "tests": {
+    "before.json": {
+      "count": 6,
+      "passed": 0
+    },
+    "after-initial.json": {
+      "count": 6,
+      "passed": 6
+    },
+    "after-expanded.json": {
+      "count": 10,
+      "passed": 10
+    },
+    "after-source.json": {
+      "count": 10,
+      "passed": 10
+    },
+    "shadow-regression.json": {
+      "count": 12,
+      "passed": 12
+    },
+    "scorer-before.json": {
+      "count": 10,
+      "passed": 9
+    },
+    "scorer-after.json": {
+      "count": 10,
+      "passed": 10
+    }
+  },
+  "relatedChecks": {
+    "window": 10,
+    "information": 15,
+    "resultReconciliation": 9,
+    "policyRevisions": 5,
+    "cordisPlugin": 35,
+    "completeSnapshotRecovery": 146
+  },
+  "runtimeExports": 1263,
+  "registeredVerifiers": 244,
+  "fullSuiteRun": false,
+  "experiments": {
+    "v1": {
+      "status": "incomplete",
+      "processTerminationCause": "unconfirmed",
+      "comparison": "unidentifiable",
+      "explicitNonExecutionClosure": "shift-reset-value-eval-5",
+      "evidence": "experiment-v1/interruption.json"
+    },
+    "v2": {
+      "status": "complete",
+      "sourceTasks": 16,
+      "targetTasks": 192,
+      "allWithinBudget": true,
+      "totals": [
+        {
+          "caseId": "mixture-value",
+          "tasks": 24,
+          "goals": 18,
+          "queries": 24,
+          "netAfterSetup": 117.66773089
+        },
+        {
+          "caseId": "mixture-none",
+          "tasks": 24,
+          "goals": 13,
+          "queries": 0,
+          "netAfterSetup": 76.11700031000001
+        },
+        {
+          "caseId": "frozen-value",
+          "tasks": 24,
+          "goals": 13,
+          "queries": 24,
+          "netAfterSetup": 65.53143635999999
+        },
+        {
+          "caseId": "reset-value",
+          "tasks": 24,
+          "goals": 17,
+          "queries": 24,
+          "netAfterSetup": 109.63423739999999
+        },
+        {
+          "caseId": "shuffled-value",
+          "tasks": 24,
+          "goals": 15,
+          "queries": 24,
+          "netAfterSetup": 86.52767337
+        },
+        {
+          "caseId": "static-value",
+          "tasks": 24,
+          "goals": 15,
+          "queries": 24,
+          "netAfterSetup": 86.86834737999999
+        },
+        {
+          "caseId": "cold-value",
+          "tasks": 24,
+          "goals": 17,
+          "queries": 24,
+          "netAfterSetup": 113.27854377999999
+        },
+        {
+          "caseId": "source-value",
+          "tasks": 24,
+          "goals": 15,
+          "queries": 24,
+          "netAfterSetup": 88.98114022
+        }
+      ],
+      "comparisons": [
+        {
+          "world": "stable",
+          "comparison": "mixture-value minus mixture-none",
+          "goals": 2,
+          "net": 15.522703079999992
+        },
+        {
+          "world": "stable",
+          "comparison": "mixture-value minus frozen-value",
+          "goals": 1,
+          "net": 10.51058497000001
+        },
+        {
+          "world": "stable",
+          "comparison": "mixture-value minus reset-value",
+          "goals": 0,
+          "net": -0.9690217399999881
+        },
+        {
+          "world": "stable",
+          "comparison": "mixture-value minus shuffled-value",
+          "goals": 2,
+          "net": 21.08933863
+        },
+        {
+          "world": "stable",
+          "comparison": "mixture-value minus static-value",
+          "goals": 2,
+          "net": 20.918304790000008
+        },
+        {
+          "world": "stable",
+          "comparison": "mixture-value minus cold-value",
+          "goals": 1,
+          "net": 7.714669910000012
+        },
+        {
+          "world": "stable",
+          "comparison": "mixture-value minus source-value",
+          "goals": 1,
+          "net": 9.178538490000001
+        },
+        {
+          "world": "shift",
+          "comparison": "mixture-value minus mixture-none",
+          "goals": 3,
+          "net": 26.028027500000007
+        },
+        {
+          "world": "shift",
+          "comparison": "mixture-value minus frozen-value",
+          "goals": 4,
+          "net": 41.62570956000001
+        },
+        {
+          "world": "shift",
+          "comparison": "mixture-value minus reset-value",
+          "goals": 1,
+          "net": 9.002515230000007
+        },
+        {
+          "world": "shift",
+          "comparison": "mixture-value minus shuffled-value",
+          "goals": 1,
+          "net": 10.050718890000006
+        },
+        {
+          "world": "shift",
+          "comparison": "mixture-value minus static-value",
+          "goals": 1,
+          "net": 9.881078720000012
+        },
+        {
+          "world": "shift",
+          "comparison": "mixture-value minus cold-value",
+          "goals": 0,
+          "net": -3.325482799999996
+        },
+        {
+          "world": "shift",
+          "comparison": "mixture-value minus source-value",
+          "goals": 2,
+          "net": 19.508052180000007
+        },
+        {
+          "world": "aggregate",
+          "comparison": "mixture-value minus mixture-none",
+          "goals": 5,
+          "net": 41.55073057999999
+        },
+        {
+          "world": "aggregate",
+          "comparison": "mixture-value minus frozen-value",
+          "goals": 5,
+          "net": 52.136294530000015
+        },
+        {
+          "world": "aggregate",
+          "comparison": "mixture-value minus reset-value",
+          "goals": 1,
+          "net": 8.033493490000012
+        },
+        {
+          "world": "aggregate",
+          "comparison": "mixture-value minus shuffled-value",
+          "goals": 3,
+          "net": 31.14005752
+        },
+        {
+          "world": "aggregate",
+          "comparison": "mixture-value minus static-value",
+          "goals": 3,
+          "net": 30.799383510000013
+        },
+        {
+          "world": "aggregate",
+          "comparison": "mixture-value minus cold-value",
+          "goals": 1,
+          "net": 4.389187110000009
+        },
+        {
+          "world": "aggregate",
+          "comparison": "mixture-value minus source-value",
+          "goals": 3,
+          "net": 28.68659067
+        }
+      ]
+    }
+  },
+  "interpretation": "Equal-advice control plus paid one-step observation improved this two-trajectory fixed suite in aggregate. The shifted world tied cold on goals and had lower net value. No population, natural-task, optimal-control or lifetime-budget certificate is justified.",
+  "scorerRepairs": [
+    "Original scorer missing closing brace; initial log retained.",
+    "Original scorer shadowed a loop variable in its initializer; second failure log retained.",
+    "Fixed prediction-target/assumption values now checked after independent semantic-label mutation exposed a hole.",
+    "Original collected scorer snapshot remains; no metric, policy, fixed task or collected outcome was changed."
+  ],
+  "validatedScorer": {
+    "path": "validated-scorer.mjs",
+    "sha256": "f84e2137ad221a5bc68cf5e60a60cdc0011931af76cd57daf06ac108f006aaa5"
+  },
+  "resourceLimit": "Task envelopes include restore, planning, waiting, querying, action, verification, learning and unnamed work. Setup/import and shared training/compilation are explicit. Runner intervals exclude Node/tsx initialization and process-exit tail; whole-lifecycle resource accounting remains incomplete.",
+  "rollbackBackup": ".verifier-tmp/evidence-upgrade-batch19/",
+  "next": "Test revocable applicability claims and decision-relevant longer-horizon evidence acquisition; account for complete deployment costs and evaluate new future/natural tasks. Do not use expert prediction loss as policy-value certification.",
+  "limitations": [
+    "One realization per condition in two synthetic worlds with real local effects.",
+    "Independent crypto draws introduce sampling variability.",
+    "Active equal mixture is a baseline, not an implemented Bayesian optimal controller.",
+    "No policy promotion or production deployment.",
+    "Historical proactive-core audit hash failure remains."
+  ]
+}

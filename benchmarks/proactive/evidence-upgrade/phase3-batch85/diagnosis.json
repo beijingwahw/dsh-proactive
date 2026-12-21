@@ -1,0 +1,230 @@
+{
+  "analysis": "post-hoc, no policy changes",
+  "panels": {
+    "eslint": {
+      "revisions": 40,
+      "withDemand": 5,
+      "completed": 38,
+      "completedWithDemand": 5,
+      "prices": {
+        "0.5": {
+          "contrastingRevisions": [
+            {
+              "week": "week-2025-05-25",
+              "version": "9.27.0",
+              "weeks": 1,
+              "realizedDemand": false,
+              "transfer": "read",
+              "local": "wait",
+              "transferForecast": 0.7380952380952381,
+              "localForecast": 0.5,
+              "costDelta": 1.0
+            },
+            {
+              "week": "week-2025-06-01",
+              "version": "9.28.0",
+              "weeks": 2,
+              "realizedDemand": true,
+              "transfer": "read",
+              "local": "wait",
+              "transferForecast": 0.7380952380952381,
+              "localForecast": 0.5,
+              "costDelta": -0.5
+            },
+            {
+              "week": "week-2025-06-15",
+              "version": "9.29.0",
+              "weeks": 2,
+              "realizedDemand": false,
+              "transfer": "read",
+              "local": "wait",
+              "transferForecast": 0.7857142857142857,
+              "localForecast": 0.6666666666666666,
+              "costDelta": 1.0
+            },
+            {
+              "week": "week-2025-06-29",
+              "version": "9.30.0",
+              "weeks": 1,
+              "realizedDemand": false,
+              "transfer": "read",
+              "local": "wait",
+              "transferForecast": 0.6785714285714286,
+              "localForecast": 0.5,
+              "costDelta": 1.0
+            }
+          ],
+          "pairedCostDelta": 2.5
+        },
+        "2": {
+          "contrastingRevisions": [
+            {
+              "week": "week-2025-07-06",
+              "version": "9.30.1",
+              "weeks": 1,
+              "realizedDemand": false,
+              "transfer": "read",
+              "local": "wait",
+              "transferForecast": 0.36190476190476195,
+              "localForecast": 0.26666666666666666,
+              "costDelta": 1
+            }
+          ],
+          "pairedCostDelta": 1
+        }
+      }
+    },
+    "yargs": {
+      "revisions": 4,
+      "withDemand": 1,
+      "completed": 2,
+      "completedWithDemand": 0,
+      "prices": {
+        "0.5": {
+          "contrastingRevisions": [
+            {
+              "week": "week-2025-05-25",
+              "version": "17.7.2",
+              "weeks": 1,
+              "realizedDemand": true,
+              "transfer": "read",
+              "local": "wait",
+              "transferForecast": 0.7380952380952381,
+              "localForecast": 0.5,
+              "costDelta": -0.5
+            },
+            {
+              "week": "week-2025-06-01",
+              "version": "18.0.0",
+              "weeks": 61,
+              "realizedDemand": false,
+              "transfer": "read",
+              "local": "wait",
+              "transferForecast": 0.7380952380952381,
+              "localForecast": 0.5,
+              "costDelta": 1.0
+            }
+          ],
+          "pairedCostDelta": 0.5
+        },
+        "2": {
+          "contrastingRevisions": [
+            {
+              "week": "week-2026-08-02",
+              "version": "18.1.0",
+              "weeks": 8,
+              "realizedDemand": false,
+              "transfer": "read",
+              "local": "wait",
+              "transferForecast": 0.5714285714285715,
+              "localForecast": 0.3333333333333333,
+              "costDelta": 1
+            }
+          ],
+          "pairedCostDelta": 1
+        }
+      }
+    },
+    "cacache": {
+      "revisions": 8,
+      "withDemand": 6,
+      "completed": 6,
+      "completedWithDemand": 5,
+      "prices": {
+        "0.5": {
+          "contrastingRevisions": [
+            {
+              "week": "week-2025-05-25",
+              "version": "19.0.1",
+              "weeks": 9,
+              "realizedDemand": false,
+              "transfer": "read",
+              "local": "wait",
+              "transferForecast": 0.7380952380952381,
+              "localForecast": 0.5,
+              "costDelta": 1.0
+            },
+            {
+              "week": "week-2025-07-27",
+              "version": "20.0.0",
+              "weeks": 4,
+              "realizedDemand": false,
+              "transfer": "read",
+              "local": "wait",
+              "transferForecast": 0.7380952380952381,
+              "localForecast": 0.5,
+              "costDelta": 1.0
+            }
+          ],
+          "pairedCostDelta": 2.0
+        },
+        "2": {
+          "contrastingRevisions": [
+            {
+              "week": "week-2025-08-24",
+              "version": "20.0.1",
+              "weeks": 13,
+              "realizedDemand": true,
+              "transfer": "read",
+              "local": "wait",
+              "transferForecast": 0.5714285714285715,
+              "localForecast": 0.3333333333333333,
+              "costDelta": -2
+            }
+          ],
+          "pairedCostDelta": -2
+        }
+      }
+    },
+    "glob": {
+      "revisions": 9,
+      "withDemand": 9,
+      "completed": 7,
+      "completedWithDemand": 7,
+      "prices": {
+        "0.5": {
+          "contrastingRevisions": [
+            {
+              "week": "week-2025-05-25",
+              "version": "11.0.2",
+              "weeks": 3,
+              "realizedDemand": true,
+              "transfer": "read",
+              "local": "wait",
+              "transferForecast": 0.7380952380952381,
+              "localForecast": 0.5,
+              "costDelta": -0.5
+            },
+            {
+              "week": "week-2025-06-15",
+              "version": "11.0.3",
+              "weeks": 23,
+              "realizedDemand": true,
+              "transfer": "read",
+              "local": "wait",
+              "transferForecast": 0.7380952380952381,
+              "localForecast": 0.5,
+              "costDelta": -0.5
+            },
+            {
+              "week": "week-2025-11-23",
+              "version": "13.0.0",
+              "weeks": 11,
+              "realizedDemand": true,
+              "transfer": "read",
+              "local": "wait",
+              "transferForecast": 0.7857142857142857,
+              "localForecast": 0.6666666666666666,
+              "costDelta": -0.5
+            }
+          ],
+          "pairedCostDelta": -1.5
+        },
+        "2": {
+          "contrastingRevisions": [],
+          "pairedCostDelta": 0
+        }
+      }
+    }
+  }
+}

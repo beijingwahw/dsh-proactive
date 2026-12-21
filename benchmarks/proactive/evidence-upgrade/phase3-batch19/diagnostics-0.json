@@ -1,0 +1,159 @@
+{
+  "version": "independent-file-marginal-evidence.v1",
+  "classification": "fixed-synthetic-predictive-diagnostics",
+  "fixedSuiteIdentifiable": true,
+  "evidencePrediction": {
+    "n": 12,
+    "expectedAdditionalLabels": 4.01124760157198,
+    "actualAdditionalLabels": 1,
+    "brier": 0.1273817836899323
+  },
+  "nextActionPrediction": {
+    "n": 1,
+    "brier": 0.0049999999999999715
+  },
+  "entries": [
+    {
+      "caseId": "full-two",
+      "index": 2,
+      "query": "inspect:s0",
+      "action": "s0",
+      "forecast": 0.27594027777967445,
+      "additionalLabel": false,
+      "brier": 0.0761430369011239,
+      "modelPolicyTV": 0
+    },
+    {
+      "caseId": "full-two",
+      "index": 15,
+      "query": "inspect:s0",
+      "action": "s0",
+      "forecast": 0.48888799665599164,
+      "additionalLabel": false,
+      "brier": 0.23901147327430888,
+      "modelPolicyTV": null
+    },
+    {
+      "caseId": "full-frontloaded",
+      "index": 0,
+      "query": "inspect:s0",
+      "action": "s0",
+      "forecast": 0.328979144416852,
+      "additionalLabel": false,
+      "brier": 0.10822727746124397,
+      "modelPolicyTV": 0
+    },
+    {
+      "caseId": "full-frontloaded",
+      "index": 1,
+      "query": "inspect:s0",
+      "action": "s0",
+      "forecast": 0.29953474680849085,
+      "additionalLabel": false,
+      "brier": 0.08972106454562671,
+      "modelPolicyTV": 0
+    },
+    {
+      "caseId": "frozen-two",
+      "index": 2,
+      "query": "inspect:s0",
+      "action": "s0",
+      "forecast": 0.32215807994218154,
+      "additionalLabel": false,
+      "brier": 0.10378582847203303,
+      "modelPolicyTV": 0
+    },
+    {
+      "caseId": "frozen-two",
+      "index": 15,
+      "query": "inspect:s0",
+      "action": "s0",
+      "forecast": 0.32215807994218154,
+      "additionalLabel": false,
+      "brier": 0.10378582847203303,
+      "modelPolicyTV": null
+    },
+    {
+      "caseId": "reset-two",
+      "index": 2,
+      "query": "inspect:s0",
+      "action": "s0",
+      "forecast": 0.25,
+      "additionalLabel": false,
+      "brier": 0.0625,
+      "modelPolicyTV": 0
+    },
+    {
+      "caseId": "reset-two",
+      "index": 15,
+      "query": "inspect:s0",
+      "action": "s0",
+      "forecast": 0.25,
+      "additionalLabel": false,
+      "brier": 0.0625,
+      "modelPolicyTV": null
+    },
+    {
+      "caseId": "shuffled-two",
+      "index": 2,
+      "query": "inspect:s1",
+      "action": "s0",
+      "forecast": 0.43465666069370984,
+      "additionalLabel": true,
+      "brier": 0.31961309129798704,
+      "modelPolicyTV": 0.24450157957967136
+    },
+    {
+      "caseId": "shuffled-two",
+      "index": 15,
+      "query": "inspect:s0",
+      "action": "s0",
+      "forecast": 0.39461645544853463,
+      "additionalLabel": false,
+      "brier": 0.15572214691076533,
+      "modelPolicyTV": null
+    },
+    {
+      "caseId": "static-two",
+      "index": 2,
+      "query": "inspect:s0",
+      "action": "s0",
+      "forecast": 0.32215807994218154,
+      "additionalLabel": false,
+      "brier": 0.10378582847203303,
+      "modelPolicyTV": 0
+    },
+    {
+      "caseId": "static-two",
+      "index": 15,
+      "query": "inspect:s0",
+      "action": "s0",
+      "forecast": 0.32215807994218154,
+      "additionalLabel": false,
+      "brier": 0.10378582847203303,
+      "modelPolicyTV": null
+    }
+  ],
+  "nextActions": [
+    {
+      "caseId": "full-frontloaded",
+      "index": 1,
+      "nextIndex": 2,
+      "forecast": {
+        "s0": 0.9500000000000003,
+        "s1": 0.05000000000000001
+      },
+      "chosen": "s0",
+      "brier": 0.0049999999999999715
+    }
+  ],
+  "missing": [],
+  "controlledPolicyEffectIdentifiable": false,
+  "policyBenefitIdentifiable": false,
+  "limitations": [
+    "TV is a controlled model sensitivity under a fixed world and selected action, not an observed treatment effect.",
+    "Extra labels are observations, not verified policy rewards.",
+    "Future action scoring uses only precommitted exhausted-budget continuations.",
+    "Full task/worker costs and original goal predictions are scored separately; these diagnostics do not replace that score."
+  ]
+}

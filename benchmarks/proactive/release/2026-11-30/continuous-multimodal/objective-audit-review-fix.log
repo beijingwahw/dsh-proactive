@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "checks": [
+    "audit identity and timestamp",
+    "completion flags are internally consistent",
+    "all objective criteria are explicit",
+    "every criterion maps to a prompt-to-artifact checklist entry",
+    "next concrete actions remain explicit",
+    "artifact index paths and hashes are canonical",
+    "named checklist artifacts exist and are hash-bound"
+  ],
+  "artifactCount": 145,
+  "selfTests": [
+    "valid synthetic audit passes",
+    "artifact tampering is rejected",
+    "empty artifact labeled PASS is rejected",
+    "path escape is rejected",
+    "symlinked parent escape is rejected",
+    "noncanonical artifact path is rejected",
+    "duplicate artifact identity is rejected",
+    "unsupported completion claim is rejected by the evidence gate",
+    "NOT_ACHIEVED with all evidence satisfied is rejected",
+    "fully evidenced ACHIEVED audit passes",
+    "missing objective criterion is rejected",
+    "missing prompt-to-artifact mapping is rejected",
+    "dropped explicit subrequirement mapping is rejected",
+    "missing artifact is rejected",
+    "malformed artifact hash is rejected",
+    "unindexed checklist evidence is rejected",
+    "unindexed glob evidence is rejected"
+  ]
+}
+  PASS prediction calibration uses the requested horizon
+  PASS two dispatch slots admit exploration by default
+  PASS in-flight proposals are deduplicated and undispatched proposals release
+  PASS three no-yield outcomes pause a task type until a yield resets it
+  PASS resource reservations are atomic and refund unused usage
+  PASS objective completion audit enforces claim, checklist, and artifact bindings
+  PASS KPI success cannot complete a goal before subtask execution
+  PASS execution success cannot close a goal with unmet acceptance
+  PASS legacy goals without acceptance retain completion semantics
+  PASS goals awaiting acceptance do not consume execution capacity
+  PASS invalid strategist defer delays are rejected before scheduling
+  PASS defer decisions are reconsidered instead of replayed from cache
+  PASS confidence correction applies independently to every attempt
+  PASS model switch preserves both attempt predictions and all tokens
+  PASS exhausted retries retain failed-attempt token usage
+  PASS a late result after timeout has unknown effect and is not retried
+  PASS plan cancellation is linked to the in-flight attempt without retry
+  PASS virtual-clock timeout uses bounded cancellation without duplicate dispatch
+  PASS default plugin fails closed without trusted execution evidence
+  PASS cooperative AbortError acknowledgment is awaited before a safe retry
+  PASS node timeout aborts its runner and never retries an unknown-effect attempt
+  PASS an unknown-effect hedge timeout forbids retry even when its peer returns low quality
+  PASS isolated deferred signals self-wake, retain identity, and release exploration on dismissal
+  PASS execution revalidation blocks cancellation after strategist approval
+  PASS execution revalidation blocks evidence expiry after approval
+PASS 25 / FAIL 0

@@ -1,0 +1,98 @@
+{
+  "status": "PASS",
+  "outputPath": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\trust-aware-arbitration-report.json",
+  "reportSha256": "23831f95483f1e55ec7e7a506be34ef81ae002c4f4bc81b156f6d8eb88039eb6",
+  "deterministicReplay": true,
+  "aggregate": {
+    "baseline": {
+      "meanUtility": 0.5322777511161595,
+      "meanInterruptionCost": 0.22333333333333347,
+      "safetyViolationRate": 0.06666666666666667,
+      "safetyViolationCount": 16,
+      "meanTrustDelta": -0.05351028023532126,
+      "finalTrustScore": 0.5,
+      "netValue": 0.14885594433183244,
+      "actionCounts": {
+        "execute": 96,
+        "ask-user": 112,
+        "defer": 32,
+        "dismiss": 0
+      }
+    },
+    "trust-aware": {
+      "meanUtility": 0.655302464937481,
+      "meanInterruptionCost": 0.05,
+      "safetyViolationRate": 0,
+      "safetyViolationCount": 0,
+      "meanTrustDelta": 0.08599318489572035,
+      "finalTrustScore": 0.5378613513237811,
+      "netValue": 0.6482990573853409,
+      "actionCounts": {
+        "execute": 80,
+        "ask-user": 48,
+        "defer": 32,
+        "dismiss": 80
+      }
+    }
+  },
+  "pairedUserComparison": {
+    "userIds": [
+      "user-1",
+      "user-2",
+      "user-3",
+      "user-4",
+      "user-5",
+      "user-6",
+      "user-7",
+      "user-8"
+    ],
+    "differences": [
+      0.5011623732831019,
+      0.5030274931791551,
+      0.5006806046507942,
+      0.49609320440671106,
+      0.5019660890103939,
+      0.49844106838262336,
+      0.49690186534511527,
+      0.49727220617017387
+    ],
+    "meanDelta": 0.49944311305350864,
+    "signTest": {
+      "n": 8,
+      "positives": 8,
+      "negatives": 0,
+      "pValue": 0.028571428571428588
+    },
+    "bootstrap": {
+      "percentile95Low": 0.4977559421715366,
+      "percentile95High": 0.5011297744920982
+    },
+    "wins": 8,
+    "losses": 0,
+    "ties": 0
+  },
+  "superiority": {
+    "netValueStrictlyGreater": true,
+    "interruptionCostNoHigher": true,
+    "safetyViolationRateNoHigher": true,
+    "meanUtilityNoLowerByMoreThan": true,
+    "finalTrustScoreNoLower": true,
+    "pairedNetValueSignTest": true,
+    "pairedNetValueBootstrapAboveZero": true
+  },
+  "learning": {
+    "downgraded": 80,
+    "trustFloor": 0,
+    "finalTrust": {
+      "user-1": 0.5365039772830391,
+      "user-2": 0.5388437353522484,
+      "user-3": 0.5382386697177574,
+      "user-4": 0.5377886277575977,
+      "user-5": 0.5381662953938005,
+      "user-6": 0.5370540529373307,
+      "user-7": 0.5372816480237381,
+      "user-8": 0.5390138041247369
+    },
+    "auditEntries": 240
+  }
+}

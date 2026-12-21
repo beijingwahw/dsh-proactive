@@ -1,0 +1,132 @@
+{
+  "suite": "file-task-signal-controls",
+  "classification": "joint goal-stage fixed-cell mechanism regression; not randomized policy evaluation",
+  "results": [
+    {
+      "name": "ten component and learning controls preserve exposure, original training, numerical learning and restart state",
+      "passed": true
+    }
+  ],
+  "details": [
+    {
+      "id": "full",
+      "records": 128,
+      "labels": 64,
+      "acquiredPairs": 37,
+      "queryStageEvents": 40,
+      "goalStageEvents": 64,
+      "queries": 40,
+      "calibrationVerified": true,
+      "exposureMatched": true,
+      "restartExact": true
+    },
+    {
+      "id": "no-goal-marginal-updates",
+      "records": 128,
+      "labels": 64,
+      "acquiredPairs": 35,
+      "queryStageEvents": 40,
+      "goalStageEvents": 16,
+      "queries": 40,
+      "calibrationVerified": true,
+      "exposureMatched": true,
+      "restartExact": true
+    },
+    {
+      "id": "no-query-updates",
+      "records": 128,
+      "labels": 64,
+      "acquiredPairs": 16,
+      "queryStageEvents": 16,
+      "goalStageEvents": 64,
+      "queries": 40,
+      "calibrationVerified": true,
+      "exposureMatched": true,
+      "restartExact": true
+    },
+    {
+      "id": "frozen",
+      "records": 128,
+      "labels": 16,
+      "acquiredPairs": 16,
+      "queryStageEvents": 16,
+      "goalStageEvents": 16,
+      "queries": 40,
+      "calibrationVerified": true,
+      "exposureMatched": true,
+      "restartExact": true
+    },
+    {
+      "id": "reset",
+      "records": 128,
+      "labels": 1,
+      "acquiredPairs": 0,
+      "queryStageEvents": 0,
+      "goalStageEvents": 1,
+      "queries": 40,
+      "calibrationVerified": true,
+      "exposureMatched": true,
+      "restartExact": true
+    },
+    {
+      "id": "shuffled",
+      "records": 128,
+      "labels": 64,
+      "acquiredPairs": 36,
+      "queryStageEvents": 40,
+      "goalStageEvents": 64,
+      "queries": 40,
+      "calibrationVerified": true,
+      "exposureMatched": true,
+      "restartExact": true
+    },
+    {
+      "id": "value",
+      "records": 128,
+      "labels": 64,
+      "acquiredPairs": 26,
+      "queryStageEvents": 37,
+      "goalStageEvents": 64,
+      "queries": 37,
+      "calibrationVerified": true,
+      "exposureMatched": false,
+      "restartExact": true
+    },
+    {
+      "id": "no-observation",
+      "records": 128,
+      "labels": 64,
+      "acquiredPairs": 16,
+      "queryStageEvents": 16,
+      "goalStageEvents": 64,
+      "queries": 16,
+      "calibrationVerified": true,
+      "exposureMatched": false,
+      "restartExact": true
+    },
+    {
+      "id": "frozen-value",
+      "records": 128,
+      "labels": 16,
+      "acquiredPairs": 16,
+      "queryStageEvents": 16,
+      "goalStageEvents": 16,
+      "queries": 40,
+      "calibrationVerified": true,
+      "exposureMatched": false,
+      "restartExact": true
+    },
+    {
+      "id": "static-cheap",
+      "records": 128,
+      "labels": 16,
+      "acquiredPairs": 16,
+      "queryStageEvents": 16,
+      "goalStageEvents": 16,
+      "queries": 16,
+      "calibrationVerified": true,
+      "exposureMatched": false,
+      "restartExact": true
+    }
+  ]
+}

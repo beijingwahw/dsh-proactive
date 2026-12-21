@@ -1,0 +1,50 @@
+{
+  "suite": "file-information-budget",
+  "results": [
+    {
+      "name": "one shared query has opportunity cost: reserve it when the future conditional decision is more valuable",
+      "passed": true
+    },
+    {
+      "name": "zero remaining queries removes infeasible candidates without hypothetical updates or invented probability support",
+      "passed": true
+    },
+    {
+      "name": "invalid query budgets cannot enter the planning state",
+      "passed": true
+    },
+    {
+      "name": "host configuration rejects invalid or unsupported budget declarations",
+      "passed": true
+    },
+    {
+      "name": "a zero budget still executes the business task using a real no-query receipt",
+      "passed": true
+    },
+    {
+      "name": "ordinary and prospective tasks consume one shared durable allowance and preserve original quotas",
+      "passed": true
+    },
+    {
+      "name": "unknown query result consumes its attempt through restart and never authorizes another read",
+      "passed": true
+    },
+    {
+      "name": "cancel and post-effect persistence failure retain both the consumed allowance and query fact",
+      "passed": true
+    },
+    {
+      "name": "pre-execution persistence failure prevents the query effect while retaining a conservative reservation",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n1 !== 0\n"
+    },
+    {
+      "name": "bounded lookahead freezes the shared quota and never spends it twice across its horizon",
+      "passed": true
+    },
+    {
+      "name": "restart refuses a replenished quota or changed budget configuration",
+      "passed": true
+    }
+  ]
+}

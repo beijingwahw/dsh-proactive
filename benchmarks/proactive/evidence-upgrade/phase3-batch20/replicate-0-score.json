@@ -1,0 +1,1534 @@
+{
+  "version": "independent-common-pacing.v1",
+  "identifiable": true,
+  "classification": "one-fixed-synthetic-world; common-verified-training; paired-query-timing",
+  "training": {
+    "identifiable": true,
+    "actionAudit": {
+      "applicable": true,
+      "version": "epsilon-uniform-48.v1",
+      "decisions": 16,
+      "exactIntervalLawVerified": true,
+      "hostUniformityAssumed": true,
+      "registeredTapeVerified": true,
+      "policyBenefitClaimed": false
+    },
+    "conditionalMemoryAudit": {
+      "applicable": true,
+      "contract": {
+        "version": "discounted-task-evidence.v1",
+        "halfLifeTasks": 4
+      },
+      "decisions": 8,
+      "acquiredLabels": 10,
+      "updates": 10,
+      "finalTick": 8,
+      "weightsVerified": true,
+      "posteriorBeforeCalibration": {
+        "s0": 0.8390707334138476,
+        "s1": 0.40601444838309575
+      },
+      "policyBenefitClaimed": false
+    },
+    "tasks": 8,
+    "goals": 8,
+    "queries": 8,
+    "tariffNet": 63.199999999999996,
+    "process": {
+      "identifiable": true,
+      "cpuMs": 1531.25,
+      "wallMs": 23366.497,
+      "cost": 3.8678997,
+      "totalProcesses": 3,
+      "rootExitCode": 0,
+      "termination": "none",
+      "withinBudget": true,
+      "success": true
+    },
+    "net": 59.33210029999999,
+    "originalBrier": 0.23381674521083837,
+    "allWithinBudget": true
+  },
+  "runs": [
+    {
+      "actionAudit": {
+        "applicable": true,
+        "version": "epsilon-uniform-48.v1",
+        "decisions": 32,
+        "exactIntervalLawVerified": true,
+        "hostUniformityAssumed": true,
+        "registeredTapeVerified": true,
+        "policyBenefitClaimed": false
+      },
+      "conditionalMemoryAudit": {
+        "applicable": true,
+        "contract": {
+          "version": "discounted-task-evidence.v1",
+          "halfLifeTasks": 4
+        },
+        "decisions": 24,
+        "acquiredLabels": 27,
+        "updates": 27,
+        "finalTick": 24,
+        "weightsVerified": true,
+        "posteriorBeforeCalibration": {
+          "s0": 0.5127108023767744,
+          "s1": 0.44021114980514753
+        },
+        "policyBenefitClaimed": false
+      },
+      "feedbackControl": {
+        "applicable": false
+      },
+      "caseId": "full-two",
+      "tasks": 16,
+      "goals": 9,
+      "queries": 2,
+      "tariffNet": 58.499999999999986,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 3906.25,
+        "wallMs": 47373.5938,
+        "cost": 8.643609380000001,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 49.856390619999985,
+      "originalBrier": 0.2803148479276638,
+      "actionBrier": 0.25236691740753475,
+      "taskCpuMs": 3142,
+      "taskWallMs": 28844.8147,
+      "allWithinBudget": true,
+      "informationBudget": 2,
+      "details": [
+        {
+          "task": "full-two-0",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7376465803400748,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-two-1",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6215693986952238,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-two-2",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s0",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-two-3",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6875497312637063,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-two-4",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7114239685190794,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-two-5",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.4225824370357965,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-two-6",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7197847976998942,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-two-7",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7397023255618106,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-two-8",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6287480117685439,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-two-9",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6643955167237954,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-two-10",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s1",
+          "forecast": 0.3819173886939023,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-two-11",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.4961322179937368,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-two-12",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5277831488380208,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-two-13",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.43772339718678827,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-two-14",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5109712426288643,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-two-15",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5692971887990531,
+          "tariffNet": -2.2
+        }
+      ],
+      "netIncludingCommonTraining": 109.18849091999998,
+      "cpuIncludingCommonTraining": 5437.5,
+      "wallIncludingCommonTraining": 70740.0908
+    },
+    {
+      "actionAudit": {
+        "applicable": true,
+        "version": "epsilon-uniform-48.v1",
+        "decisions": 32,
+        "exactIntervalLawVerified": true,
+        "hostUniformityAssumed": true,
+        "registeredTapeVerified": true,
+        "policyBenefitClaimed": false
+      },
+      "conditionalMemoryAudit": {
+        "applicable": true,
+        "contract": {
+          "version": "discounted-task-evidence.v1",
+          "halfLifeTasks": 4
+        },
+        "decisions": 24,
+        "acquiredLabels": 27,
+        "updates": 27,
+        "finalTick": 24,
+        "weightsVerified": true,
+        "posteriorBeforeCalibration": {
+          "s0": 0.5490242005396538,
+          "s1": 0.4690593893887046
+        },
+        "policyBenefitClaimed": false
+      },
+      "feedbackControl": {
+        "applicable": false
+      },
+      "caseId": "full-frontloaded",
+      "tasks": 16,
+      "goals": 10,
+      "queries": 2,
+      "tariffNet": 68.99999999999997,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 3046.875,
+        "wallMs": 47360.2987,
+        "cost": 7.78290487,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 61.21709512999997,
+      "originalBrier": 0.2827506075265739,
+      "actionBrier": 0.23999791220476696,
+      "taskCpuMs": 2157,
+      "taskWallMs": 28805.569900000006,
+      "allWithinBudget": true,
+      "informationBudget": 2,
+      "details": [
+        {
+          "task": "full-frontloaded-0",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s1",
+          "forecast": 0.37327207344014873,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-frontloaded-1",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s0",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "full-frontloaded-2",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6581683322597333,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-frontloaded-3",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6875497312637063,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-frontloaded-4",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7114239685190794,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-frontloaded-5",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.4937009670343608,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-frontloaded-6",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7197847976998942,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-frontloaded-7",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7397023255618106,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-frontloaded-8",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6287480117685439,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-frontloaded-9",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6643955167237954,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-frontloaded-10",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5715168173764181,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-frontloaded-11",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.4961322179937368,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-frontloaded-12",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.43455788350779045,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-frontloaded-13",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5013905173754634,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-frontloaded-14",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5566772088002601,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-frontloaded-15",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6025847565760666,
+          "tariffNet": -2.2
+        }
+      ],
+      "netIncludingCommonTraining": 120.54919542999997,
+      "cpuIncludingCommonTraining": 4578.125,
+      "wallIncludingCommonTraining": 70726.7957
+    },
+    {
+      "actionAudit": {
+        "applicable": true,
+        "version": "epsilon-uniform-48.v1",
+        "decisions": 32,
+        "exactIntervalLawVerified": true,
+        "hostUniformityAssumed": true,
+        "registeredTapeVerified": true,
+        "policyBenefitClaimed": false
+      },
+      "conditionalMemoryAudit": {
+        "applicable": true,
+        "contract": {
+          "version": "discounted-task-evidence.v1",
+          "halfLifeTasks": 4
+        },
+        "decisions": 24,
+        "acquiredLabels": 26,
+        "updates": 26,
+        "finalTick": 24,
+        "weightsVerified": true,
+        "posteriorBeforeCalibration": {
+          "s0": 0.5490242005396538,
+          "s1": 0.45177163976857665
+        },
+        "policyBenefitClaimed": false
+      },
+      "feedbackControl": {
+        "applicable": false
+      },
+      "caseId": "full-none",
+      "tasks": 16,
+      "goals": 9,
+      "queries": 0,
+      "tariffNet": 59.29999999999998,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 2609.375,
+        "wallMs": 47312.2105,
+        "cost": 7.34059605,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 51.95940394999998,
+      "originalBrier": 0.2781314336479938,
+      "actionBrier": 0.2543341356298758,
+      "taskCpuMs": 1827,
+      "taskWallMs": 28706.5343,
+      "allWithinBudget": true,
+      "informationBudget": 2,
+      "details": [
+        {
+          "task": "full-none-0",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7376465803400748,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-none-1",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6215693986952238,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-none-2",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6581683322597333,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-none-3",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6875497312637063,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-none-4",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7114239685190794,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-none-5",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.4225824370357965,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-none-6",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7197847976998942,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-none-7",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7397023255618106,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-none-8",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6287480117685439,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-none-9",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6643955167237954,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-none-10",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5715168173764181,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-none-11",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.4961322179937368,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "full-none-12",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.43455788350779045,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-none-13",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5013905173754634,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-none-14",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.5566772088002601,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "full-none-15",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6025847565760666,
+          "tariffNet": -2.2
+        }
+      ],
+      "netIncludingCommonTraining": 111.29150424999997,
+      "cpuIncludingCommonTraining": 4140.625,
+      "wallIncludingCommonTraining": 70678.7075
+    },
+    {
+      "actionAudit": {
+        "applicable": true,
+        "version": "epsilon-uniform-48.v1",
+        "decisions": 32,
+        "exactIntervalLawVerified": true,
+        "hostUniformityAssumed": true,
+        "registeredTapeVerified": true,
+        "policyBenefitClaimed": false
+      },
+      "conditionalMemoryAudit": {
+        "applicable": true,
+        "contract": {
+          "version": "discounted-task-evidence.v1",
+          "halfLifeTasks": 4
+        },
+        "decisions": 24,
+        "acquiredLabels": 27,
+        "updates": 10,
+        "finalTick": 8,
+        "weightsVerified": true,
+        "posteriorBeforeCalibration": {
+          "s0": 0.8390707334138476,
+          "s1": 0.40601444838309575
+        },
+        "policyBenefitClaimed": false
+      },
+      "feedbackControl": {
+        "applicable": false
+      },
+      "caseId": "frozen-two",
+      "tasks": 16,
+      "goals": 10,
+      "queries": 2,
+      "tariffNet": 68.99999999999999,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 3593.75,
+        "wallMs": 47310.207,
+        "cost": 8.3247707,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 60.675229299999984,
+      "originalBrier": 0.2840750350421274,
+      "actionBrier": 0.24169667209329773,
+      "taskCpuMs": 2954,
+      "taskWallMs": 28996.668699999995,
+      "allWithinBudget": true,
+      "informationBudget": 2,
+      "details": [
+        {
+          "task": "frozen-two-0",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "frozen-two-1",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "frozen-two-2",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s0",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "frozen-two-3",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "frozen-two-4",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "frozen-two-5",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.3654130035447861,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "frozen-two-6",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "frozen-two-7",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "frozen-two-8",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "frozen-two-9",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "frozen-two-10",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s1",
+          "forecast": 0.3654130035447861,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "frozen-two-11",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "frozen-two-12",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "frozen-two-13",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "frozen-two-14",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "frozen-two-15",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": -2.2
+        }
+      ],
+      "netIncludingCommonTraining": 120.00732959999998,
+      "cpuIncludingCommonTraining": 5125,
+      "wallIncludingCommonTraining": 70676.704
+    },
+    {
+      "actionAudit": {
+        "applicable": true,
+        "version": "epsilon-uniform-48.v1",
+        "decisions": 32,
+        "exactIntervalLawVerified": true,
+        "hostUniformityAssumed": true,
+        "registeredTapeVerified": true,
+        "policyBenefitClaimed": false
+      },
+      "conditionalMemoryAudit": {
+        "applicable": true,
+        "contract": {
+          "version": "discounted-task-evidence.v1",
+          "halfLifeTasks": 4
+        },
+        "decisions": 24,
+        "acquiredLabels": 27,
+        "updates": 27,
+        "finalTick": 1,
+        "weightsVerified": true,
+        "posteriorBeforeCalibration": {
+          "s0": 0.3333333333333333,
+          "s1": 0.5
+        },
+        "policyBenefitClaimed": false
+      },
+      "feedbackControl": {
+        "applicable": false
+      },
+      "caseId": "reset-two",
+      "tasks": 16,
+      "goals": 10,
+      "queries": 2,
+      "tariffNet": 68.99999999999999,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 2640.625,
+        "wallMs": 47300.4164,
+        "cost": 7.3706666400000005,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 61.62933335999998,
+      "originalBrier": 0.34375,
+      "actionBrier": 0.33984375,
+      "taskCpuMs": 1703,
+      "taskWallMs": 28554.809500000014,
+      "allWithinBudget": true,
+      "informationBudget": 2,
+      "details": [
+        {
+          "task": "reset-two-0",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "reset-two-1",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "reset-two-2",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s0",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "reset-two-3",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "reset-two-4",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "reset-two-5",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.25,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "reset-two-6",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "reset-two-7",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "reset-two-8",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "reset-two-9",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "reset-two-10",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s1",
+          "forecast": 0.25,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "reset-two-11",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "reset-two-12",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "reset-two-13",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "reset-two-14",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "reset-two-15",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.25,
+          "tariffNet": -2.2
+        }
+      ],
+      "netIncludingCommonTraining": 120.96143365999998,
+      "cpuIncludingCommonTraining": 4171.875,
+      "wallIncludingCommonTraining": 70666.9134
+    },
+    {
+      "actionAudit": {
+        "applicable": true,
+        "version": "epsilon-uniform-48.v1",
+        "decisions": 32,
+        "exactIntervalLawVerified": true,
+        "hostUniformityAssumed": true,
+        "registeredTapeVerified": true,
+        "policyBenefitClaimed": false
+      },
+      "conditionalMemoryAudit": {
+        "applicable": true,
+        "contract": {
+          "version": "discounted-task-evidence.v1",
+          "halfLifeTasks": 4
+        },
+        "decisions": 24,
+        "acquiredLabels": 26,
+        "updates": 26,
+        "finalTick": 24,
+        "weightsVerified": true,
+        "posteriorBeforeCalibration": {
+          "s0": 0.7210193343193472,
+          "s1": 0.6882830369701513
+        },
+        "policyBenefitClaimed": false
+      },
+      "feedbackControl": {
+        "applicable": true,
+        "version": "observed-scope-permutation.v1",
+        "matchedInformationControl": true,
+        "syntheticLabels": 16,
+        "sourceLabels": 10,
+        "unacquiredLabelReads": 0,
+        "exposures": [
+          {
+            "index": 8,
+            "source": "s0",
+            "target": "s1",
+            "success": false,
+            "sourceAcquired": true
+          },
+          {
+            "index": 9,
+            "source": "s0",
+            "target": "s1",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 10,
+            "source": "s0",
+            "target": "s1",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 11,
+            "source": "s0",
+            "target": "s1",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 12,
+            "source": "s0",
+            "target": "s1",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 13,
+            "source": "s1",
+            "target": "s0",
+            "success": false,
+            "sourceAcquired": true
+          },
+          {
+            "index": 14,
+            "source": "s1",
+            "target": "s0",
+            "success": false,
+            "sourceAcquired": true
+          },
+          {
+            "index": 15,
+            "source": "s1",
+            "target": "s0",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 16,
+            "source": "s1",
+            "target": "s0",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 17,
+            "source": "s1",
+            "target": "s0",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 18,
+            "source": "s1",
+            "target": "s0",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 19,
+            "source": "s0",
+            "target": "s1",
+            "success": false,
+            "sourceAcquired": true
+          },
+          {
+            "index": 20,
+            "source": "s0",
+            "target": "s1",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 21,
+            "source": "s0",
+            "target": "s1",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 22,
+            "source": "s0",
+            "target": "s1",
+            "success": true,
+            "sourceAcquired": true
+          },
+          {
+            "index": 23,
+            "source": "s1",
+            "target": "s0",
+            "success": true,
+            "sourceAcquired": true
+          }
+        ],
+        "policyBenefitClaimed": false
+      },
+      "caseId": "shuffled-two",
+      "tasks": 16,
+      "goals": 12,
+      "queries": 2,
+      "tariffNet": 89.99999999999999,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 3734.375,
+        "wallMs": 47316.6888,
+        "cost": 8.46604388,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 81.53395611999998,
+      "originalBrier": 0.23362166126302042,
+      "actionBrier": 0.18734625365992968,
+      "taskCpuMs": 3080,
+      "taskWallMs": 28849.4545,
+      "allWithinBudget": true,
+      "informationBudget": 2,
+      "details": [
+        {
+          "task": "shuffled-two-0",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7376465803400748,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "shuffled-two-1",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7265309653686154,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "shuffled-two-2",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s0",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "shuffled-two-3",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.698317482477983,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "shuffled-two-4",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6823790468732953,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "shuffled-two-5",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.6295785725452471,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "shuffled-two-6",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.622137902389919,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "shuffled-two-7",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.6139010423252335,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "shuffled-two-8",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.6050784086869693,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "shuffled-two-9",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.5958825602709035,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "shuffled-two-10",
+          "goal": true,
+          "queried": "s1",
+          "chosen": "s1",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "shuffled-two-11",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6681092620447346,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "shuffled-two-12",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6581135188529931,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "shuffled-two-13",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6474335599015183,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "shuffled-two-14",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.6362461139936946,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "shuffled-two-15",
+          "goal": true,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.6607517154913451,
+          "tariffNet": 8.3
+        }
+      ],
+      "netIncludingCommonTraining": 140.86605641999998,
+      "cpuIncludingCommonTraining": 5265.625,
+      "wallIncludingCommonTraining": 70683.1858
+    },
+    {
+      "actionAudit": {
+        "applicable": true,
+        "version": "epsilon-uniform-48.v1",
+        "decisions": 32,
+        "exactIntervalLawVerified": true,
+        "hostUniformityAssumed": true,
+        "registeredTapeVerified": true,
+        "policyBenefitClaimed": false
+      },
+      "conditionalMemoryAudit": {
+        "applicable": true,
+        "contract": {
+          "version": "discounted-task-evidence.v1",
+          "halfLifeTasks": 4
+        },
+        "decisions": 24,
+        "acquiredLabels": 27,
+        "updates": 10,
+        "finalTick": 8,
+        "weightsVerified": true,
+        "posteriorBeforeCalibration": {
+          "s0": 0.8390707334138476,
+          "s1": 0.40601444838309575
+        },
+        "policyBenefitClaimed": false
+      },
+      "feedbackControl": {
+        "applicable": false
+      },
+      "caseId": "static-two",
+      "tasks": 16,
+      "goals": 10,
+      "queries": 2,
+      "tariffNet": 68.99999999999999,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 3781.25,
+        "wallMs": 47302.5776,
+        "cost": 8.51150776,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 60.488492239999985,
+      "originalBrier": 0.2840750350421274,
+      "actionBrier": 0.24169667209329773,
+      "taskCpuMs": 2922,
+      "taskWallMs": 28824.336799999994,
+      "allWithinBudget": true,
+      "informationBudget": 2,
+      "details": [
+        {
+          "task": "static-two-0",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "static-two-1",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "static-two-2",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s0",
+          "forecast": 1,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "static-two-3",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "static-two-4",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "static-two-5",
+          "goal": false,
+          "queried": null,
+          "chosen": "s1",
+          "forecast": 0.3654130035447861,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "static-two-6",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "static-two-7",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "static-two-8",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "static-two-9",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "static-two-10",
+          "goal": true,
+          "queried": "s0",
+          "chosen": "s1",
+          "forecast": 0.3654130035447861,
+          "tariffNet": 7.9
+        },
+        {
+          "task": "static-two-11",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": -2.2
+        },
+        {
+          "task": "static-two-12",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "static-two-13",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "static-two-14",
+          "goal": true,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": 8.3
+        },
+        {
+          "task": "static-two-15",
+          "goal": false,
+          "queried": null,
+          "chosen": "s0",
+          "forecast": 0.7551636600724629,
+          "tariffNet": -2.2
+        }
+      ],
+      "netIncludingCommonTraining": 119.82059253999998,
+      "cpuIncludingCommonTraining": 5312.5,
+      "wallIncludingCommonTraining": 70669.07459999999
+    }
+  ],
+  "matchedQueryTasks": [
+    2,
+    10
+  ],
+  "comparisons": [
+    {
+      "comparison": "full-two minus full-frontloaded",
+      "goals": -1,
+      "queries": 0,
+      "net": -11.360704509999984
+    },
+    {
+      "comparison": "full-two minus full-none",
+      "goals": 0,
+      "queries": 2,
+      "net": -2.103013329999996
+    },
+    {
+      "comparison": "full-two minus frozen-two",
+      "goals": -1,
+      "queries": 0,
+      "net": -10.818838679999999
+    },
+    {
+      "comparison": "full-two minus reset-two",
+      "goals": -1,
+      "queries": 0,
+      "net": -11.772942739999998
+    },
+    {
+      "comparison": "full-two minus shuffled-two",
+      "goals": -3,
+      "queries": 0,
+      "net": -31.6775655
+    },
+    {
+      "comparison": "full-two minus static-two",
+      "goals": -1,
+      "queries": 0,
+      "net": -10.63210162
+    }
+  ],
+  "populationLearningBenefitIdentifiable": false,
+  "automaticPromotion": false,
+  "limitations": [
+    "The same full training and compilation cost is charged to each alternative; it is not divided to improve a score.",
+    "One shared random tape matches opportunities, not queried objects, acquired labels or resulting learner trajectories.",
+    "One environment and one tape do not establish a population causal advantage.",
+    "Reset discards the common learned state before each task; frozen/static retain it.",
+    "Whole independent worker costs include skill import; supervisor and scorer costs remain outside scope."
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "version": "native-pair-value.v1",
+  "hypothesis": "With two change indicators coupled, a joint posterior can price one observation more accurately and avoid redundant reads. It must beat independent acquisition on the held-out net and meet or beat no-query before even considering a release.",
+  "panels": [
+    {
+      "id": "npm-next",
+      "origin": "https://github.com/npm/cli.git",
+      "tip": "21c3f02cdc5abca7d3f334dc97a45f6110f87c38",
+      "paths": [
+        "package.json",
+        "workspaces/arborist/package.json"
+      ],
+      "parents": 63,
+      "train": 21
+    }
+  ],
+  "scopes": [
+    "root",
+    "secondary"
+  ],
+  "arms": [
+    [
+      "full",
+      "value"
+    ],
+    [
+      "full",
+      "none"
+    ],
+    [
+      "frozen",
+      "value"
+    ],
+    [
+      "reset",
+      "value"
+    ],
+    [
+      "shuffled",
+      "value"
+    ],
+    [
+      "static",
+      "none"
+    ]
+  ],
+  "models": [
+    "independent",
+    "joint-pair.v1"
+  ],
+  "model": "four cell Dirichlet(1/2 each), most recent 32 complete verified windows, same Beta(1,1) marginals, condition both scopes on exactly one paid observed bit; no hyperparameter selection",
+  "pairing": "Same independent 48-bit draw tape, schedule, frozen inputs, objective, tariff and gateway across all twelve arms. New panel must be first-parent disjoint from the original npm panel, validate before exposing labels.",
+  "cost": "work-credit, same rates as natural-file-change.v1",
+  "promotion": "Static and full/no-query additionally must be strictly beaten to claim value of querying. A cost saving alone identifies a dominated acquisition policy, not an improvement over static."
+}

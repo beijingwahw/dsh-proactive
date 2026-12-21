@@ -1,0 +1,1158 @@
+{
+  "status": "PASS",
+  "version": "release-review-learning.v1",
+  "protocolSha256": "7f43d058e7c5db1ac13d34239dc75e2505f66e164c391520a4c5e6988269f40c",
+  "scope": "Constructed witnesses and retrospective replay of archived manifests. No external deployments.",
+  "mechanism": {
+    "gain": {
+      "evidence": {
+        "training": {
+          "windows": 16,
+          "skipped": 12,
+          "paid": 4,
+          "verified": 4,
+          "infra": 0,
+          "capability": 0,
+          "goals": 3,
+          "cost": 1,
+          "net": 2
+        },
+        "evaluation": {
+          "windows": 6,
+          "skipped": 4,
+          "paid": 2,
+          "verified": 2,
+          "infra": 0,
+          "capability": 0,
+          "goals": 2,
+          "cost": 0.5,
+          "net": 1.5
+        },
+        "lifetimeNet": 3.5,
+        "ms": {
+          "gatewayWall": 264.2391000000003,
+          "reasoning": 32.52720000000022,
+          "read": 3.8080000000000496,
+          "otherGatewayTime": 227.90390000000002
+        },
+        "targets": 7,
+        "unlabelled": 0,
+        "brier": 0.34825396825396826
+      },
+      "opportunity": {
+        "training": {
+          "windows": 16,
+          "skipped": 12,
+          "paid": 4,
+          "verified": 4,
+          "infra": 0,
+          "capability": 0,
+          "goals": 3,
+          "cost": 1,
+          "net": 2
+        },
+        "evaluation": {
+          "windows": 6,
+          "skipped": 5,
+          "paid": 1,
+          "verified": 1,
+          "infra": 0,
+          "capability": 0,
+          "goals": 0,
+          "cost": 0.25,
+          "net": -0.25
+        },
+        "lifetimeNet": 1.75,
+        "ms": {
+          "gatewayWall": 238.8352,
+          "reasoning": 24.48300000000006,
+          "read": 3.0222999999997455,
+          "otherGatewayTime": 211.32990000000018
+        },
+        "targets": 7,
+        "unlabelled": 0,
+        "brier": 0.25
+      },
+      "simulatedControls": {
+        "frozen": {
+          "training": {
+            "windows": 16,
+            "skipped": 12,
+            "paid": 4,
+            "verified": 4,
+            "infra": 0,
+            "capability": 0,
+            "goals": 3,
+            "cost": 1,
+            "net": 2
+          },
+          "evaluation": {
+            "windows": 6,
+            "skipped": 5,
+            "paid": 1,
+            "verified": 1,
+            "infra": 0,
+            "capability": 0,
+            "goals": 1,
+            "cost": 0.25,
+            "net": 0.75
+          },
+          "lifetimeNet": 2.75
+        },
+        "reset": {
+          "training": {
+            "windows": 16,
+            "skipped": 12,
+            "paid": 4,
+            "verified": 4,
+            "infra": 0,
+            "capability": 0,
+            "goals": 3,
+            "cost": 1,
+            "net": 2
+          },
+          "evaluation": {
+            "windows": 6,
+            "skipped": 5,
+            "paid": 1,
+            "verified": 1,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0.25,
+            "net": -0.25
+          },
+          "lifetimeNet": 1.75
+        },
+        "shuffled": {
+          "training": {
+            "windows": 16,
+            "skipped": 12,
+            "paid": 4,
+            "verified": 4,
+            "infra": 0,
+            "capability": 0,
+            "goals": 3,
+            "cost": 1,
+            "net": 2
+          },
+          "evaluation": {
+            "windows": 6,
+            "skipped": 4,
+            "paid": 2,
+            "verified": 2,
+            "infra": 0,
+            "capability": 0,
+            "goals": 2,
+            "cost": 0.5,
+            "net": 1.5
+          },
+          "lifetimeNet": 3.5
+        },
+        "static": {
+          "training": {
+            "windows": 16,
+            "skipped": 12,
+            "paid": 4,
+            "verified": 4,
+            "infra": 0,
+            "capability": 0,
+            "goals": 1,
+            "cost": 1,
+            "net": 0
+          },
+          "evaluation": {
+            "windows": 6,
+            "skipped": 4,
+            "paid": 2,
+            "verified": 2,
+            "infra": 0,
+            "capability": 0,
+            "goals": 2,
+            "cost": 0.5,
+            "net": 1.5
+          },
+          "lifetimeNet": 1.5
+        },
+        "never": {
+          "training": {
+            "windows": 16,
+            "skipped": 16,
+            "paid": 0,
+            "verified": 0,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0,
+            "net": 0
+          },
+          "evaluation": {
+            "windows": 6,
+            "skipped": 6,
+            "paid": 0,
+            "verified": 0,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0,
+            "net": 0
+          },
+          "lifetimeNet": 0
+        }
+      },
+      "positiveBonusWindows": 1,
+      "changedActions": 3,
+      "evaluationDelta": 1.75,
+      "lifetimeDelta": 1.75,
+      "contentDelta": 0.75,
+      "withheld": {
+        "windows": 6,
+        "skipped": 5,
+        "paid": 1,
+        "verified": 1,
+        "infra": 0,
+        "capability": 0,
+        "goals": 1,
+        "cost": 0.25,
+        "net": 0.75
+      }
+    },
+    "rejectedMutations": 15,
+    "loss": {
+      "evidence": {
+        "training": {
+          "windows": 16,
+          "skipped": 12,
+          "paid": 4,
+          "verified": 4,
+          "infra": 0,
+          "capability": 0,
+          "goals": 3,
+          "cost": 1,
+          "net": 2
+        },
+        "evaluation": {
+          "windows": 6,
+          "skipped": 4,
+          "paid": 2,
+          "verified": 2,
+          "infra": 0,
+          "capability": 0,
+          "goals": 1,
+          "cost": 0.5,
+          "net": 0.5
+        },
+        "lifetimeNet": 2.5,
+        "ms": {
+          "gatewayWall": 259.04219999999964,
+          "reasoning": 30.666000000000167,
+          "read": 4.705899999999474,
+          "otherGatewayTime": 223.6703
+        },
+        "targets": 7,
+        "unlabelled": 0,
+        "brier": 0.2657142857142857
+      },
+      "opportunity": {
+        "training": {
+          "windows": 16,
+          "skipped": 12,
+          "paid": 4,
+          "verified": 4,
+          "infra": 0,
+          "capability": 0,
+          "goals": 3,
+          "cost": 1,
+          "net": 2
+        },
+        "evaluation": {
+          "windows": 6,
+          "skipped": 5,
+          "paid": 1,
+          "verified": 1,
+          "infra": 0,
+          "capability": 0,
+          "goals": 1,
+          "cost": 0.25,
+          "net": 0.75
+        },
+        "lifetimeNet": 2.75,
+        "ms": {
+          "gatewayWall": 246.82140000000072,
+          "reasoning": 24.525199999997767,
+          "read": 2.8622999999997774,
+          "otherGatewayTime": 219.43390000000318
+        },
+        "targets": 7,
+        "unlabelled": 0,
+        "brier": 0.25
+      },
+      "simulatedControls": {
+        "frozen": {
+          "training": {
+            "windows": 16,
+            "skipped": 12,
+            "paid": 4,
+            "verified": 4,
+            "infra": 0,
+            "capability": 0,
+            "goals": 3,
+            "cost": 1,
+            "net": 2
+          },
+          "evaluation": {
+            "windows": 6,
+            "skipped": 5,
+            "paid": 1,
+            "verified": 1,
+            "infra": 0,
+            "capability": 0,
+            "goals": 1,
+            "cost": 0.25,
+            "net": 0.75
+          },
+          "lifetimeNet": 2.75
+        },
+        "reset": {
+          "training": {
+            "windows": 16,
+            "skipped": 12,
+            "paid": 4,
+            "verified": 4,
+            "infra": 0,
+            "capability": 0,
+            "goals": 3,
+            "cost": 1,
+            "net": 2
+          },
+          "evaluation": {
+            "windows": 6,
+            "skipped": 5,
+            "paid": 1,
+            "verified": 1,
+            "infra": 0,
+            "capability": 0,
+            "goals": 1,
+            "cost": 0.25,
+            "net": 0.75
+          },
+          "lifetimeNet": 2.75
+        },
+        "shuffled": {
+          "training": {
+            "windows": 16,
+            "skipped": 12,
+            "paid": 4,
+            "verified": 4,
+            "infra": 0,
+            "capability": 0,
+            "goals": 3,
+            "cost": 1,
+            "net": 2
+          },
+          "evaluation": {
+            "windows": 6,
+            "skipped": 4,
+            "paid": 2,
+            "verified": 2,
+            "infra": 0,
+            "capability": 0,
+            "goals": 1,
+            "cost": 0.5,
+            "net": 0.5
+          },
+          "lifetimeNet": 2.5
+        },
+        "static": {
+          "training": {
+            "windows": 16,
+            "skipped": 12,
+            "paid": 4,
+            "verified": 4,
+            "infra": 0,
+            "capability": 0,
+            "goals": 1,
+            "cost": 1,
+            "net": 0
+          },
+          "evaluation": {
+            "windows": 6,
+            "skipped": 4,
+            "paid": 2,
+            "verified": 2,
+            "infra": 0,
+            "capability": 0,
+            "goals": 1,
+            "cost": 0.5,
+            "net": 0.5
+          },
+          "lifetimeNet": 0.5
+        },
+        "never": {
+          "training": {
+            "windows": 16,
+            "skipped": 16,
+            "paid": 0,
+            "verified": 0,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0,
+            "net": 0
+          },
+          "evaluation": {
+            "windows": 6,
+            "skipped": 6,
+            "paid": 0,
+            "verified": 0,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0,
+            "net": 0
+          },
+          "lifetimeNet": 0
+        }
+      },
+      "positiveBonusWindows": 1,
+      "changedActions": 3,
+      "evaluationDelta": -0.25,
+      "lifetimeDelta": -0.25,
+      "contentDelta": -0.25,
+      "withheld": {
+        "windows": 6,
+        "skipped": 5,
+        "paid": 1,
+        "verified": 1,
+        "infra": 0,
+        "capability": 0,
+        "goals": 1,
+        "cost": 0.25,
+        "net": 0.75
+      }
+    },
+    "faults": {
+      "training": {
+        "windows": 2,
+        "skipped": 0,
+        "paid": 2,
+        "verified": 0,
+        "infra": 1,
+        "capability": 1,
+        "goals": 0,
+        "cost": 0.5,
+        "net": -0.5
+      },
+      "evaluation": {
+        "windows": 5,
+        "skipped": 2,
+        "paid": 3,
+        "verified": 2,
+        "infra": 0,
+        "capability": 1,
+        "goals": 1,
+        "cost": 0.75,
+        "net": 0.25
+      },
+      "lifetimeNet": -0.25
+    }
+  },
+  "historical": {
+    "chokidar": {
+      "evidence": {
+        "training": {
+          "windows": 77,
+          "skipped": 75,
+          "paid": 2,
+          "verified": 2,
+          "infra": 0,
+          "capability": 0,
+          "goals": 0,
+          "cost": 0.5,
+          "net": -0.5
+        },
+        "evaluation": {
+          "windows": 74,
+          "skipped": 74,
+          "paid": 0,
+          "verified": 0,
+          "infra": 0,
+          "capability": 0,
+          "goals": 0,
+          "cost": 0,
+          "net": 0
+        },
+        "lifetimeNet": -0.5,
+        "ms": {
+          "gatewayWall": 1719.1135999999997,
+          "reasoning": 224.04880000000185,
+          "read": 1.177299999999832,
+          "otherGatewayTime": 1493.887499999998
+        },
+        "targets": 84,
+        "unlabelled": 14,
+        "brier": 0.16964285714285715
+      },
+      "opportunity": {
+        "training": {
+          "windows": 77,
+          "skipped": 75,
+          "paid": 2,
+          "verified": 2,
+          "infra": 0,
+          "capability": 0,
+          "goals": 0,
+          "cost": 0.5,
+          "net": -0.5
+        },
+        "evaluation": {
+          "windows": 74,
+          "skipped": 74,
+          "paid": 0,
+          "verified": 0,
+          "infra": 0,
+          "capability": 0,
+          "goals": 0,
+          "cost": 0,
+          "net": 0
+        },
+        "lifetimeNet": -0.5,
+        "ms": {
+          "gatewayWall": 1732.7662999999975,
+          "reasoning": 230.79960000000847,
+          "read": 1.266700000000128,
+          "otherGatewayTime": 1500.699999999989
+        },
+        "targets": 84,
+        "unlabelled": 14,
+        "brier": 0.16964285714285715
+      },
+      "simulatedControls": {
+        "frozen": {
+          "training": {
+            "windows": 77,
+            "skipped": 75,
+            "paid": 2,
+            "verified": 2,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0.5,
+            "net": -0.5
+          },
+          "evaluation": {
+            "windows": 74,
+            "skipped": 74,
+            "paid": 0,
+            "verified": 0,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0,
+            "net": 0
+          },
+          "lifetimeNet": -0.5
+        },
+        "reset": {
+          "training": {
+            "windows": 77,
+            "skipped": 75,
+            "paid": 2,
+            "verified": 2,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0.5,
+            "net": -0.5
+          },
+          "evaluation": {
+            "windows": 74,
+            "skipped": 38,
+            "paid": 36,
+            "verified": 32,
+            "infra": 0,
+            "capability": 4,
+            "goals": 7,
+            "cost": 9,
+            "net": -2
+          },
+          "lifetimeNet": -2.5
+        },
+        "shuffled": {
+          "training": {
+            "windows": 77,
+            "skipped": 75,
+            "paid": 2,
+            "verified": 2,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0.5,
+            "net": -0.5
+          },
+          "evaluation": {
+            "windows": 74,
+            "skipped": 74,
+            "paid": 0,
+            "verified": 0,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0,
+            "net": 0
+          },
+          "lifetimeNet": -0.5
+        },
+        "static": {
+          "training": {
+            "windows": 77,
+            "skipped": 49,
+            "paid": 28,
+            "verified": 14,
+            "infra": 0,
+            "capability": 14,
+            "goals": 0,
+            "cost": 7,
+            "net": -7
+          },
+          "evaluation": {
+            "windows": 74,
+            "skipped": 40,
+            "paid": 34,
+            "verified": 30,
+            "infra": 0,
+            "capability": 4,
+            "goals": 7,
+            "cost": 8.5,
+            "net": -1.5
+          },
+          "lifetimeNet": -8.5
+        },
+        "never": {
+          "training": {
+            "windows": 77,
+            "skipped": 77,
+            "paid": 0,
+            "verified": 0,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0,
+            "net": 0
+          },
+          "evaluation": {
+            "windows": 74,
+            "skipped": 74,
+            "paid": 0,
+            "verified": 0,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0,
+            "net": 0
+          },
+          "lifetimeNet": 0
+        }
+      },
+      "positiveBonusWindows": 0,
+      "changedActions": 0,
+      "evaluationDelta": 0,
+      "lifetimeDelta": 0,
+      "diagnostic": {
+        "probe": {
+          "training": {
+            "windows": 77,
+            "skipped": 75,
+            "paid": 2,
+            "verified": 2,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0.5,
+            "net": -0.5
+          },
+          "evaluation": {
+            "windows": 74,
+            "skipped": 57,
+            "paid": 17,
+            "verified": 17,
+            "infra": 0,
+            "capability": 0,
+            "goals": 12,
+            "cost": 4.25,
+            "net": 7.75
+          },
+          "lifetimeNet": 7.25,
+          "ms": {
+            "gatewayWall": 1987.248899999996,
+            "reasoning": 244.7146999999959,
+            "read": 14.218900000002577,
+            "otherGatewayTime": 1728.3152999999975
+          },
+          "targets": 84,
+          "unlabelled": 14,
+          "brier": 0.09953384816013502
+        },
+        "forced": [
+          {
+            "at": 1726963200000,
+            "choice": "nodemon",
+            "predictions": {
+              "nodemon": 0.25,
+              "sass": 0.25,
+              "tsup": 0.25,
+              "@skip": 0
+            },
+            "reason": "major-change-probe",
+            "bonuses": {
+              "nodemon": 0,
+              "sass": 0,
+              "tsup": 0
+            },
+            "available": 2
+          }
+        ],
+        "simulatedControls": {
+          "frozen": {
+            "training": {
+              "windows": 77,
+              "skipped": 75,
+              "paid": 2,
+              "verified": 2,
+              "infra": 0,
+              "capability": 0,
+              "goals": 0,
+              "cost": 0.5,
+              "net": -0.5
+            },
+            "evaluation": {
+              "windows": 74,
+              "skipped": 71,
+              "paid": 3,
+              "verified": 3,
+              "infra": 0,
+              "capability": 0,
+              "goals": 3,
+              "cost": 0.75,
+              "net": 2.25
+            },
+            "lifetimeNet": 1.75
+          },
+          "reset": {
+            "training": {
+              "windows": 77,
+              "skipped": 75,
+              "paid": 2,
+              "verified": 2,
+              "infra": 0,
+              "capability": 0,
+              "goals": 0,
+              "cost": 0.5,
+              "net": -0.5
+            },
+            "evaluation": {
+              "windows": 74,
+              "skipped": 38,
+              "paid": 36,
+              "verified": 32,
+              "infra": 0,
+              "capability": 4,
+              "goals": 7,
+              "cost": 9,
+              "net": -2
+            },
+            "lifetimeNet": -2.5
+          },
+          "shuffled": {
+            "training": {
+              "windows": 77,
+              "skipped": 75,
+              "paid": 2,
+              "verified": 2,
+              "infra": 0,
+              "capability": 0,
+              "goals": 0,
+              "cost": 0.5,
+              "net": -0.5
+            },
+            "evaluation": {
+              "windows": 74,
+              "skipped": 53,
+              "paid": 21,
+              "verified": 21,
+              "infra": 0,
+              "capability": 0,
+              "goals": 9,
+              "cost": 5.25,
+              "net": 3.75
+            },
+            "lifetimeNet": 3.25
+          }
+        },
+        "maskedEvaluation": {
+          "windows": 74,
+          "skipped": 65,
+          "paid": 9,
+          "verified": 9,
+          "infra": 0,
+          "capability": 0,
+          "goals": 6,
+          "cost": 2.25,
+          "net": 3.75
+        },
+        "changedActionsAfterMask": 10,
+        "contentDelta": 4,
+        "evaluationDelta": 7.75
+      }
+    },
+    "yargs-parser": {
+      "evidence": {
+        "training": {
+          "windows": 43,
+          "skipped": 41,
+          "paid": 2,
+          "verified": 2,
+          "infra": 0,
+          "capability": 0,
+          "goals": 0,
+          "cost": 0.5,
+          "net": -0.5
+        },
+        "evaluation": {
+          "windows": 42,
+          "skipped": 42,
+          "paid": 0,
+          "verified": 0,
+          "infra": 0,
+          "capability": 0,
+          "goals": 0,
+          "cost": 0,
+          "net": 0
+        },
+        "lifetimeNet": -0.5,
+        "ms": {
+          "gatewayWall": 864.5014000000065,
+          "reasoning": 101.71670000000086,
+          "read": 1.356499999999869,
+          "otherGatewayTime": 761.4282000000057
+        },
+        "targets": 50,
+        "unlabelled": 0,
+        "brier": 0.2525
+      },
+      "opportunity": {
+        "training": {
+          "windows": 43,
+          "skipped": 41,
+          "paid": 2,
+          "verified": 2,
+          "infra": 0,
+          "capability": 0,
+          "goals": 0,
+          "cost": 0.5,
+          "net": -0.5
+        },
+        "evaluation": {
+          "windows": 42,
+          "skipped": 42,
+          "paid": 0,
+          "verified": 0,
+          "infra": 0,
+          "capability": 0,
+          "goals": 0,
+          "cost": 0,
+          "net": 0
+        },
+        "lifetimeNet": -0.5,
+        "ms": {
+          "gatewayWall": 855.0121000000181,
+          "reasoning": 99.27770000000419,
+          "read": 1.1800999999995838,
+          "otherGatewayTime": 754.5543000000143
+        },
+        "targets": 50,
+        "unlabelled": 0,
+        "brier": 0.2525
+      },
+      "simulatedControls": {
+        "frozen": {
+          "training": {
+            "windows": 43,
+            "skipped": 41,
+            "paid": 2,
+            "verified": 2,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0.5,
+            "net": -0.5
+          },
+          "evaluation": {
+            "windows": 42,
+            "skipped": 42,
+            "paid": 0,
+            "verified": 0,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0,
+            "net": 0
+          },
+          "lifetimeNet": -0.5
+        },
+        "reset": {
+          "training": {
+            "windows": 43,
+            "skipped": 41,
+            "paid": 2,
+            "verified": 2,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0.5,
+            "net": -0.5
+          },
+          "evaluation": {
+            "windows": 42,
+            "skipped": 14,
+            "paid": 28,
+            "verified": 28,
+            "infra": 0,
+            "capability": 0,
+            "goals": 11,
+            "cost": 7,
+            "net": 4
+          },
+          "lifetimeNet": 3.5
+        },
+        "shuffled": {
+          "training": {
+            "windows": 43,
+            "skipped": 41,
+            "paid": 2,
+            "verified": 2,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0.5,
+            "net": -0.5
+          },
+          "evaluation": {
+            "windows": 42,
+            "skipped": 42,
+            "paid": 0,
+            "verified": 0,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0,
+            "net": 0
+          },
+          "lifetimeNet": -0.5
+        },
+        "static": {
+          "training": {
+            "windows": 43,
+            "skipped": 20,
+            "paid": 23,
+            "verified": 23,
+            "infra": 0,
+            "capability": 0,
+            "goals": 6,
+            "cost": 5.75,
+            "net": 0.25
+          },
+          "evaluation": {
+            "windows": 42,
+            "skipped": 15,
+            "paid": 27,
+            "verified": 27,
+            "infra": 0,
+            "capability": 0,
+            "goals": 11,
+            "cost": 6.75,
+            "net": 4.25
+          },
+          "lifetimeNet": 4.5
+        },
+        "never": {
+          "training": {
+            "windows": 43,
+            "skipped": 43,
+            "paid": 0,
+            "verified": 0,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0,
+            "net": 0
+          },
+          "evaluation": {
+            "windows": 42,
+            "skipped": 42,
+            "paid": 0,
+            "verified": 0,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0,
+            "net": 0
+          },
+          "lifetimeNet": 0
+        }
+      },
+      "positiveBonusWindows": 0,
+      "changedActions": 0,
+      "evaluationDelta": 0,
+      "lifetimeDelta": 0,
+      "diagnostic": {
+        "probe": {
+          "training": {
+            "windows": 43,
+            "skipped": 41,
+            "paid": 2,
+            "verified": 2,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0.5,
+            "net": -0.5
+          },
+          "evaluation": {
+            "windows": 42,
+            "skipped": 41,
+            "paid": 1,
+            "verified": 1,
+            "infra": 0,
+            "capability": 0,
+            "goals": 0,
+            "cost": 0.25,
+            "net": -0.25
+          },
+          "lifetimeNet": -0.75,
+          "ms": {
+            "gatewayWall": 857.1748000000025,
+            "reasoning": 97.98179999999411,
+            "read": 1.7902000000012777,
+            "otherGatewayTime": 757.4028000000071
+          },
+          "targets": 50,
+          "unlabelled": 0,
+          "brier": 0.26175
+        },
+        "forced": [
+          {
+            "at": 1748736000000,
+            "choice": "yargs",
+            "predictions": {
+              "yargs": 0.25,
+              "@skip": 0
+            },
+            "reason": "major-change-probe",
+            "bonuses": {
+              "yargs": 0
+            },
+            "available": 2
+          }
+        ],
+        "simulatedControls": {
+          "frozen": {
+            "training": {
+              "windows": 43,
+              "skipped": 41,
+              "paid": 2,
+              "verified": 2,
+              "infra": 0,
+              "capability": 0,
+              "goals": 0,
+              "cost": 0.5,
+              "net": -0.5
+            },
+            "evaluation": {
+              "windows": 42,
+              "skipped": 41,
+              "paid": 1,
+              "verified": 1,
+              "infra": 0,
+              "capability": 0,
+              "goals": 0,
+              "cost": 0.25,
+              "net": -0.25
+            },
+            "lifetimeNet": -0.75
+          },
+          "reset": {
+            "training": {
+              "windows": 43,
+              "skipped": 41,
+              "paid": 2,
+              "verified": 2,
+              "infra": 0,
+              "capability": 0,
+              "goals": 0,
+              "cost": 0.5,
+              "net": -0.5
+            },
+            "evaluation": {
+              "windows": 42,
+              "skipped": 14,
+              "paid": 28,
+              "verified": 28,
+              "infra": 0,
+              "capability": 0,
+              "goals": 11,
+              "cost": 7,
+              "net": 4
+            },
+            "lifetimeNet": 3.5
+          },
+          "shuffled": {
+            "training": {
+              "windows": 43,
+              "skipped": 41,
+              "paid": 2,
+              "verified": 2,
+              "infra": 0,
+              "capability": 0,
+              "goals": 0,
+              "cost": 0.5,
+              "net": -0.5
+            },
+            "evaluation": {
+              "windows": 42,
+              "skipped": 41,
+              "paid": 1,
+              "verified": 1,
+              "infra": 0,
+              "capability": 0,
+              "goals": 0,
+              "cost": 0.25,
+              "net": -0.25
+            },
+            "lifetimeNet": -0.75
+          }
+        },
+        "maskedEvaluation": {
+          "windows": 42,
+          "skipped": 41,
+          "paid": 1,
+          "verified": 1,
+          "infra": 0,
+          "capability": 0,
+          "goals": 0,
+          "cost": 0.25,
+          "net": -0.25
+        },
+        "changedActionsAfterMask": 0,
+        "contentDelta": 0,
+        "evaluationDelta": -0.25
+      }
+    }
+  },
+  "automaticPromotion": false,
+  "ope": {
+    "identified": false,
+    "reason": "Different actions have zero support under each deterministic behavior policy."
+  },
+  "tracesSha256": "a3280e06bb5c43cc51fcd0ddbe3798e2d602ca65cafbd652a26d1294a10ed93e"
+}

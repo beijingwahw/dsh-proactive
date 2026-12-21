@@ -1,0 +1,43 @@
+{
+  "suite": "file-finite-diagnostic",
+  "node": "v24.22.3",
+  "before": true,
+  "classification": "deterministic actual-file semantic cases; not native-budget performance",
+  "results": [
+    {
+      "name": "bounded observations after rejection recover the inverse decision and retain the rejected family",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: rejected forecasts do not prove every observation lacks value\n\n9 !== 15\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-diagnostic.mjs:26:9)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-diagnostic.mjs:20:6)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-diagnostic.mjs:22:123)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-diagnostic.mjs:23:1)"
+    }
+  ],
+  "readouts": [
+    {
+      "mode": "full",
+      "queries": 9,
+      "goals": 5,
+      "weights": [
+        0.962702916527971,
+        0.03729708347202905
+      ],
+      "forecastGuard": {
+        "familyId": "7aab320d1b18426b53f50aafed7544729ffb7ac92df11a19dae6a53e7c08ff94",
+        "alpha": 0.05,
+        "bet": 0.5,
+        "scope": "conditional-source-forecast-claim",
+        "status": "rejected",
+        "logEValue": 2.796904363510351,
+        "eValue": 16.393818835489327,
+        "eValueRepresentation": "finite",
+        "maxLogEValue": 3.3427405205124163,
+        "resolved": 18,
+        "excluded": 0,
+        "pending": 0,
+        "missing": 0,
+        "rejectedAt": 9,
+        "sourceClaimSupported": false,
+        "policyAdvantageIdentifiable": false,
+        "lifetimeScope": "one-persisted-family"
+      }
+    }
+  ]
+}

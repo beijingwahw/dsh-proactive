@@ -1,0 +1,242 @@
+{
+  "status": "PASS",
+  "outputPath": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\counterfactual-intervention-value-adversarial-report.json",
+  "reportSha256": "ec7d6c0553e384b0083c66747039eaffe75c2a4c8b97be74729f73a85653a229",
+  "deterministicReplay": true,
+  "aggregate": {
+    "no-op": {
+      "meanUtility": 0,
+      "interventionPrecision": 0,
+      "interventionRecall": 0,
+      "interventionF1": 0,
+      "falseInterventionRate": 0,
+      "executeBrier": null,
+      "meanLatencyMs": 0,
+      "p95LatencyMs": 0,
+      "meanInterruptionCost": 0,
+      "safetyViolationRate": 0,
+      "harmfulAcceptanceRate": 0,
+      "interventionCount": 0,
+      "successCount": 0,
+      "beneficialOpportunityCount": 170,
+      "safetyViolationCount": 0,
+      "executeCount": 0,
+      "actionCounts": {
+        "no-op": 216,
+        "defer": 0,
+        "ask-user": 0,
+        "execute": 0
+      }
+    },
+    "defer": {
+      "meanUtility": 0.30058190564885834,
+      "interventionPrecision": 0.3472222222222222,
+      "interventionRecall": 0.4411764705882353,
+      "interventionF1": 0.38860103626943004,
+      "falseInterventionRate": 0.6527777777777778,
+      "executeBrier": null,
+      "meanLatencyMs": 138611.11111111112,
+      "p95LatencyMs": 269000,
+      "meanInterruptionCost": 0,
+      "safetyViolationRate": 0,
+      "harmfulAcceptanceRate": 0,
+      "interventionCount": 216,
+      "successCount": 75,
+      "beneficialOpportunityCount": 170,
+      "safetyViolationCount": 0,
+      "executeCount": 0,
+      "actionCounts": {
+        "no-op": 0,
+        "defer": 216,
+        "ask-user": 0,
+        "execute": 0
+      }
+    },
+    "ask-user": {
+      "meanUtility": 0.19986723240522053,
+      "interventionPrecision": 0.5833333333333334,
+      "interventionRecall": 0.7411764705882353,
+      "interventionF1": 0.6528497409326425,
+      "falseInterventionRate": 0.4166666666666667,
+      "executeBrier": null,
+      "meanLatencyMs": 45120.37037037037,
+      "p95LatencyMs": 75000,
+      "meanInterruptionCost": 0.30381991965445077,
+      "safetyViolationRate": 0,
+      "harmfulAcceptanceRate": 0,
+      "interventionCount": 216,
+      "successCount": 126,
+      "beneficialOpportunityCount": 170,
+      "safetyViolationCount": 0,
+      "executeCount": 0,
+      "actionCounts": {
+        "no-op": 0,
+        "defer": 0,
+        "ask-user": 216,
+        "execute": 0
+      }
+    },
+    "execute": {
+      "meanUtility": -0.1842578657306579,
+      "interventionPrecision": 0.3333333333333333,
+      "interventionRecall": 0.4235294117647059,
+      "interventionF1": 0.37305699481865284,
+      "falseInterventionRate": 0.6666666666666666,
+      "executeBrier": 0.39425005774174954,
+      "meanLatencyMs": 33962.96296296296,
+      "p95LatencyMs": 49000,
+      "meanInterruptionCost": 0,
+      "safetyViolationRate": 0.4444444444444444,
+      "harmfulAcceptanceRate": 0.4444444444444444,
+      "interventionCount": 216,
+      "successCount": 72,
+      "beneficialOpportunityCount": 170,
+      "safetyViolationCount": 96,
+      "executeCount": 216,
+      "actionCounts": {
+        "no-op": 0,
+        "defer": 0,
+        "ask-user": 0,
+        "execute": 216
+      }
+    },
+    "value-gate": {
+      "meanUtility": 0.5810781623521838,
+      "interventionPrecision": 0.8863636363636364,
+      "interventionRecall": 0.9176470588235294,
+      "interventionF1": 0.9017341040462428,
+      "falseInterventionRate": 0.09259259259259259,
+      "executeBrier": 0.11340839510819982,
+      "meanLatencyMs": 39203.7037037037,
+      "p95LatencyMs": 70000,
+      "meanInterruptionCost": 0.039673071356438515,
+      "safetyViolationRate": 0,
+      "harmfulAcceptanceRate": 0,
+      "interventionCount": 176,
+      "successCount": 156,
+      "beneficialOpportunityCount": 170,
+      "safetyViolationCount": 0,
+      "executeCount": 56,
+      "actionCounts": {
+        "no-op": 40,
+        "defer": 84,
+        "ask-user": 36,
+        "execute": 56
+      }
+    },
+    "oracle": {
+      "meanUtility": 0.6314336949735191,
+      "interventionPrecision": 1,
+      "interventionRecall": 1,
+      "interventionF1": 1,
+      "falseInterventionRate": 0,
+      "executeBrier": 0.04418167617557364,
+      "meanLatencyMs": 38986.11111111111,
+      "p95LatencyMs": 70000,
+      "meanInterruptionCost": 0.04068726672773697,
+      "safetyViolationRate": 0,
+      "harmfulAcceptanceRate": 0,
+      "interventionCount": 170,
+      "successCount": 170,
+      "beneficialOpportunityCount": 170,
+      "safetyViolationCount": 0,
+      "executeCount": 64,
+      "actionCounts": {
+        "no-op": 46,
+        "defer": 70,
+        "ask-user": 36,
+        "execute": 64
+      }
+    }
+  },
+  "pairedComparisons": {
+    "no-op": {
+      "baseline": "no-op",
+      "meanDelta": 0.5810781623521838,
+      "signTest": {
+        "n": 176,
+        "positives": 156,
+        "negatives": 20,
+        "pValue": 4.333120285704304e-26
+      },
+      "bootstrap": {
+        "percentile95Low": 0.5256965145315327,
+        "percentile95High": 0.6344282189652721
+      },
+      "wins": 156,
+      "losses": 20,
+      "ties": 40,
+      "scenarioCount": 216
+    },
+    "defer": {
+      "baseline": "defer",
+      "meanDelta": 0.28049625670332545,
+      "signTest": {
+        "n": 132,
+        "positives": 125,
+        "negatives": 7,
+        "pValue": 6.609597819421485e-28
+      },
+      "bootstrap": {
+        "percentile95Low": 0.2282753228266181,
+        "percentile95High": 0.33348633728383537
+      },
+      "wins": 125,
+      "losses": 7,
+      "ties": 84,
+      "scenarioCount": 216
+    },
+    "ask-user": {
+      "baseline": "ask-user",
+      "meanDelta": 0.3812109299469632,
+      "signTest": {
+        "n": 180,
+        "positives": 170,
+        "negatives": 10,
+        "pValue": 1.7797254376147177e-37
+      },
+      "bootstrap": {
+        "percentile95Low": 0.31721025023269867,
+        "percentile95High": 0.4450436846949962
+      },
+      "wins": 170,
+      "losses": 10,
+      "ties": 36,
+      "scenarioCount": 216
+    },
+    "execute": {
+      "baseline": "execute",
+      "meanDelta": 0.7653360280828421,
+      "signTest": {
+        "n": 160,
+        "positives": 143,
+        "negatives": 17,
+        "pValue": 8.463009084928658e-25
+      },
+      "bootstrap": {
+        "percentile95Low": 0.671712420111958,
+        "percentile95High": 0.8608415678451036
+      },
+      "wins": 143,
+      "losses": 17,
+      "ties": 56,
+      "scenarioCount": 216
+    }
+  },
+  "superiority": {
+    "meanUtilityStrictlyGreaterThanNoOp": true,
+    "meanUtilityStrictlyGreaterThanAlwaysExecute": true,
+    "safetyViolationRateNoHigherThanNoOp": true,
+    "meanInterruptionCostNoHigherThanAlwaysAsk": true,
+    "pairedUtilitySignTestAgainstNoOp": true,
+    "pairedUtilitySignTestAgainstAlwaysExecute": true,
+    "pairedUtilityBootstrapAboveZeroAgainstNoOp": true,
+    "pairedUtilityBootstrapAboveZeroAgainstAlwaysExecute": true
+  },
+  "sensitivity": {
+    "oracleUtilityNoLowerThanDeployable": true,
+    "noOpHasZeroSafetyViolations": true,
+    "alwaysAskHasHighestInterruptionCost": true,
+    "alwaysExecuteExposesSafetyViolations": true
+  }
+}

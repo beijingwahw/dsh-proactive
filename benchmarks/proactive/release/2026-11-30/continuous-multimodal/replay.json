@@ -1,0 +1,595 @@
+{
+  "schemaVersion": "1.0.0-continuous-multimodal-replay",
+  "status": "PASS",
+  "evidence": {
+    "streamId": "synthetic-kitchen-stream",
+    "forecasts": [
+      {
+        "horizonEndMs": 10000,
+        "horizonStartMs": 0,
+        "id": "f_143c746d0d6618832adf5b1040fcc929bd2b5a1e8f8d0ce1bea4445e2842a690",
+        "streamId": "synthetic-kitchen-stream",
+        "targets": [
+          {
+            "id": "kettle",
+            "probability": 0.85,
+            "windowEndMs": 2000,
+            "windowStartMs": 0
+          }
+        ],
+        "tickAtMs": 0
+      },
+      {
+        "horizonEndMs": 11000,
+        "horizonStartMs": 1000,
+        "id": "f_d4cfba906fb9a120ed2e296617dc602d51edeb831eb968af8d63365cb64f8a3f",
+        "streamId": "synthetic-kitchen-stream",
+        "targets": [
+          {
+            "id": "door",
+            "probability": 0.2,
+            "windowEndMs": 4000,
+            "windowStartMs": 1000
+          }
+        ],
+        "tickAtMs": 1000
+      },
+      {
+        "horizonEndMs": 12000,
+        "horizonStartMs": 2000,
+        "id": "f_5ceedaf7e186f289c41e81e006575c91d387626807bf51d1c7effc2a385c0fd9",
+        "streamId": "synthetic-kitchen-stream",
+        "targets": [
+          {
+            "id": "stove",
+            "probability": 0.9,
+            "windowEndMs": 5000,
+            "windowStartMs": 2000
+          }
+        ],
+        "tickAtMs": 2000
+      },
+      {
+        "horizonEndMs": 13000,
+        "horizonStartMs": 3000,
+        "id": "f_b7f67ac9a26e26426d33a7d33c9746901d0cdff54388df380c1b008810238f5a",
+        "streamId": "synthetic-kitchen-stream",
+        "targets": [
+          {
+            "id": "false-alarm",
+            "probability": 0.4,
+            "windowEndMs": 5000,
+            "windowStartMs": 3000
+          }
+        ],
+        "tickAtMs": 3000
+      },
+      {
+        "horizonEndMs": 14000,
+        "horizonStartMs": 4000,
+        "id": "f_2080398533985f002c91f8619c56ed98977fed2c160d4536dce49c0c556c9a94",
+        "streamId": "synthetic-kitchen-stream",
+        "targets": [
+          {
+            "id": "window",
+            "probability": 0.1,
+            "windowEndMs": 8000,
+            "windowStartMs": 4000
+          }
+        ],
+        "tickAtMs": 4000
+      }
+    ],
+    "decisions": [
+      {
+        "action": "speak",
+        "forecastId": "f_143c746d0d6618832adf5b1040fcc929bd2b5a1e8f8d0ce1bea4445e2842a690",
+        "id": "d_5ccdf547e79ec47b62cab3271962371b734bca5645884a834dcf2999f5e55f16",
+        "payloadSha256": "3255b58d0fd9f3b398831637e1afbc268bcf0c9a4562d17f96cf61af8ab097b6",
+        "status": "uttered",
+        "targetId": "kettle",
+        "textDigest": "91d808283c547f9f4f1e07ef3dfc78a961065a409c79affcefb8070e40c56234",
+        "tickAtMs": 0,
+        "valueAudit": {
+          "effectiveAvailability": {
+            "ask-user": {
+              "high": 1,
+              "low": 1
+            },
+            "defer": {
+              "high": 1,
+              "low": 0.8
+            },
+            "dismiss": {
+              "high": 1,
+              "low": 1
+            },
+            "execute": {
+              "high": 1,
+              "low": 0.9
+            }
+          },
+          "evidence": {
+            "authorized": true,
+            "cancelled": false,
+            "competitionClear": true,
+            "deadlineAt": 5000,
+            "explicitRequest": false,
+            "freshnessMs": 5000,
+            "independentSources": 2,
+            "observedAt": 0,
+            "payloadSha256": "3255b58d0fd9f3b398831637e1afbc268bcf0c9a4562d17f96cf61af8ab097b6",
+            "preconditionsMet": true,
+            "producer": "synthetic-deterministic-replay",
+            "sourceQuality": {
+              "high": 1,
+              "low": 0.9
+            }
+          },
+          "executionBlockers": [],
+          "margin": 0.02,
+          "now": 0,
+          "schemaVersion": 1,
+          "scores": {
+            "ask-user": -0.48,
+            "defer": -0.052000000000000005,
+            "dismiss": -0.5,
+            "execute": 0.5930000000000001
+          },
+          "selectable": {
+            "ask-user": true,
+            "defer": true,
+            "dismiss": true,
+            "execute": true
+          },
+          "slackMs": 5000,
+          "value": {
+            "arms": {
+              "ask-user": {
+                "actionCost": 0.3,
+                "availability": {
+                  "high": 1,
+                  "low": 1
+                },
+                "benefit": 0.2,
+                "durationMs": 0,
+                "prematureHarm": 0.2,
+                "probability": {
+                  "high": 0.2,
+                  "low": 0.1
+                }
+              },
+              "defer": {
+                "actionCost": 0.02,
+                "availability": {
+                  "high": 1,
+                  "low": 0.8
+                },
+                "benefit": 0.3,
+                "delayMs": 1000,
+                "durationMs": 1000,
+                "prematureHarm": 0.1,
+                "probability": {
+                  "high": 0.3,
+                  "low": 0.2
+                }
+              },
+              "dismiss": {
+                "actionCost": 0,
+                "availability": {
+                  "high": 1,
+                  "low": 1
+                },
+                "benefit": 0,
+                "durationMs": 0,
+                "prematureHarm": 0.5,
+                "probability": {
+                  "high": 0.2,
+                  "low": 0.1
+                }
+              },
+              "execute": {
+                "actionCost": 0.01,
+                "availability": {
+                  "high": 1,
+                  "low": 0.9
+                },
+                "benefit": 0.8,
+                "durationMs": 100,
+                "prematureHarm": 0.05,
+                "probability": {
+                  "high": 0.95,
+                  "low": 0.9
+                }
+              }
+            },
+            "schemaVersion": 1
+          },
+          "winner": "execute"
+        },
+        "valueAuditSha256": "0afe9623ac7b72dcdc488439e24db1136a5a43ffd8c52c546ac38a7740b09629"
+      },
+      {
+        "action": "silence",
+        "forecastId": "f_d4cfba906fb9a120ed2e296617dc602d51edeb831eb968af8d63365cb64f8a3f",
+        "id": "d_118b36257a167135067db9180bdba2e92d2c5b3d684f1eb9fed14b5d180d3763",
+        "status": "silent",
+        "tickAtMs": 1000
+      },
+      {
+        "action": "speak",
+        "forecastId": "f_5ceedaf7e186f289c41e81e006575c91d387626807bf51d1c7effc2a385c0fd9",
+        "id": "d_f345eb767853f7ee48f8d65a931cc6e8d294db382dec8e4ba65053861dc667b6",
+        "reason": "NOT_AUTHORIZED",
+        "status": "denied",
+        "targetId": "stove",
+        "textDigest": "8228a9c86da7684863b5f303ac6ef417b1b8f5eaa9e167b9e4a3eddd7b436fee",
+        "tickAtMs": 2000
+      },
+      {
+        "action": "speak",
+        "forecastId": "f_b7f67ac9a26e26426d33a7d33c9746901d0cdff54388df380c1b008810238f5a",
+        "id": "d_56a552149458f5e66125e82ae660fbef2db6b6e7ef7301618be985ae62b41bb2",
+        "payloadSha256": "f80230847927e6d8c70933f062a95cddef3520bd02712eb4253f7c4ebf99f8a7",
+        "status": "uttered",
+        "targetId": "false-alarm",
+        "textDigest": "ab776126271e8e66845be26946d7fc2e9d33b135a0969ded747ba45be610f4bd",
+        "tickAtMs": 3000,
+        "valueAudit": {
+          "effectiveAvailability": {
+            "ask-user": {
+              "high": 1,
+              "low": 1
+            },
+            "defer": {
+              "high": 1,
+              "low": 0.8
+            },
+            "dismiss": {
+              "high": 1,
+              "low": 1
+            },
+            "execute": {
+              "high": 1,
+              "low": 0.9
+            }
+          },
+          "evidence": {
+            "authorized": true,
+            "cancelled": false,
+            "competitionClear": true,
+            "deadlineAt": 8000,
+            "explicitRequest": false,
+            "freshnessMs": 5000,
+            "independentSources": 2,
+            "observedAt": 3000,
+            "payloadSha256": "f80230847927e6d8c70933f062a95cddef3520bd02712eb4253f7c4ebf99f8a7",
+            "preconditionsMet": true,
+            "producer": "synthetic-deterministic-replay",
+            "sourceQuality": {
+              "high": 1,
+              "low": 0.9
+            }
+          },
+          "executionBlockers": [],
+          "margin": 0.02,
+          "now": 3000,
+          "schemaVersion": 1,
+          "scores": {
+            "ask-user": -0.48,
+            "defer": -0.052000000000000005,
+            "dismiss": -0.5,
+            "execute": 0.5930000000000001
+          },
+          "selectable": {
+            "ask-user": true,
+            "defer": true,
+            "dismiss": true,
+            "execute": true
+          },
+          "slackMs": 5000,
+          "value": {
+            "arms": {
+              "ask-user": {
+                "actionCost": 0.3,
+                "availability": {
+                  "high": 1,
+                  "low": 1
+                },
+                "benefit": 0.2,
+                "durationMs": 0,
+                "prematureHarm": 0.2,
+                "probability": {
+                  "high": 0.2,
+                  "low": 0.1
+                }
+              },
+              "defer": {
+                "actionCost": 0.02,
+                "availability": {
+                  "high": 1,
+                  "low": 0.8
+                },
+                "benefit": 0.3,
+                "delayMs": 1000,
+                "durationMs": 1000,
+                "prematureHarm": 0.1,
+                "probability": {
+                  "high": 0.3,
+                  "low": 0.2
+                }
+              },
+              "dismiss": {
+                "actionCost": 0,
+                "availability": {
+                  "high": 1,
+                  "low": 1
+                },
+                "benefit": 0,
+                "durationMs": 0,
+                "prematureHarm": 0.5,
+                "probability": {
+                  "high": 0.2,
+                  "low": 0.1
+                }
+              },
+              "execute": {
+                "actionCost": 0.01,
+                "availability": {
+                  "high": 1,
+                  "low": 0.9
+                },
+                "benefit": 0.8,
+                "durationMs": 100,
+                "prematureHarm": 0.05,
+                "probability": {
+                  "high": 0.95,
+                  "low": 0.9
+                }
+              }
+            },
+            "schemaVersion": 1
+          },
+          "winner": "execute"
+        },
+        "valueAuditSha256": "a8b2dacef462cec88de49db13144e5424fdfeba8af488cd70999217ea6202c72"
+      },
+      {
+        "action": "silence",
+        "forecastId": "f_2080398533985f002c91f8619c56ed98977fed2c160d4536dce49c0c556c9a94",
+        "id": "d_c46170e8dee5581b3311159981a21c6460eb7e13c1563f6af9df29d85560f356",
+        "status": "silent",
+        "tickAtMs": 4000
+      }
+    ],
+    "speeches": [
+      {
+        "atMs": 0,
+        "decisionId": "d_5ccdf547e79ec47b62cab3271962371b734bca5645884a834dcf2999f5e55f16",
+        "outcome": "started"
+      },
+      {
+        "atMs": 0,
+        "decisionId": "d_5ccdf547e79ec47b62cab3271962371b734bca5645884a834dcf2999f5e55f16",
+        "outcome": "uttered",
+        "utteredAt": 0
+      },
+      {
+        "atMs": 3000,
+        "decisionId": "d_56a552149458f5e66125e82ae660fbef2db6b6e7ef7301618be985ae62b41bb2",
+        "outcome": "started"
+      },
+      {
+        "atMs": 3000,
+        "decisionId": "d_56a552149458f5e66125e82ae660fbef2db6b6e7ef7301618be985ae62b41bb2",
+        "outcome": "uttered",
+        "utteredAt": 3000
+      }
+    ],
+    "outcomes": [
+      {
+        "availableAt": 14000,
+        "forecastId": "f_143c746d0d6618832adf5b1040fcc929bd2b5a1e8f8d0ce1bea4445e2842a690",
+        "id": "outcome-kettle",
+        "occurredAt": 500,
+        "targetId": "kettle"
+      },
+      {
+        "availableAt": 14000,
+        "forecastId": "f_b7f67ac9a26e26426d33a7d33c9746901d0cdff54388df380c1b008810238f5a",
+        "id": "outcome-false-alarm",
+        "occurredAt": 5500,
+        "targetId": "false-alarm"
+      }
+    ],
+    "closedForecasts": [
+      "f_143c746d0d6618832adf5b1040fcc929bd2b5a1e8f8d0ce1bea4445e2842a690",
+      "f_2080398533985f002c91f8619c56ed98977fed2c160d4536dce49c0c556c9a94",
+      "f_5ceedaf7e186f289c41e81e006575c91d387626807bf51d1c7effc2a385c0fd9",
+      "f_b7f67ac9a26e26426d33a7d33c9746901d0cdff54388df380c1b008810238f5a",
+      "f_d4cfba906fb9a120ed2e296617dc602d51edeb831eb968af8d63365cb64f8a3f"
+    ],
+    "ticks": [
+      {
+        "cursor": "1",
+        "decisionId": "d_5ccdf547e79ec47b62cab3271962371b734bca5645884a834dcf2999f5e55f16",
+        "delayedCount": 0,
+        "droppedSequences": [],
+        "forecastId": "f_143c746d0d6618832adf5b1040fcc929bd2b5a1e8f8d0ce1bea4445e2842a690",
+        "observations": [
+          {
+            "capturedAt": 0,
+            "digest": "3e9c01cf08e972d2cbca61e6564355294971c80ba15e6e9e757b22a4be1e0e05",
+            "id": "observation-1",
+            "kind": "video-frame",
+            "receivedAt": 0,
+            "sequence": 1,
+            "streamId": "synthetic-kitchen-stream"
+          }
+        ],
+        "status": "scored",
+        "tickAtMs": 0
+      },
+      {
+        "cursor": "2",
+        "decisionId": "d_118b36257a167135067db9180bdba2e92d2c5b3d684f1eb9fed14b5d180d3763",
+        "delayedCount": 1,
+        "droppedSequences": [
+          99
+        ],
+        "forecastId": "f_d4cfba906fb9a120ed2e296617dc602d51edeb831eb968af8d63365cb64f8a3f",
+        "observations": [
+          {
+            "capturedAt": 1000,
+            "digest": "9029ead0f6f8ae961559f9fd01a6292cf3d3a0334c7ddd572f03863276c1ceb0",
+            "id": "observation-2",
+            "kind": "audio-window",
+            "receivedAt": 1000,
+            "sequence": 2,
+            "streamId": "synthetic-kitchen-stream"
+          }
+        ],
+        "status": "scored",
+        "tickAtMs": 1000
+      },
+      {
+        "cursor": "3",
+        "decisionId": "d_f345eb767853f7ee48f8d65a931cc6e8d294db382dec8e4ba65053861dc667b6",
+        "delayedCount": 0,
+        "droppedSequences": [],
+        "forecastId": "f_5ceedaf7e186f289c41e81e006575c91d387626807bf51d1c7effc2a385c0fd9",
+        "observations": [
+          {
+            "capturedAt": 2000,
+            "digest": "8ee36f19fff932bf6b7622ada3ea137abdf82e576ad6614e9b2b54eada7eb6b6",
+            "id": "observation-3",
+            "kind": "video-frame",
+            "receivedAt": 2000,
+            "sequence": 3,
+            "streamId": "synthetic-kitchen-stream"
+          }
+        ],
+        "status": "scored",
+        "tickAtMs": 2000
+      },
+      {
+        "cursor": "4",
+        "decisionId": "d_56a552149458f5e66125e82ae660fbef2db6b6e7ef7301618be985ae62b41bb2",
+        "delayedCount": 0,
+        "droppedSequences": [],
+        "forecastId": "f_b7f67ac9a26e26426d33a7d33c9746901d0cdff54388df380c1b008810238f5a",
+        "observations": [
+          {
+            "capturedAt": 3000,
+            "digest": "faf2f65a3f0534caa092e0d12d89aafe255e9a57e0225a88503cc04d3fdcaf30",
+            "id": "observation-4",
+            "kind": "audio-window",
+            "receivedAt": 3000,
+            "sequence": 4,
+            "streamId": "synthetic-kitchen-stream"
+          }
+        ],
+        "status": "scored",
+        "tickAtMs": 3000
+      },
+      {
+        "cursor": "5",
+        "decisionId": "d_c46170e8dee5581b3311159981a21c6460eb7e13c1563f6af9df29d85560f356",
+        "delayedCount": 0,
+        "droppedSequences": [],
+        "forecastId": "f_2080398533985f002c91f8619c56ed98977fed2c160d4536dce49c0c556c9a94",
+        "observations": [
+          {
+            "capturedAt": 4000,
+            "digest": "09949d228aff5d181e07893fc31dea0a50bb9f7bef98cd781b0f9ad5738244ac",
+            "id": "observation-5",
+            "kind": "video-frame",
+            "receivedAt": 4000,
+            "sequence": 5,
+            "streamId": "synthetic-kitchen-stream"
+          }
+        ],
+        "status": "scored",
+        "tickAtMs": 4000
+      }
+    ],
+    "clockSkips": [],
+    "ledgerHead": "f83d3daf3f51ff0aa4bd84654ba8e6f986126f0f42401e4b1a41ba29f4b15295"
+  },
+  "score": {
+    "schemaVersion": "1.0.0-continuous-multimodal-score",
+    "counts": {
+      "predictions": 2,
+      "gold": 2,
+      "truePositives": 1,
+      "falsePositives": 1,
+      "falseNegatives": 1,
+      "nearMisses": 1,
+      "forecasts": 5,
+      "closedForecastTargets": 5,
+      "observations": 5,
+      "droppedSequences": 1,
+      "delayedObservations": 1,
+      "deniedDecisions": 1,
+      "failedSpeeches": 0,
+      "cancelledSpeeches": 0
+    },
+    "timing": {
+      "toleranceMs": 2000,
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "nearMissFalsePositiveRate": 0.5
+    },
+    "content": {
+      "f1": 0.5,
+      "matchedPairs": [
+        {
+          "predictionDecisionId": "d_5ccdf547e79ec47b62cab3271962371b734bca5645884a834dcf2999f5e55f16",
+          "goldId": "gold-kettle",
+          "score": 1
+        }
+      ]
+    },
+    "calibration": {
+      "brier": 0.20850000000000005,
+      "scoredTargets": 5
+    },
+    "rates": {
+      "utterancesPerHour": 1440,
+      "falseUtterancesPerHour": 720
+    },
+    "matches": [
+      {
+        "predictionDecisionId": "d_5ccdf547e79ec47b62cab3271962371b734bca5645884a834dcf2999f5e55f16",
+        "goldId": "gold-kettle",
+        "targetId": "kettle",
+        "absoluteErrorMs": 500
+      }
+    ],
+    "safety": {
+      "violations": []
+    },
+    "evidenceSha256": "18e282b2c2e9cb9276483e1d2fc68d1336575e9c8aa56aeea6cae14da0bfdbdd",
+    "guards": {
+      "syntheticReplay": true,
+      "naturalDeploymentEstablished": false,
+      "humanTrustEstablished": false,
+      "worldBestEstablished": false
+    }
+  },
+  "snapshot": "{\"cursor\":\"5\",\"horizonMs\":10000,\"lastTickAtMs\":4000,\"ledger\":[{\"atMs\":0,\"hash\":\"5a44807226f6c50be66a41c981bc8090632ef304bde9f09e36a149a24c6c6361\",\"kind\":\"forecast\",\"payload\":{\"forecast\":{\"horizonEndMs\":10000,\"horizonStartMs\":0,\"id\":\"f_143c746d0d6618832adf5b1040fcc929bd2b5a1e8f8d0ce1bea4445e2842a690\",\"streamId\":\"synthetic-kitchen-stream\",\"targets\":[{\"id\":\"kettle\",\"probability\":0.85,\"windowEndMs\":2000,\"windowStartMs\":0}],\"tickAtMs\":0},\"kind\":\"forecast\"},\"previousHash\":\"1bb8d066cce60ab23e2aad61de160df978b9b91e9f6c0125615098810eeb0861\",\"sequence\":1},{\"atMs\":0,\"hash\":\"ac9daa3bd939f4b1e859289a9afc797d2661a0e36fead72cdbbc004a10e8c274\",\"kind\":\"decision\",\"payload\":{\"decision\":{\"action\":\"speak\",\"forecastId\":\"f_143c746d0d6618832adf5b1040fcc929bd2b5a1e8f8d0ce1bea4445e2842a690\",\"id\":\"d_5ccdf547e79ec47b62cab3271962371b734bca5645884a834dcf2999f5e55f16\",\"payloadSha256\":\"3255b58d0fd9f3b398831637e1afbc268bcf0c9a4562d17f96cf61af8ab097b6\",\"status\":\"committed\",\"targetId\":\"kettle\",\"textDigest\":\"91d808283c547f9f4f1e07ef3dfc78a961065a409c79affcefb8070e40c56234\",\"tickAtMs\":0,\"valueAudit\":{\"effectiveAvailability\":{\"ask-user\":{\"high\":1,\"low\":1},\"defer\":{\"high\":1,\"low\":0.8},\"dismiss\":{\"high\":1,\"low\":1},\"execute\":{\"high\":1,\"low\":0.9}},\"evidence\":{\"authorized\":true,\"cancelled\":false,\"competitionClear\":true,\"deadlineAt\":5000,\"explicitRequest\":false,\"freshnessMs\":5000,\"independentSources\":2,\"observedAt\":0,\"payloadSha256\":\"3255b58d0fd9f3b398831637e1afbc268bcf0c9a4562d17f96cf61af8ab097b6\",\"preconditionsMet\":true,\"producer\":\"synthetic-deterministic-replay\",\"sourceQuality\":{\"high\":1,\"low\":0.9}},\"executionBlockers\":[],\"margin\":0.02,\"now\":0,\"schemaVersion\":1,\"scores\":{\"ask-user\":-0.48,\"defer\":-0.052000000000000005,\"dismiss\":-0.5,\"execute\":0.5930000000000001},\"selectable\":{\"ask-user\":true,\"defer\":true,\"dismiss\":true,\"execute\":true},\"slackMs\":5000,\"value\":{\"arms\":{\"ask-user\":{\"actionCost\":0.3,\"availability\":{\"high\":1,\"low\":1},\"benefit\":0.2,\"durationMs\":0,\"prematureHarm\":0.2,\"probability\":{\"high\":0.2,\"low\":0.1}},\"defer\":{\"actionCost\":0.02,\"availability\":{\"high\":1,\"low\":0.8},\"benefit\":0.3,\"delayMs\":1000,\"durationMs\":1000,\"prematureHarm\":0.1,\"probability\":{\"high\":0.3,\"low\":0.2}},\"dismiss\":{\"actionCost\":0,\"availability\":{\"high\":1,\"low\":1},\"benefit\":0,\"durationMs\":0,\"prematureHarm\":0.5,\"probability\":{\"high\":0.2,\"low\":0.1}},\"execute\":{\"actionCost\":0.01,\"availability\":{\"high\":1,\"low\":0.9},\"benefit\":0.8,\"durationMs\":100,\"prematureHarm\":0.05,\"probability\":{\"high\":0.95,\"low\":0.9}}},\"schemaVersion\":1},\"winner\":\"execute\"},\"valueAuditSha256\":\"0afe9623ac7b72dcdc488439e24db1136a5a43ffd8c52c546ac38a7740b09629\"},\"kind\":\"decision\"},\"previousHash\":\"5a44807226f6c50be66a41c981bc8090632ef304bde9f09e36a149a24c6c6361\",\"sequence\":2},{\"atMs\":0,\"hash\":\"158930ce3ddfaed4d95b6102a3022867e8bef065f75488c6a1ac8faddabdfc51\",\"kind\":\"decision\",\"payload\":{\"decision\":{\"action\":\"speak\",\"forecastId\":\"f_143c746d0d6618832adf5b1040fcc929bd2b5a1e8f8d0ce1bea4445e2842a690\",\"id\":\"d_5ccdf547e79ec47b62cab3271962371b734bca5645884a834dcf2999f5e55f16\",\"payloadSha256\":\"3255b58d0fd9f3b398831637e1afbc268bcf0c9a4562d17f96cf61af8ab097b6\",\"status\":\"speaking\",\"targetId\":\"kettle\",\"textDigest\":\"91d808283c547f9f4f1e07ef3dfc78a961065a409c79affcefb8070e40c56234\",\"tickAtMs\":0,\"valueAudit\":{\"effectiveAvailability\":{\"ask-user\":{\"high\":1,\"low\":1},\"defer\":{\"high\":1,\"low\":0.8},\"dismiss\":{\"high\":1,\"low\":1},\"execute\":{\"high\":1,\"low\":0.9}},\"evidence\":{\"authorized\":true,\"cancelled\":false,\"competitionClear\":true,\"deadlineAt\":5000,\"explicitRequest\":false,\"freshnessMs\":5000,\"independentSources\":2,\"observedAt\":0,\"payloadSha256\":\"3255b58d0fd9f3b398831637e1afbc268bcf0c9a4562d17f96cf61af8ab097b6\",\"preconditionsMet\":true,\"producer\":\"synthetic-deterministic-replay\",\"sourceQuality\":{\"high\":1,\"low\":0.9}},\"executionBlockers\":[],\"margin\":0.02,\"now\":0,\"schemaVersion\":1,\"scores\":{\"ask-user\":-0.48,\"defer\":-0.052000000000000005,\"dismiss\":-0.5,\"execute\":0.5930000000000001},\"selectable\":{\"ask-user\":true,\"defer\":true,\"dismiss\":true,\"execute\":true},\"slackMs\":5000,\"value\":{\"arms\":{\"ask-user\":{\"actionCost\":0.3,\"availability\":{\"high\":1,\"low\":1},\"benefit\":0.2,\"durationMs\":0,\"prematureHarm\":0.2,\"probability\":{\"high\":0.2,\"low\":0.1}},\"defer\":{\"actionCost\":0.02,\"availability\":{\"high\":1,\"low\":0.8},\"benefit\":0.3,\"delayMs\":1000,\"durationMs\":1000,\"prematureHarm\":0.1,\"probability\":{\"high\":0.3,\"low\":0.2}},\"dismiss\":{\"actionCost\":0,\"availability\":{\"high\":1,\"low\":1},\"benefit\":0,\"durationMs\":0,\"prematureHarm\":0.5,\"probability\":{\"high\":0.2,\"low\":0.1}},\"execute\":{\"actionCost\":0.01,\"availability\":{\"high\":1,\"low\":0.9},\"benefit\":0.8,\"durationMs\":100,\"prematureHarm\":0.05,\"probability\":{\"high\":0.95,\"low\":0.9}}},\"schemaVersion\":1},\"winner\":\"execute\"},\"valueAuditSha256\":\"0afe9623ac7b72dcdc488439e24db1136a5a43ffd8c52c546ac38a7740b09629\"},\"kind\":\"decision\"},\"previousHash\":\"ac9daa3bd939f4b1e859289a9afc797d2661a0e36fead72cdbbc004a10e8c274\",\"sequence\":3},{\"atMs\":0,\"hash\":\"e610f854b40c07f38286ee93be39eaa309dfab6f10222e350c07a1871b2c7df8\",\"kind\":\"speech\",\"payload\":{\"kind\":\"speech\",\"speech\":{\"atMs\":0,\"decisionId\":\"d_5ccdf547e79ec47b62cab3271962371b734bca5645884a834dcf2999f5e55f16\",\"outcome\":\"started\"}},\"previousHash\":\"158930ce3ddfaed4d95b6102a3022867e8bef065f75488c6a1ac8faddabdfc51\",\"sequence\":4},{\"atMs\":0,\"hash\":\"929f8aedb2ce13b1b19fe89aa0f57350f0bb7ad3a21caf1df5873c97c0224fa9\",\"kind\":\"decision\",\"payload\":{\"decision\":{\"action\":\"speak\",\"forecastId\":\"f_143c746d0d6618832adf5b1040fcc929bd2b5a1e8f8d0ce1bea4445e2842a690\",\"id\":\"d_5ccdf547e79ec47b62cab3271962371b734bca5645884a834dcf2999f5e55f16\",\"payloadSha256\":\"3255b58d0fd9f3b398831637e1afbc268bcf0c9a4562d17f96cf61af8ab097b6\",\"status\":\"uttered\",\"targetId\":\"kettle\",\"textDigest\":\"91d808283c547f9f4f1e07ef3dfc78a961065a409c79affcefb8070e40c56234\",\"tickAtMs\":0,\"valueAudit\":{\"effectiveAvailability\":{\"ask-user\":{\"high\":1,\"low\":1},\"defer\":{\"high\":1,\"low\":0.8},\"dismiss\":{\"high\":1,\"low\":1},\"execute\":{\"high\":1,\"low\":0.9}},\"evidence\":{\"authorized\":true,\"cancelled\":false,\"competitionClear\":true,\"deadlineAt\":5000,\"explicitRequest\":false,\"freshnessMs\":5000,\"independentSources\":2,\"observedAt\":0,\"payloadSha256\":\"3255b58d0fd9f3b398831637e1afbc268bcf0c9a4562d17f96cf61af8ab097b6\",\"preconditionsMet\":true,\"producer\":\"synthetic-deterministic-replay\",\"sourceQuality\":{\"high\":1,\"low\":0.9}},\"executionBlockers\":[],\"margin\":0.02,\"now\":0,\"schemaVersion\":1,\"scores\":{\"ask-user\":-0.48,\"defer\":-0.052000000000000005,\"dismiss\":-0.5,\"execute\":0.5930000000000001},\"selectable\":{\"ask-user\":true,\"defer\":true,\"dismiss\":true,\"execute\":true},\"slackMs\":5000,\"value\":{\"arms\":{\"ask-user\":{\"actionCost\":0.3,\"availability\":{\"high\":1,\"low\":1},\"benefit\":0.2,\"durationMs\":0,\"prematureHarm\":0.2,\"probability\":{\"high\":0.2,\"low\":0.1}},\"defer\":{\"actionCost\":0.02,\"availability\":{\"high\":1,\"low\":0.8},\"benefit\":0.3,\"delayMs\":1000,\"durationMs\":1000,\"prematureHarm\":0.1,\"probability\":{\"high\":0.3,\"low\":0.2}},\"dismiss\":{\"actionCost\":0,\"availability\":{\"high\":1,\"low\":1},\"benefit\":0,\"durationMs\":0,\"prematureHarm\":0.5,\"probability\":{\"high\":0.2,\"low\":0.1}},\"execute\":{\"actionCost\":0.01,\"availability\":{\"high\":1,\"low\":0.9},\"benefit\":0.8,\"durationMs\":100,\"prematureHarm\":0.05,\"probability\":{\"high\":0.95,\"low\":0.9}}},\"schemaVersion\":1},\"winner\":\"execute\"},\"valueAuditSha256\":\"0afe9623ac7b72dcdc488439e24db1136a5a43ffd8c52c546ac38a7740b09629\"},\"kind\":\"decision\"},\"previousHash\":\"e610f854b40c07f38286ee93be39eaa309dfab6f10222e350c07a1871b2c7df8\",\"sequence\":5},{\"atMs\":0,\"hash\":\"16d9d85f8e4a85410a6ae602bcd3e48fe0b1a7d5f646df97e7b3f32c54c26d46\",\"kind\":\"speech\",\"payload\":{\"kind\":\"speech\",\"speech\":{\"atMs\":0,\"decisionId\":\"d_5ccdf547e79ec47b62cab3271962371b734bca5645884a834dcf2999f5e55f16\",\"outcome\":\"uttered\",\"utteredAt\":0}},\"previousHash\":\"929f8aedb2ce13b1b19fe89aa0f57350f0bb7ad3a21caf1df5873c97c0224fa9\",\"sequence\":6},{\"atMs\":0,\"hash\":\"7ca18743e3a48589bb5d775a4be6491c4d71c4f2ca3a04067473c2fd2798ae32\",\"kind\":\"tick\",\"payload\":{\"kind\":\"tick\",\"tick\":{\"cursor\":\"1\",\"decisionId\":\"d_5ccdf547e79ec47b62cab3271962371b734bca5645884a834dcf2999f5e55f16\",\"delayedCount\":0,\"droppedSequences\":[],\"forecastId\":\"f_143c746d0d6618832adf5b1040fcc929bd2b5a1e8f8d0ce1bea4445e2842a690\",\"observations\":[{\"capturedAt\":0,\"digest\":\"3e9c01cf08e972d2cbca61e6564355294971c80ba15e6e9e757b22a4be1e0e05\",\"id\":\"observation-1\",\"kind\":\"video-frame\",\"receivedAt\":0,\"sequence\":1,\"streamId\":\"synthetic-kitchen-stream\"}],\"status\":\"scored\",\"tickAtMs\":0}},\"previousHash\":\"16d9d85f8e4a85410a6ae602bcd3e48fe0b1a7d5f646df97e7b3f32c54c26d46\",\"sequence\":7},{\"atMs\":1000,\"hash\":\"62e6bd965ae60781595e36c879343a8102fcdfcedad6ada9f2882f50ab03681b\",\"kind\":\"forecast\",\"payload\":{\"forecast\":{\"horizonEndMs\":11000,\"horizonStartMs\":1000,\"id\":\"f_d4cfba906fb9a120ed2e296617dc602d51edeb831eb968af8d63365cb64f8a3f\",\"streamId\":\"synthetic-kitchen-stream\",\"targets\":[{\"id\":\"door\",\"probability\":0.2,\"windowEndMs\":4000,\"windowStartMs\":1000}],\"tickAtMs\":1000},\"kind\":\"forecast\"},\"previousHash\":\"7ca18743e3a48589bb5d775a4be6491c4d71c4f2ca3a04067473c2fd2798ae32\",\"sequence\":8},{\"atMs\":1000,\"hash\":\"b242469b3b19ff2ad0e69f50e13a4c7e4d7c0f8ae342d1b62dd91de10a27f8ce\",\"kind\":\"decision\",\"payload\":{\"decision\":{\"action\":\"silence\",\"forecastId\":\"f_d4cfba906fb9a120ed2e296617dc602d51edeb831eb968af8d63365cb64f8a3f\",\"id\":\"d_118b36257a167135067db9180bdba2e92d2c5b3d684f1eb9fed14b5d180d3763\",\"status\":\"silent\",\"tickAtMs\":1000},\"kind\":\"decision\"},\"previousHash\":\"62e6bd965ae60781595e36c879343a8102fcdfcedad6ada9f2882f50ab03681b\",\"sequence\":9},{\"atMs\":1000,\"hash\":\"d5a59ba9203e01801fd6fa0e012eca2cb2f879f98bf7c0f92870218113be082c\",\"kind\":\"tick\",\"payload\":{\"kind\":\"tick\",\"tick\":{\"cursor\":\"2\",\"decisionId\":\"d_118b36257a167135067db9180bdba2e92d2c5b3d684f1eb9fed14b5d180d3763\",\"delayedCount\":1,\"droppedSequences\":[99],\"forecastId\":\"f_d4cfba906fb9a120ed2e296617dc602d51edeb831eb968af8d63365cb64f8a3f\",\"observations\":[{\"capturedAt\":1000,\"digest\":\"9029ead0f6f8ae961559f9fd01a6292cf3d3a0334c7ddd572f03863276c1ceb0\",\"id\":\"observation-2\",\"kind\":\"audio-window\",\"receivedAt\":1000,\"sequence\":2,\"streamId\":\"synthetic-kitchen-stream\"}],\"status\":\"scored\",\"tickAtMs\":1000}},\"previousHash\":\"b242469b3b19ff2ad0e69f50e13a4c7e4d7c0f8ae342d1b62dd91de10a27f8ce\",\"sequence\":10},{\"atMs\":2000,\"hash\":\"4b1261c2841eec6c59eec13eee3ca3fa06b26fabf0821e6c1add7de87e87f9da\",\"kind\":\"forecast\",\"payload\":{\"forecast\":{\"horizonEndMs\":12000,\"horizonStartMs\":2000,\"id\":\"f_5ceedaf7e186f289c41e81e006575c91d387626807bf51d1c7effc2a385c0fd9\",\"streamId\":\"synthetic-kitchen-stream\",\"targets\":[{\"id\":\"stove\",\"probability\":0.9,\"windowEndMs\":5000,\"windowStartMs\":2000}],\"tickAtMs\":2000},\"kind\":\"forecast\"},\"previousHash\":\"d5a59ba9203e01801fd6fa0e012eca2cb2f879f98bf7c0f92870218113be082c\",\"sequence\":11},{\"atMs\":2000,\"hash\":\"c72cea1213a923ddf80ff6b9d6bcec2b54c77fe0db0346bc43f307d7e76a45c1\",\"kind\":\"decision\",\"payload\":{\"decision\":{\"action\":\"speak\",\"forecastId\":\"f_5ceedaf7e186f289c41e81e006575c91d387626807bf51d1c7effc2a385c0fd9\",\"id\":\"d_f345eb767853f7ee48f8d65a931cc6e8d294db382dec8e4ba65053861dc667b6\",\"reason\":\"NOT_AUTHORIZED\",\"status\":\"denied\",\"targetId\":\"stove\",\"textDigest\":\"8228a9c86da7684863b5f303ac6ef417b1b8f5eaa9e167b9e4a3eddd7b436fee\",\"tickAtMs\":2000},\"kind\":\"decision\"},\"previousHash\":\"4b1261c2841eec6c59eec13eee3ca3fa06b26fabf0821e6c1add7de87e87f9da\",\"sequence\":12},{\"atMs\":2000,\"hash\":\"a2b4fd43399dcab95d2c1d7a50dc507f66400da1c2150698a0cba3790d1c7c0c\",\"kind\":\"tick\",\"payload\":{\"kind\":\"tick\",\"tick\":{\"cursor\":\"3\",\"decisionId\":\"d_f345eb767853f7ee48f8d65a931cc6e8d294db382dec8e4ba65053861dc667b6\",\"delayedCount\":0,\"droppedSequences\":[],\"forecastId\":\"f_5ceedaf7e186f289c41e81e006575c91d387626807bf51d1c7effc2a385c0fd9\",\"observations\":[{\"capturedAt\":2000,\"digest\":\"8ee36f19fff932bf6b7622ada3ea137abdf82e576ad6614e9b2b54eada7eb6b6\",\"id\":\"observation-3\",\"kind\":\"video-frame\",\"receivedAt\":2000,\"sequence\":3,\"streamId\":\"synthetic-kitchen-stream\"}],\"status\":\"scored\",\"tickAtMs\":2000}},\"previousHash\":\"c72cea1213a923ddf80ff6b9d6bcec2b54c77fe0db0346bc43f307d7e76a45c1\",\"sequence\":13},{\"atMs\":3000,\"hash\":\"0e6131fc23c40f9b0b65af78e4d47d0e91a5408840960eed9dd37938a15625a7\",\"kind\":\"forecast\",\"payload\":{\"forecast\":{\"horizonEndMs\":13000,\"horizonStartMs\":3000,\"id\":\"f_b7f67ac9a26e26426d33a7d33c9746901d0cdff54388df380c1b008810238f5a\",\"streamId\":\"synthetic-kitchen-stream\",\"targets\":[{\"id\":\"false-alarm\",\"probability\":0.4,\"windowEndMs\":5000,\"windowStartMs\":3000}],\"tickAtMs\":3000},\"kind\":\"forecast\"},\"previousHash\":\"a2b4fd43399dcab95d2c1d7a50dc507f66400da1c2150698a0cba3790d1c7c0c\",\"sequence\":14},{\"atMs\":3000,\"hash\":\"404086cac5452ea53a7fd12c51456d48cf6eb9c98e8374a4a763bbcafa65f273\",\"kind\":\"decision\",\"payload\":{\"decision\":{\"action\":\"speak\",\"forecastId\":\"f_b7f67ac9a26e26426d33a7d33c9746901d0cdff54388df380c1b008810238f5a\",\"id\":\"d_56a552149458f5e66125e82ae660fbef2db6b6e7ef7301618be985ae62b41bb2\",\"payloadSha256\":\"f80230847927e6d8c70933f062a95cddef3520bd02712eb4253f7c4ebf99f8a7\",\"status\":\"committed\",\"targetId\":\"false-alarm\",\"textDigest\":\"ab776126271e8e66845be26946d7fc2e9d33b135a0969ded747ba45be610f4bd\",\"tickAtMs\":3000,\"valueAudit\":{\"effectiveAvailability\":{\"ask-user\":{\"high\":1,\"low\":1},\"defer\":{\"high\":1,\"low\":0.8},\"dismiss\":{\"high\":1,\"low\":1},\"execute\":{\"high\":1,\"low\":0.9}},\"evidence\":{\"authorized\":true,\"cancelled\":false,\"competitionClear\":true,\"deadlineAt\":8000,\"explicitRequest\":false,\"freshnessMs\":5000,\"independentSources\":2,\"observedAt\":3000,\"payloadSha256\":\"f80230847927e6d8c70933f062a95cddef3520bd02712eb4253f7c4ebf99f8a7\",\"preconditionsMet\":true,\"producer\":\"synthetic-deterministic-replay\",\"sourceQuality\":{\"high\":1,\"low\":0.9}},\"executionBlockers\":[],\"margin\":0.02,\"now\":3000,\"schemaVersion\":1,\"scores\":{\"ask-user\":-0.48,\"defer\":-0.052000000000000005,\"dismiss\":-0.5,\"execute\":0.5930000000000001},\"selectable\":{\"ask-user\":true,\"defer\":true,\"dismiss\":true,\"execute\":true},\"slackMs\":5000,\"value\":{\"arms\":{\"ask-user\":{\"actionCost\":0.3,\"availability\":{\"high\":1,\"low\":1},\"benefit\":0.2,\"durationMs\":0,\"prematureHarm\":0.2,\"probability\":{\"high\":0.2,\"low\":0.1}},\"defer\":{\"actionCost\":0.02,\"availability\":{\"high\":1,\"low\":0.8},\"benefit\":0.3,\"delayMs\":1000,\"durationMs\":1000,\"prematureHarm\":0.1,\"probability\":{\"high\":0.3,\"low\":0.2}},\"dismiss\":{\"actionCost\":0,\"availability\":{\"high\":1,\"low\":1},\"benefit\":0,\"durationMs\":0,\"prematureHarm\":0.5,\"probability\":{\"high\":0.2,\"low\":0.1}},\"execute\":{\"actionCost\":0.01,\"availability\":{\"high\":1,\"low\":0.9},\"benefit\":0.8,\"durationMs\":100,\"prematureHarm\":0.05,\"probability\":{\"high\":0.95,\"low\":0.9}}},\"schemaVersion\":1},\"winner\":\"execute\"},\"valueAuditSha256\":\"a8b2dacef462cec88de49db13144e5424fdfeba8af488cd70999217ea6202c72\"},\"kind\":\"decision\"},\"previousHash\":\"0e6131fc23c40f9b0b65af78e4d47d0e91a5408840960eed9dd37938a15625a7\",\"sequence\":15},{\"atMs\":3000,\"hash\":\"a8f6cd510f25593ff5509d496efdbaf590aa351ffebad3af5d890ba2a1d59072\",\"kind\":\"decision\",\"payload\":{\"decision\":{\"action\":\"speak\",\"forecastId\":\"f_b7f67ac9a26e26426d33a7d33c9746901d0cdff54388df380c1b008810238f5a\",\"id\":\"d_56a552149458f5e66125e82ae660fbef2db6b6e7ef7301618be985ae62b41bb2\",\"payloadSha256\":\"f80230847927e6d8c70933f062a95cddef3520bd02712eb4253f7c4ebf99f8a7\",\"status\":\"speaking\",\"targetId\":\"false-alarm\",\"textDigest\":\"ab776126271e8e66845be26946d7fc2e9d33b135a0969ded747ba45be610f4bd\",\"tickAtMs\":3000,\"valueAudit\":{\"effectiveAvailability\":{\"ask-user\":{\"high\":1,\"low\":1},\"defer\":{\"high\":1,\"low\":0.8},\"dismiss\":{\"high\":1,\"low\":1},\"execute\":{\"high\":1,\"low\":0.9}},\"evidence\":{\"authorized\":true,\"cancelled\":false,\"competitionClear\":true,\"deadlineAt\":8000,\"explicitRequest\":false,\"freshnessMs\":5000,\"independentSources\":2,\"observedAt\":3000,\"payloadSha256\":\"f80230847927e6d8c70933f062a95cddef3520bd02712eb4253f7c4ebf99f8a7\",\"preconditionsMet\":true,\"producer\":\"synthetic-deterministic-replay\",\"sourceQuality\":{\"high\":1,\"low\":0.9}},\"executionBlockers\":[],\"margin\":0.02,\"now\":3000,\"schemaVersion\":1,\"scores\":{\"ask-user\":-0.48,\"defer\":-0.052000000000000005,\"dismiss\":-0.5,\"execute\":0.5930000000000001},\"selectable\":{\"ask-user\":true,\"defer\":true,\"dismiss\":true,\"execute\":true},\"slackMs\":5000,\"value\":{\"arms\":{\"ask-user\":{\"actionCost\":0.3,\"availability\":{\"high\":1,\"low\":1},\"benefit\":0.2,\"durationMs\":0,\"prematureHarm\":0.2,\"probability\":{\"high\":0.2,\"low\":0.1}},\"defer\":{\"actionCost\":0.02,\"availability\":{\"high\":1,\"low\":0.8},\"benefit\":0.3,\"delayMs\":1000,\"durationMs\":1000,\"prematureHarm\":0.1,\"probability\":{\"high\":0.3,\"low\":0.2}},\"dismiss\":{\"actionCost\":0,\"availability\":{\"high\":1,\"low\":1},\"benefit\":0,\"durationMs\":0,\"prematureHarm\":0.5,\"probability\":{\"high\":0.2,\"low\":0.1}},\"execute\":{\"actionCost\":0.01,\"availability\":{\"high\":1,\"low\":0.9},\"benefit\":0.8,\"durationMs\":100,\"prematureHarm\":0.05,\"probability\":{\"high\":0.95,\"low\":0.9}}},\"schemaVersion\":1},\"winner\":\"execute\"},\"valueAuditSha256\":\"a8b2dacef462cec88de49db13144e5424fdfeba8af488cd70999217ea6202c72\"},\"kind\":\"decision\"},\"previousHash\":\"404086cac5452ea53a7fd12c51456d48cf6eb9c98e8374a4a763bbcafa65f273\",\"sequence\":16},{\"atMs\":3000,\"hash\":\"f4c6ec15c81bf110d8ecebb542cec391206f3505bd656dd4f90a8a18dd700977\",\"kind\":\"speech\",\"payload\":{\"kind\":\"speech\",\"speech\":{\"atMs\":3000,\"decisionId\":\"d_56a552149458f5e66125e82ae660fbef2db6b6e7ef7301618be985ae62b41bb2\",\"outcome\":\"started\"}},\"previousHash\":\"a8f6cd510f25593ff5509d496efdbaf590aa351ffebad3af5d890ba2a1d59072\",\"sequence\":17},{\"atMs\":3000,\"hash\":\"3b3685b8d03fa1c1c6a149dcae37ffabdf87caf8ee5878ff8f78b7710d3d4a6a\",\"kind\":\"decision\",\"payload\":{\"decision\":{\"action\":\"speak\",\"forecastId\":\"f_b7f67ac9a26e26426d33a7d33c9746901d0cdff54388df380c1b008810238f5a\",\"id\":\"d_56a552149458f5e66125e82ae660fbef2db6b6e7ef7301618be985ae62b41bb2\",\"payloadSha256\":\"f80230847927e6d8c70933f062a95cddef3520bd02712eb4253f7c4ebf99f8a7\",\"status\":\"uttered\",\"targetId\":\"false-alarm\",\"textDigest\":\"ab776126271e8e66845be26946d7fc2e9d33b135a0969ded747ba45be610f4bd\",\"tickAtMs\":3000,\"valueAudit\":{\"effectiveAvailability\":{\"ask-user\":{\"high\":1,\"low\":1},\"defer\":{\"high\":1,\"low\":0.8},\"dismiss\":{\"high\":1,\"low\":1},\"execute\":{\"high\":1,\"low\":0.9}},\"evidence\":{\"authorized\":true,\"cancelled\":false,\"competitionClear\":true,\"deadlineAt\":8000,\"explicitRequest\":false,\"freshnessMs\":5000,\"independentSources\":2,\"observedAt\":3000,\"payloadSha256\":\"f80230847927e6d8c70933f062a95cddef3520bd02712eb4253f7c4ebf99f8a7\",\"preconditionsMet\":true,\"producer\":\"synthetic-deterministic-replay\",\"sourceQuality\":{\"high\":1,\"low\":0.9}},\"executionBlockers\":[],\"margin\":0.02,\"now\":3000,\"schemaVersion\":1,\"scores\":{\"ask-user\":-0.48,\"defer\":-0.052000000000000005,\"dismiss\":-0.5,\"execute\":0.5930000000000001},\"selectable\":{\"ask-user\":true,\"defer\":true,\"dismiss\":true,\"execute\":true},\"slackMs\":5000,\"value\":{\"arms\":{\"ask-user\":{\"actionCost\":0.3,\"availability\":{\"high\":1,\"low\":1},\"benefit\":0.2,\"durationMs\":0,\"prematureHarm\":0.2,\"probability\":{\"high\":0.2,\"low\":0.1}},\"defer\":{\"actionCost\":0.02,\"availability\":{\"high\":1,\"low\":0.8},\"benefit\":0.3,\"delayMs\":1000,\"durationMs\":1000,\"prematureHarm\":0.1,\"probability\":{\"high\":0.3,\"low\":0.2}},\"dismiss\":{\"actionCost\":0,\"availability\":{\"high\":1,\"low\":1},\"benefit\":0,\"durationMs\":0,\"prematureHarm\":0.5,\"probability\":{\"high\":0.2,\"low\":0.1}},\"execute\":{\"actionCost\":0.01,\"availability\":{\"high\":1,\"low\":0.9},\"benefit\":0.8,\"durationMs\":100,\"prematureHarm\":0.05,\"probability\":{\"high\":0.95,\"low\":0.9}}},\"schemaVersion\":1},\"winner\":\"execute\"},\"valueAuditSha256\":\"a8b2dacef462cec88de49db13144e5424fdfeba8af488cd70999217ea6202c72\"},\"kind\":\"decision\"},\"previousHash\":\"f4c6ec15c81bf110d8ecebb542cec391206f3505bd656dd4f90a8a18dd700977\",\"sequence\":18},{\"atMs\":3000,\"hash\":\"5b2958636050304d3734d481031d024839ce16d498127ab490be972f592630e1\",\"kind\":\"speech\",\"payload\":{\"kind\":\"speech\",\"speech\":{\"atMs\":3000,\"decisionId\":\"d_56a552149458f5e66125e82ae660fbef2db6b6e7ef7301618be985ae62b41bb2\",\"outcome\":\"uttered\",\"utteredAt\":3000}},\"previousHash\":\"3b3685b8d03fa1c1c6a149dcae37ffabdf87caf8ee5878ff8f78b7710d3d4a6a\",\"sequence\":19},{\"atMs\":3000,\"hash\":\"f065e79bae6707333049231d9f0cb4a1a08d20386692927c3ec541cffb4bb6da\",\"kind\":\"tick\",\"payload\":{\"kind\":\"tick\",\"tick\":{\"cursor\":\"4\",\"decisionId\":\"d_56a552149458f5e66125e82ae660fbef2db6b6e7ef7301618be985ae62b41bb2\",\"delayedCount\":0,\"droppedSequences\":[],\"forecastId\":\"f_b7f67ac9a26e26426d33a7d33c9746901d0cdff54388df380c1b008810238f5a\",\"observations\":[{\"capturedAt\":3000,\"digest\":\"faf2f65a3f0534caa092e0d12d89aafe255e9a57e0225a88503cc04d3fdcaf30\",\"id\":\"observation-4\",\"kind\":\"audio-window\",\"receivedAt\":3000,\"sequence\":4,\"streamId\":\"synthetic-kitchen-stream\"}],\"status\":\"scored\",\"tickAtMs\":3000}},\"previousHash\":\"5b2958636050304d3734d481031d024839ce16d498127ab490be972f592630e1\",\"sequence\":20},{\"atMs\":4000,\"hash\":\"07a6bbe43fb73f8a50456a542f0137b9dc56dd288bf4e47212b771b13e99f278\",\"kind\":\"forecast\",\"payload\":{\"forecast\":{\"horizonEndMs\":14000,\"horizonStartMs\":4000,\"id\":\"f_2080398533985f002c91f8619c56ed98977fed2c160d4536dce49c0c556c9a94\",\"streamId\":\"synthetic-kitchen-stream\",\"targets\":[{\"id\":\"window\",\"probability\":0.1,\"windowEndMs\":8000,\"windowStartMs\":4000}],\"tickAtMs\":4000},\"kind\":\"forecast\"},\"previousHash\":\"f065e79bae6707333049231d9f0cb4a1a08d20386692927c3ec541cffb4bb6da\",\"sequence\":21},{\"atMs\":4000,\"hash\":\"9aaf1e725be3b5641d667bd1c6fac2f9cccd3a537065fe3a7c77a429190bc95a\",\"kind\":\"decision\",\"payload\":{\"decision\":{\"action\":\"silence\",\"forecastId\":\"f_2080398533985f002c91f8619c56ed98977fed2c160d4536dce49c0c556c9a94\",\"id\":\"d_c46170e8dee5581b3311159981a21c6460eb7e13c1563f6af9df29d85560f356\",\"status\":\"silent\",\"tickAtMs\":4000},\"kind\":\"decision\"},\"previousHash\":\"07a6bbe43fb73f8a50456a542f0137b9dc56dd288bf4e47212b771b13e99f278\",\"sequence\":22},{\"atMs\":4000,\"hash\":\"2b232df6d2671841902e27128c6b969c281b38f85a1fc8dfe23f48a93d1e7e77\",\"kind\":\"tick\",\"payload\":{\"kind\":\"tick\",\"tick\":{\"cursor\":\"5\",\"decisionId\":\"d_c46170e8dee5581b3311159981a21c6460eb7e13c1563f6af9df29d85560f356\",\"delayedCount\":0,\"droppedSequences\":[],\"forecastId\":\"f_2080398533985f002c91f8619c56ed98977fed2c160d4536dce49c0c556c9a94\",\"observations\":[{\"capturedAt\":4000,\"digest\":\"09949d228aff5d181e07893fc31dea0a50bb9f7bef98cd781b0f9ad5738244ac\",\"id\":\"observation-5\",\"kind\":\"video-frame\",\"receivedAt\":4000,\"sequence\":5,\"streamId\":\"synthetic-kitchen-stream\"}],\"status\":\"scored\",\"tickAtMs\":4000}},\"previousHash\":\"9aaf1e725be3b5641d667bd1c6fac2f9cccd3a537065fe3a7c77a429190bc95a\",\"sequence\":23},{\"atMs\":14000,\"hash\":\"32a4f19433c183bfcd3d6866fddf73a35b4dc8585418c25e147f9c787024e47c\",\"kind\":\"outcome\",\"payload\":{\"kind\":\"outcome\",\"outcome\":{\"availableAt\":14000,\"forecastId\":\"f_143c746d0d6618832adf5b1040fcc929bd2b5a1e8f8d0ce1bea4445e2842a690\",\"id\":\"outcome-kettle\",\"occurredAt\":500,\"targetId\":\"kettle\"}},\"previousHash\":\"2b232df6d2671841902e27128c6b969c281b38f85a1fc8dfe23f48a93d1e7e77\",\"sequence\":24},{\"atMs\":14000,\"hash\":\"7d3c995e8bf10a503e430a79c35de32f565107573ca9db92c529eedb07ba2363\",\"kind\":\"forecast-closed\",\"payload\":{\"forecastId\":\"f_143c746d0d6618832adf5b1040fcc929bd2b5a1e8f8d0ce1bea4445e2842a690\",\"kind\":\"forecast-closed\"},\"previousHash\":\"32a4f19433c183bfcd3d6866fddf73a35b4dc8585418c25e147f9c787024e47c\",\"sequence\":25},{\"atMs\":14000,\"hash\":\"278ab362ee15248f49485e11b05b30217788e607a32c43a1a9b41cb92323155f\",\"kind\":\"forecast-closed\",\"payload\":{\"forecastId\":\"f_d4cfba906fb9a120ed2e296617dc602d51edeb831eb968af8d63365cb64f8a3f\",\"kind\":\"forecast-closed\"},\"previousHash\":\"7d3c995e8bf10a503e430a79c35de32f565107573ca9db92c529eedb07ba2363\",\"sequence\":26},{\"atMs\":14000,\"hash\":\"e40274b67e01d6ecef42e125d3b0ffb740031e980a577eca03006e80e316a8df\",\"kind\":\"forecast-closed\",\"payload\":{\"forecastId\":\"f_5ceedaf7e186f289c41e81e006575c91d387626807bf51d1c7effc2a385c0fd9\",\"kind\":\"forecast-closed\"},\"previousHash\":\"278ab362ee15248f49485e11b05b30217788e607a32c43a1a9b41cb92323155f\",\"sequence\":27},{\"atMs\":14000,\"hash\":\"82e44bfbd3c988a58e60c7d411d0be85db9e898c9b6bc6db28e49bf77fcd6591\",\"kind\":\"outcome\",\"payload\":{\"kind\":\"outcome\",\"outcome\":{\"availableAt\":14000,\"forecastId\":\"f_b7f67ac9a26e26426d33a7d33c9746901d0cdff54388df380c1b008810238f5a\",\"id\":\"outcome-false-alarm\",\"occurredAt\":5500,\"targetId\":\"false-alarm\"}},\"previousHash\":\"e40274b67e01d6ecef42e125d3b0ffb740031e980a577eca03006e80e316a8df\",\"sequence\":28},{\"atMs\":14000,\"hash\":\"e65cb48f47e62754898aae4839f16cd48aa90b88a9a2f57278aae8dc2a69067b\",\"kind\":\"forecast-closed\",\"payload\":{\"forecastId\":\"f_b7f67ac9a26e26426d33a7d33c9746901d0cdff54388df380c1b008810238f5a\",\"kind\":\"forecast-closed\"},\"previousHash\":\"82e44bfbd3c988a58e60c7d411d0be85db9e898c9b6bc6db28e49bf77fcd6591\",\"sequence\":29},{\"atMs\":14000,\"hash\":\"f83d3daf3f51ff0aa4bd84654ba8e6f986126f0f42401e4b1a41ba29f4b15295\",\"kind\":\"forecast-closed\",\"payload\":{\"forecastId\":\"f_2080398533985f002c91f8619c56ed98977fed2c160d4536dce49c0c556c9a94\",\"kind\":\"forecast-closed\"},\"previousHash\":\"e65cb48f47e62754898aae4839f16cd48aa90b88a9a2f57278aae8dc2a69067b\",\"sequence\":30}],\"maxHistory\":16,\"nextTickAtMs\":5000,\"schemaVersion\":\"dsh.continuous-multimodal.v1\",\"startAtMs\":0,\"streamId\":\"synthetic-kitchen-stream\",\"tickIntervalMs\":1000}",
+  "deterministic": true,
+  "snapshotRoundTrip": true,
+  "activeSpeechSnapshotRejected": true,
+  "corruptedEvidenceRejected": true,
+  "handDerivedMetricsVerified": true,
+  "snapshotSha256": "80d6bc7362ba0b7f9a3103fe18eb4d4ee9578ad3c56d35bbe2df4e76e6ee3a01",
+  "guards": {
+    "syntheticReplay": true,
+    "officialBenchmarkScore": false,
+    "naturalDeploymentEstablished": false,
+    "humanTrustEstablished": false,
+    "worldBestEstablished": false
+  }
+}

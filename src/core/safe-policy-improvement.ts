@@ -109,6 +109,7 @@ export function pdisEpisodeValue(
       throw new Error('pdisEpisodeValue: 策略必须含正整数 numActions 与 prob 函数');
     }
   }
+  if(target.numActions!==behavior.numActions)throw new Error('pdisEpisodeValue: incompatible action spaces');
   const checked = new Set<string>();
   let cumulative = 1;
   let value = 0;
@@ -138,6 +139,7 @@ export function pdisEpisodeValue(
         checked.add(key);
       }
     }
+    for(let k=0;k<target.numActions;k++)if(target.prob(s,k)>0&&!(behavior.prob(s,k)>0))throw new Error(`pdisEpisodeValue: target support is not covered by behavior at state ${s}, action ${k}`);
     const pMu = behavior.prob(s, a);
     if (!(pMu > 1e-12)) {
       throw new Error(`pdisEpisodeValue: 绝对连续性违反 —— μ(a=${a}|s=${s}) = ${pMu}`);
@@ -184,13 +186,14 @@ export interface SafePolicyImproveInput {
   gamma?: number;
   /** 逐轨迹价值估计器（缺省内置 PDIS；88.0 的 drPerEpisode 可注入） */
   estimator?: EpisodeValueEstimator;
-  /** 配对差 |Δ_i| 的已知界（缺省用经验范围） */
+  /** 配对估计贡献 Δ_i 的已知总体界；缺失时不能颁发统计证书。 */
   diffBounds?: { lower: number; upper: number };
 }
 
 export type SafeImproveReason =
   | 'accepted-lcb-positive'
   | 'rejected-lcb-nonpositive'
+  | 'unknown-return-bounds'
   | 'insufficient-samples';
 
 export interface SafeImproveResult {
@@ -207,6 +210,46 @@ export interface SafeImproveResult {
   reason: SafeImproveReason;
 }
 
+function checkedEstimator(estimator: EpisodeValueEstimator): EpisodeValueEstimator {
+  if (estimator === pdisEpisodeValue) return estimator;
+  return (episode, target, behavior, gamma) => {
+    // Injected estimators use the same trajectory, probability and overlap contract.
+    pdisEpisodeValue(episode, target, behavior, gamma);
+    return estimator(episode, target, behavior, gamma);
+  };
+}
+
+function pairedDecision(
+  differences: number[],
+  bounds: SafePolicyImproveInput['diffBounds'],
+  delta: number,
+  minSamples: number,
+): SafeImproveResult {
+  let mean = 0;
+  let m2 = 0;
+  for (let i = 0; i < differences.length; i += 1) {
+    const d = differences[i];
+    if (!Number.isFinite(d)) throw new Error('safePolicyImprove: nonfinite paired contribution');
+    if (bounds && (d < bounds.lower || d > bounds.upper)) {
+      throw new Error('safePolicyImprove: paired contribution outside claimed bounds');
+    }
+    const step = d - mean;
+    mean += step / (i + 1);
+    m2 += step * (d - mean);
+  }
+  const n = differences.length;
+  const sigma = Math.sqrt(m2 / (n - 1));
+  if (!Number.isFinite(mean) || !Number.isFinite(sigma)) throw new Error('safePolicyImprove: nonfinite paired statistics');
+  const radius = bounds ? ebRadius(sigma, bounds.upper - bounds.lower, n, delta) : Infinity;
+  const lcb = mean - radius;
+  const ucb = mean + radius;
+  const accepted = n >= minSamples && lcb > 0;
+  let reason: SafeImproveReason = accepted ? 'accepted-lcb-positive' : 'rejected-lcb-nonpositive';
+  if (n < minSamples) reason = 'insufficient-samples';
+  else if (!bounds) reason = 'unknown-return-bounds';
+  return { accepted, delta: mean, deltaParam: delta, lcb, ucb, radius, sigma, n, reason };
+}
+
 /**
  * HCPI 式高置信策略改进决策:
  *   Δ̂ = (1/n)·Σ [Ĵ_i(π_cand) − Ĵ_i(π_base)]（逐轨迹配对差），
@@ -217,7 +260,7 @@ export function safePolicyImprove(input: SafePolicyImproveInput): SafeImproveRes
   const delta = input.delta ?? 0.05;
   const minSamples = input.minSamples ?? 30;
   const gamma = input.gamma ?? 1;
-  const estimator = input.estimator ?? pdisEpisodeValue;
+  const estimator = checkedEstimator(input.estimator ?? pdisEpisodeValue);
   if (!Array.isArray(episodes) || episodes.length < 2) {
     throw new Error('safePolicyImprove: episodes 必须为至少 2 条轨迹的数组');
   }
@@ -249,39 +292,9 @@ export function safePolicyImprove(input: SafePolicyImproveInput): SafeImproveRes
     if (!Number.isFinite(cand) || !Number.isFinite(base)) {
       throw new Error(`safePolicyImprove: 第 ${i} 条轨迹的估计值非有限`);
     }
-    const d = cand - base;
-    if (!Number.isFinite(d)) {
-      throw new Error(`safePolicyImprove: 第 ${i} 条轨迹的配对差非有限（估计器数值溢出）`);
-    }
-    diffs.push(d);
+    diffs.push(cand - base);
   }
-  let deltaHat = 0;
-  let lo = Infinity;
-  let hi = -Infinity;
-  for (const d of diffs) {
-    deltaHat += d;
-    if (d < lo) lo = d;
-    if (d > hi) hi = d;
-  }
-  deltaHat /= n;
-  let variance = 0;
-  for (const d of diffs) variance += (d - deltaHat) * (d - deltaHat);
-  const sigma = Math.sqrt(variance / (n - 1));
-  if (input.diffBounds) {
-    lo = input.diffBounds.lower;
-    hi = input.diffBounds.upper;
-  }
-  const radius = ebRadius(sigma, hi - lo, n, delta);
-  const lcb = deltaHat - radius;
-  const ucb = deltaHat + radius;
-  const enough = n >= minSamples;
-  const accepted = enough && lcb > 0;
-  const reason: SafeImproveReason = !enough
-    ? 'insufficient-samples'
-    : accepted
-      ? 'accepted-lcb-positive'
-      : 'rejected-lcb-nonpositive';
-  return { accepted, delta: deltaHat, deltaParam: delta, lcb, ucb, radius, sigma, n, reason };
+  return pairedDecision(diffs, input.diffBounds, delta, minSamples);
 }
 
 // ─────────────────────────── 浓度曲线（半宽 vs 样本量） ───────────────────────────
@@ -375,6 +388,7 @@ export interface RejectionRateOptions {
   minSamples?: number;
   gamma?: number;
   estimator?: EpisodeValueEstimator;
+  diffBounds?: { lower:number; upper:number };
 }
 
 export interface RejectionRateResult {
@@ -420,6 +434,7 @@ export function rejectionRate(
       minSamples: options.minSamples,
       gamma: options.gamma,
       estimator: options.estimator,
+      diffBounds:options.diffBounds,
     });
     acceptedFlags.push(result.accepted);
     if (result.accepted) accepted += 1;
@@ -477,7 +492,7 @@ export interface SafePolicyImproveMultiInput extends Omit<SafePolicyImproveInput
   delta?: number;
   /** 校正方式（缺省 bonferroni） */
   correction?: MultiCorrection;
-  /** 配对差 |Δ_i| 的已知界（缺省用经验范围） */
+  /** 配对差 Δ_i 的先验已知界。缺失时只能报告不可识别。 */
   diffBounds?: { lower: number; upper: number };
 }
 
@@ -509,14 +524,15 @@ export interface SafeImproveMultiResult {
  * 多候选安全策略改进: 同一批轨迹上并发检验 k 个候选，FWER ≤ δ。
  *
  * Bonferroni: 每候选独立 δ/k（接受集无结构约束）; 固定序: 按序全额 δ、
- * 首拒即停（接受集 = 前缀）。n < minSamples 时全部 insufficient-samples。
+ * 首拒即停（接受集 = 前缀）。n < minSamples 或缺少适用回报界时只报告
+ * 不可识别，不会用样本自身的极值伪造置信界。
  */
 export function safePolicyImproveMulti(input: SafePolicyImproveMultiInput): SafeImproveMultiResult {
   const { episodes, candidates, baseline, behavior } = input;
   const delta = input.delta ?? 0.05;
   const minSamples = input.minSamples ?? 30;
   const gamma = input.gamma ?? 1;
-  const estimator = input.estimator ?? pdisEpisodeValue;
+  const estimator = checkedEstimator(input.estimator ?? pdisEpisodeValue);
   const correction: MultiCorrection = input.correction ?? MULTI_CORRECTION.bonferroni;
   if (correction !== MULTI_CORRECTION.bonferroni && correction !== MULTI_CORRECTION.fixedSequence) {
     throw new Error(`correction 须为 bonferroni/fixed-sequence（收到 ${String(correction)}）`);
@@ -587,37 +603,10 @@ export function safePolicyImproveMulti(input: SafePolicyImproveMultiInput): Safe
       const cand = estimator(episodes[i], candidates[j], behavior, gamma);
       if (!Number.isFinite(cand)) throw new Error(`safePolicyImproveMulti: 第 ${i} 条轨迹对候选 ${j} 的估计非有限`);
       diffs[i] = cand - baseContrib[i];
-      if (!Number.isFinite(diffs[i])) throw new Error(`safePolicyImproveMulti: 候选 ${j} 第 ${i} 条配对差非有限`);
     }
-    // 单遍 Welford（均值/方差一遍扫完——数值轴）
-    let count = 0;
-    let mean = 0;
-    let m2 = 0;
-    let lo = Infinity;
-    let hi = -Infinity;
-    for (const d of diffs) {
-      count += 1;
-      const deltaStep = d - mean;
-      mean += deltaStep / count;
-      m2 += deltaStep * (d - mean);
-      if (d < lo) lo = d;
-      if (d > hi) hi = d;
-    }
-    const sigma = count > 1 ? Math.sqrt(m2 / (count - 1)) : 0;
-    if (input.diffBounds) {
-      lo = input.diffBounds.lower;
-      hi = input.diffBounds.upper;
-    }
-    const radius = ebRadius(sigma, hi - lo, n, perCandidateDelta);
-    const lcb = mean - radius;
-    const ucb = mean + radius;
-    const accepted = enough && lcb > 0;
-    const reason: CandidateDecision['reason'] = !enough
-      ? 'insufficient-samples'
-      : accepted
-        ? 'accepted-lcb-positive'
-        : 'rejected-lcb-nonpositive';
-    results.push({ index: j, accepted, delta: perCandidateDelta, deltaHat: mean, lcb, ucb, radius, sigma, reason });
+    const decision = pairedDecision(diffs, input.diffBounds, perCandidateDelta, minSamples);
+    const { accepted, delta: deltaHat, lcb, ucb, radius, sigma, reason } = decision;
+    results.push({ index: j, accepted, delta: perCandidateDelta, deltaHat, lcb, ucb, radius, sigma, reason });
     if (accepted) acceptedIndices.push(j);
     else if (correction === MULTI_CORRECTION.fixedSequence && enough) stopped = true; // 首拒即停
   }

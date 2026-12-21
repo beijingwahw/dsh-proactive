@@ -1,0 +1,112 @@
+{
+  "version": "information-value-boundary-reference.v1",
+  "classification": "six independently constructed finite reference problems; not native policy performance",
+  "at": 1796453775357,
+  "usesRegisteredNativeOutcomes": false,
+  "productionPlannerImplemented": false,
+  "results": [
+    {
+      "name": "equal observation entropy can imply different decision value",
+      "passed": true,
+      "details": {
+        "baseline": 0.5,
+        "irrelevant": {
+          "entropyBits": 1,
+          "netIncrement": -0.2
+        },
+        "relevant": {
+          "entropyBits": 1,
+          "netIncrement": 0.3
+        },
+        "implication": "information entropy is not verified task reward"
+      }
+    },
+    {
+      "name": "observation-only acquisition can have zero current reward and positive later decision value",
+      "passed": true,
+      "details": {
+        "horizon1NetIncrement": -0.2,
+        "horizon2NetIncrement": 0.3,
+        "observationTaskReward": 0,
+        "sourceOfGain": "the subsequent business decision only",
+        "futureWithout": {
+          "value": 0.5,
+          "choices": [
+            {
+              "observed": "null",
+              "mass": 1,
+              "action": 0,
+              "conditionalValue": 0.5
+            }
+          ]
+        },
+        "futureWith": {
+          "value": 1,
+          "choices": [
+            {
+              "observed": "0",
+              "mass": 0.5,
+              "action": 0,
+              "conditionalValue": 1
+            },
+            {
+              "observed": "1",
+              "mass": 0.5,
+              "action": 1,
+              "conditionalValue": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "erasing acquired history removes the delayed information benefit",
+      "passed": true,
+      "details": {
+        "retainedNetIncrement": 0.3,
+        "resetNetIncrement": -0.2,
+        "historyRequired": true
+      }
+    },
+    {
+      "name": "a known conditional model can still need a fresh state observation without online learning",
+      "passed": true,
+      "details": {
+        "queryGain": 0.5,
+        "onlineModelLearningGain": 0,
+        "implication": "a value of observing current state does not by itself prove a value of updating the model"
+      }
+    },
+    {
+      "name": "delayed measurement damage can reverse an immediately useful query",
+      "passed": true,
+      "details": {
+        "myopicNetIncrement": 0.3,
+        "fullNetIncrement": -0.3,
+        "delayedDamage": 0.6,
+        "applicability": "constructed state-changing measurement; not a measured side effect of the current read-only file query"
+      }
+    },
+    {
+      "name": "zero support for a future context prevents unique transfer-value identification",
+      "passed": true,
+      "details": {
+        "sameObservedEvidence": true,
+        "compatibleFutureNetIncrements": [
+          0.3,
+          -0.2
+        ],
+        "pointValue": null,
+        "identified": false,
+        "implication": "additional transfer assumptions or evidence are required before selecting a unique future value"
+      }
+    }
+  ],
+  "passed": true,
+  "limitations": [
+    "Worlds and rewards are fully specified by this reference, unlike the uncertain production environment.",
+    "Expected-value arithmetic is exact only within each declared finite problem.",
+    "These examples do not supply a posterior, causal identification or confidence bound for current production estimates.",
+    "Current query-goal-joint value remains one-step; no existing API is silently upgraded to long-horizon semantics."
+  ]
+}

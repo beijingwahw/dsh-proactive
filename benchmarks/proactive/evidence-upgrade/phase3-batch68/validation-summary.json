@@ -1,0 +1,158 @@
+{
+  "version": "file-regime-switch-validation.v1",
+  "registeredProtocol": "7b57b534a7da2b6528623529d82dc6759eb493007fc7101d54c7582b41a1d7dd",
+  "observedAt": "2026-12-06",
+  "measuredEngine": "2c48bc0af35cd33abd675ed1cfcb9672961ad9bdcb3cbcb75d6861617147ce38",
+  "finalEngine": "58a61bd4b272dc540fb74699380830e98faaa1b74c6e6bd51808b03903bc9eb9",
+  "releaseChangeAfterRegistration": "Optional persistent structural groups and explicit initial prior for independent new trajectories. All measured jobs used the archived engine. Final engine independently reopened all checkpoints.",
+  "lifetimes": 64,
+  "meteredJobs": 128,
+  "scoredTrainingGoals": 512,
+  "scoredEvaluationGoals": 512,
+  "budgetPerPhase": {
+    "cpuMs": 30000,
+    "wallMs": 60000
+  },
+  "testsBySuite": {
+    "regression-finite-control-domain": 5,
+    "regression-finite-controls": 8,
+    "regression-finite-evidence-domain": 6,
+    "regression-finite-forecast-guard": 13,
+    "regression-finite-generations": 14,
+    "regression-finite-misspecification": 2,
+    "regression-finite-process-cost": 11,
+    "regression-finite-release": 16,
+    "regression-inspection-cache": 13,
+    "legacy-canary-evidence": 11,
+    "legacy-decision-provenance": 11,
+    "legacy-evidence-numerics": 13,
+    "legacy-learning-provenance": 11,
+    "legacy-learning-recovery": 6,
+    "legacy-ope": 9,
+    "legacy-prospective-execution-facts": 12,
+    "legacy-shared-operations": 16,
+    "legacy-v3-release": 2
+  },
+  "checkedPriorVersions": [
+    "v3 release and restore",
+    "v4 exact planner and release",
+    "ordinary and prospective operation ledger",
+    "canary actual-version attribution",
+    "OPE coverage and absent-propensity handling"
+  ],
+  "build": "ESM and declaration build and tsc --noEmit passed",
+  "publicRuntimeExports": 1270,
+  "readers": [
+    "v22.22.1",
+    "v24.22.3"
+  ],
+  "archiveEntries": 2895,
+  "archiveReplay": {
+    "rawAndArchivedScoreMatch": true,
+    "rawAndArchivedContrastsMatch": true,
+    "restoredLifetimesPerReader": 64,
+    "restoredPairsPerReader": 1024
+  },
+  "rollbackRebuild": {
+    "dist/index.d.mts": "fc08277d38464b2ec1a61d183fdbb46cae0315485033d971fb02bb7979ea876d",
+    "dist/index.mjs": "d6236b596fcb5d5fb37c416a0989cb803238dc3bb2a2240110969ed04a35f2e0"
+  },
+  "policyPromoted": false,
+  "unknown": [
+    "population benefit",
+    "natural production return",
+    "cross-task structural transfer advantage"
+  ],
+  "sourceHashes": {
+    "dist/index.d.mts": "af5c5b70a24309726023d9aa0f723b50f7b13b01403dc1a7aef8784e2fba1d2a",
+    "dist/index.mjs": "58a61bd4b272dc540fb74699380830e98faaa1b74c6e6bd51808b03903bc9eb9",
+    "scripts/run-file-history-intervention.mjs": "5399c59cb70469e3e144fad4087c72ca2159586d44f31905977741a9d703a91c",
+    "scripts/score-file-history-intervention.mjs": "198aa46ff62674c70cba5f01718a5c55f9d130e4d31959e53455af1e08a001ae",
+    "src/runtime/file-finite-evidence.ts": "de6ef1bdd130f21b1ae3d264b515b35f18f911e4106a6bb4c5c3045e8dd48ffb",
+    "src/runtime/file-finite-release.ts": "9cc11aeccaa005d198919554efadac4f32ee55587daa90ac1339308969a54b6a",
+    "src/runtime/finite-evidence-audit/file-finite-control-audit.mjs": "c621718b4adf988ac8d9b7209ac3e89b1da7c2dc48ca40a381c1023cf1c6c73e",
+    "scripts/lib/file-history-design.mjs": "a4af23ce97cbce92d3f1dde72381002c78ecaf25b52f78ede987a12356a31761",
+    "scripts/verify-file-regime-filter.mjs": "48c4f6f01af42d6e1e938801a14e4d081a078879c050254f3d5a8429ca332e85",
+    "scripts/verify-file-regime-transfer.mjs": "61120d10ec16fc221dd7ba4c207e87c867e5ec1566ef3713eb9955417b85d778",
+    "scripts/verify-file-regime-contrasts.mjs": "e898841c706b3d0723d0c9f5f28d74ed5ff7f4224054bd29146f5e2bd3053780",
+    "scripts/audit-file-regime-history.mjs": "ae0515c6eb6d52365883aecb305dbee62523424561920251de82d5655df1eed6",
+    "scripts/run-file-delayed-value.mjs": "2c8a42126716f6360166b6c7422a114e748c8815de40c0d4b9459343ebe5cf3f",
+    "scripts/score-file-delayed-value.mjs": "0dfd81235717cd9b8aaae5ebcd70bfd1ca09e7ecdb81221f2a1c96817b4e63b6",
+    "scripts/audit-file-delayed-action-support.mjs": "11ecbf62ba5b9dda78b8c81378b731a770ac880b2dff6e384e4796c662151377"
+  },
+  "artifacts": {
+    "contrasts.json": "e4447dfca94fcc20a5b776874776112cf7c4bd70edc51b21fc541f1e192399a2",
+    "counterexamples.json": "bd56903d5b0b01818205f6844a57e6eaea105010bdb2c8320f2bf238e5e26c32",
+    "delayed-grid.json": "975757754bf8c2bd199d5d23880bee809c89ac12c0c4be3874f2cee1e8bdb606",
+    "delayed-recovery-node22.json": "cc0fc99589c1a1f461859583b87c66f350b498b1c85affd24ba5cbfdd124c62b",
+    "delayed-recovery-node24.json": "e717efeb086141e652bfb0f03fbfb37897d6f2bad644b97d88caed6e039008f9",
+    "delayed-rotation-score.json": "62f8cbc46d3e10917bb18227ccb5ef701ecd3400e8aa3a9af8502bc1754ef515",
+    "delayed-score.json": "ed8fbb6c9dbd613f0f540fbceef8669d8c0a267daedc27fe2ace3a805a90d2db",
+    "filter-final-node22.json": "b9655915eee549a0da749c421ba2bc0b256105d79a5c7ae7a239bde0dc94eb22",
+    "filter-final-node24.json": "ccf5fc4af55374dabf1fa4cefdb6db9d495ce510692daf74332d40b2b88cac92",
+    "filter-node22.json": "05fef327f475f2ff6e75d01ff2c8498a6f848755a153276e7996bf4301027f54",
+    "filter-node24.json": "2a873decc32320ade97a89f27c7f8f531861595630964f748bf0b405cb476d32",
+    "legacy-canary-evidence.json": "83a7e81a9f22b3d389328a51ab730d25b4a0ec981baf97d8436cd2b843c4b8db",
+    "legacy-decision-provenance.json": "0bca218078fb6b9160885eaf0da67c48ddcc4a7fd07a965849b2c592bd9fc95b",
+    "legacy-evidence-numerics.json": "5f01b080cd62bacc72b1a285715d09f79399a729cbd964a420fe58400503d368",
+    "legacy-learning-provenance.json": "2cfd7b52db4c7aca32272886c1b245807b8f3e04a0eedd70b912aa79bbb022ba",
+    "legacy-learning-recovery.json": "716cb4a425d920f1332eb7e5c05f4a56613129d0c65826fd19f00203041867e7",
+    "legacy-ope.json": "b6eb5d45c379de88e4fb1ecc8ffd55a0856bec236568c7069b90d07e155530ee",
+    "legacy-prospective-execution-facts.json": "8e2bd7a29f937368ce7265eed914cb365a4652855a22972a5f986b7605b23d44",
+    "legacy-shared-operations.json": "0a2c8e47200a7ed98ba14e5a7bd7fa840d92bbd8c1c3459e70c00726ba345600",
+    "legacy-v3-release.json": "b4b895b8ace63c2e95737bfe649904fab4bcc46f5a6e77da917f2a8dc244f71a",
+    "legacy-v4-filter.json": "c1c76a3e2b8f7dc64c638343a09af157759a15e728aa49be0e27f3e06936b58d",
+    "legacy-v4-release.json": "a456d1bdaf24fdc16eee41b4e3c25614ccb6378581d121ea8f851ab9b872f576",
+    "recovery-node22.json": "9394002f11fd0be1330ae3dde6712dd82aed296650b4b5c85e692d0073de534b",
+    "recovery-node24.json": "fc5735d06c275f6095ae208c1ab6e21a1fc091c63fba382d4ec87c023ae1f73b",
+    "registered-delayed-evidence.zip": "c3c8ef4e2545324e8e7c5554bc477da7eb2790249fcee2144d2ab597f41333e0",
+    "registered-regime-evidence.zip": "7633232f5f8b0ebfdce3da5338bd934f17d7ed3923ab508cf0bb8700a0b89b5d",
+    "regression-finite-control-domain.json": "01230e76dbdae0f6eeeb0e07711f06cd01dd17bbb44161466c378443ba2d3309",
+    "regression-finite-controls.json": "9566a9770add3fd0c504c1c7f0d4bae965902f223410e1cbc82a7a3864929708",
+    "regression-finite-evidence-domain.json": "6c6f7fcf1506551f254062849fe47dbfef8e25cfe2f22ca161cbe1baf95ed181",
+    "regression-finite-forecast-guard.json": "791205067df6fa9a5196d5b58873fb2bf7e75d9fd171663412f794032ab24970",
+    "regression-finite-generations.json": "1b349ac4dc61f39816000c5fbf649b088a3f4f4d03ac11710b0dbf15846c9ff9",
+    "regression-finite-misspecification.json": "8310dbe9d76b8d56bb5eb1bd152639d2fb9078a5368425c36c3b755d1b5a0e31",
+    "regression-finite-process-cost.json": "c5d1ea1b166a22fe22a2919fa5b70a183c94c47ff4f8d8e7c34c4e636ad4366b",
+    "regression-finite-release.json": "260be44f824951100587f7e7c83970d3a3b8804e494b665f2f0530ee8be70303",
+    "regression-inspection-cache.json": "11d1d430466dd43d105539cf7e8d58397e3728b49256f0420238904ede22997d",
+    "repository-history.json": "c477926cf8e6c6342cb16f644eafb5f9bb455be7ef577389309b3d5c16598075",
+    "rollback.patch": "28e115a8800250121a693959346ca163d7acbb3bd556eaf8bb5886a34304cb58",
+    "score.json": "d59c89155eb524c48e4450897e14f63bfddcd1942019737999bc1b54c2f034ed",
+    "transfer-node22.json": "fa777437f8073a3d4fb90054648281fb8fe19bb6f75b1b8ca31fe89a5d0e81a5",
+    "transfer-node24.json": "909885950695d109b4f9ec7bbd7af02e5c36e9b7064ab878ff8c581293ffd035"
+  },
+  "delayedInformation": {
+    "experiments": {
+      "single": {
+        "protocol": "7dc11229381056b7d1320116a6998cf4c0f14dfc1dd11585029842bb45cfe1e3",
+        "engine": "58a61bd4b272dc540fb74699380830e98faaa1b74c6e6bd51808b03903bc9eb9",
+        "cases": 8,
+        "sharedModelTokens": 0,
+        "processBudgetPerRun": {
+          "cpuMs": 30000,
+          "wallMs": 60000
+        },
+        "archiveNode22ScoreMatches": true,
+        "netDifference": -1.6204587699999955
+      },
+      "rotation": {
+        "protocol": "5018ed2af5d43737c4fabdebab23e4525e6bcd3f36982dd457f6cd9aacf3236a",
+        "engine": "58a61bd4b272dc540fb74699380830e98faaa1b74c6e6bd51808b03903bc9eb9",
+        "cases": 32,
+        "sharedModelTokens": 0,
+        "processBudgetPerRun": {
+          "cpuMs": 30000,
+          "wallMs": 60000
+        },
+        "archiveNode22ScoreMatches": true,
+        "netDifference": 77.19823231000002
+      }
+    },
+    "archiveEntries": 529,
+    "firstSharedDrawInExtremeInterval": true,
+    "fullGridTariffAdvantagePerTrajectory": 4.325000000000011,
+    "heldoutPopulationReturn": null,
+    "restoredPerReader": 40
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "studyBinding": "021e7bce5ee90c1b18cb2ca054efacfa3befe023e9e3213c3462cbd4c06c9ccb",
+  "probeBinding": "fed379e23f93e5daf69139360bace70f1a68c70fdc20a2218e0de9ecd19d98cf",
+  "reports": {
+    "results.json": "4eee98fa0d422f18ce8bac13223eaf12ac8f2d1b7b94ab0383c3dc991c79ede3",
+    "probe-results.json": "02a22c930a6c8855aa9c52687b95d1fd4d5ea0725c8c98894e3184a7d57ca68c"
+  },
+  "archiveAudit": {
+    "packages": 8,
+    "registryVersions": 1252,
+    "uniqueArchives": 109
+  },
+  "freshMainReplays": 40,
+  "allRepeatMetricsExceptDurationsEqual": true,
+  "forcedExecutions": 68,
+  "reconstructedPredictions": 1920,
+  "rejectedMutations": [
+    "prediction",
+    "clock",
+    "propensity",
+    "missing-arrival",
+    "goal-rehashed",
+    "operation",
+    "price",
+    "horizon",
+    "future-label",
+    "sources",
+    "pool",
+    "modelUpdates"
+  ],
+  "historicalBatch80ReplaysRescored": 32,
+  "regressions": {
+    "attempt-learning-delivery": 18,
+    "prospective-execution-facts": 13,
+    "plasticity": 70,
+    "isolated-long-horizon": {
+      "file": "scripts/verify-long-horizon.mjs",
+      "nodeMode": "default",
+      "label": "scripts/verify-long-horizon.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 11731,
+      "stdoutBytes": 45,
+      "stderrBytes": 0,
+      "stdoutSha256": "5c27575574c573ce0b427b87ff602d86b6587feca733bae9b82df2e9230edec4",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "failureSignalCount": 0,
+      "failureSignals": [],
+      "errorClasses": [],
+      "errorCodes": [],
+      "compilerErrorCodes": []
+    }
+  },
+  "validationScope": "Targeted. ESM build, TypeScript type check and public ABI check passed.",
+  "esmSha256": "c0de355be7775ecb69b8370cb6303bd926524c71356b0c9ab9d73c7855c27bbe"
+}

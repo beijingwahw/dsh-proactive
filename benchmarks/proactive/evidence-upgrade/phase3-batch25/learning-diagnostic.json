@@ -1,0 +1,911 @@
+{
+  "classification": "post-hoc-paired-trajectory-diagnostic; not population mediation",
+  "rows": [
+    {
+      "index": 0,
+      "id": "e9e18ba83a05ee20810d9e501",
+      "mechanism": "uninformative-to-persistence",
+      "reviewReason": "nonpositive-or-unidentified-model-value",
+      "experimentalFollowup": false,
+      "query": "none",
+      "queryProbability": 0.5,
+      "predictedImmediateNet": -0.4,
+      "learnedModel": {
+        "s0": {
+          "false": {
+            "observations": 1,
+            "successes": 0,
+            "probability": 0.3333333333333333,
+            "identified": true
+          },
+          "true": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          }
+        },
+        "s1": {
+          "false": {
+            "observations": 3,
+            "successes": 1,
+            "probability": 0.4,
+            "identified": true
+          },
+          "true": {
+            "observations": 3,
+            "successes": 1,
+            "probability": 0.4,
+            "identified": true
+          }
+        }
+      },
+      "fullAction": "s0",
+      "fullGoal": true,
+      "frozenQuery": "none",
+      "frozenAction": "s0",
+      "frozenGoal": true,
+      "valueQuery": "none",
+      "valueGoal": true,
+      "fixedHistoryGoal": true,
+      "queryChoicesEqual": true,
+      "actionLawsEqual": true,
+      "priorPredictionsEqual": false
+    },
+    {
+      "index": 1,
+      "id": "e3d1567a6aaabd9303f410a15",
+      "mechanism": "uninformative-to-persistence",
+      "reviewReason": "nonpositive-or-unidentified-model-value",
+      "experimentalFollowup": true,
+      "query": "inspect:s1",
+      "queryProbability": 0.5,
+      "predictedImmediateNet": -0.4,
+      "learnedModel": {
+        "s0": {
+          "false": {
+            "observations": 1,
+            "successes": 0,
+            "probability": 0.3333333333333333,
+            "identified": true
+          },
+          "true": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          }
+        },
+        "s1": {
+          "false": {
+            "observations": 3,
+            "successes": 1,
+            "probability": 0.4,
+            "identified": true
+          },
+          "true": {
+            "observations": 3,
+            "successes": 1,
+            "probability": 0.4,
+            "identified": true
+          }
+        }
+      },
+      "fullAction": "s1",
+      "fullGoal": true,
+      "frozenQuery": "inspect:s1",
+      "frozenAction": "s1",
+      "frozenGoal": true,
+      "valueQuery": "none",
+      "valueGoal": false,
+      "fixedHistoryGoal": true,
+      "queryChoicesEqual": true,
+      "actionLawsEqual": true,
+      "priorPredictionsEqual": false
+    },
+    {
+      "index": 2,
+      "id": "ef29e20f40822871e1d03d70c",
+      "mechanism": "persistence-to-inversion",
+      "reviewReason": "positive-model-value",
+      "experimentalFollowup": false,
+      "query": "inspect:s1",
+      "queryProbability": 1,
+      "predictedImmediateNet": 1.03126808209156,
+      "learnedModel": {
+        "s0": {
+          "false": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          },
+          "true": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          }
+        },
+        "s1": {
+          "false": {
+            "observations": 4,
+            "successes": 0,
+            "probability": 0.16666666666666666,
+            "identified": true
+          },
+          "true": {
+            "observations": 4,
+            "successes": 4,
+            "probability": 0.8333333333333334,
+            "identified": true
+          }
+        }
+      },
+      "fullAction": "s0",
+      "fullGoal": false,
+      "frozenQuery": "inspect:s1",
+      "frozenAction": "s0",
+      "frozenGoal": false,
+      "valueQuery": "inspect:s1",
+      "valueGoal": false,
+      "fixedHistoryGoal": false,
+      "queryChoicesEqual": true,
+      "actionLawsEqual": true,
+      "priorPredictionsEqual": true
+    },
+    {
+      "index": 3,
+      "id": "e219e2a3e64fb8f8d1fb033e6",
+      "mechanism": "uninformative-to-persistence",
+      "reviewReason": "nonpositive-or-unidentified-model-value",
+      "experimentalFollowup": true,
+      "query": "inspect:s1",
+      "queryProbability": 0.5,
+      "predictedImmediateNet": -0.37209527834339284,
+      "learnedModel": {
+        "s0": {
+          "false": {
+            "observations": 1,
+            "successes": 0,
+            "probability": 0.3333333333333333,
+            "identified": true
+          },
+          "true": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          }
+        },
+        "s1": {
+          "false": {
+            "observations": 3,
+            "successes": 1,
+            "probability": 0.4,
+            "identified": true
+          },
+          "true": {
+            "observations": 4,
+            "successes": 2,
+            "probability": 0.5,
+            "identified": true
+          }
+        }
+      },
+      "fullAction": "s1",
+      "fullGoal": true,
+      "frozenQuery": "inspect:s1",
+      "frozenAction": "s1",
+      "frozenGoal": true,
+      "valueQuery": "none",
+      "valueGoal": true,
+      "fixedHistoryGoal": true,
+      "queryChoicesEqual": true,
+      "actionLawsEqual": true,
+      "priorPredictionsEqual": false
+    },
+    {
+      "index": 4,
+      "id": "e6a5e09a07a2d0d994533c6a2",
+      "mechanism": "persistence-to-inversion",
+      "reviewReason": "positive-model-value",
+      "experimentalFollowup": false,
+      "query": "inspect:s1",
+      "queryProbability": 1,
+      "predictedImmediateNet": 0.8037364943304953,
+      "learnedModel": {
+        "s0": {
+          "false": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          },
+          "true": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          }
+        },
+        "s1": {
+          "false": {
+            "observations": 4,
+            "successes": 0,
+            "probability": 0.16666666666666666,
+            "identified": true
+          },
+          "true": {
+            "observations": 4,
+            "successes": 4,
+            "probability": 0.8333333333333334,
+            "identified": true
+          }
+        }
+      },
+      "fullAction": "s1",
+      "fullGoal": false,
+      "frozenQuery": "inspect:s1",
+      "frozenAction": "s1",
+      "frozenGoal": false,
+      "valueQuery": "inspect:s1",
+      "valueGoal": false,
+      "fixedHistoryGoal": false,
+      "queryChoicesEqual": true,
+      "actionLawsEqual": true,
+      "priorPredictionsEqual": true
+    },
+    {
+      "index": 5,
+      "id": "ee27158a318b202f21b58e317",
+      "mechanism": "persistence-to-inversion",
+      "reviewReason": "positive-model-value",
+      "experimentalFollowup": false,
+      "query": "inspect:s1",
+      "queryProbability": 1,
+      "predictedImmediateNet": 0.6547126083922695,
+      "learnedModel": {
+        "s0": {
+          "false": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          },
+          "true": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          }
+        },
+        "s1": {
+          "false": {
+            "observations": 4,
+            "successes": 0,
+            "probability": 0.16666666666666666,
+            "identified": true
+          },
+          "true": {
+            "observations": 5,
+            "successes": 4,
+            "probability": 0.7142857142857143,
+            "identified": true
+          }
+        }
+      },
+      "fullAction": "s1",
+      "fullGoal": false,
+      "frozenQuery": "inspect:s1",
+      "frozenAction": "s1",
+      "frozenGoal": false,
+      "valueQuery": "inspect:s1",
+      "valueGoal": false,
+      "fixedHistoryGoal": false,
+      "queryChoicesEqual": true,
+      "actionLawsEqual": true,
+      "priorPredictionsEqual": false
+    },
+    {
+      "index": 6,
+      "id": "e6e562c07b1d3e296b6a7d833",
+      "mechanism": "persistence-to-inversion",
+      "reviewReason": "positive-model-value",
+      "experimentalFollowup": false,
+      "query": "inspect:s1",
+      "queryProbability": 1,
+      "predictedImmediateNet": 0.18543136618842715,
+      "learnedModel": {
+        "s0": {
+          "false": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          },
+          "true": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          }
+        },
+        "s1": {
+          "false": {
+            "observations": 4,
+            "successes": 0,
+            "probability": 0.16666666666666666,
+            "identified": true
+          },
+          "true": {
+            "observations": 6,
+            "successes": 4,
+            "probability": 0.625,
+            "identified": true
+          }
+        }
+      },
+      "fullAction": "s0",
+      "fullGoal": false,
+      "frozenQuery": "inspect:s1",
+      "frozenAction": "s0",
+      "frozenGoal": false,
+      "valueQuery": "inspect:s1",
+      "valueGoal": false,
+      "fixedHistoryGoal": false,
+      "queryChoicesEqual": true,
+      "actionLawsEqual": true,
+      "priorPredictionsEqual": true
+    },
+    {
+      "index": 7,
+      "id": "e895a45cbc41b1d8b6c8866a3",
+      "mechanism": "persistence-to-inversion",
+      "reviewReason": "positive-model-value",
+      "experimentalFollowup": false,
+      "query": "inspect:s1",
+      "queryProbability": 1,
+      "predictedImmediateNet": 0.11403537123735763,
+      "learnedModel": {
+        "s0": {
+          "false": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          },
+          "true": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          }
+        },
+        "s1": {
+          "false": {
+            "observations": 4,
+            "successes": 0,
+            "probability": 0.16666666666666666,
+            "identified": true
+          },
+          "true": {
+            "observations": 6,
+            "successes": 4,
+            "probability": 0.625,
+            "identified": true
+          }
+        }
+      },
+      "fullAction": "s0",
+      "fullGoal": true,
+      "frozenQuery": "inspect:s1",
+      "frozenAction": "s0",
+      "frozenGoal": true,
+      "valueQuery": "inspect:s1",
+      "valueGoal": true,
+      "fixedHistoryGoal": true,
+      "queryChoicesEqual": true,
+      "actionLawsEqual": true,
+      "priorPredictionsEqual": false
+    },
+    {
+      "index": 8,
+      "id": "ef3c992c1f5019045bcd02b0a",
+      "mechanism": "persistence-to-inversion",
+      "reviewReason": "positive-model-value",
+      "experimentalFollowup": false,
+      "query": "inspect:s1",
+      "queryProbability": 1,
+      "predictedImmediateNet": 0.19462761535742856,
+      "learnedModel": {
+        "s0": {
+          "false": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          },
+          "true": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          }
+        },
+        "s1": {
+          "false": {
+            "observations": 4,
+            "successes": 0,
+            "probability": 0.16666666666666666,
+            "identified": true
+          },
+          "true": {
+            "observations": 6,
+            "successes": 4,
+            "probability": 0.625,
+            "identified": true
+          }
+        }
+      },
+      "fullAction": "s0",
+      "fullGoal": false,
+      "frozenQuery": "inspect:s1",
+      "frozenAction": "s0",
+      "frozenGoal": false,
+      "valueQuery": "inspect:s1",
+      "valueGoal": false,
+      "fixedHistoryGoal": false,
+      "queryChoicesEqual": true,
+      "actionLawsEqual": true,
+      "priorPredictionsEqual": true
+    },
+    {
+      "index": 9,
+      "id": "e58715c0b7b18bfbc0df6605a",
+      "mechanism": "uninformative-to-persistence",
+      "reviewReason": "nonpositive-or-unidentified-model-value",
+      "experimentalFollowup": true,
+      "query": "inspect:s1",
+      "queryProbability": 0.5,
+      "predictedImmediateNet": -0.39174386136070655,
+      "learnedModel": {
+        "s0": {
+          "false": {
+            "observations": 1,
+            "successes": 0,
+            "probability": 0.3333333333333333,
+            "identified": true
+          },
+          "true": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          }
+        },
+        "s1": {
+          "false": {
+            "observations": 3,
+            "successes": 1,
+            "probability": 0.4,
+            "identified": true
+          },
+          "true": {
+            "observations": 5,
+            "successes": 3,
+            "probability": 0.5714285714285714,
+            "identified": true
+          }
+        }
+      },
+      "fullAction": "s1",
+      "fullGoal": false,
+      "frozenQuery": "inspect:s1",
+      "frozenAction": "s1",
+      "frozenGoal": false,
+      "valueQuery": "none",
+      "valueGoal": true,
+      "fixedHistoryGoal": true,
+      "queryChoicesEqual": true,
+      "actionLawsEqual": true,
+      "priorPredictionsEqual": false
+    },
+    {
+      "index": 10,
+      "id": "eefba0ca6f36ae6ef263dcf42",
+      "mechanism": "uninformative-to-persistence",
+      "reviewReason": "positive-model-value",
+      "experimentalFollowup": false,
+      "query": "inspect:s1",
+      "queryProbability": 1,
+      "predictedImmediateNet": 0.016341498137716015,
+      "learnedModel": {
+        "s0": {
+          "false": {
+            "observations": 1,
+            "successes": 0,
+            "probability": 0.3333333333333333,
+            "identified": true
+          },
+          "true": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          }
+        },
+        "s1": {
+          "false": {
+            "observations": 4,
+            "successes": 1,
+            "probability": 0.3333333333333333,
+            "identified": true
+          },
+          "true": {
+            "observations": 5,
+            "successes": 3,
+            "probability": 0.5714285714285714,
+            "identified": true
+          }
+        }
+      },
+      "fullAction": "s0",
+      "fullGoal": true,
+      "frozenQuery": "inspect:s1",
+      "frozenAction": "s1",
+      "frozenGoal": false,
+      "valueQuery": "none",
+      "valueGoal": true,
+      "fixedHistoryGoal": true,
+      "queryChoicesEqual": true,
+      "actionLawsEqual": false,
+      "priorPredictionsEqual": false
+    },
+    {
+      "index": 11,
+      "id": "e524a710362e68ee8c441a5db",
+      "mechanism": "uninformative-to-persistence",
+      "reviewReason": "positive-model-value",
+      "experimentalFollowup": false,
+      "query": "inspect:s1",
+      "queryProbability": 1,
+      "predictedImmediateNet": 0.0028015141025383716,
+      "learnedModel": {
+        "s0": {
+          "false": {
+            "observations": 1,
+            "successes": 0,
+            "probability": 0.3333333333333333,
+            "identified": true
+          },
+          "true": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          }
+        },
+        "s1": {
+          "false": {
+            "observations": 4,
+            "successes": 1,
+            "probability": 0.3333333333333333,
+            "identified": true
+          },
+          "true": {
+            "observations": 5,
+            "successes": 3,
+            "probability": 0.5714285714285714,
+            "identified": true
+          }
+        }
+      },
+      "fullAction": "s0",
+      "fullGoal": true,
+      "frozenQuery": "inspect:s1",
+      "frozenAction": "s1",
+      "frozenGoal": false,
+      "valueQuery": "none",
+      "valueGoal": true,
+      "fixedHistoryGoal": true,
+      "queryChoicesEqual": true,
+      "actionLawsEqual": false,
+      "priorPredictionsEqual": false
+    },
+    {
+      "index": 12,
+      "id": "e1f808fa3ef68e3c6284fa7aa",
+      "mechanism": "persistence-to-inversion",
+      "reviewReason": "nonpositive-or-unidentified-model-value",
+      "experimentalFollowup": false,
+      "query": "none",
+      "queryProbability": 0.5,
+      "predictedImmediateNet": -0.07561576595834774,
+      "learnedModel": {
+        "s0": {
+          "false": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          },
+          "true": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          }
+        },
+        "s1": {
+          "false": {
+            "observations": 4,
+            "successes": 0,
+            "probability": 0.16666666666666666,
+            "identified": true
+          },
+          "true": {
+            "observations": 6,
+            "successes": 4,
+            "probability": 0.625,
+            "identified": true
+          }
+        }
+      },
+      "fullAction": "s0",
+      "fullGoal": false,
+      "frozenQuery": "inspect:s1",
+      "frozenAction": "s0",
+      "frozenGoal": false,
+      "valueQuery": "inspect:s1",
+      "valueGoal": false,
+      "fixedHistoryGoal": false,
+      "queryChoicesEqual": false,
+      "actionLawsEqual": true,
+      "priorPredictionsEqual": false
+    },
+    {
+      "index": 13,
+      "id": "ebefb60eba7dbd26c3f0fbeca",
+      "mechanism": "persistence-to-inversion",
+      "reviewReason": "nonpositive-or-unidentified-model-value",
+      "experimentalFollowup": false,
+      "query": "none",
+      "queryProbability": 0.5,
+      "predictedImmediateNet": -0.043311987205216285,
+      "learnedModel": {
+        "s0": {
+          "false": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          },
+          "true": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          }
+        },
+        "s1": {
+          "false": {
+            "observations": 4,
+            "successes": 0,
+            "probability": 0.16666666666666666,
+            "identified": true
+          },
+          "true": {
+            "observations": 6,
+            "successes": 4,
+            "probability": 0.625,
+            "identified": true
+          }
+        }
+      },
+      "fullAction": "s0",
+      "fullGoal": true,
+      "frozenQuery": "inspect:s1",
+      "frozenAction": "s1",
+      "frozenGoal": false,
+      "valueQuery": "inspect:s1",
+      "valueGoal": false,
+      "fixedHistoryGoal": false,
+      "queryChoicesEqual": false,
+      "actionLawsEqual": false,
+      "priorPredictionsEqual": false
+    },
+    {
+      "index": 14,
+      "id": "ef4f90480b5a0cfed3f717ec8",
+      "mechanism": "uninformative-to-persistence",
+      "reviewReason": "positive-model-value",
+      "experimentalFollowup": false,
+      "query": "inspect:s1",
+      "queryProbability": 1,
+      "predictedImmediateNet": 0.034106822816921734,
+      "learnedModel": {
+        "s0": {
+          "false": {
+            "observations": 1,
+            "successes": 0,
+            "probability": 0.3333333333333333,
+            "identified": true
+          },
+          "true": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          }
+        },
+        "s1": {
+          "false": {
+            "observations": 4,
+            "successes": 1,
+            "probability": 0.3333333333333333,
+            "identified": true
+          },
+          "true": {
+            "observations": 5,
+            "successes": 3,
+            "probability": 0.5714285714285714,
+            "identified": true
+          }
+        }
+      },
+      "fullAction": "s1",
+      "fullGoal": true,
+      "frozenQuery": "none",
+      "frozenAction": "s0",
+      "frozenGoal": false,
+      "valueQuery": "none",
+      "valueGoal": false,
+      "fixedHistoryGoal": true,
+      "queryChoicesEqual": false,
+      "actionLawsEqual": false,
+      "priorPredictionsEqual": false
+    },
+    {
+      "index": 15,
+      "id": "e07849146b6c77a2e4704709b",
+      "mechanism": "uninformative-to-persistence",
+      "reviewReason": "nonpositive-or-unidentified-model-value",
+      "experimentalFollowup": true,
+      "query": "inspect:s1",
+      "queryProbability": 0.5,
+      "predictedImmediateNet": -0.04407460009974434,
+      "learnedModel": {
+        "s0": {
+          "false": {
+            "observations": 1,
+            "successes": 0,
+            "probability": 0.3333333333333333,
+            "identified": true
+          },
+          "true": {
+            "observations": 0,
+            "successes": 0,
+            "probability": 0.5,
+            "identified": false
+          }
+        },
+        "s1": {
+          "false": {
+            "observations": 4,
+            "successes": 1,
+            "probability": 0.3333333333333333,
+            "identified": true
+          },
+          "true": {
+            "observations": 6,
+            "successes": 4,
+            "probability": 0.625,
+            "identified": true
+          }
+        }
+      },
+      "fullAction": "s1",
+      "fullGoal": true,
+      "frozenQuery": "inspect:s1",
+      "frozenAction": "s1",
+      "frozenGoal": true,
+      "valueQuery": "none",
+      "valueGoal": false,
+      "fixedHistoryGoal": true,
+      "queryChoicesEqual": true,
+      "actionLawsEqual": true,
+      "priorPredictionsEqual": false
+    }
+  ],
+  "partitions": {
+    "all": {
+      "rows": 16,
+      "fullGoals": 9,
+      "frozenGoals": 5,
+      "goalDifference": 4
+    },
+    "experimental": {
+      "rows": 4,
+      "fullGoals": 3,
+      "frozenGoals": 3,
+      "goalDifference": 0
+    },
+    "other": {
+      "rows": 12,
+      "fullGoals": 6,
+      "frozenGoals": 2,
+      "goalDifference": 4
+    }
+  },
+  "changedActionLaws": 4,
+  "changedActions": 4,
+  "changedPredictions": 12,
+  "comparisons": [
+    {
+      "comparison": "full-review minus full-value",
+      "goals": 3,
+      "queries": 5,
+      "tariff": 29.5,
+      "net": 28.837224799999998
+    },
+    {
+      "comparison": "full-review minus full-always",
+      "goals": 1,
+      "queries": -3,
+      "tariff": 11.7,
+      "net": 11.829653230000002
+    },
+    {
+      "comparison": "full-review minus frozen-review",
+      "goals": 4,
+      "queries": -1,
+      "tariff": 42.400000000000006,
+      "net": 41.87978557
+    },
+    {
+      "comparison": "full-review minus reset-review",
+      "goals": 1,
+      "queries": 4,
+      "tariff": 8.900000000000013,
+      "net": 6.529394180000011
+    },
+    {
+      "comparison": "full-review minus shuffled-review",
+      "goals": 1,
+      "queries": -2,
+      "tariff": 11.300000000000004,
+      "net": 11.242853270000005
+    },
+    {
+      "comparison": "full-review minus static",
+      "goals": 1,
+      "queries": 13,
+      "tariff": 5.300000000000011,
+      "net": 4.9965373300000095
+    },
+    {
+      "comparison": "full-review minus action-only-review",
+      "goals": 0,
+      "queries": 4,
+      "tariff": -1.599999999999966,
+      "net": -1.6667101399999709
+    },
+    {
+      "comparison": "full-review minus fixed-history",
+      "goals": 0,
+      "queries": -3,
+      "tariff": 1.2000000000000028,
+      "net": 1.1839836800000043
+    }
+  ],
+  "populationOnlineLearningBenefitIdentifiable": false,
+  "pureInformationMediationIdentifiable": false,
+  "automaticPromotion": false,
+  "limitations": [
+    "The review intervention changes both observation admission and the sampled follow-up experimental action; it is not a pure information-only treatment.",
+    "Full and frozen policies can select different query objects after divergence, despite paired entropy.",
+    "An all-history transition table may react slowly to reversals; this audit does not refit it using future labels.",
+    "Goal differences partitioned by realized experiments are descriptive, not independently randomized subgroup effects."
+  ]
+}

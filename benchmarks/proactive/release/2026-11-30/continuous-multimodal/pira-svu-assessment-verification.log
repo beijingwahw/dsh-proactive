@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "1.0.0-proactive-comparator-supplement-verification",
+  "assessmentPath": "pira-svu-assessment.json",
+  "assessmentSha256": "6719be93625e8977498e2e1149be46cec66887607260e34053c9a5f98180987a",
+  "status": "PASS",
+  "scope": "PIRA/SVUBench assessment identity, pinned source snapshot integrity, and fail-closed claims only; not benchmark execution, author-result reproduction, local superiority, or world-best evidence.",
+  "checkCount": 16,
+  "passedCount": 16,
+  "failedCount": 0,
+  "checks": [
+    {
+      "id": "assessment-schema-and-fail-closed-flags",
+      "status": "PASS",
+      "detail": "Assessment identity and all objective guards are fail-closed."
+    },
+    {
+      "id": "benchmark-set-and-no-go-gates",
+      "status": "PASS",
+      "detail": "Exactly two supplemental benchmarks are assessed, both with explicit no-go gates."
+    },
+    {
+      "id": "manifest-schema-hash-and-location",
+      "status": "PASS",
+      "detail": "Capture manifest identity, handling policy, location, and SHA-256 match the assessment."
+    },
+    {
+      "id": "manifest-record-and-failure-counts",
+      "status": "PASS",
+      "detail": "Nine successful captures and two separately preserved dataset failures are recorded."
+    },
+    {
+      "id": "all-successful-record-paths-sizes-and-hashes",
+      "status": "PASS",
+      "detail": "All nine capture files match byte counts and SHA-256; no extra evidence files exist."
+    },
+    {
+      "id": "hugging-face-failures-preserved-without-availability-inference",
+      "status": "PASS",
+      "detail": "Both dataset APIs remain explicitly unverified because of connection timeouts."
+    },
+    {
+      "id": "pira-project-page-is-leaderboard-and-submission-portal",
+      "status": "PASS",
+      "detail": "The official page links the paper and dataset but exposes no verified executable repository."
+    },
+    {
+      "id": "pira-paper-scope-judge-and-metrics",
+      "status": "PASS",
+      "detail": "PIRA paper scope, Gemini-3-flash judge, and metric definitions match the assessment."
+    },
+    {
+      "id": "pira-ground-truth-is-annotation-not-deployment-trust",
+      "status": "PASS",
+      "detail": "Human annotation and the human performance reference are not misclassified as deployment trust."
+    },
+    {
+      "id": "pira-github-search-does-not-verify-official-code",
+      "status": "PASS",
+      "detail": "The captured repository search does not identify an official PIRA-Bench executable release."
+    },
+    {
+      "id": "svu-repository-identity-and-license",
+      "status": "PASS",
+      "detail": "SVUBench repository identity, default branch, HTML language, and MIT license are pinned."
+    },
+    {
+      "id": "svu-complete-tree-is-static-project-site",
+      "status": "PASS",
+      "detail": "The complete 33-file tree contains static assets and examples, with no benchmark code, data, or tests."
+    },
+    {
+      "id": "svu-no-tagged-release",
+      "status": "PASS",
+      "detail": "SVUBench release and tag inventories are empty; no immutable release package is claimed."
+    },
+    {
+      "id": "svu-raw-sources-are-commit-pinned",
+      "status": "PASS",
+      "detail": "Both raw-source captures are tied to the exact 40-character SVUBench commit pin."
+    },
+    {
+      "id": "svu-readme-and-project-page-are-demonstrations",
+      "status": "PASS",
+      "detail": "The pinned README and project page describe a static site and interactive examples, not execution."
+    },
+    {
+      "id": "no-execution-or-secret-handling-claim",
+      "status": "PASS",
+      "detail": "The assessment explicitly bounds its read-only evidence and makes no execution or comparison claim."
+    }
+  ]
+}

@@ -1,0 +1,873 @@
+{
+  "panel": "weekly-later",
+  "alwaysQueryBound": {
+    "scope": "root",
+    "price": 0.4,
+    "secondOnly": 4,
+    "maximumExpectedIncrementAtQuotedPrice": 21,
+    "breakEvenReadPrice": 0.9,
+    "breakEvenSecondOnlyRate": 0.042328,
+    "assumption": "same 48-bit exploration, fixed bytes, every candidate can write a timely manifest, one exact read on every task"
+  },
+  "rareCases": [
+    {
+      "id": "week-2026-03-15",
+      "evalIndex": 5,
+      "query": "root",
+      "chosen": "secondary",
+      "priorJointCounts": [
+        17,
+        7,
+        1,
+        0
+      ],
+      "nextQuery": "root",
+      "subsequentPaidReads": 34
+    },
+    {
+      "id": "week-2026-04-05",
+      "evalIndex": 8,
+      "query": "root",
+      "chosen": "secondary",
+      "priorJointCounts": [
+        18,
+        8,
+        2,
+        0
+      ],
+      "nextQuery": "root",
+      "subsequentPaidReads": 31
+    },
+    {
+      "id": "week-2026-06-14",
+      "evalIndex": 18,
+      "query": "root",
+      "chosen": "secondary",
+      "priorJointCounts": [
+        23,
+        7,
+        2,
+        0
+      ],
+      "nextQuery": null,
+      "subsequentPaidReads": 21
+    },
+    {
+      "id": "week-2026-08-09",
+      "evalIndex": 26,
+      "query": "root",
+      "chosen": "secondary",
+      "priorJointCounts": [
+        25,
+        4,
+        3,
+        0
+      ],
+      "nextQuery": null,
+      "subsequentPaidReads": 15
+    }
+  ],
+  "ruleContrasts": {
+    "full/value": {
+      "realized": 1.2,
+      "integrated": 1.2
+    },
+    "full/none": {
+      "realized": 15.9,
+      "integrated": 12.75
+    },
+    "frozen/earned": {
+      "realized": 1.2,
+      "integrated": 1.2
+    },
+    "reset/earned": {
+      "realized": 26.4,
+      "integrated": 22.2
+    },
+    "shuffled/earned": {
+      "realized": 19,
+      "integrated": 16.9
+    },
+    "static/none": {
+      "realized": 15.9,
+      "integrated": 12.75
+    },
+    "static/always": {
+      "realized": 1.2,
+      "integrated": 1.2
+    },
+    "fixed/root": {
+      "realized": 26.4,
+      "integrated": 22.725
+    },
+    "fixed/secondary": {
+      "realized": 15.9,
+      "integrated": 12.225
+    }
+  },
+  "ruleDiagnostics": {
+    "fixedRules": {
+      "root/never": {
+        "realized": -60.9,
+        "integrated": -60.375,
+        "reads": 0
+      },
+      "root/after-quiet": {
+        "realized": -43,
+        "integrated": -45.625,
+        "reads": 34
+      },
+      "root/after-active": {
+        "realized": -53.6,
+        "integrated": -54.125,
+        "reads": 8
+      },
+      "root/always": {
+        "realized": -35.7,
+        "integrated": -39.375,
+        "reads": 42
+      },
+      "secondary/never": {
+        "realized": -50.4,
+        "integrated": -50.925,
+        "reads": 0
+      },
+      "secondary/after-quiet": {
+        "realized": -32.5,
+        "integrated": -36.175,
+        "reads": 34
+      },
+      "secondary/after-active": {
+        "realized": -53.6,
+        "integrated": -54.125,
+        "reads": 8
+      },
+      "secondary/always": {
+        "realized": -35.7,
+        "integrated": -39.375,
+        "reads": 42
+      },
+      "online-prior/never": {
+        "realized": -50.4,
+        "integrated": -50.925,
+        "reads": 0
+      },
+      "online-prior/after-quiet": {
+        "realized": -32.5,
+        "integrated": -36.175,
+        "reads": 34
+      },
+      "online-prior/after-active": {
+        "realized": -53.6,
+        "integrated": -54.125,
+        "reads": 8
+      },
+      "online-prior/always": {
+        "realized": -35.7,
+        "integrated": -39.375,
+        "reads": 42
+      }
+    },
+    "review": [
+      {
+        "id": "week-2026-02-15",
+        "context": "active",
+        "winner": "always",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.21630434782608865,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-02-22",
+        "context": "quiet",
+        "winner": "always",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.19062500000000082,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-03-01",
+        "context": "quiet",
+        "winner": "always",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.16700000000000104,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-03-08",
+        "context": "quiet",
+        "winner": "always",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.14519230769230929,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-03-15",
+        "context": "quiet",
+        "winner": "always",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.125000000000001,
+        "changed": [
+          false,
+          true
+        ],
+        "observedGoal": true
+      },
+      {
+        "id": "week-2026-03-22",
+        "context": "active",
+        "winner": "always",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.10625000000000162,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-03-29",
+        "context": "quiet",
+        "winner": "always",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.0887931034482774,
+        "changed": [
+          true,
+          false
+        ],
+        "observedGoal": true
+      },
+      {
+        "id": "week-2026-04-05",
+        "context": "active",
+        "winner": "always",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.38750000000000184,
+        "changed": [
+          false,
+          true
+        ],
+        "observedGoal": true
+      },
+      {
+        "id": "week-2026-04-12",
+        "context": "active",
+        "winner": "always",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.36209677419355,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-04-19",
+        "context": "quiet",
+        "winner": "always",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.33828125000000175,
+        "changed": [
+          true,
+          false
+        ],
+        "observedGoal": true
+      },
+      {
+        "id": "week-2026-04-26",
+        "context": "active",
+        "winner": "always",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.6022727272727296,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-05-03",
+        "context": "quiet",
+        "winner": "always",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.5727941176470611,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-05-10",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.5727941176470606,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-05-17",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.5727941176470606,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-05-24",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.29485294117647165,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-05-31",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.29485294117647165,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-06-07",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.29485294117647187,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-06-14",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.29485294117647187,
+        "changed": [
+          false,
+          true
+        ],
+        "observedGoal": true
+      },
+      {
+        "id": "week-2026-06-21",
+        "context": "active",
+        "winner": "after-quiet",
+        "chosen": "none",
+        "originalModelGain": 0.29485294117647187,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-06-28",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.29485294117647187,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-07-05",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.2948529411764722,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-07-12",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.2948529411764722,
+        "changed": [
+          true,
+          false
+        ],
+        "observedGoal": true
+      },
+      {
+        "id": "week-2026-07-19",
+        "context": "active",
+        "winner": "after-quiet",
+        "chosen": "none",
+        "originalModelGain": 0.5727941176470609,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-07-26",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.5727941176470603,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-08-02",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.5727941176470603,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-08-09",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.5727941176470611,
+        "changed": [
+          false,
+          true
+        ],
+        "observedGoal": true
+      },
+      {
+        "id": "week-2026-08-16",
+        "context": "active",
+        "winner": "after-quiet",
+        "chosen": "none",
+        "originalModelGain": 0.5727941176470603,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-08-23",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.5727941176470603,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-08-30",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.5727941176470603,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-09-06",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.5727941176470603,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-09-13",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.5727941176470603,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-09-20",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.5727941176470603,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-09-27",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.5727941176470611,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-10-04",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.5727941176470611,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-10-11",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.5727941176470611,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-10-18",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.5727941176470611,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-10-25",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.5727941176470611,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-11-01",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.5727941176470609,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-11-08",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.5727941176470609,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-11-15",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.2948529411764722,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-11-22",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.294852941176472,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      },
+      {
+        "id": "week-2026-11-29",
+        "context": "quiet",
+        "winner": "after-quiet",
+        "chosen": "inspect:root",
+        "originalModelGain": 0.294852941176472,
+        "changed": [
+          false,
+          false
+        ],
+        "observedGoal": false
+      }
+    ],
+    "interpretation": "post-registration sensitivity under fixed bytes and timely execution; online-prior uses the full original prior forecasts"
+  },
+  "model": "joint-pair.v1",
+  "firstEval": "week-2026-02-15",
+  "lastEval": "week-2026-11-29",
+  "train": 21,
+  "holdout": 42,
+  "rawTestChanges": {
+    "neither": 35,
+    "firstOnly": 3,
+    "secondOnly": 4,
+    "both": 0
+  },
+  "alwaysChoose": [
+    {
+      "scope": "root",
+      "goals": 3,
+      "net": -60.9
+    },
+    {
+      "scope": "secondary",
+      "goals": 4,
+      "net": -50.4
+    }
+  ],
+  "perfectInformationGoalCeiling": 7,
+  "summaries": {
+    "full/earned": {
+      "tasks": 42,
+      "goals": 7,
+      "queries": 39,
+      "net": -34.5,
+      "fixedBytesTimelyManifestExpectedGoals": 6.65,
+      "fixedBytesTimelyManifestExpectedNet": -38.175,
+      "predictedQueryGain": 15.988139,
+      "priorBrierOnExecuted": 0.150609,
+      "finalBrierOnExecuted": 0.091043,
+      "allCandidatePriorBrier": 0.086188,
+      "fullRunCpuMs": 8062,
+      "fullRunWallMs": 8865.2685
+    },
+    "full/value": {
+      "tasks": 42,
+      "goals": 7,
+      "queries": 42,
+      "net": -35.7,
+      "fixedBytesTimelyManifestExpectedGoals": 6.65,
+      "fixedBytesTimelyManifestExpectedNet": -39.375,
+      "predictedQueryGain": 17.42858,
+      "priorBrierOnExecuted": 0.13685,
+      "finalBrierOnExecuted": 0.077353,
+      "allCandidatePriorBrier": 0.086188,
+      "fullRunCpuMs": 7250,
+      "fullRunWallMs": 11705.1439
+    },
+    "full/none": {
+      "tasks": 42,
+      "goals": 4,
+      "queries": 0,
+      "net": -50.4,
+      "fixedBytesTimelyManifestExpectedGoals": 3.95,
+      "fixedBytesTimelyManifestExpectedNet": -50.925,
+      "predictedQueryGain": 0,
+      "priorBrierOnExecuted": 0.09625,
+      "finalBrierOnExecuted": 0.09625,
+      "allCandidatePriorBrier": 0.086188,
+      "fullRunCpuMs": 5875,
+      "fullRunWallMs": 9596.9238
+    },
+    "frozen/earned": {
+      "tasks": 42,
+      "goals": 7,
+      "queries": 42,
+      "net": -35.7,
+      "fixedBytesTimelyManifestExpectedGoals": 6.65,
+      "fixedBytesTimelyManifestExpectedNet": -39.375,
+      "predictedQueryGain": 9.084783,
+      "priorBrierOnExecuted": 0.187371,
+      "finalBrierOnExecuted": 0.130466,
+      "allCandidatePriorBrier": 0.108268,
+      "fullRunCpuMs": 8422,
+      "fullRunWallMs": 12516.4061
+    },
+    "reset/earned": {
+      "tasks": 42,
+      "goals": 3,
+      "queries": 0,
+      "net": -60.9,
+      "fixedBytesTimelyManifestExpectedGoals": 3.05,
+      "fixedBytesTimelyManifestExpectedNet": -60.375,
+      "predictedQueryGain": 0,
+      "priorBrierOnExecuted": 0.25,
+      "finalBrierOnExecuted": 0.25,
+      "allCandidatePriorBrier": 0.25,
+      "fullRunCpuMs": 7093,
+      "fullRunWallMs": 9662.9594
+    },
+    "shuffled/earned": {
+      "tasks": 42,
+      "goals": 5,
+      "queries": 34,
+      "net": -53.5,
+      "fixedBytesTimelyManifestExpectedGoals": 4.85,
+      "fixedBytesTimelyManifestExpectedNet": -55.075,
+      "predictedQueryGain": 17.916321,
+      "priorBrierOnExecuted": 0.108379,
+      "finalBrierOnExecuted": 0.091275,
+      "allCandidatePriorBrier": 0.08287,
+      "fullRunCpuMs": 10735,
+      "fullRunWallMs": 14293.7048
+    },
+    "static/none": {
+      "tasks": 42,
+      "goals": 4,
+      "queries": 0,
+      "net": -50.4,
+      "fixedBytesTimelyManifestExpectedGoals": 3.95,
+      "fixedBytesTimelyManifestExpectedNet": -50.925,
+      "predictedQueryGain": 0,
+      "priorBrierOnExecuted": 0.136466,
+      "finalBrierOnExecuted": 0.136466,
+      "allCandidatePriorBrier": 0.108268,
+      "fullRunCpuMs": 8719,
+      "fullRunWallMs": 11195.0737
+    },
+    "static/always": {
+      "tasks": 42,
+      "goals": 7,
+      "queries": 42,
+      "net": -35.7,
+      "fixedBytesTimelyManifestExpectedGoals": 6.65,
+      "fixedBytesTimelyManifestExpectedNet": -39.375,
+      "predictedQueryGain": 9.084783,
+      "priorBrierOnExecuted": 0.187371,
+      "finalBrierOnExecuted": 0.130466,
+      "allCandidatePriorBrier": 0.108268,
+      "fullRunCpuMs": 9922,
+      "fullRunWallMs": 13383.6622
+    }
+  },
+  "comparison": {
+    "full/value": {
+      "netDifference": 1.2,
+      "gainedGoals": [],
+      "lostGoals": []
+    },
+    "full/none": {
+      "netDifference": 15.9,
+      "gainedGoals": [
+        "week-2026-03-29",
+        "week-2026-04-19",
+        "week-2026-07-12"
+      ],
+      "lostGoals": []
+    },
+    "frozen/earned": {
+      "netDifference": 1.2,
+      "gainedGoals": [],
+      "lostGoals": []
+    },
+    "reset/earned": {
+      "netDifference": 26.4,
+      "gainedGoals": [
+        "week-2026-03-15",
+        "week-2026-04-05",
+        "week-2026-06-14",
+        "week-2026-08-09"
+      ],
+      "lostGoals": []
+    },
+    "shuffled/earned": {
+      "netDifference": 19,
+      "gainedGoals": [
+        "week-2026-03-29",
+        "week-2026-07-12"
+      ],
+      "lostGoals": []
+    },
+    "static/none": {
+      "netDifference": 15.9,
+      "gainedGoals": [
+        "week-2026-03-29",
+        "week-2026-04-19",
+        "week-2026-07-12"
+      ],
+      "lostGoals": []
+    },
+    "static/always": {
+      "netDifference": 1.2,
+      "gainedGoals": [],
+      "lostGoals": []
+    }
+  },
+  "gatePassed": true,
+  "historicalBehaviorProbability": null,
+  "productionValue": null
+}

@@ -1,0 +1,270 @@
+{
+  "scope": "Fixed purchases and histories, integrate final one or two action draws. A rescue is required. No CPU or wall charges. Counterexamples use alternative outcomes.",
+  "logic": {
+    "comparisons": 4512,
+    "violations": 0,
+    "freeCounterexamples": 4
+  },
+  "massPerEligible": "79228162514264337593543950336",
+  "cohorts": {
+    "synthetic-absent": {
+      "eligible": 0,
+      "guardLater": 0,
+      "freeLater": 0,
+      "counterexamples": 0
+    },
+    "synthetic-persist": {
+      "eligible": 2,
+      "guardLater": 0.0,
+      "freeLater": 0.0,
+      "counterexamples": 0
+    },
+    "synthetic-reverse": {
+      "eligible": 2,
+      "guardLater": 0.0,
+      "freeLater": 0.0,
+      "counterexamples": 0
+    },
+    "timeout-lower": {
+      "eligible": 3,
+      "guardLater": -0.04500000000000075,
+      "freeLater": -0.04500000000000075,
+      "counterexamples": 0
+    },
+    "timeout-median": {
+      "eligible": 3,
+      "guardLater": 0.0,
+      "freeLater": 0.0,
+      "counterexamples": 0
+    },
+    "timeout-upper": {
+      "eligible": 0,
+      "guardLater": 0,
+      "freeLater": 0,
+      "counterexamples": 0
+    }
+  },
+  "paths": [
+    {
+      "key": "a73595f967626869",
+      "cohort": "timeout-median",
+      "block": 0,
+      "at": 3,
+      "distribution": {
+        "0/0": "79228162514264337593543950336"
+      },
+      "freeAdverseSuffixes": 0,
+      "free": {
+        "later": 0.0,
+        "netVsPassive": 10.1,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.0
+      },
+      "guard": {
+        "later": 0.0,
+        "netVsPassive": 10.1,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.0
+      }
+    },
+    {
+      "key": "15cd6ea9a181bd9b",
+      "cohort": "timeout-lower",
+      "block": 0,
+      "at": 0,
+      "distribution": {
+        "-1/-1": "3565267313141954301454587003",
+        "0/0": "75662895201122383292089363333"
+      },
+      "freeAdverseSuffixes": 0,
+      "free": {
+        "later": -0.04500000000000075,
+        "netVsPassive": 9.627499999999992,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.04500000000000075
+      },
+      "guard": {
+        "later": -0.04500000000000075,
+        "netVsPassive": 9.627499999999992,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.04500000000000075
+      }
+    },
+    {
+      "key": "afb30d098a0bfd8f",
+      "cohort": "timeout-median",
+      "block": 1,
+      "at": 0,
+      "distribution": {
+        "0/0": "79228162514264337593543950336"
+      },
+      "freeAdverseSuffixes": 0,
+      "free": {
+        "later": 0.0,
+        "netVsPassive": 10.1,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.0
+      },
+      "guard": {
+        "later": 0.0,
+        "netVsPassive": 10.1,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.0
+      }
+    },
+    {
+      "key": "ea4b7a5ca961cea5",
+      "cohort": "timeout-lower",
+      "block": 3,
+      "at": 0,
+      "distribution": {
+        "0/0": "79228162514264337593543950336"
+      },
+      "freeAdverseSuffixes": 0,
+      "free": {
+        "later": 0.0,
+        "netVsPassive": 10.1,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.0
+      },
+      "guard": {
+        "later": 0.0,
+        "netVsPassive": 10.1,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.0
+      }
+    },
+    {
+      "key": "6dba1ad4134bb839",
+      "cohort": "timeout-lower",
+      "block": 4,
+      "at": 2,
+      "distribution": {
+        "0/0": "79228162514264337593543950336"
+      },
+      "freeAdverseSuffixes": 0,
+      "free": {
+        "later": 0.0,
+        "netVsPassive": 10.1,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.0
+      },
+      "guard": {
+        "later": 0.0,
+        "netVsPassive": 10.1,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.0
+      }
+    },
+    {
+      "key": "d16b1a56b9002c9b",
+      "cohort": "timeout-median",
+      "block": 4,
+      "at": 5,
+      "distribution": {
+        "0/0": "79228162514264337593543950336"
+      },
+      "freeAdverseSuffixes": 0,
+      "free": {
+        "later": 0.0,
+        "netVsPassive": 10.1,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.0
+      },
+      "guard": {
+        "later": 0.0,
+        "netVsPassive": 10.1,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.0
+      }
+    },
+    {
+      "key": "50607eaf023e3fa6",
+      "cohort": "synthetic-persist",
+      "block": null,
+      "at": 0,
+      "distribution": {
+        "0/0": "79228162514264337593543950336"
+      },
+      "freeAdverseSuffixes": 0,
+      "free": {
+        "later": 0.0,
+        "netVsPassive": 10.1,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.0
+      },
+      "guard": {
+        "later": 0.0,
+        "netVsPassive": 10.1,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.0
+      }
+    },
+    {
+      "key": "70629c3de174f84d",
+      "cohort": "synthetic-reverse",
+      "block": null,
+      "at": 0,
+      "distribution": {
+        "0/0": "79228162514264337593543950336"
+      },
+      "freeAdverseSuffixes": 0,
+      "free": {
+        "later": 0.0,
+        "netVsPassive": 10.1,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.0
+      },
+      "guard": {
+        "later": 0.0,
+        "netVsPassive": 10.1,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.0
+      }
+    },
+    {
+      "key": "79d41869b4cc325a",
+      "cohort": "synthetic-persist",
+      "block": null,
+      "at": 0,
+      "distribution": {
+        "0/0": "79228162514264337593543950336"
+      },
+      "freeAdverseSuffixes": 0,
+      "free": {
+        "later": 0.0,
+        "netVsPassive": 10.1,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.0
+      },
+      "guard": {
+        "later": 0.0,
+        "netVsPassive": 10.1,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.0
+      }
+    },
+    {
+      "key": "e2ee7e7d19aafdc7",
+      "cohort": "synthetic-reverse",
+      "block": null,
+      "at": 0,
+      "distribution": {
+        "0/0": "79228162514264337593543950336"
+      },
+      "freeAdverseSuffixes": 0,
+      "free": {
+        "later": 0.0,
+        "netVsPassive": 10.1,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.0
+      },
+      "guard": {
+        "later": 0.0,
+        "netVsPassive": 10.1,
+        "pGoalShortfall": 0.0,
+        "pGiveBack": 0.0
+      }
+    }
+  ]
+}

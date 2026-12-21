@@ -1,0 +1,67 @@
+"""Independent verification for B168 shared-baseline option certificates."""
+from hashlib import sha256
+from pathlib import Path
+import json
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = ROOT / 'benchmarks/proactive/evidence-upgrade'
+B = BASE / 'phase3-batch168'
+FREEZE = 'e7d75af339d4425a44ddf6dc0d89386662177b0e5cafb06e0cc2a9c52dc5812b'
+
+
+def digest(name: str) -> str:
+    path = ROOT / name
+    raw = path.read_bytes()
+    if BASE not in path.parents and path.suffix in {'.py', '.ts', '.md', '.json', '.mjs'}:
+        raw = raw.replace(b'\r\n', b'\n')
+    return sha256(raw).hexdigest()
+
+
+def required() -> list[str]:
+    freeze = json.loads((B / 'freeze.json').read_bytes())
+    names = set(freeze)
+    names.update(
+        p.relative_to(ROOT).as_posix()
+        for p in B.rglob('*')
+        if p.is_file() and '__pycache__' not in p.parts and p != B / 'binding.json'
+    )
+    names.update({
+        'docs/inspection-option-batch168.md',
+        'scripts/verify-inspection-option.py',
+        'src/runtime/file-inspection-option.ts',
+        'src/runtime/file-inspection-option-controller.ts',
+    })
+    return sorted(names)
+
+
+def run(*args: str) -> None:
+    subprocess.run(args, cwd=ROOT, check=True)
+
+
+def verify(reopen: bool = False) -> None:
+    assert sha256((B / 'freeze.json').read_bytes()).hexdigest() == FREEZE
+    binding = json.loads((B / 'binding.json').read_bytes())
+    assert sorted(binding) == required(), 'missing or unexpected artifact binding'
+    for name, expected in binding.items():
+        assert digest(name) == expected, name
+    print(f'Verified {len(binding)} artifact bindings. Checking semantics.', flush=True)
+    run(sys.executable, '-B', str(B / 'option_audit.py'))
+    run('node', '--import', 'tsx', str(B / 'option-regression.mjs'))
+    run(sys.executable, '-B', str(B / 'grade_option.py'))
+    run('node', 'node_modules/typescript/bin/tsc', '--noEmit', '--pretty', 'false',
+        '--ignoreConfig', '--strict', '--skipLibCheck', '--target', 'ES2022',
+        '--module', 'ESNext', '--moduleResolution', 'bundler', '--types', 'node',
+        str(B / 'delayed/experiment.ts'),
+        str(ROOT / 'src/runtime/file-inspection-option.ts'),
+        str(ROOT / 'src/runtime/file-inspection-option-controller.ts'))
+    if reopen:
+        run('node', '--import', 'tsx', str(B / 'delayed/restore.mjs'))
+    print('Reproduced option certificates, independent grades, and recovery state. No production promotion.')
+
+
+if __name__ == '__main__':
+    if not __debug__ or sys.argv[1:] not in ([], ['--reopen']):
+        raise SystemExit('Enable assertions. Optional flag --reopen')
+    verify('--reopen' in sys.argv)

@@ -56,11 +56,12 @@
 import { AppError, NetworkError, TimeoutError } from './errors.js';
 import { RobustStream } from './core/robust-statistics.js';
 import { robustTimeout } from './core/robust-decisions.js';
+import { validateMultimodalContent, type MultimodalContentPart } from './runtime/multimodal-observation-source.js';
 
 /** 聊天消息（OpenAI 兼容格式） */
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant' | 'tool';
-  content: string;
+  content: string | MultimodalContentPart[];
 }
 
 /** 模型端点配置（cordis.patch.yml models[] 条目 + strategistModel 的公共形态） */
@@ -997,6 +998,7 @@ export class LLMClient {
     const state = this.models.get(modelId);
     if (!state) throw new LLMError(`未注册的模型: ${modelId}`);
     if (this.disposed) throw new LLMError('LLM 客户端已关闭');
+    validateChatMessages(messages);
     options.signal?.throwIfAborted();
     // A14-2：预算闸门在排队之前——耗尽后连队列都不进
     this.guardBudget(modelId, 'chat');
@@ -1095,6 +1097,7 @@ export class LLMClient {
     const state = this.models.get(modelId);
     if (!state) throw new LLMError(`未注册的模型: ${modelId}`);
     if (this.disposed) throw new LLMError('LLM 客户端已关闭');
+    validateChatMessages(messages);
     this.guardBudget(modelId, 'chat-stream');
 
     const maxRetries = options.maxRetries ?? this.config.maxRetries;
@@ -1486,6 +1489,7 @@ export class LLMClient {
     options: ChatOptions = {},
     resume: StreamResumeOptions = {},
   ): AsyncGenerator<ResumableStreamChunk, ResumableStreamResult, void> {
+    validateChatMessages(messages);
     const maxResumes = Math.max(0, Math.floor(resume.maxResumeAttempts ?? 1));
     const maxRestarts = Math.max(0, Math.floor(resume.maxRestartAttempts ?? 1));
     const seamOpts = {
@@ -2493,10 +2497,33 @@ function buildResumeInstruction(tail: string): string {
   );
 }
 
-/** 粗略 token 估算（端点未返回 usage 时兜底：约 4 字符/token） */
+function validateChatMessages(messages: ChatMessage[]): void {
+  if (!Array.isArray(messages) || messages.length > 4096) throw new TypeError('Invalid chat messages');
+  for (const message of messages) {
+    if (message === null || typeof message !== 'object' || !['system', 'user', 'assistant', 'tool'].includes(message.role)) {
+      throw new TypeError('Invalid chat message');
+    }
+    if (typeof message.content === 'string') continue;
+    if (!Array.isArray(message.content) || message.content.length > 32) throw new TypeError('Invalid multimodal chat content');
+    for (const part of message.content) validateMultimodalContent(part);
+  }
+}
+
+/** 粗略 token 估算（端点未返回 usage 时兜底） */
 function estimateTokens(messages: ChatMessage[], content: string): number {
-  const inputChars = messages.reduce((sum, m) => sum + (m.content?.length ?? 0), 0);
-  return Math.ceil((inputChars + content.length) / 4);
+  if (messages.every((message) => typeof message.content === 'string')) {
+    const inputChars = messages.reduce((sum, message) => sum + message.content.length, 0);
+    return Math.ceil((inputChars + content.length) / 4);
+  }
+  const inputTokens = messages.reduce((sum, message) => {
+    if (typeof message.content === 'string') return sum + Math.ceil(message.content.length / 4);
+    return sum + message.content.reduce((partSum, part) => {
+      if (part.type === 'text') return partSum + Math.ceil(part.text.length / 4);
+      if (part.type === 'image_url') return partSum + (part.image_url.detail === 'low' ? 85 : part.image_url.detail === 'high' ? 170 : 255);
+      return partSum + Math.max(1, Math.ceil(Buffer.from(part.input_audio.data, 'base64').length / 4));
+    }, 0);
+  }, 0);
+  return inputTokens + Math.ceil(content.length / 4);
 }
 
 /** 截断字符串用于错误信息 */

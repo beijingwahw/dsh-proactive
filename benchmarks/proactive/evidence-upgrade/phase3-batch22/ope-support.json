@@ -1,0 +1,1641 @@
+{
+  "version": "file-history-support-audit.v1",
+  "classification": "observed-original-probability-support-diagnostic",
+  "isolatedRoleEpisodes": 8,
+  "probabilisticallyIndependentEpisodes": false,
+  "rows": [
+    {
+      "episode": "e7099fdaf28de328000102c8e",
+      "originalObservationDecision": {
+        "nodeId": "e7099fdaf28de328000102c8e-probe",
+        "taskType": "file-observation-choice",
+        "chosenModel": "inspect:s0",
+        "candidates": [
+          "none",
+          "inspect:s0",
+          "inspect:s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/query-budget.1/discounted-task-evidence.v1/half-life.4/verified-query-closure.v1/epsilon-uniform-48.v1/action-entropy.delayed-evidence/actions/observation-choice.v1",
+        "predictions": {
+          "none": 0,
+          "inspect:s0": 0.25,
+          "inspect:s1": 0.25
+        },
+        "behaviorProbabilities": {
+          "none": 0,
+          "inspect:s0": 1,
+          "inspect:s1": 0
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.d0a452fb-e031-43a3-b33c-d03b122ee5f3",
+          "purpose": "observation-only",
+          "predictionTarget": "inspected-revision-changed-and-config-valid",
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 1.1,
+            "modelTokens": 0,
+            "actionAttempts": 0,
+            "informationAttempts": 1
+          },
+          "selection": {
+            "version": "maximum-predictive-variance.v1",
+            "scores": {
+              "s0": 0.1875,
+              "s1": 0.1875
+            },
+            "policyBenefitClaimed": false
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 1,
+            "spent": 0,
+            "remaining": 1
+          }
+        },
+        "id": "decision.214cd2d5-d6dc-45ee-8af0-5c8c34ac7bd3",
+        "at": 1796431505333
+      },
+      "originalActionDecision": {
+        "nodeId": "e7099fdaf28de328000102c8e-goal",
+        "taskType": "verified-file-change",
+        "chosenModel": "s0",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/query-budget.1/discounted-task-evidence.v1/half-life.4/verified-query-closure.v1/epsilon-uniform-48.v1/action-entropy.delayed-evidence/actions",
+        "predictions": {
+          "s0": 0.4319989529523923,
+          "s1": 0.3333333333333333
+        },
+        "behaviorProbabilities": {
+          "s0": 0.9499999999999993,
+          "s1": 0.05000000000000071
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "informationAccess": "unavailable",
+          "windowStart": 1796431509001,
+          "windowEnd": 1796431510001,
+          "deadlineAt": 1796431511001,
+          "baselineDigests": {
+            "s0": "840a16cc1f1dd7030f5a872d1949180b398cba80416c5629b3eaa291367882a0",
+            "s1": "96b06ae81d53536d897c20ad66717db01d4434ef4e487af27f4161ac5b8a1c55"
+          },
+          "rawPredictions": {
+            "s0": 0.6666666666666666,
+            "s1": 0.6666666666666666
+          },
+          "conditionalPredictions": {
+            "s0": 0.6479984294285885,
+            "s1": 0.5
+          },
+          "expectedNetValue": {
+            "s0": 2.3359890060001196,
+            "s1": 1.2999999999999994
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796431509001,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.6666666666666666,
+              "s1": 0.6666666666666666
+            },
+            "samples": {
+              "s0": 1,
+              "s1": 1
+            }
+          },
+          "parameterAt": 1796431509001,
+          "informationPolicy": "none",
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 1,
+            "spent": 1,
+            "remaining": 0
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 2,
+            "taskAt": 1796431509001,
+            "arms": {
+              "s0": {
+                "successes": 0.8408964152537146,
+                "failures": 0
+              },
+              "s1": {
+                "successes": 0,
+                "failures": 0
+              }
+            },
+            "observed": {}
+          },
+          "observationLearning": "verified-query-closure.v1",
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s0",
+            "thresholds": {
+              "s0": 267401227875123,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "delayed-evidence/actions",
+            "stage": "action",
+            "numerator": 245115828181104
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "delayed-evidence/actions"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.2,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 0
+          },
+          "priorDecisionId": "decision.0b4c7895-a6c8-40f4-9d7a-b0b5b1185799",
+          "informationDecisionId": "decision.7e580df7-2566-498a-8864-6d68cdfd75dd",
+          "observedRevision": null
+        },
+        "id": "decision.552a36d3-20e8-4628-bd5d-230461d9fe46",
+        "at": 1796431510008
+      },
+      "targetNoQueryProbabilities": {
+        "none": 1,
+        "inspect:s0": 0,
+        "inspect:s1": 0
+      },
+      "observedQueryWeight": 0,
+      "observedConditionalJointProbability": 0.9499999999999993,
+      "goal": true,
+      "queryCost": 0.4,
+      "originalTariffNet": 7.200000000000001
+    },
+    {
+      "episode": "e20c1ea83d9c44dc5588683a6",
+      "originalObservationDecision": {
+        "nodeId": "e20c1ea83d9c44dc5588683a6-probe",
+        "taskType": "file-observation-choice",
+        "chosenModel": "inspect:s0",
+        "candidates": [
+          "none",
+          "inspect:s0",
+          "inspect:s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/query-budget.1/discounted-task-evidence.v1/half-life.4/verified-query-closure.v1/epsilon-uniform-48.v1/action-entropy.delayed-evidence/actions/observation-choice.v1",
+        "predictions": {
+          "none": 0,
+          "inspect:s0": 0.25,
+          "inspect:s1": 0.25
+        },
+        "behaviorProbabilities": {
+          "none": 0,
+          "inspect:s0": 1,
+          "inspect:s1": 0
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.6eb4e321-1acb-403e-bec6-2ec5b1962be3",
+          "purpose": "observation-only",
+          "predictionTarget": "inspected-revision-changed-and-config-valid",
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 1.1,
+            "modelTokens": 0,
+            "actionAttempts": 0,
+            "informationAttempts": 1
+          },
+          "selection": {
+            "version": "maximum-predictive-variance.v1",
+            "scores": {
+              "s0": 0.1875,
+              "s1": 0.1875
+            },
+            "policyBenefitClaimed": false
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 1,
+            "spent": 0,
+            "remaining": 1
+          }
+        },
+        "id": "decision.98701163-b926-48a6-8e80-19c512421d68",
+        "at": 1796431511304
+      },
+      "originalActionDecision": {
+        "nodeId": "e20c1ea83d9c44dc5588683a6-goal",
+        "taskType": "verified-file-change",
+        "chosenModel": "s0",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/query-budget.1/discounted-task-evidence.v1/half-life.4/verified-query-closure.v1/epsilon-uniform-48.v1/action-entropy.delayed-evidence/actions",
+        "predictions": {
+          "s0": 0.4319989529523923,
+          "s1": 0.3333333333333333
+        },
+        "behaviorProbabilities": {
+          "s0": 0.9499999999999993,
+          "s1": 0.05000000000000071
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "informationAccess": "unavailable",
+          "windowStart": 1796431515001,
+          "windowEnd": 1796431516001,
+          "deadlineAt": 1796431517001,
+          "baselineDigests": {
+            "s0": "840a16cc1f1dd7030f5a872d1949180b398cba80416c5629b3eaa291367882a0",
+            "s1": "96b06ae81d53536d897c20ad66717db01d4434ef4e487af27f4161ac5b8a1c55"
+          },
+          "rawPredictions": {
+            "s0": 0.6666666666666666,
+            "s1": 0.6666666666666666
+          },
+          "conditionalPredictions": {
+            "s0": 0.6479984294285885,
+            "s1": 0.5
+          },
+          "expectedNetValue": {
+            "s0": 2.3359890060001196,
+            "s1": 1.2999999999999994
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796431515001,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.6666666666666666,
+              "s1": 0.6666666666666666
+            },
+            "samples": {
+              "s0": 1,
+              "s1": 1
+            }
+          },
+          "parameterAt": 1796431515001,
+          "informationPolicy": "none",
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 1,
+            "spent": 1,
+            "remaining": 0
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 2,
+            "taskAt": 1796431515001,
+            "arms": {
+              "s0": {
+                "successes": 0.8408964152537146,
+                "failures": 0
+              },
+              "s1": {
+                "successes": 0,
+                "failures": 0
+              }
+            },
+            "observed": {}
+          },
+          "observationLearning": "verified-query-closure.v1",
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s0",
+            "thresholds": {
+              "s0": 267401227875123,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "delayed-evidence/actions",
+            "stage": "action",
+            "numerator": 132129927575372
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "delayed-evidence/actions"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.2,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 0
+          },
+          "priorDecisionId": "decision.ea9dfc0f-623f-4cb1-afd7-e35cb3b2490e",
+          "informationDecisionId": "decision.4cd447b3-83f0-47c7-a874-0b96e136b1ae",
+          "observedRevision": null
+        },
+        "id": "decision.c4d6fc01-2571-4860-934f-bb19e9a25792",
+        "at": 1796431516027
+      },
+      "targetNoQueryProbabilities": {
+        "none": 1,
+        "inspect:s0": 0,
+        "inspect:s1": 0
+      },
+      "observedQueryWeight": 0,
+      "observedConditionalJointProbability": 0.9499999999999993,
+      "goal": true,
+      "queryCost": 0.4,
+      "originalTariffNet": 7.200000000000001
+    },
+    {
+      "episode": "e105e18d09804d41c04e63c07",
+      "originalObservationDecision": {
+        "nodeId": "e105e18d09804d41c04e63c07-probe",
+        "taskType": "file-observation-choice",
+        "chosenModel": "inspect:s0",
+        "candidates": [
+          "none",
+          "inspect:s0",
+          "inspect:s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/query-budget.1/discounted-task-evidence.v1/half-life.4/verified-query-closure.v1/epsilon-uniform-48.v1/action-entropy.delayed-evidence/actions/observation-choice.v1",
+        "predictions": {
+          "none": 0,
+          "inspect:s0": 0.25,
+          "inspect:s1": 0.25
+        },
+        "behaviorProbabilities": {
+          "none": 0,
+          "inspect:s0": 1,
+          "inspect:s1": 0
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.19aee026-942c-492b-a748-752bed605188",
+          "purpose": "observation-only",
+          "predictionTarget": "inspected-revision-changed-and-config-valid",
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 1.1,
+            "modelTokens": 0,
+            "actionAttempts": 0,
+            "informationAttempts": 1
+          },
+          "selection": {
+            "version": "maximum-predictive-variance.v1",
+            "scores": {
+              "s0": 0.1875,
+              "s1": 0.1875
+            },
+            "policyBenefitClaimed": false
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 1,
+            "spent": 0,
+            "remaining": 1
+          }
+        },
+        "id": "decision.5a8b3270-592b-43dd-9b05-6c0b706a850a",
+        "at": 1796431517317
+      },
+      "originalActionDecision": {
+        "nodeId": "e105e18d09804d41c04e63c07-goal",
+        "taskType": "verified-file-change",
+        "chosenModel": "s1",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/query-budget.1/discounted-task-evidence.v1/half-life.4/verified-query-closure.v1/epsilon-uniform-48.v1/action-entropy.delayed-evidence/actions",
+        "predictions": {
+          "s0": 0.23466771371427422,
+          "s1": 0.3333333333333333
+        },
+        "behaviorProbabilities": {
+          "s0": 0.04999999999999716,
+          "s1": 0.9500000000000028
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "informationAccess": "unavailable",
+          "windowStart": 1796431521001,
+          "windowEnd": 1796431522001,
+          "deadlineAt": 1796431523001,
+          "baselineDigests": {
+            "s0": "96b06ae81d53536d897c20ad66717db01d4434ef4e487af27f4161ac5b8a1c55",
+            "s1": "840a16cc1f1dd7030f5a872d1949180b398cba80416c5629b3eaa291367882a0"
+          },
+          "rawPredictions": {
+            "s0": 0.6666666666666666,
+            "s1": 0.6666666666666666
+          },
+          "conditionalPredictions": {
+            "s0": 0.35200157057141135,
+            "s1": 0.5
+          },
+          "expectedNetValue": {
+            "s0": 0.264010993999879,
+            "s1": 1.2999999999999994
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796431521001,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.6666666666666666,
+              "s1": 0.6666666666666666
+            },
+            "samples": {
+              "s0": 1,
+              "s1": 1
+            }
+          },
+          "parameterAt": 1796431521001,
+          "informationPolicy": "none",
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 1,
+            "spent": 1,
+            "remaining": 0
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 2,
+            "taskAt": 1796431521001,
+            "arms": {
+              "s0": {
+                "successes": 0,
+                "failures": 0.8408964152537146
+              },
+              "s1": {
+                "successes": 0,
+                "failures": 0
+              }
+            },
+            "observed": {}
+          },
+          "observationLearning": "verified-query-closure.v1",
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s1",
+            "thresholds": {
+              "s0": 14073748835532,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "delayed-evidence/actions",
+            "stage": "action",
+            "numerator": 162333309226006
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "delayed-evidence/actions"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.2,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 0
+          },
+          "priorDecisionId": "decision.73a24df2-c246-43f5-be4b-6ead5af3e56f",
+          "informationDecisionId": "decision.1ebfa44e-c42f-43c4-b345-9f21c62f237e",
+          "observedRevision": null
+        },
+        "id": "decision.d606902b-6fab-4ed6-84fe-91c1c43f9e79",
+        "at": 1796431522018
+      },
+      "targetNoQueryProbabilities": {
+        "none": 1,
+        "inspect:s0": 0,
+        "inspect:s1": 0
+      },
+      "observedQueryWeight": 0,
+      "observedConditionalJointProbability": 0.9500000000000028,
+      "goal": true,
+      "queryCost": 0.4,
+      "originalTariffNet": 7.200000000000001
+    },
+    {
+      "episode": "e21843547eacbe77bd843b4d5",
+      "originalObservationDecision": {
+        "nodeId": "e21843547eacbe77bd843b4d5-probe",
+        "taskType": "file-observation-choice",
+        "chosenModel": "inspect:s0",
+        "candidates": [
+          "none",
+          "inspect:s0",
+          "inspect:s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/query-budget.1/discounted-task-evidence.v1/half-life.4/verified-query-closure.v1/epsilon-uniform-48.v1/action-entropy.delayed-evidence/actions/observation-choice.v1",
+        "predictions": {
+          "none": 0,
+          "inspect:s0": 0.25,
+          "inspect:s1": 0.25
+        },
+        "behaviorProbabilities": {
+          "none": 0,
+          "inspect:s0": 1,
+          "inspect:s1": 0
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.ec8e2448-6187-4a14-baa0-b4f16c6e3b5b",
+          "purpose": "observation-only",
+          "predictionTarget": "inspected-revision-changed-and-config-valid",
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 1.1,
+            "modelTokens": 0,
+            "actionAttempts": 0,
+            "informationAttempts": 1
+          },
+          "selection": {
+            "version": "maximum-predictive-variance.v1",
+            "scores": {
+              "s0": 0.1875,
+              "s1": 0.1875
+            },
+            "policyBenefitClaimed": false
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 1,
+            "spent": 0,
+            "remaining": 1
+          }
+        },
+        "id": "decision.0b357552-bc35-42dc-90f1-431cce53b4d1",
+        "at": 1796431523315
+      },
+      "originalActionDecision": {
+        "nodeId": "e21843547eacbe77bd843b4d5-goal",
+        "taskType": "verified-file-change",
+        "chosenModel": "s1",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/query-budget.1/discounted-task-evidence.v1/half-life.4/verified-query-closure.v1/epsilon-uniform-48.v1/action-entropy.delayed-evidence/actions",
+        "predictions": {
+          "s0": 0.23466771371427422,
+          "s1": 0.3333333333333333
+        },
+        "behaviorProbabilities": {
+          "s0": 0.04999999999999716,
+          "s1": 0.9500000000000028
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "informationAccess": "unavailable",
+          "windowStart": 1796431527001,
+          "windowEnd": 1796431528001,
+          "deadlineAt": 1796431529001,
+          "baselineDigests": {
+            "s0": "96b06ae81d53536d897c20ad66717db01d4434ef4e487af27f4161ac5b8a1c55",
+            "s1": "840a16cc1f1dd7030f5a872d1949180b398cba80416c5629b3eaa291367882a0"
+          },
+          "rawPredictions": {
+            "s0": 0.6666666666666666,
+            "s1": 0.6666666666666666
+          },
+          "conditionalPredictions": {
+            "s0": 0.35200157057141135,
+            "s1": 0.5
+          },
+          "expectedNetValue": {
+            "s0": 0.264010993999879,
+            "s1": 1.2999999999999994
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796431527001,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.6666666666666666,
+              "s1": 0.6666666666666666
+            },
+            "samples": {
+              "s0": 1,
+              "s1": 1
+            }
+          },
+          "parameterAt": 1796431527001,
+          "informationPolicy": "none",
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 1,
+            "spent": 1,
+            "remaining": 0
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 2,
+            "taskAt": 1796431527001,
+            "arms": {
+              "s0": {
+                "successes": 0,
+                "failures": 0.8408964152537146
+              },
+              "s1": {
+                "successes": 0,
+                "failures": 0
+              }
+            },
+            "observed": {}
+          },
+          "observationLearning": "verified-query-closure.v1",
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s1",
+            "thresholds": {
+              "s0": 14073748835532,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "delayed-evidence/actions",
+            "stage": "action",
+            "numerator": 57216429548181
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "delayed-evidence/actions"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.2,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 0
+          },
+          "priorDecisionId": "decision.20521d94-ae5a-4fdc-9b06-5c8212134227",
+          "informationDecisionId": "decision.ddff105b-f200-4992-b857-95e96b0e80fd",
+          "observedRevision": null
+        },
+        "id": "decision.49c044ea-c15e-4e8f-bb4b-560d3573bf6a",
+        "at": 1796431528022
+      },
+      "targetNoQueryProbabilities": {
+        "none": 1,
+        "inspect:s0": 0,
+        "inspect:s1": 0
+      },
+      "observedQueryWeight": 0,
+      "observedConditionalJointProbability": 0.9500000000000028,
+      "goal": true,
+      "queryCost": 0.4,
+      "originalTariffNet": 7.200000000000001
+    },
+    {
+      "episode": "ef708fa73660dbe6b3e946db7",
+      "originalObservationDecision": {
+        "nodeId": "ef708fa73660dbe6b3e946db7-probe",
+        "taskType": "file-observation-choice",
+        "chosenModel": "inspect:s0",
+        "candidates": [
+          "none",
+          "inspect:s0",
+          "inspect:s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/query-budget.1/discounted-task-evidence.v1/half-life.4/verified-query-closure.v1/epsilon-uniform-48.v1/action-entropy.delayed-evidence/actions/observation-choice.v1",
+        "predictions": {
+          "none": 0,
+          "inspect:s0": 0.25,
+          "inspect:s1": 0.25
+        },
+        "behaviorProbabilities": {
+          "none": 0,
+          "inspect:s0": 1,
+          "inspect:s1": 0
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.a74becef-e9e8-4313-b597-4c94754432c9",
+          "purpose": "observation-only",
+          "predictionTarget": "inspected-revision-changed-and-config-valid",
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 1.1,
+            "modelTokens": 0,
+            "actionAttempts": 0,
+            "informationAttempts": 1
+          },
+          "selection": {
+            "version": "maximum-predictive-variance.v1",
+            "scores": {
+              "s0": 0.1875,
+              "s1": 0.1875
+            },
+            "policyBenefitClaimed": false
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 1,
+            "spent": 0,
+            "remaining": 1
+          }
+        },
+        "id": "decision.04bb4166-4c3a-4211-b4d0-ca7896a75566",
+        "at": 1796431529320
+      },
+      "originalActionDecision": {
+        "nodeId": "ef708fa73660dbe6b3e946db7-goal",
+        "taskType": "verified-file-change",
+        "chosenModel": "s1",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/query-budget.1/discounted-task-evidence.v1/half-life.4/verified-query-closure.v1/epsilon-uniform-48.v1/action-entropy.delayed-evidence/actions",
+        "predictions": {
+          "s0": 0.23466771371427422,
+          "s1": 0.3333333333333333
+        },
+        "behaviorProbabilities": {
+          "s0": 0.04999999999999716,
+          "s1": 0.9500000000000028
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "informationAccess": "unavailable",
+          "windowStart": 1796431533001,
+          "windowEnd": 1796431534001,
+          "deadlineAt": 1796431535001,
+          "baselineDigests": {
+            "s0": "96b06ae81d53536d897c20ad66717db01d4434ef4e487af27f4161ac5b8a1c55",
+            "s1": "840a16cc1f1dd7030f5a872d1949180b398cba80416c5629b3eaa291367882a0"
+          },
+          "rawPredictions": {
+            "s0": 0.6666666666666666,
+            "s1": 0.6666666666666666
+          },
+          "conditionalPredictions": {
+            "s0": 0.35200157057141135,
+            "s1": 0.5
+          },
+          "expectedNetValue": {
+            "s0": 0.264010993999879,
+            "s1": 1.2999999999999994
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796431533001,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.6666666666666666,
+              "s1": 0.6666666666666666
+            },
+            "samples": {
+              "s0": 1,
+              "s1": 1
+            }
+          },
+          "parameterAt": 1796431533001,
+          "informationPolicy": "none",
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 1,
+            "spent": 1,
+            "remaining": 0
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 2,
+            "taskAt": 1796431533001,
+            "arms": {
+              "s0": {
+                "successes": 0,
+                "failures": 0.8408964152537146
+              },
+              "s1": {
+                "successes": 0,
+                "failures": 0
+              }
+            },
+            "observed": {}
+          },
+          "observationLearning": "verified-query-closure.v1",
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s1",
+            "thresholds": {
+              "s0": 14073748835532,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "delayed-evidence/actions",
+            "stage": "action",
+            "numerator": 195231916415180
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "delayed-evidence/actions"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.2,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 0
+          },
+          "priorDecisionId": "decision.1ecd3105-1283-42bd-95c6-513927298cee",
+          "informationDecisionId": "decision.4c5c752a-3be5-49ff-b4f3-3d56def88efe",
+          "observedRevision": null
+        },
+        "id": "decision.19cdf1a2-2f7a-4d8b-8f6d-eb7e75d06bff",
+        "at": 1796431534012
+      },
+      "targetNoQueryProbabilities": {
+        "none": 1,
+        "inspect:s0": 0,
+        "inspect:s1": 0
+      },
+      "observedQueryWeight": 0,
+      "observedConditionalJointProbability": 0.9500000000000028,
+      "goal": true,
+      "queryCost": 0.4,
+      "originalTariffNet": 7.200000000000001
+    },
+    {
+      "episode": "e43196eae7307ba547d2b4bdc",
+      "originalObservationDecision": {
+        "nodeId": "e43196eae7307ba547d2b4bdc-probe",
+        "taskType": "file-observation-choice",
+        "chosenModel": "inspect:s0",
+        "candidates": [
+          "none",
+          "inspect:s0",
+          "inspect:s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/query-budget.1/discounted-task-evidence.v1/half-life.4/verified-query-closure.v1/epsilon-uniform-48.v1/action-entropy.delayed-evidence/actions/observation-choice.v1",
+        "predictions": {
+          "none": 0,
+          "inspect:s0": 0.25,
+          "inspect:s1": 0.25
+        },
+        "behaviorProbabilities": {
+          "none": 0,
+          "inspect:s0": 1,
+          "inspect:s1": 0
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.42825a6d-6eaf-4d5f-9ee8-c0c991419daa",
+          "purpose": "observation-only",
+          "predictionTarget": "inspected-revision-changed-and-config-valid",
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 1.1,
+            "modelTokens": 0,
+            "actionAttempts": 0,
+            "informationAttempts": 1
+          },
+          "selection": {
+            "version": "maximum-predictive-variance.v1",
+            "scores": {
+              "s0": 0.1875,
+              "s1": 0.1875
+            },
+            "policyBenefitClaimed": false
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 1,
+            "spent": 0,
+            "remaining": 1
+          }
+        },
+        "id": "decision.863b233c-b141-4014-9756-61d160313294",
+        "at": 1796431535310
+      },
+      "originalActionDecision": {
+        "nodeId": "e43196eae7307ba547d2b4bdc-goal",
+        "taskType": "verified-file-change",
+        "chosenModel": "s0",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/query-budget.1/discounted-task-evidence.v1/half-life.4/verified-query-closure.v1/epsilon-uniform-48.v1/action-entropy.delayed-evidence/actions",
+        "predictions": {
+          "s0": 0.4319989529523923,
+          "s1": 0.3333333333333333
+        },
+        "behaviorProbabilities": {
+          "s0": 0.9499999999999993,
+          "s1": 0.05000000000000071
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "informationAccess": "unavailable",
+          "windowStart": 1796431539001,
+          "windowEnd": 1796431540001,
+          "deadlineAt": 1796431541001,
+          "baselineDigests": {
+            "s0": "840a16cc1f1dd7030f5a872d1949180b398cba80416c5629b3eaa291367882a0",
+            "s1": "96b06ae81d53536d897c20ad66717db01d4434ef4e487af27f4161ac5b8a1c55"
+          },
+          "rawPredictions": {
+            "s0": 0.6666666666666666,
+            "s1": 0.6666666666666666
+          },
+          "conditionalPredictions": {
+            "s0": 0.6479984294285885,
+            "s1": 0.5
+          },
+          "expectedNetValue": {
+            "s0": 2.3359890060001196,
+            "s1": 1.2999999999999994
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796431539001,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.6666666666666666,
+              "s1": 0.6666666666666666
+            },
+            "samples": {
+              "s0": 1,
+              "s1": 1
+            }
+          },
+          "parameterAt": 1796431539001,
+          "informationPolicy": "none",
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 1,
+            "spent": 1,
+            "remaining": 0
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 2,
+            "taskAt": 1796431539001,
+            "arms": {
+              "s0": {
+                "successes": 0.8408964152537146,
+                "failures": 0
+              },
+              "s1": {
+                "successes": 0,
+                "failures": 0
+              }
+            },
+            "observed": {}
+          },
+          "observationLearning": "verified-query-closure.v1",
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s0",
+            "thresholds": {
+              "s0": 267401227875123,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "delayed-evidence/actions",
+            "stage": "action",
+            "numerator": 79642245797422
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "delayed-evidence/actions"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.2,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 0
+          },
+          "priorDecisionId": "decision.1fe4ed3e-446b-4649-9ac0-7f8bc36fcdb0",
+          "informationDecisionId": "decision.3de46d81-4976-40cc-b9ad-4b5b20e19293",
+          "observedRevision": null
+        },
+        "id": "decision.c698f8f0-ba1e-4663-8299-c5e14375a188",
+        "at": 1796431540019
+      },
+      "targetNoQueryProbabilities": {
+        "none": 1,
+        "inspect:s0": 0,
+        "inspect:s1": 0
+      },
+      "observedQueryWeight": 0,
+      "observedConditionalJointProbability": 0.9499999999999993,
+      "goal": true,
+      "queryCost": 0.4,
+      "originalTariffNet": 7.200000000000001
+    },
+    {
+      "episode": "eb5cacd3e34ecad384e2508e9",
+      "originalObservationDecision": {
+        "nodeId": "eb5cacd3e34ecad384e2508e9-probe",
+        "taskType": "file-observation-choice",
+        "chosenModel": "inspect:s0",
+        "candidates": [
+          "none",
+          "inspect:s0",
+          "inspect:s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/query-budget.1/discounted-task-evidence.v1/half-life.4/verified-query-closure.v1/epsilon-uniform-48.v1/action-entropy.delayed-evidence/actions/observation-choice.v1",
+        "predictions": {
+          "none": 0,
+          "inspect:s0": 0.25,
+          "inspect:s1": 0.25
+        },
+        "behaviorProbabilities": {
+          "none": 0,
+          "inspect:s0": 1,
+          "inspect:s1": 0
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.8c1a3a61-874b-49ad-9e37-1f99215605a7",
+          "purpose": "observation-only",
+          "predictionTarget": "inspected-revision-changed-and-config-valid",
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 1.1,
+            "modelTokens": 0,
+            "actionAttempts": 0,
+            "informationAttempts": 1
+          },
+          "selection": {
+            "version": "maximum-predictive-variance.v1",
+            "scores": {
+              "s0": 0.1875,
+              "s1": 0.1875
+            },
+            "policyBenefitClaimed": false
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 1,
+            "spent": 0,
+            "remaining": 1
+          }
+        },
+        "id": "decision.b1382087-e33c-472b-841e-c97514422467",
+        "at": 1796431541309
+      },
+      "originalActionDecision": {
+        "nodeId": "eb5cacd3e34ecad384e2508e9-goal",
+        "taskType": "verified-file-change",
+        "chosenModel": "s0",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/query-budget.1/discounted-task-evidence.v1/half-life.4/verified-query-closure.v1/epsilon-uniform-48.v1/action-entropy.delayed-evidence/actions",
+        "predictions": {
+          "s0": 0.4319989529523923,
+          "s1": 0.3333333333333333
+        },
+        "behaviorProbabilities": {
+          "s0": 0.9499999999999993,
+          "s1": 0.05000000000000071
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "informationAccess": "unavailable",
+          "windowStart": 1796431545001,
+          "windowEnd": 1796431546001,
+          "deadlineAt": 1796431547001,
+          "baselineDigests": {
+            "s0": "840a16cc1f1dd7030f5a872d1949180b398cba80416c5629b3eaa291367882a0",
+            "s1": "96b06ae81d53536d897c20ad66717db01d4434ef4e487af27f4161ac5b8a1c55"
+          },
+          "rawPredictions": {
+            "s0": 0.6666666666666666,
+            "s1": 0.6666666666666666
+          },
+          "conditionalPredictions": {
+            "s0": 0.6479984294285885,
+            "s1": 0.5
+          },
+          "expectedNetValue": {
+            "s0": 2.3359890060001196,
+            "s1": 1.2999999999999994
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796431545001,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.6666666666666666,
+              "s1": 0.6666666666666666
+            },
+            "samples": {
+              "s0": 1,
+              "s1": 1
+            }
+          },
+          "parameterAt": 1796431545001,
+          "informationPolicy": "none",
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 1,
+            "spent": 1,
+            "remaining": 0
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 2,
+            "taskAt": 1796431545001,
+            "arms": {
+              "s0": {
+                "successes": 0.8408964152537146,
+                "failures": 0
+              },
+              "s1": {
+                "successes": 0,
+                "failures": 0
+              }
+            },
+            "observed": {}
+          },
+          "observationLearning": "verified-query-closure.v1",
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s0",
+            "thresholds": {
+              "s0": 267401227875123,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "delayed-evidence/actions",
+            "stage": "action",
+            "numerator": 158757880050640
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "delayed-evidence/actions"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.2,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 0
+          },
+          "priorDecisionId": "decision.37328676-46a1-42bd-bb40-ffdafa8d9268",
+          "informationDecisionId": "decision.9b7cac88-3370-4a7b-a5e3-f90b7cad4f7f",
+          "observedRevision": null
+        },
+        "id": "decision.a7010e5c-a9b0-4b1b-823b-31f5f958659c",
+        "at": 1796431546012
+      },
+      "targetNoQueryProbabilities": {
+        "none": 1,
+        "inspect:s0": 0,
+        "inspect:s1": 0
+      },
+      "observedQueryWeight": 0,
+      "observedConditionalJointProbability": 0.9499999999999993,
+      "goal": true,
+      "queryCost": 0.4,
+      "originalTariffNet": 7.200000000000001
+    },
+    {
+      "episode": "e4cbd4d3193abecf821c399f3",
+      "originalObservationDecision": {
+        "nodeId": "e4cbd4d3193abecf821c399f3-probe",
+        "taskType": "file-observation-choice",
+        "chosenModel": "inspect:s0",
+        "candidates": [
+          "none",
+          "inspect:s0",
+          "inspect:s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/query-budget.1/discounted-task-evidence.v1/half-life.4/verified-query-closure.v1/epsilon-uniform-48.v1/action-entropy.delayed-evidence/actions/observation-choice.v1",
+        "predictions": {
+          "none": 0,
+          "inspect:s0": 0.25,
+          "inspect:s1": 0.25
+        },
+        "behaviorProbabilities": {
+          "none": 0,
+          "inspect:s0": 1,
+          "inspect:s1": 0
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "parentDecisionId": "decision.a452a625-a953-4b67-818d-db623db63361",
+          "purpose": "observation-only",
+          "predictionTarget": "inspected-revision-changed-and-config-valid",
+          "quotedCost": 0.4,
+          "unit": "work-credit",
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 1.1,
+            "modelTokens": 0,
+            "actionAttempts": 0,
+            "informationAttempts": 1
+          },
+          "selection": {
+            "version": "maximum-predictive-variance.v1",
+            "scores": {
+              "s0": 0.1875,
+              "s1": 0.1875
+            },
+            "policyBenefitClaimed": false
+          },
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 1,
+            "spent": 0,
+            "remaining": 1
+          }
+        },
+        "id": "decision.45f1a31e-f54e-4f34-843f-98426b0aadb4",
+        "at": 1796431547308
+      },
+      "originalActionDecision": {
+        "nodeId": "e4cbd4d3193abecf821c399f3-goal",
+        "taskType": "verified-file-change",
+        "chosenModel": "s1",
+        "candidates": [
+          "s0",
+          "s1"
+        ],
+        "policyVersion": "valid-config-change.v1/full/task-window.v1/query-budget.1/discounted-task-evidence.v1/half-life.4/verified-query-closure.v1/epsilon-uniform-48.v1/action-entropy.delayed-evidence/actions",
+        "predictions": {
+          "s0": 0.23466771371427422,
+          "s1": 0.3333333333333333
+        },
+        "behaviorProbabilities": {
+          "s0": 0.04999999999999716,
+          "s1": 0.9500000000000028
+        },
+        "budget": {
+          "tokens": 0,
+          "cost": null,
+          "wallClockMs": 2000
+        },
+        "context": {
+          "metric": "valid-config-change.v1",
+          "predictionTarget": "changed-schema-valid-file-with-bound-manifest-by-deadline",
+          "phase": "eval",
+          "mode": "full",
+          "informationAccess": "unavailable",
+          "windowStart": 1796431551001,
+          "windowEnd": 1796431552001,
+          "deadlineAt": 1796431553001,
+          "baselineDigests": {
+            "s0": "96b06ae81d53536d897c20ad66717db01d4434ef4e487af27f4161ac5b8a1c55",
+            "s1": "840a16cc1f1dd7030f5a872d1949180b398cba80416c5629b3eaa291367882a0"
+          },
+          "rawPredictions": {
+            "s0": 0.6666666666666666,
+            "s1": 0.6666666666666666
+          },
+          "conditionalPredictions": {
+            "s0": 0.35200157057141135,
+            "s1": 0.5
+          },
+          "expectedNetValue": {
+            "s0": 0.264010993999879,
+            "s1": 1.2999999999999994
+          },
+          "worldForecastTarget": "baseline-change-given-file-task",
+          "windowForecast": {
+            "context": "file-task/1000",
+            "horizonMs": 1000,
+            "at": 1796431551001,
+            "priorAlpha": 1,
+            "priorBeta": 1,
+            "maxRecent": 32,
+            "predictions": {
+              "s0": 0.6666666666666666,
+              "s1": 0.6666666666666666
+            },
+            "samples": {
+              "s0": 1,
+              "s1": 1
+            }
+          },
+          "parameterAt": 1796431551001,
+          "informationPolicy": "none",
+          "informationAllowance": {
+            "version": "file-information-budget.v1",
+            "limit": 1,
+            "spent": 1,
+            "remaining": 0
+          },
+          "conditionalMemory": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4
+          },
+          "conditionalEvidence": {
+            "version": "discounted-task-evidence.v1",
+            "halfLifeTasks": 4,
+            "tick": 2,
+            "taskAt": 1796431551001,
+            "arms": {
+              "s0": {
+                "successes": 0,
+                "failures": 0.8408964152537146
+              },
+              "s1": {
+                "successes": 0,
+                "failures": 0
+              }
+            },
+            "observed": {}
+          },
+          "observationLearning": "verified-query-closure.v1",
+          "actionSampling": "epsilon-uniform-48.v1",
+          "actionDistribution": {
+            "version": "epsilon-uniform-48.v1",
+            "grid": 281474976710656,
+            "preferred": "s1",
+            "thresholds": {
+              "s0": 14073748835532,
+              "s1": 281474976710656
+            }
+          },
+          "actionRandomization": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "delayed-evidence/actions",
+            "stage": "action",
+            "numerator": 143597924532706
+          },
+          "actionEntropy": {
+            "method": "host-uniform-48.v1",
+            "sourceId": "delayed-evidence/actions"
+          },
+          "resourceBudget": {
+            "unit": "work-credit",
+            "total": 2.2,
+            "modelTokens": 0,
+            "actionAttempts": 1,
+            "informationAttempts": 0
+          },
+          "priorDecisionId": "decision.abf87621-8975-4fe6-836c-600968184d36",
+          "informationDecisionId": "decision.2233d428-2b22-4977-a988-952289ebe955",
+          "observedRevision": null
+        },
+        "id": "decision.6d412a54-9ee6-471e-97ce-484b9f24bc4e",
+        "at": 1796431552008
+      },
+      "targetNoQueryProbabilities": {
+        "none": 1,
+        "inspect:s0": 0,
+        "inspect:s1": 0
+      },
+      "observedQueryWeight": 0,
+      "observedConditionalJointProbability": 0.9500000000000028,
+      "goal": true,
+      "queryCost": 0.4,
+      "originalTariffNet": 7.200000000000001
+    }
+  ],
+  "supportGaps": [
+    {
+      "episode": "e7099fdaf28de328000102c8e",
+      "action": "none",
+      "targetProbability": 1,
+      "behaviorProbability": 0
+    },
+    {
+      "episode": "e20c1ea83d9c44dc5588683a6",
+      "action": "none",
+      "targetProbability": 1,
+      "behaviorProbability": 0
+    },
+    {
+      "episode": "e105e18d09804d41c04e63c07",
+      "action": "none",
+      "targetProbability": 1,
+      "behaviorProbability": 0
+    },
+    {
+      "episode": "e21843547eacbe77bd843b4d5",
+      "action": "none",
+      "targetProbability": 1,
+      "behaviorProbability": 0
+    },
+    {
+      "episode": "ef708fa73660dbe6b3e946db7",
+      "action": "none",
+      "targetProbability": 1,
+      "behaviorProbability": 0
+    },
+    {
+      "episode": "e43196eae7307ba547d2b4bdc",
+      "action": "none",
+      "targetProbability": 1,
+      "behaviorProbability": 0
+    },
+    {
+      "episode": "eb5cacd3e34ecad384e2508e9",
+      "action": "none",
+      "targetProbability": 1,
+      "behaviorProbability": 0
+    },
+    {
+      "episode": "e4cbd4d3193abecf821c399f3",
+      "action": "none",
+      "targetProbability": 1,
+      "behaviorProbability": 0
+    }
+  ],
+  "effectiveSampleSize": 0,
+  "sequentialValue": null,
+  "confidenceInterval": null,
+  "fullLifecycleReturnBounds": null,
+  "policyImprovementIdentifiable": false,
+  "automaticPromotion": false,
+  "reason": "The full observation behavior never chooses no-query at the probe stage. A paired executed control provides a fixed-suite comparison, not an identified off-policy estimate from these trajectories."
+}

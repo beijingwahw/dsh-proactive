@@ -1,0 +1,1049 @@
+{
+  "protocol": {
+    "id": "file-hypothesis-control.v3",
+    "classification": "synthetic-mechanism-with-real-file-execution",
+    "scopes": [
+      "s0",
+      "s1",
+      "s2",
+      "s3"
+    ],
+    "sourceTasks": 8,
+    "targetTasks": 12,
+    "planningLeadMs": 180,
+    "policySeed": 81137,
+    "worlds": [
+      {
+        "id": "stable",
+        "seed": 388713235,
+        "switchAt": 12,
+        "sourceProbabilities": [
+          0.15,
+          0.75,
+          0.3,
+          0.15
+        ],
+        "lateProbabilities": [
+          0.15,
+          0.75,
+          0.3,
+          0.15
+        ]
+      },
+      {
+        "id": "shift",
+        "seed": 17175279,
+        "switchAt": 3,
+        "sourceProbabilities": [
+          0.15,
+          0.75,
+          0.3,
+          0.15
+        ],
+        "lateProbabilities": [
+          0.15,
+          0.15,
+          0.85,
+          0.15
+        ]
+      }
+    ],
+    "budget": {
+      "cpuMs": 1500,
+      "wallMs": 3500
+    },
+    "cases": [
+      {
+        "id": "mixture-value",
+        "mode": "full",
+        "information": "value",
+        "transfer": true,
+        "mixture": true
+      },
+      {
+        "id": "mixture-none",
+        "mode": "full",
+        "information": "none",
+        "transfer": true,
+        "mixture": true
+      },
+      {
+        "id": "frozen-value",
+        "mode": "frozen",
+        "information": "value",
+        "transfer": true,
+        "mixture": true
+      },
+      {
+        "id": "reset-value",
+        "mode": "reset",
+        "information": "value",
+        "transfer": true,
+        "mixture": true
+      },
+      {
+        "id": "shuffled-value",
+        "mode": "shuffled",
+        "information": "value",
+        "transfer": true,
+        "mixture": true
+      },
+      {
+        "id": "static-value",
+        "mode": "static",
+        "information": "value",
+        "transfer": true,
+        "mixture": true
+      },
+      {
+        "id": "cold-value",
+        "mode": "full",
+        "information": "value",
+        "transfer": false,
+        "mixture": false
+      },
+      {
+        "id": "source-value",
+        "mode": "full",
+        "information": "value",
+        "transfer": true,
+        "mixture": false
+      }
+    ],
+    "metric": "10*verified-goals - .2*reasoning - .4*queries - attempts - .4*verification - .5*failed-goals - .001*whole-CPU-ms - .0001*whole-wall-ms",
+    "comparisons": "mixture-value minus each other case, by world and in aggregate; report all signs",
+    "primary": "All fixed results required. Net gains against frozen/shuffled and source/cold are separately needed to argue learning contribution. Two trajectories provide no population confidence certificate or automatic promotion.",
+    "split": "New source and target tasks after prior development trials. No task replay or retuning after observed results. Source-only training precedes target tenant creation; target evaluation rotates case order.",
+    "budgetScope": "Same worker and local permissions, per-task limits plus a predeclared CPU/wall budget per six-job process. All worker startup, loader descendants, journaling and exit work are OS-accounted. Remaining process cost is split equally across scheduled jobs; common training cost is charged equally to every case. Benchmark supervisor and independent scorer are outside the worker-tree boundary.",
+    "stop": "Retain failure and stop if any task cannot be resolved; do not discard or replace failed cases. No repeated sampling until positive.",
+    "chunkRecovery": "At most six completed tasks per chunk. Only a successful fully observed process and a checkpointed task manifest permit continuation. Interrupted or failed work is retained without automatic replay. External idle time between completed chunks is outside task waiting. Source skills expire after 24 hours without extension.",
+    "processBudget": {
+      "maxJobs": 6,
+      "cpuMs": 15000,
+      "wallMs": 26000,
+      "pollMs": 10,
+      "allocation": "equal-per-planned-job",
+      "cpuCreditPerMs": 0.001,
+      "wallCreditPerMs": 0.0001
+    }
+  },
+  "sources": {
+    "benchmarks/proactive/file-hypothesis-control-process.protocol.json": "f21477f531c9679fbc52ab23a15650e3565fa95c796814d1d55775e760ed248f",
+    "scripts/run-file-hypothesis-control-chunked.mjs": "c0eeabda32c86d3b97f563a36803a2ee57b9e9594d98c3d94d3a32239c831ca8",
+    "scripts/score-file-hypothesis-control.mjs": "7ad57b0aeedaaa60d3cc949e8085727bf7cfc6b484050bb1da1bf393cd941c27",
+    "src/runtime/file-hypothesis-policy.ts": "ef4c847e1d48964727995d37e6920c5b65e735bfd254a8925a88bdb217b006a0",
+    "src/runtime/file-hypothesis-shadow.ts": "b8d707da57c01f8ae82a0469d3e3b86ea5fbe1cc7d2ca9cd288f905407b951f3",
+    "src/runtime/file-change-domain.ts": "6100ad70b54540d4da5c57e5136323c29fd921f78829a600de88ebd28ad59452",
+    "src/runtime/file-change-learner.ts": "3e5ffff87a9b9a04754d632bd5c3f8699ffdd9ea4b80a7e111e5ba3d5e352f28",
+    "src/runtime/file-change-skill.ts": "3abf53daea9f9d9f3a63436ef24352da5bb232fe846ff430b38a55d19320f6c2",
+    "src/runtime/task-resource-meter.ts": "a45c0a5b5a6c1217582cc97a30504302b3a7d71a5e773eef3bcd3b2c22edfc35",
+    "scripts/run-metered-file-hypothesis-chunk.mjs": "6eebfccce8a0f1fd88771fb49184fb8af99a2b9c8b0ab3e8cede1e2d106ec101",
+    "scripts/measure-process-tree.ps1": "145e14267fd0ab8cced9634880408f472e2d647db024f50469ffa94a054e94c4",
+    "scripts/lib/ProcessTreeMeter.cs": "3539e83697522380704dea9b84b846fbe3c9969ba8db77f3ab99900e78eae64e",
+    "scripts/lib/process-tree-cost.mjs": "032b2192b4d1f1eb22d9d954d1ba4eb96859376d60fdaa81e627a46cb64bdc31",
+    "scripts/lib/file-process-cost.mjs": "5da2d06076ac04720b88dd934b311ae03304099d36f65eee8f4589865bdd3f8d"
+  },
+  "registeredAt": 1796409087006,
+  "planHash": "c4827ccfc614a3075bf0b6d2f87e73e1952bf7c954c3054db7e1dec29ceb9a34",
+  "worlds": [
+    {
+      "id": "stable",
+      "sourceId": "stable-source",
+      "sourceSetup": {
+        "start": {
+          "cpu": {
+            "user": 343000,
+            "system": 93000
+          },
+          "wall": 340.3912,
+          "calendarAt": 1796409087009
+        },
+        "end": {
+          "cpu": {
+            "user": 343000,
+            "system": 93000
+          },
+          "wall": 348.666,
+          "calendarAt": 1796409087018
+        },
+        "cpuMs": 0,
+        "elapsedMs": 8.27479999999997,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 0,
+        "outsidePhaseWallMs": 8.27479999999997,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      },
+      "compilation": {
+        "start": {
+          "cpu": {
+            "user": 468000,
+            "system": 343000
+          },
+          "wall": 2973.4165,
+          "calendarAt": 1796409181935
+        },
+        "end": {
+          "cpu": {
+            "user": 500000,
+            "system": 375000
+          },
+          "wall": 3040.0263,
+          "calendarAt": 1796409182002
+        },
+        "cpuMs": 64,
+        "elapsedMs": 66.60980000000018,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 64,
+        "outsidePhaseWallMs": 66.60980000000018,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "id": "shift",
+      "sourceId": "shift-source",
+      "sourceSetup": {
+        "start": {
+          "cpu": {
+            "user": 1187000,
+            "system": 203000
+          },
+          "wall": 3522.9371,
+          "calendarAt": 1796409407258
+        },
+        "end": {
+          "cpu": {
+            "user": 1187000,
+            "system": 203000
+          },
+          "wall": 3528.9225,
+          "calendarAt": 1796409407264
+        },
+        "cpuMs": 0,
+        "elapsedMs": 5.985400000000027,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 0,
+        "outsidePhaseWallMs": 5.985400000000027,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      },
+      "compilation": {
+        "start": {
+          "cpu": {
+            "user": 781000,
+            "system": 250000
+          },
+          "wall": 5519.5298,
+          "calendarAt": 1796409419095
+        },
+        "end": {
+          "cpu": {
+            "user": 843000,
+            "system": 281000
+          },
+          "wall": 5575.1187,
+          "calendarAt": 1796409419151
+        },
+        "cpuMs": 93,
+        "elapsedMs": 55.58889999999974,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 93,
+        "outsidePhaseWallMs": 55.58889999999974,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    }
+  ],
+  "runs": [
+    {
+      "world": "stable",
+      "caseId": "mixture-value",
+      "id": "stable-mixture-value",
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 515000,
+            "system": 375000
+          },
+          "wall": 3043.179,
+          "calendarAt": 1796409182005
+        },
+        "end": {
+          "cpu": {
+            "user": 546000,
+            "system": 390000
+          },
+          "wall": 3089.1708,
+          "calendarAt": 1796409182051
+        },
+        "cpuMs": 46,
+        "elapsedMs": 45.991799999999785,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 46,
+        "outsidePhaseWallMs": 45.991799999999785,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "world": "stable",
+      "caseId": "mixture-none",
+      "id": "stable-mixture-none",
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 656000,
+            "system": 390000
+          },
+          "wall": 4427.7584,
+          "calendarAt": 1796409183390
+        },
+        "end": {
+          "cpu": {
+            "user": 703000,
+            "system": 406000
+          },
+          "wall": 4474.0282,
+          "calendarAt": 1796409183436
+        },
+        "cpuMs": 63,
+        "elapsedMs": 46.26980000000003,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 63,
+        "outsidePhaseWallMs": 46.26980000000003,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "world": "stable",
+      "caseId": "frozen-value",
+      "id": "stable-frozen-value",
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 828000,
+            "system": 421000
+          },
+          "wall": 5783.0521,
+          "calendarAt": 1796409184745
+        },
+        "end": {
+          "cpu": {
+            "user": 875000,
+            "system": 421000
+          },
+          "wall": 5830.5454,
+          "calendarAt": 1796409184792
+        },
+        "cpuMs": 47,
+        "elapsedMs": 47.49330000000009,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 47,
+        "outsidePhaseWallMs": 47.49330000000009,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "world": "stable",
+      "caseId": "reset-value",
+      "id": "stable-reset-value",
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 1000000,
+            "system": 421000
+          },
+          "wall": 7153.0365,
+          "calendarAt": 1796409186115
+        },
+        "end": {
+          "cpu": {
+            "user": 1046000,
+            "system": 421000
+          },
+          "wall": 7197.4618,
+          "calendarAt": 1796409186159
+        },
+        "cpuMs": 46,
+        "elapsedMs": 44.42529999999988,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 46,
+        "outsidePhaseWallMs": 44.42529999999988,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "world": "stable",
+      "caseId": "shuffled-value",
+      "id": "stable-shuffled-value",
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 328000,
+            "system": 156000
+          },
+          "wall": 319.7173,
+          "calendarAt": 1796409189094
+        },
+        "end": {
+          "cpu": {
+            "user": 406000,
+            "system": 171000
+          },
+          "wall": 391.4645,
+          "calendarAt": 1796409189166
+        },
+        "cpuMs": 93,
+        "elapsedMs": 71.74719999999996,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 93,
+        "outsidePhaseWallMs": 71.74719999999996,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "world": "stable",
+      "caseId": "static-value",
+      "id": "stable-static-value",
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 609000,
+            "system": 187000
+          },
+          "wall": 1772.3759,
+          "calendarAt": 1796409190547
+        },
+        "end": {
+          "cpu": {
+            "user": 656000,
+            "system": 218000
+          },
+          "wall": 1819.4539,
+          "calendarAt": 1796409190594
+        },
+        "cpuMs": 78,
+        "elapsedMs": 47.077999999999975,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 78,
+        "outsidePhaseWallMs": 47.077999999999975,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "world": "stable",
+      "caseId": "cold-value",
+      "id": "stable-cold-value",
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 781000,
+            "system": 234000
+          },
+          "wall": 3143.6204,
+          "calendarAt": 1796409191918
+        },
+        "end": {
+          "cpu": {
+            "user": 781000,
+            "system": 234000
+          },
+          "wall": 3147.763,
+          "calendarAt": 1796409191922
+        },
+        "cpuMs": 0,
+        "elapsedMs": 4.1426000000001295,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 0,
+        "outsidePhaseWallMs": 4.1426000000001295,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "world": "stable",
+      "caseId": "source-value",
+      "id": "stable-source-value",
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 828000,
+            "system": 234000
+          },
+          "wall": 4401.9093,
+          "calendarAt": 1796409193176
+        },
+        "end": {
+          "cpu": {
+            "user": 843000,
+            "system": 250000
+          },
+          "wall": 4444.6926,
+          "calendarAt": 1796409193219
+        },
+        "cpuMs": 31,
+        "elapsedMs": 42.783300000000054,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 31,
+        "outsidePhaseWallMs": 42.783300000000054,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "world": "shift",
+      "caseId": "mixture-value",
+      "id": "shift-mixture-value",
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 843000,
+            "system": 281000
+          },
+          "wall": 5577.0406,
+          "calendarAt": 1796409419153
+        },
+        "end": {
+          "cpu": {
+            "user": 890000,
+            "system": 296000
+          },
+          "wall": 5623.5162,
+          "calendarAt": 1796409419199
+        },
+        "cpuMs": 62,
+        "elapsedMs": 46.47559999999976,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 62,
+        "outsidePhaseWallMs": 46.47559999999976,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "world": "shift",
+      "caseId": "mixture-none",
+      "id": "shift-mixture-none",
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 1015000,
+            "system": 343000
+          },
+          "wall": 6969.4124,
+          "calendarAt": 1796409420545
+        },
+        "end": {
+          "cpu": {
+            "user": 1062000,
+            "system": 343000
+          },
+          "wall": 7012.9192,
+          "calendarAt": 1796409420589
+        },
+        "cpuMs": 47,
+        "elapsedMs": 43.50680000000011,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 47,
+        "outsidePhaseWallMs": 43.50680000000011,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "world": "shift",
+      "caseId": "frozen-value",
+      "id": "shift-frozen-value",
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 328000,
+            "system": 93000
+          },
+          "wall": 284.971,
+          "calendarAt": 1796409423416
+        },
+        "end": {
+          "cpu": {
+            "user": 421000,
+            "system": 125000
+          },
+          "wall": 354.7521,
+          "calendarAt": 1796409423485
+        },
+        "cpuMs": 125,
+        "elapsedMs": 69.78109999999998,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 125,
+        "outsidePhaseWallMs": 69.78109999999998,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "world": "shift",
+      "caseId": "reset-value",
+      "id": "shift-reset-value",
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 546000,
+            "system": 187000
+          },
+          "wall": 1684.3251,
+          "calendarAt": 1796409424815
+        },
+        "end": {
+          "cpu": {
+            "user": 562000,
+            "system": 218000
+          },
+          "wall": 1734.2228,
+          "calendarAt": 1796409424865
+        },
+        "cpuMs": 47,
+        "elapsedMs": 49.897699999999986,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 47,
+        "outsidePhaseWallMs": 49.897699999999986,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "world": "shift",
+      "caseId": "shuffled-value",
+      "id": "shift-shuffled-value",
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 671000,
+            "system": 250000
+          },
+          "wall": 3076.8846,
+          "calendarAt": 1796409426208
+        },
+        "end": {
+          "cpu": {
+            "user": 703000,
+            "system": 265000
+          },
+          "wall": 3123.5594,
+          "calendarAt": 1796409426254
+        },
+        "cpuMs": 47,
+        "elapsedMs": 46.67480000000023,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 47,
+        "outsidePhaseWallMs": 46.67480000000023,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "world": "shift",
+      "caseId": "static-value",
+      "id": "shift-static-value",
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 812000,
+            "system": 281000
+          },
+          "wall": 4459.3767,
+          "calendarAt": 1796409427590
+        },
+        "end": {
+          "cpu": {
+            "user": 843000,
+            "system": 296000
+          },
+          "wall": 4499.5554,
+          "calendarAt": 1796409427630
+        },
+        "cpuMs": 46,
+        "elapsedMs": 40.17870000000039,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 46,
+        "outsidePhaseWallMs": 40.17870000000039,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "world": "shift",
+      "caseId": "cold-value",
+      "id": "shift-cold-value",
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 921000,
+            "system": 312000
+          },
+          "wall": 5821.706,
+          "calendarAt": 1796409428952
+        },
+        "end": {
+          "cpu": {
+            "user": 937000,
+            "system": 312000
+          },
+          "wall": 5826.2511,
+          "calendarAt": 1796409428957
+        },
+        "cpuMs": 16,
+        "elapsedMs": 4.545100000000275,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 16,
+        "outsidePhaseWallMs": 4.545100000000275,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    },
+    {
+      "world": "shift",
+      "caseId": "source-value",
+      "id": "shift-source-value",
+      "setup": {
+        "start": {
+          "cpu": {
+            "user": 937000,
+            "system": 312000
+          },
+          "wall": 7088.0172,
+          "calendarAt": 1796409430219
+        },
+        "end": {
+          "cpu": {
+            "user": 968000,
+            "system": 328000
+          },
+          "wall": 7134.4785,
+          "calendarAt": 1796409430265
+        },
+        "cpuMs": 47,
+        "elapsedMs": 46.46129999999994,
+        "phaseCpuMs": 0,
+        "phaseWallMs": 0,
+        "outsidePhaseCpuMs": 47,
+        "outsidePhaseWallMs": 46.46129999999994,
+        "budget": {
+          "cpuMs": 1500,
+          "wallMs": 3500
+        },
+        "phases": [],
+        "withinBudget": true
+      }
+    }
+  ],
+  "cursor": 198,
+  "chunks": [
+    {
+      "cpuMs": 454,
+      "wallMs": 7678.8024000000005,
+      "envelopeCpuMs": 454,
+      "outsideEnvelopeCpuMs": 0
+    },
+    {
+      "cpuMs": 1140,
+      "wallMs": 8195.068800000001,
+      "envelopeCpuMs": 1063,
+      "outsideEnvelopeCpuMs": 77
+    },
+    {
+      "cpuMs": 1109,
+      "wallMs": 8149.860600000001,
+      "envelopeCpuMs": 1016,
+      "outsideEnvelopeCpuMs": 93
+    },
+    {
+      "cpuMs": 984,
+      "wallMs": 8052.743299999999,
+      "envelopeCpuMs": 922,
+      "outsideEnvelopeCpuMs": 62
+    },
+    {
+      "cpuMs": 1031,
+      "wallMs": 8052.1665,
+      "envelopeCpuMs": 1000,
+      "outsideEnvelopeCpuMs": 31
+    },
+    {
+      "cpuMs": 1266,
+      "wallMs": 8215.501,
+      "envelopeCpuMs": 1218,
+      "outsideEnvelopeCpuMs": 48
+    },
+    {
+      "cpuMs": 1562,
+      "wallMs": 8356.502700000001,
+      "envelopeCpuMs": 1514,
+      "outsideEnvelopeCpuMs": 48
+    },
+    {
+      "cpuMs": 1297,
+      "wallMs": 8247.4503,
+      "envelopeCpuMs": 1297,
+      "outsideEnvelopeCpuMs": 0
+    },
+    {
+      "cpuMs": 1421,
+      "wallMs": 8420.819300000001,
+      "envelopeCpuMs": 1421,
+      "outsideEnvelopeCpuMs": 0
+    },
+    {
+      "cpuMs": 1531,
+      "wallMs": 8368.6614,
+      "envelopeCpuMs": 1499,
+      "outsideEnvelopeCpuMs": 32
+    },
+    {
+      "cpuMs": 1735,
+      "wallMs": 8563.656200000001,
+      "envelopeCpuMs": 1704,
+      "outsideEnvelopeCpuMs": 31
+    },
+    {
+      "cpuMs": 1749,
+      "wallMs": 8605.300799999999,
+      "envelopeCpuMs": 1704,
+      "outsideEnvelopeCpuMs": 45
+    },
+    {
+      "cpuMs": 1891,
+      "wallMs": 8779.667500000001,
+      "envelopeCpuMs": 1861,
+      "outsideEnvelopeCpuMs": 30
+    },
+    {
+      "cpuMs": 1750,
+      "wallMs": 8678.348600000001,
+      "envelopeCpuMs": 1718,
+      "outsideEnvelopeCpuMs": 32
+    },
+    {
+      "cpuMs": 1766,
+      "wallMs": 8724.2969,
+      "envelopeCpuMs": 1719,
+      "outsideEnvelopeCpuMs": 47
+    },
+    {
+      "cpuMs": 1984,
+      "wallMs": 8779.7348,
+      "envelopeCpuMs": 1937,
+      "outsideEnvelopeCpuMs": 47
+    },
+    {
+      "cpuMs": 2235,
+      "wallMs": 8914.1495,
+      "envelopeCpuMs": 2189,
+      "outsideEnvelopeCpuMs": 46
+    },
+    {
+      "cpuMs": 1281,
+      "wallMs": 8222.8665,
+      "envelopeCpuMs": 1234,
+      "outsideEnvelopeCpuMs": 47
+    },
+    {
+      "cpuMs": 1157,
+      "wallMs": 8023.2267999999995,
+      "envelopeCpuMs": 1078,
+      "outsideEnvelopeCpuMs": 79
+    },
+    {
+      "cpuMs": 1094,
+      "wallMs": 8181.575099999999,
+      "envelopeCpuMs": 999,
+      "outsideEnvelopeCpuMs": 95
+    },
+    {
+      "cpuMs": 1000,
+      "wallMs": 8058.4813,
+      "envelopeCpuMs": 969,
+      "outsideEnvelopeCpuMs": 31
+    },
+    {
+      "cpuMs": 1265,
+      "wallMs": 8185.070200000001,
+      "envelopeCpuMs": 1217,
+      "outsideEnvelopeCpuMs": 48
+    },
+    {
+      "cpuMs": 1093,
+      "wallMs": 8145.0754,
+      "envelopeCpuMs": 1063,
+      "outsideEnvelopeCpuMs": 30
+    },
+    {
+      "cpuMs": 1250,
+      "wallMs": 8205.2632,
+      "envelopeCpuMs": 1219,
+      "outsideEnvelopeCpuMs": 31
+    },
+    {
+      "cpuMs": 1422,
+      "wallMs": 8264.943500000001,
+      "envelopeCpuMs": 1391,
+      "outsideEnvelopeCpuMs": 31
+    },
+    {
+      "cpuMs": 1391,
+      "wallMs": 8347.926899999999,
+      "envelopeCpuMs": 1344,
+      "outsideEnvelopeCpuMs": 47
+    },
+    {
+      "cpuMs": 1485,
+      "wallMs": 8328.4704,
+      "envelopeCpuMs": 1485,
+      "outsideEnvelopeCpuMs": 0
+    },
+    {
+      "cpuMs": 1766,
+      "wallMs": 8630.9362,
+      "envelopeCpuMs": 1735,
+      "outsideEnvelopeCpuMs": 31
+    },
+    {
+      "cpuMs": 1875,
+      "wallMs": 8685.8014,
+      "envelopeCpuMs": 1843,
+      "outsideEnvelopeCpuMs": 32
+    },
+    {
+      "cpuMs": 1656,
+      "wallMs": 8638.0705,
+      "envelopeCpuMs": 1640,
+      "outsideEnvelopeCpuMs": 16
+    },
+    {
+      "cpuMs": 1812,
+      "wallMs": 8654.803,
+      "envelopeCpuMs": 1781,
+      "outsideEnvelopeCpuMs": 31
+    },
+    {
+      "cpuMs": 1750,
+      "wallMs": 8684.966400000001,
+      "envelopeCpuMs": 1735,
+      "outsideEnvelopeCpuMs": 15
+    },
+    {
+      "cpuMs": 1750,
+      "wallMs": 8730.0546,
+      "envelopeCpuMs": 1719,
+      "outsideEnvelopeCpuMs": 31
+    }
+  ],
+  "completed": false,
+  "status": "checkpointed",
+  "measurement": {
+    "cpuMs": 47952,
+    "wallMs": 276770.2619999999,
+    "envelopeCpuMs": 46688,
+    "outsideEnvelopeCpuMs": 1264
+  }
+}

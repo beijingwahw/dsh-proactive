@@ -1,0 +1,35 @@
+{
+  "suite": "file-window-learning",
+  "results": [
+    {
+      "name": "observed task windows include negative exposures and do not depend on idle calendar gaps",
+      "passed": false,
+      "error": "short.observeScopeWindow is not a function"
+    },
+    {
+      "name": "future-known, mismatched-duration and unknown exposures cannot become negative training labels",
+      "passed": false,
+      "error": "world.observeScopeWindow is not a function"
+    },
+    {
+      "name": "stable exposure identity survives recent-window trimming and restart",
+      "passed": false,
+      "error": "world.observeScopeWindow is not a function"
+    },
+    {
+      "name": "new learner forecasts expose their actual task-window target",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n0.25 !== 0.5\n"
+    },
+    {
+      "name": "whole-task meter includes CPU outside named phases and reports exhaustion before dispatch",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "common training branches preserve original receipts, operation facts and identical learned state",
+      "passed": false,
+      "error": "f.domain.trainingBranch is not a function"
+    }
+  ]
+}

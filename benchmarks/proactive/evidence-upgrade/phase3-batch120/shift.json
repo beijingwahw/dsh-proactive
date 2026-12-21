@@ -1,0 +1,149 @@
+{
+  "offlineOnly": true,
+  "stats": {
+    "stay-hit": {
+      "n": 224,
+      "hits": 39,
+      "possible": 42,
+      "predictions": {
+        "learned": {
+          "mean": 0.18716410753230514,
+          "brier": 0.14402265967109726
+        },
+        "permuted": {
+          "mean": 0.15516107617556082,
+          "brier": 0.14404787641326758
+        },
+        "independent": {
+          "mean": 0.12504597404580575,
+          "brier": 0.13976362364618714
+        }
+      }
+    },
+    "stay-miss": {
+      "n": 165,
+      "hits": 29,
+      "possible": 32,
+      "predictions": {
+        "learned": {
+          "mean": 0.12390891840607211,
+          "brier": 0.14755513359054942
+        },
+        "permuted": {
+          "mean": 0.15584375992335706,
+          "brier": 0.14519744789778144
+        },
+        "independent": {
+          "mean": 0.13912543358762403,
+          "brier": 0.15066857984145943
+        }
+      }
+    },
+    "switch-hit": {
+      "n": 31,
+      "hits": 13,
+      "possible": 13,
+      "predictions": {
+        "learned": {
+          "mean": 0.20361162000491137,
+          "brier": 0.29231104448438994
+        },
+        "permuted": {
+          "mean": 0.20361162000491137,
+          "brier": 0.29231104448438994
+        },
+        "independent": {
+          "mean": 0.15719578854138455,
+          "brier": 0.31947269376904663
+        }
+      }
+    },
+    "switch-miss": {
+      "n": 60,
+      "hits": 16,
+      "possible": 19,
+      "predictions": {
+        "learned": {
+          "mean": 0.17306763744545958,
+          "brier": 0.20394497368680348
+        },
+        "permuted": {
+          "mean": 0.21246350934626335,
+          "brier": 0.1957759409810915
+        },
+        "independent": {
+          "mean": 0.1339984008112617,
+          "brier": 0.208963926996687
+        }
+      }
+    },
+    "all": {
+      "n": 480,
+      "hits": 97,
+      "possible": 106,
+      "predictions": {
+        "learned": {
+          "mean": 0.1647203126898293,
+          "brier": 0.1623041950187307
+        },
+        "permuted": {
+          "mean": 0.16568765048251582,
+          "brier": 0.16048437928664053
+        },
+        "independent": {
+          "mean": 0.13308118379516057,
+          "brier": 0.16376845103589246
+        }
+      }
+    }
+  },
+  "schedules": {
+    "learned": {
+      "unspent": 0,
+      "hits": 6,
+      "purchases": 30,
+      "expected": 5.400000000000013
+    },
+    "permuted": {
+      "unspent": 0,
+      "hits": 10,
+      "purchases": 30,
+      "expected": 9.900000000000023
+    },
+    "guard": {
+      "unspent": 0,
+      "hits": 8,
+      "purchases": 30,
+      "expected": 8.10000000000002
+    },
+    "lottery": {
+      "unspent": 4,
+      "hits": 5,
+      "purchases": 26,
+      "expected": 4.500000000000011
+    }
+  },
+  "rotations": {
+    "count": 168,
+    "strictlyMore": 96,
+    "equal": 14,
+    "histogram": {
+      "6": 14,
+      "10": 8,
+      "11": 11,
+      "7": 22,
+      "5": 11,
+      "2": 29,
+      "4": 15,
+      "8": 35,
+      "9": 20,
+      "3": 3
+    }
+  },
+  "randomTiming": {
+    "mean": 5.705882352941177,
+    "probabilityOfAtLeastLearnedHits": 0.5067759540449047,
+    "conditionalOn": "fixed passive histories and action draws, shared time draws for paired orders"
+  },
+  "caveat": "Diagnostic only, no model selection. Cyclic shifts are dependent. Hindsight labels never trained the policy."
+}

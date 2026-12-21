@@ -1,0 +1,564 @@
+{
+  "classification": "same Node version, fixed actions, separate timing runs, no population claim",
+  "matchingWindows": 2400,
+  "metrics": {
+    "future-label": {
+      "reference": {
+        "actions": 320,
+        "hits": 265,
+        "reads": 0,
+        "cpuMs": 46075.0,
+        "wallMs": 48961.5633,
+        "credits": 622.47115633,
+        "net": 2027.52884367,
+        "logicalNet": 2078.5,
+        "brier": 0.10692226,
+        "priorBrier": 0.16308439
+      },
+      "optimized": {
+        "actions": 320,
+        "hits": 265,
+        "reads": 0,
+        "cpuMs": 22186.0,
+        "wallMs": 29239.7493,
+        "credits": 596.60997493,
+        "net": 2053.39002507,
+        "logicalNet": 2078.5,
+        "brier": 0.10692226,
+        "priorBrier": 0.16308439
+      }
+    },
+    "masked": {
+      "reference": {
+        "actions": 320,
+        "hits": 265,
+        "reads": 0,
+        "cpuMs": 46983.0,
+        "wallMs": 49788.4227,
+        "credits": 623.46184227,
+        "net": 2026.53815773,
+        "logicalNet": 2078.5,
+        "brier": 0.10692226,
+        "priorBrier": 0.16308439
+      },
+      "optimized": {
+        "actions": 320,
+        "hits": 265,
+        "reads": 0,
+        "cpuMs": 21797.0,
+        "wallMs": 28426.8891,
+        "credits": 596.13968891,
+        "net": 2053.86031109,
+        "logicalNet": 2078.5,
+        "brier": 0.10692226,
+        "priorBrier": 0.16308439
+      }
+    },
+    "forced": {
+      "reference": {
+        "actions": 320,
+        "hits": 266,
+        "reads": 20,
+        "cpuMs": 21796.0,
+        "wallMs": 24516.1058,
+        "credits": 603.24761058,
+        "net": 2056.75238942,
+        "logicalNet": 2081.0,
+        "brier": 0.1049451,
+        "priorBrier": 0.16415673
+      },
+      "optimized": {
+        "actions": 320,
+        "hits": 266,
+        "reads": 20,
+        "cpuMs": 20516.0,
+        "wallMs": 27098.4607,
+        "credits": 602.22584607,
+        "net": 2057.77415393,
+        "logicalNet": 2081.0,
+        "brier": 0.1049451,
+        "priorBrier": 0.16415673
+      }
+    },
+    "forced-masked": {
+      "reference": {
+        "actions": 320,
+        "hits": 265,
+        "reads": 20,
+        "cpuMs": 21279.0,
+        "wallMs": 24109.2114,
+        "credits": 603.18992114,
+        "net": 2046.81007886,
+        "logicalNet": 2070.5,
+        "brier": 0.10326886,
+        "priorBrier": 0.16308439
+      },
+      "optimized": {
+        "actions": 320,
+        "hits": 265,
+        "reads": 20,
+        "cpuMs": 20580.0,
+        "wallMs": 27415.5574,
+        "credits": 602.82155574,
+        "net": 2047.17844426,
+        "logicalNet": 2070.5,
+        "brier": 0.10326886,
+        "priorBrier": 0.16308439
+      }
+    },
+    "no-query": {
+      "reference": {
+        "actions": 320,
+        "hits": 265,
+        "reads": 0,
+        "cpuMs": 19885.0,
+        "wallMs": 22632.5256,
+        "credits": 593.64825256,
+        "net": 2056.35174744,
+        "logicalNet": 2078.5,
+        "brier": 0.10692226,
+        "priorBrier": 0.16308439
+      },
+      "optimized": {
+        "actions": 320,
+        "hits": 265,
+        "reads": 0,
+        "cpuMs": 19800.0,
+        "wallMs": 26592.7635,
+        "credits": 593.95927635,
+        "net": 2056.04072365,
+        "logicalNet": 2078.5,
+        "brier": 0.10692226,
+        "priorBrier": 0.16308439
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "key": "7772b852211bc84d",
+      "cohort": "timeout-x1",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": -0.31688199,
+        "versusNoQuery": -0.28432933
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": -0.16905216,
+        "versusNoQuery": -0.45144602
+      }
+    },
+    {
+      "key": "a9a6e6694fa9e78a",
+      "cohort": "timeout-x4",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": 0.11692776,
+        "versusNoQuery": -0.05108024
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": -0.08006793,
+        "versusNoQuery": -0.57701775
+      }
+    },
+    {
+      "key": "d22744ded7647e74",
+      "cohort": "timeout-x1",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": 0.06312961,
+        "versusNoQuery": 0.20147437
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": -0.01605441,
+        "versusNoQuery": -0.2321962
+      }
+    },
+    {
+      "key": "31727beb4fa9d0df",
+      "cohort": "timeout-x4",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": -0.29969704,
+        "versusNoQuery": -0.3625071
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": -0.03145607,
+        "versusNoQuery": -0.48800895
+      }
+    },
+    {
+      "key": "a43e8f8fc9763dc5",
+      "cohort": "timeout-x1",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": -0.03844339,
+        "versusNoQuery": -0.25485852
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": 0.18137738,
+        "versusNoQuery": -0.5150161
+      }
+    },
+    {
+      "key": "28859b461c5052b2",
+      "cohort": "timeout-x4",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": 0.0910727,
+        "versusNoQuery": -0.09977178
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": true,
+        "changed": [
+          [
+            1,
+            1
+          ]
+        ],
+        "laterHits": 1,
+        "versusMask": 10.49183569,
+        "versusNoQuery": 10.03362745
+      }
+    },
+    {
+      "key": "0e9e76e37a2cc739",
+      "cohort": "timeout-x1",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": -0.04178623,
+        "versusNoQuery": -0.31177451
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": 0.17628023,
+        "versusNoQuery": -0.38361856
+      }
+    },
+    {
+      "key": "53fe716d932ac798",
+      "cohort": "timeout-x4",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": 0.04312053,
+        "versusNoQuery": -0.1590519
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": -0.01707191,
+        "versusNoQuery": -0.49773097
+      }
+    },
+    {
+      "key": "16f96acb48973653",
+      "cohort": "timeout-x1",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": -0.20973319,
+        "versusNoQuery": -0.14001598
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": -0.06286527,
+        "versusNoQuery": -0.59221558
+      }
+    },
+    {
+      "key": "c1d1f5c0b922a1b2",
+      "cohort": "timeout-x4",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": -0.04444163,
+        "versusNoQuery": -0.31121132
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": 0.10650805,
+        "versusNoQuery": -0.42347723
+      }
+    },
+    {
+      "key": "fcca55a8e7829b52",
+      "cohort": "timeout-x1",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": 0.08211062,
+        "versusNoQuery": -0.04679636
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": -0.01520764,
+        "versusNoQuery": -0.32821918
+      }
+    },
+    {
+      "key": "f7ad13c7d971c93f",
+      "cohort": "timeout-x4",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": 0.03192223,
+        "versusNoQuery": 0.07818023
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": true,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": 0.21389242,
+        "versusNoQuery": -0.38062572
+      }
+    },
+    {
+      "key": "b7401824897de39a",
+      "cohort": "synthetic-stable",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": 0.02494529,
+        "versusNoQuery": -0.08733123
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": 0.01012043,
+        "versusNoQuery": -0.29746989
+      }
+    },
+    {
+      "key": "9aefbef70956d7a9",
+      "cohort": "synthetic-stable",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": -0.20006841,
+        "versusNoQuery": -0.36412319
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": 0.04274144,
+        "versusNoQuery": -0.50068374
+      }
+    },
+    {
+      "key": "60395c852e87b079",
+      "cohort": "synthetic-stable",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": -0.0952222,
+        "versusNoQuery": -0.03936702
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": true,
+        "changed": [
+          [
+            6,
+            1
+          ],
+          [
+            8,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            11,
+            -1
+          ],
+          [
+            12,
+            0
+          ]
+        ],
+        "laterHits": 0,
+        "versusMask": -0.10260939,
+        "versusNoQuery": -0.42284873
+      }
+    },
+    {
+      "key": "7669798ad6c55bf4",
+      "cohort": "synthetic-stable",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": 0.0118234,
+        "versusNoQuery": -0.03532695
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": true,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": -0.2474163,
+        "versusNoQuery": -0.52450811
+      }
+    },
+    {
+      "key": "68141521d73d084d",
+      "cohort": "synthetic-break",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": 0.06446581,
+        "versusNoQuery": -0.08918484
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": -0.04338832,
+        "versusNoQuery": -0.45219953
+      }
+    },
+    {
+      "key": "5edc027d42121c14",
+      "cohort": "synthetic-break",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": -0.0655549,
+        "versusNoQuery": -0.08223696
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": true,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": -0.01044988,
+        "versusNoQuery": -0.38137101
+      }
+    },
+    {
+      "key": "70108b41a4a82b9d",
+      "cohort": "synthetic-break",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": 0.14360532,
+        "versusNoQuery": -0.07503806
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": true,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": 0.12017502,
+        "versusNoQuery": -0.38787072
+      }
+    },
+    {
+      "key": "3ba8d1f91d167b38",
+      "cohort": "synthetic-break",
+      "value": {
+        "readAt": null,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": 0.16841969,
+        "versusNoQuery": -0.13634789
+      },
+      "forced": {
+        "readAt": 0,
+        "extraLabel": false,
+        "changed": [],
+        "laterHits": 0,
+        "versusMask": 0.04841829,
+        "versusNoQuery": -0.46367318
+      }
+    }
+  ]
+}

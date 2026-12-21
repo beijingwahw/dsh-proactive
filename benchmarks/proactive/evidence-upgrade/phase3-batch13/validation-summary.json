@@ -1,0 +1,146 @@
+{
+  "version": "evidence-upgrade-phase3-batch13.v1",
+  "status": "durable-information-budget-and-atomic-model-learning-verified-acquisition-advantage-not-demonstrated",
+  "checks": [
+    {
+      "file": "budget-after.json",
+      "count": 16,
+      "passed": true
+    },
+    {
+      "file": "budget-dist.json",
+      "count": 16,
+      "passed": true
+    },
+    {
+      "file": "score-v2-regressions.json",
+      "count": 4,
+      "passed": true
+    },
+    {
+      "file": "existing-domain.json",
+      "count": 12,
+      "passed": true
+    },
+    {
+      "file": "existing-policy.json",
+      "count": 6,
+      "passed": true
+    },
+    {
+      "file": "existing-score.json",
+      "count": 7,
+      "passed": true
+    },
+    {
+      "file": "existing-shadow.json",
+      "count": 12,
+      "passed": true
+    },
+    {
+      "file": "existing-information.json",
+      "count": 15,
+      "passed": true
+    }
+  ],
+  "typecheck": true,
+  "esmAndDeclarationsBuild": true,
+  "fullSuiteRun": false,
+  "compatibleSnapshots": 186,
+  "compatibilityPassed": true,
+  "exports": 1263,
+  "registeredVerifiers": 253,
+  "experiment": "experiment-v2",
+  "priorExperimentPreserved": "experiment-v1",
+  "fixedSuiteIdentifiable": true,
+  "populationBenefitIdentifiable": false,
+  "automaticPromotion": false,
+  "allBudgetsPassed": true,
+  "runs": [
+    {
+      "caseId": "full-two",
+      "goals": 9,
+      "queries": 2,
+      "net": 52.252887009999974
+    },
+    {
+      "caseId": "full-one",
+      "goals": 9,
+      "queries": 2,
+      "net": 52.08041756999997
+    },
+    {
+      "caseId": "full-none",
+      "goals": 9,
+      "queries": 0,
+      "net": 53.050383879999984
+    },
+    {
+      "caseId": "frozen-two",
+      "goals": 7,
+      "queries": 2,
+      "net": 31.077741749999973
+    },
+    {
+      "caseId": "reset-two",
+      "goals": 7,
+      "queries": 2,
+      "net": 31.235034289999973
+    },
+    {
+      "caseId": "shuffled-two",
+      "goals": 8,
+      "queries": 2,
+      "net": 41.51355718
+    },
+    {
+      "caseId": "static-two",
+      "goals": 7,
+      "queries": 2,
+      "net": 31.06044797999997
+    }
+  ],
+  "comparisons": [
+    {
+      "comparison": "full-two minus full-one",
+      "goals": 0,
+      "queries": 0,
+      "net": 0.17246944000000042
+    },
+    {
+      "comparison": "full-two minus full-none",
+      "goals": 0,
+      "queries": 2,
+      "net": -0.7974968700000105
+    },
+    {
+      "comparison": "full-two minus frozen-two",
+      "goals": 2,
+      "queries": 0,
+      "net": 21.17514526
+    },
+    {
+      "comparison": "full-two minus reset-two",
+      "goals": 2,
+      "queries": 0,
+      "net": 21.01785272
+    },
+    {
+      "comparison": "full-two minus shuffled-two",
+      "goals": 1,
+      "queries": 0,
+      "net": 10.739329829999974
+    },
+    {
+      "comparison": "full-two minus static-two",
+      "goals": 2,
+      "queries": 0,
+      "net": 21.192439030000003
+    }
+  ],
+  "processTotals": {
+    "cpuMs": 11500,
+    "wallMs": 330295.3034
+  },
+  "rollback": ".verifier-tmp/evidence-upgrade-batch23/"
+}

@@ -1,0 +1,979 @@
+diff --git a/src/runtime/file-change-domain.ts b/src/runtime/file-change-domain.ts
+--- a/src/runtime/file-change-domain.ts
++++ b/src/runtime/file-change-domain.ts
+@@ -1,4 +1,4 @@
+-import { chooseOptionalInformation, fileDispatchReceipt, FILE_SKIP_REASON, type FileDispatchPolicy } from './file-dispatch-policy.js';
++import { chooseOptionalInformation, fileDispatchReceipt, observedFileChoice, FILE_SKIP_REASON, type FileDispatchPolicy } from './file-dispatch-policy.js';
+ import { choosePreviousQuietRead, chooseVerifiedAcquisition, type FileAcquisitionRule } from './file-acquisition-return.js';
+ import type {FileEvidenceMarginal,FileQueryStage} from './file-query-stage.js';
+ import {validateFileEvidenceIntervention,factorialEvidenceDecision,type FileEvidenceIntervention} from './file-evidence-intervention.js';
+@@ -182,7 +182,7 @@
+       !nativeInspection || options.byteChangeModel!=='joint-pair.v1' ||
+       !['full','frozen','static','reset','shuffled'].includes(options.mode)))
+       throw Error('verified acquisition requires the native two-file joint forecast and exact action sampling');
+-    if(options.dispatchPolicy!==undefined && (!['value','execute','skip'].includes(options.dispatchPolicy) ||
++    if(options.dispatchPolicy!==undefined && (!['value','execute','skip','observed-value'].includes(options.dispatchPolicy) ||
+       !nativeInspection || options.byteChangeModel!=='joint-pair.v1' || options.acquisitionRule!==undefined ||
+       !['full','frozen','static','reset','shuffled'].includes(options.mode)))
+       throw Error('optional dispatch requires native two-file joint forecasting and exact scope sampling');
+@@ -507,12 +507,15 @@
+     const finiteFeedback=this.finiteFeedbackEnabled(r.task)?this.savedFiniteFeedback(originalFeedback??r.decision.context.finiteFeedback):undefined;
+     if(o)Object.assign(predictions,conditionFileInspection(predictions,o.scope,o.qualifies,this.pairForecast(prior)));
+     const actionRandomization=this.options.actionSampling?originalActionDraw??readFileActionDraw(r.decision.context.actionRandomization,this.actionEntropyIdentity(),'action'):undefined;
+-    const choice=this.learner.chooseAfterInformation(predictions,!o?prior.behaviorProbabilities??undefined:undefined,actionRandomization?.numerator);
++    const observedChoice=!!o && this.dispatchFor(r.task)==='observed-value';
++    const choice=observedChoice?observedFileChoice(this.options.scopes,predictions):
++      this.learner.chooseAfterInformation(predictions,!o?prior.behaviorProbabilities??undefined:undefined,actionRandomization?.numerator);
+     const c=this.contract(),expectedNetValue=Object.fromEntries(this.options.scopes.map(s=>[s,c.benefit*predictions[s]-c.reasoning-1000*c.waitPerMs-c.action-c.verification-c.failedGoal*(1-predictions[s])-r.information!.attempts*FILE_INFORMATION_COST]));
+     return this.withSourceClaim({nodeId:r.task.id,taskType:prior.taskType,chosenModel:choice.chosen,candidates:[...this.options.scopes],policyVersion:prior.policyVersion,
+       predictions:choice.predictions,behaviorProbabilities:choice.probabilities,budget:{...prior.budget},context:{...prior.context,
+         ...(this.dispatchFor(r.task)?{dispatch:fileDispatchReceipt(this.dispatchFor(r.task)!,choice.predictions,choice.probabilities,choice.chosen)}:{}),...(finiteFeedback?{finiteFeedback}:{}),
+         ...(actionRandomization?{actionRandomization,actionDistribution:choice.actionDistribution}:{}),
++        ...(observedChoice?{actionSampling:'observed-best-48.v1'}:{}),
+         ...(this.hypotheses?{hypotheses:this.hypotheses.afterInformation(prior.context.hypotheses as unknown as FileHypothesisPredictions,choice.predictions,o,r.information!.attempts)}:{}),
+         priorDecisionId:prior.id,informationDecisionId:r.information!.decision.id,expectedNetValue,
+         observedRevision:o?{scope:o.scope,digest:o.digest,at:o.at,qualifies:o.qualifies}:null}});
+@@ -604,6 +607,11 @@
+       ||o.scope!==args.scope||!Number.isSafeInteger(o.at)||o.at<r.task.windowEnd||o.digest!==fileDigest(o.bytes)
+       ||o.qualifies!==this.inspectionQualifies(o.bytes,r.baseline[o.scope],o.cache?.accepted))throw new Error('inspection evidence contradicts original decision');
+   }
++  private requireUnverifiedWindow(r:FileChangeRecord){
++    // Settlement exposes every scope. A new decision or effect after that
++    // point would use a task whose independent outcome is already recorded.
++    if(r.observation)throw new Error('file window already verified');
++  }
+   /** Exact bounded local query. A durable exclusive evidence file is the query
+    * result API; after an uncertain return, query it before considering execution.
+    * Its absence is NOT proof that the earlier attempt had no effect. */
+@@ -616,6 +624,7 @@
+     this.active=true;
+     try{
+       if(!this.operations.get(info.operationId)){
++        this.requireUnverifiedWindow(r);
+         if(this.informationAllowance()?.remaining===0)throw new Error('file information budget exhausted before query dispatch');
+         if((r.decision.context.finiteEvidence as ReturnType<FileFinitePolicy['query']>|undefined)?.diagnostic?.mode==='diagnostic'){
+           const a=this.finiteDiagnosticAllowance()!;if(a.remainingQueries===0||a.remainingCost+1e-12<FILE_INFORMATION_COST)throw Error('finite diagnostic budget exhausted before query dispatch');
+@@ -664,10 +673,14 @@
+     if(r.task.purpose==='observation-only')throw new Error('observation-only task cannot execute a business action');
+     if(r.closure)throw new Error('file task closed without execution');
+     if(this.operations.get(r.operationId)){this.flush();return structuredClone(r);}
++    this.requireUnverifiedWindow(r);
+     if(this.now()<r.task.windowEnd||this.now()>r.task.deadlineAt)throw new Error('action outside verification window');
+     await this.acquireInformation(id);
+     if(this.active)throw new Error('file domain busy');
+-    if(!this.operations.get(r.operationId))this.finalizeAction(r);
++    if(!this.operations.get(r.operationId)){
++      this.requireUnverifiedWindow(r);
++      this.finalizeAction(r);
++    }
+     if(this.now()>r.task.deadlineAt)throw new Error('information exhausted verification window');
+     return structuredClone(r);
+   }
+@@ -697,6 +710,8 @@
+     if(this.active)throw new Error('file domain busy');
+     if(this.operations.get(r.operationId)){this.flush();return;}
+     if(this.policySkipped(r)){this.closeUnexecuted(id,FILE_SKIP_REASON);return;}
++    this.requireUnverifiedWindow(r);
++    if(this.now()<r.task.windowEnd||this.now()>r.task.deadlineAt)throw new Error('action outside verification window');
+     this.active=true;const start=performance.now();
+     this.goals.markDispatched(r.goalId,r.subtaskId,r.decision.id);
+     try{
+diff --git a/src/runtime/file-dispatch-policy.ts b/src/runtime/file-dispatch-policy.ts
+--- a/src/runtime/file-dispatch-policy.ts
++++ b/src/runtime/file-dispatch-policy.ts
+@@ -1,9 +1,9 @@
+ import { FILE_CHANGE_CONTRACT as tariff, FILE_INFORMATION_COST, FILE_MISSED_CHANGE_COST } from './file-change-contract.js';
+-import { fileActionDistribution } from './file-action-sampling.js';
++import { FILE_ACTION_GRID, fileActionDistribution } from './file-action-sampling.js';
+ import { conditionFileInspection, type FileInformationPolicy } from './file-information-policy.js';
+ import type { ScopePairForecast } from '../scope-window.js';
+ 
+-export type FileDispatchPolicy = 'value' | 'execute' | 'skip';
++export type FileDispatchPolicy = 'value' | 'execute' | 'skip' | 'observed-value';
+ export const FILE_SKIP_REASON = 'optional-file-dispatch.v1/skip';
+ 
+ // Skip loses the opportunity fee when either file changed. A successful
+@@ -12,7 +12,7 @@
+   return p*(tariff.benefit+tariff.failedGoal+FILE_MISSED_CHANGE_COST)-tariff.failedGoal-tariff.action;
+ }
+ function execute(policy:FileDispatchPolicy, p:number) {
+-  return policy==='execute' || policy==='value' && increment(p)>0;
++  return policy==='execute' || (policy==='value' || policy==='observed-value') && increment(p)>0;
+ }
+ export function fileDispatchReceipt(policy:FileDispatchPolicy, predictions:Record<string,number>, law:Record<string,number>, proposed:string) {
+   const probabilities:Record<string,number>={skip:0}, gains:Record<string,number>={};
+@@ -25,6 +25,46 @@
+   }
+   return {version:'optional-file-dispatch.v1' as const,policy,proposed,incrementOverSkip:gains,probabilities,
+     selected:execute(policy,predictions[proposed]!)?'execute:'+proposed:'skip'};
++}
++
++/** Terminal scope policy after one paid exact read of a native two-file window. */
++export function observedFileChoice(scopes:readonly string[], predictions:Record<string,number>){
++  const [first,second]=scopes;
++  if(scopes.length!==2||first===second||scopes.some(scope=>!Number.isFinite(predictions[scope])||predictions[scope]<0||predictions[scope]>1))
++    throw Error('observed file choice requires two valid scope predictions');
++  const chosen=predictions[second]>predictions[first]?second:first;
++  const probabilities={[first]:Number(chosen===first),[second]:Number(chosen===second)};
++  const thresholds={[first]:probabilities[first]*FILE_ACTION_GRID,[second]:FILE_ACTION_GRID};
++  return {chosen,probabilities,predictions:{...predictions},
++    actionDistribution:{version:'observed-best-48.v1' as const,grid:FILE_ACTION_GRID,preferred:chosen,thresholds}};
++}
++
++// Condition once on a negative read. A positive read always dispatches that
++// file. Sum posterior cell masses before division so equally valuable reads
++// produce the same value regardless of their marginal probabilities.
++function observedReadValue(prior:Record<string,number>, law:Record<string,number>, joint:ScopePairForecast, scope:string) {
++  const [first, second] = joint.scopes;
++  const negative = conditionFileInspection(prior, scope, false, joint);
++  const other = scope === first ? second : first;
++  const tryOther = execute('observed-value', negative[other]);
++  const [neither, secondOnly, firstOnly, both] = joint.counts;
++  const inspectedChanged = (scope === first ? firstOnly : secondOnly) + both + 1;
++  const onlyOtherChanged = (scope === first ? secondOnly : firstOnly) + 0.5;
++  const hits = 2 * (inspectedChanged + (tryOther ? onlyOtherChanged : 0));
++  const failures = tryOther ? 2 * neither + 1 : 0;
++  const mass = 2 * (joint.windowIds.length + 2);
++  // Work in tenths of a credit times doubled posterior mass times 48-bit
++  // action cells. Subtract the no-read lottery and price before dividing.
++  const grid = BigInt(FILE_ACTION_GRID);
++  const successTenths = 10 * increment(1), failureTenths = 10 * increment(0);
++  const utility = (hit:number, fail:number) => hit * successTenths + fail * failureTenths;
++  const read = utility(hits, failures) - mass * (10 * FILE_INFORMATION_COST);
++  let gain = BigInt(read) * grid;
++  for(const [candidate, only] of [[first, firstOnly], [second, secondOnly]] as const){
++    const changed = 2 * (only + both + 1);
++    gain -= BigInt(Math.max(0, utility(changed,mass-changed))) * BigInt(law[candidate]*FILE_ACTION_GRID);
++  }
++  return {success:hits / mass, gain:Number(gain) / (mass * 10 * FILE_ACTION_GRID)};
+ }
+ 
+ /** Marginalize the original action lottery and both possible readings. Gains
+@@ -45,11 +85,18 @@
+   const without=evaluate(prior,law);
+   const predictions:Record<string,number>={none:without.success},predictedGain:Record<string,number>={none:0};
+   if(!exhausted)for(const scope of scopes){
++    if(policy==='observed-value'){
++      const observed=observedReadValue(prior,law,joint,scope);
++      predictions['inspect:'+scope]=observed.success;
++      predictedGain['inspect:'+scope]=observed.gain;
++      continue;
++    }
+     let success=0,net=0;
+     for(const changed of [false,true]){
+       const ps=conditionFileInspection(prior,scope,changed,joint);
+       const best=scopes.reduce((a,b)=>ps[b]!>ps[a]!?b:a);
+-      const after=evaluate(ps,fileActionDistribution(scopes,best).probabilities);
++      const afterLaw=fileActionDistribution(scopes,best);
++      const after=evaluate(ps,afterLaw.probabilities);
+       const weight=changed?prior[scope]!:1-prior[scope]!;
+       success+=weight*after.success;net+=weight*after.netOverSkip;
+     }
+diff --git a/scripts/verify-file-unexecuted.mjs b/scripts/verify-file-unexecuted.mjs
+--- a/scripts/verify-file-unexecuted.mjs
++++ b/scripts/verify-file-unexecuted.mjs
+@@ -4,6 +4,68 @@
+ const results=[];async function check(name,fn){try{await fn();results.push({name,passed:true});}catch(e){results.push({name,passed:false,error:e.message});}}
+ async function fixture(fn){const root=fs.mkdtempSync(path.join(os.tmpdir(),'unexecuted-'));let now=10000;fs.mkdirSync(path.join(root,'input'));for(const s of ['s0','s1'])fs.writeFileSync(path.join(root,'input',s+'.txt'),JSON.stringify({schema:'config.v1',revision:0,value:1,unit:'ms'}));const config={root,scopes:['s0','s1'],tenantId:'noexec',seed:17,mode:'full',objective:'valid-config',forecast:'task-window',information:'value',now:()=>now};
+   try{await fn({root,config,domain:new FileChangeDomain(config),clock:t=>{now=t;}});}finally{assert.ok(path.resolve(root).startsWith(path.resolve(os.tmpdir())+path.sep));fs.rmSync(root,{recursive:true,force:true});}}
++for (const entry of ['ordinary', 'prospective']) {
++  await check(entry + ' cannot dispatch a prepared action after all window labels were observed', () => fixture(async f => {
++    const r = await f.domain.plan({id:'sealed', phase:'eval', windowStart:10000, windowEnd:11000, deadlineAt:12000});
++    f.clock(11000);
++    const prepared = await f.domain.prepareAction(r.task.id);
++    const query = f.domain.operations.get(r.information.operationId);
++    assert.equal(query.attempts.length, 1);
++    const seen = f.domain.settle(r.task.id);
++    assert.equal(seen.verdict.status, 'not-executed');
++    const d = new FileChangeDomain(f.config);
++    await assert.rejects(d.execute(r.task.id, entry), /window already verified/);
++    assert.equal(d.operations.get(r.operationId), undefined);
++    assert.equal(fs.existsSync(d.artifactPath(r.operationId)), false);
++    assert.deepEqual(d.records()[0].decision, prepared.decision);
++    assert.deepEqual(d.operations.get(r.information.operationId), query);
++    const closed = d.closeUnexecuted(r.task.id, 'verification preceded dispatch');
++    assert.equal(closed.verdict.goalAchieved, null);
++    assert.equal(closed.verdict.costs.information, 0.4);
++    assert.deepEqual(new FileChangeDomain(f.config).records()[0], closed);
++  }));
++}
++await check('a full-window observation seals a pending paid query without an attempt or a new action draw', () => fixture(async f => {
++  const r = await f.domain.plan({id:'pre-query', phase:'eval', windowStart:10000, windowEnd:11000, deadlineAt:12000});
++  assert.notEqual(r.information.decision.chosenModel, 'none');
++  f.clock(11000);
++  const observed = f.domain.settle(r.task.id);
++  const d = new FileChangeDomain(f.config);
++  await assert.rejects(d.acquireInformation(r.task.id), /window already verified/);
++  await assert.rejects(d.prepareAction(r.task.id), /window already verified/);
++  assert.equal(d.operations.get(r.information.operationId), undefined);
++  assert.equal(d.operations.get(r.operationId), undefined);
++  assert.deepEqual(d.records()[0], observed);
++}));
++await check('full-window settlement can win the asynchronous prepare race before the action draw', () => fixture(async f => {
++  const config = {...f.config, information:'none'};
++  const d = new FileChangeDomain(config);
++  const r = await d.plan({id:'race', phase:'eval', windowStart:10000, windowEnd:11000, deadlineAt:12000});
++  f.clock(11000);
++  const preparing = d.prepareAction(r.task.id);
++  const observed = d.settle(r.task.id);
++  await assert.rejects(preparing, /window already verified/);
++  assert.deepEqual(d.records()[0], observed);
++  assert.equal(d.operations.get(r.operationId), undefined);
++  assert.deepEqual(new FileChangeDomain(config).records()[0], observed);
++}));
++for (const entry of ['ordinary', 'prospective']) {
++  await check(entry + ' checks the deadline again after asynchronous action preparation', () => fixture(async f => {
++    const config = {...f.config, information:'none'};
++    const d = new FileChangeDomain(config);
++    const r = await d.plan({id:'dispatch-deadline', phase:'eval', windowStart:10000, windowEnd:11000, deadlineAt:12000});
++    f.clock(11000);
++    const executing = d.execute(r.task.id, entry);
++    queueMicrotask(() => f.clock(12001));
++    await assert.rejects(executing, /outside verification window/);
++    assert.equal(d.operations.get(r.operationId), undefined);
++    assert.equal(fs.existsSync(d.artifactPath(r.operationId)), false);
++    const closed = d.closeUnexecuted(r.task.id, 'dispatch deadline passed');
++    assert.equal(closed.verdict.goalAchieved, null);
++    assert.equal(closed.verdict.costs.information, 0);
++    assert.deepEqual(new FileChangeDomain(config).records()[0], closed);
++  }));
++}
+ await check('expired query-only task closes without invented attempt, capability failure or verified reward',()=>fixture(async f=>{
+   const t={id:'query-only',phase:'eval',windowStart:10000,windowEnd:11000,deadlineAt:12000};const r=await f.domain.plan(t);f.clock(11000);await f.domain.acquireInformation(t.id);f.clock(12001);
+   await assert.rejects(f.domain.execute(t.id));assert.equal(f.domain.settle(t.id).verdict.status,'not-executed');
+diff --git a/scripts/check-optional-file-dispatch.mjs b/scripts/check-optional-file-dispatch.mjs
+--- a/scripts/check-optional-file-dispatch.mjs
++++ b/scripts/check-optional-file-dispatch.mjs
+@@ -36,3 +36,100 @@
+   }
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+ console.log('Optional dispatch retains measured costs, factual world updates and zero action attempts across restart and both execution routes.');
++
++for (const changed of [true, false]) {
++  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'file-observed-choice-'));
++  try {
++    fs.mkdirSync(path.join(directory, 'input'));
++    const put = (scope, value) => fs.writeFileSync(path.join(directory, 'input', scope + '.txt'), value);
++    for (const scope of ['root','secondary']) put(scope, 'old');
++    let clock = 10000;
++    const options = {root:directory, scopes:['root','secondary'], tenantId:'observation-response', seed:3,
++      mode:'full', objective:'change', forecast:'task-window', byteChangeModel:'joint-pair.v1', information:'value',
++      dispatchPolicy:'observed-value', actionSampling:'epsilon-uniform-48.v1', now:() => clock,
++      actionEntropy:{method:'host-uniform-48.v1', sourceId:'counterexample', draw:(_id, stage) =>
++        stage === 'action' && changed ? 2 ** 48 - 1 : 0}};
++    let d = new FileChangeDomain(options);
++    const r = await d.plan({id:'decision', phase:'eval', windowStart:10000, windowEnd:11000, deadlineAt:12000});
++    const q = r.information.decision;
++    assert.equal(q.chosenModel, 'inspect:root');
++    assert.equal(q.predictions['inspect:root'], .75);
++    assert.ok(Math.abs(q.context.predictedGain['inspect:root'] - 2.725) < 1e-12);
++    const target = changed ? 'root' : 'secondary';
++    put(target, 'new');
++    clock = 11000;
++    const prepared = await d.prepareAction(r.task.id);
++    const final = prepared.decision;
++    assert.equal(final.chosenModel, target);
++    assert.deepEqual(final.behaviorProbabilities, {root:Number(changed), secondary:Number(!changed)});
++    assert.equal(final.context.actionDistribution.version, 'observed-best-48.v1');
++    assert.equal(final.context.actionSampling, 'observed-best-48.v1');
++    assert.equal(final.context.dispatch.selected, 'execute:' + target);
++    d = new FileChangeDomain(options);
++    await d.execute(r.task.id, changed ? 'ordinary' : 'prospective');
++    const result = d.settle(r.task.id);
++    assert.equal(result.verdict.goalAchieved, true);
++    assert.equal(result.verdict.netValue, 7.9);
++    assert.equal(result.decision.id, final.id);
++    assert.equal(d.operations.get(r.operationId).attempts.length, 1);
++    assert.deepEqual(new FileChangeDomain(options).snapshot(), d.snapshot());
++    if (changed) {
++      clock = 13000;
++      const next = await d.plan({id:'tied-reads', phase:'eval', windowStart:13000, windowEnd:14000, deadlineAt:15000});
++      const read = next.information.decision;
++      assert.deepEqual(next.decision.context.windowForecast.joint.counts, [0,0,1,0]);
++      // Both terminal rules capture any changed file, even though the individual marginals differ.
++      assert.equal(read.chosenModel, 'inspect:root');
++      assert.equal(read.context.predictedGain['inspect:root'], read.context.predictedGain['inspect:secondary']);
++      assert.equal(read.predictions['inspect:root'], 5/6);
++    }
++  } finally {
++    fs.rmSync(directory, {recursive:true, force:true});
++  }
++}
++console.log('Both binary inspection outcomes drive the frozen action law, exact query value, verified result and restart.');
++
++const priceBoundaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'file-read-price-boundary-'));
++try {
++  const scopes = ['root','secondary'];
++  const input = path.join(priceBoundaryRoot, 'input');
++  fs.mkdirSync(input);
++  const writeBoth = bytes => scopes.forEach(s => fs.writeFileSync(path.join(input,s+'.txt'),bytes));
++  writeBoth('baseline');
++  let now = 10000;
++  const options = {root:priceBoundaryRoot, scopes, tenantId:'read-price-boundary', seed:3,
++    mode:'full', objective:'change', forecast:'task-window', byteChangeModel:'joint-pair.v1',
++    information:'value', trainingInformation:'none', dispatchPolicy:'observed-value',
++    actionSampling:'epsilon-uniform-48.v1', now:()=>now,
++    actionEntropy:{method:'host-uniform-48.v1',sourceId:'boundary-example', draw:()=>0}};
++  let domain = new FileChangeDomain(options);
++  for (let i=0; i<=28; i++) {
++    now = 10000 + 3000*i;
++    const evalTask = i===28;
++    const task = {id:'window-'+i, phase:evalTask?'eval':'train', windowStart:now, windowEnd:now+1000, deadlineAt:now+2000};
++    const planned = await domain.plan(task);
++    if (evalTask) {
++      assert.deepEqual(planned.decision.context.windowForecast.joint.counts,[7,0,0,21]);
++      const q = planned.information.decision;
++      assert.deepEqual(q.context.predictedGain,{none:0,'inspect:root':0,'inspect:secondary':0});
++      assert.equal(q.chosenModel,'none');
++      assert.deepEqual(q.behaviorProbabilities,{none:1,'inspect:root':0,'inspect:secondary':0});
++      domain = new FileChangeDomain(options);
++    }
++    if (i>=7) writeBoth('revision-'+i);
++    now = task.windowEnd;
++    await domain.execute(task.id,i%2?'ordinary':'prospective');
++    const verified = domain.settle(task.id);
++    if (evalTask) {
++      assert.equal(verified.verdict.goalAchieved,true);
++      assert.equal(verified.verdict.costs.information,0);
++      assert.equal(verified.verdict.netValue,8.3);
++      assert.equal(domain.operations.get(planned.information.operationId),undefined);
++      assert.equal(domain.operations.get(planned.operationId).attempts.length,1);
++      assert.deepEqual(new FileChangeDomain(options).snapshot(),domain.snapshot());
++    }
++  }
++} finally {
++  fs.rmSync(priceBoundaryRoot,{recursive:true,force:true});
++}
++console.log('Zero marginal read value survives restart and incurs zero paid attempts in the file gateway.');
+diff --git a/scripts/run-native-file-history.mjs b/scripts/run-native-file-history.mjs
+--- a/scripts/run-native-file-history.mjs
++++ b/scripts/run-native-file-history.mjs
+@@ -10,18 +10,22 @@
+ const retain=process.argv.includes('--retain-checkpoints');
+ const [protocolFile,dataFile,destination,byteChangeModelArg] = process.argv.slice(2).filter(x=>x!=='--retain-checkpoints');
+ const protocol=JSON.parse(fs.readFileSync(protocolFile));
+-const byteChangeModel=byteChangeModelArg ?? (protocol.version==='optional-native-dispatch.v1'?'joint-pair.v1':undefined);
++const historyProbe=protocol.version==='synthetic-history-probe.v1';
++const optionalProtocol=historyProbe||['optional-native-dispatch.v1','observed-native-dispatch.v1'].includes(protocol.version);
++const byteChangeModel=byteChangeModelArg ?? (optionalProtocol?'joint-pair.v1':undefined);
+ if(byteChangeModel!==undefined)assert.ok(['joint-pair.v1','lagged-pair.v1'].includes(byteChangeModel) && protocol.models?.includes(byteChangeModel));
+ const rawData = fs.readFileSync(dataFile);
+ const data = JSON.parse(dataFile.endsWith('.gz') ? gunzipSync(rawData) : rawData);
+ const panel=protocol.panels.find(p=>p.id===data.panel);
+ assert.ok(panel && panel.tip===data.tip && panel.parents+1===data.rows.length);
+ assert.equal(data.kind,protocol.sourceKind);
++const informationBudget=historyProbe?protocol.informationBudget:panel.parents;
++assert.ok(Number.isSafeInteger(informationBudget)&&informationBudget>=0);
+ const rowId=row=>data.kind==='npm-release-weeks.v1'?row.id:row.commit;
+ const output=path.resolve(destination);
+ fs.mkdirSync(output,{recursive:true});
+ const tapeFile=path.join(output,panel.id+'-tape.json');
+-if (protocol.version === 'optional-native-dispatch.v1') {
++if (optionalProtocol) {
+   const source = path.join(path.dirname(protocolFile), panel.id + '-tape.json');
+   const bytes = fs.readFileSync(source);
+   const tape = JSON.parse(bytes);
+@@ -42,17 +46,17 @@
+ const {scopes}=protocol;
+ // Calendar dates are local instance ids. Bind the experiment tenant to the
+ // actual ordered release sources so different package pairs can share a store.
+-const tenantId=['native-rule-return.v1','optional-native-dispatch.v1'].includes(protocol.version)?'release-weeks-'+createHash('sha256')
++const tenantId=(protocol.version==='native-rule-return.v1'||optionalProtocol)?'release-weeks-'+createHash('sha256')
+   .update(JSON.stringify([protocol.sourceKind,panel.paths])).digest('hex'):'natural-file-'+panel.id;
+ 
+ async function run(armSpec){
+   const [mode,arm,dispatch] = armSpec;
+   const acquisitionRule=arm==='earned'?'verified-excess-return.v1':arm==='quiet'?'previous-quiet-read.v1':undefined;
+-  const optionalDispatch=protocol.version==='optional-native-dispatch.v1'?dispatch:undefined;
++  const optionalDispatch=optionalProtocol?dispatch:undefined;
+   const information=acquisitionRule?'value':arm;
+   if(acquisitionRule)assert.equal(protocol.version,'native-rule-return.v1');
+   if(arm==='quiet')assert.equal(protocol.skill?.version,acquisitionRule);
+-  const name=[panel.id,mode,arm,...(dispatch==='execute'&&arm==='none'?[dispatch]:[]),...(byteChangeModel?[byteChangeModel]:[])].join('-');
++  const name=[panel.id,mode,arm,...(dispatch==='observed-value'||(dispatch==='execute'&&arm==='none')?[dispatch]:[]),...(byteChangeModel?[byteChangeModel]:[])].join('-');
+   const out=path.join(output,name+'.json.gz');
+   if(fs.existsSync(out)){
+     if(retain)assert.ok(fs.existsSync(path.join(output,name+'.checkpoint.json.gz')));
+@@ -63,11 +67,13 @@
+     assert.equal(prior.config.dispatchPolicy,optionalDispatch);
+     assert.equal(prior.config.tenantId,tenantId);
+     assert.equal(prior.config.byteChangeModel,byteChangeModel);
++    assert.equal(prior.config.informationBudget,informationBudget);
+     for(const r of prior.records){assert.equal(r.prior.context.actionRandomization.numerator,tape[r.task.id].prior);
+       assert.equal(r.action.context.actionRandomization.numerator,tape[r.task.id].action);}
+     return;
+   }
+-  const root=fs.mkdtempSync(path.join(os.tmpdir(),'dsh-native-'+name+'-'));
++  const prefix=historyProbe?'dsh-native-probe-':'dsh-native-'+name+'-';
++  const root=fs.mkdtempSync(path.join(os.tmpdir(),prefix));
+   const input=path.join(root,'input');
+   fs.mkdirSync(input);
+   function release(row){
+@@ -77,7 +83,7 @@
+   const config={tenantId,scopes,seed:1,mode,objective:'change',
+     ...(acquisitionRule?{acquisitionRule}:{}),
+     ...(optionalDispatch?{dispatchPolicy:optionalDispatch}:{}),
+-    forecast:'task-window',...(byteChangeModel?{byteChangeModel}:{}),information,trainingInformation:'none',informationBudget:panel.parents,
++    forecast:'task-window',...(byteChangeModel?{byteChangeModel}:{}),information,trainingInformation:'none',informationBudget,
+     actionSampling:'epsilon-uniform-48.v1'};
+   const worker=fork(actor,[],{cwd:root,execArgv:[],stdio:['ignore','ignore','inherit','ipc']});
+   const stopped=new Promise(resolve=>worker.once('exit',resolve));
+diff --git a/scripts/score-optional-native-dispatch.mjs b/scripts/score-optional-native-dispatch.mjs
+--- a/scripts/score-optional-native-dispatch.mjs
++++ b/scripts/score-optional-native-dispatch.mjs
+@@ -14,14 +14,15 @@
+ const grid=2**48;
+ const scopesOf=protocol=>protocol.scopes;
+ 
+-function actionLaw(preferred,scopes){
++function actionLaw(preferred,scopes,observed=false){
+   const first=scopes[0];
++  if (observed) return Object.fromEntries(scopes.map(scope => [scope, Number(scope === preferred)]));
+   const threshold = Math.floor((preferred === first ? 19 : 1) * grid / 20);
+   const p = threshold / grid;
+   return {[first]:p,[scopes[1]]:1-p};
+ }
+ 
+-function verifyAction(receipt,stage,scopes,tape){
++function verifyAction(receipt,stage,scopes,tape,observed=false){
+   assert.deepEqual(receipt.candidates,scopes);
+   const draw=receipt.context.actionRandomization;
+   assert.equal(draw.method,'host-uniform-48.v1');
+@@ -31,13 +32,15 @@
+   assert.ok(Number.isSafeInteger(draw.numerator)&&draw.numerator>=0&&draw.numerator<grid);
+   const preferred=receipt.context.actionDistribution.preferred;
+   assert.ok(scopes.includes(preferred));
+-  const law=actionLaw(preferred,scopes);
++  const law=actionLaw(preferred,scopes,observed);
++  const version=observed?'observed-best-48.v1':'epsilon-uniform-48.v1';
++  assert.equal(receipt.context.actionSampling,version);
+   assert.deepEqual(receipt.behaviorProbabilities, law);
+   assert.deepEqual(receipt.context.actionDistribution, {
+-    version: 'epsilon-uniform-48.v1', grid, preferred,
++    version, grid, preferred,
+     thresholds: { [scopes[0]]: law[scopes[0]] * grid, [scopes[1]]: grid },
+   });
+-  const chosen=draw.numerator<(preferred===scopes[0]?Number((19n*2n**48n)/20n):Number(2n**48n/20n))?scopes[0]:scopes[1];
++  const chosen=draw.numerator<law[scopes[0]]*grid?scopes[0]:scopes[1];
+   assert.equal(receipt.chosenModel,chosen);
+   for(const scope of scopes)assert.ok(Number.isFinite(receipt.predictions[scope])&&receipt.predictions[scope]>=0&&receipt.predictions[scope]<=1);
+ }
+@@ -52,7 +55,7 @@
+ }
+ 
+ function increment(probability){return probability*12.5-.5-1;}
+-function executable(policy,probability){return policy==='execute'||policy==='value'&&increment(probability)>0;}
++function executable(policy,probability){return policy==='execute'||(policy==='value'||policy==='observed-value')&&increment(probability)>0;}
+ 
+ function dispatchReceipt(policy,predictions,law,proposed){
+   const probabilities={skip:0};
+@@ -93,6 +96,31 @@
+   const without=evaluate(prior,law);
+   const predictions={none:without.success},gains={none:0};
+   for(const scope of joint.scopes){
++    if(policy==='observed-value'){
++      // Independently enumerate all four hidden states and score the action
++      // that the policy may take after seeing only the purchased bit.
++      let hitMass=0, utilityMass=0;
++      const total=2*joint.counts.reduce((sum,value)=>sum+value,0)+4;
++      for(const [cell,count] of joint.counts.entries()){
++        const labels=[Boolean(cell&2),Boolean(cell&1)];
++        const posterior=condition(prior,joint,scope,labels[joint.scopes.indexOf(scope)]);
++        const best=joint.scopes.reduce((a,b)=>posterior[b]>posterior[a]?b:a);
++        if(!executable(policy,posterior[best]))continue;
++        const mass=2*count+1,hit=Number(labels[joint.scopes.indexOf(best)]);
++        hitMass+=mass*hit;
++        utilityMass+=mass*(125*hit-15);
++      }
++      predictions['inspect:'+scope]=hitMass/total;
++      let gain=BigInt(utilityMass-4*total)*BigInt(grid);
++      for(const [j,candidate] of joint.scopes.entries()){
++        const bit=j===0?2:1;
++        const unconditional=joint.counts.reduce((sum,count,cell)=>
++          sum+(2*count+1)*((cell & bit)?110:-15),0);
++        gain-=BigInt(Math.max(0,unconditional))*BigInt(law[candidate]*grid);
++      }
++      gains['inspect:'+scope]=Number(gain)/(10*total*grid);
++      continue;
++    }
+     let success=0,net=0;
+     for(const changed of [false,true]){
+       const posterior=condition(prior,joint,scope,changed);
+@@ -136,7 +164,7 @@
+ }
+ 
+ function trajectoryName(panel,mode,information,dispatch){
+-  return [panel.id,mode,information,...(dispatch==='execute'&&information==='none'?['execute']:[]),'joint-pair.v1'].join('-');
++  return [panel.id,mode,information,...(dispatch==='observed-value'||(dispatch==='execute'&&information==='none')?[dispatch]:[]),'joint-pair.v1'].join('-');
+ }
+ 
+ function scoreTrajectory(protocol,panel,labels,tape,trajectory,mode,information,dispatch){
+@@ -161,6 +189,7 @@
+       assert.ok(typeof decision.id === 'string' && decision.id.length && !seen.has(decision.id));
+       seen.add(decision.id);
+       assert.ok(decision.policyVersion);
++      assert.deepEqual(decision.budget,{tokens:0,cost:null,wallClockMs:task.deadlineAt-task.windowStart});
+     }
+     for (const attempt of [...r.queryAttempts, ...r.attempts]) {
+       assert.match(attempt, /^attempt\./);
+@@ -174,7 +203,7 @@
+     assert.deepEqual(r.query.context.priorPredictions, r.prior.predictions);
+     assert.equal(r.query.context.parentDecisionId,r.prior.id);assert.equal(r.action.context.priorDecisionId,r.prior.id);
+     assert.equal(r.action.context.informationDecisionId,r.query.id);
+-    verifyAction(r.prior,'prior',scopes,tape[task.id]);verifyAction(r.action,'action',scopes,tape[task.id]);
++    verifyAction(r.prior,'prior',scopes,tape[task.id]);
+     if(mode==='reset'&&i>=panel.train)history.length=0;
+     const model=expectedPredictions(history,scopes);
+     assert.equal(r.prior.context.actionDistribution.preferred,
+@@ -189,14 +218,32 @@
+     assert.deepEqual(r.prior.context.windowForecast.joint,model.joint);
+     const effectiveDispatch=i<panel.train?'execute':dispatch;
+     const effectiveInformation=i<panel.train?'none':information;
++    const effectiveMode=i<panel.train?'full':mode;
++    const entropy='epsilon-uniform-48.v1/action-entropy.natural-file-action-tape.v1';
++    const resources='query-budget.'+panel.parents+'/'+entropy;
++    const filePolicy=['file-change.v1',effectiveMode,'optional-file-dispatch.v1',dispatch,'joint-pair.v1','task-window.v1',resources].join('/');
++    const queryPolicy=['file-byte-change-information.v1',effectiveInformation,'optional-file-dispatch.v1',effectiveDispatch,'joint-pair.v1',resources].join('/');
++    assert.equal(r.prior.policyVersion,filePolicy);
++    assert.equal(r.action.policyVersion,filePolicy);
++    assert.equal(r.query.policyVersion,queryPolicy);
++    for(const decision of [r.prior,r.action]){
++      assert.equal(decision.context.mode,effectiveMode);
++      assert.equal(decision.context.dispatchPolicy,effectiveDispatch);
++    }
+     assert.equal(r.query.context.dispatchPolicy,effectiveDispatch);
+     const q=expectedQuery(model.predictions,model.joint,effectiveDispatch,effectiveInformation);
+-    for(const key of Object.keys(q.predictions))near(r.query.predictions[key],q.predictions[key]);
+-    for(const key of Object.keys(q.gains))near(r.query.context.predictedGain[key],q.gains[key]);
++    if(effectiveDispatch==='observed-value'){
++      assert.deepEqual(r.query.predictions,q.predictions);
++      assert.deepEqual(r.query.context.predictedGain,q.gains);
++    }else{
++      for(const key of Object.keys(q.predictions))near(r.query.predictions[key],q.predictions[key]);
++      for(const key of Object.keys(q.gains))near(r.query.context.predictedGain[key],q.gains[key]);
++    }
+     assert.deepEqual(r.query.candidates, Object.keys(q.predictions));
+     assert.equal(r.query.chosenModel, q.selected);
+     assert.deepEqual(r.query.behaviorProbabilities, Object.fromEntries(r.query.candidates.map(key => [key, Number(key === q.selected)])));
+     const inspected=r.query.chosenModel==='none'?null:r.query.chosenModel.slice('inspect:'.length);
++    verifyAction(r.action,'action',scopes,tape[task.id], effectiveDispatch==='observed-value' && inspected!==null);
+     assert.deepEqual(r.queryReads,inspected===null?[]:[inspected]);
+     assert.equal(r.queryAttempts.length,Number(inspected!==null));
+     if(inspected===null)assert.equal(r.queryArtifact,null);
+@@ -292,7 +339,7 @@
+ 
+ // Only the acquisition decision is intervened on. Each row points to the
+ // original joint state and propensity vector in the archived trajectory.
+-function assessNoQuerySupport(records) {
++function assessNoQuerySupport(records,behaviorKey) {
+   const rows = records.filter(r => r.task.phase === 'eval').map(({task, prior, query}) => {
+     const behavior = query.behaviorProbabilities;
+     const weight = query.chosenModel === 'none' ? 1 / behavior.none : 0;
+@@ -302,7 +349,7 @@
+   const sum = rows.reduce((n, r) => n + r.weight, 0);
+   const squared = rows.reduce((n, r) => n + r.weight ** 2, 0);
+   const missing = rows.filter(r => !r.supported).length;
+-  return { target: 'never query', behavior: 'full/value/value', rows, supportGaps: missing,
++  return { target: 'never query', behavior: behaviorKey, rows, supportGaps: missing,
+     effectiveSampleSize: squared ? sum ** 2 / squared : 0, weightSum: sum,
+     maxWeight: Math.max(...rows.map(r => r.weight)),
+     // Net credits in one unqueried task: wrong dispatch with a missed change
+@@ -312,7 +359,9 @@
+ }
+ 
+ export function scoreOptional(protocol,data,tape,trajectories,catalog,referenceTape){
+-  assert.equal(protocol.version,'optional-native-dispatch.v1');
++  assert.ok(['optional-native-dispatch.v1','observed-native-dispatch.v1'].includes(protocol.version));
++  const observedProtocol=protocol.version==='observed-native-dispatch.v1';
++  const activeKey=observedProtocol?'full/value/observed-value':'full/value/value';
+   const panel=protocol.panels.find(item=>item.id===data.panel);assert.ok(panel);assert.equal(data.kind,protocol.sourceKind);
+   auditReleaseWeeks(panel,data,catalog);
+   const labels=rowLabels(data),scopes=protocol.scopes;
+@@ -326,8 +375,8 @@
+     summaries[`${mode}/${information}/${dispatch}`]=scoreTrajectory(protocol,panel,labels,tape,trajectory,mode,information,dispatch);
+     assert.equal(expectedName,trajectory.__name??expectedName);
+   }
+-  const active=summaries['full/value/value'];
+-  const comparison=Object.fromEntries(Object.entries(summaries).filter(([key])=>key!=='full/value/value').map(([key,value])=>[key,{realizedDifference:rounded(active.net-value.net),integratedDifference:rounded(active.integratedNet-value.integratedNet)}]));
++  const active=summaries[activeKey];
++  const comparison=Object.fromEntries(Object.entries(summaries).filter(([key])=>key!==activeKey).map(([key,value])=>[key,{realizedDifference:rounded(active.net-value.net),integratedDifference:rounded(active.integratedNet-value.integratedNet)}]));
+   const {fixed, selected} = scoreFixedRules(labels, panel.train);
+   const trainingSelectedFixed = { ...selected,
+     realizedDifference: rounded(active.net - selected.holdoutNet),
+@@ -339,9 +388,9 @@
+     : labels.every(({id}) => referenceTape[id]?.prior === tape[id].prior && referenceTape[id]?.action === tape[id].action)
+       ? 'matches-protocol-directory' : 'different-run-tape';
+   const gatePassed=tapeStatus==='matches-protocol-directory'&&Object.values(comparison).every(value=>value.realizedDifference>0&&value.integratedDifference>0)&&trainingSelectedFixed.realizedDifference>0&&trainingSelectedFixed.integratedDifference>0;
+-  const activeIndex = protocol.arms.findIndex(arm => arm.join('/') === 'full/value/value');
+-  const noQuerySupport = assessNoQuerySupport(trajectories[activeIndex].records);
+-  return {panel:data.panel,train:panel.train,holdout:labels.length-panel.train,patterns:pattern,noQuerySupport,summaries,comparison,fixed,trainingSelectedFixed,tapeStatus,gatePassed,selection:{active:'full/value/value',gate:protocol.gate},independentScorer:{version:'optional-native-dispatch.scorer.v2',rawBytes:true,recomputedNet:true,recomputedIntegratedNet:true},failureCases:Object.entries(comparison).filter(([,value])=>value.realizedDifference<=0||value.integratedDifference<=0).map(([key,value])=>({arm:key,...value}))};
++  const activeIndex = protocol.arms.findIndex(arm => arm.join('/') === activeKey);
++  const noQuerySupport = assessNoQuerySupport(trajectories[activeIndex].records,activeKey);
++  return {panel:data.panel,train:panel.train,holdout:labels.length-panel.train,patterns:pattern,noQuerySupport,summaries,comparison,fixed,trainingSelectedFixed,tapeStatus,gatePassed,selection:{active:activeKey,gate:protocol.gate},independentScorer:{version:observedProtocol?'optional-native-dispatch.scorer.v3':'optional-native-dispatch.scorer.v2',rawBytes:true,recomputedNet:true,recomputedIntegratedNet:true},failureCases:Object.entries(comparison).filter(([,value])=>value.realizedDifference<=0||value.integratedDifference<=0).map(([key,value])=>({arm:key,...value}))};
+ }
+ 
+ if(process.argv[1]&&import.meta.url===(await import('node:url')).pathToFileURL(path.resolve(process.argv[1])).href){
+diff --git a/scripts/verify-all.mjs b/scripts/verify-all.mjs
+--- a/scripts/verify-all.mjs
++++ b/scripts/verify-all.mjs
+@@ -6,7 +6,7 @@
+ import { fileURLToPath } from 'node:url';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+-const expectedVerifierCount = 323;
++const expectedVerifierCount = 325;
+ // These offline audits consume caller-supplied archived trajectories and output paths.
+ const archiveAudits = new Set([
+   'verify-information-value-review.mjs', 'verify-file-history-isolation.mjs', 'verify-file-history-checkpoints.mjs',
+diff --git a/scripts/verify-observed-file-values.mjs b/scripts/verify-observed-file-values.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify-observed-file-values.mjs
+@@ -0,0 +1,62 @@
++// Run: node --import tsx scripts/verify-observed-file-values.mjs
++import assert from 'node:assert/strict';
++import {chooseOptionalInformation} from '../src/runtime/file-dispatch-policy.ts';
++
++// Independent enumeration in integer tenths and doubled half-counts. Each
++// prospective read partitions the hidden cells into two observable branches.
++const scopes = ['root', 'secondary'];
++const grid = 2n ** 48n;
++let tables = 0, tied = 0, declined = 0;
++for (let n = 0; n <= 32; n++) {
++  const windowIds = Array.from({length:n}, (_, i) => String(i));
++  for (let a = 0; a <= n; a++) {
++    for (let b = 0; b <= n - a; b++) {
++      for (let c = 0; c <= n - a - b; c++) {
++        const counts = [a,b,c,n-a-b-c];
++        const masses = counts.map(x => 2*x+1);
++        const total = 2*n+4;
++        const changed = [masses[2]+masses[3], masses[1]+masses[3]];
++        const prior = {root:changed[0]/total, secondary:changed[1]/total};
++        const rootCells = (changed[0]>=changed[1]?19n:1n)*grid/20n;
++        const law = {root:Number(rootCells)/Number(grid),secondary:Number(grid-rootCells)/Number(grid)};
++        const utility = (hits, mass) => 125*hits-15*mass;
++        const noRead = rootCells*BigInt(Math.max(0,utility(changed[0],total)))
++          + (grid-rootCells)*BigInt(Math.max(0,utility(changed[1],total)));
++        const table = {version:'joint-pair.v1',scopes,counts,windowIds};
++        const decision = chooseOptionalInformation(prior,law,table,'observed-value','value',undefined,false);
++        const gains = [];
++        for (const bit of [2,1]) {
++          let hits = 0, net = -4*total;
++          for (const observed of [false,true]) {
++            const kept = masses.map((m,cell) => Boolean(cell & bit) === observed ? m : 0);
++            const mass = kept.reduce((sum,m)=>sum+m,0);
++            const bestHits = Math.max(kept[2]+kept[3],kept[1]+kept[3]);
++            if (utility(bestHits,mass)>0) {
++              hits += bestHits;
++              net += utility(bestHits,mass);
++            }
++          }
++          const gain = BigInt(net)*grid-noRead;
++          gains.push(gain);
++          const key = bit===2?'inspect:root':'inspect:secondary';
++          assert.equal(decision.predictions[key],hits/total);
++          assert.ok(Math.abs(decision.predictedGain[key]-Number(gain)/Number(10n*BigInt(total)*grid))<1e-12);
++        }
++        const winner = gains[1]>gains[0]?1:0;
++        const actual = gains[winner]>0n?'inspect:'+scopes[winner]:'none';
++        assert.equal(decision.selected,actual,JSON.stringify(counts));
++        assert.equal(decision.probabilities[actual],1);
++        if (gains[1]===gains[0]) {
++          assert.equal(decision.predictedGain['inspect:root'],decision.predictedGain['inspect:secondary']);
++          tied++;
++        }
++        if (actual==='none') declined++;
++        tables++;
++      }
++    }
++  }
++}
++assert.equal(tables,58905);
++console.log(JSON.stringify({tables,tied,declined}));
++
++await import('./check-optional-file-dispatch.mjs');
+diff --git a/scripts/verify-observed-native-dispatch.mjs b/scripts/verify-observed-native-dispatch.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify-observed-native-dispatch.mjs
+@@ -0,0 +1,140 @@
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import {fileURLToPath} from 'node:url';
++import {gunzipSync} from 'node:zlib';
++import {scoreOptional} from './score-optional-native-dispatch.mjs';
++
++const root = fileURLToPath(new URL('../benchmarks/proactive/evidence-upgrade/', import.meta.url));
++const study = path.join(root, 'phase3-batch74');
++function load(dir, name) {
++  const bytes = fs.readFileSync(path.join(dir, name));
++  return JSON.parse(name.endsWith('.gz') ? gunzipSync(bytes) : bytes);
++}
++const round = n => Number(n.toFixed(6));
++function accounting(rows) {
++  const totals = {tasks: rows.length, reads: 0, executions: 0, verifiedHits: 0, misses: 0, unsuccessfulExecutions: 0};
++  for (const r of rows) {
++    totals.reads += Number(r.query !== null);
++    totals.executions += Number(r.actual !== null);
++    totals.verifiedHits += r.success;
++    totals.misses += Number(r.labels.some(Boolean) && !r.success);
++    totals.unsuccessfulExecutions += Number(r.actual !== null && !r.success);
++  }
++  const costs = {reasoning: .2 * rows.length, waiting: .1 * rows.length, verification: .4 * rows.length,
++    inspection: .4 * totals.reads, action: totals.executions, failure: .5 * totals.unsuccessfulExecutions};
++  const cost = round(Object.values(costs).reduce((a,b) => a+b));
++  return {...totals, costs: Object.fromEntries(Object.entries(costs).map(([k,v]) => [k,round(v)])),
++    cost, lostOpportunity: 2 * totals.misses, net: round(10 * totals.verifiedHits - cost - 2 * totals.misses)};
++}
++function compareRows(a, b) {
++  const counts = {differentRead:0, differentDispatch:0, differentOutcome:0, differentNet:0};
++  const examples = [];
++  for (const [i, r] of a.entries()) {
++    const other = b[i];
++    assert.equal(r.id, other.id);
++    assert.deepEqual(r.labels, other.labels);
++    counts.differentRead += Number(r.query !== other.query);
++    counts.differentDispatch += Number(r.actual !== other.actual);
++    counts.differentOutcome += Number(r.success !== other.success);
++    counts.differentNet += Number(r.actualNet !== other.actualNet);
++    if (r.actualNet !== other.actualNet) examples.push({task:r.id, changed:r.labels,
++      active:{read:r.query, dispatch:r.actual, net:r.actualNet}, comparator:{read:other.query, dispatch:other.actual, net:other.actualNet}});
++  }
++  return {...counts, examples};
++}
++// Post-hoc fixed comparator for these panels. Buy the first file, dispatch it
++// if it changed, otherwise dispatch the second. It needs no past outcomes.
++function explainFallback(rows, scopes) {
++  let fixedNetTenths = 0;
++  const avoidedQuiet = [], missedChanged = [];
++  for (const row of rows) {
++    if (row.query === null) return null;
++    const queried = scopes.indexOf(row.query);
++    assert.ok(queried >= 0);
++    const fallback = row.labels[0] ? 0 : 1;
++    const hit = row.labels[fallback];
++    fixedNetTenths += hit ? 79 : -26;
++    if (row.actual === null) {
++      assert.equal(row.labels[queried], false);
++      (hit ? missedChanged : avoidedQuiet).push(row.id);
++    } else {
++      assert.equal(row.actual, scopes[row.labels[queried] ? queried : 1 - queried]);
++      assert.equal(row.success, Number(hit));
++    }
++  }
++  const difference = (15 * avoidedQuiet.length - 110 * missedChanged.length) / 10;
++  assert.equal(round(rows.reduce((sum,row)=>sum+row.actualNet,0)),round(fixedNetTenths/10 + difference));
++  return {fixedNet:fixedNetTenths/10, difference, avoidedQuiet, missedChanged};
++}
++const result = {unit:'work credits per 42 holdout tasks', panels:{}};
++for (const split of ['development', 'transfer']) {
++  const folder = path.join(study,split);
++  const protocol = load(folder, 'protocol.json');
++  const inputs = split === 'development' ? path.join(root,'phase3-batch72','inputs') : path.join(folder,'inputs');
++  const catalog = load(inputs,'release-catalog.json.gz');
++  for (const panel of protocol.panels) {
++    const period = panel.id.split('-').at(-1);
++    const data = load(inputs, panel.id + '.json.gz');
++    const runsDir = path.join(folder,'runs');
++    const tape = load(runsDir,panel.id + '-tape.json');
++    const reference = load(folder,panel.id + '-tape.json');
++    assert.deepEqual(tape, reference);
++    const runs = protocol.arms.map(([mode,information,dispatch]) => {
++      const suffix = dispatch === 'observed-value' || (information === 'none' && dispatch === 'execute') ? '-' + dispatch : '';
++      return load(runsDir, [panel.id,mode,information].join('-') + suffix + '-joint-pair.v1.json.gz');
++    });
++    const score = () => scoreOptional(protocol,data,tape,runs,catalog,reference);
++    const scored = score();
++    assert.deepEqual(scored, load(folder,period+'-score.json'));
++    const active = scored.summaries[scored.selection.active];
++    const accountingByArm = {}, comparison = {};
++    for (const [arm, summary] of Object.entries(scored.summaries)) {
++      accountingByArm[arm] = accounting(summary.rows);
++      assert.equal(accountingByArm[arm].net, summary.net);
++      if (arm !== scored.selection.active) comparison[arm] = compareRows(active.rows, summary.rows);
++    }
++    const run = runs[protocol.arms.findIndex(arm => arm.join('/') === scored.selection.active)];
++    const observed = run.records.filter(r => r.task.phase === 'eval' && r.queryArtifact !== null);
++    if (observed.length) {
++      const row = observed[0];
++      // One unsupported action is enough to invalidate the recorded binary decision law.
++      const zero = protocol.scopes.find(s => row.action.behaviorProbabilities[s] === 0);
++      assert.ok(zero);
++      row.action.behaviorProbabilities[zero] = 1 / 2**48;
++      assert.throws(score, {code:'ERR_ASSERTION'});
++      row.action.behaviorProbabilities[zero] = 0;
++      const method = row.action.context.actionSampling;
++      row.action.context.actionSampling = 'epsilon-uniform-48.v1';
++      assert.throws(score, {code:'ERR_ASSERTION'});
++      row.action.context.actionSampling = method;
++      for(const decision of [row.prior,row.query,row.action]){
++        const version=decision.policyVersion;
++        decision.policyVersion='different-executed-policy';
++        assert.throws(score, {code:'ERR_ASSERTION'});
++        decision.policyVersion=version;
++      }
++      const gains=row.query.context.predictedGain;
++      const key=row.query.chosenModel;
++      const original=gains[key];
++      gains[key]=original+1e-12;
++      assert.throws(score, {code:'ERR_ASSERTION'});
++      gains[key]=original;
++    }
++    result.panels[panel.id] = {split, active:scored.selection.active, accountingByArm, comparison,
++      postHocFixedFallback:explainFallback(active.rows,protocol.scopes),
++      gains:scored.comparison, fixed:scored.trainingSelectedFixed, integratedNet:active.integratedNet,
++      crossScopeBrier:active.uninspectedForecast, priorBrier:active.priorBrier,
++      unsupportedNeverRead:scored.noQuerySupport.supportGaps, effectiveSampleSize:scored.noQuerySupport.effectiveSampleSize,
++      gatePassed:scored.gatePassed, inspectedHoldout:observed.length};
++  }
++}
++const out = path.join(study,'study-results.json');
++if (process.argv.includes('--record')) fs.writeFileSync(out, JSON.stringify(result,null,2)+'\n', {flag:'wx'});
++else assert.deepEqual(result, JSON.parse(fs.readFileSync(out)));
++for (const [panel, r] of Object.entries(result.panels)) {
++  const net = r.accountingByArm[r.active].net;
++  console.log(JSON.stringify({panel,net,vsNever:r.gains['full/none/observed-value'],vsFixed:r.fixed.realizedDifference,
++    vsFrozen:r.gains['frozen/value/observed-value'],gate:r.gatePassed}));
++}
++if (!process.argv.includes('--record')) await import('./check-native-history-probe.mjs');
+diff --git a/scripts/check-native-history-probe.mjs b/scripts/check-native-history-probe.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/check-native-history-probe.mjs
+@@ -0,0 +1,135 @@
++import assert from 'node:assert/strict';
++import {createHash} from 'node:crypto';
++import fs from 'node:fs';
++import path from 'node:path';
++import {fileURLToPath} from 'node:url';
++import {gunzipSync} from 'node:zlib';
++
++const dir=fileURLToPath(new URL('../benchmarks/proactive/evidence-upgrade/phase3-batch74/mechanism/',import.meta.url));
++const read=name=>{
++  const bytes=fs.readFileSync(path.join(dir,name));
++  return JSON.parse(name.endsWith('.gz')?gunzipSync(bytes):bytes);
++};
++const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
++const protocol=read('protocol.json'), scopes=['root','secondary'], grid=2**48;
++assert.equal(protocol.version,'synthetic-history-probe.v1');
++assert.equal(protocol.informationBudget,1);
++assert.deepEqual(protocol.scopes,scopes);
++assert.deepEqual(read('world-a-tape.json'),read('world-b-tape.json'));
++const paired={}, worlds={};
++for (const [worldIndex,panel] of protocol.panels.entries()) {
++  const data=read(panel.id+'.json'), tape=read(panel.id+'-tape.json');
++  assert.deepEqual(read('runs/'+panel.id+'-tape.json'),tape);
++  assert.equal(panel.train,6);
++  assert.equal(panel.parents,15);
++  assert.equal(data.rows.length,16);
++  const blobs=Object.fromEntries(Object.entries(data.blobs).map(([key,value])=>{
++    const b=Buffer.from(value,'base64');assert.equal(sha(b),key);return [key,b];
++  }));
++  worlds[panel.id]={};
++  for (const [mode,information,dispatch] of protocol.arms) {
++    const run=read('runs/'+[panel.id,mode,information,dispatch,'joint-pair.v1'].join('-')+'.json.gz');
++    assert.equal(run.config.informationBudget,1);
++    assert.deepEqual(run.config.scopes,scopes);
++    assert.equal(run.config.mode,mode);
++    assert.equal(run.records.length,15);
++    const tenant='release-weeks-'+sha(JSON.stringify([protocol.sourceKind,panel.paths]));
++    assert.equal(run.config.tenantId,tenant);
++    let queries=0, attempts=0, episodeNet=0, cost=0, hits=0, probe;
++    for (const [i,r] of run.records.entries()) {
++      const row=data.rows[i+1], last=data.rows[i];
++      const labels=row.blobs.map((id,j)=>!blobs[id].equals(blobs[last.blobs[j]]));
++      assert.deepEqual(labels,scopes.map((_,j)=>i>=6&&j===worldIndex));
++      const start=10000+i*3000;
++      assert.deepEqual(r.task,{id:'step-'+(i+1),phase:i<6?'train':'eval',windowStart:start,windowEnd:start+1000,deadlineAt:start+2000});
++      assert.equal(row.commit,r.task.id);
++      assert.equal(r.prior.at,start);
++      assert.equal(r.query.at,start);
++      assert.equal(r.action.at,start+1000);
++      assert.equal(r.verifiedAt,start+1000);
++      assert.equal(r.entry,i%2?'prospective':'ordinary');
++      assert.equal(r.restarted,i===5||i===14);
++      assert.deepEqual(r.prior.context.baselineDigests,Object.fromEntries(scopes.map((s,j)=>[s,last.blobs[j]])));
++      assert.equal(r.action.context.priorDecisionId,r.prior.id);
++      assert.equal(r.action.context.informationDecisionId,r.query.id);
++      assert.deepEqual(r.verificationReads,scopes);
++      const inspected=r.query.chosenModel;
++      const paid=inspected!=='none';
++      assert.deepEqual(r.queryReads,paid?[inspected.slice(8)]:[]);
++      assert.equal(r.queryAttempts.length,Number(paid));
++      if(paid){
++        assert.ok(i>=6&&i<14);
++        assert.equal(r.queryArtifact.decisionId,r.query.id);
++        assert.equal(r.queryArtifact.operationId,r.queryOperation);
++        assert.equal(r.queryArtifact.digest,row.blobs[scopes.indexOf(r.queryArtifact.scope)]);
++      }else assert.equal(r.queryArtifact,null);
++      queries+=Number(paid);
++      const executed=!r.dispatchSkipped;
++      const chosen=r.action.chosenModel, j=scopes.indexOf(chosen);
++      assert.ok(j>=0);
++      const hit=executed&&labels[j];
++      assert.equal(r.attempts.length,Number(executed));
++      assert.deepEqual(r.actionReads,executed?[chosen]:[]);
++      if(executed){
++        assert.equal(r.operation,'op1.'+sha(JSON.stringify([tenant,r.task.id,'verify-window-v1'])));
++        assert.deepEqual(r.artifact,{version:'file-change.v1',taskId:r.task.id,decisionId:r.action.id,
++          operationId:r.operation,scope:chosen,digest:row.blobs[j]});
++      }else assert.equal(r.artifact,null);
++      assert.equal(r.observedGoal,executed?hit:null);
++      const costTenths=7+4*Number(paid)+10*Number(executed)+5*Number(executed&&!hit);
++      const opportunity=labels.some(Boolean)&&!hit?20:0;
++      const netTenths=100*Number(hit)-costTenths-opportunity;
++      assert.ok(Math.abs(netTenths/10-r.reportedNet)<1e-12);
++      attempts+=Number(executed); cost+=costTenths; episodeNet+=netTenths; hits+=Number(hit);
++      if(i!==14)continue;
++      assert.equal(queries,1);
++      assert.equal(paid,false);
++      assert.deepEqual(r.query.candidates,['none']);
++      assert.deepEqual(r.query.behaviorProbabilities,{none:1});
++      assert.deepEqual(last.blobs,scopes.map(()=>sha('anchor')));
++      const counts=[6,0,0,0];
++      if(mode==='full')counts[worldIndex===0?2:1]=8;
++      if(mode==='shuffled')counts[worldIndex===0?1:2]=8;
++      if(mode==='reset')counts[0]=0;
++      assert.deepEqual(r.prior.context.windowForecast.joint.counts,counts);
++      const total=counts.reduce((a,b)=>a+b)+2;
++      const ps={root:(counts[2]+counts[3]+1)/total,secondary:(counts[1]+counts[3]+1)/total};
++      assert.deepEqual(r.prior.predictions,ps);
++      assert.deepEqual(r.action.predictions,ps);
++      const threshold=Number(BigInt(ps.root>=ps.secondary?19:1)*BigInt(grid)/20n);
++      const law={root:threshold/grid,secondary:1-threshold/grid};
++      assert.deepEqual(r.action.behaviorProbabilities,law);
++      assert.equal(r.action.context.actionRandomization.numerator,tape[row.commit].action);
++      assert.equal(chosen,tape[row.commit].action<threshold?'root':'secondary');
++      for(const scope of scopes) {
++        const probability=125*ps[scope]>15?law[scope]:0;
++        assert.equal(r.action.context.dispatch.probabilities['execute:'+scope],probability);
++      }
++      assert.equal(executed,125*ps[chosen]>15);
++      // Skip on a changed window costs 2.7. A hit adds 11 relative to
++      // skipping and an unsuccessful execution subtracts another 1.5.
++      const dispatchLaw=r.action.context.dispatch.probabilities;
++      const mean=-2.7+11*dispatchLaw['execute:'+scopes[worldIndex]]-1.5*dispatchLaw['execute:'+scopes[1-worldIndex]];
++      probe={task:r.task,baseline:r.prior.context.baselineDigests,query:inspected,predictions:ps,chosen,executed,hit,
++        net:netTenths/10,integratedNet:Number(mean.toFixed(9))};
++    }
++    assert.equal(queries,1);
++    worlds[panel.id][mode]={probe,episodeNet:episodeNet/10,episodeCost:cost/10,attempts,queries,hits};
++  }
++}
++for(const [mode] of protocol.arms) {
++  const a=worlds['world-a'][mode], b=worlds['world-b'][mode];
++  assert.deepEqual(a.probe.task,b.probe.task);
++  assert.deepEqual(a.probe.baseline,b.probe.baseline);
++  const mean=(x,y)=>Number(((x+y)/2).toFixed(9));
++  paired[mode]={meanProbe:mean(a.probe.net,b.probe.net),meanIntegratedProbe:mean(a.probe.integratedNet,b.probe.integratedNet),
++    meanEpisode:mean(a.episodeNet,b.episodeNet)};
++}
++assert.ok(paired.full.meanIntegratedProbe>2.05);
++for(const mode of ['static','reset','frozen'])assert.ok(Math.abs(paired[mode].meanIntegratedProbe-2.05)<1e-9);
++assert.ok(paired.shuffled.meanIntegratedProbe<2.05);
++const result={kind:'synthetic matched histories; equal world weights',historyIndependentCeiling:2.05,paired,worlds};
++const out=path.join(dir,'probe-results.json');
++if(process.argv.includes('--record'))fs.writeFileSync(out,JSON.stringify(result,null,2)+'\n',{flag:'wx'});
++else assert.deepEqual(result,read('probe-results.json'));
++console.log(JSON.stringify(paired));

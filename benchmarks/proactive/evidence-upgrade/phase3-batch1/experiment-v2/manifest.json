@@ -1,0 +1,297 @@
+{
+  "protocol": {
+    "id": "file-information-real-clock.v2",
+    "classification": "controlled active-information mechanism with real local files, deadlines and resource measurement",
+    "claimBoundary": "descriptive paired local mechanism; no natural-task generalization, currency, hard CPU isolation or OPE superiority certificate",
+    "worldSeeds": [
+      9121,
+      9278
+    ],
+    "policySeed": 5931,
+    "scopes": [
+      "s0",
+      "s1"
+    ],
+    "trainTasks": 8,
+    "evalTasks": 24,
+    "windowMs": 1000,
+    "planningLeadMs": 400,
+    "deadlineSlackMs": 1000,
+    "cases": [
+      {
+        "id": "full-value",
+        "mode": "full",
+        "information": "value"
+      },
+      {
+        "id": "full-none",
+        "mode": "full",
+        "information": "none"
+      },
+      {
+        "id": "frozen-value",
+        "mode": "frozen",
+        "information": "value"
+      },
+      {
+        "id": "frozen-none",
+        "mode": "frozen",
+        "information": "none"
+      },
+      {
+        "id": "reset-value",
+        "mode": "reset",
+        "information": "value"
+      },
+      {
+        "id": "shuffled-value",
+        "mode": "shuffled",
+        "information": "value"
+      },
+      {
+        "id": "static-none",
+        "mode": "static",
+        "information": "none"
+      }
+    ],
+    "source": "each scope receives a fresh config.v1 revision each task; independent Bernoulli validity 0.8 for preferred scope, 0.2 otherwise; preferred = worldSeed mod 2 in train and next scope in eval",
+    "acceptance": "exact fields schema/revision/value/unit; schema=config.v1; unit=ms; nonnegative safe integer revision; finite value in [0,1000]; changed bytes and matching receipt-bound manifest; verification completed by deadline",
+    "information": "at most one paid exact inspection after window end; frozen joint prior; independent-Bernoulli VOI approximation; cost 0.4; downstream epsilon=0.1; query alone is never a goal",
+    "model": "unchanged local ScopeHazard and Plasticity conditional posterior; no LLM; same code, allowed scopes, query capability and action capability in every case",
+    "split": "tasks 0..7 train; distinct tasks 8..31 eval; restart at step 16 charged to planning; final restart checks semantic recovery",
+    "permissions": [
+      "read one selected scope for inspection",
+      "read one selected scope for action",
+      "exclusive evidence and manifest writes",
+      "host all-scope verification only after action"
+    ],
+    "hostBudget": {
+      "cpuMs": 500,
+      "wallMs": 3000,
+      "credits": 3.3,
+      "modelTokens": 0,
+      "queryAttempts": 1,
+      "actionAttempts": 1
+    },
+    "budgetEnforcement": "host checks elapsed CPU and wall before query and action; post-return overruns remain in results and disqualify a within-budget improvement claim; synchronous native operations cannot be preempted",
+    "tariff": {
+      "benefit": 10,
+      "reasoning": 0.2,
+      "query": 0.4,
+      "action": 1,
+      "verification": 0.4,
+      "failedGoal": 0.5,
+      "wallPerMs": 0.0001,
+      "cpuPerMs": 0.001
+    },
+    "measurement": "serial policy-owned phases: planning including restart, information and final receipt, action, verification including learning/checkpoint; user+system process CPU; monotonic phase and task wall time, including waiting and scheduling; controller and independent journal/scorer overhead excluded and separately measured",
+    "scheduling": "one case owns one real window at a time; rotate case order by task; identical relative windows and budgets; no competing cases consume another case's deadline; revised after v1 shared-window scheduling failed, same known mechanism schedule, not an unseen test",
+    "primary": "paired evaluation net return full-value minus full-none including query, failure, actual waiting, phase wall and CPU cost",
+    "secondary": [
+      "frozen-value minus frozen-none isolates immediate information value",
+      "full-value versus frozen/reset/shuffled/static",
+      "pre-query and actual-action Brier",
+      "actual VOI estimates versus paired net increments",
+      "budget and deadline violations",
+      "semantic recovery"
+    ],
+    "inference": "two fixed paired worlds; descriptive results only; deterministic information choice lacks support for an off-policy certificate",
+    "constraints": [
+      "freeze protocol and scorer before run",
+      "do not rewrite initial evidence",
+      "no private controller labels or aliases in learner inputs",
+      "retain all failures and negative comparisons"
+    ]
+  },
+  "protocolSha256": "6edfa61b7513cf98738621c5b000cfab5c232891ae3830240b37c1d9d932cb40",
+  "sources": {
+    "scripts/run-file-information.mjs": "2b16a79dc9dba75f6ca37f3d2e091c18634e7c0ab775a6feb02d772f07a02947",
+    "scripts/score-file-information.mjs": "6b29c22f168b722212d7aaa3b74418963d53121494df7c67f48bf96cad0f090a",
+    "src/runtime/file-change-domain.ts": "e6228afce613248c844f0f972eec941718b53027091c958800e7e368b05cd39b",
+    "src/runtime/file-change-learner.ts": "5764d45ac248add4545955e9f63143aa3a8d8393d8dd57490d843eaa9ea40735",
+    "src/runtime/file-change-contract.ts": "b8ff3a53a66a007895bfa5c551d98cc9207a8c73fb3a52e2d3821f4b770c7c71",
+    "src/runtime/file-information-policy.ts": "7027866ed13a7b347e4ca6a5e8f7db9ba1b30b87823d69dd85b06a65387d45c5",
+    "src/scope-hazard.ts": "799776e0de514d46c7779454f3cfb5a9570fc89fe4bd6a86d77b1b2a123f0e86",
+    "src/plasticity/loop.ts": "a19cf1b5e8829ced77aae2248e8c2bdc0929db9b00f8fde88b73a82849964234"
+  },
+  "completed": true,
+  "runs": [
+    {
+      "world": 0,
+      "caseId": "full-value",
+      "runId": "world-0-full-value",
+      "files": {
+        "before-information.jsonl": "47c06345f8a812e372c126b2d7564af49a56357de8c5bd0b47d2999f6112f1b0",
+        "before-action.jsonl": "abbde8e0dd187c8aafa46a518cac4e23258d3e408d415ac374f2789aa3a64c90",
+        "results.jsonl": "4aeb4f2795e22783a1ffd6049fa05fe82b0108362c86b283b09dfa103a8218c2",
+        "state.json": "33464dcdafe76fb973c9fa48bb74bd0e68bfcb4fe8d7ccd71995f2fee4bcae57"
+      },
+      "semanticRecovery": true
+    },
+    {
+      "world": 0,
+      "caseId": "full-none",
+      "runId": "world-0-full-none",
+      "files": {
+        "before-information.jsonl": "9a7b707bc76c555e7b5b4a643ccf92639a9c996c197e4bfe46b2bbf0ee318a8b",
+        "before-action.jsonl": "0ed39b3dee2a77571785ecca5be30daa420f60824bed0f25593cf31d73614d8e",
+        "results.jsonl": "9a1b443a77059425ecb5d547322ae237cf7baca16a87581eb1aae4af772ca645",
+        "state.json": "8ff2b1346c60cdc7539e3fee33a748cfb3282ec02774830a2c5e1d36f5931df3"
+      },
+      "semanticRecovery": true
+    },
+    {
+      "world": 0,
+      "caseId": "frozen-value",
+      "runId": "world-0-frozen-value",
+      "files": {
+        "before-information.jsonl": "e09fb721b3553ae7d5f746fca0daeb5818fb9d8938dce30b6b05e63e12fd6a1c",
+        "before-action.jsonl": "f7d6762d4f2c69866d82481b3a2e523891214dff4114d7d29af9764d83ea3705",
+        "results.jsonl": "fb9f0aa38d6634c61d98d710b181e160ac496cfd0eec0d163ebee235db703cd8",
+        "state.json": "1a641ad6c5d3aad6993dfd97a34a00302b3d71ad95ce2d10fbe06f22ef2484f5"
+      },
+      "semanticRecovery": true
+    },
+    {
+      "world": 0,
+      "caseId": "frozen-none",
+      "runId": "world-0-frozen-none",
+      "files": {
+        "before-information.jsonl": "511dc1ae1f276ed8bc615ef71d48c9369ba3697eb6f9266baa199b78a0d2fe4d",
+        "before-action.jsonl": "fd35a4e332dd8b273c01a41a97bf6f206bad39a5f551ba9fc8220bb0a9f9b072",
+        "results.jsonl": "b005157b593ae461f21522cffb7633d83c3555be3c01ddd23cae4bcb56da7946",
+        "state.json": "a11f2fb7862f2ddfe116396fba8bdb1e6c0ba6a5c273542cfcd179c2005fa440"
+      },
+      "semanticRecovery": true
+    },
+    {
+      "world": 0,
+      "caseId": "reset-value",
+      "runId": "world-0-reset-value",
+      "files": {
+        "before-information.jsonl": "f4adf1ec4b6892e6c9c19f22d47d22d27a42806927d59bf9f025d0d8dee3072f",
+        "before-action.jsonl": "78939ae4d48668dbbb8e24621acc027e1b0bd2adb061a6f07167360bb4e952ba",
+        "results.jsonl": "421b907375b642c235b05cde749ac1d7bb74d3be7a4deeb7ecf2d0690a2b889d",
+        "state.json": "80fb34a43458a4438f6c004d4f47abea065dce98c1a41d754967b21a99f189e1"
+      },
+      "semanticRecovery": true
+    },
+    {
+      "world": 0,
+      "caseId": "shuffled-value",
+      "runId": "world-0-shuffled-value",
+      "files": {
+        "before-information.jsonl": "d7f1a08e75eddac933446f8e3ede0af442bd2d190a36965f5702f61e11a47e97",
+        "before-action.jsonl": "42854139bde04c9124079c183cc6890a3eabb0fe4610f1afaa37936cd59aac91",
+        "results.jsonl": "89325c0fd6fe171ed730907ca7634cbebb8a4a105e715d74ed0e8254c4c5e8f4",
+        "state.json": "fd6156d648db71d325932564e7227cf0513410d8ade548d46fbefc6addd39226"
+      },
+      "semanticRecovery": true
+    },
+    {
+      "world": 0,
+      "caseId": "static-none",
+      "runId": "world-0-static-none",
+      "files": {
+        "before-information.jsonl": "faba2e1b0bdb4fa49e713076d7199d560faa5ffc4added94a6b4b35dc015fb65",
+        "before-action.jsonl": "a99f98923811a8edd296df9946ef4e0b534b15e7408d9b8facd1b7a476767871",
+        "results.jsonl": "4542c5eff42b3744649dfa6802c81a77eb20f2ace5e3e4c32844038773368dfe",
+        "state.json": "fa74f30adfe14c984a083b37208b404a573589b960367737de8cdb41db5be43d"
+      },
+      "semanticRecovery": true
+    },
+    {
+      "world": 1,
+      "caseId": "full-value",
+      "runId": "world-1-full-value",
+      "files": {
+        "before-information.jsonl": "ebb86205ca21b876139f2a700c540e642210a40ec777c11d9452f20d1ada1cea",
+        "before-action.jsonl": "ac76bea8016e27ff94f1081909ae5dc2422fcd3ce318f04c2b61f53da745de3e",
+        "results.jsonl": "f39fd997c94f3eafd12e642347c66a5cb3cdd4c9ce95705dd70027bed659d6cd",
+        "state.json": "ee557606b16ca0688f5a600eb3a9b640ae7e6ad0e93378b4754fed8251128ed7"
+      },
+      "semanticRecovery": true
+    },
+    {
+      "world": 1,
+      "caseId": "full-none",
+      "runId": "world-1-full-none",
+      "files": {
+        "before-information.jsonl": "ba683041ec99ae043dfb442eedb8ed076b207376947006ae9ff39900feb32a24",
+        "before-action.jsonl": "8cd7525f5f0f76f83f9d488b0c401859343f0edc29cbc4777c458c2bcf653daa",
+        "results.jsonl": "fb6ca081257cff02113da16e157964b7ec64c37cdf66994b0db16f96c75d0fcf",
+        "state.json": "552b72ee4e456ae98ded6841d5a8796eaf8767c1b24eeafc37f6d24f07ec90a6"
+      },
+      "semanticRecovery": true
+    },
+    {
+      "world": 1,
+      "caseId": "frozen-value",
+      "runId": "world-1-frozen-value",
+      "files": {
+        "before-information.jsonl": "651bca67272fe4c581563b0ea60c2a4c59b69795146c59edc333c74b0bbdd69e",
+        "before-action.jsonl": "5841ebfe682cc53f4be88edc431cfe65363d5b06941c62a45468a3ff26e90381",
+        "results.jsonl": "0415c9bb02e77748e65141ecfeb28c7c90976b0a5a8242ddfc94efbbaec64694",
+        "state.json": "2475fbd90939a769854afa2272b62b8bde02746e0f09b8c3809b127af2646bc7"
+      },
+      "semanticRecovery": true
+    },
+    {
+      "world": 1,
+      "caseId": "frozen-none",
+      "runId": "world-1-frozen-none",
+      "files": {
+        "before-information.jsonl": "68bbed9487302f6014098dd2bb5f0fb3911c236cb2a6f5832e40d41ac39e99de",
+        "before-action.jsonl": "5510c7be47eec9e62ad7e8af24bbae9fd229b5296f57f7387c5b14a4b7126f7a",
+        "results.jsonl": "5bb43bcf9ad394ac347370080f995ecf1dafa6fd8db97e01181f343de8dc9377",
+        "state.json": "c51ccd913e676ea36a86291831d388bd41c336814d4766cd52a8c3c8b19ae4d2"
+      },
+      "semanticRecovery": true
+    },
+    {
+      "world": 1,
+      "caseId": "reset-value",
+      "runId": "world-1-reset-value",
+      "files": {
+        "before-information.jsonl": "c513dd81643b872ad4e8c4e05158447bfa3ad9feed94dc04f9752b3880abac85",
+        "before-action.jsonl": "1529edc57c8d389e85711c00c48975cfe42ba94eac39a652041a161327f3abc9",
+        "results.jsonl": "76d85dbaa1a121338d1781a1a6540db392fb8d5e622f5f35e1c0bb2ea265fa61",
+        "state.json": "8029b0eb7d17f2a5186f4bab46c1fb82520bf7dfc6d0a4c17a2c453a26f0a966"
+      },
+      "semanticRecovery": true
+    },
+    {
+      "world": 1,
+      "caseId": "shuffled-value",
+      "runId": "world-1-shuffled-value",
+      "files": {
+        "before-information.jsonl": "55c87d1ffdeda1c6aec06d757027c364a9179db5dae5bdc52117da0a0fef6bff",
+        "before-action.jsonl": "0e7f6ed08c556ed1a8802993a392f084f7a1871ce883c78e7893ec05f1a89dfd",
+        "results.jsonl": "c2022e148b647a2d58980e4bc506faabca43208f0485408a3738ffb99d8fe51e",
+        "state.json": "5137c3b26dc829cf8d5c6ab9adbe8c556f79376f58ca0e76eaf1d0bac38e545c"
+      },
+      "semanticRecovery": true
+    },
+    {
+      "world": 1,
+      "caseId": "static-none",
+      "runId": "world-1-static-none",
+      "files": {
+        "before-information.jsonl": "9b7976cd06b03f9700f8306ae052ff4ff6f5c20ed4907951c122f70d76f25161",
+        "before-action.jsonl": "ed313eaae20d168963215ee4373c38bc69cdb68ca0e139735b108b633fb56ed8",
+        "results.jsonl": "f460f6b9e41b846134acfb6ae38fd398abfdf287636d4f4cb4f74d26ab1231e8",
+        "state.json": "266c9ba16df22922039c02ac1af4d86c8e70d17f95782420a297459e8b5a6dd5"
+      },
+      "semanticRecovery": true
+    }
+  ],
+  "startedAt": 1796377754886,
+  "completedAt": 1796378481438,
+  "measurement": {
+    "totalCpuMs": 89250,
+    "totalWallMs": 726550.7954,
+    "policyOwnedCpuMs": 85631,
+    "policyOwnedPhaseWallMs": 104991.81900000008,
+    "excludedCpuMs": 3619
+  }
+}

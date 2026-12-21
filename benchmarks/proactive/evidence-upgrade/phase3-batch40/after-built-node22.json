@@ -1,0 +1,1443 @@
+{
+  "version": "file-diagnostic-authority-regression.v1",
+  "node": "v22.22.1",
+  "built": true,
+  "before": false,
+  "results": [
+    {
+      "name": "separation keeps actual business actions on the fixed baseline after diagnostic authorization",
+      "passed": true
+    },
+    {
+      "name": "separation distinguishes hypothetical candidate value from executed baseline value",
+      "passed": true
+    },
+    {
+      "name": "known business effect and baseline decision survive failed result persistence",
+      "passed": true
+    },
+    {
+      "name": "common training and static evaluation keep distinct declared business laws",
+      "passed": true
+    },
+    {
+      "name": "factual learning continues but neither posterior recovery nor a baseline success activates the candidate",
+      "passed": true
+    },
+    {
+      "name": "frozen learning has the same diagnostic business authority and retains its original posterior",
+      "passed": true
+    },
+    {
+      "name": "diagnostic spending survives learning rollback and an independent cost cap",
+      "passed": true
+    },
+    {
+      "name": "known diagnostic effects reconcile after result persistence failure without another attempt",
+      "passed": true
+    },
+    {
+      "name": "unknown diagnostic result remains charged and cancellation never authorizes a business continuation",
+      "passed": true
+    },
+    {
+      "name": "recovery and independent scorer reject forged authority, forecasts and hypothetical value",
+      "passed": true
+    },
+    {
+      "name": "v4 states retain v4 decisions and cannot be relabelled as v5",
+      "passed": true
+    },
+    {
+      "name": "two-pair planning respects a smaller global query budget under separated authority",
+      "passed": true
+    },
+    {
+      "name": "zero diagnostic budget cannot create a query, a reward, or a new forecast family",
+      "passed": true
+    }
+  ],
+  "readouts": [
+    {
+      "name": "full",
+      "diagnosticQueries": 6,
+      "diagnosticCost": 2.4000000000000004,
+      "forecastGuard": {
+        "familyId": "a14b9ab0f26bf74458953b3f1fed5cc883f8594f7eed29a3415ef7e183cbad33",
+        "alpha": 0.05,
+        "bet": 0.5,
+        "scope": "conditional-source-forecast-claim",
+        "status": "rejected",
+        "logEValue": 2.7969043635103508,
+        "eValue": 16.39381883548932,
+        "eValueRepresentation": "finite",
+        "maxLogEValue": 3.342740520512416,
+        "resolved": 18,
+        "excluded": 0,
+        "pending": 0,
+        "missing": 0,
+        "rejectedAt": 9,
+        "sourceClaimSupported": false,
+        "policyAdvantageIdentifiable": false,
+        "lifetimeScope": "one-persisted-family"
+      },
+      "details": [
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g0",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999991,
+            8.9999999928e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g1",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.8999999992800001,
+          "brier": 0.8099999987040001,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999919000001,
+            8.099999935199999e-9
+          ],
+          "queryIncrement": 3.3799999931960087
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g2",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.89999999352,
+          "brier": 0.8099999883360001,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999271000054,
+            7.289999469288036e-8
+          ],
+          "queryIncrement": 3.37999993876401
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g3",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.8999999416800042,
+          "brier": 0.8099998950240109,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999993439004303,
+            6.560995695986821e-7
+          ],
+          "queryIncrement": 3.379999448876049
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g4",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.8999994751203443,
+          "brier": 0.8099990552168952,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.999994095134867,
+            0.000005904865132952362
+          ],
+          "queryIncrement": 3.3799950398872634
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g5",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.8999952761078936,
+          "brier": 0.8099914970165237,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.99994685872414,
+            0.00005314127586003568
+          ],
+          "queryIncrement": 3.3799553592196037
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g6",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.899957486979312,
+          "brier": 0.8099234783701185,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9995219317585101,
+            0.0004780682414899136
+          ],
+          "queryIncrement": 3.379598251954507
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g7",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.899617545406808,
+          "brier": 0.8093117280037704,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9957137786769152,
+            0.0042862213230847115
+          ],
+          "queryIncrement": 3.3763858040943453
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g8",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.8965710229415322,
+          "brier": 0.8038395991784255,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.962702916527971,
+            0.03729708347202895
+          ],
+          "queryIncrement": 3.347596166797489
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g9",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.7414665870242578,
+            0.2585334129757422
+          ],
+          "queryIncrement": 3.09803404895147
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g10",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.24165645089152707,
+            0.7583435491084728
+          ],
+          "queryIncrement": 1.4254873979033928
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g11",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.03419627209812964,
+            0.9658037279018703
+          ],
+          "queryIncrement": 1.55307723126006
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g12",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.00391870132355355,
+            0.9960812986764465
+          ],
+          "queryIncrement": 3.121476182938148
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g13",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.0004369332233286724,
+            0.9995630667766714
+          ],
+          "queryIncrement": 3.350374617993945
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g14",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.00004856699862341331,
+            0.9999514330013766
+          ],
+          "queryIncrement": 3.3766967848316454
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g15",
+          "goal": true,
+          "query": "none",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.4,
+          "tariffNet": 7.6000000000000005,
+          "afterWeights": [
+            0.00004856699862341331,
+            0.9999514330013766
+          ],
+          "queryIncrement": 0
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g16",
+          "goal": false,
+          "query": "none",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.9000000000000004,
+          "tariffNet": -2.9000000000000004,
+          "afterWeights": [
+            0.00004856699862341331,
+            0.9999514330013766
+          ],
+          "queryIncrement": 0
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g17",
+          "goal": true,
+          "query": "none",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.4,
+          "tariffNet": 7.6000000000000005,
+          "afterWeights": [
+            0.00004856699862341331,
+            0.9999514330013766
+          ],
+          "queryIncrement": 0
+        }
+      ],
+      "training": [],
+      "evaluation": [
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g0",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999991,
+            8.9999999928e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g1",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.8999999992800001,
+          "brier": 0.8099999987040001,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999919000001,
+            8.099999935199999e-9
+          ],
+          "queryIncrement": 3.3799999931960087
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g2",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.89999999352,
+          "brier": 0.8099999883360001,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999271000054,
+            7.289999469288036e-8
+          ],
+          "queryIncrement": 3.37999993876401
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g3",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.8999999416800042,
+          "brier": 0.8099998950240109,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999993439004303,
+            6.560995695986821e-7
+          ],
+          "queryIncrement": 3.379999448876049
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g4",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.8999994751203443,
+          "brier": 0.8099990552168952,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.999994095134867,
+            0.000005904865132952362
+          ],
+          "queryIncrement": 3.3799950398872634
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g5",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.8999952761078936,
+          "brier": 0.8099914970165237,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.99994685872414,
+            0.00005314127586003568
+          ],
+          "queryIncrement": 3.3799553592196037
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g6",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.899957486979312,
+          "brier": 0.8099234783701185,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9995219317585101,
+            0.0004780682414899136
+          ],
+          "queryIncrement": 3.379598251954507
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g7",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.899617545406808,
+          "brier": 0.8093117280037704,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9957137786769152,
+            0.0042862213230847115
+          ],
+          "queryIncrement": 3.3763858040943453
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g8",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.8965710229415322,
+          "brier": 0.8038395991784255,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.962702916527971,
+            0.03729708347202895
+          ],
+          "queryIncrement": 3.347596166797489
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g9",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.7414665870242578,
+            0.2585334129757422
+          ],
+          "queryIncrement": 3.09803404895147
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g10",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.24165645089152707,
+            0.7583435491084728
+          ],
+          "queryIncrement": 1.4254873979033928
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g11",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.03419627209812964,
+            0.9658037279018703
+          ],
+          "queryIncrement": 1.55307723126006
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g12",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.00391870132355355,
+            0.9960812986764465
+          ],
+          "queryIncrement": 3.121476182938148
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g13",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.0004369332233286724,
+            0.9995630667766714
+          ],
+          "queryIncrement": 3.350374617993945
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g14",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.00004856699862341331,
+            0.9999514330013766
+          ],
+          "queryIncrement": 3.3766967848316454
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g15",
+          "goal": true,
+          "query": "none",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.4,
+          "tariffNet": 7.6000000000000005,
+          "afterWeights": [
+            0.00004856699862341331,
+            0.9999514330013766
+          ],
+          "queryIncrement": 0
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g16",
+          "goal": false,
+          "query": "none",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.9000000000000004,
+          "tariffNet": -2.9000000000000004,
+          "afterWeights": [
+            0.00004856699862341331,
+            0.9999514330013766
+          ],
+          "queryIncrement": 0
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g17",
+          "goal": true,
+          "query": "none",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.4,
+          "tariffNet": 7.6000000000000005,
+          "afterWeights": [
+            0.00004856699862341331,
+            0.9999514330013766
+          ],
+          "queryIncrement": 0
+        }
+      ],
+      "pairs": 18,
+      "goals": 5,
+      "queries": 15,
+      "tariffCost": 55.69999999999998,
+      "tariffNet": -5.6999999999999815,
+      "originalGoalBrier": 0.529614735539208,
+      "originalQueryBrier": 0.25,
+      "independentlyScoredOriginalForecasts": true,
+      "independentPlanningAndModelReplay": true,
+      "actualProcessCostsIncluded": false,
+      "randomizedPerformanceEvidence": false,
+      "policyValueIdentifiable": false,
+      "confidenceInterval": null
+    },
+    {
+      "name": "frozen",
+      "diagnosticQueries": 6,
+      "diagnosticCost": 2.4000000000000004,
+      "forecastGuard": {
+        "familyId": "8f91cf11e0c9891c0b2e77b874c928559ef090a207ff666572b911bf0a8e3034",
+        "alpha": 0.05,
+        "bet": 0.5,
+        "scope": "conditional-source-forecast-claim",
+        "status": "rejected",
+        "logEValue": 2.7982358506420066,
+        "eValue": 16.41566153271561,
+        "eValueRepresentation": "finite",
+        "maxLogEValue": 3.3440720076440718,
+        "resolved": 18,
+        "excluded": 0,
+        "pending": 0,
+        "missing": 0,
+        "rejectedAt": 9,
+        "sourceClaimSupported": false,
+        "policyAdvantageIdentifiable": false,
+        "lifetimeScope": "one-persisted-family"
+      },
+      "details": [
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g0",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g1",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g2",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g3",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g4",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g5",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g6",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g7",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g8",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g9",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g10",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g11",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g12",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g13",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g14",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g15",
+          "goal": true,
+          "query": "none",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.4,
+          "tariffNet": 7.6000000000000005,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 0
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g16",
+          "goal": false,
+          "query": "none",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.9000000000000004,
+          "tariffNet": -2.9000000000000004,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 0
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g17",
+          "goal": true,
+          "query": "none",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.4,
+          "tariffNet": 7.6000000000000005,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 0
+        }
+      ],
+      "training": [],
+      "evaluation": [
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g0",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g1",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g2",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g3",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g4",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g5",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g6",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g7",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g8",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.89999999992,
+          "brier": 0.809999999856,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g9",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g10",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g11",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g12",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g13",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": true,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g14",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 3.3799999992440086
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g15",
+          "goal": true,
+          "query": "none",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.4,
+          "tariffNet": 7.6000000000000005,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 0
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g16",
+          "goal": false,
+          "query": "none",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.9000000000000004,
+          "tariffNet": -2.9000000000000004,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 0
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "g17",
+          "goal": true,
+          "query": "none",
+          "action": "s0",
+          "prediction": 0.5,
+          "brier": 0.25,
+          "tariffCost": 2.4,
+          "tariffNet": 7.6000000000000005,
+          "afterWeights": [
+            0.9999999999,
+            1e-10
+          ],
+          "queryIncrement": 0
+        }
+      ],
+      "pairs": 18,
+      "goals": 5,
+      "queries": 15,
+      "tariffCost": 55.69999999999998,
+      "tariffNet": -5.6999999999999815,
+      "originalGoalBrier": 0.5299999999280001,
+      "originalQueryBrier": 0.25,
+      "independentlyScoredOriginalForecasts": true,
+      "independentPlanningAndModelReplay": true,
+      "actualProcessCostsIncluded": false,
+      "randomizedPerformanceEvidence": false,
+      "policyValueIdentifiable": false,
+      "confidenceInterval": null
+    }
+  ],
+  "passed": true
+}

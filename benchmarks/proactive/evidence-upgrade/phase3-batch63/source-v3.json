@@ -1,0 +1,106 @@
+{
+  "version": "file-inspection-cache-checks.v1",
+  "passed": false,
+  "results": [
+    {
+      "name": "exact repeat reuses a fact with a fresh operation and unchanged query charge",
+      "passed": true,
+      "score": {
+        "hits": 1,
+        "misses": 2,
+        "guardReads": 3,
+        "guardBytes": 174,
+        "details": [
+          {
+            "taskId": "t0",
+            "operationId": "op1.d37174005cdd0625a3c3400468a65d40111ac0f251479e6966e608e14a5de5b6",
+            "sourceOperationId": "op1.d37174005cdd0625a3c3400468a65d40111ac0f251479e6966e608e14a5de5b6",
+            "hit": false,
+            "accepted": true,
+            "qualifies": true,
+            "bytesRead": 58
+          },
+          {
+            "taskId": "t1",
+            "operationId": "op1.44ab0a58497d5b6259bb65f59805b35480d02def2d0d1462d9dc85e1de813453",
+            "sourceOperationId": "op1.44ab0a58497d5b6259bb65f59805b35480d02def2d0d1462d9dc85e1de813453",
+            "hit": false,
+            "accepted": false,
+            "qualifies": false,
+            "bytesRead": 58
+          },
+          {
+            "taskId": "t2",
+            "operationId": "op1.d630a126d2071893d5ffa85e734567aadcebfc210108ee7a8d5cfe0448f235f3",
+            "sourceOperationId": "op1.d37174005cdd0625a3c3400468a65d40111ac0f251479e6966e608e14a5de5b6",
+            "hit": true,
+            "accepted": true,
+            "qualifies": true,
+            "bytesRead": 58
+          }
+        ],
+        "queryTariffDiscount": 0,
+        "goalReuse": false,
+        "independentlyReplayed": true
+      },
+      "goalResults": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "cached schema validity is not a cached goal or changed-file fact",
+      "passed": true
+    },
+    {
+      "name": "same name size timestamp and declared revision do not prove unchanged bytes",
+      "passed": true
+    },
+    {
+      "name": "cache hits never renew original evidence expiry",
+      "passed": true
+    },
+    {
+      "name": "bounded eviction retains executed evidence and requires fresh validation",
+      "passed": true
+    },
+    {
+      "name": "bypass control observes the same bytes and keeps zero reusable entries",
+      "passed": true
+    },
+    {
+      "name": "cold validation survives artifact checkpoint loss without repeating the attempt",
+      "passed": true
+    },
+    {
+      "name": "cache hit survives artifact checkpoint loss with the original source identity",
+      "passed": true
+    },
+    {
+      "name": "restore and independent scoring reject altered values lineage and cache state",
+      "passed": true
+    },
+    {
+      "name": "cache configuration is validated and frozen before the first decision",
+      "passed": true
+    },
+    {
+      "name": "expired cache retains original facts and no-query tasks create no cache reward",
+      "passed": true
+    },
+    {
+      "name": "v6 learning controls preserve decisions and goals with cache reuse or bypass",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    choices: [\n      's0',\n      's1',\n      's0',\n...\n          },\n+         id: 'decision.d07fc653-af26-4be8-9802-95e2ee1d63db/finite-pair',\n-         id: 'decision.bc32ad16-a75d-4854-969e-bda7dd14f57c/finite-pair',\n          phase: 'eval',\n          query: {\n            behaviorProbability: 1,\n            label: false,\n            scope: 's0'\n          },\n+         sourceDecisionId: 'decision.62b761a7-ea6e-419d-94bf-0f423e04368d',\n+         targetDecisionId: 'decision.d07fc653-af26-4be8-9802-95e2ee1d63db'\n-         sourceDecisionId: 'decision.086d14f0-8546-41f4-aab3-5475c9c015ee',\n-         targetDecisionId: 'decision.bc32ad16-a75d-4854-969e-bda7dd14f57c'\n        },\n        {\n          at: 20000,\n          context: 'later',\n          goal: {\n...\n          },\n+         id: 'decision.d2cda9fe-1742-48ee-ba33-a41c14ba2d2d/finite-pair',\n-         id: 'decision.532387e8-5b88-4b90-a006-cf9ad6a7dbc4/finite-pair',\n          phase: 'eval',\n          query: {\n            behaviorProbability: 1,\n            label: false,\n            scope: 's0'\n          },\n+         sourceDecisionId: 'decision.9c6bbd52-fa8b-479a-bbd8-5690f734b44f',\n+         targetDecisionId: 'decision.d2cda9fe-1742-48ee-ba33-a41c14ba2d2d'\n-         sourceDecisionId: 'decision.b29cf51a-ab87-4555-b9f5-7026234300b5',\n-         targetDecisionId: 'decision.532387e8-5b88-4b90-a006-cf9ad6a7dbc4'\n        }\n      ],\n      failureEventId: null,\n      logPredictiveProbability: -1.3862943611198906,\n      status: 'ready',\n\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:80:73)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-inspection-cache.mjs:26:194)\n    at async "
+    },
+    {
+      "name": "versioned release binds the inspection cache contract to its actual execution",
+      "passed": true
+    }
+  ],
+  "realFiles": true,
+  "syntheticTaskClocks": true,
+  "queryCostDiscounted": false,
+  "nativeCostImprovementClaimed": false
+}

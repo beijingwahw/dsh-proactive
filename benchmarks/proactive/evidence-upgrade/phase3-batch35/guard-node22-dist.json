@@ -1,0 +1,83 @@
+{
+  "suite": "file-finite-forecast-guard",
+  "runtime": "v22.22.1",
+  "legacy": false,
+  "classification": "deterministic semantic/fault cases; not native-budget performance evidence",
+  "readouts": [
+    {
+      "case": "persistent-optimism",
+      "queries": 9,
+      "goals": 0,
+      "modelStatus": "ready",
+      "originalPredictions": [
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "tariffCost": 73.2
+    }
+  ],
+  "results": [
+    {
+      "name": "nonzero-likelihood repeated optimism stops paid acquisition after nine actual failures",
+      "passed": true
+    },
+    {
+      "name": "correct original predictions retain active acquisition and the guard does not invent policy value",
+      "passed": true
+    },
+    {
+      "name": "only the actual final action prediction is enrolled, including epsilon exploration",
+      "passed": true
+    },
+    {
+      "name": "a learning rollback cannot erase original outcome evidence or repeat a monitor update",
+      "passed": true
+    },
+    {
+      "name": "raw-result persistence failure retains the monitor fact and retries storage, not the action",
+      "passed": true
+    },
+    {
+      "name": "missing result is pending evidence, unaffected by human confirmation and preserved across restart",
+      "passed": true
+    },
+    {
+      "name": "prepared but unexecuted work is excluded neutrally and a failed reservation flush cannot dispatch",
+      "passed": true
+    },
+    {
+      "name": "recovery and independent scoring reject edited predictions, alpha, thresholds and dropped history",
+      "passed": true
+    },
+    {
+      "name": "initial correct results do not hide a later stream of incompatible predictions",
+      "passed": true
+    },
+    {
+      "name": "legacy v2 preserves its original behavior and has no fabricated retrospective guard",
+      "passed": true
+    }
+  ]
+}

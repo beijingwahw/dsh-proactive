@@ -1,0 +1,84 @@
+{
+  "stage": "phase3-batch6",
+  "goalComplete": false,
+  "tests": {
+    "revisions-after.json": {
+      "count": 5,
+      "passed": true
+    },
+    "revisions-dist.json": {
+      "count": 5,
+      "passed": true
+    },
+    "gate-after.json": {
+      "count": 10,
+      "passed": true
+    },
+    "file-goal-dist-final.json": {
+      "count": 11,
+      "passed": true
+    },
+    "canary-regression.json": {
+      "count": 11,
+      "passed": true
+    },
+    "window-regression.json": {
+      "count": 10,
+      "passed": true
+    },
+    "information-regression.json": {
+      "count": 15,
+      "passed": true
+    },
+    "gate-final.json": {
+      "count": 10,
+      "passed": true
+    }
+  },
+  "relatedChecks": {
+    "evolution": 19,
+    "invocationGateway": 135,
+    "queryMemory": 59,
+    "cordisPlugin": 35
+  },
+  "typecheck": true,
+  "esmBuild": true,
+  "runtimeExports": 1261,
+  "addedRuntimeExports": [
+    "FileGoalEvidenceProvider",
+    "FILE_POLICY_SUITE_METRIC",
+    "bindFilePolicyDeployment",
+    "goalPolicyFingerprint"
+  ],
+  "removedRuntimeExports": [],
+  "registry": 239,
+  "fullSuiteRun": false,
+  "compatibleHistoricalSnapshots": 98,
+  "lifecycleEvidence": {
+    "classification": "controlled fixed-suite lifecycle; not a learning advantage or population certificate",
+    "actualTasks": 4,
+    "admission": {
+      "candidate": 7.84665058,
+      "baseline": -2.28259112,
+      "difference": 10.129241700000001,
+      "minimum": 5
+    },
+    "promotion": {
+      "candidate": 7.8475337199999995,
+      "baseline": -2.25057661,
+      "difference": 10.098110329999999,
+      "minimum": 5
+    }
+  },
+  "informationHypothesisSupported": false,
+  "knownLimitations": [
+    "fixed lifecycle acceptance is not a population, natural-task or learning advantage certificate",
+    "task envelope excludes separately attributable deployment and orchestration costs",
+    "trusted local provider/registration is not external cryptographic attestation",
+    "goal-bearing general scheduler integration is opt-in",
+    "executable skills and unseen natural task transfer remain incomplete",
+    "historical proactive-core audit hash failure remains"
+  ],
+  "sourceDeclarationMatchesDist": true,
+  "abiRuntimeFixtureScope": "static/public declarations plus separately run real Cordis plugin; comprehensive ABI output fixtures not run"
+}

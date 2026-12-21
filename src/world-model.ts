@@ -22,10 +22,29 @@
  * - 时间序列窗口有界（每类型最多保留 N 个到达时间戳），内存可控
  */
 import { GpSeriesCalibrator, type ConstructorOptionsGpSeries } from './core/gaussian-process.js';
+import {
+  ScopeHazardModel,
+  type ScopeHazardConfig,
+  type ScopeHazardForecast,
+  type ScopeHazardPrediction,
+  type ScopeHazardSnapshot,
+} from './scope-hazard.js';
 import { seasonalFactor } from './core/spectral-periodicity.js';
+import type {FilePairModel, PreviousFileWindow} from './scope-history-pair.js';
+import { ScopeWindowModel, type ScopeWindowEvidence, type ScopeWindowSnapshot } from './scope-window.js';
 // 创世纪 56.0/69.0：置信传播多源证据融合 / Mapper 经验地形图
 import { FactorGraph, type BPReport } from './core/belief-propagation.js';
 import { buildMapper, mapperInsight, type MapperGraph } from './core/mapper-graph.js';
+import {
+  cloneSnapshotJson,
+  invalidSnapshot,
+  limitSnapshot,
+  snapshotArray,
+  snapshotNumber,
+  snapshotObject,
+  snapshotString,
+  snapshotTimestamp,
+} from './runtime/persisted-state-validation.js';
 
 // 第二轮创世纪 77.0/78.0/79.0/83.0：因果发现（观测学图）/ 典型相关（多源
 // 对齐）/ 扩散映射（经验流形）/ 世界模型学习（转移动态自学）
@@ -437,6 +456,146 @@ export const DEFAULT_WORLD_MODEL_CONFIG: WorldModelConfig = {
   calibrationErrorThreshold: 2,
 };
 
+export const WORLD_MAX_SNAPSHOT_STATS = 1000;
+export const WORLD_MAX_TIMESTAMPS_PER_TYPE = 10_000;
+export const WORLD_MAX_CALIBRATIONS = 200;
+
+export interface WorldModelSnapshot {
+  stats: ArrivalStats[];
+  calibrations: CalibrationRecord[];
+  pendingPredictions?: Array<{
+    predictionId?: string;
+    type: string;
+    predicted: number;
+    windowEnd: number;
+    horizonMs: number;
+    observedCount?: number;
+    conformalInterval?: { lower: number; upper: number; finite: boolean };
+  }>;
+  scopeHazard?: ScopeHazardSnapshot;
+  scopeWindows?: ScopeWindowSnapshot;
+}
+
+interface PendingPredictionState {
+  predictionId: string;
+  type: string;
+  predicted: number;
+  windowEnd: number;
+  horizonMs: number;
+  observedCount: number;
+  conformalInterval?: { lower: number; upper: number; finite: boolean };
+}
+
+function validateWorldSnapshot(input: WorldModelSnapshot): {
+  stats: Map<string, ArrivalStats>;
+  calibrations: CalibrationRecord[];
+  pendingPredictions: Map<string, PendingPredictionState>;
+  scopeHazard?: ScopeHazardSnapshot;
+  scopeWindows?: ScopeWindowSnapshot;
+} {
+  const raw = cloneSnapshotJson(input, 'worldModel', { maxBytes: 1_048_576, maxNodes: 25_000, maxDepth: 8 });
+  const root = snapshotObject(raw, 'worldModel', ['stats', 'calibrations'], ['pendingPredictions','scopeHazard','scopeWindows']);
+  const statRecords = snapshotArray(root.stats, 'worldModel.stats', WORLD_MAX_SNAPSHOT_STATS);
+  const calibrationRecords = snapshotArray(root.calibrations, 'worldModel.calibrations', WORLD_MAX_CALIBRATIONS);
+  const stats = new Map<string, ArrivalStats>();
+  let totalTimestamps = 0;
+
+  for (const [index, value] of statRecords.entries()) {
+    const label = `worldModel.stats[${index}]`;
+    const record = snapshotObject(value, label, ['type', 'timestamps', 'hourHistogram', 'totalCount', 'firstSeenAt', 'lastSeenAt']);
+    const entry = record as unknown as ArrivalStats;
+    const type = snapshotString(record.type, `${label}.type`, 256, { nonempty: true, singleLine: true });
+    if (['__proto__', 'prototype', 'constructor'].includes(type)) invalidSnapshot(`${label}.type is reserved`);
+    if (stats.has(type)) invalidSnapshot(`duplicate arrival stats type ${type}`);
+    const timestamps = snapshotArray(record.timestamps, `${label}.timestamps`, WORLD_MAX_TIMESTAMPS_PER_TYPE);
+    totalTimestamps += timestamps.length;
+    if (totalTimestamps > 20_000) limitSnapshot('worldModel contains more than 20000 timestamps');
+    const histogram = snapshotArray(record.hourHistogram, `${label}.hourHistogram`, 24);
+    if (histogram.length !== 24) invalidSnapshot(`${label}.hourHistogram must contain 24 buckets`);
+    const totalCount = snapshotNumber(record.totalCount, `${label}.totalCount`, { min: 0, max: Number.MAX_SAFE_INTEGER, integer: true });
+    const firstSeenAt = snapshotTimestamp(record.firstSeenAt, `${label}.firstSeenAt`);
+    const lastSeenAt = snapshotTimestamp(record.lastSeenAt, `${label}.lastSeenAt`);
+    if (firstSeenAt > lastSeenAt) invalidSnapshot(`${label} has inverted observation timestamps`);
+    if (totalCount < timestamps.length) invalidSnapshot(`${label}.totalCount is smaller than its retained timestamps`);
+    let histogramTotal = 0;
+    const retainedByHour = new Array<number>(24).fill(0);
+    let previous = -1;
+    for (const [timestampIndex, timestamp] of timestamps.entries()) {
+      const observedAt = snapshotTimestamp(timestamp, `${label}.timestamps[${timestampIndex}]`);
+      if (observedAt < previous) invalidSnapshot(`${label}.timestamps is not ordered`);
+      if (observedAt < firstSeenAt || observedAt > lastSeenAt) invalidSnapshot(`${label}.timestamps is outside its observation range`);
+      previous = observedAt;
+      retainedByHour[new Date(observedAt).getHours()] += 1;
+    }
+    if (timestamps.length > 0 && timestamps[timestamps.length - 1] !== lastSeenAt) invalidSnapshot(`${label}.lastSeenAt is inconsistent`);
+    for (let hour = 0; hour < 24; hour += 1) {
+      const bucket = snapshotNumber(histogram[hour], `${label}.hourHistogram[${hour}]`, { min: 0, max: totalCount, integer: true });
+      if (bucket < retainedByHour[hour]) invalidSnapshot(`${label}.hourHistogram loses retained arrivals`);
+      histogramTotal += bucket;
+      if (!Number.isSafeInteger(histogramTotal)) limitSnapshot(`${label}.hourHistogram overflows`);
+    }
+    if (histogramTotal !== totalCount) invalidSnapshot(`${label}.hourHistogram does not sum to totalCount`);
+    stats.set(type, entry);
+  }
+
+  const calibrations: CalibrationRecord[] = [];
+  for (const [index, value] of calibrationRecords.entries()) {
+    const label = `worldModel.calibrations[${index}]`;
+    const record = snapshotObject(value, label, ['type', 'predicted', 'actual', 'error', 'timestamp']);
+    const type = snapshotString(record.type, `${label}.type`, 256, { nonempty: true, singleLine: true });
+    if (!stats.has(type)) invalidSnapshot(`${label}.type has no arrival stats`);
+    const predicted = snapshotNumber(record.predicted, `${label}.predicted`, { min: 0, max: Number.MAX_SAFE_INTEGER });
+    const actual = snapshotNumber(record.actual, `${label}.actual`, { min: 0, max: Number.MAX_SAFE_INTEGER, integer: true });
+    const error = snapshotNumber(record.error, `${label}.error`, { min: 0, max: Number.MAX_SAFE_INTEGER });
+    snapshotTimestamp(record.timestamp, `${label}.timestamp`);
+    // settleCalibrations rounds both operands to two decimals before recording.
+    if (Math.abs(error - Math.abs(predicted - actual)) > 0.005_000_001) invalidSnapshot(`${label}.error is inconsistent`);
+    calibrations.push(record as unknown as CalibrationRecord);
+  }
+  const pendingPredictions = new Map<string, PendingPredictionState>();
+  const legacyPendingTypes = new Set<string>();
+  if (root.pendingPredictions !== undefined) {
+    const pending = snapshotArray(root.pendingPredictions, 'worldModel.pendingPredictions', WORLD_MAX_SNAPSHOT_STATS);
+    for (const [index, value] of pending.entries()) {
+      const label = `worldModel.pendingPredictions[${index}]`;
+      const record = snapshotObject(value, label, ['type', 'predicted', 'windowEnd', 'horizonMs'], ['predictionId', 'observedCount', 'conformalInterval']);
+      const type = snapshotString(record.type, `${label}.type`, 256, { nonempty: true, singleLine: true });
+      if (!stats.has(type)) invalidSnapshot(`${label}.type must reference a tracked type`);
+      const predicted = snapshotNumber(record.predicted, `${label}.predicted`, { min: 0 });
+      const windowEnd = snapshotTimestamp(record.windowEnd, `${label}.windowEnd`);
+      const horizonMs = snapshotNumber(record.horizonMs, `${label}.horizonMs`, { min: Number.MIN_VALUE });
+      if (record.predictionId === undefined && legacyPendingTypes.has(type)) invalidSnapshot(`${label}.type must be unique in legacy pending snapshots`);
+      const predictionId = record.predictionId === undefined ? `${type}#${index}` : snapshotString(record.predictionId, `${label}.predictionId`, 256, { nonempty: true, singleLine: true });
+      if (record.predictionId === undefined) legacyPendingTypes.add(type);
+      if (pendingPredictions.has(predictionId)) invalidSnapshot(`${label}.predictionId must be unique`);
+      const statsEntry = stats.get(type)!;
+      const windowStart = windowEnd - horizonMs;
+      const observedCount = record.observedCount === undefined
+        ? statsEntry.timestamps.filter((timestamp) => timestamp > windowStart && timestamp <= windowEnd).length
+        : snapshotNumber(record.observedCount, `${label}.observedCount`, { min: 0, max: Number.MAX_SAFE_INTEGER, integer: true });
+      if (observedCount > statsEntry.totalCount) invalidSnapshot(`${label}.observedCount exceeds total arrivals`);
+      let conformalInterval: { lower: number; upper: number; finite: boolean } | undefined;
+      if (record.conformalInterval !== undefined) {
+        const interval = snapshotObject(record.conformalInterval, `${label}.conformalInterval`, ['lower', 'upper', 'finite']);
+        const lower = snapshotNumber(interval.lower, `${label}.conformalInterval.lower`);
+        const upper = snapshotNumber(interval.upper, `${label}.conformalInterval.upper`);
+        if (typeof interval.finite !== 'boolean' || lower > upper) invalidSnapshot(`${label}.conformalInterval is inconsistent`);
+        conformalInterval = { lower, upper, finite: interval.finite as boolean };
+      }
+      pendingPredictions.set(predictionId, { predictionId, type, predicted, windowEnd, horizonMs, observedCount, ...(conformalInterval ? { conformalInterval } : {}) });
+    }
+  }
+  let scopeHazard: ScopeHazardSnapshot | undefined;
+  if (root.scopeHazard !== undefined) {
+    const model = new ScopeHazardModel();
+    model.deserialize(root.scopeHazard);
+    scopeHazard = model.serialize();
+  }
+  let scopeWindows:ScopeWindowSnapshot|undefined;
+  if(root.scopeWindows!==undefined){const model=new ScopeWindowModel();model.deserialize(root.scopeWindows as unknown as ScopeWindowSnapshot);scopeWindows=model.serialize();}
+  return { stats, calibrations, pendingPredictions, scopeHazard,scopeWindows };
+}
+
 /** 世界模型摘要（运维可观测） */
 export interface WorldModelSummary {
   trackedTypes: number;
@@ -467,25 +626,46 @@ export class WorldModel {
   private config: WorldModelConfig;
   private stats = new Map<string, ArrivalStats>();
   private calibrations: CalibrationRecord[] = [];
-  /** 待校准的预测（type → 预测值，窗口结束后对账） */
-  private pendingPredictions = new Map<
-    string,
-    {
-      predicted: number;
-      windowEnd: number;
-      /** 13.0：发出预测时的保形区间（对账覆盖监测用） */
-      conformalInterval?: { lower: number; upper: number; finite: boolean };
-    }
-  >();
+  /** 待校准的预测（独立窗口身份 → 预测值，窗口结束后对账）。 */
+  private pendingPredictions = new Map<string, PendingPredictionState>();
+  private predictionSequence = 0;
   /** 5.0：因果内核（可选挂载） */
   private causal?: import('./core/causal-kernel.js').CausalKernel;
   /** 13.0：保形校准引擎（可选挂载） */
   private conformalEngine?: import('./core/conformal.js').ConformalIntervalEngine;
   /** 26.0：每类型 GP 校准器（可选挂载；attachGpCalibrator 后惰性创建） */
   private gpCalibrators?: Map<string, import('./core/gaussian-process.js').GpSeriesCalibrator>;
+  private scopeHazard?: ScopeHazardModel;
+  private scopeWindows?: ScopeWindowModel;
 
   constructor(config?: Partial<WorldModelConfig>) {
     this.config = { ...DEFAULT_WORLD_MODEL_CONFIG, ...config };
+  }
+
+  attachScopeHazard(config: Partial<ScopeHazardConfig> = {}): void {
+    this.scopeHazard ??= new ScopeHazardModel(config);
+  }
+
+  observeScopeEvent(scope: string, observedAt = Date.now()): void {
+    this.scopeHazard?.observeScopeEvent(scope, observedAt);
+  }
+
+  predictScopeChanges(atMs = Date.now()): ScopeHazardForecast[] {
+    return this.scopeHazard?.predictScopeChanges(atMs) ?? [];
+  }
+
+  forecastScopeChanges(atMs = Date.now()): ScopeHazardPrediction | null {
+    return this.scopeHazard?.forecastScopeChanges(atMs) ?? null;
+  }
+  observeScopeWindow(evidence:ScopeWindowEvidence):void{
+    const model=this.scopeWindows??new ScopeWindowModel();model.observe(evidence);this.scopeWindows=model;
+  }
+  /** Detached observations only. Planning does not need arrival or calibration state. */
+  scopeWindowEvidence(): readonly ScopeWindowEvidence[] {
+    return this.scopeWindows?.serialize().records ?? [];
+  }
+  forecastScopeWindow(context:string,scopes:readonly string[],horizonMs:number,at=Date.now(),jointModel?:FilePairModel,previous?:PreviousFileWindow|null,shuffle=false){
+    return (this.scopeWindows??new ScopeWindowModel()).forecast(context,scopes,horizonMs,at,jointModel,previous,shuffle);
   }
 
   /**
@@ -588,6 +768,14 @@ export class WorldModel {
    * @param timestamp 到达时间戳（缺省当前时间）
    */
   observeArrival(type: string, timestamp = Date.now()): void {
+    // Account for every open forecast before retaining timestamps. This keeps
+    // the realized count correct even when the bounded timestamp ring later
+    // drops the event that belonged to an older forecast window.
+    for (const pending of this.pendingPredictions.values()) {
+      if (pending.type !== type) continue;
+      const windowStart = pending.windowEnd - pending.horizonMs;
+      if (timestamp > windowStart && timestamp <= pending.windowEnd) pending.observedCount += 1;
+    }
     let entry = this.stats.get(type);
     if (!entry) {
       entry = {
@@ -617,6 +805,13 @@ export class WorldModel {
   predictArrivals(horizonMs = 5 * 60_000): ArrivalPrediction[] {
     const now = Date.now();
     const predictions: ArrivalPrediction[] = [];
+
+    // Forecast creation is all-or-nothing with respect to the bounded ledger.
+    // Checking the complete batch before mutating prevents a partial forecast
+    // set when only the final type would exceed the limit.
+    if (this.pendingPredictions.size + this.stats.size > WORLD_MAX_SNAPSHOT_STATS) {
+      throw new Error('world model pending prediction limit exceeded; settle open windows before forecasting again');
+    }
 
     for (const [type, entry] of this.stats) {
       const ratePerMs = this.recentRate(entry, now);
@@ -650,6 +845,8 @@ export class WorldModel {
       // GP 不确定度在区间端点上单独叠加（避免与泊松口径重复计价）
       const spread = Math.sqrt(Math.max(adjusted, 0.5));
 
+      let predictionId = `${now}#${this.predictionSequence++}`;
+      while (this.pendingPredictions.has(predictionId)) predictionId = `${now}#${this.predictionSequence++}`;
       let prediction: ArrivalPrediction;
       if (this.conformalEngine) {
         const interval = this.conformalEngine.interval(adjusted);
@@ -670,9 +867,13 @@ export class WorldModel {
           },
           ...(gpCorrection ? { gp: { factor: Number(gpFactor.toFixed(3)), std: Number(gpStd.toFixed(3)), points: gpCorrection.points } } : {}),
         };
-        this.pendingPredictions.set(type, {
+        this.pendingPredictions.set(predictionId, {
+          predictionId,
+          type,
           predicted: adjusted,
           windowEnd: now + horizonMs,
+          horizonMs,
+          observedCount: 0,
           conformalInterval: interval.finite ? { lower: interval.lower, upper: interval.upper, finite: true } : undefined,
         });
       } else {
@@ -685,7 +886,7 @@ export class WorldModel {
           trend,
           ...(gpCorrection ? { gp: { factor: Number(gpFactor.toFixed(3)), std: Number(gpStd.toFixed(3)), points: gpCorrection.points } } : {}),
         };
-        this.pendingPredictions.set(type, { predicted: adjusted, windowEnd: now + horizonMs });
+        this.pendingPredictions.set(predictionId, { predictionId, type, predicted: adjusted, windowEnd: now + horizonMs, horizonMs, observedCount: 0 });
       }
       predictions.push(prediction);
     }
@@ -699,14 +900,12 @@ export class WorldModel {
    */
   settleCalibrations(now = Date.now()): CalibrationRecord[] {
     const settled: CalibrationRecord[] = [];
-    for (const [type, pending] of this.pendingPredictions) {
+    for (const [predictionId, pending] of this.pendingPredictions) {
       if (pending.windowEnd > now) continue;
-      const entry = this.stats.get(type);
       // 统计预测窗口内的实际到达数
-      const windowStart = pending.windowEnd - this.lastHorizonMs;
-      const actualCount = entry ? entry.timestamps.filter((t) => t > windowStart && t <= pending.windowEnd).length : 0;
+      const actualCount = pending.observedCount;
       const record: CalibrationRecord = {
-        type,
+        type: pending.type,
         predicted: Number(pending.predicted.toFixed(2)),
         actual: actualCount,
         error: Number(Math.abs(pending.predicted - actualCount).toFixed(2)),
@@ -715,7 +914,7 @@ export class WorldModel {
       this.calibrations.push(record);
       settled.push(record);
       // 26.0：比值入 GP 校准器（actual/predicted 序列 → 预测修正因子）
-      const gp = this.gpFor(type);
+      const gp = this.gpFor(pending.type);
       if (gp && record.predicted > 0) {
         gp.push(now, Math.max(0.05, Math.min(20, record.actual / record.predicted)));
       }
@@ -728,7 +927,7 @@ export class WorldModel {
           );
         }
       }
-      this.pendingPredictions.delete(type);
+      this.pendingPredictions.delete(predictionId);
     }
     if (this.calibrations.length > 200) this.calibrations.splice(0, this.calibrations.length - 200);
     return settled;
@@ -813,15 +1012,31 @@ export class WorldModel {
   }
 
   /** 序列化 */
-  serialize(): { stats: ArrivalStats[]; calibrations: CalibrationRecord[] } {
-    return { stats: [...this.stats.values()], calibrations: [...this.calibrations] };
+  serialize(): WorldModelSnapshot {
+    const snapshot: WorldModelSnapshot = { stats: [...this.stats.values()], calibrations: [...this.calibrations] };
+    if (this.pendingPredictions.size > 0) snapshot.pendingPredictions = [...this.pendingPredictions.values()].map((pending) => ({ ...pending }));
+    if (this.scopeHazard !== undefined) snapshot.scopeHazard = this.scopeHazard.serialize();
+    if (this.scopeWindows !== undefined) snapshot.scopeWindows = this.scopeWindows.serialize();
+    return snapshot;
   }
 
-  /** 反序列化 */
-  deserialize(data: { stats: ArrivalStats[]; calibrations: CalibrationRecord[] }): void {
-    this.stats.clear();
-    for (const entry of data.stats) this.stats.set(entry.type, entry);
-    this.calibrations = [...data.calibrations];
+  /** 反序列化（完整校验临时统计后原子替换，保留挂载引擎与待对账预测）。 */
+  deserialize(data: WorldModelSnapshot): void {
+    const validated = validateWorldSnapshot(data);
+    const candidate = new WorldModel(this.config);
+    candidate.stats = validated.stats;
+    candidate.calibrations = validated.calibrations;
+    candidate.pendingPredictions = validated.pendingPredictions;
+    if (validated.scopeHazard !== undefined) {
+      candidate.scopeHazard = new ScopeHazardModel();
+      candidate.scopeHazard.deserialize(validated.scopeHazard);
+    }
+    if(validated.scopeWindows!==undefined){candidate.scopeWindows=new ScopeWindowModel();candidate.scopeWindows.deserialize(validated.scopeWindows);}
+    this.stats = candidate.stats;
+    this.calibrations = candidate.calibrations;
+    this.pendingPredictions = candidate.pendingPredictions;
+    this.scopeHazard = candidate.scopeHazard;
+    this.scopeWindows=candidate.scopeWindows;
   }
 
   // ─────────────────────────── 内部实现 ───────────────────────────
@@ -1856,7 +2071,8 @@ export class WorldModel {
 
   private hourFactor(entry: ArrivalStats, targetTimestamp: number): number {
     const total = entry.hourHistogram.reduce((a, b) => a + b, 0);
-    if (total === 0) return 1;    const hour = new Date(targetTimestamp).getHours();
+    if (total === 0 || entry.lastSeenAt - entry.firstSeenAt < 24 * 60 * 60_000) return 1;
+    const hour = new Date(targetTimestamp).getHours();
     const mean = total / 24;
     if (mean === 0) return 1;
     // 限制因子范围，避免冷启动时段过度放大
@@ -1874,7 +2090,8 @@ export class WorldModel {
   /** 到达率线性回归斜率（每分钟到达数 / 分钟） */
   private slopeOf(entry: ArrivalStats, now: number): number {
     const windowMs = 10 * 60_000;
-    const recent = entry.timestamps.filter((t) => t >= now - windowMs);
+    // The arrival at now belongs to the completed interval, not either future trend half.
+    const recent = entry.timestamps.filter((t) => t >= now - windowMs && t < now);
     if (recent.length < this.config.minSamplesForTrend) return 0;
     // 将窗口切成两半，比较前后半的到达率
     const mid = now - windowMs / 2;
@@ -1904,10 +2121,5 @@ export class WorldModel {
     const mae = records.reduce((sum, c) => sum + c.error, 0) / records.length;
     if (mae > this.config.calibrationErrorThreshold) return 0.3;
     return Math.max(0.4, Math.min(0.95, 1 - mae / (this.config.calibrationErrorThreshold * 2)));
-  }
-
-  /** 最近一次预测窗口（用于对账，简化为固定 5 分钟） */
-  private get lastHorizonMs(): number {
-    return 5 * 60_000;
   }
 }

@@ -1,0 +1,151 @@
+{
+  "electron-builder": {
+    "fullyVerifiable": true,
+    "hindsightLowerBound": 16,
+    "arms": {
+      "lifetime": {
+        "excessCost": 1,
+        "boughtNeverUsed": 1,
+        "avoidableColdReads": 0,
+        "equalCostBoundaries": 6
+      },
+      "frozen": {
+        "excessCost": 1,
+        "boughtNeverUsed": 1,
+        "avoidableColdReads": 0,
+        "equalCostBoundaries": 6
+      },
+      "reset": {
+        "excessCost": 16,
+        "boughtNeverUsed": 0,
+        "avoidableColdReads": 16,
+        "equalCostBoundaries": 19
+      },
+      "shuffled": {
+        "excessCost": 1,
+        "boughtNeverUsed": 1,
+        "avoidableColdReads": 0,
+        "equalCostBoundaries": 6
+      },
+      "weekly": {
+        "excessCost": 6,
+        "boughtNeverUsed": 1,
+        "avoidableColdReads": 5,
+        "equalCostBoundaries": 7
+      },
+      "prefetch": {
+        "excessCost": 1,
+        "boughtNeverUsed": 1,
+        "avoidableColdReads": 0,
+        "equalCostBoundaries": 6
+      },
+      "reactive": {
+        "excessCost": 16,
+        "boughtNeverUsed": 0,
+        "avoidableColdReads": 16,
+        "equalCostBoundaries": 19
+      }
+    }
+  },
+  "autoprefixer": {
+    "fullyVerifiable": true,
+    "hindsightLowerBound": 7,
+    "arms": {
+      "lifetime": {
+        "excessCost": 1,
+        "boughtNeverUsed": 1,
+        "avoidableColdReads": 0,
+        "equalCostBoundaries": 4
+      },
+      "frozen": {
+        "excessCost": 2,
+        "boughtNeverUsed": 1,
+        "avoidableColdReads": 1,
+        "equalCostBoundaries": 5
+      },
+      "reset": {
+        "excessCost": 7,
+        "boughtNeverUsed": 0,
+        "avoidableColdReads": 7,
+        "equalCostBoundaries": 16
+      },
+      "shuffled": {
+        "excessCost": 1,
+        "boughtNeverUsed": 1,
+        "avoidableColdReads": 0,
+        "equalCostBoundaries": 4
+      },
+      "weekly": {
+        "excessCost": 7,
+        "boughtNeverUsed": 1,
+        "avoidableColdReads": 6,
+        "equalCostBoundaries": 15
+      },
+      "prefetch": {
+        "excessCost": 3,
+        "boughtNeverUsed": 3,
+        "avoidableColdReads": 0,
+        "equalCostBoundaries": 4
+      },
+      "reactive": {
+        "excessCost": 7,
+        "boughtNeverUsed": 0,
+        "avoidableColdReads": 7,
+        "equalCostBoundaries": 16
+      }
+    }
+  },
+  "webpack-dev-server": {
+    "fullyVerifiable": true,
+    "hindsightLowerBound": 3,
+    "arms": {
+      "lifetime": {
+        "excessCost": 4,
+        "boughtNeverUsed": 1,
+        "avoidableColdReads": 3,
+        "equalCostBoundaries": 4
+      },
+      "frozen": {
+        "excessCost": 3,
+        "boughtNeverUsed": 0,
+        "avoidableColdReads": 3,
+        "equalCostBoundaries": 4
+      },
+      "reset": {
+        "excessCost": 3,
+        "boughtNeverUsed": 0,
+        "avoidableColdReads": 3,
+        "equalCostBoundaries": 4
+      },
+      "shuffled": {
+        "excessCost": 4,
+        "boughtNeverUsed": 1,
+        "avoidableColdReads": 3,
+        "equalCostBoundaries": 4
+      },
+      "weekly": {
+        "excessCost": 2,
+        "boughtNeverUsed": 0,
+        "avoidableColdReads": 2,
+        "equalCostBoundaries": 4
+      },
+      "prefetch": {
+        "excessCost": 2,
+        "boughtNeverUsed": 2,
+        "avoidableColdReads": 0,
+        "equalCostBoundaries": 2
+      },
+      "reactive": {
+        "excessCost": 3,
+        "boughtNeverUsed": 0,
+        "avoidableColdReads": 3,
+        "equalCostBoundaries": 4
+      }
+    }
+  },
+  "eslint-plugin-import": {
+    "fullyVerifiable": false,
+    "hindsightLowerBound": null,
+    "arms": {}
+  }
+}

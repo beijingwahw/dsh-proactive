@@ -1,0 +1,111 @@
+"""Archive immutable Upptime readings. Never contact the monitored sites."""
+from concurrent.futures import ThreadPoolExecutor
+from urllib.request import Request,urlopen
+from hashlib import sha256
+from itertools import combinations
+from pathlib import Path
+import time,re,json,sys
+HERE=Path(__file__).resolve().parent
+PROTOCOL='ce3beadc6ae3f1b5cd085cf1deeea4ea6b0e18e30ca6520ee3934e3e76b6bf37'
+def sha(b):return sha256(b).hexdigest()
+def spec():
+    raw=(HERE/'protocol.json').read_bytes()
+    assert sha(raw)==PROTOCOL
+    return json.loads(raw)
+
+
+def days(i,source):
+    raw=(HERE/f'meta-{i}.json').read_bytes()
+    assert sha(raw)==source['hash']
+    meta=json.loads(raw)
+    assert source==dict(**meta['spec'],hash=source['hash'])
+    tables=[]
+    for site in source['sites']:
+        byday={}
+        for t,h in meta['index'][site]:
+            assert re.fullmatch('[a-f0-9]{40}',h)
+            d=t[:10]
+            if '2026-01-01'<=d<='2026-12-12':byday[d]=max((t,h),byday.get(d,('','')))
+        tables.append(byday)
+    for d in sorted(set.intersection(*map(set,tables)),reverse=True):
+        yield d,[t[d][1]+'/history/'+s+'.yml' for t,s in zip(tables,source['sites'],strict=True)]
+
+
+def parse(raw):
+    status=re.findall(r'(?m)^status: (\w+)\s*$',raw)
+    ms=re.findall(r'(?m)^responseTime: (\d+)\s*$',raw)
+    if status==['up'] and len(ms)==1 and int(ms[0])>0:return int(ms[0])
+    return None
+
+
+def observations(i,source,fetch):
+    folder=HERE/f'source-{i}'
+    if fetch:
+        cache=HERE.parents[3]/'.verifier-tmp'/'b130-source'
+        cache.mkdir(exist_ok=True)
+        def download(name):
+            url='https://raw.githubusercontent.com/'+source['repo']+'/'+name
+            out=cache/sha(url.encode())
+            if not out.exists():
+                for n in range(7):
+                    try:
+                        with urlopen(Request(url,headers={'User-Agent':'dsh-research-replay'}),timeout=25) as f:data=f.read()
+                        if name.endswith('.yml'):assert 'status:' in data.decode()
+                        out.write_bytes(data)
+                        break
+                    except OSError:
+                        if n==6:raise
+                        time.sleep(min(2**n,12))
+            return out.read_text(encoding='utf8')
+        license=download(source['ref']+'/history/LICENSE')
+        items={}
+    else:items=json.loads((folder/'snapshots.json').read_bytes())
+    valid=[]
+    used=set()
+    with ThreadPoolExecutor(4) as pool:
+        for d,names in days(i,source):
+            if fetch:items.update(zip(names,pool.map(download,names)))
+            used.update(names)
+            v=[parse(items[n]) for n in names]
+            if None not in v:valid.append((d,v))
+            if len(valid)==104:break
+    print(source['repo'],len(items),len(valid),valid[-1][0] if valid else None,valid[0][0] if valid else None,flush=True)
+    assert set(items)==used
+    if fetch:
+        folder.mkdir()
+        (folder/'LICENSE').write_text(license,encoding='utf8',newline='\n')
+        (folder/'snapshots.json').write_text(json.dumps(items,indent=2),encoding='utf8',newline='\n')
+    return valid[::-1]
+
+
+def materialize():
+    cfg=spec()
+    streams=[observations(i,s,False) for i,s in enumerate(cfg['sources'])]
+    eligible=[i for i,d in enumerate(streams) if len(d)==104]
+    assert len(cfg['cases'])==len({c['key'] for c in cfg['cases']})==32
+    cases=[]
+    for j,c in enumerate(cfg['cases']):
+        assert (c['source'],c['repeat'],c['order'])==(j//4,j//2%2,j%2)
+        assert len(c['draws'])==96 and all(len(d)==2 and all(type(v)==int and 0<=v<2**48 for v in d) for d in c['draws'])
+        assert len(c['swaps'])==96 and set(c['swaps'])=={0,1}
+        assert len(c['coins'])==16 and all(type(n)==int and 0<=n<2**48 for n in c['coins'])
+        if c['order']:assert all(c[k]==cfg['cases'][j-1][k] for k in ('draws','swaps','coins'))
+        if c['source'] not in eligible:continue
+        data=streams[c['source']]
+        cols=[1,0] if c['order'] else [0,1]
+        den=[sum(sorted(v[j] for _,v in data[:8])[3:5]) for j in cols]
+        values=[[2000*v[j]//d for j,d in zip(cols,den,strict=True)] for _,v in data[8:]]
+        cases.append(dict(key=c['key'],draws=c['draws'],swaps=c['swaps'],coins=c['coins'],values=values))
+    return dict(protocol=PROTOCOL,eligible=eligible,arms=cfg['arms'],cases=cases)
+
+
+if __name__=='__main__':
+    if not __debug__:raise RuntimeError('enable assertions')
+    if sys.argv[1:]==['--fetch']:
+        def fetch(pair):
+            i,s=pair
+            if not (HERE/f'source-{i}'/'snapshots.json').exists():observations(i,s,True)
+        with ThreadPoolExecutor(3) as pool:list(pool.map(fetch,enumerate(spec()['sources'])))
+        with (HERE/'inputs.json').open('x',encoding='utf8',newline='\n') as f:json.dump(materialize(),f,separators=(',',':'))
+    else:assert not sys.argv[1:] and materialize()==json.loads((HERE/'inputs.json').read_bytes())
+    print(sha((HERE/'inputs.json').read_bytes()))

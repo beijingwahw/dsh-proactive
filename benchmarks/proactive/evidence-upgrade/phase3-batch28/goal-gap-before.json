@@ -1,0 +1,107 @@
+{
+  "suite": "file-goal-stage",
+  "classification": "synthetic independent counterexample; no budget-matched benefit claim",
+  "results": [
+    {
+      "name": "unpaired verified goals change subsequent marginal predictions and action while query histories remain identical",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: verified goal labels never reached the action forecast\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-goal-stage.mjs:12:208)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-goal-stage.mjs:4:154)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-goal-stage.mjs:10:1)"
+    }
+  ],
+  "counterexamples": [
+    {
+      "good": 0,
+      "action": "s0",
+      "law": {
+        "s0": 0.9499999999999993,
+        "s1": 0.05000000000000071
+      },
+      "predictions": {
+        "s0": 0.45454545454545453,
+        "s1": 0.45454545454545453
+      },
+      "conditional": {
+        "s0": 0.5,
+        "s1": 0.5
+      },
+      "query": {
+        "version": "query-stage-state.v1",
+        "events": []
+      },
+      "paired": {
+        "version": "acquired-transition-state.v1",
+        "config": {
+          "version": "acquired-transition.v1",
+          "maxLagMs": 3000,
+          "minimumPairs": 1
+        },
+        "events": []
+      },
+      "actualGoals": [
+        {
+          "goal": true,
+          "mu": 0.9499999999999993
+        },
+        {
+          "goal": true,
+          "mu": 0.9499999999999993
+        },
+        {
+          "goal": true,
+          "mu": 0.9499999999999993
+        },
+        {
+          "goal": true,
+          "mu": 0.9499999999999993
+        }
+      ]
+    },
+    {
+      "good": 1,
+      "action": "s0",
+      "law": {
+        "s0": 0.9499999999999993,
+        "s1": 0.05000000000000071
+      },
+      "predictions": {
+        "s0": 0.45454545454545453,
+        "s1": 0.45454545454545453
+      },
+      "conditional": {
+        "s0": 0.5,
+        "s1": 0.5
+      },
+      "query": {
+        "version": "query-stage-state.v1",
+        "events": []
+      },
+      "paired": {
+        "version": "acquired-transition-state.v1",
+        "config": {
+          "version": "acquired-transition.v1",
+          "maxLagMs": 3000,
+          "minimumPairs": 1
+        },
+        "events": []
+      },
+      "actualGoals": [
+        {
+          "goal": false,
+          "mu": 0.9499999999999993
+        },
+        {
+          "goal": false,
+          "mu": 0.9499999999999993
+        },
+        {
+          "goal": false,
+          "mu": 0.9499999999999993
+        },
+        {
+          "goal": false,
+          "mu": 0.9499999999999993
+        }
+      ]
+    }
+  ]
+}

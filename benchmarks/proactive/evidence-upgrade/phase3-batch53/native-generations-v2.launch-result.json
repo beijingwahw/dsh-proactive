@@ -1,0 +1,87 @@
+{
+  "processStatus": 0,
+  "stderr": "",
+  "attempt": {
+    "id": "generation-study-v2",
+    "operationId": "generation-study-v2",
+    "occurrence": "once",
+    "outputRoot": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch53\\native-generations-v2",
+    "request": {
+      "version": "process-tree-request.v1",
+      "executable": "C:\\Users\\28646\\AppData\\Local\\Programs\\cursor\\resources\\app\\resources\\helpers\\node.exe",
+      "args": [
+        "C:\\s\\dsh-proactive\\scripts\\run-file-generation-native.mjs",
+        "--collect",
+        "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch53\\native-generations-v2"
+      ],
+      "cwd": "C:\\s\\dsh-proactive",
+      "budget": {
+        "cpuMs": 177875,
+        "wallMs": 237943.927
+      },
+      "pollMs": 10
+    },
+    "toolBudget": {
+      "tariff": 33,
+      "queries": 10,
+      "actions": 10
+    },
+    "sequence": 1,
+    "at": 1796512798396,
+    "state": "observed",
+    "reportPath": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch50\\native-generations-v1-budget\\attempts\\generation-study-v2\\report.json",
+    "requestPath": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch50\\native-generations-v1-budget\\attempts\\generation-study-v2\\request.json",
+    "process": {
+      "cpuMs": 19734.375,
+      "wallMs": 70976.056,
+      "success": true,
+      "withinBudget": true,
+      "reportDigest": "529f3b460a8aa920d30fe8217af36f91aa9efa2a73a028a5e8f7c1bf664503f1",
+      "report": {
+        "version": "process-tree-report.v1",
+        "runId": "77561483-6b6a-49d7-8d63-e81be426afb2",
+        "requestSha256": "9e0d20fca727fdf62ef72f6755c3f0be37053d3cd25b169ad9d0606a5d892807",
+        "request": {
+          "version": "process-tree-request.v1",
+          "executable": "C:\\Users\\28646\\AppData\\Local\\Programs\\cursor\\resources\\app\\resources\\helpers\\node.exe",
+          "args": [
+            "C:\\s\\dsh-proactive\\scripts\\run-file-generation-native.mjs",
+            "--collect",
+            "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch53\\native-generations-v2"
+          ],
+          "cwd": "C:\\s\\dsh-proactive",
+          "budget": {
+            "cpuMs": 177875,
+            "wallMs": 237943.927
+          },
+          "pollMs": 10
+        },
+        "status": "observed",
+        "hostStartedAt": 1796512799005,
+        "rootPid": 17728,
+        "measurement": {
+          "clock": "QueryPerformanceCounter",
+          "scope": "windows-job-tree-through-zero-active",
+          "termination": "none",
+          "user100ns": 152187500,
+          "kernel100ns": 45156250,
+          "frequency": 10000000,
+          "startTicks": "265179702941",
+          "endTicks": "265889463501",
+          "totalProcesses": 30,
+          "activeProcesses": 0,
+          "rootPid": 17728,
+          "rootExitCode": 0,
+          "peakActiveProcesses": 6,
+          "cpuMs": 19734.375,
+          "wallMs": 70976.056,
+          "suspendedBeforeAssignment": true,
+          "breakawayAllowed": false
+        },
+        "hostFinishedAt": 1796512870657
+      }
+    },
+    "business": null,
+    "launchAt": 1796512798437
+  }
+}

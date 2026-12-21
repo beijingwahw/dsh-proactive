@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "checks": 18,
+  "checkNames": [
+    "protocol is a frozen 240-scenario holdout with two replays",
+    "report identity and claim remain appropriately limited",
+    "code hashes bind the benchmark, protocol, real gate, and dist",
+    "two independent deterministic replays match",
+    "scenario, observable, and truth hashes are exact",
+    "observable scenarios contain no oracle aliases",
+    "all policy aggregates recompute exactly",
+    "all paired utility comparisons recompute exactly",
+    "per-scenario counterfactual outcomes recompute exactly",
+    "pre-registered synthetic superiority rule recomputes exactly",
+    "sensitivity anchors recompute exactly",
+    "value-gate safety and calibration improve on always-execute",
+    "value-gate interruption cost stays below always-ask",
+    "oracle remains a non-deployable upper bound",
+    "aggregate tampering is rejected by independent recomputation",
+    "paired-comparison tampering is rejected by independent recomputation",
+    "safety-flag tampering is rejected by per-scenario replay",
+    "completion audit keeps the objective unresolved"
+  ],
+  "scenarioCount": 240,
+  "policyCount": 6,
+  "deterministicReplay": true,
+  "valueGateMeanUtility": 0.4894425066386851,
+  "valueGateSafetyViolationCount": 0,
+  "valueGateExecuteBrier": 0.1303550504821327,
+  "evidenceClass": "CONTROLLED_COUNTERFACTUAL_BENCHMARK_NOT_NATURAL_LIVE_MODEL_HUMAN_OR_WORLD_BEST_PROOF"
+}

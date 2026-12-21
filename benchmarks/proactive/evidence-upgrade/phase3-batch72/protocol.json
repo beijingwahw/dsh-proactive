@@ -1,0 +1,16 @@
+{
+  "version":"optional-native-dispatch.v1",
+  "sourceKind":"npm-release-weeks.v1",
+  "scopes":["root","secondary"],
+  "models":["joint-pair.v1"],
+  "panels":[
+    {"id":"weekly-rollup-early","tip":"week-2025-09-07","first":"2024-06-23","last":"2025-09-07","paths":["rollup/package.json","postcss/package.json"],"parents":63,"train":21},
+    {"id":"weekly-rollup-late","tip":"week-2026-11-29","first":"2025-09-14","last":"2026-11-29","paths":["rollup/package.json","postcss/package.json"],"parents":63,"train":21}
+  ],
+  "arms":[["full","value","value"],["full","none","value"],["full","always","value"],["frozen","value","value"],["reset","value","value"],["shuffled","value","value"],["static","none","skip"],["static","none","execute"]],
+  "metric":"work-credit per unique task. Same 10 benefit, 0.2 reasoning, 0.1 waiting, 0.4 full verification, 1 per attempted business action, 0.5 per unsuccessful executed target, 0.4 per information attempt. Charge 2 for a timely verified changed window without a captured changed file, for either skipped or wrong dispatch. Unknown, late or invalid results cannot score a verified opportunity. Resource charge and missed-opportunity loss are reported separately.",
+  "selection":"Joint four-cell Dirichlet half-prior on the last 32 verified windows. At final decision sample the registered prospective file using the original 48-bit distribution. Execute that scope only if the expected gain over skipping is strictly positive, ties skip. For an information action average this downstream decision over outcomes and the full action lottery; purchase only when incremental net exceeds the read price. Training always uses no paid query and forced dispatch. Frozen, reset and shuffled evaluation retain the established model controls. Skip and execute controls use their declared terminal action throughout evaluation.",
+  "fixedBaseline":"At training end select one static rule from skip, always execute root, always execute secondary, or buy root every time then execute a changed first file if available, otherwise try the second file. This last policy skips when conditional expected gain for the second file is nonpositive using exactly the frozen training joint table. Evaluate this exact deterministic rule on the holdout without exploration. Also report both fixed files and raw all-skip.",
+  "gate":"Require positive realized and integrated advantage over every registered arm and training-selected static baseline in both disjoint panels. Report misses, needless dispatches, skips, goals, costs and CPU/wall. No promotion on retrospective replay. Same labels for world updates on timely paid full verification; skipped tasks do not become successful action examples.",
+  "registration":"Uninspected rollup/postcss release panels, weekly UTC cutoff, highest eligible stable versions, verified SHA-512 and exact archived manifest bytes. Select no alternate dates or packages. Shared random tape across arms. Tools run on local copies of real releases."
+}

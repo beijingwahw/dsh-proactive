@@ -1,0 +1,650 @@
+diff --git a/scripts/lib/file-history-design.mjs b/scripts/lib/file-history-design.mjs
+--- a/scripts/lib/file-history-design.mjs
++++ b/scripts/lib/file-history-design.mjs
+@@ -63,43 +63,6 @@
+     scopesOfMeasurement: ['whole training job', 'whole evaluation job including recovery'], modelTokens: 0 };
+ }
+ export function actorConfig(p, c) {
+-  const definition = p.config.finiteEvidence;
+-  const world = c.estimator ? { ...definition.world, temporal: { ...definition.world.temporal, estimator: c.estimator } } : definition.world;
+   return { ...p.config, mode: c.mode, ...(c.mode === 'shuffled' ? { feedbackAblation: 'observed-scope-permutation.v1' } : {}),
+-    finiteEvidence: { ...definition, world, queryControl: c.queryControl } };
++    finiteEvidence: { ...p.config.finiteEvidence, queryControl: c.queryControl } };
+ }
+-
+-const temporalPatterns = {
+-  'isolated-noise': '00010000', reversal: '11111111', return: '00111000', alternating: '10101010'
+-};
+-function shuffle(values) {
+-  for (let i = values.length - 1; i > 0; i--) {
+-    const j = randomInt(i + 1);
+-    [values[i], values[j]] = [values[j], values[i]];
+-  }
+-  return values;
+-}
+-export function temporalDesign() {
+-  const p = prepareDesign();
+-  p.version = 'file-temporal-comparison.v1';
+-  const world = p.config.finiteEvidence.world;
+-  world.version = 'file-finite-evidence-world.v3';
+-  world.assumptions[0] = 'independent-emissions-given-current-mechanism-and-context';
+-  world.temporal = { redrawProbability: .25, estimator: 'filtered' };
+-  const controls = [...arms.map(([mode, queryControl]) => ({ mode, queryControl, estimator: 'filtered' })),
+-    ...['stationary','last-pair'].map(estimator => ({ mode:'full',queryControl:'value',estimator }))];
+-  p.cases = shuffle(['direct','inverse'].flatMap(history => Object.keys(temporalPatterns).flatMap(future =>
+-    controls.map(control => ({ id: randomBytes(8).toString('hex'), history, future, ...control })))));
+-  const balanced = () => shuffle([0,0,0,0,1,1,1,1]);
+-  p.stimuli = Object.fromEntries(['direct','inverse'].map(k => [k, [...balanced(),...balanced()]]));
+-  p.scores.contrasts = ['equal model family, transition law, task tape and resource ceiling within each stream',
+-    'first target, eight evaluation targets, factual Brier, paid queries, evaluation net and lifetime net'];
+-  return p;
+-}
+-export function temporalRevisions(p, c) {
+-  const prior = Number(c.history === 'inverse');
+-  return p.stimuli[c.history].map((q, i) => {
+-    const flipped = i < 8 ? Number(i === 3) : Number(temporalPatterns[c.future][i - 8]);
+-    return [q, q ^ prior ^ flipped];
+-  });
+-}
+diff --git a/scripts/run-file-history-intervention.mjs b/scripts/run-file-history-intervention.mjs
+--- a/scripts/run-file-history-intervention.mjs
++++ b/scripts/run-file-history-intervention.mjs
+@@ -5,7 +5,7 @@
+ import { spawn } from 'node:child_process';
+ import readline from 'node:readline';
+ import { fileURLToPath } from 'node:url';
+-import { prepareDesign, revisions, actorConfig, temporalDesign, temporalRevisions } from './lib/file-history-design.mjs';
++import { prepareDesign, revisions, actorConfig } from './lib/file-history-design.mjs';
+ 
+ const script = fileURLToPath(import.meta.url), repo = path.dirname(path.dirname(script));
+ const [cmd, location, id, phase] = process.argv.slice(2);
+@@ -25,16 +25,15 @@
+ }
+ const phases = ['train', 'eval'];
+ function request(p, c, phase) {
+-  const host=p.executionSource==='registered-host.v1'?at('registered','scripts','run-file-history-intervention.mjs'):script;
+-  return { version: 'process-tree-request.v1', executable: process.execPath, cwd: p.registeredRepo,
+-    args: [host, '--phase', root, c.id, phase], budget: p.budgetPerPhase, pollMs: 10 };
++  return { version: 'process-tree-request.v1', executable: process.execPath, cwd: repo,
++    args: [script, '--phase', root, c.id, phase], budget: p.budgetPerPhase, pollMs: 10 };
+ }
+-if (cmd === '--prepare' || cmd === '--pilot' || cmd === '--paired-replay' || cmd === '--temporal') {
++if (cmd === '--prepare' || cmd === '--pilot' || cmd === '--paired-replay') {
+   assert.ok(!fs.existsSync(root), 'experiment location already exists');
+   fs.mkdirSync(root, { recursive: true });
+   fs.copyFileSync(path.join(repo, 'dist/index.mjs'), at('engine.mjs'));
+   fs.copyFileSync(path.join(repo, 'scripts/lib/file-history-actor.mjs'), at('actor.mjs'));
+-  const p = cmd === '--paired-replay' ? read(path.resolve(id)) : cmd === '--temporal' ? temporalDesign() : prepareDesign();
++  const p = cmd === '--paired-replay' ? read(path.resolve(id)) : prepareDesign();
+   if (cmd === '--paired-replay') {
+     assert.equal(p.version, 'file-history-intervention.v1'); assert.equal(p.pilot, false);
+     assert.equal(p.config.finiteEvidence.world.version, 'file-finite-evidence-world.v1');
+@@ -43,7 +42,6 @@
+   }
+   p.registeredRoot = root;
+   p.registeredRepo = repo;
+-  p.executionSource = 'registered-host.v1';
+   p.pilot = cmd === '--pilot';
+   if (p.pilot) p.cases = [p.cases.find(c => c.mode === 'full' && c.queryControl === 'value')];
+   const auditDir = 'src/runtime/finite-evidence-audit';
+@@ -65,8 +63,7 @@
+   assert.equal(hash(process.execPath), p.node.sha256);
+   assert.equal(hash(at('engine.mjs')), p.engineHash);
+   assert.equal(hash(at('actor.mjs')), p.sources['scripts/lib/file-history-actor.mjs']);
+-  const hostRoot=p.executionSource==='registered-host.v1'?at('registered'):repo;
+-  for (const [f, h] of Object.entries(p.sources)) assert.equal(hash(path.join(hostRoot, f)), h, f);
++  for (const [f, h] of Object.entries(p.sources)) assert.equal(hash(path.join(repo, f)), h, f);
+   for (const c of p.cases) for (const stage of phases) {
+     const prefix = at(c.id + '.' + stage);
+     const req = prefix + '.request.json', report = prefix + '.report.json', claim = prefix + '.claim.json';
+@@ -81,7 +78,7 @@
+       continue;
+     }
+     save(claim, { protocol: hash(at('protocol.json')), request: hash(req) });
+-    const child = spawn('pwsh', ['-NoProfile', '-File', path.join(hostRoot, 'scripts/measure-process-tree.ps1'),
++    const child = spawn('pwsh', ['-NoProfile', '-File', path.join(repo, 'scripts/measure-process-tree.ps1'),
+       '-Request', req, '-Report', report], { windowsHide: true, stdio: 'inherit' });
+     await closed(child);
+     console.log(c.id, stage);
+@@ -116,7 +113,7 @@
+   }
+   try {
+     send('open', { config, phase });
+-    const trajectory = p.version === 'file-temporal-comparison.v1' ? temporalRevisions(p,c) : revisions(c.history, c.future);
++    const trajectory = revisions(c.history, c.future);
+     for (const [i, { query, goal }] of config.finiteEvidence.pairs.entries()) {
+       if (query.phase !== phase) continue;
+       send('entropy', { values: { [query.id]: p.entropy[query.id], [goal.id]: p.entropy[goal.id] } });
+@@ -130,4 +127,4 @@
+     child.stdin.end(); await status;
+     save(prefix + '.done.json', { environmentPid: process.pid, ...completion });
+   } finally { fs.closeSync(journal); child.stdin.destroy(); if (child.exitCode === null) child.kill(); }
+-} else throw Error('expected --prepare, --pilot, --paired-replay, --temporal, --launch or --phase');
++} else throw Error('expected --prepare, --pilot, --paired-replay, --launch or --phase');
+diff --git a/scripts/score-file-history-intervention.mjs b/scripts/score-file-history-intervention.mjs
+--- a/scripts/score-file-history-intervention.mjs
++++ b/scripts/score-file-history-intervention.mjs
+@@ -11,38 +11,20 @@
+ const root = path.resolve(process.argv[2]), at = (...parts) => path.join(root, ...parts);
+ const read = f => JSON.parse(fs.readFileSync(f)), hash = f => createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+ const p = read(at('protocol.json')), repo = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+-const temporal = p.version === 'file-temporal-comparison.v1';
+-const modes = ['full/value', 'full/none', 'frozen/value', 'reset/value', 'static/value', 'shuffled/value'];
+-const controls = temporal ? [...modes.map(m => 'filtered/' + m), 'stationary/full/value','last-pair/full/value'] : modes;
+-const histories = temporal ? ['direct','inverse'] : ['direct', 'uncorrelated', 'inverse'];
+-const futures = temporal ? ['isolated-noise','reversal','return','alternating'] : ['direct','inverse'];
+-assert.ok(temporal || p.version === 'file-history-intervention.v1');
+-if (temporal) {
+-  assert.deepEqual(p.config.finiteEvidence.world.temporal, { redrawProbability: .25, estimator: 'filtered' });
+-  for (const h of histories) {
+-    const bits = p.stimuli[h]; assert.equal(bits.length,16); assert.ok(bits.every(x => x === 0 || x === 1));
+-    for (const half of [bits.slice(0,8),bits.slice(8)]) assert.equal(half.filter(Boolean).length,4);
+-  }
+-}
++const controls = ['full/value', 'full/none', 'frozen/value', 'reset/value', 'static/value', 'shuffled/value'];
++const histories = ['direct', 'uncorrelated', 'inverse'], futures = ['direct', 'inverse'];
++assert.equal(p.version, 'file-history-intervention.v1');
+ assert.deepEqual(p.budgetPerPhase, { cpuMs: 30000, wallMs: 60000 });
+ assert.equal(p.modelTokens, 0);
+ assert.equal(hash(at('engine.mjs')), p.engineHash);
+ assert.equal(hash(at('actor.mjs')), p.sources['scripts/lib/file-history-actor.mjs']);
+ for (const [f, h] of Object.entries(p.sources)) assert.equal(hash(path.join(repo, f)), h, f);
+-const arm = c => (temporal ? c.estimator + '/' : '') + c.mode + '/' + c.queryControl;
+-const keys = p.cases.map(c => [c.history, c.future, arm(c)].join());
++const keys = p.cases.map(c => [c.history, c.future, c.mode + '/' + c.queryControl].join());
+ if (!p.pilot) assert.deepEqual(keys.sort(), histories.flatMap(h => futures.flatMap(f => controls.map(c => [h, f, c].join()))).sort());
+ const bytes = (revision, scope) => Object.fromEntries(['s0', 's1'].map((s, i) => [s, Buffer.from(JSON.stringify({
+   schema: 'config.v1', revision, value: scope === i ? 42 : -1, unit: 'ms'
+ })).toString('base64')]));
+ function expected(i, c) {
+-  if (temporal) {
+-    const signal = p.stimuli[c.history][i], j = i-8;
+-    const changed = j < 0 ? i===3 : c.future==='isolated-noise' ? j===3 : c.future==='reversal' ? true :
+-      c.future==='return' ? j>=2 && j<=4 : j%2===0;
+-    const direct = (c.history==='direct') !== changed;
+-    return [signal,direct?signal:1-signal];
+-  }
+   const trainQuery = '01010011', evalQuery = '10010110';
+   const signal = Number(i < 8 ? trainQuery[i] : evalQuery[i - 8]);
+   const target = i < 8 ? Number(({ direct: '01010101', inverse: '10100101', uncorrelated: '00110101' })[c.history][i])
+@@ -54,9 +36,7 @@
+ for (const c of p.cases) {
+   const dir = at(c.id), state = read(path.join(dir, 'state.json')), conf = state.config;
+   assert.equal(conf.mode, c.mode);
+-  const world = p.config.finiteEvidence.world;
+-  assert.deepEqual(conf.finiteEvidence, { ...p.config.finiteEvidence, queryControl: c.queryControl,
+-    world: temporal ? {...world, temporal:{redrawProbability:.25,estimator:c.estimator}} : world });
++  assert.deepEqual(conf.finiteEvidence, { ...p.config.finiteEvidence, queryControl: c.queryControl });
+   for (const [k, v] of Object.entries(p.config)) if (k !== 'finiteEvidence') assert.deepEqual(conf[k], v, k);
+   const audit = auditFileFiniteControlState(state);
+   assert.equal(audit.pairs, 16);
+@@ -67,8 +47,7 @@
+     assert.deepEqual(read(prefix + '.claim.json'), { protocol: hash(at('protocol.json')), request: hash(reqFile) });
+     assert.deepEqual(req.budget, p.budgetPerPhase);
+     assert.equal(req.cwd, p.registeredRepo);
+-    const hostRoot=p.executionSource==='registered-host.v1'?path.win32.join(p.registeredRoot,'registered'):p.registeredRepo;
+-    assert.deepEqual(req.args, [path.win32.join(hostRoot, 'scripts/run-file-history-intervention.mjs'), '--phase', p.registeredRoot, c.id, phase]);
++    assert.deepEqual(req.args, [path.win32.join(p.registeredRepo, 'scripts/run-file-history-intervention.mjs'), '--phase', p.registeredRoot, c.id, phase]);
+     const report = read(prefix + '.report.json'), os = scoreProcessTree(report, fs.readFileSync(reqFile, 'utf8'));
+     assert.ok(os.identifiable && os.withinBudget && os.success);
+     assert.ok(report.measurement.totalProcesses >= 2);
+@@ -100,8 +79,6 @@
+       assert.ok(Math.abs(cost - audit.details[i].tariffCost) < 1e-10);
+       const row = { task: g.task.id, query: info?.scope ?? null, chosen, goal, probability: g.decision.behaviorProbabilities[chosen],
+         prediction: g.decision.predictions[chosen], weights: q.decision.context.finiteEvidence.plan.weights,
+-        ...(temporal ? { retrievedEventId:q.decision.context.finiteEvidence.plan.retrievedEventId??null,
+-          forecastStatus:q.decision.context.finiteEvidence.status } : {}),
+         brier: (g.decision.predictions[chosen] - Number(goal)) ** 2, tariffNet: 10 * Number(goal) - cost };
+       phaseRows.push(row); rows.push(row); priorBytes = final;
+     }
+@@ -115,8 +92,8 @@
+ }
+ const summary = {};
+ if (!p.pilot) for (const control of controls) {
+-  const filtered = runs.filter(r => arm(r) === control);
+-  const groups = temporal ? Object.fromEntries(futures.map(f=>[f,r=>r.future===f])) : { aligned: r => r.history === r.future, unrelated: r => r.history === 'uncorrelated',
++  const filtered = runs.filter(r => r.mode + '/' + r.queryControl === control);
++  const groups = { aligned: r => r.history === r.future, unrelated: r => r.history === 'uncorrelated',
+     reversed: r => r.history !== 'uncorrelated' && r.history !== r.future };
+   summary[control] = {};
+   for (const [key, select] of Object.entries(groups)) {
+@@ -126,7 +103,7 @@
+       evalNet: sum(group.map(r => r.eval.net)), lifetimeNet: sum(group.map(r => r.lifetimeNet)) };
+   }
+ }
+-const score = { version: temporal?'file-temporal-comparison-score.v1':'file-history-intervention-score.v1', protocol: hash(at('protocol.json')), pilot: p.pilot,
++const score = { version: 'file-history-intervention-score.v1', protocol: hash(at('protocol.json')), pilot: p.pilot,
+   summary, runs, unit: 'work-credit', scope: 'synthetic mechanism, fixed tasks, shared random draws; measured train and eval jobs',
+   excludedCosts: ['supervisor outside Windows job', 'independent evaluator'], populationConfidence: null, policyPromoted: false };
+ if (process.argv[3]) fs.writeFileSync(path.resolve(process.argv[3]), JSON.stringify(score, null, 2) + '\n', { flag: 'wx' });
+diff --git a/src/runtime/file-finite-evidence-study.ts b/src/runtime/file-finite-evidence-study.ts
+--- a/src/runtime/file-finite-evidence-study.ts
++++ b/src/runtime/file-finite-evidence-study.ts
+@@ -5,7 +5,6 @@
+ import {FileFiniteEvidence,type FileFiniteWorld,type FileFinitePlanInput,type FileFiniteEvidenceEvent} from './file-finite-evidence.js';
+ import {fileDigest,acceptsFileConfiguration,verifyFileChange} from './file-change-contract.js';
+ import {operationId} from './operation-ledger.js';
+-import {readFileFiniteFeedbackDraw} from './file-finite-feedback.js';
+ 
+ const insist=(condition:unknown,message:string)=>{if(!condition)throw Error(`finite evidence study: ${message}`);};
+ /** Read-only bridge from an already verified domain. This repeats the byte,
+@@ -21,7 +20,7 @@
+     const probabilities=d.behaviorProbabilities;
+     insist(equal(d.candidates,candidates)&&probabilities&&equal(Object.keys(probabilities),candidates)&&candidates.includes(d.chosenModel)
+       &&candidates.every(s=>Number.isFinite(probabilities![s])&&probabilities![s]>=0&&probabilities![s]<=1&&Number.isSafeInteger(probabilities![s]*2**48))
+-      &&candidates.reduce((n,s)=>n+probabilities![s]*2**48,0)===2**48&&probabilities![d.chosenModel]>0,'unknown original selection law');
++      &&Math.abs(candidates.reduce((n,s)=>n+probabilities![s],0)-1)<1e-12&&probabilities![d.chosenModel]>0,'unknown original selection law');
+     return probabilities![d.chosenModel];
+   };
+   const operation=(taskId:string,id:string,occurrence:string,attempts:number)=>{
+@@ -67,21 +66,8 @@
+   return events;
+ }
+ export function createFileFiniteEvidenceStudy(input:Pick<FileChangeSnapshot,'config'|'records'|'operations'>,definition:FileFiniteWorld){
+-  const mode=input.config.mode;
+-  if(mode==='value-frozen'||mode==='world-frozen')throw Error('finite evidence study: unsupported learning control');
+-  const model=new FileFiniteEvidence(definition,mode);
+-  const decisions=new Map(input.records.map(r=>[r.decision.id,r.decision]));
+-  for(const event of readFileFiniteEvidenceEvents(input,definition)){
+-    const original=decisions.get(event.targetDecisionId)!.context.finiteFeedback;
+-    if(mode==='shuffled'&&event.phase==='eval'){
+-      const draw=readFileFiniteFeedbackDraw(original),identity=input.config.finiteFeedbackEntropy;
+-      insist(draw.method===(identity?.method??'crypto-uniform-48')&&draw.sourceId===identity?.sourceId,'original feedback entropy source mismatch');
+-      model.observe(event,draw);
+-    }else{
+-      insist(original===undefined,'unexpected feedback draw on a factual decision');
+-      model.observe(event);
+-    }
+-  }
++  const model=new FileFiniteEvidence(definition,input.config.mode as 'full'|'frozen'|'reset'|'static');
++  for(const event of readFileFiniteEvidenceEvents(input,definition))model.observe(event);
+   const snapshot=model.snapshot();
+   return {version:'file-finite-evidence-study.v1' as const,kind:'model-study-not-execution' as const,snapshot,
+     provenance:{pairs:input.records.length/2,originalDecisionProbabilities:true as const,verifiedSelectedBytes:true as const,unselectedLabelsUsed:false as const,
+diff --git a/src/runtime/file-finite-evidence.ts b/src/runtime/file-finite-evidence.ts
+--- a/src/runtime/file-finite-evidence.ts
++++ b/src/runtime/file-finite-evidence.ts
+@@ -9,11 +9,7 @@
+ type Bits=[boolean,boolean];
+ export interface FileFiniteWorldRow {query:Bits;goal:Bits;probability:number}
+ export interface FileFiniteWorld {
+-  version:'file-finite-evidence-world.v1'|'file-finite-evidence-world.v2'|'file-finite-evidence-world.v3';scopes:[string,string];assumptions:readonly string[];
+-  /** v3 only. At each pair boundary the latent mechanism is redrawn with the
+-   * stated probability. The initial law supplies omitted redraw weights.
+-   * Estimators change what is retained, independently of the physical law. */
+-  temporal?:{redrawProbability:number;estimator:'stationary'|'filtered'|'last-pair';redrawWeights?:number[]};
++  version:'file-finite-evidence-world.v1'|'file-finite-evidence-world.v2';scopes:[string,string];assumptions:readonly string[];
+   models:Array<{id:string;prior:number;contexts:Record<string,FileFiniteWorldRow[]>}>;
+ }
+ export interface FileFiniteEvidenceEvent {
+@@ -37,7 +33,6 @@
+ }
+ type JointRow={model:number;row:FileFiniteWorldRow};
+ type Joint={rows:JointRow[];belief:number[]};
+-type PairLabels={context:string;queryScope:string|null;queryLabel:boolean|null;goalScope:string;outcome:boolean|null};
+ type VectorValue={values:number[];goals:number[];queries:number[];costs:number[];processCosts:number[];worstCost:number};
+ type Choice=VectorValue&{value:number};
+ class ModelUnavailable extends Error {constructor(readonly status:Status|'computation-limit',message:string){super(message);}}
+@@ -59,17 +54,11 @@
+   private weights:number[]|null;
+   private status:Status='ready';private logPredictiveProbability:number|null=0;private failureEventId:string|null=null;
+   constructor(world:FileFiniteWorld,private readonly mode:Mode='full'){
+-    const temporal=world?.version==='file-finite-evidence-world.v3';
+-    insist(world&&keys(world,['version','scopes','assumptions','models',...(temporal?['temporal']:[])])&&['file-finite-evidence-world.v1','file-finite-evidence-world.v2','file-finite-evidence-world.v3'].includes(world.version),'invalid world contract');
+-    insist(equal(world.assumptions,temporal?['independent-emissions-given-current-mechanism-and-context',...assumptions.slice(1)]:assumptions),'unsupported world assumptions');
+-    if(temporal)insist(world.temporal&&keys(world.temporal,['redrawProbability','estimator',...(world.temporal.redrawWeights===undefined?[]:['redrawWeights'])])&&probability(world.temporal.redrawProbability)
+-      &&['stationary','filtered','last-pair'].includes(world.temporal.estimator),'invalid temporal definition');
++    insist(world&&keys(world,['version','scopes','assumptions','models'])&&['file-finite-evidence-world.v1','file-finite-evidence-world.v2'].includes(world.version),'invalid world contract');
++    insist(equal(world.assumptions,assumptions),'unsupported world assumptions');
+     insist(Array.isArray(world.scopes)&&world.scopes.length===2&&new Set(world.scopes).size===2&&world.scopes.every(s=>/^[a-z][a-z0-9_-]{0,31}$/.test(s)),'invalid scopes');
+     insist(['full','frozen','reset','static','shuffled'].includes(mode),'unsupported learning control');
+     insist(Array.isArray(world.models)&&world.models.length>0&&world.models.length<=8&&new Set(world.models.map(m=>m.id)).size===world.models.length,'invalid model collection');
+-    const renewal=world.temporal?.redrawWeights;
+-    if(renewal!==undefined)insist(Array.isArray(renewal)&&renewal.length===world.models.length&&Array.from(renewal).every(probability)
+-      &&Math.abs(renewal.reduce((n,p)=>n+p,0)-1)<1e-12,'invalid redraw law');
+     for(const model of world.models){
+       insist(model&&keys(model,['id','prior','contexts'])&&id(model.id)&&probability(model.prior),'missing or invalid explicit model prior');
+       insist(model.contexts&&typeof model.contexts==='object'&&!Array.isArray(model.contexts)&&Object.keys(model.contexts).length>0&&Object.keys(model.contexts).length<=8,'invalid contexts');
+@@ -112,40 +101,15 @@
+   }
+   private marginal(joint:Joint){const weights=this.initial().map(()=>0);for(let i=0;i<joint.rows.length;i++)weights[joint.rows[i].model]+=joint.belief[i];return weights;}
+   private selected(joint:Joint,part:'query'|'goal',context:string,weights:number[],query?:{scope:string;label:boolean}){
+-    if(this.world.version!=='file-finite-evidence-world.v1')return finiteMarginals(this.world,weights,context,part,query);
++    if(this.world.version==='file-finite-evidence-world.v2')return finiteMarginals(this.world,weights,context,part,query);
+     return Object.fromEntries(this.world.scopes.map((s,i)=>[s,joint.belief.reduce((n,p,j)=>n+p*Number(joint.rows[j].row[part][i]),0)]));
+   }
+   private mask(event:FileFiniteEvidenceEvent,outcome=event.goal.outcome){
+     const qi=event.query.scope===null?-1:this.world.scopes.indexOf(event.query.scope),gi=this.world.scopes.indexOf(event.goal.scope);
+     return (r:JointRow)=>(event.query.label===null||r.row.query[qi]===event.query.label)&&(outcome===null||r.row.goal[gi]===outcome);
+   }
+-  private fixed(phase:'train'|'eval'){return phase==='eval'&&['frozen','static'].includes(this.mode);}
+-  private recent(context:string,phase:'train'|'eval'){
+-    for(let i=this.events.length-1;i>=0;i--){
+-      const e=this.events[i];
+-      if(e.context!==context||e.query.label===null||e.goal.outcome===null||this.fixed(phase)&&e.phase!=='train')continue;
+-      const outcome=this.mode==='shuffled'&&e.phase==='eval'?this.feedback.find(f=>f.targetDecisionId===e.targetDecisionId)?.label:e.goal.outcome;
+-      if(typeof outcome==='boolean')return {id:e.id,context,queryScope:e.query.scope,queryLabel:e.query.label,goalScope:e.goal.scope,outcome};
+-    }
+-    return null;
+-  }
+-  private atContext(context:string,phase:'train'|'eval',incoming:number[],candidate?:PairLabels){
+-    if(phase==='eval'&&this.mode==='reset')return this.initial();
+-    if(this.world.temporal?.estimator!=='last-pair')return incoming;
+-    const pair=!this.fixed(phase)&&candidate?.context===context&&candidate.queryLabel!==null&&candidate.outcome!==null
+-      ?candidate:this.recent(context,phase);
+-    if(!pair)return this.initial();
+-    const qi=this.world.scopes.indexOf(pair.queryScope!),gi=this.world.scopes.indexOf(pair.goalScope);
+-    const joint=this.joint(context,this.initial());
+-    return this.marginal(this.condition(joint,r=>r.row.query[qi]===pair.queryLabel&&r.row.goal[gi]===pair.outcome));
+-  }
+-  private learned(weights:number[],posterior:number[],phase:'train'|'eval',context:string,pair:PairLabels){
+-    if(this.world.temporal?.estimator==='last-pair')return this.atContext(context,phase,weights,pair);
+-    if(this.fixed(phase))return [...weights];
+-    if(this.world.temporal?.estimator!=='filtered')return posterior;
+-    const h=this.world.temporal.redrawProbability;
+-    const renewal=this.world.temporal.redrawWeights??this.initial();
+-    return posterior.map((p,i)=>(1-h)*p+h*renewal[i]);
++  private learned(weights:number[],posterior:number[],phase:'train'|'eval'){
++    return phase==='eval'&&['frozen','static'].includes(this.mode)?[...weights]:posterior;
+   }
+   private validateEvent(event:FileFiniteEvidenceEvent){
+     insist(event&&keys(event,['id','context','phase','at','sourceDecisionId','targetDecisionId','query','goal'])&&[event.id,event.context,event.sourceDecisionId,event.targetDecisionId].every(id)
+@@ -166,15 +130,12 @@
+     let weights=this.weights,status=this.status,logPredictiveProbability=this.logPredictiveProbability,failureEventId=this.failureEventId;
+     const feedback=shuffled?fileFiniteFeedbackTrace(this.events,event,draw):undefined;
+     if(weights&&status==='ready'){
++      const start=this.effective(weights,event.phase);
+       try{
+-        const start=this.atContext(event.context,event.phase,weights);
+         const joint=this.joint(event.context,start),mask=this.mask(event),mass=joint.belief.reduce((n,p,i)=>n+(mask(joint.rows[i])?p:0),0);
+         // Score the factual result under its original predictive law. A
+         // resampled target is separate synthetic attribution, never a fact.
+-        const factual=this.condition(joint,mask),posterior=this.marginal(feedback?this.condition(joint,this.mask(event,feedback.label)):factual);
+-        weights=this.learned(start,posterior,event.phase,event.context,{context:event.context,queryScope:event.query.scope,
+-          queryLabel:event.query.label,goalScope:event.goal.scope,outcome:event.goal.outcome===null?null:feedback?feedback.label:event.goal.outcome});
+-        logPredictiveProbability=logPredictiveProbability!+Math.log(mass);
++        const factual=this.condition(joint,mask),posterior=this.marginal(feedback?this.condition(joint,this.mask(event,feedback.label)):factual);weights=this.learned(start,posterior,event.phase);logPredictiveProbability=logPredictiveProbability!+Math.log(mass);
+       }catch(e){if(!(e instanceof ModelUnavailable))throw e;status=e.status as Status;weights=null;logPredictiveProbability=null;failureEventId=event.id;}
+     }
+     this.events.push(event);if(feedback)this.feedback.push(feedback);this.weights=weights;this.status=status;this.logPredictiveProbability=logPredictiveProbability;this.failureEventId=failureEventId;
+@@ -182,7 +143,7 @@
+   forecast(context:string,query?:{scope:string;label:boolean},phase:'train'|'eval'='eval'){
+     if(!this.weights)return {status:this.status,query:null,goal:null,weights:null,policyValueIdentifiable:false as const};
+     try{
+-      const weights=this.atContext(context,phase,this.weights);
++      const weights=this.effective(this.weights,phase);
+       let joint=this.joint(context,weights);
+       if(query){insist(this.world.scopes.includes(query.scope)&&typeof query.label==='boolean','invalid acquired query');const i=this.world.scopes.indexOf(query.scope);joint=this.condition(joint,r=>r.row.query[i]===query.label);}
+       return {status:'model-conditional' as const,query:this.selected(joint,'query',context,weights,query),goal:this.selected(joint,'goal',context,weights,query),weights:this.marginal(joint),policyValueIdentifiable:false as const};
+@@ -216,8 +177,6 @@
+       confidenceInterval:null,returnBoundClaimed:false as const,assumptions:[...this.world.assumptions],additionalCostPerPair:input.additionalCostPerPair,
+       costScope:'fixed domain tariff plus declared additional cost; actual process costs require separate metering',
+       ...(input.processCosts?{processCostScope:'branch forecast subtracted from value; excluded from tariff reservation and worstCaseCost',actualProcessCostsIncluded:false as const}:{}),
+-      ...(this.world.temporal?{temporal:{...this.world.temporal},...(this.world.temporal.estimator==='last-pair'?
+-        {retrievedEventId:mode==='reset'?null:this.recent(input.contexts[0],phase)?.id??null}:{})}:{}),
+       ...(phase==='train'?{phase}:{}),...(mode==='shuffled'?{feedbackControl:'past-observed-goal-resample.v1',parameterInterpretation:'synthetic-control-weights-not-factual-posterior'}:{})};
+     const unavailable=(status:string,reason:string)=>({...metadata,status,reason,selected:null,choices:null,nodes});
+     if(!this.weights)return unavailable(this.status,'model evidence unresolved');
+@@ -225,13 +184,12 @@
+     // while that mechanism can still generate this branch's REAL outcome.
+     // Values therefore integrate every root-supported mechanism; policy choices
+     // still use the learned belief. The horizon is bounded to two pairs.
++    const physicalSupport=this.effective(this.weights,phase).map(w=>w>0);
+     const tick=()=>{if(++nodes>input.maxNodes)throw new ModelUnavailable('computation-limit','finite planning work limit reached');};
+     const zero=():VectorValue=>({values:this.initial().map(()=>0),goals:this.initial().map(()=>0),queries:this.initial().map(()=>0),costs:this.initial().map(()=>0),processCosts:this.initial().map(()=>0),worstCost:0});
+-    const renewal=this.world.temporal?.redrawWeights??this.initial();
+     const scalar=(w:number[],v:number[])=>w.reduce((n,p,i)=>n+p*v[i],0);
+-    const solve=(incoming:number[],index:number,budget:number,credits:number,physicalSupport:boolean[]):{selected:string;choices:Record<string,Choice>;best:Choice}|null=>{
+-      tick();const weights=this.effective(incoming,phase),joint=this.joint(input.contexts[index],weights),choices:Record<string,Choice>={};
+-      const physicalRows=mode==='shuffled'||this.world.temporal?this.joint(input.contexts[index],weights.map((w,i)=>Number(w>0||physicalSupport[i]))).rows:joint.rows;
++    const solve=(incoming:number[],index:number,budget:number,credits:number):{selected:string;choices:Record<string,Choice>;best:Choice}|null=>{
++      tick();const weights=this.effective(incoming,phase),joint=this.joint(input.contexts[index],weights),choices:Record<string,Choice>={},physicalRows=mode==='shuffled'?this.world.models.flatMap((m,model)=>physicalSupport[model]?m.contexts[input.contexts[index]].map(row=>({model,row})):[]):joint.rows;
+       for(const key of ['none',...(budget>0&&mode!=='static'?scopes.map(s=>'inspect:'+s):[])]){
+         const query=key==='none'?null:key.slice(8),qi=query===null?-1:scopes.indexOf(query),queryCost=query===null?0:FILE_INFORMATION_COST;
+         const worstCurrent=2.9+input.additionalCostPerPair+queryCost;if(credits+1e-12<worstCurrent)continue;
+@@ -250,28 +208,13 @@
+             const feedback=mode==='shuffled'&&index+1<horizon?fileFiniteFeedbackLaw(fileFiniteFeedbackBank(this.events,input.contexts[index])):[{label:outcome,probability:1}];
+             for(const synthetic of feedback){
+               const next=index+1===horizon?{best:zero()}:(()=>{const learnedMask=(r:JointRow)=>qMask(r)&&(synthetic.label===null||r.row.goal[gi]===synthetic.label);
+-                const after=this.marginal(this.condition(joint,learnedMask)),h=this.world.temporal?.redrawProbability??0;
+-                const support=this.world.temporal?renewal.map((p,i)=>h>0&&p>0||h<1&&physicalSupport[i]&&probabilityByModel[i]>0):physicalSupport;
+-                const nextWeights=this.learned(weights,after,phase,input.contexts[index+1],{context:input.contexts[index],queryScope:query,queryLabel:label,goalScope:scope,outcome:synthetic.label});
+-                return solve(nextWeights,index+1,budget-Number(query!==null),credits-spent,support);})();
++                const after=this.marginal(this.condition(joint,learnedMask));return solve(this.learned(weights,after,phase),index+1,budget-Number(query!==null),credits-spent);})();
+               if(!next){feasible=false;break;}
+               value.worstCost=Math.max(value.worstCost,spent+next.best.worstCost);
+-              // Project the continuation utility of each possible next mechanism
+-              // back to the actual current mechanism. Belief updates alone do
+-              // not account for a physical transition.
+-              const hazard=this.world.temporal?.redrawProbability;
+-              let nextValue=next.best;
+-              if(hazard&&index+1<horizon){
+-                nextValue={...next.best};
+-                for(const k of ['values','goals','queries','costs','processCosts'] as const){
+-                  const mean=scalar(renewal,next.best[k]);
+-                  nextValue[k]=next.best[k].map(v=>(1-hazard)*v+hazard*mean);
+-                }
+-              }
+               for(let i=0;i<weights.length;i++){
+-                const mass=probabilityByModel[i]*synthetic.probability;value.values[i]+=mass*(currentValue+nextValue.values[i]);
+-                value.goals[i]+=mass*(Number(outcome)+nextValue.goals[i]);value.queries[i]+=mass*(Number(query!==null)+nextValue.queries[i]);value.costs[i]+=mass*(spent+nextValue.costs[i]);
+-                value.processCosts[i]+=mass*(processCost+nextValue.processCosts[i]);
++                const mass=probabilityByModel[i]*synthetic.probability;value.values[i]+=mass*(currentValue+next.best.values[i]);
++                value.goals[i]+=mass*(Number(outcome)+next.best.goals[i]);value.queries[i]+=mass*(Number(query!==null)+next.best.queries[i]);value.costs[i]+=mass*(spent+next.best.costs[i]);
++                value.processCosts[i]+=mass*(processCost+next.best.processCosts[i]);
+               }
+             }
+           }
+@@ -283,8 +226,8 @@
+       const selected=available.reduce((a,b)=>choices[b].value>choices[a].value+1e-12?b:a);return {selected,choices,best:choices[selected]};
+     };
+     try{
+-      const weights=this.atContext(input.contexts[0],phase,this.weights);for(const context of input.contexts)this.joint(context,weights);
+-      const result=solve(weights,0,input.queryBudget,input.creditBudget,weights.map(w=>w>0));if(!result||!result.choices.none)return unavailable('budget-infeasible','no common feasible no-query baseline');
++      const weights=this.effective(this.weights,phase);for(const context of input.contexts)this.joint(context,weights);
++      const result=solve(weights,0,input.queryBudget,input.creditBudget);if(!result||!result.choices.none)return unavailable('budget-infeasible','no common feasible no-query baseline');
+       const baseline=result.choices.none,choices=Object.fromEntries(Object.entries(result.choices).map(([key,c])=>{
+         const differences=c.values.map((v,i)=>v-baseline.values[i]),supported=differences.filter((_,i)=>weights[i]>0);
+         return [key,{value:c.value,increment:c.value-baseline.value,expectedGoals:scalar(weights,c.goals),expectedQueries:scalar(weights,c.queries),expectedCost:scalar(weights,c.costs),worstCaseCost:c.worstCost,
+diff --git a/src/runtime/file-finite-release.ts b/src/runtime/file-finite-release.ts
+--- a/src/runtime/file-finite-release.ts
++++ b/src/runtime/file-finite-release.ts
+@@ -16,7 +16,7 @@
+ export interface FileFiniteProgram {
+   version:'file-finite-program.v1';policy:Policy;createdAt:number;validUntil:number;pairsPerRun:number;template:Template;
+   source:{root:string;sha256:string;tenantId:string;cutoff:number;eventIds:string[];taskIds:string[];tariffCost:number};
+-  fit:{rule:'new-explicit-prior-original-events.v1'|'cold-context-retrieval.v1'|'transfer-predictive-prior.v1';newPriors:number[];weights:number[];cpuMicros:number;wallMs:number;costScope:'local-fitting-only'};
++  fit:{rule:'new-explicit-prior-original-events.v1';newPriors:number[];weights:number[];cpuMicros:number;wallMs:number;costScope:'local-fitting-only'};
+   /** Original executed parent and its durable run owner; never a new receipt. */
+   sourceRun?:FileFiniteSourceRun;
+   digest:string;
+@@ -53,22 +53,7 @@
+   insist(s.records.every(r=>r.applied||r.closure)&&s.finiteEvidence?.completed.length===s.records.length/2&&s.finiteEvidence.model.events.length===s.records.length/2,'source includes unresolved or excluded pairs');
+   return {domain,s,hash:sha(bytes)};
+ }
+-function refit(domain:FileChangeDomain,s:FileChangeSnapshot,priors:number[]){
+-  const world=structuredClone(s.config.finiteEvidence!.world),temporal=world.temporal;
+-  insist(Array.isArray(priors)&&priors.length===world.models.length,'prior dimension');
+-  // A new run's initial belief and the environmental renewal distribution
+-  // are distinct. Bind the source dynamics before replacing its initial prior.
+-  if(temporal)temporal.redrawWeights??=world.models.map(m=>m.prior);
+-  world.models.forEach((m,i)=>m.prior=priors[i]);
+-  const fit=domain.evidenceModelStudy(world).snapshot;
+-  insist(fit.status==='ready'&&fit.weights,'unavailable fit');
+-  const rule:FileFiniteProgram['fit']['rule']=!temporal?'new-explicit-prior-original-events.v1':
+-    temporal.estimator==='last-pair'?'cold-context-retrieval.v1':'transfer-predictive-prior.v1';
+-  // An empty successor has no same-context pair it can retrieve. Its first
+-  // decision must use the declared cold prior, with the source fit kept for audit.
+-  if(rule!=='cold-context-retrieval.v1')world.models.forEach((m,i)=>m.prior=fit.weights![i]);
+-  return {world,fit,rule};
+-}
++function refit(domain:FileChangeDomain,s:FileChangeSnapshot,priors:number[]){const world=structuredClone(s.config.finiteEvidence!.world);insist(Array.isArray(priors)&&priors.length===world.models.length,'prior dimension');world.models.forEach((m,i)=>m.prior=priors[i]);const fit=domain.evidenceModelStudy(world).snapshot;insist(fit.status==='ready'&&fit.weights,'unavailable fit');world.models.forEach((m,i)=>m.prior=fit.weights![i]);return {world,fit};}
+ function validateTemplate(p:{template:Template;pairsPerRun:number}){
+   const t=p.template,c=t.finiteEvidence.processCostProfile,at=c?.fittedAt??0,context=c?Object.keys(c.contexts)[0]:'validation',target={id:'validate-g',windowStart:at+3000,windowEnd:at+4000,deadlineAt:at+5000};
+   new FileFinitePolicy({...t.finiteEvidence,pairs:[{query:{id:'validate-q',phase:'eval',purpose:'observation-only',windowStart:at,windowEnd:at+1000,deadlineAt:at+2000,evidencePlan:{context,target}},goal:{...target,phase:'eval',informationAccess:'unavailable',evidenceFrom:{context,taskId:'validate-q'}}}]},t.mode as 'full');
+@@ -82,11 +67,11 @@
+   insist(time(input.createdAt)&&input.createdAt>=cutoff&&time(input.validUntil)&&input.validUntil>input.createdAt&&id(input.policy?.id),'candidate identity or validity');
+   for(let ancestor=input.sourceRun;ancestor;ancestor=ancestor.program.sourceRun)insist(ancestor.program.policy.id!==input.policy.id,'successor requires a new policy identity');
+   insist(['full','frozen','reset','static'].includes(input.mode)&&Number.isSafeInteger(p.pairs)&&p.pairs>=1&&p.pairs<=64&&Number.isSafeInteger(p.queries)&&p.queries>=0&&p.queries<=p.pairs&&Number.isFinite(p.tariff)&&p.tariff>=0&&p.tariff<=1000&&p.forecastAlpha>0&&p.forecastAlpha<1,'candidate budget');
+-  const at=performance.now(),cpu=process.cpuUsage(),{world,fit,rule}=refit(domain,s,input.newPriors),usage=process.cpuUsage(cpu);
++  const at=performance.now(),cpu=process.cpuUsage(),{world,fit}=refit(domain,s,input.newPriors),usage=process.cpuUsage(cpu);
+   const template=finiteTemplate({...s.config,mode:input.mode,informationBudget:p.queries,actionEntropy:{method:'host-uniform-48.v1',sourceId:'finite-release-host-48.v1'},finiteEvidence:{...s.config.finiteEvidence!,world,tariffBudget:p.tariff,forecastGuard:{...s.config.finiteEvidence!.forecastGuard!,alpha:p.forecastAlpha}}});
+   const body:Omit<FileFiniteProgram,'digest'>={version:'file-finite-program.v1',policy:structuredClone(input.policy),createdAt:input.createdAt,validUntil:input.validUntil,pairsPerRun:p.pairs,template,
+     source:{root,sha256:hash,tenantId:s.config.tenantId,cutoff,eventIds:events.map(e=>e.id),taskIds:s.records.map(r=>r.task.id),tariffCost:s.records.reduce((n,r)=>n+r.verdict!.costs.total,0)},
+-    fit:{rule,newPriors:[...input.newPriors],weights:fit.weights!,cpuMicros:usage.user+usage.system,wallMs:performance.now()-at,costScope:'local-fitting-only'},...(input.sourceRun?{sourceRun:structuredClone(input.sourceRun)}:{})};
++    fit:{rule:'new-explicit-prior-original-events.v1',newPriors:[...input.newPriors],weights:fit.weights!,cpuMicros:usage.user+usage.system,wallMs:performance.now()-at,costScope:'local-fitting-only'},...(input.sourceRun?{sourceRun:structuredClone(input.sourceRun)}:{})};
+   validateTemplate(body);return {...body,digest:finiteDigest(body)};
+ }
+ export function validateFileFiniteProgram(input:FileFiniteProgram):void {
+@@ -95,11 +80,11 @@
+ function validateProgram(input:FileFiniteProgram,depth:number):void {
+   insist(depth<=8,'bounded source ancestry');
+   const {digest,...p}=input;insist(p.version==='file-finite-program.v1'&&id(p.policy?.id),'program version or identity');
+-  const {domain,s,hash}=sourceDomain(p.source.root,p.sourceRun,depth),events=s.finiteEvidence!.model.events,{world,fit,rule}=refit(domain,s,p.fit.newPriors);
++  const {domain,s,hash}=sourceDomain(p.source.root,p.sourceRun,depth),events=s.finiteEvidence!.model.events,{world,fit}=refit(domain,s,p.fit.newPriors);
+   for(let ancestor=p.sourceRun;ancestor;ancestor=ancestor.program.sourceRun)insist(ancestor.program.policy.id!==p.policy.id,'successor requires a new policy identity');
+   insist(digest===finiteDigest(p),'program digest');
+   insist(equal(p.source,{root:fs.realpathSync(p.source.root),sha256:hash,tenantId:s.config.tenantId,cutoff:events.at(-1)!.at,eventIds:events.map(e=>e.id),taskIds:s.records.map(r=>r.task.id),tariffCost:s.records.reduce((n,r)=>n+r.verdict!.costs.total,0)}),'original source provenance');
+-  insist(equal(p.fit.weights,fit.weights)&&equal(p.template.finiteEvidence.world,world)&&p.fit.rule===rule&&p.fit.costScope==='local-fitting-only'&&[p.fit.cpuMicros,p.fit.wallMs].every(n=>Number.isFinite(n)&&n>=0),'refit contradicts source evidence');
++  insist(equal(p.fit.weights,fit.weights)&&equal(p.template.finiteEvidence.world,world)&&p.fit.rule==='new-explicit-prior-original-events.v1'&&p.fit.costScope==='local-fitting-only'&&[p.fit.cpuMicros,p.fit.wallMs].every(n=>Number.isFinite(n)&&n>=0),'refit contradicts source evidence');
+   insist(time(p.createdAt)&&p.createdAt>=p.source.cutoff&&time(p.validUntil)&&p.validUntil>p.createdAt&&Number.isSafeInteger(p.pairsPerRun)&&p.pairsPerRun>=1&&p.pairsPerRun<=64&&p.template.tenantId===s.config.tenantId,'program scope');
+   insist(['full','frozen','reset','static'].includes(p.template.mode)&&Number.isSafeInteger(p.template.informationBudget)&&p.template.informationBudget!>=0&&p.template.informationBudget!<=p.pairsPerRun,'program control or query budget');
+   const expected=finiteTemplate({...s.config,mode:p.template.mode,informationBudget:p.template.informationBudget,actionEntropy:{method:'host-uniform-48.v1',sourceId:'finite-release-host-48.v1'},finiteEvidence:{...s.config.finiteEvidence!,world,tariffBudget:p.template.finiteEvidence.tariffBudget,forecastGuard:{...s.config.finiteEvidence!.forecastGuard!,alpha:p.template.finiteEvidence.forecastGuard!.alpha}}});
+diff --git a/src/runtime/finite-evidence-audit/file-finite-control-audit.mjs b/src/runtime/finite-evidence-audit/file-finite-control-audit.mjs
+--- a/src/runtime/finite-evidence-audit/file-finite-control-audit.mjs
++++ b/src/runtime/finite-evidence-audit/file-finite-control-audit.mjs
+@@ -2,7 +2,7 @@
+ // learning, verifier or checkpoint implementation.
+ import assert from 'node:assert/strict';import crypto from 'node:crypto';
+ import {auditFileActionReceipt} from './file-action-audit.mjs';
+-import {referenceFinitePlan,referenceMarginals,referenceRetrieved} from './file-finite-reference.mjs';
++import {referenceFinitePlan,referenceMarginals} from './file-finite-reference.mjs';
+ import {auditFileProcessCostProfile} from './file-process-cost-audit.mjs';
+ import {auditFileInspectionCache} from './file-inspection-cache-audit.mjs';
+ const near=(a,b)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<1e-10,`${a} != ${b}`);
+@@ -34,11 +34,7 @@
+  const compare=(a,b)=>{for(const field of ['query','goal'])for(const scope of scopes)near(a[field][scope],b[field][scope]);a.weights.forEach((x,i)=>near(x,b.weights[i]));};
+  const operation=(r,information=false)=>{const id=information?r.information.operationId:r.operationId,op=ops.get(id);if(op){assert.deepEqual(op.identity,{tenantId:c.tenantId,instanceId:r.task.id,occurrence:information?'inspect-config-v1':'verify-valid-config-v1'});assert.equal(op.attempts.length,1);assert.ok(['tool-completed','effect-confirmed','goal-verified'].includes(op.state));}return op;};
+  for(let i=0;i<state.records.length;i+=2){
+-  const q=state.records[i],g=state.records[i+1],receipt=q.decision.context.finiteEvidence,context=q.task.evidencePlan.context,phase=q.task.phase,mode=phase==='train'?'full':c.mode;
+-  const temporal=f.world.temporal,retrieved=temporal?.estimator==='last-pair'?referenceRetrieved(f.world,context,mode,events,feedback):null;
+-  const base=retrieved?.weights??(mode==='reset'?initial:weights);
+-  if(temporal)assert.deepEqual(receipt.plan.temporal,temporal);
+-  if(retrieved)assert.equal(receipt.plan.retrievedEventId,retrieved.id);
++  const q=state.records[i],g=state.records[i+1],receipt=q.decision.context.finiteEvidence,context=q.task.evidencePlan.context,phase=q.task.phase,mode=phase==='train'?'full':c.mode,base=mode==='reset'?initial:weights;
+   const priorGuard=guarded?guardSummary():null,rejected=priorGuard?.status==='rejected';let blocked=rejected;
+   if(guarded){assert.equal(receipt.version,v6?'file-finite-policy-receipt.v6':v5?'file-finite-policy-receipt.v5':v4?'file-finite-policy-receipt.v4':'file-finite-policy-receipt.v3');compareGuard(receipt.forecastGuard,priorGuard);}
+   else assert.equal(receipt.forecastGuard,undefined);
+@@ -61,7 +57,7 @@
+    assert.equal(q.decision.policyVersion,b.policyId);assert.deepEqual(q.decision.context.finiteBinding,b);assert.deepEqual(g.decision.context.finiteBinding,b);assert.equal(q.decision.context.policyDefinitionHash,b.programDigest);assert.equal(g.decision.context.policyDefinitionHash,b.programDigest);assert.ok(q.task.windowStart>b.sourceCutoff&&q.task.windowStart>=b.createdAt&&g.task.deadlineAt<=b.validUntil);
+   }else assert.ok(q.decision.policyVersion.includes('/'+f.version+'/'+definitionHash));assert.equal(g.decision.policyVersion,q.decision.policyVersion);
+   for(const s of scopes)for(const label of [false,true])compare(receipt.conditionals[s][String(label)],forecast(context,base,s,label));
+-  if(f.world.version!=='file-finite-evidence-world.v1'){
++  if(f.world.version==='file-finite-evidence-world.v2'){
+    const originalWeights=receipt.plan.weights;
+    originalWeights.forEach((weight,i)=>near(weight,base[i]));
+    for(const field of ['query','goal']){
+@@ -70,7 +66,7 @@
+      assert.deepEqual(receipt.conditionals[s][String(label)][field],referenceMarginals(f.world,originalWeights,context,field,i,label));
+    }
+   }
+-  const plan=referenceFinitePlan(f.world,input,c.mode,{phase,weights:base,history:events,feedback}),diagnostic=!!(v4&&rejected&&plan.selected!=='none'&&plan.choices[plan.selected].value>plan.choices.none.value);
++  const plan=referenceFinitePlan(f.world,input,c.mode,{phase,weights:base,history:events}),diagnostic=!!(v4&&rejected&&plan.selected!=='none'&&plan.choices[plan.selected].value>plan.choices.none.value);
+   blocked=rejected&&!diagnostic;const selectedQuery=blocked?'none':plan.selected;assert.equal(receipt.selected,selectedQuery);assert.equal(q.information.decision.chosenModel,selectedQuery);
+   assert.equal(receipt.status,diagnostic?'diagnostic-model-conditional':blocked?'forecast-claim-rejected':'model-conditional');
+   if(v4){const expected={version:v5?'finite-diagnostic-receipt.v2':'finite-diagnostic-receipt.v1',allowance,mode:diagnostic?'diagnostic':rejected?'blocked':'inactive',
+@@ -88,7 +84,7 @@
+    if(v6){const processCost=value.processCosts.reduce((n,x,j)=>n+x*base[j],0),tariff=value.costs.reduce((n,x,j)=>n+x*base[j],0);near(receipt.plan.choices[key].expectedCost,tariff);near(receipt.plan.choices[key].expectedProcessCost,processCost);near(receipt.plan.choices[key].expectedCostWithProcessForecast,tariff+processCost);}}
+   const queryKeys=['none',...scopes.map(s=>'inspect:'+s)];assert.deepEqual(q.information.decision.candidates,queryKeys);
+   for(const key of queryKeys)near(q.information.decision.predictions[key],key==='none'?0:blocked?.5:original.query[key.slice(8)]);
+-  if(f.world.version!=='file-finite-evidence-world.v1'){
++  if(f.world.version==='file-finite-evidence-world.v2'){
+    const source=blocked?Object.fromEntries(scopes.map(s=>[s,.5])):receipt.goalUnconditional.query;
+    assert.deepEqual(q.decision.predictions,source);
+    assert.deepEqual(q.information.decision.predictions,Object.fromEntries(queryKeys.map(k=>[k,k==='none'?0:source[k.slice(8)]])));
+@@ -103,7 +99,7 @@
+    if(diagnostic)diagnosticOps.push(q.information.operationId);
+   }
+   const businessBlocked=v5?rejected:blocked,goal=forecast(context,base,queryScope,label);
+-  const exact=f.world.version!=='file-finite-evidence-world.v1';
++  const exact=f.world.version==='file-finite-evidence-world.v2';
+   const originalGoal=businessBlocked?Object.fromEntries(scopes.map(s=>[s,.5])):
+     (queryScope===null?receipt.goalUnconditional:receipt.conditionals[queryScope][String(label)]).goal;
+   const ranking=exact?originalGoal:g.priorDecision.predictions;
+@@ -134,11 +130,7 @@
+    feedback.push({targetDecisionId:g.decision.id,draw,borrowedTargetDecisionId:borrowed?.targetDecisionId??null,selectionProbability,label:synthetic,kind:borrowed?'synthetic-resampled-goal':'no-prior-goal'});
+    update=models.map((m,j)=>base[j]*m.contexts[context].filter(r=>(queryScope===null||r.query[scopes.indexOf(queryScope)]===label)&&(synthetic===null||r.goal[scopes.indexOf(selected)]===synthetic)).reduce((n,r)=>n+r.probability,0));denominator=update.reduce((a,b)=>a+b,0);assert.ok(denominator>0);
+   }
+-  if(retrieved)weights=referenceRetrieved(f.world,context,mode,events,feedback).weights;
+-  else if(!['frozen','static'].includes(mode)){
+-   weights=update.map(w=>w/denominator);
+-   if(temporal?.estimator==='filtered')weights=weights.map((w,j)=>(1-temporal.redrawProbability)*w+temporal.redrawProbability*(temporal.redrawWeights?.[j]??initial[j]));
+-  }
++  if(!['frozen','static'].includes(mode))weights=update.map(w=>w/denominator);
+   details.push({...(v4?{diagnostic}:{}),phase,context,taskId:g.task.id,goal:achieved,query:q.information.decision.chosenModel,action:selected,prediction:g.decision.predictions[selected],brier:(g.decision.predictions[selected]-Number(achieved))**2,
+     tariffCost:qcost+gcost,tariffNet:10*Number(achieved)-qcost-gcost,afterWeights:[...weights],queryIncrement:receipt.plan.choices[receipt.selected].increment});
+  }
+diff --git a/src/runtime/finite-evidence-audit/file-finite-reference.mjs b/src/runtime/finite-evidence-audit/file-finite-reference.mjs
+--- a/src/runtime/finite-evidence-audit/file-finite-reference.mjs
++++ b/src/runtime/finite-evidence-audit/file-finite-reference.mjs
+@@ -11,21 +11,6 @@
+  return BigInt('0x' + whole + fraction.padEnd(269, '0'));
+ };
+ const decimalUnit = 10n ** 1100n;
+-export function referenceRetrieved(world, context, mode, events, feedback = []) {
+- const initial = world.models.map(m => m.prior);
+- const eligible = events.filter(e => e.context === context && e.query.label !== null && e.goal.outcome !== null &&
+-   (!['static','frozen'].includes(mode) || e.phase === 'train'));
+- for (const e of eligible.reverse()) {
+-  if (mode === 'reset') break;
+-  const y = mode === 'shuffled' && e.phase === 'eval' ? feedback.find(f => f.targetDecisionId === e.targetDecisionId)?.label : e.goal.outcome;
+-  if (typeof y !== 'boolean') continue;
+-  const q = world.scopes.indexOf(e.query.scope), a = world.scopes.indexOf(e.goal.scope);
+-  const mass = world.models.map(m => m.prior * m.contexts[context].filter(r => r.query[q] === e.query.label && r.goal[a] === y).reduce((n,r) => n + r.probability, 0));
+-  const total = mass.reduce((a,b) => a+b, 0);
+-  return { id: e.id, weights: mass.map(n => n / total) };
+- }
+- return { id: null, weights: initial };
+-}
+ export function referenceMarginals(world, weights, context, part, queryIndex = -1, label = null) {
+  const totals = [0n, 0n]; let all = 0n;
+  for (const [i, m] of world.models.entries()) {
+@@ -51,7 +36,7 @@
+  function posterior(weights,context,k,label,scope,outcome){const v=models.map((m,i)=>weights[i]*m.contexts[context].filter(r=>mask(r,k,label,scope,outcome)).reduce((n,r)=>n+r.probability,0)),mass=v.reduce((a,b)=>a+b,0);if(mass===0)return null;return v.map(x=>x/mass);}
+  function action(weights,context,k,label){
+   const z=posterior(weights,context,k,label);if(!z)return independentActionLaw(scopes,scopes[0]).probabilities;
+-  if(world.version!=='file-finite-evidence-world.v1'){
++  if(world.version==='file-finite-evidence-world.v2'){
+    const p=referenceMarginals(world,weights,context,'goal',k,label);
+    return independentActionLaw(scopes,mode!=='static'&&p[scopes[1]]>p[scopes[0]]?scopes[1]:scopes[0]).probabilities;
+   }
+@@ -79,25 +64,14 @@
+    for(let a=0;a<2;a++){
+     const y=Number(row.goal[a]),firstCost=2.9+extra+queryCost-.5*y;
+     for(const feedback of mode==='shuffled'?shuffledLabels(first):[{label:row.goal[a],p:1}]){
+-    const weight=row.probability*law[scopes[a]]*feedback.p;
+-    let updated=['full','shuffled'].includes(mode)?posterior(prior,first,k,label,feedback.label===null?undefined:a,feedback.label):prior;
+-    const temporal=world.temporal,h=temporal?.redrawProbability??0;
+-    if(temporal?.estimator==='last-pair'){
+-     const virtual={id:'projected',targetDecisionId:'projected',context:first,phase:options.phase??'eval',query:{scope:k<0?null:scopes[k],label},goal:{scope:scopes[a],outcome:row.goal[a]}};
+-     updated=referenceRetrieved(world,next,mode,[...(options.history??[]),virtual],[...(options.feedback??[]),{targetDecisionId:'projected',label:feedback.label}]).weights;
+-    }else if(updated&&temporal?.estimator==='filtered'&&['full','shuffled'].includes(mode))
+-     updated=updated.map((v,j)=>(1-h)*v+h*(temporal.redrawWeights?.[j]??models[j].prior));
++    const weight=row.probability*law[scopes[a]]*feedback.p,updated=['full','shuffled'].includes(mode)?posterior(prior,first,k,label,feedback.label===null?undefined:a,feedback.label):prior;
+     if(!updated){feasible=false;continue;}const tail=leaf(updated,next,input.queryBudget-Number(k>=0),input.creditBudget-firstCost,1);if(!tail){feasible=false;continue;}
+     // This is the same learned policy for every true model; the scorer now
+     // integrates fresh outcomes of the ACTUAL model i, not its mixture mean.
+     const nextKey=tail.selected,nextQ=qi(nextKey);let futureGoal=0,futureCost=0;
+-    for(let j=0;j<models.length;j++){
+-     const transition=Number(i===j)*(1-h)+h*(temporal?.redrawWeights?.[j]??models[j].prior);
+-     if(!transition)continue;
+-     for(const future of models[j].contexts[next]){
+-      const futureLaw=action(updated,next,nextQ,nextQ<0?null:future.query[nextQ]);
+-      for(let b=0;b<2;b++){const mass=transition*future.probability*futureLaw[scopes[b]],good=Number(future.goal[b]);futureGoal+=mass*good;futureCost+=mass*(2.9+extra+(nextQ<0?0:.4)-.5*good);}
+-     }
++    for(const future of models[i].contexts[next]){
++     const futureLaw=action(updated,next,nextQ,nextQ<0?null:future.query[nextQ]);
++     for(let b=0;b<2;b++){const mass=future.probability*futureLaw[scopes[b]],good=Number(future.goal[b]);futureGoal+=mass*good;futureCost+=mass*(2.9+extra+(nextQ<0?0:.4)-.5*good);}
+     }
+     const totalGoal=y+futureGoal,totalCost=firstCost+futureCost;
+     const process=processCost(0,key)+processCost(1,nextKey);processCosts[i]+=weight*process;

@@ -1,0 +1,179 @@
+{
+  "id": "file-goal-stage-native-v1",
+  "classification": "synthetic-coherent-query-goal-stage-pilot",
+  "trainingPairs": 16,
+  "evaluationPairs": 32,
+  "contexts": 2,
+  "labelLaw": "training context 0 persists, context 1 balanced independent; evaluation context 0 inverts, context 1 persists; opaque aliases, balanced random orders fixed before collection",
+  "trainingAcquisition": "query-matched-preference.v1; actual epsilon actions",
+  "primary": "full minus no-goal-marginal-updates with unchanged query/transition updating and exposure; full minus no-query-updates remains a secondary contrast",
+  "cadenceMs": 3000,
+  "policySeed": 17,
+  "entropySource": "registered-crypto48-goal-stage.v1",
+  "informationEntropySource": "registered-crypto48-goal-stage-inspection.v1",
+  "conditionalMemory": {
+    "version": "discounted-task-evidence.v1",
+    "halfLifeTasks": 4
+  },
+  "evidencePersistence": {
+    "version": "acquired-transition.v1",
+    "maxLagMs": 3000,
+    "minimumPairs": 1
+  },
+  "taskBudget": {
+    "cpuMs": 1500,
+    "wallMs": 3500
+  },
+  "trainingProcessBudget": {
+    "cpuMs": 24000,
+    "wallMs": 104000
+  },
+  "evaluationProcessBudget": {
+    "cpuMs": 48000,
+    "wallMs": 200000
+  },
+  "cases": [
+    {
+      "id": "full",
+      "mode": "full",
+      "information": "value",
+      "evidenceIntervention": {
+        "version": "factorial-evidence.v1",
+        "acquisition": "half-uniform-two-scope.v1",
+        "directUse": true,
+        "labelUpdates": true,
+        "transitionUpdates": true,
+        "experimentalPreference": "alternating"
+      }
+    },
+    {
+      "id": "no-label-updates",
+      "mode": "full",
+      "information": "value",
+      "evidenceIntervention": {
+        "version": "factorial-evidence.v1",
+        "acquisition": "half-uniform-two-scope.v1",
+        "directUse": true,
+        "labelUpdates": false,
+        "transitionUpdates": true,
+        "experimentalPreference": "alternating"
+      }
+    },
+    {
+      "id": "no-transition-updates",
+      "mode": "full",
+      "information": "value",
+      "evidenceIntervention": {
+        "version": "factorial-evidence.v1",
+        "acquisition": "half-uniform-two-scope.v1",
+        "directUse": true,
+        "labelUpdates": true,
+        "transitionUpdates": false,
+        "experimentalPreference": "alternating"
+      }
+    },
+    {
+      "id": "no-query-updates",
+      "mode": "full",
+      "information": "value",
+      "evidenceIntervention": {
+        "version": "factorial-evidence.v1",
+        "acquisition": "half-uniform-two-scope.v1",
+        "directUse": true,
+        "labelUpdates": false,
+        "transitionUpdates": false,
+        "experimentalPreference": "alternating"
+      }
+    },
+    {
+      "id": "no-direct-use",
+      "mode": "full",
+      "information": "value",
+      "evidenceIntervention": {
+        "version": "factorial-evidence.v1",
+        "acquisition": "half-uniform-two-scope.v1",
+        "directUse": false,
+        "labelUpdates": true,
+        "transitionUpdates": true,
+        "experimentalPreference": "alternating"
+      }
+    },
+    {
+      "id": "no-goal-marginal-updates",
+      "mode": "full",
+      "information": "value",
+      "evidenceIntervention": {
+        "version": "factorial-evidence.v1",
+        "acquisition": "half-uniform-two-scope.v1",
+        "directUse": true,
+        "labelUpdates": true,
+        "transitionUpdates": true,
+        "experimentalPreference": "alternating",
+        "goalMarginalUpdates": false
+      }
+    },
+    {
+      "id": "frozen",
+      "mode": "frozen",
+      "information": "value",
+      "evidenceIntervention": {
+        "version": "factorial-evidence.v1",
+        "acquisition": "half-uniform-two-scope.v1",
+        "directUse": true,
+        "labelUpdates": true,
+        "transitionUpdates": true,
+        "experimentalPreference": "alternating"
+      }
+    },
+    {
+      "id": "reset",
+      "mode": "reset",
+      "information": "value",
+      "evidenceIntervention": {
+        "version": "factorial-evidence.v1",
+        "acquisition": "half-uniform-two-scope.v1",
+        "directUse": true,
+        "labelUpdates": true,
+        "transitionUpdates": true,
+        "experimentalPreference": "alternating"
+      }
+    },
+    {
+      "id": "shuffled",
+      "mode": "shuffled",
+      "information": "value",
+      "evidenceIntervention": {
+        "version": "factorial-evidence.v1",
+        "acquisition": "half-uniform-two-scope.v1",
+        "directUse": true,
+        "labelUpdates": true,
+        "transitionUpdates": true,
+        "experimentalPreference": "alternating"
+      },
+      "feedbackAblation": "observed-scope-permutation.v1"
+    },
+    {
+      "id": "static",
+      "mode": "static",
+      "information": "value",
+      "evidenceIntervention": {
+        "version": "factorial-evidence.v1",
+        "acquisition": "half-uniform-two-scope.v1",
+        "directUse": true,
+        "labelUpdates": true,
+        "transitionUpdates": true,
+        "experimentalPreference": "alternating"
+      }
+    }
+  ],
+  "decisionLog": "fsync original receipts before input mutation and actual action before dispatch",
+  "sampling": "single preregistered balanced permutation; independent crypto48 action and review cells paired by task across conditions; no outcome-based selection",
+  "costScope": "each condition charged complete source and evaluation Windows job tree; supervisors/scorer excluded",
+  "confidenceInterval": null,
+  "automaticPromotion": false,
+  "intervention": "Independent 48-bit cells select no query with probability 1/2, each object with probability 1/4; alternating observation ordinals enable query-matched experimental preferences. Every original forecast is retained; model value is a reference myopic projection, not the admission rule.",
+  "identification": "Paired finite-trace component ablations; no population or pure mediation estimate. Query learning includes separately switchable acquired-label and transition updates.",
+  "evidenceMarginal": "query-goal-joint.v1",
+  "model": "Queries update Q only. All eligible selected verified goals update a prior-smoothed inverse-propensity marginal Y estimate. Acquired pairs supply conditional contrasts, projected to feasible coherent Q/Y marginals. Original joint predictions freeze before the query; no causal, calibration or long-term information-value guarantee.",
+  "crossBatchComparison": "No matched comparison with batch27: new training, task permutation and entropy."
+}

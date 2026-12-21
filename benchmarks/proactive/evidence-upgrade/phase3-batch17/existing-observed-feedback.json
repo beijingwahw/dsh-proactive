@@ -1,0 +1,69 @@
+{
+  "suite": "file-observed-feedback",
+  "results": [
+    {
+      "name": "legacy oracle rotation changes learned state when only an unqueried unexecuted label changes",
+      "passed": true
+    },
+    {
+      "name": "observed-only ablation is invariant to hidden acceptance labels",
+      "passed": true
+    },
+    {
+      "name": "unavailable acceptance is not read even through a hostile getter",
+      "passed": true
+    },
+    {
+      "name": "one actual label trains exactly one permuted scope and is marked synthetic",
+      "passed": true
+    },
+    {
+      "name": "query-action duplicates remain one label after the permutation",
+      "passed": true
+    },
+    {
+      "name": "two actually obtained labels preserve their multiset and query-then-action order",
+      "passed": true
+    },
+    {
+      "name": "isolated planning also ignores acceptance outside its observed scope set",
+      "passed": true
+    },
+    {
+      "name": "observed-only contract cannot silently use the legacy receipt-free feedback path",
+      "passed": true
+    },
+    {
+      "name": "ablation version is bound to config original policy and context; unsupported modes reject",
+      "passed": true
+    },
+    {
+      "name": "clipped learning history restores exact synthetic assignment without changing verified goals",
+      "passed": true
+    },
+    {
+      "name": "failed application rolls back synthetic model changes while preserving actual operation facts",
+      "passed": true
+    },
+    {
+      "name": "two real file worlds with equal acquired evidence yield equal posterior and future policy",
+      "passed": true
+    },
+    {
+      "name": "independent audit refuses legacy oracle feedback as a matched-information control",
+      "passed": true
+    },
+    {
+      "name": "independent audit reconstructs acquired-label semantics and actual posterior counts",
+      "passed": true
+    },
+    {
+      "name": "self-consistent event labels or posterior claims cannot override independent raw observations",
+      "passed": true
+    },
+    {
+      "name": "a claimed eligibility flag or success cannot replace a bound independently parsed artifact",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,314 @@
+{
+  "schemaVersion": "1.0.0-proactive-external-benchmark-assessment",
+  "benchmark": "VitaBench2.0",
+  "assessedAt": "2026-11-29",
+  "status": "ASSESSMENT_ONLY_NOT_EXECUTED",
+  "objective": "世界上最好的主动智能",
+  "claim": "EXTERNAL_BENCHMARK_ASSESSMENT_NOT_LOCAL_REPRODUCTION_OR_WORLD_BEST_PROOF",
+  "sources": {
+    "paper": {
+      "title": "VitaBench 2.0: Evaluating Personalized and Proactive Agents in Long-Term User Interactions",
+      "arxiv": "2605.27141",
+      "url": "https://arxiv.org/abs/2605.27141"
+    },
+    "repository": {
+      "url": "https://github.com/meituan-longcat/VitaBench-2.0",
+      "observedMainOid": "f60169e89f30499cb7883f3dad76bd03facc908d",
+      "observedCommitCount": 9,
+      "inspectedFiles": [
+        "README.md",
+        "LICENSE",
+        "pyproject.toml",
+        "src/vita/config.py",
+        "src/vita/cli.py",
+        "src/vita/run.py",
+        "src/vita/data_model/personalization_task.py",
+        "src/vita/orchestrator/personalization_orchestrator.py",
+        "src/vita/agent/personalization_agent.py",
+        "src/vita/user/personalization_user.py",
+        "src/vita/prompts/personalization_agent_proactive_system_prompt.yaml",
+        "src/vita/prompts/personalization_user_system_prompt.yaml",
+        "src/vita/prompts/personalization_user_proactive_section.yaml",
+        "src/vita/memory/base.py",
+        "src/vita/memory/full_context.py",
+        "src/vita/memory/rewrite_memory.py",
+        "src/vita/memory.yaml",
+        "src/vita/evaluator/evaluator.py",
+        "src/vita/evaluator/evaluator_traj.py",
+        "src/vita/evaluator/outcome_evaluator.py",
+        "src/vita/metrics/agent_metrics.py"
+      ],
+      "keyFileBlobOids": {
+        "README.md": "d1726d4f54e8457a7dfe3a6d8b4d16451c748905",
+        "LICENSE": "b6459d27f6d65bdb0a8bc92d4579d211e5d46207",
+        "pyproject.toml": "f5dfa624daaa7c2d704ba0592b7248603ac57cec",
+        "src/vita/config.py": "7a98740c9bbf3be74fe79375c37254eaa2493a0e",
+        "src/vita/cli.py": "852a0da673623c72751e85adc5d07593c2df37d0",
+        "src/vita/data_model/personalization_task.py": "627c52a88c59ca862614603fcd405235c20e99b9",
+        "src/vita/orchestrator/personalization_orchestrator.py": "bf0cc3ca737aaa1bc79d9e00375dfffd9d47c676",
+        "src/vita/evaluator/evaluator_traj.py": "6a5f858b359b6c0f36f6fbf129960b922c7056f0",
+        "src/vita/evaluator/outcome_evaluator.py": "316ccd28c1255d00732d41ec94058da15075160d",
+        "src/vita/metrics/agent_metrics.py": "75158d9884bbc678b2990343e9be03bdb3110672"
+      }
+    },
+    "officialBlog": {
+      "title": "LongCat 开源 VitaBench 2.0：长期动态智能体评测基准新标杆",
+      "url": "https://tech.meituan.com/2026/06/29/LongCat-VitaBench-2.0.html",
+      "publishedAt": "2026-06-29"
+    },
+    "dataset": {
+      "url": "https://huggingface.co/datasets/meituan-longcat/VitaBench-2.0",
+      "revision": null,
+      "revisionStatus": "UNVERIFIED_HUGGING_FACE_UNREACHABLE",
+      "downloaded": false,
+      "licenseStatus": "UNVERIFIED_DATASET_LICENSE_AND_PROVENANCE"
+    }
+  },
+  "licensing": {
+    "code": "MIT",
+    "copyrightHolders": [
+      "Sierra Research",
+      "Meituan"
+    ],
+    "copyrightYear": 2025,
+    "condition": "Include the copyright and permission notice in copies or substantial portions of the software.",
+    "datasetLicense": null,
+    "datasetLicenseStatus": "UNVERIFIED"
+  },
+  "scaleClaims": {
+    "repositoryReadme": {
+      "users": 56,
+      "subtasks": 771,
+      "averageSubtasksPerUser": 14,
+      "domains": [
+        "delivery",
+        "instore",
+        "ota"
+      ],
+      "expectedDatasetFile": "data/vita/domains/personalization/tasks.json"
+    },
+    "officialBlog": {
+      "users": 56,
+      "executableTasks": 819,
+      "dynamicPreferences": ">2000",
+      "tools": 66,
+      "averageInteractionsPerUser": 2093,
+      "averageTimelineDays": 1580,
+      "maximumTimelineDays": 2974,
+      "averagePreferenceChangesPerUser": ">48"
+    },
+    "discrepancy": {
+      "status": "UNRESOLVED",
+      "detail": "The pinned repository README states 771 subtasks while the official Meituan blog states 819 executable tasks. The sources may use different units or dataset versions, but no mapping was available because the dataset revision could not be inspected."
+    }
+  },
+  "taskDefinition": {
+    "summary": "A simulated user completes an ordered sequence of life-service subtasks across delivery, in-store, and OTA domains. The agent must infer, retain, update, and apply evolving preferences from fragmented prior interactions.",
+    "subtaskFields": [
+      "subtask_id",
+      "domain",
+      "instruction",
+      "environment",
+      "user_scenario",
+      "evaluation_criteria",
+      "interactions",
+      "skill_tested",
+      "user_intention",
+      "message_history"
+    ],
+    "memoryLifecycle": "Before each subtask, new interactions update the selected memory backend; the current instruction is used as the retrieval query; memory is injected into the agent system prompt and may also expose memory tools.",
+    "memoryBackends": [
+      "null",
+      "rewrite",
+      "rag",
+      "rag_cache",
+      "full_context",
+      "groundtruth"
+    ],
+    "memoryDefaults": {
+      "rewriteMaxTokens": 4096,
+      "fullContextMaxTokens": 102400,
+      "ragTopK": 8,
+      "ragSimilarityThreshold": 0.3,
+      "ragChunkSize": 512,
+      "ragChunkOverlap": 0
+    },
+    "proactiveTarget": {
+      "trigger": "skill_tested contains proactive and user_intention is non-empty.",
+      "mechanism": "The hidden user intention is placed only in the user-simulator system prompt. The simulator is instructed to answer truthfully only when the agent asks a directly related question and otherwise not to disclose it.",
+      "interpretation": "This measures active clarification when information is missing. It does not directly measure ambient intervention timing, unsolicited interruption cost, silence, or whether an intervention improved a real user's outcome."
+    }
+  },
+  "evaluationContract": {
+    "runtime": "Python >=3.10; official vita CLI; OpenAI-compatible model endpoints.",
+    "defaults": {
+      "numTrials": 1,
+      "seed": 300,
+      "maxStepsPerSubtask": 300,
+      "maxErrors": 10,
+      "maxConcurrency": 1,
+      "language": "chinese",
+      "evaluationType": "trajectory",
+      "memoryType": "rewrite",
+      "agentLlm": "gpt-4.1",
+      "userLlm": "gpt-4.1",
+      "evaluatorLlm": "gpt-4.1",
+      "enableOutcomeReward": false
+    },
+    "trajectoryReward": {
+      "strictSuccess": "1.0 only when every deduplicated natural-language rubric is met; otherwise 0.0.",
+      "rubricFraction": "The reward breakdown stores the fraction of rubrics met.",
+      "missingCriteria": "Returns 1.0 when evaluation criteria are absent.",
+      "prematureTermination": "Returns 0.0 for TOO_MANY_ERRORS, MAX_STEPS, or INVALID_AGENT_MESSAGE.",
+      "judgeParsingFailure": "Keeps the current rubric states for the affected window, so earlier true states can persist.",
+      "evaluationException": "The personalization orchestrator records reward 0.0."
+    },
+    "outcomeReward": {
+      "enabledByDefault": false,
+      "semantics": "When enabled, inspect WRITE tool calls, resolve the last resolved action against the environment, ask an LLM judge whether the selected entity satisfies the rubric, and combine trajectory and action reward with min().",
+      "noWriteAction": "Outcome is marked not applicable and trajectory reward is unchanged.",
+      "judgeFailureOrUnparseableJson": "Action reward defaults to 0.0 when an action exists.",
+      "answerLeakageControls": "Selected target/distractor marker fields are stripped before judging; target identity is re-injected only for target lookup."
+    },
+    "aggregation": {
+      "subtasks": "Arithmetic mean of valid subtask rewards for each user task.",
+      "avgAtN": "Mean single-attempt success over N independent rollouts per task.",
+      "passAtN": "For each task, 1 - C(n-c,k)/C(n,k), then averaged across tasks.",
+      "passAllN": "For each task, C(c,k)/C(n,k), then averaged across tasks.",
+      "skillSplit": "Separate average rewards for subtasks whose skill_tested contains proactive versus other personalization subtasks."
+    }
+  },
+  "publishedReferenceResults": {
+    "units": "fraction",
+    "setting": "Four rollouts per task; README leaderboard values; not reproduced locally.",
+    "thinkingModels": {
+      "Claude-Opus-4.6": {
+        "fullContext": {
+          "avgAt4": 0.503,
+          "passAt4": 0.664,
+          "passAll4": 0.337
+        },
+        "agenticMemory": {
+          "avgAt4": 0.454,
+          "passAt4": 0.645,
+          "passAll4": 0.259
+        },
+        "ragMemory": {
+          "avgAt4": 0.43,
+          "passAt4": 0.566,
+          "passAll4": 0.299
+        }
+      },
+      "Kimi-K2.6": {
+        "fullContext": {
+          "avgAt4": 0.481,
+          "passAt4": 0.685,
+          "passAll4": 0.266
+        },
+        "agenticMemory": {
+          "avgAt4": 0.45,
+          "passAt4": 0.696,
+          "passAll4": 0.223
+        },
+        "ragMemory": {
+          "avgAt4": 0.434,
+          "passAt4": 0.611,
+          "passAll4": 0.253
+        }
+      },
+      "DeepSeek-V4-Pro": {
+        "fullContext": {
+          "avgAt4": 0.472,
+          "passAt4": 0.649,
+          "passAll4": 0.295
+        },
+        "agenticMemory": {
+          "avgAt4": 0.449,
+          "passAt4": 0.656,
+          "passAll4": 0.255
+        },
+        "ragMemory": {
+          "avgAt4": 0.43,
+          "passAt4": 0.584,
+          "passAll4": 0.271
+        }
+      }
+    },
+    "nonThinkingModels": {
+      "DeepSeek-V4-Pro": {
+        "fullContext": {
+          "avgAt4": 0.456,
+          "passAt4": 0.652,
+          "passAll4": 0.267
+        },
+        "agenticMemory": {
+          "avgAt4": 0.427,
+          "passAt4": 0.658,
+          "passAll4": 0.207
+        },
+        "ragMemory": {
+          "avgAt4": 0.424,
+          "passAt4": 0.618,
+          "passAll4": 0.247
+        }
+      }
+    },
+    "officialBlogProactiveClaim": {
+      "claudeFamilyAveragePersonalization": 0.46,
+      "claudeFamilyAverageProactive": 0.274,
+      "denominators": null,
+      "status": "PUBLISHED_OFFICIAL_BLOG_SUMMARY_NOT_REPRODUCED"
+    }
+  },
+  "fitAssessment": {
+    "strengths": [
+      "Directly tests longitudinal preference inference, memory updating, and use across sequential subtasks.",
+      "Includes an explicit proactive-clarification target with hidden user information rather than only explicit requests.",
+      "Provides controlled null, full-context, rewrite, RAG, cached-RAG, and oracle-memory comparisons.",
+      "Publishes strict all-rubric success, best-of-N, all-of-N consistency, and proactive-versus-personalization splits.",
+      "Official code, evaluator, prompts, memory implementations, and metric formulas are inspectable at a pinned revision."
+    ],
+    "limitations": [
+      "The proactive target is clarification during a scripted service conversation, not open-world intervention timing or silence.",
+      "The user and evaluator are LLM-simulated, so results do not establish real human trust or deployment value.",
+      "The primary reward is LLM-judged natural-language rubric satisfaction and is not a deterministic environment-state check.",
+      "The default single-trial setting cannot reproduce Avg@4, Pass@4, or Pass^4 without explicitly running four trials.",
+      "The default outcome reward is disabled, so action correctness is not necessarily enforced by the primary score.",
+      "The README and official blog disagree on 771 subtasks versus 819 executable tasks.",
+      "The dataset revision, file hashes, splits, proactive-subset size, license, provenance, and privacy properties remain unverified.",
+      "Published scores are model-and-harness results, not evidence that the local DSH proactive policy is competitive."
+    ]
+  },
+  "localFeasibility": {
+    "status": "NOT_RUN_DATASET_AND_LIVE_MODEL_ACCESS_REQUIRED",
+    "blockers": [
+      "Hugging Face was unreachable, so no immutable dataset revision or artifact hash was obtained.",
+      "No dataset files were downloaded or inspected.",
+      "No Python environment or project dependencies were installed.",
+      "No live-model credentials were accessed or used.",
+      "No official benchmark simulation was executed.",
+      "No local adapter from the TypeScript DSH runtime to the Python VitaBench agent/memory interface was implemented or validated."
+    ]
+  },
+  "integrationAssessment": {
+    "status": "HIGH_VALUE_LONGITUDINAL_PROACTIVE_CLARIFICATION_CANDIDATE_BLOCKED_BY_DATA_AND_LIVE_MODEL_GATES",
+    "customMemoryExtension": "The official BaseMemory contract supports read(query), update(new_interactions), reset(), and optional @is_tool methods; a custom backend can be selected with --memory-class.",
+    "scopeWarning": "A custom memory backend alone would test memory integration, not the full DSH proactive decision policy. A full-policy comparison requires a validated agent adapter or an equivalent official-harness integration.",
+    "decision": "Retain as a high-priority external evaluation target, but do not integrate or report a score until the dataset is pinned, licensing/privacy are reviewed, and an authorized live-model trial is configured."
+  },
+  "nextStrictEvaluation": [
+    "Obtain an immutable Hugging Face dataset revision and verify file hashes, sizes, splits, task counts, and proactive-subtask counts.",
+    "Resolve the 771-versus-819 scale discrepancy against the pinned dataset and record the dataset version used for every score.",
+    "Review the dataset license, provenance, consent, de-identification, and redistribution conditions before use.",
+    "Freeze repository revision, dependency lock, model identifiers, prompt language, agent/user/evaluator settings, seeds, and trial count before evaluation.",
+    "Run at least four independent trials per user for Avg@4, Pass@4, and Pass^4; preserve all failed and aborted trials.",
+    "Report overall, proactive-only, personalization-only, per-domain, per-user, and per-subtask-position results with denominators.",
+    "Run trajectory-only and trajectory-plus-outcome scoring separately; preserve judge outputs, justifications, parse failures, and reward breakdowns.",
+    "Use groundtruth memory only as a diagnostic oracle, never as the primary system result.",
+    "Do not train or tune on evaluation users or subtasks; reserve an independent holdout for any policy changes.",
+    "Add an independent audit for unnecessary or ill-timed clarification because the official proactive score does not directly measure interruption cost.",
+    "Do not infer natural deployment quality, human trust, or world-best status from this simulated benchmark."
+  ],
+  "evidenceClassification": "PINNED_OFFICIAL_CODE_AND_PUBLISHED_REFERENCE_ASSESSMENT_ONLY",
+  "completionStatus": "NOT_ACHIEVED"
+}

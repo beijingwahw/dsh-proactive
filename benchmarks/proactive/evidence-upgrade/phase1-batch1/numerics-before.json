@@ -1,0 +1,70 @@
+{
+  "suite": "analytic-mechanism-counterexamples",
+  "results": [
+    {
+      "name": "Q[state][action]: two states / three actions, H=1 has value 6",
+      "passed": false,
+      "error": "NaN != 6"
+    },
+    {
+      "name": "negative rewards: H=2 value and upper both -1.5, not infinite-horizon -2",
+      "passed": false,
+      "error": "-1.9999999999995453 != -1.5"
+    },
+    {
+      "name": "bounds enclose independently enumerated belief-tree values for same horizon",
+      "passed": false,
+      "error": "false == true"
+    },
+    {
+      "name": "invalid belief cannot produce a certified interval",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ {\n+   actionName: 'a0',\n+   alphas: {\n+     actions: [\n+       0\n+     ],\n+     alphas: [\n+       [\n+         1.875,\n+         3.75\n+       ]\n+     ],\n+     horizon: 4,\n+     pruneStats: {\n+       checks: 0,\n+       skipped: 0\n+     },\n+     sizes: [\n+       1,\n+       1,\n+       1,\n+       1\n+     ],\n+     valueAt: [Function: valueAt]\n+   },\n+   beliefValue: 0,\n+   greedyAction: 0,\n+   infoGap: 7.9999999999990905,\n+   insight: '信念下界 V(b)=0.000（α-VI H=4，|Γ|=1）× QMDP 上界 8.000——信息价值间隙 8.000（大 = 「继续听」值钱，ask-user = 一次高精度观测）',\n+   qmdpUpper: 7.9999999999990905\n+ }\n- undefined\n"
+    },
+    {
+      "name": "negative interval utility uses HIGH availability for worst case",
+      "passed": false,
+      "error": "-0.19 != -0.6800000000000002"
+    },
+    {
+      "name": "counterfactual-intervention-value: 3 wins has exact p=2/2^n",
+      "passed": false,
+      "error": "0.7999999999999999 != 0.25"
+    },
+    {
+      "name": "counterfactual-intervention-value: 4 wins has exact p=2/2^n",
+      "passed": false,
+      "error": "0.33333333333333337 != 0.125"
+    },
+    {
+      "name": "counterfactual-intervention-value: 20 wins has exact p=2/2^n",
+      "passed": false,
+      "error": "0.000010825088224469042 != 0.0000019073486328125"
+    },
+    {
+      "name": "counterfactual-intervention-value: exhaustive null sample space n=8, 7 wins",
+      "passed": false,
+      "error": "0.25714285714285723 != 0.0703125"
+    },
+    {
+      "name": "clarification-timing: 3 wins has exact p=2/2^n",
+      "passed": false,
+      "error": "0.7999999999999999 != 0.25"
+    },
+    {
+      "name": "clarification-timing: 4 wins has exact p=2/2^n",
+      "passed": false,
+      "error": "0.33333333333333337 != 0.125"
+    },
+    {
+      "name": "clarification-timing: 20 wins has exact p=2/2^n",
+      "passed": false,
+      "error": "0.000010825088224469042 != 0.0000019073486328125"
+    },
+    {
+      "name": "clarification-timing: exhaustive null sample space n=8, 7 wins",
+      "passed": false,
+      "error": "0.25714285714285723 != 0.0703125"
+    }
+  ]
+}

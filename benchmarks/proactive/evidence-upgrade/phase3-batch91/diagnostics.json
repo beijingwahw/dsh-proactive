@@ -1,0 +1,202 @@
+{
+  "glob": {
+    "evaluationOffers": {
+      "absent": 18,
+      "allowed": 16,
+      "excluded": 29
+    },
+    "evaluationWindowsWithAlert": 28,
+    "clairvoyantNetUpperBound": 21.0,
+    "acquireNet": 16.5,
+    "myopicNet": 16.5,
+    "realizedPolicyDifferences": [
+      {
+        "index": 247,
+        "myopic": "mocha",
+        "acquire": "node-gyp",
+        "verdict": "absent"
+      }
+    ],
+    "withAnyPossibleFirstChange": 0,
+    "forks": [
+      {
+        "index": 105,
+        "consumer": "c8",
+        "actualBit": 0,
+        "actualFirstChange": null,
+        "oppositeBitFirstChange": null
+      },
+      {
+        "index": 127,
+        "consumer": "c8",
+        "actualBit": 0,
+        "actualFirstChange": null,
+        "oppositeBitFirstChange": null
+      },
+      {
+        "index": 141,
+        "consumer": "nyc",
+        "actualBit": 1,
+        "actualFirstChange": null,
+        "oppositeBitFirstChange": null
+      },
+      {
+        "index": 156,
+        "consumer": "mocha",
+        "actualBit": 1,
+        "actualFirstChange": null,
+        "oppositeBitFirstChange": null
+      },
+      {
+        "index": 169,
+        "consumer": "node-gyp",
+        "actualBit": 0,
+        "actualFirstChange": null,
+        "oppositeBitFirstChange": null
+      },
+      {
+        "index": 186,
+        "consumer": "node-gyp",
+        "actualBit": 0,
+        "actualFirstChange": null,
+        "oppositeBitFirstChange": null
+      },
+      {
+        "index": 199,
+        "consumer": "rimraf",
+        "actualBit": 0,
+        "actualFirstChange": null,
+        "oppositeBitFirstChange": null
+      },
+      {
+        "index": 212,
+        "consumer": "node-gyp",
+        "actualBit": 0,
+        "actualFirstChange": null,
+        "oppositeBitFirstChange": null
+      },
+      {
+        "index": 228,
+        "consumer": "mocha",
+        "actualBit": 1,
+        "actualFirstChange": null,
+        "oppositeBitFirstChange": null
+      },
+      {
+        "index": 243,
+        "consumer": "mocha",
+        "actualBit": 0,
+        "actualFirstChange": null,
+        "oppositeBitFirstChange": null
+      }
+    ]
+  },
+  "postcss": {
+    "evaluationOffers": {
+      "absent": 160,
+      "allowed": 22
+    },
+    "evaluationWindowsWithAlert": 0,
+    "clairvoyantNetUpperBound": 0,
+    "acquireNet": -0.25,
+    "myopicNet": 0.0,
+    "realizedPolicyDifferences": [
+      {
+        "index": 132,
+        "myopic": "@skip",
+        "acquire": "postcss-nested",
+        "verdict": "absent"
+      }
+    ],
+    "withAnyPossibleFirstChange": 6,
+    "forks": [
+      {
+        "index": 105,
+        "consumer": "css-loader",
+        "actualBit": 0,
+        "actualFirstChange": null,
+        "oppositeBitFirstChange": {
+          "index": 106,
+          "observed": "@skip",
+          "alternative": "css-loader"
+        }
+      },
+      {
+        "index": 118,
+        "consumer": "css-loader",
+        "actualBit": 0,
+        "actualFirstChange": null,
+        "oppositeBitFirstChange": {
+          "index": 124,
+          "observed": "@skip",
+          "alternative": "css-loader"
+        }
+      },
+      {
+        "index": 131,
+        "consumer": "postcss-preset-env",
+        "actualBit": 0,
+        "actualFirstChange": null,
+        "oppositeBitFirstChange": null
+      },
+      {
+        "index": 147,
+        "consumer": "postcss-nested",
+        "actualBit": 0,
+        "actualFirstChange": null,
+        "oppositeBitFirstChange": null
+      },
+      {
+        "index": 169,
+        "consumer": "tailwindcss",
+        "actualBit": 0,
+        "actualFirstChange": null,
+        "oppositeBitFirstChange": {
+          "index": 171,
+          "observed": "@skip",
+          "alternative": "tailwindcss"
+        }
+      },
+      {
+        "index": 184,
+        "consumer": "cssnano",
+        "actualBit": 0,
+        "actualFirstChange": null,
+        "oppositeBitFirstChange": {
+          "index": 189,
+          "observed": "@skip",
+          "alternative": "cssnano"
+        }
+      },
+      {
+        "index": 204,
+        "consumer": "postcss-preset-env",
+        "actualBit": 0,
+        "actualFirstChange": null,
+        "oppositeBitFirstChange": null
+      },
+      {
+        "index": 223,
+        "consumer": "autoprefixer",
+        "actualBit": 0,
+        "actualFirstChange": null,
+        "oppositeBitFirstChange": {
+          "index": 233,
+          "observed": "@skip",
+          "alternative": "autoprefixer"
+        }
+      },
+      {
+        "index": 238,
+        "consumer": "postcss-nested",
+        "actualBit": 0,
+        "actualFirstChange": null,
+        "oppositeBitFirstChange": {
+          "index": 239,
+          "observed": "@skip",
+          "alternative": "postcss-nested"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,355 @@
+{
+  "postHoc": true,
+  "native": false,
+  "promotion": false,
+  "totals": {
+    "window": {
+      "hits": 4668,
+      "first": 136,
+      "second": 632,
+      "direct": 4587,
+      "rescues": 81,
+      "integrated": 32423.149999999958,
+      "brier": 0.6497147512661233,
+      "tasks": 7552,
+      "logical": 32092.40000000001
+    },
+    "myopic": {
+      "hits": 4667,
+      "first": 768,
+      "second": 0,
+      "direct": 4586,
+      "rescues": 81,
+      "integrated": 32356.999999999964,
+      "brier": 0.6495579024910878,
+      "tasks": 7552,
+      "logical": 32081.90000000001
+    },
+    "first": {
+      "hits": 4667,
+      "first": 768,
+      "second": 0,
+      "direct": 4586,
+      "rescues": 81,
+      "integrated": 32356.999999999964,
+      "brier": 0.6495579024910878,
+      "tasks": 7552,
+      "logical": 32081.90000000001
+    },
+    "second": {
+      "hits": 4656,
+      "first": 0,
+      "second": 768,
+      "direct": 4579,
+      "rescues": 77,
+      "integrated": 32253.04999999996,
+      "brier": 0.6497328817686644,
+      "tasks": 7552,
+      "logical": 31966.40000000001
+    },
+    "masked": {
+      "hits": 4671,
+      "first": 106,
+      "second": 662,
+      "direct": 4573,
+      "rescues": 98,
+      "integrated": 32470.399999999965,
+      "brier": 0.650565517989825,
+      "tasks": 7552,
+      "logical": 32123.90000000001
+    },
+    "frozen": {
+      "hits": 4643,
+      "first": 768,
+      "second": 0,
+      "direct": 4537,
+      "rescues": 106,
+      "integrated": 32064.049999999963,
+      "brier": 0.6575368777064303,
+      "tasks": 7552,
+      "logical": 31829.90000000001
+    },
+    "static": {
+      "hits": 4259,
+      "first": 768,
+      "second": 0,
+      "direct": 4146,
+      "rescues": 113,
+      "integrated": 27783.19999999999,
+      "brier": 0.7268088726824029,
+      "tasks": 7552,
+      "logical": 27797.900000000005
+    },
+    "reset": {
+      "hits": 4259,
+      "first": 768,
+      "second": 0,
+      "direct": 4146,
+      "rescues": 113,
+      "integrated": 27783.19999999999,
+      "brier": 0.7268088726824029,
+      "tasks": 7552,
+      "logical": 27797.900000000005
+    },
+    "shuffle": {
+      "hits": 4611,
+      "first": 188,
+      "second": 580,
+      "direct": 4505,
+      "rescues": 106,
+      "integrated": 31563.199999999968,
+      "brier": 0.6646911122127039,
+      "tasks": 7552,
+      "logical": 31493.90000000001
+    },
+    "never": {
+      "hits": 4572,
+      "first": 0,
+      "second": 0,
+      "direct": 4572,
+      "rescues": 0,
+      "integrated": 31624.699999999968,
+      "brier": 0.6507518935156368,
+      "tasks": 7552,
+      "logical": 31391.6
+    }
+  },
+  "comparisons": {
+    "window": {
+      "wins": 0,
+      "losses": 0,
+      "logical": 0.0,
+      "integrated": 0.0,
+      "direct": 0,
+      "rescues": 0,
+      "brier": 0.0
+    },
+    "myopic": {
+      "wins": 4,
+      "losses": 7,
+      "logical": 10.5,
+      "integrated": 66.15,
+      "direct": 1,
+      "rescues": 0,
+      "brier": 0.00015685
+    },
+    "first": {
+      "wins": 4,
+      "losses": 7,
+      "logical": 10.5,
+      "integrated": 66.15,
+      "direct": 1,
+      "rescues": 0,
+      "brier": 0.00015685
+    },
+    "second": {
+      "wins": 7,
+      "losses": 2,
+      "logical": 126.0,
+      "integrated": 170.1,
+      "direct": 8,
+      "rescues": 4,
+      "brier": -1.813e-05
+    },
+    "masked": {
+      "wins": 5,
+      "losses": 5,
+      "logical": -31.5,
+      "integrated": -47.25,
+      "direct": 14,
+      "rescues": -17,
+      "brier": -0.00085077
+    },
+    "frozen": {
+      "wins": 6,
+      "losses": 6,
+      "logical": 262.5,
+      "integrated": 359.1,
+      "direct": 50,
+      "rescues": -25,
+      "brier": -0.00782213
+    },
+    "static": {
+      "wins": 11,
+      "losses": 1,
+      "logical": 4294.5,
+      "integrated": 4639.95,
+      "direct": 441,
+      "rescues": -32,
+      "brier": -0.07709412
+    },
+    "reset": {
+      "wins": 11,
+      "losses": 1,
+      "logical": 4294.5,
+      "integrated": 4639.95,
+      "direct": 441,
+      "rescues": -32,
+      "brier": -0.07709412
+    },
+    "shuffle": {
+      "wins": 5,
+      "losses": 6,
+      "logical": 598.5,
+      "integrated": 859.95,
+      "direct": 82,
+      "rescues": -25,
+      "brier": -0.01497636
+    },
+    "never": {
+      "wins": 11,
+      "losses": 1,
+      "logical": 700.8,
+      "integrated": 798.45,
+      "direct": 15,
+      "rescues": 81,
+      "brier": -0.00103714
+    }
+  },
+  "batches": {
+    "155": {
+      "window": 0.0,
+      "myopic": 63.0,
+      "first": 63.0,
+      "second": 31.5,
+      "masked": 10.5,
+      "frozen": 10.5,
+      "static": 241.5,
+      "reset": 241.5,
+      "shuffle": -31.5,
+      "never": 100.4
+    },
+    "156": {
+      "window": 0.0,
+      "myopic": 0.0,
+      "first": 0.0,
+      "second": 0.0,
+      "masked": -31.5,
+      "frozen": 21.0,
+      "static": 210.0,
+      "reset": 210.0,
+      "shuffle": 63.0,
+      "never": 68.9
+    },
+    "158": {
+      "window": 0.0,
+      "myopic": 52.5,
+      "first": 52.5,
+      "second": -42.0,
+      "masked": -52.5,
+      "frozen": 73.5,
+      "static": 157.5,
+      "reset": 157.5,
+      "shuffle": 178.5,
+      "never": 47.9
+    },
+    "159": {
+      "window": 0.0,
+      "myopic": -10.5,
+      "first": -10.5,
+      "second": -10.5,
+      "masked": -10.5,
+      "frozen": 52.5,
+      "static": 714.0,
+      "reset": 714.0,
+      "shuffle": 273.0,
+      "never": -25.6
+    },
+    "160": {
+      "window": 0.0,
+      "myopic": -21.0,
+      "first": -21.0,
+      "second": 10.5,
+      "masked": -10.5,
+      "frozen": -10.5,
+      "static": -21.0,
+      "reset": -21.0,
+      "shuffle": -63.0,
+      "never": 16.4
+    },
+    "162": {
+      "window": 0.0,
+      "myopic": 94.5,
+      "first": 94.5,
+      "second": 52.5,
+      "masked": 42.0,
+      "frozen": 273.0,
+      "static": 567.0,
+      "reset": 567.0,
+      "shuffle": 336.0,
+      "never": 194.9
+    },
+    "163": {
+      "window": 0.0,
+      "myopic": -21.0,
+      "first": -21.0,
+      "second": 0.0,
+      "masked": 0.0,
+      "frozen": -21.0,
+      "static": 315.0,
+      "reset": 315.0,
+      "shuffle": -10.5,
+      "never": 5.9
+    },
+    "164": {
+      "window": 0.0,
+      "myopic": -21.0,
+      "first": -21.0,
+      "second": 10.5,
+      "masked": -42.0,
+      "frozen": -63.0,
+      "static": 325.5,
+      "reset": 325.5,
+      "shuffle": 0.0,
+      "never": 47.9
+    },
+    "165": {
+      "window": 0.0,
+      "myopic": -21.0,
+      "first": -21.0,
+      "second": 21.0,
+      "masked": 21.0,
+      "frozen": -10.5,
+      "static": 336.0,
+      "reset": 336.0,
+      "shuffle": -147.0,
+      "never": 121.4
+    },
+    "166": {
+      "window": 0.0,
+      "myopic": 42.0,
+      "first": 42.0,
+      "second": 42.0,
+      "masked": 0.0,
+      "frozen": 10.5,
+      "static": 483.0,
+      "reset": 483.0,
+      "shuffle": 210.0,
+      "never": 26.9
+    },
+    "167": {
+      "window": 0.0,
+      "myopic": -105.0,
+      "first": -105.0,
+      "second": 10.5,
+      "masked": 31.5,
+      "frozen": -42.0,
+      "static": 115.5,
+      "reset": 115.5,
+      "shuffle": -199.5,
+      "never": 89.9
+    },
+    "168": {
+      "window": 0.0,
+      "myopic": -42.0,
+      "first": -42.0,
+      "second": 0.0,
+      "masked": 10.5,
+      "frozen": -31.5,
+      "static": 850.5,
+      "reset": 850.5,
+      "shuffle": -10.5,
+      "never": 5.9
+    }
+  }
+}

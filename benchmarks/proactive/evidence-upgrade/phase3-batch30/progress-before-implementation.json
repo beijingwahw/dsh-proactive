@@ -1,0 +1,48 @@
+{
+  "version": "acquisition-learning-projection-progress.v1",
+  "at": 1796457979843,
+  "status": "independent-admission-learning-impasse-reproduced; implementation-not-started",
+  "previousBatch": {
+    "id": 29,
+    "completed": true,
+    "primaryGoalDifference": 0,
+    "valueQueries": 0,
+    "valueMinusFrozenGoals": -1,
+    "validation": "../phase3-batch29/validation-summary.json"
+  },
+  "counterexample": "acquisition-impasse-first.json",
+  "usesPriorEvaluationOutcomes": false,
+  "productionChanged": false,
+  "sourceHashes": {
+    "src/runtime/file-change-learner.ts": "03bd0291f7654682f1b99c63da4be62c679a985d72812372a54bfde157ccda32",
+    "src/runtime/file-change-domain.ts": "e328c9aae08a2de691d123168e4220d785dec8502caf093d4e6be78494e2aa14",
+    "src/runtime/file-evidence-persistence.ts": "1b59734013a90464eee2fb184486b9872ac470dcf0d45e51671674534b479180",
+    "src/runtime/file-query-stage.ts": "4e5355312bb1d3b77d2af84d2d6b7ac82aa8201c0c7d794610b2362369bae7b6",
+    "src/runtime/file-goal-stage.ts": "99ea2cde5217a65c83c098c61153e4928ef7e62e3a00d28b7bbee7ab4a917497",
+    "src/runtime/file-lookahead-policy.ts": "b22d684ddc506cce7b6961ff579f3481e0efc8284f8dd6b3726d764f4b72d7e6",
+    ".verifier-tmp/reproduce-acquisition-impasse.mjs": "3df9b6773a8d760f3f48f455e9c7be1f638b782f4ac2632abc5dd14839428607"
+  },
+  "nextImplementation": {
+    "objective": "Evaluate actual learner-state transitions in an isolated finite-horizon projection so acquisition can be assessed for downstream learning value, rather than simply assigning unready evidence a positive score.",
+    "sequence": [
+      "Back up the exact files to be changed before any implementation edit.",
+      "Specify independent expected next query, goal and pair-model numerical states for selected-observation and selected-goal feedback; missing and unobserved labels must remain absent.",
+      "Build a projection sharing real update functions and controls, preserving complete snapshot state, original receipts and randomization; no tool, goal or operation ledger is available in the sandbox.",
+      "Declare the predictive world/parameter uncertainty and finite future-context contract separately; current smoothed weights are not Bayesian posterior samples.",
+      "Evaluate observation, business action and actual feedback branches under the same horizon, total remaining budget and exploration distribution. Count computation, waiting, query and failure costs.",
+      "Verify current-window predictions remain frozen, branch order cannot contaminate others, live state/entropy are unchanged, and restored projections reproduce numerical forecasts.",
+      "Keep unsupported contexts or return assumptions explicitly unidentified; do not silently lift existing evidence-persistence/lookahead mutual exclusion.",
+      "Only after these mechanics pass, preregister fresh tasks and full/frozen/reset/shuffled/static/no-observation controls; do not choose seeds or thresholds based on batch29."
+    ],
+    "notYetImplemented": [
+      "shared paired-learning sandbox",
+      "supported model uncertainty contract",
+      "finite-horizon query admission",
+      "fresh budget-matched evaluation",
+      "paired-model skill compilation and unseen transfer"
+    ]
+  },
+  "currentEvidenceBoundary": "The always-query branch is a diagnostic showing that observations can repair support. It is not the proposed final policy or evidence of positive net value.",
+  "nativeSession": null,
+  "goalComplete": false
+}

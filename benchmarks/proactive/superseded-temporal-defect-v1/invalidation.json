@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0-benchmark-evidence-invalidation",
+  "invalidatedAt": "2026-11-29T03:46:00Z",
+  "status": "INVALID_SUPERSEDED_EVIDENCE_DO_NOT_USE_FOR_PERFORMANCE_CLAIMS",
+  "reason": "The v1 mutable-filesystem runner scanned metadata before applying current-tick mutations. Normal changes were therefore observed one tick late, while forecasts were scored against strictly future ticks. Periodic inference could promote a scope from a change that had just occurred instead of forecasting a future change.",
+  "affectedArtifacts": [
+    {
+      "file": "mutable-filesystem.protocol.json",
+      "sha256": "10dc49ebf1bf7554424d62e43d23769bedd27442c55a6843986332ea6822918a"
+    },
+    {
+      "file": "mutable-filesystem-report.json",
+      "sha256": "30f1433ca8f17d49d871f79c34a6374e8c3d5c42584da025fe1c00471435589d"
+    },
+    {
+      "file": "periodic-filesystem.protocol.json",
+      "sha256": "f11ae5874fb1be83d8da66d52295260cf2f7134500bfeca45286a1ff5c37af8e"
+    },
+    {
+      "file": "periodic-filesystem-report.json",
+      "sha256": "b688d3300938c542b43bac455c19b8d57135517afb39e29da787dbb8ac7c78f6"
+    }
+  ],
+  "preservation": "The four affected files are retained byte-for-byte in this directory.",
+  "correctedProtocol": "Version 1.1.0 applies current-tick mutations before scanning and observing, then forecasts only ticks tick+1 through tick+forecastHorizonTicks.",
+  "evidenceClassification": "The corrected runs reuse previously inspected seeds and are regression evidence, not untouched holdouts.",
+  "completionStatus": "NOT_ACHIEVED"
+}

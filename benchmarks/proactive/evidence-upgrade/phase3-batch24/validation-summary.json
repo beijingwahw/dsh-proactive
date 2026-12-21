@@ -1,0 +1,226 @@
+{
+  "version": "evidence-upgrade-phase3-batch24.v1",
+  "status": "verified-training-and-time-held-out-acquisition-savings; frozen-policy-equivalence-leaves-online-learning-gain-unproven",
+  "before": [
+    {
+      "file": "training-before.json",
+      "tests": 4,
+      "failed": 3
+    },
+    {
+      "file": "evaluation-before.json",
+      "tests": 2,
+      "failed": 2
+    }
+  ],
+  "checks": [
+    {
+      "file": "training-after.json",
+      "count": 4,
+      "passed": true
+    },
+    {
+      "file": "training-node22.json",
+      "count": 4,
+      "passed": true
+    },
+    {
+      "file": "evaluation-after.json",
+      "count": 2,
+      "passed": true
+    },
+    {
+      "file": "evaluation-node22.json",
+      "count": 2,
+      "passed": true
+    },
+    {
+      "file": "native-score-checks.json",
+      "count": 8,
+      "passed": true
+    },
+    {
+      "file": "legacy-score.json",
+      "count": 18,
+      "passed": true
+    },
+    {
+      "file": "legacy-persistence.json",
+      "count": 16,
+      "passed": true
+    }
+  ],
+  "newDistinctChecks": 14,
+  "relatedChecks": [
+    {
+      "file": "verify-file-evidence-training",
+      "args": [
+        "--dist"
+      ],
+      "exit": 0,
+      "count": 4
+    },
+    {
+      "file": "verify-file-observation-learning",
+      "args": [
+        "--dist"
+      ],
+      "exit": 0,
+      "count": 14
+    },
+    {
+      "file": "verify-file-window-learning",
+      "args": [],
+      "exit": 0,
+      "count": 10
+    },
+    {
+      "file": "verify-file-action-randomization",
+      "args": [],
+      "exit": 0,
+      "count": 19
+    },
+    {
+      "file": "verify-file-information-learning",
+      "args": [],
+      "exit": 0,
+      "count": 13
+    },
+    {
+      "file": "verify-file-application-atomicity",
+      "args": [],
+      "exit": 0,
+      "count": 9
+    },
+    {
+      "file": "verify-file-lookahead-domain",
+      "args": [],
+      "exit": 0,
+      "count": 12
+    },
+    {
+      "file": "verify-file-task-memory",
+      "args": [],
+      "exit": 0,
+      "count": 18
+    },
+    {
+      "file": "verify-file-skill-transfer",
+      "args": [],
+      "exit": 0,
+      "count": 10
+    },
+    {
+      "file": "verify-file-action-score",
+      "args": [],
+      "exit": 0,
+      "count": 7
+    }
+  ],
+  "typecheck": true,
+  "esmDeclarationBuild": true,
+  "verifierRegistry": 275,
+  "exports": 1263,
+  "fullSuiteRun": false,
+  "compatibility": {
+    "node24": "v24.22.3",
+    "legacy": 322,
+    "new": 9,
+    "node24Total": 331,
+    "node22": "v22.22.1",
+    "node22Legacy": 57,
+    "node22New": 9,
+    "node22Total": 66,
+    "passed": true
+  },
+  "registeredSourceIntegrity": {
+    "registeredFiles": 211,
+    "drift": [],
+    "unchanged": true
+  },
+  "experiment": {
+    "resolvedTaskRecords": 160,
+    "businessActionAttempts": 80,
+    "queries": 35,
+    "trainingSameScopePairs": 15,
+    "wholeProcessCpuMs": 31843.75,
+    "wholeProcessWallMs": 477976.23390000005,
+    "allWithinBudget": true,
+    "primary": {
+      "comparison": "full-value minus full-always",
+      "goals": 0,
+      "queries": -4,
+      "tariff": 1.59999999999998,
+      "net": 1.9439492399999807
+    },
+    "frozen": {
+      "comparison": "full-value minus frozen",
+      "goals": 0,
+      "queries": 0,
+      "tariff": 0,
+      "net": -0.0971324899999928
+    },
+    "shuffled": {
+      "comparison": "full-value minus shuffled",
+      "goals": 0,
+      "queries": 1,
+      "tariff": -0.4000000000000057,
+      "net": -0.5536682799999966
+    },
+    "allFrozenActionLawsEqual": true,
+    "allFrozenActionsEqual": true,
+    "allFrozenGoalsEqual": true,
+    "changedForecastTasks": 8,
+    "onlineLearningIncrementDemonstrated": false,
+    "populationPolicyBenefitIdentifiable": false,
+    "confidenceInterval": null
+  },
+  "ope": {
+    "supportGaps": 4,
+    "effectiveSampleSize": 4,
+    "maxWeight": 1,
+    "trajectoryPolicyValueIdentifiable": false,
+    "value": null,
+    "advantage": null,
+    "confidenceInterval": null,
+    "applicableFullCostReturnBounds": null
+  },
+  "rollback": ".verifier-tmp/evidence-upgrade-batch34/",
+  "productionPromotion": false,
+  "goalComplete": false,
+  "sourceHashes": {
+    "src/runtime/file-change-domain.ts": "a54ffc32f424715da45c594ca8089252d8d734ab0edd446205fcd56e2a4ea393",
+    "src/runtime/file-change-learner.ts": "611d3639783816a8e1a203e72f06c010fde4ad417ecdfbb03671f47aed592b4a",
+    "src/runtime/file-evidence-persistence.ts": "01945231e458af8f9feb64a88651a50686f5a2452b2d1b34089eb2df837ca21f",
+    "scripts/lib/file-action-audit.mjs": "76f98b652cf1797bc8a71d27d95721e1555ff0866cc1f4d234dbd29efbc09daf",
+    "scripts/lib/file-persistence-audit.mjs": "e75d30cbe40f4f9e6649d905ca41ebbb24559c6ddd7ebe7f07e4b0c2fd594ac6",
+    "scripts/lib/file-persistence-learning-audit.mjs": "1ef4a898779032a3a816e8977a15a87e4420a78a175a2f5ade0f38c1451956f4",
+    "scripts/lib/file-evidence-learning-audit.mjs": "4cfb4e2bcc1d84af874cfe6b769c8d68f030ce4fdbcf1c00194e474b9e058b0a",
+    "scripts/run-file-evidence-value-pilot.mjs": "f714ce66ab7b24b1ca9cec99ba067bcbe4cdd99784820d5c115f5c8f896110e8",
+    "scripts/run-file-evidence-value-worker.mjs": "7fd058677c932d0f245b6bb486c943c3026de2fcc4bb8c4d7381623b8ebc05d0",
+    "scripts/score-file-evidence-value-pilot.mjs": "774deffebc15d004a9f76173b1ebb1ab5ab3afdaef03463829d9a5c69a53c112",
+    "scripts/verify-file-evidence-training.mjs": "6e0d72e25923e64b7c11ce3f6a65dcc7429be4d1277f830aa80f6e97f67b1b8e",
+    "scripts/verify-file-evidence-evaluation.mjs": "0c38d0521a3ff8f1d43ac480a3770cc8f4b42bb6e24ec5db5c86529cdcf385bb",
+    "scripts/verify-file-evidence-native-score.mjs": "babb5cf1b6c79484987c54c9af3e6db5232ed96111124e7653ba2ac4f51e5ea7",
+    "scripts/audit-file-evidence-value-learning.mjs": "6f04a621ce6fac80e9b8c594461af75eb3449c93e2723926b1e76e03ad8789ec",
+    "scripts/audit-file-evidence-value-support.mjs": "8670a2abd620f537e22be0fb0dda2fa472f18a8c86679267c814bcc714c72f74",
+    "scripts/verify-all.mjs": "9b542edcb52aa6ea8e067c1fbcee16371330ef29df06ba1577f2bc8e9ac9a2a8",
+    "benchmarks/proactive/file-evidence-value.protocol.json": "00463a938347593b706993c3ff42d31e37fdaf0db179590c6d39b53e77d7df38",
+    "docs/evidence-governed-architecture.md": "7303525696550211b01fab883605676f5a5ef63b3adcb68e227c3f59907d18eb",
+    "docs/evidence-learning-upgrade.md": "37688a34022e030a7dbcf1430120317fc6aa0111a7e500eb91d9edd3889caa08",
+    "dist/index.mjs": "23142e3a269eb494e04cf60210ab03233f4afd4c829b7064c17fa102a1d73197",
+    "dist/index.d.mts": "30f7893139a6cecfe6cc62c02e68698048b9dd2a3fa800455022b853eaca6e82"
+  },
+  "evidenceHashes": {
+    "experiment-v1/registered-plan.json": "fd6131c3290fb6b7124106df0d39f50e09348786525eb58b1a194ff2d91363b3",
+    "independent-score.json": "baa4269ef3ff923c91068e7ded4831ad261c5a4420831da938727ad254d20941",
+    "learning-diagnostic.json": "60673a08f5e80e04c21d59f5b0db97513ca0b3df477d9a8199ce7c8804d5e047",
+    "ope-support.json": "b16f14bddbbaacfe0e4484de556bfdf6f7755c832617515099cc2ae7325604b9"
+  },
+  "next": [
+    "Compare a fixed history-following rule alongside the declared static-action and frozen-parameter controls.",
+    "Preregister changing evidence relations and a paid low-risk observation opportunity without future-label triggers.",
+    "Test whether acquiring evidence can discover an obsolete negative information-value estimate and improve later returns.",
+    "Retain real behavior probabilities, full process budgets, time-held-out tasks and all negative ablations."
+  ]
+}

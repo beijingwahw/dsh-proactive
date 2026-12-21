@@ -1,0 +1,35 @@
+{
+  "suite": "attempt-learning-delivery",
+  "results": [
+    {
+      "name": "unacknowledged outcomes survive audit trimming and restart at high throughput",
+      "passed": true
+    },
+    {
+      "name": "crash after durable learning but before acknowledgement replays without retraining",
+      "passed": true
+    },
+    {
+      "name": "failed acknowledgement keeps the delivery pending in memory",
+      "passed": true
+    },
+    {
+      "name": "unknown attempt result does not train a false failure; later confirmation can settle it",
+      "passed": true
+    },
+    {
+      "name": "real retry and model switch emit separate outcomes with actual-model costs",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n0 !== 2\n"
+    },
+    {
+      "name": "accounting failure cannot trigger a new model attempt or rewrite its successful result",
+      "passed": true
+    },
+    {
+      "name": "hedge winner charges every flight once even when token counts differ",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n60 !== 130\n"
+    }
+  ]
+}

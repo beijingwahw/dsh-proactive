@@ -1,0 +1,500 @@
+{
+  "primary": {
+    "relativeTo": "no-query",
+    "totals": {
+      "switch-reserve": {
+        "reads": 20,
+        "changed": 8,
+        "rescued": 8,
+        "neutral": 0,
+        "harmed": 0,
+        "laterWins": 2,
+        "laterLosses": 1,
+        "immediate": 76.0,
+        "later": 10.5,
+        "timing": -1.13875087,
+        "net": 85.36124913
+      },
+      "greedy": {
+        "reads": 26,
+        "changed": 6,
+        "rescued": 6,
+        "neutral": 0,
+        "harmed": 0,
+        "laterWins": 2,
+        "laterLosses": 2,
+        "immediate": 52.6,
+        "later": 0.0,
+        "timing": -0.72423501,
+        "net": 51.87576499
+      }
+    },
+    "paths": [
+      {
+        "key": "c6bbaa8bd77c8a81",
+        "family": "persistent",
+        "arm": "switch-reserve",
+        "delta": {
+          "reads": 1,
+          "changed": 0,
+          "rescued": 0,
+          "neutral": 0,
+          "harmed": 0,
+          "laterWins": 0,
+          "laterLosses": 0,
+          "immediate": -0.4,
+          "later": 0.0,
+          "timing": -0.49117620000000384,
+          "net": -0.8911762000000039
+        }
+      },
+      {
+        "key": "c6bbaa8bd77c8a81",
+        "family": "persistent",
+        "arm": "greedy",
+        "delta": {
+          "reads": 2,
+          "changed": 0,
+          "rescued": 0,
+          "neutral": 0,
+          "harmed": 0,
+          "laterWins": 0,
+          "laterLosses": 0,
+          "immediate": -0.8,
+          "later": 0.0,
+          "timing": -0.3769443500000136,
+          "net": -1.1769443500000136
+        }
+      },
+      {
+        "key": "b20267fb52d399e8",
+        "family": "persistent",
+        "arm": "switch-reserve",
+        "delta": {
+          "reads": 2,
+          "changed": 0,
+          "rescued": 0,
+          "neutral": 0,
+          "harmed": 0,
+          "laterWins": 0,
+          "laterLosses": 0,
+          "immediate": -0.8,
+          "later": 0.0,
+          "timing": -0.19540278999998573,
+          "net": -0.9954027899999858
+        }
+      },
+      {
+        "key": "b20267fb52d399e8",
+        "family": "persistent",
+        "arm": "greedy",
+        "delta": {
+          "reads": 1,
+          "changed": 0,
+          "rescued": 0,
+          "neutral": 0,
+          "harmed": 0,
+          "laterWins": 0,
+          "laterLosses": 0,
+          "immediate": -0.4,
+          "later": 0.0,
+          "timing": -0.1658662899999882,
+          "net": -0.5658662899999882
+        }
+      },
+      {
+        "key": "980d65a2b53feb1f",
+        "family": "alternating",
+        "arm": "switch-reserve",
+        "delta": {
+          "reads": 1,
+          "changed": 0,
+          "rescued": 0,
+          "neutral": 0,
+          "harmed": 0,
+          "laterWins": 0,
+          "laterLosses": 0,
+          "immediate": -0.4,
+          "later": 0.0,
+          "timing": 0.018720600000017407,
+          "net": -0.3812793999999826
+        }
+      },
+      {
+        "key": "980d65a2b53feb1f",
+        "family": "alternating",
+        "arm": "greedy",
+        "delta": {
+          "reads": 3,
+          "changed": 0,
+          "rescued": 0,
+          "neutral": 0,
+          "harmed": 0,
+          "laterWins": 0,
+          "laterLosses": 0,
+          "immediate": -1.2000000000000002,
+          "later": 0.0,
+          "timing": -0.07910410000001189,
+          "net": -1.279104100000012
+        }
+      },
+      {
+        "key": "67cb79d335c7d3a6",
+        "family": "alternating",
+        "arm": "switch-reserve",
+        "delta": {
+          "reads": 0,
+          "changed": 0,
+          "rescued": 0,
+          "neutral": 0,
+          "harmed": 0,
+          "laterWins": 0,
+          "laterLosses": 0,
+          "immediate": 0.0,
+          "later": 0.0,
+          "timing": 9.712000000661192e-05,
+          "net": 9.712000000661192e-05
+        }
+      },
+      {
+        "key": "67cb79d335c7d3a6",
+        "family": "alternating",
+        "arm": "greedy",
+        "delta": {
+          "reads": 4,
+          "changed": 0,
+          "rescued": 0,
+          "neutral": 0,
+          "harmed": 0,
+          "laterWins": 0,
+          "laterLosses": 0,
+          "immediate": -1.6,
+          "later": 0.0,
+          "timing": -0.009679810000002842,
+          "net": -1.609679810000003
+        }
+      },
+      {
+        "key": "1a0201b5a9fb1233",
+        "family": "breaks",
+        "arm": "switch-reserve",
+        "delta": {
+          "reads": 4,
+          "changed": 2,
+          "rescued": 2,
+          "neutral": 0,
+          "harmed": 0,
+          "laterWins": 0,
+          "laterLosses": 0,
+          "immediate": 19.4,
+          "later": 0.0,
+          "timing": -0.205692599999999,
+          "net": 19.1943074
+        }
+      },
+      {
+        "key": "1a0201b5a9fb1233",
+        "family": "breaks",
+        "arm": "greedy",
+        "delta": {
+          "reads": 4,
+          "changed": 2,
+          "rescued": 2,
+          "neutral": 0,
+          "harmed": 0,
+          "laterWins": 0,
+          "laterLosses": 0,
+          "immediate": 19.4,
+          "later": 0.0,
+          "timing": -0.1361641700000078,
+          "net": 19.26383582999999
+        }
+      },
+      {
+        "key": "3423353c85c5b131",
+        "family": "breaks",
+        "arm": "switch-reserve",
+        "delta": {
+          "reads": 4,
+          "changed": 2,
+          "rescued": 2,
+          "neutral": 0,
+          "harmed": 0,
+          "laterWins": 0,
+          "laterLosses": 0,
+          "immediate": 19.4,
+          "later": 0.0,
+          "timing": -0.2566491400000004,
+          "net": 19.143350859999998
+        }
+      },
+      {
+        "key": "3423353c85c5b131",
+        "family": "breaks",
+        "arm": "greedy",
+        "delta": {
+          "reads": 4,
+          "changed": 1,
+          "rescued": 1,
+          "neutral": 0,
+          "harmed": 0,
+          "laterWins": 0,
+          "laterLosses": 0,
+          "immediate": 8.9,
+          "later": 0.0,
+          "timing": -0.03420061000000807,
+          "net": 8.865799389999992
+        }
+      },
+      {
+        "key": "7270bfcd798d5109",
+        "family": "unpredictable",
+        "arm": "switch-reserve",
+        "delta": {
+          "reads": 4,
+          "changed": 2,
+          "rescued": 2,
+          "neutral": 0,
+          "harmed": 0,
+          "laterWins": 1,
+          "laterLosses": 0,
+          "immediate": 19.4,
+          "later": 10.5,
+          "timing": 0.07635690000002171,
+          "net": 29.97635690000002
+        }
+      },
+      {
+        "key": "7270bfcd798d5109",
+        "family": "unpredictable",
+        "arm": "greedy",
+        "delta": {
+          "reads": 4,
+          "changed": 1,
+          "rescued": 1,
+          "neutral": 0,
+          "harmed": 0,
+          "laterWins": 0,
+          "laterLosses": 0,
+          "immediate": 8.9,
+          "later": 0.0,
+          "timing": 0.02691585000000707,
+          "net": 8.926915850000007
+        }
+      },
+      {
+        "key": "64cc6d0528790fd7",
+        "family": "unpredictable",
+        "arm": "switch-reserve",
+        "delta": {
+          "reads": 4,
+          "changed": 2,
+          "rescued": 2,
+          "neutral": 0,
+          "harmed": 0,
+          "laterWins": 1,
+          "laterLosses": 1,
+          "immediate": 19.4,
+          "later": 0.0,
+          "timing": -0.08500475999999679,
+          "net": 19.314995240000002
+        }
+      },
+      {
+        "key": "64cc6d0528790fd7",
+        "family": "unpredictable",
+        "arm": "greedy",
+        "delta": {
+          "reads": 4,
+          "changed": 2,
+          "rescued": 2,
+          "neutral": 0,
+          "harmed": 0,
+          "laterWins": 2,
+          "laterLosses": 2,
+          "immediate": 19.4,
+          "later": 0.0,
+          "timing": 0.05080846999999977,
+          "net": 19.45080847
+        }
+      }
+    ]
+  },
+  "stress": {
+    "relativeTo": "no-query",
+    "totals": {
+      "switch-reserve": {
+        "reads": 15,
+        "changed": 6,
+        "rescued": 1,
+        "neutral": 5,
+        "harmed": 0,
+        "laterWins": 2,
+        "laterLosses": 0,
+        "immediate": 4.5,
+        "later": 21.0,
+        "timing": -0.52205979,
+        "net": 24.97794021
+      },
+      "greedy": {
+        "reads": 16,
+        "changed": 7,
+        "rescued": 0,
+        "neutral": 7,
+        "harmed": 0,
+        "laterWins": 0,
+        "laterLosses": 1,
+        "immediate": -6.4,
+        "later": -10.5,
+        "timing": -0.04799691,
+        "net": -16.94799691
+      }
+    },
+    "paths": [
+      {
+        "key": "5b53dbb6d372066e",
+        "family": "independent-spells",
+        "arm": "switch-reserve",
+        "delta": {
+          "reads": 3,
+          "changed": 0,
+          "rescued": 0,
+          "neutral": 0,
+          "harmed": 0,
+          "laterWins": 0,
+          "laterLosses": 0,
+          "immediate": -1.2000000000000002,
+          "later": 0.0,
+          "timing": -0.2856052799999871,
+          "net": -1.4856052799999873
+        }
+      },
+      {
+        "key": "5b53dbb6d372066e",
+        "family": "independent-spells",
+        "arm": "greedy",
+        "delta": {
+          "reads": 4,
+          "changed": 3,
+          "rescued": 0,
+          "neutral": 3,
+          "harmed": 0,
+          "laterWins": 0,
+          "laterLosses": 1,
+          "immediate": -1.6,
+          "later": -10.5,
+          "timing": -0.1299467500000393,
+          "net": -12.229946750000039
+        }
+      },
+      {
+        "key": "f907f505a6a17988",
+        "family": "independent-spells",
+        "arm": "switch-reserve",
+        "delta": {
+          "reads": 4,
+          "changed": 2,
+          "rescued": 0,
+          "neutral": 2,
+          "harmed": 0,
+          "laterWins": 0,
+          "laterLosses": 0,
+          "immediate": -1.6,
+          "later": 0.0,
+          "timing": -0.11062830000001034,
+          "net": -1.7106283000000104
+        }
+      },
+      {
+        "key": "f907f505a6a17988",
+        "family": "independent-spells",
+        "arm": "greedy",
+        "delta": {
+          "reads": 4,
+          "changed": 0,
+          "rescued": 0,
+          "neutral": 0,
+          "harmed": 0,
+          "laterWins": 0,
+          "laterLosses": 0,
+          "immediate": -1.6,
+          "later": 0.0,
+          "timing": 0.06675833000001896,
+          "net": -1.5332416699999811
+        }
+      },
+      {
+        "key": "3631686137bcd47e",
+        "family": "independent-coin",
+        "arm": "switch-reserve",
+        "delta": {
+          "reads": 4,
+          "changed": 2,
+          "rescued": 0,
+          "neutral": 2,
+          "harmed": 0,
+          "laterWins": 1,
+          "laterLosses": 0,
+          "immediate": -1.6,
+          "later": 10.5,
+          "timing": 0.007750839999991044,
+          "net": 8.907750839999991
+        }
+      },
+      {
+        "key": "3631686137bcd47e",
+        "family": "independent-coin",
+        "arm": "greedy",
+        "delta": {
+          "reads": 4,
+          "changed": 1,
+          "rescued": 0,
+          "neutral": 1,
+          "harmed": 0,
+          "laterWins": 0,
+          "laterLosses": 0,
+          "immediate": -1.6,
+          "later": 0.0,
+          "timing": -0.0684595600000093,
+          "net": -1.6684595600000094
+        }
+      },
+      {
+        "key": "1554772fbd97d4c7",
+        "family": "independent-coin",
+        "arm": "switch-reserve",
+        "delta": {
+          "reads": 4,
+          "changed": 2,
+          "rescued": 1,
+          "neutral": 1,
+          "harmed": 0,
+          "laterWins": 1,
+          "laterLosses": 0,
+          "immediate": 8.9,
+          "later": 10.5,
+          "timing": -0.13357704999999775,
+          "net": 19.266422950000003
+        }
+      },
+      {
+        "key": "1554772fbd97d4c7",
+        "family": "independent-coin",
+        "arm": "greedy",
+        "delta": {
+          "reads": 4,
+          "changed": 3,
+          "rescued": 0,
+          "neutral": 3,
+          "harmed": 0,
+          "laterWins": 0,
+          "laterLosses": 0,
+          "immediate": -1.6,
+          "later": 0.0,
+          "timing": 0.0836510699999935,
+          "net": -1.5163489300000066
+        }
+      }
+    ]
+  }
+}

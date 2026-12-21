@@ -1,0 +1,268 @@
+diff --git a/src/runtime/file-finite-evidence.ts b/src/runtime/file-finite-evidence.ts
+--- a/src/runtime/file-finite-evidence.ts
++++ b/src/runtime/file-finite-evidence.ts
+@@ -1,7 +1,6 @@
+ import {isDeepStrictEqual as equal} from 'node:util';
+ import {beliefUpdate,type POMDP} from '../core/pomdp-planning.js';
+ import {fileActionDistribution} from './file-action-sampling.js';
+-import {finiteMarginals} from './file-finite-marginals.js';
+ import {FILE_INFORMATION_COST} from './file-change-contract.js';
+ import {fileFiniteFeedbackBank,fileFiniteFeedbackLaw,fileFiniteFeedbackTrace,readFileFiniteFeedbackDraw,type FileFiniteFeedbackDraw,type FileFiniteFeedbackTrace} from './file-finite-feedback.js';
+ 
+@@ -9,7 +8,7 @@
+ type Bits=[boolean,boolean];
+ export interface FileFiniteWorldRow {query:Bits;goal:Bits;probability:number}
+ export interface FileFiniteWorld {
+-  version:'file-finite-evidence-world.v1'|'file-finite-evidence-world.v2';scopes:[string,string];assumptions:readonly string[];
++  version:'file-finite-evidence-world.v1';scopes:[string,string];assumptions:readonly string[];
+   models:Array<{id:string;prior:number;contexts:Record<string,FileFiniteWorldRow[]>}>;
+ }
+ export interface FileFiniteEvidenceEvent {
+@@ -54,7 +53,7 @@
+   private weights:number[]|null;
+   private status:Status='ready';private logPredictiveProbability:number|null=0;private failureEventId:string|null=null;
+   constructor(world:FileFiniteWorld,private readonly mode:Mode='full'){
+-    insist(world&&keys(world,['version','scopes','assumptions','models'])&&['file-finite-evidence-world.v1','file-finite-evidence-world.v2'].includes(world.version),'invalid world contract');
++    insist(world&&keys(world,['version','scopes','assumptions','models'])&&world.version==='file-finite-evidence-world.v1','invalid world contract');
+     insist(equal(world.assumptions,assumptions),'unsupported world assumptions');
+     insist(Array.isArray(world.scopes)&&world.scopes.length===2&&new Set(world.scopes).size===2&&world.scopes.every(s=>/^[a-z][a-z0-9_-]{0,31}$/.test(s)),'invalid scopes');
+     insist(['full','frozen','reset','static','shuffled'].includes(mode),'unsupported learning control');
+@@ -100,10 +99,7 @@
+     return {rows:joint.rows,belief:beliefUpdate(pomdp,joint.belief,0,0).belief};
+   }
+   private marginal(joint:Joint){const weights=this.initial().map(()=>0);for(let i=0;i<joint.rows.length;i++)weights[joint.rows[i].model]+=joint.belief[i];return weights;}
+-  private selected(joint:Joint,part:'query'|'goal',context:string,weights:number[],query?:{scope:string;label:boolean}){
+-    if(this.world.version==='file-finite-evidence-world.v2')return finiteMarginals(this.world,weights,context,part,query);
+-    return Object.fromEntries(this.world.scopes.map((s,i)=>[s,joint.belief.reduce((n,p,j)=>n+p*Number(joint.rows[j].row[part][i]),0)]));
+-  }
++  private selected(joint:Joint,part:'query'|'goal'){return Object.fromEntries(this.world.scopes.map((s,i)=>[s,joint.belief.reduce((n,p,j)=>n+p*Number(joint.rows[j].row[part][i]),0)]));}
+   private mask(event:FileFiniteEvidenceEvent,outcome=event.goal.outcome){
+     const qi=event.query.scope===null?-1:this.world.scopes.indexOf(event.query.scope),gi=this.world.scopes.indexOf(event.goal.scope);
+     return (r:JointRow)=>(event.query.label===null||r.row.query[qi]===event.query.label)&&(outcome===null||r.row.goal[gi]===outcome);
+@@ -143,10 +139,9 @@
+   forecast(context:string,query?:{scope:string;label:boolean},phase:'train'|'eval'='eval'){
+     if(!this.weights)return {status:this.status,query:null,goal:null,weights:null,policyValueIdentifiable:false as const};
+     try{
+-      const weights=this.effective(this.weights,phase);
+-      let joint=this.joint(context,weights);
++      let joint=this.joint(context,this.effective(this.weights,phase));
+       if(query){insist(this.world.scopes.includes(query.scope)&&typeof query.label==='boolean','invalid acquired query');const i=this.world.scopes.indexOf(query.scope);joint=this.condition(joint,r=>r.row.query[i]===query.label);}
+-      return {status:'model-conditional' as const,query:this.selected(joint,'query',context,weights,query),goal:this.selected(joint,'goal',context,weights,query),weights:this.marginal(joint),policyValueIdentifiable:false as const};
++      return {status:'model-conditional' as const,query:this.selected(joint,'query'),goal:this.selected(joint,'goal'),weights:this.marginal(joint),policyValueIdentifiable:false as const};
+     }catch(e){if(!(e instanceof ModelUnavailable))throw e;return {status:e.status,query:null,goal:null,weights:null,policyValueIdentifiable:false as const};}
+   }
+   snapshot():FileFiniteEvidenceSnapshot{return {version:'file-finite-evidence-state.v1',world:structuredClone(this.world),events:structuredClone(this.events),weights:this.weights?[...this.weights]:null,status:this.status,logPredictiveProbability:this.logPredictiveProbability,failureEventId:this.failureEventId,...(this.mode==='shuffled'?{feedback:structuredClone(this.feedback)}:{})};}
+@@ -197,8 +192,7 @@
+         for(const label of query===null?[null]:[false,true]){
+           const qMask=(r:JointRow)=>label===null||r.row.query[qi]===label;
+           const qMass=joint.belief.reduce((n,p,j)=>n+(qMask(joint.rows[j])?p:0),0);if(!physicalRows.some(qMask))continue;
+-          tick();const observation=query!==null&&label!==null?{scope:query,label}:undefined;
+-          const prediction=qMass?this.selected(this.condition(joint,qMask),'goal',input.contexts[index],weights,observation):Object.fromEntries(scopes.map(s=>[s,.5]));
++          tick();const prediction=qMass?this.selected(this.condition(joint,qMask),'goal'):Object.fromEntries(scopes.map(s=>[s,.5]));
+           const preferred=mode==='static'||qMass===0?scopes[0]:scopes.reduce((a,b)=>prediction[b]>prediction[a]?b:a),law=fileActionDistribution(scopes,preferred).probabilities;
+           for(const [gi,scope]of scopes.entries())for(const outcome of [false,true]){
+             const mask=(r:JointRow)=>qMask(r)&&r.row.goal[gi]===outcome,probabilityByModel=this.initial().map(()=>0);
+diff --git a/src/runtime/finite-evidence-audit/file-finite-reference.mjs b/src/runtime/finite-evidence-audit/file-finite-reference.mjs
+--- a/src/runtime/finite-evidence-audit/file-finite-reference.mjs
++++ b/src/runtime/finite-evidence-audit/file-finite-reference.mjs
+@@ -2,28 +2,6 @@
+ // planner, verifier, or projected model values are imported. Two stages are
+ // evaluated explicitly; the second policy is a one-stage observable decision.
+ import {independentActionLaw} from './file-action-audit.mjs';
+-// A binary64 input has at most 1074 fractional binary places. Hex digits
+-// preserve it exactly. The decimal expansion below gives Number's parser
+-// enough digits to distinguish a binary64 midpoint from a nearby ratio of
+-// two sums of products (denominator under 2^2160), including subnormals.
+-const hexUnits = x => {
+- const [whole, fraction = ''] = x.toString(16).split('.');
+- return BigInt('0x' + whole + fraction.padEnd(269, '0'));
+-};
+-const decimalUnit = 10n ** 1100n;
+-export function referenceMarginals(world, weights, context, part, queryIndex = -1, label = null) {
+- const totals = [0n, 0n]; let all = 0n;
+- for (const [i, m] of world.models.entries()) {
+-  if (!weights[i]) continue;
+-  for (const r of m.contexts[context]) {
+-   if (queryIndex >= 0 && r.query[queryIndex] !== label) continue;
+-   const p = hexUnits(weights[i]) * hexUnits(r.probability);
+-   all += p;
+-   r[part].forEach((bit, j) => { if (bit) totals[j] += p; });
+-  }
+- }
+- return Object.fromEntries(world.scopes.map((s, i) => [s, Number(String(totals[i] * decimalUnit / all) + 'e-1100')]));
+-}
+ export function referenceFinitePlan(world,input,mode='full',options={}){
+  if(options.phase==='train')mode='full';
+  const scopes=world.scopes,models=world.models,prior=mode==='reset'?models.map(m=>m.prior):options.weights??models.map(m=>m.prior),zero=()=>models.map(()=>0),sum=(w,v)=>w.reduce((n,p,i)=>n+p*v[i],0),extra=input.additionalCostPerPair;
+@@ -36,10 +14,6 @@
+  function posterior(weights,context,k,label,scope,outcome){const v=models.map((m,i)=>weights[i]*m.contexts[context].filter(r=>mask(r,k,label,scope,outcome)).reduce((n,r)=>n+r.probability,0)),mass=v.reduce((a,b)=>a+b,0);if(mass===0)return null;return v.map(x=>x/mass);}
+  function action(weights,context,k,label){
+   const z=posterior(weights,context,k,label);if(!z)return independentActionLaw(scopes,scopes[0]).probabilities;
+-  if(world.version==='file-finite-evidence-world.v2'){
+-   const p=referenceMarginals(world,weights,context,'goal',k,label);
+-   return independentActionLaw(scopes,mode!=='static'&&p[scopes[1]]>p[scopes[0]]?scopes[1]:scopes[0]).probabilities;
+-  }
+   const forecasts=scopes.map((_,s)=>models.reduce((n,m,i)=>{
+    if(!weights[i])return n;const rows=m.contexts[context].filter(r=>mask(r,k,label)),den=rows.reduce((a,r)=>a+r.probability,0);return n+(den?z[i]*rows.reduce((a,r)=>a+r.probability*Number(r.goal[s]),0)/den:0);
+   },0));const best=mode==='static'?0:forecasts[1]>forecasts[0]?1:0;return independentActionLaw(scopes,scopes[best]).probabilities;
+diff --git a/src/runtime/finite-evidence-audit/file-finite-control-audit.mjs b/src/runtime/finite-evidence-audit/file-finite-control-audit.mjs
+--- a/src/runtime/finite-evidence-audit/file-finite-control-audit.mjs
++++ b/src/runtime/finite-evidence-audit/file-finite-control-audit.mjs
+@@ -2,7 +2,7 @@
+ // learning, verifier or checkpoint implementation.
+ import assert from 'node:assert/strict';import crypto from 'node:crypto';
+ import {auditFileActionReceipt} from './file-action-audit.mjs';
+-import {referenceFinitePlan,referenceMarginals} from './file-finite-reference.mjs';
++import {referenceFinitePlan} from './file-finite-reference.mjs';
+ import {auditFileProcessCostProfile} from './file-process-cost-audit.mjs';
+ import {auditFileInspectionCache} from './file-inspection-cache-audit.mjs';
+ const near=(a,b)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<1e-10,`${a} != ${b}`);
+@@ -57,15 +57,6 @@
+    assert.equal(q.decision.policyVersion,b.policyId);assert.deepEqual(q.decision.context.finiteBinding,b);assert.deepEqual(g.decision.context.finiteBinding,b);assert.equal(q.decision.context.policyDefinitionHash,b.programDigest);assert.equal(g.decision.context.policyDefinitionHash,b.programDigest);assert.ok(q.task.windowStart>b.sourceCutoff&&q.task.windowStart>=b.createdAt&&g.task.deadlineAt<=b.validUntil);
+   }else assert.ok(q.decision.policyVersion.includes('/'+f.version+'/'+definitionHash));assert.equal(g.decision.policyVersion,q.decision.policyVersion);
+   for(const s of scopes)for(const label of [false,true])compare(receipt.conditionals[s][String(label)],forecast(context,base,s,label));
+-  if(f.world.version==='file-finite-evidence-world.v2'){
+-   const originalWeights=receipt.plan.weights;
+-   originalWeights.forEach((weight,i)=>near(weight,base[i]));
+-   for(const field of ['query','goal']){
+-    assert.deepEqual(receipt.goalUnconditional[field],referenceMarginals(f.world,originalWeights,context,field));
+-    for(const [i,s] of scopes.entries())for(const label of [false,true])
+-     assert.deepEqual(receipt.conditionals[s][String(label)][field],referenceMarginals(f.world,originalWeights,context,field,i,label));
+-   }
+-  }
+   const plan=referenceFinitePlan(f.world,input,c.mode,{phase,weights:base,history:events}),diagnostic=!!(v4&&rejected&&plan.selected!=='none'&&plan.choices[plan.selected].value>plan.choices.none.value);
+   blocked=rejected&&!diagnostic;const selectedQuery=blocked?'none':plan.selected;assert.equal(receipt.selected,selectedQuery);assert.equal(q.information.decision.chosenModel,selectedQuery);
+   assert.equal(receipt.status,diagnostic?'diagnostic-model-conditional':blocked?'forecast-claim-rejected':'model-conditional');
+@@ -84,11 +75,6 @@
+    if(v6){const processCost=value.processCosts.reduce((n,x,j)=>n+x*base[j],0),tariff=value.costs.reduce((n,x,j)=>n+x*base[j],0);near(receipt.plan.choices[key].expectedCost,tariff);near(receipt.plan.choices[key].expectedProcessCost,processCost);near(receipt.plan.choices[key].expectedCostWithProcessForecast,tariff+processCost);}}
+   const queryKeys=['none',...scopes.map(s=>'inspect:'+s)];assert.deepEqual(q.information.decision.candidates,queryKeys);
+   for(const key of queryKeys)near(q.information.decision.predictions[key],key==='none'?0:blocked?.5:original.query[key.slice(8)]);
+-  if(f.world.version==='file-finite-evidence-world.v2'){
+-   const source=blocked?Object.fromEntries(scopes.map(s=>[s,.5])):receipt.goalUnconditional.query;
+-   assert.deepEqual(q.decision.predictions,source);
+-   assert.deepEqual(q.information.decision.predictions,Object.fromEntries(queryKeys.map(k=>[k,k==='none'?0:source[k.slice(8)]])));
+-  }
+   assert.deepEqual(q.information.decision.behaviorProbabilities,Object.fromEntries(queryKeys.map(k=>[k,Number(k===selectedQuery)])));
+   const observation=q.information.observation;let queryScope=null,label=null;
+   assert.equal(operation(q),undefined);assert.equal(q.verdict.goalAchieved,null);assert.equal(q.observation.artifact,null);
+@@ -98,14 +84,8 @@
+    label=valid(observation.bytes);assert.equal(observation.qualifies,label);queries++;queryBrier+=(q.information.decision.predictions[selectedQuery]-Number(label))**2;
+    if(diagnostic)diagnosticOps.push(q.information.operationId);
+   }
+-  const businessBlocked=v5?rejected:blocked,goal=forecast(context,base,queryScope,label);
+-  const exact=f.world.version==='file-finite-evidence-world.v2';
+-  const originalGoal=businessBlocked?Object.fromEntries(scopes.map(s=>[s,.5])):
+-    (queryScope===null?receipt.goalUnconditional:receipt.conditionals[queryScope][String(label)]).goal;
+-  const ranking=exact?originalGoal:g.priorDecision.predictions;
+-  const best=mode==='static'||businessBlocked?scopes[0]:scopes.reduce((a,b)=>ranking[b]>ranking[a]?b:a);
++  const businessBlocked=v5?rejected:blocked,goal=forecast(context,base,queryScope,label),best=mode==='static'||businessBlocked?scopes[0]:scopes.reduce((a,b)=>g.priorDecision.predictions[b]>g.priorDecision.predictions[a]?b:a);
+   for(const d of [g.priorDecision,g.decision]){
+-   if(exact)assert.deepEqual(d.predictions,originalGoal);
+    for(const scope of scopes)near(d.predictions[scope],businessBlocked?.5:goal.goal[scope]);auditFileActionReceipt(d,{stage:d===g.priorDecision?'prior':'action',best,entropy:c.actionEntropy});
+    if(v5&&businessBlocked)assert.equal(d.context.finiteSource.forecastStatus,'not-authorized-for-business');
+    assert.equal(d.context.finiteSource.sourceDecisionId,q.information.decision.id);assert.deepEqual(d.context.finiteEvidence,receipt);
+diff --git a/src/runtime/file-finite-marginals.ts b/src/runtime/file-finite-marginals.ts
+deleted file mode 100644
+--- a/src/runtime/file-finite-marginals.ts
++++ /dev/null
+@@ -1,46 +0,0 @@
+-import type { FileFiniteWorld } from './file-finite-evidence.js';
+-
+-// Every nonnegative binary64 probability is an integer multiple of 2^-1074.
+-// Products therefore share one denominator, including subnormal inputs.
+-const bits = new DataView(new ArrayBuffer(8));
+-const hiddenBit = 1n << 52n;
+-function units(probability: number): bigint {
+-  bits.setFloat64(0, probability);
+-  const word = bits.getBigUint64(0), exponent = Number(word >> 52n);
+-  const fraction = word & (hiddenBit - 1n);
+-  return exponent === 0 ? fraction : (hiddenBit + fraction) << BigInt(exponent - 1);
+-}
+-
+-/** Round a probability to binary64 once, resolving exact half cells to even. */
+-function roundedFraction(n: bigint, d: bigint): number {
+-  if (n === 0n) return 0;
+-  let exponent = n.toString(2).length - d.toString(2).length;
+-  if ((n << BigInt(-exponent)) < d) exponent--;
+-  const shift = Math.min(1074, 52 - exponent);
+-  const scaled = n << BigInt(shift);
+-  let rounded = scaled / d;
+-  const twiceRemainder = 2n * (scaled % d);
+-  if (twiceRemainder > d || (twiceRemainder === d && rounded % 2n === 1n)) rounded++;
+-  return Number(rounded) * 2 ** -shift;
+-}
+-
+-/** Original weights and joint rows, before per-row multiplication, summation
+- * or conditioning rounds away a difference. Call only for supported branches. */
+-export function finiteMarginals(world: FileFiniteWorld, weights: readonly number[], context: string,
+-  part: 'goal' | 'query', query?: {scope: string; label: boolean}): Record<string, number> {
+-  let total = 0n;
+-  const accepted = [0n, 0n], qi = query ? world.scopes.indexOf(query.scope) : -1;
+-  for (const [i, model] of world.models.entries()) {
+-    if (weights[i] === 0) continue;
+-    const weight = units(weights[i]);
+-    for (const row of model.contexts[context]) {
+-      if (query && row.query[qi] !== query.label) continue;
+-      const mass = weight * units(row.probability);
+-      total += mass;
+-      if (row[part][0]) accepted[0] += mass;
+-      if (row[part][1]) accepted[1] += mass;
+-    }
+-  }
+-  if (total === 0n) throw new Error('finite marginal requires a supported observation');
+-  return Object.fromEntries(world.scopes.map((scope, i) => [scope, roundedFraction(accepted[i], total)]));
+-}
+diff --git a/scripts/lib/file-history-design.mjs b/scripts/lib/file-history-design.mjs
+--- a/scripts/lib/file-history-design.mjs
++++ b/scripts/lib/file-history-design.mjs
+@@ -39,7 +39,7 @@
+   });
+   const entropy = Object.fromEntries(pairs.flatMap(({ query, goal }) => [query, goal].map(t =>
+     [t.id, { prior: draw(), action: draw(), feedback: draw() }])));
+-  const world = { version: 'file-finite-evidence-world.v2', scopes,
++  const world = { version: 'file-finite-evidence-world.v1', scopes,
+     assumptions: ['independent-pairs-given-model-and-context', 'all-scopes-revised', 'on-time-valid-manifest',
+       'query-does-not-alter-target', 'selection-uses-only-recorded-history-and-acquired-query'],
+     models: [0, 1].map(m => ({ id: 'm' + m, prior: m ? .35 : .65, contexts: {
+diff --git a/scripts/run-file-history-intervention.mjs b/scripts/run-file-history-intervention.mjs
+--- a/scripts/run-file-history-intervention.mjs
++++ b/scripts/run-file-history-intervention.mjs
+@@ -28,18 +28,12 @@
+   return { version: 'process-tree-request.v1', executable: process.execPath, cwd: repo,
+     args: [script, '--phase', root, c.id, phase], budget: p.budgetPerPhase, pollMs: 10 };
+ }
+-if (cmd === '--prepare' || cmd === '--pilot' || cmd === '--paired-replay') {
++if (cmd === '--prepare' || cmd === '--pilot') {
+   assert.ok(!fs.existsSync(root), 'experiment location already exists');
+   fs.mkdirSync(root, { recursive: true });
+   fs.copyFileSync(path.join(repo, 'dist/index.mjs'), at('engine.mjs'));
+   fs.copyFileSync(path.join(repo, 'scripts/lib/file-history-actor.mjs'), at('actor.mjs'));
+-  const p = cmd === '--paired-replay' ? read(path.resolve(id)) : prepareDesign();
+-  if (cmd === '--paired-replay') {
+-    assert.equal(p.version, 'file-history-intervention.v1'); assert.equal(p.pilot, false);
+-    assert.equal(p.config.finiteEvidence.world.version, 'file-finite-evidence-world.v1');
+-    p.pairedProtocol = hash(path.resolve(id));
+-    p.config.finiteEvidence.world.version = 'file-finite-evidence-world.v2';
+-  }
++  const p = prepareDesign();
+   p.registeredRoot = root;
+   p.registeredRepo = repo;
+   p.pilot = cmd === '--pilot';
+@@ -50,11 +44,6 @@
+     'scripts/score-file-history-intervention.mjs', ...fs.readdirSync(path.join(repo, auditDir)).filter(f => f.endsWith('.mjs')).map(f => auditDir + '/' + f)];
+   p.sources = Object.fromEntries(files.map(f => [f, hash(path.join(repo, f))]));
+   p.engineHash = hash(at('engine.mjs')); p.node = { version: process.version, sha256: hash(process.execPath) };
+-  for (const f of files) {
+-    const dest = at('registered', f);
+-    fs.mkdirSync(path.dirname(dest), { recursive: true });
+-    fs.copyFileSync(path.join(repo, f), dest);
+-  }
+   save(at('protocol.json'), p);
+   for (const c of p.cases) for (const stage of phases) save(at(c.id + '.' + stage + '.request.json'), request(p, c, stage));
+   console.log(JSON.stringify({ pilot: p.pilot, cases: p.cases.length, protocol: hash(at('protocol.json')) }));
+@@ -127,4 +116,4 @@
+     child.stdin.end(); await status;
+     save(prefix + '.done.json', { environmentPid: process.pid, ...completion });
+   } finally { fs.closeSync(journal); child.stdin.destroy(); if (child.exitCode === null) child.kill(); }
+-} else throw Error('expected --prepare, --pilot, --paired-replay, --launch or --phase');
++} else throw Error('expected --prepare, --pilot, --launch or --phase');

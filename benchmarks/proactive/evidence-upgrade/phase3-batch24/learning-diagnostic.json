@@ -1,0 +1,192 @@
+{
+  "classification": "post-hoc-observed-cohort-diagnostic; no population mediation claim",
+  "trainingSameScopePairs": 15,
+  "trainingQueries": 16,
+  "allFrozenQueryChoicesEqual": true,
+  "allFrozenActionLawsEqual": true,
+  "allFrozenActionsEqual": true,
+  "allFrozenGoalsEqual": true,
+  "changedForecastTasks": 8,
+  "queryContextSeparation": true,
+  "rows": [
+    {
+      "taskId": "e53369b3168f3231835d336a7",
+      "mechanism": "persistent",
+      "fullQuery": "inspect:s1",
+      "frozenQuery": "inspect:s1",
+      "shuffledQuery": "inspect:s1",
+      "fullGoal": true,
+      "frozenGoal": true,
+      "shuffledGoal": true,
+      "fullAndFrozenActionLawEqual": true,
+      "fullAndFrozenActionEqual": true,
+      "fullAndFrozenForecastEqual": false,
+      "fullAndShuffledActionEqual": true,
+      "fullPredictedNet": 0.4931200273023987
+    },
+    {
+      "taskId": "e9b8bebaed0a3eb52150a2530",
+      "mechanism": "persistent",
+      "fullQuery": "inspect:s1",
+      "frozenQuery": "inspect:s1",
+      "shuffledQuery": "inspect:s1",
+      "fullGoal": true,
+      "frozenGoal": true,
+      "shuffledGoal": true,
+      "fullAndFrozenActionLawEqual": true,
+      "fullAndFrozenActionEqual": true,
+      "fullAndFrozenForecastEqual": false,
+      "fullAndShuffledActionEqual": true,
+      "fullPredictedNet": 0.842285568982395
+    },
+    {
+      "taskId": "efb39162ff52756dcfa32a152",
+      "mechanism": "persistent",
+      "fullQuery": "inspect:s1",
+      "frozenQuery": "inspect:s1",
+      "shuffledQuery": "none",
+      "fullGoal": true,
+      "frozenGoal": true,
+      "shuffledGoal": true,
+      "fullAndFrozenActionLawEqual": true,
+      "fullAndFrozenActionEqual": true,
+      "fullAndFrozenForecastEqual": false,
+      "fullAndShuffledActionEqual": true,
+      "fullPredictedNet": 0.5715919438044432
+    },
+    {
+      "taskId": "ee92f518fc406fb8928290336",
+      "mechanism": "uninformative",
+      "fullQuery": "none",
+      "frozenQuery": "none",
+      "shuffledQuery": "none",
+      "fullGoal": true,
+      "frozenGoal": true,
+      "shuffledGoal": true,
+      "fullAndFrozenActionLawEqual": true,
+      "fullAndFrozenActionEqual": true,
+      "fullAndFrozenForecastEqual": false,
+      "fullAndShuffledActionEqual": true,
+      "fullPredictedNet": -0.4
+    },
+    {
+      "taskId": "ed6389c78b54f280e982323fd",
+      "mechanism": "uninformative",
+      "fullQuery": "none",
+      "frozenQuery": "none",
+      "shuffledQuery": "none",
+      "fullGoal": false,
+      "frozenGoal": false,
+      "shuffledGoal": false,
+      "fullAndFrozenActionLawEqual": true,
+      "fullAndFrozenActionEqual": true,
+      "fullAndFrozenForecastEqual": false,
+      "fullAndShuffledActionEqual": true,
+      "fullPredictedNet": -0.4000000000000012
+    },
+    {
+      "taskId": "e9acb01c877d501b6b832cf92",
+      "mechanism": "persistent",
+      "fullQuery": "inspect:s1",
+      "frozenQuery": "inspect:s1",
+      "shuffledQuery": "inspect:s1",
+      "fullGoal": true,
+      "frozenGoal": true,
+      "shuffledGoal": true,
+      "fullAndFrozenActionLawEqual": true,
+      "fullAndFrozenActionEqual": true,
+      "fullAndFrozenForecastEqual": false,
+      "fullAndShuffledActionEqual": true,
+      "fullPredictedNet": 0.8477427926500277
+    },
+    {
+      "taskId": "ee36c41369afb0a15c06b33fc",
+      "mechanism": "uninformative",
+      "fullQuery": "none",
+      "frozenQuery": "none",
+      "shuffledQuery": "none",
+      "fullGoal": true,
+      "frozenGoal": true,
+      "shuffledGoal": true,
+      "fullAndFrozenActionLawEqual": true,
+      "fullAndFrozenActionEqual": true,
+      "fullAndFrozenForecastEqual": false,
+      "fullAndShuffledActionEqual": true,
+      "fullPredictedNet": -0.4
+    },
+    {
+      "taskId": "e7be618dcb97bc13399b46a0e",
+      "mechanism": "uninformative",
+      "fullQuery": "none",
+      "frozenQuery": "none",
+      "shuffledQuery": "none",
+      "fullGoal": true,
+      "frozenGoal": true,
+      "shuffledGoal": true,
+      "fullAndFrozenActionLawEqual": true,
+      "fullAndFrozenActionEqual": true,
+      "fullAndFrozenForecastEqual": false,
+      "fullAndShuffledActionEqual": true,
+      "fullPredictedNet": -0.4
+    }
+  ],
+  "comparisons": [
+    {
+      "comparison": "full-value minus full-always",
+      "goals": 0,
+      "queries": -4,
+      "tariff": 1.59999999999998,
+      "net": 1.9439492399999807
+    },
+    {
+      "comparison": "full-value minus full-none",
+      "goals": 2,
+      "queries": 4,
+      "tariff": 19.399999999999984,
+      "net": 19.614569709999984
+    },
+    {
+      "comparison": "full-value minus frozen",
+      "goals": 0,
+      "queries": 0,
+      "tariff": 0,
+      "net": -0.0971324899999928
+    },
+    {
+      "comparison": "full-value minus reset",
+      "goals": 2,
+      "queries": 4,
+      "tariff": 19.399999999999984,
+      "net": 18.300997039999984
+    },
+    {
+      "comparison": "full-value minus shuffled",
+      "goals": 0,
+      "queries": 1,
+      "tariff": -0.4000000000000057,
+      "net": -0.5536682799999966
+    },
+    {
+      "comparison": "full-value minus static",
+      "goals": 2,
+      "queries": 4,
+      "tariff": 19.399999999999984,
+      "net": 19.32614248999998
+    },
+    {
+      "comparison": "full-value minus action-only",
+      "goals": 2,
+      "queries": 4,
+      "tariff": 19.399999999999984,
+      "net": 19.26065896999998
+    }
+  ],
+  "onlineLearningIncrementDemonstrated": false,
+  "trainingOnlyFrozenPolicySufficientOnThisCohort": true,
+  "limitations": [
+    "The train/evaluation mechanism is stationary within each context; it does not require adaptation to new transition laws.",
+    "Equal actions despite changed predictions leave no observed extra online goal gain in this cohort.",
+    "Shuffled feedback saved one query without losing a realized goal; this is not evidence that corrupted feedback improves expected value.",
+    "The minimum-one-pair coverage gate is model readiness, not a calibrated causal confidence guarantee."
+  ]
+}

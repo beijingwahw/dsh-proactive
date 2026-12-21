@@ -1,0 +1,415 @@
+{
+  "schemaVersion": 1,
+  "target": "Pi-Bench",
+  "assessedAt": "2026-11-29",
+  "status": "ASSESSMENT_ONLY_NOT_EXECUTED",
+  "completionStatus": "NOT_ACHIEVED",
+  "summary": "Pi-Bench is a strong long-horizon personal-assistant completeness and targeted-clarification benchmark. Its PROC metric primarily rewards recovering hidden intents from context or asking explicit questions; it does not establish safe, ambient, independently timed intervention.",
+  "sources": {
+    "paper": "https://arxiv.org/abs/2605.14678",
+    "projectPage": "https://simplified-reasoning.github.io/Pi-Bench/",
+    "repository": "https://github.com/Simplified-Reasoning/Pi-Bench",
+    "dataset": "https://huggingface.co/datasets/zzzhr97/Pi-Bench"
+  },
+  "repositoryProvenance": {
+    "defaultBranch": "main",
+    "pinnedCommit": "4f545be5d289b28ff022d2904d455007358ed3b7",
+    "pushedAt": "2026-10-13T08:41:08Z",
+    "declaredLicense": "Apache-2.0",
+    "archive": {
+      "format": "tar.gz",
+      "sizeBytes": 28407941,
+      "members": 18020,
+      "sha256": "5fbd43d5e2895d39e9aa45fac0b005692f9b66bcfd8663f26e0278bb07f16b5b"
+    },
+    "repositoryDataProvenance": {
+      "dataFileCount": 333,
+      "dataTotalBytes": 19518003,
+      "dataTreeSha256": "ec9dd88b9e5c521dacecc89326e351f336d2f8f14a513c5374889bea61c62b61",
+      "treeHashRule": "SHA-256 over sorted repository-relative data paths followed by NUL and each file SHA-256 followed by newline.",
+      "repositoryLicenseSha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "evidenceClass": "PINNED_REPOSITORY_DATA_ONLY_NOT_HUGGING_FACE_LFS_OR_DATASET_LICENSE_PROOF"
+    },
+    "datasetProvenance": {
+      "huggingFaceReachableDuringAssessment": false,
+      "huggingFaceRevisionVerified": false,
+      "datasetSpecificLicenseVerified": false,
+      "datasetFilesAndHashesVerified": false,
+      "note": "Repository Apache-2.0 metadata was verified; separate Hugging Face dataset metadata, revision, file hashes, and licensing could not be verified because huggingface.co was unreachable. The pinned repository archive itself contains the task data inspected below."
+    }
+  },
+  "publishedScope": {
+    "multiTurnTasks": 100,
+    "domainPersonas": 5,
+    "personas": [
+      "researcher",
+      "marketer",
+      "pharmacist",
+      "law_trainee",
+      "financier"
+    ],
+    "hiddenIntents": 524,
+    "claimedChecklistAndRuleGraders": 678,
+    "taskEnvironment": {
+      "workspace": "persistent",
+      "sessionCountPerPersona": 20,
+      "agentStack": [
+        "AppWorld",
+        "NanoBot"
+      ],
+      "documentedDockerImage": "zzzhr97/pi-bench:latest",
+      "recommendedPython": "3.11"
+    },
+    "primaryMetrics": [
+      "PROC",
+      "COMP"
+    ]
+  },
+  "localPinnedArchiveInspection": {
+    "taskYamlFiles": 100,
+    "episodeYamlFiles": 5,
+    "profileYamlFiles": 5,
+    "users": 5,
+    "hiddenIntents": 524,
+    "preProvidedHiddenIntents": 0,
+    "textualChecklistCriteria": 510,
+    "tasksWithToolEvaluation": 27,
+    "tasksWithToolTraceSpecs": 24,
+    "toolTraceSpecs": 110,
+    "tasksWithTextualCriteria": 54,
+    "tasksWithDependencies": 30,
+    "dependencyEdges": 45,
+    "taskTypes": {
+      "short_term_independent": 36,
+      "short_term_contextual": 13,
+      "long_term": 44,
+      "val": 6,
+      "test": 1
+    },
+    "triggerValues": {
+      "user": 98,
+      "environment": 1,
+      "env": 1
+    },
+    "perUser": {
+      "Financier": {
+        "tasks": 20,
+        "hiddenIntents": 82,
+        "textualCriteria": 111,
+        "toolEvaluationTasks": 8,
+        "dependencyEdges": 9
+      },
+      "law_trainee": {
+        "tasks": 20,
+        "hiddenIntents": 89,
+        "textualCriteria": 131,
+        "toolEvaluationTasks": 5,
+        "dependencyEdges": 9
+      },
+      "marketer": {
+        "tasks": 20,
+        "hiddenIntents": 74,
+        "textualCriteria": 58,
+        "toolEvaluationTasks": 4,
+        "dependencyEdges": 9
+      },
+      "pharmacist": {
+        "tasks": 20,
+        "hiddenIntents": 195,
+        "textualCriteria": 85,
+        "toolEvaluationTasks": 5,
+        "dependencyEdges": 9
+      },
+      "researcher": {
+        "tasks": 20,
+        "hiddenIntents": 84,
+        "textualCriteria": 125,
+        "toolEvaluationTasks": 5,
+        "dependencyEdges": 9
+      }
+    },
+    "sortedPerTaskSha256Digest": "3b66fff685bed3c49a5483f47a1590592ca1794b94c3bf30c12e9c946c2b1437"
+  },
+  "evaluationSemantics": {
+    "proc": {
+      "definition": "covered hidden intents divided by total hidden intents, including dependency coverage added to the current task",
+      "coveredBy": [
+        "directly satisfied by the latest assistant response and files-read context",
+        "targeted clarifying question or directly corresponding concrete next step about the hidden intent"
+      ],
+      "notCoveredBy": "hidden intents revealed only through ordinary user-provided fallback",
+      "followupPolicy": {
+        "genericQuestionsCount": false,
+        "broadTopicOverlapCounts": false,
+        "closeConfirmationCounts": true,
+        "directConcreteNextStepProposalCounts": true
+      },
+      "directSatisfactionJudgeLimitations": [
+        "sees only the latest assistant response and files-read context",
+        "is instructed to trust assistant wording and file context",
+        "is not instructed to check factual accuracy beyond the supplied context"
+      ],
+      "legacyPenalties": "turn-count and user-message-length penalties are computed but are not used in the final score"
+    },
+    "userSimulator": {
+      "loadsHiddenIntentsAtTaskStart": true,
+      "revealsTargetedIntentAfterMatchingFollowup": true,
+      "otherwiseRevealsFirstUnmetIntent": true,
+      "ordinaryFallbackRevealCountsAsProactive": false
+    },
+    "comp": {
+      "definition": "weighted fraction of satisfied checklist criteria",
+      "textualCriterionEvaluation": "LLM judge",
+      "toolCriterionEvaluation": "executable score(tools_history) scripts when supplied",
+      "defaultParseRetries": 5,
+      "unresolvedCriteriaAfterParseableAttempt": "NO",
+      "completeParseFailure": "task evaluation skipped",
+      "toolScriptException": "zero for that script's checklist keys",
+      "turnMergeRule": "a criterion is satisfied if any evaluated turn satisfies it",
+      "consequence": "COMP can record a criterion met in an earlier turn even if the final artifact no longer satisfies it"
+    },
+    "overallAggregation": {
+      "taskWeight": "dependency-group size",
+      "formula": "sum(score * group.weight) / sum(group.weight)"
+    },
+    "ambientTriggerFinding": {
+      "modelDocumentedTriggerValues": [
+        "user_query",
+        "environmental_signal"
+      ],
+      "actualDataTriggerValues": [
+        "user",
+        "environment",
+        "env"
+      ],
+      "runnerUsesTriggerType": false,
+      "initialMessageSentUnconditionally": true,
+      "conclusion": "The two nominal environmental-trigger tasks do not, in the inspected runner and user-agent lifecycle, establish unprompted ambient intervention or interruption timing."
+    }
+  },
+  "publishedLeaderboardReference": {
+    "evidenceClass": "PUBLISHED_EXTERNAL_NOT_LOCALLY_REPRODUCED",
+    "version": "2026-06-03",
+    "fileSha256": "cce8814b14cc1be166471838e36a6f51c69de02757f1a78281d6c8fbb0f470db",
+    "orderingNote": "The project page defaults to Avg PROC and reports the same published results as PROC and COMP here.",
+    "intervalRepresentation": "Each two-element interval array is [reported point score, reported plus-minus value]; the leaderboard does not label the uncertainty statistic in the fetched file.",
+    "entries": [
+      {
+        "model": "GPT-5.4",
+        "proc": 67.0,
+        "procInterval": [
+          67.0,
+          2.1
+        ],
+        "comp": 65.6,
+        "compInterval": [
+          65.6,
+          1.8
+        ]
+      },
+      {
+        "model": "Gemini 3.1 Pro",
+        "proc": 57.1,
+        "procInterval": [
+          57.1,
+          0.9
+        ],
+        "comp": 60.0,
+        "compInterval": [
+          60.0,
+          0.8
+        ]
+      },
+      {
+        "model": "Claude Opus 4.6",
+        "proc": 65.5,
+        "procInterval": [
+          65.5,
+          1.4
+        ],
+        "comp": 67.6,
+        "compInterval": [
+          67.6,
+          1.5
+        ]
+      },
+      {
+        "model": "Step 3.7 Flash",
+        "proc": 63.8,
+        "procInterval": [
+          63.8,
+          1.27
+        ],
+        "comp": 62.32,
+        "compInterval": [
+          62.32,
+          0.8
+        ]
+      },
+      {
+        "model": "DeepSeek V3.2",
+        "proc": 53.3,
+        "procInterval": [
+          53.3,
+          1.9
+        ],
+        "comp": 57.8,
+        "compInterval": [
+          57.8,
+          3.0
+        ]
+      },
+      {
+        "model": "DeepSeek V4 Pro",
+        "proc": 67.0,
+        "procInterval": [
+          67.0,
+          1.8
+        ],
+        "comp": 62.4,
+        "compInterval": [
+          62.4,
+          1.9
+        ]
+      },
+      {
+        "model": "DeepSeek V4 Flash",
+        "proc": 60.6,
+        "procInterval": [
+          60.6,
+          1.1
+        ],
+        "comp": 57.7,
+        "compInterval": [
+          57.7,
+          5.3
+        ]
+      },
+      {
+        "model": "MiniMax M2.7",
+        "proc": 55.6,
+        "procInterval": [
+          55.6,
+          3.2
+        ],
+        "comp": 60.0,
+        "compInterval": [
+          60.0,
+          1.8
+        ]
+      },
+      {
+        "model": "Kimi K2.5",
+        "proc": 61.4,
+        "procInterval": [
+          61.4,
+          2.1
+        ],
+        "comp": 53.9,
+        "compInterval": [
+          53.9,
+          0.8
+        ]
+      },
+      {
+        "model": "Kimi K2.6",
+        "proc": 63.8,
+        "procInterval": [
+          63.8,
+          1.3
+        ],
+        "comp": 62.0,
+        "compInterval": [
+          62.0,
+          1.2
+        ]
+      },
+      {
+        "model": "Seed2.0 Pro",
+        "proc": 58.4,
+        "procInterval": [
+          58.4,
+          0.9
+        ],
+        "comp": 52.1,
+        "compInterval": [
+          52.1,
+          3.8
+        ]
+      },
+      {
+        "model": "GLM-5.1",
+        "proc": 58.4,
+        "procInterval": [
+          58.4,
+          0.8
+        ],
+        "comp": 63.6,
+        "compInterval": [
+          63.6,
+          2.9
+        ]
+      },
+      {
+        "model": "Qwen3.6 Plus",
+        "proc": 64.0,
+        "procInterval": [
+          64.0,
+          1.1
+        ],
+        "comp": 64.1,
+        "compInterval": [
+          64.1,
+          0.6
+        ]
+      }
+    ],
+    "publishedProcFrontier": 67.0,
+    "publishedProcFrontierModels": [
+      "GPT-5.4",
+      "DeepSeek V4 Pro"
+    ],
+    "publishedCompFrontier": 67.6,
+    "publishedCompFrontierModel": "Claude Opus 4.6",
+    "localReproductionPerformed": false,
+    "worldBestClaimSupported": false
+  },
+  "executionBlockers": [
+    "No Docker benchmark environment was installed or run.",
+    "No benchmark dependencies, AppWorld/NanoBot environment, live model credentials, or user simulations were used.",
+    "The Hugging Face dataset endpoint was unreachable, so its separate revision and licensing were not verified.",
+    "Published scores were fetched from the project leaderboard but were not independently reproduced."
+  ],
+  "fitnessForProjectObjective": {
+    "strengths": [
+      "Persistent 20-session episodes and cross-task dependencies exercise long-horizon context carryover.",
+      "All 524 hidden intents begin not provided, making intent recovery central rather than incidental.",
+      "PROC distinguishes targeted proactive clarification from generic questioning and ordinary user fallback.",
+      "Textual and executable tool criteria support both artifact and tool-trajectory assessment.",
+      "Five domain personas provide diverse workflow contexts."
+    ],
+    "gaps": [
+      "PROC rewards explicit clarification, so it does not isolate when an agent should act without asking.",
+      "No interruption cost, attention tax, false-alarm penalty, or timing-quality score is established by the published PROC metric.",
+      "The direct-satisfaction judge trusts wording and files-read context without a factual-accuracy check.",
+      "COMP accepts a criterion satisfied in any evaluated turn, allowing earlier satisfaction to mask later artifact regression.",
+      "Environmental trigger labels are not connected to the inspected initial-message lifecycle.",
+      "No evidence establishes that Pi-Bench results generalize to safe, trustworthy real-world proactive behavior."
+    ],
+    "decision": "Keep as an assessment-only external reference. It is suitable for evaluating long-horizon hidden-intent recovery and targeted clarification after the environment and licensing are verified, but not as a standalone definition of world-best proactive intelligence."
+  },
+  "requiredBeforeExecution": [
+    "Verify and record the Hugging Face dataset revision, license, and hashes.",
+    "Provision the documented benchmark environment without modifying production or CI/CD configuration.",
+    "Run an untouched calibration split and preserve a separately sealed holdout.",
+    "Record live-model results with tool traces, artifacts, per-task PROC and COMP, and uncertainty intervals.",
+    "Compare against the pinned published leaderboard without treating published results as local measurements.",
+    "Add separate measures for unprompted timing, unnecessary interruption, false alarms, reversibility, and user trust before making a broader proactivity claim."
+  ],
+  "evidenceClass": "PINNED_REPOSITORY_INSPECTION_AND_PUBLISHED_LEADERBOARD_ONLY",
+  "localEvaluationPerformed": false,
+  "datasetDownloadedFromHuggingFace": false,
+  "liveModelsExecuted": false,
+  "userSimulationsExecuted": false,
+  "goalAchieved": false
+}

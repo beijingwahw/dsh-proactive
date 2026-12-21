@@ -1,0 +1,39 @@
+{
+  "suite": "file-finite-policy",
+  "classification": "deterministic fault and mechanism regressions, not independently randomized performance evidence",
+  "results": [
+    {
+      "name": "two-pair learned query value changes actual acquisition and verified goal bytes",
+      "passed": true
+    },
+    {
+      "name": "frozen/reset/static and one-pair controls cannot book the full policy learning value",
+      "passed": true
+    },
+    {
+      "name": "query closure, final receipt and applied model survive restart and duplicate settlement",
+      "passed": true
+    },
+    {
+      "name": "goal bookkeeping failure rolls back model state but retains the confirmed effect",
+      "passed": true
+    },
+    {
+      "name": "checkpoint write failure retains live facts and replays exactly once from the last durable result",
+      "passed": true
+    },
+    {
+      "name": "violated all-revised assumptions exclude model feedback without erasing the real failed goal",
+      "passed": true
+    },
+    {
+      "name": "future task bindings, exhausted query allowance and compute-limit fallback are explicit",
+      "passed": true
+    },
+    {
+      "name": "unsupported activation, old projection and shuffled combinations fail explicitly",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Missing expected exception.\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:74:9)\n    at fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:20:12)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:72:99)\n    at test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:10:40)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-policy.mjs:72:7)"
+    }
+  ]
+}

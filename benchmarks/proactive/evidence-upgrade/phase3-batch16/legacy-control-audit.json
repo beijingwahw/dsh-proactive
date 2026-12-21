@@ -1,0 +1,286 @@
+[
+  {
+    "feedbackControl": {
+      "applicable": true,
+      "version": "legacy-oracle-scope-rotation",
+      "matchedInformationControl": false,
+      "syntheticLabels": 17,
+      "unacquiredLabelReads": 15,
+      "exposures": [
+        {
+          "index": 0,
+          "source": "s1",
+          "target": "s0",
+          "success": false,
+          "sourceAcquired": false
+        },
+        {
+          "index": 1,
+          "source": "s0",
+          "target": "s1",
+          "success": true,
+          "sourceAcquired": true
+        },
+        {
+          "index": 1,
+          "source": "s1",
+          "target": "s0",
+          "success": false,
+          "sourceAcquired": true
+        },
+        {
+          "index": 2,
+          "source": "s0",
+          "target": "s1",
+          "success": true,
+          "sourceAcquired": false
+        },
+        {
+          "index": 3,
+          "source": "s0",
+          "target": "s1",
+          "success": true,
+          "sourceAcquired": false
+        },
+        {
+          "index": 4,
+          "source": "s1",
+          "target": "s0",
+          "success": false,
+          "sourceAcquired": false
+        },
+        {
+          "index": 5,
+          "source": "s0",
+          "target": "s1",
+          "success": true,
+          "sourceAcquired": false
+        },
+        {
+          "index": 6,
+          "source": "s0",
+          "target": "s1",
+          "success": true,
+          "sourceAcquired": false
+        },
+        {
+          "index": 7,
+          "source": "s1",
+          "target": "s0",
+          "success": true,
+          "sourceAcquired": false
+        },
+        {
+          "index": 8,
+          "source": "s0",
+          "target": "s1",
+          "success": false,
+          "sourceAcquired": false
+        },
+        {
+          "index": 9,
+          "source": "s0",
+          "target": "s1",
+          "success": false,
+          "sourceAcquired": false
+        },
+        {
+          "index": 10,
+          "source": "s0",
+          "target": "s1",
+          "success": false,
+          "sourceAcquired": false
+        },
+        {
+          "index": 11,
+          "source": "s0",
+          "target": "s1",
+          "success": false,
+          "sourceAcquired": false
+        },
+        {
+          "index": 12,
+          "source": "s0",
+          "target": "s1",
+          "success": false,
+          "sourceAcquired": false
+        },
+        {
+          "index": 13,
+          "source": "s0",
+          "target": "s1",
+          "success": false,
+          "sourceAcquired": false
+        },
+        {
+          "index": 14,
+          "source": "s0",
+          "target": "s1",
+          "success": true,
+          "sourceAcquired": false
+        },
+        {
+          "index": 15,
+          "source": "s0",
+          "target": "s1",
+          "success": false,
+          "sourceAcquired": false
+        }
+      ],
+      "policyBenefitClaimed": false
+    },
+    "caseId": "shuffled-two",
+    "tasks": 16,
+    "goals": 12,
+    "queries": 2,
+    "tariffNet": 89.99999999999999,
+    "process": {
+      "identifiable": true,
+      "cpuMs": 1765.625,
+      "wallMs": 47198.6214,
+      "cost": 6.485487140000001,
+      "totalProcesses": 2,
+      "rootExitCode": 0,
+      "termination": "none",
+      "withinBudget": true,
+      "success": true
+    },
+    "net": 83.51451285999998,
+    "originalBrier": 0.2897754702598375,
+    "actionBrier": 0.27886639568296645,
+    "taskCpuMs": 1094,
+    "taskWallMs": 28192.699999999986,
+    "allWithinBudget": true,
+    "informationBudget": 2,
+    "details": [
+      {
+        "task": "shuffled-two-0",
+        "goal": true,
+        "queried": "s0",
+        "chosen": "s0",
+        "forecast": 1,
+        "tariffNet": 7.9
+      },
+      {
+        "task": "shuffled-two-1",
+        "goal": true,
+        "queried": "s1",
+        "chosen": "s0",
+        "forecast": 0.2500000215382828,
+        "tariffNet": 7.9
+      },
+      {
+        "task": "shuffled-two-2",
+        "goal": false,
+        "queried": null,
+        "chosen": "s1",
+        "forecast": 0.4687499757067557,
+        "tariffNet": -2.2
+      },
+      {
+        "task": "shuffled-two-3",
+        "goal": false,
+        "queried": null,
+        "chosen": "s1",
+        "forecast": 0.5599999535591301,
+        "tariffNet": -2.2
+      },
+      {
+        "task": "shuffled-two-4",
+        "goal": true,
+        "queried": null,
+        "chosen": "s0",
+        "forecast": 0.25000015486622224,
+        "tariffNet": 8.3
+      },
+      {
+        "task": "shuffled-two-5",
+        "goal": true,
+        "queried": null,
+        "chosen": "s1",
+        "forecast": 0.6428570194341553,
+        "tariffNet": 8.3
+      },
+      {
+        "task": "shuffled-two-6",
+        "goal": true,
+        "queried": null,
+        "chosen": "s1",
+        "forecast": 0.687499883787725,
+        "tariffNet": 8.3
+      },
+      {
+        "task": "shuffled-two-7",
+        "goal": true,
+        "queried": null,
+        "chosen": "s0",
+        "forecast": 0.22222246864310669,
+        "tariffNet": 8.3
+      },
+      {
+        "task": "shuffled-two-8",
+        "goal": true,
+        "queried": null,
+        "chosen": "s1",
+        "forecast": 0.7312498278524046,
+        "tariffNet": 8.3
+      },
+      {
+        "task": "shuffled-two-9",
+        "goal": true,
+        "queried": null,
+        "chosen": "s1",
+        "forecast": 0.6565652412497496,
+        "tariffNet": 8.3
+      },
+      {
+        "task": "shuffled-two-10",
+        "goal": false,
+        "queried": null,
+        "chosen": "s1",
+        "forecast": 0.5958327341163517,
+        "tariffNet": -2.2
+      },
+      {
+        "task": "shuffled-two-11",
+        "goal": false,
+        "queried": null,
+        "chosen": "s1",
+        "forecast": 0.5454538028450346,
+        "tariffNet": -2.2
+      },
+      {
+        "task": "shuffled-two-12",
+        "goal": true,
+        "queried": null,
+        "chosen": "s1",
+        "forecast": 0.5029753331753261,
+        "tariffNet": 8.3
+      },
+      {
+        "task": "shuffled-two-13",
+        "goal": true,
+        "queried": null,
+        "chosen": "s1",
+        "forecast": 0.466665716103469,
+        "tariffNet": 8.3
+      },
+      {
+        "task": "shuffled-two-14",
+        "goal": true,
+        "queried": null,
+        "chosen": "s1",
+        "forecast": 0.43526682909745845,
+        "tariffNet": 8.3
+      },
+      {
+        "task": "shuffled-two-15",
+        "goal": true,
+        "queried": null,
+        "chosen": "s1",
+        "forecast": 0.47058742971100875,
+        "tariffNet": 8.3
+      }
+    ]
+  }
+]

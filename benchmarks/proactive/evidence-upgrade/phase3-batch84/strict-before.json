@@ -1,0 +1,59 @@
+{
+  "suite": "canary-evidence",
+  "results": [
+    {
+      "name": "strict live canary rejects unbound feedback rather than crediting current policy",
+      "passed": true
+    },
+    {
+      "name": "late result is attributed to its actual execution version",
+      "passed": true
+    },
+    {
+      "name": "300 same-millisecond results survive audit trimming and independent learning acknowledgement",
+      "passed": true
+    },
+    {
+      "name": "tool completion alone cannot promote a live policy to verified goal value",
+      "passed": true
+    },
+    {
+      "name": "unknown result is excluded and can later confirm once",
+      "passed": true
+    },
+    {
+      "name": "zero measured quality is observed degradation, not missing quality",
+      "passed": true
+    },
+    {
+      "name": "partial canary evidence and dedup identities survive restart before delivery acknowledgement",
+      "passed": true
+    },
+    {
+      "name": "failed canary persistence cannot acknowledge a delivered result",
+      "passed": true
+    },
+    {
+      "name": "restart recomputes canary counters from accepted events rather than trusting plausible totals",
+      "passed": true
+    },
+    {
+      "name": "pre-deployment persistence failure preserves both selected and actually deployed policy",
+      "passed": true
+    },
+    {
+      "name": "large valid persisted delivery backlog remains restorable below the documented byte limit",
+      "passed": true
+    },
+    {
+      "name": "strict A/B cannot assign a returned proxy score to the next traffic slot",
+      "passed": false,
+      "error": "Missing expected exception."
+    },
+    {
+      "name": "strict recovery retires an unfinished unbound experiment while retaining its sample counts",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n'champion' !== 'none'\n"
+    }
+  ]
+}

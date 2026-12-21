@@ -1,0 +1,30 @@
+{
+  "suite": "file-hypothesis-shadow",
+  "results": [
+    {
+      "name": "original receipt freezes source and target-only forecasts with separate provenance and real execution probability",
+      "passed": true
+    },
+    {
+      "name": "actual feedback updates local numerical predictions while diagnostic loss uses the original forecast",
+      "passed": true
+    },
+    {
+      "name": "bounded learner log trimming retains all shadow events and exact restored predictions",
+      "passed": true
+    },
+    {
+      "name": "unknown effects are not failure labels or implicit model updates",
+      "passed": true
+    },
+    {
+      "name": "post-learning persistence failure recovers both learners and one diagnostic event without replaying effects",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    config: {\n      forecast: 'task-window',\n      hypotheses: 'source-local-shadow.v1',\n      information: 'none',\n...\n        },\n+       lastProgressAt: 1796394683860,\n-       lastProgressAt: 1796394683698,\n        origin: 'user',\n        outcomes: {\n          failures: 0,\n          successes: 1\n        },\n...\n        title: '[verified-file-change] Verify a changed file before its deadline',\n+       updatedAt: 1796394683860,\n-       updatedAt: 1796394683698,\n        valueScore: 0.7\n      }\n    ],\n    hypotheses: {\n      events: [\n"
+    },
+    {
+      "name": "unsupported modes and removal of required hypothesis state cannot silently discard local learning",
+      "passed": true
+    }
+  ]
+}

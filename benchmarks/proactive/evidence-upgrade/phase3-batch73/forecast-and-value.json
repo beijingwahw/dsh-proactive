@@ -1,0 +1,408 @@
+{
+  "scope": "retrospective mandatory-dispatch file task",
+  "panels": [
+    {
+      "panel": "weekly-history-early",
+      "scores": {
+        "joint-pair.v1": {
+          "full/value": {
+            "n": 42,
+            "meanBrier": 0.17768683217781675,
+            "meanJointLogLossNats": 1.1219657954243825,
+            "net": 198.9,
+            "integratedNet": 206.25,
+            "goals": 29,
+            "queries": 33
+          },
+          "full/none": {
+            "n": 42,
+            "meanBrier": 0.17768683217781675,
+            "meanJointLogLossNats": 1.1219657954243825,
+            "net": 201.6,
+            "integratedNet": 210,
+            "goals": 28,
+            "queries": 0
+          },
+          "frozen/value": {
+            "n": 42,
+            "meanBrier": 0.17863894139886574,
+            "meanJointLogLossNats": 1.1201915675041851,
+            "net": 201.6,
+            "integratedNet": 210,
+            "goals": 28,
+            "queries": 0
+          },
+          "reset/value": {
+            "n": 42,
+            "meanBrier": 0.25,
+            "meanJointLogLossNats": 1.386294361119889,
+            "net": 205.8,
+            "integratedNet": 212.1,
+            "goals": 30,
+            "queries": 42
+          },
+          "shuffled/value": {
+            "n": 42,
+            "meanBrier": 0.32777870294638956,
+            "meanJointLogLossNats": 1.7198986482166967,
+            "net": 206.2,
+            "integratedNet": 212.5,
+            "goals": 30,
+            "queries": 41
+          },
+          "static/none": {
+            "n": 42,
+            "meanBrier": 0.17863894139886574,
+            "meanJointLogLossNats": 1.1201915675041851,
+            "net": 201.6,
+            "integratedNet": 210,
+            "goals": 28,
+            "queries": 0
+          },
+          "static/always": {
+            "n": 42,
+            "meanBrier": 0.17863894139886574,
+            "meanJointLogLossNats": 1.1201915675041851,
+            "net": 205.8,
+            "integratedNet": 212.1,
+            "goals": 30,
+            "queries": 42
+          }
+        },
+        "lagged-pair.v1": {
+          "full/value": {
+            "n": 42,
+            "meanBrier": 0.18023280974598221,
+            "meanJointLogLossNats": 1.136408299363061,
+            "net": 198.9,
+            "integratedNet": 206.25,
+            "goals": 29,
+            "queries": 33
+          },
+          "full/none": {
+            "n": 42,
+            "meanBrier": 0.18023280974598221,
+            "meanJointLogLossNats": 1.136408299363061,
+            "net": 201.6,
+            "integratedNet": 210,
+            "goals": 28,
+            "queries": 0
+          },
+          "frozen/value": {
+            "n": 42,
+            "meanBrier": 0.18266737531887253,
+            "meanJointLogLossNats": 1.1408196926716314,
+            "net": 201.6,
+            "integratedNet": 210,
+            "goals": 28,
+            "queries": 0
+          },
+          "reset/value": {
+            "n": 42,
+            "meanBrier": 0.25,
+            "meanJointLogLossNats": 1.386294361119889,
+            "net": 205.8,
+            "integratedNet": 212.1,
+            "goals": 30,
+            "queries": 42
+          },
+          "shuffled/value": {
+            "n": 42,
+            "meanBrier": 0.18075830814909696,
+            "meanJointLogLossNats": 1.135249949651779,
+            "net": 190,
+            "integratedNet": 198.4,
+            "goals": 28,
+            "queries": 29
+          },
+          "static/none": {
+            "n": 42,
+            "meanBrier": 0.18266737531887253,
+            "meanJointLogLossNats": 1.1408196926716314,
+            "net": 201.6,
+            "integratedNet": 210,
+            "goals": 28,
+            "queries": 0
+          },
+          "static/always": {
+            "n": 42,
+            "meanBrier": 0.18266737531887253,
+            "meanJointLogLossNats": 1.1408196926716314,
+            "net": 205.8,
+            "integratedNet": 212.1,
+            "goals": 30,
+            "queries": 42
+          }
+        }
+      },
+      "contrasts": {
+        "acquisition": {
+          "realized": -2.7,
+          "integrated": -3.75
+        },
+        "priorHistory": {
+          "realized": 0,
+          "integrated": 0
+        },
+        "conditionalVersusPooled": {
+          "realized": 0,
+          "integrated": 0
+        },
+        "learningVersusFrozen": {
+          "realized": -2.7,
+          "integrated": -3.75
+        },
+        "learningVersusReset": {
+          "realized": -6.9,
+          "integrated": -5.85
+        },
+        "learningVersusShuffled": {
+          "realized": 8.9,
+          "integrated": 7.85
+        },
+        "versusStatic": {
+          "realized": -2.7,
+          "integrated": -3.75
+        },
+        "versusFixedRead": {
+          "realized": -6.9,
+          "integrated": -5.85
+        }
+      },
+      "pairedDecisionDifferences": {
+        "changedQueries": 14,
+        "changedActions": [
+          {
+            "task": "week-2022-09-18",
+            "labels": [
+              false,
+              false
+            ],
+            "conditional": "root",
+            "pooled": "secondary",
+            "conditionalNet": -2.6,
+            "pooledNet": -2.6
+          },
+          {
+            "task": "week-2022-10-30",
+            "labels": [
+              false,
+              false
+            ],
+            "conditional": "root",
+            "pooled": "secondary",
+            "conditionalNet": -2.6,
+            "pooledNet": -2.6
+          }
+        ],
+        "changedNet": 0
+      },
+      "forecastGate": false,
+      "valueGate": false,
+      "passed": false
+    },
+    {
+      "panel": "weekly-history-late",
+      "scores": {
+        "joint-pair.v1": {
+          "full/value": {
+            "n": 42,
+            "meanBrier": 0.17729248459142086,
+            "meanJointLogLossNats": 1.1050631252728818,
+            "net": 226.8,
+            "integratedNet": 222.075,
+            "goals": 32,
+            "queries": 42
+          },
+          "full/none": {
+            "n": 42,
+            "meanBrier": 0.17729248459142086,
+            "meanJointLogLossNats": 1.1050631252728818,
+            "net": 212.1,
+            "integratedNet": 210.525,
+            "goals": 29,
+            "queries": 0
+          },
+          "frozen/value": {
+            "n": 42,
+            "meanBrier": 0.18127194166891705,
+            "meanJointLogLossNats": 1.1191635209794126,
+            "net": 226.8,
+            "integratedNet": 222.075,
+            "goals": 32,
+            "queries": 42
+          },
+          "reset/value": {
+            "n": 42,
+            "meanBrier": 0.25,
+            "meanJointLogLossNats": 1.386294361119889,
+            "net": 226.8,
+            "integratedNet": 222.075,
+            "goals": 32,
+            "queries": 42
+          },
+          "shuffled/value": {
+            "n": 42,
+            "meanBrier": 0.32546429132549604,
+            "meanJointLogLossNats": 1.6084569664014545,
+            "net": 226.8,
+            "integratedNet": 222.075,
+            "goals": 32,
+            "queries": 42
+          },
+          "static/none": {
+            "n": 42,
+            "meanBrier": 0.18127194166891705,
+            "meanJointLogLossNats": 1.1191635209794126,
+            "net": 212.1,
+            "integratedNet": 210.525,
+            "goals": 29,
+            "queries": 0
+          },
+          "static/always": {
+            "n": 42,
+            "meanBrier": 0.18127194166891705,
+            "meanJointLogLossNats": 1.1191635209794126,
+            "net": 226.8,
+            "integratedNet": 222.075,
+            "goals": 32,
+            "queries": 42
+          }
+        },
+        "lagged-pair.v1": {
+          "full/value": {
+            "n": 42,
+            "meanBrier": 0.17927387251347598,
+            "meanJointLogLossNats": 1.0916669634475906,
+            "net": 226.8,
+            "integratedNet": 222.075,
+            "goals": 32,
+            "queries": 42
+          },
+          "full/none": {
+            "n": 42,
+            "meanBrier": 0.17927387251347598,
+            "meanJointLogLossNats": 1.0916669634475906,
+            "net": 212.1,
+            "integratedNet": 210.525,
+            "goals": 29,
+            "queries": 0
+          },
+          "frozen/value": {
+            "n": 42,
+            "meanBrier": 0.1856642859226299,
+            "meanJointLogLossNats": 1.1832820917109548,
+            "net": 226.8,
+            "integratedNet": 222.075,
+            "goals": 32,
+            "queries": 42
+          },
+          "reset/value": {
+            "n": 42,
+            "meanBrier": 0.25,
+            "meanJointLogLossNats": 1.386294361119889,
+            "net": 226.8,
+            "integratedNet": 222.075,
+            "goals": 32,
+            "queries": 42
+          },
+          "shuffled/value": {
+            "n": 42,
+            "meanBrier": 0.18025477810056323,
+            "meanJointLogLossNats": 1.1149226439845576,
+            "net": 226.8,
+            "integratedNet": 222.075,
+            "goals": 32,
+            "queries": 42
+          },
+          "static/none": {
+            "n": 42,
+            "meanBrier": 0.1856642859226299,
+            "meanJointLogLossNats": 1.1832820917109548,
+            "net": 212.1,
+            "integratedNet": 210.525,
+            "goals": 29,
+            "queries": 0
+          },
+          "static/always": {
+            "n": 42,
+            "meanBrier": 0.1856642859226299,
+            "meanJointLogLossNats": 1.1832820917109548,
+            "net": 226.8,
+            "integratedNet": 222.075,
+            "goals": 32,
+            "queries": 42
+          }
+        }
+      },
+      "contrasts": {
+        "acquisition": {
+          "realized": 14.7,
+          "integrated": 11.55
+        },
+        "priorHistory": {
+          "realized": 0,
+          "integrated": 0
+        },
+        "conditionalVersusPooled": {
+          "realized": 0,
+          "integrated": 0
+        },
+        "learningVersusFrozen": {
+          "realized": 0,
+          "integrated": 0
+        },
+        "learningVersusReset": {
+          "realized": 0,
+          "integrated": 0
+        },
+        "learningVersusShuffled": {
+          "realized": 0,
+          "integrated": 0
+        },
+        "versusStatic": {
+          "realized": 14.7,
+          "integrated": 11.55
+        },
+        "versusFixedRead": {
+          "realized": 0,
+          "integrated": 0
+        }
+      },
+      "pairedDecisionDifferences": {
+        "changedQueries": 14,
+        "changedActions": [
+          {
+            "task": "week-2024-02-25",
+            "labels": [
+              false,
+              false
+            ],
+            "conditional": "root",
+            "pooled": "secondary",
+            "conditionalNet": -2.6,
+            "pooledNet": -2.6
+          },
+          {
+            "task": "week-2024-05-12",
+            "labels": [
+              false,
+              false
+            ],
+            "conditional": "root",
+            "pooled": "secondary",
+            "conditionalNet": -2.6,
+            "pooledNet": -2.6
+          }
+        ],
+        "changedNet": 0
+      },
+      "forecastGate": true,
+      "valueGate": false,
+      "passed": false
+    }
+  ],
+  "passesBothPanels": false,
+  "productionValue": null,
+  "promotion": "withheld"
+}

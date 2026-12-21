@@ -1,0 +1,273 @@
+{
+  "stage": "phase3-batch11",
+  "goalComplete": false,
+  "tests": {
+    "before.json": {
+      "count": 7,
+      "passed": 0
+    },
+    "after-initial.json": {
+      "count": 7,
+      "passed": 6
+    },
+    "after-counter-clock.json": {
+      "count": 7,
+      "passed": 6
+    },
+    "native-evidence.json": {
+      "count": 8,
+      "passed": 8
+    },
+    "scorer-before.json": {
+      "count": 7,
+      "passed": 6
+    },
+    "scorer-final.json": {
+      "count": 7,
+      "passed": 7
+    },
+    "legacy-score-final.json": {
+      "count": 10,
+      "passed": 10
+    }
+  },
+  "typecheck": true,
+  "runtimeTypeScriptChanged": false,
+  "esmBuild": "reused unchanged batch10 runtime; replayed 18 new full snapshots",
+  "runtimeExports": 1263,
+  "registeredVerifiers": 248,
+  "fullSuiteRun": false,
+  "completeSnapshotRecovery": {
+    "count": 18,
+    "tasks": 208
+  },
+  "experiment": {
+    "protocol": "file-hypothesis-control.v3",
+    "tasks": 208,
+    "completed": true,
+    "chunks": 35,
+    "processes": 70,
+    "allWithinBudget": true,
+    "cpuMs": 68906.25,
+    "wallMs": 304813.93620000005,
+    "remainderCost": 19.945467880000006,
+    "totals": [
+      {
+        "caseId": "mixture-value",
+        "tasks": 24,
+        "goals": 18,
+        "netWorkerLifetime": 115.46928636166666,
+        "netIncludingCommonTrainingWorkerLifetime": 164.68458116166667
+      },
+      {
+        "caseId": "mixture-none",
+        "tasks": 24,
+        "goals": 18,
+        "netWorkerLifetime": 125.78002541666669,
+        "netIncludingCommonTrainingWorkerLifetime": 174.9953202166667
+      },
+      {
+        "caseId": "frozen-value",
+        "tasks": 24,
+        "goals": 11,
+        "netWorkerLifetime": 42.95908631333334,
+        "netIncludingCommonTrainingWorkerLifetime": 92.17438111333333
+      },
+      {
+        "caseId": "reset-value",
+        "tasks": 24,
+        "goals": 14,
+        "netWorkerLifetime": 76.23932698833333,
+        "netIncludingCommonTrainingWorkerLifetime": 125.45462178833333
+      },
+      {
+        "caseId": "shuffled-value",
+        "tasks": 24,
+        "goals": 14,
+        "netWorkerLifetime": 73.71758988666666,
+        "netIncludingCommonTrainingWorkerLifetime": 122.93288468666665
+      },
+      {
+        "caseId": "static-value",
+        "tasks": 24,
+        "goals": 13,
+        "netWorkerLifetime": 63.815693208333336,
+        "netIncludingCommonTrainingWorkerLifetime": 113.03098800833334
+      },
+      {
+        "caseId": "cold-value",
+        "tasks": 24,
+        "goals": 18,
+        "netWorkerLifetime": 121.34168811333333,
+        "netIncludingCommonTrainingWorkerLifetime": 170.55698291333334
+      },
+      {
+        "caseId": "source-value",
+        "tasks": 24,
+        "goals": 18,
+        "netWorkerLifetime": 118.17436529166666,
+        "netIncludingCommonTrainingWorkerLifetime": 167.38966009166666
+      }
+    ],
+    "comparisons": [
+      {
+        "world": "stable",
+        "comparison": "mixture-value minus mixture-none",
+        "goals": -1,
+        "netWorkerLifetime": -15.508299103333336
+      },
+      {
+        "world": "stable",
+        "comparison": "mixture-value minus frozen-value",
+        "goals": 1,
+        "netWorkerLifetime": 10.095959291666667
+      },
+      {
+        "world": "stable",
+        "comparison": "mixture-value minus reset-value",
+        "goals": 0,
+        "netWorkerLifetime": -0.9818865116666586
+      },
+      {
+        "world": "stable",
+        "comparison": "mixture-value minus shuffled-value",
+        "goals": 0,
+        "netWorkerLifetime": 0.14941678166668027
+      },
+      {
+        "world": "stable",
+        "comparison": "mixture-value minus static-value",
+        "goals": -1,
+        "netWorkerLifetime": -10.482397974999998
+      },
+      {
+        "world": "stable",
+        "comparison": "mixture-value minus cold-value",
+        "goals": -1,
+        "netWorkerLifetime": -13.01839309166666
+      },
+      {
+        "world": "stable",
+        "comparison": "mixture-value minus source-value",
+        "goals": -1,
+        "netWorkerLifetime": -11.755430738333331
+      },
+      {
+        "world": "shift",
+        "comparison": "mixture-value minus mixture-none",
+        "goals": 1,
+        "netWorkerLifetime": 5.197560048333322
+      },
+      {
+        "world": "shift",
+        "comparison": "mixture-value minus frozen-value",
+        "goals": 6,
+        "netWorkerLifetime": 62.414240756666665
+      },
+      {
+        "world": "shift",
+        "comparison": "mixture-value minus reset-value",
+        "goals": 4,
+        "netWorkerLifetime": 40.211845885
+      },
+      {
+        "world": "shift",
+        "comparison": "mixture-value minus shuffled-value",
+        "goals": 4,
+        "netWorkerLifetime": 41.60227969333333
+      },
+      {
+        "world": "shift",
+        "comparison": "mixture-value minus static-value",
+        "goals": 6,
+        "netWorkerLifetime": 62.13599112833333
+      },
+      {
+        "world": "shift",
+        "comparison": "mixture-value minus cold-value",
+        "goals": 1,
+        "netWorkerLifetime": 7.145991340000002
+      },
+      {
+        "world": "shift",
+        "comparison": "mixture-value minus source-value",
+        "goals": 1,
+        "netWorkerLifetime": 9.050351808333339
+      },
+      {
+        "world": "aggregate",
+        "comparison": "mixture-value minus mixture-none",
+        "goals": 0,
+        "netWorkerLifetime": -10.310739055000028
+      },
+      {
+        "world": "aggregate",
+        "comparison": "mixture-value minus frozen-value",
+        "goals": 7,
+        "netWorkerLifetime": 72.51020004833333
+      },
+      {
+        "world": "aggregate",
+        "comparison": "mixture-value minus reset-value",
+        "goals": 4,
+        "netWorkerLifetime": 39.22995937333333
+      },
+      {
+        "world": "aggregate",
+        "comparison": "mixture-value minus shuffled-value",
+        "goals": 4,
+        "netWorkerLifetime": 41.751696475
+      },
+      {
+        "world": "aggregate",
+        "comparison": "mixture-value minus static-value",
+        "goals": 5,
+        "netWorkerLifetime": 51.653593153333325
+      },
+      {
+        "world": "aggregate",
+        "comparison": "mixture-value minus cold-value",
+        "goals": 0,
+        "netWorkerLifetime": -5.872401751666672
+      },
+      {
+        "world": "aggregate",
+        "comparison": "mixture-value minus source-value",
+        "goals": 0,
+        "netWorkerLifetime": -2.705078929999999
+      }
+    ]
+  },
+  "diagnosis": {
+    "goalDifference": 0,
+    "netDifference": -10.310739055000028,
+    "queryTariffDifference": 9.600000000000001,
+    "otherCostDifference": 0.7107390550000261,
+    "queries": 24,
+    "unchangedDistributions": 17,
+    "classification": "post-hoc-synthetic-mechanism-diagnosis"
+  },
+  "limitations": [
+    "Synthetic fixed suite with fresh crypto choices; no population benefit certificate.",
+    "Paid information and equal source/local mixture did not beat no-query, cold, or source-only on aggregate.",
+    "OS cost scope is the worker tree, excluding benchmark supervisors, independent scorer and external idle time.",
+    "Interleaved shared-process allocation is not independent-deployment causal cost.",
+    "Polling budgets may overshoot; no bounded return theorem.",
+    "Windows and pwsh host adapter only.",
+    "Original proactive-core audit issue remains; no re-signing or full-suite claim."
+  ],
+  "rollback": ".verifier-tmp/evidence-upgrade-batch21/",
+  "validatedSources": {
+    "scripts/run-file-hypothesis-control-chunked.mjs": "c0eeabda32c86d3b97f563a36803a2ee57b9e9594d98c3d94d3a32239c831ca8",
+    "scripts/run-metered-file-hypothesis-chunk.mjs": "6eebfccce8a0f1fd88771fb49184fb8af99a2b9c8b0ab3e8cede1e2d106ec101",
+    "scripts/measure-process-tree.ps1": "145e14267fd0ab8cced9634880408f472e2d647db024f50469ffa94a054e94c4",
+    "scripts/lib/ProcessTreeMeter.cs": "3539e83697522380704dea9b84b846fbe3c9969ba8db77f3ab99900e78eae64e",
+    "scripts/lib/process-tree-cost.mjs": "032b2192b4d1f1eb22d9d954d1ba4eb96859376d60fdaa81e627a46cb64bdc31",
+    "scripts/lib/file-process-cost.mjs": "5da2d06076ac04720b88dd934b311ae03304099d36f65eee8f4589865bdd3f8d",
+    "scripts/score-file-hypothesis-control.mjs": "7a589444125f141db66ca74d28243c960e596d3c8f3a98702c828c18e1f720af",
+    "scripts/audit-file-process-information.mjs": "a07aa70926e3ae794f4910d60a01e3c4e4530ea76a294a50501ef0a01ce852c0",
+    "scripts/verify-process-tree-cost.mjs": "a3ad9871a2c729be432bec210e2d6c29e488ba327a93b8b7e1c92c975c1ac35e",
+    "scripts/verify-file-process-cost.mjs": "3144d0272807b1b110168883efbc45587f125cc641b01d8106b22d7ddd4cea80",
+    "benchmarks/proactive/file-hypothesis-control-process.protocol.json": "f21477f531c9679fbc52ab23a15650e3565fa95c796814d1d55775e760ed248f"
+  }
+}

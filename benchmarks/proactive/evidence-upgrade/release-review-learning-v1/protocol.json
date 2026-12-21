@@ -1,0 +1,29 @@
+{
+  "version": "release-review-learning.v1",
+  "tenant": "release-learning-loop",
+  "price": 0.25,
+  "periodWeeks": 8,
+  "maxReads": 2,
+  "decision": "One weekly offer per provider, no LLM and no network. Each choice is deterministic conditional on that policy's paid history. Skip is a separate action. The same external budget applies to every arm.",
+  "target": "One unit for a verifiable exclusion by the named consumer revision against the offered upstream at closing Sunday. Expires with that offer. No reward for unsupported, unreadable or mismatched bytes. Unsupported and unavailable labels never fit the model.",
+  "score": "Sum verified exclusions minus price per committed local grant, including failed retrieval. Negative net means costs exceed verified benefit. Report wall, reasoning and read time separately in milliseconds. Score original predictions over all assessable candidates with Brier loss.",
+  "arms": ["evidence", "opportunity"],
+  "controls": ["frozen", "reset", "shuffled", "static", "never"],
+  "controlDesign": "Use active policy up to the reporting cutoff for all feedback ablations. Then hold training observations fixed, erase outcomes each step, or permute complete blocks of four already observed evaluation outcomes. Static chooses first sorted candidate while credits last. Never makes no purchases. Static and never start at inception.",
+  "historical": {
+    "interpretation": "Retrospective local replay of both previously studied npm streams in B95, now using B100 allocation. No generalization or population claim.",
+    "postHoc": "Both policies stopped gathering evidence. Test the previously implemented probeMajorChanges flag alongside evidence under the same cap. Replay the full timeline masking only the FIRST forced purchase label in each stream. Keep its occurrence and cost fixed and allow subsequent actions to diverge. Compare the resulting evaluation net and repeat feedback ablations using the same trigger. Only this diagnostic uses probeMajorChanges.",
+    "sha256": "b124be022cf02ec2bf740cf61b00d8b5c219a0f9e9b7bcdde9b9bedc49725298",
+    "split": "2024-01-07T00:00:00Z",
+    "providers": ["chokidar", "yargs-parser"]
+  },
+  "mechanism": {
+    "interpretation": "Constructed opposing witnesses. Each symbol is one consumer's verdict. 1 excludes, 0 allows, m is missing, d is altered, u is unsupported, a has no dependency.",
+    "start": "2024-02-18T00:00:00Z",
+    "prefix": ["10","01","01","11","10","01","11","01","00","00","01","01","10","00","1","01"],
+    "gain": ["10","1","0","0","0","0"],
+    "loss": ["10","0","0","0","0","1"],
+    "faults": {"0":"m","1":"d","2":"1","8":"u","9":"1","16":"a","17":"0"}
+  },
+  "promotion": false
+}

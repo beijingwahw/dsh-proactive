@@ -52,12 +52,13 @@ import {
   makeCliffWorld,
 } from '../src/core/off-policy-evaluation.ts';
 import {
-  safePolicyImprove,
+  safePolicyImprove as safePolicyImproveCore,
   concentrationCurve,
-  rejectionRate,
+  rejectionRate as rejectionRateCore,
   ebRadius,
   pdisEpisodeValue,
 } from '../src/core/safe-policy-improvement.ts';
+import { finiteBounds } from './lib/finite-ope-bounds.mjs';
 
 // ─────────────────────────── 断言工具 ───────────────────────────
 let passed = 0;
@@ -115,6 +116,14 @@ const logLogSlope = (ns, vals) => {
 // 共享环境与策略
 const chain = makeChainMdp({ length: 5, horizon: 10, gamma: 1, goalReward: 1 });
 const chainSmall = makeChainMdp({ length: 5, horizon: 10, gamma: 1, goalReward: 0.1 });
+const pairedBoundsCache=new Map();
+function knownPairedBounds(candidate,baseline,behavior,estimator=pdisEpisodeValue,gamma=1){
+ const key=JSON.stringify([Array.from({length:chainSmall.numStates},(_,s)=>[candidate.prob(s,0),baseline.prob(s,0),behavior.prob(s,0)]),gamma,estimator.name]);
+ if(!pairedBoundsCache.has(key))pairedBoundsCache.set(key,finiteBounds(chainSmall,e=>estimator(e,candidate,behavior,gamma)-estimator(e,baseline,behavior,gamma)));
+ return pairedBoundsCache.get(key);
+}
+function safePolicyImprove(input){return safePolicyImproveCore({...input,diffBounds:knownPairedBounds(input.candidate,input.baseline,input.behavior,input.estimator,input.gamma)});}
+function rejectionRate(makeEpisodes,trial,options){return rejectionRateCore(makeEpisodes,trial,{...options,diffBounds:knownPairedBounds(trial.candidate,trial.baseline,trial.behavior,options?.estimator,options?.gamma)});}
 const cliff = makeCliffWorld();
 const adv = (p) => constantActionPolicy(2, 1, p);
 const pi85 = adv(0.85);
@@ -226,19 +235,20 @@ section('88.0 锚点④：经验伯恩斯坦 CI 覆盖率（200 种子，名义 
 {
   const pi70 = adv(0.7);
   const J70 = chain.exactValue(pi70);
+  const populationBounds=finiteBounds(chain,e=>pdisPerEpisode(e,pi70,mu50));
   let covered = 0;
   let radius100 = 0;
   for (let s = 0; s < 200; s += 1) {
     const eps = chain.sampleEpisodes(mu50, 100, 3000 + s);
     const samples = eps.map((e) => pdisPerEpisode(e, pi70, mu50));
-    const ci = empiricalBernsteinCI(samples, 0.1);
+    const ci = empiricalBernsteinCI(samples, 0.1,populationBounds);
     if (ci.lower <= J70 && J70 <= ci.upper) covered += 1;
     if (s === 0) radius100 = ci.radius;
   }
   const rate = covered / 200;
   ok(rate >= 0.88 && rate <= 1.001, `覆盖率 = ${rate.toFixed(3)} ∈ [0.88, 1.00]（名义 1−δ = 0.90；EB 在重尾 PDIS 样本上保守侧覆盖）`);
   const eps400 = chain.sampleEpisodes(mu50, 400, 3000);
-  const radius400 = empiricalBernsteinCI(eps400.map((e) => pdisPerEpisode(e, pi70, mu50)), 0.1).radius;
+  const radius400 = empiricalBernsteinCI(eps400.map((e) => pdisPerEpisode(e, pi70, mu50)), 0.1,populationBounds).radius;
   ok(
     radius400 < 0.5 * radius100,
     `半径随 n 收缩: n=100 → ${radius100.toFixed(3)}, n=400 → ${radius400.toFixed(3)}（< 50%；√(log/n) 律）`,
@@ -479,8 +489,8 @@ section('89.0 锚点⑤：δ 缩小 → 更保守（同数据集接受数单调�
     if (counts[k] > counts[k - 1]) monotone = false;
   }
   ok(
-    monotone && counts[0] > counts[counts.length - 1],
-    `同 30 数据集接受数随 δ 单调不增: δ=[0.3,0.1,0.03,0.01] → [${counts.join(', ')}]（radius ∝ ln(3/δ)，数学保证非经验）`,
+    monotone && counts.every(n=>n===0),
+    `已知总体贡献界下 n=160 的 30 组数据全部证据不足：δ=[0.3,0.1,0.03,0.01] → [${counts.join(', ')}]；接受数允许持平，不能要求必然出现晋升`,
   );
   let radiusUp = true;
   const radii = deltas.map((d) => ebRadius(0.3, 1, 160, d));

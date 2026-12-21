@@ -1,0 +1,34 @@
+{
+  "suite": "file-query-stage",
+  "results": [
+    {
+      "name": "query probabilities depend on queried labels, not the opposite future goals",
+      "passed": true
+    },
+    {
+      "name": "the unqueried marginal uses the pre-query mixture, not labels learned while closing the query",
+      "passed": true
+    },
+    {
+      "name": "query contexts and unobserved scopes stay separated",
+      "passed": true
+    },
+    {
+      "name": "label-update controls suppress query-stage updates but preserve observations and action learning",
+      "passed": true
+    },
+    {
+      "name": "restart rejects fabricated query labels and counters without deleting operation facts",
+      "passed": true
+    },
+    {
+      "name": "unknown target contracts and unsupported task shapes fail closed",
+      "passed": true
+    },
+    {
+      "name": "independent scoring separates query counters from goal calibration and reconstructs the mixture",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: 0 != 0.8408964152537145\n    at close (file:///C:/s/dsh-proactive/scripts/lib/file-evidence-learning-audit.mjs:3:27)\n    at sameWeights (file:///C:/s/dsh-proactive/scripts/lib/file-evidence-learning-audit.mjs:16:138)\n    at auditPersistenceLearning (file:///C:/s/dsh-proactive/scripts/lib/file-evidence-learning-audit.mjs:17:549)\n    at auditFilePersistence (file:///C:/s/dsh-proactive/scripts/lib/file-persistence-audit.mjs:40:103)\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:14:206)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:5:1250)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:4:154)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-query-stage.mjs:14:1)"
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "panel": "npm-next",
+  "alwaysQueryBound": {
+    "scope": "root",
+    "price": 0.4,
+    "secondOnly": 1,
+    "maximumExpectedIncrementAtQuotedPrice": -7.35,
+    "breakEvenReadPrice": 0.225,
+    "breakEvenSecondOnlyRate": 0.042328,
+    "assumption": "same 48-bit exploration, fixed bytes, every candidate can write a timely manifest, one exact read on every task"
+  },
+  "rareCases": [
+    {
+      "id": "f95182001771ad5d52dfc57934d7ce1b97055b70",
+      "evalIndex": 7,
+      "query": null,
+      "chosen": "root",
+      "priorJointCounts": [
+        22,
+        0,
+        4,
+        1
+      ],
+      "nextQuery": "root",
+      "subsequentPaidReads": 32
+    }
+  ],
+  "model": "joint-pair.v1",
+  "firstEval": "149823de9a920e8ea25ed11399d79d3758f592ef",
+  "lastEval": "21c3f02cdc5abca7d3f334dc97a45f6110f87c38",
+  "train": 21,
+  "holdout": 42,
+  "rawTestChanges": {
+    "neither": 25,
+    "firstOnly": 13,
+    "secondOnly": 1,
+    "both": 3
+  },
+  "alwaysChoose": [
+    {
+      "scope": "root",
+      "goals": 16,
+      "net": 75.6
+    },
+    {
+      "scope": "secondary",
+      "goals": 4,
+      "net": -50.4
+    }
+  ],
+  "perfectInformationGoalCeiling": 17,
+  "summaries": {
+    "full/value": {
+      "tasks": 42,
+      "goals": 16,
+      "queries": 32,
+      "net": 62.8,
+      "fixedBytesTimelyManifestExpectedGoals": 15.4,
+      "fixedBytesTimelyManifestExpectedNet": 56.5,
+      "predictedQueryGain": 0.675802,
+      "priorBrierOnExecuted": 0.222826,
+      "finalBrierOnExecuted": 0.079649,
+      "allCandidatePriorBrier": 0.171278,
+      "fullRunCpuMs": 9906,
+      "fullRunWallMs": 10454.294
+    },
+    "full/none": {
+      "tasks": 42,
+      "goals": 16,
+      "queries": 0,
+      "net": 75.6,
+      "fixedBytesTimelyManifestExpectedGoals": 15.4,
+      "fixedBytesTimelyManifestExpectedNet": 69.3,
+      "predictedQueryGain": 0,
+      "priorBrierOnExecuted": 0.251572,
+      "finalBrierOnExecuted": 0.251572,
+      "allCandidatePriorBrier": 0.171278,
+      "fullRunCpuMs": 7907,
+      "fullRunWallMs": 9979.4672
+    },
+    "frozen/value": {
+      "tasks": 42,
+      "goals": 16,
+      "queries": 0,
+      "net": 75.6,
+      "fixedBytesTimelyManifestExpectedGoals": 15.4,
+      "fixedBytesTimelyManifestExpectedNet": 69.3,
+      "predictedQueryGain": 0,
+      "priorBrierOnExecuted": 0.298362,
+      "finalBrierOnExecuted": 0.298362,
+      "allCandidatePriorBrier": 0.192412,
+      "fullRunCpuMs": 8172,
+      "fullRunWallMs": 9882.9368
+    },
+    "reset/value": {
+      "tasks": 42,
+      "goals": 17,
+      "queries": 42,
+      "net": 69.3,
+      "fixedBytesTimelyManifestExpectedGoals": 16.3,
+      "fixedBytesTimelyManifestExpectedNet": 61.95,
+      "predictedQueryGain": 82.425,
+      "priorBrierOnExecuted": 0.25,
+      "finalBrierOnExecuted": 0.136905,
+      "allCandidatePriorBrier": 0.25,
+      "fullRunCpuMs": 8094,
+      "fullRunWallMs": 10903.9065
+    },
+    "shuffled/value": {
+      "tasks": 42,
+      "goals": 16,
+      "queries": 38,
+      "net": 60.4,
+      "fixedBytesTimelyManifestExpectedGoals": 15.4,
+      "fixedBytesTimelyManifestExpectedNet": 54.1,
+      "predictedQueryGain": 8.536942,
+      "priorBrierOnExecuted": 0.310948,
+      "finalBrierOnExecuted": 0.178853,
+      "allCandidatePriorBrier": 0.20896,
+      "fullRunCpuMs": 8985,
+      "fullRunWallMs": 11938.7269
+    },
+    "static/none": {
+      "tasks": 42,
+      "goals": 16,
+      "queries": 0,
+      "net": 75.6,
+      "fixedBytesTimelyManifestExpectedGoals": 15.4,
+      "fixedBytesTimelyManifestExpectedNet": 69.3,
+      "predictedQueryGain": 0,
+      "priorBrierOnExecuted": 0.298362,
+      "finalBrierOnExecuted": 0.298362,
+      "allCandidatePriorBrier": 0.192412,
+      "fullRunCpuMs": 7734,
+      "fullRunWallMs": 9407.9248
+    }
+  },
+  "comparison": {
+    "full/none": {
+      "netDifference": -12.8,
+      "gainedGoals": [],
+      "lostGoals": []
+    },
+    "static/none": {
+      "netDifference": -12.8,
+      "gainedGoals": [],
+      "lostGoals": []
+    },
+    "frozen/value": {
+      "netDifference": -12.8,
+      "gainedGoals": [],
+      "lostGoals": []
+    },
+    "reset/value": {
+      "netDifference": -6.5,
+      "gainedGoals": [],
+      "lostGoals": [
+        "f95182001771ad5d52dfc57934d7ce1b97055b70"
+      ]
+    },
+    "shuffled/value": {
+      "netDifference": 2.4,
+      "gainedGoals": [
+        "aae84bf5a90bb42599b27631734a9899735d4016"
+      ],
+      "lostGoals": [
+        "f95182001771ad5d52dfc57934d7ce1b97055b70"
+      ]
+    }
+  },
+  "gatePassed": false,
+  "historicalBehaviorProbability": null,
+  "productionValue": null
+}

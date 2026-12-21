@@ -1,0 +1,31 @@
+{
+  "passed": false,
+  "caseId": "aceb6f6bfbbb90f5",
+  "node": "v24.22.3",
+  "results": [
+    {
+      "name": "read-only research entry reproduces the factual event set and all original shuffled draws",
+      "passed": false,
+      "error": "finite feedback: missing or invalid original independent draw"
+    },
+    {
+      "name": "invalid selection law differing by one of 2^48 cells at query",
+      "passed": false,
+      "error": "Missing expected exception."
+    },
+    {
+      "name": "invalid selection law differing by one of 2^48 cells at goal",
+      "passed": false,
+      "error": "Missing expected exception."
+    },
+    {
+      "name": "foreign entropy source is rejected even when its sampled label would match",
+      "passed": false,
+      "error": "The input did not match the regular expression /source mismatch/. Input:\n\n'Error: finite feedback: missing or invalid original independent draw'\n"
+    },
+    {
+      "name": "missing feedback sampling receipt stays unknown",
+      "passed": true
+    }
+  ]
+}

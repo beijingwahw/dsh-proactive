@@ -1,0 +1,194 @@
+diff --git a/src/runtime/counterfactual-decision-ledger.ts b/src/runtime/counterfactual-decision-ledger.ts
+--- a/src/runtime/counterfactual-decision-ledger.ts
++++ b/src/runtime/counterfactual-decision-ledger.ts
+@@ -43,6 +43,12 @@
+ }
+ const evidenceKinds:OutcomeEvidenceKind[]=['tool-completed','tool-failed','capability-failure','infrastructure-failure','outcome-unknown','not-executed'];
+ const unresolved=(kind:OutcomeEvidenceKind)=>kind==='outcome-unknown'||kind==='not-executed';
++function requireSynchronous(result:unknown, message:string):void {
++  if(result && (typeof result==='object'||typeof result==='function') && 'then' in result){
++    void Promise.resolve(result).catch(()=>undefined);
++    throw new Error(message);
++  }
++}
+ function validateCosts(costs:AttemptCosts|undefined){if(!costs)return;for(const key of ['tokens','money','actionMs','waitingMs','reasoningMs'] as const){const v=costs[key];if(v!==null && (typeof v!=='number'||!Number.isFinite(v)||v<0))throw new Error('invalid actual cost');}if(costs.knownTokens!==undefined&&(!Number.isFinite(costs.knownTokens)||costs.knownTokens<0))throw new Error('invalid known token cost');}
+ function text(v: unknown): asserts v is string { if (typeof v !== 'string' || !v || v.length > 2048) throw new Error('invalid decision identifier'); }
+ function probability(v: unknown): asserts v is number { if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > 1) throw new Error('invalid decision probability'); }
+@@ -90,6 +96,7 @@
+   private policyOutbox=new Map<number,DecisionOutcomeRecord>();
+   private unknownReported=new Set<string>();
+   private draining=false;
++  private awaitingOwner?: {queue:'outbox'|'policyOutbox'; records:readonly DecisionOutcomeRecord[]};
+   constructor(private readonly options: { clock?:()=>number; maxEntries?:number; deliveryEnabled?:boolean; policyDeliveryEnabled?:boolean; persistPath?:string; persist?:(snapshot:CounterfactualSnapshot)=>void } = {}) {
+     if(options.maxEntries!==undefined && (!Number.isSafeInteger(options.maxEntries)||options.maxEntries<1))throw new Error('invalid decision capacity');
+     if(options.persistPath && fs.existsSync(options.persistPath)) {
+@@ -149,31 +156,41 @@
+     if(!records.length)return 0;
+     const prefix=[...this.policyOutbox.values()].sort((a,b)=>a.sequence-b.sequence).slice(0,records.length);
+     if(prefix.length!==records.length||prefix.some((r,i)=>JSON.stringify(r)!==JSON.stringify(records[i])))throw new Error('acknowledgement does not match pending original outcome prefix');
+-    const previous=new Map(this.policyOutbox);this.draining=true;
++    this.draining=true;
+     try{
+-      for(const record of prefix)this.policyOutbox.delete(record.sequence);
++      this.commitAcknowledgement(this.policyOutbox,prefix,checkpoint);
++      return prefix.length;
++    }finally{this.draining=false;}
++  }
++  private commitAcknowledgement(queue:Map<number,DecisionOutcomeRecord>,records:readonly DecisionOutcomeRecord[],checkpoint?:()=>void):void {
++    for(const record of records)queue.delete(record.sequence);
++    try{
++      if(checkpoint){
++        // The owner's snapshot sees a proposed acknowledgement. Appends during
++        // its callback must still persist the unacknowledged local replay prefix.
++        this.awaitingOwner={queue:queue===this.policyOutbox?'policyOutbox':'outbox',records};
++        requireSynchronous(checkpoint(),'acknowledgement checkpoint must be synchronous');
++        this.awaitingOwner=undefined;
++      }
+       this.persist();
+-      const result=checkpoint?.() as unknown;
+-      if(result&&(typeof result==='object'||typeof result==='function')&&'then' in result){void Promise.resolve(result).catch(()=>undefined);throw new Error('acknowledgement checkpoint must be synchronous');}
+-      return prefix.length;
+     }catch(error){
+-      // Retain any newly appended facts too; acknowledgement rollback is never
+-      // a rollback of decisions, results, the learning queue or execution.
+-      this.policyOutbox=new Map([...previous,...this.policyOutbox]);throw error;
+-    }finally{this.draining=false;}
++      const pending=[...records,...queue.values()].sort((a,b)=>a.sequence-b.sequence);
++      queue.clear();
++      for(const record of pending)queue.set(record.sequence,record);
++      throw error;
++    }finally{this.awaitingOwner=undefined;}
+   }
+   private drainQueue(queue:Map<number,DecisionOutcomeRecord>,consumer:(record:DecisionOutcomeRecord)=>void,limit:number,checkpoint?:()=>void):number {
+     if(this.draining)throw new Error('learning delivery already active');
+     if(!Number.isSafeInteger(limit)||limit<1)throw new Error('invalid delivery limit');
+     if(queue.size===0)return 0;
+-    const persist=()=>{this.persist();checkpoint?.();};
+-    persist();this.draining=true;let delivered=0;
++    this.draining=true;let delivered=0;
+     try{
++      this.persist();
++      requireSynchronous(checkpoint?.(),'acknowledgement checkpoint must be synchronous');
+       for(const record of [...queue.values()].sort((a,b)=>a.sequence-b.sequence).slice(0,limit)){
+-        const result=consumer(structuredClone(record)) as unknown;
+-        if(result&&typeof result==='object'&&'then' in result){void Promise.resolve(result).catch(()=>undefined);throw new Error('learning consumer must acknowledge synchronously');}
+-        queue.delete(record.sequence);
+-        try{persist();}catch(e){queue.set(record.sequence,record);throw e;}
++        requireSynchronous(consumer(structuredClone(record)),'learning consumer must acknowledge synchronously');
++        this.commitAcknowledgement(queue,[record],checkpoint);
+         delivered++;
+       }
+       return delivered;
+@@ -251,8 +268,12 @@
+   private now(){const t=this.options.clock?.()??Date.now();if(!Number.isSafeInteger(t)||t<0)throw new Error('invalid decision clock');return t;}
+   private persist(){
+     const snapshot=this.snapshot();
++    if(this.awaitingOwner){
++      const {queue,records}=this.awaitingOwner;
++      snapshot[queue]=[...structuredClone(records),...(snapshot[queue]??[])].sort((a,b)=>a.sequence-b.sequence);
++    }
+     const bytes=JSON.stringify(snapshot); if(Buffer.byteLength(bytes)>16*1024*1024)throw new Error('decision snapshot too large');
+-    this.options.persist?.(snapshot);
++    requireSynchronous(this.options.persist?.(snapshot),'decision persistence must be synchronous');
+     if(!this.options.persistPath)return;
+     const target=this.options.persistPath, tmp=`${target}.${randomUUID()}.tmp`;
+     fs.mkdirSync(path.dirname(target),{recursive:true});
+diff --git a/scripts/verify-attempt-learning-delivery.mjs b/scripts/verify-attempt-learning-delivery.mjs
+--- a/scripts/verify-attempt-learning-delivery.mjs
++++ b/scripts/verify-attempt-learning-delivery.mjs
+@@ -3,6 +3,8 @@
+ import fs from 'node:fs';
+ import os from 'node:os';
+ import path from 'node:path';
++import {spawnSync} from 'node:child_process';
++import {fileURLToPath} from 'node:url';
+ import { Reflector } from '../src/reflector.ts';
+ import { CounterfactualDecisionLedger } from '../src/runtime/counterfactual-decision-ledger.ts';
+ import { PlasticityLoop } from '../src/plasticity/loop.ts';
+@@ -11,6 +13,13 @@
+ const input=()=>({nodeId:'n',taskType:'fs',chosenModel:'a',candidates:['a','b'],policyVersion:'v1',context:{},predictions:{a:0.2},behaviorProbabilities:{a:0.5,b:0.5},budget:{tokens:1000,cost:1,wallClockMs:1000}});
+ const costs=tokens=>({tokens,money:null,actionMs:7,waitingMs:3,reasoningMs:2});
+ const outcome=(tokens=10)=>({nodeId:'n',modelId:'a',success:true,quality:1,costs:costs(tokens)});
++if(process.argv[2]==='--interrupt-checkpoint'){
++ const ledger=new CounterfactualDecisionLedger({clock:()=>10,policyDeliveryEnabled:true,persistPath:process.argv[3]});
++ const append=()=>ledger.settle('fs',outcome(),ledger.capture(input()).id);
++ append();
++ ledger.acknowledgePolicyBatch(ledger.snapshot().policyOutbox,()=>{append();process.exit(87);});
++ throw Error('expected an abrupt exit inside the unconfirmed checkpoint');
++}
+ function learn(loop,r){loop.consumeDecisionOutcome(r);}
+ await check('unacknowledged outcomes survive audit trimming and restart at high throughput',()=>{
+  const ledger=new CounterfactualDecisionLedger({clock:()=>10,maxEntries:2});for(let i=0;i<300;i++)ledger.settle('fs',outcome(i),ledger.capture(input()).id);
+@@ -104,5 +113,72 @@
+  const disabled=new CounterfactualDecisionLedger({clock:()=>10,deliveryEnabled:false});disabled.restore(ledger.snapshot());
+  disabled.settle('fs',outcome(),disabled.capture(input()).id);assert.equal(disabled.snapshot().outbox.length,1);assert.equal(disabled.drain(()=>{}),1);
+ });
++await check('failed owner checkpoint retains the original and concurrently appended facts on disk',()=>{
++ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'outcome-owner-'));
++ try{
++  const options={clock:()=>10,policyDeliveryEnabled:true,persistPath:path.join(dir,'ledger.json')};
++  const ledger=new CounterfactualDecisionLedger(options);
++  const append=()=>ledger.settle('fs',outcome(),ledger.capture(input()).id);
++  append();const [first]=ledger.snapshot().policyOutbox;
++  assert.throws(()=>ledger.acknowledgePolicyBatch([first],()=>{
++   assert.equal(ledger.snapshot().policyOutbox.length,0);
++   append();throw Error('host checkpoint failed');
++  }),/host checkpoint failed/);
++  const restarted=new CounterfactualDecisionLedger(options);
++  assert.deepEqual(restarted.snapshot().policyOutbox.map(r=>r.sequence),[1,2]);
++  assert.deepEqual(restarted.snapshot().outbox.map(r=>r.sequence),[1,2]);
++  assert.equal(restarted.drainPolicy(()=>{}),2);
++  assert.deepEqual(new CounterfactualDecisionLedger(options).snapshot().policyOutbox,[]);
++ }finally{fs.rmSync(dir,{recursive:true,force:true});}
++});
++await check('async acknowledgement after synchronous delivery remains replayable after restart',()=>{
++ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'outcome-late-'));
++ try{
++  const options={clock:()=>10,policyDeliveryEnabled:true,persistPath:path.join(dir,'ledger.json')};
++  const ledger=new CounterfactualDecisionLedger(options);ledger.settle('fs',outcome(),ledger.capture(input()).id);
++  let checkpoints=0,deliveries=0;
++  assert.throws(()=>ledger.drainPolicy(()=>{deliveries++;},1,()=>++checkpoints===2?Promise.resolve():undefined),/synchronous/);
++  assert.equal(deliveries,1);
++  assert.deepEqual(new CounterfactualDecisionLedger(options).snapshot().policyOutbox.map(r=>r.sequence),[1]);
++  const callable=Object.assign(()=>{}, {then(resolve){resolve();}});
++  assert.throws(()=>ledger.drainPolicy(()=>callable),/synchronous/);
++  assert.equal(ledger.snapshot().policyOutbox.length,1);
++ }finally{fs.rmSync(dir,{recursive:true,force:true});}
++});
++await check('owner preflight cannot reenter a live result delivery',()=>{
++ const ledger=new CounterfactualDecisionLedger({clock:()=>10,policyDeliveryEnabled:true});
++ ledger.settle('fs',outcome(),ledger.capture(input()).id);
++ let received=0;
++ assert.equal(ledger.drainPolicy(()=>{received++;},1,()=>{
++  assert.throws(()=>ledger.drainPolicy(()=>{received++;}),/already active/);
++ }),1);
++ assert.equal(received,1);
++});
++await check('an unconfirmed persistence callback cannot acknowledge or release a result',()=>{
++ let asyncWrite=false;
++ const ledger=new CounterfactualDecisionLedger({clock:()=>10,policyDeliveryEnabled:true,persist:()=>asyncWrite?Promise.resolve():undefined});
++ ledger.settle('fs',outcome(),ledger.capture(input()).id);
++ const pending=ledger.snapshot().policyOutbox;
++ asyncWrite=true;
++ assert.throws(()=>ledger.acknowledgePolicyBatch(pending),/persistence must be synchronous/);
++ assert.deepEqual(ledger.snapshot().policyOutbox,pending);
++ asyncWrite=false;
++ assert.equal(ledger.acknowledgePolicyBatch(pending),1);
++});
++await check('process exit during the owner checkpoint leaves both original receipts deliverable',()=>{
++ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'outcome-crash-'));
++ try{
++  const persistPath=path.join(dir,'ledger.json');
++  const child=spawnSync(process.execPath,['--import',import.meta.resolve('tsx'),fileURLToPath(import.meta.url),'--interrupt-checkpoint',persistPath],
++    {encoding:'utf8',timeout:30000,windowsHide:true});
++  assert.equal(child.status,87,child.stderr);
++  const ledger=new CounterfactualDecisionLedger({clock:()=>10,policyDeliveryEnabled:true,persistPath});
++  const receipts=ledger.snapshot().consumed;
++  const delivered=[];
++  assert.equal(ledger.drainPolicy(r=>delivered.push(r.decision.id)),2);
++  assert.deepEqual(delivered,receipts);
++  assert.deepEqual(ledger.snapshot().outbox.map(r=>r.decision.id),receipts);
++ }finally{fs.rmSync(dir,{recursive:true,force:true});}
++});
+ for(const r of results)console.log(`${r.passed?'PASS':'FAIL'} ${r.name}${r.error?`: ${r.error}`:''}`);
+ const i=process.argv.indexOf('--report');if(i>=0)fs.writeFileSync(process.argv[i+1],JSON.stringify({suite:'attempt-learning-delivery',results},null,2));if(results.some(r=>!r.passed))process.exitCode=1;

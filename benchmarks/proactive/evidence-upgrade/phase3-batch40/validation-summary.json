@@ -1,0 +1,119 @@
+{
+  "version": "file-diagnostic-authority-validation.v1",
+  "status": "opt-in-v5-authority-separation-verified",
+  "beforeCounterexamples": 2,
+  "newChecks": {
+    "sourceNode24": 13,
+    "builtNode22": 13
+  },
+  "relatedChecks": 61,
+  "coherentScorerTamperCases": [
+    {
+      "name": "consistent-rewritten-business-authority",
+      "rejected": true
+    },
+    {
+      "name": "consistent-rewritten-activation",
+      "rejected": true
+    },
+    {
+      "name": "fee-only-value-labelled-total-cost",
+      "rejected": true
+    },
+    {
+      "name": "hypothetical-value-labelled-executed-profit",
+      "rejected": true
+    }
+  ],
+  "independentlyScoredCompleteCases": 12,
+  "sourceAndBuiltNumericSemanticsEqual": true,
+  "node22And24IndependentScoreExactlyEqual": true,
+  "recovery": [
+    {
+      "node": "v22.22.1",
+      "snapshots": 99,
+      "records": 4114,
+      "exactWholeState": true,
+      "originalBytesUnchanged": true,
+      "freshEntropyConsumed": false
+    },
+    {
+      "node": "v24.22.3",
+      "snapshots": 99,
+      "records": 4114,
+      "exactWholeState": true,
+      "originalBytesUnchanged": true,
+      "freshEntropyConsumed": false
+    }
+  ],
+  "publicExportNames": 1263,
+  "publicExportNamesUnchanged": true,
+  "oldNative48RunScoreExactlyUnchanged": true,
+  "typecheckAndESMDeclarationsBuildPassed": true,
+  "verifierRegistry": 303,
+  "fullRegistryExecuted": false,
+  "productionPromoted": false,
+  "newNativeTrial": false,
+  "totalProcessNetAdvantage": null,
+  "activeGoalComplete": false,
+  "comparisons": [
+    {
+      "candidate": "full",
+      "baseline": "frozen",
+      "scope": "same eighteen fixed pairs",
+      "tariffNetDelta": 0,
+      "totalProcessNetAdvantage": null,
+      "populationConfidenceInterval": null
+    },
+    {
+      "candidate": "separation-action",
+      "baseline": "legacy-v4",
+      "scope": "same ten fixed pairs; one baseline business action differs",
+      "tariffNetDelta": 10.5,
+      "totalProcessNetAdvantage": null,
+      "populationConfidenceInterval": null
+    },
+    {
+      "candidate": "learning-retry",
+      "baseline": "zero-budget",
+      "scope": "same twelve fixed pairs; two extra diagnostic inspections with no activated learning benefit",
+      "tariffNetDelta": -0.7999999999999972,
+      "totalProcessNetAdvantage": null,
+      "populationConfidenceInterval": null
+    }
+  ],
+  "remaining": "candidate provenance, independent post-cutoff acceptance, actual finite-policy activation and full-cost learning improvement",
+  "protectedBaselineFiles": 211,
+  "changedRuntimeBuildRegistryFiles": [
+    "dist/index.d.mts",
+    "dist/index.mjs",
+    "scripts/verify-all.mjs",
+    "src/runtime/file-change-domain.ts",
+    "src/runtime/file-finite-policy.ts"
+  ],
+  "sources": {
+    "src/runtime/file-finite-policy.ts": "36f8b18b4594ae25fda883c5dae02945ad8b2e900fcc4233ee4cdbfcd203730e",
+    "src/runtime/file-change-domain.ts": "1d65da3fd971618d0f897bdcce53a876c84fdc8fb779be77b617ea12275d09ff",
+    "scripts/lib/file-finite-control-audit.mjs": "b79f8541bc046c8d81129988a6644e59d973551f4fc5292080c8cfad7180832e",
+    "scripts/verify-file-diagnostic-authority.mjs": "5c8f5b10e0ce01f6f8169ca3ba29db5fbe90cbfef3ea7a70ec3b9b8bd264f642",
+    "scripts/score-file-diagnostic-authority.mjs": "d05ff4a1229beb264d3ab4de184c96b12db6d451f0f005c97a1a8fd7b3288eb2",
+    "scripts/verify-all.mjs": "04f9ac79247a849b9fd7df8fdec603d08741b150e423240db3d483b0fcc3d09d",
+    "dist/index.mjs": "4b440c3e18aae2e8e8bf1544152fad1126b1ddf4be6afc707718ef1f9a24835a",
+    "dist/index.d.mts": "d5304a24df1b15fb50aabe1d901a8975ea47379872cc46de6c39ef569c5a97e3",
+    "docs/evidence-learning-upgrade.md": "7ebf0bcb2d4c4336f34f315699984e0b6d0c2328c421b1c2cc8f107ed17d9ad3",
+    "docs/proactive-adaptation-review-2026-12.md": "7aa8b171ce32c3de8f54270a3a5c48c9db29aca5988fe20a654366e9120133ac"
+  },
+  "evidence": {
+    "before.json": "53031d2d073db7a1f5ee04d6a2f364af1cc7d01296f38467391d3aabd2c8d452",
+    "after-source-v2.json": "e251b771985a099f86bb68bf37f24b48a61c737cb9b6ad65a376cb2cab27a7bc",
+    "after-built-node22.json": "96efc1c1a0f836a1404c6b5e7b8827444e7cefa6d063f07061ffd1c0b3f45752",
+    "related-summary.json": "8109851df5399915d6682672213145043df4d37becaa8c45c06f40bbc738bb9b",
+    "independent-score.json": "5b9a229a13faba820fedf79dfab178bbc7819f19fd2409f36b113e6754064be8",
+    "independent-score-node22.json": "5b9a229a13faba820fedf79dfab178bbc7819f19fd2409f36b113e6754064be8",
+    "independent-score-built.json": "4ab6354900116bca905200847c60408c3ab2e0563bc05455663ce56a3f595155",
+    "recovery-node22.json": "9192140429b7ddc58af316e745a3e67613c71cbb9ec5ee89e464aedd998ee0e4",
+    "recovery-node24.json": "273aec85fad9bb4069fc80f132704845b8ea59c4cede4d0769a97cd3a2df55d4",
+    "batch38-score-current.json": "74e5b3472d7e23eba579baa246870fb1ff67797fad4715017913ab1175e8dd60",
+    "registry.json": "72300f5949d37f7b775cdfa07a25c3f0c968664c0d70e181b09a848e6e1731d4"
+  }
+}

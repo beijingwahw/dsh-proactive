@@ -1,0 +1,107 @@
+{
+  "version": "phase3-batch27-progress.v2",
+  "status": "verified-target-separation; null-observed-action-and-goal-contrast; measured-process-cost-difference-only",
+  "checkedAt": 1796446712741,
+  "execSession": 99805,
+  "execSessionStatus": "terminated",
+  "exitCode": 0,
+  "runRoot": "benchmarks/proactive/evidence-upgrade/phase3-batch27/experiment-v1",
+  "registeredSourceIntegrity": {
+    "at": 1796446510269,
+    "registeredFiles": 213,
+    "unchanged": true,
+    "changed": []
+  },
+  "rows": [
+    {
+      "caseId": "source",
+      "status": "observed",
+      "completedTaskRecords": 32
+    },
+    {
+      "caseId": "full",
+      "status": "observed",
+      "completedTaskRecords": 64
+    },
+    {
+      "caseId": "no-label-updates",
+      "status": "observed",
+      "completedTaskRecords": 64
+    },
+    {
+      "caseId": "no-transition-updates",
+      "status": "observed",
+      "completedTaskRecords": 64
+    },
+    {
+      "caseId": "no-query-updates",
+      "status": "observed",
+      "completedTaskRecords": 64
+    },
+    {
+      "caseId": "no-direct-use",
+      "status": "observed",
+      "completedTaskRecords": 64
+    },
+    {
+      "caseId": "no-experimental-preference",
+      "status": "observed",
+      "completedTaskRecords": 64
+    },
+    {
+      "caseId": "frozen",
+      "status": "observed",
+      "completedTaskRecords": 64
+    },
+    {
+      "caseId": "reset",
+      "status": "observed",
+      "completedTaskRecords": 64
+    },
+    {
+      "caseId": "shuffled",
+      "status": "observed",
+      "completedTaskRecords": 64
+    },
+    {
+      "caseId": "static",
+      "status": "observed",
+      "completedTaskRecords": 64
+    }
+  ],
+  "goalComplete": false,
+  "independentScoreComplete": true,
+  "restoreVerified": true,
+  "validationSummary": "validation-summary.json",
+  "validationSummarySha256": "58dd4d51272eb7bf5692246181c9d9451fe2d7903bc9434218f665e155515a6e",
+  "primary": {
+    "comparison": "full minus no-query-updates",
+    "goals": 0,
+    "queries": 0,
+    "tariff": 0,
+    "net": 0.5668066799999991,
+    "changedActions": 0,
+    "changedActionDistributions": 0,
+    "changedOriginalPredictions": 29
+  },
+  "checks": {
+    "newDistinct": 25,
+    "related": 139,
+    "node24Snapshots": 363,
+    "node22Snapshots": 98,
+    "fullSuiteRun": false
+  },
+  "rollback": {
+    "path": ".verifier-tmp/evidence-upgrade-batch37/",
+    "files": 7,
+    "backupHashesVerified": true,
+    "newStateDowngradeSupported": false,
+    "retainOperationFacts": true
+  },
+  "next": [
+    "Build an independent counterexample for unpaired real goal feedback and its effect on future marginal forecasts; preserve query-label uncertainty.",
+    "Use new tasks for any modified transition model, drift response or learned acquisition policy, preserving the fixed-budget controls.",
+    "Do not claim matched improvement over batch26, which used different training and entropy.",
+    "Keep fixed/history and action-only baselines in any subsequent total-policy comparison, including their actual acquisition costs."
+  ]
+}

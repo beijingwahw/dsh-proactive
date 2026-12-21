@@ -1,0 +1,2488 @@
+{
+  "balanced": {
+    "sha256": "3d92c294dbd7c48054e05c449e004abc864bd89431f9650c1de38ede3b14288b",
+    "postHoc": true,
+    "syntheticOnly": true,
+    "automaticPromotion": false,
+    "causalEffectIdentified": false,
+    "independentRows": false,
+    "comparisons": {
+      "primary": [
+        "partition",
+        "baseline"
+      ],
+      "online": [
+        "partition",
+        "frozen"
+      ],
+      "acquisition": [
+        "partition",
+        "free"
+      ],
+      "paidVsMasked": [
+        "partition",
+        "masked"
+      ],
+      "maskedVsFree": [
+        "masked",
+        "free"
+      ]
+    },
+    "batches": [
+      {
+        "tasks": 288,
+        "totals": {
+          "partition": {
+            "goals": 155,
+            "reads": 14,
+            "net": 988.3,
+            "trainNet": 854.3,
+            "total": 1842.6,
+            "priorBrier": 0.231371,
+            "shifts": 57,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              249.6,
+              386.9,
+              351.8
+            ]
+          },
+          "free": {
+            "goals": 157,
+            "reads": 0,
+            "net": 1014.9,
+            "trainNet": 854.3,
+            "total": 1869.2,
+            "priorBrier": 0.231405,
+            "shifts": 56,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              261.3,
+              387.3,
+              366.3
+            ]
+          },
+          "frozen": {
+            "goals": 154,
+            "reads": 9,
+            "net": 979.8,
+            "trainNet": 854.3,
+            "total": 1834.1,
+            "priorBrier": 0.235346,
+            "shifts": 52,
+            "strict": 4,
+            "duplicate": 0,
+            "periods": [
+              271,
+              355.4,
+              353.4
+            ]
+          },
+          "baseline": {
+            "goals": 158,
+            "reads": 8,
+            "net": 1022.2,
+            "trainNet": 854.3,
+            "total": 1876.5,
+            "priorBrier": 0.237912,
+            "shifts": 60,
+            "strict": 5,
+            "duplicate": 0,
+            "periods": [
+              261.3,
+              387.3,
+              373.6
+            ]
+          },
+          "masked": {
+            "goals": 157,
+            "reads": 0,
+            "net": 1014.9,
+            "trainNet": 854.3,
+            "total": 1869.2,
+            "priorBrier": 0.231405,
+            "shifts": 55,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              261.3,
+              387.3,
+              366.3
+            ],
+            "forfeited": 11
+          }
+        },
+        "contrasts": {
+          "primary": -33.9,
+          "online": 8.5,
+          "acquisition": -26.6,
+          "paidVsMasked": -26.6,
+          "maskedVsFree": 0
+        }
+      },
+      {
+        "tasks": 288,
+        "totals": {
+          "partition": {
+            "goals": 153,
+            "reads": 10,
+            "net": 968.9,
+            "trainNet": 948.8,
+            "total": 1917.7,
+            "priorBrier": 0.233009,
+            "shifts": 58,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              302.1,
+              355.8,
+              311
+            ]
+          },
+          "free": {
+            "goals": 150,
+            "reads": 0,
+            "net": 941.4,
+            "trainNet": 948.8,
+            "total": 1890.2,
+            "priorBrier": 0.236391,
+            "shifts": 58,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              303.3,
+              355.8,
+              282.3
+            ]
+          },
+          "frozen": {
+            "goals": 159,
+            "reads": 8,
+            "net": 1032.7,
+            "trainNet": 948.8,
+            "total": 1981.5,
+            "priorBrier": 0.233552,
+            "shifts": 73,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              312.2,
+              355.8,
+              364.7
+            ]
+          },
+          "baseline": {
+            "goals": 153,
+            "reads": 8,
+            "net": 969.7,
+            "trainNet": 948.8,
+            "total": 1918.5,
+            "priorBrier": 0.238103,
+            "shifts": 62,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              302.5,
+              313.8,
+              353.4
+            ]
+          },
+          "masked": {
+            "goals": 150,
+            "reads": 0,
+            "net": 941.4,
+            "trainNet": 948.8,
+            "total": 1890.2,
+            "priorBrier": 0.236391,
+            "shifts": 58,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              303.3,
+              355.8,
+              282.3
+            ],
+            "forfeited": 10
+          }
+        },
+        "contrasts": {
+          "primary": -0.8,
+          "online": -63.8,
+          "acquisition": 27.5,
+          "paidVsMasked": 27.5,
+          "maskedVsFree": 0
+        }
+      },
+      {
+        "tasks": 288,
+        "totals": {
+          "partition": {
+            "goals": 156,
+            "reads": 10,
+            "net": 1000.4,
+            "trainNet": 854.3,
+            "total": 1854.7,
+            "priorBrier": 0.235391,
+            "shifts": 68,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              333.2,
+              313.8,
+              353.4
+            ]
+          },
+          "free": {
+            "goals": 155,
+            "reads": 0,
+            "net": 993.9,
+            "trainNet": 854.3,
+            "total": 1848.2,
+            "priorBrier": 0.237048,
+            "shifts": 78,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              345.3,
+              313.8,
+              334.8
+            ]
+          },
+          "frozen": {
+            "goals": 159,
+            "reads": 12,
+            "net": 1031.1,
+            "trainNet": 854.3,
+            "total": 1885.4,
+            "priorBrier": 0.242753,
+            "shifts": 61,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              301.7,
+              334,
+              395.4
+            ]
+          },
+          "baseline": {
+            "goals": 152,
+            "reads": 6,
+            "net": 960,
+            "trainNet": 854.3,
+            "total": 1814.3,
+            "priorBrier": 0.241792,
+            "shifts": 75,
+            "strict": 5,
+            "duplicate": 0,
+            "periods": [
+              313.8,
+              334.8,
+              311.4
+            ]
+          },
+          "masked": {
+            "goals": 155,
+            "reads": 0,
+            "net": 993.9,
+            "trainNet": 854.3,
+            "total": 1848.2,
+            "priorBrier": 0.237048,
+            "shifts": 78,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              345.3,
+              313.8,
+              334.8
+            ],
+            "forfeited": 11
+          }
+        },
+        "contrasts": {
+          "primary": 40.4,
+          "online": -30.7,
+          "acquisition": 6.5,
+          "paidVsMasked": 6.5,
+          "maskedVsFree": 0
+        }
+      },
+      {
+        "tasks": 288,
+        "totals": {
+          "partition": {
+            "goals": 167,
+            "reads": 9,
+            "net": 1116.3,
+            "trainNet": 843.8,
+            "total": 1960.1,
+            "priorBrier": 0.240547,
+            "shifts": 48,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              395.4,
+              376.8,
+              344.1
+            ]
+          },
+          "free": {
+            "goals": 164,
+            "reads": 0,
+            "net": 1088.4,
+            "trainNet": 843.8,
+            "total": 1932.2,
+            "priorBrier": 0.241472,
+            "shifts": 51,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              397.8,
+              345.3,
+              345.3
+            ]
+          },
+          "frozen": {
+            "goals": 164,
+            "reads": 26,
+            "net": 1078,
+            "trainNet": 843.8,
+            "total": 1921.8,
+            "priorBrier": 0.241332,
+            "shifts": 48,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              372.8,
+              363.1,
+              342.1
+            ]
+          },
+          "baseline": {
+            "goals": 155,
+            "reads": 2,
+            "net": 993.1,
+            "trainNet": 843.8,
+            "total": 1836.9,
+            "priorBrier": 0.244285,
+            "shifts": 39,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              355.8,
+              334.8,
+              302.5
+            ]
+          },
+          "masked": {
+            "goals": 163,
+            "reads": 0,
+            "net": 1077.9,
+            "trainNet": 843.8,
+            "total": 1921.7,
+            "priorBrier": 0.242018,
+            "shifts": 50,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              387.3,
+              345.3,
+              345.3
+            ],
+            "forfeited": 8
+          }
+        },
+        "contrasts": {
+          "primary": 123.2,
+          "online": 38.3,
+          "acquisition": 27.9,
+          "paidVsMasked": 38.4,
+          "maskedVsFree": -10.5
+        }
+      },
+      {
+        "tasks": 288,
+        "totals": {
+          "partition": {
+            "goals": 167,
+            "reads": 12,
+            "net": 1115.1,
+            "trainNet": 843.8,
+            "total": 1958.9,
+            "priorBrier": 0.225591,
+            "shifts": 52,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              322.3,
+              450.3,
+              342.5
+            ]
+          },
+          "free": {
+            "goals": 161,
+            "reads": 0,
+            "net": 1056.9,
+            "trainNet": 843.8,
+            "total": 1900.7,
+            "priorBrier": 0.233282,
+            "shifts": 65,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              313.8,
+              408.3,
+              334.8
+            ]
+          },
+          "frozen": {
+            "goals": 172,
+            "reads": 6,
+            "net": 1170,
+            "trainNet": 843.8,
+            "total": 2013.8,
+            "priorBrier": 0.237842,
+            "shifts": 48,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              313,
+              450.3,
+              406.7
+            ]
+          },
+          "baseline": {
+            "goals": 163,
+            "reads": 7,
+            "net": 1075.1,
+            "trainNet": 843.8,
+            "total": 1918.9,
+            "priorBrier": 0.236709,
+            "shifts": 55,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              303.3,
+              418.8,
+              353
+            ]
+          },
+          "masked": {
+            "goals": 161,
+            "reads": 0,
+            "net": 1056.9,
+            "trainNet": 843.8,
+            "total": 1900.7,
+            "priorBrier": 0.233282,
+            "shifts": 65,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              313.8,
+              408.3,
+              334.8
+            ],
+            "forfeited": 13
+          }
+        },
+        "contrasts": {
+          "primary": 40,
+          "online": -54.9,
+          "acquisition": 58.2,
+          "paidVsMasked": 58.2,
+          "maskedVsFree": 0
+        }
+      },
+      {
+        "tasks": 288,
+        "totals": {
+          "partition": {
+            "goals": 156,
+            "reads": 15,
+            "net": 998.4,
+            "trainNet": 938.3,
+            "total": 1936.7,
+            "priorBrier": 0.235891,
+            "shifts": 64,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              384.5,
+              324.3,
+              289.6
+            ]
+          },
+          "free": {
+            "goals": 159,
+            "reads": 0,
+            "net": 1035.9,
+            "trainNet": 938.3,
+            "total": 1974.2,
+            "priorBrier": 0.23673,
+            "shifts": 56,
+            "strict": 3,
+            "duplicate": 0,
+            "periods": [
+              408.3,
+              313.8,
+              313.8
+            ]
+          },
+          "frozen": {
+            "goals": 161,
+            "reads": 10,
+            "net": 1052.9,
+            "trainNet": 938.3,
+            "total": 1991.2,
+            "priorBrier": 0.239347,
+            "shifts": 48,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              426.9,
+              292.8,
+              333.2
+            ]
+          },
+          "baseline": {
+            "goals": 153,
+            "reads": 6,
+            "net": 970.5,
+            "trainNet": 938.3,
+            "total": 1908.8,
+            "priorBrier": 0.240728,
+            "shifts": 51,
+            "strict": 3,
+            "duplicate": 0,
+            "periods": [
+              386.5,
+              271.8,
+              312.2
+            ]
+          },
+          "masked": {
+            "goals": 159,
+            "reads": 0,
+            "net": 1035.9,
+            "trainNet": 938.3,
+            "total": 1974.2,
+            "priorBrier": 0.23673,
+            "shifts": 56,
+            "strict": 3,
+            "duplicate": 0,
+            "periods": [
+              408.3,
+              313.8,
+              313.8
+            ],
+            "forfeited": 15
+          }
+        },
+        "contrasts": {
+          "primary": 27.9,
+          "online": -54.5,
+          "acquisition": -37.5,
+          "paidVsMasked": -37.5,
+          "maskedVsFree": 0
+        }
+      },
+      {
+        "tasks": 288,
+        "totals": {
+          "partition": {
+            "goals": 154,
+            "reads": 11,
+            "net": 979,
+            "trainNet": 980.3,
+            "total": 1959.3,
+            "priorBrier": 0.236676,
+            "shifts": 44,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              385.3,
+              302.5,
+              291.2
+            ]
+          },
+          "free": {
+            "goals": 156,
+            "reads": 0,
+            "net": 1004.4,
+            "trainNet": 980.3,
+            "total": 1984.7,
+            "priorBrier": 0.235347,
+            "shifts": 45,
+            "strict": 3,
+            "duplicate": 0,
+            "periods": [
+              397.8,
+              334.8,
+              271.8
+            ]
+          },
+          "frozen": {
+            "goals": 154,
+            "reads": 10,
+            "net": 979.4,
+            "trainNet": 980.3,
+            "total": 1959.7,
+            "priorBrier": 0.243202,
+            "shifts": 48,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              374.4,
+              303.3,
+              301.7
+            ]
+          },
+          "baseline": {
+            "goals": 154,
+            "reads": 2,
+            "net": 982.6,
+            "trainNet": 980.3,
+            "total": 1962.9,
+            "priorBrier": 0.24214,
+            "shifts": 42,
+            "strict": 3,
+            "duplicate": 0,
+            "periods": [
+              376.8,
+              345.3,
+              260.5
+            ]
+          },
+          "masked": {
+            "goals": 156,
+            "reads": 0,
+            "net": 1004.4,
+            "trainNet": 980.3,
+            "total": 1984.7,
+            "priorBrier": 0.235347,
+            "shifts": 45,
+            "strict": 3,
+            "duplicate": 0,
+            "periods": [
+              397.8,
+              334.8,
+              271.8
+            ],
+            "forfeited": 9
+          }
+        },
+        "contrasts": {
+          "primary": -3.6,
+          "online": -0.4,
+          "acquisition": -25.4,
+          "paidVsMasked": -25.4,
+          "maskedVsFree": 0
+        }
+      },
+      {
+        "tasks": 288,
+        "totals": {
+          "partition": {
+            "goals": 149,
+            "reads": 7,
+            "net": 928.1,
+            "trainNet": 854.3,
+            "total": 1782.4,
+            "priorBrier": 0.237991,
+            "shifts": 52,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              291.6,
+              345.3,
+              291.2
+            ]
+          },
+          "free": {
+            "goals": 152,
+            "reads": 0,
+            "net": 962.4,
+            "trainNet": 854.3,
+            "total": 1816.7,
+            "priorBrier": 0.240796,
+            "shifts": 59,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              292.8,
+              345.3,
+              324.3
+            ]
+          },
+          "frozen": {
+            "goals": 157,
+            "reads": 4,
+            "net": 1013.3,
+            "trainNet": 854.3,
+            "total": 1867.6,
+            "priorBrier": 0.241998,
+            "shifts": 49,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              239.5,
+              387.3,
+              386.5
+            ]
+          },
+          "baseline": {
+            "goals": 154,
+            "reads": 6,
+            "net": 981,
+            "trainNet": 854.3,
+            "total": 1835.3,
+            "priorBrier": 0.242263,
+            "shifts": 72,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              334.8,
+              334.8,
+              311.4
+            ]
+          },
+          "masked": {
+            "goals": 152,
+            "reads": 0,
+            "net": 962.4,
+            "trainNet": 854.3,
+            "total": 1816.7,
+            "priorBrier": 0.240796,
+            "shifts": 59,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              292.8,
+              345.3,
+              324.3
+            ],
+            "forfeited": 6
+          }
+        },
+        "contrasts": {
+          "primary": -52.9,
+          "online": -85.2,
+          "acquisition": -34.3,
+          "paidVsMasked": -34.3,
+          "maskedVsFree": 0
+        }
+      }
+    ],
+    "mechanisms": {
+      "persistent": {
+        "tasks": 576,
+        "totals": {
+          "partition": {
+            "goals": 317,
+            "reads": 23,
+            "net": 2052.1,
+            "trainNet": 1698.1,
+            "total": 3750.2,
+            "priorBrier": 0.238038,
+            "shifts": 129,
+            "strict": 4,
+            "duplicate": 0,
+            "periods": [
+              614.3,
+              690.6,
+              747.2
+            ]
+          },
+          "free": {
+            "goals": 319,
+            "reads": 0,
+            "net": 2082.3,
+            "trainNet": 1698.1,
+            "total": 3780.4,
+            "priorBrier": 0.239935,
+            "shifts": 129,
+            "strict": 7,
+            "duplicate": 0,
+            "periods": [
+              638.1,
+              690.6,
+              753.6
+            ]
+          },
+          "frozen": {
+            "goals": 330,
+            "reads": 30,
+            "net": 2185.8,
+            "trainNet": 1698.1,
+            "total": 3883.9,
+            "priorBrier": 0.241321,
+            "shifts": 98,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              602.6,
+              731,
+              852.2
+            ]
+          },
+          "baseline": {
+            "goals": 326,
+            "reads": 20,
+            "net": 2147.8,
+            "trainNet": 1698.1,
+            "total": 3845.9,
+            "priorBrier": 0.237445,
+            "shifts": 133,
+            "strict": 4,
+            "duplicate": 0,
+            "periods": [
+              617.1,
+              711.6,
+              819.1
+            ]
+          },
+          "masked": {
+            "goals": 319,
+            "reads": 0,
+            "net": 2082.3,
+            "trainNet": 1698.1,
+            "total": 3780.4,
+            "priorBrier": 0.239935,
+            "shifts": 128,
+            "strict": 7,
+            "duplicate": 0,
+            "periods": [
+              638.1,
+              690.6,
+              753.6
+            ],
+            "forfeited": 24
+          }
+        },
+        "contrasts": {
+          "primary": -95.7,
+          "online": -133.7,
+          "acquisition": -30.2,
+          "paidVsMasked": -30.2,
+          "maskedVsFree": 0
+        }
+      },
+      "reversal": {
+        "tasks": 576,
+        "totals": {
+          "partition": {
+            "goals": 299,
+            "reads": 18,
+            "net": 1865.1,
+            "trainNet": 1519.6,
+            "total": 3384.7,
+            "priorBrier": 0.253936,
+            "shifts": 106,
+            "strict": 4,
+            "duplicate": 0,
+            "periods": [
+              645,
+              637.3,
+              582.8
+            ]
+          },
+          "free": {
+            "goals": 300,
+            "reads": 0,
+            "net": 1882.8,
+            "trainNet": 1519.6,
+            "total": 3402.4,
+            "priorBrier": 0.254297,
+            "shifts": 107,
+            "strict": 3,
+            "duplicate": 0,
+            "periods": [
+              669.6,
+              638.1,
+              575.1
+            ]
+          },
+          "frozen": {
+            "goals": 296,
+            "reads": 14,
+            "net": 1835.2,
+            "trainNet": 1519.6,
+            "total": 3354.8,
+            "priorBrier": 0.251174,
+            "shifts": 120,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              647,
+              542.8,
+              645.4
+            ]
+          },
+          "baseline": {
+            "goals": 292,
+            "reads": 3,
+            "net": 1797.6,
+            "trainNet": 1519.6,
+            "total": 3317.2,
+            "priorBrier": 0.249178,
+            "shifts": 115,
+            "strict": 7,
+            "duplicate": 0,
+            "periods": [
+              647.8,
+              596.1,
+              553.7
+            ]
+          },
+          "masked": {
+            "goals": 300,
+            "reads": 0,
+            "net": 1882.8,
+            "trainNet": 1519.6,
+            "total": 3402.4,
+            "priorBrier": 0.254297,
+            "shifts": 107,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              669.6,
+              638.1,
+              575.1
+            ],
+            "forfeited": 16
+          }
+        },
+        "contrasts": {
+          "primary": 67.5,
+          "online": 29.9,
+          "acquisition": -17.7,
+          "paidVsMasked": -17.7,
+          "maskedVsFree": 0
+        }
+      },
+      "noisy": {
+        "tasks": 576,
+        "totals": {
+          "partition": {
+            "goals": 304,
+            "reads": 18,
+            "net": 1917.6,
+            "trainNet": 1582.6,
+            "total": 3500.2,
+            "priorBrier": 0.25538,
+            "shifts": 104,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              667.2,
+              648.2,
+              602.2
+            ]
+          },
+          "free": {
+            "goals": 302,
+            "reads": 0,
+            "net": 1903.8,
+            "trainNet": 1582.6,
+            "total": 3486.4,
+            "priorBrier": 0.25627,
+            "shifts": 99,
+            "strict": 3,
+            "duplicate": 0,
+            "periods": [
+              659.1,
+              648.6,
+              596.1
+            ]
+          },
+          "frozen": {
+            "goals": 290,
+            "reads": 25,
+            "net": 1767.8,
+            "trainNet": 1582.6,
+            "total": 3350.4,
+            "priorBrier": 0.249621,
+            "shifts": 113,
+            "strict": 5,
+            "duplicate": 0,
+            "periods": [
+              592.1,
+              625.6,
+              550.1
+            ]
+          },
+          "baseline": {
+            "goals": 286,
+            "reads": 2,
+            "net": 1735,
+            "trainNet": 1582.6,
+            "total": 3317.6,
+            "priorBrier": 0.249383,
+            "shifts": 106,
+            "strict": 10,
+            "duplicate": 0,
+            "periods": [
+              659.1,
+              543.6,
+              532.3
+            ]
+          },
+          "masked": {
+            "goals": 301,
+            "reads": 0,
+            "net": 1893.3,
+            "trainNet": 1582.6,
+            "total": 3475.9,
+            "priorBrier": 0.256543,
+            "shifts": 98,
+            "strict": 3,
+            "duplicate": 0,
+            "periods": [
+              648.6,
+              648.6,
+              596.1
+            ],
+            "forfeited": 17
+          }
+        },
+        "contrasts": {
+          "primary": 182.6,
+          "online": 149.8,
+          "acquisition": 13.8,
+          "paidVsMasked": 24.3,
+          "maskedVsFree": -10.5
+        }
+      },
+      "short": {
+        "tasks": 576,
+        "totals": {
+          "partition": {
+            "goals": 337,
+            "reads": 29,
+            "net": 2259.7,
+            "trainNet": 2317.6,
+            "total": 4577.3,
+            "priorBrier": 0.190879,
+            "shifts": 104,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              737.5,
+              879.6,
+              642.6
+            ]
+          },
+          "free": {
+            "goals": 333,
+            "reads": 0,
+            "net": 2229.3,
+            "trainNet": 2317.6,
+            "total": 4546.9,
+            "priorBrier": 0.195734,
+            "shifts": 133,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              753.6,
+              827.1,
+              648.6
+            ]
+          },
+          "frozen": {
+            "goals": 364,
+            "reads": 16,
+            "net": 2548.4,
+            "trainNet": 2317.6,
+            "total": 4866,
+            "priorBrier": 0.215571,
+            "shifts": 96,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              769.8,
+              942.6,
+              836
+            ]
+          },
+          "baseline": {
+            "goals": 338,
+            "reads": 20,
+            "net": 2273.8,
+            "trainNet": 2317.6,
+            "total": 4591.4,
+            "priorBrier": 0.225959,
+            "shifts": 102,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              710.8,
+              890.1,
+              672.9
+            ]
+          },
+          "masked": {
+            "goals": 333,
+            "reads": 0,
+            "net": 2229.3,
+            "trainNet": 2317.6,
+            "total": 4546.9,
+            "priorBrier": 0.195734,
+            "shifts": 133,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              753.6,
+              827.1,
+              648.6
+            ],
+            "forfeited": 26
+          }
+        },
+        "contrasts": {
+          "primary": -14.1,
+          "online": -288.7,
+          "acquisition": 30.4,
+          "paidVsMasked": 30.4,
+          "maskedVsFree": 0
+        }
+      }
+    },
+    "pooled": {
+      "tasks": 2304,
+      "totals": {
+        "partition": {
+          "goals": 1257,
+          "reads": 88,
+          "net": 8094.5,
+          "trainNet": 7117.9,
+          "total": 15212.4,
+          "priorBrier": 0.234558,
+          "shifts": 443,
+          "strict": 9,
+          "duplicate": 0,
+          "periods": [
+            2664,
+            2855.7,
+            2574.8
+          ]
+        },
+        "free": {
+          "goals": 1254,
+          "reads": 0,
+          "net": 8098.2,
+          "trainNet": 7117.9,
+          "total": 15216.1,
+          "priorBrier": 0.236559,
+          "shifts": 468,
+          "strict": 13,
+          "duplicate": 0,
+          "periods": [
+            2720.4,
+            2804.4,
+            2573.4
+          ]
+        },
+        "frozen": {
+          "goals": 1280,
+          "reads": 85,
+          "net": 8337.2,
+          "trainNet": 7117.9,
+          "total": 15455.1,
+          "priorBrier": 0.239422,
+          "shifts": 427,
+          "strict": 7,
+          "duplicate": 0,
+          "periods": [
+            2611.5,
+            2842,
+            2883.7
+          ]
+        },
+        "baseline": {
+          "goals": 1242,
+          "reads": 45,
+          "net": 7954.2,
+          "trainNet": 7117.9,
+          "total": 15072.1,
+          "priorBrier": 0.240491,
+          "shifts": 456,
+          "strict": 21,
+          "duplicate": 0,
+          "periods": [
+            2634.8,
+            2741.4,
+            2578
+          ]
+        },
+        "masked": {
+          "goals": 1253,
+          "reads": 0,
+          "net": 8087.7,
+          "trainNet": 7117.9,
+          "total": 15205.6,
+          "priorBrier": 0.236627,
+          "shifts": 466,
+          "strict": 12,
+          "duplicate": 0,
+          "periods": [
+            2709.9,
+            2804.4,
+            2573.4
+          ],
+          "forfeited": 83
+        }
+      },
+      "contrasts": {
+        "primary": 140.3,
+        "online": -242.7,
+        "acquisition": -3.7,
+        "paidVsMasked": 6.8,
+        "maskedVsFree": -10.5
+      }
+    }
+  },
+  "unbalanced": {
+    "sha256": "692841815bc7c317eebdc6030a7a6f3267f5095e2abf0b2e19c1e05f56f200c6",
+    "postHoc": true,
+    "syntheticOnly": true,
+    "automaticPromotion": false,
+    "causalEffectIdentified": false,
+    "independentRows": false,
+    "comparisons": {
+      "primary": [
+        "partition",
+        "baseline"
+      ],
+      "online": [
+        "partition",
+        "frozen"
+      ],
+      "acquisition": [
+        "partition",
+        "free"
+      ],
+      "paidVsMasked": [
+        "partition",
+        "masked"
+      ],
+      "maskedVsFree": [
+        "masked",
+        "free"
+      ]
+    },
+    "batches": [
+      {
+        "tasks": 288,
+        "totals": {
+          "partition": {
+            "goals": 153,
+            "reads": 9,
+            "net": 969.3,
+            "trainNet": 906.8,
+            "total": 1876.1,
+            "priorBrier": 0.236031,
+            "shifts": 43,
+            "strict": 4,
+            "duplicate": 0,
+            "periods": [
+              311.4,
+              418.8,
+              239.1
+            ]
+          },
+          "free": {
+            "goals": 151,
+            "reads": 0,
+            "net": 951.9,
+            "trainNet": 906.8,
+            "total": 1858.7,
+            "priorBrier": 0.23671,
+            "shifts": 43,
+            "strict": 4,
+            "duplicate": 0,
+            "periods": [
+              324.3,
+              397.8,
+              229.8
+            ]
+          },
+          "frozen": {
+            "goals": 148,
+            "reads": 8,
+            "net": 917.2,
+            "trainNet": 906.8,
+            "total": 1824,
+            "priorBrier": 0.235259,
+            "shifts": 52,
+            "strict": 4,
+            "duplicate": 0,
+            "periods": [
+              312.2,
+              418.8,
+              186.2
+            ]
+          },
+          "baseline": {
+            "goals": 144,
+            "reads": 6,
+            "net": 876,
+            "trainNet": 906.8,
+            "total": 1782.8,
+            "priorBrier": 0.239681,
+            "shifts": 45,
+            "strict": 4,
+            "duplicate": 0,
+            "periods": [
+              271,
+              387.3,
+              217.7
+            ]
+          },
+          "masked": {
+            "goals": 152,
+            "reads": 0,
+            "net": 962.4,
+            "trainNet": 906.8,
+            "total": 1869.2,
+            "priorBrier": 0.235853,
+            "shifts": 44,
+            "strict": 4,
+            "duplicate": 0,
+            "periods": [
+              324.3,
+              387.3,
+              250.8
+            ],
+            "forfeited": 10
+          }
+        },
+        "contrasts": {
+          "primary": 93.3,
+          "online": 52.1,
+          "acquisition": 17.4,
+          "paidVsMasked": 6.9,
+          "maskedVsFree": 10.5
+        }
+      },
+      {
+        "tasks": 288,
+        "totals": {
+          "partition": {
+            "goals": 157,
+            "reads": 8,
+            "net": 1011.7,
+            "trainNet": 896.3,
+            "total": 1908,
+            "priorBrier": 0.232759,
+            "shifts": 50,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              322.7,
+              345.3,
+              343.7
+            ]
+          },
+          "free": {
+            "goals": 156,
+            "reads": 0,
+            "net": 1004.4,
+            "trainNet": 896.3,
+            "total": 1900.7,
+            "priorBrier": 0.235351,
+            "shifts": 51,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              313.8,
+              345.3,
+              345.3
+            ]
+          },
+          "frozen": {
+            "goals": 154,
+            "reads": 12,
+            "net": 978.6,
+            "trainNet": 896.3,
+            "total": 1874.9,
+            "priorBrier": 0.242542,
+            "shifts": 50,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              342.9,
+              271.8,
+              363.9
+            ]
+          },
+          "baseline": {
+            "goals": 152,
+            "reads": 6,
+            "net": 960,
+            "trainNet": 896.3,
+            "total": 1856.3,
+            "priorBrier": 0.239843,
+            "shifts": 48,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              344.5,
+              292.8,
+              322.7
+            ]
+          },
+          "masked": {
+            "goals": 156,
+            "reads": 0,
+            "net": 1004.4,
+            "trainNet": 896.3,
+            "total": 1900.7,
+            "priorBrier": 0.235351,
+            "shifts": 51,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              313.8,
+              345.3,
+              345.3
+            ],
+            "forfeited": 7
+          }
+        },
+        "contrasts": {
+          "primary": 51.7,
+          "online": 33.1,
+          "acquisition": 7.3,
+          "paidVsMasked": 7.3,
+          "maskedVsFree": 0
+        }
+      },
+      {
+        "tasks": 288,
+        "totals": {
+          "partition": {
+            "goals": 148,
+            "reads": 10,
+            "net": 916.4,
+            "trainNet": 885.8,
+            "total": 1802.2,
+            "priorBrier": 0.232518,
+            "shifts": 56,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              313,
+              250.4,
+              353
+            ]
+          },
+          "free": {
+            "goals": 148,
+            "reads": 0,
+            "net": 920.4,
+            "trainNet": 885.8,
+            "total": 1806.2,
+            "priorBrier": 0.236537,
+            "shifts": 59,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              313.8,
+              261.3,
+              345.3
+            ]
+          },
+          "frozen": {
+            "goals": 153,
+            "reads": 9,
+            "net": 969.3,
+            "trainNet": 885.8,
+            "total": 1855.1,
+            "priorBrier": 0.237228,
+            "shifts": 48,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              313,
+              324.3,
+              332
+            ]
+          },
+          "baseline": {
+            "goals": 152,
+            "reads": 9,
+            "net": 958.8,
+            "trainNet": 885.8,
+            "total": 1844.6,
+            "priorBrier": 0.237555,
+            "shifts": 65,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              312.6,
+              292.8,
+              353.4
+            ]
+          },
+          "masked": {
+            "goals": 148,
+            "reads": 0,
+            "net": 920.4,
+            "trainNet": 885.8,
+            "total": 1806.2,
+            "priorBrier": 0.236291,
+            "shifts": 57,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              313.8,
+              250.8,
+              355.8
+            ],
+            "forfeited": 8
+          }
+        },
+        "contrasts": {
+          "primary": -42.4,
+          "online": -52.9,
+          "acquisition": -4,
+          "paidVsMasked": -4,
+          "maskedVsFree": 0
+        }
+      },
+      {
+        "tasks": 288,
+        "totals": {
+          "partition": {
+            "goals": 175,
+            "reads": 15,
+            "net": 1197.9,
+            "trainNet": 791.3,
+            "total": 1989.2,
+            "priorBrier": 0.231135,
+            "shifts": 82,
+            "strict": 3,
+            "duplicate": 0,
+            "periods": [
+              396.6,
+              513.3,
+              288
+            ]
+          },
+          "free": {
+            "goals": 177,
+            "reads": 0,
+            "net": 1224.9,
+            "trainNet": 791.3,
+            "total": 2016.2,
+            "priorBrier": 0.227634,
+            "shifts": 75,
+            "strict": 6,
+            "duplicate": 0,
+            "periods": [
+              408.3,
+              502.8,
+              313.8
+            ]
+          },
+          "frozen": {
+            "goals": 171,
+            "reads": 8,
+            "net": 1158.7,
+            "trainNet": 791.3,
+            "total": 1950,
+            "priorBrier": 0.235411,
+            "shifts": 62,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              428.5,
+              471.3,
+              258.9
+            ]
+          },
+          "baseline": {
+            "goals": 172,
+            "reads": 10,
+            "net": 1168.4,
+            "trainNet": 791.3,
+            "total": 1959.7,
+            "priorBrier": 0.236654,
+            "shifts": 71,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              418,
+              492.3,
+              258.1
+            ]
+          },
+          "masked": {
+            "goals": 176,
+            "reads": 0,
+            "net": 1214.4,
+            "trainNet": 791.3,
+            "total": 2005.7,
+            "priorBrier": 0.227799,
+            "shifts": 74,
+            "strict": 4,
+            "duplicate": 0,
+            "periods": [
+              408.3,
+              502.8,
+              303.3
+            ],
+            "forfeited": 15
+          }
+        },
+        "contrasts": {
+          "primary": 29.5,
+          "online": 39.2,
+          "acquisition": -27,
+          "paidVsMasked": -16.5,
+          "maskedVsFree": -10.5
+        }
+      },
+      {
+        "tasks": 288,
+        "totals": {
+          "partition": {
+            "goals": 161,
+            "reads": 13,
+            "net": 1051.7,
+            "trainNet": 833.3,
+            "total": 1885,
+            "priorBrier": 0.227741,
+            "shifts": 50,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              301.3,
+              460.8,
+              289.6
+            ]
+          },
+          "free": {
+            "goals": 162,
+            "reads": 0,
+            "net": 1067.4,
+            "trainNet": 833.3,
+            "total": 1900.7,
+            "priorBrier": 0.228981,
+            "shifts": 64,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              292.8,
+              481.8,
+              292.8
+            ]
+          },
+          "frozen": {
+            "goals": 147,
+            "reads": 15,
+            "net": 903.9,
+            "trainNet": 833.3,
+            "total": 1737.2,
+            "priorBrier": 0.234652,
+            "shifts": 48,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              291.2,
+              375.2,
+              237.5
+            ]
+          },
+          "baseline": {
+            "goals": 163,
+            "reads": 10,
+            "net": 1073.9,
+            "trainNet": 833.3,
+            "total": 1907.2,
+            "priorBrier": 0.237793,
+            "shifts": 74,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              302.5,
+              471.3,
+              300.1
+            ]
+          },
+          "masked": {
+            "goals": 162,
+            "reads": 0,
+            "net": 1067.4,
+            "trainNet": 833.3,
+            "total": 1900.7,
+            "priorBrier": 0.228981,
+            "shifts": 64,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              292.8,
+              481.8,
+              292.8
+            ],
+            "forfeited": 16
+          }
+        },
+        "contrasts": {
+          "primary": -22.2,
+          "online": 147.8,
+          "acquisition": -15.7,
+          "paidVsMasked": -15.7,
+          "maskedVsFree": 0
+        }
+      },
+      {
+        "tasks": 288,
+        "totals": {
+          "partition": {
+            "goals": 160,
+            "reads": 13,
+            "net": 1041.2,
+            "trainNet": 927.8,
+            "total": 1969,
+            "priorBrier": 0.231849,
+            "shifts": 47,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              342.1,
+              292.8,
+              406.3
+            ]
+          },
+          "free": {
+            "goals": 167,
+            "reads": 0,
+            "net": 1119.9,
+            "trainNet": 927.8,
+            "total": 2047.7,
+            "priorBrier": 0.236866,
+            "shifts": 64,
+            "strict": 4,
+            "duplicate": 0,
+            "periods": [
+              355.8,
+              303.3,
+              460.8
+            ]
+          },
+          "frozen": {
+            "goals": 170,
+            "reads": 14,
+            "net": 1145.8,
+            "trainNet": 927.8,
+            "total": 2073.6,
+            "priorBrier": 0.239098,
+            "shifts": 48,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              384.1,
+              302.5,
+              459.2
+            ]
+          },
+          "baseline": {
+            "goals": 153,
+            "reads": 6,
+            "net": 970.5,
+            "trainNet": 927.8,
+            "total": 1898.3,
+            "priorBrier": 0.239666,
+            "shifts": 60,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              344.5,
+              229.8,
+              396.2
+            ]
+          },
+          "masked": {
+            "goals": 166,
+            "reads": 0,
+            "net": 1109.4,
+            "trainNet": 927.8,
+            "total": 2037.2,
+            "priorBrier": 0.238642,
+            "shifts": 66,
+            "strict": 4,
+            "duplicate": 0,
+            "periods": [
+              355.8,
+              303.3,
+              450.3
+            ],
+            "forfeited": 14
+          }
+        },
+        "contrasts": {
+          "primary": 70.7,
+          "online": -104.6,
+          "acquisition": -78.7,
+          "paidVsMasked": -68.2,
+          "maskedVsFree": -10.5
+        }
+      },
+      {
+        "tasks": 288,
+        "totals": {
+          "partition": {
+            "goals": 159,
+            "reads": 14,
+            "net": 1030.3,
+            "trainNet": 728.3,
+            "total": 1758.6,
+            "priorBrier": 0.233716,
+            "shifts": 74,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              269.8,
+              439.8,
+              320.7
+            ]
+          },
+          "free": {
+            "goals": 163,
+            "reads": 0,
+            "net": 1077.9,
+            "trainNet": 728.3,
+            "total": 1806.2,
+            "priorBrier": 0.231427,
+            "shifts": 82,
+            "strict": 5,
+            "duplicate": 0,
+            "periods": [
+              282.3,
+              460.8,
+              334.8
+            ]
+          },
+          "frozen": {
+            "goals": 154,
+            "reads": 5,
+            "net": 981.4,
+            "trainNet": 728.3,
+            "total": 1709.7,
+            "priorBrier": 0.242125,
+            "shifts": 72,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              249.6,
+              449.9,
+              281.9
+            ]
+          },
+          "baseline": {
+            "goals": 162,
+            "reads": 10,
+            "net": 1063.4,
+            "trainNet": 728.3,
+            "total": 1791.7,
+            "priorBrier": 0.239135,
+            "shifts": 67,
+            "strict": 8,
+            "duplicate": 0,
+            "periods": [
+              271,
+              460.8,
+              331.6
+            ]
+          },
+          "masked": {
+            "goals": 162,
+            "reads": 0,
+            "net": 1067.4,
+            "trainNet": 728.3,
+            "total": 1795.7,
+            "priorBrier": 0.231547,
+            "shifts": 81,
+            "strict": 5,
+            "duplicate": 0,
+            "periods": [
+              282.3,
+              460.8,
+              324.3
+            ],
+            "forfeited": 14
+          }
+        },
+        "contrasts": {
+          "primary": -33.1,
+          "online": 48.9,
+          "acquisition": -47.6,
+          "paidVsMasked": -37.1,
+          "maskedVsFree": -10.5
+        }
+      },
+      {
+        "tasks": 288,
+        "totals": {
+          "partition": {
+            "goals": 169,
+            "reads": 15,
+            "net": 1134.9,
+            "trainNet": 843.8,
+            "total": 1978.7,
+            "priorBrier": 0.227472,
+            "shifts": 63,
+            "strict": 3,
+            "duplicate": 0,
+            "periods": [
+              363.9,
+              365.9,
+              405.1
+            ]
+          },
+          "free": {
+            "goals": 166,
+            "reads": 0,
+            "net": 1109.4,
+            "trainNet": 843.8,
+            "total": 1953.2,
+            "priorBrier": 0.232091,
+            "shifts": 73,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              366.3,
+              366.3,
+              376.8
+            ]
+          },
+          "frozen": {
+            "goals": 159,
+            "reads": 13,
+            "net": 1030.7,
+            "trainNet": 843.8,
+            "total": 1874.5,
+            "priorBrier": 0.242209,
+            "shifts": 49,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              374.4,
+              291.2,
+              365.1
+            ]
+          },
+          "baseline": {
+            "goals": 172,
+            "reads": 10,
+            "net": 1168.4,
+            "trainNet": 843.8,
+            "total": 2012.2,
+            "priorBrier": 0.239559,
+            "shifts": 58,
+            "strict": 7,
+            "duplicate": 0,
+            "periods": [
+              355,
+              387.3,
+              426.1
+            ]
+          },
+          "masked": {
+            "goals": 164,
+            "reads": 0,
+            "net": 1088.4,
+            "trainNet": 843.8,
+            "total": 1932.2,
+            "priorBrier": 0.230527,
+            "shifts": 72,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              345.3,
+              366.3,
+              376.8
+            ],
+            "forfeited": 16
+          }
+        },
+        "contrasts": {
+          "primary": -33.5,
+          "online": 104.2,
+          "acquisition": 25.5,
+          "paidVsMasked": 46.5,
+          "maskedVsFree": -21
+        }
+      }
+    ],
+    "mechanisms": {
+      "persistent": {
+        "tasks": 576,
+        "totals": {
+          "partition": {
+            "goals": 316,
+            "reads": 28,
+            "net": 2039.6,
+            "trainNet": 1477.6,
+            "total": 3517.2,
+            "priorBrier": 0.233212,
+            "shifts": 136,
+            "strict": 3,
+            "duplicate": 0,
+            "periods": [
+              719.3,
+              805.7,
+              514.6
+            ]
+          },
+          "free": {
+            "goals": 317,
+            "reads": 0,
+            "net": 2061.3,
+            "trainNet": 1477.6,
+            "total": 3538.9,
+            "priorBrier": 0.234892,
+            "shifts": 141,
+            "strict": 7,
+            "duplicate": 0,
+            "periods": [
+              722.1,
+              816.6,
+              522.6
+            ]
+          },
+          "frozen": {
+            "goals": 302,
+            "reads": 18,
+            "net": 1896.6,
+            "trainNet": 1477.6,
+            "total": 3374.2,
+            "priorBrier": 0.240514,
+            "shifts": 96,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              709.2,
+              740.7,
+              446.7
+            ]
+          },
+          "baseline": {
+            "goals": 314,
+            "reads": 20,
+            "net": 2021.8,
+            "trainNet": 1477.6,
+            "total": 3499.4,
+            "priorBrier": 0.238664,
+            "shifts": 138,
+            "strict": 8,
+            "duplicate": 0,
+            "periods": [
+              679.7,
+              774.6,
+              567.5
+            ]
+          },
+          "masked": {
+            "goals": 316,
+            "reads": 0,
+            "net": 2050.8,
+            "trainNet": 1477.6,
+            "total": 3528.4,
+            "priorBrier": 0.23578,
+            "shifts": 143,
+            "strict": 7,
+            "duplicate": 0,
+            "periods": [
+              722.1,
+              816.6,
+              512.1
+            ],
+            "forfeited": 26
+          }
+        },
+        "contrasts": {
+          "primary": 17.8,
+          "online": 143,
+          "acquisition": -21.7,
+          "paidVsMasked": -11.2,
+          "maskedVsFree": -10.5
+        }
+      },
+      "reversal": {
+        "tasks": 576,
+        "totals": {
+          "partition": {
+            "goals": 306,
+            "reads": 20,
+            "net": 1937.8,
+            "trainNet": 1225.6,
+            "total": 3163.4,
+            "priorBrier": 0.252159,
+            "shifts": 120,
+            "strict": 3,
+            "duplicate": 0,
+            "periods": [
+              645,
+              648.6,
+              644.2
+            ]
+          },
+          "free": {
+            "goals": 313,
+            "reads": 0,
+            "net": 2019.3,
+            "trainNet": 1225.6,
+            "total": 3244.9,
+            "priorBrier": 0.249091,
+            "shifts": 130,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              648.6,
+              638.1,
+              732.6
+            ]
+          },
+          "frozen": {
+            "goals": 314,
+            "reads": 21,
+            "net": 2021.4,
+            "trainNet": 1225.6,
+            "total": 3247,
+            "priorBrier": 0.245968,
+            "shifts": 121,
+            "strict": 1,
+            "duplicate": 0,
+            "periods": [
+              718.5,
+              574.7,
+              728.2
+            ]
+          },
+          "baseline": {
+            "goals": 295,
+            "reads": 9,
+            "net": 1826.7,
+            "trainNet": 1225.6,
+            "total": 3052.3,
+            "priorBrier": 0.248963,
+            "shifts": 126,
+            "strict": 6,
+            "duplicate": 0,
+            "periods": [
+              627.6,
+              606.6,
+              592.5
+            ]
+          },
+          "masked": {
+            "goals": 313,
+            "reads": 0,
+            "net": 2019.3,
+            "trainNet": 1225.6,
+            "total": 3244.9,
+            "priorBrier": 0.248723,
+            "shifts": 130,
+            "strict": 2,
+            "duplicate": 0,
+            "periods": [
+              648.6,
+              627.6,
+              743.1
+            ],
+            "forfeited": 23
+          }
+        },
+        "contrasts": {
+          "primary": 111.1,
+          "online": -83.6,
+          "acquisition": -81.5,
+          "paidVsMasked": -81.5,
+          "maskedVsFree": 0
+        }
+      },
+      "noisy": {
+        "tasks": 576,
+        "totals": {
+          "partition": {
+            "goals": 291,
+            "reads": 17,
+            "net": 1781.5,
+            "trainNet": 1792.6,
+            "total": 3574.1,
+            "priorBrier": 0.248305,
+            "shifts": 115,
+            "strict": 9,
+            "duplicate": 0,
+            "periods": [
+              498.8,
+              648.2,
+              634.5
+            ]
+          },
+          "free": {
+            "goals": 295,
+            "reads": 0,
+            "net": 1830.3,
+            "trainNet": 1792.6,
+            "total": 3622.9,
+            "priorBrier": 0.249653,
+            "shifts": 137,
+            "strict": 15,
+            "duplicate": 0,
+            "periods": [
+              533.1,
+              701.1,
+              596.1
+            ]
+          },
+          "frozen": {
+            "goals": 278,
+            "reads": 23,
+            "net": 1642.6,
+            "trainNet": 1792.6,
+            "total": 3435.2,
+            "priorBrier": 0.252952,
+            "shifts": 128,
+            "strict": 8,
+            "duplicate": 0,
+            "periods": [
+              540.4,
+              605,
+              497.2
+            ]
+          },
+          "baseline": {
+            "goals": 292,
+            "reads": 6,
+            "net": 1796.4,
+            "trainNet": 1792.6,
+            "total": 3589,
+            "priorBrier": 0.247997,
+            "shifts": 131,
+            "strict": 12,
+            "duplicate": 0,
+            "periods": [
+              522.6,
+              669.6,
+              604.2
+            ]
+          },
+          "masked": {
+            "goals": 292,
+            "reads": 0,
+            "net": 1798.8,
+            "trainNet": 1792.6,
+            "total": 3591.4,
+            "priorBrier": 0.248831,
+            "shifts": 133,
+            "strict": 13,
+            "duplicate": 0,
+            "periods": [
+              512.1,
+              690.6,
+              596.1
+            ],
+            "forfeited": 19
+          }
+        },
+        "contrasts": {
+          "primary": -14.9,
+          "online": 138.9,
+          "acquisition": -48.8,
+          "paidVsMasked": -17.3,
+          "maskedVsFree": -31.5
+        }
+      },
+      "short": {
+        "tasks": 576,
+        "totals": {
+          "partition": {
+            "goals": 369,
+            "reads": 32,
+            "net": 2594.5,
+            "trainNet": 2317.6,
+            "total": 4912.1,
+            "priorBrier": 0.192935,
+            "shifts": 94,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              757.7,
+              984.6,
+              852.2
+            ]
+          },
+          "free": {
+            "goals": 365,
+            "reads": 0,
+            "net": 2565.3,
+            "trainNet": 2317.6,
+            "total": 4882.9,
+            "priorBrier": 0.199162,
+            "shifts": 103,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              753.6,
+              963.6,
+              848.1
+            ]
+          },
+          "frozen": {
+            "goals": 362,
+            "reads": 22,
+            "net": 2525,
+            "trainNet": 2317.6,
+            "total": 4842.6,
+            "priorBrier": 0.214828,
+            "shifts": 84,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              727.8,
+              984.6,
+              812.6
+            ]
+          },
+          "baseline": {
+            "goals": 369,
+            "reads": 32,
+            "net": 2594.5,
+            "trainNet": 2317.6,
+            "total": 4912.1,
+            "priorBrier": 0.219319,
+            "shifts": 93,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              789.2,
+              963.6,
+              841.7
+            ]
+          },
+          "masked": {
+            "goals": 365,
+            "reads": 0,
+            "net": 2565.3,
+            "trainNet": 2317.6,
+            "total": 4882.9,
+            "priorBrier": 0.199162,
+            "shifts": 103,
+            "strict": 0,
+            "duplicate": 0,
+            "periods": [
+              753.6,
+              963.6,
+              848.1
+            ],
+            "forfeited": 32
+          }
+        },
+        "contrasts": {
+          "primary": 0,
+          "online": 69.5,
+          "acquisition": 29.2,
+          "paidVsMasked": 29.2,
+          "maskedVsFree": 0
+        }
+      }
+    },
+    "pooled": {
+      "tasks": 2304,
+      "totals": {
+        "partition": {
+          "goals": 1282,
+          "reads": 97,
+          "net": 8353.4,
+          "trainNet": 6813.4,
+          "total": 15166.8,
+          "priorBrier": 0.231653,
+          "shifts": 465,
+          "strict": 15,
+          "duplicate": 0,
+          "periods": [
+            2620.8,
+            3087.1,
+            2645.5
+          ]
+        },
+        "free": {
+          "goals": 1290,
+          "reads": 0,
+          "net": 8476.2,
+          "trainNet": 6813.4,
+          "total": 15289.6,
+          "priorBrier": 0.2332,
+          "shifts": 511,
+          "strict": 24,
+          "duplicate": 0,
+          "periods": [
+            2657.4,
+            3119.4,
+            2699.4
+          ]
+        },
+        "frozen": {
+          "goals": 1256,
+          "reads": 84,
+          "net": 8085.6,
+          "trainNet": 6813.4,
+          "total": 14899,
+          "priorBrier": 0.238566,
+          "shifts": 429,
+          "strict": 9,
+          "duplicate": 0,
+          "periods": [
+            2695.9,
+            2905,
+            2484.7
+          ]
+        },
+        "baseline": {
+          "goals": 1270,
+          "reads": 67,
+          "net": 8239.4,
+          "trainNet": 6813.4,
+          "total": 15052.8,
+          "priorBrier": 0.238736,
+          "shifts": 488,
+          "strict": 26,
+          "duplicate": 0,
+          "periods": [
+            2619.1,
+            3014.4,
+            2605.9
+          ]
+        },
+        "masked": {
+          "goals": 1286,
+          "reads": 0,
+          "net": 8434.2,
+          "trainNet": 6813.4,
+          "total": 15247.6,
+          "priorBrier": 0.233124,
+          "shifts": 509,
+          "strict": 22,
+          "duplicate": 0,
+          "periods": [
+            2636.4,
+            3098.4,
+            2699.4
+          ],
+          "forfeited": 100
+        }
+      },
+      "contrasts": {
+        "primary": 114,
+        "online": 267.8,
+        "acquisition": -122.8,
+        "paidVsMasked": -80.8,
+        "maskedVsFree": -42
+      }
+    }
+  }
+}

@@ -1,0 +1,217 @@
+PASS valid four-site 14-day pilot replays with explicit non-deployment limits
+PASS primary estimand exposes and resolves protocol wording conflict
+PASS all-four-pairs variance and paired t interval are non-null
+PASS full-universe delta is reported separately from common-core primary
+PASS candidate power transform and ranking hold at every checkpoint
+PASS Brier denominators include every predeclared scope and exclude missing outcomes
+PASS all-alert Precision-at-K is exact or bounded without imputing outcomes
+PASS site-level paired aggregation is not checkpoint-pooled
+PASS valid late event is retained and reported without repairing closed outcomes
+PASS downtime duration and calendar-rate reconciliation are exact
+PASS unseen alerts on CENSORED and UNRECONCILED are definitely false while precision stays complete-only
+PASS future-closed and out-of-order prior outcomes count only when available
+PASS all-noncomplete site suppresses unqualified means and uses conservative missing-pair sensitivity
+PASS strict JSON accepts exponents and rejects duplicate keys and prototype pollution
+PASS unsupported evidence schema is rejected
+PASS evidence protocol hash mismatch is rejected
+PASS evidence candidate hash mismatch is rejected
+PASS site candidate hash mismatch is rejected
+PASS MAIN evidence is rejected without a frozen amendment
+PASS pilot efficacy overclaim is rejected
+PASS failed independence audit is rejected
+PASS shared users are rejected
+PASS shared outcome sources are rejected
+PASS independence reviewer cannot be a collector
+PASS independence reviewer cannot be a custodian
+PASS wrong site count is rejected
+PASS duplicate site identity is rejected
+PASS duplicate consent reference is rejected
+PASS aggregate-only records cannot link duplicate consent
+PASS duplicate independence class is rejected
+PASS duplicate root fingerprint is rejected
+PASS cohort summary count mismatch is rejected
+PASS aggregate withdrawal lacks independent approval
+PASS aggregate withdrawal reviewer cannot approve itself
+PASS aggregate withdrawal cannot retain consent linkage
+PASS aggregate withdrawal cannot retain site linkage
+PASS granular withdrawn site is rejected
+PASS collector cannot be sole custodian
+PASS non-append-only custody is rejected
+PASS non-independent custody is rejected
+PASS checkpoint-set hash mismatch is rejected
+PASS site-metadata custody hash mismatch is rejected
+PASS chain anchor mismatch is rejected
+PASS checkpoint record tampering is rejected
+PASS broken previous-hash linkage is rejected
+PASS duplicate checkpoint identity across sites is rejected
+PASS noncontiguous checkpoint sequence is rejected
+PASS scope-universe freeze hash mismatch is rejected
+PASS post-first-checkpoint scope freeze is rejected
+PASS checkpoint freeze commitment mismatch is rejected
+PASS handshake after first checkpoint is rejected
+PASS wrong forecast horizon is rejected
+PASS checkpoint spacing violation is rejected
+PASS incomplete clock handshake is rejected
+PASS inconsistent clock uncertainty is rejected
+PASS downtime interval ordering is rejected
+PASS overlapping downtime intervals are rejected
+PASS downtime outside calendar period is rejected
+PASS DOWNTIME censoring requires a covering interval
+PASS invalid censoring reason is rejected
+PASS COMPLETE checkpoint cannot carry a censoring reason
+PASS premature stable-watermark closure is rejected
+PASS closure cannot precede its stable watermark
+PASS duplicate scope hit in one horizon is rejected
+PASS out-of-horizon actual event is rejected
+PASS actual event delivered after closure is rejected
+PASS actual event reconciled before watermark is rejected
+PASS censored outcomes cannot be imputed
+PASS unreconciled metadata must remain null
+PASS late event not after closure and watermark is rejected
+PASS late event delivered before observation is rejected
+PASS late event reconciled before delivery is rejected
+PASS late event outside outcome horizon is rejected
+PASS late event cannot share an actual scope
+PASS duplicate late scope is rejected
+PASS late event requires closed watermark metadata
+PASS collection expected event count cannot be below delivered evidence
+PASS collection delivered event count mismatch reaches exact reconciliation validation
+PASS collection reconciled event count mismatch reaches exact reconciliation validation
+PASS collection finalization before late reconciliation is rejected
+PASS collection watermark before final horizon is rejected
+PASS undrained collection shutdown is rejected
+PASS incident reviewer cannot be collector
+PASS incident reviewer cannot be custodian
+PASS incident resolution cannot precede incident
+PASS incident resolution outside calendar is rejected
+PASS unresolved safety incident is rejected
+PASS disposition reviewer cannot be collector
+PASS disposition reviewer cannot be custodian
+PASS disposition completion after finalization is rejected
+PASS disposition completion before final horizon is rejected
+PASS unsafe freeze timestamp is rejected
+PASS unsafe handshake timestamp is rejected
+PASS unsafe checkpoint timestamp is rejected
+PASS unsafe event observation timestamp is rejected
+PASS unsafe event delivery timestamp is rejected
+PASS unsafe event reconciliation timestamp is rejected
+PASS unsafe closure timestamp is rejected
+PASS candidate cannot change raw blend alert scopes or ordering
+PASS raw blend alerts must be top-K by raw probability
+PASS missing probability scope is rejected
+PASS malformed candidate probabilities fail validation cleanly
+PASS extra probability scope is rejected
+PASS out-of-range probability is rejected
+PASS non-top-K alert selection is rejected
+PASS duplicate alerts are rejected
+PASS privacy-excluded alert scope is rejected
+PASS privacy-excluded universe scope is rejected
+PASS gamma cannot adapt before 16 samples
+PASS gamma below frozen bound is rejected
+PASS gamma above frozen bound is rejected
+PASS power-transform mismatch is rejected
+PASS prior-scope sample count cannot be forged
+PASS prior-scope sample count cannot move backwards
+PASS raw content fields are rejected
+PASS persisted filesystem paths are rejected
+PASS unknown evidence fields are rejected
+PASS short pilot duration is rejected
+PASS operational censoring, delivery, reconciliation, and quarantine totals reconcile
+PASS COMPLETE checkpoint overlapping downtime is rejected
+PASS COMPLETE checkpoint overlapping an incident is rejected
+PASS incident-overlapping censored checkpoint requires technical censoring
+PASS incident linkage must match actual checkpoint overlap
+PASS unknown incident linkage is rejected
+PASS incident resolution requires a SHA-256 artifact
+PASS final disposition cannot precede checkpoint closure
+PASS pre-traversal containment attestation cannot be disabled
+PASS symlink skipping attestation cannot be disabled
+PASS containment reviewer cannot be collector
+PASS kill-switch reviewer cannot be custodian
+PASS quarantine count must reconcile with retained late events
+PASS reference fields reject identity text
+PASS reference fields reject relative paths
+PASS reference fields reject UNC paths
+PASS reference fields reject file URIs
+PASS reference fields reject email identities
+PASS aggregate lifecycle reason codes are enumerated
+PASS excluded-before-start records cannot quarantine deliveries
+PASS terminal withdrawal is forbidden inside a granular scored site
+PASS end-of-run censoring must be a terminal suffix
+PASS missing deliveries require checkpoint-level unreconciled attribution
+PASS incident pause and restart evidence is mandatory
+PASS complete scoring cannot resume before incident restart approval
+PASS unreconciled downtime requires a matching interval
+PASS custodian reference is bound by the site metadata commitment
+PASS anchor reference is bound by the site metadata commitment
+PASS progress watermark cannot exceed finalization
+PASS disposition must complete after late reconciliation
+PASS aggregate-only approval cannot reuse a granular consent token
+PASS aggregate-only approval cannot reuse an independence class token
+PASS aggregate-only approval cannot reuse a workflow class token
+PASS aggregate-only approval cannot reuse the independence reviewer token
+PASS aggregate-only reviewer cannot reuse the independence reviewer token
+PASS aggregate-only reviewer cannot reuse an independence class token
+PASS aggregate-only reviewer cannot reuse a workflow class token
+PASS technical metadata rejects plaintext platform identities
+PASS technical metadata rejects digit-bearing lowercase platform identities
+PASS technical metadata rejects plaintext runtime identities
+PASS technical metadata rejects digit-bearing lowercase runtime identities
+PASS technical metadata rejects identity-bearing runtime vendor prefixes
+PASS downtime metadata rejects plaintext identities
+PASS downtime metadata rejects uppercase digit-bearing identities
+PASS downtime metadata rejects lowercase names
+PASS valid technical metadata values remain accepted
+PASS Node architecture arm remains accepted
+PASS Node architecture ia32 remains accepted
+PASS Node architecture loong64 remains accepted
+PASS Node architecture mips remains accepted
+PASS Node architecture mipsel remains accepted
+PASS Node architecture ppc64 remains accepted
+PASS Node architecture riscv64 remains accepted
+PASS Node architecture s390x remains accepted
+PASS completed site cannot be labeled withdrawn by disposition reason
+PASS cross-site cohort count overflow is rejected exactly
+PASS environment-file scope is excluded from common core
+PASS environment-file scope is excluded from site universe
+PASS environment-file scope is excluded from actual outcomes
+PASS environment-file scope is excluded from unseen alerts
+PASS incident pause requires complete downtime coverage
+PASS incident pause rejects partial downtime coverage
+PASS incident restart evidence is independently mandatory
+PASS incident restart evidence must be a SHA-256 digest
+PASS lack of consent cannot increment the consented-site count
+PASS opaque references reject SSN-like identity tokens
+PASS identity-bearing references reject plaintext names and national identifiers
+PASS scope freeze must strictly precede the first checkpoint
+PASS protocol semantics and hash verification use the same bytes
+PASS modified protocol file is rejected even when supplied explicitly
+PASS protocol override is bounded before hashing and parsing
+PASS CLI replays valid evidence and rejects invalid evidence
+PASS CLI descriptor read is stable across pathname replacement
+PASS CLI bounded descriptor read rejects growth after fstat
+PASS schema 1.4 signed synthetic pilot passes with explicit non-deployment limits
+PASS schema 1.4 external trust anchor is mandatory when signed and CLI forwards it
+PASS incident attestations reject three signatures instead of silently trimming
+PASS outcome payload must bind witness identities
+PASS outcome witness cannot be a declared model operator
+PASS outcome witness cannot be an incident reviewer
+PASS custody auditor cannot reuse an outcome witness signer
+PASS consent must precede collection start and first observation
+PASS synthetic reference-model provenance cannot claim production import
+PASS workflow classes must be semantically distinct, not merely distinct tokens
+PASS calendar and observation windows must be semantically non-overlapping
+PASS missing heartbeat evidence fails closed and cannot leave horizons COMPLETE
+PASS 60000ms reorder grace is accepted by the limit and enforced at closure
+PASS causal replay handles reorder, late availability, instability, and future leakage
+PASS calibration uses only witnessed COMPLETE outcomes strictly before forecast
+PASS latest-100 delivery gate catches misses spanning disjoint 100-checkpoint blocks
+PASS rolling 24-hour downtime gate catches a short burst hidden by total-period rate
+PASS heartbeat and watermark failures are rolling technical stop conditions
+{
+  "status": "PASS",
+  "passed": 210,
+  "failed": 0,
+  "total": 210,
+  "evidenceClass": "SYNTHETIC_INTEGRITY_TEST_NOT_NATURAL_DEPLOYMENT_OR_WORLD_BEST_PROOF"
+}

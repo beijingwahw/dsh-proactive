@@ -1,0 +1,67 @@
+
+Prospective memory verification
+  ✓ formation observation cannot prematurely activate or resolve
+  ✓ payload subset mismatch waits and a later exact cue acts
+  ✓ tenant mismatch fails closed
+  ✓ tenant-scoped assessment filters before reserving proposals
+  ✓ read-only observe reports acts without reserving and permits later enactment
+  ✓ tenant-scoped enactment issues only the matching tenant
+  ✓ tenant-scoped expiry cannot retire another tenant and rejects foreign support
+  ✓ observation type and source mismatch fail closed
+  ✓ notBefore creates wait then later activation
+  ✓ notAfter rejects late observations
+  ✓ insufficient distinct support returns observe, then act
+  ✓ observe-only support never issues
+  ✓ ALL composition requires every declarative leaf
+  ✓ named evidence predicate requires a supporting recorded claim
+  ✓ unknown evidence support and executable predicates are rejected at formation
+  ✓ logically contradictory ALL conditions are rejected
+  ✓ denied issuer does not consume ONCE and retry succeeds
+  ✓ thrown issuer does not consume ONCE
+  ✓ unissued or receipt-less issuer results release reservation
+  ✓ assessment does not retire; explicit commit is single-use
+  ✓ empty explicit receipt leaves a valid token usable
+  ✓ token expiry is deterministic with injected clock
+  ✓ tampered token is rejected
+  ✓ successful issuance is not external satisfaction
+  ✓ satisfaction before issuance is evidence-backed
+  ✓ RECURRING suppresses same observation and allows distinct later activation
+  ✓ concurrent enactment cannot invoke twice for one observation
+  ✓ batch enactment issues every matching intention exactly once
+  ✓ batch enactment isolates issuer failure and releases unused reservations
+  ✓ batch enactment bound releases surplus proposals for later observations
+  ✓ bounded batch enactment rotates recurring intentions without starvation
+  ✓ batch enactment remains tenant-scoped before any proposal is reserved
+  ✓ batch enactment bound validates its configuration
+  ✓ evidence-backed cancellation prevents any later issue
+  ✓ expiry sweeps only deadlines and preserves expiry evidence
+  ✓ expiry rejects unknown or formation evidence atomically
+  ✓ cross-session restore preserves recurring dedupe and pending evidence
+  ✓ cross-session restore never revives stale live tokens
+  ✓ malformed snapshots reject atomically
+  ✓ unsafe snapshot keys and executable conditions reject atomically
+  ✓ tampered persisted evidence is rejected
+  ✓ tampered caller evidence fails closed without changing state
+  ✓ pending evidence missing from snapshot is rejected
+  ✓ tampered recurring dedupe metadata is rejected
+  ✓ serialization is deterministic and canonical across key order
+  ✓ bounded eviction protects pending references
+  ✓ expiry can reclaim capacity occupied only by due pending evidence
+  ✓ cancellation can reclaim capacity occupied by its own pending evidence
+  ✓ over-limit formation fails instead of dropping protected evidence
+  ✓ terminal history is bounded while pending intentions survive
+  ✓ revision preserves identity and formation while atomically replacing action, condition, and expiry
+  ✓ revision can clear expiry and accepts a canonical known evidence reference
+  ✓ stale, empty, and terminal revisions fail without mutation
+  ✓ invalid revised fields, formation support, and tenant mismatch fail atomically
+  ✓ revision preserves a condition-only tenant and rejects cross-tenant support
+  ✓ revision refuses a live proposal without consuming its capability
+  ✓ expired intentions cannot be revived by revision and expiry rejects retroactive state
+  ✓ revision retention pressure fails before registering support or evicting evidence
+  ✓ defensive copies protect proposals, observations, and read results
+  ✓ read APIs support service-gate filtering and stats
+  ✓ IDs are deterministic, distinct, and restored counters do not collide
+  ✓ condition deadline and intention expiry are independent
+  ✓ malformed cues and unknown intentions fail closed
+
+Prospective memory: 63 passed / 0 failed

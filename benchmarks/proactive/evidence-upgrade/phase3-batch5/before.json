@@ -1,0 +1,35 @@
+{
+  "suite": "consolidation-recovery",
+  "results": [
+    {
+      "name": "restart preserves actual bank state, last outcome and next consolidation boundary",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   capacity: 0,\n+   evidenceBase: 0,\n-   capacity: 1.8,\n-   evidenceBase: 180,\n    forcedContractions: 0,\n    reserveRatio: 0.1,\n    rules: 1,\n    totalInfluence: 0.25,\n+   utilization: 0\n-   utilization: 0.1389\n  }\n"
+    },
+    {
+      "name": "an intact archive cannot authorize altered numerical rule influence",
+      "passed": false,
+      "error": "Missing expected exception."
+    },
+    {
+      "name": "archive corruption and orphan active rules fail atomically before affecting scheduling",
+      "passed": false,
+      "error": "Missing expected exception."
+    },
+    {
+      "name": "consolidation timing persists even when no rule or archive entry is produced",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\nfalse !== true\n"
+    },
+    {
+      "name": "new recovery rejects incompatible rules configuration rather than changing influence silently",
+      "passed": false,
+      "error": "Missing expected exception."
+    },
+    {
+      "name": "legacy snapshot remains readable and explicitly reports missing trigger and evidence state",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n"
+    }
+  ]
+}

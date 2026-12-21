@@ -1,0 +1,1736 @@
+{
+  "reports": {
+    "primary": {
+      "panel": "primary",
+      "scores": {
+        "baseline": {
+          "acorn": {
+            "training": {
+              "windows": 42,
+              "candidates": 47,
+              "reads": 3,
+              "cost": 0.75,
+              "alerts": 0,
+              "net": -0.75,
+              "unlabelledReads": 0,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 47,
+                  "sumSquared": 3.2519444444444447,
+                  "mean": 0.0691903073286052
+                },
+                "paid/hitGivenUsable": {
+                  "n": 3,
+                  "sumSquared": 0.4722222222222222,
+                  "mean": 0.1574074074074074
+                }
+              },
+              "reasoningMs": 120.92260000000005,
+              "actionMs": 3.9676999999999794,
+              "gatewayWallMs": 981.6784000000001
+            },
+            "evaluation": {
+              "windows": 48,
+              "candidates": 52,
+              "reads": 0,
+              "cost": 0.0,
+              "alerts": 0,
+              "net": 0.0,
+              "unlabelledReads": 0,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 52,
+                  "sumSquared": 3.16,
+                  "mean": 0.06076923076923077
+                }
+              },
+              "reasoningMs": 128.07229999999845,
+              "actionMs": 0.0,
+              "gatewayWallMs": 1160.8470000000002
+            }
+          },
+          "@babel/parser": {
+            "training": {
+              "windows": 67,
+              "candidates": 133,
+              "reads": 3,
+              "cost": 0.75,
+              "alerts": 0,
+              "net": -0.75,
+              "unlabelledReads": 0,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 133,
+                  "sumSquared": 8.232222222222221,
+                  "mean": 0.06189640768588136
+                },
+                "paid/hitGivenUsable": {
+                  "n": 3,
+                  "sumSquared": 0.4722222222222222,
+                  "mean": 0.1574074074074074
+                }
+              },
+              "reasoningMs": 170.33889999999928,
+              "actionMs": 3.3805999999999585,
+              "gatewayWallMs": 1822.9874999999984
+            },
+            "evaluation": {
+              "windows": 95,
+              "candidates": 170,
+              "reads": 2,
+              "cost": 0.5,
+              "alerts": 0,
+              "net": -0.5,
+              "unlabelledReads": 0,
+              "detectableWindows": 13,
+              "missedDetectableWindows": 13,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 170,
+                  "sumSquared": 21.562182539682542,
+                  "mean": 0.12683636788048555
+                },
+                "paid/hitGivenUsable": {
+                  "n": 2,
+                  "sumSquared": 0.6944444444444444,
+                  "mean": 0.3472222222222222
+                }
+              },
+              "reasoningMs": 271.4166999999943,
+              "actionMs": 2.0541999999995824,
+              "gatewayWallMs": 2959.2878999999975
+            }
+          }
+        },
+        "prior": {
+          "acorn": {
+            "training": {
+              "windows": 42,
+              "candidates": 47,
+              "reads": 1,
+              "cost": 0.25,
+              "alerts": 0,
+              "net": -0.25,
+              "unlabelledReads": 0,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 47,
+                  "sumSquared": 5.361111111111107,
+                  "mean": 0.11406619385342781
+                },
+                "all/retrieval": {
+                  "n": 47,
+                  "sumSquared": 0.47000000000000025,
+                  "mean": 0.010000000000000005
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 47,
+                  "sumSquared": 2.9375,
+                  "mean": 0.0625
+                },
+                "all/realizedAlert": {
+                  "n": 47,
+                  "sumSquared": 2.44265625,
+                  "mean": 0.05197140957446809
+                },
+                "paid/hitGivenUsable": {
+                  "n": 1,
+                  "sumSquared": 0.25,
+                  "mean": 0.25
+                },
+                "paid/retrieval": {
+                  "n": 1,
+                  "sumSquared": 0.009999999999999995,
+                  "mean": 0.009999999999999995
+                },
+                "paid/usableGivenRetrieved": {
+                  "n": 1,
+                  "sumSquared": 0.0625,
+                  "mean": 0.0625
+                },
+                "paid/realizedAlert": {
+                  "n": 1,
+                  "sumSquared": 0.11390625000000001,
+                  "mean": 0.11390625000000001
+                }
+              },
+              "reasoningMs": 107.04919999999993,
+              "actionMs": 1.082400000000007,
+              "gatewayWallMs": 927.4500000000008
+            },
+            "evaluation": {
+              "windows": 48,
+              "candidates": 52,
+              "reads": 0,
+              "cost": 0.0,
+              "alerts": 0,
+              "net": 0.0,
+              "unlabelledReads": 0,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 52,
+                  "sumSquared": 5.777777777777772,
+                  "mean": 0.11111111111111101
+                },
+                "all/retrieval": {
+                  "n": 52,
+                  "sumSquared": 0.5200000000000002,
+                  "mean": 0.010000000000000005
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 52,
+                  "sumSquared": 3.25,
+                  "mean": 0.0625
+                },
+                "all/realizedAlert": {
+                  "n": 52,
+                  "sumSquared": 2.6325000000000007,
+                  "mean": 0.05062500000000002
+                }
+              },
+              "reasoningMs": 113.72519999999963,
+              "actionMs": 0.0,
+              "gatewayWallMs": 1157.5584000000006
+            }
+          },
+          "@babel/parser": {
+            "training": {
+              "windows": 67,
+              "candidates": 133,
+              "reads": 1,
+              "cost": 0.25,
+              "alerts": 0,
+              "net": -0.25,
+              "unlabelledReads": 0,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 133,
+                  "sumSquared": 15.055555555555518,
+                  "mean": 0.1131996658312445
+                },
+                "all/retrieval": {
+                  "n": 133,
+                  "sumSquared": 1.330000000000001,
+                  "mean": 0.010000000000000007
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 133,
+                  "sumSquared": 8.3125,
+                  "mean": 0.0625
+                },
+                "all/realizedAlert": {
+                  "n": 133,
+                  "sumSquared": 6.859687500000012,
+                  "mean": 0.05157659774436099
+                },
+                "paid/hitGivenUsable": {
+                  "n": 1,
+                  "sumSquared": 0.25,
+                  "mean": 0.25
+                },
+                "paid/retrieval": {
+                  "n": 1,
+                  "sumSquared": 0.009999999999999995,
+                  "mean": 0.009999999999999995
+                },
+                "paid/usableGivenRetrieved": {
+                  "n": 1,
+                  "sumSquared": 0.0625,
+                  "mean": 0.0625
+                },
+                "paid/realizedAlert": {
+                  "n": 1,
+                  "sumSquared": 0.11390625000000001,
+                  "mean": 0.11390625000000001
+                }
+              },
+              "reasoningMs": 185.1495000000009,
+              "actionMs": 1.4017000000003463,
+              "gatewayWallMs": 1786.0372000000007
+            },
+            "evaluation": {
+              "windows": 95,
+              "candidates": 170,
+              "reads": 1,
+              "cost": 0.25,
+              "alerts": 0,
+              "net": -0.25,
+              "unlabelledReads": 0,
+              "detectableWindows": 13,
+              "missedDetectableWindows": 13,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 170,
+                  "sumSquared": 26.958333333333286,
+                  "mean": 0.15857843137254873
+                },
+                "all/retrieval": {
+                  "n": 170,
+                  "sumSquared": 1.7000000000000013,
+                  "mean": 0.010000000000000007
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 170,
+                  "sumSquared": 10.625,
+                  "mean": 0.0625
+                },
+                "all/realizedAlert": {
+                  "n": 170,
+                  "sumSquared": 20.75726562500002,
+                  "mean": 0.12210156250000012
+                },
+                "paid/hitGivenUsable": {
+                  "n": 1,
+                  "sumSquared": 0.4444444444444444,
+                  "mean": 0.4444444444444444
+                },
+                "paid/retrieval": {
+                  "n": 1,
+                  "sumSquared": 0.009999999999999995,
+                  "mean": 0.009999999999999995
+                },
+                "paid/usableGivenRetrieved": {
+                  "n": 1,
+                  "sumSquared": 0.0625,
+                  "mean": 0.0625
+                },
+                "paid/realizedAlert": {
+                  "n": 1,
+                  "sumSquared": 0.2025,
+                  "mean": 0.2025
+                }
+              },
+              "reasoningMs": 280.21779999999944,
+              "actionMs": 1.2156000000004497,
+              "gatewayWallMs": 2917.184400000003
+            }
+          }
+        },
+        "learned": {
+          "acorn": {
+            "training": {
+              "windows": 42,
+              "candidates": 47,
+              "reads": 1,
+              "cost": 0.25,
+              "alerts": 0,
+              "net": -0.25,
+              "unlabelledReads": 0,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 47,
+                  "sumSquared": 5.361111111111107,
+                  "mean": 0.11406619385342781
+                },
+                "all/retrieval": {
+                  "n": 47,
+                  "sumSquared": 0.39016528925619887,
+                  "mean": 0.008301389133110614
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 47,
+                  "sumSquared": 2.7350000000000003,
+                  "mean": 0.05819148936170213
+                },
+                "all/realizedAlert": {
+                  "n": 47,
+                  "sumSquared": 2.553988894628097,
+                  "mean": 0.054340189247406315
+                },
+                "paid/hitGivenUsable": {
+                  "n": 1,
+                  "sumSquared": 0.25,
+                  "mean": 0.25
+                },
+                "paid/retrieval": {
+                  "n": 1,
+                  "sumSquared": 0.009999999999999995,
+                  "mean": 0.009999999999999995
+                },
+                "paid/usableGivenRetrieved": {
+                  "n": 1,
+                  "sumSquared": 0.0625,
+                  "mean": 0.0625
+                },
+                "paid/realizedAlert": {
+                  "n": 1,
+                  "sumSquared": 0.11390625000000001,
+                  "mean": 0.11390625000000001
+                }
+              },
+              "reasoningMs": 109.10010000000023,
+              "actionMs": 1.1363000000000056,
+              "gatewayWallMs": 927.1331000000001
+            },
+            "evaluation": {
+              "windows": 48,
+              "candidates": 52,
+              "reads": 0,
+              "cost": 0.0,
+              "alerts": 0,
+              "net": 0.0,
+              "unlabelledReads": 0,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 52,
+                  "sumSquared": 5.777777777777772,
+                  "mean": 0.11111111111111101
+                },
+                "all/retrieval": {
+                  "n": 52,
+                  "sumSquared": 0.42975206611570316,
+                  "mean": 0.008264462809917368
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 52,
+                  "sumSquared": 3.0250000000000004,
+                  "mean": 0.05817307692307693
+                },
+                "all/realizedAlert": {
+                  "n": 52,
+                  "sumSquared": 2.7571166207529814,
+                  "mean": 0.05302147347601887
+                }
+              },
+              "reasoningMs": 120.25569999999834,
+              "actionMs": 0.0,
+              "gatewayWallMs": 1157.0284999999992
+            }
+          },
+          "@babel/parser": {
+            "training": {
+              "windows": 67,
+              "candidates": 133,
+              "reads": 1,
+              "cost": 0.25,
+              "alerts": 0,
+              "net": -0.25,
+              "unlabelledReads": 0,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 133,
+                  "sumSquared": 15.055555555555518,
+                  "mean": 0.1131996658312445
+                },
+                "all/retrieval": {
+                  "n": 133,
+                  "sumSquared": 1.1026446280991726,
+                  "mean": 0.008290561113527615
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 133,
+                  "sumSquared": 7.3450000000000015,
+                  "mean": 0.05522556390977445
+                },
+                "all/realizedAlert": {
+                  "n": 133,
+                  "sumSquared": 7.300356117998153,
+                  "mean": 0.05488989562404627
+                },
+                "paid/hitGivenUsable": {
+                  "n": 1,
+                  "sumSquared": 0.25,
+                  "mean": 0.25
+                },
+                "paid/retrieval": {
+                  "n": 1,
+                  "sumSquared": 0.009999999999999995,
+                  "mean": 0.009999999999999995
+                },
+                "paid/usableGivenRetrieved": {
+                  "n": 1,
+                  "sumSquared": 0.0625,
+                  "mean": 0.0625
+                },
+                "paid/realizedAlert": {
+                  "n": 1,
+                  "sumSquared": 0.11390625000000001,
+                  "mean": 0.11390625000000001
+                }
+              },
+              "reasoningMs": 166.09589999999935,
+              "actionMs": 1.6245000000003529,
+              "gatewayWallMs": 1768.7381999999961
+            },
+            "evaluation": {
+              "windows": 95,
+              "candidates": 170,
+              "reads": 2,
+              "cost": 0.5,
+              "alerts": 0,
+              "net": -0.5,
+              "unlabelledReads": 0,
+              "detectableWindows": 13,
+              "missedDetectableWindows": 13,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 170,
+                  "sumSquared": 27.920277777777738,
+                  "mean": 0.16423692810457494
+                },
+                "all/retrieval": {
+                  "n": 170,
+                  "sumSquared": 1.3304358811351813,
+                  "mean": 0.007826093418442244
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 170,
+                  "sumSquared": 9.486598639455789,
+                  "mean": 0.05580352140856346
+                },
+                "all/realizedAlert": {
+                  "n": 170,
+                  "sumSquared": 21.667720285329608,
+                  "mean": 0.1274571781489977
+                },
+                "paid/hitGivenUsable": {
+                  "n": 2,
+                  "sumSquared": 0.5555555555555556,
+                  "mean": 0.2777777777777778
+                },
+                "paid/retrieval": {
+                  "n": 2,
+                  "sumSquared": 0.015208907254361812,
+                  "mean": 0.007604453627180906
+                },
+                "paid/usableGivenRetrieved": {
+                  "n": 2,
+                  "sumSquared": 0.06777777777777774,
+                  "mean": 0.03388888888888887
+                },
+                "paid/realizedAlert": {
+                  "n": 2,
+                  "sumSquared": 0.29991430154519383,
+                  "mean": 0.14995715077259691
+                }
+              },
+              "reasoningMs": 282.71070000000327,
+              "actionMs": 2.6278000000002066,
+              "gatewayWallMs": 2935.5437000000056
+            }
+          }
+        },
+        "resumed": {
+          "acorn": {
+            "training": {
+              "windows": 42,
+              "candidates": 47,
+              "reads": 1,
+              "cost": 0.25,
+              "alerts": 0,
+              "net": -0.25,
+              "unlabelledReads": 0,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 47,
+                  "sumSquared": 5.361111111111107,
+                  "mean": 0.11406619385342781
+                },
+                "all/retrieval": {
+                  "n": 47,
+                  "sumSquared": 0.39016528925619887,
+                  "mean": 0.008301389133110614
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 47,
+                  "sumSquared": 2.7350000000000003,
+                  "mean": 0.05819148936170213
+                },
+                "all/realizedAlert": {
+                  "n": 47,
+                  "sumSquared": 2.553988894628097,
+                  "mean": 0.054340189247406315
+                },
+                "paid/hitGivenUsable": {
+                  "n": 1,
+                  "sumSquared": 0.25,
+                  "mean": 0.25
+                },
+                "paid/retrieval": {
+                  "n": 1,
+                  "sumSquared": 0.009999999999999995,
+                  "mean": 0.009999999999999995
+                },
+                "paid/usableGivenRetrieved": {
+                  "n": 1,
+                  "sumSquared": 0.0625,
+                  "mean": 0.0625
+                },
+                "paid/realizedAlert": {
+                  "n": 1,
+                  "sumSquared": 0.11390625000000001,
+                  "mean": 0.11390625000000001
+                }
+              },
+              "reasoningMs": 106.1752999999996,
+              "actionMs": 1.4397000000000162,
+              "gatewayWallMs": 922.9673999999998
+            },
+            "evaluation": {
+              "windows": 48,
+              "candidates": 52,
+              "reads": 0,
+              "cost": 0.0,
+              "alerts": 0,
+              "net": 0.0,
+              "unlabelledReads": 0,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 52,
+                  "sumSquared": 5.777777777777772,
+                  "mean": 0.11111111111111101
+                },
+                "all/retrieval": {
+                  "n": 52,
+                  "sumSquared": 0.42975206611570316,
+                  "mean": 0.008264462809917368
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 52,
+                  "sumSquared": 3.0250000000000004,
+                  "mean": 0.05817307692307693
+                },
+                "all/realizedAlert": {
+                  "n": 52,
+                  "sumSquared": 2.7571166207529814,
+                  "mean": 0.05302147347601887
+                }
+              },
+              "reasoningMs": 131.17059999999987,
+              "actionMs": 0.0,
+              "gatewayWallMs": 1268.5858999999998
+            }
+          },
+          "@babel/parser": {
+            "training": {
+              "windows": 67,
+              "candidates": 133,
+              "reads": 1,
+              "cost": 0.25,
+              "alerts": 0,
+              "net": -0.25,
+              "unlabelledReads": 0,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 133,
+                  "sumSquared": 15.055555555555518,
+                  "mean": 0.1131996658312445
+                },
+                "all/retrieval": {
+                  "n": 133,
+                  "sumSquared": 1.1026446280991726,
+                  "mean": 0.008290561113527615
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 133,
+                  "sumSquared": 7.3450000000000015,
+                  "mean": 0.05522556390977445
+                },
+                "all/realizedAlert": {
+                  "n": 133,
+                  "sumSquared": 7.300356117998153,
+                  "mean": 0.05488989562404627
+                },
+                "paid/hitGivenUsable": {
+                  "n": 1,
+                  "sumSquared": 0.25,
+                  "mean": 0.25
+                },
+                "paid/retrieval": {
+                  "n": 1,
+                  "sumSquared": 0.009999999999999995,
+                  "mean": 0.009999999999999995
+                },
+                "paid/usableGivenRetrieved": {
+                  "n": 1,
+                  "sumSquared": 0.0625,
+                  "mean": 0.0625
+                },
+                "paid/realizedAlert": {
+                  "n": 1,
+                  "sumSquared": 0.11390625000000001,
+                  "mean": 0.11390625000000001
+                }
+              },
+              "reasoningMs": 174.946899999999,
+              "actionMs": 1.1116000000001804,
+              "gatewayWallMs": 1649.1062000000018
+            },
+            "evaluation": {
+              "windows": 95,
+              "candidates": 170,
+              "reads": 2,
+              "cost": 0.5,
+              "alerts": 0,
+              "net": -0.5,
+              "unlabelledReads": 0,
+              "detectableWindows": 13,
+              "missedDetectableWindows": 13,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 170,
+                  "sumSquared": 27.920277777777738,
+                  "mean": 0.16423692810457494
+                },
+                "all/retrieval": {
+                  "n": 170,
+                  "sumSquared": 1.3304358811351813,
+                  "mean": 0.007826093418442244
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 170,
+                  "sumSquared": 9.486598639455789,
+                  "mean": 0.05580352140856346
+                },
+                "all/realizedAlert": {
+                  "n": 170,
+                  "sumSquared": 21.667720285329608,
+                  "mean": 0.1274571781489977
+                },
+                "paid/hitGivenUsable": {
+                  "n": 2,
+                  "sumSquared": 0.5555555555555556,
+                  "mean": 0.2777777777777778
+                },
+                "paid/retrieval": {
+                  "n": 2,
+                  "sumSquared": 0.015208907254361812,
+                  "mean": 0.007604453627180906
+                },
+                "paid/usableGivenRetrieved": {
+                  "n": 2,
+                  "sumSquared": 0.06777777777777774,
+                  "mean": 0.03388888888888887
+                },
+                "paid/realizedAlert": {
+                  "n": 2,
+                  "sumSquared": 0.29991430154519383,
+                  "mean": 0.14995715077259691
+                }
+              },
+              "reasoningMs": 289.914500000006,
+              "actionMs": 2.318399999999656,
+              "gatewayWallMs": 2996.967499999999
+            }
+          }
+        }
+      },
+      "controls": {
+        "acorn": {
+          "full": {
+            "training": {
+              "net": -0.25,
+              "reads": 1,
+              "alerts": 0
+            },
+            "evaluation": {
+              "net": 0.0,
+              "reads": 0,
+              "alerts": 0
+            }
+          },
+          "frozen": {
+            "training": {
+              "net": -0.25,
+              "reads": 1,
+              "alerts": 0
+            },
+            "evaluation": {
+              "net": 0.0,
+              "reads": 0,
+              "alerts": 0
+            }
+          },
+          "reset": {
+            "training": {
+              "net": -6.25,
+              "reads": 25,
+              "alerts": 0
+            },
+            "evaluation": {
+              "net": -7.5,
+              "reads": 30,
+              "alerts": 0
+            }
+          },
+          "shuffled": {
+            "training": {
+              "net": -0.25,
+              "reads": 1,
+              "alerts": 0
+            },
+            "evaluation": {
+              "net": 0.0,
+              "reads": 0,
+              "alerts": 0
+            }
+          },
+          "static": {
+            "training": {
+              "net": 0.0,
+              "reads": 0,
+              "alerts": 0
+            },
+            "evaluation": {
+              "net": 0.0,
+              "reads": 0,
+              "alerts": 0
+            }
+          }
+        },
+        "@babel/parser": {
+          "full": {
+            "training": {
+              "net": -0.25,
+              "reads": 1,
+              "alerts": 0
+            },
+            "evaluation": {
+              "net": -0.5,
+              "reads": 2,
+              "alerts": 0
+            }
+          },
+          "frozen": {
+            "training": {
+              "net": -0.25,
+              "reads": 1,
+              "alerts": 0
+            },
+            "evaluation": {
+              "net": 1.0,
+              "reads": 8,
+              "alerts": 3
+            }
+          },
+          "reset": {
+            "training": {
+              "net": -7.0,
+              "reads": 28,
+              "alerts": 0
+            },
+            "evaluation": {
+              "net": -5.5,
+              "reads": 38,
+              "alerts": 4
+            }
+          },
+          "shuffled": {
+            "training": {
+              "net": -0.25,
+              "reads": 1,
+              "alerts": 0
+            },
+            "evaluation": {
+              "net": -0.5,
+              "reads": 2,
+              "alerts": 0
+            }
+          },
+          "static": {
+            "training": {
+              "net": 0.0,
+              "reads": 0,
+              "alerts": 0
+            },
+            "evaluation": {
+              "net": 0.0,
+              "reads": 0,
+              "alerts": 0
+            }
+          }
+        }
+      },
+      "localChanges": {
+        "acorn": [],
+        "@babel/parser": [
+          {
+            "at": 1789257600000,
+            "period": 1785628800000,
+            "receipt": "decision.f0eaaa10-881b-4594-b812-703fd3273d2f",
+            "full": "@babel/traverse",
+            "fixedAtSameHistory": "@skip"
+          }
+        ]
+      },
+      "comparison": {
+        "acorn": {
+          "vsBaseline": 0.0,
+          "vsFixedPrior": 0.0,
+          "vsSkip": 0.0,
+          "lifetimeVsBaseline": 0.5,
+          "lifetimeVsPrior": 0.0,
+          "changedPeriods": 0
+        },
+        "@babel/parser": {
+          "vsBaseline": 0.0,
+          "vsFixedPrior": -0.25,
+          "vsSkip": -0.5,
+          "lifetimeVsBaseline": 0.5,
+          "lifetimeVsPrior": -0.25,
+          "changedPeriods": 1
+        }
+      },
+      "passesGates": false
+    },
+    "development": {
+      "panel": "development",
+      "scores": {
+        "baseline": {
+          "vite": {
+            "training": {
+              "windows": 90,
+              "candidates": 227,
+              "reads": 21,
+              "cost": 5.25,
+              "alerts": 0,
+              "net": -5.25,
+              "unlabelledReads": 16,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 151,
+                  "sumSquared": 9.684835600907038,
+                  "mean": 0.06413798411196714
+                },
+                "paid/hitGivenUsable": {
+                  "n": 5,
+                  "sumSquared": 1.1666666666666665,
+                  "mean": 0.2333333333333333
+                }
+              },
+              "reasoningMs": 313.1508999999989,
+              "actionMs": 25.637500000000898,
+              "gatewayWallMs": 2572.6290999999983
+            },
+            "evaluation": {
+              "windows": 111,
+              "candidates": 195,
+              "reads": 10,
+              "cost": 2.5,
+              "alerts": 1,
+              "net": -1.5,
+              "unlabelledReads": 7,
+              "detectableWindows": 3,
+              "missedDetectableWindows": 2,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 144,
+                  "sumSquared": 8.583556311413442,
+                  "mean": 0.05960802994037113
+                },
+                "paid/hitGivenUsable": {
+                  "n": 3,
+                  "sumSquared": 0.7936734693877551,
+                  "mean": 0.2645578231292517
+                }
+              },
+              "reasoningMs": 532.5146000000036,
+              "actionMs": 12.216500000000451,
+              "gatewayWallMs": 3689.6433999999995
+            }
+          },
+          "type-fest": {
+            "training": {
+              "windows": 30,
+              "candidates": 32,
+              "reads": 5,
+              "cost": 1.25,
+              "alerts": 0,
+              "net": -1.25,
+              "unlabelledReads": 0,
+              "detectableWindows": 4,
+              "missedDetectableWindows": 4,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 32,
+                  "sumSquared": 4.7684467120181395,
+                  "mean": 0.14901395975056686
+                },
+                "paid/hitGivenUsable": {
+                  "n": 5,
+                  "sumSquared": 1.1666666666666667,
+                  "mean": 0.23333333333333334
+                }
+              },
+              "reasoningMs": 68.55280000000039,
+              "actionMs": 6.305499999999483,
+              "gatewayWallMs": 1068.569400000003
+            },
+            "evaluation": {
+              "windows": 24,
+              "candidates": 25,
+              "reads": 1,
+              "cost": 0.25,
+              "alerts": 0,
+              "net": -0.25,
+              "unlabelledReads": 0,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 25,
+                  "sumSquared": 0.7196301020408166,
+                  "mean": 0.028785204081632664
+                },
+                "paid/hitGivenUsable": {
+                  "n": 1,
+                  "sumSquared": 0.16000000000000003,
+                  "mean": 0.16000000000000003
+                }
+              },
+              "reasoningMs": 50.29150000000118,
+              "actionMs": 1.5568999999995867,
+              "gatewayWallMs": 757.7670000000016
+            }
+          }
+        },
+        "prior": {
+          "vite": {
+            "training": {
+              "windows": 90,
+              "candidates": 227,
+              "reads": 1,
+              "cost": 0.25,
+              "alerts": 0,
+              "net": -0.25,
+              "unlabelledReads": 0,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 151,
+                  "sumSquared": 17.05555555555551,
+                  "mean": 0.11295069904341398
+                },
+                "all/retrieval": {
+                  "n": 227,
+                  "sumSquared": 2.2699999999999956,
+                  "mean": 0.009999999999999981
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 227,
+                  "sumSquared": 52.1875,
+                  "mean": 0.22990088105726872
+                },
+                "all/realizedAlert": {
+                  "n": 227,
+                  "sumSquared": 11.681718750000025,
+                  "mean": 0.051461316079295265
+                },
+                "paid/hitGivenUsable": {
+                  "n": 1,
+                  "sumSquared": 0.25,
+                  "mean": 0.25
+                },
+                "paid/retrieval": {
+                  "n": 1,
+                  "sumSquared": 0.009999999999999995,
+                  "mean": 0.009999999999999995
+                },
+                "paid/usableGivenRetrieved": {
+                  "n": 1,
+                  "sumSquared": 0.0625,
+                  "mean": 0.0625
+                },
+                "paid/realizedAlert": {
+                  "n": 1,
+                  "sumSquared": 0.11390625000000001,
+                  "mean": 0.11390625000000001
+                }
+              },
+              "reasoningMs": 256.62819999999954,
+              "actionMs": 2.1170999999999935,
+              "gatewayWallMs": 2148.370699999999
+            },
+            "evaluation": {
+              "windows": 111,
+              "candidates": 195,
+              "reads": 0,
+              "cost": 0.0,
+              "alerts": 0,
+              "net": 0.0,
+              "unlabelledReads": 0,
+              "detectableWindows": 3,
+              "missedDetectableWindows": 3,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 144,
+                  "sumSquared": 17.333333333333297,
+                  "mean": 0.12037037037037011
+                },
+                "all/retrieval": {
+                  "n": 195,
+                  "sumSquared": 1.9500000000000015,
+                  "mean": 0.010000000000000007
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 195,
+                  "sumSquared": 37.6875,
+                  "mean": 0.19326923076923078
+                },
+                "all/realizedAlert": {
+                  "n": 195,
+                  "sumSquared": 12.071875000000022,
+                  "mean": 0.061907051282051394
+                }
+              },
+              "reasoningMs": 363.8819999999955,
+              "actionMs": 0.0,
+              "gatewayWallMs": 3077.3748999999975
+            }
+          },
+          "type-fest": {
+            "training": {
+              "windows": 30,
+              "candidates": 32,
+              "reads": 1,
+              "cost": 0.25,
+              "alerts": 0,
+              "net": -0.25,
+              "unlabelledReads": 0,
+              "detectableWindows": 4,
+              "missedDetectableWindows": 4,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 32,
+                  "sumSquared": 5.027777777777775,
+                  "mean": 0.15711805555555547
+                },
+                "all/retrieval": {
+                  "n": 32,
+                  "sumSquared": 0.3200000000000001,
+                  "mean": 0.010000000000000004
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 32,
+                  "sumSquared": 2.0,
+                  "mean": 0.0625
+                },
+                "all/realizedAlert": {
+                  "n": 32,
+                  "sumSquared": 3.8832812500000022,
+                  "mean": 0.12135253906250007
+                },
+                "paid/hitGivenUsable": {
+                  "n": 1,
+                  "sumSquared": 0.25,
+                  "mean": 0.25
+                },
+                "paid/retrieval": {
+                  "n": 1,
+                  "sumSquared": 0.009999999999999995,
+                  "mean": 0.009999999999999995
+                },
+                "paid/usableGivenRetrieved": {
+                  "n": 1,
+                  "sumSquared": 0.0625,
+                  "mean": 0.0625
+                },
+                "paid/realizedAlert": {
+                  "n": 1,
+                  "sumSquared": 0.11390625000000001,
+                  "mean": 0.11390625000000001
+                }
+              },
+              "reasoningMs": 65.83760000000257,
+              "actionMs": 0.9050999999999476,
+              "gatewayWallMs": 996.7707000000009
+            },
+            "evaluation": {
+              "windows": 24,
+              "candidates": 25,
+              "reads": 0,
+              "cost": 0.0,
+              "alerts": 0,
+              "net": 0.0,
+              "unlabelledReads": 0,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 25,
+                  "sumSquared": 2.7777777777777786,
+                  "mean": 0.11111111111111115
+                },
+                "all/retrieval": {
+                  "n": 25,
+                  "sumSquared": 0.25000000000000006,
+                  "mean": 0.010000000000000002
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 25,
+                  "sumSquared": 1.5625,
+                  "mean": 0.0625
+                },
+                "all/realizedAlert": {
+                  "n": 25,
+                  "sumSquared": 1.265625,
+                  "mean": 0.050625
+                }
+              },
+              "reasoningMs": 49.84729999999854,
+              "actionMs": 0.0,
+              "gatewayWallMs": 747.6561000000029
+            }
+          }
+        },
+        "learned": {
+          "vite": {
+            "training": {
+              "windows": 90,
+              "candidates": 227,
+              "reads": 1,
+              "cost": 0.25,
+              "alerts": 0,
+              "net": -0.25,
+              "unlabelledReads": 0,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 151,
+                  "sumSquared": 17.05555555555551,
+                  "mean": 0.11295069904341398
+                },
+                "all/retrieval": {
+                  "n": 227,
+                  "sumSquared": 1.881239669421484,
+                  "mean": 0.008287399424764245
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 227,
+                  "sumSquared": 51.354999999999976,
+                  "mean": 0.22623348017621134
+                },
+                "all/realizedAlert": {
+                  "n": 227,
+                  "sumSquared": 12.17528165174473,
+                  "mean": 0.05363560199006489
+                },
+                "paid/hitGivenUsable": {
+                  "n": 1,
+                  "sumSquared": 0.25,
+                  "mean": 0.25
+                },
+                "paid/retrieval": {
+                  "n": 1,
+                  "sumSquared": 0.009999999999999995,
+                  "mean": 0.009999999999999995
+                },
+                "paid/usableGivenRetrieved": {
+                  "n": 1,
+                  "sumSquared": 0.0625,
+                  "mean": 0.0625
+                },
+                "paid/realizedAlert": {
+                  "n": 1,
+                  "sumSquared": 0.11390625000000001,
+                  "mean": 0.11390625000000001
+                }
+              },
+              "reasoningMs": 266.33729999999946,
+              "actionMs": 1.4855000000000018,
+              "gatewayWallMs": 2156.0004999999996
+            },
+            "evaluation": {
+              "windows": 111,
+              "candidates": 195,
+              "reads": 0,
+              "cost": 0.0,
+              "alerts": 0,
+              "net": 0.0,
+              "unlabelledReads": 0,
+              "detectableWindows": 3,
+              "missedDetectableWindows": 3,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 144,
+                  "sumSquared": 17.333333333333297,
+                  "mean": 0.12037037037037011
+                },
+                "all/retrieval": {
+                  "n": 195,
+                  "sumSquared": 1.6115702479338816,
+                  "mean": 0.008264462809917342
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 195,
+                  "sumSquared": 37.16999999999999,
+                  "mean": 0.19061538461538455
+                },
+                "all/realizedAlert": {
+                  "n": 195,
+                  "sumSquared": 12.417814508723625,
+                  "mean": 0.06368110004473654
+                }
+              },
+              "reasoningMs": 379.737000000001,
+              "actionMs": 0.0,
+              "gatewayWallMs": 3068.3615000000013
+            }
+          },
+          "type-fest": {
+            "training": {
+              "windows": 30,
+              "candidates": 32,
+              "reads": 1,
+              "cost": 0.25,
+              "alerts": 0,
+              "net": -0.25,
+              "unlabelledReads": 0,
+              "detectableWindows": 4,
+              "missedDetectableWindows": 4,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 32,
+                  "sumSquared": 5.027777777777775,
+                  "mean": 0.15711805555555547
+                },
+                "all/retrieval": {
+                  "n": 32,
+                  "sumSquared": 0.2661983471074381,
+                  "mean": 0.008318698347107441
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 32,
+                  "sumSquared": 2.0,
+                  "mean": 0.0625
+                },
+                "all/realizedAlert": {
+                  "n": 32,
+                  "sumSquared": 3.896964101239666,
+                  "mean": 0.12178012816373956
+                },
+                "paid/hitGivenUsable": {
+                  "n": 1,
+                  "sumSquared": 0.25,
+                  "mean": 0.25
+                },
+                "paid/retrieval": {
+                  "n": 1,
+                  "sumSquared": 0.009999999999999995,
+                  "mean": 0.009999999999999995
+                },
+                "paid/usableGivenRetrieved": {
+                  "n": 1,
+                  "sumSquared": 0.0625,
+                  "mean": 0.0625
+                },
+                "paid/realizedAlert": {
+                  "n": 1,
+                  "sumSquared": 0.11390625000000001,
+                  "mean": 0.11390625000000001
+                }
+              },
+              "reasoningMs": 67.38439999999991,
+              "actionMs": 0.9155000000000655,
+              "gatewayWallMs": 988.5920999999953
+            },
+            "evaluation": {
+              "windows": 24,
+              "candidates": 25,
+              "reads": 0,
+              "cost": 0.0,
+              "alerts": 0,
+              "net": 0.0,
+              "unlabelledReads": 0,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 25,
+                  "sumSquared": 2.7777777777777786,
+                  "mean": 0.11111111111111115
+                },
+                "all/retrieval": {
+                  "n": 25,
+                  "sumSquared": 0.20661157024793395,
+                  "mean": 0.008264462809917357
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 25,
+                  "sumSquared": 1.54,
+                  "mean": 0.0616
+                },
+                "all/realizedAlert": {
+                  "n": 25,
+                  "sumSquared": 1.2984389348025709,
+                  "mean": 0.05193755739210284
+                }
+              },
+              "reasoningMs": 56.40939999999955,
+              "actionMs": 0.0,
+              "gatewayWallMs": 753.7559000000001
+            }
+          }
+        },
+        "resumed": {
+          "vite": {
+            "training": {
+              "windows": 90,
+              "candidates": 227,
+              "reads": 1,
+              "cost": 0.25,
+              "alerts": 0,
+              "net": -0.25,
+              "unlabelledReads": 0,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 151,
+                  "sumSquared": 17.05555555555551,
+                  "mean": 0.11295069904341398
+                },
+                "all/retrieval": {
+                  "n": 227,
+                  "sumSquared": 1.881239669421484,
+                  "mean": 0.008287399424764245
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 227,
+                  "sumSquared": 51.354999999999976,
+                  "mean": 0.22623348017621134
+                },
+                "all/realizedAlert": {
+                  "n": 227,
+                  "sumSquared": 12.17528165174473,
+                  "mean": 0.05363560199006489
+                },
+                "paid/hitGivenUsable": {
+                  "n": 1,
+                  "sumSquared": 0.25,
+                  "mean": 0.25
+                },
+                "paid/retrieval": {
+                  "n": 1,
+                  "sumSquared": 0.009999999999999995,
+                  "mean": 0.009999999999999995
+                },
+                "paid/usableGivenRetrieved": {
+                  "n": 1,
+                  "sumSquared": 0.0625,
+                  "mean": 0.0625
+                },
+                "paid/realizedAlert": {
+                  "n": 1,
+                  "sumSquared": 0.11390625000000001,
+                  "mean": 0.11390625000000001
+                }
+              },
+              "reasoningMs": 265.6481000000015,
+              "actionMs": 1.0831000000000017,
+              "gatewayWallMs": 2118.2529999999983
+            },
+            "evaluation": {
+              "windows": 111,
+              "candidates": 195,
+              "reads": 0,
+              "cost": 0.0,
+              "alerts": 0,
+              "net": 0.0,
+              "unlabelledReads": 0,
+              "detectableWindows": 3,
+              "missedDetectableWindows": 3,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 144,
+                  "sumSquared": 17.333333333333297,
+                  "mean": 0.12037037037037011
+                },
+                "all/retrieval": {
+                  "n": 195,
+                  "sumSquared": 1.6115702479338816,
+                  "mean": 0.008264462809917342
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 195,
+                  "sumSquared": 37.16999999999999,
+                  "mean": 0.19061538461538455
+                },
+                "all/realizedAlert": {
+                  "n": 195,
+                  "sumSquared": 12.417814508723625,
+                  "mean": 0.06368110004473654
+                }
+              },
+              "reasoningMs": 378.79660000000064,
+              "actionMs": 0.0,
+              "gatewayWallMs": 3353.8229
+            }
+          },
+          "type-fest": {
+            "training": {
+              "windows": 30,
+              "candidates": 32,
+              "reads": 1,
+              "cost": 0.25,
+              "alerts": 0,
+              "net": -0.25,
+              "unlabelledReads": 0,
+              "detectableWindows": 4,
+              "missedDetectableWindows": 4,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 32,
+                  "sumSquared": 5.027777777777775,
+                  "mean": 0.15711805555555547
+                },
+                "all/retrieval": {
+                  "n": 32,
+                  "sumSquared": 0.2661983471074381,
+                  "mean": 0.008318698347107441
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 32,
+                  "sumSquared": 2.0,
+                  "mean": 0.0625
+                },
+                "all/realizedAlert": {
+                  "n": 32,
+                  "sumSquared": 3.896964101239666,
+                  "mean": 0.12178012816373956
+                },
+                "paid/hitGivenUsable": {
+                  "n": 1,
+                  "sumSquared": 0.25,
+                  "mean": 0.25
+                },
+                "paid/retrieval": {
+                  "n": 1,
+                  "sumSquared": 0.009999999999999995,
+                  "mean": 0.009999999999999995
+                },
+                "paid/usableGivenRetrieved": {
+                  "n": 1,
+                  "sumSquared": 0.0625,
+                  "mean": 0.0625
+                },
+                "paid/realizedAlert": {
+                  "n": 1,
+                  "sumSquared": 0.11390625000000001,
+                  "mean": 0.11390625000000001
+                }
+              },
+              "reasoningMs": 74.67859999999791,
+              "actionMs": 1.3852999999999156,
+              "gatewayWallMs": 807.9126000000001
+            },
+            "evaluation": {
+              "windows": 24,
+              "candidates": 25,
+              "reads": 0,
+              "cost": 0.0,
+              "alerts": 0,
+              "net": 0.0,
+              "unlabelledReads": 0,
+              "detectableWindows": 0,
+              "missedDetectableWindows": 0,
+              "brier": {
+                "all/hitGivenUsable": {
+                  "n": 25,
+                  "sumSquared": 2.7777777777777786,
+                  "mean": 0.11111111111111115
+                },
+                "all/retrieval": {
+                  "n": 25,
+                  "sumSquared": 0.20661157024793395,
+                  "mean": 0.008264462809917357
+                },
+                "all/usableGivenRetrieved": {
+                  "n": 25,
+                  "sumSquared": 1.54,
+                  "mean": 0.0616
+                },
+                "all/realizedAlert": {
+                  "n": 25,
+                  "sumSquared": 1.2984389348025709,
+                  "mean": 0.05193755739210284
+                }
+              },
+              "reasoningMs": 55.057300000001305,
+              "actionMs": 0.0,
+              "gatewayWallMs": 733.799399999999
+            }
+          }
+        }
+      },
+      "controls": {
+        "vite": {
+          "full": {
+            "training": {
+              "net": -0.25,
+              "reads": 1,
+              "alerts": 0
+            },
+            "evaluation": {
+              "net": 0.0,
+              "reads": 0,
+              "alerts": 0
+            }
+          },
+          "frozen": {
+            "training": {
+              "net": -0.25,
+              "reads": 1,
+              "alerts": 0
+            },
+            "evaluation": {
+              "net": 0.0,
+              "reads": 0,
+              "alerts": 0
+            }
+          },
+          "reset": {
+            "training": {
+              "net": -7.0,
+              "reads": 28,
+              "alerts": 0
+            },
+            "evaluation": {
+              "net": -9.5,
+              "reads": 38,
+              "alerts": 0
+            }
+          },
+          "shuffled": {
+            "training": {
+              "net": -0.25,
+              "reads": 1,
+              "alerts": 0
+            },
+            "evaluation": {
+              "net": 0.0,
+              "reads": 0,
+              "alerts": 0
+            }
+          },
+          "static": {
+            "training": {
+              "net": 0.0,
+              "reads": 0,
+              "alerts": 0
+            },
+            "evaluation": {
+              "net": 0.0,
+              "reads": 0,
+              "alerts": 0
+            }
+          }
+        },
+        "type-fest": {
+          "full": {
+            "training": {
+              "net": -0.25,
+              "reads": 1,
+              "alerts": 0
+            },
+            "evaluation": {
+              "net": 0.0,
+              "reads": 0,
+              "alerts": 0
+            }
+          },
+          "frozen": {
+            "training": {
+              "net": -0.25,
+              "reads": 1,
+              "alerts": 0
+            },
+            "evaluation": {
+              "net": 0.0,
+              "reads": 0,
+              "alerts": 0
+            }
+          },
+          "reset": {
+            "training": {
+              "net": -1.5,
+              "reads": 22,
+              "alerts": 4
+            },
+            "evaluation": {
+              "net": -4.25,
+              "reads": 17,
+              "alerts": 0
+            }
+          },
+          "shuffled": {
+            "training": {
+              "net": -0.25,
+              "reads": 1,
+              "alerts": 0
+            },
+            "evaluation": {
+              "net": 0.0,
+              "reads": 0,
+              "alerts": 0
+            }
+          },
+          "static": {
+            "training": {
+              "net": 0.0,
+              "reads": 0,
+              "alerts": 0
+            },
+            "evaluation": {
+              "net": 0.0,
+              "reads": 0,
+              "alerts": 0
+            }
+          }
+        }
+      },
+      "localChanges": {
+        "vite": [],
+        "type-fest": []
+      },
+      "comparison": {
+        "vite": {
+          "vsBaseline": 1.5,
+          "vsFixedPrior": 0.0,
+          "vsSkip": 0.0,
+          "lifetimeVsBaseline": 6.5,
+          "lifetimeVsPrior": 0.0,
+          "changedPeriods": 0
+        },
+        "type-fest": {
+          "vsBaseline": 0.25,
+          "vsFixedPrior": 0.0,
+          "vsSkip": 0.0,
+          "lifetimeVsBaseline": 1.25,
+          "lifetimeVsPrior": 0.0,
+          "changedPeriods": 0
+        }
+      },
+      "passesGates": false
+    }
+  },
+  "promote": false
+}

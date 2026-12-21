@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "checks": 14,
+  "checkNames": [
+    "matched evaluation package is not authorized and binds current code",
+    "unauthorized runner fails closed without producing a report",
+    "estimator authorization denial occurs before fetch",
+    "strict estimate schema rejects extra keys and out-of-range values",
+    "prompt construction rejects oracle aliases",
+    "valid live estimate produces a gate value and hashed latency audit",
+    "missing credential fails before fetch",
+    "insecure endpoint and approval mismatches fail closed",
+    "HTTP and malformed responses fail without fallback",
+    "timeout and request budget are enforced",
+    "cost budget is metered and enforced after the call",
+    "raw request and response retention excludes credentials",
+    "authorized runner mechanics use the live arm without fallback and retain raw artifacts",
+    "default package remains unauthorized after scripted mechanics tests"
+  ],
+  "liveModelRequestMade": false,
+  "networkIsolation": "INJECTED_FETCH_ONLY",
+  "packageStatus": "NOT_AUTHORIZED_NOT_READY",
+  "evidenceClass": "SCRIPTED_LIVE_MODEL_ADAPTER_AND_RUNNER_MECHANICS_NOT_LIVE_MODEL_EVIDENCE"
+}

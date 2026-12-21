@@ -1,0 +1,89 @@
+{
+  "result": {
+    "exit": 0,
+    "stderr": ""
+  },
+  "observed": {
+    "id": "envelope",
+    "operationId": "six-independent-learning-processes",
+    "occurrence": "once",
+    "outputRoot": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch58\\native-envelope-v1",
+    "request": {
+      "version": "process-tree-request.v1",
+      "executable": "C:\\Users\\28646\\AppData\\Local\\Programs\\cursor\\resources\\app\\resources\\helpers\\node.exe",
+      "args": [
+        "C:\\s\\dsh-proactive\\scripts\\run-file-lifecycle-envelope.mjs",
+        "--collect",
+        "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch58\\native-envelope-v1"
+      ],
+      "cwd": "C:\\s\\dsh-proactive",
+      "budget": {
+        "cpuMs": 600000,
+        "wallMs": 660000
+      },
+      "pollMs": 10
+    },
+    "toolBudget": {
+      "tariff": 324,
+      "queries": 120,
+      "actions": 120
+    },
+    "sequence": 0,
+    "at": 1796521322045,
+    "state": "observed",
+    "reportPath": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch58\\native-envelope-v1-budget\\attempts\\envelope\\report.json",
+    "requestPath": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch58\\native-envelope-v1-budget\\attempts\\envelope\\request.json",
+    "process": {
+      "cpuMs": 291093.75,
+      "wallMs": 510121.9179,
+      "success": true,
+      "withinBudget": true,
+      "reportDigest": "26dbd25fcd7e0e776a3fbc21a0780226d4395ed939568814a486a6006adfbe88",
+      "report": {
+        "version": "process-tree-report.v1",
+        "runId": "38d4fbff-0917-4787-b0fc-3085aca5afe9",
+        "requestSha256": "8529158c1f344a4a2ef7c5fa9db10b94983daaafc4e36fbbab13dcd754c51491",
+        "request": {
+          "version": "process-tree-request.v1",
+          "executable": "C:\\Users\\28646\\AppData\\Local\\Programs\\cursor\\resources\\app\\resources\\helpers\\node.exe",
+          "args": [
+            "C:\\s\\dsh-proactive\\scripts\\run-file-lifecycle-envelope.mjs",
+            "--collect",
+            "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch58\\native-envelope-v1"
+          ],
+          "cwd": "C:\\s\\dsh-proactive",
+          "budget": {
+            "cpuMs": 600000,
+            "wallMs": 660000
+          },
+          "pollMs": 10
+        },
+        "status": "observed",
+        "hostStartedAt": 1796521359063,
+        "rootPid": 20808,
+        "measurement": {
+          "clock": "QueryPerformanceCounter",
+          "scope": "windows-job-tree-through-zero-active",
+          "termination": "none",
+          "user100ns": 2506093750,
+          "kernel100ns": 404843750,
+          "frequency": 10000000,
+          "startTicks": "350783210420",
+          "endTicks": "355884429599",
+          "totalProcesses": 68,
+          "activeProcesses": 0,
+          "rootPid": 20808,
+          "rootExitCode": 0,
+          "peakActiveProcesses": 20,
+          "cpuMs": 291093.75,
+          "wallMs": 510121.9179,
+          "suspendedBeforeAssignment": true,
+          "breakawayAllowed": false
+        },
+        "hostFinishedAt": 1796521869955
+      }
+    },
+    "business": null,
+    "launchAt": 1796521358472
+  }
+}

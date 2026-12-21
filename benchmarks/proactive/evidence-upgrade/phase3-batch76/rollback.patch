@@ -1,0 +1,364 @@
+diff --git a/src/runtime/file-paired-read.ts b/src/runtime/file-paired-read.ts
+--- a/src/runtime/file-paired-read.ts
++++ b/src/runtime/file-paired-read.ts
+@@ -3,9 +3,27 @@
+ import type { FileChangeRecord, FileLearningMode } from './file-change-contract.js';
+ import type { ScopePairForecast } from '../scope-window.js';
+ 
+-export type PairedReadRule = 'paired-opportunity.v1' | 'paired-first.v1' | 'paired-second.v1';
++type AgeRule = `paired-age-${'a'|'b'}${1|2}-${'first'|'second'}.v1`;
++export type PairedReadRule = 'paired-opportunity.v1' | 'paired-first.v1' | 'paired-second.v1' | AgeRule;
++const agePattern=/^paired-age-([ab])([12])-(first|second)\.v1$/;
+ export function isPairedRead(rule:unknown):rule is PairedReadRule {
+-  return rule==='paired-opportunity.v1'||rule==='paired-first.v1'||rule==='paired-second.v1';
++  return rule==='paired-opportunity.v1'||rule==='paired-first.v1'||rule==='paired-second.v1'||
++    typeof rule==='string'&&agePattern.test(rule);
++}
++
++function recentChanges(match:RegExpExecArray,scopes:readonly string[],prefix:readonly FileChangeRecord[],at:number){
++  const scope=scopes[match[1]==='a'?0:1],lookback=Number(match[2]);
++  const recent=prefix.slice(-lookback);
++  const sources=recent.map(r=>(r.priorDecision??r.decision).id);
++  const bits=recent.map(r=>{
++    const {observation,verdict}=r.originalResult??r;
++    if(!observation||!verdict||verdict.status==='result-missing'||
++      observation.at<r.task.windowEnd||observation.at>Math.min(at,r.task.deadlineAt))return null;
++    const changed=verdict.changed[scope];
++    return typeof changed==='boolean'?changed:null;
++  });
++  const quiet=bits.length===lookback&&!bits.includes(null)?bits.every(bit=>bit===false):null;
++  return {scope,lookback,whenQuiet:match[3],sources,quiet};
+ }
+ 
+ function bestRead(counts:readonly number[], scopes:readonly string[]){
+@@ -33,9 +51,18 @@
+   const previous=slot===2?evals.at(-1):undefined;
+   return {slot,previousTask:previous?.task.id??null,alreadySpent:previous?attempted(previous):false};
+ }
+-export function choosePairedRead(rule:PairedReadRule, joint:ScopePairForecast, prefix:readonly FileChangeRecord[], mode:FileLearningMode, position:ReturnType<typeof pairPosition>){
++export function choosePairedRead(rule:PairedReadRule, joint:ScopePairForecast, prefix:readonly FileChangeRecord[], mode:FileLearningMode, position:ReturnType<typeof pairPosition>,at:number){
+   const {slot,alreadySpent}=position;
+   const best=bestRead(joint.counts,joint.scopes);
++  const age=agePattern.exec(rule);
++  if(age){
++    // A second slot only reconciles the allowance. It cannot use the newly
++    // verified first window to change which slot the first decision preferred.
++    const cadence=slot===1?recentChanges(age,joint.scopes,prefix,at):undefined;
++    const buy=cadence?cadence.quiet===null||cadence.quiet===(cadence.whenQuiet==='first'):!alreadySpent;
++    return {rule,...position,reservationValue:null,...(cadence?{cadence}:{}),
++      selected:buy&&!alreadySpent?'inspect:'+best.scope:'none'};
++  }
+   let buy=false, reservationValue:number|null=null;
+   if(rule!=='paired-opportunity.v1'){
+     buy=slot===(rule==='paired-first.v1'?1:2);
+diff --git a/src/runtime/file-change-domain.ts b/src/runtime/file-change-domain.ts
+--- a/src/runtime/file-change-domain.ts
++++ b/src/runtime/file-change-domain.ts
+@@ -492,7 +492,7 @@
+     if(isPairedRead(rule)&&r.task.phase==='eval'&&policy!=='none'&&!exhausted){
+       const prefix=this.prefixBefore(r),position=this.pairPosition(prefix);
+       if(policy==='value'){
+-        paired=choosePairedRead(rule,this.pairForecast(d) as ScopePairForecast,prefix,this.modeFor(r.task),position);
++        paired=choosePairedRead(rule,this.pairForecast(d) as ScopePairForecast,prefix,this.modeFor(r.task),position,d.at);
+       }else if(position.alreadySpent){
+         paired={rule,...position,reservationValue:null,selected:'none'};
+       }
+diff --git a/scripts/score-optional-native-dispatch.mjs b/scripts/score-optional-native-dispatch.mjs
+--- a/scripts/score-optional-native-dispatch.mjs
++++ b/scripts/score-optional-native-dispatch.mjs
+@@ -168,10 +168,24 @@
+   return [panel.id,mode,information,...(dispatch==='observed-value'||(dispatch==='execute'&&information==='none')?[dispatch]:[]),'joint-pair.v1'].join('-');
+ }
+ 
+-function pairedReference(rule, model, history, mode, q, rows, ordinal) {
++function pairedReference(rule, model, history, mode, q, rows, ordinal, records) {
+   const slot=1+ordinal%2;
+   const previous=slot===2?rows.at(-1):null;
+   const alreadySpent=previous!==null && previous.query!==null;
++  if(rule.startsWith('paired-age-')){
++    const [,letter,width,whenQuiet]=/^paired-age-([ab])([12])-(first|second)\.v1$/.exec(rule);
++    const index=letter==='a'?0:1,lookback=Number(width);
++    let cadence,selected=alreadySpent?'none':q.best;
++    if(slot===1){
++      // Earlier rows have independently verified bytes and timely verdicts.
++      const past=rows.slice(-lookback);
++      const quiet=past.length===lookback?past.every(row=>!row.labels[index]):null;
++      const sources=records.slice(rows.length-past.length,rows.length).map(r=>r.prior.id);
++      cadence={scope:model.joint.scopes[index],lookback,whenQuiet,sources,quiet};
++      if(quiet!==null&&quiet!==(whenQuiet==='first'))selected='none';
++    }
++    return {rule,slot,previousTask:previous?.id??null,alreadySpent,reservationValue:null,...(cadence?{cadence}:{}),selected};
++  }
+   const net=q.exact[q.best];
+   let buy, reservationValue=null;
+   if(rule==='paired-first.v1'||rule==='paired-second.v1'){
+@@ -280,7 +294,7 @@
+       q.gains={none:0};
+       q.selected='none';
+     }else if(rule&&task.phase==='eval'){
+-      allocation=pairedReference(rule,model,history,mode,q,rows,i-panel.train);
++      allocation=pairedReference(rule,model,history,mode,q,rows,i-panel.train,records);
+       q.selected=allocation.selected;
+     }
+     assert.deepEqual(r.query.context.pairedRead,allocation);
+diff --git a/scripts/verify-all.mjs b/scripts/verify-all.mjs
+--- a/scripts/verify-all.mjs
++++ b/scripts/verify-all.mjs
+@@ -6,7 +6,7 @@
+ import { fileURLToPath } from 'node:url';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+-const expectedVerifierCount = 326;
++const expectedVerifierCount = 327;
+ // These offline audits consume caller-supplied archived trajectories and output paths.
+ const archiveAudits = new Set([
+   'verify-information-value-review.mjs', 'verify-file-history-isolation.mjs', 'verify-file-history-checkpoints.mjs',
+diff --git a/scripts/check-paired-age.mjs b/scripts/check-paired-age.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/check-paired-age.mjs
+@@ -0,0 +1,67 @@
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import {choosePairedRead,isPairedRead} from '../src/runtime/file-paired-read.ts';
++import {FileChangeDomain} from '../dist/index.mjs';
++
++const joint={version:'joint-pair.v1',counts:[4,2,2,4],scopes:['x','y'],windowIds:[]};
++const position={slot:1,previousTask:null,alreadySpent:false};
++const row=(id,t,x,y)=>({task:{id,phase:'eval',windowEnd:t,deadlineAt:t+1},decision:{id:'decision-'+id},
++  observation:{at:t},verdict:{status:'not-executed',goalAchieved:null,changed:{x,y}}});
++const history=[row('one',1,true,false),row('two',2,false,false)];
++function select(rule,entries=history,pos=position,at=3){
++  assert.ok(isPairedRead(rule),'registered age rule must be admitted');
++  return choosePairedRead(rule,joint,entries,'full',pos,at);
++}
++for(const [letter,i] of [['a',0],['b',1]])for(const n of [1,2])for(const when of ['first','second']){
++  const rule='paired-age-'+letter+n+'-'+when+'.v1';
++  const quiet=i===1||n===1;
++  const r=select(rule);
++  assert.equal(r.selected!=='none',quiet===(when==='first'));
++  assert.equal(r.cadence.quiet,quiet);
++  assert.equal(r.cadence.scope,joint.scopes[i]);
++  assert.deepEqual(r.cadence.sources,history.slice(-n).map(v=>v.decision.id));
++  assert.equal(select(rule,history,{slot:2,previousTask:'two',alreadySpent:true}).selected,'none');
++  assert.notEqual(select(rule,history,{slot:2,previousTask:'two',alreadySpent:false}).selected,'none');
++}
++assert.equal(isPairedRead('paired-age-a3-first.v1'),false);
++const fallback='paired-age-b2-second.v1';
++for(const invalid of [history.slice(1),[history[0],{...history[1],observation:{at:100}}],[
++  history[0],{...history[1],verdict:{...history[1].verdict,status:'result-missing'}}]]){
++  const r=select(fallback,invalid);
++  assert.equal(r.cadence.quiet,null);
++  assert.notEqual(r.selected,'none');
++}
++const corrected={...history[1],originalResult:{observation:{at:2},verdict:{status:'not-executed',changed:{x:false,y:true}}}};
++assert.equal(select(fallback,[history[0],corrected]).cadence.quiet,false);
++assert.equal(select(fallback,history,position,1).cadence.quiet,null);
++console.log('Eight age rules, verified quiet skips, unknown/late evidence, as-of cutoff, original result and spent allowance verified.');
++
++const root=fs.mkdtempSync(path.join(os.tmpdir(),'cadence-restore-'));
++try {
++  const input=path.join(root,'input');fs.mkdirSync(input);
++  for(const scope of joint.scopes)fs.writeFileSync(path.join(input,scope+'.txt'),'initial');
++  let now=10000;
++  const options={root,now:()=>now,scopes:joint.scopes,mode:'full',seed:3,tenantId:'restore-age',objective:'change',
++    forecast:'task-window',byteChangeModel:'joint-pair.v1',information:'value',trainingInformation:'none',
++    informationBudget:2,acquisitionRule:'paired-age-a1-second.v1',dispatchPolicy:'observed-value',
++    actionSampling:'epsilon-uniform-48.v1',actionEntropy:{method:'host-uniform-48.v1',sourceId:'age-fixture',draw:()=>0}};
++  const d=new FileChangeDomain(options);
++  const t=(id,phase)=>({id,phase,windowStart:now,windowEnd:now+1000,deadlineAt:now+2000});
++  const initial=await d.plan(t('initial','train'));
++  now+=1000;await d.execute('initial');d.settle('initial');
++  now+=1000;
++  const decision=await d.plan(t('pair-start','eval'));
++  const receipt=decision.information.decision;
++  assert.equal(receipt.chosenModel,'none');
++  assert.equal(receipt.context.pairedRead.cadence.quiet,true);
++  assert.deepEqual(receipt.context.pairedRead.cadence.sources,[initial.decision.id]);
++  const file=path.join(root,'state.json'),snapshot=fs.readFileSync(file);
++  assert.deepEqual(new FileChangeDomain(options).snapshot(),d.snapshot());
++  const corrupt=JSON.parse(snapshot);
++  corrupt.records.at(-1).information.decision.context.pairedRead.cadence.quiet=false;
++  fs.writeFileSync(file,JSON.stringify(corrupt));
++  assert.throws(()=>new FileChangeDomain(options),/recovery contradicts original evidence/);
++}finally{fs.rmSync(root,{recursive:true,force:true});}
++console.log('Recovery reproduced a real unspent decision and rejected its altered quiet-history receipt.');
+diff --git a/scripts/lib/fit-paired-read-schedule.mjs b/scripts/lib/fit-paired-read-schedule.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/lib/fit-paired-read-schedule.mjs
+@@ -0,0 +1,69 @@
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import {fileURLToPath} from 'node:url';
++import {gunzipSync} from 'node:zlib';
++import {createHash} from 'node:crypto';
++import {scoreTrajectory,rowLabels} from '../score-optional-native-dispatch.mjs';
++import {auditReleaseWeeks} from './audit-release-week-index.mjs';
++
++export const evidence=fileURLToPath(new URL('../../benchmarks/proactive/evidence-upgrade/',import.meta.url));
++export const study=path.join(evidence,'phase3-batch76');
++export const sha=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex');
++export const read=file=>JSON.parse(file.endsWith('.gz')?gunzipSync(fs.readFileSync(file)):fs.readFileSync(file));
++export const round=x=>Number(x.toFixed(6));
++export function readArm(directory,panel,arm){
++  const [mode,information,dispatch,rule]=arm;
++  return read(path.join(directory,'runs',[panel.id,mode,information,rule,dispatch,'joint-pair.v1'].filter(Boolean).join('-')+'.json.gz'));
++}
++function firstSlot(rule,previous){
++  if(rule==='paired-first.v1')return true;
++  if(rule==='paired-second.v1')return false;
++  const [,scope,n,when]=/^paired-age-([ab])([12])-(first|second)\.v1$/.exec(rule);
++  const last=previous.slice(-Number(n));
++  return last.length<Number(n)||last.every(row=>!row.labels[scope==='a'?0:1])===(when==='first');
++}
++
++// Only fixed, actually executed first/second schedules from earlier packages
++// enter the fit. Their common fully verified windows make outcomes comparable.
++export function fitSchedules(registration){
++  const candidates=registration.candidateOrder;
++  assert.equal(new Set(candidates).size,10);
++  const totals=candidates.map(rule=>({rule,realized:0,integrated:0,firstSlots:0}));
++  const trainPairs=[];
++  const sourceDirs=[
++    ['development','phase3-batch72/inputs'],['transfer','phase3-batch74/transfer/inputs'],['holdout','phase3-batch75/holdout/inputs'],
++  ];
++  for(const [k,[split,relative]] of sourceDirs.entries()){
++    const folder=path.join(evidence,'phase3-batch75',split), inputs=path.join(evidence,relative);
++    const protocol=read(path.join(folder,'protocol.json'));
++    const panel=protocol.panels.find(p=>p.id===registration.fitPanels[k]);
++    assert.ok(panel&&panel.last<=registration.fitLast);
++    const input=path.join(inputs,panel.id+'.json.gz'), data=read(input);
++    auditReleaseWeeks(panel,data,read(path.join(inputs,'release-catalog.json.gz')));
++    const labels=rowLabels(data),tape=read(path.join(folder,panel.id+'-tape.json'));
++    const schedules=['paired-first.v1','paired-second.v1'].map(rule=>{
++      const arm=['full','value','observed-value',rule];
++      return scoreTrajectory(protocol,panel,labels,tape,readArm(folder,panel,arm),...arm);
++    });
++    const pairs=[];
++    for(let i=0;i<schedules[0].rows.length;i+=2){
++      const start=panel.train+i,previous=labels.slice(Math.max(0,start-2),start);
++      const outcomes=schedules.map(s=>{
++        const [a,b]=s.rows.slice(i,i+2);
++        assert.equal(a.id,labels[start].id);assert.equal(b.id,labels[start+1].id);
++        return {realized:round(a.actualNet+b.actualNet),integrated:round(a.expectedNet+b.expectedNet)};
++      });
++      pairs.push({tasks:[labels[start].id,labels[start+1].id],prior:previous.map(({id,labels})=>({id,labels})),outcomes});
++      for(const entry of totals){
++        const first=firstSlot(entry.rule,previous),outcome=outcomes[first?0:1];
++        entry.realized+=outcome.realized;entry.integrated+=outcome.integrated;entry.firstSlots+=Number(first);
++      }
++    }
++    trainPairs.push({panel:panel.id,inputSha256:sha(input),pairs});
++  }
++  for(const entry of totals){entry.realized=round(entry.realized);entry.integrated=round(entry.integrated);}
++  const winner=totals.reduce((a,b)=>b.integrated>a.integrated?b:a);
++  return {version:'verified-pair-schedule-fit.v1',registrationSha256:sha(path.join(study,'registration.json')),
++    selected:winner.rule,candidates:totals,trainPairs};
++}
+diff --git a/scripts/verify-native-cadence-transfer.mjs b/scripts/verify-native-cadence-transfer.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/verify-native-cadence-transfer.mjs
+@@ -0,0 +1,98 @@
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import {execFileSync} from 'node:child_process';
++import {fileURLToPath} from 'node:url';
++import {fitSchedules,read,readArm,round,sha,study} from './lib/fit-paired-read-schedule.mjs';
++import {rowLabels,scoreTrajectory,assessNoQuerySupport} from './score-optional-native-dispatch.mjs';
++import {auditReleaseWeeks} from './lib/audit-release-week-index.mjs';
++
++const file=name=>path.join(study,name);
++const registration=read(file('registration.json')),protocol=read(file('protocol.json'));
++const diagnostic=read(file('diagnostic/protocol.json'));
++const fit=fitSchedules(registration);
++assert.deepEqual(fit,read(file('fit.json')));
++assert.equal(fit.selected,protocol.selectedRule);
++assert.equal(protocol.fitSha256,sha(file('fit.json')));
++assert.equal(protocol.registrationSha256,sha(file('registration.json')));
++assert.equal(diagnostic.primaryProtocolSha256,sha(file('protocol.json')));
++assert.equal(diagnostic.frozenBuildSha256,protocol.frozenBuildSha256);
++assert.deepEqual(protocol.panels,registration.panels);assert.deepEqual(diagnostic.panels,registration.panels);
++const bestAge=fit.candidates.filter(r=>r.rule.startsWith('paired-age-')).reduce((a,b)=>b.integrated>a.integrated?b:a);
++assert.equal(diagnostic.selectedRule,bestAge.rule);
++const key=rule=>'full/value/observed-value/'+rule;
++const first=key('paired-first.v1'),second=key('paired-second.v1'),selected=key(fit.selected);
++const controls=[first,second,key('paired-opportunity.v1'),'full/value/observed-value','full/none/observed-value',
++  ...['frozen','reset','shuffled'].map(mode=>[mode,'value','observed-value',fit.selected].join('/')),
++  'static/value/observed-value/paired-first.v1','static/value/observed-value/paired-second.v1'];
++const catalog=read(file('inputs/release-catalog.json.gz'));
++const report={version:'native-cadence-transfer.v1',fitWinner:fit.selected,diagnosticRule:bestAge.rule,
++  metric:'total verified net work credits over 42 evaluation weeks',panels:{}};
++
++for(const panel of protocol.panels){
++  assert.ok(panel.first>registration.fitLast);
++  const data=read(file('inputs/'+panel.id+'.json.gz')),tape=read(file(panel.id+'-tape.json'));
++  auditReleaseWeeks(panel,data,catalog);
++  const labels=rowLabels(data),scores={},arms={};
++  let diagnosticRun;
++  for(const [p,folder] of [[protocol,study],[diagnostic,file('diagnostic')]]){
++    assert.deepEqual(read(path.join(folder,'runs',panel.id+'-tape.json')),tape);
++    for(const arm of p.arms){
++      const name=arm.join('/'),run=readArm(folder,panel,arm);
++      const score=()=>scoreTrajectory(p,panel,labels,tape,run,...arm);
++      const s=score();
++      if(p===diagnostic){
++        diagnosticRun=run;
++        const receipt=run.records[panel.train].query.context.pairedRead.cadence;
++        const source=receipt.sources[0];
++        receipt.sources[0]=run.records[panel.train+1].prior.id;
++        try{assert.throws(score,{code:'ERR_ASSERTION'});}finally{receipt.sources[0]=source;}
++        receipt.quiet=!receipt.quiet;
++        try{assert.throws(score,{code:'ERR_ASSERTION'});}finally{receipt.quiet=!receipt.quiet;}
++      }
++      assert.equal(s.trainQueries,0);assert.ok(s.queries<=p.informationBudget);
++      scores[name]=s;
++      arms[name]={net:s.net,integrated:s.integratedNet,goals:s.goals,reads:s.queries,priorBrier:s.priorBrier,
++        atDispatchBrier:s.actionBrier,cpuMs:s.cpuMs,wallMs:s.wallMs};
++    }
++  }
++  const challenger=scores[key(bestAge.rule)],pairs=[];
++  for(let i=0;i<challenger.rows.length;i+=2){
++    const a=challenger.rows.slice(i,i+2),slot=a[0].query!==null?1:2;
++    assert.equal(a.filter(row=>row.query!==null).length,1);
++    const amounts=(s,k)=>round(s.rows[i][k]+s.rows[i+1][k]);
++    const actualSource=slot===1?scores[first]:scores[second];
++    for(let j=0;j<2;j++){
++      const actual=a[j],reference=actualSource.rows[i+j];
++      for(const field of ['id','labels','query','actual','success','actualNet','expectedNet'])
++        assert.deepEqual(actual[field],reference[field]);
++    }
++    pairs.push({tasks:a.map(r=>r.id),cadence:diagnosticRun.records[panel.train+i].query.context.pairedRead.cadence,
++      actualSlot:slot,net:amounts(challenger,'actualNet'),readFirstOverSecond:round(amounts(scores[first],'actualNet')-amounts(scores[second],'actualNet')),
++      integratedFirstOverSecond:round(amounts(scores[first],'expectedNet')-amounts(scores[second],'expectedNet'))});
++  }
++  const contrasts=Object.fromEntries(controls.map(k=>[k,{realized:round(scores[selected].net-scores[k].net),
++    integrated:round(scores[selected].integratedNet-scores[k].integratedNet)}]));
++  const gate=Object.values(contrasts).every(c=>c.realized>0&&c.integrated>0);
++  const ope=assessNoQuerySupport(diagnosticRun.records,key(bestAge.rule));
++  assert.equal(ope.trajectoryValue,null);assert.equal(ope.supportGaps,21);
++  const contextGroups=[true,false,null].map(quiet=>{
++    const group=pairs.filter(p=>p.cadence.quiet===quiet);
++    return {quiet,n:group.length,firstOverSecond:round(group.reduce((v,p)=>v+p.readFirstOverSecond,0)),
++      integratedFirstOverSecond:round(group.reduce((v,p)=>v+p.integratedFirstOverSecond,0))};
++  });
++  // Perfect hindsight only over the two fixed schedules with the same dispatch.
++  const bestPossible=(k,base)=>round(base+pairs.reduce((v,p)=>v+Math.max(0,-p[k]),0));
++  const hindsight={net:bestPossible('readFirstOverSecond',scores[first].net),
++    integrated:bestPossible('integratedFirstOverSecond',scores[first].integratedNet)};
++  report.panels[panel.id]={arms,contrasts,pairs,contextGroups,hindsight,diagnosticNoReadOpe:ope,registeredGatePassed:gate};
++  console.log(JSON.stringify({panel:panel.id,selected:arms[selected],diagnostic:arms[key(bestAge.rule)],second:arms[second],
++    greedy:arms['full/value/observed-value'],firstSlots:pairs.filter(p=>p.actualSlot===1).length,gate}));
++}
++const result=file('study-results.json');
++if(process.argv.includes('--record'))fs.writeFileSync(result,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
++else {
++  assert.deepEqual(report,read(result));
++  execFileSync(process.execPath,['--import','tsx',fileURLToPath(new URL('./check-paired-age.mjs',import.meta.url))],
++    {stdio:'inherit',windowsHide:true});
++}

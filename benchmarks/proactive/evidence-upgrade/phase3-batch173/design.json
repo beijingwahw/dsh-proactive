@@ -1,0 +1,15 @@
+{
+  "version": "inspection-timing.v1",
+  "source": "9830cc4f59f3d262fa4ae62d29e753a6ee4bd51b25b31dc2ca9c3b3ef3e886ef",
+  "postHoc": true,
+  "promotion": false,
+  "start": 64,
+  "end": 96,
+  "panelStreams": 5,
+  "horizon": 2,
+  "primary": ["flex", "opening"],
+  "modes": ["flex","opening","wait","archive","never","myopic","frozen","reset","static","shuffle","masked"],
+  "estimand": "Pathwise net work credits including observed CPU and wall. Include identical B172 random prefix costs once per path. No population or OPE claim.",
+  "design": "One read per two days. Compare a past missing bit, a live probe, direct and reservation to tomorrow. Forced archive queries the largest incremental value even when negative. Wait reserves the right to buy a live probe tomorrow. Myopic uses B172 paired. Controls intervene on the predictor state while keeping the two-day planner. Ties prefer direct, live, archive, wait. Stream ties in source order. Dispatch bins from B172.",
+  "gates": "Diagnostic only. Report all controls and per-panel differences. No promotion, regardless of effect."
+}

@@ -774,18 +774,33 @@ section('D5 robust：性能对照（quickselect 中位数 vs 排序中位数）'
   const n2 = 65536;
   const a1 = Array.from({ length: n1 }, () => rng() * 1000);
   const a2 = Array.from({ length: n2 }, () => rng() * 1000);
-  for (let w = 0; w < 3; w += 1) {
+  for (let w = 0; w < 5; w += 1) {
     madSigma(a1);
     madOld(a1);
     madSigma(a2);
     madOld(a2);
   }
-  const tNew1 = timeIt(() => madSigma(a1), 10);
-  const tOld1 = timeIt(() => madOld(a1), 10);
-  const tNew2 = timeIt(() => madSigma(a2), 5);
-  const tOld2 = timeIt(() => madOld(a2), 5);
-  ok(tNew1 < tOld1, `n=${n1}：quickselect ${tNew1.toFixed(2)}ms < 排序 ${tOld1.toFixed(2)}ms（${(tOld1 / tNew1).toFixed(1)}×）`);
-  ok(tNew2 < tOld2 && tOld2 / tNew2 > tOld1 / tNew1 * 0.8, `n=${n2}（4n）：quickselect ${tNew2.toFixed(2)}ms < 排序 ${tOld2.toFixed(2)}ms（${(tOld2 / tNew2).toFixed(1)}×，O(n)/O(n log n) 的规模优势不衰减）`);
+  const pairedTiming = (newFn, oldFn, reps) => {
+    const samples = Array.from({ length: 13 }, (_, round) => {
+      const first = round % 2 === 0 ? newFn : oldFn;
+      const second = round % 2 === 0 ? oldFn : newFn;
+      const firstTime = timeIt(first, reps);
+      const secondTime = timeIt(second, reps);
+      const newTime = round % 2 === 0 ? firstTime : secondTime;
+      const oldTime = round % 2 === 0 ? secondTime : firstTime;
+      return { newTime, oldTime, ratio: oldTime / newTime };
+    }).sort((a, b) => a.ratio - b.ratio);
+    return {
+      newTime: samples[6].newTime,
+      oldTime: samples[6].oldTime,
+      ratio: samples[6].ratio,
+      wins: samples.filter((sample) => sample.newTime < sample.oldTime).length,
+    };
+  };
+  const timing1 = pairedTiming(() => madSigma(a1), () => madOld(a1), 10);
+  const timing2 = pairedTiming(() => madSigma(a2), () => madOld(a2), 5);
+  ok(timing1.newTime < timing1.oldTime && timing1.wins >= 10, `n=${n1}：quickselect ${timing1.newTime.toFixed(2)}ms < 排序 ${timing1.oldTime.toFixed(2)}ms（${timing1.ratio.toFixed(1)}×，13 对交替测量中 ${timing1.wins} 对更快）`);
+  ok(timing2.newTime < timing2.oldTime && timing2.wins >= 10 && timing2.ratio > timing1.ratio * 0.8, `n=${n2}（4n）：quickselect ${timing2.newTime.toFixed(2)}ms < 排序 ${timing2.oldTime.toFixed(2)}ms（${timing2.ratio.toFixed(1)}×，13 对交替测量中 ${timing2.wins} 对更快，O(n)/O(n log n) 的规模优势不衰减）`);
 }
 
 // ═══════════════════ E differential-privacy.ts（24.0 → R5） ═══════════════════

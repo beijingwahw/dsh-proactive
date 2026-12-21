@@ -1,0 +1,36 @@
+{
+  "suite": "file-finite-controls",
+  "classification": "synthetic control semantics and independently enumerated conditional values; no empirical policy advantage",
+  "results": [
+    {
+      "name": "empty historical bank suppresses only synthetic goal learning; actual evidence remains true",
+      "passed": false,
+      "error": "Error: finite evidence: unsupported learning control\n    at insist (C:\\s\\dsh-proactive\\src\\runtime\\file-finite-evidence.ts:33:71)\n    at new FileFiniteEvidence (C:\\s\\dsh-proactive\\src\\runtime\\file-finite-evidence.ts:53:5)\n    at file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:11:10\n    at test (file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:5:28)\n    at file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:10:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)"
+    },
+    {
+      "name": "resampling references a previous selected result and cannot rewrite the current failure or propensity",
+      "passed": false,
+      "error": "Error: finite evidence: unsupported learning control\n    at insist (C:\\s\\dsh-proactive\\src\\runtime\\file-finite-evidence.ts:33:71)\n    at new FileFiniteEvidence (C:\\s\\dsh-proactive\\src\\runtime\\file-finite-evidence.ts:53:5)\n    at file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:15:10\n    at test (file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:5:28)\n    at file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:14:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)"
+    },
+    {
+      "name": "unknown draws, alias draws and unknown original probabilities fail atomically",
+      "passed": false,
+      "error": "Error: finite evidence: unsupported learning control\n    at insist (C:\\s\\dsh-proactive\\src\\runtime\\file-finite-evidence.ts:33:71)\n    at new FileFiniteEvidence (C:\\s\\dsh-proactive\\src\\runtime\\file-finite-evidence.ts:53:5)\n    at file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:20:10\n    at test (file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:5:28)\n    at file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:19:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)"
+    },
+    {
+      "name": "training ignores evaluation ablations and its finite plans agree with full factual learning",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: -0.40000000000000036 != 3.925\n    at near (file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:4:37)\n    at file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:25:39\n    at test (file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:5:28)\n    at file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:23:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)"
+    },
+    {
+      "name": "the shuffled two-pair plan cannot silently retain full learning value",
+      "passed": false,
+      "error": "Error: finite evidence: unsupported learning control\n    at insist (C:\\s\\dsh-proactive\\src\\runtime\\file-finite-evidence.ts:33:71)\n    at new FileFiniteEvidence (C:\\s\\dsh-proactive\\src\\runtime\\file-finite-evidence.ts:53:5)\n    at file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:30:10\n    at test (file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:5:28)\n    at file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:29:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)"
+    },
+    {
+      "name": "independent full trajectories reproduce shuffled values with unequal priors and historical label frequencies",
+      "passed": false,
+      "error": "Error: finite evidence: unsupported learning control\n    at insist (C:\\s\\dsh-proactive\\src\\runtime\\file-finite-evidence.ts:33:71)\n    at new FileFiniteEvidence (C:\\s\\dsh-proactive\\src\\runtime\\file-finite-evidence.ts:53:5)\n    at file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:34:34\n    at test (file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:5:28)\n    at file:///C:/s/dsh-proactive/scripts/verify-file-finite-controls.mjs:32:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)"
+    }
+  ]
+}

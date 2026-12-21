@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "checks": [
+    "real observer process",
+    "privacy exclusions",
+    "pre-outcome ledger",
+    "model replay",
+    "metric replay",
+    "hash tamper",
+    "duplicate JSON key",
+    "model drift",
+    "future-information attack",
+    "stable-prefix omission",
+    "duplicate event identity",
+    "canonical protocol binding",
+    "premature planned completion",
+    "outcome forgery",
+    "clock uncertainty validation",
+    "progress chronology validation",
+    "scored-exposure replay",
+    "quiet-period horizon reconciliation",
+    "technical-minima extension",
+    "watcher containment race",
+    "child-lookup junction swap containment",
+    "shutdown-delayed event reconciliation",
+    "shutdown evidence-limit binding",
+    "stdout backpressure drainage",
+    "delayed-ready clock handshake",
+    "pre-calibration event buffering"
+  ],
+  "completedPredictions": 5,
+  "unreconciledPredictions": 2,
+  "drainedEventCount": 210,
+  "clockHandshake": {
+    "readyDelayMs": 1216,
+    "offsetMs": 1,
+    "roundTripMs": 2,
+    "uncertaintyMs": 1,
+    "heartbeatBeforeClock": true,
+    "bufferedEventCount": 16
+  }
+}

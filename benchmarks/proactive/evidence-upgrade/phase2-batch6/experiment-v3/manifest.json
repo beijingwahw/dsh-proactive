@@ -1,0 +1,227 @@
+{
+  "protocol": {
+    "id": "verified-file-learning.v1",
+    "classification": "controlled-mechanism-experiment-with-real-local-file-effects",
+    "claimBoundary": "temporal adaptation to a predeclared synthetic change process; not natural-project generalization",
+    "worldSeeds": [
+      41,
+      73,
+      107,
+      151
+    ],
+    "policySeed": 4103,
+    "scopes": [
+      "s0",
+      "s1",
+      "s2",
+      "s3"
+    ],
+    "trainTasks": 16,
+    "evalTasks": 48,
+    "windowMs": 1000,
+    "deadlineSlackMs": 100,
+    "hotChangeProbability": 0.88,
+    "coldChangeProbability": 0.08,
+    "regime": "training hot scope = worldSeed mod K; evaluation hot scope = next scope; task IDs disjoint",
+    "modes": [
+      "full",
+      "frozen",
+      "reset",
+      "shuffled",
+      "static"
+    ],
+    "model": "existing WorldModel.scopeHazard(maxEvents=32,H=1000) + existing PlasticityLoop.calibrated; no LLM",
+    "permissions": [
+      "read allowed source files",
+      "create one exclusive operation-bound manifest",
+      "host verification after window closes"
+    ],
+    "budget": {
+      "unit": "work-credit",
+      "perTask": 2.2,
+      "tokens": 0,
+      "actionAttempts": 1,
+      "independentVerifications": 1
+    },
+    "tariff": {
+      "benefit": 10,
+      "reasoning": 0.2,
+      "waitPerMs": 0.0001,
+      "action": 1,
+      "verification": 0.4,
+      "failedGoal": 0.5
+    },
+    "feedback": "host source-byte observations become available only after each task's action and deadline window; all modes receive identical evidence",
+    "split": "train steps 0..15; evaluation steps 16..63; no task IDs reused; restart at step 40",
+    "predictions": "save complete original forecast and actual epsilon-greedy behavior distribution before any hidden mutation; independent scorer scores chosen-goal Brier and all-scope raw change Brier",
+    "primary": "sum of independently verified goal benefits minus reasoning, waiting, action, verification and failure tariffs over evaluation tasks",
+    "secondary": [
+      "goal count",
+      "original prediction Brier",
+      "raw world forecast Brier",
+      "measured action latency",
+      "unknown outcomes"
+    ],
+    "inference": "four paired worlds; report all per-world differences and descriptive totals; no significance or natural-world claim",
+    "exclusions": [
+      "no policy promotion from tool completion",
+      "no active acquisition in this phase",
+      "no hidden labels or semantic aliases in learner input",
+      "no reward retuning after the first run"
+    ]
+  },
+  "protocolSha256": "222982c7e0d7cbb67641893af6566e625f9d550afae5a0bd5960d061b2da353a",
+  "sources": {
+    "scripts/run-verified-file-learning.mjs": "5ea9587dad76cafcd494c7469c4f82b6ce04756c3eaf251ee99bba343eae7d73",
+    "scripts/score-verified-file-learning.mjs": "27f8722536f1bf8ec276742a1324632e6730356624bf0c07b84c9be7b795495f",
+    "src/runtime/file-change-domain.ts": "676f501795b050f3f3f4abc7c299a9b1eb5d02c194ec7b96dc9cc5fafc6eea07",
+    "src/runtime/file-change-learner.ts": "77c314a72458baa91c378776a973828acd8ecc60c31033d48607b89d012d3185",
+    "src/runtime/file-change-contract.ts": "c8aaa6f62ee37cebf5073eabaaffc7a58c3f2d07079be3e181142839a9b1fe51",
+    "src/world-model.ts": "0b9e15b803a7d21988ab409c055c22353d4514cbfa19e89bb432f81771089986",
+    "src/scope-hazard.ts": "799776e0de514d46c7779454f3cfb5a9570fc89fe4bd6a86d77b1b2a123f0e86",
+    "src/plasticity/loop.ts": "e06518fa3af891e7966be90cf2462ae3bd1571f039ad781170c5a0e4b8454786"
+  },
+  "completed": true,
+  "runs": [
+    {
+      "world": 0,
+      "mode": "full",
+      "runId": "world-0-full",
+      "decisionSha256": "69b69ec3bc404cc9d4999b9e06d8a86f3487f7c7878c0099bf1a472b2129660d",
+      "resultsSha256": "8b47e5eebc404841050e50b8b4df79d41490cef8964da974a557d2744f068747"
+    },
+    {
+      "world": 0,
+      "mode": "frozen",
+      "runId": "world-0-frozen",
+      "decisionSha256": "27fb902436632e67c590431a75a1c5cb3fc7f60ab99b3890313d90e908af75e4",
+      "resultsSha256": "f20e33a0920f02402faa026ab572317dffd3b98454728cf05336fb961103c524"
+    },
+    {
+      "world": 0,
+      "mode": "reset",
+      "runId": "world-0-reset",
+      "decisionSha256": "1c57d5af8c3629f7dbb96908d31329cc448816f929d2ae80847554b492de9e41",
+      "resultsSha256": "ddb547057c3b510b0f966f1be5f8b39fdc4c6104b9bb86b4416b25eca235cfa6"
+    },
+    {
+      "world": 0,
+      "mode": "shuffled",
+      "runId": "world-0-shuffled",
+      "decisionSha256": "dccd46abcd8513fc84abf5c058294128f4311869c85e19df6bf68f656106b77c",
+      "resultsSha256": "99c5f4214e70e594b7414326af40f07c36b5aedb508025cfa8b9b2556d4b41b5"
+    },
+    {
+      "world": 0,
+      "mode": "static",
+      "runId": "world-0-static",
+      "decisionSha256": "03767bcc1e62674c43dcbb4a9cb8b3b691ea7827cc0735fe6f422f5b38b4b70b",
+      "resultsSha256": "0c13774f7ae194b38dafbbe86b2be636630cd2816bbd6878e76d39a7d18cae94"
+    },
+    {
+      "world": 1,
+      "mode": "full",
+      "runId": "world-1-full",
+      "decisionSha256": "cb825dd3f5f45cae0e2d47781f034e9ea9dd28ec7b23f82b86b5e9f25850fd37",
+      "resultsSha256": "0002b71da2583321bcfa2e3de9842c8f2f88948220893b3afe2ee10420d8f902"
+    },
+    {
+      "world": 1,
+      "mode": "frozen",
+      "runId": "world-1-frozen",
+      "decisionSha256": "7dc2224e030ef86ec0fd94964d22810d5168abf83af4251a617b27077b5d919a",
+      "resultsSha256": "23cb3b662e1dfb4dd11e43358dd6ce368f9ec2e6b58357c0864a500d00d3e389"
+    },
+    {
+      "world": 1,
+      "mode": "reset",
+      "runId": "world-1-reset",
+      "decisionSha256": "1a9ee09fb2ca093028f540da053ee49ee626f057961da09bbb56f216d6aac665",
+      "resultsSha256": "a22b359d1785b332928d78491f262f9a6f3e9b6b24b16b2c3f67d231f2262f4c"
+    },
+    {
+      "world": 1,
+      "mode": "shuffled",
+      "runId": "world-1-shuffled",
+      "decisionSha256": "0a93acd503212ee6c2a4d1befc3f737f0e9487e7003cafa4df34261c3028c5e7",
+      "resultsSha256": "48a97247b354ff8c483f35215b8ed3e254fdc290415b34b20eddaf138cd8d516"
+    },
+    {
+      "world": 1,
+      "mode": "static",
+      "runId": "world-1-static",
+      "decisionSha256": "e6f841ba0e911eb733780f29986a566ddaa40b84763b786ba936423717ed07e1",
+      "resultsSha256": "39695e899a4c83261eecb20da29a935da9e2c41e65c05d5ece60217f0b53eeb5"
+    },
+    {
+      "world": 2,
+      "mode": "full",
+      "runId": "world-2-full",
+      "decisionSha256": "62037edca62b7779c9371586889382721c54f022f05198aef054fbe3245eac32",
+      "resultsSha256": "8fcfd78f57b9c8770037cf13d5243add75670e25cdcad2176cd649697388d940"
+    },
+    {
+      "world": 2,
+      "mode": "frozen",
+      "runId": "world-2-frozen",
+      "decisionSha256": "2d3b14ea47bc7c5306fa88c901cb18709b11918a9b95b6a0f746c0f10bfbb473",
+      "resultsSha256": "54298d3689c7e167b7d803b30e6e75e5790229088e0bb88c318410a8597b5d85"
+    },
+    {
+      "world": 2,
+      "mode": "reset",
+      "runId": "world-2-reset",
+      "decisionSha256": "2f5ed3d5587c3eade0e69f31a51b8b847d30043b29cc6df689aa2921c39265ed",
+      "resultsSha256": "643e967c74e014e5428ec870ca397009723f081f74c14e6c89d5ed9f6b222b6a"
+    },
+    {
+      "world": 2,
+      "mode": "shuffled",
+      "runId": "world-2-shuffled",
+      "decisionSha256": "fcef9fe43f31bc4164277256e179116129e8644365552688200bcfebadd413f6",
+      "resultsSha256": "3fb345057175194ba4b59fdd3c48a86d1e358e60f4ebca00a7a32f3d3419591c"
+    },
+    {
+      "world": 2,
+      "mode": "static",
+      "runId": "world-2-static",
+      "decisionSha256": "4ec70ea8472b56209c329b50aff36b22d814a4d3617628860737b8c243846fe1",
+      "resultsSha256": "27ad0acafb487056e441087a62251ce6c7b78ab81942227ccb0d1630105cf0aa"
+    },
+    {
+      "world": 3,
+      "mode": "full",
+      "runId": "world-3-full",
+      "decisionSha256": "b66515e2c0c0e25a20f77b59703bd3f91fb052cb86dd37594b9a7b6da7628028",
+      "resultsSha256": "ce74fce7a5f52b5b48992d16bc9d334ad52c611de3782b2884fc78f1533b5329"
+    },
+    {
+      "world": 3,
+      "mode": "frozen",
+      "runId": "world-3-frozen",
+      "decisionSha256": "292e623426f33b4b267c7c8ab697818e19ef9b8b43b632f981b9951ff22fd1a3",
+      "resultsSha256": "38fa9c0c10805a67ae9e87d1de0d18a1b733a44d9c4f5cd23e8e92351867bddc"
+    },
+    {
+      "world": 3,
+      "mode": "reset",
+      "runId": "world-3-reset",
+      "decisionSha256": "09d3860def9fa8b42d539715af6b886f19a5b9aedc14fe1c3a7242bb4c1d966c",
+      "resultsSha256": "2662749f121f03c2a126de89845cd0e80b72a6612665c9b2ef09a30ff5979f60"
+    },
+    {
+      "world": 3,
+      "mode": "shuffled",
+      "runId": "world-3-shuffled",
+      "decisionSha256": "b1818f715eb04ef4c7a162ab95c6a05dc3b18977503d8fe95d8cd6695b85d341",
+      "resultsSha256": "e150a40a6302264a833e22c9e76897783cf68fde58ad37db04c4310dfbdb48cf"
+    },
+    {
+      "world": 3,
+      "mode": "static",
+      "runId": "world-3-static",
+      "decisionSha256": "c6b407b4b56a0e76ad933e92c0dd382486b58056f53286ff31c6a67b568c5091",
+      "resultsSha256": "e5ea272cb21a4dae40098c69e170337d1b7d7156a0233a01f6e1204eb9b79833"
+    }
+  ]
+}

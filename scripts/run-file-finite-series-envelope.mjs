@@ -1,0 +1,18 @@
+import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';import {spawnSync} from 'node:child_process';
+import {FileFiniteGoalEvidenceProvider,FileFiniteReleaseController,PolicyEvolver} from '../src/index.ts';
+const root=path.resolve(process.argv[2]),prior=process.argv[3]?path.resolve(process.argv[3]):null,read=p=>JSON.parse(fs.readFileSync(p));
+assert.ok(process.argv[2]&&!fs.existsSync(root)&&!fs.existsSync(root+'.request.json')&&process.platform==='win32'&&process.versions.node.startsWith('22.'));
+if(prior)assert.equal(read(path.join(prior,'verdict.json')).status,'accepted','do not automatically continue rejected or unknown work');
+const request={version:'process-tree-request.v1',executable:process.execPath,args:['--import','tsx',path.resolve('scripts/run-file-finite-series-native.mjs'),root,...prior?[prior]:[]],cwd:process.cwd(),budget:{cpuMs:180000,wallMs:180000},pollMs:10};
+fs.writeFileSync(root+'.request.json',JSON.stringify(request),{flag:'wx'});
+const child=spawnSync('pwsh',['-NoProfile','-File',path.resolve('scripts/measure-process-tree.ps1'),'-Request',root+'.request.json','-Report',root+'.report.json'],{encoding:'utf8',windowsHide:true,timeout:210000,maxBuffer:1024*1024});
+assert.equal(child.status,0,child.stderr||child.stdout);fs.copyFileSync(root+'.report.json',path.join(root,'costs','coordinator','report.json'));
+const plan=read(path.join(root,'plan.json')),journal=read(path.join(plan.series.root,'costs.json')),admission=journal.entries[0].root;
+const provider=new FileFiniteGoalEvidenceProvider({admission,promotion:prior?root:root+'-promotion'}),verdict=provider.evaluate(plan.programs.candidate.policy,plan.programs.baseline.policy,plan.phase);
+fs.writeFileSync(path.join(root,'verdict.json'),JSON.stringify(verdict,null,2),{flag:'wx'});assert.notEqual(verdict.status,'unidentifiable',verdict.reason);
+const c=new FileFiniteReleaseController({root:plan.series.releaseRoot,programs:Object.values(plan.programs),initialPolicyId:'baseline',limits:{runs:8,queries:16,tariff:52.8,forecastAlpha:.04}}),persistPath=path.join(plan.series.root,'policy.json');
+const e=new PolicyEvolver({goalEvidence:provider,...c.deploymentPorts(),persistPath},plan.programs.baseline.policy);
+if(prior)e.promoteWithGoalEvidence();else if(verdict.status==='accepted')await e.deployPolicy(plan.programs.candidate.policy);else await assert.rejects(e.deployPolicy(plan.programs.candidate.policy));
+const recovered=new PolicyEvolver({goalEvidence:provider,...c.deploymentPorts(),persistPath},plan.programs.baseline.policy);assert.equal(recovered.getCurrentPolicy().id,e.getCurrentPolicy().id);assert.equal(recovered.getStatus().stablePolicy.id,e.getStatus().stablePolicy.id);
+fs.writeFileSync(path.join(root,'actuator.json'),JSON.stringify({phase:plan.phase,verdict,actual:c.deploymentState(),canary:e.getStatus().canary??null,stable:e.getStatus().stablePolicy.id,recoveredStable:recovered.getStatus().stablePolicy.id,scope:'isolated fixed synthetic suite; source reused without repeating its operations',activeGoalComplete:false},null,2),{flag:'wx'});
+console.log(JSON.stringify({phase:plan.phase,status:verdict.status,comparison:verdict.comparison,actual:c.deploymentState(),canary:e.getStatus().canary?.status,stable:e.getStatus().stablePolicy.id}));

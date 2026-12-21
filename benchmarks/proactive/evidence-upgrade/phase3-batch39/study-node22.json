@@ -1,0 +1,3810 @@
+{
+  "version": "adaptation-design-study.v1",
+  "classification": "selected synthetic mechanism counterexamples plus read-only replay of one archived native decision",
+  "node": "v22.22.1",
+  "productionPolicyChanged": false,
+  "processNetAdvantage": null,
+  "populationAdvantage": null,
+  "parameters": {
+    "priorInverse": 1e-10,
+    "noise": 0.1,
+    "discount": 0.9,
+    "switchProbability": 0.05,
+    "steps": 12,
+    "benefit": 10,
+    "failureCost": 0.5,
+    "queryCost": 0.4
+  },
+  "world": {
+    "version": "file-finite-evidence-world.v1",
+    "scopes": [
+      "s0",
+      "s1"
+    ],
+    "assumptions": [
+      "independent-pairs-given-model-and-context",
+      "all-scopes-revised",
+      "on-time-valid-manifest",
+      "query-does-not-alter-target",
+      "selection-uses-only-recorded-history-and-acquired-query"
+    ],
+    "models": [
+      {
+        "id": "m0",
+        "prior": 0.9999999999,
+        "contexts": {
+          "c": [
+            {
+              "query": [
+                false,
+                true
+              ],
+              "goal": [
+                false,
+                true
+              ],
+              "probability": 0.45
+            },
+            {
+              "query": [
+                false,
+                true
+              ],
+              "goal": [
+                true,
+                false
+              ],
+              "probability": 0.05
+            },
+            {
+              "query": [
+                true,
+                false
+              ],
+              "goal": [
+                false,
+                true
+              ],
+              "probability": 0.05
+            },
+            {
+              "query": [
+                true,
+                false
+              ],
+              "goal": [
+                true,
+                false
+              ],
+              "probability": 0.45
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1",
+        "prior": 1e-10,
+        "contexts": {
+          "c": [
+            {
+              "query": [
+                false,
+                true
+              ],
+              "goal": [
+                false,
+                true
+              ],
+              "probability": 0.05
+            },
+            {
+              "query": [
+                false,
+                true
+              ],
+              "goal": [
+                true,
+                false
+              ],
+              "probability": 0.45
+            },
+            {
+              "query": [
+                true,
+                false
+              ],
+              "goal": [
+                false,
+                true
+              ],
+              "probability": 0.45
+            },
+            {
+              "query": [
+                true,
+                false
+              ],
+              "goal": [
+                true,
+                false
+              ],
+              "probability": 0.05
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "sequences": [
+    {
+      "id": "consistent-inverse",
+      "observations": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "four-copy-then-inverse",
+      "observations": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "runtime": [
+    {
+      "id": "consistent-inverse",
+      "rows": [
+        {
+          "event": {
+            "id": "g0/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 0,
+            "sourceDecisionId": "q0",
+            "targetDecisionId": "g0",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0,
+              "s1": 1
+            },
+            "goal": {
+              "s0": 0.10000000008,
+              "s1": 0.89999999992
+            },
+            "weights": [
+              0.9999999999,
+              1e-10
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9999999991,
+            8.9999999928e-10
+          ]
+        },
+        {
+          "event": {
+            "id": "g1/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 1,
+            "sourceDecisionId": "q1",
+            "targetDecisionId": "g1",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 1,
+              "s1": 0
+            },
+            "goal": {
+              "s0": 0.8999999992800001,
+              "s1": 0.10000000072000001
+            },
+            "weights": [
+              0.9999999991,
+              8.9999999928e-10
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9999999919000001,
+            8.099999935199999e-9
+          ]
+        },
+        {
+          "event": {
+            "id": "g2/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 2,
+            "sourceDecisionId": "q2",
+            "targetDecisionId": "g2",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0,
+              "s1": 1
+            },
+            "goal": {
+              "s0": 0.10000000647999996,
+              "s1": 0.89999999352
+            },
+            "weights": [
+              0.9999999919000001,
+              8.099999935199999e-9
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9999999271000054,
+            7.289999469288036e-8
+          ]
+        },
+        {
+          "event": {
+            "id": "g3/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 3,
+            "sourceDecisionId": "q3",
+            "targetDecisionId": "g3",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0.9999999999999999,
+              "s1": 0
+            },
+            "goal": {
+              "s0": 0.8999999416800042,
+              "s1": 0.10000005831999574
+            },
+            "weights": [
+              0.9999999271000052,
+              7.289999469288035e-8
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9999993439004303,
+            6.560995695986821e-7
+          ]
+        },
+        {
+          "event": {
+            "id": "g4/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 4,
+            "sourceDecisionId": "q4",
+            "targetDecisionId": "g4",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0,
+              "s1": 1
+            },
+            "goal": {
+              "s0": 0.10000052487965569,
+              "s1": 0.8999994751203443
+            },
+            "weights": [
+              0.9999993439004304,
+              6.560995695986822e-7
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.999994095134867,
+            0.000005904865132952362
+          ]
+        },
+        {
+          "event": {
+            "id": "g5/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 5,
+            "sourceDecisionId": "q5",
+            "targetDecisionId": "g5",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 1,
+              "s1": 0
+            },
+            "goal": {
+              "s0": 0.8999952761078936,
+              "s1": 0.10000472389210638
+            },
+            "weights": [
+              0.9999940951348671,
+              0.0000059048651329523625
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.99994685872414,
+            0.00005314127586003568
+          ]
+        },
+        {
+          "event": {
+            "id": "g6/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 6,
+            "sourceDecisionId": "q6",
+            "targetDecisionId": "g6",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0,
+              "s1": 1
+            },
+            "goal": {
+              "s0": 0.10004251302068803,
+              "s1": 0.899957486979312
+            },
+            "weights": [
+              0.99994685872414,
+              0.00005314127586003568
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9995219317585101,
+            0.0004780682414899136
+          ]
+        },
+        {
+          "event": {
+            "id": "g7/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 7,
+            "sourceDecisionId": "q7",
+            "targetDecisionId": "g7",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 1,
+              "s1": 0
+            },
+            "goal": {
+              "s0": 0.899617545406808,
+              "s1": 0.10038245459319195
+            },
+            "weights": [
+              0.9995219317585101,
+              0.0004780682414899136
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9957137786769152,
+            0.0042862213230847115
+          ]
+        },
+        {
+          "event": {
+            "id": "g8/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 8,
+            "sourceDecisionId": "q8",
+            "targetDecisionId": "g8",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0,
+              "s1": 1
+            },
+            "goal": {
+              "s0": 0.10342897705846779,
+              "s1": 0.8965710229415322
+            },
+            "weights": [
+              0.9957137786769154,
+              0.004286221323084712
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.962702916527971,
+            0.03729708347202895
+          ]
+        },
+        {
+          "event": {
+            "id": "g9/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 9,
+            "sourceDecisionId": "q9",
+            "targetDecisionId": "g9",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 1,
+              "s1": 0
+            },
+            "goal": {
+              "s0": 0.8701623332223768,
+              "s1": 0.12983766677762315
+            },
+            "weights": [
+              0.962702916527971,
+              0.03729708347202895
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.7414665870242578,
+            0.2585334129757422
+          ]
+        },
+        {
+          "event": {
+            "id": "g10/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 10,
+            "sourceDecisionId": "q10",
+            "targetDecisionId": "g10",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0,
+              "s1": 1
+            },
+            "goal": {
+              "s0": 0.3068267303805938,
+              "s1": 0.6931732696194063
+            },
+            "weights": [
+              0.7414665870242578,
+              0.2585334129757422
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.24165645089152707,
+            0.7583435491084728
+          ]
+        },
+        {
+          "event": {
+            "id": "g11/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 11,
+            "sourceDecisionId": "q11",
+            "targetDecisionId": "g11",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 1,
+              "s1": 0
+            },
+            "goal": {
+              "s0": 0.2933251607132217,
+              "s1": 0.7066748392867783
+            },
+            "weights": [
+              0.24165645089152707,
+              0.7583435491084729
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.03419627209812964,
+            0.9658037279018703
+          ]
+        },
+        {
+          "event": {
+            "id": "g12/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 12,
+            "sourceDecisionId": "q12",
+            "targetDecisionId": "g12",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0,
+              "s1": 1
+            },
+            "goal": {
+              "s0": 0.8726429823214962,
+              "s1": 0.12735701767850371
+            },
+            "weights": [
+              0.03419627209812964,
+              0.9658037279018703
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.00391870132355355,
+            0.9960812986764465
+          ]
+        },
+        {
+          "event": {
+            "id": "g13/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 13,
+            "sourceDecisionId": "q13",
+            "targetDecisionId": "g13",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 1,
+              "s1": 0
+            },
+            "goal": {
+              "s0": 0.10313496105884284,
+              "s1": 0.8968650389411571
+            },
+            "weights": [
+              0.00391870132355355,
+              0.9960812986764465
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.0004369332233286724,
+            0.9995630667766714
+          ]
+        },
+        {
+          "event": {
+            "id": "g14/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 14,
+            "sourceDecisionId": "q14",
+            "targetDecisionId": "g14",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0,
+              "s1": 0.9999999999999999
+            },
+            "goal": {
+              "s0": 0.899650453421337,
+              "s1": 0.10034954657866292
+            },
+            "weights": [
+              0.0004369332233286723,
+              0.9995630667766712
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.00004856699862341331,
+            0.9999514330013766
+          ]
+        },
+        {
+          "event": {
+            "id": "g15/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 15,
+            "sourceDecisionId": "q15",
+            "targetDecisionId": "g15",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 1,
+              "s1": 0
+            },
+            "goal": {
+              "s0": 0.10003885359889873,
+              "s1": 0.8999611464011014
+            },
+            "weights": [
+              0.000048566998623413314,
+              0.9999514330013767
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.0000053965661537312195,
+            0.9999946034338462
+          ]
+        },
+        {
+          "event": {
+            "id": "g16/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 16,
+            "sourceDecisionId": "q16",
+            "targetDecisionId": "g16",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0,
+              "s1": 1
+            },
+            "goal": {
+              "s0": 0.8999956827470771,
+              "s1": 0.100004317252923
+            },
+            "weights": [
+              0.00000539656615373122,
+              0.9999946034338463
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            5.996213378778841e-7,
+            0.9999994003786621
+          ]
+        },
+        {
+          "event": {
+            "id": "g17/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 17,
+            "sourceDecisionId": "q17",
+            "targetDecisionId": "g17",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 1,
+              "s1": 0
+            },
+            "goal": {
+              "s0": 0.10000047969707031,
+              "s1": 0.8999995203029297
+            },
+            "weights": [
+              5.996213378778841e-7,
+              0.9999994003786621
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            6.662462860825284e-8,
+            0.9999999333753714
+          ]
+        }
+      ],
+      "snapshot": {
+        "version": "file-finite-evidence-state.v1",
+        "world": {
+          "version": "file-finite-evidence-world.v1",
+          "scopes": [
+            "s0",
+            "s1"
+          ],
+          "assumptions": [
+            "independent-pairs-given-model-and-context",
+            "all-scopes-revised",
+            "on-time-valid-manifest",
+            "query-does-not-alter-target",
+            "selection-uses-only-recorded-history-and-acquired-query"
+          ],
+          "models": [
+            {
+              "id": "m0",
+              "prior": 0.9999999999,
+              "contexts": {
+                "c": [
+                  {
+                    "query": [
+                      false,
+                      true
+                    ],
+                    "goal": [
+                      false,
+                      true
+                    ],
+                    "probability": 0.45
+                  },
+                  {
+                    "query": [
+                      false,
+                      true
+                    ],
+                    "goal": [
+                      true,
+                      false
+                    ],
+                    "probability": 0.05
+                  },
+                  {
+                    "query": [
+                      true,
+                      false
+                    ],
+                    "goal": [
+                      false,
+                      true
+                    ],
+                    "probability": 0.05
+                  },
+                  {
+                    "query": [
+                      true,
+                      false
+                    ],
+                    "goal": [
+                      true,
+                      false
+                    ],
+                    "probability": 0.45
+                  }
+                ]
+              }
+            },
+            {
+              "id": "m1",
+              "prior": 1e-10,
+              "contexts": {
+                "c": [
+                  {
+                    "query": [
+                      false,
+                      true
+                    ],
+                    "goal": [
+                      false,
+                      true
+                    ],
+                    "probability": 0.05
+                  },
+                  {
+                    "query": [
+                      false,
+                      true
+                    ],
+                    "goal": [
+                      true,
+                      false
+                    ],
+                    "probability": 0.45
+                  },
+                  {
+                    "query": [
+                      true,
+                      false
+                    ],
+                    "goal": [
+                      false,
+                      true
+                    ],
+                    "probability": 0.45
+                  },
+                  {
+                    "query": [
+                      true,
+                      false
+                    ],
+                    "goal": [
+                      true,
+                      false
+                    ],
+                    "probability": 0.05
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "g0/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 0,
+            "sourceDecisionId": "q0",
+            "targetDecisionId": "g0",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g1/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 1,
+            "sourceDecisionId": "q1",
+            "targetDecisionId": "g1",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g2/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 2,
+            "sourceDecisionId": "q2",
+            "targetDecisionId": "g2",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g3/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 3,
+            "sourceDecisionId": "q3",
+            "targetDecisionId": "g3",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g4/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 4,
+            "sourceDecisionId": "q4",
+            "targetDecisionId": "g4",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g5/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 5,
+            "sourceDecisionId": "q5",
+            "targetDecisionId": "g5",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g6/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 6,
+            "sourceDecisionId": "q6",
+            "targetDecisionId": "g6",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g7/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 7,
+            "sourceDecisionId": "q7",
+            "targetDecisionId": "g7",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g8/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 8,
+            "sourceDecisionId": "q8",
+            "targetDecisionId": "g8",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g9/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 9,
+            "sourceDecisionId": "q9",
+            "targetDecisionId": "g9",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g10/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 10,
+            "sourceDecisionId": "q10",
+            "targetDecisionId": "g10",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g11/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 11,
+            "sourceDecisionId": "q11",
+            "targetDecisionId": "g11",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g12/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 12,
+            "sourceDecisionId": "q12",
+            "targetDecisionId": "g12",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g13/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 13,
+            "sourceDecisionId": "q13",
+            "targetDecisionId": "g13",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g14/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 14,
+            "sourceDecisionId": "q14",
+            "targetDecisionId": "g14",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g15/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 15,
+            "sourceDecisionId": "q15",
+            "targetDecisionId": "g15",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g16/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 16,
+            "sourceDecisionId": "q16",
+            "targetDecisionId": "g16",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g17/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 17,
+            "sourceDecisionId": "q17",
+            "targetDecisionId": "g17",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          }
+        ],
+        "weights": [
+          6.662462860825284e-8,
+          0.9999999333753714
+        ],
+        "status": "ready",
+        "logPredictiveProbability": -37.39898939523572,
+        "failureEventId": null
+      }
+    },
+    {
+      "id": "four-copy-then-inverse",
+      "rows": [
+        {
+          "event": {
+            "id": "g0/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 0,
+            "sourceDecisionId": "q0",
+            "targetDecisionId": "g0",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0,
+              "s1": 1
+            },
+            "goal": {
+              "s0": 0.10000000008,
+              "s1": 0.89999999992
+            },
+            "weights": [
+              0.9999999999,
+              1e-10
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9999999999888889,
+            1.1111111112098766e-11
+          ]
+        },
+        {
+          "event": {
+            "id": "g1/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 1,
+            "sourceDecisionId": "q1",
+            "targetDecisionId": "g1",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 1,
+              "s1": 0
+            },
+            "goal": {
+              "s0": 0.8999999999911111,
+              "s1": 0.1000000000088889
+            },
+            "weights": [
+              0.9999999999888889,
+              1.1111111112098768e-11
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9999999999987654,
+            1.2345679013565007e-12
+          ]
+        },
+        {
+          "event": {
+            "id": "g2/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 2,
+            "sourceDecisionId": "q2",
+            "targetDecisionId": "g2",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0,
+              "s1": 1
+            },
+            "goal": {
+              "s0": 0.10000000000098766,
+              "s1": 0.8999999999990124
+            },
+            "weights": [
+              0.9999999999987654,
+              1.2345679013565007e-12
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9999999999998628,
+            1.3717421126198393e-13
+          ]
+        },
+        {
+          "event": {
+            "id": "g3/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 3,
+            "sourceDecisionId": "q3",
+            "targetDecisionId": "g3",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 1,
+              "s1": 0
+            },
+            "goal": {
+              "s0": 0.8999999999998903,
+              "s1": 0.10000000000010974
+            },
+            "weights": [
+              0.9999999999998629,
+              1.3717421126198395e-13
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9999999999999847,
+            1.5241579029111182e-14
+          ]
+        },
+        {
+          "event": {
+            "id": "g4/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 4,
+            "sourceDecisionId": "q4",
+            "targetDecisionId": "g4",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0,
+              "s1": 1
+            },
+            "goal": {
+              "s0": 0.10000000000001219,
+              "s1": 0.8999999999999878
+            },
+            "weights": [
+              0.9999999999999847,
+              1.5241579029111182e-14
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9999999999998629,
+            1.3717421126198393e-13
+          ]
+        },
+        {
+          "event": {
+            "id": "g5/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 5,
+            "sourceDecisionId": "q5",
+            "targetDecisionId": "g5",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 1,
+              "s1": 0
+            },
+            "goal": {
+              "s0": 0.8999999999998903,
+              "s1": 0.10000000000010975
+            },
+            "weights": [
+              0.9999999999998629,
+              1.3717421126198395e-13
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9999999999987654,
+            1.2345679013565005e-12
+          ]
+        },
+        {
+          "event": {
+            "id": "g6/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 6,
+            "sourceDecisionId": "q6",
+            "targetDecisionId": "g6",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0,
+              "s1": 1
+            },
+            "goal": {
+              "s0": 0.10000000000098766,
+              "s1": 0.8999999999990124
+            },
+            "weights": [
+              0.9999999999987654,
+              1.2345679013565005e-12
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9999999999888889,
+            1.1111111112098765e-11
+          ]
+        },
+        {
+          "event": {
+            "id": "g7/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 7,
+            "sourceDecisionId": "q7",
+            "targetDecisionId": "g7",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 1,
+              "s1": 0
+            },
+            "goal": {
+              "s0": 0.8999999999911111,
+              "s1": 0.1000000000088889
+            },
+            "weights": [
+              0.9999999999888889,
+              1.1111111112098766e-11
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9999999999,
+            9.999999999999999e-11
+          ]
+        },
+        {
+          "event": {
+            "id": "g8/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 8,
+            "sourceDecisionId": "q8",
+            "targetDecisionId": "g8",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0,
+              "s1": 1
+            },
+            "goal": {
+              "s0": 0.10000000008,
+              "s1": 0.89999999992
+            },
+            "weights": [
+              0.9999999999,
+              1e-10
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9999999991,
+            8.9999999928e-10
+          ]
+        },
+        {
+          "event": {
+            "id": "g9/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 9,
+            "sourceDecisionId": "q9",
+            "targetDecisionId": "g9",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 1,
+              "s1": 0
+            },
+            "goal": {
+              "s0": 0.8999999992800001,
+              "s1": 0.10000000072000001
+            },
+            "weights": [
+              0.9999999991,
+              8.9999999928e-10
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9999999919000001,
+            8.099999935199999e-9
+          ]
+        },
+        {
+          "event": {
+            "id": "g10/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 10,
+            "sourceDecisionId": "q10",
+            "targetDecisionId": "g10",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0,
+              "s1": 1
+            },
+            "goal": {
+              "s0": 0.10000000647999996,
+              "s1": 0.89999999352
+            },
+            "weights": [
+              0.9999999919000001,
+              8.099999935199999e-9
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9999999271000054,
+            7.289999469288036e-8
+          ]
+        },
+        {
+          "event": {
+            "id": "g11/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 11,
+            "sourceDecisionId": "q11",
+            "targetDecisionId": "g11",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0.9999999999999999,
+              "s1": 0
+            },
+            "goal": {
+              "s0": 0.8999999416800042,
+              "s1": 0.10000005831999574
+            },
+            "weights": [
+              0.9999999271000052,
+              7.289999469288035e-8
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9999993439004303,
+            6.560995695986821e-7
+          ]
+        },
+        {
+          "event": {
+            "id": "g12/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 12,
+            "sourceDecisionId": "q12",
+            "targetDecisionId": "g12",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0,
+              "s1": 1
+            },
+            "goal": {
+              "s0": 0.10000052487965569,
+              "s1": 0.8999994751203443
+            },
+            "weights": [
+              0.9999993439004304,
+              6.560995695986822e-7
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.999994095134867,
+            0.000005904865132952362
+          ]
+        },
+        {
+          "event": {
+            "id": "g13/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 13,
+            "sourceDecisionId": "q13",
+            "targetDecisionId": "g13",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 1,
+              "s1": 0
+            },
+            "goal": {
+              "s0": 0.8999952761078936,
+              "s1": 0.10000472389210638
+            },
+            "weights": [
+              0.9999940951348671,
+              0.0000059048651329523625
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.99994685872414,
+            0.00005314127586003568
+          ]
+        },
+        {
+          "event": {
+            "id": "g14/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 14,
+            "sourceDecisionId": "q14",
+            "targetDecisionId": "g14",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0,
+              "s1": 1
+            },
+            "goal": {
+              "s0": 0.10004251302068803,
+              "s1": 0.899957486979312
+            },
+            "weights": [
+              0.99994685872414,
+              0.00005314127586003568
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9995219317585101,
+            0.0004780682414899136
+          ]
+        },
+        {
+          "event": {
+            "id": "g15/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 15,
+            "sourceDecisionId": "q15",
+            "targetDecisionId": "g15",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 1,
+              "s1": 0
+            },
+            "goal": {
+              "s0": 0.899617545406808,
+              "s1": 0.10038245459319195
+            },
+            "weights": [
+              0.9995219317585101,
+              0.0004780682414899136
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.9957137786769152,
+            0.0042862213230847115
+          ]
+        },
+        {
+          "event": {
+            "id": "g16/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 16,
+            "sourceDecisionId": "q16",
+            "targetDecisionId": "g16",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 0,
+              "s1": 1
+            },
+            "goal": {
+              "s0": 0.10342897705846779,
+              "s1": 0.8965710229415322
+            },
+            "weights": [
+              0.9957137786769154,
+              0.004286221323084712
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.962702916527971,
+            0.03729708347202895
+          ]
+        },
+        {
+          "event": {
+            "id": "g17/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 17,
+            "sourceDecisionId": "q17",
+            "targetDecisionId": "g17",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          "before": {
+            "status": "model-conditional",
+            "query": {
+              "s0": 1,
+              "s1": 0
+            },
+            "goal": {
+              "s0": 0.8701623332223768,
+              "s1": 0.12983766677762315
+            },
+            "weights": [
+              0.962702916527971,
+              0.03729708347202895
+            ],
+            "policyValueIdentifiable": false
+          },
+          "after": [
+            0.7414665870242578,
+            0.2585334129757422
+          ]
+        }
+      ],
+      "snapshot": {
+        "version": "file-finite-evidence-state.v1",
+        "world": {
+          "version": "file-finite-evidence-world.v1",
+          "scopes": [
+            "s0",
+            "s1"
+          ],
+          "assumptions": [
+            "independent-pairs-given-model-and-context",
+            "all-scopes-revised",
+            "on-time-valid-manifest",
+            "query-does-not-alter-target",
+            "selection-uses-only-recorded-history-and-acquired-query"
+          ],
+          "models": [
+            {
+              "id": "m0",
+              "prior": 0.9999999999,
+              "contexts": {
+                "c": [
+                  {
+                    "query": [
+                      false,
+                      true
+                    ],
+                    "goal": [
+                      false,
+                      true
+                    ],
+                    "probability": 0.45
+                  },
+                  {
+                    "query": [
+                      false,
+                      true
+                    ],
+                    "goal": [
+                      true,
+                      false
+                    ],
+                    "probability": 0.05
+                  },
+                  {
+                    "query": [
+                      true,
+                      false
+                    ],
+                    "goal": [
+                      false,
+                      true
+                    ],
+                    "probability": 0.05
+                  },
+                  {
+                    "query": [
+                      true,
+                      false
+                    ],
+                    "goal": [
+                      true,
+                      false
+                    ],
+                    "probability": 0.45
+                  }
+                ]
+              }
+            },
+            {
+              "id": "m1",
+              "prior": 1e-10,
+              "contexts": {
+                "c": [
+                  {
+                    "query": [
+                      false,
+                      true
+                    ],
+                    "goal": [
+                      false,
+                      true
+                    ],
+                    "probability": 0.05
+                  },
+                  {
+                    "query": [
+                      false,
+                      true
+                    ],
+                    "goal": [
+                      true,
+                      false
+                    ],
+                    "probability": 0.45
+                  },
+                  {
+                    "query": [
+                      true,
+                      false
+                    ],
+                    "goal": [
+                      false,
+                      true
+                    ],
+                    "probability": 0.45
+                  },
+                  {
+                    "query": [
+                      true,
+                      false
+                    ],
+                    "goal": [
+                      true,
+                      false
+                    ],
+                    "probability": 0.05
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "g0/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 0,
+            "sourceDecisionId": "q0",
+            "targetDecisionId": "g0",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g1/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 1,
+            "sourceDecisionId": "q1",
+            "targetDecisionId": "g1",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g2/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 2,
+            "sourceDecisionId": "q2",
+            "targetDecisionId": "g2",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g3/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 3,
+            "sourceDecisionId": "q3",
+            "targetDecisionId": "g3",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g4/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 4,
+            "sourceDecisionId": "q4",
+            "targetDecisionId": "g4",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g5/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 5,
+            "sourceDecisionId": "q5",
+            "targetDecisionId": "g5",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g6/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 6,
+            "sourceDecisionId": "q6",
+            "targetDecisionId": "g6",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g7/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 7,
+            "sourceDecisionId": "q7",
+            "targetDecisionId": "g7",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g8/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 8,
+            "sourceDecisionId": "q8",
+            "targetDecisionId": "g8",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g9/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 9,
+            "sourceDecisionId": "q9",
+            "targetDecisionId": "g9",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g10/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 10,
+            "sourceDecisionId": "q10",
+            "targetDecisionId": "g10",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g11/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 11,
+            "sourceDecisionId": "q11",
+            "targetDecisionId": "g11",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g12/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 12,
+            "sourceDecisionId": "q12",
+            "targetDecisionId": "g12",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g13/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 13,
+            "sourceDecisionId": "q13",
+            "targetDecisionId": "g13",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g14/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 14,
+            "sourceDecisionId": "q14",
+            "targetDecisionId": "g14",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g15/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 15,
+            "sourceDecisionId": "q15",
+            "targetDecisionId": "g15",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g16/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 16,
+            "sourceDecisionId": "q16",
+            "targetDecisionId": "g16",
+            "query": {
+              "scope": "s0",
+              "label": false,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": true,
+              "behaviorProbability": 1
+            }
+          },
+          {
+            "id": "g17/finite-pair",
+            "context": "c",
+            "phase": "eval",
+            "at": 17,
+            "sourceDecisionId": "q17",
+            "targetDecisionId": "g17",
+            "query": {
+              "scope": "s0",
+              "label": true,
+              "behaviorProbability": 1
+            },
+            "goal": {
+              "scope": "s0",
+              "outcome": false,
+              "behaviorProbability": 1
+            }
+          }
+        ],
+        "weights": [
+          0.7414665870242578,
+          0.2585334129757422
+        ],
+        "status": "ready",
+        "logPredictiveProbability": -44.83515743497813,
+        "failureEventId": null
+      }
+    }
+  ],
+  "curves": [
+    {
+      "id": "consistent-inverse",
+      "controls": [
+        {
+          "control": "cumulative",
+          "rows": [
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 8.999999992799971e-10
+            },
+            {
+              "before": 8.999999992799971e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 8.099999935199964e-9
+            },
+            {
+              "before": 8.099999935199964e-9,
+              "observation": 1,
+              "preferred": 0,
+              "after": 7.289999469287998e-8
+            },
+            {
+              "before": 7.289999469287998e-8,
+              "observation": 1,
+              "preferred": 0,
+              "after": 6.56099569598679e-7
+            },
+            {
+              "before": 6.56099569598679e-7,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.000005904865132952337
+            },
+            {
+              "before": 0.000005904865132952337,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.000053141275860035496
+            },
+            {
+              "before": 0.000053141275860035496,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.0004780682414899122
+            },
+            {
+              "before": 0.0004780682414899122,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.004286221323084704
+            },
+            {
+              "before": 0.004286221323084704,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.0372970834720289
+            },
+            {
+              "before": 0.0372970834720289,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.258533412975742
+            },
+            {
+              "before": 0.258533412975742,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.7583435491084727
+            },
+            {
+              "before": 0.7583435491084727,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9658037279018704
+            },
+            {
+              "before": 0.9658037279018704,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9960812986764466
+            },
+            {
+              "before": 0.9960812986764466,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9995630667766714
+            },
+            {
+              "before": 0.9995630667766714,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9999514330013765
+            },
+            {
+              "before": 0.9999514330013765,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9999946034338462
+            },
+            {
+              "before": 0.9999946034338462,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9999994003786622
+            },
+            {
+              "before": 0.9999994003786622,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9999999333753713
+            }
+          ]
+        },
+        {
+          "control": "discount-to-original-prior",
+          "rows": [
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 8.999999992799971e-10
+            },
+            {
+              "before": 7.224674051344937e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 6.502206608629377e-9
+            },
+            {
+              "before": 4.2830652367311556e-9,
+              "observation": 1,
+              "preferred": 0,
+              "after": 3.854758580976576e-8
+            },
+            {
+              "before": 2.125188569405379e-8,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1.9126693872821932e-7
+            },
+            {
+              "before": 8.984128437509969e-8,
+              "observation": 1,
+              "preferred": 0,
+              "after": 8.085709782314561e-7
+            },
+            {
+              "before": 3.2881112845632635e-7,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.000002959292371720825
+            },
+            {
+              "before": 0.0000010569873381000746,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.000009512805603580096
+            },
+            {
+              "before": 0.000003023292488074423,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.00002720897430716878
+            },
+            {
+              "before": 0.000007784813411947338,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.00007005895754022779
+            },
+            {
+              "before": 0.000018236301691236293,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.00016410277419953736
+            },
+            {
+              "before": 0.00003923299283712348,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.0003529861459106386
+            },
+            {
+              "before": 0.00007817824826095386,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.0007031644570246687
+            },
+            {
+              "before": 0.0001453995316167046,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.0013070753993435242
+            },
+            {
+              "before": 0.0002541390579684591,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.002282610717416669
+            },
+            {
+              "before": 0.00042004847886543473,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.0037677751241121916
+            },
+            {
+              "before": 0.0006601842222307739,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.005910442154820806
+            },
+            {
+              "before": 0.000991617416093693,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.008854315993271047
+            },
+            {
+              "before": 0.001429862725063197,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.01272322480642236
+            }
+          ]
+        },
+        {
+          "control": "markov-between-pairs",
+          "rows": [
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 8.999999992799971e-10
+            },
+            {
+              "before": 0.05000000081,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.3214285751479592
+            },
+            {
+              "before": 0.3392857176331633,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.8221153867991495
+            },
+            {
+              "before": 0.7899038481192346,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.971295323504123
+            },
+            {
+              "before": 0.9241657911537107,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9909649397781428
+            },
+            {
+              "before": 0.9418684458003286,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9931889969156339
+            },
+            {
+              "before": 0.9438700972240706,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934358367165356
+            },
+            {
+              "before": 0.9440922530448821,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934631755589979
+            },
+            {
+              "before": 0.9441168580030982,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934662027847357
+            },
+            {
+              "before": 0.9441195825062623,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934665379803981
+            },
+            {
+              "before": 0.9441198841823584,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934665750955075
+            },
+            {
+              "before": 0.9441199175859568,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934665792051398
+            },
+            {
+              "before": 0.9441199212846259,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934665796601855
+            },
+            {
+              "before": 0.944119921694167,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934665797105713
+            },
+            {
+              "before": 0.9441199217395142,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934665797161503
+            },
+            {
+              "before": 0.9441199217445353,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934665797167681
+            },
+            {
+              "before": 0.9441199217450914,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934665797168365
+            },
+            {
+              "before": 0.9441199217451529,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934665797168442
+            }
+          ]
+        },
+        {
+          "control": "frozen",
+          "rows": [
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "four-copy-then-inverse",
+      "controls": [
+        {
+          "control": "cumulative",
+          "rows": [
+            {
+              "before": 1e-10,
+              "observation": 0,
+              "preferred": 0,
+              "after": 1.1111111112098755e-11
+            },
+            {
+              "before": 1.1111111112098755e-11,
+              "observation": 0,
+              "preferred": 0,
+              "after": 1.2345679013565007e-12
+            },
+            {
+              "before": 1.2345679013565007e-12,
+              "observation": 0,
+              "preferred": 0,
+              "after": 1.3717421126198363e-13
+            },
+            {
+              "before": 1.3717421126198363e-13,
+              "observation": 0,
+              "preferred": 0,
+              "after": 1.5241579029111166e-14
+            },
+            {
+              "before": 1.5241579029111166e-14,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1.3717421126198363e-13
+            },
+            {
+              "before": 1.3717421126198363e-13,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1.2345679013564965e-12
+            },
+            {
+              "before": 1.2345679013564965e-12,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1.1111111112098715e-11
+            },
+            {
+              "before": 1.1111111112098715e-11,
+              "observation": 1,
+              "preferred": 0,
+              "after": 9.999999999999906e-11
+            },
+            {
+              "before": 9.999999999999906e-11,
+              "observation": 1,
+              "preferred": 0,
+              "after": 8.999999992799875e-10
+            },
+            {
+              "before": 8.999999992799875e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 8.099999935199878e-9
+            },
+            {
+              "before": 8.099999935199878e-9,
+              "observation": 1,
+              "preferred": 0,
+              "after": 7.28999946928792e-8
+            },
+            {
+              "before": 7.28999946928792e-8,
+              "observation": 1,
+              "preferred": 0,
+              "after": 6.560995695986721e-7
+            },
+            {
+              "before": 6.560995695986721e-7,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.000005904865132952274
+            },
+            {
+              "before": 0.000005904865132952274,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.00005314127586003493
+            },
+            {
+              "before": 0.00005314127586003493,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.0004780682414899071
+            },
+            {
+              "before": 0.0004780682414899071,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.004286221323084659
+            },
+            {
+              "before": 0.004286221323084659,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.03729708347202851
+            },
+            {
+              "before": 0.03729708347202851,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.25853341297573995
+            }
+          ]
+        },
+        {
+          "control": "discount-to-original-prior",
+          "rows": [
+            {
+              "before": 1e-10,
+              "observation": 0,
+              "preferred": 0,
+              "after": 1.1111111112098755e-11
+            },
+            {
+              "before": 1.3841454885809389e-11,
+              "observation": 0,
+              "preferred": 0,
+              "after": 1.5379394317755225e-12
+            },
+            {
+              "before": 2.3347764758255184e-12,
+              "observation": 0,
+              "preferred": 0,
+              "after": 2.594196084255963e-13
+            },
+            {
+              "before": 4.705464697786494e-13,
+              "observation": 0,
+              "preferred": 0,
+              "after": 5.228294108653853e-14
+            },
+            {
+              "before": 1.1130739251049251e-13,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1.0017665325935395e-12
+            },
+            {
+              "before": 1.5874127589890476e-12,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1.428671483071998e-11
+            },
+            {
+              "before": 1.7355580268192153e-11,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1.5620022239204163e-10
+            },
+            {
+              "before": 1.4938723296400558e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1.3444850950692575e-9
+            },
+            {
+              "before": 1.0368129020175272e-9,
+              "observation": 1,
+              "preferred": 0,
+              "after": 9.331316040759104e-9
+            },
+            {
+              "before": 5.9285516786892564e-9,
+              "observation": 1,
+              "preferred": 0,
+              "after": 5.335696257756717e-8
+            },
+            {
+              "before": 2.847554188507319e-8,
+              "observation": 1,
+              "preferred": 0,
+              "after": 2.5627981858400517e-7
+            },
+            {
+              "before": 1.1690767309746409e-7,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.0000010521680738250075
+            },
+            {
+              "before": 4.167511798863466e-7,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.0000037507481139475057
+            },
+            {
+              "before": 0.0000013082989940246518,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.000011774567708981165
+            },
+            {
+              "before": 0.0000036631397351135066,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.00003296729150565779
+            },
+            {
+              "before": 0.000009253026561925703,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.00008327107498158222
+            },
+            {
+              "before": 0.000021304338344349812,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.00019170637167990816
+            },
+            {
+              "before": 0.00004512614482722133,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.0004059887377923535
+            }
+          ]
+        },
+        {
+          "control": "markov-between-pairs",
+          "rows": [
+            {
+              "before": 1e-10,
+              "observation": 0,
+              "preferred": 0,
+              "after": 1.1111111112098755e-11
+            },
+            {
+              "before": 0.050000000010000004,
+              "observation": 0,
+              "preferred": 0,
+              "after": 0.005813953489588967
+            },
+            {
+              "before": 0.05523255814063007,
+              "observation": 0,
+              "preferred": 0,
+              "after": 0.006453804347960665
+            },
+            {
+              "before": 0.0558084239131646,
+              "observation": 0,
+              "preferred": 0,
+              "after": 0.006524605267352963
+            },
+            {
+              "before": 0.05587214474061767,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.34751709791098395
+            },
+            {
+              "before": 0.36276538811988557,
+              "observation": 1,
+              "preferred": 0,
+              "after": 0.8366954104881332
+            },
+            {
+              "before": 0.80302586943932,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.973468663826192
+            },
+            {
+              "before": 0.9261217974435729,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9912143622727515
+            },
+            {
+              "before": 0.9420929260454765,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9932167254906842
+            },
+            {
+              "before": 0.9438950529416158,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934389083727182
+            },
+            {
+              "before": 0.9440950175354464,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934635156899536
+            },
+            {
+              "before": 0.9441171641209584,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934662404465054
+            },
+            {
+              "before": 0.9441196164018549,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934665421505626
+            },
+            {
+              "before": 0.9441198879355064,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934665755572558
+            },
+            {
+              "before": 0.9441199180015303,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934665792562677
+            },
+            {
+              "before": 0.9441199213306409,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934665796658468
+            },
+            {
+              "before": 0.9441199216992622,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934665797111981
+            },
+            {
+              "before": 0.9441199217400784,
+              "observation": 1,
+              "preferred": 1,
+              "after": 0.9934665797162198
+            }
+          ]
+        },
+        {
+          "control": "frozen",
+          "rows": [
+            {
+              "before": 1e-10,
+              "observation": 0,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 0,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 0,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 0,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            },
+            {
+              "before": 1e-10,
+              "observation": 1,
+              "preferred": 0,
+              "after": 1e-10
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "discountLimit": {
+    "logOdds": -1.053605156478259,
+    "probability": 0.25853341297574317
+  },
+  "preferredProbability": 0.9500000000000011,
+  "regimes": [
+    {
+      "id": "stationary-copy",
+      "latent": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "stationary-inverse",
+      "latent": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "shift-after-four",
+      "latent": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "recovery-after-six",
+      "latent": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "expected": [
+    {
+      "id": "stationary-copy",
+      "controls": [
+        {
+          "control": "cumulative",
+          "paths": 4096,
+          "mass": 0.999999999999942,
+          "expectedGoals": 10.319999999993199,
+          "expectedCost": 5.640000000004159,
+          "expectedTariffValue": 97.55999999992783,
+          "relationLogLoss": 3.900995680727229
+        },
+        {
+          "control": "discount-to-original-prior",
+          "paths": 4096,
+          "mass": 0.999999999999942,
+          "expectedGoals": 10.3200000000004,
+          "expectedCost": 5.640000000000559,
+          "expectedTariffValue": 97.56000000000344,
+          "relationLogLoss": 3.900995680697364
+        },
+        {
+          "control": "markov-between-pairs",
+          "paths": 4096,
+          "mass": 0.999999999999942,
+          "expectedGoals": 10.204453741056353,
+          "expectedCost": 5.697773129472039,
+          "expectedTariffValue": 96.3467642810915,
+          "relationLogLoss": 4.318623380684052
+        },
+        {
+          "control": "frozen",
+          "paths": 4096,
+          "mass": 0.999999999999942,
+          "expectedGoals": 10.3200000000004,
+          "expectedCost": 5.640000000000559,
+          "expectedTariffValue": 97.56000000000344,
+          "relationLogLoss": 3.9009956806971897
+        },
+        {
+          "control": "no-query",
+          "paths": 4096,
+          "mass": 0.999999999999942,
+          "expectedGoals": 6.000000000000012,
+          "expectedCost": 3.000000000000006,
+          "expectedTariffValue": 57.00000000000012,
+          "relationLogLoss": null
+        }
+      ]
+    },
+    {
+      "id": "stationary-inverse",
+      "controls": [
+        {
+          "control": "cumulative",
+          "paths": 4096,
+          "mass": 0.9999999999999909,
+          "expectedGoals": 1.905943629184786,
+          "expectedCost": 9.847028185407657,
+          "expectedTariffValue": 9.212408106440202,
+          "relationLogLoss": 23.927336142534067
+        },
+        {
+          "control": "discount-to-original-prior",
+          "paths": 4096,
+          "mass": 0.9999999999999909,
+          "expectedGoals": 1.6799999999999853,
+          "expectedCost": 9.960000000000056,
+          "expectedTariffValue": 6.839999999999796,
+          "relationLogLoss": 24.993946235103085
+        },
+        {
+          "control": "markov-between-pairs",
+          "paths": 4096,
+          "mass": 0.9999999999999909,
+          "expectedGoals": 7.757190063744005,
+          "expectedCost": 6.921404968128033,
+          "expectedTariffValue": 70.65049566931202,
+          "relationLogLoss": 8.551683052435557
+        },
+        {
+          "control": "frozen",
+          "paths": 4096,
+          "mass": 0.9999999999999909,
+          "expectedGoals": 1.6799999999999853,
+          "expectedCost": 9.960000000000056,
+          "expectedTariffValue": 6.839999999999796,
+          "relationLogLoss": 24.994351614592006
+        },
+        {
+          "control": "no-query",
+          "paths": 4096,
+          "mass": 0.9999999999999909,
+          "expectedGoals": 5.999999999999979,
+          "expectedCost": 2.9999999999999893,
+          "expectedTariffValue": 56.9999999999998,
+          "relationLogLoss": null
+        }
+      ]
+    },
+    {
+      "id": "shift-after-four",
+      "controls": [
+        {
+          "control": "cumulative",
+          "paths": 4096,
+          "mass": 0.9999999999999907,
+          "expectedGoals": 4.560034437376786,
+          "expectedCost": 8.519982781311635,
+          "expectedTariffValue": 37.08036159245623,
+          "relationLogLoss": 17.96250887333946
+        },
+        {
+          "control": "discount-to-original-prior",
+          "paths": 4096,
+          "mass": 0.9999999999999907,
+          "expectedGoals": 4.559999999999985,
+          "expectedCost": 8.520000000000035,
+          "expectedTariffValue": 37.079999999999814,
+          "relationLogLoss": 17.96323044440598
+        },
+        {
+          "control": "markov-between-pairs",
+          "paths": 4096,
+          "mass": 0.9999999999999907,
+          "expectedGoals": 8.718762564096004,
+          "expectedCost": 6.4406187179520344,
+          "expectedTariffValue": 80.747006923008,
+          "relationLogLoss": 6.4304172680555025
+        },
+        {
+          "control": "frozen",
+          "paths": 4096,
+          "mass": 0.9999999999999907,
+          "expectedGoals": 4.559999999999985,
+          "expectedCost": 8.520000000000035,
+          "expectedTariffValue": 37.079999999999814,
+          "relationLogLoss": 17.96323296996031
+        },
+        {
+          "control": "no-query",
+          "paths": 4096,
+          "mass": 0.9999999999999907,
+          "expectedGoals": 5.999999999999976,
+          "expectedCost": 2.999999999999988,
+          "expectedTariffValue": 56.99999999999977,
+          "relationLogLoss": null
+        }
+      ]
+    },
+    {
+      "id": "recovery-after-six",
+      "controls": [
+        {
+          "control": "cumulative",
+          "paths": 4096,
+          "mass": 0.9999999999999432,
+          "expectedGoals": 5.999996173624865,
+          "expectedCost": 7.8000019131877405,
+          "expectedTariffValue": 52.19995982306091,
+          "relationLogLoss": 14.447659837098431
+        },
+        {
+          "control": "discount-to-original-prior",
+          "paths": 4096,
+          "mass": 0.9999999999999432,
+          "expectedGoals": 6.000000000000064,
+          "expectedCost": 7.80000000000014,
+          "expectedTariffValue": 52.2000000000005,
+          "relationLogLoss": 14.447671670028653
+        },
+        {
+          "control": "markov-between-pairs",
+          "paths": 4096,
+          "mass": 0.9999999999999432,
+          "expectedGoals": 6.332027789183982,
+          "expectedCost": 7.633986105407927,
+          "expectedTariffValue": 55.686291786431894,
+          "relationLogLoss": 10.558422218894881
+        },
+        {
+          "control": "frozen",
+          "paths": 4096,
+          "mass": 0.9999999999999432,
+          "expectedGoals": 6.000000000000064,
+          "expectedCost": 7.80000000000014,
+          "expectedTariffValue": 52.2000000000005,
+          "relationLogLoss": 14.44767364764476
+        },
+        {
+          "control": "no-query",
+          "paths": 4096,
+          "mass": 0.9999999999999432,
+          "expectedGoals": 6.0000000000000115,
+          "expectedCost": 3.0000000000000058,
+          "expectedTariffValue": 57.00000000000011,
+          "relationLogLoss": null
+        }
+      ]
+    }
+  ],
+  "coherence": {
+    "prior": 0.9,
+    "zMass": [
+      0.17999999999999994,
+      0.8200000000000001
+    ],
+    "posterior": [
+      0.5000000000000001,
+      0.9878048780487805
+    ],
+    "staticExpectedPosterior": 0.9,
+    "mismatchedDiscountExpectedPosterior": 0.8357142857142859,
+    "nextTargetPrediction": 0.7880000000000001,
+    "nextTargetAfterObservation": 0.7880000000000001,
+    "currentTargetPrediction": 0.8200000000000001
+  },
+  "boundary": {
+    "archive": "benchmarks/proactive/evidence-upgrade/phase3-batch38/experiment-v1/rfe73121b3ca076525ed8c8d0/state.json",
+    "sha256": "2759614ae86f4d6f1482cce67e2b6b58eb63bbc4ae81712bb437eb65c7dfb8b6",
+    "recordIndex": 21,
+    "decisionId": "decision.fd0daf18-0f38-44e2-a09a-491a7468352b",
+    "originalGuard": "rejected",
+    "diagnosticAuthorization": "predeclared-low-risk-inspection-sub-budget",
+    "diagnosticMode": "diagnostic",
+    "preferred": "s1",
+    "chosen": "s1",
+    "predictions": {
+      "s0": 0.1034289770584663,
+      "s1": 0.8965710229415337
+    },
+    "probabilities": {
+      "s0": 0.04999999999999716,
+      "s1": 0.9500000000000028
+    },
+    "fallbackPreferred": "s0",
+    "goalAchieved": false,
+    "originalStateUnchanged": true
+  },
+  "support": {
+    "loggingQuery": {
+      "none": 1,
+      "inspect": 0
+    },
+    "candidateQuery": {
+      "none": 0,
+      "inspect": 1
+    },
+    "businessAction": {
+      "s0": 0.5,
+      "s1": 0.5
+    },
+    "identified": false
+  },
+  "calibration": {
+    "observations": 6,
+    "firings": 0,
+    "delta": 0.05,
+    "zeroFiringUpperBound": 0.39303776899708276,
+    "requiredForFivePercent": 59,
+    "scope": "fixed gate, independent iid protected prompts; not six adaptively selected diagnostic observations"
+  },
+  "sourceHashes": {
+    "scripts/run-adaptation-design-study.mjs": "c2815c3add6049167ac54929852b808a011f54e4657cdab921e550ce1d3180ef",
+    "scripts/score-adaptation-design-study.mjs": "d94e8fb94d5ee233627807e37bc607796fe58625805464680806dd9fdbe2e519",
+    "src/runtime/file-finite-evidence.ts": "6c2fe7d2d0ab25ae9d9a3f94c70c46bea0d48f1e66ea741b46c3f2cf97ed5a97",
+    "src/runtime/file-finite-policy.ts": "a0f0af3b5d1bb2feac48b31fc01152b4ca529be39927c1953788d861c14e4923"
+  }
+}

@@ -28,6 +28,8 @@ import fs from 'node:fs';
 import type { CryptoEngine } from '../security/crypto-engine.js';
 import { createMemoryBackend, sanitizeMemoryStore, segment } from './backend.js';
 import type { MemoryBackend } from './backend.js';
+import type { SignalGoalObservation } from '../runtime/signal-goal-observation.js';
+
 import type { IMemoryStore } from '../contracts.js';
 import { BAYES_PRIOR_STRENGTH, DECAY_HALF_LIFE_DAYS, LEGACY_EVIDENCE_DISCOUNT, type MemoryEvidence, evidenceRankScore, initEvidence, observeEvidence, readEvidence, wilsonLowerBound } from '../core/evidence.js';
 // 创世纪 60.0/68.0：率失真压缩规划（影子价格 KPI）/ NCD 近邻查重
@@ -112,6 +114,8 @@ export interface ModelLongTermProfile {
 
 /** 决策反馈 */
 export interface DecisionFeedback {
+  goalObservation?: SignalGoalObservation;
+  executionPlanId?: string;
   id: string;
   timestamp: number;
   signalType: string;
@@ -415,6 +419,8 @@ export interface RecordFailureParams {
 
 /** 决策反馈记录参数（IMemoryStore 契约） */
 export interface RecordDecisionFeedbackParams {
+  goalObservation?: SignalGoalObservation;
+  executionPlanId?: string;
   signalType: string;
   signalDescription: string;
   decision: string;
@@ -424,6 +430,16 @@ export interface RecordDecisionFeedbackParams {
 }
 
 /** outcome → 数值映射（用于决策成功率统计） */
+// Old built-in benchmark runs wrote these exact synthetic records to the
+// host store. Keep the raw migration/audit view and exclude them from evidence.
+function operationalFeedback(f:DecisionFeedback){
+  if(f.outcomeReason!=='benchmark synthetic'||f.decision!=='execute'||f.outcome!=='good'||f.executionPlanId)return true;
+  if(f.signalType==='benchmark')return !/^bench-\d+$/.test(f.signalDescription);
+  if(f.signalType==='benchmark-pipeline')return !/^e2e-\d+$/.test(f.signalDescription);
+  if(f.signalType==='benchmark-sync')return !/^sync-\d+$/.test(f.signalDescription);
+  return true;
+}
+
 const OUTCOME_SCORE: Record<DecisionFeedback['outcome'], number> = {
   excellent: 1.0,
   good: 0.8,
@@ -830,6 +846,10 @@ export class LongTermMemory implements IMemoryStore {
    * 记录一次决策反馈（execute/defer/dismiss/ask-user 的结果复盘）
    */
   recordDecisionFeedback(params: RecordDecisionFeedbackParams): void {
+    this.appendLocalDecisionFeedback(params);
+  }
+
+  appendLocalDecisionFeedback(params: RecordDecisionFeedbackParams): DecisionFeedback {
     const feedback: DecisionFeedback = {
       id: `fb-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       timestamp: Date.now(),
@@ -843,6 +863,7 @@ export class LongTermMemory implements IMemoryStore {
       this.idxFeedbackId = new Set(this.store.decisionFeedback.map((f) => f.id));
     }
     this.schedulePersist();
+    return structuredClone(feedback);
   }
 
   /** 获取全局统计 */
@@ -1802,16 +1823,20 @@ export class LongTermMemory implements IMemoryStore {
    * 获取最近的决策反馈
    * @param limit 返回数量上限，默认 20
    */
+  getRecentPlanFeedback(limit = 20): DecisionFeedback[] {
+    return this.store.decisionFeedback.filter(f => f.decision === 'execute' && !!f.executionPlanId).slice(-limit).reverse();
+  }
+
   getRecentFeedback(limit = 20): DecisionFeedback[] {
-    return this.store.decisionFeedback.slice(-limit).reverse();
+    return this.store.decisionFeedback.filter(operationalFeedback).slice(-limit).reverse();
   }
 
   /**
    * 统计某类信号的决策成功率
    * @param signalType 信号类型
    */
-  getDecisionSuccessRate(signalType: string): { total: number; successRate: number; avgOutcome: string } {
-    const relevant = this.store.decisionFeedback.filter((f) => f.signalType === signalType);
+  getDecisionSuccessRate(signalType: string, plansOnly = false): { total: number; successRate: number; avgOutcome: string } {
+    const relevant = this.store.decisionFeedback.filter((f) => f.signalType === signalType && operationalFeedback(f) && (!plansOnly || (f.decision === 'execute' && !!f.executionPlanId)));
     if (relevant.length === 0) {
       return { total: 0, successRate: 0, avgOutcome: 'n/a' };
     }
@@ -2744,8 +2769,15 @@ export class LongTermMemory implements IMemoryStore {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true; // 封账：此后一切定时器与落盘为 no-op
-    this.flushSync();
     process.removeListener('beforeExit', this.flushOnExit);
+    try{
+      this.flushSync();
+    }catch(saveError){
+      try{this.backend.close();}catch(closeError){
+        throw new AggregateError([saveError,closeError],'memory persistence and close both failed');
+      }
+      throw saveError;
+    }
     this.backend.close();
   }
 

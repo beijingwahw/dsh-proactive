@@ -1,0 +1,75 @@
+{
+  "version": "consultation-value-sources.v1",
+  "accessedOn": "2026-12-06",
+  "scope": "Targeted primary-source review; not an exhaustive literature search or paper reproduction.",
+  "sources": [
+    {
+      "id": "cvd",
+      "title": "Learning When Human Decisions Matter: Executor-Relative Consultation Value for LLM Agents",
+      "url": "https://arxiv.org/html/2611.05814v1",
+      "metadata": "https://arxiv.org/abs/2611.05814",
+      "versionDate": "2026-11-04",
+      "status": "preprint; no formal venue independently verified",
+      "read": ["2", "3.1-3.3", "7.2", "D", "E.1", "E.2", "I"],
+      "criticalChecks": ["executor-relative continuation value", "sampling cost versus raw executor calls", "independent evaluation halves", "TB-H replay limitation and separate chronological check"],
+      "codeExecuted": false
+    },
+    {
+      "id": "paid-observations",
+      "title": "The Cost of Information: Phase Transitions in Contextual Bandits with Paid Observations",
+      "url": "https://proceedings.mlr.press/v306/gong26i.html",
+      "pdf": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/gong26i/gong26i.pdf",
+      "status": "ICML 2026, PMLR 306:36013-36044; formal publication verified",
+      "read": ["PDF pages 2-5", "4.1-4.2 assumptions on PDF pages 6-7"],
+      "criticalChecks": ["paid feedback reveals selected action losses after acting", "bounded losses and previsible costs", "finite policy class", "function approximation needs realizability and an online regression guarantee"],
+      "accessNote": "Web PDF fetch failed; fetched the linked original via urllib and extracted locally using pypdf. OpenReview returned a browser challenge; not treated as read.",
+      "proofsFullyAudited": false
+    },
+    {
+      "id": "infopo",
+      "title": "InfoPO: Information-Driven Policy Optimization for User-Centric Agents",
+      "url": "https://proceedings.mlr.press/v306/kong26g.html",
+      "fullText": "https://arxiv.org/html/2603.00656v2",
+      "versionDate": "2026-06-17",
+      "status": "ICML 2026 formal publication verified; detailed text read from arXiv v2",
+      "read": ["4.1-4.3", "D.1-D.3", "official repository README"],
+      "code": "https://github.com/kfq20/InfoPO",
+      "criticalChecks": ["realized-action teacher forcing", "placeholder versus theoretical feedback marginal", "additional forward passes", "backbone training"],
+      "codeAudit": "README availability only; implementation not audited or executed"
+    },
+    {
+      "id": "prism",
+      "title": "PRISM: Festina Lente Proactivity -- Risk-Sensitive, Uncertainty-Aware Deliberation for Proactive Agents",
+      "url": "https://arxiv.org/html/2602.01532v2",
+      "versionDate": "2026-10-28",
+      "officialPresentation": "https://iclr.cc/media/iclr-2026/Slides/10007161.pdf",
+      "status": "official ICLR 2026 presentation verified; no claim that all later arXiv revisions were peer reviewed",
+      "read": ["3", "4.1", "4.3", "6", "official presentation"],
+      "criticalChecks": ["selective slow reasoning", "SFT training", "acceptance proxies and human validation", "calibration stability assumption"]
+    },
+    {
+      "id": "observation-credit",
+      "title": "Cheap Retrieval and Observation Credit Assignment from One Quantity: The Value of Information",
+      "url": "https://arxiv.org/html/2610.40030v2",
+      "versionDate": "2026-11-13",
+      "status": "work-in-progress; authors report CoRL 2026 workshop acceptance",
+      "venueCheck": "https://corl2026-memory.github.io/papers.html",
+      "venueLimitation": "Workshop explicitly non-archival; dynamic accepted-paper list unavailable to text fetch, so this paper's listing was not independently verified.",
+      "read": ["2", "3", "C", "D"],
+      "code": "https://github.com/daniel-strauss/memory_navigation.git",
+      "criticalChecks": ["main estimator and TD floor not implemented", "noisy maximum can exceed exact bound", "memoryless baseline can encode cues in timing or motion"],
+      "codeAudit": "paper-provided URL only; not executed"
+    },
+    {
+      "id": "copanion",
+      "title": "Copanion: Towards a Trustworthy Autonomous Research Agent",
+      "url": "https://arxiv.org/html/2612.04936v1",
+      "versionDate": "2026-12-03",
+      "status": "preprint; no formal venue independently verified",
+      "read": ["3-4", "A skill transitions", "D.2"],
+      "criticalChecks": ["evidence structure versus scientific correctness", "artifact availability versus successful rerun", "MLE-Bench backbone and budget differences"]
+    }
+  ],
+  "reproductionClaimed": false,
+  "productionSuperiorityEstablished": false
+}

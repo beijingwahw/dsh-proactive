@@ -1,0 +1,1364 @@
+{
+  "version": "diagnostic-native-descriptive-analysis.v1",
+  "sourceSha256": "74e5b3472d7e23eba579baa246870fb1ff67797fad4715017913ab1175e8dd60",
+  "scope": "six predeclared synthetic tapes, fixed equal regime weights; no population inference",
+  "summaries": [
+    {
+      "regime": "stationary-inverse",
+      "conditions": [
+        {
+          "control": "v4-full",
+          "goalCounts": [
+            4,
+            5
+          ],
+          "evaluationGoals": [
+            4,
+            4
+          ],
+          "meanGoals": 4.5,
+          "meanEvaluationGoals": 4,
+          "meanNet": -16.816720349999983,
+          "nets": [
+            -21.915534609999984,
+            -11.717906089999982
+          ],
+          "queries": [
+            16,
+            17
+          ],
+          "diagnosticQueries": [
+            6,
+            6
+          ],
+          "meanOriginalBrier": 0.5685174876413384,
+          "meanProcessCost": 16.06672035
+        },
+        {
+          "control": "v4-frozen",
+          "goalCounts": [
+            1,
+            3
+          ],
+          "evaluationGoals": [
+            1,
+            2
+          ],
+          "meanGoals": 2,
+          "meanEvaluationGoals": 1.5,
+          "meanNet": -43.00123089999998,
+          "nets": [
+            -52.99384542999998,
+            -33.008616369999984
+          ],
+          "queries": [
+            16,
+            17
+          ],
+          "diagnosticQueries": [
+            6,
+            6
+          ],
+          "meanOriginalBrier": 0.6966663737269495,
+          "meanProcessCost": 16.001230900000003
+        },
+        {
+          "control": "v4-reset",
+          "goalCounts": [
+            1,
+            3
+          ],
+          "evaluationGoals": [
+            1,
+            2
+          ],
+          "meanGoals": 2,
+          "meanEvaluationGoals": 1.5,
+          "meanNet": -40.657651729999984,
+          "nets": [
+            -50.92231997999998,
+            -30.39298347999998
+          ],
+          "queries": [
+            16,
+            17
+          ],
+          "diagnosticQueries": [
+            6,
+            6
+          ],
+          "meanOriginalBrier": 0.6966666632555589,
+          "meanProcessCost": 13.65765173
+        },
+        {
+          "control": "v4-shuffled",
+          "goalCounts": [
+            4,
+            3
+          ],
+          "evaluationGoals": [
+            4,
+            2
+          ],
+          "meanGoals": 3.5,
+          "meanEvaluationGoals": 3,
+          "meanNet": -27.05405225999998,
+          "nets": [
+            -21.67896651999998,
+            -32.42913799999998
+          ],
+          "queries": [
+            16,
+            17
+          ],
+          "diagnosticQueries": [
+            6,
+            6
+          ],
+          "meanOriginalBrier": 0.6069827589158121,
+          "meanProcessCost": 15.80405226
+        },
+        {
+          "control": "v4-static",
+          "goalCounts": [
+            5,
+            7
+          ],
+          "evaluationGoals": [
+            5,
+            6
+          ],
+          "meanGoals": 6,
+          "meanEvaluationGoals": 5.5,
+          "meanNet": 4.318831550000014,
+          "nets": [
+            -6.209308789999987,
+            14.846971890000015
+          ],
+          "queries": [
+            4,
+            4
+          ],
+          "diagnosticQueries": [
+            0,
+            0
+          ],
+          "meanOriginalBrier": 0.35222221890222327,
+          "meanProcessCost": 15.681168450000001
+        },
+        {
+          "control": "v4-no-query",
+          "goalCounts": [
+            5,
+            7
+          ],
+          "evaluationGoals": [
+            5,
+            6
+          ],
+          "meanGoals": 6,
+          "meanEvaluationGoals": 5.5,
+          "meanNet": 4.2308707800000125,
+          "nets": [
+            -6.330347279999987,
+            14.792088840000012
+          ],
+          "queries": [
+            4,
+            4
+          ],
+          "diagnosticQueries": [
+            0,
+            0
+          ],
+          "meanOriginalBrier": 0.35222221890222327,
+          "meanProcessCost": 15.769129220000002
+        },
+        {
+          "control": "v3-full",
+          "goalCounts": [
+            4,
+            5
+          ],
+          "evaluationGoals": [
+            4,
+            4
+          ],
+          "meanGoals": 4.5,
+          "meanEvaluationGoals": 4,
+          "meanNet": -12.995595254999992,
+          "nets": [
+            -19.158417869999994,
+            -6.832772639999991
+          ],
+          "queries": [
+            10,
+            11
+          ],
+          "diagnosticQueries": [
+            0,
+            0
+          ],
+          "meanOriginalBrier": 0.5099760986963491,
+          "meanProcessCost": 14.645595255
+        },
+        {
+          "control": "v2-full",
+          "goalCounts": [
+            4,
+            5
+          ],
+          "evaluationGoals": [
+            4,
+            4
+          ],
+          "meanGoals": 4.5,
+          "meanEvaluationGoals": 4,
+          "meanNet": -16.87457727999998,
+          "nets": [
+            -22.09850865999998,
+            -11.650645899999981
+          ],
+          "queries": [
+            18,
+            18
+          ],
+          "diagnosticQueries": [
+            0,
+            0
+          ],
+          "meanOriginalBrier": 0.5928056725471371,
+          "meanProcessCost": 15.524577279999999
+        }
+      ]
+    },
+    {
+      "regime": "shift-after-training",
+      "conditions": [
+        {
+          "control": "v4-full",
+          "goalCounts": [
+            8,
+            8
+          ],
+          "evaluationGoals": [
+            4,
+            4
+          ],
+          "meanGoals": 8,
+          "meanEvaluationGoals": 4,
+          "meanNet": 19.544810515000012,
+          "nets": [
+            19.555055480000014,
+            19.53456555000001
+          ],
+          "queries": [
+            18,
+            18
+          ],
+          "diagnosticQueries": [
+            0,
+            0
+          ],
+          "meanOriginalBrier": 0.5433328018979049,
+          "meanProcessCost": 15.855189485
+        },
+        {
+          "control": "v4-frozen",
+          "goalCounts": [
+            8,
+            8
+          ],
+          "evaluationGoals": [
+            4,
+            4
+          ],
+          "meanGoals": 8,
+          "meanEvaluationGoals": 4,
+          "meanNet": 19.483258895000013,
+          "nets": [
+            19.27678286000001,
+            19.689734930000014
+          ],
+          "queries": [
+            18,
+            18
+          ],
+          "diagnosticQueries": [
+            0,
+            0
+          ],
+          "meanOriginalBrier": 0.5433333333337955,
+          "meanProcessCost": 15.916741105
+        },
+        {
+          "control": "v4-reset",
+          "goalCounts": [
+            8,
+            8
+          ],
+          "evaluationGoals": [
+            4,
+            4
+          ],
+          "meanGoals": 8,
+          "meanEvaluationGoals": 4,
+          "meanNet": 22.375449650000014,
+          "nets": [
+            22.237529830000014,
+            22.51336947000001
+          ],
+          "queries": [
+            18,
+            18
+          ],
+          "diagnosticQueries": [
+            0,
+            0
+          ],
+          "meanOriginalBrier": 0.5433333332445517,
+          "meanProcessCost": 13.024550350000002
+        },
+        {
+          "control": "v4-shuffled",
+          "goalCounts": [
+            8,
+            8
+          ],
+          "evaluationGoals": [
+            4,
+            4
+          ],
+          "meanGoals": 8,
+          "meanEvaluationGoals": 4,
+          "meanNet": 18.984837065000015,
+          "nets": [
+            19.002472580000013,
+            18.967201550000013
+          ],
+          "queries": [
+            18,
+            18
+          ],
+          "diagnosticQueries": [
+            0,
+            0
+          ],
+          "meanOriginalBrier": 0.5433333333297191,
+          "meanProcessCost": 16.415162934999998
+        },
+        {
+          "control": "v4-static",
+          "goalCounts": [
+            10,
+            15
+          ],
+          "evaluationGoals": [
+            6,
+            11
+          ],
+          "meanGoals": 12.5,
+          "meanEvaluationGoals": 8.5,
+          "meanNet": 72.89088251000001,
+          "nets": [
+            46.51567400000002,
+            99.26609102000002
+          ],
+          "queries": [
+            4,
+            4
+          ],
+          "diagnosticQueries": [
+            0,
+            0
+          ],
+          "meanOriginalBrier": 0.21888888888988267,
+          "meanProcessCost": 15.35911749
+        },
+        {
+          "control": "v4-no-query",
+          "goalCounts": [
+            10,
+            15
+          ],
+          "evaluationGoals": [
+            6,
+            11
+          ],
+          "meanGoals": 12.5,
+          "meanEvaluationGoals": 8.5,
+          "meanNet": 72.65497342,
+          "nets": [
+            46.40286250000001,
+            98.90708434000001
+          ],
+          "queries": [
+            4,
+            4
+          ],
+          "diagnosticQueries": [
+            0,
+            0
+          ],
+          "meanOriginalBrier": 0.21888888888988267,
+          "meanProcessCost": 15.59502658
+        },
+        {
+          "control": "v3-full",
+          "goalCounts": [
+            8,
+            8
+          ],
+          "evaluationGoals": [
+            4,
+            4
+          ],
+          "meanGoals": 8,
+          "meanEvaluationGoals": 4,
+          "meanNet": 21.046181365000013,
+          "nets": [
+            20.002136410000013,
+            22.090226320000014
+          ],
+          "queries": [
+            18,
+            18
+          ],
+          "diagnosticQueries": [
+            0,
+            0
+          ],
+          "meanOriginalBrier": 0.5433328018979049,
+          "meanProcessCost": 14.353818635
+        },
+        {
+          "control": "v2-full",
+          "goalCounts": [
+            8,
+            8
+          ],
+          "evaluationGoals": [
+            4,
+            4
+          ],
+          "meanGoals": 8,
+          "meanEvaluationGoals": 4,
+          "meanNet": 20.723810565000015,
+          "nets": [
+            22.010217970000014,
+            19.437403160000013
+          ],
+          "queries": [
+            18,
+            18
+          ],
+          "diagnosticQueries": [
+            0,
+            0
+          ],
+          "meanOriginalBrier": 0.5433328018979049,
+          "meanProcessCost": 14.676189435000001
+        }
+      ]
+    },
+    {
+      "regime": "recovery-after-eleven",
+      "conditions": [
+        {
+          "control": "v4-full",
+          "goalCounts": [
+            5,
+            8
+          ],
+          "evaluationGoals": [
+            4,
+            7
+          ],
+          "meanGoals": 6.5,
+          "meanEvaluationGoals": 5.5,
+          "meanNet": 3.7788011750000194,
+          "nets": [
+            -11.586005899999982,
+            19.14360825000002
+          ],
+          "queries": [
+            16,
+            18
+          ],
+          "diagnosticQueries": [
+            6,
+            0
+          ],
+          "meanOriginalBrier": 0.5175724330356191,
+          "meanProcessCost": 16.271198825
+        },
+        {
+          "control": "v4-frozen",
+          "goalCounts": [
+            5,
+            9
+          ],
+          "evaluationGoals": [
+            4,
+            8
+          ],
+          "meanGoals": 7,
+          "meanEvaluationGoals": 6,
+          "meanNet": 9.311132850000018,
+          "nets": [
+            -11.256111439999984,
+            29.87837714000002
+          ],
+          "queries": [
+            16,
+            18
+          ],
+          "diagnosticQueries": [
+            6,
+            0
+          ],
+          "meanOriginalBrier": 0.5122220531584392,
+          "meanProcessCost": 15.98886715
+        },
+        {
+          "control": "v4-reset",
+          "goalCounts": [
+            5,
+            9
+          ],
+          "evaluationGoals": [
+            4,
+            8
+          ],
+          "meanGoals": 7,
+          "meanEvaluationGoals": 6,
+          "meanNet": 11.83922679000002,
+          "nets": [
+            -8.652509879999984,
+            32.33096346000002
+          ],
+          "queries": [
+            16,
+            18
+          ],
+          "diagnosticQueries": [
+            6,
+            0
+          ],
+          "meanOriginalBrier": 0.5122222188471135,
+          "meanProcessCost": 13.46077321
+        },
+        {
+          "control": "v4-shuffled",
+          "goalCounts": [
+            5,
+            8
+          ],
+          "evaluationGoals": [
+            4,
+            7
+          ],
+          "meanGoals": 6.5,
+          "meanEvaluationGoals": 5.5,
+          "meanNet": 3.8984897100000175,
+          "nets": [
+            -11.190252439999984,
+            18.98723186000002
+          ],
+          "queries": [
+            16,
+            18
+          ],
+          "diagnosticQueries": [
+            6,
+            0
+          ],
+          "meanOriginalBrier": 0.5330168588672244,
+          "meanProcessCost": 16.15151029
+        },
+        {
+          "control": "v4-static",
+          "goalCounts": [
+            6,
+            6
+          ],
+          "evaluationGoals": [
+            5,
+            5
+          ],
+          "meanGoals": 6,
+          "meanEvaluationGoals": 5,
+          "meanNet": 4.896222205000015,
+          "nets": [
+            4.926035580000015,
+            4.866408830000015
+          ],
+          "queries": [
+            4,
+            4
+          ],
+          "diagnosticQueries": [
+            0,
+            0
+          ],
+          "meanOriginalBrier": 0.35222221890222327,
+          "meanProcessCost": 15.103777795
+        },
+        {
+          "control": "v4-no-query",
+          "goalCounts": [
+            6,
+            6
+          ],
+          "evaluationGoals": [
+            5,
+            5
+          ],
+          "meanGoals": 6,
+          "meanEvaluationGoals": 5,
+          "meanNet": 4.744186230000014,
+          "nets": [
+            4.673211340000014,
+            4.815161120000013
+          ],
+          "queries": [
+            4,
+            4
+          ],
+          "diagnosticQueries": [
+            0,
+            0
+          ],
+          "meanOriginalBrier": 0.35222221890222327,
+          "meanProcessCost": 15.25581377
+        },
+        {
+          "control": "v3-full",
+          "goalCounts": [
+            4,
+            8
+          ],
+          "evaluationGoals": [
+            3,
+            7
+          ],
+          "meanGoals": 6,
+          "meanEvaluationGoals": 5,
+          "meanNet": 0.2664096900000139,
+          "nets": [
+            -19.15351507999999,
+            19.68633446000002
+          ],
+          "queries": [
+            10,
+            18
+          ],
+          "diagnosticQueries": [
+            0,
+            0
+          ],
+          "meanOriginalBrier": 0.513087110513224,
+          "meanProcessCost": 15.73359031
+        },
+        {
+          "control": "v2-full",
+          "goalCounts": [
+            7,
+            8
+          ],
+          "evaluationGoals": [
+            6,
+            7
+          ],
+          "meanGoals": 7.5,
+          "meanEvaluationGoals": 6.5,
+          "meanNet": 14.58389509000002,
+          "nets": [
+            9.54008104000002,
+            19.62770914000002
+          ],
+          "queries": [
+            18,
+            18
+          ],
+          "diagnosticQueries": [
+            0,
+            0
+          ],
+          "meanOriginalBrier": 0.5042393621804033,
+          "meanProcessCost": 15.56610491
+        }
+      ]
+    }
+  ],
+  "contrasts": [
+    {
+      "blockId": "b9430bf679ee38bae845d7d12",
+      "regime": "stationary-inverse",
+      "repetition": 0,
+      "against": "v4-frozen",
+      "net": 31.078310819999995,
+      "goalDelta": 3,
+      "evaluationGoalDelta": 3,
+      "goalContribution": 31.5,
+      "queryContribution": 0,
+      "processContribution": -0.42168918000000133,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b9430bf679ee38bae845d7d12",
+      "regime": "stationary-inverse",
+      "repetition": 0,
+      "against": "v4-reset",
+      "net": 29.00678537,
+      "goalDelta": 3,
+      "evaluationGoalDelta": 3,
+      "goalContribution": 31.5,
+      "queryContribution": 0,
+      "processContribution": -2.4932146300000007,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b9430bf679ee38bae845d7d12",
+      "regime": "stationary-inverse",
+      "repetition": 0,
+      "against": "v4-shuffled",
+      "net": -0.23656809000000223,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": 0,
+      "processContribution": -0.23656809000000045,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b9430bf679ee38bae845d7d12",
+      "regime": "stationary-inverse",
+      "repetition": 0,
+      "against": "v4-static",
+      "net": -15.706225819999997,
+      "goalDelta": -1,
+      "evaluationGoalDelta": -1,
+      "goalContribution": -10.5,
+      "queryContribution": -4.800000000000001,
+      "processContribution": -0.4062258199999995,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b9430bf679ee38bae845d7d12",
+      "regime": "stationary-inverse",
+      "repetition": 0,
+      "against": "v4-no-query",
+      "net": -15.585187329999997,
+      "goalDelta": -1,
+      "evaluationGoalDelta": -1,
+      "goalContribution": -10.5,
+      "queryContribution": -4.800000000000001,
+      "processContribution": -0.2851873299999994,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b9430bf679ee38bae845d7d12",
+      "regime": "stationary-inverse",
+      "repetition": 0,
+      "against": "v3-full",
+      "net": -2.75711673999999,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": -2.4000000000000004,
+      "processContribution": -0.3571167400000004,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b9430bf679ee38bae845d7d12",
+      "regime": "stationary-inverse",
+      "repetition": 0,
+      "against": "v2-full",
+      "net": 0.182974049999995,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": 0.8,
+      "processContribution": -0.6170259500000022,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b83c606faacdfa649672635d0",
+      "regime": "shift-after-training",
+      "repetition": 0,
+      "against": "v4-frozen",
+      "net": 0.27827262000000275,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": 0,
+      "processContribution": 0.27827262000000097,
+      "identicalObservedActionsQueriesAndGoals": true,
+      "interpretation": "same observed behavior; measured process-cost difference is not evidence of a learning benefit"
+    },
+    {
+      "blockId": "b83c606faacdfa649672635d0",
+      "regime": "shift-after-training",
+      "repetition": 0,
+      "against": "v4-reset",
+      "net": -2.6824743499999997,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": 0,
+      "processContribution": -2.6824743499999997,
+      "identicalObservedActionsQueriesAndGoals": true,
+      "interpretation": "same observed behavior; measured process-cost difference is not evidence of a learning benefit"
+    },
+    {
+      "blockId": "b83c606faacdfa649672635d0",
+      "regime": "shift-after-training",
+      "repetition": 0,
+      "against": "v4-shuffled",
+      "net": 0.5525829000000009,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": 0,
+      "processContribution": 0.5525828999999991,
+      "identicalObservedActionsQueriesAndGoals": true,
+      "interpretation": "same observed behavior; measured process-cost difference is not evidence of a learning benefit"
+    },
+    {
+      "blockId": "b83c606faacdfa649672635d0",
+      "regime": "shift-after-training",
+      "repetition": 0,
+      "against": "v4-static",
+      "net": -26.960618520000004,
+      "goalDelta": -2,
+      "evaluationGoalDelta": -2,
+      "goalContribution": -21,
+      "queryContribution": -5.6000000000000005,
+      "processContribution": -0.36061852000000094,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b83c606faacdfa649672635d0",
+      "regime": "shift-after-training",
+      "repetition": 0,
+      "against": "v4-no-query",
+      "net": -26.847807019999998,
+      "goalDelta": -2,
+      "evaluationGoalDelta": -2,
+      "goalContribution": -21,
+      "queryContribution": -5.6000000000000005,
+      "processContribution": -0.24780701999999977,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b83c606faacdfa649672635d0",
+      "regime": "shift-after-training",
+      "repetition": 0,
+      "against": "v3-full",
+      "net": -0.4470809299999985,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": 0,
+      "processContribution": -0.44708093000000027,
+      "identicalObservedActionsQueriesAndGoals": true,
+      "interpretation": "same observed behavior; measured process-cost difference is not evidence of a learning benefit"
+    },
+    {
+      "blockId": "b83c606faacdfa649672635d0",
+      "regime": "shift-after-training",
+      "repetition": 0,
+      "against": "v2-full",
+      "net": -2.4551624899999993,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": 0,
+      "processContribution": -2.4551624899999993,
+      "identicalObservedActionsQueriesAndGoals": true,
+      "interpretation": "same observed behavior; measured process-cost difference is not evidence of a learning benefit"
+    },
+    {
+      "blockId": "b0a5841c508dd8befa914e4fb",
+      "regime": "recovery-after-eleven",
+      "repetition": 0,
+      "against": "v4-frozen",
+      "net": -0.32989445999999845,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": 0,
+      "processContribution": -0.32989445999999845,
+      "identicalObservedActionsQueriesAndGoals": true,
+      "interpretation": "same observed behavior; measured process-cost difference is not evidence of a learning benefit"
+    },
+    {
+      "blockId": "b0a5841c508dd8befa914e4fb",
+      "regime": "recovery-after-eleven",
+      "repetition": 0,
+      "against": "v4-reset",
+      "net": -2.933496019999998,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": 0,
+      "processContribution": -2.933496019999998,
+      "identicalObservedActionsQueriesAndGoals": true,
+      "interpretation": "same observed behavior; measured process-cost difference is not evidence of a learning benefit"
+    },
+    {
+      "blockId": "b0a5841c508dd8befa914e4fb",
+      "regime": "recovery-after-eleven",
+      "repetition": 0,
+      "against": "v4-shuffled",
+      "net": -0.3957534599999981,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": 0,
+      "processContribution": -0.3957534599999981,
+      "identicalObservedActionsQueriesAndGoals": true,
+      "interpretation": "same observed behavior; measured process-cost difference is not evidence of a learning benefit"
+    },
+    {
+      "blockId": "b0a5841c508dd8befa914e4fb",
+      "regime": "recovery-after-eleven",
+      "repetition": 0,
+      "against": "v4-static",
+      "net": -16.512041479999997,
+      "goalDelta": -1,
+      "evaluationGoalDelta": -1,
+      "goalContribution": -10.5,
+      "queryContribution": -4.800000000000001,
+      "processContribution": -1.21204148,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b0a5841c508dd8befa914e4fb",
+      "regime": "recovery-after-eleven",
+      "repetition": 0,
+      "against": "v4-no-query",
+      "net": -16.259217239999998,
+      "goalDelta": -1,
+      "evaluationGoalDelta": -1,
+      "goalContribution": -10.5,
+      "queryContribution": -4.800000000000001,
+      "processContribution": -0.9592172399999992,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b0a5841c508dd8befa914e4fb",
+      "regime": "recovery-after-eleven",
+      "repetition": 0,
+      "against": "v3-full",
+      "net": 7.567509180000009,
+      "goalDelta": 1,
+      "evaluationGoalDelta": 1,
+      "goalContribution": 10.5,
+      "queryContribution": -2.4000000000000004,
+      "processContribution": -0.5324908199999996,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b0a5841c508dd8befa914e4fb",
+      "regime": "recovery-after-eleven",
+      "repetition": 0,
+      "against": "v2-full",
+      "net": -21.12608694,
+      "goalDelta": -2,
+      "evaluationGoalDelta": -2,
+      "goalContribution": -21,
+      "queryContribution": 0.8,
+      "processContribution": -0.9260869399999994,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b1371e975667437942e1d7199",
+      "regime": "stationary-inverse",
+      "repetition": 1,
+      "against": "v4-frozen",
+      "net": 21.290710280000003,
+      "goalDelta": 2,
+      "evaluationGoalDelta": 2,
+      "goalContribution": 21,
+      "queryContribution": 0,
+      "processContribution": 0.29071028000000254,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b1371e975667437942e1d7199",
+      "regime": "stationary-inverse",
+      "repetition": 1,
+      "against": "v4-reset",
+      "net": 18.67507739,
+      "goalDelta": 2,
+      "evaluationGoalDelta": 2,
+      "goalContribution": 21,
+      "queryContribution": 0,
+      "processContribution": -2.3249226100000016,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b1371e975667437942e1d7199",
+      "regime": "stationary-inverse",
+      "repetition": 1,
+      "against": "v4-shuffled",
+      "net": 20.71123191,
+      "goalDelta": 2,
+      "evaluationGoalDelta": 2,
+      "goalContribution": 21,
+      "queryContribution": 0,
+      "processContribution": -0.2887680899999996,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b1371e975667437942e1d7199",
+      "regime": "stationary-inverse",
+      "repetition": 1,
+      "against": "v4-static",
+      "net": -26.56487798,
+      "goalDelta": -2,
+      "evaluationGoalDelta": -2,
+      "goalContribution": -21,
+      "queryContribution": -5.2,
+      "processContribution": -0.36487798000000105,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b1371e975667437942e1d7199",
+      "regime": "stationary-inverse",
+      "repetition": 1,
+      "against": "v4-no-query",
+      "net": -26.509994929999994,
+      "goalDelta": -2,
+      "evaluationGoalDelta": -2,
+      "goalContribution": -21,
+      "queryContribution": -5.2,
+      "processContribution": -0.30999492999999845,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b1371e975667437942e1d7199",
+      "regime": "stationary-inverse",
+      "repetition": 1,
+      "against": "v3-full",
+      "net": -4.885133449999991,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": -2.4000000000000004,
+      "processContribution": -2.4851334499999993,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b1371e975667437942e1d7199",
+      "regime": "stationary-inverse",
+      "repetition": 1,
+      "against": "v2-full",
+      "net": -0.06726019000000072,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": 0.4,
+      "processContribution": -0.4672601899999993,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b811468c2bc14e29aefcaf019",
+      "regime": "shift-after-training",
+      "repetition": 1,
+      "against": "v4-frozen",
+      "net": -0.1551693800000038,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": 0,
+      "processContribution": -0.15516938000000202,
+      "identicalObservedActionsQueriesAndGoals": true,
+      "interpretation": "same observed behavior; measured process-cost difference is not evidence of a learning benefit"
+    },
+    {
+      "blockId": "b811468c2bc14e29aefcaf019",
+      "regime": "shift-after-training",
+      "repetition": 1,
+      "against": "v4-reset",
+      "net": -2.9788039200000007,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": 0,
+      "processContribution": -2.9788039200000007,
+      "identicalObservedActionsQueriesAndGoals": true,
+      "interpretation": "same observed behavior; measured process-cost difference is not evidence of a learning benefit"
+    },
+    {
+      "blockId": "b811468c2bc14e29aefcaf019",
+      "regime": "shift-after-training",
+      "repetition": 1,
+      "against": "v4-shuffled",
+      "net": 0.5673639999999978,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": 0,
+      "processContribution": 0.5673639999999978,
+      "identicalObservedActionsQueriesAndGoals": true,
+      "interpretation": "same observed behavior; measured process-cost difference is not evidence of a learning benefit"
+    },
+    {
+      "blockId": "b811468c2bc14e29aefcaf019",
+      "regime": "shift-after-training",
+      "repetition": 1,
+      "against": "v4-static",
+      "net": -79.73152547000001,
+      "goalDelta": -7,
+      "evaluationGoalDelta": -7,
+      "goalContribution": -73.5,
+      "queryContribution": -5.6000000000000005,
+      "processContribution": -0.6315254700000015,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b811468c2bc14e29aefcaf019",
+      "regime": "shift-after-training",
+      "repetition": 1,
+      "against": "v4-no-query",
+      "net": -79.37251879,
+      "goalDelta": -7,
+      "evaluationGoalDelta": -7,
+      "goalContribution": -73.5,
+      "queryContribution": -5.6000000000000005,
+      "processContribution": -0.27251879000000123,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b811468c2bc14e29aefcaf019",
+      "regime": "shift-after-training",
+      "repetition": 1,
+      "against": "v3-full",
+      "net": -2.555660770000003,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": 0,
+      "processContribution": -2.555660770000003,
+      "identicalObservedActionsQueriesAndGoals": true,
+      "interpretation": "same observed behavior; measured process-cost difference is not evidence of a learning benefit"
+    },
+    {
+      "blockId": "b811468c2bc14e29aefcaf019",
+      "regime": "shift-after-training",
+      "repetition": 1,
+      "against": "v2-full",
+      "net": 0.0971623899999976,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": 0,
+      "processContribution": 0.0971623899999976,
+      "identicalObservedActionsQueriesAndGoals": true,
+      "interpretation": "same observed behavior; measured process-cost difference is not evidence of a learning benefit"
+    },
+    {
+      "blockId": "b4f4aefa87efd886176931055",
+      "regime": "recovery-after-eleven",
+      "repetition": 1,
+      "against": "v4-frozen",
+      "net": -10.734768889999998,
+      "goalDelta": -1,
+      "evaluationGoalDelta": -1,
+      "goalContribution": -10.5,
+      "queryContribution": 0,
+      "processContribution": -0.234768889999998,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b4f4aefa87efd886176931055",
+      "regime": "recovery-after-eleven",
+      "repetition": 1,
+      "against": "v4-reset",
+      "net": -13.18735521,
+      "goalDelta": -1,
+      "evaluationGoalDelta": -1,
+      "goalContribution": -10.5,
+      "queryContribution": 0,
+      "processContribution": -2.6873552099999998,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b4f4aefa87efd886176931055",
+      "regime": "recovery-after-eleven",
+      "repetition": 1,
+      "against": "v4-shuffled",
+      "net": 0.15637639000000192,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": 0,
+      "processContribution": 0.15637639000000192,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b4f4aefa87efd886176931055",
+      "regime": "recovery-after-eleven",
+      "repetition": 1,
+      "against": "v4-static",
+      "net": 14.277199420000006,
+      "goalDelta": 2,
+      "evaluationGoalDelta": 2,
+      "goalContribution": 21,
+      "queryContribution": -5.6000000000000005,
+      "processContribution": -1.1228005799999998,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b4f4aefa87efd886176931055",
+      "regime": "recovery-after-eleven",
+      "repetition": 1,
+      "against": "v4-no-query",
+      "net": 14.328447130000008,
+      "goalDelta": 2,
+      "evaluationGoalDelta": 2,
+      "goalContribution": 21,
+      "queryContribution": -5.6000000000000005,
+      "processContribution": -1.0715528699999979,
+      "identicalObservedActionsQueriesAndGoals": false,
+      "interpretation": "different observed decisions or results; fixed paired-tape contrast, not a population guarantee"
+    },
+    {
+      "blockId": "b4f4aefa87efd886176931055",
+      "regime": "recovery-after-eleven",
+      "repetition": 1,
+      "against": "v3-full",
+      "net": -0.5427262099999979,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": 0,
+      "processContribution": -0.5427262099999979,
+      "identicalObservedActionsQueriesAndGoals": true,
+      "interpretation": "same observed behavior; measured process-cost difference is not evidence of a learning benefit"
+    },
+    {
+      "blockId": "b4f4aefa87efd886176931055",
+      "regime": "recovery-after-eleven",
+      "repetition": 1,
+      "against": "v2-full",
+      "net": -0.48410089000000056,
+      "goalDelta": 0,
+      "evaluationGoalDelta": 0,
+      "goalContribution": 0,
+      "queryContribution": 0,
+      "processContribution": -0.4841008899999988,
+      "identicalObservedActionsQueriesAndGoals": true,
+      "interpretation": "same observed behavior; measured process-cost difference is not evidence of a learning benefit"
+    }
+  ],
+  "comparisons": [
+    {
+      "against": "v4-frozen",
+      "pairedTrials": 6,
+      "better": 3,
+      "worse": 3,
+      "tied": 0,
+      "meanNetAcrossDeclaredEqualWeightRegimes": 6.904576831666667,
+      "meanGoalDelta": 0.6666666666666666,
+      "populationConfidenceInterval": null
+    },
+    {
+      "against": "v4-reset",
+      "pairedTrials": 6,
+      "better": 2,
+      "worse": 4,
+      "tied": 0,
+      "meanNetAcrossDeclaredEqualWeightRegimes": 4.316622209999999,
+      "meanGoalDelta": 0.6666666666666666,
+      "populationConfidenceInterval": null
+    },
+    {
+      "against": "v4-shuffled",
+      "pairedTrials": 6,
+      "better": 4,
+      "worse": 2,
+      "tied": 0,
+      "meanNetAcrossDeclaredEqualWeightRegimes": 3.559205608333333,
+      "meanGoalDelta": 0.3333333333333333,
+      "populationConfidenceInterval": null
+    },
+    {
+      "against": "v4-static",
+      "pairedTrials": 6,
+      "better": 1,
+      "worse": 5,
+      "tied": 0,
+      "meanNetAcrossDeclaredEqualWeightRegimes": -25.19968164166666,
+      "meanGoalDelta": -1.8333333333333333,
+      "populationConfidenceInterval": null
+    },
+    {
+      "against": "v4-no-query",
+      "pairedTrials": 6,
+      "better": 1,
+      "worse": 5,
+      "tied": 0,
+      "meanNetAcrossDeclaredEqualWeightRegimes": -25.041046363333333,
+      "meanGoalDelta": -1.8333333333333333,
+      "populationConfidenceInterval": null
+    },
+    {
+      "against": "v3-full",
+      "pairedTrials": 6,
+      "better": 1,
+      "worse": 5,
+      "tied": 0,
+      "meanNetAcrossDeclaredEqualWeightRegimes": -0.6033681533333285,
+      "meanGoalDelta": 0.16666666666666666,
+      "populationConfidenceInterval": null
+    },
+    {
+      "against": "v2-full",
+      "pairedTrials": 6,
+      "better": 2,
+      "worse": 4,
+      "tied": 0,
+      "meanNetAcrossDeclaredEqualWeightRegimes": -3.975412345000002,
+      "meanGoalDelta": -0.3333333333333333,
+      "populationConfidenceInterval": null
+    }
+  ],
+  "costDecomposition": "Delta net = 10.5 * Delta goals - 0.4 * Delta queries - Delta measured process cost. The extra 0.5 is the avoided failed-goal tariff.",
+  "processTotals": {
+    "cpuMs": 379546.875,
+    "wallMs": 3562082.4044,
+    "knownCost": 735.75511544
+  },
+  "promotion": "not authorized by this descriptive analysis",
+  "newPolicyAdvantageIdentified": false
+}

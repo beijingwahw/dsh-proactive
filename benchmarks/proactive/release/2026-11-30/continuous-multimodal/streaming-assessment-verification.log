@@ -1,0 +1,112 @@
+{
+  "schemaVersion": "1.0.0-streaming-comparator-verification",
+  "assessmentPath": "streaming-assessment.json",
+  "assessmentSha256": "41620fcd1890fbc1f560c0f9b01425f3d3aaaff9daa9bdc14de0d7720fc08aa0",
+  "status": "PASS",
+  "scope": "Streaming comparator assessment identity, pinned source snapshot integrity, and fail-closed claims only; not benchmark execution, author-result reproduction, local superiority, or world-best evidence.",
+  "checkCount": 20,
+  "passedCount": 20,
+  "failedCount": 0,
+  "checks": [
+    {
+      "id": "assessment-schema-and-scope",
+      "status": "PASS",
+      "detail": "Streaming-refresh assessment identity and bounded research status are explicit."
+    },
+    {
+      "id": "fail-closed-objective-guards",
+      "status": "PASS",
+      "detail": "No qualifying benchmark, reproduction, superiority, or world-best claim is made."
+    },
+    {
+      "id": "benchmark-set-exactly-three-reviewed-repositories",
+      "status": "PASS",
+      "detail": "All three repositories have explicit no-go status and strict next gates."
+    },
+    {
+      "id": "legacy-comparator-artifacts-unchanged",
+      "status": "PASS",
+      "detail": "The already-bound three-benchmark assessment and verifier remain byte-identical."
+    },
+    {
+      "id": "manifest-schema-hash-and-location",
+      "status": "PASS",
+      "detail": "Capture manifest identity, handling policy, location, and SHA-256 match the assessment."
+    },
+    {
+      "id": "manifest-record-and-failure-counts",
+      "status": "PASS",
+      "detail": "50 successful captures and four separately preserved Hugging Face failures are recorded."
+    },
+    {
+      "id": "all-successful-record-paths-sizes-and-hashes",
+      "status": "PASS",
+      "detail": "All 50 successful capture files match byte counts and SHA-256; no extra evidence files exist."
+    },
+    {
+      "id": "hugging-face-failures-preserved-without-availability-inference",
+      "status": "PASS",
+      "detail": "All four dataset APIs remain explicitly unverified because of connection timeouts."
+    },
+    {
+      "id": "github-identity-and-complete-tree:liutj9/ProactiveEval",
+      "status": "PASS",
+      "detail": "liutj9/ProactiveEval: pinned tree 7adb01424a7dde6cf6cb03a7aee692042c32b781, 620 files, 306107417 blob bytes, truncated=false."
+    },
+    {
+      "id": "github-identity-and-complete-tree:YinsongYan/Omni-InteractScope",
+      "status": "PASS",
+      "detail": "YinsongYan/Omni-InteractScope: pinned tree b571e6e42aebaf4dd0c57171dcc72f251c20fd4f, 138 files, 12585133 blob bytes, truncated=false."
+    },
+    {
+      "id": "github-identity-and-complete-tree:wanglu-cs/AskStream",
+      "status": "PASS",
+      "detail": "wanglu-cs/AskStream: pinned tree 4d0395298f0ab7d40abd7205bfa006a4d08b0d99, 57 files, 7011976 blob bytes, truncated=false."
+    },
+    {
+      "id": "no-tagged-releases-for-reviewed-repositories",
+      "status": "PASS",
+      "detail": "All official release and tag inventories are empty; no immutable release package is claimed."
+    },
+    {
+      "id": "raw-sources-are-commit-pinned",
+      "status": "PASS",
+      "detail": "Every raw-source capture is tied to one of the three exact 40-character commit pins."
+    },
+    {
+      "id": "proactiveeval-license-data-and-result-inventory",
+      "status": "PASS",
+      "detail": "ProactiveEval has large data/result archives but no observed license or test tree."
+    },
+    {
+      "id": "proactiveeval-dependency-and-judge-failure-findings",
+      "status": "PASS",
+      "detail": "Conflicting dependency constraints and judge parse-failure-to-zero behavior are present in pinned source."
+    },
+    {
+      "id": "omninteractscope-license-populations-and-incomplete-media",
+      "status": "PASS",
+      "detail": "Omni-InteractScope code is Apache-2.0, but 905 externally sourced videos prevent a verified complete local payload."
+    },
+    {
+      "id": "omninteractscope-protocol-limitations-and-fail-closed-judge",
+      "status": "PASS",
+      "detail": "The official protocol is causal recall-oriented, excludes wall-clock latency and interruption cost, and uses fail-closed judge handling."
+    },
+    {
+      "id": "askstream-license-tree-and-unverified-payload",
+      "status": "PASS",
+      "detail": "AskStream releases an Apache-2.0 harness, but its data, raw results, tests, and immutable runtime image are not verified in the GitHub tree."
+    },
+    {
+      "id": "askstream-query-conditioned-protocol-and-timing-metric",
+      "status": "PASS",
+      "detail": "AskStream is an explicit-query WAIT/ASK/ANSWER benchmark with linear in-window timing decay and Ask-F1, not unrestricted proactive need discovery."
+    },
+    {
+      "id": "no-execution-or-secret-handling-claim",
+      "status": "PASS",
+      "detail": "The assessment explicitly bounds its read-only evidence and makes no execution, secret-access, or comparison claim."
+    }
+  ]
+}

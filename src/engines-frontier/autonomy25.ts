@@ -76,7 +76,9 @@ import {
   alphaVectorVI,
   beliefValue,
   greedyActionAt,
-  qmdp,
+  finiteHorizonQmdp,
+  qmdpValueAt,
+  validateBelief,
   type AlphaVIResult,
   type POMDP,
 } from '../core/pomdp-planning.js';
@@ -104,6 +106,7 @@ import {
   empiricalBernsteinCI,
   naiveMean,
   wis,
+  importanceWeights,
   type DiscretePolicy,
   type Episode as OpeEpisode,
   type EmpiricalBernsteinCI,
@@ -674,17 +677,17 @@ export interface PomdpConsultView {
   actionName: string;
   /** 信念价值下界 V_H(b) */
   beliefValue: number;
-  /** QMDP 上界（信息采集不值得精算时的快速筛） */
+  /** 同视界、零终值 QMDP 上界 */
   qmdpUpper: number;
-  /** 信息价值间隙 = 上界 − 下界（大 = 值得继续「听」） */
+  /** 同视界上下界间隙；不是某次观测的实际信息价值 */
   infoGap: number;
   insight: string;
 }
 
 /**
  * 部分可观察规划咨询（决策引擎侧）：defer/execute/ask-user 在部分可观
- * 察下的开销-价值比较——ask-user = 一次高精度观测动作。α-VI 点基下界 ×
- * QMDP 上界：间隙大于动作成本时信息采集值得精算，间隙小直接贪心。
+ * 察下的开销-价值比较。α-VI 与 QMDP 使用相同有限视界和零终值；
+ * 界限间隙仅供诊断，不能替代具体观测对决策净收益的增量评估。
  * 不改变决策路径（咨询口径零漂移）。
  */
 export function pomdpConsult(
@@ -695,13 +698,14 @@ export function pomdpConsult(
   const horizon = Math.max(1, Math.min(12, Math.floor(options?.horizon ?? 4)));
   if (belief.length !== pomdp.states.length) return undefined;
   try {
+    validateBelief(pomdp, [...belief], 'pomdpConsult');
     const alphas = alphaVectorVI(pomdp, horizon);
     if (alphas.alphas.length === 0) return undefined;
     const b = [...belief];
     const greedyAction = greedyActionAt(alphas.alphas, alphas.actions, b);
     const value = beliefValue(alphas.alphas, b);
-    const qmdpResult = qmdp(pomdp);
-    const upper = Math.max(...qmdpResult.Q.map((qa) => qa.reduce((s, v, i) => s + v * b[i]!, 0)));
+    const qmdpResult = finiteHorizonQmdp(pomdp, horizon);
+    const upper = qmdpValueAt(qmdpResult.Q, b);
     const infoGap = upper - value;
     return {
       alphas,
@@ -710,7 +714,7 @@ export function pomdpConsult(
       beliefValue: value,
       qmdpUpper: upper,
       infoGap,
-      insight: `信念下界 V(b)=${value.toFixed(3)}（α-VI H=${horizon}，|Γ|=${alphas.alphas.length}）× QMDP 上界 ${upper.toFixed(3)}——信息价值间隙 ${infoGap.toFixed(3)}（大 = 「继续听」值钱，ask-user = 一次高精度观测）`,
+      insight: `同视界 H=${horizon}、零终值：α-VI 下界 ${value.toFixed(3)}（|Γ|=${alphas.alphas.length}），QMDP 上界 ${upper.toFixed(3)}，界限间隙 ${infoGap.toFixed(3)}；实际观测价值须另行比较观测后的决策与成本`,
     };
   } catch {
     return undefined;
@@ -1014,12 +1018,60 @@ export function quotaGuardAction(
 
 /** 离线策略评估读数（88.0 内核的咨询口径） */
 export interface OfflinePolicyAuditView {
+  identifiable: true;
   drEstimate: number;
   ci: EmpiricalBernsteinCI;
   naiveBaseline: number;
   wisEstimate: number;
   episodes: number;
   insight: string;
+  weightDiagnostics?: { effectiveSampleSize:number; maxWeight:number; maxNormalizedWeight:number };
+}
+export interface OfflinePolicyAuditStatus {
+  identifiable:boolean;
+  reason:string;
+  episodes:number;
+  support:'unchecked'|'supported'|'unsupported';
+  effectiveSampleSize:number|null;
+  maxWeight:number|null;
+  maxNormalizedWeight:number|null;
+  contributionBounds:{lower:number;upper:number}|null;
+}
+function adequateOpeWeights(episodes:ReadonlyArray<OpeEpisode>,target:DiscretePolicy,behavior:DiscretePolicy,gamma:number){
+  const traces=importanceWeights([...episodes],target,behavior,gamma),weights=traces.map(t=>t.trajectory);
+  const sum=weights.reduce((s,w)=>s+w,0),sumSquares=weights.reduce((s,w)=>s+w*w,0),maxWeight=Math.max(...weights);
+  if(!(sum>0)||!Number.isFinite(sum)||!Number.isFinite(sumSquares))return undefined;
+  const effectiveSampleSize=sum*sum/sumSquares,maxNormalizedWeight=maxWeight/sum;
+  if(!Number.isFinite(effectiveSampleSize)||effectiveSampleSize<30||maxNormalizedWeight>0.2||maxWeight>1e6)return undefined;
+  return {effectiveSampleSize,maxWeight,maxNormalizedWeight};
+}
+
+/**
+ * 只报告反事实估值是否可识别，不在支持域或样本条件不足时制造一个
+ * 精确优势数字。该读数与 offlinePolicyAudit 分开，便于审计器保留失败原因。
+ */
+export function offlinePolicyAuditStatus(
+  episodes: ReadonlyArray<OpeEpisode>,
+  candidate: DiscretePolicy,
+  behavior: DiscretePolicy,
+  options?: { gamma?: number; contributionBounds?: {lower:number;upper:number} },
+): OfflinePolicyAuditStatus {
+  const contributionBounds=options?.contributionBounds ?? null;
+  if (episodes.length < 2) return {identifiable:false,reason:'fewer-than-two-trajectories',episodes:episodes.length,support:'unchecked',effectiveSampleSize:null,maxWeight:null,maxNormalizedWeight:null,contributionBounds};
+  if (!contributionBounds || !Number.isFinite(contributionBounds.lower) || !Number.isFinite(contributionBounds.upper) || contributionBounds.lower>contributionBounds.upper) {
+    return {identifiable:false,reason:'missing-or-invalid-return-bounds',episodes:episodes.length,support:'unchecked',effectiveSampleSize:null,maxWeight:null,maxNormalizedWeight:null,contributionBounds};
+  }
+  try {
+    const traces=importanceWeights([...episodes],candidate,behavior,options?.gamma ?? 1),weights=traces.map(t=>t.trajectory);
+    const sum=weights.reduce((s,w)=>s+w,0),sumSquares=weights.reduce((s,w)=>s+w*w,0),maxWeight=Math.max(...weights);
+    if (!(sum>0)||!Number.isFinite(sum)||!Number.isFinite(sumSquares)||!Number.isFinite(maxWeight)) return {identifiable:false,reason:'non-finite-importance-weights',episodes:episodes.length,support:'unsupported',effectiveSampleSize:null,maxWeight:null,maxNormalizedWeight:null,contributionBounds};
+    const effectiveSampleSize=sum*sum/sumSquares,maxNormalizedWeight=maxWeight/sum;
+    if (!Number.isFinite(effectiveSampleSize)||effectiveSampleSize<30) return {identifiable:false,reason:'effective-sample-size-below-threshold',episodes:episodes.length,support:'supported',effectiveSampleSize,maxWeight,maxNormalizedWeight,contributionBounds};
+    if (maxNormalizedWeight>0.2||maxWeight>1e6) return {identifiable:false,reason:'importance-weight-concentration-too-high',episodes:episodes.length,support:'supported',effectiveSampleSize,maxWeight,maxNormalizedWeight,contributionBounds};
+    return {identifiable:true,reason:'support-and-weight-conditions-passed',episodes:episodes.length,support:'supported',effectiveSampleSize,maxWeight,maxNormalizedWeight,contributionBounds};
+  } catch {
+    return {identifiable:false,reason:'target-policy-outside-behavior-support',episodes:episodes.length,support:'unsupported',effectiveSampleSize:null,maxWeight:null,maxNormalizedWeight:null,contributionBounds};
+  }
 }
 
 /**
@@ -1032,23 +1084,28 @@ export function offlinePolicyAudit(
   episodes: ReadonlyArray<OpeEpisode>,
   candidate: DiscretePolicy,
   behavior: DiscretePolicy,
-  options?: { qModel?: QModel; gamma?: number; delta?: number },
+  options?: { qModel?: QModel; gamma?: number; delta?: number; contributionBounds?: {lower:number;upper:number} },
 ): OfflinePolicyAuditView | undefined {
-  if (episodes.length < 2) return undefined;
+  if (episodes.length < 2 || !options?.contributionBounds) return undefined;
   const gamma = options?.gamma ?? 1;
   try {
+    const status=offlinePolicyAuditStatus(episodes,candidate,behavior,{gamma,contributionBounds:options.contributionBounds});
+    if(!status.identifiable)return undefined;
+    const weightDiagnostics=adequateOpeWeights(episodes,candidate,behavior,gamma);if(!weightDiagnostics)return undefined;
     const est = drEstimate([...episodes], candidate, behavior, options?.qModel, gamma);
     const perEpisode = episodes.map((e) => drPerEpisode(e, candidate, behavior, options?.qModel, gamma));
-    const ci = empiricalBernsteinCI(perEpisode, options?.delta ?? 0.05);
+    const ci = empiricalBernsteinCI(perEpisode, options?.delta ?? 0.05,options.contributionBounds);
     const naive = naiveMean([...episodes], gamma);
     const weighted = wis([...episodes], candidate, behavior, gamma);
     return {
+      identifiable:true,
       drEstimate: est,
       ci,
       naiveBaseline: naive,
       wisEstimate: weighted,
       episodes: episodes.length,
-      insight: `DR 反事实估值 ${est.toFixed(3)}（EB-CS 95% 区间 [${ci.lower.toFixed(3)}, ${ci.upper.toFixed(3)}]；naive ${naive.toFixed(3)} / WIS ${weighted.toFixed(3)} 对照）——「如果当初换策略」的无偏估计，LCB ≤ 0 不放行`,
+      weightDiagnostics,
+      insight: `DR 估计 ${est.toFixed(3)}（在给定贡献界和独立样本假设下的 ${(100*(1-(options?.delta??0.05))).toFixed(1)}% 固定样本区间 [${ci.lower.toFixed(3)}, ${ci.upper.toFixed(3)}]；naive ${naive.toFixed(3)} / WIS ${weighted.toFixed(3)}）。不是随时有效的置信序列。`,
     };
   } catch {
     return undefined;
@@ -1063,6 +1120,7 @@ export interface SafeImprovementGateView {
   /** 集中率曲线（回答「还差多少样本才能下发证书」） */
   curve: ConcentrationPoint[];
   insight: string;
+  weightDiagnostics?:{candidate:{effectiveSampleSize:number;maxWeight:number;maxNormalizedWeight:number};baseline:{effectiveSampleSize:number;maxWeight:number;maxNormalizedWeight:number}};
 }
 
 /**
@@ -1078,11 +1136,13 @@ export function safeImprovementGate(
   candidate: DiscretePolicy,
   baseline: DiscretePolicy,
   behavior: DiscretePolicy,
-  options?: { qModel?: QModel; delta?: number; minSamples?: number; gamma?: number; curveSizes?: number[] },
+  options?: { qModel?: QModel; delta?: number; minSamples?: number; gamma?: number; curveSizes?: number[]; diffBounds?:{lower:number;upper:number} },
 ): SafeImprovementGateView | undefined {
-  if (episodes.length < 2) return undefined;
+  if (episodes.length < 2 || !options?.diffBounds) return undefined;
   const gamma = options?.gamma ?? 1;
   try {
+    const candidateWeights=adequateOpeWeights(episodes,candidate,behavior,gamma),baselineWeights=adequateOpeWeights(episodes,baseline,behavior,gamma);
+    if(!candidateWeights||!baselineWeights)return undefined;
     const verdict = safePolicyImprove({
       episodes: [...episodes],
       candidate,
@@ -1091,6 +1151,7 @@ export function safeImprovementGate(
       delta: options?.delta ?? 0.05,
       minSamples: options?.minSamples ?? 30,
       gamma,
+      diffBounds:options.diffBounds,
       estimator: (episode, target, mu, g) => drPerEpisode(episode, target, mu, options?.qModel, g),
     });
     let curve: ConcentrationPoint[] = [];
@@ -1104,6 +1165,7 @@ export function safeImprovementGate(
     }
     return {
       verdict,
+      weightDiagnostics:{candidate:candidateWeights,baseline:baselineWeights},
       curve,
       insight: `${verdict.accepted ? '有证书放行' : '拒绝上线'}：Δ̂=${verdict.delta.toFixed(3)}（LCB ${verdict.lcb.toFixed(3)} / UCB ${verdict.ucb.toFixed(3)}，n=${verdict.n}，δ=${verdict.deltaParam}，${verdict.reason}）——统计证书在案才上线`,
     };

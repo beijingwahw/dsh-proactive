@@ -32,13 +32,29 @@
  *      记忆维护）窗口外顺延补做
  */
 
-import type { GoalEngine, GoalSubtask, Goal, Insight, ActionRiskTier } from './goal-engine.js';
+import {
+  lessonsToInsights,
+  type GoalEngine,
+  type GoalSubtask,
+  type Goal,
+  type Insight,
+  type ActionRiskTier,
+} from './goal-engine.js';
 import type { MetaCognitionEngine, KpiSnapshot } from './meta-cognition.js';
 import type { StrategyEvolutionEngine } from './strategy-evolution.js';
 import type { Lesson } from './reflection-engine.js';
 import type { WorldModel } from './world-model.js';
 import type { CuriosityEngine, ExplorationProposal } from './curiosity-engine.js';
 import type { SafetyGovernor } from './safety-governor.js';
+import {
+  cloneSnapshotJson,
+  invalidSnapshot,
+  snapshotArray,
+  snapshotNumber,
+  snapshotObject,
+  snapshotString,
+  snapshotTimestamp,
+} from './runtime/persisted-state-validation.js';
 
 // 第二轮创世纪 96.0：全局工作空间（跨引擎意识总线——单步广播焦点仲裁）
 import {
@@ -134,6 +150,7 @@ export type SystemicRiskAdvisor = () => Insight[] | void;
  * 洞察（Jackson 乘积形式背书）。失败由调用侧静默隔离。
  */
 export type QueueingNetworkAdvisor = () => Insight[] | void;
+export type ScopeHazardAdvisor = () => Insight[] | void;
 /** 自主心跳配置 */
 export interface AutonomyLoopConfig {
   /** 心跳间隔（毫秒） */
@@ -146,6 +163,8 @@ export interface AutonomyLoopConfig {
   metaCognitionEveryTicks: number;
   /** 每轮最多生成的目标数 */
   maxGoalsPerTick: number;
+  /** 未消化教训 backlog 上限（缺省 100；超出时保留最早 pending 项） */
+  maxLessonBacklog?: number;
   /** 是否启用策略进化落地 */
   enableStrategyEvolution: boolean;
   /** 是否启用好奇心探索（缺省 true，需注入好奇心引擎） */
@@ -161,6 +180,7 @@ export const DEFAULT_AUTONOMY_LOOP_CONFIG: AutonomyLoopConfig = {
   maintenanceEveryTicks: 10,
   metaCognitionEveryTicks: 7,
   maxGoalsPerTick: 3,
+  maxLessonBacklog: 100,
   enableStrategyEvolution: true,
   enableExploration: true,
   predictionHorizonMs: 5 * 60_000,
@@ -172,6 +192,73 @@ export const DEFAULT_AUTONOMY_LOOP_CONFIG: AutonomyLoopConfig = {
  * （行为逐位不变，零漂移）。
  */
 export type HeartbeatPhase = 'observe' | 'propose' | 'execute' | 'consolidate' | 'rest';
+
+/** 可 JSON 序列化的教训消化检查点（与目标库快照一起恢复跨会话 backlog）。 */
+export interface AutonomyLessonState {
+  backlog: Lesson[];
+  consumedLessonIds: string[];
+}
+
+export const AUTONOMY_MAX_LESSON_BACKLOG = 1000;
+export const AUTONOMY_MAX_CONSUMED_LESSON_IDS = 10_000;
+const ROOT_CAUSES = new Set(['model-capability', 'timeout', 'dependency', 'prompt-ambiguity', 'transient', 'unknown']);
+const RESERVED_LESSON_IDS = new Set(['__proto__', 'prototype', 'constructor']);
+
+function validateLessonSnapshot(state: Partial<AutonomyLessonState>, existingConsumedIds: ReadonlySet<string>): Partial<AutonomyLessonState> {
+  const raw = cloneSnapshotJson(state, 'lessons', { maxBytes: 1_048_576, maxNodes: 20_000, maxDepth: 8 });
+  const root = snapshotObject(raw, 'lessons', [], ['backlog', 'consumedLessonIds']);
+  const validated: Partial<AutonomyLessonState> = {};
+  const lessonId = (value: unknown, label: string): string => {
+    const id = snapshotString(value, label, 128, { nonempty: true, singleLine: true });
+    if (RESERVED_LESSON_IDS.has(id)) invalidSnapshot(`${label} is reserved`);
+    return id;
+  };
+  if (Object.hasOwn(root, 'consumedLessonIds')) {
+    const ids = snapshotArray(root.consumedLessonIds, 'lessons.consumedLessonIds', AUTONOMY_MAX_CONSUMED_LESSON_IDS);
+    const consumed = new Set<string>();
+    for (const [index, value] of ids.entries()) {
+      const id = lessonId(value, `lessons.consumedLessonIds[${index}]`);
+      if (consumed.has(id)) invalidSnapshot(`duplicate consumed lesson id ${id}`);
+      consumed.add(id);
+    }
+    validated.consumedLessonIds = [...consumed];
+  }
+  if (Object.hasOwn(root, 'backlog')) {
+    const backlog = snapshotArray(root.backlog, 'lessons.backlog', AUTONOMY_MAX_LESSON_BACKLOG);
+    const seen = new Set(validated.consumedLessonIds ?? existingConsumedIds);
+    const lessons: Lesson[] = [];
+    for (const [index, value] of backlog.entries()) {
+      const label = `lessons.backlog[${index}]`;
+      const record = snapshotObject(value, label,
+        ['id', 'timestamp', 'taskType', 'rootCause', 'lesson', 'suggestion', 'signalDescription'], ['counterfactual']);
+      const id = lessonId(record.id, `${label}.id`);
+      if (seen.has(id)) invalidSnapshot(`${label}.id is duplicated or already consumed`);
+      seen.add(id);
+      snapshotTimestamp(record.timestamp, `${label}.timestamp`);
+      snapshotString(record.taskType, `${label}.taskType`, 256, { nonempty: true, singleLine: true });
+      if (typeof record.rootCause !== 'string' || !ROOT_CAUSES.has(record.rootCause)) invalidSnapshot(`${label}.rootCause is unsupported`);
+      snapshotString(record.lesson, `${label}.lesson`, 8192);
+      snapshotString(record.suggestion, `${label}.suggestion`, 8192);
+      snapshotString(record.signalDescription, `${label}.signalDescription`, 8192);
+      if (Object.hasOwn(record, 'counterfactual')) {
+        const counterfactualLabel = `${label}.counterfactual`;
+        const counterfactual = snapshotObject(record.counterfactual, counterfactualLabel,
+          ['actualModel', 'bestAlternative', 'estimatedProb', 'lower', 'upper', 'verdict', 'evidenceSamples']);
+        snapshotString(counterfactual.actualModel, `${counterfactualLabel}.actualModel`, 256, { nonempty: true, singleLine: true });
+        snapshotString(counterfactual.bestAlternative, `${counterfactualLabel}.bestAlternative`, 256, { nonempty: true, singleLine: true });
+        snapshotString(counterfactual.verdict, `${counterfactualLabel}.verdict`, 4096);
+        const estimatedProb = snapshotNumber(counterfactual.estimatedProb, `${counterfactualLabel}.estimatedProb`, { min: 0, max: 1 });
+        const lower = snapshotNumber(counterfactual.lower, `${counterfactualLabel}.lower`, { min: 0, max: 1 });
+        const upper = snapshotNumber(counterfactual.upper, `${counterfactualLabel}.upper`, { min: 0, max: 1 });
+        snapshotNumber(counterfactual.evidenceSamples, `${counterfactualLabel}.evidenceSamples`, { min: 0, max: Number.MAX_SAFE_INTEGER, integer: true });
+        if (lower > estimatedProb || estimatedProb > upper) invalidSnapshot(`${counterfactualLabel} has an inconsistent probability interval`);
+      }
+      lessons.push(record as unknown as Lesson);
+    }
+    validated.backlog = lessons;
+  }
+  return validated;
+}
 
 /** 相位机配置（attachPhaseMachine） */
 export interface PhaseMachineOptions {
@@ -391,6 +478,7 @@ export class AutonomyLoop {
   private systemicRiskAdvisor?: SystemicRiskAdvisor;
   /** 41.0：排队网络顾问（可选注入；心跳 2.9 段消费，缺省零改动） */
   private networkAdvisor?: QueueingNetworkAdvisor;
+  private scopeHazardAdvisor?: ScopeHazardAdvisor;
   // 可选自主组件（向后兼容）
   private worldModel?: WorldModel;
   private curiosity?: CuriosityEngine;
@@ -438,6 +526,11 @@ export class AutonomyLoop {
   private reports: TickReport[] = [];
   /** 已消化过的教训 id（避免重复生成目标） */
   private consumedLessons = new Set<string>();
+  /** 已观察但尚未成功准入的教训；容量不足或分解失败时跨拍保留。 */
+  private lessonBacklog: Lesson[] = [];
+  /** Constructor dependencies retained solely to build an isolated restore candidate. */
+  private readonly restoreParams: ConstructorParameters<typeof AutonomyLoop>[0];
+  private readonly afterTick?: () => void;
 
   constructor(params: {
     config?: Partial<AutonomyLoopConfig>;
@@ -448,6 +541,7 @@ export class AutonomyLoop {
     dispatchSubtask: SubtaskDispatcher;
     maintainer: MemoryMaintainer;
     lessonProvider: LessonProvider;
+    afterTick?: () => void;
     strategyApplier?: StrategyApplier;
     /** 第三阶段：调度策略进化桥接（可选，缺省不启用） */
     policyEvolution?: PolicyEvolutionBridge;
@@ -463,11 +557,13 @@ export class AutonomyLoop {
     systemicRiskAdvisor?: SystemicRiskAdvisor;
     /** 41.0：排队网络顾问（可选，缺省不启用） */
     networkAdvisor?: QueueingNetworkAdvisor;
+    scopeHazardAdvisor?: ScopeHazardAdvisor;
     worldModel?: WorldModel;
     curiosity?: CuriosityEngine;
     governor?: SafetyGovernor;
     dispatchExploration?: ExplorationDispatcher;
   }) {
+    this.restoreParams = params;
     this.config = { ...DEFAULT_AUTONOMY_LOOP_CONFIG, ...params.config };
     this.goalEngine = params.goalEngine;
     this.metaCognition = params.metaCognition;
@@ -476,6 +572,7 @@ export class AutonomyLoop {
     this.dispatchSubtask = params.dispatchSubtask;
     this.maintainer = params.maintainer;
     this.lessonProvider = params.lessonProvider;
+    this.afterTick = params.afterTick;
     this.strategyApplier = params.strategyApplier;
     this.policyEvolution = params.policyEvolution;
     this.metaCognitionBridge = params.metaCognitionBridge;
@@ -484,6 +581,7 @@ export class AutonomyLoop {
     this.tailRiskAdvisor = params.tailRiskAdvisor;
     this.systemicRiskAdvisor = params.systemicRiskAdvisor;
     this.networkAdvisor = params.networkAdvisor;
+    this.scopeHazardAdvisor = params.scopeHazardAdvisor;
     this.worldModel = params.worldModel;
     this.curiosity = params.curiosity;
     this.governor = params.governor;
@@ -514,6 +612,75 @@ export class AutonomyLoop {
   /** 是否运行中 */
   isRunning(): boolean {
     return this.running;
+  }
+
+  /** 导出未消化教训与已消费 id；返回值可直接 JSON 持久化。 */
+  serializeLessonState(): AutonomyLessonState {
+    return {
+      backlog: this.lessonBacklog.map((lesson) => ({
+        ...lesson,
+        ...(lesson.counterfactual ? { counterfactual: { ...lesson.counterfactual } } : {}),
+      })),
+      consumedLessonIds: [...this.consumedLessons],
+    };
+  }
+
+  /**
+   * 恢复跨会话 backlog。undefined/null 与缺失字段保留旧 live 值； supplied 字段必须完整合法，
+   * 在临时 loop 上去重/限额后才提交，任何非法条目都抛错且不改变 live 状态。
+   */
+  deserializeLessonState(state?: Partial<AutonomyLessonState> | null): void {
+    if (state === undefined || state === null) return;
+    const validated = validateLessonSnapshot(state, this.consumedLessons);
+    const candidate = new AutonomyLoop(this.restoreParams);
+    candidate.consumedLessons = new Set(this.consumedLessons);
+    candidate.lessonBacklog = this.serializeLessonState().backlog;
+    if (validated.consumedLessonIds) candidate.consumedLessons = new Set(validated.consumedLessonIds);
+    if (validated.backlog) candidate.lessonBacklog = candidate.boundLessonBacklog(validated.backlog);
+    this.consumedLessons = candidate.consumedLessons;
+    this.lessonBacklog = candidate.lessonBacklog;
+  }
+
+  private lessonBacklogLimit(): number {
+    const configured = this.config.maxLessonBacklog ?? 100;
+    if (!Number.isFinite(configured)) return 100;
+    return Math.max(1, Math.min(AUTONOMY_MAX_LESSON_BACKLOG, Math.floor(configured)));
+  }
+
+  private boundLessonBacklog(lessons: Lesson[]): Lesson[] {
+    const seen = new Set(this.consumedLessons);
+    const unique: Array<{ title: string; lesson: Lesson; severity: number }> = [];
+    for (const lesson of lessons) {
+      if (!lesson || typeof lesson.id !== 'string' || !lesson.id || seen.has(lesson.id)) continue;
+      if (typeof lesson.lesson !== 'string' || typeof lesson.suggestion !== 'string') continue;
+      const scope = lesson.taskType ? `[${lesson.taskType}] ` : '';
+      const title = `${scope}${lesson.suggestion}`.slice(0, 120).toLowerCase().trim();
+      const severity = lesson.rootCause === 'model-capability' || lesson.rootCause === 'timeout' ? 0.7 : 0.5;
+      // 与目标引擎同口径先去重再限额；同题保留高严重度，避免重复洞察挤掉独特工作。
+      const duplicateIndex = unique.findIndex((entry) =>
+        entry.title === title || entry.title.includes(title) || title.includes(entry.title));
+      if (duplicateIndex >= 0) {
+        const retained = unique[duplicateIndex];
+        if (severity > retained.severity) {
+          this.consumedLessons.add(retained.lesson.id);
+          unique[duplicateIndex] = { title, lesson, severity };
+        } else {
+          this.consumedLessons.add(lesson.id);
+        }
+        continue;
+      }
+      seen.add(lesson.id);
+      unique.push({ title, lesson, severity });
+    }
+    return unique.slice(0, this.lessonBacklogLimit()).map((entry) => ({ ...entry.lesson }));
+  }
+
+  private mergeLessonBacklog(lessons: Lesson[]): void {
+    const merged = new Map(this.lessonBacklog.map((lesson) => [lesson.id, lesson]));
+    for (const lesson of lessons) {
+      if (lesson && typeof lesson.id === 'string' && !merged.has(lesson.id)) merged.set(lesson.id, lesson);
+    }
+    this.lessonBacklog = this.boundLessonBacklog([...merged.values()]);
   }
 
   /**
@@ -693,24 +860,27 @@ export class AutonomyLoop {
       }
     }
 
-    // ── 3. 汇总反思教训洞察（去重已消化的教训） ──
     if (this.inPhase('observe')) {
       try {
-        const lessons = this.lessonProvider();
-        for (const lesson of lessons) {
-          if (this.consumedLessons.has(lesson.id)) continue;
-          this.consumedLessons.add(lesson.id);
-          insights.push({
-            source: 'reflection',
-            category: lesson.rootCause,
-            taskType: lesson.taskType,
-            severity: lesson.rootCause === 'model-capability' || lesson.rootCause === 'timeout' ? 0.7 : 0.5,
-            message: lesson.lesson,
-            suggestion: lesson.suggestion,
-          });
+        if (this.scopeHazardAdvisor) {
+          const scopeInsights = this.scopeHazardAdvisor();
+          if (scopeInsights && scopeInsights.length > 0) insights.push(...scopeInsights);
         }
       } catch {
-        /* 教训读取失败不阻断 */
+        /* 范围风险预测失败不阻断主链路 */
+      }
+    }
+
+    // ── 3. 汇总反思教训洞察（未消化 backlog + 本轮新教训） ──
+    if (this.inPhase('observe')) {
+      try {
+        this.mergeLessonBacklog(this.lessonProvider());
+      } catch {
+        /* 教训读取失败不阻断；已有 backlog 仍可继续推进 */
+      }
+      for (const lesson of this.lessonBacklog) {
+        const [lessonInsight] = lessonsToInsights([lesson]);
+        insights.push({ ...lessonInsight, lessonId: lesson.id });
       }
       report.insightsCollected = insights.length;
       // 相位机：observe 拍的洞察入缓冲，等最近的 propose 拍消费
@@ -723,14 +893,20 @@ export class AutonomyLoop {
       // 相位机：消费 observe 缓冲的洞察（未挂载 → 用本拍刚收集的）
       const effectiveInsights = this.phaseState ? this.insightBuffer.splice(0, this.insightBuffer.length) : insights;
       try {
-        const created = this.goalEngine.generateGoalsFromInsights(effectiveInsights).slice(0, this.config.maxGoalsPerTick);
-        report.goalsCreated = created.length;
-        // 立即分解新目标，使其可执行
-        for (const goal of created) {
-          await this.goalEngine.decompose(goal.id);
+        const admission = await this.goalEngine.admitGoalsFromInsights(effectiveInsights, this.config.maxGoalsPerTick);
+        report.goalsCreated = admission.goals.length;
+        // 仅成功准入或终态去重/过滤的教训可提交消费；失败与容量延迟全部留队。
+        const settledLessonIds = new Set<string>();
+        for (const insight of admission.settledInsights) {
+          if (!insight.lessonId) continue;
+          settledLessonIds.add(insight.lessonId);
+          this.consumedLessons.add(insight.lessonId);
+        }
+        if (settledLessonIds.size > 0) {
+          this.lessonBacklog = this.lessonBacklog.filter((lesson) => !settledLessonIds.has(lesson.id));
         }
       } catch {
-        /* 目标生成失败不阻断 */
+        /* 目标准入失败不阻断；backlog 未提交消费，下拍重试 */
       }
       // 第三轮陈旧检测：propose 拍顺带处置停滞目标（降级/合并）——
       // 只有挂载相位机的循环才在心跳里扫（未挂载零漂移，宿主可手动 sweep）
@@ -828,17 +1004,23 @@ export class AutonomyLoop {
       if (this.config.enableExploration && this.curiosity && this.dispatchExploration) {
         try {
           const remainingSlots = Math.max(0, this.config.maxDispatchPerTick - report.subtasksDispatched);
-          const proposals = this.curiosity.proposeExplorations(remainingSlots + 1, report.healthScore);
-          for (const proposal of proposals) {
-            if (this.governor) {
-              const verdict = this.governor.govern('exploration', 1);
-              if (!verdict.allowed) {
-                report.governanceBlocked += 1;
-                break;
+          const proposals = this.curiosity.proposeExplorations(remainingSlots, report.healthScore);
+          const dispatched = new Set<string>();
+          try {
+            for (const proposal of proposals) {
+              if (this.governor) {
+                const verdict = this.governor.govern('exploration', 1);
+                if (!verdict.allowed) {
+                  report.governanceBlocked += 1;
+                  break;
+                }
               }
+              this.dispatchExploration(proposal);
+              dispatched.add(proposal.taskType);
+              report.explorationsDispatched += 1;
             }
-            this.dispatchExploration(proposal);
-            report.explorationsDispatched += 1;
+          } finally {
+            this.curiosity.releaseExplorations(proposals.filter((proposal) => !dispatched.has(proposal.taskType)).map((proposal) => proposal.taskType));
           }
         } catch {
           /* 探索失败不阻断 */
@@ -931,6 +1113,7 @@ export class AutonomyLoop {
 
     this.reports.push(report);
     if (this.reports.length > 100) this.reports.shift();
+    this.afterTick?.();
     return report;
   }
 

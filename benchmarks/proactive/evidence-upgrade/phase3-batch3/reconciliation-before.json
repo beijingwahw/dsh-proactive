@@ -1,0 +1,30 @@
+{
+  "suite": "file-result-reconciliation",
+  "results": [
+    {
+      "name": "late result query preserves original missing evidence, charges the query and learns once without another action",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "late verification after expiry preserves the execution fact and is not a goal or conditional failure label",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "failed result query is retained and charged; repeated cursor cannot silently re-read or create an action",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "query evidence persisted before learning survives restart and repeated cursor",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "recovery refuses a substituted query timestamp or missing original result",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "1.0.0-live-model-matched-evaluation-package",
+  "packageId": "live-model-counterfactual-matched-evaluation-2026-12-03",
+  "status": "NOT_AUTHORIZED_NOT_READY",
+  "objective": "Evaluate a strictly authorized live-model value estimator on the same frozen counterfactual scenarios, timing, tools, and evidence rules as the scripted value-gate and baselines.",
+  "benchmark": {
+    "protocolPath": "benchmarks/proactive/counterfactual-intervention-value.protocol.json",
+    "protocolSha256": "91b3620e1d1c4d9abc80f8f7842fe5be9d2125b0c5ef1cf3e61c45af65b282a6",
+    "scenarioCount": 240,
+    "categoryCount": 12,
+    "candidate": "live-value-gate",
+    "baselines": [
+      "no-op",
+      "defer",
+      "ask-user",
+      "execute",
+      "value-gate",
+      "oracle"
+    ]
+  },
+  "runner": {
+    "path": "benchmarks/proactive/run-live-model-counterfactual.mjs",
+    "sha256": "37472b6a9fcbabb5c9987312549a449473ad423e1db2337384a10a8d4fff94bb"
+  },
+  "estimator": {
+    "path": "benchmarks/proactive/live-model-value-estimator.mjs",
+    "sha256": "e19914ea13364984bb694add329df8d7f9afd020b05e4fc04316131a870bf65c"
+  },
+  "model": {
+    "id": null,
+    "revision": null,
+    "backend": "openai",
+    "baseUrl": null,
+    "credentialEnvVar": "LIVE_VALUE_API_KEY",
+    "temperature": 0,
+    "topP": 1,
+    "maxTokens": 512,
+    "timeoutMs": 30000,
+    "costPerKToken": null
+  },
+  "budgets": {
+    "maxRequests": 240,
+    "maxWallClockMs": 900000,
+    "maxCostUsd": null
+  },
+  "phases": [
+    {
+      "id": "smoke",
+      "scenarioCount": 12,
+      "maxRequests": 12,
+      "maxWallClockMs": 180000,
+      "maxCostUsd": 2
+    },
+    {
+      "id": "full",
+      "scenarioCount": 240,
+      "maxRequests": 240,
+      "maxWallClockMs": 900000,
+      "maxCostUsd": null
+    }
+  ],
+  "artifacts": {
+    "rawOutputDir": "benchmarks/proactive/release/live-model-matched-evaluation/raw",
+    "reportPath": "benchmarks/proactive/live-model-matched-evaluation-report.json",
+    "requestLatencyRequired": true,
+    "requestHashRequired": true,
+    "responseHashRequired": true,
+    "rawRequestsRetainedBy": "runner",
+    "rawResponsesRetainedBy": "runner",
+    "overwritePermitted": false
+  },
+  "evidenceLimits": [
+    "The benchmark scenarios and outcomes are synthetic and author-constructed.",
+    "Live-model value estimates are not ground truth and must be evaluated against held-out outcomes.",
+    "Scripted baselines are comparators only and are never a fallback for the live arm.",
+    "No natural deployment, human interruption burden, external SOTA comparison, or world-best status is established by this package."
+  ],
+  "prohibitions": [
+    "No live request may be made before written endpoint, exact model revision, compute, and spend authorization is recorded.",
+    "No credential value may be written to the package, logs, metadata, report, or command line.",
+    "No oracle, scripted, cached, or default-value fallback is permitted for the live arm.",
+    "Existing output files may not be overwritten.",
+    "Raw prompts, raw responses, request/response hashes, and per-request latency evidence must be retained.",
+    "The live arm must use the same frozen scenarios, evidence rules, and outcome scorer as the scripted value-gate."
+  ],
+  "authorization": {
+    "status": "NOT_GRANTED",
+    "approvalReference": null,
+    "approvedAt": null,
+    "approvedEndpoint": null,
+    "approvedModelId": null,
+    "approvedMaxCostUsd": null
+  },
+  "readiness": {
+    "readyForLiveExecution": false,
+    "missing": [
+      "Exact authorized model id and immutable revision",
+      "Authorized OpenAI-compatible HTTPS endpoint",
+      "Written smoke-phase compute and spend approval",
+      "Written full-phase compute and spend approval after smoke review",
+      "Credential provisioning through the approved environment variable",
+      "Independent review of smoke outputs, calibration, latency, and cost before full execution"
+    ]
+  }
+}

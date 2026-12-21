@@ -1,0 +1,212 @@
+{
+  "version": "file-envelope-recovery.v1",
+  "node": "v22.22.1",
+  "runs": [
+    {
+      "id": "full",
+      "records": 40,
+      "events": 80,
+      "consumer": {
+        "events": 80,
+        "goals": 19,
+        "businessCompletions": 20,
+        "duplicateDeliveries": 1,
+        "lostAcknowledgements": 1,
+        "operationalCompletionIsGoalReward": false
+      },
+      "stateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "a35c9a222302f577e7df49c358be4a2519d62939d7536257b45462d68cbd49ef"
+    },
+    {
+      "id": "frozen",
+      "records": 40,
+      "events": 64,
+      "consumer": {
+        "events": 64,
+        "goals": 15,
+        "businessCompletions": 20,
+        "duplicateDeliveries": 1,
+        "lostAcknowledgements": 1,
+        "operationalCompletionIsGoalReward": false
+      },
+      "stateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "6f9c83d697268f4ca86920a1b086e41d33224ae574d27ba8fee767fdb705c5cf"
+    },
+    {
+      "id": "reset",
+      "records": 40,
+      "events": 64,
+      "consumer": {
+        "events": 64,
+        "goals": 15,
+        "businessCompletions": 20,
+        "duplicateDeliveries": 1,
+        "lostAcknowledgements": 1,
+        "operationalCompletionIsGoalReward": false
+      },
+      "stateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "7a7a60c1b64f07149337e9baceb8a4fed47fc1987185a47c632eea94c22a35ae"
+    },
+    {
+      "id": "shuffled",
+      "records": 40,
+      "events": 64,
+      "consumer": {
+        "events": 64,
+        "goals": 15,
+        "businessCompletions": 20,
+        "duplicateDeliveries": 1,
+        "lostAcknowledgements": 1,
+        "operationalCompletionIsGoalReward": false
+      },
+      "stateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "cc598b5beb58367458b55f741b2e52a0a41aa0498f2bfe3a75319274d2d2b683"
+    },
+    {
+      "id": "static",
+      "records": 40,
+      "events": 64,
+      "consumer": {
+        "events": 64,
+        "goals": 15,
+        "businessCompletions": 20,
+        "duplicateDeliveries": 1,
+        "lostAcknowledgements": 1,
+        "operationalCompletionIsGoalReward": false
+      },
+      "stateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "8ba997d94838d77ae0c2b724ef322e7fa42d6e18a42190e56238b90d075e619f"
+    },
+    {
+      "id": "no-query",
+      "records": 40,
+      "events": 64,
+      "consumer": {
+        "events": 64,
+        "goals": 15,
+        "businessCompletions": 20,
+        "duplicateDeliveries": 1,
+        "lostAcknowledgements": 1,
+        "operationalCompletionIsGoalReward": false
+      },
+      "stateEqual": true,
+      "bytesUnchanged": true,
+      "sha256": "7dd6483269cc93ff7ce8eb58205c9f234e6438af1b2ea115c6212706ff32324f"
+    }
+  ],
+  "budgets": [
+    {
+      "root": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch58\\native-envelope-v1\\study\\budgets\\full",
+      "stateEqual": true,
+      "bytesUnchanged": true,
+      "relaunchRejected": true,
+      "sha256": "7d33fa1eb060c10fced472e80a8f3670a6938e7488e88a5fabbdf6b6866b02e4",
+      "liability": {
+        "cpuMs": 51765.625,
+        "wallMs": 167907.9045,
+        "credits": 113.05641544999997,
+        "queries": 20,
+        "actions": 20,
+        "modelTokens": 0
+      }
+    },
+    {
+      "root": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch58\\native-envelope-v1\\study\\budgets\\frozen",
+      "stateEqual": true,
+      "bytesUnchanged": true,
+      "relaunchRejected": true,
+      "sha256": "3b4fd73a03a9d024fef1e3a5f911e0b71a0aa9ae8271304530b78fd0d8a8d931",
+      "liability": {
+        "cpuMs": 45796.875,
+        "wallMs": 163709.5147,
+        "credits": 102.26782646999999,
+        "queries": 4,
+        "actions": 20,
+        "modelTokens": 0
+      }
+    },
+    {
+      "root": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch58\\native-envelope-v1\\study\\budgets\\reset",
+      "stateEqual": true,
+      "bytesUnchanged": true,
+      "relaunchRejected": true,
+      "sha256": "6ad866d59c64489924641b1d1e3643a37acb10c044c912f97ddbdd08e93319d3",
+      "liability": {
+        "cpuMs": 39390.625,
+        "wallMs": 165011.148,
+        "credits": 95.99173979999998,
+        "queries": 4,
+        "actions": 20,
+        "modelTokens": 0
+      }
+    },
+    {
+      "root": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch58\\native-envelope-v1\\study\\budgets\\shuffled",
+      "stateEqual": true,
+      "bytesUnchanged": true,
+      "relaunchRejected": true,
+      "sha256": "d0229cd442ef7fed22a50ff9e59d2f3cbd195fc051d8a80ec288752e989ff0e1",
+      "liability": {
+        "cpuMs": 47609.375,
+        "wallMs": 168154.7048,
+        "credits": 104.52484547999998,
+        "queries": 4,
+        "actions": 20,
+        "modelTokens": 0
+      }
+    },
+    {
+      "root": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch58\\native-envelope-v1\\study\\budgets\\static",
+      "stateEqual": true,
+      "bytesUnchanged": true,
+      "relaunchRejected": true,
+      "sha256": "ff5e11cf9a848f1c0fccc52f25c1627a298bf7f599bc854c0cb1b9abee50c3d9",
+      "liability": {
+        "cpuMs": 41343.75,
+        "wallMs": 160690.1757,
+        "credits": 97.51276756999998,
+        "queries": 4,
+        "actions": 20,
+        "modelTokens": 0
+      }
+    },
+    {
+      "root": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch58\\native-envelope-v1\\study\\budgets\\no-query",
+      "stateEqual": true,
+      "bytesUnchanged": true,
+      "relaunchRejected": true,
+      "sha256": "f87ba2ccf6bbc4c6a0e7bcf62265f8eeb7dfe269ce381df6b4e2888ae4c8b0dd",
+      "liability": {
+        "cpuMs": 40906.25,
+        "wallMs": 159611.1083,
+        "credits": 96.96736082999998,
+        "queries": 4,
+        "actions": 20,
+        "modelTokens": 0
+      }
+    },
+    {
+      "root": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch58\\native-envelope-v1-budget",
+      "stateEqual": true,
+      "bytesUnchanged": true,
+      "relaunchRejected": true,
+      "sha256": "bf9e39bdeb8e03a41381814870425d8c13c1b65b72b76382ec4d9f38251836f7",
+      "liability": {
+        "cpuMs": 291093.75,
+        "wallMs": 510121.9179,
+        "credits": 587.1059417899999,
+        "queries": 40,
+        "actions": 120,
+        "modelTokens": 0
+      }
+    }
+  ],
+  "records": 240,
+  "events": 400,
+  "passed": true
+}

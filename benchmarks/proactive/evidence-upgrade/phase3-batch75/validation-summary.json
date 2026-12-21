@@ -1,0 +1,70 @@
+{
+  "study": "scarce-native-dispatch.v1",
+  "domain": "verified byte change in released package manifests",
+  "frozenBuildSha256": "55dcfafe48c95ec6067963e436468fb67fbbec372aa56e3609a7a1bb0e3f052b",
+  "trajectoryCount": 60,
+  "panelsPassing": [
+    "weekly-rollup-early"
+  ],
+  "newPackagePanelsPassing": [],
+  "promoted": false,
+  "postHocTiming": {
+    "firstOverSecond": {
+      "better": 11,
+      "tied": 102,
+      "worse": 13
+    },
+    "integratedFirstOverSecond": {
+      "better": 27,
+      "tied": 65,
+      "worse": 34
+    }
+  },
+  "holdoutInputAudit": {
+    "snapshots": 128,
+    "uniqueVerifiedArchives": 136,
+    "verifiedInputs": 256,
+    "catalogEntries": {
+      "svelte": 777,
+      "vue": 343
+    }
+  },
+  "isolated": {
+    "status": "PASS",
+    "executedScriptCount": 1,
+    "scriptCount": 326,
+    "failCount": 0,
+    "workspaceDrift": [],
+    "tempCopyRemoved": true
+  },
+  "isolatedScripts": [
+    "scripts/verify-scarce-native-dispatch.mjs"
+  ],
+  "directChecksPassed": [
+    "TypeScript --noEmit",
+    "snapshot-public-abi --check",
+    "verify-observed-file-values (58905 tables)",
+    "verify-file-unexecuted",
+    "verify-observed-native-dispatch",
+    "verify-optional-native-dispatch",
+    "verify-prospective-execution-facts",
+    "verify-evidence-numerics",
+    "verify-learning-recovery",
+    "verify-learning-provenance",
+    "verify-plasticity (70 assertions)",
+    "verify-scarce-native-dispatch"
+  ],
+  "reversePatch": {
+    "restoredPreviousFiles": 6,
+    "removedAdditions": 3,
+    "checkedInDisposableCheckout": true
+  },
+  "fullSuiteRun": false,
+  "filesSha256": {
+    "study-results.json": "4dbdfa7810ab04cd061cf878eb5b0462c4591894960a56f8cc570f0cdaeccfce",
+    "rollback.patch": "67b56ef01a34cab8466def3e6c66b586003a6bbcc7967927881e28a68d1e16ea",
+    "development/protocol.json": "bfe949356e451ec108cb78c6b01bdc6ebb7675f9fc2732253fa6936a5c7c53df",
+    "holdout/protocol.json": "f23f3e58798fa8dd6a2e505ab02714da68fa5b8a839c8f968ae5f1d9f3c8f3f6",
+    "transfer/protocol.json": "3cf7ae187c7d904b903565e4abe3e5cc6e50a1dfe3c249255e8c6482affb6c42"
+  }
+}

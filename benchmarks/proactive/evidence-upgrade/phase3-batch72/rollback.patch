@@ -1,0 +1,1042 @@
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -5358,6 +5358,7 @@
+       pipelineAudit.end(traceId, 7, result.success ? 'ok' : 'failed', {
+         signalId: signal.id,
+         goalEvidence: goalObservation ? (goalObservation.achieved ? 'verified-achieved' : 'verified-unmet') : 'unobserved',
++        ...(result.blockedNodes?.length ? { blockedNodes: result.blockedNodes, attemptedNodes: result.nodeResults.length } : {}),
+         nodes: plan.nodes.length,
+         successCount: result.successCount,
+         avgQuality: Number(result.avgQuality.toFixed(3)),
+@@ -6718,6 +6719,8 @@
+ // Opt-in independently verified local task domain; does not install a background scanner.
+ export { FileChangeDomain } from './runtime/file-change-domain.js';
+ export type { FileChangeDomainOptions, FileChangeSnapshot, FileInformationRevision } from './runtime/file-change-domain.js';
++export type { FileDispatchPolicy } from './runtime/file-dispatch-policy.js';
++export { FILE_MISSED_CHANGE_COST } from './runtime/file-change-contract.js';
+ export { FileGoalEvidenceProvider, FILE_POLICY_SUITE_METRIC } from './runtime/file-goal-evidence.js';
+ export type { FilePolicySuitePlan } from './runtime/file-goal-evidence.js';
+ export { bindFilePolicyDeployment } from './runtime/file-policy-deployment.js';
+--- a/src/task-executor.ts
++++ b/src/task-executor.ts
+@@ -322,6 +322,7 @@
+     | 'node-start'
+     | 'node-complete'
+     | 'node-error'
++    | 'node-blocked'
+     | 'node-retry'
+     | 'node-hedge'
+     | 'hedge-win'
+@@ -351,6 +352,8 @@
+ /** A4-4：部分检查点（取消/中止/失败时已完成节点的结果，续跑可复用） */
+ export interface PlanCheckpoint {
+   planId: string;
++  /** Binds new checkpoints to the meaning of the original plan. */
++  planDigest?: string;
+   objective: string;
+   savedAt: number;
+   completed: NodeResult[];
+@@ -358,6 +361,8 @@
+ 
+ /** A4：计划执行报告（PlanExecutionResult 的超集——旧消费面按子集读取，兼容） */
+ export interface PlanExecutionReport extends PlanExecutionResult {
++  /** Unattempted nodes, with the direct prerequisites whose output was unavailable. */
++  blockedNodes?: Array<{nodeId:string;missing:string[]}>;
+   /** 计划终态：跑完 = 'completed'（缺席同义）；取消/中止后部分完成 = 'cancelled' */
+   status?: 'completed' | 'cancelled';
+   /** 同层调度口径：'edf'（挂载 EDF 且传入 deadlines）/ 'fifo'（缺省原序） */
+@@ -1404,17 +1409,28 @@
+     this.lastAuditTrail = ctx.audit;
+     const nodeResults: NodeResult[] = [];
+     const outputs = new Map<string, string>();
++    const blockedNodes: NonNullable<PlanExecutionReport['blockedNodes']> = [];
++    const planDigest = () => crypto.createHash('sha256').update(JSON.stringify([
++      'execution-plan.v1',plan.objective,plan.parallelismStrategy,
++      plan.nodes.map(n=>[n.id,n.type,n.description,n.dependsOn,n.modelId??null,n.timeout??null,
++        n.cascade?.map(c=>[c.type,c.description])??null]),
++    ])).digest('hex');
+ 
+     // A4-4：检查点续跑——已成功节点复用结果与产出，剩余节点照常执行
+     const resumedIds = new Set<string>();
+     if (resumeFrom) {
++      if(resumeFrom.objective!==plan.objective || resumeFrom.planDigest!==undefined && resumeFrom.planDigest!==planDigest())
++        throw new ExecutionError('checkpoint plan mismatch');
+       const planIds = new Set(plan.nodes.map((n) => n.id));
+       for (const entry of resumeFrom.completed) {
+-        if (!planIds.has(entry.nodeId) || !entry.success || !entry.output) continue; // 失配条目诚实丢弃
++        if (!planIds.has(entry.nodeId) || !entry.success || typeof entry.output!=='string') continue;
++        if(resumedIds.has(entry.nodeId))throw new ExecutionError('duplicate checkpoint result');
+         resumedIds.add(entry.nodeId);
+         nodeResults.push(entry);
+         outputs.set(entry.nodeId, entry.output);
+       }
++      if(plan.nodes.some(n=>resumedIds.has(n.id)&&n.dependsOn.some(id=>!resumedIds.has(id))))
++        throw new ExecutionError('checkpoint result is missing its prerequisite');
+     }
+ 
+     // 截止时间感知：收紧全局超时（A4-6：虚拟时钟模式下以虚拟时刻为准）
+@@ -1476,7 +1492,14 @@
+         while (cursor < orderedLayer.length) {
+           if (controller.signal.aborted) break;
+           const width = adaptiveCtrl ? adaptiveCtrl.currentWidth() : parallelism;
+-          const chunk = orderedLayer.slice(cursor, cursor + width).filter((node) => !resumedIds.has(node.id));
++          const chunk = orderedLayer.slice(cursor, cursor + width).filter(node=>{
++            if(resumedIds.has(node.id))return false;
++            const missing=node.dependsOn.filter(id=>!outputs.has(id));
++            if(!missing.length)return true;
++            blockedNodes.push({nodeId:node.id,missing});
++            this.audit(ctx,{type:'node-blocked',planId,nodeId:node.id,detail:missing.join(', ')});
++            return false;
++          });
+           cursor += width;
+           if (chunk.length === 0) continue;
+           ctx.dispatchWidth = adaptiveCtrl ? width : undefined; // R4-1：批宽透出（仅挂载自适应时；旧 runner 契约面不变）
+@@ -1502,7 +1525,7 @@
+           );
+           for (const result of layerResults) {
+             nodeResults.push(result);
+-            if (result.success && result.output) outputs.set(result.nodeId, result.output);
++            if (result.success && typeof result.output==='string') outputs.set(result.nodeId, result.output);
+           }
+           // R4-1：完整批（派发数 = 批宽）观测吞吐并调宽（部分批吞吐口径失真，诚实弃样）
+           if (adaptiveCtrl && chunk.length === width) {
+@@ -1565,6 +1588,7 @@
+ 
+     // A4：报告组装（新字段全部为 PlanExecutionResult 的增量超集，旧消费面零影响）
+     const report: PlanExecutionReport = {
++      ...(blockedNodes.length?{blockedNodes}:{}),
+       planId,
+       success,
+       nodeResults,
+@@ -1598,9 +1622,9 @@
+         targetCoverage: this.eta.highQ - this.eta.lowQ,
+       };
+     }
+-    const checkpointNodes = nodeResults.filter((r) => r.success && r.output);
++    const checkpointNodes = nodeResults.filter((r) => r.success && typeof r.output==='string');
+     if (!success && checkpointNodes.length > 0) {
+-      report.checkpoint = { planId, objective: plan.objective, savedAt: this.now(), completed: checkpointNodes };
++      report.checkpoint = { planId, planDigest:planDigest(), objective: plan.objective, savedAt: this.now(), completed: checkpointNodes };
+       this.audit(ctx, { type: 'plan-checkpoint', planId, detail: `部分检查点保留 ${checkpointNodes.length}/${plan.nodes.length} 节点（resumePlan 续跑可复用）` });
+     }
+     if (report.status === 'cancelled') {
+@@ -1765,7 +1789,7 @@
+     const context: Record<string, string> = {};
+     for (const dep of node.dependsOn) {
+       const depOutput = outputs.get(dep);
+-      if (depOutput) context[dep] = depOutput;
++      if (depOutput!==undefined) context[dep] = depOutput;
+     }
+ 
+     // 经验驱动选型：优化器推荐模型（按节点类型）优先，其次计划指定，最后模型调度动态评分
+@@ -2375,6 +2399,7 @@
+   /** 拓扑分层（Kahn 算法），检测环 */
+   private topologicalLayers(nodes: PlanNode[]): PlanNode[][] {
+     const nodeMap = new Map(nodes.map((n) => [n.id, n]));
++    if(nodeMap.size!==nodes.length)throw new ExecutionError('duplicate plan node identity');
+     const inDegree = new Map<string, number>();
+     for (const node of nodes) {
+       inDegree.set(node.id, 0);
+--- a/src/runtime/file-change-contract.ts
++++ b/src/runtime/file-change-contract.ts
+@@ -4,6 +4,7 @@
+ import type {FileInspectionCacheReceipt} from './file-inspection-cache.js';
+ 
+ export const FILE_INFORMATION_COST=0.4;
++export const FILE_MISSED_CHANGE_COST=2;
+ export interface FileInformationObservation {
+   version:'file-inspection.v1'|'file-byte-change-inspection.v1'; taskId:string; decisionId:string; operationId:string;
+   scope:string; at:number; bytes:string; digest:string; qualifies:boolean;
+@@ -41,6 +42,8 @@
+   accepted?:Record<string,boolean>; conditionalEligible?:boolean;
+   costs: { reasoning: number; waiting: number; action: number; verification: number; failure: number; total: number; information?:number };
+   netValue: number | null;
++  /** Verified missed opportunity, separate from resource consumption. */
++  opportunityLoss?: number | null;
+ }
+ export interface FileChangeRecord {
+   task: FileChangeTask; decision: CounterfactualDecisionReceipt; baseline: FileInventory;
+@@ -111,5 +114,12 @@
+     failure:goalAchieved===false?FILE_CHANGE_CONTRACT.failedGoal:0,total:0,
+     ...(record.information?{information:record.information.attempts*FILE_INFORMATION_COST}:{})};
+   costs.total=costs.reasoning+costs.waiting+costs.action+costs.verification+costs.failure+(costs.information??0);
++  if(record.decision.context.dispatchPolicy!==undefined){
++    const assessed=o.at<=record.task.deadlineAt && (record.closure!==undefined ||
++      reason==='verified-changed-content' || reason==='unchanged-file' && goalAchieved===false);
++    const opportunityLoss=assessed?Number(!goalAchieved && Object.values(changed).some(Boolean))*FILE_MISSED_CHANGE_COST:null;
++    return {status,reason,goalAchieved,changed,costs,opportunityLoss,netValue:opportunityLoss===null?null:
++      (goalAchieved?contract.benefit:0)-costs.total-opportunityLoss};
++  }
+   return {status,reason,goalAchieved,changed,...(conditional?{accepted,conditionalEligible}:{}),costs,netValue:record.closure?-costs.total:goalAchieved===null?null:(goalAchieved?contract.benefit:0)-costs.total};
+ }
+--- a/src/runtime/file-change-domain.ts
++++ b/src/runtime/file-change-domain.ts
+@@ -1,3 +1,4 @@
++import { chooseOptionalInformation, fileDispatchReceipt, FILE_SKIP_REASON, type FileDispatchPolicy } from './file-dispatch-policy.js';
+ import { choosePreviousQuietRead, chooseVerifiedAcquisition, type FileAcquisitionRule } from './file-acquisition-return.js';
+ import type {FileEvidenceMarginal,FileQueryStage} from './file-query-stage.js';
+ import {validateFileEvidenceIntervention,factorialEvidenceDecision,type FileEvidenceIntervention} from './file-evidence-intervention.js';
+@@ -41,6 +42,8 @@
+ export interface FileActionEntropy extends FileActionEntropyIdentity {/** Trusted host: fresh independent uniform cell per task/stage, independent of labels and acquisition draws; stable on retry. */draw:(taskId:string,stage:'prior'|'action')=>number}
+ 
+ export interface FileChangeDomainOptions {
++  /** Learn and price optional native monitoring, including missed changes. */
++  dispatchPolicy?:FileDispatchPolicy;
+   /** Learn when to buy one exact read using prior verified two-file windows. */
+   acquisitionRule?:FileAcquisitionRule;
+   /** Fresh-byte-checked predicate reuse; every inspection remains a paid attempt. */
+@@ -94,7 +97,7 @@
+   persist?:(snapshot:FileChangeSnapshot)=>void;
+ }
+ export interface FileChangeSnapshot {
+-  version:'file-change-domain.v1'; config:{acquisitionRule?:FileAcquisitionRule;byteChangeModel?:FilePairModel;inspectionCache?:FileInspectionCacheConfig;finiteBinding?:FileFiniteRunBinding;finiteFeedbackEntropy?:Omit<FileInformationEntropy,'draw'>;finiteEvidence?:FileFinitePolicyConfig;tenantId:string;scopes:string[];seed:number;mode:FileLearningMode;objective?:FileChangeObjective;information?:FileInformationPolicy;forecast?:FileChangeForecast;trainingInformation?:FileInformationPolicy;resultQueryLimit?:number;hypotheses?:'source-local-shadow.v1'|'source-local-mixture.v1';sourceClaim?:'serial-source-forecast.v1';informationLookahead?:'two-task-learning.v1';informationBudget?:number;informationDiagnostics?:'marginal-learning.v1';feedbackAblation?:FileFeedbackAblation;informationTiming?:'budget-paced.v1';informationEntropy?:Omit<FileInformationEntropy,'draw'>;conditionalMemory?:FileTaskMemoryConfig;observationLearning?:FileObservationLearning;evidencePersistence?:FileEvidencePersistenceConfig;evidenceTraining?:'query-matched-preference.v1';evidenceReview?:'half-on-nonpositive.v1';evidenceResponse?:'fixed-query-label.v1';evidenceIntervention?:FileEvidenceIntervention;evidenceMarginal?:FileEvidenceMarginal;informationLearning?:FileInformationLearning;actionSampling?:FileActionSampling;actionEntropy?:FileActionEntropyIdentity};
++  version:'file-change-domain.v1'; config:{dispatchPolicy?:FileDispatchPolicy;acquisitionRule?:FileAcquisitionRule;byteChangeModel?:FilePairModel;inspectionCache?:FileInspectionCacheConfig;finiteBinding?:FileFiniteRunBinding;finiteFeedbackEntropy?:Omit<FileInformationEntropy,'draw'>;finiteEvidence?:FileFinitePolicyConfig;tenantId:string;scopes:string[];seed:number;mode:FileLearningMode;objective?:FileChangeObjective;information?:FileInformationPolicy;forecast?:FileChangeForecast;trainingInformation?:FileInformationPolicy;resultQueryLimit?:number;hypotheses?:'source-local-shadow.v1'|'source-local-mixture.v1';sourceClaim?:'serial-source-forecast.v1';informationLookahead?:'two-task-learning.v1';informationBudget?:number;informationDiagnostics?:'marginal-learning.v1';feedbackAblation?:FileFeedbackAblation;informationTiming?:'budget-paced.v1';informationEntropy?:Omit<FileInformationEntropy,'draw'>;conditionalMemory?:FileTaskMemoryConfig;observationLearning?:FileObservationLearning;evidencePersistence?:FileEvidencePersistenceConfig;evidenceTraining?:'query-matched-preference.v1';evidenceReview?:'half-on-nonpositive.v1';evidenceResponse?:'fixed-query-label.v1';evidenceIntervention?:FileEvidenceIntervention;evidenceMarginal?:FileEvidenceMarginal;informationLearning?:FileInformationLearning;actionSampling?:FileActionSampling;actionEntropy?:FileActionEntropyIdentity};
+   initial:FileInventory; records:FileChangeRecord[];
+   learner:ReturnType<FileChangeLearner['snapshot']>; decisions:ReturnType<CounterfactualDecisionLedger['snapshot']>;
+   operations:ReturnType<OperationLedger['snapshot']>; goals:ReturnType<GoalEngine['serialize']>; prospective:string;
+@@ -179,6 +182,10 @@
+       !nativeInspection || options.byteChangeModel!=='joint-pair.v1' ||
+       !['full','frozen','static','reset','shuffled'].includes(options.mode)))
+       throw Error('verified acquisition requires the native two-file joint forecast and exact action sampling');
++    if(options.dispatchPolicy!==undefined && (!['value','execute','skip'].includes(options.dispatchPolicy) ||
++      !nativeInspection || options.byteChangeModel!=='joint-pair.v1' || options.acquisitionRule!==undefined ||
++      !['full','frozen','static','reset','shuffled'].includes(options.mode)))
++      throw Error('optional dispatch requires native two-file joint forecasting and exact scope sampling');
+     const finiteV2=options.finiteEvidence?.version==='file-finite-policy.v2'||options.finiteEvidence?.version==='file-finite-policy.v3'||options.finiteEvidence?.version==='file-finite-policy.v4'||options.finiteEvidence?.version==='file-finite-policy.v5'||options.finiteEvidence?.version==='file-finite-policy.v6';
+     if(options.finiteFeedbackEntropy&&(!finiteV2||options.mode!=='shuffled'||options.finiteFeedbackEntropy.method!=='host-uniform-48.v1'||typeof options.finiteFeedbackEntropy.sourceId!=='string'||!/^[a-zA-Z0-9._/-]{1,128}$/.test(options.finiteFeedbackEntropy.sourceId)||typeof options.finiteFeedbackEntropy.draw!=='function'))throw Error('invalid finite feedback entropy');
+     if(options.finiteEvidence&&(options.information!=='value'||options.objective!=='valid-config'||options.forecast!=='task-window'||options.actionSampling!=='epsilon-uniform-48.v1'||!options.observationLearning||!options.evidencePersistence||options.informationBudget===undefined
+@@ -227,7 +234,7 @@
+   private actionEntropyIdentity(){const e=this.options.actionEntropy;return e?{method:e.method,sourceId:e.sourceId}:undefined;}
+   private newActionDraw(t:FileChangeTask,stage:'prior'|'action'){return readFileActionDraw({...this.actionEntropyIdentity()??{method:'crypto-uniform-48'},stage,numerator:this.options.actionEntropy?this.options.actionEntropy.draw(t.id,stage):randomBytes(6).readUIntBE(0,6)},this.actionEntropyIdentity(),stage);}
+   private entropyIdentity(){const e=this.options.informationEntropy;return e?{method:e.method,sourceId:e.sourceId}:undefined;}
+-  private config(){return {...(this.options.acquisitionRule?{acquisitionRule:this.options.acquisitionRule}:{}),...(this.options.byteChangeModel?{byteChangeModel:this.options.byteChangeModel}:{}),...(this.options.inspectionCache?{inspectionCache:structuredClone(this.options.inspectionCache)}:{}),...(this.options.finiteBinding?{finiteBinding:structuredClone(this.options.finiteBinding)}:{}),...(this.options.finiteFeedbackEntropy?{finiteFeedbackEntropy:this.finiteEntropyIdentity()}:{}),...(this.options.finiteEvidence?{finiteEvidence:structuredClone(this.options.finiteEvidence)}:{}),tenantId:this.options.tenantId,scopes:[...this.options.scopes],seed:this.options.seed,mode:this.options.mode,...(this.options.objective==='valid-config'||this.nativeInspection()?{objective:this.options.objective}:{}),...(this.options.information!==undefined?{information:this.options.information}:{}),
++  private config(){return {...(this.options.dispatchPolicy?{dispatchPolicy:this.options.dispatchPolicy}:{}),...(this.options.acquisitionRule?{acquisitionRule:this.options.acquisitionRule}:{}),...(this.options.byteChangeModel?{byteChangeModel:this.options.byteChangeModel}:{}),...(this.options.inspectionCache?{inspectionCache:structuredClone(this.options.inspectionCache)}:{}),...(this.options.finiteBinding?{finiteBinding:structuredClone(this.options.finiteBinding)}:{}),...(this.options.finiteFeedbackEntropy?{finiteFeedbackEntropy:this.finiteEntropyIdentity()}:{}),...(this.options.finiteEvidence?{finiteEvidence:structuredClone(this.options.finiteEvidence)}:{}),tenantId:this.options.tenantId,scopes:[...this.options.scopes],seed:this.options.seed,mode:this.options.mode,...(this.options.objective==='valid-config'||this.nativeInspection()?{objective:this.options.objective}:{}),...(this.options.information!==undefined?{information:this.options.information}:{}),
+     ...(this.options.forecast==='task-window'?{forecast:this.options.forecast}:{}),...(this.options.trainingInformation!==undefined?{trainingInformation:this.options.trainingInformation}:{}),
+     ...(this.options.resultQueryLimit?{resultQueryLimit:this.options.resultQueryLimit}:{}),...(this.options.hypotheses?{hypotheses:this.options.hypotheses}:{}),...(this.options.sourceClaim?{sourceClaim:this.options.sourceClaim}:{}),...(this.options.informationLookahead?{informationLookahead:this.options.informationLookahead}:{}),...(this.options.informationBudget!==undefined?{informationBudget:this.options.informationBudget}:{}),...(this.options.informationDiagnostics?{informationDiagnostics:this.options.informationDiagnostics}:{}),...(this.options.feedbackAblation?{feedbackAblation:this.options.feedbackAblation}:{}),...(this.options.informationTiming?{informationTiming:this.options.informationTiming}:{}),...(this.options.informationEntropy?{informationEntropy:this.entropyIdentity()}: {}),...(this.options.conditionalMemory?{conditionalMemory:{...this.options.conditionalMemory}}:{}),...(this.options.evidenceMarginal?{evidenceMarginal:this.options.evidenceMarginal}:{}),...(this.options.evidenceIntervention?{evidenceIntervention:{...this.options.evidenceIntervention}}:{}),...(this.options.evidenceReview?{evidenceReview:this.options.evidenceReview}:{}),...(this.options.evidenceResponse?{evidenceResponse:this.options.evidenceResponse}:{}),...(this.options.evidenceTraining?{evidenceTraining:this.options.evidenceTraining}:{}),...(this.options.evidencePersistence?{evidencePersistence:{...this.options.evidencePersistence}}:{}),...(this.options.observationLearning?{observationLearning:this.options.observationLearning}:{}),...(this.options.informationLearning?{informationLearning:this.options.informationLearning}:{}),...(this.options.actionSampling?{actionSampling:this.options.actionSampling}:{}),...(this.options.actionEntropy?{actionEntropy:this.actionEntropyIdentity()}:{})};}
+   private isEvidenceTraining(t:FileChangeTask){return t.phase==='train'&&this.options.evidenceTraining!==undefined;}
+@@ -238,10 +245,21 @@
+     for(let i=this.policyRevisions.length-1;i>=0;i--)if(this.policyRevisions[i].firstRecord<=index)return this.policyRevisions[i];
+     return undefined;
+   }
++  private dispatchFor(task:FileChangeTask){
++    if(!this.options.dispatchPolicy)return undefined;
++    return task.phase==='train' && this.options.trainingInformation!==undefined?'execute':this.options.dispatchPolicy;
++  }
++  private policySkipped(r:FileChangeRecord){
++    return !!this.options.dispatchPolicy && r.priorDecision!==undefined &&
++      (r.decision.context.dispatch as ReturnType<typeof fileDispatchReceipt>|undefined)?.selected==='skip';
++  }
++  private needsWindowObservation(r:FileChangeRecord){
++    return r.task.purpose==='observation-only'||!!this.options.dispatchPolicy && !!r.closure;
++  }
+   private informationFor(t:FileChangeTask){if(t.informationAccess==='unavailable')return 'none' as const;return t.phase==='train'&&this.options.trainingInformation!==undefined?this.options.trainingInformation:this.revisionFor(t)?.information??this.options.information;}
+-  private defaultPolicyVersion(mode=this.options.mode,commonTraining=false){if(this.options.finiteBinding)return this.options.finiteBinding.policyId;return `${this.contract().version}/${mode}${this.options.acquisitionRule?'/'+this.options.acquisitionRule:''}${this.options.byteChangeModel?'/'+this.options.byteChangeModel:''}${this.options.inspectionCache?'/inspection-cache/'+finiteDigest(this.options.inspectionCache):''}${this.finiteEvidence?'/'+this.options.finiteEvidence!.version+'/'+this.finiteEvidence.definitionHash:''}${this.options.forecast==='task-window'?'/task-window.v1':''}${this.options.skill?`/skill.${this.options.skill.digest}`:''}${this.options.hypotheses?`/${this.options.hypotheses}`:''}${this.options.sourceClaim?`/${this.options.sourceClaim}`:''}${this.options.informationLookahead?`/${this.options.informationLookahead}`:''}${this.options.informationBudget===undefined?'':`/query-budget.${this.options.informationBudget}`}${this.options.informationDiagnostics?`/${this.options.informationDiagnostics}`:''}${!commonTraining&&this.options.feedbackAblation?`/${this.options.feedbackAblation}`:''}${this.options.informationTiming?`/${this.options.informationTiming}`:''}${this.options.informationEntropy?`/entropy.${this.options.informationEntropy.sourceId}`:''}${this.options.conditionalMemory?`/${this.options.conditionalMemory.version}/half-life.${this.options.conditionalMemory.halfLifeTasks}`:''}${this.options.evidenceMarginal?'/'+this.options.evidenceMarginal:''}${!commonTraining&&this.options.evidenceIntervention?'/factorial-evidence.v1/'+createHash('sha256').update(JSON.stringify(this.options.evidenceIntervention)).digest('hex').slice(0,16):''}${!commonTraining&&this.options.evidenceReview?`/${this.options.evidenceReview}`:''}${!commonTraining&&this.options.evidenceResponse?`/${this.options.evidenceResponse}`:''}${this.options.evidenceTraining?`/${this.options.evidenceTraining}`:''}${this.options.evidencePersistence?`/${this.options.evidencePersistence.version}/lag.${this.options.evidencePersistence.maxLagMs}/minimum.${this.options.evidencePersistence.minimumPairs}`:''}${this.options.observationLearning?`/${this.options.observationLearning}`:''}${!commonTraining&&this.options.informationLearning?`/${this.options.informationLearning}`:''}${this.options.actionSampling?`/${this.options.actionSampling}`:''}${this.options.actionEntropy?`/action-entropy.${this.options.actionEntropy.sourceId}`:''}`;}
++  private defaultPolicyVersion(mode=this.options.mode,commonTraining=false){if(this.options.finiteBinding)return this.options.finiteBinding.policyId;return `${this.contract().version}/${mode}${this.options.dispatchPolicy?'/optional-file-dispatch.v1/'+this.options.dispatchPolicy:''}${this.options.acquisitionRule?'/'+this.options.acquisitionRule:''}${this.options.byteChangeModel?'/'+this.options.byteChangeModel:''}${this.options.inspectionCache?'/inspection-cache/'+finiteDigest(this.options.inspectionCache):''}${this.finiteEvidence?'/'+this.options.finiteEvidence!.version+'/'+this.finiteEvidence.definitionHash:''}${this.options.forecast==='task-window'?'/task-window.v1':''}${this.options.skill?`/skill.${this.options.skill.digest}`:''}${this.options.hypotheses?`/${this.options.hypotheses}`:''}${this.options.sourceClaim?`/${this.options.sourceClaim}`:''}${this.options.informationLookahead?`/${this.options.informationLookahead}`:''}${this.options.informationBudget===undefined?'':`/query-budget.${this.options.informationBudget}`}${this.options.informationDiagnostics?`/${this.options.informationDiagnostics}`:''}${!commonTraining&&this.options.feedbackAblation?`/${this.options.feedbackAblation}`:''}${this.options.informationTiming?`/${this.options.informationTiming}`:''}${this.options.informationEntropy?`/entropy.${this.options.informationEntropy.sourceId}`:''}${this.options.conditionalMemory?`/${this.options.conditionalMemory.version}/half-life.${this.options.conditionalMemory.halfLifeTasks}`:''}${this.options.evidenceMarginal?'/'+this.options.evidenceMarginal:''}${!commonTraining&&this.options.evidenceIntervention?'/factorial-evidence.v1/'+createHash('sha256').update(JSON.stringify(this.options.evidenceIntervention)).digest('hex').slice(0,16):''}${!commonTraining&&this.options.evidenceReview?`/${this.options.evidenceReview}`:''}${!commonTraining&&this.options.evidenceResponse?`/${this.options.evidenceResponse}`:''}${this.options.evidenceTraining?`/${this.options.evidenceTraining}`:''}${this.options.evidencePersistence?`/${this.options.evidencePersistence.version}/lag.${this.options.evidencePersistence.maxLagMs}/minimum.${this.options.evidencePersistence.minimumPairs}`:''}${this.options.observationLearning?`/${this.options.observationLearning}`:''}${!commonTraining&&this.options.informationLearning?`/${this.options.informationLearning}`:''}${this.options.actionSampling?`/${this.options.actionSampling}`:''}${this.options.actionEntropy?`/action-entropy.${this.options.actionEntropy.sourceId}`:''}`;}
+   private policyVersion(t:FileChangeTask){return this.revisionFor(t)?.id??this.defaultPolicyVersion(this.modeFor(t),this.isEvidenceTraining(t));}
+-  private definitionHash(information:FileInformationPolicy){return createHash('sha256').update(JSON.stringify(['file-information-program.v1',this.contract(),this.options.mode,this.options.scopes,this.options.seed,this.options.forecast??'calendar',...(this.options.acquisitionRule?[this.options.acquisitionRule]:[]),...(this.options.byteChangeModel?[this.options.byteChangeModel]:[]),...(this.options.inspectionCache?[['inspectionCache',this.options.inspectionCache]]:[]),this.options.resultQueryLimit??0,information,...(this.options.skill?[this.options.skill.digest]:[]),...(this.options.hypotheses?[this.options.hypotheses]:[]),...(this.options.sourceClaim?[this.options.sourceClaim]:[]),...(this.options.informationLookahead?[this.options.informationLookahead]:[]),...(this.options.informationBudget===undefined?[]:[['query-budget.v1',this.options.informationBudget]]),...(this.options.informationDiagnostics?[this.options.informationDiagnostics]:[]),...(this.options.feedbackAblation?[this.options.feedbackAblation]:[]),...(this.options.informationTiming?[this.options.informationTiming]:[]),...(this.options.informationEntropy?[this.entropyIdentity()]:[]),...(this.options.conditionalMemory?[this.options.conditionalMemory]:[]),...(this.options.evidenceMarginal?[this.options.evidenceMarginal]:[]),...(this.options.evidenceIntervention?[this.options.evidenceIntervention]:[]),...(this.options.evidenceReview?[this.options.evidenceReview]:[]),...(this.options.evidenceResponse?[this.options.evidenceResponse]:[]),...(this.options.evidenceTraining?[this.options.evidenceTraining]:[]),...(this.options.evidencePersistence?[this.options.evidencePersistence]:[]),...(this.options.observationLearning?[this.options.observationLearning]:[]),...(this.options.informationLearning?[this.options.informationLearning]:[]),...(this.options.actionSampling?[this.options.actionSampling]:[]),...(this.options.actionEntropy?[this.actionEntropyIdentity()]:[])])).digest('hex');}
++  private definitionHash(information:FileInformationPolicy){return createHash('sha256').update(JSON.stringify(['file-information-program.v1',this.contract(),this.options.mode,this.options.scopes,this.options.seed,this.options.forecast??'calendar',...(this.options.dispatchPolicy?[['optional-file-dispatch.v1',this.options.dispatchPolicy]]:[]),...(this.options.acquisitionRule?[this.options.acquisitionRule]:[]),...(this.options.byteChangeModel?[this.options.byteChangeModel]:[]),...(this.options.inspectionCache?[['inspectionCache',this.options.inspectionCache]]:[]),this.options.resultQueryLimit??0,information,...(this.options.skill?[this.options.skill.digest]:[]),...(this.options.hypotheses?[this.options.hypotheses]:[]),...(this.options.sourceClaim?[this.options.sourceClaim]:[]),...(this.options.informationLookahead?[this.options.informationLookahead]:[]),...(this.options.informationBudget===undefined?[]:[['query-budget.v1',this.options.informationBudget]]),...(this.options.informationDiagnostics?[this.options.informationDiagnostics]:[]),...(this.options.feedbackAblation?[this.options.feedbackAblation]:[]),...(this.options.informationTiming?[this.options.informationTiming]:[]),...(this.options.informationEntropy?[this.entropyIdentity()]:[]),...(this.options.conditionalMemory?[this.options.conditionalMemory]:[]),...(this.options.evidenceMarginal?[this.options.evidenceMarginal]:[]),...(this.options.evidenceIntervention?[this.options.evidenceIntervention]:[]),...(this.options.evidenceReview?[this.options.evidenceReview]:[]),...(this.options.evidenceResponse?[this.options.evidenceResponse]:[]),...(this.options.evidenceTraining?[this.options.evidenceTraining]:[]),...(this.options.evidencePersistence?[this.options.evidencePersistence]:[]),...(this.options.observationLearning?[this.options.observationLearning]:[]),...(this.options.informationLearning?[this.options.informationLearning]:[]),...(this.options.actionSampling?[this.options.actionSampling]:[]),...(this.options.actionEntropy?[this.actionEntropyIdentity()]:[])])).digest('hex');}
+   describeInformationPolicy(information:FileInformationPolicy){
+     if(this.finiteEvidence)throw Error('finite policy activation requires a new declared run');
+     if(this.options.information===undefined||this.options.informationTiming&&information==='randomized'||!['none','value','always','randomized'].includes(information))throw new Error('invalid file information program');
+@@ -390,6 +408,7 @@
+       ...(choice.finiteEvidence?{predictionComposition:'finite-world-direct.v1',baseForecast:choice.baseForecast,rawPredictions:choice.rawPredictions,conditionalPredictions:choice.conditionalPredictions,expectedNetValue:choice.expectedNetValue}:this.mixture()?{predictionComposition:'equal-source-local-advice.v1',expectedNetValue:choice.expectedNetValue}:{rawPredictions:choice.rawPredictions,
+         ...(choice.conditionalPredictions?{conditionalPredictions:choice.conditionalPredictions,expectedNetValue:choice.expectedNetValue}:{}),
+         ...(choice.windowForecast?{worldForecastTarget:'baseline-change-given-file-task',windowForecast:choice.windowForecast,parameterAt:choice.parameterAt}:{})}),
++      ...(this.dispatchFor(t)?{dispatchPolicy:this.dispatchFor(t),opportunityMetric:'missed-file-change.v1'}:{}),
+       ...(this.informationFor(t)!==undefined?{informationPolicy:this.informationFor(t)}:{}),
+       ...(this.options.informationLookahead?{informationLookahead:this.options.informationLookahead,remainingTasks:t.remainingTasks!,nextTaskAt:t.windowStart+3000}:{}),
+       ...(allowance?{informationAllowance:allowance}:{}),
+@@ -453,7 +472,10 @@
+       cost:FILE_INFORMATION_COST,mode:policy,horizon:2,...(this.options.evidenceMarginal?{evidenceMarginal:this.options.evidenceMarginal}:{}),...(this.options.evidenceIntervention?{evidenceIntervention:{...this.options.evidenceIntervention}}:{}),...(this.options.evidenceReview?{evidenceReview:this.options.evidenceReview}:{}),...(this.options.evidenceResponse?{evidenceResponse:this.options.evidenceResponse}:{}),...(this.options.evidenceTraining?{evidenceTraining:this.options.evidenceTraining}:{}),...(this.options.evidencePersistence?{evidencePersistence:{...this.options.evidencePersistence}}:{}),...(this.options.observationLearning?{observationLearning:this.options.observationLearning}:{}),...(!this.isEvidenceTraining(r.task)&&this.options.informationLearning?{informationLearning:this.options.informationLearning}:{}),...(this.options.actionSampling?{actionSampling:this.options.actionSampling}:{}),...(this.options.informationTiming?{informationTiming:this.options.informationTiming}:{}),remainingTasks:r.task.remainingTasks!,...(allowance?{informationRemaining:allowance.remaining}:{}),...(this.options.informationDiagnostics?{evidenceDiagnostics:true}:{}),...(randomization?{draw:randomization.numerator/2**48}:{})},
+       r.task.remainingTasks===1||allowance?.remaining===0?()=>{throw new Error('terminal or exhausted task cannot project further acquisition');}:this.learner.informationProjector(r.task,d,r.task.windowStart+3000)):undefined;
+     const exhausted=allowance?.remaining===0?{selected:'none',predictions:{none:this.options.scopes.reduce((n,s)=>n+d.predictions[s]!*d.behaviorProbabilities![s],0)},predictedGain:{none:0},probabilities:{none:1}}:undefined;
+-    const choice=rollout??exhausted??(this.mixture()?chooseHypothesisInformation(d.context.hypotheses as unknown as FileHypothesisPredictions,policy,FILE_INFORMATION_COST,randomization?randomization.numerator/2**48:undefined)
++    const dispatchPolicy=this.dispatchFor(r.task);
++    const optional=dispatchPolicy?chooseOptionalInformation(d.predictions as Record<string,number>,d.behaviorProbabilities!,
++      this.pairForecast(d) as ScopePairForecast,dispatchPolicy,policy,randomization?randomization.numerator/2**48:undefined,!!exhausted):undefined;
++    const choice=optional??rollout??exhausted??(this.mixture()?chooseHypothesisInformation(d.context.hypotheses as unknown as FileHypothesisPredictions,policy,FILE_INFORMATION_COST,randomization?randomization.numerator/2**48:undefined)
+       :chooseFileInformation(d.predictions as Record<string,number>,policy,FILE_INFORMATION_COST,randomization?randomization.numerator/2**48:undefined,this.options.actionSampling,this.options.actionSampling?d.behaviorProbabilities!:undefined,this.pairForecast(d)));
+     let selection:ReturnType<typeof chooseVerifiedAcquisition | typeof choosePreviousQuietRead>|undefined;
+     if(this.options.acquisitionRule && policy==='value' && !exhausted){
+@@ -467,8 +489,8 @@
+     const selected=selection?.selected??choice.selected;
+     const probabilities=selection?Object.fromEntries(Object.keys(choice.predictions).map(key=>[key,Number(key===selected)])):choice.probabilities;
+     return {nodeId:r.task.id,taskType:'file-information-choice',chosenModel:selected,candidates:Object.keys(choice.predictions),
+-      policyVersion:`${this.nativeInspection()?'file-byte-change-information.v1':'file-information.v1'}/${policy}${this.options.byteChangeModel?'/'+this.options.byteChangeModel:''}${this.options.acquisitionRule?'/'+this.options.acquisitionRule:''}${this.revisionFor(r.task)?`/${this.revisionFor(r.task)!.id}`:''}${this.mixture()?'/source-local-mixture.v1':''}${this.options.informationLookahead?`/${this.options.informationLookahead}`:''}${allowance?`/query-budget.${allowance.limit}`:''}${this.options.informationDiagnostics?`/${this.options.informationDiagnostics}`:''}${!this.isEvidenceTraining(r.task)&&this.options.feedbackAblation?`/${this.options.feedbackAblation}`:''}${this.options.informationTiming?`/${this.options.informationTiming}`:''}${this.options.informationEntropy?`/entropy.${this.options.informationEntropy.sourceId}`:''}${this.options.conditionalMemory?`/${this.options.conditionalMemory.version}/half-life.${this.options.conditionalMemory.halfLifeTasks}`:''}${this.options.evidenceTraining?`/${this.options.evidenceTraining}`:''}${this.options.evidencePersistence?`/${this.options.evidencePersistence.version}/lag.${this.options.evidencePersistence.maxLagMs}/minimum.${this.options.evidencePersistence.minimumPairs}`:''}${this.options.observationLearning?`/${this.options.observationLearning}`:''}${!this.isEvidenceTraining(r.task)&&this.options.informationLearning?`/${this.options.informationLearning}`:''}${this.options.actionSampling?`/${this.options.actionSampling}`:''}${this.options.actionEntropy?`/action-entropy.${this.options.actionEntropy.sourceId}`:''}`,predictions:choice.predictions,behaviorProbabilities:probabilities,budget:{...d.budget},
+-      context:{...(selection?{verifiedAcquisition:selection}:{}),...(this.nativeInspection()?{metric:FILE_CHANGE_CONTRACT.version,observationTarget:'byte-difference-from-frozen-baseline'}:{}),parentDecisionId:d.id,priorPredictions:d.predictions,predictedGain:choice.predictedGain,quotedCost:FILE_INFORMATION_COST,
++      policyVersion:`${this.nativeInspection()?'file-byte-change-information.v1':'file-information.v1'}/${policy}${dispatchPolicy?'/optional-file-dispatch.v1/'+dispatchPolicy:''}${this.options.byteChangeModel?'/'+this.options.byteChangeModel:''}${this.options.acquisitionRule?'/'+this.options.acquisitionRule:''}${this.revisionFor(r.task)?`/${this.revisionFor(r.task)!.id}`:''}${this.mixture()?'/source-local-mixture.v1':''}${this.options.informationLookahead?`/${this.options.informationLookahead}`:''}${allowance?`/query-budget.${allowance.limit}`:''}${this.options.informationDiagnostics?`/${this.options.informationDiagnostics}`:''}${!this.isEvidenceTraining(r.task)&&this.options.feedbackAblation?`/${this.options.feedbackAblation}`:''}${this.options.informationTiming?`/${this.options.informationTiming}`:''}${this.options.informationEntropy?`/entropy.${this.options.informationEntropy.sourceId}`:''}${this.options.conditionalMemory?`/${this.options.conditionalMemory.version}/half-life.${this.options.conditionalMemory.halfLifeTasks}`:''}${this.options.evidenceTraining?`/${this.options.evidenceTraining}`:''}${this.options.evidencePersistence?`/${this.options.evidencePersistence.version}/lag.${this.options.evidencePersistence.maxLagMs}/minimum.${this.options.evidencePersistence.minimumPairs}`:''}${this.options.observationLearning?`/${this.options.observationLearning}`:''}${!this.isEvidenceTraining(r.task)&&this.options.informationLearning?`/${this.options.informationLearning}`:''}${this.options.actionSampling?`/${this.options.actionSampling}`:''}${this.options.actionEntropy?`/action-entropy.${this.options.actionEntropy.sourceId}`:''}`,predictions:choice.predictions,behaviorProbabilities:probabilities,budget:{...d.budget},
++      context:{...(dispatchPolicy?{dispatchPolicy,opportunityMetric:'missed-file-change.v1'}:{}),...(selection?{verifiedAcquisition:selection}:{}),...(this.nativeInspection()?{metric:FILE_CHANGE_CONTRACT.version,observationTarget:'byte-difference-from-frozen-baseline'}:{}),parentDecisionId:d.id,priorPredictions:d.predictions,predictedGain:choice.predictedGain,quotedCost:FILE_INFORMATION_COST,
+         unit:'work-credit',assumption:this.options.byteChangeModel?'two-scope joint posterior from complete past windows; exact current revision; one-step value':rollout?(allowance?'bounded learning rollout; fixed on-time verification and future cadence; budget-feasible myopic terminal policy; predictions are not verified returns':'bounded learning rollout; fixed on-time verification and future cadence; no-query terminal continuation; predictions are not verified returns'):this.mixture()?'independent marginal Bernoulli candidates, exact revision, equal advice mixture, one-step value only':'independent Bernoulli candidates, exact current revision, epsilon=0.1 downstream',resourceBudget:d.context.resourceBudget,...(allowance?{informationAllowance:allowance}:{}),
+         ...(rollout?{learningRollout:{...rollout.plan,nextTaskAt:r.task.windowStart+3000,learningAt:r.task.windowEnd}}:{}),...(randomization?{randomization}:{})}};
+   }
+@@ -488,7 +510,8 @@
+     const choice=this.learner.chooseAfterInformation(predictions,!o?prior.behaviorProbabilities??undefined:undefined,actionRandomization?.numerator);
+     const c=this.contract(),expectedNetValue=Object.fromEntries(this.options.scopes.map(s=>[s,c.benefit*predictions[s]-c.reasoning-1000*c.waitPerMs-c.action-c.verification-c.failedGoal*(1-predictions[s])-r.information!.attempts*FILE_INFORMATION_COST]));
+     return this.withSourceClaim({nodeId:r.task.id,taskType:prior.taskType,chosenModel:choice.chosen,candidates:[...this.options.scopes],policyVersion:prior.policyVersion,
+-      predictions:choice.predictions,behaviorProbabilities:choice.probabilities,budget:{...prior.budget},context:{...prior.context,...(finiteFeedback?{finiteFeedback}:{}),
++      predictions:choice.predictions,behaviorProbabilities:choice.probabilities,budget:{...prior.budget},context:{...prior.context,
++        ...(this.dispatchFor(r.task)?{dispatch:fileDispatchReceipt(this.dispatchFor(r.task)!,choice.predictions,choice.probabilities,choice.chosen)}:{}),...(finiteFeedback?{finiteFeedback}:{}),
+         ...(actionRandomization?{actionRandomization,actionDistribution:choice.actionDistribution}:{}),
+         ...(this.hypotheses?{hypotheses:this.hypotheses.afterInformation(prior.context.hypotheses as unknown as FileHypothesisPredictions,choice.predictions,o,r.information!.attempts)}:{}),
+         priorDecisionId:prior.id,informationDecisionId:r.information!.decision.id,expectedNetValue,
+@@ -535,7 +558,7 @@
+     if(!this.decisionTimeAllowed(now,task))throw new Error('decision must precede the observation window');
+     const previous=this.entries.at(-1);
+     this.validateContinuation(task,previous?.task);
+-    if(previous?.task.purpose==='observation-only'&&!previous.observationApplied)throw new Error('previous observation learning is pending');
++    if(previous&&this.needsWindowObservation(previous)&&!previous.observationApplied)throw new Error('previous observation learning is pending');
+     if(previous&&(!previous.applied&&!previous.closure||task.windowStart<previous.task.windowEnd||now<previous.observation!.at||now<(previous.closure?.at??0)))throw new Error('previous result not yet observed or time moved backwards');
+     const before={learner:this.learner.snapshot(),hypotheses:this.hypotheses?.snapshot(),decisions:this.decisions.snapshot(),goals:this.goals.serialize()};
+     let prepared=false;
+@@ -663,6 +686,7 @@
+   }
+   async execute(id:string,entry:'ordinary'|'prospective'='ordinary'):Promise<void>{
+     if(this.active)throw new Error('file domain busy');const r=this.find(id),known=this.operations.get(r.operationId);
++    if(r.closure?.reason===FILE_SKIP_REASON&&this.policySkipped(r)){this.closeUnexecuted(id,FILE_SKIP_REASON);return;}
+     if(r.task.purpose==='observation-only')throw new Error('observation-only task cannot execute a business action');
+     if(r.closure)throw new Error('file task closed without execution');
+     if(known){this.flush();return;} // Unknown is blocked too; settle/query first, never blind retry.
+@@ -672,6 +696,7 @@
+     if(!r.priorDecision)await this.prepareAction(id);
+     if(this.active)throw new Error('file domain busy');
+     if(this.operations.get(r.operationId)){this.flush();return;}
++    if(this.policySkipped(r)){this.closeUnexecuted(id,FILE_SKIP_REASON);return;}
+     this.active=true;const start=performance.now();
+     this.goals.markDispatched(r.goalId,r.subtaskId,r.decision.id);
+     try{
+@@ -754,12 +779,16 @@
+     if(options.apply!==false&&r.verdict!.goalAchieved!==null)this.apply(r);
+     return structuredClone(r);
+   }
++  private learnClosedWindow(r:FileChangeRecord){
++    if(this.options.dispatchPolicy)this.learner.learnSkippedWindow(r);
++    else this.learner.learnObservation(r);
++  }
+   private applyObservation(r:FileChangeRecord){
+-    if(r.task.purpose!=='observation-only')return;
++    if(!this.needsWindowObservation(r))return;
+     if(r.observationApplied){this.flush();return;}
+     if(r.information?.decision.chosenModel!=='none'&&this.operations.get(r.information!.operationId)&&!r.information?.observation)return;
+     const before=this.learner.snapshot();
+-    try{this.learner.learnObservation(r);r.observationApplied=true;this.sealedRecords.delete(r.task.id);}
++    try{this.learnClosedWindow(r);r.observationApplied=true;this.sealedRecords.delete(r.task.id);}
+     catch(error){this.learner.restore(before);delete r.observationApplied;this.sealedRecords.delete(r.task.id);try{this.flush();}catch(persistence){throw new AggregateError([error,persistence],'observation learning rolled back; query facts retained');}throw error;}
+     this.flush();
+   }
+@@ -792,6 +821,7 @@
+   closeUnexecuted(id:string,reason:string):FileChangeRecord{
+     if(this.active)throw new Error('file domain busy');const r=this.find(id);
+     if(typeof reason!=='string'||!reason.trim()||reason.length>1024||/[\r\n\x00-\x1f\x7f]/.test(reason))throw new Error('invalid closure reason');
++    if(reason===FILE_SKIP_REASON&&!this.policySkipped(r))throw Error('skip requires a frozen dispatch decision');
+     if(r.closure){if(r.closure.reason!==reason)throw new Error('file closure identity conflict');this.flush();this.applyObservation(r);return structuredClone(r);}
+     if(this.operations.get(r.operationId)||r.execution||r.applied||this.readArtifact(r.operationId)!==null)throw new Error('cannot close attempted or effected work as unexecuted');
+     if(!r.observation)this.settle(id,{apply:false});
+@@ -803,7 +833,7 @@
+     this.decisions.settle(r.decision.taskType,{nodeId:id,modelId:r.decision.chosenModel,success:false,quality:0,evidenceKind:'not-executed'},r.decision.id);
+     this.flush();this.applyObservation(r);return structuredClone(r);
+   }
+-  resumeLearning(){for(const r of this.entries){if(r.closure&&r.task.purpose==='observation-only')this.applyObservation(r);else if(r.verdict?.goalAchieved!==null&&r.verdict)this.apply(r);}}
++  resumeLearning(){for(const r of this.entries){if(r.closure&&this.needsWindowObservation(r))this.applyObservation(r);else if(r.verdict?.goalAchieved!==null&&r.verdict)this.apply(r);}}
+   records(){return structuredClone(this.entries);}
+   private settleKnownOperationalResult(r:FileChangeRecord){
+     if(!this.outcomeDelivery||!r.execution||!this.decisions.snapshot().pending.some(d=>d.id===r.decision.id)
+@@ -1006,7 +1036,7 @@
+     this.recoveryInformationSpent=0;this.recoveryRecords=[];
+     for(const [index,r]of s.records.entries()){
+       this.recoveryRecordIndex=index;
+-      if(previous?.task.purpose==='observation-only'&&!previous.observationApplied)this.badRecovery();
++      if(previous&&this.needsWindowObservation(previous)&&!previous.observationApplied)this.badRecovery();
+       this.validateTask(r.task);
+       this.validateContinuation(r.task,previous?.task);
+       if(ids.has(r.task.id)||decisions.has(r.decision.id)||!equal(baseline,r.baseline)||r.operationId!==operationId(this.identity(r.task))
+@@ -1056,10 +1086,12 @@
+       }else if(r.originalResult)this.badRecovery();
+       if(r.observation){if(!equal(verifyFileChange(r,op?.attempts.length??0),r.verdict))this.badRecovery();baseline=r.observation.files;}
+       else if(r.verdict||r.applied)this.badRecovery();
++      if(this.policySkipped(r)&&(op||r.execution||r.applied))this.badRecovery();
+       if(r.closure){
++        if(r.closure.reason===FILE_SKIP_REASON&&!this.policySkipped(r))this.badRecovery();
+         if(!r.observation||r.applied||op||r.execution||goal!.status!=='abandoned'||goal!.nonExecution?.reason!==r.closure.reason||r.verdict?.status!=='not-executed')this.badRecovery();
+       }else if(goal!.nonExecution)this.badRecovery();
+-      if(r.observationApplied!==undefined){if(r.observationApplied!==true||r.task.purpose!=='observation-only'||!r.closure||r.information?.decision.chosenModel!=='none'&&this.operations.get(r.information!.operationId)&&!r.information?.observation)this.badRecovery();this.learner.learnObservation(r);}
++      if(r.observationApplied!==undefined){if(r.observationApplied!==true||!this.needsWindowObservation(r)||!r.closure||r.information?.decision.chosenModel!=='none'&&this.operations.get(r.information!.operationId)&&!r.information?.observation)this.badRecovery();this.learnClosedWindow(r);}
+       if(r.task.purpose==='observation-only'&&(op||r.execution||r.priorDecision||r.applied))this.badRecovery();
+       this.updateSourceClaim(r);
+       if(r.applied){
+--- a/src/runtime/file-change-learner.ts
++++ b/src/runtime/file-change-learner.ts
+@@ -130,6 +130,19 @@
+       // Local deterministic code uses no model tokens. Work-credit tariff is NOT currency.
+       contributors:[{agentId:`model:${d.chosenModel}`,success,tokens:0}]});
+   }
++  /** Full read-only verification is paid on a skipped window. Its two bytes
++   * update the environmental forecast without assigning an execution reward. */
++  learnSkippedWindow(record:FileChangeRecord){
++    const {task,observation,verdict}=record;
++    if(!record.closure||record.execution||record.applied||!observation||observation.artifact!==null||
++      verdict?.status!=='not-executed'||verdict.goalAchieved!==null||this.byteChangeModel!=='joint-pair.v1')
++      throw Error('invalid skipped window observation');
++    if(observation.at>task.deadlineAt || task.phase==='eval'&&['frozen','static'].includes(this.mode))return;
++    this.serializedState=undefined;
++    const flipped=task.phase==='eval'&&this.mode==='shuffled';
++    const bits=Object.fromEntries(this.scopes.map((s,i)=>[s,verdict.changed[this.scopes[flipped?1-i:i]]]));
++    this.learnWindow(task,(record.priorDecision??record.decision).id,bits,observation.at);
++  }
+   /** Learn a separately verified observation, never a successful business goal.
+    * Only the acquired matching revision is admitted; unqueried semantic labels
+    * stay verifier-only. World changes remain independently observed facts. */
+--- a/scripts/verify-mod-executor.mjs
++++ b/scripts/verify-mod-executor.mjs
+@@ -461,6 +461,28 @@
+   ok(exec.exportAuditTrail().length === before, '导出为浅拷贝（外部篡改不回写内部审计流）');
+ }
+ 
++{
++  const calls=[];
++  const executor=makeExecutor({},async ({node})=>{
++    calls.push(node.id);
++    if(node.id==='upstream')throw Error('source unavailable');
++    return {output:node.id,quality:1,tokensUsed:3};
++  });
++  const plan={objective:'verified dependencies',source:'fallback',parallelismStrategy:'layered',
++    nodes:[['upstream',[]],['independent',[]],['dependent',['upstream']],['last',['dependent']]]
++      .map(([id,dependsOn])=>({id,dependsOn,description:id,type:'exec'}))};
++  const report=await executor.executePlan(mkSignal('test','dependency evidence'),plan);
++  ok(calls.join(',')==='upstream,independent','a failed prerequisite prevents all downstream calls while independent work completes');
++  ok(JSON.stringify(report.blockedNodes)===JSON.stringify([{nodeId:'dependent',missing:['upstream']},{nodeId:'last',missing:['dependent']}]),
++    'report distinguishes missing prerequisites from attempted failures');
++  ok(report.checkpoint.completed.map(x=>x.nodeId).join(',')==='independent','checkpoint retains only work actually completed');
++  const changed=structuredClone(plan);changed.nodes[1].description='different business action';
++  const before=calls.length;
++  let rejected=false;
++  try{await executor.resumePlan(mkSignal('test','dependency evidence'),changed,report.checkpoint);}catch{rejected=true;}
++  ok(rejected&&calls.length===before,'changed node meaning cannot reuse the old checkpoint');
++}
++
+ // ═══════════════════ 汇总 ═══════════════════
+ 
+ console.log('\n──────────────────────────────────────────────────────────');
+--- a/scripts/verify-native-file-observation.mjs
++++ b/scripts/verify-native-file-observation.mjs
+@@ -4,6 +4,7 @@
+ import os from 'node:os';
+ import path from 'node:path';
+ const { FileChangeDomain } = await import(process.argv.includes('--dist') ? '../dist/index.mjs' : '../src/runtime/file-change-domain.ts');
++await import('./check-optional-file-dispatch.mjs');
+ 
+ if(!process.argv.includes('--dist')){
+   await import('./check-file-acquisition-return.mjs');
+--- /dev/null
++++ b/src/runtime/file-dispatch-policy.ts
+@@ -0,0 +1,65 @@
++import { FILE_CHANGE_CONTRACT as tariff, FILE_INFORMATION_COST, FILE_MISSED_CHANGE_COST } from './file-change-contract.js';
++import { fileActionDistribution } from './file-action-sampling.js';
++import { conditionFileInspection, type FileInformationPolicy } from './file-information-policy.js';
++import type { ScopePairForecast } from '../scope-window.js';
++
++export type FileDispatchPolicy = 'value' | 'execute' | 'skip';
++export const FILE_SKIP_REASON = 'optional-file-dispatch.v1/skip';
++
++// Skip loses the opportunity fee when either file changed. A successful
++// dispatch avoids that loss; an unsuccessful one pays the same loss as skip.
++function increment(p:number) {
++  return p*(tariff.benefit+tariff.failedGoal+FILE_MISSED_CHANGE_COST)-tariff.failedGoal-tariff.action;
++}
++function execute(policy:FileDispatchPolicy, p:number) {
++  return policy==='execute' || policy==='value' && increment(p)>0;
++}
++export function fileDispatchReceipt(policy:FileDispatchPolicy, predictions:Record<string,number>, law:Record<string,number>, proposed:string) {
++  const probabilities:Record<string,number>={skip:0}, gains:Record<string,number>={};
++  for(const scope of Object.keys(predictions)){
++    const p=predictions[scope]!;
++    gains[scope]=increment(p);
++    const use=execute(policy,p);
++    probabilities['execute:'+scope]=use?law[scope]!:0;
++    if(!use)probabilities.skip!+=law[scope]!;
++  }
++  return {version:'optional-file-dispatch.v1' as const,policy,proposed,incrementOverSkip:gains,probabilities,
++    selected:execute(policy,predictions[proposed]!)?'execute:'+proposed:'skip'};
++}
++
++/** Marginalize the original action lottery and both possible readings. Gains
++ * are in work credits; forecasts separately predict a verified file capture
++ * assuming timely inspection, execution and verification of the same bytes. */
++export function chooseOptionalInformation(prior:Record<string,number>, law:Record<string,number>, joint:ScopePairForecast,
++    policy:FileDispatchPolicy, mode:FileInformationPolicy, draw:number|undefined, exhausted:boolean) {
++  const scopes=joint.scopes;
++  function evaluate(ps:Record<string,number>,probabilities:Record<string,number>){
++    let success=0,netOverSkip=0;
++    for(const scope of scopes){
++      if(!execute(policy,ps[scope]!))continue;
++      success+=probabilities[scope]!*ps[scope]!;
++      netOverSkip+=probabilities[scope]!*increment(ps[scope]!);
++    }
++    return {success,netOverSkip};
++  }
++  const without=evaluate(prior,law);
++  const predictions:Record<string,number>={none:without.success},predictedGain:Record<string,number>={none:0};
++  if(!exhausted)for(const scope of scopes){
++    let success=0,net=0;
++    for(const changed of [false,true]){
++      const ps=conditionFileInspection(prior,scope,changed,joint);
++      const best=scopes.reduce((a,b)=>ps[b]!>ps[a]!?b:a);
++      const after=evaluate(ps,fileActionDistribution(scopes,best).probabilities);
++      const weight=changed?prior[scope]!:1-prior[scope]!;
++      success+=weight*after.success;net+=weight*after.netOverSkip;
++    }
++    predictions['inspect:'+scope]=success;predictedGain['inspect:'+scope]=net-without.netOverSkip-FILE_INFORMATION_COST;
++  }
++  const keys=Object.keys(predictions);
++  const best=exhausted?'none':keys.slice(1).reduce((a,b)=>predictedGain[b]!>predictedGain[a]!?b:a);
++  const random=mode==='randomized'&&!exhausted;
++  if(random && !(typeof draw==='number' && draw>=0 && draw<1))throw Error('missing original inspection draw');
++  const selected=mode==='none'||mode==='value'&&predictedGain[best]!<=0||random&&draw!<.5?'none':best;
++  const probabilities=Object.fromEntries(keys.map(k=>[k,random?Number(k==='none'||k===best)/2:Number(k===selected)]));
++  return {selected,predictions,predictedGain,probabilities};
++}
+--- /dev/null
++++ b/scripts/check-optional-file-dispatch.mjs
+@@ -0,0 +1,38 @@
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++const {FileChangeDomain}=await import(process.argv.includes('--dist')?'../dist/index.mjs':'../src/runtime/file-change-domain.ts');
++
++const root=fs.mkdtempSync(path.join(os.tmpdir(),'optional-file-dispatch-'));
++try{
++  fs.mkdirSync(path.join(root,'input'));
++  const put=(s,value)=>fs.writeFileSync(path.join(root,'input',s+'.txt'),value);
++  put('root','base');put('secondary','base');
++  let now=10000;
++  const options={root,scopes:['root','secondary'],tenantId:'optional-regression',seed:1,mode:'full',
++    objective:'change',forecast:'task-window',byteChangeModel:'joint-pair.v1',information:'none',
++    dispatchPolicy:'skip',actionSampling:'epsilon-uniform-48.v1',now:()=>now,
++    actionEntropy:{method:'host-uniform-48.v1',sourceId:'regression',draw:()=>0}};
++  let d=new FileChangeDomain(options);
++  for(const [i,entry] of ['ordinary','prospective'].entries()){
++    now=10000+i*3000;
++    const task={id:'t'+i,phase:'eval',windowStart:now,windowEnd:now+1000,deadlineAt:now+2000};
++    const prior=await d.plan(task);now=task.windowEnd;
++    if(i===0)put('secondary','new');
++    const prepared=await d.prepareAction(task.id);
++    assert.deepEqual(prepared.decision.context.dispatch?.probabilities,{'execute:root':0,'execute:secondary':0,skip:1});
++    d=new FileChangeDomain(options);
++    await d.execute(task.id,entry);
++    const record=d.settle(task.id);
++    assert.equal(d.operations.get(prior.operationId),undefined);
++    assert.equal(fs.existsSync(d.artifactPath(prior.operationId)),false);
++    assert.equal(record.verdict.status,'not-executed');assert.equal(record.verdict.goalAchieved,null);
++    assert.ok(Math.abs(record.verdict.netValue-(i===0?-2.7:-.7))<1e-10);assert.equal(record.observationApplied,true);
++    assert.equal(record.applied,false);
++    if(i===1)assert.deepEqual(prior.decision.context.windowForecast.joint.counts,[0,1,0,0]);
++    await d.execute(task.id,entry);
++    const saved=d.snapshot();d=new FileChangeDomain(options);assert.deepEqual(d.snapshot(),saved);
++  }
++}finally{fs.rmSync(root,{recursive:true,force:true});}
++console.log('Optional dispatch retains measured costs, factual world updates and zero action attempts across restart and both execution routes.');
+--- /dev/null
++++ b/scripts/lib/native-file-history-actor.mjs
+@@ -0,0 +1,87 @@
++// The environment sends public task IDs and entropy. It releases source bytes on disk
++// only after the query decision is recorded outside this process.
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import {syncBuiltinESMExports} from 'node:module';
++import {FileChangeDomain} from '../../dist/index.mjs';
++
++let domain, options, now, task, entropy, permitted, reads;
++const input = path.join(process.cwd(), 'input');
++const read = fs.readFileSync;
++fs.readFileSync = function(file, ...args) {
++  if (typeof file === 'string' && path.dirname(path.resolve(file)) === input) {
++    const scope = path.basename(file, '.txt');
++    assert.ok(permitted.includes(scope), 'unreleased source read: ' + scope);
++    reads.push(scope);
++  }
++  return read.call(this, file, ...args);
++};
++syncBuiltinESMExports();
++const restart = () => {
++  const before = domain.snapshot();
++  const reopened = new FileChangeDomain({...options, actionEntropy:{...options.actionEntropy,
++    draw(){throw Error('fresh action entropy during state recovery');}}});
++  assert.deepEqual(reopened.snapshot(),before);
++  domain = new FileChangeDomain(options);
++};
++const wall = performance.now();
++const cpu = process.cpuUsage();
++process.on('message', async m => {
++  try {
++    if (m.stage === 'open') {
++      permitted = m.config.scopes;
++      reads = [];
++      options = {...m.config, root:process.cwd(), now:()=>now,
++        actionEntropy:{method:'host-uniform-48.v1', sourceId:'natural-file-action-tape.v1',
++          draw(id,stage){assert.equal(id,task.id); return entropy[stage];}}};
++      now = 10000;
++      domain = new FileChangeDomain(options);
++      process.send({opened:true});
++    } else if (m.stage === 'plan') {
++      task=m.task; entropy=m.entropy; now=task.windowStart; permitted=[]; reads=[];
++      const r=await domain.plan(task);
++      process.send({prior:r.decision,query:r.information.decision,queryOperation:r.information.operationId,operation:r.operationId,
++        dispatch:r.decision.context.dispatch??null});
++    } else if (m.stage === 'prepare') {
++      const s=m.acquired;
++      permitted=s===null?[]:[s]; reads=[]; now=task.windowEnd;
++      const r=await domain.prepareAction(task.id);
++      assert.deepEqual(reads,permitted);
++      process.send({action:r.decision,queryReads:reads,queryArtifact:s===null?null:
++        JSON.parse(read(domain.artifactPath(r.information.operationId),'utf8'))});
++    } else if (m.stage === 'execute') {
++      permitted=m.dispatch==='skip'?options.scopes:[m.chosen]; reads=[];
++      await domain.execute(task.id,m.entry);
++      if(m.dispatch==='skip'){
++        assert.deepEqual(reads,options.scopes);
++      } else {
++        assert.deepEqual(reads,[m.chosen]);
++      }
++      const actionReads=m.dispatch==='skip'?[]:reads;
++      let verificationReads=m.dispatch==='skip'?reads:[];
++      permitted=options.scopes;
++      if(m.dispatch!=='skip')reads=[];
++      const r=m.dispatch==='skip'
++        ?domain.records().find(item=>item.task.id===task.id)
++        :domain.settle(task.id);
++      if(m.dispatch!=='skip'){
++        assert.deepEqual(reads,options.scopes);
++        verificationReads=reads;
++      }
++      assert.equal(Boolean(r?.closure),m.dispatch==='skip');
++      const op=domain.operations.get(r.operationId);
++      const info=domain.operations.get(r.information.operationId);
++      if(m.restart){permitted=[]; restart();}
++      process.send({actionReads,verificationReads,artifact:op?JSON.parse(read(domain.artifactPath(op.id),'utf8')):null,
++        attempts:op?.attempts.map(a=>a.id)??[],queryAttempts:info?.attempts.map(a=>a.id)??[],dispatchSkipped:m.dispatch==='skip',
++        verifiedAt:r.observation.at,observedGoal:r.verdict.goalAchieved,reportedNet:r.verdict.netValue,opportunityLoss:r.verdict.opportunityLoss,restarted:m.restart});
++    } else if (m.stage === 'close') {
++      const used=process.cpuUsage(cpu);
++      process.send({node:process.version,wallMs:performance.now()-wall,cpuMs:(used.user+used.system)/1000},
++        ()=>process.disconnect());
++    } else throw Error('unknown message');
++  } catch(e) {
++    process.send({error:e.stack},()=>process.exit(1));
++  }
++});
+--- /dev/null
++++ b/scripts/run-native-file-history.mjs
+@@ -0,0 +1,106 @@
++import assert from 'node:assert/strict';
++import {fork} from 'node:child_process';
++import {createHash,randomBytes} from 'node:crypto';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import {fileURLToPath} from 'node:url';
++import {gzipSync,gunzipSync} from 'node:zlib';
++
++const retain=process.argv.includes('--retain-checkpoints');
++const [protocolFile,dataFile,destination,byteChangeModelArg] = process.argv.slice(2).filter(x=>x!=='--retain-checkpoints');
++const protocol=JSON.parse(fs.readFileSync(protocolFile));
++const byteChangeModel=byteChangeModelArg ?? (protocol.version==='optional-native-dispatch.v1'?'joint-pair.v1':undefined);
++if(byteChangeModel!==undefined)assert.ok(['joint-pair.v1','lagged-pair.v1'].includes(byteChangeModel) && protocol.models?.includes(byteChangeModel));
++const data=JSON.parse(fs.readFileSync(dataFile));
++const panel=protocol.panels.find(p=>p.id===data.panel);
++assert.ok(panel && panel.tip===data.tip && panel.parents+1===data.rows.length);
++assert.equal(data.kind,protocol.sourceKind);
++const rowId=row=>data.kind==='npm-release-weeks.v1'?row.id:row.commit;
++const output=path.resolve(destination);
++fs.mkdirSync(output,{recursive:true});
++const tapeFile=path.join(output,panel.id+'-tape.json');
++if(!fs.existsSync(tapeFile)){
++  const tape=Object.fromEntries(data.rows.slice(1).map(row=>[rowId(row),
++    {prior:randomBytes(6).readUIntBE(0,6),action:randomBytes(6).readUIntBE(0,6)}]));
++  fs.writeFileSync(tapeFile,JSON.stringify(tape)+'\n',{flag:'wx'});
++}
++const tape=JSON.parse(fs.readFileSync(tapeFile));
++const actor=fileURLToPath(new URL('./lib/native-file-history-actor.mjs',import.meta.url));
++const {scopes}=protocol;
++// Calendar dates are local instance ids. Bind the experiment tenant to the
++// actual ordered release sources so different package pairs can share a store.
++const tenantId=['native-rule-return.v1','optional-native-dispatch.v1'].includes(protocol.version)?'release-weeks-'+createHash('sha256')
++  .update(JSON.stringify([protocol.sourceKind,panel.paths])).digest('hex'):'natural-file-'+panel.id;
++
++async function run(armSpec){
++  const [mode,arm,dispatch] = armSpec;
++  const acquisitionRule=arm==='earned'?'verified-excess-return.v1':arm==='quiet'?'previous-quiet-read.v1':undefined;
++  const optionalDispatch=protocol.version==='optional-native-dispatch.v1'?dispatch:undefined;
++  const information=acquisitionRule?'value':arm;
++  if(acquisitionRule)assert.equal(protocol.version,'native-rule-return.v1');
++  if(arm==='quiet')assert.equal(protocol.skill?.version,acquisitionRule);
++  const name=[panel.id,mode,arm,...(dispatch==='execute'&&arm==='none'?[dispatch]:[]),...(byteChangeModel?[byteChangeModel]:[])].join('-');
++  const out=path.join(output,name+'.json.gz');
++  if(fs.existsSync(out)){
++    if(retain)assert.ok(fs.existsSync(path.join(output,name+'.checkpoint.json.gz')));
++    const prior=JSON.parse(gunzipSync(fs.readFileSync(out)));
++    assert.deepEqual(prior.records.map(r=>r.task.id),data.rows.slice(1).map(rowId));
++    assert.equal(prior.config.mode,mode); assert.equal(prior.config.information,information);
++    assert.equal(prior.config.acquisitionRule,acquisitionRule);
++    assert.equal(prior.config.dispatchPolicy,optionalDispatch);
++    assert.equal(prior.config.tenantId,tenantId);
++    assert.equal(prior.config.byteChangeModel,byteChangeModel);
++    for(const r of prior.records){assert.equal(r.prior.context.actionRandomization.numerator,tape[r.task.id].prior);
++      assert.equal(r.action.context.actionRandomization.numerator,tape[r.task.id].action);}
++    return;
++  }
++  const root=fs.mkdtempSync(path.join(os.tmpdir(),'dsh-native-'+name+'-'));
++  const input=path.join(root,'input');
++  fs.mkdirSync(input);
++  function release(row){
++    scopes.forEach((s,i)=>fs.writeFileSync(path.join(input,s+'.txt'),Buffer.from(data.blobs[row.blobs[i]],'base64')));
++  }
++  release(data.rows[0]);
++  const config={tenantId,scopes,seed:1,mode,objective:'change',
++    ...(acquisitionRule?{acquisitionRule}:{}),
++    ...(optionalDispatch?{dispatchPolicy:optionalDispatch}:{}),
++    forecast:'task-window',...(byteChangeModel?{byteChangeModel}:{}),information,trainingInformation:'none',informationBudget:panel.parents,
++    actionSampling:'epsilon-uniform-48.v1'};
++  const worker=fork(actor,[],{cwd:root,execArgv:[],stdio:['ignore','ignore','inherit','ipc']});
++  const stopped=new Promise(resolve=>worker.once('exit',resolve));
++  const call=m=>new Promise((resolve,reject)=>{
++    const cleanup=()=>{worker.off('exit',onExit);worker.off('message',onMessage);worker.off('error',onError);};
++    const onError=e=>{cleanup();reject(e);};
++    const onExit=(code,signal)=>onError(Error('actor ended '+code+' '+signal));
++    const onMessage=r=>{cleanup();if(r.error)reject(Error(r.error));else resolve(r);};
++    worker.once('exit',onExit);worker.once('error',onError);worker.once('message',onMessage);worker.send(m);
++  });
++  try{
++    await call({stage:'open',config});
++    const records=[];
++    for(let i=1;i<data.rows.length;i++){
++      const row=data.rows[i], at=10000+3000*(i-1);
++      const task={id:rowId(row),phase:i<=panel.train?'train':'eval',windowStart:at,windowEnd:at+1000,deadlineAt:at+2000};
++      const first=await call({stage:'plan',task,entropy:tape[task.id]});
++      release(row);
++      const q=first.query.chosenModel;
++      const prepared=await call({stage:'prepare',acquired:q==='none'?null:q.slice('inspect:'.length)});
++      const entry=i%2?'ordinary':'prospective';
++      const settled=await call({stage:'execute',chosen:prepared.action.chosenModel,
++        dispatch:prepared.action.context.dispatch?.selected==='skip'?'skip':'execute',entry,
++        restart:i===panel.train || i===panel.parents});
++      records.push({task,entry,...first,...prepared,...settled});
++    }
++    const resources=await call({stage:'close'});
++    if(retain)fs.writeFileSync(path.join(output,name+'.checkpoint.json.gz'),gzipSync(fs.readFileSync(path.join(root,'state.json'))),{flag:'wx'});
++    fs.writeFileSync(out,gzipSync(JSON.stringify({config,resources,records})),{flag:'wx'});
++    console.log(JSON.stringify({name,tasks:records.length,resources}));
++  } finally {
++    if(!fs.existsSync(out) && worker.connected)worker.kill();
++    await stopped;
++    // An incomplete run keeps its checkpoint for diagnosis.
++    if(fs.existsSync(out))fs.rmSync(root,{recursive:true,force:true});
++  }
++}
++for(const arm of protocol.arms)await run(arm);
+--- /dev/null
++++ b/scripts/score-optional-native-dispatch.mjs
+@@ -0,0 +1,261 @@
++// Independent evaluator for optional native dispatch. It imports no product
++// scoring, learner, verifier or actor implementation.
++import assert from 'node:assert/strict';
++import {createHash} from 'node:crypto';
++import fs from 'node:fs';
++import path from 'node:path';
++import {gunzipSync} from 'node:zlib';
++import {auditReleaseWeeks} from './lib/audit-release-week-index.mjs';
++
++const digest=(bytes,algorithm='sha256')=>createHash(algorithm).update(bytes).digest('hex');
++const read=file=>JSON.parse(fs.readFileSync(file));
++const near=(actual,expected,tolerance=1e-9)=>assert.ok(Number.isFinite(actual)&&Number.isFinite(expected)&&Math.abs(actual-expected)<=tolerance,`${actual} differs from ${expected}`);
++const rounded=value=>Number(value.toFixed(6));
++const grid=2**48;
++const scopesOf=protocol=>protocol.scopes;
++
++function actionLaw(preferred,scopes){
++  const first=scopes[0];
++  const threshold=Number((19n*2n**48n)/20n);
++  const p=preferred===first?threshold/grid:1/20;
++  return {[first]:p,[scopes[1]]:1-p};
++}
++
++function verifyAction(receipt,stage,scopes,tape){
++  assert.deepEqual(receipt.candidates,scopes);
++  const draw=receipt.context.actionRandomization;
++  assert.equal(draw.method,'host-uniform-48.v1');
++  assert.equal(draw.sourceId,'natural-file-action-tape.v1');
++  assert.equal(draw.stage,stage);
++  assert.equal(draw.numerator,tape[stage]);
++  assert.ok(Number.isSafeInteger(draw.numerator)&&draw.numerator>=0&&draw.numerator<grid);
++  const preferred=receipt.context.actionDistribution.preferred;
++  assert.ok(scopes.includes(preferred));
++  const law=actionLaw(preferred,scopes);
++  for(const scope of scopes)near(receipt.behaviorProbabilities[scope],law[scope]);
++  const chosen=draw.numerator<(preferred===scopes[0]?Number((19n*2n**48n)/20n):Number(2n**48n/20n))?scopes[0]:scopes[1];
++  assert.equal(receipt.chosenModel,chosen);
++  for(const scope of scopes)assert.ok(Number.isFinite(receipt.predictions[scope])&&receipt.predictions[scope]>=0&&receipt.predictions[scope]<=1);
++}
++
++function condition(prior,joint,scope,changed){
++  const [first,second]=joint.scopes;
++  const [zero,one,two,three]=joint.counts;
++  const posterior={...prior,[scope]:Number(changed)};
++  if(scope===first)posterior[second]=changed?(three+.5)/(two+three+1):(one+.5)/(zero+one+1);
++  else posterior[first]=changed?(three+.5)/(one+three+1):(two+.5)/(zero+two+1);
++  return posterior;
++}
++
++function increment(probability){return probability*12.5-.5-1;}
++function executable(policy,probability){return policy==='execute'||policy==='value'&&increment(probability)>0;}
++
++function dispatchReceipt(policy,predictions,law,proposed){
++  const probabilities={skip:0};
++  for(const scope of Object.keys(predictions)){
++    const execute=executable(policy,predictions[scope]);
++    probabilities[`execute:${scope}`]=execute?law[scope]:0;
++    if(!execute)probabilities.skip+=law[scope];
++  }
++  return {probabilities,selected:executable(policy,predictions[proposed])?`execute:${proposed}`:'skip'};
++}
++
++function evaluateDispatch(policy,predictions,law,labels,query){
++  const anyChanged=labels.some(Boolean);
++  const receipt=dispatchReceipt(policy,predictions,law,Object.keys(predictions).find(scope=>law[scope]>0));
++  let expected=0;
++  for(const scope of Object.keys(predictions)){
++    const p=receipt.probabilities[`execute:${scope}`]??0;
++    const success=Number(labels[scope==='root'?0:1]);
++    expected+=p*(10*success-(.2+.1+1+.4+.5*(1-success)+.4*Number(query))-
++      Number(!success&&anyChanged)*2);
++  }
++  expected+=receipt.probabilities.skip*(-(.2+.1+.4+.4*Number(query))-Number(anyChanged)*2);
++  return {expected,receipt};
++}
++
++function expectedQuery(prior,joint,policy,information){
++  const law=actionLaw(Object.keys(prior).reduce((a,b)=>prior[b]>prior[a]?b:a),joint.scopes);
++  const evaluate=(predictions,actionLawValue)=>{
++    let success=0,net=0;
++    for(const scope of joint.scopes){
++      if(!executable(policy,predictions[scope]))continue;
++      const p=actionLawValue[scope];
++      success+=p*predictions[scope];
++      net+=p*increment(predictions[scope]);
++    }
++    return {success,net};
++  };
++  const without=evaluate(prior,law);
++  const predictions={none:without.success},gains={none:0};
++  for(const scope of joint.scopes){
++    let success=0,net=0;
++    for(const changed of [false,true]){
++      const posterior=condition(prior,joint,scope,changed);
++      const best=joint.scopes.reduce((a,b)=>posterior[b]>posterior[a]?b:a);
++      const after=evaluate(posterior,actionLaw(best,joint.scopes));
++      const probability=changed?prior[scope]:1-prior[scope];
++      success+=probability*after.success;
++      net+=probability*after.net;
++    }
++    predictions[`inspect:${scope}`]=success;
++    gains[`inspect:${scope}`]=net-without.net-.4;
++  }
++  const keys=Object.keys(predictions);
++  const best=joint.scopes.map(scope=>`inspect:${scope}`).reduce((a,b)=>gains[b]>gains[a]?b:a);
++  const selected=information==='none'||information==='value'&&gains[best]<=0?'none':best;
++  return {predictions,gains,selected,law};
++}
++
++function expectedPredictions(history,scopes){
++  history=history.slice(-32);
++  const counts=[0,0,0,0];
++  for(const item of history)counts[2*Number(item.bits[0])+Number(item.bits[1])]++;
++  const n=history.length;
++  return {counts,joint:{version:'joint-pair.v1',scopes,counts,windowIds:history.map(item=>item.id)},predictions:{
++    [scopes[0]]:(counts[2]+counts[3]+1)/(n+2),
++    [scopes[1]]:(counts[1]+counts[3]+1)/(n+2),
++  }};
++}
++
++function rowLabels(data){
++  const bytes=Object.fromEntries(Object.entries(data.blobs).map(([id,raw])=>{
++    const b=Buffer.from(raw,'base64');
++    assert.equal(b.toString('base64'),raw);assert.ok(b.length<=65536);assert.equal(digest(b),id);
++    return [id,b];
++  }));
++  return data.rows.slice(1).map((row,index)=>{
++    const parent=data.rows[index];
++    assert.equal(row.previousId,parent.id);
++    const labels=row.blobs.map((blob,j)=>!bytes[blob].equals(bytes[parent.blobs[j]]));
++    return {id:row.id,labels};
++  });
++}
++
++function trajectoryName(panel,mode,information,dispatch){
++  return [panel.id,mode,information,...(dispatch==='execute'&&information==='none'?['execute']:[]),'joint-pair.v1'].join('-');
++}
++
++function scoreTrajectory(protocol,panel,labels,tape,trajectory,mode,information,dispatch){
++  const scopes=scopesOf(protocol),holdout=labels.slice(panel.train),records=trajectory.records;
++  assert.equal(trajectory.config.mode,mode);assert.equal(trajectory.config.information,information);
++  assert.equal(trajectory.config.dispatchPolicy,dispatch);assert.equal(trajectory.config.byteChangeModel,'joint-pair.v1');
++  assert.equal(trajectory.config.informationBudget,panel.parents);
++  assert.equal(records.length,labels.length);
++  const history=[];let spent=0;const rows=[];
++  for(let i=0;i<labels.length;i++){
++    const r=records[i],task=r.task,at=10000+i*3000;
++    assert.deepEqual(task,{id:labels[i].id,phase:i<panel.train?'train':'eval',windowStart:at,windowEnd:at+1000,deadlineAt:at+2000});
++    assert.equal(r.entry,i%2?'prospective':'ordinary');
++    assert.equal(r.query.context.parentDecisionId,r.prior.id);assert.equal(r.action.context.priorDecisionId,r.prior.id);
++    assert.equal(r.action.context.informationDecisionId,r.query.id);
++    verifyAction(r.prior,'prior',scopes,tape[task.id]);verifyAction(r.action,'action',scopes,tape[task.id]);
++    if(mode==='reset'&&i>=panel.train)history.length=0;
++    const model=expectedPredictions(history,scopes);
++    for(const scope of scopes){
++      if(Math.abs(r.prior.predictions[scope]-model.predictions[scope])>1e-9)
++        throw Error(JSON.stringify({mode,information,dispatch,index:i,scope,actual:r.prior.predictions[scope],expected:model.predictions[scope],counts:model.counts,history:history.map(item=>item.bits)}));
++      near(r.prior.predictions[scope],model.predictions[scope]);
++    }
++    assert.deepEqual(r.prior.context.windowForecast.joint,model.joint);
++    const effectiveDispatch=i<panel.train?'execute':dispatch;
++    const effectiveInformation=i<panel.train?'none':information;
++    assert.equal(r.query.context.dispatchPolicy,effectiveDispatch);
++    const q=expectedQuery(model.predictions,model.joint,effectiveDispatch,effectiveInformation);
++    for(const key of Object.keys(q.predictions))near(r.query.predictions[key],q.predictions[key]);
++    for(const key of Object.keys(q.gains))near(r.query.context.predictedGain[key],q.gains[key]);
++    const bestGain=Math.max(q.gains['inspect:root'],q.gains['inspect:secondary']);
++    if(effectiveInformation==='none'&&r.query.chosenModel!=='none' || effectiveInformation==='value'&&r.query.chosenModel!=='none'&&q.gains[r.query.chosenModel]<bestGain-1e-8 || effectiveInformation==='value'&&r.query.chosenModel==='none'&&bestGain>1e-8)
++      throw Error(JSON.stringify({mode,information,dispatch,index:i,actual:r.query.chosenModel,gains:q.gains,reported:r.query.context.predictedGain,predictions:model.predictions,joint:model.joint}));
++    assert.deepEqual(r.query.behaviorProbabilities,Object.fromEntries(r.query.candidates.map(key=>[key,Number(key===r.query.chosenModel)])));
++    const inspected=r.query.chosenModel==='none'?null:r.query.chosenModel.slice('inspect:'.length);
++    assert.deepEqual(r.queryReads,inspected===null?[]:[inspected]);
++    assert.equal(r.queryAttempts.length,Number(inspected!==null));
++    if(inspected===null)assert.equal(r.queryArtifact,null);
++    else {
++      assert.equal(r.queryArtifact.scope,inspected);assert.equal(r.queryArtifact.at,task.windowEnd);
++      assert.equal(r.queryArtifact.qualifies,labels[i].labels[scopes.indexOf(inspected)]);
++      assert.equal(r.queryArtifact.digest,digest(Buffer.from(r.queryArtifact.bytes,'base64')));
++    }
++    let posterior={...model.predictions};
++    if(inspected!==null){
++      posterior=condition(model.predictions,model.joint,inspected,labels[i].labels[scopes.indexOf(inspected)]);
++      spent++;
++    }
++    for(const scope of scopes)near(r.action.predictions[scope],posterior[scope]);
++    const preferred=scopes.reduce((a,b)=>posterior[b]>posterior[a]?b:a);
++    assert.equal(r.action.context.actionDistribution.preferred,preferred);
++    const actualDispatch=dispatchReceipt(effectiveDispatch,posterior,r.action.behaviorProbabilities,r.action.chosenModel);
++    const receipt=r.action.context.dispatch;
++    assert.equal(receipt.policy,effectiveDispatch);assert.equal(receipt.selected,actualDispatch.selected);
++    assert.deepEqual(receipt.probabilities,actualDispatch.probabilities);
++    const labelsBits=labels[i].labels;
++    const actual=actualDispatch.selected==='skip'?null:actualDispatch.selected.slice('execute:'.length);
++    if(actual===null){
++      assert.equal(r.dispatchSkipped,true);assert.deepEqual(r.actionReads,[]);assert.deepEqual(r.verificationReads,scopes);
++      assert.equal(r.artifact,null);assert.deepEqual(r.attempts,[]);assert.equal(r.observedGoal,null);
++    }else{
++      assert.equal(r.dispatchSkipped,false);assert.deepEqual(r.actionReads,[actual]);assert.deepEqual(r.verificationReads,scopes);
++      assert.equal(r.attempts.length,1);assert.equal(r.observedGoal,labelsBits[scopes.indexOf(actual)]);
++      assert.ok(r.artifact&&r.artifact.scope===actual);
++    }
++    const anyChanged=labelsBits.some(Boolean),queryCost=.4*Number(inspected!==null);
++    const actualNet=actual===null?-(.2+.1+.4+queryCost)-Number(anyChanged)*2:
++      10*Number(labelsBits[scopes.indexOf(actual)])-(.2+.1+1+.4+.5*Number(!labelsBits[scopes.indexOf(actual)])+queryCost)-Number(!labelsBits[scopes.indexOf(actual)]&&anyChanged)*2;
++    near(r.reportedNet,actualNet);
++    const expected=evaluateDispatch(effectiveDispatch,posterior,r.action.behaviorProbabilities,labelsBits,inspected!==null).expected;
++    rows.push({id:task.id,phase:task.phase,labels:labelsBits,actual,success:actual===null?0:Number(labelsBits[scopes.indexOf(actual)]),query:inspected,actualNet,expectedNet:expected});
++    if(i<panel.train||!['frozen','static'].includes(mode)){
++      const bits=task.phase==='eval'&&mode==='shuffled'?[labelsBits[1],labelsBits[0]]:labelsBits;
++      history.push({id:r.prior.id+'/window',bits});
++    }
++    if(task.phase==='eval')spent=spent;
++  }
++  const evalRows=rows.slice(panel.train),sum=key=>evalRows.reduce((total,row)=>total+row[key],0);
++  return {name:`${mode}/${information}/${dispatch}`,tasks:evalRows.length,goals:evalRows.reduce((n,row)=>n+row.success,0),queries:evalRows.filter(row=>row.query!==null).length,net:rounded(sum('actualNet')),integratedNet:rounded(sum('expectedNet')),rows:evalRows,trainQueries:spent-evalRows.filter(row=>row.query!==null).length,cpuMs:trajectory.resources.cpuMs,wallMs:rounded(trajectory.resources.wallMs)};
++}
++
++function fixedRuleNet(labels,panel,rule,scopeIndex){
++  return labels.slice(panel.train).reduce((sum,row)=>{
++    const any=row.labels.some(Boolean);
++    if(rule==='skip')return sum-(.2+.1+.4)-Number(any)*2;
++    const index=scopeIndex,success=Number(row.labels[index]);
++    return sum+10*success-(.2+.1+1+.4+.5*Number(!success))-Number(!success&&any)*2;
++  },0);
++}
++
++export function scoreOptional(protocol,data,tape,trajectories,catalog){
++  assert.equal(protocol.version,'optional-native-dispatch.v1');
++  const panel=protocol.panels.find(item=>item.id===data.panel);assert.ok(panel);assert.equal(data.kind,protocol.sourceKind);
++  auditReleaseWeeks(panel,data,catalog);
++  const labels=rowLabels(data),scopes=protocol.scopes;
++  assert.equal(labels.length,panel.parents);assert.equal(trajectories.length,protocol.arms.length);
++  const summaries={};
++  for(const [index,arm] of protocol.arms.entries()){
++    const [mode,information,dispatch]=arm;
++    const expectedName=trajectoryName(panel,mode,information,dispatch);
++    const trajectory=trajectories[index];
++    assert.equal(trajectory.config.mode,mode);assert.equal(trajectory.config.information,information);assert.equal(trajectory.config.dispatchPolicy,dispatch);
++    summaries[`${mode}/${information}/${dispatch}`]=scoreTrajectory(protocol,panel,labels,tape,trajectory,mode,information,dispatch);
++    assert.equal(expectedName,trajectory.__name??expectedName);
++  }
++  const active=summaries['full/value/value'];
++  const comparison=Object.fromEntries(Object.entries(summaries).filter(([key])=>key!=='full/value/value').map(([key,value])=>[key,{realizedDifference:rounded(active.net-value.net),integratedDifference:rounded(active.integratedNet-value.integratedNet)}]));
++  const fixed={skip:rounded(fixedRuleNet(labels,panel,'skip',0)),root:rounded(fixedRuleNet(labels,panel,'execute',0)),secondary:rounded(fixedRuleNet(labels,panel,'execute',1))};
++  const pattern={neither:0,rootOnly:0,secondaryOnly:0,both:0};
++  for(const row of labels.slice(panel.train)){const key=row.labels[0]?(row.labels[1]?'both':'rootOnly'):(row.labels[1]?'secondaryOnly':'neither');pattern[key]++;}
++  const gatePassed=Object.values(comparison).every(value=>value.realizedDifference>0&&value.integratedDifference>0)&&active.net>Math.max(...Object.values(fixed));
++  return {panel:data.panel,train:panel.train,holdout:labels.length-panel.train,patterns:pattern,summaries,comparison,fixed,gatePassed,selection:{active:'full/value/value',gate:protocol.gate},independentScorer:{version:'optional-native-dispatch.scorer.v1',rawBytes:true,recomputedNet:true,recomputedIntegratedNet:true},failureCases:Object.entries(comparison).filter(([,value])=>value.realizedDifference<=0||value.integratedDifference<=0).map(([key,value])=>({arm:key,...value}))};
++}
++
++if(process.argv[1]&&import.meta.url===(await import('node:url')).pathToFileURL(path.resolve(process.argv[1])).href){
++  const [protocolFile,dataFile,dir,out]=process.argv.slice(2);const protocol=read(protocolFile),data=read(dataFile);
++  const tape=read(path.join(dir,data.panel+'-tape.json'));
++  const trajectories=protocol.arms.map(([mode,information,dispatch])=>{
++    const file=path.join(dir,trajectoryName({id:data.panel},mode,information,dispatch)+'.json.gz');
++    const value=JSON.parse(gunzipSync(fs.readFileSync(file)));value.__name=path.basename(file,'.json.gz');return value;
++  });
++  const catalog=data.kind==='npm-release-weeks.v1'?read(path.join(path.dirname(dataFile),'release-catalog.json')):undefined;
++  const result=scoreOptional(protocol,data,tape,trajectories,catalog);fs.writeFileSync(out,JSON.stringify(result,null,2)+'\n',{flag:'wx'});
++  console.log(JSON.stringify({panel:result.panel,gatePassed:result.gatePassed,arms:Object.fromEntries(Object.entries(result.summaries).map(([key,value])=>[key,[value.goals,value.queries,value.net,value.integratedNet]]))}));
++}
+--- /dev/null
++++ b/docs/optional-native-dispatch-batch72.md
+@@ -0,0 +1,39 @@
++# Optional native dispatch batch 72
++
++本批次把“是否值得为业务操作付出执行成本”从信息获取策略中独立出来。每个任务先冻结联合预测、动作分布、信息策略和分发策略。执行收据保存候选动作的反事实概率以及本次抽样后的实际选择。跳过会产生独立窗口核验、未执行闭包和机会损失记录，执行会保存动作读取、全范围核验读取、工具尝试和绑定产物。
++
++## 运行范围
++
++任务域使用 npm 稳定发布周快照。每个面板有 21 个训练周和 42 个时间隔离的评估周，范围覆盖 `rollup/package.json` 与 `postcss/package.json`。原始 tarball、SHA-512 清单和每周窗口均由采集脚本归档。两个面板共运行 16 条注册轨迹，使用共享的 48 位动作随机带和相同模型、权限及总预算。
++
++注册臂覆盖完整学习、冻结学习、重置学习、打乱反馈、静态跳过、静态执行、无查询以及主动信息价值策略。训练窗口使用无付费查询和强制执行，评估窗口才使用注册的分发策略。
++
++## 独立评分
++
++`scripts/score-optional-native-dispatch.mjs` 不导入产品评分、学习器、验证器或演员。它从归档字节重算变化标签，从轨迹重算联合预测和条件后验，从原始动作概率重算分发收据，再计算实际和积分净收益。它还核对查询读取、动作读取、窗口核验读取、工具尝试数、结果产物绑定、未执行闭包和重启后的任务顺序。
++
++早期面板的主动臂 `full/value/value` 在 42 个评估任务中达成 31 个目标，实际净收益为 213.8，按冻结收据积分的期望净收益为 221.875。无查询对照为 216.6 和 213.475。主动臂的积分收益高出 8.4，但共享随机带下的实际收益低 2.8。
++
++晚期面板的主动臂达成 34 个目标，实际净收益为 249.8，积分期望净收益为 235.75。无查询对照为 162.1 和 154.55。主动臂的实际收益高 87.7，积分收益高 81.2。重置和打乱反馈臂在该面板分别高出主动臂 20.5 个实际工作积分，因而属于必须保留的消融失败案例。
++
++预注册门槛要求主动臂在两个不相交面板中同时超过每条注册臂和训练期选择的固定规则。该门槛没有通过，所以没有策略晋升。结果仍证明了完整链路的可核验改进，并且显示信息价值在晚期面板具有正的独立增量收益。早期面板的随机实现不足以支持晋升，不能用积分期望替代实际结果。
++
++## 已验证修复
++
++- 跳过动作在执行入口内完成核验和闭包，重复结算不会伪造读取事实。
++- 跳过任务的机会损失单独记录，未执行、目标达成、工具完成和结果缺失保持不同语义。
++- 业务动作的派发概率、实际选择和动作身份均写入执行账本。
++- 重启后窗口事实、联合世界模型更新、事件游标和成本核算保持一致。
++- `task-executor` 失败前置依赖、检查点计划摘要和空输出语义回归通过。
++- TypeScript 类型检查、ESM 构建、原生文件观测、数值反例和独立评分均通过。
++
++## 产物与回滚
++
++- `protocol.json` 保存注册设计和固定计价。
++- `validation-summary.json` 保存两个面板的独立评分、对照差异和晋升结论。
++- `score-early.json` 与 `score-late.json` 保存完整轨迹级重算结果。
++- `rollback.patch` 仅回滚本批次新增的分发策略、任务执行器修复、演员适配和评分脚本。
++
++回滚代码时运行 `git apply -R --ignore-whitespace benchmarks/proactive/evidence-upgrade/phase3-batch72/rollback.patch`，再重新构建 `dist`。批次归档目录可以按需删除，代码回滚不会删除原始发布归档。
++
++后续应先扩大具有更高次级变化率的时间隔离面板，重新验证查询成本与机会损失的校准，再考虑策略晋升。当前结果不支持把主动观测默认接入所有业务操作。

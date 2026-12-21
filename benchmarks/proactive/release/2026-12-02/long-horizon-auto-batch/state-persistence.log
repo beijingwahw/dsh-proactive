@@ -1,0 +1,20 @@
+Proactive state persistence verification
+PASS completed autonomy heartbeats invoke durable-state persistence
+PASS curiosity roundtrip preserves all durable learning and behavior
+PASS curiosity rejects malformed, unsafe, incompatible, and oversize state atomically
+PASS curiosity attachment state is validated without serializing configuration
+PASS goal restore validates a temporary engine atomically and preserves ID counters
+PASS world restore rejects malformed or inconsistent statistics without changing live state
+PASS lesson restore rejects every malformed entry atomically instead of filtering
+PASS lesson restore keeps valid legacy partial-state and no-op compatibility
+PASS atomic save/load creates parents and roundtrips every bundle section
+PASS failed atomic rename preserves prior bytes and cleans temporary file
+PASS invalid save data cannot alter an existing snapshot
+PASS version mismatch and malformed schema fail before any deserializer
+PASS oversize, corrupt, truncated, and invalid UTF-8 files fail closed
+PASS unsafe snapshot keys are rejected without prototype pollution
+PASS decoder failure returns no partial bundle and leaves live state untouched
+PASS configured root rejects traversal and absolute escapes
+PASS symlink confinement is enforced where the platform permits links
+
+Proactive state persistence: 17 passed / 0 failed

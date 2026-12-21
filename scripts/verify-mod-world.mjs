@@ -456,6 +456,7 @@ section('⑤ 世界模型健康度：近期预测 vs 实际滚动命中率（vs 
   const now = Date.now();
   for (let i = 0; i < 7; i += 1) wm.observeArrival('sig-x', now - 60_000 + i * 10_000); // 近 1 分钟 7 次到达
   wm.predictArrivals(60_000); // 预测窗口 [now, now+60s]：按 5 分钟率×热度×趋势外推（≤3.5）
+  for (let i = 0; i < 7; i += 1) wm.observeArrival('sig-x', now + 1_000 + i * 7_000);
   const settled = wm.settleCalibrations(now + 61_000); // 窗口结束后对账
   const report2 = wm.worldHealthReport();
   ok(settled.length === 1 && settled[0].actual === 7, `端到端对账：预测窗口内实际到达 7 次（预测 ${settled[0]?.predicted}——外推法对突发系统性低估，误差 ≥ 3.5 ≫ 容差）`);

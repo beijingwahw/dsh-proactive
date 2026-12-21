@@ -1,0 +1,222 @@
+{
+  "version": "evidence-upgrade-phase3-batch23.v1",
+  "status": "persistence-and-model-value-admission-operational; sparse-pair-mechanism-failed-to-establish-coverage; resource-matched-policy-gain-unproven",
+  "before": [
+    {
+      "file": "persistence-before.json",
+      "tests": 5,
+      "failed": 5
+    },
+    {
+      "file": "ablation-before.json",
+      "tests": 14,
+      "failed": 2
+    },
+    {
+      "file": "identity-before.json",
+      "tests": 14,
+      "failed": 1
+    },
+    {
+      "file": "scorer-before.json",
+      "tests": 18,
+      "failed": 10
+    }
+  ],
+  "checks": [
+    {
+      "file": "persistence-after.json",
+      "count": 16,
+      "passed": true
+    },
+    {
+      "file": "persistence-dist.json",
+      "count": 16,
+      "passed": true
+    },
+    {
+      "file": "persistence-node22.json",
+      "count": 16,
+      "passed": true
+    },
+    {
+      "file": "scorer-after.json",
+      "count": 18,
+      "passed": true
+    },
+    {
+      "file": "scorer-node22.json",
+      "count": 18,
+      "passed": true
+    }
+  ],
+  "newDistinctChecks": 34,
+  "relatedChecks": [
+    {
+      "file": "verify-file-evidence-persistence",
+      "args": [
+        "--dist"
+      ],
+      "exit": 0,
+      "count": 14
+    },
+    {
+      "file": "verify-file-persistence-score",
+      "args": [],
+      "exit": 0,
+      "count": 18
+    },
+    {
+      "file": "verify-file-observation-learning",
+      "args": [
+        "--dist"
+      ],
+      "exit": 0,
+      "count": 14
+    },
+    {
+      "file": "verify-file-information-learning",
+      "args": [],
+      "exit": 0,
+      "count": 13
+    },
+    {
+      "file": "verify-file-action-randomization",
+      "args": [],
+      "exit": 0,
+      "count": 19
+    },
+    {
+      "file": "verify-file-task-memory",
+      "args": [],
+      "exit": 0,
+      "count": 18
+    },
+    {
+      "file": "verify-file-information-budget",
+      "args": [],
+      "exit": 0,
+      "count": 16
+    },
+    {
+      "file": "verify-file-application-atomicity",
+      "args": [],
+      "exit": 0,
+      "count": 9
+    },
+    {
+      "file": "verify-file-lookahead-domain",
+      "args": [],
+      "exit": 0,
+      "count": 12
+    },
+    {
+      "file": "verify-file-history-score",
+      "args": [],
+      "exit": 0,
+      "count": 9
+    },
+    {
+      "file": "verify-file-window-learning",
+      "args": [],
+      "exit": 0,
+      "count": 10
+    },
+    {
+      "file": "verify-file-skill-transfer",
+      "args": [],
+      "exit": 0,
+      "count": 10
+    }
+  ],
+  "typecheck": true,
+  "esmDeclarationBuild": true,
+  "verifierRegistry": 272,
+  "exports": 1263,
+  "fullSuiteRun": false,
+  "compatibility": {
+    "node24": "v24.22.3",
+    "legacy": 321,
+    "new": 1,
+    "node24Total": 322,
+    "node22": "v22.22.1",
+    "node22Legacy": 56,
+    "node22New": 1,
+    "node22Total": 57,
+    "passed": true
+  },
+  "mechanism": {
+    "trainingTaskRecords": 16,
+    "evaluationTaskRecords": 4,
+    "businessActionAttempts": 10,
+    "queries": 8,
+    "validSameScopePairs": 2,
+    "learningLabels": 18,
+    "evaluationValueChoices": [
+      {
+        "taskId": "q8",
+        "context": "role-a",
+        "policy": "value",
+        "chosen": "none",
+        "modelReady": false,
+        "predictedNet": null
+      },
+      {
+        "taskId": "q9",
+        "context": "role-b",
+        "policy": "value",
+        "chosen": "none",
+        "modelReady": false,
+        "predictedNet": null
+      }
+    ],
+    "originalConditionalBrier": 0.25,
+    "queryOriginalBrier": 0.24479310026419102,
+    "tariffNet": 20.300000000000004,
+    "processCost": null,
+    "behaviorPropensitiesValidated": false,
+    "performanceClaimed": false,
+    "confidenceInterval": null
+  },
+  "limitations": [
+    "Fixed entropy cells and a fake clock test contracts, not a randomized resource-matched experiment.",
+    "No contemporaneous external decision log was collected; semantic reconstruction is not a timestamped attestation.",
+    "Only acquired same-object pairs train the conditional model. Selected labels are not population-identified transitions.",
+    "This scorer supports the declared full learner with fewer than 40 labels before calibration can activate.",
+    "Tariff totals exclude unmeasured process cost; policy advantage and confidence intervals remain unidentified."
+  ],
+  "rollback": ".verifier-tmp/evidence-upgrade-batch33/",
+  "productionPromotion": false,
+  "goalComplete": false,
+  "finalSourceHashes": {
+    "src/runtime/file-evidence-persistence.ts": "49d8d4824062e527a9dfded56c7e26168788cc61e43cd29b4514ba1d9240fbb9",
+    "src/runtime/file-change-contract.ts": "a1bf07eaa0b06b82d461afb124e5d1f2956ed16473e848e34a6946e8f82a7b0f",
+    "src/runtime/file-change-domain.ts": "2ae7a36019b91f38d1015e45d41da6b1a2599f3fd2b779ccf161c27fe189e1e2",
+    "src/runtime/file-change-learner.ts": "907aa4181ea501081ea4019755cb00e1b1e2d360fc2b5dfb8e122a50f9904b6d",
+    "src/runtime/file-change-skill.ts": "460ce9de15d98cd2d23d1ebc54d6da371b06b8443b35f06b8d6c4d66f33a907b",
+    "scripts/verify-all.mjs": "33d1f17ae5f48a6256a64f1cb26daa35a7ca12cb0506c9e593ef8d1bff9633fb",
+    "scripts/verify-file-evidence-persistence.mjs": "5c59204b8fba674490636095e50d65dc3a3931d02f9a2cde17269b71d60bbc36",
+    "scripts/verify-file-persistence-score.mjs": "0ac88809cda23d7925dbbe1d9df6915c44c609d9043914f87ebbe72e0d754b64",
+    "scripts/run-file-persistence-mechanism.mjs": "00865145cc584e83d0614e150c71c520f63af5bfeba2523cafd1f1f6c3ffb251",
+    "scripts/score-file-persistence-mechanism.mjs": "01011df99347c937c6cd110326f6aae618d61a115e20718cb6cd5b363be89a22",
+    "scripts/lib/file-persistence-audit.mjs": "54e600a857c3a9996ee4f8b41871fe33a3675db4db938c84d4320a55bdb7818b",
+    "scripts/lib/file-persistence-learning-audit.mjs": "6f4032dfc6ef377e904c250b8c387e80cb6ac0488edb00893ce7905c616c25d7",
+    "docs/evidence-governed-architecture.md": "d9d77dd520a647a3e0588d7a99775abf33a2d8108ffb7b68519c793d85a53279",
+    "docs/evidence-learning-upgrade.md": "112ee4049fefeb88cbb7aa5631987342e7e07edde99d9bbe2a67244b6cfe952f",
+    "dist/index.mjs": "a48e6fd39e0dbb0835b69ae17ef4a48258101d88b9b239f5d9cde740492a21b9",
+    "dist/index.d.mts": "8a663709a87ac73acae9052d76cee5a922d7a904fdadc97e1ea46b09f64c5709"
+  },
+  "evidenceHashes": {
+    "mechanism-v1/protocol.json": "73f74b148cc4a7ed3ee0608085f590a74c378470859a67bce0c12f5e976b25bf",
+    "mechanism-v1/state.json": "b96d0a3910e19bd03916d95f6cfa428b5dabd827471c75e7d55ec61e5e162b05",
+    "mechanism-v1/independent-audit.json": "69d863626efc095b6d2a04fd5708dfad10025b1f572cac0dabf48d7dc8f425d9",
+    "independent-score.json": "a2fb6065d1f67dfc6f205aa183a879bf7d5e4d229d1da96227ca07dc69bdaf96"
+  },
+  "hashMeaning": "Final file integrity only, not a preregistration or semantic correctness certificate",
+  "next": [
+    "Design bounded observable training acquisition without unchosen semantic labels or outcome-based seed selection.",
+    "Collect contemporaneous original receipts, real uniform entropy and complete process costs under a preregistered protocol.",
+    "Extend the independent scorer beyond inactive calibration before native experiments require it.",
+    "Compare learned admission with always/none/fixed-history and frozen/reset/shuffled/action-only in time-held-out tasks."
+  ]
+}

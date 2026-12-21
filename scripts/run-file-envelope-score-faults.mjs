@@ -1,0 +1,17 @@
+import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
+import {read,digest} from './lib/file-finite-lifecycle-audit.mjs';import {auditFileLifecycleEnvelope} from './lib/file-lifecycle-envelope-audit.mjs';
+const [arg,output]=process.argv.slice(2),root=path.resolve(arg),pfile=root+'.protocol.json',p=read(pfile),bfile=path.join(p.budgetRoot,'budget.json');assert.ok(output&&!fs.existsSync(output));
+const original=fs.readFileSync,results=[];
+function test(name,fn){try{fn();results.push({name,passed:true});}catch(e){results.push({name,passed:false,error:e.stack?.slice(0,1400)});}}
+function overlay(entries,fn){const changes=new Map(entries.map(([file,x])=>[path.resolve(file),typeof x==='string'?x:JSON.stringify(x)]));fs.readFileSync=function(file,options){const value=typeof file==='string'?changes.get(path.resolve(file)):undefined;return value===undefined?original.call(fs,file,options):typeof options==='string'||options?.encoding?value:Buffer.from(value);};try{return fn();}finally{fs.readFileSync=original;}}
+const bad=(name,build)=>test(name,()=>overlay(build(),()=>assert.throws(()=>auditFileLifecycleEnvelope(root))));
+test('original completed envelope has independently reproduced physical and cost evidence',()=>{const r=auditFileLifecycleEnvelope(root);assert.equal(r.outerBudgetSettled,true);assert.equal(r.runs.length,6);assert.ok(r.accounting.overhead.cpuMs>0);});
+bad('post-outcome reallocation of shared overhead is rejected',()=>{const x=read(pfile);x.shares.full=1;for(const id of x.armIds.filter(id=>id!=='full'))x.shares[id]=0;return [[pfile,x]];});
+bad('the original code manifest cannot be replaced by an empty manifest',()=>{const x=read(pfile);x.code={};return [[pfile,x]];});
+bad('a re-signed parent interval cannot exclude child executions',()=>{const b=read(bfile),a=b.attempts[0],r=read(a.reportPath),m=r.measurement;const end=BigInt(m.endTicks);m.startTicks=String(end-1000n);m.wallMs=1000*1000/m.frequency;a.process.wallMs=m.wallMs;a.process.report=r;a.process.reportDigest=digest(r);return [[bfile,b],[a.reportPath,r]];});
+bad('consistent raw parent CPU below child CPU cannot produce free overhead',()=>{const b=read(bfile),a=b.attempts[0],r=read(a.reportPath);r.measurement.user100ns=0;r.measurement.kernel100ns=0;r.measurement.cpuMs=0;a.process.cpuMs=0;a.process.report=r;a.process.reportDigest=digest(r);return [[bfile,b],[a.reportPath,r]];});
+bad('a changed root completion process cannot certify another attempt',()=>{const file=path.join(root,'completion.json'),x=read(file);x.pid++;return [[file,x]];});
+bad('outer business settlement cannot omit the queries already executed',()=>{const b=read(bfile);b.attempts[0].business.queries=0;return [[bfile,b]];});
+bad('a forged inner self-report is checked against physical independent reconstruction',()=>{const file=path.join(root,'study-audit.json'),x=read(file);x.runs[0].run.goals++;return [[file,x]];});
+bad('the original external cap cannot be enlarged after the run',()=>{const x=read(pfile),b=read(bfile);x.limits.credits=2000;b.limits.credits=2000;return [[pfile,x],[bfile,b]];});
+const report={version:'file-envelope-score-faults.v1',results,readOnlyOverlays:true,passed:results.every(r=>r.passed)};fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify({checks:results.length,passed:report.passed}));if(!report.passed)process.exitCode=1;

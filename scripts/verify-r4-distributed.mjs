@@ -433,7 +433,7 @@ section('② 网络分区愈合：2-2 双侧停滞无损合并 + 2|3 少数侧�
   ok(healed, '②a 愈合后新提案提交');
   await step(6);
   const commits = ids.map((id) => engines.get(id).getClusterStatus().commitIndex);
-  ok(commits.every((v) => v === 6), '②a 愈合收敛：四节点 commitIndex 全部 = 6（分区期未提交段经新任期条目隐式提交）',
+  ok(commits.every((v) => v === 7), '②a 愈合收敛：四节点 commitIndex 全部 = 7（新任期提交屏障隐式提交继承条目）',
     `commitIndex = ${commits.join('/')}`);
   const settled = await Promise.all(pending);
   ok(settled.every((v) => v === true),
@@ -534,7 +534,7 @@ section('② 网络分区愈合：2-2 双侧停滞无损合并 + 2|3 少数侧�
   const m0Reports = engines.get('m0').healingReports() ?? [];
   const m1Reports = engines.get('m1').healingReports() ?? [];
   const commits = ids.map((id) => engines.get(id).getClusterStatus().commitIndex);
-  ok(commits.every((v) => v === 6), '②b 愈合收敛：五节点 commitIndex 全部 = 6（少数侧重同步到多数侧历史）',
+  ok(commits.every((v) => v === 7), '②b 愈合收敛：五节点 commitIndex 全部 = 7（新任期提交屏障隐式提交继承条目）',
     `commitIndex = ${commits.join('/')}`);
   ok(m0Reports.length >= 1 && m1Reports.length >= 1,
     '②b 少数侧两侧节点均产出愈合报告（截断发生即入账——不静默丢弃）');

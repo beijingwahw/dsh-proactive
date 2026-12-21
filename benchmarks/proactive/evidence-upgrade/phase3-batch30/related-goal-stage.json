@@ -1,0 +1,348 @@
+{
+  "suite": "file-goal-stage",
+  "classification": "synthetic independent counterexample; no budget-matched benefit claim",
+  "results": [
+    {
+      "name": "unpaired verified goals change subsequent marginal predictions and action while query histories remain identical",
+      "passed": true
+    },
+    {
+      "name": "disabling the goal marginal preserves query, pair and calibration updates and requires the new target contract",
+      "passed": true
+    },
+    {
+      "name": "joint projection satisfies fixed numerical extremes and the law of total probability",
+      "passed": true
+    },
+    {
+      "name": "goal weights use actual selection probabilities, report ESS, and reject identity conflicts atomically",
+      "passed": true
+    },
+    {
+      "name": "observation closure cannot create a verified goal event from query success",
+      "passed": true
+    },
+    {
+      "name": "the goal marginal and projected branches are frozen before querying and agree with the next action receipt",
+      "passed": true
+    },
+    {
+      "name": "restart rejects fabricated goal events, probabilities and missing target state while preserving operation facts",
+      "passed": true
+    },
+    {
+      "name": "a failure after goal-model update rolls learning back and recovers the verified effect once",
+      "passed": true
+    },
+    {
+      "name": "independent scorer rebuilds selected-goal weights and coherent branches from original bytes and receipts",
+      "passed": true
+    }
+  ],
+  "counterexamples": [
+    {
+      "good": 0,
+      "action": "s0",
+      "law": {
+        "s0": 0.9499999999999993,
+        "s1": 0.05000000000000071
+      },
+      "predictions": {
+        "s0": 0.7627118644067797,
+        "s1": 0.45454545454545453
+      },
+      "conditional": {
+        "s0": 0.8389830508474577,
+        "s1": 0.5
+      },
+      "query": {
+        "version": "query-stage-state.v1",
+        "events": []
+      },
+      "paired": {
+        "version": "acquired-transition-state.v1",
+        "config": {
+          "version": "acquired-transition.v1",
+          "maxLagMs": 3000,
+          "minimumPairs": 1
+        },
+        "events": []
+      },
+      "goal": {
+        "version": "goal-stage-state.v1",
+        "events": [
+          {
+            "id": "decision.0056af9a-bf34-4ad7-a4ad-01e83c45840e/goal-stage",
+            "context": "r0",
+            "scope": "s0",
+            "selectedScope": "s0",
+            "outcome": true,
+            "at": 14000,
+            "decisionId": "decision.0056af9a-bf34-4ad7-a4ad-01e83c45840e",
+            "behaviorProbability": 0.9499999999999993,
+            "evidenceKind": "verified-goal"
+          },
+          {
+            "id": "decision.0014749b-2aaa-4523-b7cc-416f0299d3d5/goal-stage",
+            "context": "r0",
+            "scope": "s0",
+            "selectedScope": "s0",
+            "outcome": true,
+            "at": 20000,
+            "decisionId": "decision.0014749b-2aaa-4523-b7cc-416f0299d3d5",
+            "behaviorProbability": 0.9499999999999993,
+            "evidenceKind": "verified-goal"
+          },
+          {
+            "id": "decision.183a5932-1324-41e5-b626-5560501915a6/goal-stage",
+            "context": "r0",
+            "scope": "s0",
+            "selectedScope": "s0",
+            "outcome": true,
+            "at": 26000,
+            "decisionId": "decision.183a5932-1324-41e5-b626-5560501915a6",
+            "behaviorProbability": 0.9499999999999993,
+            "evidenceKind": "verified-goal"
+          },
+          {
+            "id": "decision.9a6ff939-f9ce-465a-bb81-7dcf14f812e1/goal-stage",
+            "context": "r0",
+            "scope": "s0",
+            "selectedScope": "s0",
+            "outcome": true,
+            "at": 32000,
+            "decisionId": "decision.9a6ff939-f9ce-465a-bb81-7dcf14f812e1",
+            "behaviorProbability": 0.9499999999999993,
+            "evidenceKind": "verified-goal"
+          }
+        ]
+      },
+      "originalForecast": {
+        "version": "query-goal-joint.v1",
+        "goalForecast": {
+          "version": "goal-stage-forecast.v1",
+          "target": "goal-acceptance-given-revision-change-and-valid-execution",
+          "context": "r0",
+          "estimator": "prior-smoothed-self-normalized-propensity",
+          "scopes": {
+            "s0": {
+              "observations": 4,
+              "weight": 4.210526315789477,
+              "successWeight": 4.210526315789477,
+              "squaredWeight": 4.432132963988927,
+              "effectiveSampleSize": 4,
+              "probability": 0.8389830508474577
+            },
+            "s1": {
+              "observations": 0,
+              "weight": 0,
+              "successWeight": 0,
+              "squaredWeight": 0,
+              "effectiveSampleSize": 0,
+              "probability": 0.5
+            }
+          },
+          "prior": {
+            "successWeight": 1,
+            "failureWeight": 1
+          },
+          "populationIdentifiable": false,
+          "assumptions": [
+            "original conditional action probabilities and positive support",
+            "complete eligible verified outcomes; missing outcomes are not zero labels",
+            "predictive stability within context and scope; no population or causal interval claimed"
+          ]
+        },
+        "conditional": {
+          "s0": {
+            "false": 0.8389830508474577,
+            "true": 0.8389830508474577,
+            "requestedContrast": 0,
+            "contrast": 0,
+            "lower": -0.32203389830508455,
+            "upper": 0.32203389830508455
+          },
+          "s1": {
+            "false": 0.5,
+            "true": 0.5,
+            "requestedContrast": 0,
+            "contrast": 0,
+            "lower": -1,
+            "upper": 1
+          }
+        },
+        "interpretation": "marginal-compatible projected contrast; not causal or conditional calibration"
+      },
+      "actualGoals": [
+        {
+          "goal": true,
+          "mu": 0.9499999999999993
+        },
+        {
+          "goal": true,
+          "mu": 0.9499999999999993
+        },
+        {
+          "goal": true,
+          "mu": 0.9499999999999993
+        },
+        {
+          "goal": true,
+          "mu": 0.9499999999999993
+        }
+      ]
+    },
+    {
+      "good": 1,
+      "action": "s1",
+      "law": {
+        "s0": 0.04999999999999716,
+        "s1": 0.9500000000000028
+      },
+      "predictions": {
+        "s0": 0.014417969342843354,
+        "s1": 0.45454545454545453
+      },
+      "conditional": {
+        "s0": 0.01585976627712769,
+        "s1": 0.5
+      },
+      "query": {
+        "version": "query-stage-state.v1",
+        "events": []
+      },
+      "paired": {
+        "version": "acquired-transition-state.v1",
+        "config": {
+          "version": "acquired-transition.v1",
+          "maxLagMs": 3000,
+          "minimumPairs": 1
+        },
+        "events": []
+      },
+      "goal": {
+        "version": "goal-stage-state.v1",
+        "events": [
+          {
+            "id": "decision.b8a050f8-7095-493e-9f29-6d2a276554b6/goal-stage",
+            "context": "r0",
+            "scope": "s0",
+            "selectedScope": "s0",
+            "outcome": false,
+            "at": 14000,
+            "decisionId": "decision.b8a050f8-7095-493e-9f29-6d2a276554b6",
+            "behaviorProbability": 0.9499999999999993,
+            "evidenceKind": "verified-goal"
+          },
+          {
+            "id": "decision.5025698b-0069-4c8a-b63c-dfd711abebbe/goal-stage",
+            "context": "r0",
+            "scope": "s0",
+            "selectedScope": "s0",
+            "outcome": false,
+            "at": 20000,
+            "decisionId": "decision.5025698b-0069-4c8a-b63c-dfd711abebbe",
+            "behaviorProbability": 0.04999999999999716,
+            "evidenceKind": "verified-goal"
+          },
+          {
+            "id": "decision.f26bb5d6-87c7-44fd-8677-daf812f822e8/goal-stage",
+            "context": "r0",
+            "scope": "s0",
+            "selectedScope": "s0",
+            "outcome": false,
+            "at": 26000,
+            "decisionId": "decision.f26bb5d6-87c7-44fd-8677-daf812f822e8",
+            "behaviorProbability": 0.04999999999999716,
+            "evidenceKind": "verified-goal"
+          },
+          {
+            "id": "decision.7b1d227e-12d4-4745-a3c8-46142321fe54/goal-stage",
+            "context": "r0",
+            "scope": "s0",
+            "selectedScope": "s0",
+            "outcome": false,
+            "at": 32000,
+            "decisionId": "decision.7b1d227e-12d4-4745-a3c8-46142321fe54",
+            "behaviorProbability": 0.04999999999999716,
+            "evidenceKind": "verified-goal"
+          }
+        ]
+      },
+      "originalForecast": {
+        "version": "query-goal-joint.v1",
+        "goalForecast": {
+          "version": "goal-stage-forecast.v1",
+          "target": "goal-acceptance-given-revision-change-and-valid-execution",
+          "context": "r0",
+          "estimator": "prior-smoothed-self-normalized-propensity",
+          "scopes": {
+            "s0": {
+              "observations": 4,
+              "weight": 61.05263157895078,
+              "successWeight": 0,
+              "squaredWeight": 1201.1080332411336,
+              "effectiveSampleSize": 3.1033210332103267,
+              "probability": 0.01585976627712769
+            },
+            "s1": {
+              "observations": 0,
+              "weight": 0,
+              "successWeight": 0,
+              "squaredWeight": 0,
+              "effectiveSampleSize": 0,
+              "probability": 0.5
+            }
+          },
+          "prior": {
+            "successWeight": 1,
+            "failureWeight": 1
+          },
+          "populationIdentifiable": false,
+          "assumptions": [
+            "original conditional action probabilities and positive support",
+            "complete eligible verified outcomes; missing outcomes are not zero labels",
+            "predictive stability within context and scope; no population or causal interval claimed"
+          ]
+        },
+        "conditional": {
+          "s0": {
+            "false": 0.01585976627712769,
+            "true": 0.01585976627712769,
+            "requestedContrast": 0,
+            "contrast": 0,
+            "lower": -0.03171953255425538,
+            "upper": 0.03171953255425538
+          },
+          "s1": {
+            "false": 0.5,
+            "true": 0.5,
+            "requestedContrast": 0,
+            "contrast": 0,
+            "lower": -1,
+            "upper": 1
+          }
+        },
+        "interpretation": "marginal-compatible projected contrast; not causal or conditional calibration"
+      },
+      "actualGoals": [
+        {
+          "goal": false,
+          "mu": 0.9499999999999993
+        },
+        {
+          "goal": false,
+          "mu": 0.04999999999999716
+        },
+        {
+          "goal": false,
+          "mu": 0.04999999999999716
+        },
+        {
+          "goal": false,
+          "mu": 0.04999999999999716
+        }
+      ]
+    }
+  ]
+}

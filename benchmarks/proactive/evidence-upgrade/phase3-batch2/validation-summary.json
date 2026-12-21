@@ -1,0 +1,59 @@
+{
+  "stage": "phase3-batch2",
+  "goalComplete": false,
+  "tests": {
+    "after.json": {
+      "count": 10,
+      "passed": true
+    },
+    "dist-after.json": {
+      "count": 10,
+      "passed": true
+    },
+    "scorer-optimized.json": {
+      "count": 7,
+      "passed": true
+    },
+    "information-regression.json": {
+      "count": 15,
+      "passed": true
+    },
+    "goal-regression.json": {
+      "count": 14,
+      "passed": true
+    },
+    "legacy-loop.json": {
+      "count": 12,
+      "passed": true
+    },
+    "learning-provenance.json": {
+      "count": 11,
+      "passed": true
+    },
+    "learning-recovery.json": {
+      "count": 6,
+      "passed": true
+    }
+  },
+  "typecheck": true,
+  "esmBuild": true,
+  "runtimeExports": 1257,
+  "registry": 230,
+  "fullSuiteRun": false,
+  "compatibleSnapshots": 78,
+  "knownFailures": [
+    "historical proactive-core audit hash failure not repaired or re-signed",
+    "one legacy pre-fix terminal-overflow checkpoint remains rejected"
+  ],
+  "realTasks": 360,
+  "evaluationTasksPerCase": 48,
+  "measuredTaskBudgetsSatisfied": true,
+  "primaryMeasuredNetDifference": 0.33107129,
+  "informationHypothesisSupported": false,
+  "outsideTasksCpuMs": 3066,
+  "limitations": [
+    "controlled mechanism, two previously inspected worlds",
+    "one world has negative information benefit",
+    "unattributed overhead exceeds primary measured gain"
+  ]
+}

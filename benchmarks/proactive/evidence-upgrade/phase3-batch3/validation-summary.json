@@ -1,0 +1,40 @@
+{
+  "stage": "phase3-batch3",
+  "goalComplete": false,
+  "tests": {
+    "after.json": {
+      "count": 7,
+      "passed": true
+    },
+    "dist-after.json": {
+      "count": 7,
+      "passed": true
+    },
+    "reconciliation-after.json": {
+      "count": 9,
+      "passed": true
+    },
+    "reconciliation-dist.json": {
+      "count": 9,
+      "passed": true
+    },
+    "window-regression.json": {
+      "count": 10,
+      "passed": true
+    },
+    "information-regression.json": {
+      "count": 15,
+      "passed": true
+    }
+  },
+  "typecheck": true,
+  "esmBuild": true,
+  "runtimeExports": 1257,
+  "registry": 232,
+  "fullSuiteRun": false,
+  "compatibleSnapshots": 94,
+  "knownFailures": [
+    "historical proactive-core audit hash failure not repaired or re-signed",
+    "one legacy pre-fix terminal-overflow checkpoint remains rejected"
+  ]
+}

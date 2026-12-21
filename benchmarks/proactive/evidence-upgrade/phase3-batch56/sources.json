@@ -1,0 +1,55 @@
+{
+  "reviewDate": "2026-12-06",
+  "scope": "Four newly reviewed primary preprints and rechecked formal decision-theoretic publication; targeted review, not an exhaustive literature survey or reproduction.",
+  "sources": [
+    {
+      "title": "From Reflection to Co-Evolution: Self-Evolving Agents with Locally Verified Memory",
+      "url": "https://arxiv.org/html/2611.10382v4",
+      "metadata": "https://arxiv.org/abs/2611.10382",
+      "versionDate": "2026-11-24",
+      "status": "Preprint; conference acceptance not independently established. Initial v1 reading was superseded by v4 metadata and relevant-section review.",
+      "read": ["3.3", "4.1-4.4", "C.4-C.5", "D.1-D.2"],
+      "decision": "Explore local effect probes as a development-stage prioritizer. Keep complete-action value assumptions, prefix diagnostics and actual behavior propensities distinct. Include construction and replay costs; assess false negatives on independent data."
+    },
+    {
+      "title": "Evaluation-Free Recursive Self-Improvement for Coding Agents",
+      "url": "https://arxiv.org/html/2611.21056v1",
+      "metadata": "https://arxiv.org/abs/2611.21056",
+      "versionDate": "2026-11-16",
+      "status": "Preprint; formal acceptance not independently established.",
+      "read": ["4.1-4.2", "5.4", "6 limitations", "A.5.1-A.5.2"],
+      "decision": "Use deterministic validity checks to reduce candidate-development expense; do not remove held-out outcome and cost admission. The paper explicitly uses method-specific rather than matched compute budgets."
+    },
+    {
+      "title": "EDGAR: Experience- and Graph-Guided Recovery for Agentic Reasoning",
+      "url": "https://arxiv.org/html/2612.05065v1",
+      "metadata": "https://arxiv.org/abs/2612.05065",
+      "versionDate": "2026-12-03",
+      "status": "Preprint for this review. Manuscript displays WWW 2027 proceedings text; no independent ACM acceptance or published proceedings record was verified.",
+      "read": ["3.2-3.4", "4.1", "C.1", "E-H"],
+      "decision": "Retain evidence through recovery and condition scope on remaining budget and real tool capabilities. Per-episode matching and simulator restoration do not establish lifetime-budget advantage or remote rollback."
+    },
+    {
+      "title": "Predict the Product, Not the Observation: Product-Level World Models for Coding Agents",
+      "url": "https://arxiv.org/html/2612.04946v1",
+      "metadata": "https://arxiv.org/abs/2612.04946",
+      "versionDate": "2026-12-03",
+      "status": "Preprint; formal acceptance not independently established.",
+      "read": ["3.1-3.4", "A-B", "C.2", "D.1-D.2"],
+      "decision": "Adopt outcome-target alignment and isolated snapshot scoring as design checks. LoRA training is outside the fixed-backbone comparison; outcome-selected teacher passages are distinct from original prospective predictions."
+    },
+    {
+      "title": "Explanations are a Means to an End: Decision Theoretic Explanation Evaluation",
+      "url": "https://proceedings.mlr.press/v306/guo26u.html",
+      "versionDate": "2026-07",
+      "status": "ICML 2026, PMLR 306:38337-38355, formal publication page verified again. Method was previously reviewed in batch43/batch51.",
+      "read": ["official publication metadata and abstract; previous repository review retained"],
+      "decision": "The transfer from human explanation evaluation to this agent is our design inference: evaluate evidence through the bound consumer and final task outcome, rather than through ideal information value alone."
+    }
+  ],
+  "additionalPublicationCheck": {
+    "url": "https://neurips.cc/Downloads/2026",
+    "observed": "FGSE remains listed in the official directory. This does not establish acceptance of the four new preprints.",
+    "scope": "Discovery and publication-status check only; no new FGSE replication."
+  }
+}

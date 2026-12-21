@@ -1,0 +1,307 @@
+{
+  "protocol": {
+    "id": "file-window-information.v1",
+    "classification": "controlled task-exposure and active-information mechanism; real files and clocks; descriptive only",
+    "worldSeeds": [
+      10434,
+      10435
+    ],
+    "policySeed": 5931,
+    "scopes": [
+      "s0",
+      "s1",
+      "s2",
+      "s3"
+    ],
+    "trainTasks": 12,
+    "evalTasks": 24,
+    "windowMs": 1000,
+    "planningLeadMs": 400,
+    "deadlineSlackMs": 1000,
+    "changeProbability": 0.8,
+    "validProbability": {
+      "preferred": 0.7,
+      "other": 0.3
+    },
+    "source": "independent change and schema-validity draws per scope/task; preferred scope = worldSeed mod 4, unchanged throughout train/eval; unchanged scopes retain exact bytes",
+    "worldForecast": "Beta(1,1) posterior predictive over latest 32 known matching task exposures, including unchanged windows; calendar hazard remains a separate model",
+    "training": "one full/always parent per world; every evaluation case receives the exact same learned state, receipts, source bytes and known operation facts; common training cost charged to every case",
+    "cases": [
+      {
+        "id": "full-value",
+        "mode": "full",
+        "information": "value"
+      },
+      {
+        "id": "full-none",
+        "mode": "full",
+        "information": "none"
+      },
+      {
+        "id": "frozen-value",
+        "mode": "frozen",
+        "information": "value"
+      },
+      {
+        "id": "frozen-none",
+        "mode": "frozen",
+        "information": "none"
+      },
+      {
+        "id": "reset-value",
+        "mode": "reset",
+        "information": "value"
+      },
+      {
+        "id": "shuffled-value",
+        "mode": "shuffled",
+        "information": "value"
+      },
+      {
+        "id": "static-none",
+        "mode": "static",
+        "information": "none"
+      }
+    ],
+    "ablations": "frozen/static freeze learned parameters including age decay at training evidence cutoff; reset clears state before each evaluation task; shuffled rotates conditional labels with the existing nonzero timestamp-derived offset and labels them synthetic; full learns genuine trajectories and outcomes",
+    "information": "one exact local inspection at cost 0.4, chosen from frozen predictions under independent-Bernoulli VOI with actual epsilon=0.1 downstream; original and post-observation forecasts separately retained",
+    "permissions": [
+      "one selected source query",
+      "one selected source action",
+      "exclusive evidence and manifest writes",
+      "host all-scope verification after action"
+    ],
+    "budget": {
+      "cpuMs": 500,
+      "wallMs": 3000,
+      "credits": 3.3,
+      "queryAttempts": 1,
+      "actionAttempts": 1,
+      "modelTokens": 0
+    },
+    "tariff": {
+      "benefit": 10,
+      "reasoning": 0.2,
+      "query": 0.4,
+      "action": 1,
+      "verification": 0.4,
+      "failedGoal": 0.5,
+      "wallPerMs": 0.0001,
+      "cpuPerMs": 0.001
+    },
+    "measurement": "whole-process CPU and monotonic wall from task entry through final settlement; includes unnamed work, actual waiting, controller writes and pre-action journals inside the envelope; final result serialization after meter close and one-time orchestration reported separately; synchronous overruns retained",
+    "scheduling": "one case owns each real window; rotate evaluation order by step; all model inference deterministic local code; no LLM; same per-task and total training/evaluation budgets",
+    "split": "common training tasks 0..11; distinct evaluation tasks 12..35; reload each branch at evaluation step 12 and after completion",
+    "primary": "paired full-value minus full-none net return including whole-task resource cost; also report training plus evaluation",
+    "secondary": [
+      "frozen query versus no-query with identical priors",
+      "full versus frozen/reset/shuffled/static",
+      "own pre-action goal and world Brier",
+      "query costs and frequencies",
+      "budget failures",
+      "state recovery"
+    ],
+    "inference": "two predefined worlds, descriptive contrasts; no statistical superiority, natural generalization or OPE certificate; no outcome-dependent task or tariff changes"
+  },
+  "protocolSha256": "e622b95c0c0bfa2bc42ce15e5d599be1cb6e8290219b9a364f8866455df39556",
+  "sources": {
+    "scripts/run-file-window-information.mjs": "b97958d4514d299a9d622982cdb7208da0a0c885a063e97c6996f491bfc12d1c",
+    "scripts/score-file-window-information.mjs": "6367d35be46fedc8ca73f4b65d0444d157e5488d096146ee2a40e332a42244a1",
+    "src/world-model.ts": "c60acce891b6b715fa00a131fd4e58e200b674aebc3180b329bd4479489118eb",
+    "src/scope-window.ts": "3aaafb79d15096ba641cba63695a346a2dfa28b0b40dc22ab57cf1fd714f9c33",
+    "src/runtime/file-change-domain.ts": "94d5baf9efb60b65854f1b64b73a508570acf415c31b60dd5663c8319cb4c06b",
+    "src/runtime/file-change-learner.ts": "3e5ffff87a9b9a04754d632bd5c3f8699ffdd9ea4b80a7e111e5ba3d5e352f28",
+    "src/runtime/task-resource-meter.ts": "a45c0a5b5a6c1217582cc97a30504302b3a7d71a5e773eef3bcd3b2c22edfc35",
+    "src/runtime/file-information-policy.ts": "7027866ed13a7b347e4ca6a5e8f7db9ba1b30b87823d69dd85b06a65387d45c5"
+  },
+  "completed": true,
+  "training": [
+    {
+      "world": 0,
+      "runId": "world-0-training",
+      "records": 12
+    },
+    {
+      "world": 1,
+      "runId": "world-1-training",
+      "records": 12
+    }
+  ],
+  "runs": [
+    {
+      "world": 0,
+      "caseId": "full-value",
+      "runId": "world-0-full-value",
+      "files": {
+        "before-information.jsonl": "5347b177624e0adb1b4526ada7e518dcee4a705bb6ad858e91a1e7d65396e7d0",
+        "before-action.jsonl": "0fd5c94c9973ec0a68f34bdbbdfea32e5571b5cbdf639769d28359318d33a96a",
+        "results.jsonl": "813d04276b6333ef84d2d72f5276508c79d5e05226ba02337a9cdf46ebb22ca3",
+        "state.json": "616f318ab48690f6cd3adb21e59f7eb715845e2b8730fcd1718098d0613f1060",
+        "training-start.json": "9e6c8439ab4d2720ff16f33e421f669add05a874553759b78512cb675273fdd5"
+      }
+    },
+    {
+      "world": 0,
+      "caseId": "full-none",
+      "runId": "world-0-full-none",
+      "files": {
+        "before-information.jsonl": "04a89fb347684c493f84b66b18da2ed72cdc94fc342409d46ba4924c220d3aac",
+        "before-action.jsonl": "f0797136a4b02b8c1c30a22689dffaf31c7bd786da6e52d74347abc352b83024",
+        "results.jsonl": "4bcbffd29a2c36198fc78cfb21f4f4d3ab8d502ef3a3d3a5e7e923d89187893d",
+        "state.json": "525886f8009f42be4dff830e3d495a8910c387140cc2f84ccfa4533b3f9e7c9b",
+        "training-start.json": "60ae2d91a1a459d11d3a377ed5d4431eb8a57497736fa21a97c809cbee982cf3"
+      }
+    },
+    {
+      "world": 0,
+      "caseId": "frozen-value",
+      "runId": "world-0-frozen-value",
+      "files": {
+        "before-information.jsonl": "a9405b672636645cfeec33f097a3b23c82ac2505ac67fbfffddd0ba257365acd",
+        "before-action.jsonl": "7b250ef5d3be511c4a491d5d5ea8097af6f266de17077d24844fd3330855c2e5",
+        "results.jsonl": "23bffcb9817f58c511ae8fe0c2adb6b396cea72d11274ef2b1a7f55046e97dea",
+        "state.json": "52261611dee42c6220733c1e5bcdce73555ac0f4a31e5fea7ff6c210273af0a2",
+        "training-start.json": "7354b7d577324a7ad5701991a6e3e2b0f5fa3303f8310e90ed6d95cd7c0026e9"
+      }
+    },
+    {
+      "world": 0,
+      "caseId": "frozen-none",
+      "runId": "world-0-frozen-none",
+      "files": {
+        "before-information.jsonl": "5bbd17c50c654523b5c5ea60441bb56bbae193c3bfaaca66a185a31f746dd960",
+        "before-action.jsonl": "497f53659c57b728cfbf50101c46114fd0ab6e80b6b2e7cb2c4c6c6eeaebc1a8",
+        "results.jsonl": "740655912d1ee987ee84e03aa0216cca8fd82805a414cb67bbd756f8b61ef4a7",
+        "state.json": "f67b9ee7d8f7e4dabea6e5c9f743aab1dcd25de49866e407f0f4ca04ae51a69f",
+        "training-start.json": "5ef799b0d256fb133865f40324a9149a68c6f7c8647ed0eed3e75035387ddbfc"
+      }
+    },
+    {
+      "world": 0,
+      "caseId": "reset-value",
+      "runId": "world-0-reset-value",
+      "files": {
+        "before-information.jsonl": "b93097f37359b47ca65c17bc2dc479102b69605276aacdcd1be894cf2c0e50f5",
+        "before-action.jsonl": "b4e43ff7bb621fc628aeda393e9dd58c28fbdbf8fb9cf7a65fe8a1c45fa265fc",
+        "results.jsonl": "03e256ee6d201f5a15d15156e21181ed43df6c38e8919a40cc5966136c7d0564",
+        "state.json": "02c7452cb1d2af94612492c23ed93a22609525d542aee1cdb42632a0f8255503",
+        "training-start.json": "61e382f007feda47a562750b72516280f940498952cc9316ee17dd91517588af"
+      }
+    },
+    {
+      "world": 0,
+      "caseId": "shuffled-value",
+      "runId": "world-0-shuffled-value",
+      "files": {
+        "before-information.jsonl": "8dfb5312cbcbfc9e566412462a80feca39db0e21fca3d5727e351328ddc34c94",
+        "before-action.jsonl": "d6471233e79da13cd9884fa0c942d9f651dfd232af1a2d7a28218012ed9c4193",
+        "results.jsonl": "6fe3d2e2005cd133a398bc90eca66673304fbf2b6f3cb90f10e6fb8aa7ed6b36",
+        "state.json": "a2d04d9f0e2f1143db830aca5ebd17f148d7eef8f5be5d7a182d9f42782a300f",
+        "training-start.json": "5432f84e76474ee8045d60797184d9058852d66d3015f4f72c5e8f264f97eede"
+      }
+    },
+    {
+      "world": 0,
+      "caseId": "static-none",
+      "runId": "world-0-static-none",
+      "files": {
+        "before-information.jsonl": "c45a139d0066c2e0455da2e0fb5462550b12cdf454bdd7b8dff1d7c1899bbcf8",
+        "before-action.jsonl": "c2d9ee64397951362eb4dd52cc2a4c8e08d3e10cc07e49eb85b0fa1822b55de6",
+        "results.jsonl": "57919b30d6d8c9be14054d361ca08038387a06ef62b4e99483c325249cfacd7a",
+        "state.json": "040e0fa9ea00174b37c512b0751d6b59ecf8396490610a0b0dc4ac6e0cc1891d",
+        "training-start.json": "22b3e2bfa56be982ea224c7f70b6e98d9cdc600786058dc671e1cc19c369c702"
+      }
+    },
+    {
+      "world": 1,
+      "caseId": "full-value",
+      "runId": "world-1-full-value",
+      "files": {
+        "before-information.jsonl": "8836c78c897427a1173c952b382c3aa6f736a4aa0c507482094ed7520f3c802c",
+        "before-action.jsonl": "625c1bdedc75ff330dc331660c6ae1a6ab2cdda54c5e85b5849c49b248f10a78",
+        "results.jsonl": "4f792803324adc9acec2a544716b140e9a8a15f7b47f725a4eae8d93a96299b4",
+        "state.json": "9ecdc5859c2755917b3f8999220bd79de6f1e21fee70fe49d7db7718c7b0a77b",
+        "training-start.json": "d3b890ff9bee7a4b74a33aa264d4d9e39df06f4d4fd49e33831e8f5b15782c51"
+      }
+    },
+    {
+      "world": 1,
+      "caseId": "full-none",
+      "runId": "world-1-full-none",
+      "files": {
+        "before-information.jsonl": "0f831a466f17e8a89f98c4f941049ed738c91c46b2f974cf27143b3343377bbe",
+        "before-action.jsonl": "9a9c277964f8e20d7081ba0a9ce40febdec96ee753a60905ef2216b3421deca9",
+        "results.jsonl": "f18372f2cccb863e173d65d120fda181d2a23c7fff2f83d7afd183eea8f753ca",
+        "state.json": "4a1dd2d17499e37f806023d16d45b23808446c28347f694e72b8463d7078b138",
+        "training-start.json": "a58606f2b4f773dbcfb1575277b79e26139d031bc0222a464717bf4970a79d85"
+      }
+    },
+    {
+      "world": 1,
+      "caseId": "frozen-value",
+      "runId": "world-1-frozen-value",
+      "files": {
+        "before-information.jsonl": "e88daca25abb8801ef0399447ef255ef463854a2cf5ac088735a97e2358a8434",
+        "before-action.jsonl": "e64580a143dd4b951d990c86b3d4efb5927dd702d82ee4fc409706f09f9c9f50",
+        "results.jsonl": "19902ab32eee4459cc65949318ee7fb8b6c01207b21f0d308efee10f1d7ba671",
+        "state.json": "016c540655c7e88082d5b1a27089dca3d7b6ad724e545f963fb3c45092c790a9",
+        "training-start.json": "b864983dd5beb99a82169c5ab0f6930d28e423a1a6a361de79a0cf1760195e55"
+      }
+    },
+    {
+      "world": 1,
+      "caseId": "frozen-none",
+      "runId": "world-1-frozen-none",
+      "files": {
+        "before-information.jsonl": "e859564c036097ebc5879823c84685b4e3309ee3d1edc0b9d5792992dbe4daa7",
+        "before-action.jsonl": "5ed500703429fa439474d1df8d27d325378821db91f295e30810e8c3f78d7ca0",
+        "results.jsonl": "a48905f4d81ed27be047910d93d1ac144d02b4792e6aefd75bc6e9c64513af00",
+        "state.json": "cbcd265d62e70f77aac002b889a1fa36ae357d66fdec181af37fcb0b39cc9810",
+        "training-start.json": "54bb8d9167803faaa5dfd704440df926208db05c1e0321069f530e7616899811"
+      }
+    },
+    {
+      "world": 1,
+      "caseId": "reset-value",
+      "runId": "world-1-reset-value",
+      "files": {
+        "before-information.jsonl": "03fad87562ea40644b2206a4901ace55bfdfd8c6f6d911dc38f7a18b17f5bb20",
+        "before-action.jsonl": "22b6f7cd0ffdaae53dd47bbbc732798618ac7aed6e17082bc5bcd9ade92d60f1",
+        "results.jsonl": "66dcf97399cc56515e36ad0e15c153e95bf666215870c657238a8c1036ef50de",
+        "state.json": "c63e8ffcffce5fe5cff8e74ad4e8f49c8a01139022ebefc5d5d1f28c1cfa4117",
+        "training-start.json": "7c0a06f1987ba4be4b392794337e61166636e177bdae5e16cb4c7db79cd1518d"
+      }
+    },
+    {
+      "world": 1,
+      "caseId": "shuffled-value",
+      "runId": "world-1-shuffled-value",
+      "files": {
+        "before-information.jsonl": "7df9707f482754e502ab6520a197fae3d404523bce1351573f344a4af095e2fb",
+        "before-action.jsonl": "a1cb01082333a28955909aa3ec11631dc884853001ada8f8084409c76d37a0bb",
+        "results.jsonl": "c3cd33be4182f85d49af1e45b9387d1e686c6b910ae6942df049b2cac7a8e88c",
+        "state.json": "65ff82b3336652425c30c00a9852b7db6029f7b3d134a229e76765ac77c1eb3b",
+        "training-start.json": "8a91b7bb643b94111b5573e1a3b1cff4cb47f101110a0cf7c0576b81250b794d"
+      }
+    },
+    {
+      "world": 1,
+      "caseId": "static-none",
+      "runId": "world-1-static-none",
+      "files": {
+        "before-information.jsonl": "ea2009405162327a64b7de82a8c46263c1529c83b69664099fc0e92ed45777b2",
+        "before-action.jsonl": "66ada7f6dd73e605e22ce10bd1aef2188f7f7b73cd5d8231cc5407ee905092dd",
+        "results.jsonl": "3aacf94446f7ca3282eb788925b451516aee120949f2ac4980917f8e91de6ecf",
+        "state.json": "0ba7c5920f1c47d6d661ed627155b8873a57e08c42d835f60b63140cf25b725e",
+        "training-start.json": "00eb993f82beca8b112e35672d0e13c7bbe38fed1fdc6acc904232f420198987"
+      }
+    }
+  ],
+  "measurement": {
+    "totalCpuMs": 50968,
+    "totalWallMs": 555476.7013000001,
+    "taskCpuMs": 47902,
+    "taskWallMs": 552677.8417000002,
+    "outsideTasksCpuMs": 3066
+  }
+}

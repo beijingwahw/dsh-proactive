@@ -1,0 +1,90 @@
+{
+  "classification": "post-hoc-registered-pair-description; not mediation or population inference",
+  "rows": [
+    {
+      "replicate": 0,
+      "queries": [
+        {
+          "index": 2,
+          "queried": "s0",
+          "queryQualifies": true,
+          "chosen": "s0",
+          "additionalAcquiredLabel": false,
+          "noneChosen": "s0",
+          "goalDelta": 0,
+          "priorConditionalForecastsEqual": true
+        },
+        {
+          "index": 10,
+          "queried": "s0",
+          "queryQualifies": false,
+          "chosen": "s1",
+          "additionalAcquiredLabel": true,
+          "noneChosen": "s0",
+          "goalDelta": 1,
+          "priorConditionalForecastsEqual": true
+        }
+      ],
+      "changedActionsOrGoals": [
+        {
+          "index": 10,
+          "hasQuery": true,
+          "fullChosen": "s1",
+          "noQueryChosen": "s0",
+          "fullGoal": true,
+          "noQueryGoal": false,
+          "goalDelta": 1
+        },
+        {
+          "index": 12,
+          "hasQuery": false,
+          "fullChosen": "s1",
+          "noQueryChosen": "s0",
+          "fullGoal": false,
+          "noQueryGoal": true,
+          "goalDelta": -1
+        }
+      ],
+      "queryTaskGoalDelta": 1,
+      "otherTaskGoalDelta": -1
+    },
+    {
+      "replicate": 1,
+      "queries": [
+        {
+          "index": 2,
+          "queried": "s1",
+          "queryQualifies": true,
+          "chosen": "s1",
+          "additionalAcquiredLabel": false,
+          "noneChosen": "s1",
+          "goalDelta": 0,
+          "priorConditionalForecastsEqual": true
+        },
+        {
+          "index": 6,
+          "queried": "s0",
+          "queryQualifies": false,
+          "chosen": "s1",
+          "additionalAcquiredLabel": true,
+          "noneChosen": "s1",
+          "goalDelta": 0,
+          "priorConditionalForecastsEqual": true
+        }
+      ],
+      "changedActionsOrGoals": [
+        {
+          "index": 7,
+          "hasQuery": false,
+          "fullChosen": "s1",
+          "noQueryChosen": "s0",
+          "fullGoal": true,
+          "noQueryGoal": false,
+          "goalDelta": 1
+        }
+      ],
+      "queryTaskGoalDelta": 0,
+      "otherTaskGoalDelta": 1
+    }
+  ]
+}

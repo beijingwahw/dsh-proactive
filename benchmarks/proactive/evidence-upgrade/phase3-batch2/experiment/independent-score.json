@@ -1,0 +1,1753 @@
+{
+  "protocol": "file-window-information.v1",
+  "classification": "controlled task-exposure and active-information mechanism; real files and clocks; descriptive only",
+  "inference": "two predefined worlds, descriptive contrasts; no statistical superiority, natural generalization or OPE certificate; no outcome-dependent task or tariff changes",
+  "unit": "work-credit",
+  "independentScorerSha256": "6367d35be46fedc8ca73f4b65d0444d157e5488d096146ee2a40e332a42244a1",
+  "preRegisteredScorerSha256": "6367d35be46fedc8ca73f4b65d0444d157e5488d096146ee2a40e332a42244a1",
+  "withinTaskBudget": false,
+  "measurement": {
+    "totalCpuMs": 133062,
+    "totalWallMs": 637912.0009,
+    "taskCpuMs": 130235,
+    "taskWallMs": 634913.1361999998,
+    "outsideTasksCpuMs": 2827
+  },
+  "costScope": "whole task including unnamed CPU charged; final result serialization and orchestration after task boundary separately reported, not free or included in per-task budget",
+  "totals": [
+    {
+      "caseId": "full-value",
+      "tasks": 48,
+      "goals": 30,
+      "queries": 48,
+      "cost": 136.85839184000002,
+      "netValue": 163.14160816000003,
+      "cpuMs": 22875,
+      "wallMs": 89833.91840000002,
+      "outsidePhaseCpuMs": 328,
+      "budgetViolations": 15,
+      "deadlineFailures": 0,
+      "trainingAndEvaluationNetValue": 261.76998254000006,
+      "worldBrier": 0.19615707736477742,
+      "actionBrier": 0.17799454848668428
+    },
+    {
+      "caseId": "full-none",
+      "tasks": 48,
+      "goals": 28,
+      "queries": 0,
+      "cost": 111.78232498000001,
+      "netValue": 168.21767502,
+      "cpuMs": 16639,
+      "wallMs": 83433.24980000002,
+      "outsidePhaseCpuMs": 359,
+      "budgetViolations": 8,
+      "deadlineFailures": 0,
+      "trainingAndEvaluationNetValue": 266.8460494,
+      "worldBrier": 0.19615707736477742,
+      "actionBrier": 0.24519922162131097
+    },
+    {
+      "caseId": "frozen-value",
+      "tasks": 48,
+      "goals": 29,
+      "queries": 48,
+      "cost": 135.91242247999998,
+      "netValue": 154.08757752000002,
+      "cpuMs": 21471,
+      "wallMs": 89414.22479999988,
+      "outsidePhaseCpuMs": 232,
+      "budgetViolations": 12,
+      "deadlineFailures": 0,
+      "trainingAndEvaluationNetValue": 252.71595190000005,
+      "worldBrier": 0.20174319727891155,
+      "actionBrier": 0.10824035645513302
+    },
+    {
+      "caseId": "frozen-none",
+      "tasks": 48,
+      "goals": 28,
+      "queries": 0,
+      "cost": 111.85791035999998,
+      "netValue": 168.14208964000002,
+      "cpuMs": 16744,
+      "wallMs": 83139.10359999989,
+      "outsidePhaseCpuMs": 467,
+      "budgetViolations": 8,
+      "deadlineFailures": 0,
+      "trainingAndEvaluationNetValue": 266.7704640200001,
+      "worldBrier": 0.20174319727891155,
+      "actionBrier": 0.23802376386056523
+    },
+    {
+      "caseId": "reset-value",
+      "tasks": 48,
+      "goals": 20,
+      "queries": 48,
+      "cost": 128.09697783000001,
+      "netValue": 71.90302216999997,
+      "cpuMs": 10276,
+      "wallMs": 78209.77830000014,
+      "outsidePhaseCpuMs": 185,
+      "budgetViolations": 0,
+      "deadlineFailures": 0,
+      "trainingAndEvaluationNetValue": 170.53139654999998,
+      "worldBrier": 0.25,
+      "actionBrier": 0.13020833333333334
+    },
+    {
+      "caseId": "shuffled-value",
+      "tasks": 48,
+      "goals": 30,
+      "queries": 48,
+      "cost": 135.48506253999994,
+      "netValue": 164.51493746,
+      "cpuMs": 21605,
+      "wallMs": 88800.62539999971,
+      "outsidePhaseCpuMs": 139,
+      "budgetViolations": 12,
+      "deadlineFailures": 0,
+      "trainingAndEvaluationNetValue": 263.14331184,
+      "worldBrier": 0.19615707736477742,
+      "actionBrier": 0.17788034936674346
+    },
+    {
+      "caseId": "static-none",
+      "tasks": 48,
+      "goals": 28,
+      "queries": 0,
+      "cost": 110.26159797000001,
+      "netValue": 169.73840202999997,
+      "cpuMs": 15220,
+      "wallMs": 82415.97970000024,
+      "outsidePhaseCpuMs": 469,
+      "budgetViolations": 6,
+      "deadlineFailures": 0,
+      "trainingAndEvaluationNetValue": 268.36677641,
+      "worldBrier": 0.20174319727891155,
+      "actionBrier": 0.23802376386056523
+    }
+  ],
+  "comparisons": [
+    {
+      "a": "full-value",
+      "b": "full-none",
+      "worlds": [
+        {
+          "world": 0,
+          "netDifference": -3.2010418499999957,
+          "goalDifference": 1,
+          "identicalPriors": false,
+          "changedActions": 5
+        },
+        {
+          "world": 1,
+          "netDifference": -1.8750250100000017,
+          "goalDifference": 1,
+          "identicalPriors": false,
+          "changedActions": 7
+        }
+      ]
+    },
+    {
+      "a": "frozen-value",
+      "b": "frozen-none",
+      "worlds": [
+        {
+          "world": 0,
+          "netDifference": -12.530298099999996,
+          "goalDifference": 0,
+          "identicalPriors": true,
+          "changedActions": 11
+        },
+        {
+          "world": 1,
+          "netDifference": -1.5242140200000023,
+          "goalDifference": 1,
+          "identicalPriors": true,
+          "changedActions": 5
+        }
+      ]
+    },
+    {
+      "a": "full-value",
+      "b": "frozen-value",
+      "worlds": [
+        {
+          "world": 0,
+          "netDifference": 9.499239379999977,
+          "goalDifference": 1,
+          "identicalPriors": false,
+          "changedActions": 11
+        },
+        {
+          "world": 1,
+          "netDifference": -0.445208739999984,
+          "goalDifference": 0,
+          "identicalPriors": false,
+          "changedActions": 6
+        }
+      ]
+    },
+    {
+      "a": "full-value",
+      "b": "reset-value",
+      "worlds": [
+        {
+          "world": 0,
+          "netDifference": 54.41715045999998,
+          "goalDifference": 6,
+          "identicalPriors": false,
+          "changedActions": 21
+        },
+        {
+          "world": 1,
+          "netDifference": 36.821435530000066,
+          "goalDifference": 4,
+          "identicalPriors": false,
+          "changedActions": 21
+        }
+      ]
+    },
+    {
+      "a": "full-value",
+      "b": "shuffled-value",
+      "worlds": [
+        {
+          "world": 0,
+          "netDifference": -0.606332590000008,
+          "goalDifference": 0,
+          "identicalPriors": false,
+          "changedActions": 6
+        },
+        {
+          "world": 1,
+          "netDifference": -0.7669967099999866,
+          "goalDifference": 0,
+          "identicalPriors": false,
+          "changedActions": 7
+        }
+      ]
+    },
+    {
+      "a": "full-value",
+      "b": "static-none",
+      "worlds": [
+        {
+          "world": 0,
+          "netDifference": -3.9915303300000176,
+          "goalDifference": 1,
+          "identicalPriors": false,
+          "changedActions": 5
+        },
+        {
+          "world": 1,
+          "netDifference": -2.6052635399999247,
+          "goalDifference": 1,
+          "identicalPriors": false,
+          "changedActions": 7
+        }
+      ]
+    }
+  ],
+  "training": [
+    {
+      "world": 0,
+      "caseId": "training",
+      "tasks": 12,
+      "goals": 8,
+      "queries": 12,
+      "cost": 30.981499159999995,
+      "netValue": 49.01850084,
+      "cpuMs": 2999,
+      "wallMs": 19824.991600000005,
+      "outsidePhaseCpuMs": 172,
+      "worldBrier": 0.1399678749065083,
+      "actionBrier": 0.0918330759264397,
+      "budgetViolations": 0,
+      "deadlineFailures": 0,
+      "failures": [
+        {
+          "taskId": "train-0",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s2"
+          ],
+          "netValue": -2.77690324
+        },
+        {
+          "taskId": "train-4",
+          "selected": "s3",
+          "query": "inspect:s2",
+          "eligibleScopes": [],
+          "netValue": -2.92432288
+        },
+        {
+          "taskId": "train-5",
+          "selected": "s3",
+          "query": "inspect:s2",
+          "eligibleScopes": [
+            "s1"
+          ],
+          "netValue": -2.96165559
+        },
+        {
+          "taskId": "train-7",
+          "selected": "s2",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s3"
+          ],
+          "netValue": -2.97206291
+        }
+      ]
+    },
+    {
+      "world": 1,
+      "caseId": "training",
+      "tasks": 12,
+      "goals": 8,
+      "queries": 12,
+      "cost": 30.390126459999983,
+      "netValue": 49.60987354000002,
+      "cpuMs": 2406,
+      "wallMs": 19841.26459999988,
+      "outsidePhaseCpuMs": 63,
+      "worldBrier": 0.2108412470873534,
+      "actionBrier": 0.22299043117723702,
+      "budgetViolations": 0,
+      "deadlineFailures": 0,
+      "failures": [
+        {
+          "taskId": "train-0",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s3"
+          ],
+          "netValue": -2.72729485
+        },
+        {
+          "taskId": "train-3",
+          "selected": "s3",
+          "query": "inspect:s1",
+          "eligibleScopes": [],
+          "netValue": -2.8033969099999987
+        },
+        {
+          "taskId": "train-6",
+          "selected": "s3",
+          "query": "inspect:s2",
+          "eligibleScopes": [],
+          "netValue": -2.870228830000001
+        },
+        {
+          "taskId": "train-10",
+          "selected": "s3",
+          "query": "inspect:s1",
+          "eligibleScopes": [
+            "s2"
+          ],
+          "netValue": -2.973284659999999
+        }
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "world": 0,
+      "caseId": "full-value",
+      "tasks": 24,
+      "goals": 14,
+      "queries": 24,
+      "cost": 71.60997766000003,
+      "netValue": 68.39002233999999,
+      "cpuMs": 13861,
+      "wallMs": 47489.7766000001,
+      "outsidePhaseCpuMs": 110,
+      "worldBrier": 0.19746883299840398,
+      "actionBrier": 0.19625221600606527,
+      "budgetViolations": 14,
+      "deadlineFailures": 0,
+      "failures": [
+        {
+          "taskId": "full-value-eval-0",
+          "selected": "s3",
+          "query": "inspect:s2",
+          "eligibleScopes": [
+            "s1"
+          ],
+          "netValue": -3.11863746
+        },
+        {
+          "taskId": "full-value-eval-1",
+          "selected": "s2",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -3.1569097799999994
+        },
+        {
+          "taskId": "full-value-eval-5",
+          "selected": "s2",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -3.09089831
+        },
+        {
+          "taskId": "full-value-eval-8",
+          "selected": "s2",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -3.1882721900000006
+        },
+        {
+          "taskId": "full-value-eval-12",
+          "selected": "s3",
+          "query": "inspect:s2",
+          "eligibleScopes": [],
+          "netValue": -3.352791709999999
+        },
+        {
+          "taskId": "full-value-eval-14",
+          "selected": "s2",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -3.3244108899999993
+        },
+        {
+          "taskId": "full-value-eval-15",
+          "selected": "s2",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -3.0138350200000015
+        },
+        {
+          "taskId": "full-value-eval-18",
+          "selected": "s2",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s1"
+          ],
+          "netValue": -3.534079080000002
+        },
+        {
+          "taskId": "full-value-eval-19",
+          "selected": "s2",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -3.4612229100000054
+        },
+        {
+          "taskId": "full-value-eval-23",
+          "selected": "s2",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -3.4943975000000034
+        }
+      ],
+      "trainingAndEvaluationNetValue": 117.40852317999999
+    },
+    {
+      "world": 0,
+      "caseId": "full-none",
+      "tasks": 24,
+      "goals": 13,
+      "queries": 0,
+      "cost": 58.40893581000001,
+      "netValue": 71.59106418999998,
+      "cpuMs": 10155,
+      "wallMs": 43539.3581000001,
+      "outsidePhaseCpuMs": 187,
+      "worldBrier": 0.19746883299840398,
+      "actionBrier": 0.2596211615093115,
+      "budgetViolations": 7,
+      "deadlineFailures": 0,
+      "failures": [
+        {
+          "taskId": "full-none-eval-0",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [
+            "s1"
+          ],
+          "netValue": -2.5466298899999997
+        },
+        {
+          "taskId": "full-none-eval-1",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.5579509700000003
+        },
+        {
+          "taskId": "full-none-eval-5",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.6329427899999995
+        },
+        {
+          "taskId": "full-none-eval-8",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.7510427800000006
+        },
+        {
+          "taskId": "full-none-eval-12",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.794561660000001
+        },
+        {
+          "taskId": "full-none-eval-14",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.5276212499999997
+        },
+        {
+          "taskId": "full-none-eval-15",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.54618744
+        },
+        {
+          "taskId": "full-none-eval-18",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [
+            "s1"
+          ],
+          "netValue": -2.8885288
+        },
+        {
+          "taskId": "full-none-eval-19",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.8236397700000033
+        },
+        {
+          "taskId": "full-none-eval-22",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [
+            "s0"
+          ],
+          "netValue": -2.9576491300000054
+        },
+        {
+          "taskId": "full-none-eval-23",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.858183759999997
+        }
+      ],
+      "trainingAndEvaluationNetValue": 120.60956502999998
+    },
+    {
+      "world": 0,
+      "caseId": "frozen-value",
+      "tasks": 24,
+      "goals": 13,
+      "queries": 24,
+      "cost": 71.10921703999999,
+      "netValue": 58.89078296000001,
+      "cpuMs": 12890,
+      "wallMs": 47192.17039999998,
+      "outsidePhaseCpuMs": 138,
+      "worldBrier": 0.2070578231292517,
+      "actionBrier": 0.03556765668836636,
+      "budgetViolations": 11,
+      "deadlineFailures": 0,
+      "failures": [
+        {
+          "taskId": "frozen-value-eval-0",
+          "selected": "s3",
+          "query": "inspect:s2",
+          "eligibleScopes": [
+            "s1"
+          ],
+          "netValue": -3.0246178500000003
+        },
+        {
+          "taskId": "frozen-value-eval-1",
+          "selected": "s3",
+          "query": "inspect:s2",
+          "eligibleScopes": [],
+          "netValue": -3.06654957
+        },
+        {
+          "taskId": "frozen-value-eval-5",
+          "selected": "s3",
+          "query": "inspect:s2",
+          "eligibleScopes": [],
+          "netValue": -3.15997441
+        },
+        {
+          "taskId": "frozen-value-eval-8",
+          "selected": "s3",
+          "query": "inspect:s2",
+          "eligibleScopes": [],
+          "netValue": -3.18910196
+        },
+        {
+          "taskId": "frozen-value-eval-12",
+          "selected": "s3",
+          "query": "inspect:s2",
+          "eligibleScopes": [],
+          "netValue": -3.4144873099999993
+        },
+        {
+          "taskId": "frozen-value-eval-14",
+          "selected": "s3",
+          "query": "inspect:s2",
+          "eligibleScopes": [],
+          "netValue": -2.933602590000001
+        },
+        {
+          "taskId": "frozen-value-eval-15",
+          "selected": "s3",
+          "query": "inspect:s2",
+          "eligibleScopes": [],
+          "netValue": -2.9989351400000013
+        },
+        {
+          "taskId": "frozen-value-eval-18",
+          "selected": "s3",
+          "query": "inspect:s2",
+          "eligibleScopes": [
+            "s1"
+          ],
+          "netValue": -3.4331378000000026
+        },
+        {
+          "taskId": "frozen-value-eval-19",
+          "selected": "s3",
+          "query": "inspect:s2",
+          "eligibleScopes": [],
+          "netValue": -3.3317241600000007
+        },
+        {
+          "taskId": "frozen-value-eval-22",
+          "selected": "s3",
+          "query": "inspect:s2",
+          "eligibleScopes": [
+            "s0"
+          ],
+          "netValue": -3.469555369999999
+        },
+        {
+          "taskId": "frozen-value-eval-23",
+          "selected": "s3",
+          "query": "inspect:s2",
+          "eligibleScopes": [],
+          "netValue": -3.4660326099999947
+        }
+      ],
+      "trainingAndEvaluationNetValue": 107.90928380000001
+    },
+    {
+      "world": 0,
+      "caseId": "frozen-none",
+      "tasks": 24,
+      "goals": 13,
+      "queries": 0,
+      "cost": 58.57891893999999,
+      "netValue": 71.42108106,
+      "cpuMs": 10331,
+      "wallMs": 43479.18939999989,
+      "outsidePhaseCpuMs": 329,
+      "worldBrier": 0.2070578231292517,
+      "actionBrier": 0.2525510279329891,
+      "budgetViolations": 8,
+      "deadlineFailures": 0,
+      "failures": [
+        {
+          "taskId": "frozen-none-eval-0",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [
+            "s1"
+          ],
+          "netValue": -2.5791282
+        },
+        {
+          "taskId": "frozen-none-eval-1",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.58503326
+        },
+        {
+          "taskId": "frozen-none-eval-5",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.6229833799999995
+        },
+        {
+          "taskId": "frozen-none-eval-8",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.599561480000001
+        },
+        {
+          "taskId": "frozen-none-eval-12",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.8454535799999983
+        },
+        {
+          "taskId": "frozen-none-eval-14",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.4953419200000004
+        },
+        {
+          "taskId": "frozen-none-eval-15",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.5131417699999994
+        },
+        {
+          "taskId": "frozen-none-eval-18",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [
+            "s1"
+          ],
+          "netValue": -2.754310560000001
+        },
+        {
+          "taskId": "frozen-none-eval-19",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.837567949999997
+        },
+        {
+          "taskId": "frozen-none-eval-22",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [
+            "s0"
+          ],
+          "netValue": -2.89230257
+        },
+        {
+          "taskId": "frozen-none-eval-23",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.9064230099999984
+        }
+      ],
+      "trainingAndEvaluationNetValue": 120.43958190000001
+    },
+    {
+      "world": 0,
+      "caseId": "reset-value",
+      "tasks": 24,
+      "goals": 8,
+      "queries": 24,
+      "cost": 66.02712812,
+      "netValue": 13.972871880000008,
+      "cpuMs": 6015,
+      "wallMs": 40121.281199999925,
+      "outsidePhaseCpuMs": 155,
+      "worldBrier": 0.25,
+      "actionBrier": 0.11197916666666667,
+      "budgetViolations": 0,
+      "deadlineFailures": 0,
+      "failures": [
+        {
+          "taskId": "reset-value-eval-1",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -2.8326153700000005
+        },
+        {
+          "taskId": "reset-value-eval-2",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s2",
+            "s3"
+          ],
+          "netValue": -2.8704253500000005
+        },
+        {
+          "taskId": "reset-value-eval-4",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s2",
+            "s3"
+          ],
+          "netValue": -2.8664506900000006
+        },
+        {
+          "taskId": "reset-value-eval-5",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -2.8844757799999994
+        },
+        {
+          "taskId": "reset-value-eval-6",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s2"
+          ],
+          "netValue": -2.8858310400000002
+        },
+        {
+          "taskId": "reset-value-eval-7",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s2"
+          ],
+          "netValue": -2.8546118399999996
+        },
+        {
+          "taskId": "reset-value-eval-8",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -2.8659785499999995
+        },
+        {
+          "taskId": "reset-value-eval-11",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s2",
+            "s3"
+          ],
+          "netValue": -2.8998128200000006
+        },
+        {
+          "taskId": "reset-value-eval-12",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -3.023748799999998
+        },
+        {
+          "taskId": "reset-value-eval-14",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -2.7952833299999997
+        },
+        {
+          "taskId": "reset-value-eval-15",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -2.79798688
+        },
+        {
+          "taskId": "reset-value-eval-16",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s2"
+          ],
+          "netValue": -2.7641785999999993
+        },
+        {
+          "taskId": "reset-value-eval-17",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s2"
+          ],
+          "netValue": -3.00705018
+        },
+        {
+          "taskId": "reset-value-eval-19",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -2.9362600299999992
+        },
+        {
+          "taskId": "reset-value-eval-21",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s2"
+          ],
+          "netValue": -3.105461420000001
+        },
+        {
+          "taskId": "reset-value-eval-23",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -3.10232647
+        }
+      ],
+      "trainingAndEvaluationNetValue": 62.99137272000001
+    },
+    {
+      "world": 0,
+      "caseId": "shuffled-value",
+      "tasks": 24,
+      "goals": 14,
+      "queries": 24,
+      "cost": 71.00364507,
+      "netValue": 68.99635493,
+      "cpuMs": 13297,
+      "wallMs": 47066.450699999914,
+      "outsidePhaseCpuMs": 61,
+      "worldBrier": 0.19746883299840398,
+      "actionBrier": 0.16921080110442932,
+      "budgetViolations": 12,
+      "deadlineFailures": 0,
+      "failures": [
+        {
+          "taskId": "shuffled-value-eval-0",
+          "selected": "s3",
+          "query": "inspect:s2",
+          "eligibleScopes": [
+            "s1"
+          ],
+          "netValue": -3.03330655
+        },
+        {
+          "taskId": "shuffled-value-eval-1",
+          "selected": "s2",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -3.0248128499999996
+        },
+        {
+          "taskId": "shuffled-value-eval-5",
+          "selected": "s1",
+          "query": "inspect:s2",
+          "eligibleScopes": [],
+          "netValue": -3.163611010000001
+        },
+        {
+          "taskId": "shuffled-value-eval-8",
+          "selected": "s2",
+          "query": "inspect:s1",
+          "eligibleScopes": [],
+          "netValue": -3.1169004799999995
+        },
+        {
+          "taskId": "shuffled-value-eval-12",
+          "selected": "s1",
+          "query": "inspect:s2",
+          "eligibleScopes": [],
+          "netValue": -3.404956460000001
+        },
+        {
+          "taskId": "shuffled-value-eval-14",
+          "selected": "s2",
+          "query": "inspect:s1",
+          "eligibleScopes": [],
+          "netValue": -3.1194615899999976
+        },
+        {
+          "taskId": "shuffled-value-eval-15",
+          "selected": "s1",
+          "query": "inspect:s2",
+          "eligibleScopes": [],
+          "netValue": -2.9987750300000013
+        },
+        {
+          "taskId": "shuffled-value-eval-19",
+          "selected": "s2",
+          "query": "inspect:s1",
+          "eligibleScopes": [],
+          "netValue": -3.4603551999999995
+        },
+        {
+          "taskId": "shuffled-value-eval-22",
+          "selected": "s2",
+          "query": "inspect:s1",
+          "eligibleScopes": [
+            "s0"
+          ],
+          "netValue": -3.4976019299999987
+        },
+        {
+          "taskId": "shuffled-value-eval-23",
+          "selected": "s2",
+          "query": "inspect:s1",
+          "eligibleScopes": [],
+          "netValue": -3.4874559899999995
+        }
+      ],
+      "trainingAndEvaluationNetValue": 118.01485577
+    },
+    {
+      "world": 0,
+      "caseId": "static-none",
+      "tasks": 24,
+      "goals": 13,
+      "queries": 0,
+      "cost": 57.61844732999999,
+      "netValue": 72.38155267,
+      "cpuMs": 9405,
+      "wallMs": 43134.4733,
+      "outsidePhaseCpuMs": 266,
+      "worldBrier": 0.2070578231292517,
+      "actionBrier": 0.2525510279329891,
+      "budgetViolations": 6,
+      "deadlineFailures": 0,
+      "failures": [
+        {
+          "taskId": "static-none-eval-0",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [
+            "s1"
+          ],
+          "netValue": -2.49737193
+        },
+        {
+          "taskId": "static-none-eval-1",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.56673593
+        },
+        {
+          "taskId": "static-none-eval-5",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.704422619999999
+        },
+        {
+          "taskId": "static-none-eval-8",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.551529299999999
+        },
+        {
+          "taskId": "static-none-eval-12",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.9519507499999977
+        },
+        {
+          "taskId": "static-none-eval-14",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.4958675199999996
+        },
+        {
+          "taskId": "static-none-eval-15",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.51204265
+        },
+        {
+          "taskId": "static-none-eval-18",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [
+            "s1"
+          ],
+          "netValue": -2.7100937399999996
+        },
+        {
+          "taskId": "static-none-eval-19",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.823041489999998
+        },
+        {
+          "taskId": "static-none-eval-22",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [
+            "s0"
+          ],
+          "netValue": -2.7898708900000027
+        },
+        {
+          "taskId": "static-none-eval-23",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.827061540000001
+        }
+      ],
+      "trainingAndEvaluationNetValue": 121.40005351
+    },
+    {
+      "world": 1,
+      "caseId": "full-value",
+      "tasks": 24,
+      "goals": 16,
+      "queries": 24,
+      "cost": 65.24841418,
+      "netValue": 94.75158582000003,
+      "cpuMs": 9014,
+      "wallMs": 42344.141799999925,
+      "outsidePhaseCpuMs": 218,
+      "worldBrier": 0.19484532173115085,
+      "actionBrier": 0.15973688096730326,
+      "budgetViolations": 1,
+      "deadlineFailures": 0,
+      "failures": [
+        {
+          "taskId": "full-value-eval-0",
+          "selected": "s3",
+          "query": "inspect:s1",
+          "eligibleScopes": [],
+          "netValue": -3.0381297499999986
+        },
+        {
+          "taskId": "full-value-eval-3",
+          "selected": "s2",
+          "query": "inspect:s2",
+          "eligibleScopes": [
+            "s3"
+          ],
+          "netValue": -3.159520279999997
+        },
+        {
+          "taskId": "full-value-eval-5",
+          "selected": "s2",
+          "query": "inspect:s3",
+          "eligibleScopes": [],
+          "netValue": -3.1901394700000005
+        },
+        {
+          "taskId": "full-value-eval-8",
+          "selected": "s1",
+          "query": "inspect:s3",
+          "eligibleScopes": [
+            "s0",
+            "s2"
+          ],
+          "netValue": -2.8983332900000036
+        },
+        {
+          "taskId": "full-value-eval-13",
+          "selected": "s3",
+          "query": "inspect:s1",
+          "eligibleScopes": [],
+          "netValue": -3.013416100000002
+        },
+        {
+          "taskId": "full-value-eval-17",
+          "selected": "s1",
+          "query": "inspect:s3",
+          "eligibleScopes": [
+            "s0"
+          ],
+          "netValue": -3.0334416100000032
+        },
+        {
+          "taskId": "full-value-eval-21",
+          "selected": "s3",
+          "query": "inspect:s1",
+          "eligibleScopes": [],
+          "netValue": -3.161980480000004
+        },
+        {
+          "taskId": "full-value-eval-22",
+          "selected": "s3",
+          "query": "inspect:s1",
+          "eligibleScopes": [
+            "s2"
+          ],
+          "netValue": -3.0983762699999966
+        }
+      ],
+      "trainingAndEvaluationNetValue": 144.36145936000005
+    },
+    {
+      "world": 1,
+      "caseId": "full-none",
+      "tasks": 24,
+      "goals": 15,
+      "queries": 0,
+      "cost": 53.37338917,
+      "netValue": 96.62661083000003,
+      "cpuMs": 6484,
+      "wallMs": 39893.89169999992,
+      "outsidePhaseCpuMs": 172,
+      "worldBrier": 0.19484532173115085,
+      "actionBrier": 0.23077728173331044,
+      "budgetViolations": 1,
+      "deadlineFailures": 0,
+      "failures": [
+        {
+          "taskId": "full-none-eval-0",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.5479135699999986
+        },
+        {
+          "taskId": "full-none-eval-3",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [
+            "s3"
+          ],
+          "netValue": -2.6668730900000024
+        },
+        {
+          "taskId": "full-none-eval-5",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.605690049999999
+        },
+        {
+          "taskId": "full-none-eval-8",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [
+            "s0",
+            "s2"
+          ],
+          "netValue": -2.4288919200000008
+        },
+        {
+          "taskId": "full-none-eval-13",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.4962489500000027
+        },
+        {
+          "taskId": "full-none-eval-14",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [
+            "s1"
+          ],
+          "netValue": -2.485084029999998
+        },
+        {
+          "taskId": "full-none-eval-17",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [
+            "s0"
+          ],
+          "netValue": -2.529346580000001
+        },
+        {
+          "taskId": "full-none-eval-21",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.5475686800000026
+        },
+        {
+          "taskId": "full-none-eval-22",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [
+            "s2"
+          ],
+          "netValue": -2.5784020900000004
+        }
+      ],
+      "trainingAndEvaluationNetValue": 146.23648437000006
+    },
+    {
+      "world": 1,
+      "caseId": "frozen-value",
+      "tasks": 24,
+      "goals": 16,
+      "queries": 24,
+      "cost": 64.80320544,
+      "netValue": 95.19679456000001,
+      "cpuMs": 8581,
+      "wallMs": 42222.054399999906,
+      "outsidePhaseCpuMs": 94,
+      "worldBrier": 0.19642857142857142,
+      "actionBrier": 0.18091305622189968,
+      "budgetViolations": 1,
+      "deadlineFailures": 0,
+      "failures": [
+        {
+          "taskId": "frozen-value-eval-0",
+          "selected": "s3",
+          "query": "inspect:s1",
+          "eligibleScopes": [],
+          "netValue": -3.0825433699999993
+        },
+        {
+          "taskId": "frozen-value-eval-3",
+          "selected": "s2",
+          "query": "inspect:s1",
+          "eligibleScopes": [
+            "s3"
+          ],
+          "netValue": -3.1588607900000003
+        },
+        {
+          "taskId": "frozen-value-eval-5",
+          "selected": "s3",
+          "query": "inspect:s1",
+          "eligibleScopes": [],
+          "netValue": -3.1289694099999967
+        },
+        {
+          "taskId": "frozen-value-eval-8",
+          "selected": "s3",
+          "query": "inspect:s1",
+          "eligibleScopes": [
+            "s0",
+            "s2"
+          ],
+          "netValue": -2.8824391499999966
+        },
+        {
+          "taskId": "frozen-value-eval-13",
+          "selected": "s3",
+          "query": "inspect:s1",
+          "eligibleScopes": [],
+          "netValue": -2.9661472799999986
+        },
+        {
+          "taskId": "frozen-value-eval-17",
+          "selected": "s3",
+          "query": "inspect:s1",
+          "eligibleScopes": [
+            "s0"
+          ],
+          "netValue": -3.0173290400000057
+        },
+        {
+          "taskId": "frozen-value-eval-21",
+          "selected": "s3",
+          "query": "inspect:s1",
+          "eligibleScopes": [],
+          "netValue": -3.067865080000006
+        },
+        {
+          "taskId": "frozen-value-eval-22",
+          "selected": "s3",
+          "query": "inspect:s1",
+          "eligibleScopes": [
+            "s2"
+          ],
+          "netValue": -3.0673284800000022
+        }
+      ],
+      "trainingAndEvaluationNetValue": 144.80666810000002
+    },
+    {
+      "world": 1,
+      "caseId": "frozen-none",
+      "tasks": 24,
+      "goals": 15,
+      "queries": 0,
+      "cost": 53.27899141999999,
+      "netValue": 96.72100858000002,
+      "cpuMs": 6413,
+      "wallMs": 39659.9142,
+      "outsidePhaseCpuMs": 138,
+      "worldBrier": 0.19642857142857142,
+      "actionBrier": 0.22349649978814132,
+      "budgetViolations": 0,
+      "deadlineFailures": 0,
+      "failures": [
+        {
+          "taskId": "frozen-none-eval-0",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.532515110000002
+        },
+        {
+          "taskId": "frozen-none-eval-3",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [
+            "s3"
+          ],
+          "netValue": -2.5544595399999994
+        },
+        {
+          "taskId": "frozen-none-eval-5",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.615478270000004
+        },
+        {
+          "taskId": "frozen-none-eval-8",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [
+            "s0",
+            "s2"
+          ],
+          "netValue": -2.4432717100000008
+        },
+        {
+          "taskId": "frozen-none-eval-13",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.5294470100000037
+        },
+        {
+          "taskId": "frozen-none-eval-14",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [
+            "s1"
+          ],
+          "netValue": -2.447998790000007
+        },
+        {
+          "taskId": "frozen-none-eval-17",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [
+            "s0"
+          ],
+          "netValue": -2.530033649999998
+        },
+        {
+          "taskId": "frozen-none-eval-21",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.5160275999999957
+        },
+        {
+          "taskId": "frozen-none-eval-22",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [
+            "s2"
+          ],
+          "netValue": -2.545776939999999
+        }
+      ],
+      "trainingAndEvaluationNetValue": 146.33088212000004
+    },
+    {
+      "world": 1,
+      "caseId": "reset-value",
+      "tasks": 24,
+      "goals": 12,
+      "queries": 24,
+      "cost": 62.06984971000003,
+      "netValue": 57.930150289999965,
+      "cpuMs": 4261,
+      "wallMs": 38088.49710000021,
+      "outsidePhaseCpuMs": 30,
+      "worldBrier": 0.25,
+      "actionBrier": 0.1484375,
+      "budgetViolations": 0,
+      "deadlineFailures": 0,
+      "failures": [
+        {
+          "taskId": "reset-value-eval-0",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -2.9893339600000006
+        },
+        {
+          "taskId": "reset-value-eval-3",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s3"
+          ],
+          "netValue": -2.866021179999999
+        },
+        {
+          "taskId": "reset-value-eval-5",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -2.8836101400000045
+        },
+        {
+          "taskId": "reset-value-eval-10",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s3"
+          ],
+          "netValue": -2.778478409999999
+        },
+        {
+          "taskId": "reset-value-eval-11",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s3"
+          ],
+          "netValue": -2.77917463
+        },
+        {
+          "taskId": "reset-value-eval-13",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -2.811791970000003
+        },
+        {
+          "taskId": "reset-value-eval-15",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s3"
+          ],
+          "netValue": -2.795196530000004
+        },
+        {
+          "taskId": "reset-value-eval-16",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s3"
+          ],
+          "netValue": -2.7780839200000047
+        },
+        {
+          "taskId": "reset-value-eval-19",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s3"
+          ],
+          "netValue": -2.8285892999999924
+        },
+        {
+          "taskId": "reset-value-eval-21",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [],
+          "netValue": -2.8305172699999996
+        },
+        {
+          "taskId": "reset-value-eval-22",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s2"
+          ],
+          "netValue": -2.8457319600000046
+        },
+        {
+          "taskId": "reset-value-eval-23",
+          "selected": "s1",
+          "query": "inspect:s0",
+          "eligibleScopes": [
+            "s3"
+          ],
+          "netValue": -2.848306669999997
+        }
+      ],
+      "trainingAndEvaluationNetValue": 107.54002382999998
+    },
+    {
+      "world": 1,
+      "caseId": "shuffled-value",
+      "tasks": 24,
+      "goals": 16,
+      "queries": 24,
+      "cost": 64.48141746999995,
+      "netValue": 95.51858253000002,
+      "cpuMs": 8308,
+      "wallMs": 41734.1746999998,
+      "outsidePhaseCpuMs": 78,
+      "worldBrier": 0.19484532173115085,
+      "actionBrier": 0.18654989762905763,
+      "budgetViolations": 0,
+      "deadlineFailures": 0,
+      "failures": [
+        {
+          "taskId": "shuffled-value-eval-0",
+          "selected": "s3",
+          "query": "inspect:s1",
+          "eligibleScopes": [],
+          "netValue": -3.017090969999996
+        },
+        {
+          "taskId": "shuffled-value-eval-3",
+          "selected": "s2",
+          "query": "inspect:s3",
+          "eligibleScopes": [
+            "s3"
+          ],
+          "netValue": -3.018096529999998
+        },
+        {
+          "taskId": "shuffled-value-eval-5",
+          "selected": "s1",
+          "query": "inspect:s3",
+          "eligibleScopes": [],
+          "netValue": -3.1902896000000007
+        },
+        {
+          "taskId": "shuffled-value-eval-8",
+          "selected": "s3",
+          "query": "inspect:s1",
+          "eligibleScopes": [
+            "s0",
+            "s2"
+          ],
+          "netValue": -2.89857807
+        },
+        {
+          "taskId": "shuffled-value-eval-13",
+          "selected": "s3",
+          "query": "inspect:s1",
+          "eligibleScopes": [],
+          "netValue": -2.9819282199999955
+        },
+        {
+          "taskId": "shuffled-value-eval-17",
+          "selected": "s3",
+          "query": "inspect:s1",
+          "eligibleScopes": [
+            "s0"
+          ],
+          "netValue": -3.0318817700000014
+        },
+        {
+          "taskId": "shuffled-value-eval-21",
+          "selected": "s3",
+          "query": "inspect:s1",
+          "eligibleScopes": [],
+          "netValue": -3.051809959999996
+        },
+        {
+          "taskId": "shuffled-value-eval-22",
+          "selected": "s3",
+          "query": "inspect:s1",
+          "eligibleScopes": [
+            "s2"
+          ],
+          "netValue": -3.0508639199999976
+        }
+      ],
+      "trainingAndEvaluationNetValue": 145.12845607000003
+    },
+    {
+      "world": 1,
+      "caseId": "static-none",
+      "tasks": 24,
+      "goals": 15,
+      "queries": 0,
+      "cost": 52.64315064000002,
+      "netValue": 97.35684935999996,
+      "cpuMs": 5815,
+      "wallMs": 39281.506400000246,
+      "outsidePhaseCpuMs": 203,
+      "worldBrier": 0.19642857142857142,
+      "actionBrier": 0.22349649978814132,
+      "budgetViolations": 0,
+      "deadlineFailures": 0,
+      "failures": [
+        {
+          "taskId": "static-none-eval-0",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.5292719700000017
+        },
+        {
+          "taskId": "static-none-eval-3",
+          "selected": "s2",
+          "query": "none",
+          "eligibleScopes": [
+            "s3"
+          ],
+          "netValue": -2.6041166399999987
+        },
+        {
+          "taskId": "static-none-eval-5",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.5545424100000007
+        },
+        {
+          "taskId": "static-none-eval-8",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [
+            "s0",
+            "s2"
+          ],
+          "netValue": -2.444235619999998
+        },
+        {
+          "taskId": "static-none-eval-13",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.4950173399999973
+        },
+        {
+          "taskId": "static-none-eval-14",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [
+            "s1"
+          ],
+          "netValue": -2.4631686100000048
+        },
+        {
+          "taskId": "static-none-eval-17",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [
+            "s0"
+          ],
+          "netValue": -2.4824361200000045
+        },
+        {
+          "taskId": "static-none-eval-21",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [],
+          "netValue": -2.5316196600000027
+        },
+        {
+          "taskId": "static-none-eval-22",
+          "selected": "s3",
+          "query": "none",
+          "eligibleScopes": [
+            "s2"
+          ],
+          "netValue": -2.4982220600000002
+        }
+      ],
+      "trainingAndEvaluationNetValue": 146.96672289999998
+    }
+  ]
+}

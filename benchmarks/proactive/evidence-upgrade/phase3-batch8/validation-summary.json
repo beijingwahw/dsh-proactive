@@ -1,0 +1,106 @@
+{
+  "stage": "phase3-batch8",
+  "goalComplete": false,
+  "tests": {
+    "before.json": {
+      "count": 6,
+      "passed": 0
+    },
+    "after-initial.json": {
+      "count": 6,
+      "passed": 5
+    },
+    "after.json": {
+      "count": 6,
+      "passed": 6
+    },
+    "after-expanded.json": {
+      "count": 10,
+      "passed": 10
+    },
+    "after-final.json": {
+      "count": 11,
+      "passed": 11
+    },
+    "after-dist.json": {
+      "count": 11,
+      "passed": 11
+    },
+    "after-budget.json": {
+      "count": 12,
+      "passed": 12
+    },
+    "after-dist-budget.json": {
+      "count": 12,
+      "passed": 12
+    },
+    "skill-regression.json": {
+      "count": 10,
+      "passed": 10
+    }
+  },
+  "typecheck": true,
+  "esmAndDeclarationBuild": true,
+  "rootRuntimeExports": 1263,
+  "registeredVerifiers": 242,
+  "fullSuiteRun": false,
+  "relatedChecks": {
+    "skillTransfer": 10,
+    "window": 10,
+    "information": 15,
+    "resultReconciliation": 9,
+    "policyRevisions": 5,
+    "cordisPlugin": 35,
+    "compatibleSnapshots": 110
+  },
+  "resources": [
+    {
+      "file": "after-budget.json",
+      "cpuMs": 109,
+      "elapsedMs": 106.08859999999913,
+      "withinBudget": true,
+      "budget": {
+        "cpuMs": 1500,
+        "wallMs": 3500
+      },
+      "classification": "controlled-logical-task-clock with real process counters; import/construction excluded"
+    },
+    {
+      "file": "after-dist-budget.json",
+      "cpuMs": 62,
+      "elapsedMs": 105.0604000000003,
+      "withinBudget": true,
+      "budget": {
+        "cpuMs": 1500,
+        "wallMs": 3500
+      },
+      "classification": "controlled-logical-task-clock with real process counters; import/construction excluded"
+    }
+  ],
+  "invariants": [
+    "Each hypothesis consumes its own frozen pre-action forecast.",
+    "Post-information forecasts are explicitly frozen before dispatch, not recomputed at settlement.",
+    "Shadow proposals are distinct from actual execution probabilities.",
+    "Both numerical learners roll back on internal partial-update failure; executed facts remain.",
+    "Durable raw observations replay both learners and one stable diagnostic event after failed post-learning persistence.",
+    "Unknown or unexecuted outcomes do not become failed-goal labels.",
+    "All diagnostic event identities survive bounded Plasticity log trimming."
+  ],
+  "iterationNote": "The intermediate persistence test incorrectly demanded identical GoalEngine processing timestamps across a later resume. Updated checks require monotone processing times and compare all other goal semantics plus exact original observations, learner state, events and operation facts. Runtime clocks were not altered.",
+  "status": {
+    "parallelPrediction": "running through real file-domain entry",
+    "localLearning": "running from actual verified feedback",
+    "executionControl": "unchanged source policy",
+    "policyAdvantage": "not identifiable from these prediction diagnostics",
+    "anytimeMonitor": "not implemented",
+    "activeHypothesisControl": "not implemented",
+    "benefitTrial": "not conducted by this batch"
+  },
+  "rollbackBackup": ".verifier-tmp/evidence-upgrade-batch18/",
+  "next": "Design a versioned control rule with genuine behavior probabilities, then test paid uncertainty-resolving observation and subsequent net value on fresh pre-registered tasks. Preserve the earlier negative-transfer trial.",
+  "limitations": [
+    "Synthetic mechanism and fault regressions, not natural-task benefit.",
+    "No full test suite; original proactive-core audit hash failure remains.",
+    "No policy promotion from lower Brier loss or from a hypothetical proposal."
+  ]
+}

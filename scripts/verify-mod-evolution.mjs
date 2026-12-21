@@ -42,6 +42,7 @@ import {
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { drPerEpisode } from '../dist/index.mjs';
 
 // ─────────────────────────── 验证工具（仓库惯例：ok/near/section） ───────────────────────────
 
@@ -264,6 +265,12 @@ const encodePolicy = (params) => {
 };
 const BEHAVIOR_PI = { numActions: 3, prob: () => 1 / 3 };
 const GATE = { episodes: EPISODES, encode: encodePolicy, behavior: BEHAVIOR_PI, baseline: encodePolicy(BASELINE_POLICY_PARAMS) };
+// Synthetic mechanism only: enumerate the full known state/action support,
+// independently of the sampled EPISODES. Never infer bounds from sample extrema.
+const SUPPORT=Array.from({length:7},(_,s)=>Array.from({length:3},(_,a)=>({states:[s,s+1],actions:[a],rewards:[ACTION_BASE[a]+0.01*s]}))).flat();
+const supportBounds=fn=>{const values=SUPPORT.map(fn);return {lower:Math.min(...values)-1e-10,upper:Math.max(...values)+1e-10};};
+GATE.contributionBounds=target=>supportBounds(e=>drPerEpisode(e,target,BEHAVIOR_PI));
+GATE.diffBounds=(target,base)=>supportBounds(e=>drPerEpisode(e,target,BEHAVIOR_PI)-drPerEpisode(e,base,BEHAVIOR_PI));
 
 // 「表面分高」候选：集成开关开启（沙盒因 top-2 集成融合真实增益而高分），
 // 但 costWeight=0.8 → 编码到动作 0（激进成本）——生产轨迹反事实估值差

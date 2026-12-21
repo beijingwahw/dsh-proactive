@@ -1,0 +1,91 @@
+{
+  "training": {
+    "identifiable": true,
+    "actionAudit": {
+      "applicable": true,
+      "version": "epsilon-uniform-48.v1",
+      "decisions": 16,
+      "exactIntervalLawVerified": true,
+      "hostUniformityAssumed": true,
+      "registeredTapeVerified": true,
+      "policyBenefitClaimed": false
+    },
+    "conditionalMemoryAudit": {
+      "applicable": true,
+      "contract": {
+        "version": "discounted-task-evidence.v1",
+        "halfLifeTasks": 4
+      },
+      "decisions": 8,
+      "acquiredLabels": 10,
+      "updates": 10,
+      "finalTick": 8,
+      "weightsVerified": true,
+      "posteriorBeforeCalibration": {
+        "s0": 0.8390707334138476,
+        "s1": 0.40601444838309575
+      },
+      "policyBenefitClaimed": false
+    },
+    "tasks": 8,
+    "goals": 8,
+    "queries": 8,
+    "tariffNet": 63.199999999999996,
+    "process": {
+      "identifiable": true,
+      "cpuMs": 1531.25,
+      "wallMs": 23366.497,
+      "cost": 3.8678997,
+      "totalProcesses": 3,
+      "rootExitCode": 0,
+      "termination": "none",
+      "withinBudget": true,
+      "success": true
+    },
+    "net": 59.33210029999999,
+    "originalBrier": 0.23381674521083837,
+    "allWithinBudget": true
+  },
+  "actions": [
+    {
+      "id": "full-two",
+      "applicable": true,
+      "version": "epsilon-uniform-48.v1",
+      "decisions": 32,
+      "exactIntervalLawVerified": true,
+      "hostUniformityAssumed": true,
+      "registeredTapeVerified": true,
+      "policyBenefitClaimed": false
+    },
+    {
+      "id": "full-frontloaded",
+      "applicable": true,
+      "version": "epsilon-uniform-48.v1",
+      "decisions": 32,
+      "exactIntervalLawVerified": true,
+      "hostUniformityAssumed": true,
+      "registeredTapeVerified": true,
+      "policyBenefitClaimed": false
+    },
+    {
+      "id": "full-none",
+      "applicable": true,
+      "version": "epsilon-uniform-48.v1",
+      "decisions": 32,
+      "exactIntervalLawVerified": true,
+      "hostUniformityAssumed": true,
+      "registeredTapeVerified": true,
+      "policyBenefitClaimed": false
+    },
+    {
+      "id": "frozen-two",
+      "applicable": true,
+      "version": "epsilon-uniform-48.v1",
+      "decisions": 32,
+      "exactIntervalLawVerified": true,
+      "hostUniformityAssumed": true,
+      "registeredTapeVerified": true,
+      "policyBenefitClaimed": false
+    }
+  ]
+}

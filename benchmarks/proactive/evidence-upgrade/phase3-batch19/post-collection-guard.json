@@ -1,0 +1,32 @@
+{
+  "reason": "Reject new task-memory combined with legacy hidden-label shuffled mode; every collected shuffled case already uses observed-scope-permutation.v1. No forecast/update rule changed. Original registered snapshots remain untouched.",
+  "changes": [
+    {
+      "file": "src/runtime/file-change-learner.ts",
+      "before": "33939d5052fde9fcf4526871ddf5dee329659c08b3dda60e759768adc69c92a8",
+      "after": "b43b1d2e573218667c041a532553d0580b4f0bfdfdb206ed36fd20a69efebf25"
+    },
+    {
+      "file": "src/runtime/file-change-domain.ts",
+      "before": "d14ea1f7ed965d1bc117f622c76c14cc3314da7c1fcd9ad46786f3b218f684b3",
+      "after": "453cd38c88e98851cb9263047e525a181f9caa8eede876cb0f2691d9b739147d"
+    }
+  ],
+  "numericalStabilization": {
+    "reason": "Preserve the exact collected Node 22 binary64 coefficients across Node 22/24; no relaxed recovery comparison or replacement forecasts.",
+    "coefficientProvenance": "discount-coefficients.json",
+    "counterexample": "recovery-numeric-before.json",
+    "node24Snapshots": 231,
+    "node22NewSnapshots": 16,
+    "files": [
+      {
+        "file": "src/runtime/file-task-memory.ts",
+        "sha256": "a618172d6d36065aded3089c197c9583c11e7ab15ad0da705ba8cffb780543c0"
+      },
+      {
+        "file": "src/runtime/file-task-discounts.ts",
+        "sha256": "c56e72d4d26cc0b0412ffe0bb466b7efe7d2b3030a29e1618aa9054edd3bd371"
+      }
+    ]
+  }
+}

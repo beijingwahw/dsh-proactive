@@ -1,0 +1,51 @@
+{
+  "version": "file-outcome-batch-score-faults.v1",
+  "results": [
+    {
+      "name": "original artifacts independently reproduce all outcomes and native costs",
+      "passed": true
+    },
+    {
+      "name": "missing consumer event is not a completed delivery",
+      "passed": true
+    },
+    {
+      "name": "consumer success cannot change a failed physical goal",
+      "passed": true
+    },
+    {
+      "name": "a forged goal in both snapshots still contradicts the original task",
+      "passed": true
+    },
+    {
+      "name": "a missing acknowledgement cannot be hidden by an empty queue",
+      "passed": true
+    },
+    {
+      "name": "an original forecast cannot be rewritten during acknowledgement",
+      "passed": true
+    },
+    {
+      "name": "changed physical input fails fixed task reconstruction",
+      "passed": true
+    },
+    {
+      "name": "changed artifact is checked against original execution and physical digest",
+      "passed": true
+    },
+    {
+      "name": "reported CPU cannot override the original raw counters",
+      "passed": true
+    },
+    {
+      "name": "completion from a different process cannot claim these costs",
+      "passed": true
+    },
+    {
+      "name": "empty code manifest is not an original implementation binding",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "readOnlyOverlays": true
+}

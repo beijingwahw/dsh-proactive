@@ -1,0 +1,106 @@
+{
+  "version": "file-finite-forecast-guard-recovery.v1",
+  "runtime": "v24.22.3",
+  "classification": "read-only semantic recovery; no new performance samples",
+  "snapshots": 8,
+  "records": 246,
+  "rows": [
+    {
+      "name": "persistent-optimism",
+      "records": 48,
+      "claims": 24,
+      "status": "rejected",
+      "retainedLearning": 10,
+      "consumedLearning": 33,
+      "exactWholeSnapshot": true,
+      "originalDiskUnchanged": true,
+      "freshEntropyConsumed": false,
+      "sha256": "47b29e44ca1a2ad0d454039d40cb6f7ec16d2a3e7ccf1c2d48e9b8dfc5aae270"
+    },
+    {
+      "name": "supported-mechanism",
+      "records": 48,
+      "claims": 24,
+      "status": "not-rejected",
+      "retainedLearning": 10,
+      "consumedLearning": 48,
+      "exactWholeSnapshot": true,
+      "originalDiskUnchanged": true,
+      "freshEntropyConsumed": false,
+      "sha256": "7ab2a2df634c7124cb2ae708c92ffb12a4ed8537767078b35281ed2df82336bf"
+    },
+    {
+      "name": "delayed-shift",
+      "records": 48,
+      "claims": 24,
+      "status": "rejected",
+      "retainedLearning": 10,
+      "consumedLearning": 37,
+      "exactWholeSnapshot": true,
+      "originalDiskUnchanged": true,
+      "freshEntropyConsumed": false,
+      "sha256": "dcf06d2fbd91ca9d5267bda7f39fd5e101b25a6842eac54d9efc5b0de485b0b0"
+    },
+    {
+      "name": "legacy-optimism",
+      "records": 48,
+      "claims": 0,
+      "status": "legacy-unmonitored",
+      "retainedLearning": 10,
+      "consumedLearning": 48,
+      "exactWholeSnapshot": true,
+      "originalDiskUnchanged": true,
+      "freshEntropyConsumed": false,
+      "sha256": "970e8a79d262d036a2ef3ef655a5b0d64acbba2bbe2b338da141469c72752910"
+    },
+    {
+      "name": "learning-retry",
+      "records": 2,
+      "claims": 1,
+      "status": "not-rejected",
+      "retainedLearning": 2,
+      "consumedLearning": 2,
+      "exactWholeSnapshot": true,
+      "originalDiskUnchanged": true,
+      "freshEntropyConsumed": false,
+      "sha256": "d96644fc9515d0e9ec3ac883e71ea6acc32df43fffbf9413df8fcc395b84cf6e"
+    },
+    {
+      "name": "missing-result",
+      "records": 2,
+      "claims": 1,
+      "status": "unidentifiable",
+      "retainedLearning": 1,
+      "consumedLearning": 1,
+      "exactWholeSnapshot": true,
+      "originalDiskUnchanged": true,
+      "freshEntropyConsumed": false,
+      "sha256": "455df7c89daad76517abf0d5b45604aa097bd127e9065fab4c04d27926d379be"
+    },
+    {
+      "name": "unexecuted",
+      "records": 2,
+      "claims": 1,
+      "status": "not-rejected",
+      "retainedLearning": 1,
+      "consumedLearning": 1,
+      "exactWholeSnapshot": true,
+      "originalDiskUnchanged": true,
+      "freshEntropyConsumed": false,
+      "sha256": "2232f9e2523bab1972c779d0b07d2d85eca0ffae8c43c65ca43895fc83a45770"
+    },
+    {
+      "name": "recovery-without-reset",
+      "records": 48,
+      "claims": 24,
+      "status": "rejected",
+      "retainedLearning": 10,
+      "consumedLearning": 33,
+      "exactWholeSnapshot": true,
+      "originalDiskUnchanged": true,
+      "freshEntropyConsumed": false,
+      "sha256": "909ba40ee59a89d0aa9c2d2e135914ada139b24329613169042884cde927bf7c"
+    }
+  ],
+  "passed": true
+}

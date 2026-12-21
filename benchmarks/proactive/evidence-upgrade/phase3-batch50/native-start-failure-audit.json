@@ -1,0 +1,45 @@
+{
+  "version": "generation-start-failure-audit.v1",
+  "status": "incomplete-collection",
+  "archivedSources": 227,
+  "costs": {
+    "source": {
+      "identifiable": true,
+      "cpuMs": 265.625,
+      "wallMs": 284.7277,
+      "cost": 0.29409777,
+      "totalProcesses": 2,
+      "rootExitCode": 1,
+      "termination": "none",
+      "withinBudget": true,
+      "success": false
+    },
+    "collector": {
+      "identifiable": true,
+      "cpuMs": 2125,
+      "wallMs": 2056.073,
+      "cost": 2.3306073,
+      "totalProcesses": 6,
+      "rootExitCode": 1,
+      "termination": "none",
+      "withinBudget": true,
+      "success": false
+    }
+  },
+  "observedBusinessStates": 0,
+  "observedBusinessArtifacts": 0,
+  "sourceInputFiles": 2,
+  "businessCostCertified": false,
+  "automaticRetryAuthorized": false,
+  "liability": {
+    "cpuMs": 2125,
+    "wallMs": 2056.073,
+    "credits": 35.3306073,
+    "queries": 10,
+    "actions": 10,
+    "modelTokens": 0
+  },
+  "reservationRetained": true,
+  "reason": "source domain constructor rejected deadlines before producing a state; no complete-suite settlement proof",
+  "passed": true
+}

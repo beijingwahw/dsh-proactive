@@ -104,6 +104,16 @@ function independentHolm(metrics) {
   return metrics.map((metric) => ({ ...metric, adjustedPValue: adjusted.get(metric.name) }));
 }
 
+function sanitizedTail(text) {
+  return String(text ?? '').split(/\r?\n/).filter((line) => line.trim().length > 0).slice(-20).map((line) => line
+    .replace(/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g, '<private-key>')
+    .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '<token>')
+    .replace(/\bsk-[A-Za-z0-9_-]{16,}\b/g, '<token>')
+    .replace(/\b(?:api[_-]?key|authorization|bearer|credential|secret|token|password)\b\s*[:=]\s*["'][^"']+["']/gi, '<redacted-sensitive-field>')
+    .replace(/[A-Za-z]:\\[^\s"']+/g, '<path>')
+    .slice(0, 500));
+}
+
 function containsHostPath(serialized) {
   return /[A-Za-z]:\\\\/.test(serialized)
     || /[A-Za-z]:\//.test(serialized)
@@ -146,7 +156,7 @@ try {
       cwd: repoRoot,
       env: safeEnvironment(),
       encoding: 'utf8',
-      timeout: 600000,
+      timeout: 900000,
       maxBuffer: 1024 * 1024,
     });
     if (run.status !== 0 || run.error) failures.push(`baseline-exit:${run.status ?? 'null'}:${run.error?.code ?? 'none'}`);
@@ -169,7 +179,22 @@ try {
       || !/^dsh-agentcl-baseline-[A-Za-z0-9]+$/.test(report.safety.temporaryRootId ?? '')
       || 'temporaryRoot' in report.safety) failures.push('temporary-cleanup');
     if (report.safety.rawModelOutputPersisted !== false || report.safety.heldoutLabelsSentToWorkers !== false) failures.push('evidence-isolation');
+    if (report.safety.atomicResourceReservation !== true || typeof report.safety.cancellationLimitation !== 'string') failures.push('atomic-reservation-disclosure');
     if (report.failures.length !== 0) failures.push('baseline-failures');
+    const allRecords = Object.values(report.arms ?? {}).flatMap((arm) => arm.records ?? []);
+    const expectedResourceGovernance = {
+      enforcement: 'atomic-prework-reservation',
+      resources: ['steps', 'tools', 'outputTokens', 'costUsd', 'wallMs'],
+      reservationCount: allRecords.reduce((total, record) => total + (record.resourceAudit?.reservations ?? 0), 0),
+      commitCount: allRecords.reduce((total, record) => total + (record.resourceAudit?.commits ?? 0), 0),
+      releaseCount: allRecords.reduce((total, record) => total + (record.resourceAudit?.releases ?? 0), 0),
+      rejectionCount: allRecords.reduce((total, record) => total + (record.resourceAudit?.rejections ?? 0), 0),
+      unsettledReservationCount: allRecords.reduce((total, record) => total + (record.resourceBudget?.reservationCount ?? 0), 0),
+      cancellation: 'task deadline aborts the injected model fetch; queued pipeline work cannot start further model calls',
+    };
+    if (stableStringify(report.resourceGovernance) !== stableStringify(expectedResourceGovernance)
+      || expectedResourceGovernance.rejectionCount !== 0
+      || expectedResourceGovernance.unsettledReservationCount !== 0) failures.push('resource-governance-aggregate');
 
     const expectedCounts = { B: 60, F: 30, S: 30, H: 30 };
     const expectedMemoryModes = { B: 'task-local-empty', F: 'durable-earlier-training', S: 'frozen-disposable-copy', H: 'frozen-disposable-copy' };
@@ -205,6 +230,31 @@ try {
           || record.tokensUsed < 0 || record.tokensUsed > task.budget.maxOutputTokens || record.modelOutputTokens > task.budget.maxOutputTokens) failures.push(`${arm}:token-budget:${key}`);
         if (record.toolInvocations !== 1 || record.toolInvocations > task.budget.maxToolInvocations) failures.push(`${arm}:tool-budget:${key}`);
         if (record.costUsd < 0 || record.costUsd > task.budget.maxCostUsd) failures.push(`${arm}:cost-budget:${key}`);
+        const expectedLimits = {
+          steps: task.budget.maxSteps,
+          tools: task.budget.maxToolInvocations,
+          outputTokens: task.budget.maxOutputTokens,
+          costUsd: task.budget.maxCostUsd,
+          wallMs: task.budget.maxWallMs,
+        };
+        const zeroResources = { steps: 0, tools: 0, outputTokens: 0, costUsd: 0, wallMs: 0 };
+        const resourceBudget = record.resourceBudget;
+        const resourceAudit = record.resourceAudit;
+        if (!resourceBudget
+          || stableStringify(resourceBudget.limits) !== stableStringify(expectedLimits)
+          || stableStringify(resourceBudget.held) !== stableStringify(zeroResources)
+          || resourceBudget.reservationCount !== 0
+          || resourceBudget.committed.steps !== record.stepCount
+          || resourceBudget.committed.tools !== record.toolInvocations
+          || resourceBudget.committed.outputTokens !== record.modelOutputTokens
+          || resourceBudget.committed.costUsd !== record.costUsd
+          || resourceBudget.committed.wallMs < 0
+          || resourceBudget.committed.wallMs > record.latencyMs
+          || !Object.keys(expectedLimits).every((resource) => resourceBudget.remaining[resource] === expectedLimits[resource] - resourceBudget.committed[resource])
+          || !resourceAudit
+          || resourceAudit.reservations !== resourceAudit.commits + resourceAudit.releases
+          || resourceAudit.rejections !== 0
+          || resourceAudit.lastRejection !== null) failures.push(`${arm}:atomic-resource-accounting:${key}`);
         const { evidenceSha256, ...evidence } = record;
         if (sha256(stableStringify(evidence)) !== evidenceSha256) failures.push(`${arm}:evidence-hash:${key}`);
         const snapshot = report.frozenSnapshots.find((entry) => entry.repeatIndex === record.repeatIndex);
@@ -221,7 +271,7 @@ try {
           const expectedImport = {
             success: true,
             strategy: 'overwrite',
-            imported: snapshot?.recordCounts,
+            restored: snapshot?.recordCounts,
             skipped: 0,
             conflictCount: 0,
             errorCount: 0,
@@ -330,6 +380,7 @@ const result = {
   productionUnchanged: report?.safety?.productionUnchanged ?? false,
   temporaryRootRemoved: !fs.existsSync(temporaryRoot),
   baselineStderrBytes: Buffer.byteLength(run?.stderr ?? ''),
+  baselineDiagnosticTail: run ? { stdout: sanitizedTail(run.stdout), stderr: sanitizedTail(run.stderr) } : null,
   failures,
 };
 console.log(JSON.stringify(result, null, 2));

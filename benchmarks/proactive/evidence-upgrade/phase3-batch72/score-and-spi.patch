@@ -1,0 +1,690 @@
+--- a/src/core/safe-policy-improvement.ts
++++ b/src/core/safe-policy-improvement.ts
+@@ -210,6 +210,46 @@
+   reason: SafeImproveReason;
+ }
+ 
++function checkedEstimator(estimator: EpisodeValueEstimator): EpisodeValueEstimator {
++  if (estimator === pdisEpisodeValue) return estimator;
++  return (episode, target, behavior, gamma) => {
++    // Injected estimators use the same trajectory, probability and overlap contract.
++    pdisEpisodeValue(episode, target, behavior, gamma);
++    return estimator(episode, target, behavior, gamma);
++  };
++}
++
++function pairedDecision(
++  differences: number[],
++  bounds: SafePolicyImproveInput['diffBounds'],
++  delta: number,
++  minSamples: number,
++): SafeImproveResult {
++  let mean = 0;
++  let m2 = 0;
++  for (let i = 0; i < differences.length; i += 1) {
++    const d = differences[i];
++    if (!Number.isFinite(d)) throw new Error('safePolicyImprove: nonfinite paired contribution');
++    if (bounds && (d < bounds.lower || d > bounds.upper)) {
++      throw new Error('safePolicyImprove: paired contribution outside claimed bounds');
++    }
++    const step = d - mean;
++    mean += step / (i + 1);
++    m2 += step * (d - mean);
++  }
++  const n = differences.length;
++  const sigma = Math.sqrt(m2 / (n - 1));
++  if (!Number.isFinite(mean) || !Number.isFinite(sigma)) throw new Error('safePolicyImprove: nonfinite paired statistics');
++  const radius = bounds ? ebRadius(sigma, bounds.upper - bounds.lower, n, delta) : Infinity;
++  const lcb = mean - radius;
++  const ucb = mean + radius;
++  const accepted = n >= minSamples && lcb > 0;
++  let reason: SafeImproveReason = accepted ? 'accepted-lcb-positive' : 'rejected-lcb-nonpositive';
++  if (n < minSamples) reason = 'insufficient-samples';
++  else if (!bounds) reason = 'unknown-return-bounds';
++  return { accepted, delta: mean, deltaParam: delta, lcb, ucb, radius, sigma, n, reason };
++}
++
+ /**
+  * HCPI 式高置信策略改进决策:
+  *   Δ̂ = (1/n)·Σ [Ĵ_i(π_cand) − Ĵ_i(π_base)]（逐轨迹配对差），
+@@ -220,7 +260,7 @@
+   const delta = input.delta ?? 0.05;
+   const minSamples = input.minSamples ?? 30;
+   const gamma = input.gamma ?? 1;
+-  const estimator = input.estimator ?? pdisEpisodeValue;
++  const estimator = checkedEstimator(input.estimator ?? pdisEpisodeValue);
+   if (!Array.isArray(episodes) || episodes.length < 2) {
+     throw new Error('safePolicyImprove: episodes 必须为至少 2 条轨迹的数组');
+   }
+@@ -247,47 +287,14 @@
+   const n = episodes.length;
+   const diffs: number[] = [];
+   for (let i = 0; i < n; i += 1) {
+-    if(estimator!==pdisEpisodeValue){pdisEpisodeValue(episodes[i],candidate,behavior,gamma);pdisEpisodeValue(episodes[i],baseline,behavior,gamma);}
+     const cand = estimator(episodes[i], candidate, behavior, gamma);
+     const base = estimator(episodes[i], baseline, behavior, gamma);
+     if (!Number.isFinite(cand) || !Number.isFinite(base)) {
+       throw new Error(`safePolicyImprove: 第 ${i} 条轨迹的估计值非有限`);
+     }
+-    const d = cand - base;
+-    if (!Number.isFinite(d)) {
+-      throw new Error(`safePolicyImprove: 第 ${i} 条轨迹的配对差非有限（估计器数值溢出）`);
+-    }
+-    diffs.push(d);
+-  }
+-  let deltaHat = 0;
+-  let lo = Infinity;
+-  let hi = -Infinity;
+-  for (const d of diffs) {
+-    deltaHat += d;
+-    if (d < lo) lo = d;
+-    if (d > hi) hi = d;
+-  }
+-  deltaHat /= n;
+-  let variance = 0;
+-  for (const d of diffs) variance += (d - deltaHat) * (d - deltaHat);
+-  const sigma = Math.sqrt(variance / (n - 1));
+-  if(!input.diffBounds)return {accepted:false,delta:deltaHat,deltaParam:delta,lcb:-Infinity,ucb:Infinity,radius:Infinity,sigma,n,reason:n<minSamples?'insufficient-samples':'unknown-return-bounds'};
+-  if (input.diffBounds) {
+-    if(lo<input.diffBounds.lower-1e-12||hi>input.diffBounds.upper+1e-12)throw new Error('safePolicyImprove: paired contribution outside claimed bounds');
+-    lo = input.diffBounds.lower;
+-    hi = input.diffBounds.upper;
+-  }
+-  const radius = ebRadius(sigma, hi - lo, n, delta);
+-  const lcb = deltaHat - radius;
+-  const ucb = deltaHat + radius;
+-  const enough = n >= minSamples;
+-  const accepted = enough && lcb > 0;
+-  const reason: SafeImproveReason = !enough
+-    ? 'insufficient-samples'
+-    : accepted
+-      ? 'accepted-lcb-positive'
+-      : 'rejected-lcb-nonpositive';
+-  return { accepted, delta: deltaHat, deltaParam: delta, lcb, ucb, radius, sigma, n, reason };
++    diffs.push(cand - base);
++  }
++  return pairedDecision(diffs, input.diffBounds, delta, minSamples);
+ }
+ 
+ // ─────────────────────────── 浓度曲线（半宽 vs 样本量） ───────────────────────────
+@@ -485,7 +492,7 @@
+   delta?: number;
+   /** 校正方式（缺省 bonferroni） */
+   correction?: MultiCorrection;
+-  /** 配对差 |Δ_i| 的先验已知界。缺失时只能报告不可识别。 */
++  /** 配对差 Δ_i 的先验已知界。缺失时只能报告不可识别。 */
+   diffBounds?: { lower: number; upper: number };
+ }
+ 
+@@ -499,7 +506,7 @@
+   ucb: number;
+   radius: number;
+   sigma: number;
+-  reason: SafeImproveReason | 'not-tested' | 'unknown-return-bounds';
++  reason: SafeImproveReason | 'not-tested';
+ }
+ 
+ export interface SafeImproveMultiResult {
+@@ -525,7 +532,7 @@
+   const delta = input.delta ?? 0.05;
+   const minSamples = input.minSamples ?? 30;
+   const gamma = input.gamma ?? 1;
+-  const estimator = input.estimator ?? pdisEpisodeValue;
++  const estimator = checkedEstimator(input.estimator ?? pdisEpisodeValue);
+   const correction: MultiCorrection = input.correction ?? MULTI_CORRECTION.bonferroni;
+   if (correction !== MULTI_CORRECTION.bonferroni && correction !== MULTI_CORRECTION.fixedSequence) {
+     throw new Error(`correction 须为 bonferroni/fixed-sequence（收到 ${String(correction)}）`);
+@@ -596,39 +603,10 @@
+       const cand = estimator(episodes[i], candidates[j], behavior, gamma);
+       if (!Number.isFinite(cand)) throw new Error(`safePolicyImproveMulti: 第 ${i} 条轨迹对候选 ${j} 的估计非有限`);
+       diffs[i] = cand - baseContrib[i];
+-      if (!Number.isFinite(diffs[i])) throw new Error(`safePolicyImproveMulti: 候选 ${j} 第 ${i} 条配对差非有限`);
+-    }
+-    // 单遍 Welford（均值/方差一遍扫完——数值轴）
+-    let count = 0;
+-    let mean = 0;
+-    let m2 = 0;
+-    let lo = Infinity;
+-    let hi = -Infinity;
+-    for (const d of diffs) {
+-      count += 1;
+-      const deltaStep = d - mean;
+-      mean += deltaStep / count;
+-      m2 += deltaStep * (d - mean);
+-      if (d < lo) lo = d;
+-      if (d > hi) hi = d;
+-    }
+-    const sigma = count > 1 ? Math.sqrt(m2 / (count - 1)) : 0;
+-    if (!enough) {
+-      results.push({ index: j, accepted: false, delta: perCandidateDelta, deltaHat: mean, lcb: -Infinity, ucb: Infinity, radius: Infinity, sigma, reason: 'insufficient-samples' });
+-      continue;
+-    }
+-    if (!input.diffBounds) {
+-      results.push({ index: j, accepted: false, delta: perCandidateDelta, deltaHat: mean, lcb: -Infinity, ucb: Infinity, radius: Infinity, sigma, reason: 'unknown-return-bounds' });
+-      continue;
+-    }
+-    lo = input.diffBounds.lower;
+-    hi = input.diffBounds.upper;
+-    const radius = ebRadius(sigma, hi - lo, n, perCandidateDelta);
+-    const lcb = mean - radius;
+-    const ucb = mean + radius;
+-    const accepted = lcb > 0;
+-    const reason: CandidateDecision['reason'] = accepted ? 'accepted-lcb-positive' : 'rejected-lcb-nonpositive';
+-    results.push({ index: j, accepted, delta: perCandidateDelta, deltaHat: mean, lcb, ucb, radius, sigma, reason });
++    }
++    const decision = pairedDecision(diffs, input.diffBounds, perCandidateDelta, minSamples);
++    const { accepted, delta: deltaHat, lcb, ucb, radius, sigma, reason } = decision;
++    results.push({ index: j, accepted, delta: perCandidateDelta, deltaHat, lcb, ucb, radius, sigma, reason });
+     if (accepted) acceptedIndices.push(j);
+     else if (correction === MULTI_CORRECTION.fixedSequence && enough) stopped = true; // 首拒即停
+   }
+--- a/scripts/verify-r5-online.mjs
++++ b/scripts/verify-r5-online.mjs
+@@ -31,12 +31,13 @@
+  *   89.0 safe-policy-improvement（多候选 FWER）：
+  *     - k=1 ≡ safePolicyImprove（1e-12）; bonferroniDelta = δ/k 精确;
+  *     - δ 单调 ⟹ 接受集包含（数学保证）+ 500 种子 k=8 真退步 FWER ≤ δ+容差;
+- *     - 固定序前缀结构 + 功效 ≥ Bonferroni（320 vs 311）+ 退化首序 FWER = 0;
++ *     - 固定序前缀结构 + 同批样本接受数对照+ 退化首序 FWER = 0;
+  *     - 共享基线等价（1e-12）+ 耗时对照（k+1 遍 vs 2k 遍）
+  *
+  * 运行：node --experimental-transform-types scripts/verify-r5-online.mjs
+  */
+ 
++import { finiteBounds, finiteEpisodes } from './lib/finite-ope-bounds.mjs';
+ import {
+   Hedge,
+   AdaHedge,
+@@ -740,10 +741,55 @@
+   const env = makeChainMdp({ length: 5, horizon: 10, goalReward: 0.1 });
+   const adv = (p) => constantActionPolicy(2, 1, p);
+   const base = adv(0.5);
+-  // Horizon 10 and goal reward 0.1 give a valid [-4, 4] bound for every
+-  // finite-support policy used by this fixture. The certificate must receive
+-  // this bound explicitly instead of inferring it from observed samples.
+-  const knownBounds = { lower: -4, upper: 4 };
++  // Baseline = behavior, gamma = 1. Use every possible tape before sampling.
++  function populationBounds(candidates, behavior) {
++    const bounds = candidates.map(candidate => finiteBounds(env, episode => {
++      let weight = 1;
++      let difference = 0;
++      for (const [t, action] of episode.actions.entries()) {
++        const state = episode.states[t];
++        weight *= candidate.prob(state, action) / behavior.prob(state, action);
++        difference += episode.rewards[t] * (weight - 1);
++      }
++      return difference;
++    }));
++    return { lower: Math.min(...bounds.map(b => b.lower)), upper: Math.max(...bounds.map(b => b.upper)) };
++  }
++  ok(finiteEpisodes(env).length === 1024, '双动作十步链包含 1024 条不同轨迹');
++  const cands8 = Array.from({ length: 8 }, (_, i) => adv(0.62 - 0.01 * i));
++  const knownBounds = populationBounds([...cands8, adv(0.6)], base);
++
++  const rare = {
++    states: [0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4],
++    actions: [0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
++    rewards: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1],
++  };
++  const weightedDifference = 0.1 * ((0.6 / 0.15) ** 6 * (0.4 / 0.85) ** 4 - 1);
++  const rareInput = { episodes: Array(30).fill(rare), baseline: adv(0.85), behavior: adv(0.85) };
++  const valid = safePolicyImproveMulti({
++    ...rareInput, candidates: [adv(0.4)], diffBounds: populationBounds([adv(0.4)], rareInput.behavior),
++  }).results[0];
++  ok(near(valid.deltaHat, weightedDifference, 1e-12) && weightedDifference > 19,
++    '六退四进轨迹的配对贡献与解析值一致，超过原先声称的上界 4');
++  function rejectsWith(run, pattern) {
++    try { run(); } catch (error) { return pattern.test(error.message); }
++    return false;
++  }
++  for (const [name, evaluate] of [
++    ['single', (input, candidate) => safePolicyImprove({ ...input, candidate })],
++    ['multi', (input, candidate) => safePolicyImproveMulti({ ...input, candidates: [candidate] })],
++  ]) {
++    for (const n of [2, 30]) {
++      ok(rejectsWith(() => evaluate({ ...rareInput, episodes: rareInput.episodes.slice(0, n),
++        diffBounds: { lower: -4, upper: 4 } }, adv(0.4)), /outside claimed bounds/),
++      `${name} 在 n=${n} 时拒绝与配对贡献冲突的区间`);
++    }
++    const deterministic = adv(1);
++    const episode = { states: [0, 1], actions: [1], rewards: [0] };
++    ok(rejectsWith(() => evaluate({ episodes: Array(30).fill(episode), baseline: deterministic,
++      behavior: deterministic, estimator: () => 1, diffBounds: { lower: 0, upper: 0 } }, base),
++    /support is not covered/), `${name} 自定义估计器仍检查未选动作的支持域`);
++  }
+ 
+   // k=1 退化 ≡ 单候选检验
+   const eps = env.sampleEpisodes(base, 120, 42);
+@@ -753,6 +799,15 @@
+     near(single.delta, multi1.results[0].deltaHat, 1e-12) && near(single.lcb, multi1.results[0].lcb, 1e-12) && single.accepted === multi1.results[0].accepted,
+     `k=1 退化: 多候选接口 ≡ safePolicyImprove（Δ̂/LCB/决策逐位一致，1e-12）`,
+   );
++  const small = { episodes: eps.slice(0, 2), baseline: base, behavior: base, diffBounds: knownBounds };
++  const smallSingle = safePolicyImprove({ ...small, candidate: adv(0.6) });
++  const smallMulti = safePolicyImproveMulti({ ...small, candidates: [adv(0.6)] }).results[0];
++  ok(smallMulti.reason === 'insufficient-samples' && !smallMulti.accepted
++    && near(smallMulti.radius, smallSingle.radius, 1e-12), '已知界且样本不足时两条入口报告相同半径');
++  const unboundedSequence = safePolicyImproveMulti({ episodes: eps, candidates: cands8, baseline: base,
++    behavior: base, correction: MULTI_CORRECTION.fixedSequence }).results;
++  ok(unboundedSequence[0].reason === 'unknown-return-bounds' && unboundedSequence.slice(1).every(r => r.reason === 'not-tested'),
++    '固定序在首个候选缺少有效界时停止检验');
+   const missingBounds = safePolicyImproveMulti({ episodes: eps, candidates: [adv(0.6)], baseline: base, behavior: base, delta: 0.05, minSamples: 30 });
+   ok(
+     missingBounds.results[0].reason === 'unknown-return-bounds' && !missingBounds.results[0].accepted
+@@ -765,7 +820,6 @@
+   );
+ 
+   // 接受集包含（同数据确定性后果）+ 共享基线等价
+-  const cands8 = Array.from({ length: 8 }, (_, i) => adv(0.62 - 0.01 * i));
+   const epsBig = env.sampleEpisodes(base, 640, 42);
+   const bf = safePolicyImproveMulti({ episodes: epsBig, candidates: cands8, baseline: base, behavior: base, delta: 0.05, diffBounds: knownBounds });
+   let containOk = true;
+@@ -780,10 +834,11 @@
+ 
+   // FWER: 500 种子 k=8 真退步
+   const regressions = [0.4, 0.35, 0.3, 0.25, 0.2, 0.15, 0.1, 0.05].map(adv);
++  const regressionBounds = populationBounds(regressions, adv(0.85));
+   let violations = 0;
+   for (let s = 0; s < 500; s += 1) {
+     const e = env.sampleEpisodes(adv(0.85), 120, 3000 + s);
+-    const r = safePolicyImproveMulti({ episodes: e, candidates: regressions, baseline: adv(0.85), behavior: adv(0.85), delta: 0.1, diffBounds: knownBounds });
++    const r = safePolicyImproveMulti({ episodes: e, candidates: regressions, baseline: adv(0.85), behavior: adv(0.85), delta: 0.1, diffBounds: regressionBounds });
+     if (r.acceptedIndices.length > 0) violations += 1;
+   }
+   ok(
+@@ -814,9 +869,10 @@
+   );
+   let mixViol = 0;
+   const mix = [adv(0.3), adv(0.9), adv(0.8)];
++  const mixBounds = populationBounds(mix, adv(0.85));
+   for (let s = 0; s < 100; s += 1) {
+     const e = env.sampleEpisodes(adv(0.85), 120, 8000 + s);
+-    const r = safePolicyImproveMulti({ episodes: e, candidates: mix, baseline: adv(0.85), behavior: adv(0.85), delta: 0.05, correction: MULTI_CORRECTION.fixedSequence, diffBounds: knownBounds });
++    const r = safePolicyImproveMulti({ episodes: e, candidates: mix, baseline: adv(0.85), behavior: adv(0.85), delta: 0.05, correction: MULTI_CORRECTION.fixedSequence, diffBounds: mixBounds });
+     if (r.acceptedIndices.length > 0) mixViol += 1;
+   }
+   ok(
+--- a/scripts/run-native-file-history.mjs
++++ b/scripts/run-native-file-history.mjs
+@@ -12,7 +12,8 @@
+ const protocol=JSON.parse(fs.readFileSync(protocolFile));
+ const byteChangeModel=byteChangeModelArg ?? (protocol.version==='optional-native-dispatch.v1'?'joint-pair.v1':undefined);
+ if(byteChangeModel!==undefined)assert.ok(['joint-pair.v1','lagged-pair.v1'].includes(byteChangeModel) && protocol.models?.includes(byteChangeModel));
+-const data=JSON.parse(fs.readFileSync(dataFile));
++const rawData = fs.readFileSync(dataFile);
++const data = JSON.parse(dataFile.endsWith('.gz') ? gunzipSync(rawData) : rawData);
+ const panel=protocol.panels.find(p=>p.id===data.panel);
+ assert.ok(panel && panel.tip===data.tip && panel.parents+1===data.rows.length);
+ assert.equal(data.kind,protocol.sourceKind);
+@@ -20,7 +21,18 @@
+ const output=path.resolve(destination);
+ fs.mkdirSync(output,{recursive:true});
+ const tapeFile=path.join(output,panel.id+'-tape.json');
+-if(!fs.existsSync(tapeFile)){
++if (protocol.version === 'optional-native-dispatch.v1') {
++  const source = path.join(path.dirname(protocolFile), panel.id + '-tape.json');
++  const bytes = fs.readFileSync(source);
++  const tape = JSON.parse(bytes);
++  assert.deepEqual(Object.keys(tape).sort(), data.rows.slice(1).map(rowId).sort());
++  for (const item of Object.values(tape)) {
++    assert.deepEqual(Object.keys(item).sort(), ['action', 'prior']);
++    for (const draw of Object.values(item)) assert.ok(Number.isSafeInteger(draw) && draw >= 0 && draw < 2 ** 48);
++  }
++  if (!fs.existsSync(tapeFile)) fs.writeFileSync(tapeFile, bytes, {flag:'wx'});
++  assert.deepEqual(JSON.parse(fs.readFileSync(tapeFile)), tape, 'run tape differs from protocol directory');
++} else if(!fs.existsSync(tapeFile)){
+   const tape=Object.fromEntries(data.rows.slice(1).map(row=>[rowId(row),
+     {prior:randomBytes(6).readUIntBE(0,6),action:randomBytes(6).readUIntBE(0,6)}]));
+   fs.writeFileSync(tapeFile,JSON.stringify(tape)+'\n',{flag:'wx'});
+--- a/scripts/score-optional-native-dispatch.mjs
++++ b/scripts/score-optional-native-dispatch.mjs
+@@ -8,7 +8,7 @@
+ import {auditReleaseWeeks} from './lib/audit-release-week-index.mjs';
+ 
+ const digest=(bytes,algorithm='sha256')=>createHash(algorithm).update(bytes).digest('hex');
+-const read=file=>JSON.parse(fs.readFileSync(file));
++const read=file=>JSON.parse(file.endsWith('.gz') ? gunzipSync(fs.readFileSync(file)) : fs.readFileSync(file));
+ const near=(actual,expected,tolerance=1e-9)=>assert.ok(Number.isFinite(actual)&&Number.isFinite(expected)&&Math.abs(actual-expected)<=tolerance,`${actual} differs from ${expected}`);
+ const rounded=value=>Number(value.toFixed(6));
+ const grid=2**48;
+@@ -16,8 +16,8 @@
+ 
+ function actionLaw(preferred,scopes){
+   const first=scopes[0];
+-  const threshold=Number((19n*2n**48n)/20n);
+-  const p=preferred===first?threshold/grid:1/20;
++  const threshold = Math.floor((preferred === first ? 19 : 1) * grid / 20);
++  const p = threshold / grid;
+   return {[first]:p,[scopes[1]]:1-p};
+ }
+ 
+@@ -32,7 +32,11 @@
+   const preferred=receipt.context.actionDistribution.preferred;
+   assert.ok(scopes.includes(preferred));
+   const law=actionLaw(preferred,scopes);
+-  for(const scope of scopes)near(receipt.behaviorProbabilities[scope],law[scope]);
++  assert.deepEqual(receipt.behaviorProbabilities, law);
++  assert.deepEqual(receipt.context.actionDistribution, {
++    version: 'epsilon-uniform-48.v1', grid, preferred,
++    thresholds: { [scopes[0]]: law[scopes[0]] * grid, [scopes[1]]: grid },
++  });
+   const chosen=draw.numerator<(preferred===scopes[0]?Number((19n*2n**48n)/20n):Number(2n**48n/20n))?scopes[0]:scopes[1];
+   assert.equal(receipt.chosenModel,chosen);
+   for(const scope of scopes)assert.ok(Number.isFinite(receipt.predictions[scope])&&receipt.predictions[scope]>=0&&receipt.predictions[scope]<=1);
+@@ -101,7 +105,6 @@
+     predictions[`inspect:${scope}`]=success;
+     gains[`inspect:${scope}`]=net-without.net-.4;
+   }
+-  const keys=Object.keys(predictions);
+   const best=joint.scopes.map(scope=>`inspect:${scope}`).reduce((a,b)=>gains[b]>gains[a]?b:a);
+   const selected=information==='none'||information==='value'&&gains[best]<=0?'none':best;
+   return {predictions,gains,selected,law};
+@@ -128,7 +131,7 @@
+     const parent=data.rows[index];
+     assert.equal(row.previousId,parent.id);
+     const labels=row.blobs.map((blob,j)=>!bytes[blob].equals(bytes[parent.blobs[j]]));
+-    return {id:row.id,labels};
++    return {id:row.id,labels,blobs:row.blobs,priorBlobs:parent.blobs};
+   });
+ }
+ 
+@@ -137,21 +140,47 @@
+ }
+ 
+ function scoreTrajectory(protocol,panel,labels,tape,trajectory,mode,information,dispatch){
+-  const scopes=scopesOf(protocol),holdout=labels.slice(panel.train),records=trajectory.records;
++  const scopes=scopesOf(protocol),records=trajectory.records;
+   assert.equal(trajectory.config.mode,mode);assert.equal(trajectory.config.information,information);
+   assert.equal(trajectory.config.dispatchPolicy,dispatch);assert.equal(trajectory.config.byteChangeModel,'joint-pair.v1');
+   assert.equal(trajectory.config.informationBudget,panel.parents);
+   assert.equal(records.length,labels.length);
++  const tenant = 'release-weeks-' + digest(JSON.stringify([protocol.sourceKind, panel.paths]));
++  assert.equal(trajectory.config.tenantId, tenant);
+   const history=[];let spent=0;const rows=[];
++  const seen = new Set();
+   for(let i=0;i<labels.length;i++){
+     const r=records[i],task=r.task,at=10000+i*3000;
+     assert.deepEqual(task,{id:labels[i].id,phase:i<panel.train?'train':'eval',windowStart:at,windowEnd:at+1000,deadlineAt:at+2000});
+     assert.equal(r.entry,i%2?'prospective':'ordinary');
++    const operation = kind => 'op1.' + digest(JSON.stringify([tenant, task.id, kind]));
++    assert.equal(r.operation, operation('verify-window-v1'));
++    assert.equal(r.queryOperation, operation('inspect-byte-change-v1'));
++    for (const decision of [r.prior, r.query, r.action]) {
++      assert.equal(decision.nodeId, task.id);
++      assert.ok(typeof decision.id === 'string' && decision.id.length && !seen.has(decision.id));
++      seen.add(decision.id);
++      assert.ok(decision.policyVersion);
++    }
++    for (const attempt of [...r.queryAttempts, ...r.attempts]) {
++      assert.match(attempt, /^attempt\./);
++      assert.ok(!seen.has(attempt));
++      seen.add(attempt);
++    }
++    assert.equal(r.prior.at, task.windowStart);
++    assert.equal(r.query.at, task.windowStart);
++    assert.equal(r.action.at, task.windowEnd);
++    assert.deepEqual(r.prior.context.baselineDigests, Object.fromEntries(scopes.map((s,j) => [s, labels[i].priorBlobs[j]])));
++    assert.deepEqual(r.query.context.priorPredictions, r.prior.predictions);
+     assert.equal(r.query.context.parentDecisionId,r.prior.id);assert.equal(r.action.context.priorDecisionId,r.prior.id);
+     assert.equal(r.action.context.informationDecisionId,r.query.id);
+     verifyAction(r.prior,'prior',scopes,tape[task.id]);verifyAction(r.action,'action',scopes,tape[task.id]);
+     if(mode==='reset'&&i>=panel.train)history.length=0;
+     const model=expectedPredictions(history,scopes);
++    assert.equal(r.prior.context.actionDistribution.preferred,
++      scopes.reduce((a,b) => model.predictions[b] > model.predictions[a] ? b : a));
++    assert.equal(r.verifiedAt, task.windowEnd);
++    assert.equal(r.restarted, i + 1 === panel.train || i + 1 === panel.parents);
+     for(const scope of scopes){
+       if(Math.abs(r.prior.predictions[scope]-model.predictions[scope])>1e-9)
+         throw Error(JSON.stringify({mode,information,dispatch,index:i,scope,actual:r.prior.predictions[scope],expected:model.predictions[scope],counts:model.counts,history:history.map(item=>item.bits)}));
+@@ -164,15 +193,18 @@
+     const q=expectedQuery(model.predictions,model.joint,effectiveDispatch,effectiveInformation);
+     for(const key of Object.keys(q.predictions))near(r.query.predictions[key],q.predictions[key]);
+     for(const key of Object.keys(q.gains))near(r.query.context.predictedGain[key],q.gains[key]);
+-    const bestGain=Math.max(q.gains['inspect:root'],q.gains['inspect:secondary']);
+-    if(effectiveInformation==='none'&&r.query.chosenModel!=='none' || effectiveInformation==='value'&&r.query.chosenModel!=='none'&&q.gains[r.query.chosenModel]<bestGain-1e-8 || effectiveInformation==='value'&&r.query.chosenModel==='none'&&bestGain>1e-8)
+-      throw Error(JSON.stringify({mode,information,dispatch,index:i,actual:r.query.chosenModel,gains:q.gains,reported:r.query.context.predictedGain,predictions:model.predictions,joint:model.joint}));
+-    assert.deepEqual(r.query.behaviorProbabilities,Object.fromEntries(r.query.candidates.map(key=>[key,Number(key===r.query.chosenModel)])));
++    assert.deepEqual(r.query.candidates, Object.keys(q.predictions));
++    assert.equal(r.query.chosenModel, q.selected);
++    assert.deepEqual(r.query.behaviorProbabilities, Object.fromEntries(r.query.candidates.map(key => [key, Number(key === q.selected)])));
+     const inspected=r.query.chosenModel==='none'?null:r.query.chosenModel.slice('inspect:'.length);
+     assert.deepEqual(r.queryReads,inspected===null?[]:[inspected]);
+     assert.equal(r.queryAttempts.length,Number(inspected!==null));
+     if(inspected===null)assert.equal(r.queryArtifact,null);
+     else {
++      assert.equal(r.queryArtifact.taskId, task.id);
++      assert.equal(r.queryArtifact.decisionId, r.query.id);
++      assert.equal(r.queryArtifact.operationId, r.queryOperation);
++      assert.equal(r.queryArtifact.digest, labels[i].blobs[scopes.indexOf(inspected)]);
+       assert.equal(r.queryArtifact.scope,inspected);assert.equal(r.queryArtifact.at,task.windowEnd);
+       assert.equal(r.queryArtifact.qualifies,labels[i].labels[scopes.indexOf(inspected)]);
+       assert.equal(r.queryArtifact.digest,digest(Buffer.from(r.queryArtifact.bytes,'base64')));
+@@ -197,34 +229,89 @@
+     }else{
+       assert.equal(r.dispatchSkipped,false);assert.deepEqual(r.actionReads,[actual]);assert.deepEqual(r.verificationReads,scopes);
+       assert.equal(r.attempts.length,1);assert.equal(r.observedGoal,labelsBits[scopes.indexOf(actual)]);
+-      assert.ok(r.artifact&&r.artifact.scope===actual);
++      assert.deepEqual(r.artifact, {
++        version: 'file-change.v1', taskId: task.id, decisionId: r.action.id,
++        operationId: r.operation, scope: actual, digest: labels[i].blobs[scopes.indexOf(actual)],
++      });
+     }
+     const anyChanged=labelsBits.some(Boolean),queryCost=.4*Number(inspected!==null);
+     const actualNet=actual===null?-(.2+.1+.4+queryCost)-Number(anyChanged)*2:
+       10*Number(labelsBits[scopes.indexOf(actual)])-(.2+.1+1+.4+.5*Number(!labelsBits[scopes.indexOf(actual)])+queryCost)-Number(!labelsBits[scopes.indexOf(actual)]&&anyChanged)*2;
++    assert.equal(r.opportunityLoss, anyChanged && (actual === null || !labelsBits[scopes.indexOf(actual)]) ? 2 : 0);
+     near(r.reportedNet,actualNet);
+     const expected=evaluateDispatch(effectiveDispatch,posterior,r.action.behaviorProbabilities,labelsBits,inspected!==null).expected;
+-    rows.push({id:task.id,phase:task.phase,labels:labelsBits,actual,success:actual===null?0:Number(labelsBits[scopes.indexOf(actual)]),query:inspected,actualNet,expectedNet:expected});
++    const squaredLoss = receipt => scopes.reduce((loss, scope, j) =>
++      loss + (receipt.predictions[scope] - Number(labelsBits[j])) ** 2, 0) / scopes.length;
++    const uninspected = inspected === null ? null : scopes.find(scope => scope !== inspected);
++    const lossOnOther = receipt => uninspected === null ? null
++      : (receipt.predictions[uninspected] - Number(labelsBits[scopes.indexOf(uninspected)])) ** 2;
++    rows.push({id:task.id,phase:task.phase,decisionId:r.query.id,uninspectedPriorBrier:lossOnOther(r.prior),
++      uninspectedActionBrier:lossOnOther(r.action),labels:labelsBits,priorBrier:squaredLoss(r.prior),actionBrier:squaredLoss(r.action),actual,success:actual===null?0:Number(labelsBits[scopes.indexOf(actual)]),query:inspected,actualNet,expectedNet:expected});
+     if(i<panel.train||!['frozen','static'].includes(mode)){
+       const bits=task.phase==='eval'&&mode==='shuffled'?[labelsBits[1],labelsBits[0]]:labelsBits;
+       history.push({id:r.prior.id+'/window',bits});
+     }
+-    if(task.phase==='eval')spent=spent;
+   }
+   const evalRows=rows.slice(panel.train),sum=key=>evalRows.reduce((total,row)=>total+row[key],0);
+-  return {name:`${mode}/${information}/${dispatch}`,tasks:evalRows.length,goals:evalRows.reduce((n,row)=>n+row.success,0),queries:evalRows.filter(row=>row.query!==null).length,net:rounded(sum('actualNet')),integratedNet:rounded(sum('expectedNet')),rows:evalRows,trainQueries:spent-evalRows.filter(row=>row.query!==null).length,cpuMs:trajectory.resources.cpuMs,wallMs:rounded(trajectory.resources.wallMs)};
+-}
+-
+-function fixedRuleNet(labels,panel,rule,scopeIndex){
+-  return labels.slice(panel.train).reduce((sum,row)=>{
+-    const any=row.labels.some(Boolean);
+-    if(rule==='skip')return sum-(.2+.1+.4)-Number(any)*2;
+-    const index=scopeIndex,success=Number(row.labels[index]);
+-    return sum+10*success-(.2+.1+1+.4+.5*Number(!success))-Number(!success&&any)*2;
+-  },0);
+-}
+-
+-export function scoreOptional(protocol,data,tape,trajectories,catalog){
++  const inspectedRows = evalRows.filter(row => row.query !== null);
++  const onOther = key => inspectedRows.length ? inspectedRows.reduce((total,row) => total + row[key], 0) / inspectedRows.length : null;
++  return {name:`${mode}/${information}/${dispatch}`,tasks:evalRows.length,
++    uninspectedForecast:{n:inspectedRows.length,priorBrier:onOther('uninspectedPriorBrier'),actionBrier:onOther('uninspectedActionBrier')},priorBrier:sum('priorBrier')/evalRows.length,actionBrier:sum('actionBrier')/evalRows.length,goals:evalRows.reduce((n,row)=>n+row.success,0),queries:evalRows.filter(row=>row.query!==null).length,net:rounded(sum('actualNet')),integratedNet:rounded(sum('expectedNet')),rows:evalRows,trainQueries:spent-evalRows.filter(row=>row.query!==null).length,cpuMs:trajectory.resources.cpuMs,wallMs:rounded(trajectory.resources.wallMs)};
++}
++
++// Select once using only training outcomes. The deterministic comparator sees
++// the first scope only after paying for it. Ties retain protocol order.
++function scoreFixedRules(labels, trainCount) {
++  const training = labels.slice(0, trainCount);
++  const holdout = labels.slice(trainCount);
++  const firstUnchanged = training.filter(row => !row.labels[0]);
++  const secondChanges = firstUnchanged.filter(row => row.labels[1]).length;
++  const conditional = (secondChanges + 0.5) / (firstUnchanged.length + 1);
++  const trySecond = increment(conditional) > 0;
++  function totals(rows) {
++    const nets = {skip: 0, root: 0, secondary: 0, inspectRoot: 0};
++    for (const {labels: bits} of rows) {
++      for (const rule of Object.keys(nets)) {
++        const query = rule === 'inspectRoot';
++        let choice = null;
++        if (rule === 'root' || (query && bits[0])) choice = 0;
++        if (rule === 'secondary' || (query && !bits[0] && trySecond)) choice = 1;
++        const execute = choice !== null, hit = execute && bits[choice];
++        // Integer tenths of a work credit.
++        nets[rule] += 100 * Number(hit) - 7 - 4 * Number(query) - 10 * Number(execute)
++          - 5 * Number(execute && !hit) - 20 * Number(bits.some(Boolean) && !hit);
++      }
++    }
++    return Object.fromEntries(Object.entries(nets).map(([key, tenths]) => [key, tenths / 10]));
++  }
++  const trainingNets = totals(training);
++  const rule = Object.keys(trainingNets).reduce((a, b) => trainingNets[b] > trainingNets[a] ? b : a);
++  const fixed = totals(holdout);
++  return { fixed, selected: { rule, trainingNets, secondaryGivenRootUnchanged: conditional, trySecond, holdoutNet: fixed[rule] } };
++}
++
++// Only the acquisition decision is intervened on. Each row points to the
++// original joint state and propensity vector in the archived trajectory.
++function assessNoQuerySupport(records) {
++  const rows = records.filter(r => r.task.phase === 'eval').map(({task, prior, query}) => {
++    const behavior = query.behaviorProbabilities;
++    const weight = query.chosenModel === 'none' ? 1 / behavior.none : 0;
++    return { taskId: task.id, decisionId: query.id, contextId: prior.id, chosen: query.chosenModel,
++      loggedNoQueryProbability: behavior.none, supported: behavior.none > 0, weight };
++  });
++  const sum = rows.reduce((n, r) => n + r.weight, 0);
++  const squared = rows.reduce((n, r) => n + r.weight ** 2, 0);
++  const missing = rows.filter(r => !r.supported).length;
++  return { target: 'never query', behavior: 'full/value/value', rows, supportGaps: missing,
++    effectiveSampleSize: squared ? sum ** 2 / squared : 0, weightSum: sum,
++    maxWeight: Math.max(...rows.map(r => r.weight)),
++    // Net credits in one unqueried task: wrong dispatch with a missed change
++    // at the lower endpoint, a verified successful dispatch at the upper.
++    oneTaskNoQueryNetBounds: [-4.2, 8.3], trajectoryValue: null,
++    reason: missing ? 'unsupported-query-action' : 'longitudinal-policy-not-evaluated' };
++}
++
++export function scoreOptional(protocol,data,tape,trajectories,catalog,referenceTape){
+   assert.equal(protocol.version,'optional-native-dispatch.v1');
+   const panel=protocol.panels.find(item=>item.id===data.panel);assert.ok(panel);assert.equal(data.kind,protocol.sourceKind);
+   auditReleaseWeeks(panel,data,catalog);
+@@ -241,11 +328,20 @@
+   }
+   const active=summaries['full/value/value'];
+   const comparison=Object.fromEntries(Object.entries(summaries).filter(([key])=>key!=='full/value/value').map(([key,value])=>[key,{realizedDifference:rounded(active.net-value.net),integratedDifference:rounded(active.integratedNet-value.integratedNet)}]));
+-  const fixed={skip:rounded(fixedRuleNet(labels,panel,'skip',0)),root:rounded(fixedRuleNet(labels,panel,'execute',0)),secondary:rounded(fixedRuleNet(labels,panel,'execute',1))};
++  const {fixed, selected} = scoreFixedRules(labels, panel.train);
++  const trainingSelectedFixed = { ...selected,
++    realizedDifference: rounded(active.net - selected.holdoutNet),
++    integratedDifference: rounded(active.integratedNet - selected.holdoutNet),
++  };
+   const pattern={neither:0,rootOnly:0,secondaryOnly:0,both:0};
+   for(const row of labels.slice(panel.train)){const key=row.labels[0]?(row.labels[1]?'both':'rootOnly'):(row.labels[1]?'secondaryOnly':'neither');pattern[key]++;}
+-  const gatePassed=Object.values(comparison).every(value=>value.realizedDifference>0&&value.integratedDifference>0)&&active.net>Math.max(...Object.values(fixed));
+-  return {panel:data.panel,train:panel.train,holdout:labels.length-panel.train,patterns:pattern,summaries,comparison,fixed,gatePassed,selection:{active:'full/value/value',gate:protocol.gate},independentScorer:{version:'optional-native-dispatch.scorer.v1',rawBytes:true,recomputedNet:true,recomputedIntegratedNet:true},failureCases:Object.entries(comparison).filter(([,value])=>value.realizedDifference<=0||value.integratedDifference<=0).map(([key,value])=>({arm:key,...value}))};
++  const tapeStatus = referenceTape === undefined ? 'unverified'
++    : labels.every(({id}) => referenceTape[id]?.prior === tape[id].prior && referenceTape[id]?.action === tape[id].action)
++      ? 'matches-protocol-directory' : 'different-run-tape';
++  const gatePassed=tapeStatus==='matches-protocol-directory'&&Object.values(comparison).every(value=>value.realizedDifference>0&&value.integratedDifference>0)&&trainingSelectedFixed.realizedDifference>0&&trainingSelectedFixed.integratedDifference>0;
++  const activeIndex = protocol.arms.findIndex(arm => arm.join('/') === 'full/value/value');
++  const noQuerySupport = assessNoQuerySupport(trajectories[activeIndex].records);
++  return {panel:data.panel,train:panel.train,holdout:labels.length-panel.train,patterns:pattern,noQuerySupport,summaries,comparison,fixed,trainingSelectedFixed,tapeStatus,gatePassed,selection:{active:'full/value/value',gate:protocol.gate},independentScorer:{version:'optional-native-dispatch.scorer.v2',rawBytes:true,recomputedNet:true,recomputedIntegratedNet:true},failureCases:Object.entries(comparison).filter(([,value])=>value.realizedDifference<=0||value.integratedDifference<=0).map(([key,value])=>({arm:key,...value}))};
+ }
+ 
+ if(process.argv[1]&&import.meta.url===(await import('node:url')).pathToFileURL(path.resolve(process.argv[1])).href){
+@@ -255,7 +351,8 @@
+     const file=path.join(dir,trajectoryName({id:data.panel},mode,information,dispatch)+'.json.gz');
+     const value=JSON.parse(gunzipSync(fs.readFileSync(file)));value.__name=path.basename(file,'.json.gz');return value;
+   });
+-  const catalog=data.kind==='npm-release-weeks.v1'?read(path.join(path.dirname(dataFile),'release-catalog.json')):undefined;
+-  const result=scoreOptional(protocol,data,tape,trajectories,catalog);fs.writeFileSync(out,JSON.stringify(result,null,2)+'\n',{flag:'wx'});
++  const catalog=data.kind==='npm-release-weeks.v1'?read(path.join(path.dirname(dataFile), dataFile.endsWith('.gz') ? 'release-catalog.json.gz' : 'release-catalog.json')):undefined;
++  const referenceTape = read(path.join(path.dirname(protocolFile), data.panel + '-tape.json'));
++  const result=scoreOptional(protocol,data,tape,trajectories,catalog,referenceTape);fs.writeFileSync(out,JSON.stringify(result,null,2)+'\n',{flag:'wx'});
+   console.log(JSON.stringify({panel:result.panel,gatePassed:result.gatePassed,arms:Object.fromEntries(Object.entries(result.summaries).map(([key,value])=>[key,[value.goals,value.queries,value.net,value.integratedNet]]))}));
+ }
+--- /dev/null
++++ b/scripts/verify-optional-native-dispatch.mjs
+@@ -0,0 +1,73 @@
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { gunzipSync } from 'node:zlib';
++import { scoreOptional } from './score-optional-native-dispatch.mjs';
++
++const archive = new URL('../benchmarks/proactive/evidence-upgrade/phase3-batch72/', import.meta.url);
++function load(name) {
++  const bytes = fs.readFileSync(new URL(name, archive));
++  return JSON.parse(name.endsWith('.gz') ? gunzipSync(bytes) : bytes);
++}
++const protocol = load('protocol.json');
++const catalog = load('inputs/release-catalog.json.gz');
++const cases = [
++  ['early', 113.4, 237.3, -23.5, -15.425],
++  ['late', 75.9, 167.8, 82, 67.95],
++];
++
++for (const [period, trainingNet, holdoutNet, realized, integrated] of cases) {
++  const panel = 'weekly-rollup-' + period;
++  const data = load('inputs/' + panel + '.json.gz');
++  function trajectories(dir) {
++    return protocol.arms.map(([mode, information, dispatch]) => {
++      const suffix = information === 'none' && dispatch === 'execute' ? '-execute' : '';
++      return load(dir + '/' + [panel, mode, information].join('-') + suffix + '-joint-pair.v1.json.gz');
++    });
++  }
++  const tape = load('runs/' + panel + '-tape.json');
++  const runs = trajectories('runs');
++  const reference = load(panel + '-tape.json');
++  const score = () => scoreOptional(protocol, data, tape, runs, catalog, reference);
++  const result = score();
++  // Independent integer-tenths ledger for the registered 21/42 week split.
++  assert.equal(result.trainingSelectedFixed.rule, 'inspectRoot');
++  assert.equal(result.trainingSelectedFixed.trainingNets.inspectRoot, trainingNet);
++  assert.equal(result.trainingSelectedFixed.holdoutNet, holdoutNet);
++  assert.equal(result.trainingSelectedFixed.realizedDifference, realized);
++  assert.equal(result.trainingSelectedFixed.integratedDifference, integrated);
++  assert.equal(result.gatePassed, false);
++  assert.equal(result.tapeStatus, 'different-run-tape');
++  if (period === 'early') {
++    const row = runs[0].records.find(r => r.queryArtifact && r.artifact);
++    const sibling = runs[0].records.find(r => r !== row && r.queryArtifact && r.artifact);
++    function rejectChange(object, key, forged) {
++      const original = object[key];
++      object[key] = forged;
++      try { assert.throws(score, { code: 'ERR_ASSERTION' }); }
++      finally { object[key] = original; }
++    }
++    rejectChange(row.artifact, 'decisionId', sibling.action.id);
++    rejectChange(row.queryArtifact, 'operationId', sibling.queryOperation);
++    rejectChange(row.artifact, 'digest', '0'.repeat(64));
++    rejectChange(row, 'verifiedAt', row.task.deadlineAt + 1);
++    rejectChange(row.action.behaviorProbabilities, 'root', row.action.behaviorProbabilities.root + 1 / 2 ** 48);
++  }
++  const reruns = trajectories('protocol-tape-replay');
++  const rerunTape = load('protocol-tape-replay/' + panel + '-tape.json');
++  assert.deepEqual(rerunTape, reference);
++  const replay = scoreOptional(protocol, data, rerunTape, reruns, catalog, reference);
++  assert.equal(replay.tapeStatus, 'matches-protocol-directory');
++  assert.equal(replay.gatePassed, false);
++  assert.equal(replay.trainingSelectedFixed.holdoutNet, holdoutNet);
++  assert.equal(replay.trainingSelectedFixed.realizedDifference, period === 'early' ? -11 : 71);
++  assert.equal(replay.trainingSelectedFixed.integratedDifference, integrated);
++  assert.equal(replay.noQuerySupport.supportGaps, 42);
++  assert.equal(replay.noQuerySupport.effectiveSampleSize, 0);
++  assert.equal(replay.noQuerySupport.trajectoryValue, null);
++  assert.deepEqual(replay.noQuerySupport.oneTaskNoQueryNetBounds, [-4.2, 8.3]);
++  for (const [file, expected] of [['score-' + period + '.json', result],
++      ['protocol-tape-replay/score-' + period + '.json', replay]]) {
++    assert.deepEqual(load(file), expected);
++  }
++  console.log(panel, 'training-selected fixed rule', holdoutNet, 'verified');
++}
+--- a/scripts/verify-all.mjs
++++ b/scripts/verify-all.mjs
+@@ -6,7 +6,7 @@
+ import { fileURLToPath } from 'node:url';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+-const expectedVerifierCount = 322;
++const expectedVerifierCount = 323;
+ // These offline audits consume caller-supplied archived trajectories and output paths.
+ const archiveAudits = new Set([
+   'verify-information-value-review.mjs', 'verify-file-history-isolation.mjs', 'verify-file-history-checkpoints.mjs',

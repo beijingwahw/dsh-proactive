@@ -38,7 +38,7 @@ import {
   type HawkesResidualReport,
 } from '../core/hawkes-process.js';
 import { mala, gaussianTarget, w2Gaussian, tuneStep } from '../core/langevin-sampling.js';
-import { masteryCurriculum, type MasteryCurriculum } from '../core/curriculum-learning.js';
+import { masteryCurriculum, type MasteryCurriculum, type MasteryCurriculumState } from '../core/curriculum-learning.js';
 import { memoryCompressionPlanner, type CompressionPlan, type MemoryEntry } from '../core/rate-distortion.js';
 import { ucbPricing, thompsonPricing, type PricingPolicy } from '../core/dynamic-pricing.js';
 import { mirrorDescent, MIRROR_KINDS, type MirrorKind, type MirrorDescentResult } from '../core/mirror-descent.js';
@@ -517,6 +517,26 @@ export class ExplorationCurriculum {
   /** 回填一次探索结局（挂载时由 recordExploration 调用） */
   report(success: boolean): void {
     this.policy.report(this.policy.nextLevel(), success);
+  }
+
+  /** Persist learned mastery without persisting constructor policy options. */
+  serialize(): MasteryCurriculumState {
+    return this.policy.serialize();
+  }
+
+  /** Strict, atomic restore into the already-configured policy. */
+  deserialize(state: unknown): void {
+    this.policy.deserialize(state);
+  }
+
+  /** Validate against the attached policy without changing learned state. */
+  validate(state: unknown): MasteryCurriculumState {
+    return this.policy.validate(state);
+  }
+
+  /** Clear learned state while retaining the attached policy configuration. */
+  reset(): void {
+    this.policy.reset();
   }
 
   /** 当前难度档与策略名（只读） */

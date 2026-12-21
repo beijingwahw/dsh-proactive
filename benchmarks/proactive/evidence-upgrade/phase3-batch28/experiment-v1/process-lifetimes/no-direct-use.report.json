@@ -1,0 +1,45 @@
+{
+  "version": "process-tree-report.v1",
+  "runId": "6f07fd1a-f252-4102-a131-567668bf799c",
+  "requestSha256": "c107b4486e07c03c916bbc5b86b672ecd3efa91d9c9dc94248eb84b0cbf6a90f",
+  "request": {
+    "version": "process-tree-request.v1",
+    "executable": "C:\\Users\\28646\\AppData\\Local\\Programs\\cursor\\resources\\app\\resources\\helpers\\node.exe",
+    "args": [
+      "--import",
+      "tsx",
+      "scripts/run-file-query-stage-worker.mjs",
+      "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch28\\experiment-v1",
+      "no-direct-use"
+    ],
+    "cwd": "C:\\s\\dsh-proactive",
+    "budget": {
+      "cpuMs": 48000,
+      "wallMs": 200000
+    },
+    "pollMs": 10
+  },
+  "status": "observed",
+  "hostStartedAt": 1796448853829,
+  "rootPid": 15704,
+  "measurement": {
+    "clock": "QueryPerformanceCounter",
+    "scope": "windows-job-tree-through-zero-active",
+    "termination": "none",
+    "user100ns": 161406250,
+    "kernel100ns": 27812500,
+    "frequency": 10000000,
+    "startTicks": "494929801662",
+    "endTicks": "496848725973",
+    "totalProcesses": 2,
+    "activeProcesses": 0,
+    "rootPid": 15704,
+    "rootExitCode": 0,
+    "peakActiveProcesses": 2,
+    "cpuMs": 18921.875,
+    "wallMs": 191892.4311,
+    "suspendedBeforeAssignment": true,
+    "breakawayAllowed": false
+  },
+  "hostFinishedAt": 1796449046123
+}

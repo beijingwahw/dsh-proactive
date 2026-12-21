@@ -14,9 +14,8 @@
  *
  * 防遗忘屏障（证伪标准②）：
  *   批次提交前跑冻结探针（probes.ts）；对数损失/ECE 退化超容差 →
- *   拒批回滚。回滚机制 = **事件溯源重建**：全部学习状态（后验/校准器/
- *   消耗统计）都是从结局事件日志确定性重放的派生态——丢弃被拒批次后
- *   重放，状态逐位回到批前（浮点同序同操作 → 精确相等，可断言）。
+ *   拒批回滚。回滚机制 = **完整批前检查点**：后验、校准器、消耗统计、
+ *   事件保留段与审计锚点一起还原；有界日志裁剪不会删除恢复所需状态。
  *   这与账本哲学同构：不改历史，只追加与回放；审计与回滚是同一机制。
  *
  * 链式审计：每个结局事件携带 sha256(prevHash + 内容) 链哈希——
@@ -28,8 +27,9 @@
  */
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync, openSync, closeSync, fsyncSync } from 'node:fs';
 import { dirname } from 'node:path';
+import type { CounterfactualDecisionReceipt, DecisionOutcomeRecord } from '../runtime/counterfactual-decision-ledger.js';
 
 import {
   type MemoryEvidence,
@@ -86,6 +86,21 @@ export type FailureMode = 'auth' | 'network' | 'timeout' | 'integrity' | 'qualit
 
 /** 基础设施类失败（不入能力科目） */
 export const INFRA_MODES: ReadonlySet<FailureMode> = new Set(['auth', 'network', 'timeout', 'integrity']);
+const FAILURE_MODES: readonly FailureMode[] = ['auth', 'network', 'timeout', 'integrity', 'quality'];
+const EVIDENCE_KINDS: readonly NonNullable<TaskOutcomeSignal['evidenceKind']>[] = [
+  'tool-completed', 'tool-failed', 'capability-failure', 'infrastructure-failure', 'verified-goal', 'verified-observation', 'synthetic-feedback',
+  'not-executed', 'result-missing', 'outcome-unknown', 'human-confirmed',
+];
+const LEARNING_SOURCES: readonly NonNullable<TaskOutcomeSignal['source']>[] = ['settle-wrapper', 'direct'];
+const NON_LEARNING_EVIDENCE = new Set<NonNullable<TaskOutcomeSignal['evidenceKind']>>([
+  // A generic tool failure has no independently classified capability label.
+  // Only an explicit capability-failure event may update the ability model.
+  'tool-failed', 'not-executed', 'result-missing', 'outcome-unknown', 'human-confirmed',
+]);
+function auditOnly(event: TaskOutcomeSignal): boolean {
+  return event.evidenceKind === 'infrastructure-failure'
+    || event.evidenceKind !== undefined && NON_LEARNING_EVIDENCE.has(event.evidenceKind);
+}
 
 /**
  * 从节点错误文本分型失败模式（纯函数；创世纪 G1）。
@@ -108,6 +123,12 @@ export function classifyFailure(error: string | undefined): FailureMode {
 /** 学习信号的最小单元：一次已结算的任务结局 */
 export interface TaskOutcomeSignal {
   taskId: string;
+  decisionId?: string;
+  /**
+   * 结局证据类别。`not-executed`、`result-missing`、`outcome-unknown` 和
+   * `human-confirmed` 只进入审计事件流，不可直接改变能力后验或校准器。
+   */
+  evidenceKind?: 'tool-completed' | 'tool-failed' | 'capability-failure' | 'infrastructure-failure' | 'verified-goal' | 'verified-observation' | 'synthetic-feedback' | 'not-executed' | 'result-missing' | 'outcome-unknown' | 'human-confirmed';
   success: boolean;
   contributors: OutcomeContributor[];
   /** 决策时刻的原始预报 p∈(0,1)（校准器的训练对偶；由调用方在结算前给出） */
@@ -128,7 +149,7 @@ export interface PlasticityConfig {
   calibrator?: GatedCalibratorOptions;
   /** 探针退化容差 */
   probeTolerance?: ProbeTolerance;
-  /** 事件日志上限（超出滑出最旧——审计窗口收缩，重放从保留段起） */
+  /** 事件日志上限（审计窗口收缩，完整学习状态另存于检查点） */
   eventLimit?: number;
   /**
    * 自动遗忘门控（生产形态）：每 window 个事件自动执行一轮
@@ -208,6 +229,20 @@ class ArmState {
   availabilityIncidents = 0;
   lastInfraAt = 0;
 
+  snapshotState() {
+    return { evidence: { ...this.evidence }, tokensN: this.tokensN, tokensMean: this.tokensMean, tokensM2: this.tokensM2,
+      costSum: this.costSum, costN: this.costN, availabilityIncidents: this.availabilityIncidents, lastInfraAt: this.lastInfraAt };
+  }
+
+  static fromState(state: ReturnType<ArmState['snapshotState']>): ArmState {
+    const arm = new ArmState(0);
+    Object.assign(arm.evidence, state.evidence);
+    arm.tokensN = state.tokensN; arm.tokensMean = state.tokensMean; arm.tokensM2 = state.tokensM2;
+    arm.costSum = state.costSum; arm.costN = state.costN;
+    arm.availabilityIncidents = state.availabilityIncidents; arm.lastInfraAt = state.lastInfraAt;
+    return arm;
+  }
+
   constructor(at: number) {
     this.evidence = initEvidence(1, 2, at);
   }
@@ -232,6 +267,31 @@ class ArmState {
 
 const GENESIS_HASH = '0'.repeat(64);
 
+interface LearningCheckpoint {
+  events: TaskOutcomeSignal[];
+  chainHead: string;
+  chainAnchor: string;
+  /** Historical receipt identities at this checkpoint. */
+  received?: Array<[string, string]>;
+  learner: {
+    arms: Array<[string, ReturnType<ArmState['snapshotState']>]>;
+    calibrator: ReturnType<GatedCalibrator['snapshotState']>;
+  };
+}
+
+export interface PlasticitySnapshot extends LearningCheckpoint {
+  version: 2;
+  /** Received identities survive learner rollback and audit-window trimming. */
+  received?: Array<[string, string]>;
+  decisions?: CounterfactualDecisionReceipt[];
+  rejections: number;
+  randomState: number;
+  autoWindowCount: number;
+  batch?: { before: LearningCheckpoint; count: number; baseline: ProbeMetric; probes: ReturnType<ForgettingProbeSet['list']>;
+    /** Audit suffix surviving a rejection even when the live tail wraps. */
+    audit?: { events: TaskOutcomeSignal[]; anchor: string; head: string } };
+}
+
 // ─────────────────────────── 主回路 ───────────────────────────
 
 export class PlasticityLoop {
@@ -240,15 +300,19 @@ export class PlasticityLoop {
   private readonly probeTol: ProbeTolerance;
   private readonly autoGate: Required<NonNullable<PlasticityConfig['autoGate']>> | undefined;
   private readonly persistPath: string | undefined;
-  private readonly autoRand: () => number;
+  private readonly autoRand: ReturnType<typeof mulberry32>;
   private events: TaskOutcomeSignal[] = [];
+  private received = new Map<string,string>();
+  private decisions = new Map<string,CounterfactualDecisionReceipt>();
   private chainHead = GENESIS_HASH;
   /** 链锚点：eventLimit 裁剪掉的最旧事件哈希（保留段的验证起点） */
   private chainAnchor = GENESIS_HASH;
   private arms = new Map<string, ArmState>();
   private calibrator: GatedCalibrator;
   private readonly router = new BwKRouter();
-  private batchMark = 0;
+  private batchCheckpoint: LearningCheckpoint | undefined;
+  private batchAudit?: NonNullable<PlasticitySnapshot['batch']>['audit'];
+  private batchCount = 0;
   private batchBaseline: ProbeMetric | undefined;
   /** 自动门控当前窗口的冻结探针（手动 beginBatch 时与 baseline 同置） */
   private batchProbes: ForgettingProbeSet | undefined;
@@ -257,20 +321,29 @@ export class PlasticityLoop {
   private autoWindowCount = 0;
 
   constructor(config: PlasticityConfig = {}) {
+    const defaultTokensMean = config.defaultTokensMean ?? 1000;
+    const eventLimit = config.eventLimit ?? 10_000;
+    if (!Number.isFinite(defaultTokensMean) || defaultTokensMean < 1
+      || !Number.isSafeInteger(eventLimit) || eventLimit < 10) throw new Error('invalid plasticity numeric configuration');
     this.cfg = {
-      defaultTokensMean: Math.max(1, config.defaultTokensMean ?? 1000),
-      eventLimit: Math.max(10, config.eventLimit ?? 10_000),
+      defaultTokensMean,
+      eventLimit,
     };
     this.calibratorOptions = config.calibrator;
     this.probeTol = config.probeTolerance ?? { logLossTol: 0.02, eceTol: 0.05 };
     this.calibrator = gatedCalibrator(config.calibrator ?? {});
     this.persistPath = config.persistPath;
     if (config.autoGate) {
+      const window = config.autoGate.window;
+      const probeSize = config.autoGate.probeSize;
+      const minHistory = config.autoGate.minHistory ?? window;
+      const seed = config.autoGate.seed ?? 0x9e3779b9;
+      if (![window, probeSize, minHistory, seed].every(Number.isSafeInteger)
+        || window < 1 || probeSize < 1 || minHistory < 1 || seed < 0) {
+        throw new Error('invalid plasticity autoGate configuration');
+      }
       this.autoGate = {
-        window: Math.max(1, Math.floor(config.autoGate.window)),
-        probeSize: Math.max(1, Math.floor(config.autoGate.probeSize)),
-        minHistory: Math.max(1, Math.floor(config.autoGate.minHistory ?? config.autoGate.window)),
-        seed: config.autoGate.seed ?? 0x9e3779b9,
+        window, probeSize, minHistory, seed,
       };
       this.autoRand = mulberry32(this.autoGate.seed);
     } else {
@@ -316,6 +389,16 @@ export class PlasticityLoop {
       tokensMean: arm.tokensMean,
       availabilityIncidents: arm.availabilityIncidents,
     };
+  }
+
+  /** Counts immutable evidence facts without turning them into rewards. */
+  outcomeEvidenceCounts(): Readonly<Record<NonNullable<TaskOutcomeSignal['evidenceKind']> | 'unspecified', number>> {
+    const counts: Record<string, number> = { unspecified: 0 };
+    for (const event of this.events) {
+      const kind = event.evidenceKind ?? 'unspecified';
+      counts[kind] = (counts[kind] ?? 0) + 1;
+    }
+    return Object.freeze({ ...counts }) as Readonly<Record<NonNullable<TaskOutcomeSignal['evidenceKind']> | 'unspecified', number>>;
   }
 
   /** 全体臂的混合信念（有效样本加权；无任何证据时 0.5）——相对优势的中性锚 */
@@ -390,6 +473,7 @@ export class PlasticityLoop {
    */
   register(agentIds: readonly string[], at: number): void {
     for (const id of agentIds) this.armOf(id, at);
+    this.persist();
   }
 
   /**
@@ -399,14 +483,21 @@ export class PlasticityLoop {
    * 配置 autoGate 时自动按窗口执行遗忘门控（退化窗口原地下线）。
    */
   observeTask(signal: TaskOutcomeSignal): number {
-    if (!Number.isFinite(signal.forecastP) || signal.forecastP <= 0 || signal.forecastP >= 1) {
-      throw new Error('PlasticityLoop.observeTask: forecastP 须为 (0,1) 开区间内的决策时刻预报');
+    validateTaskOutcomeSignal(signal);
+    const fingerprint=eventFingerprint(signal), previous=this.received.get(signal.taskId);
+    if(previous!==undefined){
+      // Trimmed v2 rows have no timestamp to upgrade from. Keep their old
+      // tombstones and never replace a stored time with one supplied by a retry.
+      if(previous!==fingerprint&&previous!==legacyEventFingerprint(signal))throw new Error('learning-event-identity-conflict');
+      this.persist();return this.events.length;
     }
-    if (signal.contributors.length === 0) {
-      throw new Error('PlasticityLoop.observeTask: 贡献者不能为空');
+    const learnable = !auditOnly(signal);
+    for(const c of signal.contributors){
+      if(typeof c.agentId!=='string'||!c.agentId)throw new Error('invalid learning contributor');
+      for(const amount of [c.tokens,c.cost])if(amount!==undefined&&(!Number.isFinite(amount)||amount<0))throw new Error('invalid learning cost');
     }
-    if (this.autoGate && this.autoWindowCount === 0) this.openAutoWindow(signal.at);
-    const entry = { ...signal, hash: '' };
+    if (learnable && this.autoGate && this.autoWindowCount === 0) this.openAutoWindow(signal.at);
+    const entry = { ...signal, contributors: signal.contributors.map(c => ({ ...c })), hash: '' };
     entry.hash = hashEvent(this.chainHead, entry);
     this.chainHead = entry.hash;
     this.events.push(entry);
@@ -417,7 +508,10 @@ export class PlasticityLoop {
       this.events.splice(0, overflow);
     }
     this.applyEvent(entry);
-    if (this.autoGate) {
+    this.received.set(signal.taskId,fingerprint);
+    if (!learnable && this.batchCheckpoint) this.retainBatchFact(entry);
+    if (learnable && this.batchCheckpoint) this.batchCount += 1;
+    if (learnable && this.autoGate) {
       this.autoWindowCount += 1;
       if (this.autoWindowCount >= this.autoGate.window) this.closeAutoWindow(entry.at);
     }
@@ -425,30 +519,107 @@ export class PlasticityLoop {
     return this.events.length;
   }
 
-  /** 批次开始：打标记 + 探针基线（当前预测器对冻结事实的得分）。autoGate 启用时勿与手动批次混用 */
+  /** Store the host's action-before receipt before dispatch; never forecast here. */
+  captureDecision(receipt: CounterfactualDecisionReceipt): void {
+    const d=structuredClone(receipt); validateLearningDecision(d);
+    const old=this.decisions.get(d.id);
+    if(old&&JSON.stringify(old)!==JSON.stringify(d))throw new Error('learning-decision-identity-conflict');
+    this.decisions.set(d.id,d);
+    try{this.persist();}catch(e){if(old)this.decisions.set(d.id,old);else this.decisions.delete(d.id);throw e;}
+  }
+  /** Pure preflight used by settlement adapters before they trigger the host
+   * side effect. It checks only the frozen decision identity and prediction. */
+  canObserveDecisionOutcome(decisionId: string, modelId: string, nodeId: string): boolean {
+    const d = this.decisions.get(decisionId);
+    return d !== undefined && d.chosenModel === modelId && d.nodeId === nodeId
+      && d.predictions[d.chosenModel] !== null && d.predictions[d.chosenModel] !== undefined;
+  }
+  observeDecisionOutcome(decisionId:string,outcome:{modelId:string;nodeId:string;success:boolean;at:number;tokens?:number;cost?:number;failureMode?:FailureMode;evidenceKind?:Extract<TaskOutcomeSignal['evidenceKind'], 'tool-completed'|'tool-failed'|'capability-failure'|'infrastructure-failure'|'verified-goal'|'verified-observation'|'synthetic-feedback'>}): number {
+    const d=this.decisions.get(decisionId);
+    if(!d||d.chosenModel!==outcome.modelId||d.nodeId!==outcome.nodeId)throw new Error('learning-outcome-decision-mismatch');
+    if(outcome.at<d.at)throw new Error('learning outcome predates decision');
+    const forecast=d.predictions[d.chosenModel];
+    if(forecast===null||forecast===undefined)throw new Error('missing-action-before-forecast');
+    return this.observeTask({taskId:`decision:${decisionId}`,decisionId,success:outcome.success,forecastP:forecast,at:outcome.at,
+      taskContext:d.taskType,source:'direct',evidenceKind:outcome.success?'tool-completed':outcome.failureMode&&INFRA_MODES.has(outcome.failureMode)?'infrastructure-failure':'capability-failure',
+      ...(outcome.evidenceKind === undefined ? {} : { evidenceKind: outcome.evidenceKind }),
+      contributors:[{agentId:`model:${outcome.modelId}`,success:outcome.success,tokens:outcome.tokens,cost:outcome.cost,failureMode:outcome.success?undefined:outcome.failureMode}]});
+  }
+  /** Durable outbox consumer. Replay is idempotent across trimming and restart. */
+  consumeDecisionOutcome(record:DecisionOutcomeRecord):void {
+    if(!record.decision)throw new Error('learning delivery missing original receipt');
+    // Preserve the frozen receipt even when the chosen arm had no probability.
+    // Missing propensity/prediction is an identification failure, never a
+    // license to insert a uniform value or to train from the resulting label.
+    this.captureDecision(record.decision);
+    if(record.decision.predictions[record.chosenModel]==null)return;
+    // An unresolved or explicitly skipped action is an auditable fact, not a
+    // capability label. Keep it in the outcome ledger, but do not synthesize a
+    // false observation for the plasticity loop.
+    if(record.outcome===null || record.evidenceKind==='outcome-unknown' || record.evidenceKind==='not-executed' || record.evidenceKind==='result-missing' || record.evidenceKind==='human-confirmed')return;
+    if(record.outcome!==0 && record.outcome!==1)throw new Error('invalid binary outcome');
+    if(record.evidenceKind==='tool-completed' && record.outcome!==1)throw new Error('tool completion must be one');
+    if(record.evidenceKind==='tool-failed' && record.outcome!==0)throw new Error('tool-failed outcome must be zero');
+    if(record.evidenceKind==='capability-failure' && record.outcome!==0)throw new Error('capability-failure outcome must be zero');
+    if(record.evidenceKind==='infrastructure-failure' && record.outcome!==0)throw new Error('infrastructure-failure outcome must be zero');
+    const evidenceKind = record.evidenceKind === 'tool-failed'
+      ? 'tool-failed'
+      : record.evidenceKind === 'capability-failure'
+        ? 'capability-failure'
+        : record.evidenceKind === 'infrastructure-failure'
+          ? 'infrastructure-failure'
+          : record.evidenceKind === 'goal-verified'
+            ? 'verified-goal'
+          : 'tool-completed';
+    this.observeDecisionOutcome(record.decision.id,{modelId:record.chosenModel,nodeId:record.nodeId,success:record.outcome===1,at:record.at,
+      tokens:record.costs?.tokens??undefined,cost:record.costs?.money??undefined,
+      failureMode:record.failureMode??(record.evidenceKind==='infrastructure-failure'?'integrity':undefined), evidenceKind});
+  }
+
+  /** 批次开始：完整检查点 + 冻结探针基线。autoGate 启用时勿与手动批次混用 */
   beginBatch(probes: ForgettingProbeSet, now: number): void {
-    this.batchMark = this.events.length;
+    if (this.batchCheckpoint) throw new Error('PlasticityLoop.beginBatch: batch already open');
     this.batchBaseline = probes.score((id) => this.predict(id, now));
-    this.batchProbes = probes;
+    this.batchProbes = new ForgettingProbeSet(probes.list());
+    this.batchCheckpoint = this.checkpoint();
+    this.batchCount = 0;
+    this.persist();
   }
 
   /**
-   * 批次结束：探针门控提交。退化 → 丢弃批次事件并从日志确定性重放，
-   * 状态逐位回到批前（同序浮点重放的精确相等性是回滚的数学根基）。
+   * 批次结束：冻结探针门控提交。退化时整体恢复批前检查点。
    */
   endBatch(probes: ForgettingProbeSet, now: number): BatchDecision {
     if (this.batchBaseline === undefined) throw new Error('PlasticityLoop.endBatch: 须先 beginBatch');
-    const after = probes.score((id) => this.predict(id, now));
+    if (JSON.stringify(probes.list()) !== JSON.stringify(this.batchProbes!.list())) {
+      throw new Error('PlasticityLoop.endBatch: probes differ from frozen batch probes');
+    }
+    const after = this.batchProbes!.score((id) => this.predict(id, now));
     const verdict = probeVerdict(this.batchBaseline, after, this.probeTol);
-    this.batchBaseline = undefined;
-    this.batchProbes = undefined;
-    if (!verdict.degraded) return { committed: true, verdict, rejectedEvents: 0 };
-    const rejectedEvents = this.events.length - this.batchMark;
-    this.events.length = this.batchMark;
-    this.rebuildFromLog();
-    this.rejections += 1;
+    const rejectedEvents = verdict.degraded ? this.batchCount : 0;
+    if (verdict.degraded) {
+      // A rejected learning suffix must not erase attempt-state evidence that
+      // arrived during the same window. Preserve only explicitly non-learning
+      // facts, then rebuild the audit chain at the restored learning boundary.
+      const received = this.received, audit = this.batchAudit;
+      this.restoreCheckpoint(this.batchCheckpoint!);
+      // Rejection is itself a final delivery decision. Replaying the outbox
+      // must never sneak a rejected event back into a later batch.
+      this.received = received;
+      if (audit) {
+        const prefix = audit.anchor === this.chainHead ? this.events : [];
+        const combined = [...prefix, ...audit.events];
+        const dropped = combined.length - this.cfg.eventLimit;
+        if (dropped > 0) this.chainAnchor = combined[dropped - 1].hash!;
+        else if (!prefix.length) this.chainAnchor = audit.anchor;
+        this.events = combined.slice(-this.cfg.eventLimit);
+        this.chainHead = audit.head;
+      }
+      this.rejections += 1;
+    }
+    this.clearBatch();
     this.persist();
-    return { committed: false, verdict, rejectedEvents };
+    return { committed: !verdict.degraded, verdict, rejectedEvents };
   }
 
   // ── 自动遗忘门控（生产形态：每 window 事件一轮考卷） ──
@@ -456,31 +627,25 @@ export class PlasticityLoop {
   /** 开窗：从**本窗口之前**的历史冻结探针 + 记录批前基线（考卷在开考前印好） */
   private openAutoWindow(at: number): void {
     const gate = this.autoGate!;
-    this.batchMark = this.events.length;
-    if (this.events.length < gate.minHistory) return; // 无考卷不判卷：本窗口直通
-    const history = this.events.map((e) => ({
+    const eligible = this.events.filter(e => !auditOnly(e));
+    if (eligible.length < gate.minHistory) return;
+    const history = eligible.map((e) => ({
       contributors: e.contributors.map((c) => ({ agentId: c.agentId, success: c.success ?? e.success })),
       success: e.success,
     }));
     const probes = freezeProbes(history, Math.min(gate.probeSize, history.length), this.autoRand, at);
+    if (this.batchCheckpoint) throw new Error('PlasticityLoop: cannot mix manual and automatic batches');
     this.batchBaseline = probes.score((id) => this.predict(id, at));
     this.batchProbes = probes;
+    this.batchCheckpoint = this.checkpoint();
+    this.batchCount = 0;
   }
 
   /** 关窗：批后评分，退化即回滚本窗口（与手动 endBatch 同一机制） */
   private closeAutoWindow(at: number): void {
     this.autoWindowCount = 0;
     const probes = this.batchProbes;
-    const baseline = this.batchBaseline;
-    this.batchProbes = undefined;
-    this.batchBaseline = undefined;
-    if (!probes || !baseline) return;
-    const after = probes.score((id) => this.predict(id, at));
-    const verdict = probeVerdict(baseline, after, this.probeTol);
-    if (!verdict.degraded) return;
-    this.events.length = this.batchMark;
-    this.rebuildFromLog();
-    this.rejections += 1;
+    if (probes && this.batchBaseline) this.endBatch(probes, at);
   }
 
   // ── 持久化（原子落盘：tmp + rename；构造时自动加载） ──
@@ -491,11 +656,12 @@ export class PlasticityLoop {
       const dir = dirname(this.persistPath);
       mkdirSync(dir, { recursive: true });
       const tmp = `${this.persistPath}.tmp`;
-      writeFileSync(tmp, JSON.stringify(this.snapshotState()), 'utf8');
+      const fd=openSync(tmp,'w',0o600);
+      try{writeFileSync(fd,JSON.stringify(this.snapshotState()),'utf8');fsyncSync(fd);}finally{closeSync(fd);}
       renameSync(tmp, this.persistPath);
     } catch (err) {
-      // 持久化失败不阻断学习（内存态仍正确）；下次变更重试
-      console.warn(`[plasticity] 状态落盘失败（${this.persistPath}）：${err instanceof Error ? err.message : String(err)}`);
+      // Keep facts in memory, but do not acknowledge durable ingestion.
+      throw new Error(`Plasticity persistence failed: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
@@ -507,8 +673,7 @@ export class PlasticityLoop {
       if (!snap || !Array.isArray(snap.events)) throw new Error('快照结构不符');
       this.restoreState(snap);
     } catch (err) {
-      // 损坏即诚实重启：保留损坏文件供审计，内存态从零开始
-      console.warn(`[plasticity] 状态加载失败，从零开始（${p}）：${err instanceof Error ? err.message : String(err)}`);
+      throw new Error(`Plasticity recovery failed; snapshot preserved: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
@@ -525,28 +690,101 @@ export class PlasticityLoop {
   }
 
   /**
-   * 审计窗口是否已发生裁剪（G5 宪法取证口径）：事件数打满 eventLimit
-   * 即裁剪曾发生；未打满时**任何**证据短缺都不可能是裁剪——只能是
-   * 虚账。裁剪豁免必须由本客观状态背书，不许自我声明。
+   * 审计窗口是否已发生裁剪：锚点离开创世值才是裁剪证据。
    */
   prunedWindow(): boolean {
-    return this.events.length >= this.cfg.eventLimit;
+    return this.chainAnchor !== GENESIS_HASH;
   }
 
   /** 可持久化快照（重启续学 / 审计篡改注入，与 ledger.snapshotState 同构） */
-  snapshotState(): { events: TaskOutcomeSignal[]; chainHead: string; chainAnchor: string } {
+  snapshotState(): PlasticitySnapshot {
     return {
-      events: this.eventLog(),
-      chainHead: this.chainHead,
-      chainAnchor: this.chainAnchor,
+      ...this.checkpoint(), version: 2, rejections: this.rejections,
+      received:[...this.received],decisions:structuredClone([...this.decisions.values()]),
+      randomState: this.autoRand.state(), autoWindowCount: this.autoWindowCount,
+      ...(this.batchCheckpoint && this.batchBaseline && this.batchProbes ? { batch: {
+        before: structuredClone(this.batchCheckpoint), count: this.batchCount,
+        ...(this.batchAudit ? { audit: structuredClone(this.batchAudit) } : {}),
+        baseline: { ...this.batchBaseline }, probes: this.batchProbes.list(),
+      } } : {}),
     };
   }
 
-  /** 导入快照：整体替换事件日志并从日志确定性重放派生态 */
-  restoreState(snap: { events: TaskOutcomeSignal[]; chainHead?: string; chainAnchor?: string }): void {
+  /** v2 恢复完整检查点；旧格式只能从仍保留的事件重放，不可重建已丢弃历史。 */
+  restoreState(snap: { events: TaskOutcomeSignal[]; chainHead?: string; chainAnchor?: string } | PlasticitySnapshot): void {
+    if (!snap || typeof snap !== 'object' || Array.isArray(snap) || !Array.isArray(snap.events)) {
+      throw new Error('invalid learning snapshot');
+    }
+    if (snap.events.length > this.cfg.eventLimit) throw new Error('learning snapshot exceeds event limit');
+    for (const event of snap.events) validateTaskOutcomeSignal(event);
+    if ('version' in snap) {
+      if (snap.version !== 2) throw new Error('PlasticityLoop: unsupported snapshot version');
+      for(const n of [snap.rejections,snap.autoWindowCount])if(!Number.isSafeInteger(n)||n<0)throw new Error('invalid learning recovery counters');
+      if (!Number.isInteger(snap.randomState) || snap.randomState < -0x80000000 || snap.randomState > 0xffffffff)
+        throw new Error('invalid learning random state');
+      const received=new Map(snap.received??snap.events.map(e=>[e.taskId,eventFingerprint(e)] as [string,string]));
+      if(snap.received&&received.size!==snap.received.length)throw new Error('duplicate received learning identity');
+      for(const [id,hash] of received)if(!id||!/^[0-9a-f]{64}$/.test(hash))throw new Error('invalid received learning identity');
+      for(const e of snap.events){
+        const stored = received.get(e.taskId);
+        if (stored !== eventFingerprint(e) && stored !== legacyEventFingerprint(e)) throw new Error('learning event differs from received identity');
+        received.set(e.taskId, eventFingerprint(e));
+      }
+      const decisions=new Map<string,CounterfactualDecisionReceipt>();
+      for(const d of snap.decisions??[]){validateLearningDecision(d);if(decisions.has(d.id))throw new Error('duplicate learning decision');decisions.set(d.id,structuredClone(d));}
+      for(const e of snap.events)if(e.decisionId!==undefined){
+        const d=decisions.get(e.decisionId);
+        if(!d||e.taskId!==`decision:${d.id}`||e.forecastP!==d.predictions[d.chosenModel]||e.taskContext!==d.taskType||e.contributors.length!==1||e.contributors[0].agentId!==`model:${d.chosenModel}`||e.at<d.at)throw new Error('learning state contradicts original decision');
+      }
+      // Construct before swapping live state; pending windows retain their original
+      // probe, checkpoint and event count even if the audit suffix was trimmed.
+      const probes = snap.batch ? new ForgettingProbeSet(snap.batch.probes) : undefined;
+      if(snap.batch){const probe=new PlasticityLoop();probe.restoreCheckpoint(snap.batch.before);if(!Number.isSafeInteger(snap.batch.count)||snap.batch.count<0)throw new Error('invalid batch event count');}
+      const audit = snap.batch?.audit;
+      if (audit && snap.batch) {
+        const before = snap.batch.before;
+        const prior = new Set(before.received?.map(([id]) => id) ?? before.events.map(e => e.taskId));
+        if (!Array.isArray(audit.events) || !audit.events.length || audit.events.length > this.cfg.eventLimit
+          || !/^[0-9a-f]{64}$/.test(audit.anchor)
+          || audit.events.length < this.cfg.eventLimit && audit.anchor !== before.chainHead)
+          throw new Error('invalid batch audit boundary');
+        let hash = audit.anchor;
+        for (const e of audit.events) {
+          validateTaskOutcomeSignal(e);
+          if (!auditOnly(e) || prior.has(e.taskId) || received.get(e.taskId) !== eventFingerprint(e)
+            || hashEvent(hash, e) !== e.hash) throw new Error('invalid batch audit event');
+          prior.add(e.taskId);
+          hash = e.hash!;
+        }
+        if (hash !== audit.head) throw new Error('invalid batch audit head');
+      }
+      this.restoreCheckpoint(snap);
+      this.received=received;this.decisions=decisions;
+      this.clearBatch();
+      this.rejections = snap.rejections;
+      this.autoRand.restore(snap.randomState); this.autoWindowCount = snap.autoWindowCount;
+      if (snap.batch) {
+        this.batchCheckpoint = structuredClone(snap.batch.before); this.batchCount = snap.batch.count;
+        if (audit) this.batchAudit = structuredClone(audit);
+        else {
+          // Legacy v2 carries only the retained live suffix.
+          const before = snap.batch.before;
+          const prior = new Set(before.received?.map(([id]) => id) ?? before.events.map(e => e.taskId));
+          for (const e of this.events) if (!prior.has(e.taskId) && auditOnly(e)) this.retainBatchFact(e);
+        }
+        this.batchBaseline = { ...snap.batch.baseline }; this.batchProbes = probes;
+      }
+      return;
+    }
+    this.clearBatch(); this.autoWindowCount = 0;
     this.events = snap.events.map((e) => ({ ...e, contributors: e.contributors.map((c) => ({ ...c })) }));
     this.chainAnchor = snap.chainAnchor ?? GENESIS_HASH;
+    if (this.chainAnchor !== GENESIS_HASH) {
+      console.warn('[plasticity] legacy truncated snapshot: only retained-window learning can be recovered; full historical state is unavailable');
+    }
     this.rebuildFromLog();
+    this.received=new Map(this.events.map(e=>[e.taskId,eventFingerprint(e)]));this.decisions=new Map();
+    if (snap.chainHead !== undefined) this.chainHead = snap.chainHead;
   }
 
   /**
@@ -558,14 +796,16 @@ export class PlasticityLoop {
     for (const t of ledger.audit(this.cfg.eventLimit)) {
       if (t.reason === 'task-dividend') ledgerSuccessMints += 1;
     }
-    const loopSuccessEvents = this.events.filter((e) => e.success).length;
+    const loopSuccessEvents = this.events.filter((e) => e.success
+      && e.evidenceKind !== 'infrastructure-failure'
+      && (e.evidenceKind === undefined || !NON_LEARNING_EVIDENCE.has(e.evidenceKind))).length;
     return { ledgerSuccessMints, loopSuccessEvents, match: ledgerSuccessMints === loopSuccessEvents };
   }
 
   // ── 内部：应用与重放 ──
 
   private readArm(id: string, now: number) {
-    return readEvidence(this.armOf(id, now).evidence, now);
+    return readEvidence((this.arms.get(id) ?? new ArmState(now)).evidence, now);
   }
 
   private armOf(id: string, now: number): ArmState {
@@ -579,16 +819,20 @@ export class PlasticityLoop {
 
   /** 单事件的三内核增量更新（重放与在线走同一条路——等价性由此保证） */
   private applyEvent(e: TaskOutcomeSignal): void {
+    // These categories describe the state of the attempt, rather than a
+    // verified model outcome. They remain in the immutable event chain and can
+    // be consumed by recovery/audit code, while model posteriors stay unchanged.
+    if (auditOnly(e)) return;
     const y = e.success ? 1 : 0;
     // G1 分账：任务被基础设施失败完全审查（task 失败且全体失败贡献者
     // 均为 infra）→ 删失观测，校准器不入账（预报学的是能力条件下的
     // 任务成功，瞬态环境故障不是能力信息）
-    const censored =
-      !e.success && e.contributors.length > 0 && e.contributors.every((c) => (c.success ?? e.success) === false && c.failureMode !== undefined && INFRA_MODES.has(c.failureMode));
+    const censored = e.evidenceKind === 'infrastructure-failure' ||
+      (!e.success && e.contributors.length > 0 && e.contributors.every((c) => (c.success ?? e.success) === false && c.failureMode !== undefined && INFRA_MODES.has(c.failureMode)));
     for (const c of e.contributors) {
       const arm = this.armOf(c.agentId, e.at);
       const nodeOk = c.success ?? e.success;
-      const infra = !nodeOk && c.failureMode !== undefined && INFRA_MODES.has(c.failureMode);
+      const infra = !nodeOk && (e.evidenceKind === 'infrastructure-failure' || c.failureMode !== undefined && INFRA_MODES.has(c.failureMode));
       if (infra) {
         // 可用性科目：只计数，不碰能力后验（key 死了 ≠ 模型差了）
         arm.observeInfra(e.at);
@@ -609,12 +853,63 @@ export class PlasticityLoop {
   private rebuildFromLog(): void {
     this.arms = new Map();
     this.calibrator = gatedCalibrator(this.calibratorOptions ?? {});
-    this.chainHead = GENESIS_HASH;
+    this.chainHead = this.chainAnchor;
     for (const e of this.events) {
       // 保留事件原哈希：重建不改写历史，只重放学习状态
       this.chainHead = e.hash!;
       this.applyEvent(e);
     }
+  }
+
+  private checkpoint(): LearningCheckpoint {
+    return { events: this.eventLog(), chainHead: this.chainHead, chainAnchor: this.chainAnchor,
+      received: [...this.received],
+      learner: { arms: [...this.arms].map(([id, arm]) => [id, arm.snapshotState()]), calibrator: this.calibrator.snapshotState() } };
+  }
+
+  private restoreCheckpoint(checkpoint: LearningCheckpoint): void {
+    if (!Array.isArray(checkpoint.events)) throw new Error('invalid learning checkpoint events');
+    for (const event of checkpoint.events) validateTaskOutcomeSignal(event);
+    const arms = new Map(checkpoint.learner.arms.map(([id, state]) => [id, ArmState.fromState(state)]));
+    const calibrator = GatedCalibrator.fromState(checkpoint.learner.calibrator);
+    let hash=checkpoint.chainAnchor;
+    if(!/^[0-9a-f]{64}$/.test(hash))throw new Error('invalid learning anchor');
+    for(const e of checkpoint.events){if(hashEvent(hash,e)!==e.hash)throw new Error('invalid learning event chain');hash=e.hash!;}
+    if(hash!==checkpoint.chainHead)throw new Error('invalid learning chain head');
+    const received = new Map(checkpoint.received ?? checkpoint.events.map(e => [e.taskId, eventFingerprint(e)] as [string, string]));
+    if(received.size!==(checkpoint.received??checkpoint.events).length
+      ||new Set(checkpoint.events.map(e=>e.taskId)).size!==checkpoint.events.length)throw new Error('duplicate checkpoint identity');
+    for(const [id,fingerprint] of received)if(!id||!/^[0-9a-f]{64}$/.test(fingerprint))throw new Error('invalid checkpoint identity');
+    for (const event of checkpoint.events) {
+      const stored = received.get(event.taskId);
+      if (stored !== eventFingerprint(event) && stored !== legacyEventFingerprint(event)) throw new Error('learning checkpoint identity conflict');
+      received.set(event.taskId, eventFingerprint(event));
+    }
+    this.events = structuredClone(checkpoint.events);
+    this.chainHead = checkpoint.chainHead; this.chainAnchor = checkpoint.chainAnchor;
+    this.received = received;
+    this.arms = arms; this.calibrator = calibrator;
+  }
+
+  private clearBatch(): void {
+    this.batchAudit = undefined;
+    this.batchCheckpoint = undefined; this.batchCount = 0;
+    this.batchBaseline = undefined; this.batchProbes = undefined;
+  }
+
+  /** Re-attach immutable non-learning evidence after a learning rollback. The
+   * semantic payload and identity remain unchanged. Only its chain position is
+   * re-hashed because the rejected learning suffix is no longer part of the
+   * accepted audit history. */
+  private retainBatchFact(signal: TaskOutcomeSignal): void {
+    const start = this.batchCheckpoint!.chainHead;
+    const audit: NonNullable<typeof this.batchAudit> = this.batchAudit ?? { anchor: start, head: start, events: [] };
+    const entry = structuredClone(signal);
+    entry.hash = hashEvent(audit.head, entry);
+    audit.head = entry.hash;
+    audit.events.push(entry);
+    if (audit.events.length > this.cfg.eventLimit) audit.anchor = audit.events.shift()!.hash!;
+    this.batchAudit = audit;
   }
 }
 
@@ -622,13 +917,12 @@ export class PlasticityLoop {
 
 /** 与 SymbiosisRuntime.settleTaskOutcome 同形的宿主（鸭子类型，便于测试替身） */
 export interface SettleHost {
-  settleTaskOutcome(success: boolean, contributors: Array<{ agentId: string; weight?: number }>): unknown;
+  settleTaskOutcome(success: boolean, contributors: Array<{ agentId: string; weight?: number }>, learning?: {decisionId:string;nodeId:string;modelId:string}): unknown;
 }
 
 /**
  * 把学习闭环挂到结算口上（opt-in，零漂移）：
- * - 调用方触发 settleTaskOutcome(success, …) → 先用**当前**后验生成预报
- *   （尚未被本结局污染），原结算照常执行，随后把结局喂给学习回路；
+ * - 只从调用方预先保存的决策凭据学习；旧两参调用保留结算，不补造预测。
  * - 返回 detach——卸载后宿主方法逐位还原（含「自身属性 vs 原型方法」的
  *   归位），未挂载时系统行为与本模块不存在完全一致。
  */
@@ -639,19 +933,14 @@ export function attachPlasticity(
 ): () => void {
   const orig = host.settleTaskOutcome.bind(host);
   const hadOwn = Object.prototype.hasOwnProperty.call(host, 'settleTaskOutcome');
-  let seq = 0;
-  (host as { settleTaskOutcome: SettleHost['settleTaskOutcome'] }).settleTaskOutcome = (success, contributors) => {
+  (host as { settleTaskOutcome: SettleHost['settleTaskOutcome'] }).settleTaskOutcome = (success, contributors, learning) => {
     const t = now();
-    const forecastP = loop.forecast(contributors.map((c) => c.agentId), t);
+    if(learning){
+      if(contributors.length!==1||contributors[0].agentId!==`model:${learning.modelId}`)throw new Error('settlement contributors do not match decision');
+      if(!loop.canObserveDecisionOutcome(learning.decisionId,learning.modelId,learning.nodeId))throw new Error('settlement decision receipt unavailable');
+    }
     const result = orig(success, contributors);
-    loop.observeTask({
-      taskId: `settle-${++seq}-${t}`,
-      success,
-      contributors: contributors.map((c) => ({ agentId: c.agentId })),
-      forecastP,
-      at: t,
-      source: 'settle-wrapper',
-    });
+    if(learning) loop.observeDecisionOutcome(learning.decisionId,{modelId:learning.modelId,nodeId:learning.nodeId,success,at:t});
     return result;
   };
   return () => {
@@ -670,18 +959,65 @@ function hashEvent(prevHash: string, e: Omit<TaskOutcomeSignal, 'hash'>): string
     .map((c) => `${c.agentId}:${c.tokens ?? ''}:${c.cost ?? ''}:${c.success === undefined ? '' : c.success ? 1 : 0}:${c.failureMode ?? ''}`)
     .join(',');
   return createHash('sha256')
+    // Preserve the deployed decision suffix and the unsuffixed legacy rows.
     .update(`${prevHash}|${e.taskId}|${agents}|${e.success ? 1 : 0}|${e.forecastP}|${e.at}|${e.taskContext ?? ''}`)
+    .update(e.decisionId === undefined ? '' : '|decision:' + JSON.stringify([e.decisionId, e.evidenceKind ?? null]))
     .digest('hex');
 }
 
+function eventFingerprint(e:TaskOutcomeSignal):string {
+  return createHash('sha256').update(JSON.stringify([
+    e.taskId, e.decisionId ?? null, e.evidenceKind ?? null, e.source ?? null,
+    e.success, e.forecastP, e.at, e.taskContext ?? null,
+    e.contributors.map(c => [c.agentId, c.success ?? null, c.failureMode ?? null, c.tokens ?? null, c.cost ?? null]),
+  ])).digest('hex');
+}
+export function legacyEventFingerprint(e:TaskOutcomeSignal):string { return hashEvent(GENESIS_HASH,{...e,at:0}); }
+function validateTaskOutcomeSignal(signal: TaskOutcomeSignal): void {
+  if (!signal || typeof signal !== 'object' || Array.isArray(signal)
+    || typeof signal.taskId !== 'string' || !signal.taskId
+    || !Number.isSafeInteger(signal.at) || signal.at < 0
+    || typeof signal.success !== 'boolean'
+    || !Number.isFinite(signal.forecastP) || signal.forecastP < 0 || signal.forecastP > 1
+    || !Array.isArray(signal.contributors) || signal.contributors.length === 0
+    || signal.evidenceKind !== undefined && !EVIDENCE_KINDS.includes(signal.evidenceKind)
+    || signal.source !== undefined && !LEARNING_SOURCES.includes(signal.source)) {
+    throw new Error('invalid learning event');
+  }
+  if (signal.decisionId !== undefined && (typeof signal.decisionId !== 'string' || !signal.decisionId)) {
+    throw new Error('invalid learning decision identity');
+  }
+  if ((signal.evidenceKind === 'tool-failed' || signal.evidenceKind === 'capability-failure' || signal.evidenceKind === 'infrastructure-failure') && signal.success) {
+    throw new Error('failure evidence cannot report success');
+  }
+  if (signal.evidenceKind === 'not-executed' && signal.success) throw new Error('not-executed evidence cannot report success');
+  if ((signal.evidenceKind === 'tool-completed' || signal.evidenceKind === 'human-confirmed') && !signal.success) throw new Error('positive evidence cannot report failure');
+  for (const contributor of signal.contributors) {
+    if (!contributor || typeof contributor !== 'object' || Array.isArray(contributor)
+      || typeof contributor.agentId !== 'string' || !contributor.agentId
+      || contributor.success !== undefined && typeof contributor.success !== 'boolean'
+      || contributor.failureMode !== undefined && !FAILURE_MODES.includes(contributor.failureMode)) {
+      throw new Error('invalid learning contributor');
+    }
+    for (const amount of [contributor.tokens, contributor.cost]) {
+      if (amount !== undefined && (!Number.isFinite(amount) || amount < 0)) throw new Error('invalid learning cost');
+    }
+  }
+}
+function validateLearningDecision(d:CounterfactualDecisionReceipt):void {
+  if(!d||typeof d.id!=='string'||!d.id||typeof d.nodeId!=='string'||!d.nodeId||typeof d.chosenModel!=='string'||!d.chosenModel||typeof d.taskType!=='string'||!d.taskType||!Number.isSafeInteger(d.at)||d.at<0)throw new Error('invalid learning decision');
+  const p=d.predictions?.[d.chosenModel];if(p!==null && (typeof p!=='number'||!Number.isFinite(p)||p<0||p>1))throw new Error('invalid action-before forecast');
+}
+
 /** 与内核验证脚本共用口径的确定性 PRNG（autoGate 探针采样用） */
-function mulberry32(seed: number): () => number {
+function mulberry32(seed: number) {
   let a = seed >>> 0;
-  return () => {
+  const next = () => {
     a |= 0;
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+  return Object.assign(next, { state: () => a >>> 0, restore: (state: number) => { a = state | 0; } });
 }

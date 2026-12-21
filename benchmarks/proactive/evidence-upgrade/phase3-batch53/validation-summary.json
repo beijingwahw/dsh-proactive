@@ -1,0 +1,289 @@
+{
+  "version": "file-nonexecution-validation.v1",
+  "status": "verified-nonexecution-reconciliation-and-native-successor-mechanism",
+  "sourceChecks": 11,
+  "builtNode22Checks": 11,
+  "constructorChecks": 14,
+  "scoringChecks": 8,
+  "relatedChecks": 207,
+  "typecheck": true,
+  "esmDtsBuild": true,
+  "runtimeExports": 1270,
+  "verifierRegistry": 311,
+  "fullRegistryExecuted": false,
+  "recovery": {
+    "states": 294,
+    "records": 5026,
+    "releases": 74,
+    "additions": 21,
+    "newBudgetRoots": 24,
+    "fullStateEqualAcrossNode22And24": true,
+    "originalBytesUnchanged": true
+  },
+  "native": {
+    "comparison": {
+      "frozenNet": -19.035617735000002,
+      "successorNet": -10.126970165000003,
+      "difference": 8.90864757,
+      "unit": "work-credit",
+      "confidenceInterval": null
+    },
+    "absoluteNetsPositive": false,
+    "totalCollectionLiability": {
+      "cpuMs": 21859.375,
+      "wallMs": 73032.129,
+      "credits": 59.1625879,
+      "queries": 10,
+      "actions": 10,
+      "modelTokens": 0
+    },
+    "priorFailedProcessExpense": 2.3306073,
+    "originalReplayPermitted": false,
+    "policyPromoted": false,
+    "fullSystemCostsMeasured": false,
+    "unmeasured": [
+      "outer launcher",
+      "final host certification"
+    ],
+    "fullAlgorithmImprovementEstablished": false
+  },
+  "changedProductionFiles": [
+    "dist/index.d.mts",
+    "dist/index.mjs",
+    "scripts/run-file-generation-native.mjs",
+    "scripts/verify-all.mjs",
+    "src/index.ts",
+    "src/runtime/file-collection-budget.ts"
+  ],
+  "files": [
+    {
+      "file": "dist/index.d.mts",
+      "sha256": "7e64168f47bd2adf9faca9d60176683826d0906dfb7f84b7d48bd7526ee0a248"
+    },
+    {
+      "file": "dist/index.mjs",
+      "sha256": "505dae3904a126686215b6337d437731c4d832b9ee358c49f3fad21256262541"
+    },
+    {
+      "file": "scripts/run-file-generation-native.mjs",
+      "sha256": "528147308832389a810a7d9657efbfb8337e75a543da95d1ba0efc43ab8e466d"
+    },
+    {
+      "file": "scripts/verify-all.mjs",
+      "sha256": "1f66a4a0b66d17e958b493311faf875e6d8ca33329b4d2a7efaaf75df88b9642"
+    },
+    {
+      "file": "src/index.ts",
+      "sha256": "f2613e57b371bf5fe4f1ce886299d519b2cadec8daff78d75b6cc14d91e07074"
+    },
+    {
+      "file": "src/runtime/file-collection-budget.ts",
+      "sha256": "9abca37816685545751daa910c5e912bcf4e0ad05bf97cfd09104908631440ab"
+    },
+    {
+      "file": "docs/file-collection-nonexecution.md",
+      "sha256": "ee72100528570e60ecf46b83425b5280551c512cf624f1b2f6b5b759d0e82278"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/README.md",
+      "sha256": "69330a3361ab91bd899d86341d8e297763e0677b4eef19f839d1656fa8546db4"
+    },
+    {
+      "file": "scripts/verify-file-nonexecution-budget.mjs",
+      "sha256": "ad33d0e3e62d7c453ee8f710a1b08cd39e6be83260b1fce3163189e77f00a66f"
+    },
+    {
+      "file": "scripts/lib/generation-construction-audit.mjs",
+      "sha256": "154b6654e4d351a45991b9fa2b8b7d2a3340c2d13d1067e9790a0118d1ee4e71"
+    },
+    {
+      "file": "scripts/audit-file-generation-construction.mjs",
+      "sha256": "e1c2b8acc9ed1cd223a26f30dc52632eb84734d082893e8c6ee590024067142a"
+    },
+    {
+      "file": "scripts/run-generation-construction-regressions.mjs",
+      "sha256": "485f4cf608e4d15d254ce2a738ce5645871ec18bbb029ea3f071b50915718139"
+    },
+    {
+      "file": "scripts/reconcile-file-generation-construction.mjs",
+      "sha256": "fb4d433d088d6f5640e8464c84d491628ee10870fd3b7dba7a911e459d8c4572"
+    },
+    {
+      "file": "scripts/score-file-generation-native.mjs",
+      "sha256": "2915d360bd4d334f5149209db50eb7420eb7b0ba7e29a6ff5f101d9b99c09e90"
+    },
+    {
+      "file": "scripts/run-generation-score-regressions.mjs",
+      "sha256": "d0ed0888091e84fa02cbf7940b66fa9df3e954dfe9ddadc9f5c42264920217d9"
+    },
+    {
+      "file": "scripts/replay-file-nonexecution-batch53.mjs",
+      "sha256": "209e5fc842c9da6f67840223b231cf85968884c4783d6460e09f05b5b2938229"
+    },
+    {
+      "file": "scripts/finalize-nonexecution-batch53.mjs",
+      "sha256": "a379695c017659800b584bc2c0c5760cac36f62a09df12030fa6fe7b0b177eea"
+    },
+    {
+      "file": ".verifier-tmp/recovery-nonexecution-batch53.mjs",
+      "sha256": "33e4f3f72122e9cd8ade7b5f5903254618525469767c6cb0367857524ce05760"
+    },
+    {
+      "file": ".verifier-tmp/related-nonexecution-batch53.mjs",
+      "sha256": "953172b32f8503d936b6cee53c40f29ec06e0e4621ccc906ba6161cf68103ec9"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/scoring-faults/results.json",
+      "sha256": "65fd6c226cc398bec529d782c7ea157f54cd4e96013b19ca65b13519e1380416"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/after-built-node22.json",
+      "sha256": "2e73c7cf92d42742cd388b2be9e7092275cd415ca00130ff72142d4f4036a8bb"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/after-source.json",
+      "sha256": "2e73c7cf92d42742cd388b2be9e7092275cd415ca00130ff72142d4f4036a8bb"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/before-port.json",
+      "sha256": "070dccde4ce59047ec51b22d18de4b7b18064a928448f8089de10294ebeba14f"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/constructor-faults.json",
+      "sha256": "a1df699e39939b2974f232e9e973e7bb3d157beaa96f76b01a07c43073394b39"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/constructor-proof-node22.json",
+      "sha256": "fd8dd7858dd6543f61c417b8dc7bf4c01d072b084dff20ec18b072ed038b8dfc"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/constructor-proof-node24.json",
+      "sha256": "fd8dd7858dd6543f61c417b8dc7bf4c01d072b084dff20ec18b072ed038b8dfc"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/generation-recovery-node22.json",
+      "sha256": "d0730c5932dd740ddbeb4d6a3a8264651af504dbb9a85edbf7cee98e77258f13"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/generation-recovery-node24.json",
+      "sha256": "64f9a569cec110b0d4de45f65b0f367d4bc5d3a4b85d64a50a2b23b8280cc2a7"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/historical-recovery-node22.json",
+      "sha256": "8166f3d44a4d7ca2a33e8ac6caf6250c99393484c6050bd2f476af5881098c98"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/historical-recovery-node24.json",
+      "sha256": "6232e530f979005085e145d576460fc289057c25488b67b66c852239ca70f65b"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/independent-native-node22.json",
+      "sha256": "fe2ca82f4a3cac4c17a9a3fb2945459118557254e53be0db5f6660d7a7b456a8"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/independent-native-node24.json",
+      "sha256": "fe2ca82f4a3cac4c17a9a3fb2945459118557254e53be0db5f6660d7a7b456a8"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/native-failure-reconciliation.json",
+      "sha256": "6d6b6c28d7fbb624141c33396904bdf4f10d1709837078b9f9f374fcbcdac360"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/native-generations-v2.collection.json",
+      "sha256": "ae557ab286e56c34b78129f8a98ac20eb1b16faea0144d187f251f73d286f1e4"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/native-generations-v2.launch-result.json",
+      "sha256": "efbb96e9879c2a0596d75003d570a1086cdc6df4f3c20bf7533e289e95eb5e10"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/native-generations-v2.protocol.json",
+      "sha256": "f8891d8431c5e702fbe240c947e7c2517367a17b68e2844658bda8e107da3ca0"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/native-preflight-node22.json",
+      "sha256": "880a2d98a4364762f812b9cb2a04e7dcec7fb79d2e8224a8ee9184c7e2c65f64"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/native-preflight-node24.json",
+      "sha256": "880a2d98a4364762f812b9cb2a04e7dcec7fb79d2e8224a8ee9184c7e2c65f64"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/nonexecution-recovery-node22.json",
+      "sha256": "0b6ba40b6de229a1b63e84a8d56d1a57a0b0fa795100e3c939e6eb17a58ac217"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/nonexecution-recovery-node24.json",
+      "sha256": "6ee31d0111bc14eba573c412c5885c8088b32eb1f843cb0bd4924254593efc3f"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/related-summary.json",
+      "sha256": "e87d1e5d5a8412d5842c8c1ee8929bb343fb778b9a1b64427afd16224cfe6997"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/verify-canary-evidence-related.json",
+      "sha256": "83a7e81a9f22b3d389328a51ab730d25b4a0ec981baf97d8436cd2b843c4b8db"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/verify-file-budgeted-evidence-related.json",
+      "sha256": "6f573f6cb27f4597527946bcacd2e3c80ed431c08f81f4063b2d17d7dd40597c"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/verify-file-collection-budget-related.json",
+      "sha256": "3ae3313fdc33072f65b7bf3cbfac51cffc53aba8366b7f85efd919b62e579360"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/verify-file-diagnostic-authority-related.json",
+      "sha256": "e251b771985a099f86bb68bf37f24b48a61c737cb9b6ad65a376cb2cab27a7bc"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/verify-file-failed-collection-related.json",
+      "sha256": "dc4f062af9e940eab80f79a2b813875cee389e25dc02ad5f6f464cf0794540f8"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/verify-file-finite-continuation-related.json",
+      "sha256": "740b4b4ba2b9b7b91b5f863d6439c9a2938915bf480438af19b3ae19e490b389"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/verify-file-finite-controls-related.json",
+      "sha256": "9566a9770add3fd0c504c1c7f0d4bae965902f223410e1cbc82a7a3864929708"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/verify-file-finite-generations-related.json",
+      "sha256": "1b349ac4dc61f39816000c5fbf649b088a3f4f4d03ac11710b0dbf15846c9ff9"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/verify-file-finite-goal-evidence-related.json",
+      "sha256": "d80cecf95fba41b9a772ab5975acdfc9c9b5c196bd1b4da0488dac08193ded30"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/verify-file-finite-policy-related.json",
+      "sha256": "1e493ba2986c65ab87a54de904f8610f900d90116bf3e8f9cbd45f0e68628856"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/verify-file-finite-release-related.json",
+      "sha256": "260be44f824951100587f7e7c83970d3a3b8804e494b665f2f0530ee8be70303"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/verify-file-goal-policy-related.json",
+      "sha256": "0d7df380bfc8775aac74510662f746a18931e66befb8fed1af62b03fce8e94d9"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/verify-file-policy-revisions-related.json",
+      "sha256": "a41c3b55f6c17ab93d14e7e229d0451c9b5184672e07679fa20dfdfb54bf915c"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/verify-goal-policy-gate-related.json",
+      "sha256": "740ebaf27ae3639fce55eab5c8658918fe2dae7eb6cc8342e45c4bc484d0346c"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/verify-process-tree-cost-related.json",
+      "sha256": "33f72c92abbed10482cb84c311d6f7ec92f1e46ea287c76caf43aac583dd4c3b"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch53/verify-shared-operations-related.json",
+      "sha256": "0a2c8e47200a7ed98ba14e5a7bd7fa840d92bbd8c1c3459e70c00726ba345600"
+    }
+  ],
+  "activeGoalComplete": false
+}

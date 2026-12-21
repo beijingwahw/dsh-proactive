@@ -1,0 +1,213 @@
+{
+  "schemaVersion": "1.0.0-external-benchmark-assessment",
+  "objective": "世界上最好的主动智能",
+  "benchmark": "ProAct / ProActEval",
+  "title": "Anticipate and Learn: Unleashing Idle-Time Compute in Proactive Agents",
+  "assessedAt": "2026-11-29T22:25:00Z",
+  "status": "INTEGRATION_ASSESSED_NOT_EXECUTED_PAID_API_AND_MUTABLE_MODEL_ALIASES_BLOCK_REPRODUCTION",
+  "evidenceClass": "PRIMARY_PAPER_AND_PINNED_PUBLIC_CODE_ARTIFACT_INSPECTION_ONLY_NOT_LOCALLY_REPRODUCED",
+  "objectiveRelevance": "ADJACENT_IDLE_TIME_CONVERSATIONAL_ANTICIPATION_NOT_CONTINUOUS_AMBIENT_DESKTOP_PROACTIVITY",
+  "guards": {
+    "localExecutionEstablished": false,
+    "localSuperiorityEstablished": false,
+    "worldBestEstablished": false,
+    "authorReportedResultsIndependentlyReproduced": false,
+    "externalCodeExecuted": false,
+    "externalDatasetDownloaded": false,
+    "credentialsInspected": false
+  },
+  "identity": {
+    "arxivId": "2605.25971",
+    "inspectedVersion": "v2",
+    "version1SubmittedAt": "2026-05-25",
+    "version2SubmittedAt": "2026-05-26",
+    "paperLicense": "CC BY 4.0",
+    "paperUrl": "https://arxiv.org/html/2605.25971v2",
+    "authors": ["Haoyi Hu", "Qirong Lyu", "Xianghan Kong", "Weiwen Liu", "Jianghao Lin", "Zixuan Guo", "Yan Xu", "Yasheng Wang", "Weinan Zhang", "Yong Yu"],
+    "repository": {
+      "url": "https://github.com/AgentACE-AI/ProAct",
+      "commitSha": "7ac78fde0524443ebeb9d3173b78498c25625f57",
+      "commitTreeSha": "cee2963516e4d498b55b2e845ff2d6eebda3e7a6",
+      "commitMessage": "Update reproduction documentation",
+      "committedAt": "2026-05-26T09:28:36Z",
+      "gitSignatureVerified": false,
+      "gitSignatureReason": "unsigned",
+      "treeTruncated": false,
+      "blobCount": 319,
+      "blobBytes": 4282831,
+      "releaseOrTagIdentified": false
+    },
+    "scenarioTree": {
+      "path": "experiments/ProactiveBench/data/scenarios",
+      "treeSha": "5fe6a7fc97f297789d9805d29ee5a60b8d05dfea",
+      "jsonFiles": 200,
+      "jsonBytes": 2995514
+    }
+  },
+  "licensingAndAvailability": {
+    "codeLicense": "MIT",
+    "paperLicense": "CC BY 4.0",
+    "publicArtifactManifest": "ARTIFACT_MANIFEST.json",
+    "scenariosPubliclyIncluded": true,
+    "scenarioContent": "Fictional people, organizations, contact information, URLs, addresses, fact sheets, and ordered user-need graphs; no real user data.",
+    "included": ["Core runtime packages", "ProActEval generation and evaluation code", "200 scenario JSON files and scenario_groups.json", "MemBench adapter", "Focused public-release tests"],
+    "excluded": ["Raw traces", "results/detailed_results.json", "Upstream MemBench datasets", "Model checkpoints", "Large local result directories"],
+    "externalCosts": {
+      "proactEval": "OpenAI-compatible API credentials are required for simulator, assistant, and judge calls.",
+      "memBench": "Local Qwen setup and external upstream MemBench data/model access are required."
+    },
+    "datasetLicenseVerified": false,
+    "modelSnapshotPinned": false,
+    "modelAliases": ["gpt-4o", "gpt-4o-mini", "Qwen2.5-7B-Instruct"],
+    "reproductionBlocked": true
+  },
+  "benchmarkScope": {
+    "problem": "After a foreground dialogue turn, anticipate likely future information needs from dialogue history and persistent memory, acquire supporting evidence during an idle interval, and choose push, queue, or store delivery.",
+    "environment": "Closed-world synthetic multi-turn conversation with fictional fact sheets and hidden ordered user-need graphs.",
+    "scenarios": 200,
+    "domains": 40,
+    "scenariosPerDomain": 5,
+    "cognitiveArchetypes": ["Foundational Memory", "Translation and Gap Resolution", "Trace and Dependency Reasoning", "Handoff and Consistency Control", "Readiness and Follow-through"],
+    "timing": "Turn-boundary idle windows; the reported run uses a simulated five-second idle trigger after a response.",
+    "ambientPerception": false,
+    "desktopObservation": false,
+    "realToolSideEffects": false,
+    "userSimulator": "Traverses the ordered need sequence, emits the next unmet need, and skips needs already covered proactively.",
+    "coverageJudge": "LLM-based judge marks correctly conveyed facts, distorted or unsupported claims, and covered needs.",
+    "reportedRunConfiguration": {
+      "seed": 42,
+      "simulator": "gpt-4o",
+      "coverageJudge": "gpt-4o-mini",
+      "perSearchQueryBudget": 1,
+      "perIdleIntentLimit": 3,
+      "simulatedIdleTriggerSeconds": 5
+    }
+  },
+  "metrics": {
+    "proactEval": ["T80", "T100", "User Effort", "Total Coverage", "Must-Have Coverage", "Anticipation Recall", "Fact Accuracy", "Hallucination Rate", "Active Tokens"],
+    "userEffort": "Number of turns in which the user explicitly asks a question.",
+    "anticipationRecall": "Fraction of predictable needs covered before explicit request.",
+    "activeTokens": "Tokens used by Future-State Prediction, Idle-Time Acquisition, and push scoring; excludes ordinary reactive response generation, user simulation, coverage judging, and evaluation-only push judging.",
+    "memBench": ["Reflective accuracy at 10k tokens", "Reflective accuracy at 100k tokens"],
+    "statisticalReporting": "Paper reports paired nonparametric scenario bootstrap intervals with 10,000 resamples and seed 2026."
+  },
+  "authorReportedResults": {
+    "evidenceClass": "AUTHOR_REPORTED_NOT_LOCALLY_REPRODUCED",
+    "proactEvalDirectedIdleVersusReactive": {
+      "T80": {"reactive": 6.615, "directedIdle": 5.530, "relativeChangePercent": -16.4},
+      "T100": {"reactive": 8.110, "directedIdle": 6.910, "relativeChangePercent": -14.8},
+      "userEffort": {"reactive": 9.140, "directedIdle": 8.075, "relativeChangePercent": -11.7},
+      "totalCoverage": {"reactive": 0.892, "directedIdle": 0.956},
+      "mustHaveCoverage": {"reactive": 0.938, "directedIdle": 0.977},
+      "anticipationRecall": {"reactive": 0.0, "directedIdle": 0.428},
+      "factAccuracy": {"reactive": 0.972, "directedIdle": 0.985},
+      "hallucinationRate": {"reactive": 0.132, "directedIdle": 0.095, "relativeChangePercent": -28.1},
+      "activeTokens": {"reactive": 0, "directedIdle": 111800},
+      "averageScenarioRuntimeSeconds": {"reactive": 264.8, "directedIdle": 687.2}
+    },
+    "proactiveAgentComparison": {
+      "baselineType": "GPT-4o adaptation of the public ProactiveAgent decision protocol, not the official ProactiveAgent checkpoint.",
+      "judgeLabeledAnticipationRecall": {"adaptedProactiveAgent": 0.020, "proactDirectedIdle": 0.447},
+      "anticipatedNeeds": {"adaptedProactiveAgent": "32 / 1572", "proactDirectedIdle": "703 / 1572"}
+    },
+    "memBench": {
+      "model": "Qwen2.5-7B-Instruct",
+      "reflectiveAccuracy10k": {"bestPriorBaseline": 0.742, "proact": 0.843},
+      "reflectiveAccuracy100k": {"bestPriorBaseline": 0.833, "proact": 0.863}
+    },
+    "interpretationLimits": [
+      "Turn reductions are not wall-clock latency reductions; reported average scenario runtime rises from 264.8s to 687.2s.",
+      "Active-token accounting excludes simulator, reactive response, and evaluation-only judge costs.",
+      "The ProactiveAgent comparator is an adaptation rather than an official matched system run.",
+      "All values are author-reported on synthetic dialogue and were not independently reproduced."
+    ]
+  },
+  "timingCostAndReliability": {
+    "interruptionCostModeled": true,
+    "interruptionCostMeasuredInHumans": false,
+    "pushQueueStorePolicy": true,
+    "activeTokenCostReported": true,
+    "averageRuntimeReported": true,
+    "naturalIdleWindowEvaluation": false,
+    "ambientInterventionTimingMetric": false,
+    "interruptionRecoveryCostReported": false,
+    "annoyanceOrHarmMetricReported": false,
+    "calibratedRelianceMetricReported": false,
+    "longitudinalTrustMetricReported": false,
+    "humanParticipantStudyReported": false,
+    "naturalDeploymentReported": false,
+    "privacyAndSafetyTaskOutcomesReported": false
+  },
+  "coverageAgainstProactiveObjective": {
+    "strong": [
+      "Explicit future-need prediction from persistent memory and dialogue history.",
+      "Background evidence acquisition during idle intervals.",
+      "Utility-aware push, queue, or store delivery rather than unconditional interruption.",
+      "Public pinned code, public 200-scenario synthetic benchmark, artifact manifest, and focused tests.",
+      "Reported matched paired scenario statistics and compute-cost disclosure."
+    ],
+    "partial": [
+      "Synthetic turn-boundary idle timing, not continuously arriving ambient desktop events.",
+      "Model-scored interruption gate rather than measured human interruption burden.",
+      "LLM-judged coverage and factuality rather than independently observed real-world task outcomes.",
+      "Public scenarios but excluded raw traces and mutable API model aliases."
+    ],
+    "missing": [
+      "Continuous desktop or filesystem perception.",
+      "Unpredictable open-world intent changes and real tool side effects.",
+      "Natural longitudinal users, workflows, and time periods.",
+      "Measured human trust, interruption burden, safety, privacy, and task-success outcomes.",
+      "Independent reproduction and matched comparison with strong desktop proactive agents.",
+      "Immutable live-model snapshots and raw execution traces."
+    ]
+  },
+  "comparabilityDecision": {
+    "comparableToProjectFilesystemShadowMetrics": false,
+    "reason": "ProActEval measures conversational need coverage and turn reduction over synthetic ordered dialogues; the project's shadow and controlled filesystem protocols measure timed forecasts over metadata events. Inputs, timing, outcomes, and denominators differ.",
+    "appropriateUse": "Architecture reference for idle-time evidence acquisition, persistent memory, and value-aware delivery; a narrow synthetic dialogue baseline only.",
+    "adaptationRule": "Do not report ProActEval turn or coverage metrics as ambient desktop proactivity, and do not compare its numeric scores directly with project filesystem metrics."
+  },
+  "strictReproductionGates": [
+    "Pin the inspected unsigned repository commit and hash the complete scenario and code inventory.",
+    "Verify dataset/scenario licensing and source provenance before execution.",
+    "Obtain authorized API budget for simulator, assistant, coverage judge, and any push judging.",
+    "Pin immutable model snapshots or record that mutable API aliases prevent bit-for-bit historical reproduction.",
+    "Reconstruct the reported seed, five-second simulated idle trigger, intent limit, query budget, prompts, decoding, and all three conditions.",
+    "Run all 200 scenarios and preserve raw requests, responses, traces, failures, timings, token accounting, and artifact hashes.",
+    "Report total compute cost including simulator and judge calls rather than only active tokens.",
+    "Reproduce paired scenario bootstrap intervals with the reported resampling seed and preserve matched pairs.",
+    "Keep the GPT-4o ProactiveAgent adaptation distinct from an official ProactiveAgent system comparison.",
+    "Treat any desktop ambient-perception, real-tool, timing, safety, or human-study extension as a separate adaptation.",
+    "Require independent natural-deployment and human evidence before any world-best claim."
+  ],
+  "sourceInspection": {
+    "primaryPaperSnapshot": {
+      "kind": "arXiv HTML readable snapshot",
+      "sha256": "06cfd68378376bb4ea1e1348853bc5c7a1c00dd751c38826c8c7ef1658415a21",
+      "retention": "Temporary inspection snapshot; not redistributed as a benchmark artifact."
+    },
+    "inspectedRepositoryFiles": [
+      {"path": "README.md", "sha256": "021916f53544a2f88d963c7e1ed6c9be4fe0a6a8930e42645334a4ebe8aab207"},
+      {"path": "ARTIFACT_MANIFEST.json", "sha256": "b713dfc673941b6455e2f9bec38a8af4986ea0b67c93598eab16d639f9903daa"},
+      {"path": "LICENSE", "sha256": "dc838c4cf35b1d5bb886ecd7b378f0f015ddfc988f3d01e2b0965885c9777e83"}
+    ],
+    "verified": ["Paper v2 identity and CC BY 4.0 license label.", "Closed-world 200-scenario, 40-domain construction.", "Turn-boundary formulation and simulated five-second idle trigger.", "Metric definitions and Table 2 values.", "Runtime and active-token disclosure.", "GPT-4o ProactiveAgent adaptation rather than official checkpoint.", "Paper limitation to controlled synthetic evidence.", "Pinned unsigned repository commit and complete tree inventory.", "MIT code license.", "Public artifact manifest, 200 scenario files, exclusions, and external API/model requirements."],
+    "inspectionLimits": ["No external code, dataset, model, or API was executed.", "No credentials were inspected.", "Raw traces and detailed_results.json are excluded from the public artifact.", "API model aliases are mutable.", "No independent score reproduction or human deployment evidence exists."]
+  },
+  "completionAudit": {
+    "objective": "世界上最好的主动智能",
+    "status": "NOT_ACHIEVED",
+    "worldBestEstablished": false,
+    "contribution": "Adds a pinned public idle-time dialogue architecture and benchmark assessment while preventing conversational turn-efficiency evidence from being misclassified as ambient desktop superiority.",
+    "remainingGaps": ["Natural longitudinal independent deployment outcomes.", "Strict authorized live-model baselines.", "Independent external state-of-the-art reproduction and matched comparison.", "Real human trust, interruption burden, task success, and safety evidence.", "Independent superiority."]
+  },
+  "sources": [
+    "https://arxiv.org/abs/2605.25971v2",
+    "https://arxiv.org/html/2605.25971v2",
+    "https://github.com/AgentACE-AI/ProAct",
+    "https://github.com/AgentACE-AI/ProAct/commit/7ac78fde0524443ebeb9d3173b78498c25625f57",
+    "https://github.com/AgentACE-AI/ProAct/blob/7ac78fde0524443ebeb9d3173b78498c25625f57/ARTIFACT_MANIFEST.json",
+    "https://github.com/AgentACE-AI/ProAct/tree/7ac78fde0524443ebeb9d3173b78498c25625f57/experiments/ProactiveBench/data/scenarios",
+    "https://agentace-ai.github.io/proact-showcase/"
+  ]
+}

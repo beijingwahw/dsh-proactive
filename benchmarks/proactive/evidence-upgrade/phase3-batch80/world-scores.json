@@ -1,0 +1,66 @@
+{
+  "scope": "post-hoc predictive diagnostic; archive-based public arrival and revision truth, no strategy promotion",
+  "esm": "c0de355be7775ecb69b8370cb6303bd926524c71356b0c9ab9d73c7855c27bbe",
+  "restartChecksPerPanel": 7,
+  "model": "WorldModel.forecastScopeWindow / joint-pair.v1",
+  "tamperChecks": [
+    "forecast",
+    "futureReference",
+    "count",
+    "timestamp"
+  ],
+  "panels": {
+    "electron-builder": {
+      "heldOutRiskWeeks": 40,
+      "brier": {
+        "live": {
+          "demand": 0.24513408304498263,
+          "replacement": 0.24513408304498263
+        },
+        "frozen": {
+          "demand": 0.24013840830449817,
+          "replacement": 0.24013840830449817
+        }
+      }
+    },
+    "autoprefixer": {
+      "heldOutRiskWeeks": 26,
+      "brier": {
+        "live": {
+          "demand": 0.20878044205805552,
+          "replacement": 0.157539347285718
+        },
+        "frozen": {
+          "demand": 0.20342548076923078,
+          "replacement": 0.15534855769230768
+        }
+      }
+    },
+    "webpack-dev-server": {
+      "heldOutRiskWeeks": 14,
+      "brier": {
+        "live": {
+          "demand": 0.18305800970594074,
+          "replacement": 0.12821793368756862
+        },
+        "frozen": {
+          "demand": 0.18458007021334052,
+          "replacement": 0.12557385903321633
+        }
+      }
+    },
+    "eslint-plugin-import": {
+      "heldOutRiskWeeks": 0,
+      "brier": {
+        "live": {
+          "demand": null,
+          "replacement": null
+        },
+        "frozen": {
+          "demand": null,
+          "replacement": null
+        }
+      }
+    }
+  }
+}

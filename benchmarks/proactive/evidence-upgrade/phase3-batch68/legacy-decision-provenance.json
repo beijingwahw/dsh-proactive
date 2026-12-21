@@ -1,0 +1,49 @@
+{
+  "suite": "decision-provenance",
+  "results": [
+    {
+      "name": "missing decision does not fabricate a forecast or a uniform behavior probability",
+      "passed": true
+    },
+    {
+      "name": "legacy propensity callback is never sampled during outcome settlement",
+      "passed": true
+    },
+    {
+      "name": "decision predictions context candidates policy and budget are frozen before settlement",
+      "passed": true
+    },
+    {
+      "name": "OPE retains per-decision contexts and probabilities, never empirical choice frequencies",
+      "passed": true
+    },
+    {
+      "name": "unknown behavior probability remains non-identifiable",
+      "passed": true
+    },
+    {
+      "name": "wrong node or model cannot consume a decision receipt",
+      "passed": true
+    },
+    {
+      "name": "duplicate outcome cannot consume the same decision twice",
+      "passed": true
+    },
+    {
+      "name": "invalid behavior distributions are rejected before action",
+      "passed": true
+    },
+    {
+      "name": "returned records cannot mutate original predictions",
+      "passed": true
+    },
+    {
+      "name": "restart retains pending predictions and consumed receipts beyond result log trimming",
+      "passed": true
+    },
+    {
+      "name": "real TaskExecutor persists a receipt before runner entry and preserves raw prediction after result",
+      "passed": true
+    }
+  ]
+}

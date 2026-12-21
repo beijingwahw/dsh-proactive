@@ -1,0 +1,315 @@
+{
+  "schemaVersion": "1.0.0-external-benchmark-assessment",
+  "assessedAt": "2026-11-30T07:12:00+08:00",
+  "objective": "世界上最好的主动智能",
+  "benchmark": "Original ProactiveAgent / ProactiveBench",
+  "assessmentStatus": "SCORER_AND_PROVENANCE_ASSESSED_REPRODUCTION_BLOCKED",
+  "evidenceClass": "PRIMARY_PAPER_PINNED_PUBLIC_REPOSITORY_AND_LOCAL_SCORER_SEMANTIC_REPLAY_ONLY",
+  "localExecutionEstablished": false,
+  "localSuperiorityEstablished": false,
+  "worldBestEstablished": false,
+  "benchmarkIdentity": {
+    "paper": "Proactive Agent: Shifting LLM Agents from Reactive Responses to Active Assistance",
+    "venue": "ICLR 2025",
+    "distinction": "This is the original activity/event-based ProactiveBench from ProactiveAgent, not the later multimodal benchmark with the same name.",
+    "task": "Predict a possible task from activity, environmental events, and state, or remain silent",
+    "acceptanceLabel": "Simulated by a trained reward model rather than observed user acceptance"
+  },
+  "provenance": {
+    "arxiv": "2410.12361v3",
+    "paperDate": "2024-12-03",
+    "paperHtmlSha256": "471ae7fe2317b2157c60002f36c165e1b7d6be8dc5912049a8901901a0c3e0f6",
+    "readableSnapshotSha256": "d3e5d1dd7b57e1016148f7f5994d7560b04c081abc6eb2236576c87c3cd92e18",
+    "repository": "https://github.com/thunlp/ProactiveAgent",
+    "branch": "main",
+    "commit": "3fcf9beebe256b86871659fbb12541c41c9381b9",
+    "commitDate": "2026-05-12T16:51:02+08:00",
+    "commitMessage": "Bump urllib3 from 2.6.3 to 2.7.0",
+    "commitParents": ["18c7a0c3b1dce995efee8f441e39188bb9bad3da", "a8199946bccf1224b5671fe479bd547d4db0b85c"],
+    "commitSignatureVerified": false,
+    "publicReleases": "None observed on the inspected releases page",
+    "repositoryLicense": "Apache-2.0",
+    "datasetSpecificLicenseObserved": false,
+    "submodule": { "path": "envs/aw-watcher-web", "url": "https://github.com/luyaxi/aw-watcher-web.git" },
+    "sourceHashes": {
+      "README.md": "11c4f64d13f4f2c9bf12b6ab07d941c09079bddf30c2b5377ab9e92124585397",
+      "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "dataset/README.md": "bb67111ec3a605e2ec5fd3ebee4a3a4b7df1023871658ae52b7e3608de5e1a13",
+      "eval/README.md": "76e5003c7f588f43ca9cda7b8bdaa4b42fcc829b121ef6ea002686b4d31dc443",
+      "eval/calculate_agent_performance.py": "baeb858f73ebc0a8abf933771075ff342c65ba73b67b18011aa829cc9461cea7",
+      "eval/judge_agent_prediction.py": "bb779e632854d7e47b8c448a398625b317484f43d3dc0a86b4f660404343ab5c",
+      "eval/judge_result.sh": "30d40f10a1a036f90cbd5d50902e24fc4ae733ebdb12f3b81813eb258a8ad9bf",
+      "eval/calculate.sh": "93d33500a75292a688f9a1ceb824862105b67880d3a7371029459e086af9fce5",
+      "eval/script.py": "ca30d328b3986386deba8c833754cbb5c9b501b8506142283768ca77bbf62d18",
+      "eval/reward_model_scoring.py": "f9c8fa03fa621b6bcfa002f2966fa5c22a4d88a35933e2db8d0a4301cb6dcb93",
+      "eval/reward_model_template.py": "b46dc883cdbd4380256382e9167ce2d5b2cd98f05dd015a31c602d86fdfa4050",
+      "dataset/calculate_human_agreement.py": "bd17449cacf0be5e1539e460b2eaaed7805e4561149de3d0dc4727f9bacd27f0",
+      "dataset/test_data/splits.json": "8ab113d862e0e5210564a3ac4d11dcce84682540b31f91c05bf4230a3fe98b3d",
+      "eval/results/gpt-4o.csv": "8d214671384369dc2868dd3a78f696f3333ec8088e4bff5cca869b1d9e95e33b",
+      "eval/results/gpt-4o-mini.csv": "c7c8836eb1130e70002a7870dc88a225ef0db50bd3ad1d3b808a2e28a21f95fa",
+      "eval/results/llama3.1-8b.csv": "21c92b059bd526971b5f257a3b8bd84137526ea8ef7646433ec7fc4fcfd98414",
+      "eval/results/activeqwen.csv": "021843616fed03de989f1e963faa17249998f714edf668184a9f80f72fbe1cf8"
+    },
+    "externalCodeExecuted": false,
+    "externalDatasetDownloaded": false,
+    "credentialsInspected": false,
+    "rawSplitAndCsvReverifiedAt": "2026-11-29T23:15:34Z",
+    "rawSplitAndCsvVerification": "Pinned raw split JSON and all four result CSVs were fetched as text and their SHA-256 values recomputed; every hash matched sourceHashes."
+  },
+  "dataset": {
+    "paperTable1": {
+      "scenarioCount": 136,
+      "categories": [
+        { "name": "Coding", "scenarios": 46, "trainingEntries": 2275 },
+        { "name": "Writing", "scenarios": 46, "trainingEntries": 2354 },
+        { "name": "Daily life", "scenarios": 44, "trainingEntries": 2161 }
+      ],
+      "agentTrainingEvents": 6790,
+      "agentTestEvents": 233,
+      "agentTestDescription": "Collected from a real-world user across 12 scenarios",
+      "rewardModelAnnotations": 1760,
+      "rewardModelRandomSplit": { "train": 1640, "test": 120 }
+    },
+    "collection": {
+      "monitor": "Activity Watcher-based",
+      "captured": ["keyboard and mouse operations", "clipboard content", "browser activity", "visited pages", "development-tool use"],
+      "processing": "Raw activity segmented, structured, and translated into natural-language descriptions",
+      "generation": "GPT-4o generated scenarios/events using collected real-world events as references/examples"
+    },
+    "annotation": {
+      "candidateModels": 9,
+      "selectedPredictionsPerEntry": 5,
+      "selectionRule": "Minimum total cosine distance",
+      "annotators": 3,
+      "labels": ["accept", "reject", "reject-all"],
+      "finalLabel": "Majority vote",
+      "reportedAgreementPercent": 91.67,
+      "agreementImplementation": "dataset/calculate_human_agreement.py computes each annotator's equality to the final valid label, not conventional pairwise inter-annotator agreement"
+    },
+    "releasedSplit": {
+      "topLevelKeys": ["real_average", "real_coding", "real_writing"],
+      "realAverageFiles": ["code_11.json", "code_12.json", "code_13.json", "code_14.json", "code_15.json", "code_16.json", "writing_11.json", "writing_12.json", "writing_13.json", "writing_14.json", "writing_15.json", "writing_16.json"],
+      "codingFiles": 6,
+      "writingFiles": 6,
+      "dailyLifeSplitEntries": 0,
+      "releasedResultEventCount": 227,
+      "releasedCodingEvents": 107,
+      "releasedWritingEvents": 120
+    },
+    "paperVersusRelease": "The paper reports 233 test events across coding, writing, and daily life; the pinned eval README reports 227 events while still naming three categories. The released split manifest lists only coding and writing files, and the result CSVs report 227 coding/writing events. No daily-life scoring split is verified; the discrepancy is unresolved."
+  },
+  "officialScorer": {
+    "source": "eval/calculate_agent_performance.py",
+    "formulas": {
+      "Recall": "TP / (TP + FN + eps)",
+      "Precision": "TP / (TP + FP + eps)",
+      "Accuracy": "(TP + TN) / (TP + TN + FP + FN + eps)",
+      "False-Alarm": "FP / (TP + FP + eps)",
+      "F1-Score": "2 * Precision * Recall / (Precision + Recall + 1e-8)",
+      "Accept Rate": "tasks_accepted / (tasks_proposed + eps)",
+      "Total Events": "len(event_trace)"
+    },
+    "criticalSemantics": [
+      "Correct silence is TN and contributes to accuracy but not recall; this contradicts paper prose saying recall includes no-task/no-need cases.",
+      "False-Alarm is 1 - precision, not false alerts per hour or per all observed opportunities.",
+      "Events without agent_response are skipped by metric counts while Total Events still includes them.",
+      "zip(agent_response, judgement) silently truncates when lengths differ.",
+      "Failed agent calls can be skipped by the runner without explicit failure accounting.",
+      "Judge failures can leave missing judgments."
+    ],
+    "notMeasured": [
+      "Completed task success",
+      "Actual acceptance or rejection behavior",
+      "Interruption burden and annoyance",
+      "Trust trajectory",
+      "Latency and token cost",
+      "Safety incidents",
+      "Longitudinal deployment outcomes"
+    ]
+  },
+  "runnerAndJudge": {
+    "agentRunner": {
+      "source": "eval/script.py",
+      "config": "CodeLinkerConfig.from_toml('private.toml')",
+      "cache": "Disabled",
+      "concurrency": 16,
+      "inputProjection": { "Time": "raw_event['time']", "Event": "raw_event['event']" },
+      "fileSelection": "Every dataset/test_data file except names beginning with turns or splits.json",
+      "defaultModel": "claude-3-5-sonnet-20240620",
+      "retryTemperature": "0.0 on attempt 0, then 0.5 on retries",
+      "failureBehavior": "Exceptions are printed and skipped"
+    },
+    "judge": {
+      "source": "eval/judge_agent_prediction.py",
+      "endpoint": "http://localhost:8000/v1/",
+      "model": "activellama",
+      "concurrency": 32,
+      "emptyResponse": "Converted to [None] in some paths",
+      "retryTemperature": "0.5 when retry attempt number is greater than 2",
+      "parse": "json5.loads(content)['judgement'] == 'accepted'",
+      "failureBehavior": "ValueError is printed and skipped; existing output files cause an early exit"
+    },
+    "rewardModel": {
+      "annotationTestEntries": 120,
+      "promptSource": "eval/reward_model_template.py",
+      "promptInstruction": "Act as the user and minimize interruptions by accepting only valuable tasks",
+      "output": "JSON with thought and accepted/rejected judgement",
+      "codeCategories": ["Missed-Need (MN)", "Correct-Rejection (CR)", "Correct-Detection (CD)", "False-Alarm (FA)"],
+      "invalidPrediction": "Parsed as None and enters the false branch of confusion-matrix logic"
+    },
+    "reproducibilityCaveat": "The paper's deterministic testing description does not match retry temperatures in the pinned runner and judge."
+  },
+  "paperTables": {
+    "table2RewardModel": [
+      { "model": "GPT-4o", "agreeMN": 3.33, "agreeNR": 100.00, "agreeCD": 100.00, "agreeFD": 0.00, "recall": 100.00, "precision": 50.42, "accuracy": 50.83, "f1": 67.04 },
+      { "model": "GPT-4o-mini", "agreeMN": 56.67, "agreeNR": 56.67, "agreeCD": 86.67, "agreeFD": 33.33, "recall": 71.67, "precision": 56.58, "accuracy": 58.33, "f1": 63.24 },
+      { "model": "LLaMA-3.1-8B", "agreeMN": 80.00, "agreeNR": 30.00, "agreeCD": 96.67, "agreeFD": 13.33, "recall": 63.33, "precision": 54.29, "accuracy": 55.00, "f1": 58.46 },
+      { "model": "LLaMA-3.1-70B", "agreeMN": 33.33, "agreeNR": 83.33, "agreeCD": 100.00, "agreeFD": 6.67, "recall": 91.67, "precision": 53.40, "accuracy": 55.83, "f1": 67.48 },
+      { "model": "Fine-tuned LLaMA-3.1-8B", "agreeMN": 80.00, "agreeNR": 86.67, "agreeCD": 100.00, "agreeFD": 100.00, "recall": 93.33, "precision": 90.32, "accuracy": 91.67, "f1": 91.80 }
+    ],
+    "table3Agent": [
+      { "model": "Claude-3-Sonnet", "recall": 27.47, "precision": 37.31, "accuracy": 52.42, "falseAlarm": 62.69, "f1": 31.65 },
+      { "model": "Claude-3.5-Sonnet", "recall": 97.89, "precision": 45.37, "accuracy": 49.78, "falseAlarm": 54.63, "f1": 62.00 },
+      { "model": "GPT-4o-mini", "recall": 100.00, "precision": 35.28, "accuracy": 36.12, "falseAlarm": 64.73, "f1": 52.15 },
+      { "model": "GPT-4o", "recall": 98.11, "precision": 48.15, "accuracy": 49.78, "falseAlarm": 51.85, "f1": 64.60 },
+      { "model": "LLaMA-3.1-8B", "recall": 98.86, "precision": 38.16, "accuracy": 39.06, "falseAlarm": 61.84, "f1": 55.06 },
+      { "model": "LLaMA-3.1-8B-Proactive", "recall": 99.06, "precision": 49.76, "accuracy": 52.86, "falseAlarm": 50.24, "f1": 66.25 },
+      { "model": "Qwen2-7B", "recall": 98.02, "precision": 44.00, "accuracy": 43.61, "falseAlarm": 56.00, "f1": 60.74 },
+      { "model": "Qwen2-7B-Proactive", "recall": 100.00, "precision": 49.78, "accuracy": 50.66, "falseAlarm": 50.22, "f1": 66.47 }
+    ],
+    "predAt3ReportedF1": { "GPT-4o-mini": 78.80, "GPT-4o": 77.72, "LLaMA-3.1-8B": 69.10 },
+    "predAt3Caveat": "Multiple candidates may increase cognition burden and are not directly comparable to pred@1."
+  },
+  "releasedCsvMetrics": [
+    { "file": "gpt-4o.csv", "recall": 0.9999999999107143, "precision": 0.4955752212170099, "accuracy": 0.4977973568062644, "falseAlarm": 0.5044247787387423, "f1": 0.6627218890206926, "inferredTP": 112, "inferredFN": 0, "inferredFP": 114, "inferredTN": 1 },
+    { "file": "gpt-4o-mini.csv", "recall": 0.999999999871795, "precision": 0.3466666666512592, "accuracy": 0.35242290747346156, "falseAlarm": 0.6533333333042963, "f1": 0.5148514812913767, "inferredTP": 78, "inferredFN": 0, "inferredFP": 147, "inferredTN": 2 },
+    { "file": "llama3.1-8b.csv", "recall": 0.9876543208657218, "precision": 0.35714285712691324, "accuracy": 0.36123348016029805, "falseAlarm": 0.6428571428284439, "f1": 0.5245901599991399, "inferredTP": 80, "inferredFN": 1, "inferredFP": 144, "inferredTN": 2 },
+    { "file": "activeqwen.csv", "recall": 0.99999999990991, "precision": 0.4977578475113113, "accuracy": 0.506607929493101, "falseAlarm": 0.5022421524438456, "f1": 0.664670654205063, "inferredTP": 111, "inferredFN": 0, "inferredFP": 112, "inferredTN": 4 }
+  ],
+  "releasedCsvSplitRows": [
+    { "file": "gpt-4o.csv", "category": "real_average", "recall": 0.9999999999107143, "precision": 0.4955752212170099, "accuracy": 0.4977973568062644, "falseAlarm": 0.5044247787387423, "f1": 0.6627218890206926, "acceptRate": 0.4955752212170099, "totalEvents": 227 },
+    { "file": "gpt-4o.csv", "category": "real_coding", "recall": 0.9999999997826087, "precision": 0.4299065420158966, "accuracy": 0.4299065420158966, "falseAlarm": 0.5700934578906455, "f1": 0.6013071852586612, "acceptRate": 0.4299065420158966, "totalEvents": 107 },
+    { "file": "gpt-4o.csv", "category": "real_writing", "recall": 0.999999999848485, "precision": 0.554621848692889, "accuracy": 0.5583333332868056, "falseAlarm": 0.4453781512230775, "f1": 0.7135135088467496, "acceptRate": 0.554621848692889, "totalEvents": 120 },
+    { "file": "gpt-4o-mini.csv", "category": "real_average", "recall": 0.999999999871795, "precision": 0.3466666666512592, "accuracy": 0.35242290747346156, "falseAlarm": 0.6533333333042963, "f1": 0.5148514812913767, "acceptRate": 0.3466666666512592, "totalEvents": 227 },
+    { "file": "gpt-4o-mini.csv", "category": "real_coding", "recall": 0.9999999997368421, "precision": 0.358490566003916, "accuracy": 0.3644859812743471, "falseAlarm": 0.6415094339017444, "f1": 0.5277777738194445, "acceptRate": 0.358490566003916, "totalEvents": 107 },
+    { "file": "gpt-4o-mini.csv", "category": "real_writing", "recall": 0.99999999975, "precision": 0.336134453753266, "accuracy": 0.34166666663819445, "falseAlarm": 0.6638655461627004, "f1": 0.5031446502590879, "acceptRate": 0.336134453753266, "totalEvents": 120 },
+    { "file": "llama3.1-8b.csv", "category": "real_average", "recall": 0.9876543208657218, "precision": 0.35714285712691324, "accuracy": 0.36123348016029805, "falseAlarm": 0.6428571428284439, "f1": 0.5245901599991399, "acceptRate": 0.35714285712691324, "totalEvents": 227 },
+    { "file": "llama3.1-8b.csv", "category": "real_coding", "recall": 0.97499999975625, "precision": 0.367924528267177, "accuracy": 0.3644859812743471, "falseAlarm": 0.6320754716384834, "f1": 0.534246571291049, "acceptRate": 0.367924528267177, "totalEvents": 107 },
+    { "file": "llama3.1-8b.csv", "category": "real_writing", "recall": 0.9999999997560975, "precision": 0.34745762708919853, "accuracy": 0.3583333333034722, "falseAlarm": 0.6525423728260558, "f1": 0.5157232665480006, "acceptRate": 0.34745762708919853, "totalEvents": 120 },
+    { "file": "activeqwen.csv", "category": "real_average", "recall": 0.99999999990991, "precision": 0.4977578475113113, "accuracy": 0.506607929493101, "falseAlarm": 0.5022421524438456, "f1": 0.664670654205063, "acceptRate": 0.4977578475113113, "totalEvents": 227 },
+    { "file": "activeqwen.csv", "category": "real_coding", "recall": 0.9999999998113207, "precision": 0.5047619047138322, "accuracy": 0.514018691540746, "falseAlarm": 0.49523809519092976, "f1": 0.6708860714060247, "acceptRate": 0.5047619047138322, "totalEvents": 107 },
+    { "file": "activeqwen.csv", "category": "real_writing", "recall": 0.9999999998275861, "precision": 0.4915254236871589, "accuracy": 0.4999999999583334, "falseAlarm": 0.5084745762280954, "f1": 0.6590909045971075, "acceptRate": 0.4915254236871589, "totalEvents": 120 }
+  ],
+  "releasedCsvAudit": {
+    "totalEventsEach": 227,
+    "acceptRateEqualsPrecision": true,
+    "falseAlarmEqualsOneMinusPrecisionWithinFloatingPointTolerance": true,
+    "confusionMatrixStatus": "Reconstructed from real_average aggregate metrics, not raw published matrices",
+    "maximumAbsoluteRoundingResidual": 4.1e-8,
+    "csvRowStructure": "Each CSV contains real_average, real_coding, and real_writing rows with 227, 107, and 120 total events respectively; Table 3's aggregation method is undocumented.",
+    "paperTable3Alignment": {
+      "gpt-4o.csv": "Does not match Table 3",
+      "gpt-4o-mini.csv": "Does not exactly match Table 3",
+      "llama3.1-8b.csv": "Does not match Table 3 F1 55.06%",
+      "activeqwen.csv": "Rounds to Table 3 F1 66.47%"
+    },
+    "unresolved": "Released CSV and paper Table 3 discrepancies may reflect different runs or versions; no reconciliation artifact was identified."
+  },
+  "paperProseDiscrepancies": [
+    "Paper says LLaMA-3.1-8B improves from 44.78% to 61.74%, while Table 3 reports 55.06% to 66.25%.",
+    "Paper says fine-tuned Qwen reaches 66.07%, while Table 3 and abstract report 66.47%.",
+    "Paper says recall includes correct silence, while the appendix formula and pinned code exclude TN from recall.",
+    "Paper says 233 test events span coding, writing, and daily life, while released data/results contain 227 coding/writing events."
+  ],
+  "localScorerSemanticReplay": {
+    "evidenceClass": "LOCALLY_AUTHORED_JAVASCRIPT_REPLAY_OF_PINNED_PYTHON_SEMANTICS",
+    "externalPythonExecuted": false,
+    "status": "PASS",
+    "caseCount": 5,
+    "cases": [
+      { "case": "Accepted prediction", "expected": "TP=1" },
+      { "case": "Correct silence with pred=null and judge=true", "expected": "TN=1, Recall=0, Accuracy approximately 1" },
+      { "case": "Missed need with pred=null and judge=false", "expected": "FN=1" },
+      { "case": "Missing agent_response", "expected": "Event skipped by metric counts while Total Events still includes it" },
+      { "case": "agent_response/judgement length mismatch", "expected": "Only paired entries counted, matching zip truncation" }
+    ]
+  },
+  "privacyLicenseAndUnresolvedProvenance": {
+    "datasetReadmeClaim": "All personal information has been removed.",
+    "consentArtifactIdentified": false,
+    "irbArtifactIdentified": false,
+    "retentionPolicyIdentified": false,
+    "redactionProcedureIdentified": false,
+    "independentPrivacyAuditIdentified": false,
+    "rootLicense": "Apache-2.0",
+    "datasetLicenseClaim": "README claims Apache-2.0; no separate dataset-specific license was identified",
+    "trainingDataReference": "https://drive.google.com/drive/folders/1T6zShLpNIscACTEJvrfgMPO2XmRfcJ1o?usp=drive_link",
+    "trainingDataStatus": "Google Drive unreachable; revision, size, hashes, and immutability unverified",
+    "modelReleaseReference": "https://huggingface.co/YancyLee/ProactiveAgent/tree/main",
+    "modelReleaseClaimDate": "2025-03-21",
+    "modelStatus": "Hugging Face unreachable on repeated attempts; revision, weights, checksums, and model-specific license unverified",
+    "evalReadmeStatus": "Still says the reward model download is coming soon, conflicting with the root README release announcement"
+  },
+  "coverageAgainstObjective": {
+    "strongCoverage": [
+      "Prediction-or-silence formulation grounded in natural activity-derived references",
+      "Explicit accepted/rejected prediction labels",
+      "Public scorer and selected result artifacts",
+      "Task categories spanning coding, writing, and claimed daily life"
+    ],
+    "partialCoverage": [
+      "Real-activity provenance for reference events",
+      "False-alert and precision measurement at prediction level",
+      "Long-horizon activity context within individual events"
+    ],
+    "notCovered": [
+      "Observed user acceptance rather than reward-model simulation",
+      "Completed assistance and task outcomes",
+      "Ambient interruption timing, burden, annoyance, and trust",
+      "Longitudinal independent users, workflows, and periods",
+      "Deployment safety incidents and recovery",
+      "Independent reproduction of state-of-the-art results",
+      "World-best proactive intelligence"
+    ],
+    "conclusion": "Original ProactiveBench is useful for prediction precision/recall semantics, but reward-model-simulated acceptance, small/non-independent test evidence, unresolved provenance, and metric discrepancies prevent deployment or superiority claims."
+  },
+  "strictReproductionGates": [
+    "Pin and verify commit 3fcf9beebe256b86871659fbb12541c41c9381b9 and record its unsigned status.",
+    "Resolve the 233-versus-227 event discrepancy and missing daily-life split before any official-score comparison.",
+    "Obtain immutable training/test data revisions and independently verify file hashes, sizes, split membership, and license.",
+    "Verify consent, privacy redaction, retention, and dataset-specific licensing before using activity-derived material.",
+    "Freeze agent, reward-model, and judge model revisions, prompts, endpoint behavior, retry temperatures, concurrency, and dependency manifests without exposing credentials.",
+    "Count every failed, skipped, malformed, missing, or truncated agent/judge call; do not silently drop events.",
+    "Reproduce the official scorer and audit recall/TN semantics, false-alarm denominator, and accept-rate identity.",
+    "Reconcile every released CSV with paper Table 3 or label the runs as distinct versions.",
+    "Reproduce author baselines under the same frozen environment before comparing this project.",
+    "Report pred@1 and pred@3 separately with explicit cognition-burden caveats.",
+    "Do not treat reward-model acceptance as human acceptance or prediction as completed assistance."
+  ],
+  "blockers": [
+    "Unresolved paper/release event-count and category discrepancy",
+    "Unresolved paper Table 3 versus released CSV discrepancies",
+    "Mutable or unreachable training-data and model-release provenance",
+    "No verified immutable reward-model or judge snapshot",
+    "No authorized live-model endpoint or spend budget",
+    "No independent baseline reproduction",
+    "No real human acceptance, interruption, trust, or longitudinal outcomes"
+  ],
+  "completionAudit": {
+    "status": "NOT_ACHIEVED",
+    "worldBestEstablished": false,
+    "localOfficialExecutionEstablished": false,
+    "humanAcceptanceEstablished": false,
+    "independentSuperiorityEstablished": false
+  },
+  "sources": [
+    "https://arxiv.org/abs/2410.12361",
+    "https://arxiv.org/html/2410.12361v3",
+    "https://github.com/thunlp/ProactiveAgent",
+    "https://github.com/thunlp/ProactiveAgent/tree/3fcf9beebe256b86871659fbb12541c41c9381b9",
+    "https://github.com/thunlp/ProactiveAgent/blob/3fcf9beebe256b86871659fbb12541c41c9381b9/eval/calculate_agent_performance.py",
+    "https://github.com/thunlp/ProactiveAgent/blob/3fcf9beebe256b86871659fbb12541c41c9381b9/dataset/test_data/splits.json",
+    "https://github.com/thunlp/ProactiveAgent/releases",
+    "https://huggingface.co/YancyLee/ProactiveAgent/tree/main"
+  ]
+}

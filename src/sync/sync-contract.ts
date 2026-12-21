@@ -86,6 +86,14 @@ function assertStringMap(value: unknown, maxEntries = 4096): asserts value is Re
   }
 }
 
+function assertNumberMap(value: unknown, maxEntries = 4096): asserts value is Record<string, number> {
+  if (!isRecord(value) || Object.keys(value).length > maxEntries) throw new SyncContractError();
+  for (const [key, entry] of Object.entries(value)) {
+    assertString(key, 512);
+    assertNumber(entry);
+  }
+}
+
 export function canonicalSyncJson(value: unknown): string {
   const active = new WeakSet<object>();
   const visit = (entry: unknown): unknown => {
@@ -153,8 +161,7 @@ function assertPattern(payload: unknown, fingerprint: string): void {
       for (const dependency of node.dependsOn) assertString(dependency, 512);
     }
     assertStringMap(raw.modelAssignments);
-    assertStringMap(raw.qualityScores);
-    for (const score of Object.values(raw.qualityScores as Record<string, string>)) assertNumber(Number(score));
+    assertNumberMap(raw.qualityScores);
     assertNumber(raw.totalLatency);
     assertNumber(raw.tokenCost);
   }
@@ -196,6 +203,12 @@ function assertFeedback(payload: unknown, fingerprint: string): void {
   assertString(payload.decision);
   if (typeof payload.outcome !== 'string' || !OUTCOMES.has(payload.outcome)) throw new SyncContractError();
   assertString(payload.outcomeReason);
+  // Local host observations cannot be imported as authenticated goal measurements.
+  if (payload.goalObservation !== undefined) throw new SyncContractError();
+  if (payload.executionPlanId !== undefined) {
+    assertString(payload.executionPlanId, 256);
+    if (payload.decision !== 'execute') throw new SyncContractError();
+  }
   if (payload.lesson !== undefined) assertString(payload.lesson);
   if (payload.chosenModelId !== undefined) assertString(payload.chosenModelId, 512);
   if (payload.predictedConfidence !== undefined) assertNumber(payload.predictedConfidence, 0, 1);

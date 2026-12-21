@@ -1,0 +1,4742 @@
+{
+  "seed": "b136-evaluation-sensitivity-1",
+  "trainingFixed": true,
+  "engine": "conditional simulation",
+  "robust": true,
+  "primary": true,
+  "passes": true,
+  "promotion": false,
+  "tree": {
+    "tree": {
+      "mean": 0,
+      "win": 0,
+      "tie": 64,
+      "loss": 0,
+      "min": 0,
+      "max": 0
+    },
+    "one": {
+      "mean": 1.984375,
+      "win": 41,
+      "tie": 1,
+      "loss": 22,
+      "min": -14,
+      "max": 20
+    },
+    "open": {
+      "mean": 2.78125,
+      "win": 40,
+      "tie": 6,
+      "loss": 18,
+      "min": -13,
+      "max": 21
+    },
+    "fair": {
+      "mean": 6.859375,
+      "win": 55,
+      "tie": 4,
+      "loss": 5,
+      "min": -4,
+      "max": 24
+    },
+    "weak": {
+      "mean": 9.90625,
+      "win": 53,
+      "tie": 2,
+      "loss": 9,
+      "min": -7,
+      "max": 33
+    },
+    "strong": {
+      "mean": 5.484375,
+      "win": 51,
+      "tie": 5,
+      "loss": 8,
+      "min": -7,
+      "max": 22
+    },
+    "reverse": {
+      "mean": 9.375,
+      "win": 52,
+      "tie": 1,
+      "loss": 11,
+      "min": -8,
+      "max": 31
+    },
+    "masked": {
+      "mean": 3.140625,
+      "win": 43,
+      "tie": 5,
+      "loss": 16,
+      "min": -14,
+      "max": 19
+    },
+    "frozen": {
+      "mean": -2.359375,
+      "win": 21,
+      "tie": 4,
+      "loss": 39,
+      "min": -26,
+      "max": 21
+    },
+    "reset": {
+      "mean": 40.171875,
+      "win": 64,
+      "tie": 0,
+      "loss": 0,
+      "min": 22,
+      "max": 59
+    },
+    "shuffle": {
+      "mean": 30.296875,
+      "win": 64,
+      "tie": 0,
+      "loss": 0,
+      "min": 6,
+      "max": 61
+    },
+    "static": {
+      "mean": 40.171875,
+      "win": 64,
+      "tie": 0,
+      "loss": 0,
+      "min": 22,
+      "max": 59
+    },
+    "noRead": {
+      "mean": 6.5,
+      "win": 49,
+      "tie": 3,
+      "loss": 12,
+      "min": -16,
+      "max": 23
+    }
+  },
+  "trials": [
+    {
+      "tree": {
+        "hits": 887,
+        "unpaid": 636,
+        "conditional": 637.5999999999999
+      },
+      "one": {
+        "hits": 887,
+        "unpaid": 637,
+        "conditional": 636.6999999999999
+      },
+      "open": {
+        "hits": 886,
+        "unpaid": 636,
+        "conditional": 635.7999999999998
+      },
+      "fair": {
+        "hits": 888,
+        "unpaid": 635,
+        "conditional": 633.0999999999999
+      },
+      "weak": {
+        "hits": 880,
+        "unpaid": 625,
+        "conditional": 624.0999999999999
+      },
+      "strong": {
+        "hits": 880,
+        "unpaid": 631,
+        "conditional": 633.0999999999999
+      },
+      "reverse": {
+        "hits": 889,
+        "unpaid": 634,
+        "conditional": 632.1999999999999
+      },
+      "masked": {
+        "hits": 897,
+        "unpaid": 644,
+        "conditional": 641.1999999999998
+      },
+      "frozen": {
+        "hits": 891,
+        "unpaid": 638,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 847,
+        "unpaid": 595,
+        "conditional": 598.9
+      },
+      "static": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 837,
+        "unpaid": 640,
+        "conditional": 641.2
+      }
+    },
+    {
+      "tree": {
+        "hits": 877,
+        "unpaid": 631,
+        "conditional": 633.0999999999998
+      },
+      "one": {
+        "hits": 882,
+        "unpaid": 632,
+        "conditional": 633.9999999999999
+      },
+      "open": {
+        "hits": 881,
+        "unpaid": 630,
+        "conditional": 630.3999999999999
+      },
+      "fair": {
+        "hits": 881,
+        "unpaid": 630,
+        "conditional": 630.3999999999999
+      },
+      "weak": {
+        "hits": 879,
+        "unpaid": 624,
+        "conditional": 624.9999999999999
+      },
+      "strong": {
+        "hits": 866,
+        "unpaid": 618,
+        "conditional": 615.9999999999999
+      },
+      "reverse": {
+        "hits": 868,
+        "unpaid": 617,
+        "conditional": 618.6999999999999
+      },
+      "masked": {
+        "hits": 886,
+        "unpaid": 637,
+        "conditional": 634.8999999999999
+      },
+      "frozen": {
+        "hits": 889,
+        "unpaid": 638,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 849,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 855,
+        "unpaid": 601,
+        "conditional": 609.6999999999999
+      },
+      "static": {
+        "hits": 849,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 835,
+        "unpaid": 631,
+        "conditional": 629.4999999999999
+      }
+    },
+    {
+      "tree": {
+        "hits": 912,
+        "unpaid": 657,
+        "conditional": 647.5
+      },
+      "one": {
+        "hits": 898,
+        "unpaid": 643,
+        "conditional": 636.6999999999999
+      },
+      "open": {
+        "hits": 898,
+        "unpaid": 643,
+        "conditional": 636.6999999999999
+      },
+      "fair": {
+        "hits": 893,
+        "unpaid": 637,
+        "conditional": 634.8999999999999
+      },
+      "weak": {
+        "hits": 899,
+        "unpaid": 643,
+        "conditional": 638.5
+      },
+      "strong": {
+        "hits": 896,
+        "unpaid": 641,
+        "conditional": 636.6999999999999
+      },
+      "reverse": {
+        "hits": 898,
+        "unpaid": 642,
+        "conditional": 641.1999999999998
+      },
+      "masked": {
+        "hits": 904,
+        "unpaid": 649,
+        "conditional": 649.3
+      },
+      "frozen": {
+        "hits": 892,
+        "unpaid": 636,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 874,
+        "unpaid": 620,
+        "conditional": 616
+      },
+      "static": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 832,
+        "unpaid": 635,
+        "conditional": 642.1
+      }
+    },
+    {
+      "tree": {
+        "hits": 888,
+        "unpaid": 633,
+        "conditional": 629.5
+      },
+      "one": {
+        "hits": 903,
+        "unpaid": 647,
+        "conditional": 643.9
+      },
+      "open": {
+        "hits": 902,
+        "unpaid": 646,
+        "conditional": 643
+      },
+      "fair": {
+        "hits": 877,
+        "unpaid": 622,
+        "conditional": 619.5999999999999
+      },
+      "weak": {
+        "hits": 886,
+        "unpaid": 634,
+        "conditional": 630.4
+      },
+      "strong": {
+        "hits": 887,
+        "unpaid": 631,
+        "conditional": 627.6999999999998
+      },
+      "reverse": {
+        "hits": 887,
+        "unpaid": 635,
+        "conditional": 634.8999999999999
+      },
+      "masked": {
+        "hits": 893,
+        "unpaid": 638,
+        "conditional": 635.7999999999998
+      },
+      "frozen": {
+        "hits": 901,
+        "unpaid": 646,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 858,
+        "unpaid": 605,
+        "conditional": 598.8999999999999
+      },
+      "static": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 846,
+        "unpaid": 649,
+        "conditional": 640.3
+      }
+    },
+    {
+      "tree": {
+        "hits": 886,
+        "unpaid": 632,
+        "conditional": 635.8
+      },
+      "one": {
+        "hits": 887,
+        "unpaid": 633,
+        "conditional": 636.6999999999999
+      },
+      "open": {
+        "hits": 888,
+        "unpaid": 634,
+        "conditional": 637.5999999999999
+      },
+      "fair": {
+        "hits": 882,
+        "unpaid": 629,
+        "conditional": 636.6999999999999
+      },
+      "weak": {
+        "hits": 872,
+        "unpaid": 620,
+        "conditional": 626.8000000000001
+      },
+      "strong": {
+        "hits": 893,
+        "unpaid": 637,
+        "conditional": 636.6999999999999
+      },
+      "reverse": {
+        "hits": 873,
+        "unpaid": 621,
+        "conditional": 625.9000000000001
+      },
+      "masked": {
+        "hits": 885,
+        "unpaid": 630,
+        "conditional": 635.7999999999998
+      },
+      "frozen": {
+        "hits": 895,
+        "unpaid": 642,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 860,
+        "unpaid": 606,
+        "conditional": 608.8
+      },
+      "static": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 849,
+        "unpaid": 642,
+        "conditional": 639.4
+      }
+    },
+    {
+      "tree": {
+        "hits": 898,
+        "unpaid": 643,
+        "conditional": 647.4999999999998
+      },
+      "one": {
+        "hits": 888,
+        "unpaid": 635,
+        "conditional": 640.2999999999998
+      },
+      "open": {
+        "hits": 885,
+        "unpaid": 632,
+        "conditional": 637.5999999999999
+      },
+      "fair": {
+        "hits": 890,
+        "unpaid": 636,
+        "conditional": 639.4
+      },
+      "weak": {
+        "hits": 896,
+        "unpaid": 637,
+        "conditional": 636.6999999999998
+      },
+      "strong": {
+        "hits": 880,
+        "unpaid": 630,
+        "conditional": 635.8
+      },
+      "reverse": {
+        "hits": 891,
+        "unpaid": 634,
+        "conditional": 639.3999999999999
+      },
+      "masked": {
+        "hits": 887,
+        "unpaid": 634,
+        "conditional": 639.3999999999999
+      },
+      "frozen": {
+        "hits": 886,
+        "unpaid": 632,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 852,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 866,
+        "unpaid": 613,
+        "conditional": 616.8999999999999
+      },
+      "static": {
+        "hits": 852,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 826,
+        "unpaid": 620,
+        "conditional": 626.8000000000001
+      }
+    },
+    {
+      "tree": {
+        "hits": 882,
+        "unpaid": 627,
+        "conditional": 636.6999999999998
+      },
+      "one": {
+        "hits": 877,
+        "unpaid": 621,
+        "conditional": 631.2999999999998
+      },
+      "open": {
+        "hits": 875,
+        "unpaid": 619,
+        "conditional": 629.5
+      },
+      "fair": {
+        "hits": 877,
+        "unpaid": 622,
+        "conditional": 630.4
+      },
+      "weak": {
+        "hits": 879,
+        "unpaid": 624,
+        "conditional": 633.9999999999999
+      },
+      "strong": {
+        "hits": 881,
+        "unpaid": 626,
+        "conditional": 634
+      },
+      "reverse": {
+        "hits": 870,
+        "unpaid": 615,
+        "conditional": 624.1
+      },
+      "masked": {
+        "hits": 887,
+        "unpaid": 633,
+        "conditional": 640.2999999999998
+      },
+      "frozen": {
+        "hits": 883,
+        "unpaid": 628,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 865,
+        "unpaid": 610,
+        "conditional": 615.9999999999999
+      },
+      "static": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 829,
+        "unpaid": 627,
+        "conditional": 640.2999999999998
+      }
+    },
+    {
+      "tree": {
+        "hits": 888,
+        "unpaid": 633,
+        "conditional": 642.0999999999998
+      },
+      "one": {
+        "hits": 879,
+        "unpaid": 625,
+        "conditional": 634.8999999999999
+      },
+      "open": {
+        "hits": 874,
+        "unpaid": 620,
+        "conditional": 630.4
+      },
+      "fair": {
+        "hits": 881,
+        "unpaid": 624,
+        "conditional": 633.9999999999999
+      },
+      "weak": {
+        "hits": 881,
+        "unpaid": 621,
+        "conditional": 629.4999999999999
+      },
+      "strong": {
+        "hits": 878,
+        "unpaid": 624,
+        "conditional": 632.1999999999999
+      },
+      "reverse": {
+        "hits": 878,
+        "unpaid": 618,
+        "conditional": 624.9999999999999
+      },
+      "masked": {
+        "hits": 873,
+        "unpaid": 619,
+        "conditional": 629.5
+      },
+      "frozen": {
+        "hits": 891,
+        "unpaid": 634,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 855,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 859,
+        "unpaid": 605,
+        "conditional": 598.9
+      },
+      "static": {
+        "hits": 855,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 831,
+        "unpaid": 632,
+        "conditional": 637.6
+      }
+    },
+    {
+      "tree": {
+        "hits": 889,
+        "unpaid": 641,
+        "conditional": 634.8999999999999
+      },
+      "one": {
+        "hits": 886,
+        "unpaid": 637,
+        "conditional": 636.6999999999998
+      },
+      "open": {
+        "hits": 886,
+        "unpaid": 637,
+        "conditional": 636.6999999999998
+      },
+      "fair": {
+        "hits": 882,
+        "unpaid": 634,
+        "conditional": 632.1999999999999
+      },
+      "weak": {
+        "hits": 875,
+        "unpaid": 626,
+        "conditional": 626.8
+      },
+      "strong": {
+        "hits": 884,
+        "unpaid": 638,
+        "conditional": 633.9999999999999
+      },
+      "reverse": {
+        "hits": 874,
+        "unpaid": 628,
+        "conditional": 628.5999999999999
+      },
+      "masked": {
+        "hits": 883,
+        "unpaid": 636,
+        "conditional": 641.1999999999999
+      },
+      "frozen": {
+        "hits": 880,
+        "unpaid": 632,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 846,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 846,
+        "unpaid": 597,
+        "conditional": 609.6999999999998
+      },
+      "static": {
+        "hits": 846,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 839,
+        "unpaid": 639,
+        "conditional": 638.5
+      }
+    },
+    {
+      "tree": {
+        "hits": 886,
+        "unpaid": 630,
+        "conditional": 633.9999999999999
+      },
+      "one": {
+        "hits": 895,
+        "unpaid": 638,
+        "conditional": 637.5999999999999
+      },
+      "open": {
+        "hits": 886,
+        "unpaid": 629,
+        "conditional": 631.2999999999998
+      },
+      "fair": {
+        "hits": 890,
+        "unpaid": 634,
+        "conditional": 635.7999999999998
+      },
+      "weak": {
+        "hits": 878,
+        "unpaid": 623,
+        "conditional": 625.9
+      },
+      "strong": {
+        "hits": 874,
+        "unpaid": 620,
+        "conditional": 628.5999999999999
+      },
+      "reverse": {
+        "hits": 879,
+        "unpaid": 622,
+        "conditional": 628.5999999999999
+      },
+      "masked": {
+        "hits": 886,
+        "unpaid": 630,
+        "conditional": 635.8
+      },
+      "frozen": {
+        "hits": 888,
+        "unpaid": 632,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 864,
+        "unpaid": 609,
+        "conditional": 611.4999999999999
+      },
+      "static": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 831,
+        "unpaid": 629,
+        "conditional": 638.5
+      }
+    },
+    {
+      "tree": {
+        "hits": 884,
+        "unpaid": 628,
+        "conditional": 632.1999999999999
+      },
+      "one": {
+        "hits": 879,
+        "unpaid": 625,
+        "conditional": 631.3
+      },
+      "open": {
+        "hits": 879,
+        "unpaid": 625,
+        "conditional": 631.3
+      },
+      "fair": {
+        "hits": 877,
+        "unpaid": 625,
+        "conditional": 627.6999999999999
+      },
+      "weak": {
+        "hits": 879,
+        "unpaid": 629,
+        "conditional": 627.6999999999999
+      },
+      "strong": {
+        "hits": 884,
+        "unpaid": 628,
+        "conditional": 630.4
+      },
+      "reverse": {
+        "hits": 869,
+        "unpaid": 619,
+        "conditional": 622.3
+      },
+      "masked": {
+        "hits": 865,
+        "unpaid": 609,
+        "conditional": 622.3
+      },
+      "frozen": {
+        "hits": 888,
+        "unpaid": 636,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 850,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 860,
+        "unpaid": 602,
+        "conditional": 603.4
+      },
+      "static": {
+        "hits": 850,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 821,
+        "unpaid": 610,
+        "conditional": 612.4
+      }
+    },
+    {
+      "tree": {
+        "hits": 902,
+        "unpaid": 649,
+        "conditional": 638.4999999999999
+      },
+      "one": {
+        "hits": 907,
+        "unpaid": 654,
+        "conditional": 646.6
+      },
+      "open": {
+        "hits": 903,
+        "unpaid": 651,
+        "conditional": 643.9
+      },
+      "fair": {
+        "hits": 895,
+        "unpaid": 644,
+        "conditional": 632.1999999999999
+      },
+      "weak": {
+        "hits": 892,
+        "unpaid": 639,
+        "conditional": 631.2999999999998
+      },
+      "strong": {
+        "hits": 892,
+        "unpaid": 644,
+        "conditional": 634
+      },
+      "reverse": {
+        "hits": 890,
+        "unpaid": 640,
+        "conditional": 630.3999999999999
+      },
+      "masked": {
+        "hits": 886,
+        "unpaid": 635,
+        "conditional": 633.1
+      },
+      "frozen": {
+        "hits": 895,
+        "unpaid": 644,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 849,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 865,
+        "unpaid": 620,
+        "conditional": 614.1999999999999
+      },
+      "static": {
+        "hits": 849,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 837,
+        "unpaid": 632,
+        "conditional": 630.4000000000001
+      }
+    },
+    {
+      "tree": {
+        "hits": 913,
+        "unpaid": 654,
+        "conditional": 644.7999999999998
+      },
+      "one": {
+        "hits": 908,
+        "unpaid": 649,
+        "conditional": 642.1
+      },
+      "open": {
+        "hits": 908,
+        "unpaid": 648,
+        "conditional": 641.2
+      },
+      "fair": {
+        "hits": 897,
+        "unpaid": 640,
+        "conditional": 633.9999999999999
+      },
+      "weak": {
+        "hits": 885,
+        "unpaid": 628,
+        "conditional": 630.4
+      },
+      "strong": {
+        "hits": 907,
+        "unpaid": 648,
+        "conditional": 642.9999999999999
+      },
+      "reverse": {
+        "hits": 892,
+        "unpaid": 632,
+        "conditional": 630.4
+      },
+      "masked": {
+        "hits": 902,
+        "unpaid": 643,
+        "conditional": 638.4999999999999
+      },
+      "frozen": {
+        "hits": 897,
+        "unpaid": 640,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 855,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 865,
+        "unpaid": 607,
+        "conditional": 606.0999999999999
+      },
+      "static": {
+        "hits": 855,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 854,
+        "unpaid": 646,
+        "conditional": 637.6
+      }
+    },
+    {
+      "tree": {
+        "hits": 899,
+        "unpaid": 647,
+        "conditional": 643.9
+      },
+      "one": {
+        "hits": 893,
+        "unpaid": 641,
+        "conditional": 643.9
+      },
+      "open": {
+        "hits": 891,
+        "unpaid": 640,
+        "conditional": 641.1999999999999
+      },
+      "fair": {
+        "hits": 878,
+        "unpaid": 628,
+        "conditional": 632.2
+      },
+      "weak": {
+        "hits": 880,
+        "unpaid": 633,
+        "conditional": 634.8999999999997
+      },
+      "strong": {
+        "hits": 901,
+        "unpaid": 648,
+        "conditional": 643
+      },
+      "reverse": {
+        "hits": 878,
+        "unpaid": 631,
+        "conditional": 631.3
+      },
+      "masked": {
+        "hits": 880,
+        "unpaid": 629,
+        "conditional": 627.6999999999999
+      },
+      "frozen": {
+        "hits": 898,
+        "unpaid": 648,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 848,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 881,
+        "unpaid": 628,
+        "conditional": 619.5999999999999
+      },
+      "static": {
+        "hits": 848,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 835,
+        "unpaid": 631,
+        "conditional": 625.9000000000001
+      }
+    },
+    {
+      "tree": {
+        "hits": 896,
+        "unpaid": 643,
+        "conditional": 649.2999999999998
+      },
+      "one": {
+        "hits": 896,
+        "unpaid": 644,
+        "conditional": 646.5999999999999
+      },
+      "open": {
+        "hits": 896,
+        "unpaid": 644,
+        "conditional": 646.5999999999999
+      },
+      "fair": {
+        "hits": 897,
+        "unpaid": 644,
+        "conditional": 646.5999999999999
+      },
+      "weak": {
+        "hits": 888,
+        "unpaid": 636,
+        "conditional": 642.9999999999999
+      },
+      "strong": {
+        "hits": 896,
+        "unpaid": 643,
+        "conditional": 643.9
+      },
+      "reverse": {
+        "hits": 898,
+        "unpaid": 646,
+        "conditional": 648.3999999999999
+      },
+      "masked": {
+        "hits": 899,
+        "unpaid": 646,
+        "conditional": 644.8
+      },
+      "frozen": {
+        "hits": 897,
+        "unpaid": 644,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 860,
+        "unpaid": 607,
+        "conditional": 609.6999999999999
+      },
+      "static": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 839,
+        "unpaid": 631,
+        "conditional": 634.9
+      }
+    },
+    {
+      "tree": {
+        "hits": 895,
+        "unpaid": 640,
+        "conditional": 644.8000000000001
+      },
+      "one": {
+        "hits": 888,
+        "unpaid": 634,
+        "conditional": 639.4
+      },
+      "open": {
+        "hits": 886,
+        "unpaid": 632,
+        "conditional": 637.5999999999999
+      },
+      "fair": {
+        "hits": 887,
+        "unpaid": 632,
+        "conditional": 639.4
+      },
+      "weak": {
+        "hits": 883,
+        "unpaid": 628,
+        "conditional": 637.6
+      },
+      "strong": {
+        "hits": 880,
+        "unpaid": 625,
+        "conditional": 629.4999999999999
+      },
+      "reverse": {
+        "hits": 881,
+        "unpaid": 626,
+        "conditional": 633.9999999999999
+      },
+      "masked": {
+        "hits": 893,
+        "unpaid": 639,
+        "conditional": 642.0999999999999
+      },
+      "frozen": {
+        "hits": 885,
+        "unpaid": 630,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 865,
+        "unpaid": 610,
+        "conditional": 619.5999999999999
+      },
+      "static": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 830,
+        "unpaid": 630,
+        "conditional": 632.1999999999999
+      }
+    },
+    {
+      "tree": {
+        "hits": 889,
+        "unpaid": 637,
+        "conditional": 642.0999999999999
+      },
+      "one": {
+        "hits": 888,
+        "unpaid": 636,
+        "conditional": 641.1999999999998
+      },
+      "open": {
+        "hits": 887,
+        "unpaid": 635,
+        "conditional": 640.2999999999998
+      },
+      "fair": {
+        "hits": 889,
+        "unpaid": 635,
+        "conditional": 638.4999999999999
+      },
+      "weak": {
+        "hits": 894,
+        "unpaid": 639,
+        "conditional": 640.3
+      },
+      "strong": {
+        "hits": 890,
+        "unpaid": 637,
+        "conditional": 642.0999999999999
+      },
+      "reverse": {
+        "hits": 900,
+        "unpaid": 644,
+        "conditional": 643
+      },
+      "masked": {
+        "hits": 888,
+        "unpaid": 636,
+        "conditional": 641.2
+      },
+      "frozen": {
+        "hits": 898,
+        "unpaid": 644,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 852,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 860,
+        "unpaid": 607,
+        "conditional": 606.0999999999999
+      },
+      "static": {
+        "hits": 852,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 837,
+        "unpaid": 632,
+        "conditional": 637.6
+      }
+    },
+    {
+      "tree": {
+        "hits": 886,
+        "unpaid": 631,
+        "conditional": 634.8999999999999
+      },
+      "one": {
+        "hits": 879,
+        "unpaid": 627,
+        "conditional": 633.0999999999999
+      },
+      "open": {
+        "hits": 876,
+        "unpaid": 624,
+        "conditional": 630.4
+      },
+      "fair": {
+        "hits": 883,
+        "unpaid": 630,
+        "conditional": 633.9999999999999
+      },
+      "weak": {
+        "hits": 876,
+        "unpaid": 628,
+        "conditional": 635.7999999999998
+      },
+      "strong": {
+        "hits": 879,
+        "unpaid": 623,
+        "conditional": 631.3
+      },
+      "reverse": {
+        "hits": 881,
+        "unpaid": 629,
+        "conditional": 636.6999999999999
+      },
+      "masked": {
+        "hits": 886,
+        "unpaid": 632,
+        "conditional": 635.8000000000001
+      },
+      "frozen": {
+        "hits": 891,
+        "unpaid": 638,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 853,
+        "unpaid": 596,
+        "conditional": 603.3999999999999
+      },
+      "static": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 835,
+        "unpaid": 625,
+        "conditional": 629.5
+      }
+    },
+    {
+      "tree": {
+        "hits": 906,
+        "unpaid": 655,
+        "conditional": 645.6999999999999
+      },
+      "one": {
+        "hits": 916,
+        "unpaid": 663,
+        "conditional": 652.9
+      },
+      "open": {
+        "hits": 915,
+        "unpaid": 662,
+        "conditional": 652
+      },
+      "fair": {
+        "hits": 910,
+        "unpaid": 656,
+        "conditional": 644.7999999999997
+      },
+      "weak": {
+        "hits": 894,
+        "unpaid": 638,
+        "conditional": 630.4
+      },
+      "strong": {
+        "hits": 900,
+        "unpaid": 647,
+        "conditional": 640.3
+      },
+      "reverse": {
+        "hits": 899,
+        "unpaid": 642,
+        "conditional": 634.0000000000001
+      },
+      "masked": {
+        "hits": 897,
+        "unpaid": 646,
+        "conditional": 637.5999999999999
+      },
+      "frozen": {
+        "hits": 904,
+        "unpaid": 650,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 852,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 864,
+        "unpaid": 614,
+        "conditional": 612.4
+      },
+      "static": {
+        "hits": 852,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 851,
+        "unpaid": 650,
+        "conditional": 641.2
+      }
+    },
+    {
+      "tree": {
+        "hits": 895,
+        "unpaid": 640,
+        "conditional": 635.8
+      },
+      "one": {
+        "hits": 887,
+        "unpaid": 631,
+        "conditional": 629.4999999999999
+      },
+      "open": {
+        "hits": 888,
+        "unpaid": 631,
+        "conditional": 629.4999999999999
+      },
+      "fair": {
+        "hits": 887,
+        "unpaid": 631,
+        "conditional": 629.5
+      },
+      "weak": {
+        "hits": 891,
+        "unpaid": 635,
+        "conditional": 629.4999999999999
+      },
+      "strong": {
+        "hits": 890,
+        "unpaid": 632,
+        "conditional": 630.3999999999999
+      },
+      "reverse": {
+        "hits": 904,
+        "unpaid": 647,
+        "conditional": 638.4999999999998
+      },
+      "masked": {
+        "hits": 895,
+        "unpaid": 641,
+        "conditional": 640.3
+      },
+      "frozen": {
+        "hits": 892,
+        "unpaid": 636,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 866,
+        "unpaid": 608,
+        "conditional": 605.1999999999999
+      },
+      "static": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 840,
+        "unpaid": 636,
+        "conditional": 626.8
+      }
+    },
+    {
+      "tree": {
+        "hits": 880,
+        "unpaid": 624,
+        "conditional": 635.8
+      },
+      "one": {
+        "hits": 877,
+        "unpaid": 618,
+        "conditional": 630.4
+      },
+      "open": {
+        "hits": 877,
+        "unpaid": 618,
+        "conditional": 630.4
+      },
+      "fair": {
+        "hits": 877,
+        "unpaid": 621,
+        "conditional": 631.3
+      },
+      "weak": {
+        "hits": 869,
+        "unpaid": 615,
+        "conditional": 625.9
+      },
+      "strong": {
+        "hits": 882,
+        "unpaid": 622,
+        "conditional": 632.1999999999999
+      },
+      "reverse": {
+        "hits": 868,
+        "unpaid": 615,
+        "conditional": 629.5
+      },
+      "masked": {
+        "hits": 879,
+        "unpaid": 620,
+        "conditional": 639.4
+      },
+      "frozen": {
+        "hits": 884,
+        "unpaid": 628,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 603.3999999999999
+      },
+      "static": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 828,
+        "unpaid": 619,
+        "conditional": 634.9000000000001
+      }
+    },
+    {
+      "tree": {
+        "hits": 870,
+        "unpaid": 625,
+        "conditional": 636.7
+      },
+      "one": {
+        "hits": 866,
+        "unpaid": 619,
+        "conditional": 625.9
+      },
+      "open": {
+        "hits": 867,
+        "unpaid": 619,
+        "conditional": 625.9
+      },
+      "fair": {
+        "hits": 867,
+        "unpaid": 616,
+        "conditional": 626.8000000000001
+      },
+      "weak": {
+        "hits": 865,
+        "unpaid": 612,
+        "conditional": 619.5999999999998
+      },
+      "strong": {
+        "hits": 872,
+        "unpaid": 626,
+        "conditional": 634
+      },
+      "reverse": {
+        "hits": 873,
+        "unpaid": 619,
+        "conditional": 625.8999999999999
+      },
+      "masked": {
+        "hits": 871,
+        "unpaid": 625,
+        "conditional": 633.0999999999999
+      },
+      "frozen": {
+        "hits": 885,
+        "unpaid": 634,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 849,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 852,
+        "unpaid": 604,
+        "conditional": 607.0000000000001
+      },
+      "static": {
+        "hits": 849,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 821,
+        "unpaid": 628,
+        "conditional": 635.8000000000001
+      }
+    },
+    {
+      "tree": {
+        "hits": 867,
+        "unpaid": 620,
+        "conditional": 632.2
+      },
+      "one": {
+        "hits": 857,
+        "unpaid": 607,
+        "conditional": 618.7
+      },
+      "open": {
+        "hits": 858,
+        "unpaid": 607,
+        "conditional": 618.6999999999999
+      },
+      "fair": {
+        "hits": 875,
+        "unpaid": 623,
+        "conditional": 633.0999999999999
+      },
+      "weak": {
+        "hits": 879,
+        "unpaid": 623,
+        "conditional": 629.5
+      },
+      "strong": {
+        "hits": 856,
+        "unpaid": 605,
+        "conditional": 618.6999999999999
+      },
+      "reverse": {
+        "hits": 882,
+        "unpaid": 625,
+        "conditional": 634.8999999999997
+      },
+      "masked": {
+        "hits": 864,
+        "unpaid": 618,
+        "conditional": 630.4
+      },
+      "frozen": {
+        "hits": 888,
+        "unpaid": 636,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 850,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 845,
+        "unpaid": 594,
+        "conditional": 607
+      },
+      "static": {
+        "hits": 850,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 815,
+        "unpaid": 620,
+        "conditional": 630.3999999999999
+      }
+    },
+    {
+      "tree": {
+        "hits": 882,
+        "unpaid": 635,
+        "conditional": 629.5
+      },
+      "one": {
+        "hits": 889,
+        "unpaid": 642,
+        "conditional": 637.5999999999999
+      },
+      "open": {
+        "hits": 886,
+        "unpaid": 640,
+        "conditional": 635.8
+      },
+      "fair": {
+        "hits": 874,
+        "unpaid": 627,
+        "conditional": 624.0999999999999
+      },
+      "weak": {
+        "hits": 881,
+        "unpaid": 634,
+        "conditional": 632.2
+      },
+      "strong": {
+        "hits": 884,
+        "unpaid": 636,
+        "conditional": 632.1999999999999
+      },
+      "reverse": {
+        "hits": 874,
+        "unpaid": 626,
+        "conditional": 626.8
+      },
+      "masked": {
+        "hits": 881,
+        "unpaid": 633,
+        "conditional": 631.3000000000001
+      },
+      "frozen": {
+        "hits": 893,
+        "unpaid": 646,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 845,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 846,
+        "unpaid": 598,
+        "conditional": 601.5999999999999
+      },
+      "static": {
+        "hits": 845,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 830,
+        "unpaid": 631,
+        "conditional": 631.3000000000001
+      }
+    },
+    {
+      "tree": {
+        "hits": 882,
+        "unpaid": 631,
+        "conditional": 636.6999999999999
+      },
+      "one": {
+        "hits": 882,
+        "unpaid": 632,
+        "conditional": 634
+      },
+      "open": {
+        "hits": 883,
+        "unpaid": 632,
+        "conditional": 634
+      },
+      "fair": {
+        "hits": 883,
+        "unpaid": 630,
+        "conditional": 633.9999999999999
+      },
+      "weak": {
+        "hits": 873,
+        "unpaid": 623,
+        "conditional": 631.3000000000001
+      },
+      "strong": {
+        "hits": 877,
+        "unpaid": 624,
+        "conditional": 630.4
+      },
+      "reverse": {
+        "hits": 867,
+        "unpaid": 617,
+        "conditional": 624.1
+      },
+      "masked": {
+        "hits": 868,
+        "unpaid": 616,
+        "conditional": 623.2
+      },
+      "frozen": {
+        "hits": 893,
+        "unpaid": 640,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 856,
+        "unpaid": 606,
+        "conditional": 603.3999999999999
+      },
+      "static": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 826,
+        "unpaid": 624,
+        "conditional": 632.2
+      }
+    },
+    {
+      "tree": {
+        "hits": 891,
+        "unpaid": 641,
+        "conditional": 642.0999999999998
+      },
+      "one": {
+        "hits": 882,
+        "unpaid": 630,
+        "conditional": 632.1999999999998
+      },
+      "open": {
+        "hits": 883,
+        "unpaid": 630,
+        "conditional": 632.1999999999998
+      },
+      "fair": {
+        "hits": 874,
+        "unpaid": 622,
+        "conditional": 624.9999999999999
+      },
+      "weak": {
+        "hits": 877,
+        "unpaid": 629,
+        "conditional": 631.3
+      },
+      "strong": {
+        "hits": 888,
+        "unpaid": 637,
+        "conditional": 638.4999999999999
+      },
+      "reverse": {
+        "hits": 876,
+        "unpaid": 627,
+        "conditional": 629.4999999999999
+      },
+      "masked": {
+        "hits": 892,
+        "unpaid": 643,
+        "conditional": 643.9000000000001
+      },
+      "frozen": {
+        "hits": 892,
+        "unpaid": 640,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 850,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 860,
+        "unpaid": 609,
+        "conditional": 609.6999999999999
+      },
+      "static": {
+        "hits": 850,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 829,
+        "unpaid": 632,
+        "conditional": 634
+      }
+    },
+    {
+      "tree": {
+        "hits": 905,
+        "unpaid": 649,
+        "conditional": 642.1
+      },
+      "one": {
+        "hits": 902,
+        "unpaid": 646,
+        "conditional": 639.4
+      },
+      "open": {
+        "hits": 903,
+        "unpaid": 646,
+        "conditional": 639.4
+      },
+      "fair": {
+        "hits": 900,
+        "unpaid": 645,
+        "conditional": 638.4999999999999
+      },
+      "weak": {
+        "hits": 899,
+        "unpaid": 643,
+        "conditional": 634.8999999999999
+      },
+      "strong": {
+        "hits": 895,
+        "unpaid": 638,
+        "conditional": 633.9999999999999
+      },
+      "reverse": {
+        "hits": 894,
+        "unpaid": 638,
+        "conditional": 630.3999999999999
+      },
+      "masked": {
+        "hits": 899,
+        "unpaid": 645,
+        "conditional": 638.4999999999999
+      },
+      "frozen": {
+        "hits": 905,
+        "unpaid": 650,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 876,
+        "unpaid": 618,
+        "conditional": 616
+      },
+      "static": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 852,
+        "unpaid": 652,
+        "conditional": 646.6
+      }
+    },
+    {
+      "tree": {
+        "hits": 890,
+        "unpaid": 635,
+        "conditional": 638.4999999999999
+      },
+      "one": {
+        "hits": 891,
+        "unpaid": 637,
+        "conditional": 640.3
+      },
+      "open": {
+        "hits": 891,
+        "unpaid": 637,
+        "conditional": 640.3
+      },
+      "fair": {
+        "hits": 879,
+        "unpaid": 625,
+        "conditional": 629.5
+      },
+      "weak": {
+        "hits": 874,
+        "unpaid": 623,
+        "conditional": 624.0999999999999
+      },
+      "strong": {
+        "hits": 894,
+        "unpaid": 639,
+        "conditional": 643.8999999999999
+      },
+      "reverse": {
+        "hits": 875,
+        "unpaid": 621,
+        "conditional": 622.3000000000001
+      },
+      "masked": {
+        "hits": 889,
+        "unpaid": 632,
+        "conditional": 632.1999999999999
+      },
+      "frozen": {
+        "hits": 886,
+        "unpaid": 632,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 852,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 855,
+        "unpaid": 602,
+        "conditional": 605.1999999999999
+      },
+      "static": {
+        "hits": 852,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 837,
+        "unpaid": 630,
+        "conditional": 630.4
+      }
+    },
+    {
+      "tree": {
+        "hits": 896,
+        "unpaid": 641,
+        "conditional": 638.4999999999998
+      },
+      "one": {
+        "hits": 887,
+        "unpaid": 634,
+        "conditional": 632.1999999999998
+      },
+      "open": {
+        "hits": 886,
+        "unpaid": 633,
+        "conditional": 629.4999999999999
+      },
+      "fair": {
+        "hits": 888,
+        "unpaid": 635,
+        "conditional": 629.4999999999999
+      },
+      "weak": {
+        "hits": 895,
+        "unpaid": 642,
+        "conditional": 635.8000000000001
+      },
+      "strong": {
+        "hits": 886,
+        "unpaid": 631,
+        "conditional": 627.6999999999999
+      },
+      "reverse": {
+        "hits": 892,
+        "unpaid": 640,
+        "conditional": 634
+      },
+      "masked": {
+        "hits": 896,
+        "unpaid": 641,
+        "conditional": 636.6999999999999
+      },
+      "frozen": {
+        "hits": 883,
+        "unpaid": 630,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 842,
+        "unpaid": 590,
+        "conditional": 596.2
+      },
+      "static": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 841,
+        "unpaid": 637,
+        "conditional": 629.5
+      }
+    },
+    {
+      "tree": {
+        "hits": 904,
+        "unpaid": 654,
+        "conditional": 643
+      },
+      "one": {
+        "hits": 905,
+        "unpaid": 653,
+        "conditional": 645.6999999999999
+      },
+      "open": {
+        "hits": 904,
+        "unpaid": 652,
+        "conditional": 644.8
+      },
+      "fair": {
+        "hits": 899,
+        "unpaid": 646,
+        "conditional": 641.2
+      },
+      "weak": {
+        "hits": 886,
+        "unpaid": 630,
+        "conditional": 635.7999999999998
+      },
+      "strong": {
+        "hits": 903,
+        "unpaid": 653,
+        "conditional": 643.8999999999999
+      },
+      "reverse": {
+        "hits": 896,
+        "unpaid": 639,
+        "conditional": 636.6999999999999
+      },
+      "masked": {
+        "hits": 902,
+        "unpaid": 652,
+        "conditional": 632.1999999999999
+      },
+      "frozen": {
+        "hits": 895,
+        "unpaid": 642,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 866,
+        "unpaid": 614,
+        "conditional": 616
+      },
+      "static": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 826,
+        "unpaid": 632,
+        "conditional": 619.5999999999999
+      }
+    },
+    {
+      "tree": {
+        "hits": 892,
+        "unpaid": 638,
+        "conditional": 639.4
+      },
+      "one": {
+        "hits": 888,
+        "unpaid": 634,
+        "conditional": 633.9999999999998
+      },
+      "open": {
+        "hits": 887,
+        "unpaid": 634,
+        "conditional": 635.7999999999998
+      },
+      "fair": {
+        "hits": 880,
+        "unpaid": 627,
+        "conditional": 629.4999999999999
+      },
+      "weak": {
+        "hits": 875,
+        "unpaid": 623,
+        "conditional": 624.1
+      },
+      "strong": {
+        "hits": 883,
+        "unpaid": 627,
+        "conditional": 622.3
+      },
+      "reverse": {
+        "hits": 881,
+        "unpaid": 629,
+        "conditional": 625.9
+      },
+      "masked": {
+        "hits": 893,
+        "unpaid": 638,
+        "conditional": 634
+      },
+      "frozen": {
+        "hits": 891,
+        "unpaid": 638,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 874,
+        "unpaid": 620,
+        "conditional": 614.1999999999999
+      },
+      "static": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 840,
+        "unpaid": 633,
+        "conditional": 633.1
+      }
+    },
+    {
+      "tree": {
+        "hits": 891,
+        "unpaid": 636,
+        "conditional": 641.1999999999998
+      },
+      "one": {
+        "hits": 897,
+        "unpaid": 641,
+        "conditional": 642.0999999999999
+      },
+      "open": {
+        "hits": 895,
+        "unpaid": 638,
+        "conditional": 639.3999999999999
+      },
+      "fair": {
+        "hits": 891,
+        "unpaid": 635,
+        "conditional": 636.6999999999999
+      },
+      "weak": {
+        "hits": 883,
+        "unpaid": 629,
+        "conditional": 629.4999999999999
+      },
+      "strong": {
+        "hits": 879,
+        "unpaid": 622,
+        "conditional": 623.1999999999999
+      },
+      "reverse": {
+        "hits": 895,
+        "unpaid": 637,
+        "conditional": 631.2999999999998
+      },
+      "masked": {
+        "hits": 882,
+        "unpaid": 627,
+        "conditional": 631.3
+      },
+      "frozen": {
+        "hits": 892,
+        "unpaid": 636,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 872,
+        "unpaid": 615,
+        "conditional": 616.9000000000001
+      },
+      "static": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 840,
+        "unpaid": 631,
+        "conditional": 633.1
+      }
+    },
+    {
+      "tree": {
+        "hits": 883,
+        "unpaid": 630,
+        "conditional": 633.9999999999999
+      },
+      "one": {
+        "hits": 880,
+        "unpaid": 628,
+        "conditional": 635.7999999999998
+      },
+      "open": {
+        "hits": 879,
+        "unpaid": 626,
+        "conditional": 633.9999999999999
+      },
+      "fair": {
+        "hits": 872,
+        "unpaid": 618,
+        "conditional": 624.9999999999999
+      },
+      "weak": {
+        "hits": 867,
+        "unpaid": 611,
+        "conditional": 616.9000000000001
+      },
+      "strong": {
+        "hits": 882,
+        "unpaid": 628,
+        "conditional": 626.8
+      },
+      "reverse": {
+        "hits": 868,
+        "unpaid": 613,
+        "conditional": 616.8999999999999
+      },
+      "masked": {
+        "hits": 894,
+        "unpaid": 639,
+        "conditional": 642.0999999999999
+      },
+      "frozen": {
+        "hits": 888,
+        "unpaid": 634,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 852,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 868,
+        "unpaid": 614,
+        "conditional": 607
+      },
+      "static": {
+        "hits": 852,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 827,
+        "unpaid": 624,
+        "conditional": 634
+      }
+    },
+    {
+      "tree": {
+        "hits": 902,
+        "unpaid": 647,
+        "conditional": 636.6999999999999
+      },
+      "one": {
+        "hits": 900,
+        "unpaid": 646,
+        "conditional": 637.5999999999999
+      },
+      "open": {
+        "hits": 898,
+        "unpaid": 643,
+        "conditional": 634.8999999999999
+      },
+      "fair": {
+        "hits": 891,
+        "unpaid": 636,
+        "conditional": 626.7999999999998
+      },
+      "weak": {
+        "hits": 881,
+        "unpaid": 626,
+        "conditional": 619.5999999999999
+      },
+      "strong": {
+        "hits": 900,
+        "unpaid": 643,
+        "conditional": 633.0999999999999
+      },
+      "reverse": {
+        "hits": 890,
+        "unpaid": 635,
+        "conditional": 624.0999999999999
+      },
+      "masked": {
+        "hits": 901,
+        "unpaid": 646,
+        "conditional": 633.9999999999999
+      },
+      "frozen": {
+        "hits": 911,
+        "unpaid": 656,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 862,
+        "unpaid": 606,
+        "conditional": 603.4
+      },
+      "static": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 845,
+        "unpaid": 646,
+        "conditional": 635.8000000000001
+      }
+    },
+    {
+      "tree": {
+        "hits": 894,
+        "unpaid": 639,
+        "conditional": 642.0999999999999
+      },
+      "one": {
+        "hits": 889,
+        "unpaid": 630,
+        "conditional": 637.5999999999999
+      },
+      "open": {
+        "hits": 895,
+        "unpaid": 636,
+        "conditional": 643
+      },
+      "fair": {
+        "hits": 886,
+        "unpaid": 630,
+        "conditional": 637.6
+      },
+      "weak": {
+        "hits": 890,
+        "unpaid": 633,
+        "conditional": 638.5
+      },
+      "strong": {
+        "hits": 886,
+        "unpaid": 627,
+        "conditional": 633.0999999999999
+      },
+      "reverse": {
+        "hits": 882,
+        "unpaid": 627,
+        "conditional": 638.5
+      },
+      "masked": {
+        "hits": 880,
+        "unpaid": 624,
+        "conditional": 628.5999999999999
+      },
+      "frozen": {
+        "hits": 898,
+        "unpaid": 642,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 870,
+        "unpaid": 612,
+        "conditional": 612.4
+      },
+      "static": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 827,
+        "unpaid": 624,
+        "conditional": 628.5999999999999
+      }
+    },
+    {
+      "tree": {
+        "hits": 885,
+        "unpaid": 632,
+        "conditional": 637.6
+      },
+      "one": {
+        "hits": 884,
+        "unpaid": 631,
+        "conditional": 636.6999999999999
+      },
+      "open": {
+        "hits": 885,
+        "unpaid": 631,
+        "conditional": 636.6999999999999
+      },
+      "fair": {
+        "hits": 878,
+        "unpaid": 624,
+        "conditional": 630.4
+      },
+      "weak": {
+        "hits": 880,
+        "unpaid": 625,
+        "conditional": 627.6999999999999
+      },
+      "strong": {
+        "hits": 885,
+        "unpaid": 630,
+        "conditional": 635.8
+      },
+      "reverse": {
+        "hits": 879,
+        "unpaid": 624,
+        "conditional": 630.3999999999999
+      },
+      "masked": {
+        "hits": 884,
+        "unpaid": 633,
+        "conditional": 638.4999999999999
+      },
+      "frozen": {
+        "hits": 888,
+        "unpaid": 634,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 852,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 868,
+        "unpaid": 612,
+        "conditional": 610.5999999999999
+      },
+      "static": {
+        "hits": 852,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 834,
+        "unpaid": 628,
+        "conditional": 635.8
+      }
+    },
+    {
+      "tree": {
+        "hits": 897,
+        "unpaid": 646,
+        "conditional": 642.9999999999999
+      },
+      "one": {
+        "hits": 905,
+        "unpaid": 651,
+        "conditional": 647.4999999999999
+      },
+      "open": {
+        "hits": 901,
+        "unpaid": 648,
+        "conditional": 644.7999999999998
+      },
+      "fair": {
+        "hits": 892,
+        "unpaid": 640,
+        "conditional": 637.5999999999999
+      },
+      "weak": {
+        "hits": 877,
+        "unpaid": 625,
+        "conditional": 622.3000000000001
+      },
+      "strong": {
+        "hits": 885,
+        "unpaid": 632,
+        "conditional": 630.4
+      },
+      "reverse": {
+        "hits": 876,
+        "unpaid": 625,
+        "conditional": 624.1
+      },
+      "masked": {
+        "hits": 889,
+        "unpaid": 636,
+        "conditional": 628.5999999999998
+      },
+      "frozen": {
+        "hits": 898,
+        "unpaid": 646,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 850,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 862,
+        "unpaid": 612,
+        "conditional": 616
+      },
+      "static": {
+        "hits": 850,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 838,
+        "unpaid": 630,
+        "conditional": 621.4
+      }
+    },
+    {
+      "tree": {
+        "hits": 881,
+        "unpaid": 627,
+        "conditional": 631.3
+      },
+      "one": {
+        "hits": 892,
+        "unpaid": 637,
+        "conditional": 643.8999999999999
+      },
+      "open": {
+        "hits": 892,
+        "unpaid": 637,
+        "conditional": 643.8999999999999
+      },
+      "fair": {
+        "hits": 884,
+        "unpaid": 627,
+        "conditional": 631.3
+      },
+      "weak": {
+        "hits": 889,
+        "unpaid": 631,
+        "conditional": 631.2999999999998
+      },
+      "strong": {
+        "hits": 889,
+        "unpaid": 634,
+        "conditional": 637.6
+      },
+      "reverse": {
+        "hits": 894,
+        "unpaid": 635,
+        "conditional": 638.5
+      },
+      "masked": {
+        "hits": 889,
+        "unpaid": 634,
+        "conditional": 634
+      },
+      "frozen": {
+        "hits": 901,
+        "unpaid": 644,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 855,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 861,
+        "unpaid": 605,
+        "conditional": 611.5
+      },
+      "static": {
+        "hits": 855,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 831,
+        "unpaid": 631,
+        "conditional": 633.1
+      }
+    },
+    {
+      "tree": {
+        "hits": 904,
+        "unpaid": 649,
+        "conditional": 643.8999999999999
+      },
+      "one": {
+        "hits": 898,
+        "unpaid": 642,
+        "conditional": 637.5999999999998
+      },
+      "open": {
+        "hits": 901,
+        "unpaid": 645,
+        "conditional": 640.2999999999998
+      },
+      "fair": {
+        "hits": 893,
+        "unpaid": 638,
+        "conditional": 635.8000000000001
+      },
+      "weak": {
+        "hits": 891,
+        "unpaid": 637,
+        "conditional": 634.8999999999999
+      },
+      "strong": {
+        "hits": 894,
+        "unpaid": 638,
+        "conditional": 633.9999999999999
+      },
+      "reverse": {
+        "hits": 885,
+        "unpaid": 629,
+        "conditional": 627.6999999999998
+      },
+      "masked": {
+        "hits": 901,
+        "unpaid": 645,
+        "conditional": 638.5000000000001
+      },
+      "frozen": {
+        "hits": 903,
+        "unpaid": 648,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 879,
+        "unpaid": 623,
+        "conditional": 613.2999999999998
+      },
+      "static": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 843,
+        "unpaid": 634,
+        "conditional": 623.2
+      }
+    },
+    {
+      "tree": {
+        "hits": 899,
+        "unpaid": 647,
+        "conditional": 642.0999999999999
+      },
+      "one": {
+        "hits": 891,
+        "unpaid": 639,
+        "conditional": 633.0999999999999
+      },
+      "open": {
+        "hits": 889,
+        "unpaid": 637,
+        "conditional": 631.3
+      },
+      "fair": {
+        "hits": 881,
+        "unpaid": 629,
+        "conditional": 625.9
+      },
+      "weak": {
+        "hits": 888,
+        "unpaid": 636,
+        "conditional": 630.4
+      },
+      "strong": {
+        "hits": 895,
+        "unpaid": 643,
+        "conditional": 634.8999999999999
+      },
+      "reverse": {
+        "hits": 893,
+        "unpaid": 640,
+        "conditional": 632.1999999999999
+      },
+      "masked": {
+        "hits": 894,
+        "unpaid": 641,
+        "conditional": 634.9
+      },
+      "frozen": {
+        "hits": 904,
+        "unpaid": 652,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 850,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 860,
+        "unpaid": 611,
+        "conditional": 611.5
+      },
+      "static": {
+        "hits": 850,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 841,
+        "unpaid": 639,
+        "conditional": 627.6999999999998
+      }
+    },
+    {
+      "tree": {
+        "hits": 903,
+        "unpaid": 649,
+        "conditional": 645.7
+      },
+      "one": {
+        "hits": 897,
+        "unpaid": 644,
+        "conditional": 641.1999999999999
+      },
+      "open": {
+        "hits": 897,
+        "unpaid": 644,
+        "conditional": 641.1999999999999
+      },
+      "fair": {
+        "hits": 902,
+        "unpaid": 647,
+        "conditional": 645.6999999999999
+      },
+      "weak": {
+        "hits": 888,
+        "unpaid": 635,
+        "conditional": 629.5000000000001
+      },
+      "strong": {
+        "hits": 896,
+        "unpaid": 643,
+        "conditional": 636.6999999999999
+      },
+      "reverse": {
+        "hits": 894,
+        "unpaid": 641,
+        "conditional": 636.7
+      },
+      "masked": {
+        "hits": 886,
+        "unpaid": 632,
+        "conditional": 626.8
+      },
+      "frozen": {
+        "hits": 899,
+        "unpaid": 644,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 868,
+        "unpaid": 611,
+        "conditional": 616.9000000000001
+      },
+      "static": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 856,
+        "unpaid": 654,
+        "conditional": 646.6
+      }
+    },
+    {
+      "tree": {
+        "hits": 878,
+        "unpaid": 628,
+        "conditional": 635.8
+      },
+      "one": {
+        "hits": 868,
+        "unpaid": 619,
+        "conditional": 625.9
+      },
+      "open": {
+        "hits": 870,
+        "unpaid": 620,
+        "conditional": 626.8000000000001
+      },
+      "fair": {
+        "hits": 877,
+        "unpaid": 626,
+        "conditional": 632.2
+      },
+      "weak": {
+        "hits": 865,
+        "unpaid": 610,
+        "conditional": 615.9999999999999
+      },
+      "strong": {
+        "hits": 872,
+        "unpaid": 622,
+        "conditional": 626.8
+      },
+      "reverse": {
+        "hits": 857,
+        "unpaid": 605,
+        "conditional": 613.3000000000001
+      },
+      "masked": {
+        "hits": 882,
+        "unpaid": 636,
+        "conditional": 643.0000000000001
+      },
+      "frozen": {
+        "hits": 889,
+        "unpaid": 638,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 849,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 858,
+        "unpaid": 609,
+        "conditional": 609.6999999999998
+      },
+      "static": {
+        "hits": 849,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 823,
+        "unpaid": 632,
+        "conditional": 634
+      }
+    },
+    {
+      "tree": {
+        "hits": 891,
+        "unpaid": 636,
+        "conditional": 635.8
+      },
+      "one": {
+        "hits": 895,
+        "unpaid": 639,
+        "conditional": 636.6999999999998
+      },
+      "open": {
+        "hits": 892,
+        "unpaid": 636,
+        "conditional": 633.9999999999999
+      },
+      "fair": {
+        "hits": 884,
+        "unpaid": 627,
+        "conditional": 625.9000000000001
+      },
+      "weak": {
+        "hits": 860,
+        "unpaid": 603,
+        "conditional": 609.6999999999999
+      },
+      "strong": {
+        "hits": 891,
+        "unpaid": 636,
+        "conditional": 632.1999999999998
+      },
+      "reverse": {
+        "hits": 878,
+        "unpaid": 620,
+        "conditional": 623.1999999999999
+      },
+      "masked": {
+        "hits": 888,
+        "unpaid": 632,
+        "conditional": 632.1999999999998
+      },
+      "frozen": {
+        "hits": 899,
+        "unpaid": 642,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 855,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 858,
+        "unpaid": 603,
+        "conditional": 598.8999999999999
+      },
+      "static": {
+        "hits": 855,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 818,
+        "unpaid": 616,
+        "conditional": 617.8
+      }
+    },
+    {
+      "tree": {
+        "hits": 890,
+        "unpaid": 636,
+        "conditional": 642.9999999999999
+      },
+      "one": {
+        "hits": 890,
+        "unpaid": 634,
+        "conditional": 639.3999999999999
+      },
+      "open": {
+        "hits": 886,
+        "unpaid": 631,
+        "conditional": 636.6999999999998
+      },
+      "fair": {
+        "hits": 877,
+        "unpaid": 624,
+        "conditional": 632.1999999999998
+      },
+      "weak": {
+        "hits": 874,
+        "unpaid": 622,
+        "conditional": 630.3999999999999
+      },
+      "strong": {
+        "hits": 891,
+        "unpaid": 635,
+        "conditional": 636.6999999999998
+      },
+      "reverse": {
+        "hits": 877,
+        "unpaid": 625,
+        "conditional": 633.0999999999999
+      },
+      "masked": {
+        "hits": 886,
+        "unpaid": 631,
+        "conditional": 636.6999999999998
+      },
+      "frozen": {
+        "hits": 893,
+        "unpaid": 640,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 861,
+        "unpaid": 608,
+        "conditional": 605.1999999999999
+      },
+      "static": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 841,
+        "unpaid": 632,
+        "conditional": 630.4
+      }
+    },
+    {
+      "tree": {
+        "hits": 878,
+        "unpaid": 629,
+        "conditional": 631.3
+      },
+      "one": {
+        "hits": 883,
+        "unpaid": 634,
+        "conditional": 637.5999999999999
+      },
+      "open": {
+        "hits": 882,
+        "unpaid": 634,
+        "conditional": 637.5999999999999
+      },
+      "fair": {
+        "hits": 879,
+        "unpaid": 630,
+        "conditional": 632.1999999999999
+      },
+      "weak": {
+        "hits": 876,
+        "unpaid": 626,
+        "conditional": 628.5999999999999
+      },
+      "strong": {
+        "hits": 879,
+        "unpaid": 628,
+        "conditional": 630.4
+      },
+      "reverse": {
+        "hits": 885,
+        "unpaid": 635,
+        "conditional": 636.6999999999998
+      },
+      "masked": {
+        "hits": 891,
+        "unpaid": 642,
+        "conditional": 642.9999999999998
+      },
+      "frozen": {
+        "hits": 887,
+        "unpaid": 638,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 847,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 848,
+        "unpaid": 596,
+        "conditional": 590.7999999999998
+      },
+      "static": {
+        "hits": 847,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 823,
+        "unpaid": 622,
+        "conditional": 628.6000000000001
+      }
+    },
+    {
+      "tree": {
+        "hits": 898,
+        "unpaid": 644,
+        "conditional": 641.1999999999998
+      },
+      "one": {
+        "hits": 902,
+        "unpaid": 647,
+        "conditional": 643.8999999999999
+      },
+      "open": {
+        "hits": 903,
+        "unpaid": 647,
+        "conditional": 643.8999999999999
+      },
+      "fair": {
+        "hits": 896,
+        "unpaid": 640,
+        "conditional": 634
+      },
+      "weak": {
+        "hits": 892,
+        "unpaid": 634,
+        "conditional": 628.6
+      },
+      "strong": {
+        "hits": 894,
+        "unpaid": 640,
+        "conditional": 635.8
+      },
+      "reverse": {
+        "hits": 888,
+        "unpaid": 629,
+        "conditional": 627.7
+      },
+      "masked": {
+        "hits": 897,
+        "unpaid": 642,
+        "conditional": 637.5999999999999
+      },
+      "frozen": {
+        "hits": 902,
+        "unpaid": 646,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 872,
+        "unpaid": 617,
+        "conditional": 607.9
+      },
+      "static": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 831,
+        "unpaid": 627,
+        "conditional": 624.1
+      }
+    },
+    {
+      "tree": {
+        "hits": 891,
+        "unpaid": 638,
+        "conditional": 632.1999999999998
+      },
+      "one": {
+        "hits": 903,
+        "unpaid": 649,
+        "conditional": 642.0999999999998
+      },
+      "open": {
+        "hits": 902,
+        "unpaid": 647,
+        "conditional": 640.2999999999998
+      },
+      "fair": {
+        "hits": 891,
+        "unpaid": 636,
+        "conditional": 630.4
+      },
+      "weak": {
+        "hits": 890,
+        "unpaid": 633,
+        "conditional": 627.6999999999999
+      },
+      "strong": {
+        "hits": 888,
+        "unpaid": 633,
+        "conditional": 627.6999999999999
+      },
+      "reverse": {
+        "hits": 885,
+        "unpaid": 629,
+        "conditional": 624.1
+      },
+      "masked": {
+        "hits": 889,
+        "unpaid": 636,
+        "conditional": 628.6
+      },
+      "frozen": {
+        "hits": 901,
+        "unpaid": 646,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 873,
+        "unpaid": 618,
+        "conditional": 614.1999999999998
+      },
+      "static": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 850,
+        "unpaid": 640,
+        "conditional": 632.1999999999999
+      }
+    },
+    {
+      "tree": {
+        "hits": 881,
+        "unpaid": 633,
+        "conditional": 636.6999999999999
+      },
+      "one": {
+        "hits": 883,
+        "unpaid": 632,
+        "conditional": 639.3999999999999
+      },
+      "open": {
+        "hits": 884,
+        "unpaid": 633,
+        "conditional": 638.4999999999999
+      },
+      "fair": {
+        "hits": 883,
+        "unpaid": 630,
+        "conditional": 632.1999999999998
+      },
+      "weak": {
+        "hits": 885,
+        "unpaid": 628,
+        "conditional": 630.4
+      },
+      "strong": {
+        "hits": 873,
+        "unpaid": 622,
+        "conditional": 626.8
+      },
+      "reverse": {
+        "hits": 881,
+        "unpaid": 622,
+        "conditional": 625
+      },
+      "masked": {
+        "hits": 873,
+        "unpaid": 623,
+        "conditional": 627.6999999999999
+      },
+      "frozen": {
+        "hits": 893,
+        "unpaid": 640,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 863,
+        "unpaid": 610,
+        "conditional": 612.4000000000001
+      },
+      "static": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 829,
+        "unpaid": 625,
+        "conditional": 629.5
+      }
+    },
+    {
+      "tree": {
+        "hits": 907,
+        "unpaid": 653,
+        "conditional": 647.5
+      },
+      "one": {
+        "hits": 889,
+        "unpaid": 633,
+        "conditional": 629.5
+      },
+      "open": {
+        "hits": 888,
+        "unpaid": 632,
+        "conditional": 628.6
+      },
+      "fair": {
+        "hits": 886,
+        "unpaid": 630,
+        "conditional": 628.5999999999999
+      },
+      "weak": {
+        "hits": 894,
+        "unpaid": 636,
+        "conditional": 633.9999999999999
+      },
+      "strong": {
+        "hits": 891,
+        "unpaid": 637,
+        "conditional": 636.6999999999999
+      },
+      "reverse": {
+        "hits": 897,
+        "unpaid": 640,
+        "conditional": 639.3999999999999
+      },
+      "masked": {
+        "hits": 887,
+        "unpaid": 634,
+        "conditional": 630.4
+      },
+      "frozen": {
+        "hits": 900,
+        "unpaid": 644,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 846,
+        "unpaid": 592,
+        "conditional": 596.2
+      },
+      "static": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 830,
+        "unpaid": 634,
+        "conditional": 635.8
+      }
+    },
+    {
+      "tree": {
+        "hits": 880,
+        "unpaid": 628,
+        "conditional": 628.6
+      },
+      "one": {
+        "hits": 887,
+        "unpaid": 635,
+        "conditional": 634.9
+      },
+      "open": {
+        "hits": 890,
+        "unpaid": 638,
+        "conditional": 637.6
+      },
+      "fair": {
+        "hits": 882,
+        "unpaid": 628,
+        "conditional": 624.9999999999999
+      },
+      "weak": {
+        "hits": 885,
+        "unpaid": 631,
+        "conditional": 627.7
+      },
+      "strong": {
+        "hits": 879,
+        "unpaid": 626,
+        "conditional": 626.8
+      },
+      "reverse": {
+        "hits": 885,
+        "unpaid": 631,
+        "conditional": 627.6999999999999
+      },
+      "masked": {
+        "hits": 887,
+        "unpaid": 634,
+        "conditional": 635.8
+      },
+      "frozen": {
+        "hits": 908,
+        "unpaid": 654,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 852,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 877,
+        "unpaid": 622,
+        "conditional": 615.9999999999999
+      },
+      "static": {
+        "hits": 852,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 832,
+        "unpaid": 633,
+        "conditional": 633.1
+      }
+    },
+    {
+      "tree": {
+        "hits": 876,
+        "unpaid": 625,
+        "conditional": 633.0999999999999
+      },
+      "one": {
+        "hits": 881,
+        "unpaid": 630,
+        "conditional": 635.7999999999998
+      },
+      "open": {
+        "hits": 880,
+        "unpaid": 630,
+        "conditional": 635.7999999999998
+      },
+      "fair": {
+        "hits": 873,
+        "unpaid": 624,
+        "conditional": 632.1999999999999
+      },
+      "weak": {
+        "hits": 881,
+        "unpaid": 632,
+        "conditional": 635.7999999999998
+      },
+      "strong": {
+        "hits": 879,
+        "unpaid": 627,
+        "conditional": 633.0999999999999
+      },
+      "reverse": {
+        "hits": 868,
+        "unpaid": 620,
+        "conditional": 623.1999999999998
+      },
+      "masked": {
+        "hits": 889,
+        "unpaid": 639,
+        "conditional": 638.4999999999999
+      },
+      "frozen": {
+        "hits": 881,
+        "unpaid": 632,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 847,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 849,
+        "unpaid": 601,
+        "conditional": 609.6999999999999
+      },
+      "static": {
+        "hits": 847,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 831,
+        "unpaid": 629,
+        "conditional": 634.9000000000001
+      }
+    },
+    {
+      "tree": {
+        "hits": 891,
+        "unpaid": 639,
+        "conditional": 634.8999999999999
+      },
+      "one": {
+        "hits": 886,
+        "unpaid": 634,
+        "conditional": 632.1999999999999
+      },
+      "open": {
+        "hits": 883,
+        "unpaid": 631,
+        "conditional": 631.3
+      },
+      "fair": {
+        "hits": 874,
+        "unpaid": 621,
+        "conditional": 622.3
+      },
+      "weak": {
+        "hits": 892,
+        "unpaid": 639,
+        "conditional": 634.8999999999999
+      },
+      "strong": {
+        "hits": 871,
+        "unpaid": 617,
+        "conditional": 620.5
+      },
+      "reverse": {
+        "hits": 878,
+        "unpaid": 627,
+        "conditional": 627.7
+      },
+      "masked": {
+        "hits": 890,
+        "unpaid": 636,
+        "conditional": 633.9999999999999
+      },
+      "frozen": {
+        "hits": 891,
+        "unpaid": 638,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 856,
+        "unpaid": 602,
+        "conditional": 603.4
+      },
+      "static": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 828,
+        "unpaid": 621,
+        "conditional": 624.1
+      }
+    },
+    {
+      "tree": {
+        "hits": 891,
+        "unpaid": 640,
+        "conditional": 642.9999999999999
+      },
+      "one": {
+        "hits": 891,
+        "unpaid": 637,
+        "conditional": 647.4999999999999
+      },
+      "open": {
+        "hits": 894,
+        "unpaid": 640,
+        "conditional": 650.1999999999999
+      },
+      "fair": {
+        "hits": 883,
+        "unpaid": 630,
+        "conditional": 635.8
+      },
+      "weak": {
+        "hits": 886,
+        "unpaid": 630,
+        "conditional": 628.5999999999999
+      },
+      "strong": {
+        "hits": 886,
+        "unpaid": 634,
+        "conditional": 643
+      },
+      "reverse": {
+        "hits": 878,
+        "unpaid": 622,
+        "conditional": 630.3999999999999
+      },
+      "masked": {
+        "hits": 888,
+        "unpaid": 638,
+        "conditional": 643
+      },
+      "frozen": {
+        "hits": 895,
+        "unpaid": 642,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 849,
+        "unpaid": 599,
+        "conditional": 600.6999999999998
+      },
+      "static": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 829,
+        "unpaid": 634,
+        "conditional": 632.1999999999999
+      }
+    },
+    {
+      "tree": {
+        "hits": 874,
+        "unpaid": 620,
+        "conditional": 623.1999999999999
+      },
+      "one": {
+        "hits": 872,
+        "unpaid": 618,
+        "conditional": 621.4
+      },
+      "open": {
+        "hits": 874,
+        "unpaid": 620,
+        "conditional": 623.2
+      },
+      "fair": {
+        "hits": 875,
+        "unpaid": 620,
+        "conditional": 623.2
+      },
+      "weak": {
+        "hits": 866,
+        "unpaid": 612,
+        "conditional": 612.4
+      },
+      "strong": {
+        "hits": 866,
+        "unpaid": 612,
+        "conditional": 619.6
+      },
+      "reverse": {
+        "hits": 876,
+        "unpaid": 620,
+        "conditional": 619.5999999999999
+      },
+      "masked": {
+        "hits": 888,
+        "unpaid": 632,
+        "conditional": 634
+      },
+      "frozen": {
+        "hits": 901,
+        "unpaid": 646,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 855,
+        "unpaid": 601,
+        "conditional": 600.6999999999999
+      },
+      "static": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 819,
+        "unpaid": 617,
+        "conditional": 622.3
+      }
+    },
+    {
+      "tree": {
+        "hits": 905,
+        "unpaid": 651,
+        "conditional": 645.7
+      },
+      "one": {
+        "hits": 896,
+        "unpaid": 641,
+        "conditional": 636.6999999999999
+      },
+      "open": {
+        "hits": 897,
+        "unpaid": 642,
+        "conditional": 635.8
+      },
+      "fair": {
+        "hits": 881,
+        "unpaid": 627,
+        "conditional": 622.3
+      },
+      "weak": {
+        "hits": 880,
+        "unpaid": 623,
+        "conditional": 622.3
+      },
+      "strong": {
+        "hits": 891,
+        "unpaid": 640,
+        "conditional": 635.8
+      },
+      "reverse": {
+        "hits": 887,
+        "unpaid": 631,
+        "conditional": 625.9
+      },
+      "masked": {
+        "hits": 890,
+        "unpaid": 638,
+        "conditional": 635.8
+      },
+      "frozen": {
+        "hits": 898,
+        "unpaid": 644,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 852,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 850,
+        "unpaid": 597,
+        "conditional": 598.9
+      },
+      "static": {
+        "hits": 852,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 840,
+        "unpaid": 637,
+        "conditional": 633.1
+      }
+    },
+    {
+      "tree": {
+        "hits": 895,
+        "unpaid": 642,
+        "conditional": 630.3999999999999
+      },
+      "one": {
+        "hits": 893,
+        "unpaid": 641,
+        "conditional": 633.0999999999998
+      },
+      "open": {
+        "hits": 894,
+        "unpaid": 641,
+        "conditional": 633.0999999999998
+      },
+      "fair": {
+        "hits": 880,
+        "unpaid": 628,
+        "conditional": 621.4
+      },
+      "weak": {
+        "hits": 870,
+        "unpaid": 618,
+        "conditional": 610.6
+      },
+      "strong": {
+        "hits": 894,
+        "unpaid": 642,
+        "conditional": 632.1999999999999
+      },
+      "reverse": {
+        "hits": 877,
+        "unpaid": 624,
+        "conditional": 619.6
+      },
+      "masked": {
+        "hits": 894,
+        "unpaid": 641,
+        "conditional": 631.2999999999998
+      },
+      "frozen": {
+        "hits": 894,
+        "unpaid": 642,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 850,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 857,
+        "unpaid": 606,
+        "conditional": 608.8000000000001
+      },
+      "static": {
+        "hits": 850,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 828,
+        "unpaid": 621,
+        "conditional": 611.5
+      }
+    },
+    {
+      "tree": {
+        "hits": 894,
+        "unpaid": 636,
+        "conditional": 635.8
+      },
+      "one": {
+        "hits": 884,
+        "unpaid": 628,
+        "conditional": 628.5999999999998
+      },
+      "open": {
+        "hits": 886,
+        "unpaid": 630,
+        "conditional": 630.3999999999997
+      },
+      "fair": {
+        "hits": 892,
+        "unpaid": 636,
+        "conditional": 635.8
+      },
+      "weak": {
+        "hits": 891,
+        "unpaid": 636,
+        "conditional": 633.9999999999999
+      },
+      "strong": {
+        "hits": 887,
+        "unpaid": 630,
+        "conditional": 630.4
+      },
+      "reverse": {
+        "hits": 898,
+        "unpaid": 644,
+        "conditional": 637.6
+      },
+      "masked": {
+        "hits": 892,
+        "unpaid": 635,
+        "conditional": 636.7
+      },
+      "frozen": {
+        "hits": 906,
+        "unpaid": 650,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 864,
+        "unpaid": 606,
+        "conditional": 603.3999999999999
+      },
+      "static": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 843,
+        "unpaid": 639,
+        "conditional": 636.7
+      }
+    },
+    {
+      "tree": {
+        "hits": 892,
+        "unpaid": 638,
+        "conditional": 634.0000000000001
+      },
+      "one": {
+        "hits": 887,
+        "unpaid": 632,
+        "conditional": 628.5999999999999
+      },
+      "open": {
+        "hits": 885,
+        "unpaid": 630,
+        "conditional": 626.8
+      },
+      "fair": {
+        "hits": 886,
+        "unpaid": 632,
+        "conditional": 628.6
+      },
+      "weak": {
+        "hits": 882,
+        "unpaid": 629,
+        "conditional": 624.0999999999999
+      },
+      "strong": {
+        "hits": 884,
+        "unpaid": 631,
+        "conditional": 629.4999999999998
+      },
+      "reverse": {
+        "hits": 894,
+        "unpaid": 640,
+        "conditional": 637.6
+      },
+      "masked": {
+        "hits": 890,
+        "unpaid": 636,
+        "conditional": 632.1999999999999
+      },
+      "frozen": {
+        "hits": 902,
+        "unpaid": 648,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 852,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 866,
+        "unpaid": 614,
+        "conditional": 612.3999999999997
+      },
+      "static": {
+        "hits": 852,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 836,
+        "unpaid": 632,
+        "conditional": 633.9999999999999
+      }
+    },
+    {
+      "tree": {
+        "hits": 898,
+        "unpaid": 641,
+        "conditional": 643.9000000000001
+      },
+      "one": {
+        "hits": 895,
+        "unpaid": 638,
+        "conditional": 641.1999999999998
+      },
+      "open": {
+        "hits": 893,
+        "unpaid": 636,
+        "conditional": 639.3999999999999
+      },
+      "fair": {
+        "hits": 893,
+        "unpaid": 635,
+        "conditional": 636.6999999999999
+      },
+      "weak": {
+        "hits": 884,
+        "unpaid": 625,
+        "conditional": 625.8999999999999
+      },
+      "strong": {
+        "hits": 892,
+        "unpaid": 635,
+        "conditional": 634.8999999999999
+      },
+      "reverse": {
+        "hits": 893,
+        "unpaid": 634,
+        "conditional": 633.9999999999999
+      },
+      "masked": {
+        "hits": 896,
+        "unpaid": 639,
+        "conditional": 638.4999999999999
+      },
+      "frozen": {
+        "hits": 908,
+        "unpaid": 650,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 856,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 883,
+        "unpaid": 626,
+        "conditional": 610.6
+      },
+      "static": {
+        "hits": 856,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 834,
+        "unpaid": 632,
+        "conditional": 632.2
+      }
+    },
+    {
+      "tree": {
+        "hits": 901,
+        "unpaid": 646,
+        "conditional": 641.2
+      },
+      "one": {
+        "hits": 901,
+        "unpaid": 645,
+        "conditional": 645.6999999999999
+      },
+      "open": {
+        "hits": 899,
+        "unpaid": 643,
+        "conditional": 643.9
+      },
+      "fair": {
+        "hits": 890,
+        "unpaid": 634,
+        "conditional": 639.4
+      },
+      "weak": {
+        "hits": 874,
+        "unpaid": 616,
+        "conditional": 624.9999999999999
+      },
+      "strong": {
+        "hits": 898,
+        "unpaid": 645,
+        "conditional": 640.3
+      },
+      "reverse": {
+        "hits": 873,
+        "unpaid": 615,
+        "conditional": 625.9
+      },
+      "masked": {
+        "hits": 887,
+        "unpaid": 634,
+        "conditional": 643
+      },
+      "frozen": {
+        "hits": 900,
+        "unpaid": 644,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 869,
+        "unpaid": 613,
+        "conditional": 609.7
+      },
+      "static": {
+        "hits": 854,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 838,
+        "unpaid": 634,
+        "conditional": 635.8000000000001
+      }
+    },
+    {
+      "tree": {
+        "hits": 888,
+        "unpaid": 637,
+        "conditional": 642.0999999999999
+      },
+      "one": {
+        "hits": 890,
+        "unpaid": 641,
+        "conditional": 643.9
+      },
+      "open": {
+        "hits": 890,
+        "unpaid": 641,
+        "conditional": 643.8999999999999
+      },
+      "fair": {
+        "hits": 881,
+        "unpaid": 628,
+        "conditional": 632.2
+      },
+      "weak": {
+        "hits": 885,
+        "unpaid": 630,
+        "conditional": 630.3999999999999
+      },
+      "strong": {
+        "hits": 890,
+        "unpaid": 639,
+        "conditional": 636.6999999999999
+      },
+      "reverse": {
+        "hits": 878,
+        "unpaid": 623,
+        "conditional": 624.1
+      },
+      "masked": {
+        "hits": 884,
+        "unpaid": 632,
+        "conditional": 634
+      },
+      "frozen": {
+        "hits": 899,
+        "unpaid": 646,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 864,
+        "unpaid": 611,
+        "conditional": 611.5
+      },
+      "static": {
+        "hits": 851,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 836,
+        "unpaid": 633,
+        "conditional": 631.3000000000001
+      }
+    },
+    {
+      "tree": {
+        "hits": 888,
+        "unpaid": 635,
+        "conditional": 640.3
+      },
+      "one": {
+        "hits": 895,
+        "unpaid": 639,
+        "conditional": 643.9
+      },
+      "open": {
+        "hits": 894,
+        "unpaid": 638,
+        "conditional": 643
+      },
+      "fair": {
+        "hits": 886,
+        "unpaid": 631,
+        "conditional": 634.8999999999999
+      },
+      "weak": {
+        "hits": 882,
+        "unpaid": 625,
+        "conditional": 625.9
+      },
+      "strong": {
+        "hits": 884,
+        "unpaid": 628,
+        "conditional": 633.9999999999999
+      },
+      "reverse": {
+        "hits": 886,
+        "unpaid": 628,
+        "conditional": 628.5999999999999
+      },
+      "masked": {
+        "hits": 884,
+        "unpaid": 630,
+        "conditional": 639.4
+      },
+      "frozen": {
+        "hits": 883,
+        "unpaid": 628,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 857,
+        "unpaid": 602,
+        "conditional": 601.6000000000001
+      },
+      "static": {
+        "hits": 853,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 818,
+        "unpaid": 625,
+        "conditional": 634.9
+      }
+    },
+    {
+      "tree": {
+        "hits": 891,
+        "unpaid": 639,
+        "conditional": 638.4999999999999
+      },
+      "one": {
+        "hits": 890,
+        "unpaid": 639,
+        "conditional": 640.3
+      },
+      "open": {
+        "hits": 890,
+        "unpaid": 639,
+        "conditional": 640.3
+      },
+      "fair": {
+        "hits": 886,
+        "unpaid": 634,
+        "conditional": 632.1999999999999
+      },
+      "weak": {
+        "hits": 879,
+        "unpaid": 625,
+        "conditional": 624.1
+      },
+      "strong": {
+        "hits": 888,
+        "unpaid": 638,
+        "conditional": 639.3999999999999
+      },
+      "reverse": {
+        "hits": 868,
+        "unpaid": 616,
+        "conditional": 614.1999999999999
+      },
+      "masked": {
+        "hits": 882,
+        "unpaid": 629,
+        "conditional": 636.6999999999999
+      },
+      "frozen": {
+        "hits": 886,
+        "unpaid": 634,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 850,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 863,
+        "unpaid": 614,
+        "conditional": 612.4
+      },
+      "static": {
+        "hits": 850,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 827,
+        "unpaid": 628,
+        "conditional": 632.2
+      }
+    },
+    {
+      "tree": {
+        "hits": 897,
+        "unpaid": 647,
+        "conditional": 642.0999999999998
+      },
+      "one": {
+        "hits": 889,
+        "unpaid": 638,
+        "conditional": 639.3999999999999
+      },
+      "open": {
+        "hits": 885,
+        "unpaid": 635,
+        "conditional": 638.4999999999999
+      },
+      "fair": {
+        "hits": 894,
+        "unpaid": 644,
+        "conditional": 642.9999999999999
+      },
+      "weak": {
+        "hits": 899,
+        "unpaid": 651,
+        "conditional": 642.0999999999998
+      },
+      "strong": {
+        "hits": 894,
+        "unpaid": 646,
+        "conditional": 643
+      },
+      "reverse": {
+        "hits": 888,
+        "unpaid": 639,
+        "conditional": 634.9
+      },
+      "masked": {
+        "hits": 897,
+        "unpaid": 647,
+        "conditional": 647.5
+      },
+      "frozen": {
+        "hits": 892,
+        "unpaid": 642,
+        "conditional": 641.2
+      },
+      "reset": {
+        "hits": 848,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "shuffle": {
+        "hits": 852,
+        "unpaid": 603,
+        "conditional": 600.7
+      },
+      "static": {
+        "hits": 848,
+        "unpaid": 598,
+        "conditional": 598
+      },
+      "noRead": {
+        "hits": 855,
+        "unpaid": 638,
+        "conditional": 634
+      }
+    }
+  ],
+  "sources": {
+    "0": {
+      "tree": {
+        "hits": 10939,
+        "unpaid": 8219,
+        "conditional": 8205.100000000004
+      },
+      "one": {
+        "hits": 10920,
+        "unpaid": 8199,
+        "conditional": 8199.7
+      },
+      "open": {
+        "hits": 10918,
+        "unpaid": 8196,
+        "conditional": 8197.000000000002
+      },
+      "fair": {
+        "hits": 10934,
+        "unpaid": 8207,
+        "conditional": 8210.500000000002
+      },
+      "weak": {
+        "hits": 10971,
+        "unpaid": 8243,
+        "conditional": 8235.699999999993
+      },
+      "strong": {
+        "hits": 10877,
+        "unpaid": 8150,
+        "conditional": 8137.600000000004
+      },
+      "reverse": {
+        "hits": 10948,
+        "unpaid": 8223,
+        "conditional": 8217.699999999995
+      },
+      "masked": {
+        "hits": 10915,
+        "unpaid": 8198,
+        "conditional": 8187.999999999992
+      },
+      "frozen": {
+        "hits": 10307,
+        "unpaid": 7580,
+        "conditional": 7590.400000000016
+      },
+      "reset": {
+        "hits": 10663,
+        "unpaid": 7936,
+        "conditional": 7936
+      },
+      "shuffle": {
+        "hits": 10398,
+        "unpaid": 7675,
+        "conditional": 7668.699999999994
+      },
+      "static": {
+        "hits": 10663,
+        "unpaid": 7936,
+        "conditional": 7936
+      },
+      "noRead": {
+        "hits": 10012,
+        "unpaid": 8034,
+        "conditional": 8024.200000000002
+      }
+    },
+    "1": {
+      "tree": {
+        "hits": 10189,
+        "unpaid": 7227,
+        "conditional": 7222.3
+      },
+      "one": {
+        "hits": 10173,
+        "unpaid": 7205,
+        "conditional": 7215.099999999999
+      },
+      "open": {
+        "hits": 10150,
+        "unpaid": 7179,
+        "conditional": 7188.100000000001
+      },
+      "fair": {
+        "hits": 9946,
+        "unpaid": 6966,
+        "conditional": 6967.599999999998
+      },
+      "weak": {
+        "hits": 9818,
+        "unpaid": 6833,
+        "conditional": 6842.499999999999
+      },
+      "strong": {
+        "hits": 10190,
+        "unpaid": 7222,
+        "conditional": 7208.799999999999
+      },
+      "reverse": {
+        "hits": 9888,
+        "unpaid": 6900,
+        "conditional": 6911.799999999997
+      },
+      "masked": {
+        "hits": 10228,
+        "unpaid": 7258,
+        "conditional": 7264.599999999993
+      },
+      "frozen": {
+        "hits": 10578,
+        "unpaid": 7598,
+        "conditional": 7590.399999999966
+      },
+      "reset": {
+        "hits": 9764,
+        "unpaid": 6784,
+        "conditional": 6784
+      },
+      "shuffle": {
+        "hits": 9998,
+        "unpaid": 7026,
+        "conditional": 7045.000000000002
+      },
+      "static": {
+        "hits": 9764,
+        "unpaid": 6784,
+        "conditional": 6784
+      },
+      "noRead": {
+        "hits": 9242,
+        "unpaid": 7224,
+        "conditional": 7228.600000000002
+      }
+    },
+    "4": {
+      "tree": {
+        "hits": 10397,
+        "unpaid": 7167,
+        "conditional": 7198.4999999999745
+      },
+      "one": {
+        "hits": 10405,
+        "unpaid": 7167,
+        "conditional": 7196.699999999975
+      },
+      "open": {
+        "hits": 10401,
+        "unpaid": 7160,
+        "conditional": 7192.199999999976
+      },
+      "fair": {
+        "hits": 10381,
+        "unpaid": 7151,
+        "conditional": 7184.099999999978
+      },
+      "weak": {
+        "hits": 10389,
+        "unpaid": 7163,
+        "conditional": 7194.899999999976
+      },
+      "strong": {
+        "hits": 10392,
+        "unpaid": 7152,
+        "conditional": 7184.99999999998
+      },
+      "reverse": {
+        "hits": 10380,
+        "unpaid": 7144,
+        "conditional": 7175.999999999979
+      },
+      "masked": {
+        "hits": 10356,
+        "unpaid": 7131,
+        "conditional": 7164.29999999998
+      },
+      "frozen": {
+        "hits": 10420,
+        "unpaid": 7190,
+        "conditional": 7219.199999999969
+      },
+      "reset": {
+        "hits": 8606,
+        "unpaid": 5376,
+        "conditional": 5376
+      },
+      "shuffle": {
+        "hits": 9298,
+        "unpaid": 6066,
+        "conditional": 6069.000000000001
+      },
+      "static": {
+        "hits": 8606,
+        "unpaid": 5376,
+        "conditional": 5376
+      },
+      "noRead": {
+        "hits": 10117,
+        "unpaid": 6964,
+        "conditional": 6994.200000000005
+      }
+    },
+    "5": {
+      "tree": {
+        "hits": 13307,
+        "unpaid": 9571,
+        "conditional": 9584.300000000001
+      },
+      "one": {
+        "hits": 13321,
+        "unpaid": 9578,
+        "conditional": 9597.800000000003
+      },
+      "open": {
+        "hits": 13304,
+        "unpaid": 9562,
+        "conditional": 9583.400000000003
+      },
+      "fair": {
+        "hits": 13265,
+        "unpaid": 9518,
+        "conditional": 9529.4
+      },
+      "weak": {
+        "hits": 13373,
+        "unpaid": 9611,
+        "conditional": 9611.300000000005
+      },
+      "strong": {
+        "hits": 13215,
+        "unpaid": 9475,
+        "conditional": 9481.7
+      },
+      "reverse": {
+        "hits": 13275,
+        "unpaid": 9517,
+        "conditional": 9524.900000000003
+      },
+      "masked": {
+        "hits": 13184,
+        "unpaid": 9443,
+        "conditional": 9463.7
+      },
+      "frozen": {
+        "hits": 13207,
+        "unpaid": 9460,
+        "conditional": 9459.199999999997
+      },
+      "reset": {
+        "hits": 13091,
+        "unpaid": 9344,
+        "conditional": 9344
+      },
+      "shuffle": {
+        "hits": 13202,
+        "unpaid": 9459,
+        "conditional": 9460.100000000006
+      },
+      "static": {
+        "hits": 13091,
+        "unpaid": 9344,
+        "conditional": 9344
+      },
+      "noRead": {
+        "hits": 12233,
+        "unpaid": 9411,
+        "conditional": 9420.499999999993
+      }
+    },
+    "6": {
+      "tree": {
+        "hits": 12199,
+        "unpaid": 8659,
+        "conditional": 8652.899999999998
+      },
+      "one": {
+        "hits": 12113,
+        "unpaid": 8567,
+        "conditional": 8577.299999999997
+      },
+      "open": {
+        "hits": 12115,
+        "unpaid": 8568,
+        "conditional": 8578.199999999997
+      },
+      "fair": {
+        "hits": 12110,
+        "unpaid": 8562,
+        "conditional": 8581.799999999994
+      },
+      "weak": {
+        "hits": 11915,
+        "unpaid": 8359,
+        "conditional": 8368.499999999998
+      },
+      "strong": {
+        "hits": 12037,
+        "unpaid": 8493,
+        "conditional": 8505.300000000003
+      },
+      "reverse": {
+        "hits": 12017,
+        "unpaid": 8459,
+        "conditional": 8471.1
+      },
+      "masked": {
+        "hits": 12154,
+        "unpaid": 8612,
+        "conditional": 8617.800000000001
+      },
+      "frozen": {
+        "hits": 12714,
+        "unpaid": 9166,
+        "conditional": 9177.600000000044
+      },
+      "reset": {
+        "hits": 12380,
+        "unpaid": 8832,
+        "conditional": 8832
+      },
+      "shuffle": {
+        "hits": 12223,
+        "unpaid": 8678,
+        "conditional": 8677.199999999992
+      },
+      "static": {
+        "hits": 12380,
+        "unpaid": 8832,
+        "conditional": 8832
+      },
+      "noRead": {
+        "hits": 11796,
+        "unpaid": 8794,
+        "conditional": 8787.00000000002
+      }
+    }
+  }
+}

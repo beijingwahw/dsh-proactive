@@ -70,6 +70,32 @@ import {
   type POMDP,
 } from './engines-frontier/autonomy25.js';
 import { gatedCalibrator, type GatedCalibrator, type GatedCalibratorOptions } from './core/online-calibration.js';
+import {
+  evaluateInterventionValue,
+  hashDecisionPayload,
+  isDecisionEvidence,
+  isInterventionValue,
+  type DecisionEvidence,
+  type InterventionDecisionAudit,
+  type InterventionValue,
+} from './runtime/intervention-value-gate.js';
+import type {
+  CounterfactualActionEstimate,
+  CounterfactualTrustInput,
+  CounterfactualTrustResult,
+} from './runtime/counterfactual-trust-arbitrator.js';
+
+export {
+  hashDecisionPayload,
+} from './runtime/intervention-value-gate.js';
+
+export type {
+  DecisionEvidence,
+  InterventionDecisionAudit,
+  InterventionValue,
+  InterventionValueArm,
+  Interval01,
+} from './runtime/intervention-value-gate.js';
 
 /** 决策动作 */
 export type DecisionAction = 'execute' | 'defer' | 'dismiss' | 'ask-user';
@@ -86,11 +112,17 @@ export interface Decision {
   deferMs?: number;
   /** 预估执行成本（token 量级） */
   estimatedCost?: number;
+  /** 行动价值门的可审计快照；所有 execute 来源在配置门后均须通过 */
+  intervention?: InterventionDecisionAudit;
+  /** 长期信任与反事实仲裁快照；只能降级，不能升级为 execute */
+  trustArbitration?: CounterfactualTrustResult;
   decidedAt: number;
 }
 
 /** 决策引擎配置 */
 export interface DecisionEngineConfig {
+  /** Collect fingerprint-paired samples only for callers supplying comparable outcome scores. */
+  collectOutcomePairs?: boolean;
   /** 决策缓存 TTL（毫秒） */
   cacheTtlMs: number;
   /** 缓存容量上限 */
@@ -107,6 +139,22 @@ export interface DecisionEngineConfig {
   burstOccurrences: number;
   /** strategist 决策器（注入，通常为 LLM 调用） */
   strategist?: (signals: Signal[], context: Map<string, SignalHistoryStats>) => Promise<Map<string, StrategistVerdict>>;
+  /** 行动价值门；evidence 只能由可信生产者提供，不从信号载荷推断 */
+  interventionValueGate?: {
+    margin?: number;
+    maxDeferMs?: number;
+    requireExecutionEvidence?: boolean;
+    evidence?: (signal: Signal) => DecisionEvidence | undefined;
+    value?: (signal: Signal) => InterventionValue | undefined;
+    now?: () => number;
+  };
+  /** 长期信任与反事实仲裁；opt-in，缺省零漂移 */
+  counterfactualTrust?: {
+    contextKey?: (signal: Signal) => string;
+    estimates: (signal: Signal, action: DecisionAction) => CounterfactualActionEstimate | undefined;
+    arbitrate: (input: CounterfactualTrustInput) => CounterfactualTrustResult;
+    now?: () => number;
+  };
 }
 
 /** strategist 对单信号的裁定 */
@@ -115,6 +163,7 @@ export interface StrategistVerdict {
   decision: DecisionAction;
   reason?: string;
   deferMs?: number;
+  value?: InterventionValue;
 }
 
 /** 信号历史统计（由长期记忆提供，注入决策上下文） */
@@ -648,6 +697,8 @@ export class DecisionEngine {
   /** 决策审计环形缓冲 */
   private audit: DecisionAuditEntry[] = [];
   private stats = { total: 0, ruleHits: 0, cacheHits: 0, strategistCalls: 0, heuristicFallbacks: 0 };
+  /** 启发式无证据兜底的单次有界等待（signalId → 已等待次数） */
+  private heuristicDeferrals = new Map<string, number>();
   /** 19.0：机会停止器（挂载后 defer/execute 由继续价值阈值裁决） */
   private stopper?: OpportunityStopper;
   /** 19.0：defer 窗口内的预计剩余机会数（继续价值 V_{k−1} 的口径） */
@@ -1468,9 +1519,11 @@ export class DecisionEngine {
       if (ruleDecision) {
         this.stats.ruleHits += 1;
         this.applyHysteresis(signal, ruleDecision);
-        results.set(signal.id, ruleDecision);
-        this.auditDecision(signal, fingerprint, ruleDecision);
-        this.finalizeExplanation(signal.id, ruleDecision);
+        const governed = this.enforceExecutionEvidence(signal, ruleDecision, history.get(signal.type));
+        const trusted = this.applyCounterfactualTrust(signal, governed);
+        results.set(signal.id, trusted);
+        this.auditDecision(signal, fingerprint, trusted);
+        this.finalizeExplanation(signal.id, trusted);
         continue;
       }
 
@@ -1479,9 +1532,11 @@ export class DecisionEngine {
       if (cached) {
         this.stats.cacheHits += 1;
         this.applyHysteresis(signal, cached);
-        results.set(signal.id, cached);
-        this.auditDecision(signal, fingerprint, cached);
-        this.finalizeExplanation(signal.id, cached);
+        const governed = this.enforceExecutionEvidence(signal, cached, history.get(signal.type));
+        const trusted = this.applyCounterfactualTrust(signal, governed);
+        results.set(signal.id, trusted);
+        this.auditDecision(signal, fingerprint, trusted);
+        this.finalizeExplanation(signal.id, trusted);
         continue;
       }
 
@@ -1507,12 +1562,14 @@ export class DecisionEngine {
         const decision = verdict
           ? this.fromStrategist(signal, verdict, stats)
           : this.heuristic(signal, stats);
-        if (!verdict) this.stats.heuristicFallbacks += 1;
-        this.storeCache(fingerprint, decision);
+        if (!verdict || decision.source === 'heuristic') this.stats.heuristicFallbacks += 1;
         this.applyHysteresis(signal, decision);
-        results.set(signal.id, decision);
-        this.auditDecision(signal, fingerprint, decision);
-        this.finalizeExplanation(signal.id, decision);
+        const governed = this.enforceExecutionEvidence(signal, decision, stats);
+        const trusted = this.applyCounterfactualTrust(signal, governed);
+        this.storeCache(fingerprint, trusted);
+        results.set(signal.id, trusted);
+        this.auditDecision(signal, fingerprint, trusted);
+        this.finalizeExplanation(signal.id, trusted);
       }
     }
 
@@ -1527,19 +1584,20 @@ export class DecisionEngine {
    * @param fingerprint 信号指纹（缺省按 type+description 计算需提供 description）
    * @param outcome 执行结果
    */
-  recordOutcome(signalType: string, fingerprint: string, outcome: DecisionAuditEntry['outcome']): void {
-    // 连续失败计数
-    if (outcome === 'failed' || outcome === 'poor') {
-      this.consecutiveFailures.set(signalType, (this.consecutiveFailures.get(signalType) ?? 0) + 1);
-    } else {
+  recordExecutionStatus(signalType: string, fingerprint: string, success: boolean): void {
+    if (success) {
       this.consecutiveFailures.set(signalType, 0);
-    }
-
-    // 成功记录用于重复抑制
-    if (outcome === 'excellent' || outcome === 'good') {
       this.recentSuccess.set(fingerprint, Date.now());
       this.trimRecentSuccess();
+    } else {
+      this.consecutiveFailures.set(signalType, (this.consecutiveFailures.get(signalType) ?? 0) + 1);
     }
+  }
+
+  recordOutcome(signalType: string, fingerprint: string, outcome: DecisionAuditEntry['outcome']): void {
+    if (outcome === 'excellent' || outcome === 'good') this.recordExecutionStatus(signalType, fingerprint, true);
+    else if (outcome === 'failed' || outcome === 'poor') this.recordExecutionStatus(signalType, fingerprint, false);
+    else this.consecutiveFailures.set(signalType, 0);
 
     // 缓存置信度修正
     const entry = this.cache.get(fingerprint);
@@ -1701,6 +1759,7 @@ export class DecisionEngine {
   /** 清空缓存与计数器（测试/重置用；R3/R4 状态一并清零） */
   reset(): void {
     this.cache.clear();
+    this.heuristicDeferrals.clear();
     this.consecutiveFailures.clear();
     this.recentSuccess.clear();
     this.audit = [];
@@ -1871,6 +1930,12 @@ export class DecisionEngine {
 
   /** 第 2 级：缓存查询（校验 TTL 与置信度；R4-4 留痕 hit/miss 与数值） */
   private lookupCache(fingerprint: string, signalId?: string): Decision | null {
+    if (this.config.interventionValueGate !== undefined || this.config.counterfactualTrust !== undefined) {
+      if (signalId !== undefined) {
+        this.traceNode(signalId, 'cache', 'miss', '行动价值门已配置——不复用可能过期的缓存证据', []);
+      }
+      return null;
+    }
     const entry = this.cache.get(fingerprint);
     if (!entry) {
       if (signalId !== undefined) {
@@ -1913,6 +1978,7 @@ export class DecisionEngine {
 
   /** 缓存写入（LRU 淘汰） */
   private storeCache(fingerprint: string, decision: Decision): void {
+    if (decision.action === 'defer' || decision.intervention !== undefined) return;
     if (this.cache.size >= this.config.cacheMaxSize) {
       const oldest = this.cache.keys().next().value;
       if (oldest !== undefined) this.cache.delete(oldest);
@@ -1922,6 +1988,44 @@ export class DecisionEngine {
 
   /** 第 3 级：strategist 裁定 → Decision（含置信度与低置信升级；R4-4 留痕） */
   private fromStrategist(signal: Signal, verdict: StrategistVerdict, stats?: SignalHistoryStats): Decision {
+    if (Object.hasOwn(verdict, 'value')) {
+      let intervention: InterventionDecisionAudit;
+      try {
+        if (!isInterventionValue(verdict.value)) return this.heuristic(signal, stats);
+        const evidence = this.config.interventionValueGate?.evidence?.(signal);
+        if (evidence !== undefined && !isDecisionEvidence(evidence)) return this.heuristic(signal, stats);
+        intervention = evaluateInterventionValue(verdict.value, {
+          margin: this.config.interventionValueGate?.margin,
+          maxDeferMs: this.config.interventionValueGate?.maxDeferMs,
+          evidence,
+          now: this.config.interventionValueGate?.now?.(),
+          requireExecutionEvidence: true,
+          payloadSha256: hashDecisionPayload(signal.payload),
+        });
+      } catch {
+        return this.heuristic(signal, stats);
+      }
+      const confidence = intervention.value.arms[intervention.winner].probability.low;
+      const urgency = Math.max(0, Math.min(1, verdict.urgency));
+      this.traceNode(signal.id, 'strategist', 'applied', `行动价值门 ${intervention.winner}（robust score ${intervention.scores[intervention.winner].toFixed(4)}）`, [
+        { name: 'urgency', value: urgency },
+        { name: 'confidence', value: confidence },
+        { name: 'winnerScore', value: intervention.scores[intervention.winner] },
+        { name: 'margin', value: intervention.margin },
+      ]);
+      return {
+        action: intervention.winner,
+        urgency,
+        confidence,
+        reason: verdict.reason ?? '行动价值门裁决',
+        source: 'strategist',
+        deferMs: intervention.deferMs,
+        estimatedCost: stats?.avgTokenCost,
+        decidedAt: intervention.now,
+        intervention,
+      };
+    }
+
     // 置信度基线：历史数据越充分越可信
     const historyFactor = stats ? Math.min(0.2, stats.totalDecisions * 0.02) : 0;
     let confidence = 0.65 + historyFactor;
@@ -1983,28 +2087,120 @@ export class DecisionEngine {
       confidence,
       reason,
       source: 'strategist',
-      deferMs: verdict.deferMs,
+      deferMs: action === 'defer' && typeof verdict.deferMs === 'number' && Number.isFinite(verdict.deferMs) && verdict.deferMs > 0
+        ? Math.min(verdict.deferMs, 2_147_483_647)
+        : undefined,
       estimatedCost,
       decidedAt: Date.now(),
     };
   }
 
-  /** 第 4 级：启发式兜底（保守执行；R4-4 留痕） */
+  /** 第 4 级：启发式兜底（无价值证据时最多等待一次，随后请求人工确认） */
   private heuristic(signal: Signal, stats?: SignalHistoryStats): Decision {
     const urgency = Math.min(1, 0.5 + signal.occurrences * 0.1);
-    this.traceNode(signal.id, 'heuristic', 'applied', `strategist 不可用/未裁定——启发式保守执行（0.5 + ${signal.occurrences}×0.1）`, [
+    const previousDeferrals = this.heuristicDeferrals.get(signal.id) ?? 0;
+    const previouslyDeferred = previousDeferrals > 0 || signal.source === 'deferred';
+    const action: DecisionAction = previouslyDeferred ? 'ask-user' : 'defer';
+    if (action === 'defer') {
+      this.heuristicDeferrals.set(signal.id, previousDeferrals + 1);
+      if (this.heuristicDeferrals.size > 512) {
+        const oldest = this.heuristicDeferrals.keys().next().value;
+        if (oldest !== undefined) this.heuristicDeferrals.delete(oldest);
+      }
+    } else {
+      this.heuristicDeferrals.delete(signal.id);
+    }
+    const detail = action === 'defer'
+      ? '缺少价值证据，等待一次后重审'
+      : '重审后仍缺少价值证据，请求人工确认';
+    this.traceNode(signal.id, 'heuristic', 'applied', detail, [
       { name: 'occurrences', value: signal.occurrences },
       { name: 'urgency', value: urgency },
+      { name: 'previousDeferrals', value: previousDeferrals },
     ]);
     return {
-      action: 'execute',
+      action,
       urgency,
-      confidence: 0.5,
-      reason: 'strategist 不可用，启发式兜底',
+      confidence: action === 'defer' ? 0 : 0.5,
+      reason: `strategist 不可用或价值证据无效；${detail}`,
       source: 'heuristic',
+      deferMs: action === 'defer' ? 60_000 : undefined,
       estimatedCost: stats?.avgTokenCost,
       decidedAt: Date.now(),
     };
+  }
+
+  private enforceExecutionEvidence(signal: Signal, decision: Decision, stats?: SignalHistoryStats): Decision {
+    const gate = this.config.interventionValueGate;
+    if (gate === undefined || decision.action !== 'execute') return decision;
+
+    let intervention: InterventionDecisionAudit | undefined;
+    let failure = 'VALUE_MISSING_OR_INVALID';
+    try {
+      const value = decision.intervention?.value ?? gate.value?.(signal);
+      if (!isInterventionValue(value)) throw new TypeError('invalid intervention value');
+      const evidence = gate.evidence?.(signal);
+      if (evidence !== undefined && !isDecisionEvidence(evidence)) throw new TypeError('invalid decision evidence');
+      intervention = evaluateInterventionValue(value, {
+        margin: gate.margin,
+        maxDeferMs: gate.maxDeferMs,
+        requireExecutionEvidence: true,
+        evidence,
+        now: gate.now?.(),
+        payloadSha256: hashDecisionPayload(signal.payload),
+      });
+      if (intervention.winner === 'execute') {
+        return { ...decision, intervention, decidedAt: intervention.now };
+      }
+      failure = intervention.executionBlockers.join(',') || intervention.winner;
+    } catch {
+      intervention = undefined;
+    }
+
+    const fallback = this.heuristic(signal, stats);
+    fallback.reason = `行动价值门阻断执行：${failure}；${fallback.reason}`;
+    fallback.intervention = intervention;
+    this.traceNode(signal.id, 'intervention-evidence', 'applied', fallback.reason);
+    return fallback;
+  }
+
+  private applyCounterfactualTrust(signal: Signal, decision: Decision): Decision {
+    const gate = this.config.counterfactualTrust;
+    if (gate === undefined) return decision;
+    try {
+      const estimates: Partial<Record<DecisionAction, CounterfactualActionEstimate>> = {};
+      for (const action of ['execute', 'ask-user', 'defer', 'dismiss'] as const) {
+        const estimate = gate.estimates(signal, action);
+        if (estimate !== undefined) estimates[action] = estimate;
+      }
+      const executionApproved = decision.action === 'execute'
+        && decision.intervention?.winner === 'execute'
+        && decision.intervention.executionBlockers.length === 0;
+      const arbitration = gate.arbitrate({
+        contextKey: gate.contextKey?.(signal) ?? `${signal.source}:${signal.type}`,
+        baseAction: decision.action,
+        executionApproved,
+        estimates,
+        now: gate.now?.() ?? Date.now(),
+      });
+      if (arbitration.action === decision.action) return { ...decision, trustArbitration: arbitration };
+      return {
+        ...decision,
+        action: arbitration.action,
+        reason: `${decision.reason}〔长期信任仲裁〕${arbitration.reason}`,
+        confidence: Math.min(decision.confidence, arbitration.confidence),
+        deferMs: arbitration.action === 'defer' ? decision.deferMs ?? 60_000 : undefined,
+        trustArbitration: arbitration,
+      };
+    } catch {
+      if (decision.action !== 'execute' && decision.action !== 'ask-user') return decision;
+      return {
+        ...decision,
+        action: 'defer',
+        reason: `${decision.reason}〔长期信任仲裁 fail-closed〕估计或仲裁失败，降级为 defer`,
+        deferMs: decision.deferMs ?? 60_000,
+      };
+    }
   }
 
   /** 审计记录（环形缓冲上限 200；75.0：门控开启时置信度经在线校准；
@@ -2013,8 +2209,8 @@ export class DecisionEngine {
     // 75.0 在线校准：决策时登记待校准 p；门控确证失准后输出置信度经
     // Platt/Isotonic 通道校准并标注——「报多少就发生多少」。未挂载 /
     // 门控未开时恒等直通（逐位零漂移）。
-    if (this.probabilityCalibrator) {
-      this.calibrationQueue.set(fingerprint, decision.confidence);
+    if (this.probabilityCalibrator && decision.intervention === undefined) {
+      if (this.config.collectOutcomePairs !== false) this.calibrationQueue.set(fingerprint, decision.confidence);
       if (this.probabilityCalibrator.status().active) {
         const before = decision.confidence;
         decision.confidence = Math.max(0, Math.min(1, this.probabilityCalibrator.calibrate(decision.confidence)));
@@ -2032,7 +2228,7 @@ export class DecisionEngine {
 
     // R3-2 反事实台账：按上下文桶快照四臂估计（决策时点的「假想臂」——
     // 结局回填后与 actual 对比即后悔）。未挂载零介入。
-    if (this.cfEnabled) {
+    if (this.config.collectOutcomePairs !== false && this.cfEnabled) {
       const armEstimates: Partial<Record<DecisionAction, number>> = {};
       for (const arm of ALL_ACTIONS) {
         armEstimates[arm] = this.cfArmEstimate(signal.type, arm);
@@ -2041,7 +2237,7 @@ export class DecisionEngine {
     }
 
     // R3-4 分桶校准：登记 (桶, 紧急度) 待结局回填配对消费。未挂载零介入。
-    if (this.ctxCalEnabled) {
+    if (this.config.collectOutcomePairs !== false && this.ctxCalEnabled) {
       this.ctxPush(this.ctxQueue, fingerprint, {
         bucket: contextBucketOf(signal, this.ctxCalTrust, this.ctxCalHourBuckets),
         urgency: decision.urgency,
@@ -2050,7 +2246,7 @@ export class DecisionEngine {
 
     // R4-3 失败模式聚类：登记特征样本待结局配对（缺省五元组网格，可注入
     // 自定义提取器）。未挂载零介入。
-    if (this.failClusterEnabled) {
+    if (this.config.collectOutcomePairs !== false && this.failClusterEnabled) {
       const features = this.failClusterFeatures
         ? this.failClusterFeatures(signal, decision)
         : defaultFailureFeatures(signal, decision);
@@ -2102,7 +2298,7 @@ export class DecisionEngine {
    * 请求计入 suppressed（消除抖动的直接读数）。未挂载零介入。
    */
   private applyHysteresis(signal: Signal, decision: Decision): void {
-    if (!this.hysteresisEnabled) return;
+    if (!this.hysteresisEnabled || decision.intervention !== undefined) return;
     if (decision.action !== 'execute' && decision.action !== 'defer') return;
     const now = decision.decidedAt;
     const st = this.hysteresisStates.get(signal.type);

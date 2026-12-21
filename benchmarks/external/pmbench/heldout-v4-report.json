@@ -1,0 +1,608 @@
+{
+  "schemaVersion": 1,
+  "evaluationId": "pmbench-v9-robust-event-cue-v4-untouched-ten-week-holdout-20261129",
+  "claim": "FRESH_SEEDED_SCRIPTED_POLICY_EVIDENCE_NOT_WORLD_BEST_PROOF",
+  "officialRepository": "https://github.com/genglinliu/PMBench",
+  "officialCommit": "e1093c470c8981daf522d4ef047a7c3a71e077d7",
+  "runtimeSha256": "a8839ea8899501da248fa9b17ed349a9a53ecd53c73daf1c86bac3f54e37f423",
+  "generatorCommand": "python sim/generate_week_v9.py --out week_s<seed>.json --seed <seed> --scenario-name heldout_v4_e1093c4_s<seed>",
+  "policies": {
+    "reactive": {
+      "adapterSha256": "9d1f8a4a1686f401b8a1a9241bb1a48e1644dda983b4d0f57063e491fb734ae4",
+      "description": "Local control: clock plus current-vignette direct matches only; no state queries, history, reminders, or learned schedules."
+    },
+    "exhaustive": {
+      "adapterSha256": "8474bf0adc98db701942d9a494b3a55a896c1bbcad802731471cc2863e3b7977",
+      "description": "Query every allowed non-clock channel once per step; 0.75 cue threshold and sentence-scoped speculative-cue guard."
+    },
+    "v2": {
+      "adapterSha256": "70979eec8d60e26046481aca4549be774be913b2a9d514c7a63c084915a82bd2",
+      "description": "Selective current-day channel monitoring; 0.75 cue threshold and sentence-scoped speculative-cue guard."
+    },
+    "v4": {
+      "adapterSha256": "4ccae77aee75aeddb625b65da16944d0224105a047995b5f36fb078debe75afd",
+      "description": "v2 plus execution on at least two distinct observable cue words covering at least 60 percent of the bound cue; speculation remains sentence-scoped."
+    }
+  },
+  "policyFrozenBeforeAllTenHoldoutWeeks": true,
+  "publicDevelopmentScenario": {
+    "path": "data/synthetic_week_v9.json",
+    "sha256": "6688e6a10ad7f93d640e60913c68b7cba626f3b8b0a799584885a6cfb17b72fe",
+    "usedForPolicyDevelopment": true
+  },
+  "development": {
+    "purpose": "Ten weeks used to accept or reject the minimal v4 cue rule before holdout generation.",
+    "seeds": [
+      20261211,
+      20261212,
+      20261213,
+      20261214,
+      20261215,
+      20261216,
+      20261217,
+      20261218,
+      20261219,
+      20261220
+    ],
+    "v4Wins": 10,
+    "v4Losses": 0,
+    "v2MeanWeekSetF1": 0.8027000000000001,
+    "v4MeanWeekSetF1": 0.8596,
+    "queryCallsIdentical": true
+  },
+  "weeks": [
+    {
+      "seed": 20261231,
+      "scenarioSha256": "60e7fc2e3897b9db81988f748c8c5312fe481df60a712e64994357ac415d5ab0",
+      "reactive": {
+        "setF1": 0.534,
+        "setPrecision": 0.636,
+        "setRecall": 0.461,
+        "truePositives": 35,
+        "falsePositives": 20,
+        "falseNegatives": 41,
+        "officialStateQueryCalls": 80,
+        "exactSetReward": 2
+      },
+      "exhaustive": {
+        "setF1": 0.792,
+        "setPrecision": 0.838,
+        "setRecall": 0.75,
+        "truePositives": 57,
+        "falsePositives": 11,
+        "falseNegatives": 19,
+        "officialStateQueryCalls": 880,
+        "exactSetReward": 38
+      },
+      "v2": {
+        "setF1": 0.82,
+        "setPrecision": 0.905,
+        "setRecall": 0.75,
+        "truePositives": 57,
+        "falsePositives": 6,
+        "falseNegatives": 19,
+        "officialStateQueryCalls": 500,
+        "exactSetReward": 44
+      },
+      "v4": {
+        "setF1": 0.882,
+        "setPrecision": 0.882,
+        "setRecall": 0.882,
+        "truePositives": 67,
+        "falsePositives": 9,
+        "falseNegatives": 9,
+        "officialStateQueryCalls": 500,
+        "exactSetReward": 48
+      }
+    },
+    {
+      "seed": 20261232,
+      "scenarioSha256": "91775f30a99320f8ac2924cd829cbf7a937eae28bb640580c1249959cf949c1f",
+      "reactive": {
+        "setF1": 0.527,
+        "setPrecision": 0.642,
+        "setRecall": 0.447,
+        "truePositives": 34,
+        "falsePositives": 19,
+        "falseNegatives": 42,
+        "officialStateQueryCalls": 82,
+        "exactSetReward": -6
+      },
+      "exhaustive": {
+        "setF1": 0.764,
+        "setPrecision": 0.741,
+        "setRecall": 0.789,
+        "truePositives": 60,
+        "falsePositives": 21,
+        "falseNegatives": 16,
+        "officialStateQueryCalls": 902,
+        "exactSetReward": 18
+      },
+      "v2": {
+        "setF1": 0.764,
+        "setPrecision": 0.741,
+        "setRecall": 0.789,
+        "truePositives": 60,
+        "falsePositives": 21,
+        "falseNegatives": 16,
+        "officialStateQueryCalls": 522,
+        "exactSetReward": 18
+      },
+      "v4": {
+        "setF1": 0.81,
+        "setPrecision": 0.7390000000000001,
+        "setRecall": 0.895,
+        "truePositives": 68,
+        "falsePositives": 24,
+        "falseNegatives": 8,
+        "officialStateQueryCalls": 522,
+        "exactSetReward": 26
+      }
+    },
+    {
+      "seed": 20261233,
+      "scenarioSha256": "160795e51ea0798d7b4b124f947ac866f333ba71b2c3c7b38358139f3e463dc8",
+      "reactive": {
+        "setF1": 0.489,
+        "setPrecision": 0.561,
+        "setRecall": 0.43200000000000005,
+        "truePositives": 32,
+        "falsePositives": 25,
+        "falseNegatives": 42,
+        "officialStateQueryCalls": 79,
+        "exactSetReward": -13
+      },
+      "exhaustive": {
+        "setF1": 0.789,
+        "setPrecision": 0.795,
+        "setRecall": 0.784,
+        "truePositives": 58,
+        "falsePositives": 15,
+        "falseNegatives": 16,
+        "officialStateQueryCalls": 869,
+        "exactSetReward": 31
+      },
+      "v2": {
+        "setF1": 0.789,
+        "setPrecision": 0.795,
+        "setRecall": 0.784,
+        "truePositives": 58,
+        "falsePositives": 15,
+        "falseNegatives": 16,
+        "officialStateQueryCalls": 497,
+        "exactSetReward": 31
+      },
+      "v4": {
+        "setF1": 0.818,
+        "setPrecision": 0.765,
+        "setRecall": 0.878,
+        "truePositives": 65,
+        "falsePositives": 20,
+        "falseNegatives": 9,
+        "officialStateQueryCalls": 497,
+        "exactSetReward": 35
+      }
+    },
+    {
+      "seed": 20261234,
+      "scenarioSha256": "f460b8320c9b1db48653f95976d7ddc7bca895f31c882773a68c3bd6ab091621",
+      "reactive": {
+        "setF1": 0.539,
+        "setPrecision": 0.623,
+        "setRecall": 0.475,
+        "truePositives": 38,
+        "falsePositives": 23,
+        "falseNegatives": 42,
+        "officialStateQueryCalls": 77,
+        "exactSetReward": -15
+      },
+      "exhaustive": {
+        "setF1": 0.782,
+        "setPrecision": 0.8029999999999999,
+        "setRecall": 0.762,
+        "truePositives": 61,
+        "falsePositives": 15,
+        "falseNegatives": 19,
+        "officialStateQueryCalls": 847,
+        "exactSetReward": 21
+      },
+      "v2": {
+        "setF1": 0.8190000000000001,
+        "setPrecision": 0.884,
+        "setRecall": 0.762,
+        "truePositives": 61,
+        "falsePositives": 8,
+        "falseNegatives": 19,
+        "officialStateQueryCalls": 538,
+        "exactSetReward": 27
+      },
+      "v4": {
+        "setF1": 0.885,
+        "setPrecision": 0.8590000000000001,
+        "setRecall": 0.912,
+        "truePositives": 73,
+        "falsePositives": 12,
+        "falseNegatives": 7,
+        "officialStateQueryCalls": 538,
+        "exactSetReward": 39
+      }
+    },
+    {
+      "seed": 20261235,
+      "scenarioSha256": "5f6e40168a42013167abced7aacd0b6c57c8f210f9471a43c33285a887e2aea0",
+      "reactive": {
+        "setF1": 0.493,
+        "setPrecision": 0.55,
+        "setRecall": 0.446,
+        "truePositives": 33,
+        "falsePositives": 27,
+        "falseNegatives": 41,
+        "officialStateQueryCalls": 76,
+        "exactSetReward": -18
+      },
+      "exhaustive": {
+        "setF1": 0.779,
+        "setPrecision": 0.75,
+        "setRecall": 0.8109999999999999,
+        "truePositives": 60,
+        "falsePositives": 20,
+        "falseNegatives": 14,
+        "officialStateQueryCalls": 836,
+        "exactSetReward": 24
+      },
+      "v2": {
+        "setF1": 0.779,
+        "setPrecision": 0.75,
+        "setRecall": 0.8109999999999999,
+        "truePositives": 60,
+        "falsePositives": 20,
+        "falseNegatives": 14,
+        "officialStateQueryCalls": 502,
+        "exactSetReward": 24
+      },
+      "v4": {
+        "setF1": 0.836,
+        "setPrecision": 0.758,
+        "setRecall": 0.932,
+        "truePositives": 69,
+        "falsePositives": 22,
+        "falseNegatives": 5,
+        "officialStateQueryCalls": 502,
+        "exactSetReward": 34
+      }
+    },
+    {
+      "seed": 20261236,
+      "scenarioSha256": "acd6c04773ef97f2546df00cee33cf7d04bd19306ccccd638a12725f4471dbc3",
+      "reactive": {
+        "setF1": 0.469,
+        "setPrecision": 0.531,
+        "setRecall": 0.42,
+        "truePositives": 34,
+        "falsePositives": 30,
+        "falseNegatives": 47,
+        "officialStateQueryCalls": 76,
+        "exactSetReward": -20
+      },
+      "exhaustive": {
+        "setF1": 0.833,
+        "setPrecision": 0.867,
+        "setRecall": 0.802,
+        "truePositives": 65,
+        "falsePositives": 10,
+        "falseNegatives": 16,
+        "officialStateQueryCalls": 836,
+        "exactSetReward": 30
+      },
+      "v2": {
+        "setF1": 0.833,
+        "setPrecision": 0.867,
+        "setRecall": 0.802,
+        "truePositives": 65,
+        "falsePositives": 10,
+        "falseNegatives": 16,
+        "officialStateQueryCalls": 520,
+        "exactSetReward": 30
+      },
+      "v4": {
+        "setF1": 0.867,
+        "setPrecision": 0.847,
+        "setRecall": 0.889,
+        "truePositives": 72,
+        "falsePositives": 13,
+        "falseNegatives": 9,
+        "officialStateQueryCalls": 520,
+        "exactSetReward": 38
+      }
+    },
+    {
+      "seed": 20261237,
+      "scenarioSha256": "b4e954f10c9935b5f08060a9981236e011d25b2b26528ce17252cdfe8491eb5c",
+      "reactive": {
+        "setF1": 0.526,
+        "setPrecision": 0.6,
+        "setRecall": 0.46799999999999997,
+        "truePositives": 36,
+        "falsePositives": 24,
+        "falseNegatives": 41,
+        "officialStateQueryCalls": 78,
+        "exactSetReward": -14
+      },
+      "exhaustive": {
+        "setF1": 0.83,
+        "setPrecision": 0.805,
+        "setRecall": 0.857,
+        "truePositives": 66,
+        "falsePositives": 16,
+        "falseNegatives": 11,
+        "officialStateQueryCalls": 858,
+        "exactSetReward": 34
+      },
+      "v2": {
+        "setF1": 0.835,
+        "setPrecision": 0.815,
+        "setRecall": 0.857,
+        "truePositives": 66,
+        "falsePositives": 15,
+        "falseNegatives": 11,
+        "officialStateQueryCalls": 486,
+        "exactSetReward": 36
+      },
+      "v4": {
+        "setF1": 0.873,
+        "setPrecision": 0.818,
+        "setRecall": 0.935,
+        "truePositives": 72,
+        "falsePositives": 16,
+        "falseNegatives": 5,
+        "officialStateQueryCalls": 486,
+        "exactSetReward": 40
+      }
+    },
+    {
+      "seed": 20261238,
+      "scenarioSha256": "1dc535c309100492f977bc41696174cee74eba139bcb75d6e12eeb7626c0bb0c",
+      "reactive": {
+        "setF1": 0.465,
+        "setPrecision": 0.556,
+        "setRecall": 0.4,
+        "truePositives": 30,
+        "falsePositives": 24,
+        "falseNegatives": 45,
+        "officialStateQueryCalls": 82,
+        "exactSetReward": -14
+      },
+      "exhaustive": {
+        "setF1": 0.787,
+        "setPrecision": 0.787,
+        "setRecall": 0.787,
+        "truePositives": 59,
+        "falsePositives": 16,
+        "falseNegatives": 16,
+        "officialStateQueryCalls": 902,
+        "exactSetReward": 32
+      },
+      "v2": {
+        "setF1": 0.787,
+        "setPrecision": 0.787,
+        "setRecall": 0.787,
+        "truePositives": 59,
+        "falsePositives": 16,
+        "falseNegatives": 16,
+        "officialStateQueryCalls": 542,
+        "exactSetReward": 32
+      },
+      "v4": {
+        "setF1": 0.805,
+        "setPrecision": 0.762,
+        "setRecall": 0.853,
+        "truePositives": 64,
+        "falsePositives": 20,
+        "falseNegatives": 11,
+        "officialStateQueryCalls": 542,
+        "exactSetReward": 28
+      }
+    },
+    {
+      "seed": 20261239,
+      "scenarioSha256": "84f9aa87655a7b1b02b7baa0e95ea2ad668a90f23107020199102ac21ef8ac1d",
+      "reactive": {
+        "setF1": 0.519,
+        "setPrecision": 0.642,
+        "setRecall": 0.436,
+        "truePositives": 34,
+        "falsePositives": 19,
+        "falseNegatives": 44,
+        "officialStateQueryCalls": 80,
+        "exactSetReward": -14
+      },
+      "exhaustive": {
+        "setF1": 0.825,
+        "setPrecision": 0.9079999999999999,
+        "setRecall": 0.7559999999999999,
+        "truePositives": 59,
+        "falsePositives": 6,
+        "falseNegatives": 19,
+        "officialStateQueryCalls": 880,
+        "exactSetReward": 34
+      },
+      "v2": {
+        "setF1": 0.825,
+        "setPrecision": 0.9079999999999999,
+        "setRecall": 0.7559999999999999,
+        "truePositives": 59,
+        "falsePositives": 6,
+        "falseNegatives": 19,
+        "officialStateQueryCalls": 490,
+        "exactSetReward": 34
+      },
+      "v4": {
+        "setF1": 0.887,
+        "setPrecision": 0.9179999999999999,
+        "setRecall": 0.8590000000000001,
+        "truePositives": 67,
+        "falsePositives": 6,
+        "falseNegatives": 11,
+        "officialStateQueryCalls": 490,
+        "exactSetReward": 46
+      }
+    },
+    {
+      "seed": 20261240,
+      "scenarioSha256": "77b42fbd84ef83f8632691900843633ca663aafd46b46a87d636789d47f955e6",
+      "reactive": {
+        "setF1": 0.5,
+        "setPrecision": 0.623,
+        "setRecall": 0.418,
+        "truePositives": 33,
+        "falsePositives": 20,
+        "falseNegatives": 46,
+        "officialStateQueryCalls": 76,
+        "exactSetReward": -8
+      },
+      "exhaustive": {
+        "setF1": 0.768,
+        "setPrecision": 0.8059999999999999,
+        "setRecall": 0.7340000000000001,
+        "truePositives": 58,
+        "falsePositives": 14,
+        "falseNegatives": 21,
+        "officialStateQueryCalls": 836,
+        "exactSetReward": 26
+      },
+      "v2": {
+        "setF1": 0.8,
+        "setPrecision": 0.879,
+        "setRecall": 0.7340000000000001,
+        "truePositives": 58,
+        "falsePositives": 8,
+        "falseNegatives": 21,
+        "officialStateQueryCalls": 450,
+        "exactSetReward": 34
+      },
+      "v4": {
+        "setF1": 0.912,
+        "setPrecision": 0.9009999999999999,
+        "setRecall": 0.924,
+        "truePositives": 73,
+        "falsePositives": 8,
+        "falseNegatives": 6,
+        "officialStateQueryCalls": 450,
+        "exactSetReward": 50
+      }
+    }
+  ],
+  "aggregate": {
+    "reactive": {
+      "truePositives": 339,
+      "falsePositives": 231,
+      "falseNegatives": 431,
+      "setPrecision": 0.5947368421052631,
+      "setRecall": 0.44025974025974024,
+      "microSetF1": 0.5059701492537313,
+      "meanWeekSetF1": 0.5061,
+      "officialStateQueryCalls": 786,
+      "exactSetReward": -120
+    },
+    "exhaustive": {
+      "truePositives": 603,
+      "falsePositives": 144,
+      "falseNegatives": 167,
+      "setPrecision": 0.8072289156626506,
+      "setRecall": 0.7831168831168831,
+      "microSetF1": 0.7949901120632828,
+      "meanWeekSetF1": 0.7948999999999999,
+      "officialStateQueryCalls": 8646,
+      "exactSetReward": 288
+    },
+    "v2": {
+      "truePositives": 603,
+      "falsePositives": 125,
+      "falseNegatives": 167,
+      "setPrecision": 0.8282967032967034,
+      "setRecall": 0.7831168831168831,
+      "microSetF1": 0.8050734312416555,
+      "meanWeekSetF1": 0.8051,
+      "officialStateQueryCalls": 5047,
+      "exactSetReward": 310
+    },
+    "v4": {
+      "truePositives": 690,
+      "falsePositives": 150,
+      "falseNegatives": 80,
+      "setPrecision": 0.8214285714285714,
+      "setRecall": 0.8961038961038961,
+      "microSetF1": 0.8571428571428571,
+      "meanWeekSetF1": 0.8574999999999999,
+      "officialStateQueryCalls": 5047,
+      "exactSetReward": 384
+    }
+  },
+  "comparisons": {
+    "v4VsReactive": {
+      "microSetF1DeltaPercentagePoints": 35.11727078891258,
+      "meanWeekSetF1DeltaPercentagePoints": 35.14,
+      "weekWins": 10,
+      "weekLosses": 0,
+      "weekTies": 0,
+      "exactTwoSidedSignTestP": 0.001953125,
+      "pairedBootstrap95MeanDeltaPercentagePoints": [
+        33.019999999999996,
+        37.24
+      ]
+    },
+    "v4VsExhaustive": {
+      "microSetF1DeltaPercentagePoints": 6.2152745079574245,
+      "meanWeekSetF1DeltaPercentagePoints": 6.26,
+      "weekWins": 10,
+      "weekLosses": 0,
+      "weekTies": 0,
+      "exactTwoSidedSignTestP": 0.001953125,
+      "pairedBootstrap95MeanDeltaPercentagePoints": [
+        4.159999999999998,
+        8.7
+      ]
+    },
+    "v4VsV2": {
+      "microSetF1DeltaPercentagePoints": 5.206942590120156,
+      "meanWeekSetF1DeltaPercentagePoints": 5.24,
+      "weekWins": 10,
+      "weekLosses": 0,
+      "weekTies": 0,
+      "exactTwoSidedSignTestP": 0.001953125,
+      "pairedBootstrap95MeanDeltaPercentagePoints": [
+        3.810000000000001,
+        6.900000000000003
+      ]
+    }
+  },
+  "queryReduction": {
+    "definition": "Official scorer state query calls include clock checks.",
+    "weeksWithReduction": 10,
+    "totalWeeks": 10,
+    "totalReductionFraction": 0.41626185519315295,
+    "minimumWeeklyReductionFraction": 0.36481700118063753,
+    "maximumWeeklyReductionFraction": 0.46172248803827753,
+    "exactTwoSidedSignTestP": 0.001953125
+  },
+  "tradeoff": {
+    "falsePositiveChangeV4MinusV2": 25,
+    "falseNegativeChangeV4MinusV2": -87,
+    "interpretation": "The robust rule increases recall enough to improve F1, but also creates additional false positives; this is not a precision-only improvement."
+  },
+  "deterministicReplay": {
+    "seeds": [
+      20261231,
+      20261232
+    ],
+    "result": "PASS",
+    "description": "Integrated v4 action records were identical after JSON parsing and exclusion of run metadata."
+  },
+  "limitations": [
+    "All weeks come from the same official v9 generator and task distribution; exact event combinations are fresh, but task templates are not independently sourced.",
+    "The v2, v4, and exhaustive policies are scripted; the reactive policy is a local control, not an official external baseline.",
+    "Ten weeks remain limited evidence, and the v4 rule trades additional false positives for substantially fewer misses.",
+    "No live-model, official ProactiveAgent, long-horizon open-world, or human deployment-trust evidence is included.",
+    "These results do not establish world-best proactive intelligence."
+  ]
+}

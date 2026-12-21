@@ -40,7 +40,7 @@
  * 全程离线确定性（mulberry32 / 注入时钟；临时持久化文件用后即删）。
  * 末尾 PASS n / FAIL m，失败 exit 1。
  *
- * 运行：npm run build && node --experimental-transform-types scripts/verify-r4-bench-dash.mjs
+ * 运行：npm run build && node --import tsx scripts/verify-r4-bench-dash.mjs
  *（dashboard 纯函数未从根入口导出——直连 src/dashboard/index.ts，
  *  verify-mod-integration.mjs 直连 src 先例同款）
  */

@@ -1,0 +1,34 @@
+{
+  "version": "paired-horizon-calibrated-risk.v1",
+  "parentRule": "paired-horizon.v1",
+  "researchBasis": [
+    "https://arxiv.org/abs/2602.01667",
+    "https://arxiv.org/abs/2610.01566",
+    "https://arxiv.org/abs/2609.15315"
+  ],
+  "calibration": {
+    "version": "conformal-sum-q95.v1",
+    "sourceBatch": "phase3-batch142",
+    "rows": 408,
+    "nominalCoverage": 0.95,
+    "radius": 1.672879661237825,
+    "meaning": "Legacy in-sample order statistic, rank 387 of 408 overlapping rows. No coverage guarantee."
+  },
+  "deploymentMargin": 0.5,
+  "authorization": "Historical heuristic at t%16==0 only. max(four-window net)>0.5 and left-right unpaid hits minus radius>0.5. Incompatible targets and units. Other opportunities use impact.",
+  "fallback": {
+    "parts": [
+      14,
+      1,
+      1
+    ],
+    "meaning": "fixed 1/8 exploration lottery, never a certified directed purchase"
+  },
+  "evaluation": {
+    "kind": "same-source exploratory native replay",
+    "cases": 16,
+    "independentValidation": false,
+    "promotion": "forbidden until source-held-out and time-held-out evaluation",
+    "registration": "post-hoc historical description"
+  }
+}

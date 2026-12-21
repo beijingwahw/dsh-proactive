@@ -1,0 +1,34 @@
+{
+  "suite": "file-information-learning",
+  "results": [
+    {
+      "name": "extra query evidence stays in the ledger but cannot train evaluation memory or plasticity",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    s0: {\n      failures: 0,\n+     successes: 1\n-     successes: 0\n    },\n    s1: {\n      failures: 0,\n      successes: 1\n    }\n"
+    },
+    {
+      "name": "training remains identical to full learning under the evaluation-only control",
+      "passed": true
+    },
+    {
+      "name": "learning contract is frozen in configuration policy version and original decisions",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'action-only-feedback.v1'\n"
+    },
+    {
+      "name": "projection removes only query feedback while preserving the same world and selected action",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    predictions: {\n+     s0: 0.4319989529523923,\n-     s0: 0.3333333333333333,\n      s1: 0.23466771371427422\n    },\n    probabilities: {\n      s0: 0.9499999999999993,\n      s1: 0.05000000000000071\n"
+    },
+    {
+      "name": "independent raw-byte reconstruction separates acquired labels from learned labels",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n2 !== 1\n"
+    },
+    {
+      "name": "unknown control or incompatible execution contract is rejected before admission",
+      "passed": false,
+      "error": "Missing expected exception."
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "stage": "phase3-batch1",
+  "goalComplete": false,
+  "tests": {
+    "after.json": {
+      "count": 15,
+      "passed": true
+    },
+    "dist-after.json": {
+      "count": 15,
+      "passed": true
+    },
+    "scorer-after.json": {
+      "count": 7,
+      "passed": true
+    },
+    "goal-dist-regression.json": {
+      "count": 14,
+      "passed": true
+    },
+    "loop-regression.json": {
+      "count": 12,
+      "passed": true
+    },
+    "learning-provenance.json": {
+      "count": 11,
+      "passed": true
+    },
+    "learning-recovery.json": {
+      "count": 6,
+      "passed": true
+    }
+  },
+  "typecheck": true,
+  "esmBuild": true,
+  "runtimeExports": 1257,
+  "registry": 228,
+  "fullSuiteRun": false,
+  "compatiblePriorSnapshots": 48,
+  "newSnapshots": 14,
+  "realTasks": 448,
+  "evaluationTasksPerCase": 48,
+  "primaryMeasuredNetDifference": -42.061795389999986,
+  "informationHypothesisSupported": false,
+  "measuredLimitsSatisfied": true,
+  "totalCpuBudgetIdentified": false,
+  "outsidePhaseCpuMs": 3619,
+  "knownFailures": [
+    "v1 shared-window deadline and incomplete result retained",
+    "full learned policy queried zero evaluation tasks; raw calendar forecast target mismatch",
+    "frozen query/no-query training histories differ",
+    "original scorer rejected non-simultaneous clock readings; amendment preserved",
+    "one pre-fix legacy terminal-overflow checkpoint remains rejected",
+    "historical proactive-core audit hash failure not rerun or re-signed"
+  ],
+  "next": [
+    "task-conditioned window exposure forecast with independent counterexample",
+    "whole-task CPU envelope",
+    "common trained state for information ablation",
+    "independent goal promotion and safe recovery",
+    "executable skill transfer and natural-task acceptance"
+  ]
+}

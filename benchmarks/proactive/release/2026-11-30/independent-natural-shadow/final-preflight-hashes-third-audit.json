@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1.0.0-independent-natural-shadow-preflight-hashes",
+  "recordedAt": "2026-11-30T02:34:20Z",
+  "phase": "PRE_FINAL_AUDIT",
+  "fullAuditStatus": "NOT_RUN",
+  "independentAuditStatus": "RUNNING_READ_ONLY",
+  "objectiveStatus": "NOT_ACHIEVED",
+  "worldBestEstablished": false,
+  "inputs": {
+    "benchmarks/proactive/independent-natural-shadow-deployment-protocol.json": "62d237e6c573046fe04f64fea36a817cba6c8f000c3b3ee831a5f7ec2c641b11",
+    "benchmarks/proactive/forecast-power-calibration-candidate.mjs": "006d55f80be37fe666ed73b61aac91c1cbd5b95a224187e53aaab1c01237784c",
+    "benchmarks/proactive/forecast-power-calibration-replication.protocol.json": "571473287849e2a52cb722d132486c23f7c2aa67a2cab4ec2120b69bffed87cf",
+    "benchmarks/proactive/independent-natural-shadow-verifier.mjs": "26301fedf26ea46c7d0abc87f71b80306372b245dfd7fe998c6f2cb03553e27e",
+    "scripts/verify-independent-natural-shadow.mjs": "0e461a982c84d9fc68187d1b065984f25a8273f48370e91ff06ff01f711e3b10"
+  },
+  "selectedVerifier": {
+    "status": "PASS",
+    "scriptCount": 198,
+    "executedScriptCount": 1,
+    "passCount": 1,
+    "failCount": 0,
+    "timeoutCount": 0,
+    "skippedCount": 0,
+    "workspaceDrift": [],
+    "tempCopyRemoved": true,
+    "workspaceTreeSha256": "5859af05baa655a4cc64a7c08f600e67796cc04a198a0ca0e5cc67c3b86be3c0",
+    "canonicalInventorySha256": "2e770a83a2d1c34c5efc01a5260cd90d41f04fa562df8cc391bb8db6ead861c5"
+  },
+  "evidence": {
+    "direct-test-third-audit.log": {
+      "sha256": "bb77dfe2dea47c6fc5985042283c65c68f0ea8a6cb9b30b03a47ae3e296750e8",
+      "status": "PASS",
+      "passed": 179,
+      "failed": 0,
+      "evidenceClass": "SYNTHETIC_INTEGRITY_TEST_NOT_NATURAL_DEPLOYMENT_OR_WORLD_BEST_PROOF"
+    },
+    "selected-verifier-third-audit.log": {
+      "sha256": "7cd0b8a94cee662da4783f3518374e089c91229a242eb12715e0d6879a448e99",
+      "status": "PASS",
+      "workspaceDrift": [],
+      "evidenceClass": "ISOLATED_SELECTED_VERIFIER_NOT_FULL_RELEASE_PROOF"
+    },
+    "verifier-registry-third-audit.json": {
+      "sha256": "539d3973b0db4490262534440ae9a935b3070962820b379673f20f1a6114ecfc",
+      "status": "PASS",
+      "scriptCount": 198,
+      "expectedVerifierCount": 198
+    },
+    "typecheck-third-audit.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "PASS"
+    },
+    "pack-dry-run-third-audit.log": {
+      "sha256": "89c7792cdeeaf94cd01bbf62cc772548822f8660d697520173c662be9df79653",
+      "status": "PASS",
+      "totalFiles": 17,
+      "shasum": "1aa7a1fd8161e4123a4fb9f61ec000e3643ba962"
+    }
+  },
+  "limits": [
+    "No recruitment, consent, deployment, or natural data collection is authorized or executed.",
+    "Synthetic integrity PASS and selected-verifier PASS are not full-release, natural-deployment, human-trust, independent-superiority, or world-best proof.",
+    "Any later source or verifier change invalidates these input hashes and requires fresh preflight and full frozen-tree audit.",
+    "The selected verifier runs in a temporary repository copy with a shared node_modules junction and is not network-isolated or an OS sandbox.",
+    "The earlier full-audit attempt was stopped after the independent audit found a residual privacy blocker and is not PASS or FAIL evidence."
+  ]
+}

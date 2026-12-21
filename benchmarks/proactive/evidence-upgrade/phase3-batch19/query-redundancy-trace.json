@@ -1,0 +1,159 @@
+{
+  "classification": "post-hoc-mechanism-diagnostic",
+  "rows": [
+    {
+      "replicate": 0,
+      "queries": [
+        {
+          "index": 2,
+          "queried": "s0",
+          "chosen": "s0",
+          "qualifies": true,
+          "additional": false,
+          "original": {
+            "s0": 0.7210824915801926,
+            "s1": 0.30568137077452373
+          },
+          "plan": {
+            "none": 9.079795928141934,
+            "inspect:s0": 9.532228185513949,
+            "inspect:s1": 9.526467731873568
+          }
+        },
+        {
+          "index": 15,
+          "queried": "s0",
+          "chosen": "s0",
+          "qualifies": true,
+          "additional": false,
+          "original": {
+            "s0": 0.489712966833343,
+            "s1": 0.46868320082604825
+          },
+          "plan": {
+            "none": 2.7257077036124207,
+            "inspect:s0": 4.578682382111601,
+            "inspect:s1": 4.578682382111601
+          }
+        }
+      ],
+      "sameActions": true,
+      "sameConditionalForecasts": true,
+      "fullUpdates": {
+        "version": "discounted-task-evidence.v1",
+        "halfLifeTasks": 4,
+        "tick": 24,
+        "taskAt": 1796422890710,
+        "arms": {
+          "s0": {
+            "successes": 3.5195705435516245,
+            "failures": 2.667436503270947
+          },
+          "s1": {
+            "successes": 0,
+            "failures": 0.13363738712527487
+          }
+        },
+        "observed": {
+          "s0": true
+        }
+      },
+      "noneUpdates": {
+        "version": "discounted-task-evidence.v1",
+        "halfLifeTasks": 4,
+        "tick": 24,
+        "taskAt": 1796422988141,
+        "arms": {
+          "s0": {
+            "successes": 3.5195705435516245,
+            "failures": 2.667436503270947
+          },
+          "s1": {
+            "successes": 0,
+            "failures": 0.13363738712527487
+          }
+        },
+        "observed": {
+          "s0": true
+        }
+      }
+    },
+    {
+      "replicate": 1,
+      "queries": [
+        {
+          "index": 10,
+          "queried": "s0",
+          "chosen": "s0",
+          "qualifies": true,
+          "additional": false,
+          "original": {
+            "s0": 0.6206323819800716,
+            "s1": 0.3726489962664415
+          },
+          "plan": {
+            "none": 8.077085941495355,
+            "inspect:s0": 8.843477945041332,
+            "inspect:s1": 8.83772054533632
+          }
+        },
+        {
+          "index": 12,
+          "queried": "s0",
+          "chosen": "s0",
+          "qualifies": true,
+          "additional": false,
+          "original": {
+            "s0": 0.5597915586097071,
+            "s1": 0.39130843140006427
+          },
+          "plan": {
+            "none": 7.055984717271403,
+            "inspect:s0": 7.920853619173896,
+            "inspect:s1": 7.8682817336906306
+          }
+        }
+      ],
+      "sameActions": true,
+      "sameConditionalForecasts": true,
+      "fullUpdates": {
+        "version": "discounted-task-evidence.v1",
+        "halfLifeTasks": 4,
+        "tick": 24,
+        "taskAt": 1796423255291,
+        "arms": {
+          "s0": {
+            "successes": 4.322210240381544,
+            "failures": 0.8005959690095548
+          },
+          "s1": {
+            "successes": 0.33562549944379133,
+            "failures": 0.8523946117005986
+          }
+        },
+        "observed": {
+          "s0": true
+        }
+      },
+      "noneUpdates": {
+        "version": "discounted-task-evidence.v1",
+        "halfLifeTasks": 4,
+        "tick": 24,
+        "taskAt": 1796423352843,
+        "arms": {
+          "s0": {
+            "successes": 4.322210240381544,
+            "failures": 0.8005959690095548
+          },
+          "s1": {
+            "successes": 0.33562549944379133,
+            "failures": 0.8523946117005986
+          }
+        },
+        "observed": {
+          "s0": true
+        }
+      }
+    }
+  ]
+}

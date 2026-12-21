@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "1.3.0-horizon-hit-filesystem-comparison",
+  "frozenAt": "2026-11-29T12:08:00Z",
+  "status": "FROZEN_FRESH_HOLDOUT_NOT_RUN",
+  "objective": "Test whether a frozen horizon-hit/frequency blend improves proactive scope forecasting under identical observation and alert budgets, including cold-start outcomes and restart.",
+  "environment": {
+    "kind": "CONTROLLED_MUTABLE_FILESYSTEM_FIXTURE",
+    "root": "fresh OS temporary directory per world and replay",
+    "observation": "directory-entry metadata polling; file contents are never read by policies",
+    "mutation": "runner writes deterministic file-size changes according to a hidden precomputed schedule",
+    "worldCount": 32,
+    "seedBase": 20263200,
+    "replayCount": 2,
+    "schedule": "random",
+    "scopes": [".ts", ".md", ".json", ".log"],
+    "excludedScopes": [".tmp", ".swp"]
+  },
+  "time": {
+    "tickMs": 1000,
+    "warmupTicks": 60,
+    "evaluationTicks": 40,
+    "forecastHorizonTicks": 5,
+    "restartAtTick": 75,
+    "restartDowntimeTicks": 2
+  },
+  "temporalContract": {
+    "initialization": "Apply schedule tick 0 before the first observation at tick 1.",
+    "normalTickOrder": [
+      "apply current tick mutations",
+      "scan metadata",
+      "observe and ingest changes",
+      "forecast",
+      "score against future ticks"
+    ],
+    "forecastOutcomeWindow": "schedule.slice(tick + 1, tick + forecastHorizonTicks + 1)",
+    "restartOrder": "Snapshot and forecast at restartAtTick, then apply that tick's mutations without observing them.",
+    "downtimeOrder": "Apply each downtime tick's mutations without observing them.",
+    "resumeOrder": "Restore the snapshot, apply resumed-tick mutations, then observe restart, downtime, and resumed-tick changes before forecasting.",
+    "candidateInformationBoundary": "Candidate forecasts may use only observations at or before the current tick, the configured horizon, and frozen constants; actualScopes and schedule are scoring-only."
+  },
+  "policy": {
+    "topK": 2,
+    "clusterGapMs": 100,
+    "hazardPriorAlpha": 2,
+    "minProbability": 0.15,
+    "minPriorChanges": 1,
+    "maxScopeAgeMs": 5000,
+    "cooldownMs": 1000,
+    "maxInsightsPerTick": 2
+  },
+  "candidate": {
+    "name": "horizonHitFrequencyBlend",
+    "defaultRemainsDisabled": true,
+    "tuningOnFreshHoldout": false,
+    "windowAlignment": "global-first-observed-event",
+    "completedWindowsOnly": true,
+    "windowHitDefinition": "At most one hit per scope per completed nonoverlapping forecast-horizon window, regardless of event count.",
+    "pooledHitRate": "Total scope-window hits divided by completed windows times currently known scope count; 0.5 when no window is complete.",
+    "horizonHitPriorStrength": 2,
+    "horizonHitProbability": "(scope hits + 2 * pooled hit rate) / (completed windows + 2)",
+    "frequencyProbability": "observed scope change count / (observed scope change count + 2)",
+    "horizonHitWeight": 0.25,
+    "frequencyWeight": 0.75,
+    "finalProbability": "0.25 * horizonHitProbability + 0.75 * frequencyProbability",
+    "tieBreakOrder": ["final probability descending", "horizon hits descending", "observed change count descending", "scope ascending"],
+    "alertBudget": "Top-K candidate forecasts at every evaluation checkpoint.",
+    "unseenActualScopeForecastProbability": 0
+  },
+  "policies": {
+    "candidate": "Frozen horizon-hit/frequency blend described above; not integrated into production.",
+    "proactive": "Unchanged runtime ScopeHazardPolicy over WorldModel with the frozen configuration.",
+    "frequency": "Unchanged top-K scopes by observed change count with probability count/(count+2).",
+    "noAlert": "No alerts; interruption-cost control.",
+    "oracle": "Actual future scopes from the hidden schedule; descriptive non-deployable upper bound."
+  },
+  "metrics": [
+    "alertCount",
+    "trueAlertCount",
+    "precision",
+    "recallAtK",
+    "falseAlertsPerHour",
+    "meanLeadTimeMsForTrueAlerts",
+    "meanBrierScoreAcrossKnownScopes",
+    "meanColdStartInclusiveBrierScore",
+    "checkpointsWithUnseenActualScope",
+    "unseenActualScopeCount",
+    "alertsPerCheckpoint",
+    "firstPostRestartRecall",
+    "firstPostRestartFalseAlertCount"
+  ],
+  "metricDefinitions": {
+    "meanBrierScoreAcrossKnownScopes": "Mean squared error over emitted forecasts only; retained for comparability and not sufficient for superiority.",
+    "meanColdStartInclusiveBrierScore": "Mean squared error over the union of emitted forecast scopes and actual future scopes; an actual scope with no emitted forecast receives probability zero.",
+    "checkpointsWithUnseenActualScope": "Count of evaluation checkpoints where at least one actual future scope is absent from the policy's forecast universe.",
+    "unseenActualScopeCount": "Total actual future scope occurrences absent from the policy's forecast universe."
+  },
+  "analysis": {
+    "pairedUnit": "world",
+    "comparisons": ["candidate minus proactive", "candidate minus frequency"],
+    "uncertainty": "exact two-sided sign test and deterministic percentile bootstrap over worlds",
+    "bootstrapResamples": 10000,
+    "multiplicity": "descriptive only; no confirmatory multiplicity-adjusted claim",
+    "superiorityRule": "Candidate mean recall must be strictly above both proactive and frequency; precision no worse than both; cold-start-inclusive Brier no worse than both; false alerts/hour no higher than both. Failure of any condition means superiority is not established."
+  },
+  "evidenceLimits": [
+    "Controlled mutable filesystem fixtures are not natural real-world deployment evidence.",
+    "The runner authors both the environment and the schedules; independence is statistical, not adversarial.",
+    "The comparison covers local scope-hazard policies, not external state-of-the-art agents.",
+    "The candidate was selected on older development worlds and is evaluated here on unused seeds; this single fresh holdout is not independent external replication.",
+    "No human trust, live-model, safety-incident, or world-best inference is established.",
+    "A failed superiority rule is preserved and cannot be converted into a pass by tuning on these worlds."
+  ],
+  "completionStatus": "NOT_ACHIEVED"
+}

@@ -1,0 +1,66 @@
+{
+  "studyBinding": "baca151cf96681e59dce217e63697f560921226f09560c3403c5b2692ea7366c",
+  "results": "0e1c8941985435c93fe72de31efe18ca98715e1f54fec6d921fe3b8113bfac32",
+  "runs": 96,
+  "suites": {
+    "goal-gate-before": {
+      "total": 19,
+      "passed": 11,
+      "sha256": "e417724c07004331c2a051b43ddebc0ab45c5f569dae8d3bb7fd84dbbc0d779e"
+    },
+    "goal-gate-after": {
+      "total": 19,
+      "passed": 19,
+      "sha256": "ec5abe345ba5568ff1eb95dd2eb04ba64557db388f6163bf3abe873745ca40b7"
+    },
+    "goal-gate-dist": {
+      "total": 19,
+      "passed": 19,
+      "sha256": "ec5abe345ba5568ff1eb95dd2eb04ba64557db388f6163bf3abe873745ca40b7"
+    },
+    "strict-before": {
+      "total": 13,
+      "passed": 11,
+      "sha256": "9b3f25f7ade71fcccffdd8903dce5b53a3d1a43e57788ca67ed87c8b7079d2a6"
+    },
+    "strict-after": {
+      "total": 13,
+      "passed": 13,
+      "sha256": "9dccaab80f725d05ea0e344fd0725f030efc0b9639fc9de2e52a73e8fa115592"
+    },
+    "file-goal-dist": {
+      "total": 11,
+      "passed": 11,
+      "sha256": "0d7df380bfc8775aac74510662f746a18931e66befb8fed1af62b03fce8e94d9"
+    }
+  },
+  "syntheticThresholdCases": {
+    "tested": 1890,
+    "eligible": 405,
+    "before": {
+      "falseAdmissions": 81,
+      "falseRejections": 0
+    },
+    "after": {
+      "falseAdmissions": 0,
+      "falseRejections": 0
+    }
+  },
+  "sourceRollback": "Reverse-applied in a separate checkout with core.autocrlf=false; both files matched retained original bytes and old arithmetic faults reproduced.",
+  "sourceHashes": {
+    "goal-evidence.ts": "70b1c3bbd42835525607aa04b9c71dabecd31d8b5e175cd7e69ef5564bb021a3",
+    "policy-evolver.ts": "b8f2e3ed6e58c80823b468a3f3f147ee8afe2756fcd7490829b0f45facb2d9ce",
+    "index.mjs": "54ce1db08fa38bc33ceb69e18865d1ff94db11f4907c6228f95c180d8b2ab0fa",
+    "rollback.patch": "4990eb4cc39c65b04a886ae401dd91f20c77fcfbff0673882a4948d6ae2947db"
+  },
+  "checks": {
+    "typescript": "pass",
+    "esm": "pass",
+    "publicABI": "pass",
+    "legacyCanary": 37,
+    "legacyModuleWiring": 97,
+    "legacyEvolution": "pass",
+    "fileRevision": "pass"
+  },
+  "fullRegistryRun": false
+}

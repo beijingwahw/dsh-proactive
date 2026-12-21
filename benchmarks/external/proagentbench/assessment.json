@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "1.0.0-proactive-external-benchmark-assessment",
+  "benchmark": "ProAgentBench",
+  "assessedAt": "2026-11-29",
+  "status": "BLOCKED_RELEASE_INACCESSIBLE_NOT_EXECUTED",
+  "objective": "世界上最好的主动智能",
+  "claim": "SEARCH_VERIFIED_PAPER_ASSESSMENT_ONLY_NOT_ARTIFACT_INSPECTION_OR_WORLD_BEST_PROOF",
+  "sources": {
+    "paper": {
+      "title": "ProAgentBench: Evaluating LLM Agents for Proactive Assistance with Real-World Data",
+      "arxiv": "2602.04482",
+      "versions": {"v1": "2026-02-04", "v2": "2026-02-09"},
+      "category": "cs.HC",
+      "abstractPage": "https://arxiv.org/abs/2602.04482",
+      "htmlPage": "https://arxiv.org/html/2602.04482v1",
+      "huggingFacePaperPage": "https://huggingface.co/papers/2602.04482"
+    },
+    "declaredRelease": "https://anonymous.4open.science/r/ProAgentBench-6BC0",
+    "releaseAccess": {
+      "webFetch": "FAILED_TO_CONNECT",
+      "curl": "FAILED_TO_CONNECT",
+      "permanentGitHubMirrorLocated": false,
+      "huggingFaceDatasetLocated": false,
+      "artifactInspectionPerformed": false
+    }
+  },
+  "paperClaims": {
+    "taskFramework": "Hierarchical decomposition into timing prediction (when to assist) and assist-content generation (what assistance to provide).",
+    "dataset": {
+      "eventsExactSearchSnippet": 28528,
+      "eventsAbstractLowerBound": "28,000+",
+      "realWorkingSessionHoursLowerBound": "500+",
+      "burstiness": 0.787,
+      "source": "Real user working sessions and long-term user logs, as claimed by the paper.",
+      "privacyClaim": "The paper describes the dataset as privacy-compliant.",
+      "consentDetailsVerified": false,
+      "deidentificationDetailsVerified": false,
+      "licenseVerified": false
+    },
+    "evaluation": {
+      "timingPrediction": "Binary prediction of whether proactive assistance should be triggered at a time point.",
+      "contentGeneration": "Generation of proactive assistance content conditioned on user context.",
+      "exactMetricDefinitionsVerified": false,
+      "officialScorerInspected": false,
+      "baselineResultsIndependentlyReproduced": false
+    },
+    "baselines": "The abstract claims extensive LLM- and VLM-based baseline experiments; exact model/result tables were not inspectable in this environment."
+  },
+  "potentialValue": [
+    "Directly targets proactive timing rather than only response quality.",
+    "Uses claimed real longitudinal working-session data instead of purely synthetic trajectories.",
+    "Separates when-to-assist from what-to-assist, matching two distinct failure modes in proactive systems.",
+    "Reports burstiness absent from synthetic data, which is relevant to realistic interruption timing."
+  ],
+  "blockers": [
+    "The only declared dataset/code release is inaccessible.",
+    "No immutable artifact revision or file hashes can be established.",
+    "Dataset schema, splits, labels, annotation pipeline, and scorer cannot be inspected.",
+    "License and redistribution rights are unverified.",
+    "Consent, withdrawal, retention, and de-identification procedures cannot be audited from accessible artifacts.",
+    "Raw real-user working traces may contain sensitive information and must not be downloaded or used without a privacy review and appropriate authorization.",
+    "Exact metrics and published baseline tables remain unverified locally."
+  ],
+  "integrationDecision": {
+    "status": "HOLD_DO_NOT_INTEGRATE_UNTIL_RELEASE_AND_PRIVACY_AUDIT",
+    "reason": "The benchmark is substantively relevant, but inaccessible artifacts prevent schema validation, scorer verification, licensing review, and privacy/consent auditing."
+  },
+  "unblockCriteria": [
+    "A permanent accessible repository or dataset release with an immutable revision.",
+    "A license that permits the intended evaluation and any redistribution.",
+    "A data card documenting consent, withdrawal, retention, de-identification, and sensitive-data handling.",
+    "Complete schema, split manifests, file hashes, and annotation documentation.",
+    "Executable official evaluation code with deterministic scoring instructions.",
+    "A privacy-preserving local evaluation plan that avoids persisting raw user content.",
+    "Independent reproduction of published baselines before any comparative claim."
+  ],
+  "evidenceClassification": "SEARCH_VERIFIED_ABSTRACT_AND_SNIPPETS_ONLY",
+  "completionStatus": "NOT_ACHIEVED"
+}

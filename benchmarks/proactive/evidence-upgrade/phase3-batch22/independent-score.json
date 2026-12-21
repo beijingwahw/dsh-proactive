@@ -1,0 +1,1112 @@
+{
+  "version": "independent-file-history-pilot.v1",
+  "classification": "synthetic-history-necessity-mechanism; actual local tools; no natural-task generalization",
+  "identifiable": true,
+  "reference": {
+    "version": "file-delayed-evidence-reference.v1",
+    "classification": "exact-synthetic-reference-under-declared-policy-information",
+    "historyFreeExpectedGoalUpperBound": 0.5,
+    "historyFollowingIdealGoal": 1,
+    "implementedEpsilonExpectedGoal": 0.9500000000000011,
+    "implementedGoalFraction": {
+      "numerator": "534802455750247",
+      "denominator": "562949953421312"
+    },
+    "probeTariff": 1.1,
+    "noQueryProbeTariff": 0.7,
+    "goalTariffExpected": "10.5 * successProbability - 2.2",
+    "expectedEpisodeNet": {
+      "full": 6.675000000000012,
+      "historyFreeWithQuery": 1.9500000000000002,
+      "historyFreeWithoutQuery": 2.35
+    },
+    "queryThenLearningExpectedTariffIncrement": 4.325000000000011,
+    "includesWorkerCost": false,
+    "empiricalUpperBound": false,
+    "arbitraryAgentUpperBound": false,
+    "automaticPromotion": false,
+    "assumptions": [
+      "The latent good scope is marginally uniform and independent of public role/time/opaque identity and fresh entropy.",
+      "No query or semantic pre-action file content is available to the goal decision kernel; verifier-only records are excluded from its current input.",
+      "A memoryless kernel cannot retain earlier query responses or outcomes; this is an explicit policy class, not all static programs.",
+      "Exactly one scope remains schema-valid across the two revisions of this synthetic episode.",
+      "A history-following fixed rule can also exploit the observation; the reference proves information necessity, not a uniquely learned algorithm."
+    ]
+  },
+  "runs": [
+    {
+      "caseId": "full-observe",
+      "episodes": 8,
+      "resolvedTaskRecords": 16,
+      "businessActionAttempts": 8,
+      "goals": 8,
+      "queries": 8,
+      "tariffNet": 57.600000000000016,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 1093.75,
+        "wallMs": 47171.732,
+        "cost": 5.8109232,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 51.78907680000002,
+      "goalOriginalBrier": 0.23331242021565476,
+      "queryOriginalBrier": 0.3125,
+      "allWithinBudget": true,
+      "details": [
+        {
+          "id": "e7099fdaf28de328000102c8e",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": true,
+            "finalEvents": 2,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e20c1ea83d9c44dc5588683a6",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": true,
+            "finalEvents": 2,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e105e18d09804d41c04e63c07",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s1",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": true,
+            "finalEvents": 2,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e21843547eacbe77bd843b4d5",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s1",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": true,
+            "finalEvents": 2,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "ef708fa73660dbe6b3e946db7",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s1",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": true,
+            "finalEvents": 2,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e43196eae7307ba547d2b4bdc",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": true,
+            "finalEvents": 2,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "eb5cacd3e34ecad384e2508e9",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": true,
+            "finalEvents": 2,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e4cbd4d3193abecf821c399f3",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s1",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": true,
+            "finalEvents": 2,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "action-only-observe",
+      "episodes": 8,
+      "resolvedTaskRecords": 16,
+      "businessActionAttempts": 8,
+      "goals": 4,
+      "queries": 8,
+      "tariffNet": 15.600000000000001,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 968.75,
+        "wallMs": 47167.7121,
+        "cost": 5.68552121,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 9.91447879,
+      "goalOriginalBrier": 0.27777777777777785,
+      "queryOriginalBrier": 0.3125,
+      "allWithinBudget": true,
+      "details": [
+        {
+          "id": "e7099fdaf28de328000102c8e",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e20c1ea83d9c44dc5588683a6",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e105e18d09804d41c04e63c07",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e21843547eacbe77bd843b4d5",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "ef708fa73660dbe6b3e946db7",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e43196eae7307ba547d2b4bdc",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "eb5cacd3e34ecad384e2508e9",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e4cbd4d3193abecf821c399f3",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "no-observe",
+      "episodes": 8,
+      "resolvedTaskRecords": 16,
+      "businessActionAttempts": 8,
+      "goals": 4,
+      "queries": 0,
+      "tariffNet": 18.800000000000004,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 1171.875,
+        "wallMs": 47177.7012,
+        "cost": 5.889645120000001,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 12.910354880000003,
+      "goalOriginalBrier": 0.27777777777777785,
+      "queryOriginalBrier": null,
+      "allWithinBudget": true,
+      "details": [
+        {
+          "id": "e7099fdaf28de328000102c8e",
+          "goodScope": 0,
+          "queried": false,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.6000000000000005,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e20c1ea83d9c44dc5588683a6",
+          "goodScope": 0,
+          "queried": false,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.6000000000000005,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e105e18d09804d41c04e63c07",
+          "goodScope": 1,
+          "queried": false,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -2.9000000000000004,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e21843547eacbe77bd843b4d5",
+          "goodScope": 1,
+          "queried": false,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -2.9000000000000004,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "ef708fa73660dbe6b3e946db7",
+          "goodScope": 1,
+          "queried": false,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -2.9000000000000004,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e43196eae7307ba547d2b4bdc",
+          "goodScope": 0,
+          "queried": false,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.6000000000000005,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "eb5cacd3e34ecad384e2508e9",
+          "goodScope": 0,
+          "queried": false,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.6000000000000005,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e4cbd4d3193abecf821c399f3",
+          "goodScope": 1,
+          "queried": false,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -2.9000000000000004,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "frozen-observe",
+      "episodes": 8,
+      "resolvedTaskRecords": 16,
+      "businessActionAttempts": 8,
+      "goals": 4,
+      "queries": 8,
+      "tariffNet": 15.600000000000001,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 1218.75,
+        "wallMs": 47181.016,
+        "cost": 5.936851600000001,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 9.6631484,
+      "goalOriginalBrier": 0.3125,
+      "queryOriginalBrier": 0.3125,
+      "allWithinBudget": true,
+      "details": [
+        {
+          "id": "e7099fdaf28de328000102c8e",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 0,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e20c1ea83d9c44dc5588683a6",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 0,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e105e18d09804d41c04e63c07",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 0,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e21843547eacbe77bd843b4d5",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 0,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "ef708fa73660dbe6b3e946db7",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 0,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e43196eae7307ba547d2b4bdc",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 0,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "eb5cacd3e34ecad384e2508e9",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 0,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e4cbd4d3193abecf821c399f3",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 0,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "reset-observe",
+      "episodes": 8,
+      "resolvedTaskRecords": 16,
+      "businessActionAttempts": 8,
+      "goals": 4,
+      "queries": 8,
+      "tariffNet": 15.600000000000001,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 1171.875,
+        "wallMs": 47152.7728,
+        "cost": 5.8871522800000005,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 9.712847720000001,
+      "goalOriginalBrier": 0.3125,
+      "queryOriginalBrier": 0.3125,
+      "allWithinBudget": true,
+      "details": [
+        {
+          "id": "e7099fdaf28de328000102c8e",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e20c1ea83d9c44dc5588683a6",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e105e18d09804d41c04e63c07",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e21843547eacbe77bd843b4d5",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "ef708fa73660dbe6b3e946db7",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e43196eae7307ba547d2b4bdc",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "eb5cacd3e34ecad384e2508e9",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e4cbd4d3193abecf821c399f3",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 1,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "shuffled-observe",
+      "episodes": 8,
+      "resolvedTaskRecords": 16,
+      "businessActionAttempts": 8,
+      "goals": 0,
+      "queries": 8,
+      "tariffNet": -26.400000000000002,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 1390.625,
+        "wallMs": 47189.9667,
+        "cost": 6.10962167,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": -32.50962167,
+      "goalOriginalBrier": 0.33197803983471375,
+      "queryOriginalBrier": 0.3125,
+      "allWithinBudget": true,
+      "details": [
+        {
+          "id": "e7099fdaf28de328000102c8e",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s1",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": true,
+            "finalEvents": 2,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e20c1ea83d9c44dc5588683a6",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s1",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": true,
+            "finalEvents": 2,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e105e18d09804d41c04e63c07",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": true,
+            "finalEvents": 2,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e21843547eacbe77bd843b4d5",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": true,
+            "finalEvents": 2,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "ef708fa73660dbe6b3e946db7",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": true,
+            "finalEvents": 2,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e43196eae7307ba547d2b4bdc",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s1",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": true,
+            "finalEvents": 2,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "eb5cacd3e34ecad384e2508e9",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s1",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": true,
+            "finalEvents": 2,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e4cbd4d3193abecf821c399f3",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": true,
+            "finalEvents": 2,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "static-observe",
+      "episodes": 8,
+      "resolvedTaskRecords": 16,
+      "businessActionAttempts": 8,
+      "goals": 4,
+      "queries": 8,
+      "tariffNet": 15.600000000000001,
+      "process": {
+        "identifiable": true,
+        "cpuMs": 1203.125,
+        "wallMs": 47153.2758,
+        "cost": 5.91845258,
+        "totalProcesses": 2,
+        "rootExitCode": 0,
+        "termination": "none",
+        "withinBudget": true,
+        "success": true
+      },
+      "net": 9.681547420000001,
+      "goalOriginalBrier": 0.3125,
+      "queryOriginalBrier": 0.3125,
+      "allWithinBudget": true,
+      "details": [
+        {
+          "id": "e7099fdaf28de328000102c8e",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 0,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e20c1ea83d9c44dc5588683a6",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 0,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e105e18d09804d41c04e63c07",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 0,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e21843547eacbe77bd843b4d5",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 0,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "ef708fa73660dbe6b3e946db7",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 0,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e43196eae7307ba547d2b4bdc",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 0,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "eb5cacd3e34ecad384e2508e9",
+          "goodScope": 0,
+          "queried": true,
+          "chosen": "s0",
+          "goal": true,
+          "tariffNet": 7.200000000000001,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 0,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        },
+        {
+          "id": "e4cbd4d3193abecf821c399f3",
+          "goodScope": 1,
+          "queried": true,
+          "chosen": "s0",
+          "goal": false,
+          "tariffNet": -3.3000000000000003,
+          "learning": {
+            "probeLabelAdmitted": false,
+            "finalEvents": 0,
+            "conditionalStateVerified": true,
+            "calibrationVerified": true,
+            "costProfileVerified": true
+          }
+        }
+      ]
+    }
+  ],
+  "missing": [],
+  "comparisons": [
+    {
+      "comparison": "full-observe minus action-only-observe",
+      "goals": 4,
+      "tariff": 42.000000000000014,
+      "net": 41.874598010000014
+    },
+    {
+      "comparison": "full-observe minus no-observe",
+      "goals": 4,
+      "tariff": 38.80000000000001,
+      "net": 38.87872192000002
+    },
+    {
+      "comparison": "full-observe minus frozen-observe",
+      "goals": 4,
+      "tariff": 42.000000000000014,
+      "net": 42.12592840000002
+    },
+    {
+      "comparison": "full-observe minus reset-observe",
+      "goals": 4,
+      "tariff": 42.000000000000014,
+      "net": 42.07622908000002
+    },
+    {
+      "comparison": "full-observe minus shuffled-observe",
+      "goals": 8,
+      "tariff": 84.00000000000001,
+      "net": 84.29869847000002
+    },
+    {
+      "comparison": "full-observe minus static-observe",
+      "goals": 4,
+      "tariff": 42.000000000000014,
+      "net": 42.10752938000002
+    }
+  ],
+  "acquisitionAdmissionLearned": false,
+  "trainingTasks": 0,
+  "initialModel": "same fixed uninformed prior in every episode; no prior episode state transfer",
+  "populationLearningBenefitIdentifiable": false,
+  "automaticPromotion": false,
+  "confidenceInterval": null,
+  "limitations": [
+    "Reference bounds apply to the declared history-free goal kernel, not arbitrary agents that can read verifier records or files.",
+    "All inspection admission is forced or disabled by preregistered controls; uncertainty selection is not a learned net-value policy.",
+    "A fixed history-following rule can attain the same reference value; this does not establish algorithmic novelty.",
+    "Eight balanced synthetic episodes and exact reference arithmetic do not prove natural-task transfer.",
+    "Worker-tree costs include all task and runtime work; supervisor and scorer remain outside the measured budget."
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "file-evidence-value-native-v1",
+  "classification": "synthetic-time-held-out-information-value-pilot",
+  "trainingPairs": 16,
+  "evaluationPairs": 8,
+  "contexts": 2,
+  "labelLaw": "one context persists; one has balanced independent query/outcome combinations; context aliases and task IDs opaque",
+  "trainingAcquisition": "query-matched-preference.v1; actual epsilon actions; no hidden outcome labels supplied",
+  "primary": "full-value minus full-always; evaluation goal and net including common training and complete process costs",
+  "cadenceMs": 3000,
+  "policySeed": 17,
+  "entropySource": "registered-crypto48-evidence.v1",
+  "conditionalMemory": {"version":"discounted-task-evidence.v1","halfLifeTasks":4},
+  "evidencePersistence": {"version":"acquired-transition.v1","maxLagMs":3000,"minimumPairs":1},
+  "taskBudget": {"cpuMs":1500,"wallMs":3500},
+  "trainingProcessBudget": {"cpuMs":24000,"wallMs":104000},
+  "evaluationProcessBudget": {"cpuMs":16000,"wallMs":56000},
+  "cases": [
+    {"id":"full-value","mode":"full","information":"value"},
+    {"id":"full-always","mode":"full","information":"always"},
+    {"id":"full-none","mode":"full","information":"none"},
+    {"id":"frozen","mode":"frozen","information":"value"},
+    {"id":"reset","mode":"reset","information":"value"},
+    {"id":"shuffled","mode":"shuffled","information":"value","feedbackAblation":"observed-scope-permutation.v1"},
+    {"id":"static","mode":"static","information":"value"},
+    {"id":"action-only","mode":"full","information":"value","informationLearning":"action-only-feedback.v1"}
+  ],
+  "decisionLog": "fsync original pre-window receipt before input mutation; fsync prepared action before dispatch",
+  "sampling": "one predeclared balanced random permutation; no seed or outcome selection; paired independent uniform 48-bit cells",
+  "costScope": "common source process plus complete independent evaluation process for each case; supervisors and scorer excluded",
+  "confidenceInterval": null,
+  "automaticPromotion": false
+}

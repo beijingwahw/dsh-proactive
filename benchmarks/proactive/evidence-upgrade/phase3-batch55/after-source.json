@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "name": "twelve original outcomes survive a ten-entry audit tail and restart",
+      "passed": true
+    },
+    {
+      "name": "legacy recovery remains byte-stable and opt-in never invents trimmed history",
+      "passed": true
+    },
+    {
+      "name": "tool completion with a failed goal stays operational evidence",
+      "passed": true
+    },
+    {
+      "name": "acknowledgement binds the complete original event and ordered cursor",
+      "passed": true
+    },
+    {
+      "name": "pre-write and post-write acknowledgement failures preserve recoverable delivery",
+      "passed": true
+    },
+    {
+      "name": "recovery rejects missing queue events and changed original predictions",
+      "passed": true
+    },
+    {
+      "name": "unknown result later resolves under the same decision without replaying the action",
+      "passed": true
+    },
+    {
+      "name": "release consumer can change deployment and late events retain the executed version",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /consumer committed/. Input:\n\n'Error: finite release: event differs from actual executed version'\n\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-delivery.mjs:67:2)\n    at async check (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-delivery.mjs:7:161)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-delivery.mjs:62:1)"
+    },
+    {
+      "name": "successor compilation waits for durable delivery and keeps its source anchor valid",
+      "passed": false,
+      "error": "Error: finite release: event differs from actual executed version\n    at insist (C:\\s\\dsh-proactive\\src\\runtime\\file-finite-release.ts:9:55)\n    at FileFiniteReleaseController.drainRunOutcomes (C:\\s\\dsh-proactive\\src\\runtime\\file-finite-release.ts:222:7)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-delivery.mjs:77:57)\n    at async check (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-delivery.mjs:7:161)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-delivery.mjs:73:1)"
+    },
+    {
+      "name": "async consumer cannot acknowledge queued operational results",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /synchronously/. Input:\n\n'Error: finite release: event differs from actual executed version'\n\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-delivery.mjs:83:66)\n    at async check (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-delivery.mjs:7:161)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-outcome-delivery.mjs:82:1)"
+    }
+  ],
+  "passed": false
+}

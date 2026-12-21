@@ -1,0 +1,117 @@
+{
+  "version": "file-lifecycle-recovery.v1",
+  "node": "v24.22.3",
+  "runs": [
+    {
+      "id": "full",
+      "records": 40,
+      "events": 80,
+      "consumer": {
+        "events": 80,
+        "goals": 17,
+        "businessCompletions": 20,
+        "duplicateDeliveries": 1,
+        "lostAcknowledgements": 1,
+        "operationalCompletionIsGoalReward": false
+      },
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "launchReplayRejected": true,
+      "stateSha256": "8fbb98d05c9f5444a017b59678674b359c1ab512687819ea990b8ab3d0088304",
+      "budgetSha256": "c08b1ccb1b217cf48b406e03d3040d0effe57b87fb9b2301c84e60f1ea80f91f"
+    },
+    {
+      "id": "frozen",
+      "records": 40,
+      "events": 64,
+      "consumer": {
+        "events": 64,
+        "goals": 10,
+        "businessCompletions": 20,
+        "duplicateDeliveries": 1,
+        "lostAcknowledgements": 1,
+        "operationalCompletionIsGoalReward": false
+      },
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "launchReplayRejected": true,
+      "stateSha256": "31b236f8985dc0ccac0abf169c716e970c303632ae7f1e41fd99b1d1cdd3d9c1",
+      "budgetSha256": "fcaf147ec59b9370993d2c6907c33e676313f8e8b1823d398e69187ad60dc1b3"
+    },
+    {
+      "id": "reset",
+      "records": 40,
+      "events": 64,
+      "consumer": {
+        "events": 64,
+        "goals": 10,
+        "businessCompletions": 20,
+        "duplicateDeliveries": 1,
+        "lostAcknowledgements": 1,
+        "operationalCompletionIsGoalReward": false
+      },
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "launchReplayRejected": true,
+      "stateSha256": "16e239292b38341b80d07d7701b23ad14b0ec438f39059e84d7d5f48a1c0c079",
+      "budgetSha256": "917ea4a79a4ebc56d3a0c33713638ed53b65aed36cd6ef3ac510971594a88c88"
+    },
+    {
+      "id": "shuffled",
+      "records": 40,
+      "events": 64,
+      "consumer": {
+        "events": 64,
+        "goals": 11,
+        "businessCompletions": 20,
+        "duplicateDeliveries": 1,
+        "lostAcknowledgements": 1,
+        "operationalCompletionIsGoalReward": false
+      },
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "launchReplayRejected": true,
+      "stateSha256": "4458bcb89360667874033e622058f8c35a7123823b065c6be68d666efa2a26dc",
+      "budgetSha256": "b9c3562f0ad977b89faa11643fdbb333f5fc60a9563065707ffa8b79b0a3ca7b"
+    },
+    {
+      "id": "static",
+      "records": 40,
+      "events": 64,
+      "consumer": {
+        "events": 64,
+        "goals": 10,
+        "businessCompletions": 20,
+        "duplicateDeliveries": 1,
+        "lostAcknowledgements": 1,
+        "operationalCompletionIsGoalReward": false
+      },
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "launchReplayRejected": true,
+      "stateSha256": "68e157c9b782c5a43330c8f0433d6d47ed707f69b925af85aef444efd1ce8c43",
+      "budgetSha256": "ca457c99dc0f0e8db24727f0f6dfcc077ad7f752b3df67c9985d7a346b0a117e"
+    },
+    {
+      "id": "no-query",
+      "records": 40,
+      "events": 64,
+      "consumer": {
+        "events": 64,
+        "goals": 10,
+        "businessCompletions": 20,
+        "duplicateDeliveries": 1,
+        "lostAcknowledgements": 1,
+        "operationalCompletionIsGoalReward": false
+      },
+      "fullStateEqual": true,
+      "bytesUnchanged": true,
+      "launchReplayRejected": true,
+      "stateSha256": "21cd09bce8238c6f72a355e3356a084ddecd360d1e6e0047908aa6971683a3d6",
+      "budgetSha256": "e966fb086bf8b375a17d1e6e36a13eb5ff52637f75581a73e6b2f08d7204a454"
+    }
+  ],
+  "records": 240,
+  "events": 400,
+  "passed": true
+}

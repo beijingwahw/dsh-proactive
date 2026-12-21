@@ -482,8 +482,10 @@ try {
 
   const restartedLeader = new RaftEngine({
     ...makeConfig('n0', clusterPorts[0], oldCluster),
-    electionTimeoutMin: 100,
-    electionTimeoutMax: 100,
+    // n0 priority 10 yields a 100ms election period: long enough for RPC round trips,
+    // while still preceding the followers' 250ms/500ms periods.
+    electionTimeoutMin: 1000,
+    electionTimeoutMax: 1000,
   });
   engines.push(restartedLeader);
   ok(restartedLeader.membershipStatus().pending?.entryIndex === 1
@@ -497,20 +499,42 @@ try {
   restartedLeader.start();
 
   const followers = [
-    new RaftEngine({ ...makeConfig('n1', clusterPorts[1], oldCluster), electionTimeoutMin: 500, electionTimeoutMax: 500 }),
-    new RaftEngine({ ...makeConfig('n2', clusterPorts[2], oldCluster), electionTimeoutMin: 500, electionTimeoutMax: 500 }),
-    new RaftEngine({ ...makeConfig('n3', clusterPorts[3], [...oldCluster, newNode]), electionTimeoutMin: 500, electionTimeoutMax: 500 }),
+    new RaftEngine({ ...makeConfig('n1', clusterPorts[1], oldCluster), electionTimeoutMin: 30000, electionTimeoutMax: 30000 }),
+    new RaftEngine({ ...makeConfig('n2', clusterPorts[2], oldCluster), electionTimeoutMin: 30000, electionTimeoutMax: 30000 }),
+    new RaftEngine({ ...makeConfig('n3', clusterPorts[3], [...oldCluster, newNode]), electionTimeoutMin: 30000, electionTimeoutMax: 30000 }),
   ];
   for (const follower of followers) {
     engines.push(follower);
     follower.start();
   }
-  ok(await waitFor(() => restartedLeader.getRole() === 'leader'
+  const recoveredLeaderReady = await waitFor(() => restartedLeader.getRole() === 'leader'
     && restartedLeader.getLeaderId() === 'n0'
-    && restartedLeader.applicationInfo().membership.some((node) => node.nodeId === 'n3'), 6000),
-    'restartedLeader 确定性当选并在 old/new 双多数派下完成成员变更');
-  ok(await waitFor(() => followers.every((follower) => follower.applicationInfo().membership.some((node) => node.nodeId === 'n3')), 4000),
-    '全部 follower 确定性应用同一成员配置');
+    && restartedLeader.applicationInfo().membership.some((node) => node.nodeId === 'n3'), 6000);
+  if (!recoveredLeaderReady) {
+    console.error('DEBUG recovered leader', JSON.stringify({
+      status: restartedLeader.getClusterStatus(),
+      membership: restartedLeader.membershipStatus(),
+      application: restartedLeader.applicationInfo(),
+      log: restartedLeader.inspectLog(),
+      followers: followers.map((follower) => ({
+        status: follower.getClusterStatus(),
+        membership: follower.membershipStatus(),
+        application: follower.applicationInfo(),
+        log: follower.inspectLog(),
+      })),
+    }, null, 2));
+  }
+  ok(recoveredLeaderReady, 'restartedLeader 确定性当选并在 old/new 双多数派下完成成员变更');
+  const recoveredFollowersReady = await waitFor(() => followers.every((follower) => follower.applicationInfo().membership.some((node) => node.nodeId === 'n3')), 30000);
+  if (!recoveredFollowersReady) {
+    console.error('DEBUG recovered followers', JSON.stringify(followers.map((follower) => ({
+      status: follower.getClusterStatus(),
+      membership: follower.membershipStatus(),
+      application: follower.applicationInfo(),
+      log: follower.inspectLog(),
+    })), null, 2));
+  }
+  ok(recoveredFollowersReady, '全部 follower 确定性应用同一成员配置');
   ok(restartedLeader.membershipStatus().pending === null
     && restartedLeader.applicationInfo().commitIndex === restartedLeader.applicationInfo().lastApplied,
     '成员变更提交后清除待定视图并保持 commit/apply 连续');

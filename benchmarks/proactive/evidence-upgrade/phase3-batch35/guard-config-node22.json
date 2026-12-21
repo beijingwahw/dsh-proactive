@@ -1,0 +1,14 @@
+{
+  "suite": "file-finite-forecast-guard",
+  "runtime": "v22.22.1",
+  "legacy": false,
+  "classification": "deterministic semantic/fault cases; not native-budget performance evidence",
+  "readouts": [],
+  "results": [
+    {
+      "name": "invalid or retrospectively added guard definitions cannot change a declared family",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /recovery|config/. Input:\n\n'Error: incompatible file domain checkpoint'\n\n    at fixture.count (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-forecast-guard.mjs:103:42)\n    at async fixture (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-forecast-guard.mjs:24:191)\n    at async test (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-forecast-guard.mjs:13:132)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-forecast-guard.mjs:100:1)"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "suite": "file-information-learning-independent-score",
+  "results": [
+    {
+      "name": "original bytes identify all eight conditions and the explicit learned-label exclusion",
+      "passed": true
+    },
+    {
+      "name": "no-op overlay preserves the independent score",
+      "passed": true
+    },
+    {
+      "name": "a fabricated retained query weight fails numerical reconstruction",
+      "passed": true
+    },
+    {
+      "name": "calibrator contamination fails even if the outcome journal and event hashes are unchanged",
+      "passed": true
+    },
+    {
+      "name": "a fabricated cost profile fails the acquired-label event reconstruction",
+      "passed": true
+    },
+    {
+      "name": "removing the learning intervention cannot silently reclassify a registered condition",
+      "passed": true
+    },
+    {
+      "name": "fabricating a learning event fails semantic audit regardless of its supplied hash",
+      "passed": true
+    },
+    {
+      "name": "missing the action-only worker makes the whole comparison unidentified",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "schemaVersion": "1.0.0-external-benchmark-assessment",
+  "objective": "世界上最好的主动智能",
+  "benchmark": "OSWorld-Persona / Coco",
+  "title": "Deep Personalization: Continuous Context Observation for Local Proactive Agents",
+  "assessedAt": "2026-11-29T22:20:00Z",
+  "status": "INTEGRATION_ASSESSED_NOT_EXECUTED_DATASET_PROVENANCE_AND_SPLIT_RECONCILIATION_REQUIRED",
+  "evidenceClass": "PRIMARY_PAPER_AND_PINNED_PUBLIC_CODE_INSPECTION_ONLY_NOT_LOCALLY_REPRODUCED",
+  "objectiveRelevance": "DIRECTLY_RELEVANT_CONTINUOUS_DESKTOP_OBSERVATION_AND_PERSONALIZED_INTERVENTION_WITH_SYNTHETIC_BENCHMARK_AND_AUTHOR_REPORTED_HUMAN_STUDY",
+  "guards": {
+    "localExecutionEstablished": false,
+    "localSuperiorityEstablished": false,
+    "worldBestEstablished": false,
+    "authorReportedResultsIndependentlyReproduced": false,
+    "externalCodeExecuted": false,
+    "externalDatasetDownloaded": false,
+    "desktopBinaryDownloadedOrExecuted": false,
+    "credentialsInspected": false
+  },
+  "identity": {
+    "arxivId": "2611.13457",
+    "arxivVersion": "v1",
+    "publishedAt": "2026-11-10",
+    "paperUrl": "https://arxiv.org/html/2611.13457v1",
+    "authors": ["Yijia Shao", "Song Bian", "Junxian Guo", "Jindong Jiang", "Zhen Dong", "Huizi Mao", "Diyi Yang", "Song Han"],
+    "benchmarkRepository": {
+      "url": "https://github.com/NVlabs/deep-personalization",
+      "commitSha": "e718870d91d93933ce97b10da7f8ff6f9c7e9d2c",
+      "commitTreeSha": "2dff6cbe4a2f56ea13f9f829d99704ce15e11896",
+      "commitMessage": "website",
+      "committedAt": "2026-11-16T16:21:14Z",
+      "gitSignatureVerified": false,
+      "gitSignatureReason": "unsigned",
+      "treeTruncated": false,
+      "blobCount": 77,
+      "blobBytes": 18678086
+    },
+    "cocoRepository": {
+      "url": "https://github.com/collaborative-agents/coco",
+      "commitSha": "9f2085941175f56c03fb79c95015fbc7bcb12f6a",
+      "commitTreeSha": "2add092989d21a232949085eaaade6fcf8c3c1a7",
+      "commitMessage": "update latest cti engine cli command",
+      "committedAt": "2026-11-17T07:49:46Z",
+      "gitSignatureVerified": false,
+      "gitSignatureReason": "unsigned",
+      "treeTruncated": false,
+      "blobCount": 554,
+      "blobBytes": 64625634,
+      "release": {
+        "tag": "v0.2.0",
+        "publishedAt": "2026-11-16T18:49:58Z",
+        "inspectedWindowsAsset": {
+          "name": "coco-0.2.0-x64.exe",
+          "bytes": 253619281,
+          "githubReportedSha256": "cb0cc36a51c515b400c4a55f7f349d8803871573155d0538d85373cf242ff50c",
+          "downloaded": false,
+          "executed": false
+        }
+      }
+    },
+    "datasetRepositoryId": "collaborative-agents/OSWorld-Persona",
+    "datasetRevision": null,
+    "datasetFileHashes": null
+  },
+  "licensingAndAvailability": {
+    "benchmarkCodeLicense": "Apache-2.0",
+    "cocoCodeLicense": "Apache-2.0",
+    "datasetLicenseVerified": false,
+    "datasetGatingVerified": false,
+    "datasetRevisionVerified": false,
+    "datasetHashesVerified": false,
+    "modelAndAdapterLicensesVerified": false,
+    "datasetAccessStatus": "UNRESOLVED_NETWORK_BLOCKER",
+    "datasetAccessDetail": "Read-only Hugging Face metadata, dataset-card, and recursive-file requests failed to connect. No dataset was downloaded. Repository code licensing does not establish dataset, model, adapter, or source-trajectory licensing.",
+    "publicUserActivityDatasetReleased": false,
+    "publicRealUserActivityData": "The paper states that no user-activity dataset is released; only aggregate interaction statistics from the user study were collected."
+  },
+  "benchmarkScope": {
+    "problem": "Given a short chronological desktop screen history and optional learned persona context, decide whether proactive support is wanted at the current moment.",
+    "output": "Binary want_support/need_support decision plus optional observation, user_intent, rationale, and suggestion fields.",
+    "keyFrames": 6558,
+    "supportAnnotations": 3279,
+    "sessions": 108,
+    "personas": ["automation_first", "eager_handson", "learning_oriented", "reserved_drafts"],
+    "sourceTrajectories": "OSWorld 2.0 computer-use trajectories",
+    "construction": [
+      "Extract change-aware key frames from source screen recordings.",
+      "Pair rolling frame windows with synthetic user personas.",
+      "Use Kimi-K2.6 to simulate whether support is wanted.",
+      "Apply self-consistency filtering at temperature 0.4 using two additional runs.",
+      "Human-review positive support cases and annotate required context."
+    ],
+    "officialRunnerDefaults": {
+      "sessionContext": true,
+      "maxImages": 8,
+      "batchSize": 32,
+      "stablePredictionKey": "persona:split:zero-based annotation index",
+      "frameSelection": "Evenly capped while preserving first and last frames when the image count exceeds max_images."
+    },
+    "methods": ["vanilla", "oracle_persona", "induced_persona", "coco_pe", "coco_lora"],
+    "reportedRandomSeeds": 3
+  },
+  "officialMetricSemantics": {
+    "overallFields": ["total", "scored", "parse_failures", "accuracy", "strict_accuracy", "precision", "recall", "f1", "false_alarm", "specificity", "parse_coverage"],
+    "accuracy": "Computed over scored records only; parse failures are excluded from the denominator.",
+    "strictAccuracy": "Computed over all records; parse failures remain in the denominator.",
+    "parseCoverage": "scored / total",
+    "macroPersona": "Unweighted mean of defined per-persona values; undefined values are omitted.",
+    "externalPredictionValidation": ["Reject duplicate stable IDs.", "Reject unknown IDs.", "Reject missing IDs unless explicitly allowed.", "Retain raw prediction and parse-failure records."],
+    "strictEvaluationRequirement": "Any local comparison must report parse_coverage and strict_accuracy alongside ordinary accuracy, precision, recall, F1, and false alarm; macro F1 alone can hide systematic output failures or undefined persona cells."
+  },
+  "splitIntegrity": {
+    "paperClaim": "Labeled sessions are split chronologically into train and test per user/persona to avoid leakage.",
+    "inspectedImplementation": "benchmarks/osworld_persona/synthesis/split.py sorts session IDs, shuffles them with random.Random(seed), and assigns whole sessions using seed 42 and test_ratio 0.2.",
+    "sessionDisjointInInspectedHelper": true,
+    "chronologicalInInspectedHelper": false,
+    "publishedSplitManifestVerified": false,
+    "status": "UNRESOLVED_PAPER_CODE_DISCREPANCY",
+    "requiredResolution": "Obtain the immutable dataset split manifest, verify per-persona/session chronology and disjointness, and establish whether the published split was produced by another chronological implementation. Do not claim strict official replication until this is resolved."
+  },
+  "authorReportedResults": {
+    "evidenceClass": "AUTHOR_REPORTED_NOT_LOCALLY_REPRODUCED",
+    "table": "Paper Table 1",
+    "macroF1ByModelAndMethod": {
+      "Qwen-3.5-9B": {"vanilla": 0.1861, "inducedPersona": 0.2094, "oraclePersona": 0.3932, "cocoPE": 0.4832, "cocoLoRA": 0.4551},
+      "Qwen-3.5-35B-A3B": {"vanilla": 0.1827, "inducedPersona": 0.2408, "oraclePersona": 0.2713, "cocoPE": 0.4334, "cocoLoRA": 0.3135},
+      "Nemotron-3-Nano-Omni": {"vanilla": 0.1175, "inducedPersona": 0.2192, "oraclePersona": 0.2810, "cocoPE": 0.3211, "cocoLoRA": 0.3485}
+    },
+    "strongestReportedMacroF1": {"model": "Qwen-3.5-9B", "method": "cocoPE", "value": 0.4832},
+    "interpretationLimit": "These are author-reported macro F1 values on synthetic persona labels, not independent reproduction, natural-deployment superiority, human-trust evidence, or proof of world-best proactive intelligence."
+  },
+  "authorReportedHumanStudy": {
+    "participants": 10,
+    "duration": "one week",
+    "setting": "Everyday computer activity",
+    "observer": "Qwen3.5-9B on one NVIDIA RTX 5090",
+    "adaptation": "Coco-PE",
+    "macroF1ProxyStart": 0.199,
+    "macroF1ProxyEnd": 0.515,
+    "dayOneZeroF1ProxyParticipants": 6,
+    "truePositiveProxy": "Thumb-up on a proactive suggestion.",
+    "falsePositiveProxy": "Thumb-down or dismissal without revealing full content.",
+    "falseNegativeProxy": "Direct text/audio request while Coco is silent.",
+    "knownFalseNegativeBias": "The paper acknowledges that false negatives may be underestimated because users may desire assistance without explicitly prompting Coco.",
+    "preferenceEditingDuringStudy": false,
+    "rawParticipantDataReleased": false,
+    "independentHumanEvidenceAudit": false,
+    "reportedEvidenceLimits": [
+      "Small author-run study without independent replication.",
+      "F1 proxy is based on sparse interaction events rather than independently judged latent need.",
+      "No released raw user-activity dataset or participant-level evidence.",
+      "No calibrated-reliance, task-success, harmful-acceptance, safety-incident, interruption-burden, or longitudinal-trust outcomes are reported.",
+      "Preference editing was disabled, so inspect/edit/correct/reset controls were not evaluated in the study."
+    ]
+  },
+  "timingCostAndReliability": {
+    "continuousObservationArchitecture": true,
+    "onDeviceObserver": true,
+    "changeAwareFrameSelectionReported": true,
+    "workloadAwareSchedulingReported": true,
+    "naturalInterventionLatencyDistributionReported": false,
+    "interruptionDeadlineMetricReported": false,
+    "interruptionRecoveryCostReported": false,
+    "annoyanceOrHarmMetricReported": false,
+    "calibratedRelianceMetricReported": false,
+    "longitudinalTrustMetricReported": false,
+    "systematicEnergyCostMeasured": false,
+    "privacyResidual": "The execution agent may use cloud-hosted larger models and retrieve user context, reducing but not eliminating privacy risk."
+  },
+  "coverageAgainstProactiveObjective": {
+    "strong": [
+      "Always-on desktop context observation rather than only explicit user prompts.",
+      "Personalized decision about when support is wanted.",
+      "On-device observer and continual adaptation from implicit feedback.",
+      "Session-scoped rolling screen history and binary abstention/intervention labels.",
+      "Public benchmark code and a versioned desktop release with a reported binary digest.",
+      "A real one-week author-run human pilot."
+    ],
+    "partial": [
+      "Natural longitudinal evidence from 10 participants, but only author-reported aggregate proxies.",
+      "On-device efficiency profiling, but not systematic energy or deployment-burden measurement.",
+      "Session-disjoint splitting, but the inspected helper is random rather than the paper's stated chronological split.",
+      "Synthetic desktop trajectories, but labels are model-generated and only positive cases receive described human review."
+    ],
+    "missing": [
+      "Verified immutable dataset revision, license, gating status, and file hashes.",
+      "Independent reproduction of official scores.",
+      "Independent participants, organizations, workflows, and time periods.",
+      "Real interruption burden, task success, harmful acceptance, calibrated reliance, and trust outcomes.",
+      "Deployment-relevant adversarial safety and privacy audit.",
+      "Comparative superiority over other state-of-the-art agents under matched live conditions.",
+      "Systematic energy-latency-quality trade-off evidence."
+    ]
+  },
+  "comparabilityDecision": {
+    "comparableToProjectFilesystemShadowMetrics": false,
+    "reason": "OSWorld-Persona scores binary support decisions over synthetic desktop frame windows with persona labels; the project's controlled filesystem and shadow protocols score timed forecasts over file-metadata events. Inputs, outcomes, timing, populations, and denominators differ, so numeric scores cannot be compared directly.",
+    "appropriateUse": "A directly relevant external reference architecture and benchmark for personalized desktop intervention decisions; not a substitute for natural longitudinal project evidence or a direct numeric baseline.",
+    "adaptationRule": "Any project adaptation must be labeled separately, preserve session chronology and parse coverage, and must never be reported as an official OSWorld-Persona score."
+  },
+  "strictReproductionGates": [
+    "Obtain an immutable Hugging Face dataset revision and verify dataset license, gating, source-trajectory rights, complete file inventory, and SHA-256 hashes before execution.",
+    "Reconcile the paper's chronological-split claim with the inspected seeded random session-split helper using the published split manifest.",
+    "Verify that train and test are session-disjoint per persona and that no frame, trajectory, or adapted memory crosses the boundary.",
+    "Pin official code commit, Python environment, dependencies, model snapshots, adapter hashes, prompts, image limits, decoding settings, seeds, and endpoint configuration.",
+    "Run every official test example for every claimed condition without fallback generation, missing-ID allowance, or cherry-picking.",
+    "Preserve all raw responses, stable IDs, parse failures, timeouts, and request/response metadata with artifact hashes.",
+    "Report total, scored, parse_failures, parse_coverage, strict_accuracy, ordinary metrics, per-persona values, and macro methodology.",
+    "Use session-clustered uncertainty estimates rather than treating correlated windows as independent examples.",
+    "Reproduce vanilla, oracle persona, induced persona, Coco-PE, and Coco-LoRA under matched models and budgets before claiming adaptation gains.",
+    "Keep official benchmark reproduction separate from any ambient timing, interruption-burden, safety, or human-trust extension.",
+    "Require independent human and deployment evidence before any world-best or natural-superiority claim."
+  ],
+  "sourceInspection": {
+    "primaryPaperSnapshot": {
+      "kind": "arXiv HTML readable snapshot",
+      "sha256": "b3b1f69d22994e2faefea4a7756929c287a3df60983d74f4409596990718f650",
+      "bytes": 126292,
+      "retention": "Temporary inspection snapshot; not redistributed as a benchmark artifact."
+    },
+    "inspectedBenchmarkFiles": [
+      {"path": "README.md", "sha256": "efabf65d80245e0b5dba822128dbe737eaba006bad1523de319b874dd337bb39"},
+      {"path": "benchmarks/osworld_persona/README.md", "sha256": "66fcd28da7b771ffe054c00499184d1e7ad78a0e1c90068256f093c4eb9aaac2"},
+      {"path": "benchmarks/osworld_persona/run.py", "sha256": "bd1aa6cf41a0696db1d9476f8f4bc8e59184711a5e03886c6865bf1da07c46e7"},
+      {"path": "benchmarks/osworld_persona/metrics.py", "sha256": "235ff09b5b8538d69dc4a2e658529144a181a3c44d53c91fb2957b4ec59fc369"},
+      {"path": "benchmarks/osworld_persona/data.py", "sha256": "4915a8a51f458b59331f9256b4968ec9a70fda3a3423170d02bcf7f3a137a9a1"},
+      {"path": "benchmarks/osworld_persona/synthesis/split.py", "sha256": "d41499382084979f8341bb6912acd4fa60f7eae03d5e92f133baa500710b52cc"}
+    ],
+    "verified": ["Paper identity and reported construction counts.", "Paper Table 1 values.", "Paper user-study description and proxy definitions.", "Paper limitations on privacy, user control, and energy.", "Pinned unsigned repository commits and complete tree inventories.", "Apache-2.0 code license.", "Coco v0.2.0 Windows asset metadata and GitHub-reported digest.", "Official runner defaults, metric formulas, prediction-ID checks, and inspected split-helper behavior."],
+    "inspectionLimits": ["Hugging Face dataset endpoint was unreachable; revision, license, gating, and hashes remain unverified.", "No external code, dataset, model, adapter, or desktop binary was downloaded or executed.", "No official score was reproduced.", "The published split manifest was not available for reconciliation.", "Repository commits are unsigned."]
+  },
+  "completionAudit": {
+    "objective": "世界上最好的主动智能",
+    "status": "NOT_ACHIEVED",
+    "worldBestEstablished": false,
+    "contribution": "Adds a directly relevant November 2026 external reference and concrete strict-reproduction gates without overstating synthetic or author-run evidence.",
+    "remainingGaps": ["Natural longitudinal independent deployment outcomes.", "Strict authorized live-model baselines.", "Independent external state-of-the-art reproduction and matched comparison.", "Real human trust, interruption burden, task success, and safety evidence.", "Independent superiority."]
+  },
+  "sources": [
+    "https://arxiv.org/html/2611.13457v1",
+    "https://github.com/NVlabs/deep-personalization",
+    "https://github.com/NVlabs/deep-personalization/tree/e718870d91d93933ce97b10da7f8ff6f9c7e9d2c",
+    "https://github.com/collaborative-agents/coco",
+    "https://github.com/collaborative-agents/coco/tree/9f2085941175f56c03fb79c95015fbc7bcb12f6a",
+    "https://github.com/collaborative-agents/coco/releases/tag/v0.2.0",
+    "https://huggingface.co/datasets/collaborative-agents/OSWorld-Persona"
+  ]
+}

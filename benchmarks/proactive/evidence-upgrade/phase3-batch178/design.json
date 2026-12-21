@@ -1,0 +1,14 @@
+{
+  "version": "inspection-audit-transfer.v1",
+  "status": "Retrospective replication only. B175 aggregate signs were known. B177 policies and limits are immutable.",
+  "source": "phase3-batch175",
+  "logger": "never",
+  "target": "support",
+  "coverage": "All nine source comparisons separately plus the single nine-source aggregate, each with four aligned panels. No exclusions.",
+  "policies": ["width","regret","oldest","latest"],
+  "endpoints": "A resolved logical sign is correct if positive means support, otherwise logger. Charge all reads and compute costs separately. A tie gives no strict benefit. Missing or crossing bounds mean unidentified. Report actual loss and lower bound on guaranteed advantage after costs for any resolved choice. Do not credit the default with active learning.",
+  "primary": "Number of source comparisons with strict sign identified and positive guaranteed advantage after measured fees by width, against both chronological orders. Also compare fixed 4 uniform draws without replacement where possible. Require more than each comparator with no incorrect signs. Report aggregate regardless.",
+  "caps": {"reads":4,"cpuMs":3000,"wallMs":6000,"credits":5.2,"modelTokens":0},
+  "tariff": {"cpuMs":0.001,"wallMs":0.0001,"question":0.4},
+  "fallback": "No production activation, no use of unsupported choices. All audit policies run on one common verified archive. Query order rotates with source."
+}

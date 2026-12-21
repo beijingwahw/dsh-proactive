@@ -1,0 +1,28 @@
+{
+  "id": "file-skill-transfer.v1",
+  "classification": "synthetic-mechanism-with-real-file-execution",
+  "scopes": ["s0", "s1", "s2", "s3"],
+  "sourceTasks": 12,
+  "targetTasks": 20,
+  "controllerSeed": 3418127,
+  "policySeed": 96327,
+  "planningLeadMs": 150,
+  "sourceValidProbability": [0.1, 0.7, 0.3, 0.1],
+  "targetSwitchAt": 6,
+  "targetLateValidProbability": [0.1, 0.1, 0.9, 0.1],
+  "information": "none",
+  "budget": {"cpuMs": 1500, "wallMs": 3500},
+  "cases": [
+    {"id": "full", "mode": "full", "transfer": true},
+    {"id": "frozen", "mode": "frozen", "transfer": true},
+    {"id": "reset", "mode": "reset", "transfer": true},
+    {"id": "shuffled", "mode": "shuffled", "transfer": true},
+    {"id": "static", "mode": "static", "transfer": true},
+    {"id": "cold", "mode": "full", "transfer": false}
+  ],
+  "metric": "10*verified-goals - .2*reasoning - .4*queries - attempts - .4*verification - .5*failed-goals - .001*whole-CPU-ms - .0001*whole-wall-ms",
+  "comparisons": ["full-cold", "full-frozen", "full-reset", "full-shuffled", "full-static"],
+  "decision": "All fixed target tasks must finish within budget; report every comparison including failures. One synthetic trajectory supplies no population confidence interval or automatic promotion.",
+  "split": "Source training precedes newly instantiated target tenants. Target task IDs, file revisions and feedback have not been used by source compilation. One drift point is fixed before collection.",
+  "resourceScope": "Identical model-free program, zero model tokens, local allowlisted file capabilities. Each comparison includes its full target setup plus evaluation; common source training is reported and charged equally to all cases. Cold deliberately discards that state."
+}

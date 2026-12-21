@@ -1,0 +1,232 @@
+{
+  "schemaVersion": "1.0.0-natural-shadow-harness-validation",
+  "validatedAt": "2026-11-30T01:53:39+08:00",
+  "status": "TECHNICAL_VALIDATION_PASS",
+  "evidenceClass": "CONTROLLED_TECHNICAL_INTEGRATION_AND_ADVERSARIAL_REPLAY_ONLY",
+  "objective": "世界上最好的主动智能",
+  "completionAudit": {
+    "status": "NOT_ACHIEVED",
+    "worldBestEstablished": false,
+    "naturalDeploymentEstablished": false,
+    "humanTrustEstablished": false,
+    "independentSuperiorityEstablished": false
+  },
+  "validatedArtifacts": {
+    "benchmarks/proactive/natural-shadow-protocol.json": "2d3bfe727addba5ddfbbce695327df82e1fe53a1e525e6b663914ef0a2f8af0a",
+    "scripts/run-natural-deployment-shadow.mjs": "e613e1727d61e0421d5d6c8357807152867f67776bd093714c4df5e63fcc34aa",
+    "scripts/natural-shadow-verifier.mjs": "2bc8f055c3fe02c07ffaa65bbf2dd96dd8c303eb40e10503c06bb4aaa6d207ba",
+    "scripts/verify-natural-deployment-shadow.mjs": "0fad98ee2481bf012ef0c8547cd304602b908bba669033499a2afb43ced0094a",
+    "scripts/verify-scope-hazard.mjs": "b88f68fbbda16c57da418f3b614129f6d475aabfe2be6ea9bd89b6d6c01b5f15",
+    "scripts/verify-all.mjs": "63d3fcdff2bce08dac807765b40ba2b41f878dbd17213c264061e9c45c17a367",
+    "src/scope-hazard.ts": "799776e0de514d46c7779454f3cfb5a9570fc89fe4bd6a86d77b1b2a123f0e86",
+    "dist/index.mjs": "4e3b17d97b4a8470a2451115b531f2f329d110c3db5d176c0e43e4cb63ae9426",
+    "package-lock.json": "2e2ea1f1324426099b60900c45512a6ca59e2533d3417fea41f0913e910db00a"
+  },
+  "directChecks": {
+    "typecheck": {
+      "command": "node node_modules/typescript/bin/tsc --noEmit",
+      "status": "PASS"
+    },
+    "scopeHazard": {
+      "command": "node --import tsx scripts/verify-scope-hazard.mjs",
+      "status": "PASS",
+      "passCount": 20,
+      "failCount": 0
+    },
+    "naturalShadow": {
+      "command": "node scripts/verify-natural-deployment-shadow.mjs",
+      "status": "PASS",
+      "checkCount": 26,
+      "consecutivePassCount": 3,
+      "runs": [
+        {
+          "logPath": "C:/Users/28646/AppData/Local/Temp/dsh-natural-shadow-deterministic-1.log",
+          "outputSha256": "bfa98e7a1f6412aaf279ad4c90465638a519e0d25cbcb66571210efd004f3ec9",
+          "completedPredictions": 5,
+          "unreconciledPredictions": 2,
+          "drainedEventCount": 366,
+          "clockHandshake": {
+            "readyDelayMs": 1217,
+            "offsetMs": -3,
+            "roundTripMs": 3,
+            "uncertaintyMs": 2,
+            "heartbeatBeforeClock": true,
+            "bufferedEventCount": 17
+          }
+        },
+        {
+          "logPath": "C:/Users/28646/AppData/Local/Temp/dsh-natural-shadow-deterministic-2.log",
+          "outputSha256": "5baf89b1d0257157566ee581e8e037d3f2d4d3d18537e2a7a5fa22cfe3a8cab9",
+          "completedPredictions": 5,
+          "unreconciledPredictions": 2,
+          "drainedEventCount": 413,
+          "clockHandshake": {
+            "readyDelayMs": 1209,
+            "offsetMs": 1,
+            "roundTripMs": 2,
+            "uncertaintyMs": 1,
+            "heartbeatBeforeClock": true,
+            "bufferedEventCount": 17
+          }
+        },
+        {
+          "logPath": "C:/Users/28646/AppData/Local/Temp/dsh-natural-shadow-deterministic-3.log",
+          "outputSha256": "3c05aa9f78e2ddc7788b405a79e438d366c8f97f343d173a84f0f5137fc57c9c",
+          "completedPredictions": 5,
+          "unreconciledPredictions": 2,
+          "drainedEventCount": 353,
+          "clockHandshake": {
+            "readyDelayMs": 1220,
+            "offsetMs": 1,
+            "roundTripMs": 2,
+            "uncertaintyMs": 1,
+            "heartbeatBeforeClock": true,
+            "bufferedEventCount": 16
+          }
+        }
+      ]
+    }
+  },
+  "registryRun": {
+    "status": "PASS",
+    "command": "PATH=<pinned-node-directory>:$PATH node scripts/verify-all.mjs --only=verify-natural-deployment-shadow.mjs",
+    "scope": "Selected isolated verifier execution only; this is not the full release suite.",
+    "logPath": "C:/Users/28646/AppData/Local/Temp/dsh-natural-shadow-selected-final.log",
+    "logSha256": "6f485098d66fe0dfc6dc9c6f59b670f7571da44b27283b385ae3af53cc4d64f6",
+    "toolchain": {
+      "node": "v24.22.1",
+      "npm": "11.19.1",
+      "platform": "win32",
+      "arch": "x64"
+    },
+    "buildStatus": "PASS",
+    "buildDurationMs": 2403,
+    "isolatedBuildInputTreeSha256": "c5a3c104e4987481fbf9844eb1c58013aaf118bd057b0ef6d118edb905fa9754",
+    "isolatedBuildOutputTreeSha256": "023be88f39b96f5d3d06ce4806e538c902fbc9351b0747ece35d0f57a7fbfbdc",
+    "buildWorkspaceDrift": [
+      "dist/index.d.mts",
+      "dist/index.mjs"
+    ],
+    "buildMutationWithinDist": true,
+    "scriptCount": 195,
+    "executedScriptCount": 1,
+    "passCount": 1,
+    "failCount": 0,
+    "timeoutCount": 0,
+    "skippedCount": 0,
+    "verifierDurationMs": 31818,
+    "verifierStdoutSha256": "6e1f745f0634c0e2b6ea7d988aaaa6d3e27fe9a3f8c32ed9c49e8f1e503a99d0",
+    "verifierStderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "canonicalInventorySha256": "c180fb9f61f2f13d4829d107e4d8f5eae5140b99f637e439c9632f9c46d7c903",
+    "workspaceTreeSha256": "d9113383c90b72673412ea743849621ddf3bb2c4737930c43e843c93c09fba84",
+    "workspaceDrift": [],
+    "tempCopyRemoved": true,
+    "fatalError": null
+  },
+  "priorReleaseEvidence": {
+    "status": "INTERRUPTED_INVALIDATED_BY_SOURCE_DEFECTS",
+    "certifiesCurrentTree": false,
+    "reason": "The previous frozen release was stopped after four residual integrity races were confirmed. It is neither PASS nor FAIL and cannot certify the hardened tree. The final selected-registry PASS supersedes earlier selected-run failures only for the exact source and tree hashes recorded above."
+  },
+  "technicalChecks": [
+    "real observer process",
+    "privacy exclusions",
+    "pre-outcome ledger",
+    "model replay",
+    "metric replay",
+    "hash tamper",
+    "duplicate JSON key",
+    "model drift",
+    "future-information attack",
+    "stable-prefix omission",
+    "duplicate event identity",
+    "canonical protocol binding",
+    "premature planned completion",
+    "outcome forgery",
+    "clock uncertainty validation",
+    "progress chronology validation",
+    "scored-exposure replay",
+    "quiet-period horizon reconciliation",
+    "technical-minima extension",
+    "watcher containment race",
+    "child-lookup junction swap containment",
+    "shutdown-delayed event reconciliation",
+    "shutdown evidence-limit binding",
+    "stdout backpressure drainage",
+    "delayed-ready clock handshake",
+    "pre-calibration event buffering"
+  ],
+  "auditFindingRemediation": {
+    "canonicalProtocolSubstitution": "FIXED_AND_REGRESSED",
+    "watcherContainmentAndReparseRace": "FIXED_AND_REGRESSED",
+    "shutdownBufferedEventLoss": "FIXED_AND_REGRESSED_WITH_CROSS_PLATFORM_STDIN_SHUTDOWN",
+    "readyTransportDelayInClockOffset": "FIXED_AND_REGRESSED_WITH_DELAYED_READY_HANDSHAKE",
+    "falseAlertDenominator": "FIXED_AND_INDEPENDENTLY_REPLAYED",
+    "quietPeriodHorizonClosure": "FIXED_AND_REGRESSED",
+    "modelEventCapacityTermination": "FIXED_WITH_DETERMINISTIC_ROLLING_RETENTION_AND_REGRESSED",
+    "preCalibrationEventLoss": "FIXED_WITH_BUFFERED_POST_CALIBRATION_COMMIT_AND_REGRESSED",
+    "childLookupJunctionSwap": "FIXED_WITH_CANONICAL_REALPATH_AND_EXACT_PARENT_VALIDATION_AND_REGRESSED",
+    "shutdownDelayedEventLoss": "FIXED_WITH_STDOUT_DRAIN_BEFORE_RECONCILIATION_AND_REGRESSED",
+    "forcedObserverTermination": "FIXED_WITH_STDOUT_END_CALLBACK_EXIT",
+    "shutdownEventCountSubstitution": "FIXED_WITH_PARENT_RECEIVED_COUNT_RECONCILIATION_AND_REGRESSED",
+    "shutdownWatermarkPhaseDependence": "FIXED_WITH_LEDGER_BOUND_SHUTDOWN_PROGRESS_AND_REGRESSED",
+    "containmentTestInvalidInScopeMutation": "FIXED_BY_REMOVING_VALID_POST_RENAME_IN_SCOPE_MUTATION",
+    "preCalibrationSingleEventRace": "REGRESSED_WITH_EIGHT_BUFFERED_PRE_CALIBRATION_EVENTS",
+    "duplicateObserverShutdown": "REJECTED_AND_REGRESSED"
+  },
+  "controlledTestObservation": {
+    "durationMs": 8000,
+    "checkpointIntervalMs": 1000,
+    "forecastHorizonMs": 2000,
+    "completedPredictionCountPerDirectRun": 5,
+    "unreconciledPredictionCountPerDirectRun": 2,
+    "drainedBurstEventCountRange": [
+      353,
+      413
+    ],
+    "delayedReadyClockCheckRange": {
+      "readyDelayMs": [
+        1209,
+        1220
+      ],
+      "offsetMs": [
+        -3,
+        1
+      ],
+      "roundTripMs": [
+        2,
+        3
+      ],
+      "uncertaintyMs": [
+        1,
+        2
+      ],
+      "heartbeatBeforeClock": true,
+      "bufferedEventCountRange": [
+        16,
+        17
+      ]
+    },
+    "userNotifications": 0,
+    "pathsPersisted": false,
+    "contentRead": false,
+    "metricsAreDeploymentEvidence": false
+  },
+  "evidenceLimits": [
+    "The frozen natural protocol requires at least 24 hours and 288 checkpoints; controlled tests use a modified short protocol and establish harness mechanics only.",
+    "One workspace cannot establish independent users, workflows, organizations, or periods.",
+    "Shadow mode has no interruption burden and cannot establish human trust or intervention value.",
+    "Filesystem scope changes are metadata outcomes, not task success or helpfulness.",
+    "Observer delivery timestamps are not filesystem commit timestamps; clock offset estimates retain explicit uncertainty.",
+    "Per-directory watcher attachment is event-driven; files created before a new directory is attached can be missed.",
+    "The append-only SHA-256 chain is unkeyed and detects accidental corruption, not adversarial forgery.",
+    "Events observed before clock calibration are buffered and committed only after the observer-clock record.",
+    "Outcomes are reconciled only after observer shutdown and complete stdout drainage; shutdown event counts must match received events.",
+    "Observer shutdown advances the stable observation watermark through an appended progress record before final outcome reconciliation.",
+    "The shutdown event count is a runner/control-channel integrity check, not independently reconstructible from the ledger alone.",
+    "Canonical realpath and exact-parent checks reject the tested child-lookup junction swap but cannot provide an absolute path-based handle guarantee against every swap after validation and before metadata emission.",
+    "The selected-registry run certifies only the selected verifier and exact recorded tree, not the full release suite.",
+    "A full release PASS would certify only the exact frozen workspace tree, not natural deployment or world-best superiority.",
+    "No natural deployment, live-model superiority, external frontier victory, or world-best conclusion is established."
+  ]
+}

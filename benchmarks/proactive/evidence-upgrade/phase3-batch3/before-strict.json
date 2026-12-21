@@ -1,0 +1,25 @@
+{
+  "suite": "file-unexecuted",
+  "results": [
+    {
+      "name": "expired query-only task closes without invented attempt, capability failure or verified reward",
+      "passed": false,
+      "error": "f.domain.closeUnexecuted is not a function"
+    },
+    {
+      "name": "unknown execution cannot be relabelled unexecuted to unblock or retry a business operation",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "closing before the observation window ends cannot read future labels or alter goal state",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n"
+    },
+    {
+      "name": "closure persistence failure retains closure and raw evidence without a synthetic learning event",
+      "passed": false,
+      "error": "Cannot read properties of undefined (reading 'kind')"
+    }
+  ]
+}

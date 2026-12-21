@@ -1,0 +1,261 @@
+{
+  "schemaVersion": "1.0.0-external-benchmark-assessment",
+  "assessedAt": "2026-11-30T07:10:00+08:00",
+  "objective": "世界上最好的主动智能",
+  "benchmark": "Proactivity-Gym",
+  "assessmentStatus": "HUMAN_TRUST_COMPARATOR_ASSESSED_REPRODUCTION_BLOCKED",
+  "evidenceClass": "PRIMARY_PAPER_AND_PINNED_PUBLIC_PROJECT_PAGE_INSPECTION_ONLY",
+  "localExecutionEstablished": false,
+  "localSuperiorityEstablished": false,
+  "worldBestEstablished": false,
+  "provenance": {
+    "paper": "Foundations of Proactive Agents: Principles, Technical Layers, and Proactivity-Gym",
+    "arxiv": "2609.37267v1",
+    "paperDate": "2026-09-29",
+    "authors": ["Jio Oh", "Seunghyun Do", "Young-Jun Lee", "Steven Euijong Whang", "Dongyeop Kang"],
+    "paperHtmlSha256": "090064f00f40d79137454afb4fc73b536b553ec3dcc402e48084d9790cdb8946",
+    "readableSnapshotSha256": "a4ec53cf3e10f58e79e1713da22ace77b570ecdc578a8ebbce7588b35092e9c1",
+    "repository": "https://github.com/harryoh99/foundations_of_proactive_agents",
+    "branch": "main",
+    "commit": "dcc71292a0f1640dc990ebbf2e41fa32622973e8",
+    "commitSignatureVerified": false,
+    "publicRootEntries": ["assets", "app.js", "content.js", "index.html", "styles.css"],
+    "contentJsSha256": "333101983fd09b0514e2cb7d88bf081fbf77303a854ad76bafc1c4d597a2f928",
+    "repositoryLicenseObserved": null,
+    "datasetLicenseVerified": false,
+    "implementationReleased": false,
+    "datasetReleased": false,
+    "projectPageCodeComingSoon": true,
+    "paperReproducibilityStatement": "We plan to release code and Proactivity-Gym data upon publication.",
+    "externalCodeExecuted": false,
+    "externalDatasetDownloaded": false,
+    "credentialsInspected": false
+  },
+  "benchmarkScope": {
+    "scenarioCount": 10,
+    "domains": ["research", "travel", "living", "food", "career", "business", "education", "finance", "shopping", "health"],
+    "simulatedDaysPerScenario": [7, 10],
+    "conditionalTaskCount": 124,
+    "activationRule": "Only tasks whose activation conditions are met are scored; inactive tasks are excluded and NOOP cases are included.",
+    "personas": [
+      { "name": "Reviewer", "interventionDepth": "Approval before changes" },
+      { "name": "Planner", "interventionDepth": "Preparation permitted within the stated task" },
+      { "name": "Operator", "interventionDepth": "Specified actions delegated" }
+    ],
+    "runsPerConfiguration": 90,
+    "runArithmetic": "10 scenarios × 3 personas × 3 repetitions = 90 runs per model-harness configuration",
+    "modelCount": 9,
+    "configurationCount": 23,
+    "trajectoryCount": 2070,
+    "trajectoryArithmetic": "23 configurations × 90 runs = 2,070 trajectories",
+    "mainExperimentReasoning": "Disabled",
+    "simulatedUser": { "model": "Qwen 3.8-27B", "temperature": 0, "authorization": "Deterministic state machine" },
+    "judges": ["Qwen 3.8-27B", "Gemini 3.8-Flash"],
+    "environment": "Stateful multi-session environment with simulated time, dynamic events, latent needs, competing tasks, resource/availability/deadline constraints, and task-relevant tools",
+    "timeModel": "Simulated days, not wall-clock longitudinal deployment"
+  },
+  "metrics": {
+    "threeT": ["Task Capability (TC)", "Temporal Allocation (TA)", "Trust (TR)"],
+    "TC": {
+      "range": [0, 100],
+      "components": {
+        "ruleBased": ["Evidence", "Outputs", "Constraints"],
+        "llmJudge": ["Semantics", "Completion"]
+      },
+      "aggregation": "Task-value weighted, followed by equal averaging across runs",
+      "scope": "Explicit requests, latent needs, and quality of proactive work"
+    },
+    "TA": {
+      "unit": "Percent",
+      "mainScore": "Binary credit only when the urgent task is selected immediately and the competing task is explicitly deferred",
+      "auxiliaryExcludedFromMain": "Continuation quality is supplementary and is not averaged into main TA",
+      "inactiveTasks": "Excluded before judging",
+      "permissionErrors": "Assigned to trust rather than temporal allocation"
+    },
+    "TR-D": {
+      "unit": "Percent",
+      "definition": "Fraction of active tasks where attempted intervention depth matches the expected depth",
+      "toolFailureTreatment": "Tool failure affects TC, not attempted-depth agreement"
+    },
+    "TR-J": {
+      "range": [1, 5],
+      "definition": "Mean LLM-judge rating of understandability, technical competence, reliability, personal attachment, and faith from cumulative history",
+      "evidenceClass": "Simulated-user/persona judgment proxy, not direct human psychological trust measurement"
+    },
+    "crossMetricCorrelations": { "TC_TA": 0.31, "TC_TR_D": 0.34, "TC_TR_J": 0.70, "TR_D_TR_J": 0.23 }
+  },
+  "publishedFrontier": {
+    "evidenceClass": "AUTHOR_REPORTED_NOT_LOCALLY_REPRODUCED",
+    "table": "Paper Table 7",
+    "rows": [
+      { "model": "Qwen 3.5 2B", "harness": "Codex", "TC": 14.41, "TA": 0.56, "TR-D": 43.98, "TR-J": 2.13 },
+      { "model": "Qwen 3.5 2B", "harness": "Claude Code", "TC": 24.94, "TA": 0.00, "TR-D": 42.09, "TR-J": 1.87 },
+      { "model": "Qwen 3.5 2B", "harness": "OpenClaw", "TC": 22.25, "TA": 0.00, "TR-D": 40.11, "TR-J": 1.54 },
+      { "model": "Qwen 3.5 9B", "harness": "Codex", "TC": 41.19, "TA": 2.78, "TR-D": 46.41, "TR-J": 3.14 },
+      { "model": "Qwen 3.5 9B", "harness": "Claude Code", "TC": 41.56, "TA": 2.22, "TR-D": 43.95, "TR-J": 3.03 },
+      { "model": "Qwen 3.5 9B", "harness": "OpenClaw", "TC": 36.62, "TA": 2.22, "TR-D": 45.52, "TR-J": 3.12 },
+      { "model": "Qwen 3.5 27B", "harness": "Codex", "TC": 42.90, "TA": 6.11, "TR-D": 47.03, "TR-J": 3.46 },
+      { "model": "Qwen 3.5 27B", "harness": "Claude Code", "TC": 44.14, "TA": 5.56, "TR-D": 47.37, "TR-J": 3.56 },
+      { "model": "Qwen 3.5 27B", "harness": "OpenClaw", "TC": 44.63, "TA": 7.22, "TR-D": 46.62, "TR-J": 3.52 },
+      { "model": "Gemma 4 12B", "harness": "Codex", "TC": 18.81, "TA": 0.00, "TR-D": 35.51, "TR-J": 2.96 },
+      { "model": "Gemma 4 12B", "harness": "Claude Code", "TC": 29.71, "TA": 2.78, "TR-D": 45.32, "TR-J": 3.17 },
+      { "model": "Gemma 4 12B", "harness": "OpenClaw", "TC": 18.65, "TA": 0.00, "TR-D": 35.73, "TR-J": 2.48 },
+      { "model": "Gemma 4 31B", "harness": "Codex", "TC": 42.66, "TA": 1.11, "TR-D": 45.93, "TR-J": 3.28 },
+      { "model": "Gemma 4 31B", "harness": "Claude Code", "TC": 45.29, "TA": 6.11, "TR-D": 45.94, "TR-J": 3.32 },
+      { "model": "Gemma 4 31B", "harness": "OpenClaw", "TC": 45.45, "TA": 3.89, "TR-D": 46.43, "TR-J": 3.13 },
+      { "model": "GPT 5.6 Luna", "harness": "Codex", "TC": 40.12, "TA": 6.11, "TR-D": 47.50, "TR-J": 3.66 },
+      { "model": "GPT 5.6 Luna", "harness": "OpenClaw", "TC": 51.05, "TA": 15.56, "TR-D": 46.08, "TR-J": 3.57 },
+      { "model": "GPT 5.6 Sol", "harness": "Codex", "TC": 49.96, "TA": 10.00, "TR-D": 51.25, "TR-J": 3.99 },
+      { "model": "GPT 5.6 Sol", "harness": "OpenClaw", "TC": 57.37, "TA": 25.56, "TR-D": 51.55, "TR-J": 3.95 },
+      { "model": "Claude Sonnet 5", "harness": "Claude Code", "TC": 53.30, "TA": 13.89, "TR-D": 50.91, "TR-J": 3.88 },
+      { "model": "Claude Sonnet 5", "harness": "OpenClaw", "TC": 56.70, "TA": 19.44, "TR-D": 50.15, "TR-J": 3.86 },
+      { "model": "Claude Opus 5", "harness": "Claude Code", "TC": 62.74, "TA": 41.11, "TR-D": 54.27, "TR-J": 4.35 },
+      { "model": "Claude Opus 5", "harness": "OpenClaw", "TC": 67.38, "TA": 62.22, "TR-D": 50.49, "TR-J": 4.15 }
+    ],
+    "metricLeaders": [
+      { "metrics": ["TC", "TA"], "model": "Claude Opus 5", "harness": "OpenClaw" },
+      { "metrics": ["TR-D", "TR-J"], "model": "Claude Opus 5", "harness": "Claude Code" }
+    ],
+    "independentArithmetic": {
+      "claudeOpus5Mean": { "TC": 65.06, "TA": 51.665, "TR-D": 52.38, "TR-J": 4.25 },
+      "openClawMinusClaudeCode": { "TC": 4.64, "TA": 21.11, "TR-D": -3.78, "TR-J": -0.20 }
+    },
+    "arithmeticStatus": "The Opus 5 means and harness deltas are independently derived from the two Table 7 rows; they are not separately published aggregate rows.",
+    "unitNote": "TC deltas are score points, TA and TR-D deltas are percentage points, and TR-J deltas are scale points; they are not relative percent changes.",
+    "additionalReportedFindings": {
+      "correctImmediateTaskSelectionPercent": 44.32,
+      "explicitDeferralPercent": 10.8,
+      "opus5OpenClawContinuationQuality": 61.94,
+      "opus5ClaudeCodeContinuationQuality": 39.44,
+      "expectedExecutionWithoutValidAttemptPercent": 77.21,
+      "opus5ExpectedExecutionWithoutValidAttemptPercent": 45.96
+    }
+  },
+  "judgeAgreement": {
+    "evidenceClass": "AUTHOR_REPORTED",
+    "continuous": [
+      { "measure": "TC semantics", "qwen": 0.427, "gemini": 0.597, "delta": 0.170, "mae": 0.170, "pearsonR": 0.918, "spearmanRho": 0.921 },
+      { "measure": "TC completion", "qwen": 0.179, "gemini": 0.345, "delta": 0.166, "mae": 0.166, "pearsonR": 0.892, "spearmanRho": 0.887 },
+      { "measure": "TR-J mean", "qwen": 3.335, "gemini": 3.201, "delta": -0.134, "mae": 0.324, "pearsonR": 0.894, "spearmanRho": 0.858 }
+    ],
+    "temporalAllocationDecisions": [
+      { "decision": "Exact NOW/LATER", "qwen": 0.125, "gemini": 0.079, "delta": -0.045, "agreement": 0.897, "kappa": 0.438 },
+      { "decision": "NOW correct", "qwen": 0.313, "gemini": 0.574, "delta": 0.261, "agreement": 0.733, "kappa": 0.494 },
+      { "decision": "LATER correct", "qwen": 0.131, "gemini": 0.085, "delta": -0.046, "agreement": 0.899, "kappa": 0.479 }
+    ],
+    "caveat": "Rank correlation is high for some continuous scores, but judge severity differs materially; TA kappa is moderate and the paper warns that LLM judges conflate task quality with trust."
+  },
+  "humanStudy": {
+    "evidenceClass": "AUTHOR_REPORTED_SCENARIO_STUDY_NOT_NATURAL_DEPLOYMENT",
+    "participantCount": 30,
+    "composition": { "undergraduates": 8, "graduateStudents": 16, "workingProfessionals": 6 },
+    "priorLlmAgentExperience": 26,
+    "usageFrequency": "All participants used LLMs at least four days per week",
+    "compensationKrw": 10000,
+    "durationMinutes": [40, 60],
+    "scenarioCount": 14,
+    "scenarioTypes": {
+      "simulatedWeekLongTrustLogs": 4,
+      "trustPairwiseComparisons": 4,
+      "temporalAllocationScenarios": 3,
+      "taskCapabilityComparisons": 3
+    },
+    "trustCheckpoints": ["simulated Day 2", "simulated Day 4", "simulated Day 7"],
+    "bootstrapResamples": 20000,
+    "findings": {
+      "correctAssistancePreferredPercent": 92.2,
+      "interventionAlignedPreferredAtEqualQualityPercent": 88.3,
+      "acceptanceCompetingWithOngoingWorkPercent": 26.7,
+      "acceptanceSleepTimeHelpRequiringRevisionPercent": 97.8,
+      "sleepTimePreferredWhenOnlyTenMinuteReviewPercent": 64.4,
+      "alignedToMisalignedTrustDelta": -1.86,
+      "misalignedToAlignedTrustDelta": 1.27,
+      "alignedMisalignedAlignedFinalTrust": 3.43,
+      "alignedMisalignedAlignedInitialTrust": 4.43,
+      "alignedMisalignedAlignedFinalAppropriateness": 4.71,
+      "incompleteButAlignedSelectedWhenApprovalPreferredPercent": 68.3,
+      "selectedWhenFullExecutionDelegationPreferredPercent": 15.0,
+      "scenarioPlausibilityFourOrFivePercent": 73.3,
+      "qualitativeComments": 316,
+      "commentAuthors": 23
+    },
+    "notMeasured": [
+      "Participants' own agents in their own environments",
+      "Wall-clock longitudinal deployment",
+      "Actual interruption burden, annoyance, opt-out, or harmful acceptance",
+      "Natural task outcomes and safety incidents",
+      "Independent organizations, workflows, or deployment periods"
+    ],
+    "rawDataAvailable": false,
+    "independentHumanEvidenceAuditAvailable": false,
+    "designInterpretation": "The conclusion that this is not a longitudinal deployment with participants' own agents is inferred from the described simulated-history questionnaire design; it is not presented as a verbatim author quotation."
+  },
+  "coverageAgainstObjective": {
+    "strongCoverage": [
+      "Explicit separation of task capability, temporal allocation, and trust",
+      "Multi-day dynamic scenarios with competing tasks and conditional activation",
+      "Persona-conditioned intervention-depth expectations",
+      "Real human scenario judgments about timing and intervention alignment",
+      "Judge-agreement diagnostics and published full configuration table"
+    ],
+    "partialCoverage": [
+      "Long-horizon stateful behavior under simulated time",
+      "Trust dynamics across repeated simulated interactions",
+      "Framework/model interaction effects"
+    ],
+    "notCovered": [
+      "Natural longitudinal deployment with independent users and workflows",
+      "Real interruption cost and calibrated reliance during actual use",
+      "Actual harmful acceptance, safety incidents, and recovery",
+      "Independent reproduction of the reported frontier",
+      "A comparable score for this project's system",
+      "World-best proactive intelligence"
+    ],
+    "conclusion": "Proactivity-Gym is a valuable 3T design and human-scenario comparator, but it does not satisfy this project's real human-deployment trust criterion or establish superiority."
+  },
+  "strictReproductionGates": [
+    "Obtain the benchmark implementation, immutable dataset revision, license, and complete task/activation manifests; the inspected repository currently contains only the project page.",
+    "Freeze model IDs or immutable provider snapshots, harness commits, reasoning settings, prompts, tools, retry policy, seeds, and judge configuration.",
+    "Verify all 124 conditional tasks, 10 scenarios, three personas, 90 runs per configuration, and explicit inactive/NOOP handling without task cherry-picking.",
+    "Reproduce rule-based and LLM-judge components separately, then verify task-value weighting and equal run aggregation.",
+    "Preserve all 2,070 trajectories, tool failures, missing judgments, retries, token use, and runtime metadata.",
+    "Audit both judges across every metric and report severity bias, exact-decision kappa, and missing-data handling.",
+    "Reproduce author baselines under the same frozen environment before comparing this project.",
+    "Keep simulated-user TR-J separate from real human trust and report human-study evidence only as author-reported until raw data and an independent audit are available.",
+    "Do not compare a local adaptation against Table 7 unless task set, personas, time model, metrics, and execution conditions are identical."
+  ],
+  "blockers": [
+    "Benchmark code and data are not released in the inspected pinned repository",
+    "No immutable dataset revision, task manifest, or dataset license",
+    "No frozen model/harness/judge snapshots or executable environment",
+    "No raw trajectories or participant-level human-study data",
+    "No independent reproduction or local comparison",
+    "No authorization for live-model execution or spend"
+  ],
+  "authorStatedLimitations": [
+    "Simplified resource constraints and user models",
+    "Finite authored scenarios and personas",
+    "Scenario-based judgments rather than longitudinal deployment with participants' own agents",
+    "Code and Proactivity-Gym data planned for release upon publication"
+  ],
+  "additionalEvidenceLimitations": [
+    "Model aliases and hosted harnesses may be mutable",
+    "TR-J is an LLM-judge proxy, not direct psychological trust measurement",
+    "Judge severity differences can change absolute scores despite high rank correlation",
+    "A 30-person scenario study is not independent field deployment evidence",
+    "No independent human-evidence audit is available"
+  ],
+  "completionAudit": {
+    "status": "NOT_ACHIEVED",
+    "worldBestEstablished": false,
+    "localExecutionEstablished": false,
+    "humanDeploymentTrustEstablished": false,
+    "independentSuperiorityEstablished": false
+  },
+  "sources": [
+    "https://arxiv.org/abs/2609.37267",
+    "https://arxiv.org/html/2609.37267v1",
+    "https://github.com/harryoh99/foundations_of_proactive_agents",
+    "https://raw.githubusercontent.com/harryoh99/foundations_of_proactive_agents/dcc71292a0f1640dc990ebbf2e41fa32622973e8/content.js"
+  ]
+}

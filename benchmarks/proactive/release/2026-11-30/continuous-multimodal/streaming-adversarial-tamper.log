@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "checkCount": 3,
+  "passedCount": 3,
+  "failedCount": 0,
+  "checks": [
+    {
+      "id": "qualifying-benchmark-forgery-rejected",
+      "status": "PASS",
+      "detail": "A forged qualifying-benchmark flag is rejected."
+    },
+    {
+      "id": "source-byte-tamper-rejected",
+      "status": "PASS",
+      "detail": "An appended source byte is rejected by size and hash verification."
+    },
+    {
+      "id": "source-hash-forgery-rejected",
+      "status": "PASS",
+      "detail": "A re-chained manifest with a forged source hash is rejected."
+    }
+  ]
+}

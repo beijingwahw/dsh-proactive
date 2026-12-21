@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0.0-natural-shadow-protocol",
+  "purpose": "Privacy-preserving, non-intervening extension-scope forecasting in one natural workspace.",
+  "minimumDurationMs": 86400000,
+  "minimumCheckpoints": 288,
+  "observationReorderGraceMs": 100,
+  "model": {
+    "clusterGapMs": 2000,
+    "forecastHorizonMs": 120000,
+    "topK": 3,
+    "hazardPriorAlpha": 2,
+    "periodicForecastEnabled": false,
+    "maxEvents": 2000
+  },
+  "excludedPathSegments": [".git", ".ssh", ".aws", ".gnupg", "node_modules", "dist", "build", "coverage", ".next", ".cache", ".venv", "venv", "vendor", "tmp", "temp", "secrets", "private"],
+  "excludedBasenamePrefixes": [".env", "credentials", "id_rsa", "id_ed25519"],
+  "excludedExtensions": [".log", ".tmp", ".swp", ".swo", ".lock", ".tsbuildinfo", ".map"],
+  "claimLimits": [
+    "One workspace is not independent users, organizations, workflows, or time periods.",
+    "Shadow mode has no real interruptions and cannot measure interruption benefit or human trust.",
+    "Filesystem scope changes are metadata outcomes, not task success or helpfulness.",
+    "Observer delivery timestamps are not filesystem commit timestamps.",
+    "Per-directory watcher attachment is event-driven; files created before a new directory is attached can be missed.",
+    "An unkeyed hash chain detects accidental corruption, not adversarial forgery.",
+    "No world-best or natural-deployment superiority claim is permitted from this run."
+  ]
+}

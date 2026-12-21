@@ -1,0 +1,638 @@
+{
+  "version": "evidence-upgrade-phase3-batch21.v1",
+  "status": "evaluation-only-information-learning-intervention-verified; additional-label-learning-did-not-change-action-law-or-goals",
+  "before": {
+    "tests": 6,
+    "failed": 5
+  },
+  "checks": [
+    {
+      "file": "control-after.json",
+      "count": 13,
+      "passed": true
+    },
+    {
+      "file": "control-dist.json",
+      "count": 13,
+      "passed": true
+    },
+    {
+      "file": "control-node22.json",
+      "count": 13,
+      "passed": true
+    },
+    {
+      "file": "control-score-0.json",
+      "count": 8,
+      "passed": true
+    },
+    {
+      "file": "control-score-1.json",
+      "count": 8,
+      "passed": true
+    },
+    {
+      "file": "series-score-tests.json",
+      "count": 5,
+      "passed": true
+    }
+  ],
+  "newDistinctChecks": 21,
+  "relatedChecks": [
+    {
+      "file": "verify-file-information-learning.mjs",
+      "extra": [],
+      "exit": 0,
+      "count": 13
+    },
+    {
+      "file": "verify-file-information-learning.mjs",
+      "extra": [
+        "--dist"
+      ],
+      "exit": 0,
+      "count": 13
+    },
+    {
+      "file": "verify-file-action-randomization.mjs",
+      "extra": [],
+      "exit": 0,
+      "count": 19
+    },
+    {
+      "file": "verify-file-task-memory.mjs",
+      "extra": [],
+      "exit": 0,
+      "count": 18
+    },
+    {
+      "file": "verify-file-action-score.mjs",
+      "extra": [],
+      "exit": 0,
+      "count": 7
+    },
+    {
+      "file": "verify-file-task-memory-series.mjs",
+      "extra": [],
+      "exit": 0,
+      "count": 5
+    },
+    {
+      "file": "verify-file-lookahead-policy",
+      "exit": 0,
+      "count": 6
+    },
+    {
+      "file": "verify-file-lookahead-domain",
+      "exit": 0,
+      "count": 12
+    },
+    {
+      "file": "verify-file-information-budget",
+      "exit": 0,
+      "count": 16
+    },
+    {
+      "file": "verify-file-application-atomicity",
+      "exit": 0,
+      "count": 9
+    },
+    {
+      "file": "verify-file-evidence-diagnostics",
+      "exit": 0,
+      "count": 10
+    },
+    {
+      "file": "verify-file-query-pacing",
+      "exit": 0,
+      "count": 14
+    },
+    {
+      "file": "verify-file-matched-information",
+      "exit": 0,
+      "count": 9
+    },
+    {
+      "file": "verify-file-observed-feedback",
+      "exit": 0,
+      "count": 16
+    }
+  ],
+  "compatibility": {
+    "legacy": 247,
+    "native": 18,
+    "total": 265,
+    "allPassed": true,
+    "node24": "v24.22.3",
+    "node22": "v22.22.1",
+    "node22Native": 18,
+    "node22Passed": true,
+    "exports": 1263
+  },
+  "typecheck": true,
+  "esmDeclarationBuild": true,
+  "verifierRegistry": 268,
+  "fullSuiteRun": false,
+  "collectionRuntime": "v22.22.1",
+  "sourceGuards": [
+    {
+      "replicate": 0,
+      "registeredFiles": 214,
+      "drift": []
+    },
+    {
+      "replicate": 1,
+      "registeredFiles": 214,
+      "drift": []
+    }
+  ],
+  "trainingTasks": 16,
+  "executedEvaluationTasks": 256,
+  "workerTrees": 18,
+  "totalCpuMs": 60281.25,
+  "totalWallMs": 804171.404,
+  "allWithinBudget": true,
+  "runs": [
+    {
+      "caseId": "full-two",
+      "tasks": 32,
+      "goals": 21,
+      "queries": 4,
+      "net": 130.62380504999996,
+      "netIncludingCommonTraining": 196.94928960999997,
+      "originalBrier": 0.24376572975829036,
+      "allWithinBudget": true,
+      "replicates": [
+        {
+          "index": 0,
+          "goals": 11,
+          "net": 70.49724682999998,
+          "originalBrier": 0.23482339172117658,
+          "queryTasks": [
+            1,
+            12
+          ]
+        },
+        {
+          "index": 1,
+          "goals": 10,
+          "net": 60.126558219999986,
+          "originalBrier": 0.2527080677954041,
+          "queryTasks": [
+            4,
+            11
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "full-action-only",
+      "tasks": 32,
+      "goals": 21,
+      "queries": 4,
+      "net": 131.54628930999996,
+      "netIncludingCommonTraining": 197.87177386999997,
+      "originalBrier": 0.24435565154968425,
+      "allWithinBudget": true,
+      "replicates": [
+        {
+          "index": 0,
+          "goals": 11,
+          "net": 71.01261094999998,
+          "originalBrier": 0.2379922115522353,
+          "queryTasks": [
+            1,
+            12
+          ]
+        },
+        {
+          "index": 1,
+          "goals": 10,
+          "net": 60.53367835999998,
+          "originalBrier": 0.25071909154713323,
+          "queryTasks": [
+            4,
+            11
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "full-frontloaded",
+      "tasks": 32,
+      "goals": 21,
+      "queries": 4,
+      "net": 132.91180753999998,
+      "netIncludingCommonTraining": 199.23729209999996,
+      "originalBrier": 0.2502677133763467,
+      "allWithinBudget": true,
+      "replicates": [
+        {
+          "index": 0,
+          "goals": 10,
+          "net": 61.156159559999985,
+          "originalBrier": 0.24725935558099627,
+          "queryTasks": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": 1,
+          "goals": 11,
+          "net": 71.75564797999999,
+          "originalBrier": 0.25327607117169704,
+          "queryTasks": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "full-none",
+      "tasks": 32,
+      "goals": 20,
+      "queries": 0,
+      "net": 124.59847352999998,
+      "netIncludingCommonTraining": 190.92395808999999,
+      "originalBrier": 0.24771634088059463,
+      "allWithinBudget": true,
+      "replicates": [
+        {
+          "index": 0,
+          "goals": 10,
+          "net": 62.18765097999999,
+          "originalBrier": 0.24725935558099627,
+          "queryTasks": []
+        },
+        {
+          "index": 1,
+          "goals": 10,
+          "net": 62.410822549999985,
+          "originalBrier": 0.248173326180193,
+          "queryTasks": []
+        }
+      ]
+    },
+    {
+      "caseId": "frozen-two",
+      "tasks": 32,
+      "goals": 21,
+      "queries": 4,
+      "net": 130.74482937999997,
+      "netIncludingCommonTraining": 197.07031393999995,
+      "originalBrier": 0.2711049615608273,
+      "allWithinBudget": true,
+      "replicates": [
+        {
+          "index": 0,
+          "goals": 11,
+          "net": 70.44601928999998,
+          "originalBrier": 0.2749658997469633,
+          "queryTasks": [
+            1,
+            12
+          ]
+        },
+        {
+          "index": 1,
+          "goals": 10,
+          "net": 60.29881008999999,
+          "originalBrier": 0.2672440233746914,
+          "queryTasks": [
+            4,
+            11
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "reset-two",
+      "tasks": 32,
+      "goals": 17,
+      "queries": 4,
+      "net": 91.86785335999998,
+      "netIncludingCommonTraining": 158.19333791999998,
+      "originalBrier": 0.3359375,
+      "allWithinBudget": true,
+      "replicates": [
+        {
+          "index": 0,
+          "goals": 11,
+          "net": 72.14421851999998,
+          "originalBrier": 0.34375,
+          "queryTasks": [
+            1,
+            12
+          ]
+        },
+        {
+          "index": 1,
+          "goals": 6,
+          "net": 19.723634840000003,
+          "originalBrier": 0.328125,
+          "queryTasks": [
+            4,
+            11
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "shuffled-two",
+      "tasks": 32,
+      "goals": 20,
+      "queries": 4,
+      "net": 120.28315789999999,
+      "netIncludingCommonTraining": 186.60864246,
+      "originalBrier": 0.255383059861111,
+      "allWithinBudget": true,
+      "replicates": [
+        {
+          "index": 0,
+          "goals": 11,
+          "net": 70.57787941,
+          "originalBrier": 0.2505395546970427,
+          "queryTasks": [
+            1,
+            12
+          ]
+        },
+        {
+          "index": 1,
+          "goals": 9,
+          "net": 49.70527849,
+          "originalBrier": 0.2602265650251792,
+          "queryTasks": [
+            4,
+            11
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "static-two",
+      "tasks": 32,
+      "goals": 21,
+      "queries": 4,
+      "net": 130.89990896999996,
+      "netIncludingCommonTraining": 197.22539352999996,
+      "originalBrier": 0.2711049615608273,
+      "allWithinBudget": true,
+      "replicates": [
+        {
+          "index": 0,
+          "goals": 11,
+          "net": 70.65152235999999,
+          "originalBrier": 0.2749658997469633,
+          "queryTasks": [
+            1,
+            12
+          ]
+        },
+        {
+          "index": 1,
+          "goals": 10,
+          "net": 60.24838660999998,
+          "originalBrier": 0.2672440233746914,
+          "queryTasks": [
+            4,
+            11
+          ]
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "comparison": "full-two minus full-action-only",
+      "goals": 0,
+      "net": -0.9224842600000045,
+      "replicateNetDifferences": [
+        -0.515364120000001,
+        -0.4071201399999964
+      ]
+    },
+    {
+      "comparison": "full-two minus full-frontloaded",
+      "goals": 0,
+      "net": -2.288002490000025,
+      "replicateNetDifferences": [
+        9.341087269999996,
+        -11.629089760000006
+      ]
+    },
+    {
+      "comparison": "full-two minus full-none",
+      "goals": 1,
+      "net": 6.02533151999998,
+      "replicateNetDifferences": [
+        8.309595849999994,
+        -2.284264329999999
+      ]
+    },
+    {
+      "comparison": "full-two minus frozen-two",
+      "goals": 0,
+      "net": -0.12102433000001156,
+      "replicateNetDifferences": [
+        0.051227539999999294,
+        -0.17225187000000375
+      ]
+    },
+    {
+      "comparison": "full-two minus reset-two",
+      "goals": 4,
+      "net": 38.755951689999975,
+      "replicateNetDifferences": [
+        -1.6469716900000009,
+        40.40292337999998
+      ]
+    },
+    {
+      "comparison": "full-two minus shuffled-two",
+      "goals": 1,
+      "net": 10.340647149999967,
+      "replicateNetDifferences": [
+        -0.08063258000001383,
+        10.421279729999988
+      ]
+    },
+    {
+      "comparison": "full-two minus static-two",
+      "goals": 0,
+      "net": -0.27610391999999706,
+      "replicateNetDifferences": [
+        -0.1542755300000067,
+        -0.12182838999999746
+      ]
+    }
+  ],
+  "pairedLearning": {
+    "primary": {
+      "comparison": "full-two minus full-action-only",
+      "goals": 0,
+      "net": -0.9224842600000045,
+      "replicateNetDifferences": [
+        -0.515364120000001,
+        -0.4071201399999964
+      ]
+    },
+    "worlds": [
+      {
+        "replicate": 0,
+        "fullAdditionalLabels": 1,
+        "actionOnlyOmittedLabels": 1,
+        "queryObjectsMatched": true,
+        "queryTaskGoalDelta": 0,
+        "otherTaskGoalDelta": 0,
+        "firstConditionalForecastDifference": 13,
+        "changedActionsOrGoals": [],
+        "queries": [
+          {
+            "index": 1,
+            "queried": true,
+            "fullQuery": "s0",
+            "actionOnlyQuery": "s0",
+            "queryObjectsMatched": true,
+            "fullAdditionalLabel": false,
+            "actionOnlyOmittedLabel": false,
+            "fullAction": "s0",
+            "actionOnlyAction": "s0",
+            "fullGoal": false,
+            "actionOnlyGoal": false,
+            "goalDelta": 0,
+            "priorConditionalForecastsEqual": true
+          },
+          {
+            "index": 12,
+            "queried": true,
+            "fullQuery": "s0",
+            "actionOnlyQuery": "s0",
+            "queryObjectsMatched": true,
+            "fullAdditionalLabel": true,
+            "actionOnlyOmittedLabel": true,
+            "fullAction": "s1",
+            "actionOnlyAction": "s1",
+            "fullGoal": true,
+            "actionOnlyGoal": true,
+            "goalDelta": 0,
+            "priorConditionalForecastsEqual": true
+          }
+        ]
+      },
+      {
+        "replicate": 1,
+        "fullAdditionalLabels": 1,
+        "actionOnlyOmittedLabels": 1,
+        "queryObjectsMatched": true,
+        "queryTaskGoalDelta": 0,
+        "otherTaskGoalDelta": 0,
+        "firstConditionalForecastDifference": 5,
+        "changedActionsOrGoals": [],
+        "queries": [
+          {
+            "index": 4,
+            "queried": true,
+            "fullQuery": "s1",
+            "actionOnlyQuery": "s1",
+            "queryObjectsMatched": true,
+            "fullAdditionalLabel": true,
+            "actionOnlyOmittedLabel": true,
+            "fullAction": "s0",
+            "actionOnlyAction": "s0",
+            "fullGoal": false,
+            "actionOnlyGoal": false,
+            "goalDelta": 0,
+            "priorConditionalForecastsEqual": true
+          },
+          {
+            "index": 11,
+            "queried": true,
+            "fullQuery": "s1",
+            "actionOnlyQuery": "s1",
+            "queryObjectsMatched": true,
+            "fullAdditionalLabel": false,
+            "actionOnlyOmittedLabel": false,
+            "fullAction": "s1",
+            "actionOnlyAction": "s1",
+            "fullGoal": true,
+            "actionOnlyGoal": true,
+            "goalDelta": 0,
+            "priorConditionalForecastsEqual": false
+          }
+        ]
+      }
+    ],
+    "distributionChecks": [
+      {
+        "replicate": 0,
+        "priorLawDifferences": [],
+        "actualLawDifferences": []
+      },
+      {
+        "replicate": 1,
+        "priorLawDifferences": [],
+        "actualLawDifferences": []
+      }
+    ]
+  },
+  "diagnostics": [
+    {
+      "replicate": 0,
+      "evidencePrediction": {
+        "n": 14,
+        "expectedAdditionalLabels": 4.689881478989938,
+        "actualAdditionalLabels": 7,
+        "brier": 0.27197417863433254
+      },
+      "nextActionPrediction": {
+        "n": 7,
+        "brier": 0.14212732328673677
+      },
+      "ope": {
+        "observedHistorySupportGaps": [],
+        "ess": 0,
+        "sequentialValue": null,
+        "confidenceInterval": null,
+        "fullLifecycleReturnBounds": null
+      },
+      "exactObservedJointProducts": 128
+    },
+    {
+      "replicate": 1,
+      "evidencePrediction": {
+        "n": 14,
+        "expectedAdditionalLabels": 6.273287458991833,
+        "actualAdditionalLabels": 7,
+        "brier": 0.30457600566183013
+      },
+      "nextActionPrediction": {
+        "n": 7,
+        "brier": 0.03958442860818827
+      },
+      "ope": {
+        "observedHistorySupportGaps": [],
+        "ess": 0,
+        "sequentialValue": null,
+        "confidenceInterval": null,
+        "fullLifecycleReturnBounds": null
+      },
+      "exactObservedJointProducts": 128
+    }
+  ],
+  "automaticPromotion": false,
+  "populationLearningBenefitIdentifiable": false,
+  "pureMediationEffectIdentifiable": false,
+  "limitations": [
+    "Two fixed synthetic episodes, not 32 independent trials; no generalization or population confidence claim.",
+    "The same model, permissions and caps are used, with common training fully charged to each alternative; supervisor/scorer costs excluded.",
+    "Intervention changes both admitted conditional labels and their planner projection. Query occasions alone do not guarantee identical query objects, though both observed pairs matched here.",
+    "The epsilon policy depends on arm ordering. Extra labels changed forecasts but no ordering, actual law or executed action in these pairs.",
+    "All primary tariff rewards and queries matched. The small net difference is measured worker cost, not an established population efficiency effect.",
+    "Exact observed probabilities do not identify a complete counterfactual learner or off-path support."
+  ],
+  "rollback": ".verifier-tmp/evidence-upgrade-batch31/",
+  "next": "Before changing the decision policy, independently construct and preregister a file-domain history-necessary diagnostic whose current action feedback cannot substitute for the acquired evidence. Calculate a memoryless reference bound, retain original acceptance/cost semantics, and separate synthetic mechanism evidence from natural-task generalization."
+}

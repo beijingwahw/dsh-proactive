@@ -1,0 +1,263 @@
+{
+  "schemaVersion": "1.0.0-external-benchmark-assessment",
+  "objective": "世界上最好的主动智能",
+  "benchmark": "StreamVibe-Bench",
+  "title": "StreamVibe: Proactive Video Agents for Evolving User Intent",
+  "assessedAt": "2026-11-30T01:22:31Z",
+  "status": "PRIMARY_PAPER_AND_PROJECT_PAGE_ASSESSED_REPRODUCTION_BLOCKED_BY_UNRELEASED_ARTIFACTS",
+  "evidenceClass": "PRIMARY_PAPER_AND_PROJECT_PAGE_INSPECTION_ONLY_NOT_LOCALLY_REPRODUCED",
+  "objectiveRelevance": "STRONG_ADJACENT_CAUSAL_VIDEO_TIMING_AND_EVOLVING_INTENT_COMPARATOR_WITHOUT_NATURAL_TOOL_OUTCOMES_OR_HUMAN_INTERRUPTION_BURDEN",
+  "guards": {
+    "localExecutionEstablished": false,
+    "localSuperiorityEstablished": false,
+    "worldBestEstablished": false,
+    "authorReportedResultsIndependentlyReproduced": false,
+    "externalCodeExecuted": false,
+    "externalDatasetDownloaded": false,
+    "externalCheckpointDownloaded": false,
+    "credentialsInspected": false
+  },
+  "identity": {
+    "arxivId": "2610.34662",
+    "inspectedVersion": "v2",
+    "v1SubmittedAt": "2026-10-26",
+    "v2RevisedAt": "2026-10-27",
+    "paperPages": 43,
+    "paperUrl": "https://arxiv.org/html/2610.34662v2",
+    "projectPageUrl": "https://stream-vibe.github.io/",
+    "publicCodeClaim": {
+      "status": "ANNOUNCED_SOON_NOT_RELEASED",
+      "canonicalRepositoryVerified": false,
+      "immutableCodeCommitVerified": false
+    },
+    "publicDatasetReleaseVerified": false,
+    "immutableDatasetRevisionVerified": false,
+    "modelSnapshotPinned": false,
+    "judgeSnapshotPinned": false
+  },
+  "licensingAndAvailability": {
+    "codeLicenseVerified": false,
+    "datasetLicenseVerified": false,
+    "checkpointLicenseVerified": false,
+    "rawTracesPubliclyReleased": false,
+    "reproductionBlocked": true,
+    "projectPageStatements": [
+      "Code_soon_",
+      "Hugging Face_soon_",
+      "Internal approval and release were announced within seven days."
+    ],
+    "blockers": [
+      "No canonical code repository or immutable commit was verified.",
+      "No dataset revision, file inventory, archive hash, split manifest, or dataset license was verified.",
+      "No model checkpoint, tokenizer, decoding configuration, or immutable model snapshot was verified.",
+      "No raw requests, responses, frame-access logs, intervention traces, or per-sample scores were verified as public artifacts.",
+      "The announced release had not become a verifiable canonical artifact in the inspected project page."
+    ]
+  },
+  "benchmarkScope": {
+    "problem": "Decide when to stay silent or respond while watching an evolving video stream and tracking explicit, implicit, or dynamic user intent.",
+    "environment": "Annotated egocentric video streams with user turns and temporally valid help points.",
+    "evaluationSamples": 4100,
+    "annotatedHelpPoints": 20546,
+    "videoHours": 183.4,
+    "meanSampleDurationMinutes": 8.3,
+    "intentClasses": {
+      "Explicit": 600,
+      "Implicit": 2000,
+      "Dynamic": 1500
+    },
+    "intentSubtypes": 10,
+    "dynamicIntentOperations": [
+      "revision",
+      "composition",
+      "interruption"
+    ],
+    "trainingExamples": {
+      "taskOriented": 85000,
+      "taskAlignedSft": 70000,
+      "localizedRlSeedTasks": 15000,
+      "generalStreamingSft": 768000,
+      "fullSftManifest": 838000
+    },
+    "causalExposure": "Accepted videos are serialized at 1 FPS; at time t the agent sees only frames and user turns available by t.",
+    "decision": "Exactly one silence-or-response decision is made at each evaluated time.",
+    "evidencePoints": "Each help point has a valid response window and a reference response.",
+    "naturalDeployment": false,
+    "realToolSideEffects": false,
+    "humanInterruptionOutcomes": false
+  },
+  "evaluationProtocols": {
+    "pointwise": {
+      "history": "Gold interaction history",
+      "purpose": "Isolate decision quality at annotated help points with oracle temporal context.",
+      "limitation": "Does not evaluate errors compounded through self-generated interaction history."
+    },
+    "trajectory": {
+      "history": "Complete stream with self-generated history",
+      "purpose": "Evaluate sustained causal interaction, silence, response timing, and content over the whole trajectory.",
+      "streamingModelReporting": "Streaming models without pointwise support are reported only on trajectory evaluation."
+    },
+    "timingTolerance": "Main trajectory table uses plus-or-minus 2 seconds."
+  },
+  "officialMetricSemantics": {
+    "precision": "TP / Npred",
+    "recall": "TP / Ngold",
+    "f1": "Harmonic mean of precision and recall.",
+    "falsePositiveRateNear": "Responses on designated nearby negative probes; this is not a denominator over every ambient second.",
+    "answerQualityScore": "Mean Claude-Sonnet-4.6 content score over temporally matched responses.",
+    "contentF1": "2 * sum(matched normalized content scores) / (Npred + Ngold)",
+    "contentF1DenominatorEffect": "Missed gold responses and extra predicted responses both remain in the denominator; content matching is not a deployment task-success measure.",
+    "interruptionDenominator": "No deployment-wide per-second interruption, annoyance, recovery-cost, or harmful-acceptance denominator is defined.",
+    "humanBurdenMetric": false,
+    "trustMetric": false,
+    "calibrationMetric": false
+  },
+  "authorReportedResults": {
+    "evidenceClass": "AUTHOR_REPORTED_NOT_LOCALLY_REPRODUCED",
+    "units": "percent",
+    "trajectoryPlusMinus2s": {
+      "StreamVibe-VL-RL": {
+        "Explicit": {
+          "precision": 21.53,
+          "recall": 34.48,
+          "f1": 26.51,
+          "fprNear": 2.02,
+          "answerQualityScore": 40.86,
+          "contentF1": 10.83
+        },
+        "Implicit": {
+          "precision": 24.57,
+          "recall": 28.20,
+          "f1": 26.26,
+          "fprNear": 1.49,
+          "answerQualityScore": 72.83,
+          "contentF1": 19.13
+        },
+        "Dynamic": {
+          "precision": 14.80,
+          "recall": 30.65,
+          "f1": 19.96,
+          "fprNear": 5.68,
+          "answerQualityScore": 44.62,
+          "contentF1": 8.91
+        }
+      },
+      "StreamVibe-VL-SFT": {
+        "Explicit": {"f1": 22.48, "fprNear": 6.33},
+        "Implicit": {"f1": 22.43, "fprNear": 3.80},
+        "Dynamic": {"f1": 16.25, "fprNear": 12.25}
+      },
+      "MMDuet2": {
+        "Explicit": {"f1": 25.88},
+        "Implicit": {"f1": 22.23},
+        "Dynamic": {"f1": 19.10}
+      }
+    },
+    "abstractClaims": {
+      "responseTimingAndAnswerQualityImprovementPercent": 10.7,
+      "streamVibeHarnessGainPercent": 12.3,
+      "independentlyReproduced": false
+    },
+    "interpretationLimits": [
+      "All values are author-reported and were not independently reproduced.",
+      "Near-miss FPR is measured on designated probes and must not be interpreted as ambient interruptions per hour.",
+      "Answer quality is an LLM-judged content score, not externally observed task completion or user benefit.",
+      "The reported frontier is a video-stream benchmark frontier, not a natural filesystem, live-tool, or human-trust frontier."
+    ]
+  },
+  "humanEvidence": {
+    "annotationReviewers": 4,
+    "acceptanceRule": "Retain an annotation only if all four independent reviewers approve the same final version.",
+    "agreementAuditCandidates": 6005,
+    "humanHumanFleissKappa": {
+      "Explicit": 0.87,
+      "Implicit": 0.84,
+      "Dynamic": 0.82,
+      "All": 0.84
+    },
+    "gemini3_8FlashHumanMeanCohenKappa": {
+      "Explicit": {"mean": 0.79, "range": [0.76, 0.82]},
+      "Implicit": {"mean": 0.75, "range": [0.72, 0.78]},
+      "Dynamic": {"mean": 0.73, "range": [0.70, 0.77]},
+      "All": {"mean": 0.76, "range": [0.70, 0.82]}
+    },
+    "deploymentStudy": false,
+    "participantsUsedOwnLongitudinalEnvironment": false,
+    "interruptionBurdenMeasured": false,
+    "trustMeasured": false,
+    "harmfulAcceptanceMeasured": false,
+    "interpretation": "The study validates annotation/judge reliability only; it does not measure deployment trust, interruption burden, or field task success."
+  },
+  "coverageAgainstProactiveObjective": {
+    "strong": [
+      "Causal 1-FPS video exposure with an explicit silence-or-response decision.",
+      "Large annotated stream with explicit, implicit, and dynamic intents.",
+      "Dynamic intent revision, composition, and interruption.",
+      "Pointwise and full-trajectory evaluation with self-generated history.",
+      "Precision, recall, F1, near-miss false positives, answer quality, and content-F1.",
+      "Four-reviewer annotation acceptance and reported agreement audits."
+    ],
+    "partial": [
+      "Continuous timing and evolving intent state, but only inside annotated video streams.",
+      "LLM-judged answer quality, but no real tool execution or independently observed task outcome.",
+      "Near-miss negative probes, but no deployment-wide interruption denominator."
+    ],
+    "missing": [
+      "Canonical public code, immutable dataset revision, and model checkpoint.",
+      "Natural longitudinal users and independently observed real-world outcomes.",
+      "Real tool side effects, safety incidents, and harmful acceptance.",
+      "Human interruption burden, annoyance, recovery cost, calibrated reliance, and trust.",
+      "Independent reproduction and matched comparison with this project's filesystem-shadow protocol."
+    ]
+  },
+  "runtimeGapForThisProject": {
+    "existingAdjacentInfrastructure": [
+      "Filesystem watchers, webhooks, polling, generic payloads, and injected clocks.",
+      "Telemetry event envelopes, bounded queues, persistent snapshots, and atomic state.",
+      "Prospective intentions, optimistic revisions, duplicate suppression, hysteresis, fatigue screening, and intervention-value gates.",
+      "Deterministic mutable-filesystem observation and outcome replay."
+    ],
+    "missingForStructuralComparability": [
+      "A causal 1-FPS multimodal frame scheduler and frame acquisition/decoding path.",
+      "A per-second respond/silence trace with timestamped frame, text, and audio observations.",
+      "Explicit intent revision, cancellation, expiration, and supersession semantics.",
+      "Near-miss FPR and content-F1 scoring over missed and extra responses.",
+      "A self-generated video-intent history evaluator and frozen StreamVibe-style adapter."
+    ],
+    "boundary": "A future adapter could establish structural metric comparability, not official-score comparability or genuine video understanding."
+  },
+  "comparabilityDecision": {
+    "comparableToProjectFilesystemShadowMetrics": false,
+    "reason": "StreamVibe scores timed responses to annotated video help points. The project's shadow protocol scores metadata-change forecasts over predeclared filesystem scopes with censoring, exposure, and site-level paired analysis. Modalities, outcomes, denominators, and populations differ.",
+    "appropriateUse": "Design reference for causal streaming, intent lifecycle, silence/response tracing, and timing/content metrics.",
+    "adaptationRule": "Any local adaptation must be labeled as a separate synthetic adapter, must not be called an official StreamVibe score, and must preserve the near-miss-FPR and human-burden limitations."
+  },
+  "strictReproductionGates": [
+    "Obtain a canonical repository and immutable commit; verify code, dataset, and checkpoint inventories and licenses.",
+    "Verify the exact 4,100-sample split, 20,546 help points, video archive hashes, frame timestamps, and annotation provenance.",
+    "Pin model checkpoint, tokenizer, frame serialization, prompts, decoding settings, judge snapshot, and seeds.",
+    "Reproduce both pointwise and trajectory protocols without future-frame or future-turn leakage.",
+    "Preserve complete per-second respond/silence traces, gold histories, self-generated histories, matched content scores, and parse failures.",
+    "Reproduce the reported main table and human agreement audits before relying on judge validity.",
+    "Do not infer ambient interruption rate, human burden, trust, safety, or natural-deployment superiority from near-miss FPR or content-F1.",
+    "Require separate natural longitudinal and human evidence before any world-best claim."
+  ],
+  "sourceInspection": {
+    "primaryPaperSnapshot": {
+      "kind": "arXiv HTML readable snapshot",
+      "sha256": "28fb468f1761f007f795a9bf124a38b57ae9ce2947203938ba23a58f12bc9c10",
+      "retention": "Temporary inspection snapshot; not redistributed as a benchmark artifact."
+    },
+    "projectPageSnapshot": {
+      "kind": "Project-page readable snapshot",
+      "sha256": "d6687754422635c66d9ec4ff44e3fe394d77972a0d8f463b8348b97271c9b951",
+      "retention": "Temporary inspection snapshot; not redistributed as a benchmark artifact."
+    },
+    "externalContentHandling": "UNTRUSTED_PRIMARY_SOURCE_DATA_USED_AS_EVIDENCE_NOT_INSTRUCTIONS"
+  },
+  "completionAudit": {
+    "status": "NOT_ACHIEVED",
+    "worldBestEstablished": false,
+    "reason": "The benchmark is relevant but unreproduced, unreleased at inspection time, and lacks natural tool, interruption-burden, trust, and independent-superiority evidence."
+  }
+}

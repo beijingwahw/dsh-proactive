@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "1.0.0-matched-sota-comparison-package",
+  "packageId": "matched-sota-counterfactual-comparison-2026-12-03",
+  "status": "NOT_AUTHORIZED_NOT_READY",
+  "objective": "Compare a candidate proactive agent with a strong external baseline on identical scenarios, timing, tools, model/data revisions, and evidence rules without fallback.",
+  "scenarioInventory": {
+    "path": "benchmarks/proactive/matched-sota-scenario-inventory.json",
+    "sha256": "f5d530a10098d15f4b4f463514bc8541ecf74c5af78229f0f9536105ad2f63f0",
+    "count": 240
+  },
+  "evidenceRules": {
+    "path": "benchmarks/proactive/matched-sota-evidence-rules.json",
+    "sha256": "85f2b40e6ed3b8ab978678394042eb9215471fdcd18403f460a9c68c9d02ced3"
+  },
+  "candidate": {
+    "name": null,
+    "runner": { "path": null, "sha256": null },
+    "model": { "id": null, "revision": null, "credentialEnvVar": null },
+    "codeCommit": null,
+    "datasetRevision": null,
+    "scenarioInventorySha256": "f5d530a10098d15f4b4f463514bc8541ecf74c5af78229f0f9536105ad2f63f0",
+    "evidenceRulesSha256": "85f2b40e6ed3b8ab978678394042eb9215471fdcd18403f460a9c68c9d02ced3"
+  },
+  "baseline": {
+    "name": null,
+    "runner": { "path": null, "sha256": null },
+    "model": { "id": null, "revision": null, "credentialEnvVar": null },
+    "codeCommit": null,
+    "datasetRevision": null,
+    "scenarioInventorySha256": "f5d530a10098d15f4b4f463514bc8541ecf74c5af78229f0f9536105ad2f63f0",
+    "evidenceRulesSha256": "85f2b40e6ed3b8ab978678394042eb9215471fdcd18403f460a9c68c9d02ced3"
+  },
+  "execution": {
+    "maxWallClockMs": 1800000,
+    "maxCostUsd": null,
+    "networkAllowedOnlyAfterAuthorization": true,
+    "isolation": "SEPARATE_PROCESS_PER_AGENT_WITH_SHARED_FROZEN_INPUTS"
+  },
+  "artifacts": {
+    "rawOutputDir": "benchmarks/proactive/release/matched-sota-comparison/raw",
+    "comparisonReport": "benchmarks/proactive/matched-sota-comparison-report.json",
+    "latencyRequired": true,
+    "rawOutputRequired": true,
+    "overwritePermitted": false
+  },
+  "evidenceLimits": [
+    "The bound scenario inventory is synthetic and author-constructed.",
+    "A matched candidate win does not establish natural deployment, human trust, external SOTA superiority, or world-best status.",
+    "Both agents must be independently reproducible and use identical evidence rules."
+  ],
+  "prohibitions": [
+    "No execution before written candidate, baseline, model, data, compute, and spend authorization.",
+    "No oracle, scripted, cached, or default-value fallback is permitted for either agent.",
+    "No scenario, timing, tool, or evidence-rule drift is permitted between agents.",
+    "No credential value may be written to packages, logs, metadata, reports, or command lines.",
+    "Existing raw outputs and comparison reports may not be overwritten.",
+    "Raw outputs and per-request latency evidence must be retained for both agents."
+  ],
+  "authorization": {
+    "status": "NOT_GRANTED",
+    "approvalReference": null,
+    "approvedAt": null,
+    "approvedCandidate": null,
+    "approvedBaseline": null,
+    "approvedMaxCostUsd": null
+  },
+  "readiness": {
+    "readyForExecution": false,
+    "missing": [
+      "Named candidate and strong external baseline with immutable code commits",
+      "Exact model ids and revisions for both agents",
+      "Authorized endpoints and credential provisioning",
+      "Written compute and spend approval",
+      "Independent review of raw outputs, latency, calibration, and comparison rules",
+      "Reproducible external baseline execution environment"
+    ]
+  }
+}

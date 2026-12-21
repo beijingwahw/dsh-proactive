@@ -1,0 +1,83 @@
+{
+  "primary": {
+    "behavior": "delivery-lag-probe",
+    "target": "delivery-pin-probe",
+    "streams": {
+      "@changesets/types": {
+        "firstUnsupported": null,
+        "matchedPrefix": 21,
+        "matchedEvaluation": 19,
+        "knownEvaluationNet": -0.5,
+        "unidentifiedMaxPurchases": 0,
+        "realizedEvaluationBounds": [
+          -0.5,
+          -0.5
+        ],
+        "terminalWeight": 1,
+        "exactLoggedEvaluationNet": -0.5
+      },
+      "@typescript-eslint/types": {
+        "firstUnsupported": null,
+        "matchedPrefix": 194,
+        "matchedEvaluation": 141,
+        "knownEvaluationNet": 0.0,
+        "unidentifiedMaxPurchases": 0,
+        "realizedEvaluationBounds": [
+          0.0,
+          0.0
+        ],
+        "terminalWeight": 1,
+        "exactLoggedEvaluationNet": 0.0
+      }
+    },
+    "terminalWeights": [
+      1,
+      1
+    ],
+    "terminalESS": 2.0,
+    "allStreamNet": -0.5
+  },
+  "development": {
+    "behavior": "delivery-lag-probe",
+    "target": "delivery-pin-probe",
+    "streams": {
+      "@angular-devkit/core": {
+        "firstUnsupported": null,
+        "matchedPrefix": 188,
+        "matchedEvaluation": 143,
+        "knownEvaluationNet": 9.75,
+        "unidentifiedMaxPurchases": 0,
+        "realizedEvaluationBounds": [
+          9.75,
+          9.75
+        ],
+        "terminalWeight": 1,
+        "exactLoggedEvaluationNet": 9.75
+      },
+      "@tanstack/query-core": {
+        "firstUnsupported": {
+          "reason": "target-action-has-zero-support",
+          "at": 1769904000000,
+          "action": "@tanstack/vue-query",
+          "logged": "@tanstack/react-query"
+        },
+        "matchedPrefix": 134,
+        "matchedEvaluation": 93,
+        "knownEvaluationNet": 2.25,
+        "unidentifiedMaxPurchases": 13,
+        "realizedEvaluationBounds": [
+          -1.0,
+          12.0
+        ],
+        "terminalWeight": 0,
+        "exactLoggedEvaluationNet": null
+      }
+    },
+    "terminalWeights": [
+      1,
+      0
+    ],
+    "terminalESS": 1.0,
+    "allStreamNet": null
+  }
+}

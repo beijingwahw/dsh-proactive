@@ -1,0 +1,15 @@
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {spawnSync} from 'node:child_process';
+import {makeFileFiniteNativePlan} from './lib/file-finite-native-tasks.mjs';import {scoreProcessTree} from './lib/process-tree-cost.mjs';
+import {auditFileFiniteNativePlan} from './lib/file-finite-native-audit.mjs';
+const root=path.resolve(process.argv[2]),protocolFile=process.argv[3],p=JSON.parse(fs.readFileSync(protocolFile));
+if(process.platform!=='win32'||fs.existsSync(root)||p.id!=='file-finite-native-v1'||p.trainingPairs!==4||p.evaluationPairs!==16)throw Error('new registered native finite experiment required');fs.mkdirSync(root,{recursive:true});
+const hash=x=>crypto.createHash('sha256').update(x).digest('hex'),walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name).replaceAll('\\','/')]),sources={};
+const scripts=['scripts/run-file-finite-native-pilot.mjs','scripts/run-file-finite-native-worker.mjs','scripts/score-file-finite-native-pilot.mjs','scripts/lib/file-finite-native-tasks.mjs','scripts/lib/file-finite-native-audit.mjs','scripts/lib/file-finite-control-audit.mjs','scripts/lib/file-finite-reference.mjs','scripts/lib/file-action-audit.mjs','scripts/lib/process-tree-cost.mjs','scripts/lib/ProcessTreeMeter.cs','scripts/measure-process-tree.ps1'];
+for(const file of new Set([protocolFile,...walk('src').filter(f=>f.endsWith('.ts')),'package.json','package-lock.json',...scripts])){const to=path.join(root,'source-snapshot',file);fs.mkdirSync(path.dirname(to),{recursive:true});fs.copyFileSync(file,to);sources[file]=hash(fs.readFileSync(file));}
+const write=(file,value)=>{const fd=fs.openSync(file,'wx');try{fs.writeFileSync(fd,JSON.stringify(value,null,2));fs.fsyncSync(fd);}finally{fs.closeSync(fd);}};
+const plan={protocol:p,...makeFileFiniteNativePlan(p),sources,registeredAt:Date.now(),runtime:process.version,classification:p.classification},taskLaw=auditFileFiniteNativePlan(plan);write(path.join(root,'registered-plan.json'),plan);write(path.join(root,'task-law-before.json'),taskLaw);fs.mkdirSync(path.join(root,'process-lifetimes'));
+for(const id of plan.caseOrder){const c=p.cases.find(c=>c.id===id),stem=path.join(root,'process-lifetimes',c.id),request={version:'process-tree-request.v1',executable:process.execPath,args:['--import','tsx','scripts/run-file-finite-native-worker.mjs',root,c.id],cwd:process.cwd(),budget:p.processBudget,pollMs:10};write(stem+'.request.json',request);
+ const child=spawnSync('pwsh',['-NoProfile','-File',path.resolve('scripts/measure-process-tree.ps1'),'-Request',stem+'.request.json','-Report',stem+'.report.json'],{encoding:'utf8',windowsHide:true,timeout:p.processBudget.wallMs+30000,maxBuffer:1024*1024});let score;
+ try{score=scoreProcessTree(JSON.parse(fs.readFileSync(stem+'.report.json')),fs.readFileSync(stem+'.request.json','utf8'));}catch(e){score={identifiable:false,error:e.message};}
+ write(stem+'.completion.json',{exit:child.status,error:child.error?.message??null,score});console.log(JSON.stringify({caseId:c.id,...score}));
+}

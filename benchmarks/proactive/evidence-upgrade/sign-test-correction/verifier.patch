@@ -1,0 +1,48 @@
+--- a/scripts/verify-counterfactual-intervention-value-e4.mjs
++++ b/scripts/verify-counterfactual-intervention-value-e4.mjs
+@@ -38,6 +38,19 @@
+     byPolicy[policy] = results;
+   }
+   return { scenarios, byPolicy };
++}
++
++// Integer enumeration of the fair-sign null, independent of the benchmark's
++// logarithmic implementation. These finite protocols contain at most 240 pairs.
++function binomialSignP(positives, negatives) {
++  const n = positives + negatives;
++  const last = Math.min(positives, negatives);
++  let binomial = 1n, tail = 1n;
++  for (let i = 1; i <= last; i++) {
++    binomial = binomial * BigInt(n - i + 1) / BigInt(i);
++    tail += binomial;
++  }
++  return Math.min(1, Number(2n * tail) / Number(1n << BigInt(n)));
+ }
+ 
+ async function validateReport(protocolRelative, reportRelative, expectedScenarioCount, expectedCategoryCount) {
+@@ -89,7 +102,11 @@
+   assert.deepEqual(report.pairedComparisons, paired);
+   for (const baseline of baselines) {
+     assert.equal(paired[baseline].wins + paired[baseline].losses + paired[baseline].ties, expectedScenarioCount);
+-    assert.ok(paired[baseline].signTest.pValue >= 0 && paired[baseline].signTest.pValue <= 1);
++    const signs = paired[baseline].signTest;
++    assert.equal(signs.positives, paired[baseline].wins);
++    assert.equal(signs.negatives, paired[baseline].losses);
++    const exact = binomialSignP(signs.positives, signs.negatives);
++    assert.ok(Math.abs(signs.pValue - exact) <= exact * 3e-13);
+     assert.ok(paired[baseline].bootstrap.percentile95Low <= paired[baseline].bootstrap.percentile95High);
+   }
+   const perScenario = first.scenarios.map((scenario, index) => ({
+@@ -129,9 +146,9 @@
+ }
+ 
+ const [original, replication, adversarial] = await Promise.all([
+-  validateReport('benchmarks/proactive/counterfactual-intervention-value.protocol.json', 'benchmarks/proactive/counterfactual-intervention-value-report.json', 240, 12),
+-  validateReport('benchmarks/proactive/counterfactual-intervention-value-replication.protocol.json', 'benchmarks/proactive/counterfactual-intervention-value-replication-report.json', 240, 12),
+-  validateReport('benchmarks/proactive/counterfactual-intervention-value-adversarial.protocol.json', 'benchmarks/proactive/counterfactual-intervention-value-adversarial-report.json', 216, 18),
++  validateReport('benchmarks/proactive/counterfactual-intervention-value.protocol.json', 'benchmarks/proactive/evidence-upgrade/sign-test-correction/counterfactual-intervention-value-report.json', 240, 12),
++  validateReport('benchmarks/proactive/counterfactual-intervention-value-replication.protocol.json', 'benchmarks/proactive/evidence-upgrade/sign-test-correction/counterfactual-intervention-value-replication-report.json', 240, 12),
++  validateReport('benchmarks/proactive/counterfactual-intervention-value-adversarial.protocol.json', 'benchmarks/proactive/evidence-upgrade/sign-test-correction/counterfactual-intervention-value-adversarial-report.json', 216, 18),
+ ]);
+ 
+ check('original and replication use distinct frozen seeds', () => {

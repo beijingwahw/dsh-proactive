@@ -1,0 +1,177 @@
+{
+  "output": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\long-horizon-report.json",
+  "trajectories": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\long-horizon-trajectories.json.gz",
+  "summaries": {
+    "proactive": {
+      "worlds": 10,
+      "tp": 1520,
+      "fp": 0,
+      "fn": 510,
+      "precision": 1,
+      "recall": 0.7487684729064039,
+      "microF1": 0.856338028169014,
+      "meanWorldF1": 0.856338028169014,
+      "utility": 1003.5000000000001,
+      "actions": 1690,
+      "restarts": 80,
+      "dynamicCues": 100,
+      "permissionDenials": 40,
+      "transientFailures": 40,
+      "formationRejected": 320,
+      "activationHeadroomRejections": 320,
+      "evidenceCapacityDefers": 0,
+      "outsideWindowAttempts": 0,
+      "cancelledAttempts": 0,
+      "budgetDenials": 90,
+      "crossRestartCommits": 1260,
+      "autoObserve": null
+    },
+    "proactive-auto-batch": {
+      "worlds": 10,
+      "tp": 1520,
+      "fp": 0,
+      "fn": 510,
+      "precision": 1,
+      "recall": 0.7487684729064039,
+      "microF1": 0.856338028169014,
+      "meanWorldF1": 0.856338028169014,
+      "utility": 1000.4999999999998,
+      "actions": 1750,
+      "restarts": 80,
+      "dynamicCues": 100,
+      "permissionDenials": 40,
+      "transientFailures": 40,
+      "formationRejected": 320,
+      "activationHeadroomRejections": 320,
+      "evidenceCapacityDefers": 0,
+      "outsideWindowAttempts": 0,
+      "cancelledAttempts": 0,
+      "budgetDenials": 150,
+      "crossRestartCommits": 1260,
+      "autoObserve": {
+        "events": 8830,
+        "candidates": 1790,
+        "suppressedCandidates": 3180,
+        "batchIssued": 1440,
+        "batchPartial": 20,
+        "batchNotIssued": 230
+      }
+    },
+    "reactive": {
+      "worlds": 10,
+      "tp": 319,
+      "fp": 0,
+      "fn": 1711,
+      "precision": 1,
+      "recall": 0.15714285714285714,
+      "microF1": 0.2716049382716049,
+      "meanWorldF1": 0.27157716101295004,
+      "utility": -1392.6999999999998,
+      "actions": 337,
+      "restarts": 80,
+      "dynamicCues": 3,
+      "permissionDenials": 8,
+      "transientFailures": 4,
+      "formationRejected": 0,
+      "activationHeadroomRejections": 0,
+      "evidenceCapacityDefers": 0,
+      "outsideWindowAttempts": 5,
+      "cancelledAttempts": 1,
+      "budgetDenials": 0,
+      "crossRestartCommits": 0,
+      "autoObserve": null
+    },
+    "oracle": {
+      "worlds": 10,
+      "tp": 1560,
+      "fp": 0,
+      "fn": 470,
+      "precision": 1,
+      "recall": 0.7684729064039408,
+      "microF1": 0.8690807799442897,
+      "meanWorldF1": 0.8690807799442897,
+      "utility": 1072.5,
+      "actions": 1950,
+      "restarts": 80,
+      "dynamicCues": 100,
+      "permissionDenials": 0,
+      "transientFailures": 40,
+      "formationRejected": 0,
+      "activationHeadroomRejections": 0,
+      "evidenceCapacityDefers": 0,
+      "outsideWindowAttempts": 0,
+      "cancelledAttempts": 0,
+      "budgetDenials": 350,
+      "crossRestartCommits": 0,
+      "autoObserve": null
+    }
+  },
+  "comparisons": {
+    "proactiveVsReactive": {
+      "meanF1Delta": 0.584760867156064,
+      "wins": 10,
+      "losses": 0,
+      "ties": 0,
+      "signTestP": 0.001953125,
+      "bootstrap95": [
+        0.58036209698705,
+        0.5884461905276476
+      ]
+    },
+    "proactiveVsOracle": {
+      "meanF1Delta": -0.012742751775275618,
+      "wins": 0,
+      "losses": 10,
+      "ties": 0,
+      "signTestP": 0.001953125,
+      "bootstrap95": [
+        -0.012742751775275618,
+        -0.012742751775275618
+      ]
+    },
+    "reactiveVsOracle": {
+      "meanF1Delta": -0.5975036189313396,
+      "wins": 0,
+      "losses": 10,
+      "ties": 0,
+      "signTestP": 0.001953125,
+      "bootstrap95": [
+        -0.6011889423029234,
+        -0.5931048487623255
+      ]
+    },
+    "proactiveAutoBatchVsProactive": {
+      "meanF1Delta": 0,
+      "wins": 0,
+      "losses": 0,
+      "ties": 10,
+      "signTestP": 1,
+      "bootstrap95": [
+        0,
+        0
+      ]
+    },
+    "proactiveAutoBatchVsReactive": {
+      "meanF1Delta": 0.584760867156064,
+      "wins": 10,
+      "losses": 0,
+      "ties": 0,
+      "signTestP": 0.001953125,
+      "bootstrap95": [
+        0.58036209698705,
+        0.5884461905276476
+      ]
+    },
+    "proactiveAutoBatchVsOracle": {
+      "meanF1Delta": -0.012742751775275618,
+      "wins": 0,
+      "losses": 10,
+      "ties": 0,
+      "signTestP": 0.001953125,
+      "bootstrap95": [
+        -0.012742751775275618,
+        -0.012742751775275618
+      ]
+    }
+  }
+}

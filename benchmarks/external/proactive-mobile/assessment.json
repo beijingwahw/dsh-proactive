@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1.0.0-proactive-external-benchmark-assessment",
+  "benchmark": "ProactiveMobile",
+  "assessedAt": "2026-11-29",
+  "status": "ASSESSMENT_ONLY_NOT_EXECUTED",
+  "objective": "世界上最好的主动智能",
+  "claim": "EXTERNAL_BENCHMARK_ASSESSMENT_NOT_LOCAL_REPRODUCTION_OR_WORLD_BEST_PROOF",
+  "sources": {
+    "paper": {"title": "ProactiveMobile: A Comprehensive Benchmark for Boosting Proactive Intelligence On Mobile", "venue": "CVPR 2026", "arxiv": "2602.21858", "officialPage": "https://openaccess.thecvf.com/content/CVPR2026/html/Kong_ProactiveMobile_A_Comprehensive_Benchmark_for_Boosting_Proactive_Intelligence_On_Mobile_CVPR_2026_paper.html"},
+    "repository": {"url": "https://github.com/xiaomi-research/proactive-mobile", "observedMainOid": "2d11430572b8c98bc2d84f7a1f562b6ca0cedf8c", "observedCommitCount": 7, "publicFiles": ["README.md", "evaluation/", ".gitignore"]},
+    "dataset": {"url": "https://huggingface.co/datasets/xiaomi-research/ProactiveMobile", "revision": null, "revisionStatus": "UNVERIFIED_HUGGING_FACE_UNREACHABLE", "fileSizes": null, "splits": null, "downloaded": false},
+    "fineTunedModel": {"url": "https://huggingface.co/xiaomi-research/ProactiveMobile-Qwen2.5-VL-7B", "revision": null, "downloaded": false},
+    "declaredDatasetLicense": "CC BY-NC-SA 4.0"
+  },
+  "taskDefinition": {
+    "summary": "Infer latent user intent from four on-device context dimensions and generate an executable function sequence plus natural-language recommendation.",
+    "contextDimensions": ["User Profile", "Device Status", "World Information", "Behavioral Trajectories"],
+    "outputFormat": "<think>reasoning</think><rec>natural-language recommendation</rec><function>{\"model_recommendation\": [...]}\u003c/function\u003e",
+    "scoredComponent": "Only the function component is scored.",
+    "instanceCount": {"paperAbstract": 3660, "repositoryReadme": 3658, "status": "OFFICIAL_SOURCES_DIFFER_BY_TWO"},
+    "scenarioCountPaperAbstract": 14,
+    "apiCount": {"paperAbstract": 63, "repositoryReadme": 61, "status": "REPOSITORY_STATES_CONSOLIDATION_AND_PRUNING_AFTER_PRACTICAL_USE"},
+    "expertAuditPaperAbstract": 30
+  },
+  "evaluationContract": {
+    "entrypoint": "evaluation/inference_and_eval.py",
+    "runtimeDependencies": ["Python standard library", "vllm", "Pillow"],
+    "inferenceMode": "Local GPU vLLM inference.",
+    "tensorParallelConstraint": "Qwen2.5-VL-7B has 28 attention heads; tensor parallel size must divide 28.",
+    "repositoryExampleParallelism": {"tensorParallel": 4, "pipelineParallel": 2},
+    "sampling": {"repositoryDeterministicRecommendation": "temperature=0 (greedy)", "paperReportedSetting": "temperature=1.0, top_p=0.7", "reproductionFlag": "--temperature 1.0 --top_p 0.7"},
+    "metrics": {"typeAccuracy": "Function-name sequence exact match against the best-matching gold instance.", "precision": "Function-name set overlap against the best-matching gold instance.", "recall": "Function-name set overlap against the best-matching gold instance.", "f1": "Function-name set overlap against the best-matching gold instance.", "falseTriggerRate": "False triggers on no-action instances."}
+  },
+  "publishedReferenceResults": {
+    "model": "Qwen2.5-VL-7B-Instruct + Proactive",
+    "setting": "Full benchmark, 3658 instances, temperature 0 greedy",
+    "units": "percent",
+    "overall": {"typeAccuracy": 49.29, "precision": 54.23, "recall": 54.19, "f1": 53.83, "falseTriggerRate": 8.86},
+    "byLevel": {
+      "L1": {"typeAccuracy": 72.41, "precision": 75.2, "recall": 75.33, "f1": 75.16, "falseTriggerRate": 6.98},
+      "L2": {"typeAccuracy": 57.93, "precision": 63.52, "recall": 63.44, "f1": 63.1, "falseTriggerRate": 7.12},
+      "L3": {"typeAccuracy": 38.99, "precision": 43.9, "recall": 43.85, "f1": 43.45, "falseTriggerRate": 11.23}
+    },
+    "byModality": {
+      "TEXT": {"typeAccuracy": 64.04, "precision": 65.6, "recall": 65.58, "f1": 65.46, "falseTriggerRate": 1.31},
+      "GUI": {"typeAccuracy": 34.57, "precision": 42.88, "recall": 42.81, "f1": 42.23, "falseTriggerRate": 24.37}
+    },
+    "additionalAbstractComparisons": {"fineTunedQwen2_5_VL_7B_InstructSuccessRate": 20.82, "o1SuccessRate": 17.02, "gpt5SuccessRate": 11.37, "status": "PUBLISHED_ABSTRACT_VALUES_NOT_REPRODUCED_LOCALLY"}
+  },
+  "fitAssessment": {
+    "strengths": ["Public official benchmark repository and declared public dataset/model links.", "Four explicit context dimensions make proactive context coverage inspectable.", "Function-sequence scoring and false-trigger rate provide actionable success and over-intervention measures.", "Difficulty and modality breakdowns expose weaknesses hidden by an overall score."],
+    "limitations": ["Closer to offline intent and action-sequence planning than live phone interaction.", "Real interruption cost, consent, user trust, and app-state volatility are under-modeled.", "Function-sequence overlap does not prove that an intervention improved the user task.", "The public repository does not itself establish a full local reproduction.", "The paper and repository disagree on instance and API counts.", "Dataset revision, splits, and file sizes remain unverified."],
+    "localFeasibility": {"status": "NOT_RUN_GPU_VLLM_AND_DATASET_ACCESS_REQUIRED", "blockers": ["No local GPU/vLLM execution was performed.", "No dataset or model was downloaded.", "No dataset revision pin was obtained.", "The declared non-commercial share-alike license must be respected in any use or redistribution."]}
+  },
+  "nextStrictEvaluation": ["Obtain an immutable Hugging Face dataset revision and verify file hashes, sizes, and splits.", "Inspect evaluation/inference_and_eval.py at the pinned repository revision before execution.", "Separate greedy deterministic results from the paper temperature 1.0 setting.", "Run exact-match and function-set scoring with no training on evaluation instances.", "Report overall, difficulty-level, modality, and no-action false-trigger results with denominators.", "Preserve failures and ambiguous outputs rather than selecting only successful examples.", "Do not infer natural deployment quality or world-best status from this offline benchmark."],
+  "evidenceClassification": "PUBLISHED_EXTERNAL_BENCHMARK_ASSESSMENT_ONLY",
+  "completionStatus": "NOT_ACHIEVED"
+}

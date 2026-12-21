@@ -1,0 +1,1229 @@
+{
+  "classification": "post-hoc-control-attribution-diagnostic; no policy refit",
+  "rows": [
+    {
+      "index": 0,
+      "mechanism": "uninformative-to-persistence",
+      "conditions": {
+        "full-review": {
+          "query": "none",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": -0.4
+        },
+        "frozen-review": {
+          "query": "none",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": -0.4000000000000006
+        },
+        "action-only-review": {
+          "query": "none",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": -0.4
+        },
+        "fixed-history": {
+          "query": "inspect:s0",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 1,
+            "inspect:s1": 0
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": 0.7127865484429087
+        }
+      },
+      "sameActionAsActionOnly": true,
+      "sameQueryAsActionOnly": true,
+      "sameActionLawAsActionOnly": true
+    },
+    {
+      "index": 1,
+      "mechanism": "uninformative-to-persistence",
+      "conditions": {
+        "full-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": true,
+          "goal": true,
+          "predictedInformationNet": -0.4
+        },
+        "frozen-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": true,
+          "goal": true,
+          "predictedInformationNet": -0.4000000000000006
+        },
+        "action-only-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": true,
+          "goal": true,
+          "predictedInformationNet": -0.4
+        },
+        "fixed-history": {
+          "query": "inspect:s0",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 1,
+            "inspect:s1": 0
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": 0.7127865484429087
+        }
+      },
+      "sameActionAsActionOnly": true,
+      "sameQueryAsActionOnly": true,
+      "sameActionLawAsActionOnly": true
+    },
+    {
+      "index": 2,
+      "mechanism": "persistence-to-inversion",
+      "conditions": {
+        "full-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 0,
+            "inspect:s1": 1
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": 1.03126808209156
+        },
+        "frozen-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 0,
+            "inspect:s1": 1
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": 0.5133141279013994
+        },
+        "action-only-review": {
+          "query": "none",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": -0.4
+        },
+        "fixed-history": {
+          "query": "inspect:s0",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 1,
+            "inspect:s1": 0
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": 0.7127865484429087
+        }
+      },
+      "sameActionAsActionOnly": true,
+      "sameQueryAsActionOnly": false,
+      "sameActionLawAsActionOnly": true
+    },
+    {
+      "index": 3,
+      "mechanism": "uninformative-to-persistence",
+      "conditions": {
+        "full-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": true,
+          "goal": true,
+          "predictedInformationNet": -0.37209527834339284
+        },
+        "frozen-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": true,
+          "goal": true,
+          "predictedInformationNet": -0.4000000000000006
+        },
+        "action-only-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": true,
+          "goal": true,
+          "predictedInformationNet": -0.4000000000000006
+        },
+        "fixed-history": {
+          "query": "inspect:s0",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 1,
+            "inspect:s1": 0
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": 0.7127865484429087
+        }
+      },
+      "sameActionAsActionOnly": true,
+      "sameQueryAsActionOnly": true,
+      "sameActionLawAsActionOnly": true
+    },
+    {
+      "index": 4,
+      "mechanism": "persistence-to-inversion",
+      "conditions": {
+        "full-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 0,
+            "inspect:s1": 1
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": 0.8037364943304953
+        },
+        "frozen-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 0,
+            "inspect:s1": 1
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": 0.5133141279013994
+        },
+        "action-only-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": true,
+          "goal": false,
+          "predictedInformationNet": -0.4
+        },
+        "fixed-history": {
+          "query": "inspect:s0",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 1,
+            "inspect:s1": 0
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": 0.7127865484429087
+        }
+      },
+      "sameActionAsActionOnly": true,
+      "sameQueryAsActionOnly": true,
+      "sameActionLawAsActionOnly": true
+    },
+    {
+      "index": 5,
+      "mechanism": "persistence-to-inversion",
+      "conditions": {
+        "full-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 0,
+            "inspect:s1": 1
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": 0.6547126083922695
+        },
+        "frozen-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 0,
+            "inspect:s1": 1
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": 0.5133141279013994
+        },
+        "action-only-review": {
+          "query": "none",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": -0.4
+        },
+        "fixed-history": {
+          "query": "inspect:s0",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 1,
+            "inspect:s1": 0
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": 0.7127865484429087
+        }
+      },
+      "sameActionAsActionOnly": false,
+      "sameQueryAsActionOnly": false,
+      "sameActionLawAsActionOnly": false
+    },
+    {
+      "index": 6,
+      "mechanism": "persistence-to-inversion",
+      "conditions": {
+        "full-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 0,
+            "inspect:s1": 1
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": 0.18543136618842715
+        },
+        "frozen-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 0,
+            "inspect:s1": 1
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": 0.5133141279013994
+        },
+        "action-only-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": true,
+          "goal": true,
+          "predictedInformationNet": -0.4
+        },
+        "fixed-history": {
+          "query": "inspect:s0",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 1,
+            "inspect:s1": 0
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": 0.7127865484429087
+        }
+      },
+      "sameActionAsActionOnly": false,
+      "sameQueryAsActionOnly": true,
+      "sameActionLawAsActionOnly": false
+    },
+    {
+      "index": 7,
+      "mechanism": "persistence-to-inversion",
+      "conditions": {
+        "full-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 0,
+            "inspect:s1": 1
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": 0.11403537123735763
+        },
+        "frozen-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 0,
+            "inspect:s1": 1
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": 0.5133141279013994
+        },
+        "action-only-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": true,
+          "goal": true,
+          "predictedInformationNet": -0.4
+        },
+        "fixed-history": {
+          "query": "inspect:s0",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 1,
+            "inspect:s1": 0
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": 0.7127865484429087
+        }
+      },
+      "sameActionAsActionOnly": true,
+      "sameQueryAsActionOnly": true,
+      "sameActionLawAsActionOnly": true
+    },
+    {
+      "index": 8,
+      "mechanism": "persistence-to-inversion",
+      "conditions": {
+        "full-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 0,
+            "inspect:s1": 1
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": 0.19462761535742856
+        },
+        "frozen-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 0,
+            "inspect:s1": 1
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": 0.5133141279013994
+        },
+        "action-only-review": {
+          "query": "none",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": -0.4
+        },
+        "fixed-history": {
+          "query": "inspect:s0",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 1,
+            "inspect:s1": 0
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": 0.7127865484429087
+        }
+      },
+      "sameActionAsActionOnly": false,
+      "sameQueryAsActionOnly": false,
+      "sameActionLawAsActionOnly": false
+    },
+    {
+      "index": 9,
+      "mechanism": "uninformative-to-persistence",
+      "conditions": {
+        "full-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": true,
+          "goal": false,
+          "predictedInformationNet": -0.39174386136070655
+        },
+        "frozen-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": true,
+          "goal": false,
+          "predictedInformationNet": -0.4000000000000006
+        },
+        "action-only-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": true,
+          "goal": false,
+          "predictedInformationNet": -0.39999999999999947
+        },
+        "fixed-history": {
+          "query": "inspect:s0",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 1,
+            "inspect:s1": 0
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": 0.7127865484429087
+        }
+      },
+      "sameActionAsActionOnly": true,
+      "sameQueryAsActionOnly": true,
+      "sameActionLawAsActionOnly": true
+    },
+    {
+      "index": 10,
+      "mechanism": "uninformative-to-persistence",
+      "conditions": {
+        "full-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 0,
+            "inspect:s1": 1
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": 0.016341498137716015
+        },
+        "frozen-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": true,
+          "goal": false,
+          "predictedInformationNet": -0.4000000000000006
+        },
+        "action-only-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": true,
+          "goal": false,
+          "predictedInformationNet": -0.39999999999999947
+        },
+        "fixed-history": {
+          "query": "inspect:s0",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 1,
+            "inspect:s1": 0
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": 0.7127865484429087
+        }
+      },
+      "sameActionAsActionOnly": false,
+      "sameQueryAsActionOnly": true,
+      "sameActionLawAsActionOnly": false
+    },
+    {
+      "index": 11,
+      "mechanism": "uninformative-to-persistence",
+      "conditions": {
+        "full-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 0,
+            "inspect:s1": 1
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": 0.0028015141025383716
+        },
+        "frozen-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": true,
+          "goal": false,
+          "predictedInformationNet": -0.4000000000000006
+        },
+        "action-only-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": true,
+          "goal": false,
+          "predictedInformationNet": -0.4
+        },
+        "fixed-history": {
+          "query": "inspect:s0",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 1,
+            "inspect:s1": 0
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": 0.7127865484429087
+        }
+      },
+      "sameActionAsActionOnly": false,
+      "sameQueryAsActionOnly": true,
+      "sameActionLawAsActionOnly": false
+    },
+    {
+      "index": 12,
+      "mechanism": "persistence-to-inversion",
+      "conditions": {
+        "full-review": {
+          "query": "none",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": -0.07561576595834774
+        },
+        "frozen-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 0,
+            "inspect:s1": 1
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": 0.5133141279013994
+        },
+        "action-only-review": {
+          "query": "none",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": -0.4
+        },
+        "fixed-history": {
+          "query": "inspect:s0",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 1,
+            "inspect:s1": 0
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": 0.7127865484429087
+        }
+      },
+      "sameActionAsActionOnly": true,
+      "sameQueryAsActionOnly": true,
+      "sameActionLawAsActionOnly": true
+    },
+    {
+      "index": 13,
+      "mechanism": "persistence-to-inversion",
+      "conditions": {
+        "full-review": {
+          "query": "none",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": -0.043311987205216285
+        },
+        "frozen-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 0,
+            "inspect:s1": 1
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": 0.5133141279013994
+        },
+        "action-only-review": {
+          "query": "none",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": -0.4000000000000006
+        },
+        "fixed-history": {
+          "query": "inspect:s0",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 1,
+            "inspect:s1": 0
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": 0.7127865484429087
+        }
+      },
+      "sameActionAsActionOnly": true,
+      "sameQueryAsActionOnly": true,
+      "sameActionLawAsActionOnly": true
+    },
+    {
+      "index": 14,
+      "mechanism": "uninformative-to-persistence",
+      "conditions": {
+        "full-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 0,
+            "inspect:s1": 1
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": 0.034106822816921734
+        },
+        "frozen-review": {
+          "query": "none",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": -0.4000000000000006
+        },
+        "action-only-review": {
+          "query": "none",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s0",
+          "actionLaw": {
+            "s0": 0.9499999999999993,
+            "s1": 0.05000000000000071
+          },
+          "experimental": false,
+          "goal": false,
+          "predictedInformationNet": -0.4
+        },
+        "fixed-history": {
+          "query": "inspect:s0",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 1,
+            "inspect:s1": 0
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": 0.7127865484429087
+        }
+      },
+      "sameActionAsActionOnly": false,
+      "sameQueryAsActionOnly": false,
+      "sameActionLawAsActionOnly": false
+    },
+    {
+      "index": 15,
+      "mechanism": "uninformative-to-persistence",
+      "conditions": {
+        "full-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": true,
+          "goal": true,
+          "predictedInformationNet": -0.04407460009974434
+        },
+        "frozen-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": true,
+          "goal": true,
+          "predictedInformationNet": -0.4000000000000006
+        },
+        "action-only-review": {
+          "query": "inspect:s1",
+          "queryLaw": {
+            "none": 0.5,
+            "inspect:s0": 0,
+            "inspect:s1": 0.5
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": true,
+          "goal": true,
+          "predictedInformationNet": -0.4
+        },
+        "fixed-history": {
+          "query": "inspect:s0",
+          "queryLaw": {
+            "none": 0,
+            "inspect:s0": 1,
+            "inspect:s1": 0
+          },
+          "action": "s1",
+          "actionLaw": {
+            "s0": 0.04999999999999716,
+            "s1": 0.9500000000000028
+          },
+          "experimental": false,
+          "goal": true,
+          "predictedInformationNet": 0.7127865484429087
+        }
+      },
+      "sameActionAsActionOnly": true,
+      "sameQueryAsActionOnly": true,
+      "sameActionLawAsActionOnly": true
+    }
+  ],
+  "partitions": [
+    {
+      "mechanism": "persistence-to-inversion",
+      "conditions": {
+        "full-review": {
+          "goals": 2,
+          "queries": 6
+        },
+        "frozen-review": {
+          "goals": 1,
+          "queries": 8
+        },
+        "action-only-review": {
+          "goals": 5,
+          "queries": 3
+        },
+        "fixed-history": {
+          "goals": 1,
+          "queries": 8
+        }
+      }
+    },
+    {
+      "mechanism": "uninformative-to-persistence",
+      "conditions": {
+        "full-review": {
+          "goals": 7,
+          "queries": 7
+        },
+        "frozen-review": {
+          "goals": 4,
+          "queries": 6
+        },
+        "action-only-review": {
+          "goals": 4,
+          "queries": 6
+        },
+        "fixed-history": {
+          "goals": 8,
+          "queries": 8
+        }
+      }
+    }
+  ],
+  "fullActionOnly": {
+    "changedActions": 6,
+    "changedActionLaws": 6,
+    "changedQueries": 4
+  },
+  "pureQueryLearningEffectIdentifiable": false,
+  "limitations": [
+    "action-only-review suppresses acquired-label and transition updates and direct conditional label use, while preserving real queries and experimental action preferences.",
+    "Those changes also alter query admission and experimental exposure; this is a package ablation, not an isolated feedback-learning intervention.",
+    "Fixed-history is a nonlearning response baseline with an explicit positive-persistence assumption.",
+    "Mechanism names are scorer-only hidden labels, never supplied to the learner."
+  ]
+}

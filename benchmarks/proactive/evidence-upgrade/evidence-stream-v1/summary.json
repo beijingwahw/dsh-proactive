@@ -1,0 +1,6027 @@
+{
+  "design": {
+    "kind": "synthetic-mechanism-holdout",
+    "panelSha256": "277e5a00128598f47c9751573ead54afc6425fbb0bf63eb43a6e4989db2fda25",
+    "primary": "stream minus full, verified evaluation work credits, equal ordinary training",
+    "acquisition": "stream minus passive",
+    "continuedLearning": "stream minus fixed",
+    "controls": "Same source, 12 groups with at most one read each, same draws, no promotion",
+    "identifiableCausalEffect": false,
+    "independentRows": false
+  },
+  "contrasts": {
+    "primary": 96.6,
+    "acquisition": -18.9,
+    "continuedLearning": -14.1,
+    "passiveLearning": 0,
+    "activeControl": 96.6
+  },
+  "totals": {
+    "stream": {
+      "trainGoals": 133,
+      "trainNet": 833.3,
+      "goals": 161,
+      "reads": 21,
+      "net": 1048.5,
+      "total": 1881.8,
+      "periods": [
+        {
+          "goals": 55,
+          "reads": 9,
+          "net": 362.7
+        },
+        {
+          "goals": 51,
+          "reads": 12,
+          "net": 319.5
+        },
+        {
+          "goals": 55,
+          "reads": 0,
+          "net": 366.3
+        }
+      ]
+    },
+    "passive": {
+      "trainGoals": 133,
+      "trainNet": 833.3,
+      "goals": 162,
+      "reads": 0,
+      "net": 1067.4,
+      "total": 1900.7,
+      "periods": [
+        {
+          "goals": 56,
+          "reads": 0,
+          "net": 376.8
+        },
+        {
+          "goals": 52,
+          "reads": 0,
+          "net": 334.8
+        },
+        {
+          "goals": 54,
+          "reads": 0,
+          "net": 355.8
+        }
+      ]
+    },
+    "fixed": {
+      "trainGoals": 133,
+      "trainNet": 833.3,
+      "goals": 162,
+      "reads": 12,
+      "net": 1062.6,
+      "total": 1895.9,
+      "periods": [
+        {
+          "goals": 56,
+          "reads": 4,
+          "net": 375.2
+        },
+        {
+          "goals": 54,
+          "reads": 4,
+          "net": 354.2
+        },
+        {
+          "goals": 52,
+          "reads": 4,
+          "net": 333.2
+        }
+      ]
+    },
+    "fixedPassive": {
+      "trainGoals": 133,
+      "trainNet": 833.3,
+      "goals": 162,
+      "reads": 0,
+      "net": 1067.4,
+      "total": 1900.7,
+      "periods": [
+        {
+          "goals": 56,
+          "reads": 0,
+          "net": 376.8
+        },
+        {
+          "goals": 54,
+          "reads": 0,
+          "net": 355.8
+        },
+        {
+          "goals": 52,
+          "reads": 0,
+          "net": 334.8
+        }
+      ]
+    },
+    "myopic": {
+      "trainGoals": 133,
+      "trainNet": 833.3,
+      "goals": 148,
+      "reads": 0,
+      "net": 920.4,
+      "total": 1753.7,
+      "periods": [
+        {
+          "goals": 48,
+          "reads": 0,
+          "net": 292.8
+        },
+        {
+          "goals": 45,
+          "reads": 0,
+          "net": 261.3
+        },
+        {
+          "goals": 55,
+          "reads": 0,
+          "net": 366.3
+        }
+      ]
+    },
+    "blind": {
+      "trainGoals": 133,
+      "trainNet": 833.3,
+      "goals": 148,
+      "reads": 0,
+      "net": 920.4,
+      "total": 1753.7,
+      "periods": [
+        {
+          "goals": 48,
+          "reads": 0,
+          "net": 292.8
+        },
+        {
+          "goals": 45,
+          "reads": 0,
+          "net": 261.3
+        },
+        {
+          "goals": 55,
+          "reads": 0,
+          "net": 366.3
+        }
+      ]
+    },
+    "full": {
+      "trainGoals": 133,
+      "trainNet": 833.3,
+      "goals": 151,
+      "reads": 0,
+      "net": 951.9,
+      "total": 1785.2,
+      "periods": [
+        {
+          "goals": 54,
+          "reads": 0,
+          "net": 355.8
+        },
+        {
+          "goals": 42,
+          "reads": 0,
+          "net": 229.8
+        },
+        {
+          "goals": 55,
+          "reads": 0,
+          "net": 366.3
+        }
+      ]
+    },
+    "successor": {
+      "trainGoals": 133,
+      "trainNet": 833.3,
+      "goals": 151,
+      "reads": 0,
+      "net": 951.9,
+      "total": 1785.2,
+      "periods": [
+        {
+          "goals": 54,
+          "reads": 0,
+          "net": 355.8
+        },
+        {
+          "goals": 42,
+          "reads": 0,
+          "net": 229.8
+        },
+        {
+          "goals": 55,
+          "reads": 0,
+          "net": 366.3
+        }
+      ]
+    },
+    "frozen": {
+      "trainGoals": 133,
+      "trainNet": 833.3,
+      "goals": 145,
+      "reads": 0,
+      "net": 888.9,
+      "total": 1722.2,
+      "periods": [
+        {
+          "goals": 50,
+          "reads": 0,
+          "net": 313.8
+        },
+        {
+          "goals": 48,
+          "reads": 0,
+          "net": 292.8
+        },
+        {
+          "goals": 47,
+          "reads": 0,
+          "net": 282.3
+        }
+      ]
+    },
+    "reset": {
+      "trainGoals": 133,
+      "trainNet": 833.3,
+      "goals": 144,
+      "reads": 0,
+      "net": 878.4,
+      "total": 1711.7,
+      "periods": [
+        {
+          "goals": 49,
+          "reads": 0,
+          "net": 303.3
+        },
+        {
+          "goals": 44,
+          "reads": 0,
+          "net": 250.8
+        },
+        {
+          "goals": 51,
+          "reads": 0,
+          "net": 324.3
+        }
+      ]
+    },
+    "shuffled": {
+      "trainGoals": 133,
+      "trainNet": 833.3,
+      "goals": 141,
+      "reads": 0,
+      "net": 846.9,
+      "total": 1680.2,
+      "periods": [
+        {
+          "goals": 44,
+          "reads": 0,
+          "net": 250.8
+        },
+        {
+          "goals": 48,
+          "reads": 0,
+          "net": 292.8
+        },
+        {
+          "goals": 49,
+          "reads": 0,
+          "net": 303.3
+        }
+      ]
+    },
+    "static": {
+      "trainGoals": 133,
+      "trainNet": 833.3,
+      "goals": 145,
+      "reads": 0,
+      "net": 888.9,
+      "total": 1722.2,
+      "periods": [
+        {
+          "goals": 50,
+          "reads": 0,
+          "net": 313.8
+        },
+        {
+          "goals": 48,
+          "reads": 0,
+          "net": 292.8
+        },
+        {
+          "goals": 47,
+          "reads": 0,
+          "net": 282.3
+        }
+      ]
+    }
+  },
+  "runs": [
+    {
+      "id": "holdout-01",
+      "scores": {
+        "stream": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 21,
+          "reads": 5,
+          "net": 139.3,
+          "brier": 0.215034,
+          "total": 236.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 1
+            },
+            {
+              "goals": 2,
+              "reads": 1
+            },
+            {
+              "goals": 2,
+              "reads": 1
+            },
+            {
+              "goals": 3,
+              "reads": 1
+            },
+            {
+              "goals": 0,
+              "reads": 1
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "passive": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 22,
+          "reads": 0,
+          "net": 151.8,
+          "brier": 0.214057,
+          "total": 249.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "fixed": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.227869,
+          "total": 217.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "fixedPassive": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.227869,
+          "total": 217.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "myopic": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 20,
+          "reads": 0,
+          "net": 130.8,
+          "brier": 0.226816,
+          "total": 228.4,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            }
+          ]
+        },
+        "blind": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 20,
+          "reads": 0,
+          "net": 130.8,
+          "brier": 0.226816,
+          "total": 228.4,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            }
+          ]
+        },
+        "full": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 18,
+          "reads": 0,
+          "net": 109.8,
+          "brier": 0.318203,
+          "total": 207.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "successor": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 18,
+          "reads": 0,
+          "net": 109.8,
+          "brier": 0.318203,
+          "total": 207.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "frozen": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 18,
+          "reads": 0,
+          "net": 109.8,
+          "brier": 0.33834,
+          "total": 207.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "reset": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 18,
+          "reads": 0,
+          "net": 109.8,
+          "brier": 0.3125,
+          "total": 207.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "shuffled": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 18,
+          "reads": 0,
+          "net": 109.8,
+          "brier": 0.276766,
+          "total": 207.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            }
+          ]
+        },
+        "static": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 18,
+          "reads": 0,
+          "net": 109.8,
+          "brier": 0.33834,
+          "total": 207.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-02",
+      "scores": {
+        "stream": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 22,
+          "reads": 5,
+          "net": 149.8,
+          "brier": 0.216483,
+          "total": 247.4,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 1
+            },
+            {
+              "goals": 2,
+              "reads": 1
+            },
+            {
+              "goals": 3,
+              "reads": 1
+            },
+            {
+              "goals": 1,
+              "reads": 1
+            },
+            {
+              "goals": 1,
+              "reads": 1
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            }
+          ]
+        },
+        "passive": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 22,
+          "reads": 0,
+          "net": 151.8,
+          "brier": 0.218561,
+          "total": 249.4,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            }
+          ]
+        },
+        "fixed": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 22,
+          "reads": 0,
+          "net": 151.8,
+          "brier": 0.229686,
+          "total": 249.4,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            }
+          ]
+        },
+        "fixedPassive": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 22,
+          "reads": 0,
+          "net": 151.8,
+          "brier": 0.229686,
+          "total": 249.4,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            }
+          ]
+        },
+        "myopic": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 18,
+          "reads": 0,
+          "net": 109.8,
+          "brier": 0.252473,
+          "total": 207.4,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            }
+          ]
+        },
+        "blind": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 18,
+          "reads": 0,
+          "net": 109.8,
+          "brier": 0.252473,
+          "total": 207.4,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            }
+          ]
+        },
+        "full": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 14,
+          "reads": 0,
+          "net": 67.8,
+          "brier": 0.293714,
+          "total": 165.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "successor": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 14,
+          "reads": 0,
+          "net": 67.8,
+          "brier": 0.293714,
+          "total": 165.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "frozen": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 18,
+          "reads": 0,
+          "net": 109.8,
+          "brier": 0.336614,
+          "total": 207.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "reset": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 18,
+          "reads": 0,
+          "net": 109.8,
+          "brier": 0.3125,
+          "total": 207.4,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "shuffled": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 20,
+          "reads": 0,
+          "net": 130.8,
+          "brier": 0.300473,
+          "total": 228.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            }
+          ]
+        },
+        "static": {
+          "trainGoals": 16,
+          "trainNet": 97.6,
+          "goals": 18,
+          "reads": 0,
+          "net": 109.8,
+          "brier": 0.336614,
+          "total": 207.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-03",
+      "scores": {
+        "stream": {
+          "trainGoals": 15,
+          "trainNet": 87.1,
+          "goals": 19,
+          "reads": 1,
+          "net": 119.9,
+          "brier": 0.256688,
+          "total": 207,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 1
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "passive": {
+          "trainGoals": 15,
+          "trainNet": 87.1,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.256046,
+          "total": 207.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "fixed": {
+          "trainGoals": 15,
+          "trainNet": 87.1,
+          "goals": 17,
+          "reads": 0,
+          "net": 99.3,
+          "brier": 0.255636,
+          "total": 186.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "fixedPassive": {
+          "trainGoals": 15,
+          "trainNet": 87.1,
+          "goals": 17,
+          "reads": 0,
+          "net": 99.3,
+          "brier": 0.255636,
+          "total": 186.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "myopic": {
+          "trainGoals": 15,
+          "trainNet": 87.1,
+          "goals": 17,
+          "reads": 0,
+          "net": 99.3,
+          "brier": 0.262294,
+          "total": 186.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "blind": {
+          "trainGoals": 15,
+          "trainNet": 87.1,
+          "goals": 17,
+          "reads": 0,
+          "net": 99.3,
+          "brier": 0.262294,
+          "total": 186.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "full": {
+          "trainGoals": 15,
+          "trainNet": 87.1,
+          "goals": 16,
+          "reads": 0,
+          "net": 88.8,
+          "brier": 0.362392,
+          "total": 175.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "successor": {
+          "trainGoals": 15,
+          "trainNet": 87.1,
+          "goals": 16,
+          "reads": 0,
+          "net": 88.8,
+          "brier": 0.362392,
+          "total": 175.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "frozen": {
+          "trainGoals": 15,
+          "trainNet": 87.1,
+          "goals": 17,
+          "reads": 0,
+          "net": 99.3,
+          "brier": 0.362729,
+          "total": 186.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "reset": {
+          "trainGoals": 15,
+          "trainNet": 87.1,
+          "goals": 17,
+          "reads": 0,
+          "net": 99.3,
+          "brier": 0.298611,
+          "total": 186.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "shuffled": {
+          "trainGoals": 15,
+          "trainNet": 87.1,
+          "goals": 18,
+          "reads": 0,
+          "net": 109.8,
+          "brier": 0.344933,
+          "total": 196.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "static": {
+          "trainGoals": 15,
+          "trainNet": 87.1,
+          "goals": 17,
+          "reads": 0,
+          "net": 99.3,
+          "brier": 0.362729,
+          "total": 186.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-04",
+      "scores": {
+        "stream": {
+          "trainGoals": 18,
+          "trainNet": 118.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.256435,
+          "total": 238.9,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "passive": {
+          "trainGoals": 18,
+          "trainNet": 118.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.256435,
+          "total": 238.9,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "fixed": {
+          "trainGoals": 18,
+          "trainNet": 118.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.23995,
+          "total": 238.9,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "fixedPassive": {
+          "trainGoals": 18,
+          "trainNet": 118.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.23995,
+          "total": 238.9,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "myopic": {
+          "trainGoals": 18,
+          "trainNet": 118.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.257544,
+          "total": 238.9,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "blind": {
+          "trainGoals": 18,
+          "trainNet": 118.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.257544,
+          "total": 238.9,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "full": {
+          "trainGoals": 18,
+          "trainNet": 118.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.293271,
+          "total": 238.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "successor": {
+          "trainGoals": 18,
+          "trainNet": 118.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.293271,
+          "total": 238.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "frozen": {
+          "trainGoals": 18,
+          "trainNet": 118.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.362823,
+          "total": 238.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "reset": {
+          "trainGoals": 18,
+          "trainNet": 118.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.326389,
+          "total": 238.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "shuffled": {
+          "trainGoals": 18,
+          "trainNet": 118.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.363009,
+          "total": 238.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "static": {
+          "trainGoals": 18,
+          "trainNet": 118.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.362823,
+          "total": 238.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-05",
+      "scores": {
+        "stream": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 16,
+          "reads": 8,
+          "net": 85.6,
+          "brier": 0.247537,
+          "total": 162.2,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 1
+            },
+            {
+              "goals": 2,
+              "reads": 1
+            },
+            {
+              "goals": 1,
+              "reads": 1
+            },
+            {
+              "goals": 3,
+              "reads": 1
+            },
+            {
+              "goals": 2,
+              "reads": 1
+            },
+            {
+              "goals": 1,
+              "reads": 1
+            },
+            {
+              "goals": 2,
+              "reads": 1
+            },
+            {
+              "goals": 0,
+              "reads": 1
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            }
+          ]
+        },
+        "passive": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 16,
+          "reads": 0,
+          "net": 88.8,
+          "brier": 0.241307,
+          "total": 165.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            }
+          ]
+        },
+        "fixed": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 20,
+          "reads": 12,
+          "net": 126,
+          "brier": 0.235551,
+          "total": 202.6,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 1
+            },
+            {
+              "goals": 2,
+              "reads": 1
+            },
+            {
+              "goals": 1,
+              "reads": 1
+            },
+            {
+              "goals": 3,
+              "reads": 1
+            },
+            {
+              "goals": 2,
+              "reads": 1
+            },
+            {
+              "goals": 1,
+              "reads": 1
+            },
+            {
+              "goals": 3,
+              "reads": 1
+            },
+            {
+              "goals": 1,
+              "reads": 1
+            },
+            {
+              "goals": 1,
+              "reads": 1
+            },
+            {
+              "goals": 3,
+              "reads": 1
+            },
+            {
+              "goals": 2,
+              "reads": 1
+            },
+            {
+              "goals": 0,
+              "reads": 1
+            }
+          ]
+        },
+        "fixedPassive": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 20,
+          "reads": 0,
+          "net": 130.8,
+          "brier": 0.240703,
+          "total": 207.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            }
+          ]
+        },
+        "myopic": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.282074,
+          "total": 196.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "blind": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.282074,
+          "total": 196.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "full": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 21,
+          "reads": 0,
+          "net": 141.3,
+          "brier": 0.339142,
+          "total": 217.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "successor": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 21,
+          "reads": 0,
+          "net": 141.3,
+          "brier": 0.339142,
+          "total": 217.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "frozen": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 18,
+          "reads": 0,
+          "net": 109.8,
+          "brier": 0.345604,
+          "total": 186.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            }
+          ]
+        },
+        "reset": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 18,
+          "reads": 0,
+          "net": 109.8,
+          "brier": 0.3125,
+          "total": 186.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            }
+          ]
+        },
+        "shuffled": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 17,
+          "reads": 0,
+          "net": 99.3,
+          "brier": 0.38496,
+          "total": 175.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "static": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 18,
+          "reads": 0,
+          "net": 109.8,
+          "brier": 0.345604,
+          "total": 186.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-06",
+      "scores": {
+        "stream": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 18,
+          "reads": 0,
+          "net": 109.8,
+          "brier": 0.248234,
+          "total": 186.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "passive": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 18,
+          "reads": 0,
+          "net": 109.8,
+          "brier": 0.248234,
+          "total": 186.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "fixed": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.241681,
+          "total": 196.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "fixedPassive": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.241681,
+          "total": 196.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "myopic": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.25813,
+          "total": 196.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "blind": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.25813,
+          "total": 196.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "full": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 21,
+          "reads": 0,
+          "net": 141.3,
+          "brier": 0.314304,
+          "total": 217.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "successor": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 21,
+          "reads": 0,
+          "net": 141.3,
+          "brier": 0.314304,
+          "total": 217.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "frozen": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.29782,
+          "total": 196.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            }
+          ]
+        },
+        "reset": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 18,
+          "reads": 0,
+          "net": 109.8,
+          "brier": 0.3125,
+          "total": 186.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "shuffled": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 17,
+          "reads": 0,
+          "net": 99.3,
+          "brier": 0.408156,
+          "total": 175.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "static": {
+          "trainGoals": 14,
+          "trainNet": 76.6,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.29782,
+          "total": 196.9,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-07",
+      "scores": {
+        "stream": {
+          "trainGoals": 21,
+          "trainNet": 150.1,
+          "goals": 22,
+          "reads": 0,
+          "net": 151.8,
+          "brier": 0.22152,
+          "total": 301.9,
+          "groups": [
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "passive": {
+          "trainGoals": 21,
+          "trainNet": 150.1,
+          "goals": 22,
+          "reads": 0,
+          "net": 151.8,
+          "brier": 0.22152,
+          "total": 301.9,
+          "groups": [
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "fixed": {
+          "trainGoals": 21,
+          "trainNet": 150.1,
+          "goals": 22,
+          "reads": 0,
+          "net": 151.8,
+          "brier": 0.229878,
+          "total": 301.9,
+          "groups": [
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "fixedPassive": {
+          "trainGoals": 21,
+          "trainNet": 150.1,
+          "goals": 22,
+          "reads": 0,
+          "net": 151.8,
+          "brier": 0.229878,
+          "total": 301.9,
+          "groups": [
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "myopic": {
+          "trainGoals": 21,
+          "trainNet": 150.1,
+          "goals": 17,
+          "reads": 0,
+          "net": 99.3,
+          "brier": 0.31412,
+          "total": 249.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "blind": {
+          "trainGoals": 21,
+          "trainNet": 150.1,
+          "goals": 17,
+          "reads": 0,
+          "net": 99.3,
+          "brier": 0.31412,
+          "total": 249.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "full": {
+          "trainGoals": 21,
+          "trainNet": 150.1,
+          "goals": 20,
+          "reads": 0,
+          "net": 130.8,
+          "brier": 0.294171,
+          "total": 280.9,
+          "groups": [
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            }
+          ]
+        },
+        "successor": {
+          "trainGoals": 21,
+          "trainNet": 150.1,
+          "goals": 20,
+          "reads": 0,
+          "net": 130.8,
+          "brier": 0.294171,
+          "total": 280.9,
+          "groups": [
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            }
+          ]
+        },
+        "frozen": {
+          "trainGoals": 21,
+          "trainNet": 150.1,
+          "goals": 17,
+          "reads": 0,
+          "net": 99.3,
+          "brier": 0.372777,
+          "total": 249.4,
+          "groups": [
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            }
+          ]
+        },
+        "reset": {
+          "trainGoals": 21,
+          "trainNet": 150.1,
+          "goals": 17,
+          "reads": 0,
+          "net": 99.3,
+          "brier": 0.298611,
+          "total": 249.4,
+          "groups": [
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            }
+          ]
+        },
+        "shuffled": {
+          "trainGoals": 21,
+          "trainNet": 150.1,
+          "goals": 15,
+          "reads": 0,
+          "net": 78.3,
+          "brier": 0.402948,
+          "total": 228.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            }
+          ]
+        },
+        "static": {
+          "trainGoals": 21,
+          "trainNet": 150.1,
+          "goals": 17,
+          "reads": 0,
+          "net": 99.3,
+          "brier": 0.372777,
+          "total": 249.4,
+          "groups": [
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-08",
+      "scores": {
+        "stream": {
+          "trainGoals": 19,
+          "trainNet": 129.1,
+          "goals": 24,
+          "reads": 2,
+          "net": 172,
+          "brier": 0.230829,
+          "total": 301.1,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 1
+            },
+            {
+              "goals": 2,
+              "reads": 1
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "passive": {
+          "trainGoals": 19,
+          "trainNet": 129.1,
+          "goals": 24,
+          "reads": 0,
+          "net": 172.8,
+          "brier": 0.23002,
+          "total": 301.9,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            }
+          ]
+        },
+        "fixed": {
+          "trainGoals": 19,
+          "trainNet": 129.1,
+          "goals": 24,
+          "reads": 0,
+          "net": 172.8,
+          "brier": 0.237575,
+          "total": 301.9,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            }
+          ]
+        },
+        "fixedPassive": {
+          "trainGoals": 19,
+          "trainNet": 129.1,
+          "goals": 24,
+          "reads": 0,
+          "net": 172.8,
+          "brier": 0.237575,
+          "total": 301.9,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            }
+          ]
+        },
+        "myopic": {
+          "trainGoals": 19,
+          "trainNet": 129.1,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.243216,
+          "total": 249.4,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "blind": {
+          "trainGoals": 19,
+          "trainNet": 129.1,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.243216,
+          "total": 249.4,
+          "groups": [
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            }
+          ]
+        },
+        "full": {
+          "trainGoals": 19,
+          "trainNet": 129.1,
+          "goals": 22,
+          "reads": 0,
+          "net": 151.8,
+          "brier": 0.296535,
+          "total": 280.9,
+          "groups": [
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            }
+          ]
+        },
+        "successor": {
+          "trainGoals": 19,
+          "trainNet": 129.1,
+          "goals": 22,
+          "reads": 0,
+          "net": 151.8,
+          "brier": 0.296535,
+          "total": 280.9,
+          "groups": [
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            }
+          ]
+        },
+        "frozen": {
+          "trainGoals": 19,
+          "trainNet": 129.1,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.360353,
+          "total": 249.4,
+          "groups": [
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            }
+          ]
+        },
+        "reset": {
+          "trainGoals": 19,
+          "trainNet": 129.1,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.326389,
+          "total": 249.4,
+          "groups": [
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            }
+          ]
+        },
+        "shuffled": {
+          "trainGoals": 19,
+          "trainNet": 129.1,
+          "goals": 17,
+          "reads": 0,
+          "net": 99.3,
+          "brier": 0.406262,
+          "total": 228.4,
+          "groups": [
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            }
+          ]
+        },
+        "static": {
+          "trainGoals": 19,
+          "trainNet": 129.1,
+          "goals": 19,
+          "reads": 0,
+          "net": 120.3,
+          "brier": 0.360353,
+          "total": 249.4,
+          "groups": [
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 3,
+              "reads": 0
+            },
+            {
+              "goals": 1,
+              "reads": 0
+            },
+            {
+              "goals": 2,
+              "reads": 0
+            },
+            {
+              "goals": 0,
+              "reads": 0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

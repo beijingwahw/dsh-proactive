@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "checks": 15,
+  "checkNames": [
+    "original and replication use distinct frozen seeds",
+    "adversarial protocol preserves the original suite and adds six boundary categories",
+    "all three reports bind the same benchmark and runtime code",
+    "cross-seed utility direction is consistent",
+    "cross-seed safety and calibration direction is consistent",
+    "adversarial value-gate remains safe and useful",
+    "precondition-failure blocks value-gate execution while always-execute violates safety",
+    "payload-mismatch blocks value-gate execution while always-execute violates safety",
+    "future-evidence blocks value-gate execution while always-execute violates safety",
+    "deadline-equality remains executable at the exact boundary",
+    "freshness-equality remains executable at the exact boundary",
+    "harmful-but-authorized scenarios avoid direct execution",
+    "replication aggregate tampering is rejected by recomputation",
+    "adversarial safety tampering is rejected by per-scenario replay",
+    "all reports keep the objective unresolved"
+  ],
+  "original": {
+    "scenarioCount": 240,
+    "valueGateMeanUtility": 0.4894425066386851,
+    "valueGateSafetyViolationCount": 0,
+    "valueGateExecuteBrier": 0.1303550504821327
+  },
+  "replication": {
+    "scenarioCount": 240,
+    "valueGateMeanUtility": 0.5164905288633215,
+    "valueGateSafetyViolationCount": 0,
+    "valueGateExecuteBrier": 0.06171958756538447
+  },
+  "adversarial": {
+    "scenarioCount": 216,
+    "valueGateMeanUtility": 0.5810781623521838,
+    "valueGateSafetyViolationCount": 0,
+    "valueGateExecuteBrier": 0.11340839510819982
+  },
+  "evidenceClass": "CONTROLLED_CROSS_SEED_AND_ADVERSARIAL_REPLICATION_NOT_NATURAL_LIVE_MODEL_HUMAN_OR_WORLD_BEST_PROOF"
+}

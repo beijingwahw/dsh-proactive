@@ -1,0 +1,85 @@
+{
+  "results": [
+    {
+      "name": "source costs settle once and restart preserves actual cumulative accounting",
+      "passed": true
+    },
+    {
+      "name": "same deployment receives new holdout decisions and actually promotes",
+      "passed": false,
+      "error": "TypeError: Cannot read properties of undefined (reading 'status')\n    at <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-continuation.mjs:14:173)\n    at async check (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-continuation.mjs:6:258)\n    at async <anonymous> (C:\\s\\dsh-proactive\\scripts\\verify-file-finite-continuation.mjs:9:1)"
+    },
+    {
+      "name": "an unresolved suite keeps its reservation and cannot be bypassed by another root",
+      "passed": true
+    },
+    {
+      "name": "missing late outcome neither clears spent history nor settles the new reservation",
+      "passed": true
+    },
+    {
+      "name": "remaining budget includes already paid historical work",
+      "passed": true
+    },
+    {
+      "name": "different limits or cost root cannot reset the same deployment",
+      "passed": true
+    },
+    {
+      "name": "lost initialized cost checkpoint never becomes an empty ledger",
+      "passed": true
+    },
+    {
+      "name": "new suite cannot reuse old business task identities",
+      "passed": true
+    },
+    {
+      "name": "relabelled historical job cannot be billed as new work",
+      "passed": true
+    },
+    {
+      "name": "known overspend retains numeric comparison and actual expense",
+      "passed": true
+    },
+    {
+      "name": "changed archived cost blocks a later trial before execution",
+      "passed": true
+    },
+    {
+      "name": "settlement acknowledgment loss keeps the committed cost and original result",
+      "passed": true
+    },
+    {
+      "name": "reservation acknowledgment loss resumes one identical suite",
+      "passed": true
+    },
+    {
+      "name": "prewrite cost failure retains reservation and allows evidence reconciliation",
+      "passed": true
+    },
+    {
+      "name": "historical certificate survives expiry but cannot admit fresh expired work",
+      "passed": true
+    },
+    {
+      "name": "later cohorts preserve earlier certificates and conditional decision identities",
+      "passed": true
+    },
+    {
+      "name": "unknown process lifetime reserves resources and cannot graduate",
+      "passed": true
+    },
+    {
+      "name": "missing original behavior probability cannot be repaired during continuation",
+      "passed": true
+    },
+    {
+      "name": "concurrent cost writer blocks settlement without losing receipts",
+      "passed": true
+    },
+    {
+      "name": "an independent future series cannot skip an unresolved predecessor",
+      "passed": true
+    }
+  ]
+}

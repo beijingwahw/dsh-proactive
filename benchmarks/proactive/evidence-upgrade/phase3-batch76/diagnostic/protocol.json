@@ -1,0 +1,54 @@
+{
+  "version": "scarce-native-dispatch.v1",
+  "sourceKind": "npm-release-weeks.v1",
+  "models": [
+    "joint-pair.v1"
+  ],
+  "scopes": [
+    "root",
+    "secondary"
+  ],
+  "informationBudget": 21,
+  "metric": "work-credit per unique task. Same 10 benefit, 0.2 reasoning, 0.1 waiting, 0.4 full verification, 1 per attempted business action, 0.5 per unsuccessful executed target, 0.4 per information attempt. Charge 2 for a timely verified changed window without a captured changed file, for either skipped or wrong dispatch. Unknown, late or invalid results cannot score a verified opportunity. Resource charge and missed-opportunity loss are reported separately.",
+  "panels": [
+    {
+      "id": "weekly-eslint-late",
+      "paths": [
+        "eslint/package.json",
+        "prettier/package.json"
+      ],
+      "first": "2025-09-14",
+      "last": "2026-11-29",
+      "tip": "week-2026-11-29",
+      "parents": 63,
+      "train": 21
+    },
+    {
+      "id": "weekly-webpack-late",
+      "paths": [
+        "webpack/package.json",
+        "stylelint/package.json"
+      ],
+      "first": "2025-09-14",
+      "last": "2026-11-29",
+      "tip": "week-2026-11-29",
+      "parents": 63,
+      "train": 21
+    }
+  ],
+  "arms": [
+    [
+      "full",
+      "value",
+      "observed-value",
+      "paired-age-a1-first.v1"
+    ]
+  ],
+  "selectedRule": "paired-age-a1-first.v1",
+  "frozenBuildSha256": "f0337ddaaf03820517b65743cdf619854f4daf545942af1e20d9aa0e7e4fb208",
+  "fitSha256": "511731c12fdfc2e5dc4cbba2e5efe1db5003cbdc60cfcc3fb96c9501f83b3fe3",
+  "registrationSha256": "c9fba506385e7c2ff86c275a722319572caedecadaeaa65b36d46c789a352703",
+  "gate": "Positive realized AND final-action-integrated net improvement over both fixed schedules, batch75 opportunity, greedy, none, frozen/reset/swapped-feedback versions of the selected policy, and both static schedules, on both held-out package pairs. Duplicate candidates count as ties. No promotion on failure. Exogenous full byte verification is part of this domain; use separate direct executions. Prices and metric same as batch75.",
+  "primaryProtocolSha256": "5c056946576783a2df911a018358de9c193e6681c33cf00ce1bbe2bbfdb7a135",
+  "role": "Implementation and transfer diagnostic for the highest source-integrated nonconstant rule. Recorded after the primary fit tied and before retrieving holdout packages. Does not replace primary winner or qualify for promotion."
+}

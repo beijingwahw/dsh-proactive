@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {planTriage, declarationStatus} from '../../../../src/runtime/release-triage.ts';
+const candidates=['a','b'].map(name=>({name,version:'2.0.1'}));
+const window={version:'3.0.0',candidates,evaluation:true};
+const rows=(ranges)=>ranges.map((range,i)=>({receipt:'d'+i,consumer:i%2?'b':'a',version:'2.0.0',range,
+  offered:['a','b'],evaluation:false}));
+const plan=(ranges,arm='active')=>planTriage(window,rows(ranges),arm);
+assert.equal(plan(['^1.0.0','^3.0.0']).chosen,'a');
+assert.equal(plan(['^3.0.0','^1.0.0']).chosen,'b');
+assert.equal(plan(['^3.0.0','^1.0.0'],'erased').chosen,'a');
+assert.deepEqual(plan(['^3.0.0','^1.0.0'],'erased').predictions,plan(['^1.0.0','^3.0.0'],'erased').predictions);
+assert.equal(declarationStatus(null,'1.0.0'),'absent');
+assert.equal(declarationStatus('workspace:*','1.0.0'),'unsupported');
+assert.equal(declarationStatus('^0.0.2','0.0.3'),'excluded');
+assert.equal(declarationStatus('~0.2.2','0.2.8'),'allowed');
+const frozen=planTriage(window,rows(['^1.0.0','^3.0.0']),'frozen');
+const later={...rows(['^3.0.0'])[0],evaluation:true,receipt:'next'};
+assert.deepEqual(planTriage(window,[...rows(['^1.0.0','^3.0.0']),later],'frozen').predictions,frozen.predictions);
+assert.throws(()=>planTriage({...window,candidates:[]},[],'greedy'));
+const training=planTriage({...window,evaluation:false},[],'active');
+assert.deepEqual(training,JSON.parse(JSON.stringify(training)),'pre-action state must survive durable JSON');
+console.log('passed: indistinguishable public histories require opposite choices; erasure, freeze and signed range checks');

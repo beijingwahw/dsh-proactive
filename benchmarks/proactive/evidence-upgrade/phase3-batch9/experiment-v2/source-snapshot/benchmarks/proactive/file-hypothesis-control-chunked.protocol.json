@@ -1,0 +1,119 @@
+{
+  "id": "file-hypothesis-control.v2",
+  "classification": "synthetic-mechanism-with-real-file-execution",
+  "scopes": [
+    "s0",
+    "s1",
+    "s2",
+    "s3"
+  ],
+  "sourceTasks": 8,
+  "targetTasks": 12,
+  "planningLeadMs": 180,
+  "policySeed": 72581,
+  "worlds": [
+    {
+      "id": "stable",
+      "seed": 9281749,
+      "switchAt": 12,
+      "sourceProbabilities": [
+        0.15,
+        0.75,
+        0.3,
+        0.15
+      ],
+      "lateProbabilities": [
+        0.15,
+        0.75,
+        0.3,
+        0.15
+      ]
+    },
+    {
+      "id": "shift",
+      "seed": 6247199,
+      "switchAt": 3,
+      "sourceProbabilities": [
+        0.15,
+        0.75,
+        0.3,
+        0.15
+      ],
+      "lateProbabilities": [
+        0.15,
+        0.15,
+        0.85,
+        0.15
+      ]
+    }
+  ],
+  "budget": {
+    "cpuMs": 1500,
+    "wallMs": 3500
+  },
+  "cases": [
+    {
+      "id": "mixture-value",
+      "mode": "full",
+      "information": "value",
+      "transfer": true,
+      "mixture": true
+    },
+    {
+      "id": "mixture-none",
+      "mode": "full",
+      "information": "none",
+      "transfer": true,
+      "mixture": true
+    },
+    {
+      "id": "frozen-value",
+      "mode": "frozen",
+      "information": "value",
+      "transfer": true,
+      "mixture": true
+    },
+    {
+      "id": "reset-value",
+      "mode": "reset",
+      "information": "value",
+      "transfer": true,
+      "mixture": true
+    },
+    {
+      "id": "shuffled-value",
+      "mode": "shuffled",
+      "information": "value",
+      "transfer": true,
+      "mixture": true
+    },
+    {
+      "id": "static-value",
+      "mode": "static",
+      "information": "value",
+      "transfer": true,
+      "mixture": true
+    },
+    {
+      "id": "cold-value",
+      "mode": "full",
+      "information": "value",
+      "transfer": false,
+      "mixture": false
+    },
+    {
+      "id": "source-value",
+      "mode": "full",
+      "information": "value",
+      "transfer": true,
+      "mixture": false
+    }
+  ],
+  "metric": "10*verified-goals - .2*reasoning - .4*queries - attempts - .4*verification - .5*failed-goals - .001*whole-CPU-ms - .0001*whole-wall-ms",
+  "comparisons": "mixture-value minus each other case, by world and in aggregate; report all signs",
+  "primary": "All fixed results required. Net gains against frozen/shuffled and source/cold are separately needed to argue learning contribution. Two trajectories provide no population confidence certificate or automatic promotion.",
+  "split": "New source and target tasks after prior development trials. No task replay or retuning after observed results. Source-only training precedes target tenant creation; target evaluation rotates case order.",
+  "budgetScope": "Identical model-free program, zero model tokens, same local read/write permissions and per-task CPU/wall/action/query limits. Source training and compilation are charged equally; target import/setup and task costs are charged per case. Entire-process remainder is reported separately.",
+  "stop": "Retain failure and stop if any task cannot be resolved; do not discard or replace failed cases. No repeated sampling until positive.",
+  "chunkRecovery": "Each invocation completes at most six tasks and checkpoints between tasks. Restart reconstruction is measured inside every task for every case. A running or failed checkpoint cannot auto-resume. External idle time between committed chunks is not task waiting. Skills expire after 24h; no expiry extension. New seeds fixed after v1 was externally interrupted; no favorable outcome selection."
+}

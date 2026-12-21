@@ -1,0 +1,121 @@
+{
+  "version": "finite-series-independent-score.v1",
+  "classification": "synthetic host-clock and OS-cost fault fixture; no native performance claim",
+  "rows": [
+    {
+      "id": "finite-fixture",
+      "status": "accepted",
+      "runs": [
+        {
+          "role": "baseline",
+          "goals": 1,
+          "pairs": 2,
+          "queries": 0,
+          "brier": 0.25
+        },
+        {
+          "role": "candidate",
+          "goals": 2,
+          "pairs": 2,
+          "queries": 2,
+          "brier": 0.010000000000000429
+        }
+      ],
+      "totals": {
+        "baseline": {
+          "benefit": 10,
+          "tariff": 26.549999999999994,
+          "cpuMs": 350,
+          "wallMs": 126000,
+          "queries": 7.5,
+          "actions": 11
+        },
+        "candidate": {
+          "benefit": 20,
+          "tariff": 26.84999999999999,
+          "cpuMs": 350,
+          "wallMs": 126000,
+          "queries": 9.5,
+          "actions": 11
+        }
+      },
+      "net": {
+        "baseline": -29.5,
+        "candidate": -19.799999999999997
+      },
+      "difference": 9.700000000000003,
+      "actual": {
+        "cpuMs": 700,
+        "wallMs": 252000,
+        "credits": 79.3,
+        "queries": 17,
+        "actions": 22,
+        "modelTokens": 0
+      }
+    },
+    {
+      "id": "promotion-one",
+      "status": "accepted",
+      "runs": [
+        {
+          "role": "baseline",
+          "goals": 1,
+          "pairs": 2,
+          "queries": 0,
+          "brier": 0.25
+        },
+        {
+          "role": "candidate",
+          "goals": 2,
+          "pairs": 2,
+          "queries": 2,
+          "brier": 0.010000000000000429
+        }
+      ],
+      "totals": {
+        "baseline": {
+          "benefit": 10,
+          "tariff": 4.1000000000000005,
+          "cpuMs": 200,
+          "wallMs": 26999.5,
+          "queries": 0,
+          "actions": 2
+        },
+        "candidate": {
+          "benefit": 20,
+          "tariff": 4.3999999999999995,
+          "cpuMs": 200,
+          "wallMs": 26999.5,
+          "queries": 2,
+          "actions": 2
+        }
+      },
+      "net": {
+        "baseline": 3.000049999999999,
+        "candidate": 12.700050000000001
+      },
+      "difference": 9.700000000000003,
+      "actual": {
+        "cpuMs": 400,
+        "wallMs": 53999,
+        "credits": 14.299900000000001,
+        "queries": 2,
+        "actions": 4,
+        "modelTokens": 0
+      }
+    }
+  ],
+  "cumulative": {
+    "cpuMs": 1100,
+    "wallMs": 305999,
+    "credits": 93.59989999999999,
+    "queries": 19,
+    "actions": 26,
+    "modelTokens": 0
+  },
+  "unit": "work-credit",
+  "sourceCostsOwnedOnce": true,
+  "fullSystemCostsMeasured": false,
+  "continualLearningAdvantage": null,
+  "populationConfidenceInterval": null
+}

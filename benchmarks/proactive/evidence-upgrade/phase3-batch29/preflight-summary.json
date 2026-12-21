@@ -1,0 +1,46 @@
+{
+  "version": "file-task-signal-preflight.v1",
+  "at": 1796453107531,
+  "checks": [
+    {
+      "file": "task-signal-after.json",
+      "count": 6,
+      "passed": true
+    },
+    {
+      "file": "task-controls-first.json",
+      "count": 1,
+      "passed": true
+    },
+    {
+      "file": "task-controls-node22.json",
+      "count": 1,
+      "passed": true
+    },
+    {
+      "file": "prior-score-checks.json",
+      "count": 16,
+      "passed": true
+    }
+  ],
+  "newDistinctPrecollectionChecks": 7,
+  "priorNativeScoreChecks": 16,
+  "previousReportsExactlyReproduced": [
+    27,
+    28
+  ],
+  "verifierRegistry": 290,
+  "productionRuntimeUnchangedFromBatch28": {
+    "files": 204,
+    "passed": true
+  },
+  "previousTypecheckAndBuild": "batch28; not rerun because production sources and package dependencies are unchanged",
+  "publicExports": 1263,
+  "fullSuiteRun": false,
+  "backup": {
+    "path": ".verifier-tmp/evidence-upgrade-batch39",
+    "files": 4,
+    "verified": true
+  },
+  "nativeCollectionStarted": false
+}

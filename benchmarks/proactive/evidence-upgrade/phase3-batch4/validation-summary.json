@@ -1,0 +1,104 @@
+{
+  "stage": "phase3-batch4",
+  "goalComplete": false,
+  "tests": {
+    "after.json": {
+      "count": 7,
+      "passed": true
+    },
+    "dist-after.json": {
+      "count": 7,
+      "passed": true
+    },
+    "estimator-after.json": {
+      "count": 7,
+      "passed": true
+    },
+    "scorer-after.json": {
+      "count": 9,
+      "passed": true
+    },
+    "information-regression.json": {
+      "count": 15,
+      "passed": true
+    },
+    "window-regression.json": {
+      "count": 10,
+      "passed": true
+    },
+    "reconciliation-regression.json": {
+      "count": 9,
+      "passed": true
+    },
+    "closure-regression.json": {
+      "count": 7,
+      "passed": true
+    }
+  },
+  "typecheck": true,
+  "esmBuild": true,
+  "runtimeExports": 1257,
+  "registry": 235,
+  "fullSuiteRun": false,
+  "compatiblePriorSnapshots": 94,
+  "newSnapshots": 4,
+  "realTasks": 120,
+  "evaluationTasks": 96,
+  "wholeTaskBudgetPassed": true,
+  "measurement": {
+    "totalCpuMs": 26516,
+    "totalWallMs": 194180.185,
+    "taskCpuMs": 25813,
+    "taskWallMs": 193431.20080000008,
+    "outsideTasksCpuMs": 703
+  },
+  "randomizedQueryEffect": {
+    "identified": true,
+    "reasons": [],
+    "count": 96,
+    "diagnostics": {
+      "query": {
+        "positiveSamples": 52,
+        "ess": 52,
+        "maxWeight": 2,
+        "maxNormalizedWeight": 0.019230769230769232
+      },
+      "none": {
+        "positiveSamples": 44,
+        "ess": 44,
+        "maxWeight": 2,
+        "maxNormalizedWeight": 0.022727272727272728
+      }
+    },
+    "estimate": {
+      "boundedUtilityIncrement": 2.662499999999999,
+      "interval": [
+        -3.1591475318136353,
+        8.484147531813633
+      ],
+      "delta": 0.05,
+      "originalPredictedIncrement": 0.9919025438729087,
+      "predictionError": 1.6705974561270907,
+      "predictionErrorInterval": [
+        -4.151050075686544,
+        7.492244987940725
+      ],
+      "measuredResourceIncrement": 0.13687876291666679,
+      "totalNetIncrement": 2.5256212370833326
+    },
+    "estimand": "mean one-step query versus none at these logged histories with the same downstream controller; no changed-future-learning/trajectory claim",
+    "confidenceAssumptions": "sequential randomization independent of current potential outcomes, complete verified results, utility in [0,10.5]; fixed declared query fee",
+    "totalNetConfidence": null,
+    "totalNetConfidenceReason": "CPU and elapsed cost have no enforced population upper bound; a measured budget pass is not such a bound",
+    "promotionEligible": false
+  },
+  "informationHypothesisSupported": false,
+  "limits": [
+    "controlled mechanism with two new seeds, not natural transfer",
+    "one-step at observed histories, not trajectory policy value",
+    "bounded-utility interval crosses zero",
+    "no total-resource population bound or total-net confidence certificate",
+    "orchestration outside task envelope separately measured",
+    "historical proactive-core hash failure remains"
+  ]
+}

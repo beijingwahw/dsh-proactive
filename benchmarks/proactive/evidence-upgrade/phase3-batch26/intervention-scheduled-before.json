@@ -1,0 +1,50 @@
+{
+  "suite": "file-evidence-intervention",
+  "results": [
+    {
+      "name": "all three exact acquisition cells retain their joint probability, independent of forecast values",
+      "passed": true
+    },
+    {
+      "name": "query-label and transition learning are independent switches with real negative outcomes",
+      "passed": true
+    },
+    {
+      "name": "experimental preference alternates on observation ordinal, not on learned value or outcome",
+      "passed": true
+    },
+    {
+      "name": "disabling experimental preference preserves paid exposure but permits the predicted preferred action",
+      "passed": true
+    },
+    {
+      "name": "direct label use is disabled separately from matching observations and learning",
+      "passed": true
+    },
+    {
+      "name": "the intervention contract is copied and malformed or confounded contracts fail closed",
+      "passed": true
+    },
+    {
+      "name": "restoration rejects altered intervention ordinals and original random cells",
+      "passed": true
+    },
+    {
+      "name": "independent scorer reconstructs all intervention axes and rejects forged experimental exposure",
+      "passed": true
+    },
+    {
+      "name": "unavailable observation capabilities override the exogenous acquisition law",
+      "passed": true
+    },
+    {
+      "name": "common training branches preserve every receipt and recover under independent evaluation controls",
+      "passed": true
+    },
+    {
+      "name": "a scheduled experiment is not an applied preference when no query occurred",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n"
+    }
+  ]
+}

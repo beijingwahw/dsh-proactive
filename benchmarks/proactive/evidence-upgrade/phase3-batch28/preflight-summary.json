@@ -1,0 +1,52 @@
+{
+  "version": "goal-stage-preflight.v1",
+  "status": "implementation-and-semantic-controls-verified; native-benefit-not-yet-tested",
+  "checks": [
+    {
+      "file": "goal-after.json",
+      "count": 9,
+      "passed": true
+    },
+    {
+      "file": "goal-dist-final.json",
+      "count": 9,
+      "passed": true
+    },
+    {
+      "file": "goal-node22-final.json",
+      "count": 9,
+      "passed": true
+    },
+    {
+      "file": "goal-controls-final.json",
+      "count": 1,
+      "passed": true
+    },
+    {
+      "file": "previous-native-score-final.json",
+      "count": 14,
+      "passed": true
+    }
+  ],
+  "newDistinctChecks": 10,
+  "relatedChecks": 150,
+  "legacyCompatibility": {
+    "node24": 363,
+    "node22": 98,
+    "passed": true
+  },
+  "typecheck": true,
+  "esmDeclarations": true,
+  "exports": 1263,
+  "verifierRegistry": 287,
+  "fullSuiteRun": false,
+  "primary": "full minus no-goal-marginal-updates",
+  "secondary": "full minus no-query-updates",
+  "protocolHash": "0d219b7dff1eb587bc8c8b6279be2a054fdc08274450b4b2b89a7da3bf7f18c6",
+  "rollback": {
+    "path": ".verifier-tmp/evidence-upgrade-batch38",
+    "files": 10,
+    "hashesVerified": true
+  },
+  "goalComplete": false
+}

@@ -1,0 +1,81 @@
+{
+  "classification": "independent native infrastructure probes; no business target reward or retry",
+  "results": [
+    {
+      "name": "nonzero",
+      "processExit": 1,
+      "state": "observed",
+      "measured": {
+        "identifiable": true,
+        "cpuMs": 46.875,
+        "wallMs": 84.2774,
+        "cost": 0.05530274,
+        "totalProcesses": 2,
+        "rootExitCode": 7,
+        "termination": "none",
+        "withinBudget": true,
+        "success": false
+      },
+      "liability": {
+        "cpuMs": 46.875,
+        "wallMs": 84.2774,
+        "credits": 1.05530274,
+        "queries": 1,
+        "actions": 1,
+        "modelTokens": 0
+      },
+      "businessVerified": false,
+      "retryBlocked": true,
+      "root": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch46\\native-faults-v1\\nonzero-budget"
+    },
+    {
+      "name": "timeout",
+      "processExit": 1,
+      "state": "observed",
+      "measured": {
+        "identifiable": true,
+        "cpuMs": 46.875,
+        "wallMs": 216.2411,
+        "cost": 0.06849911,
+        "totalProcesses": 2,
+        "rootExitCode": 137,
+        "termination": "wall-budget",
+        "withinBudget": false,
+        "success": false
+      },
+      "liability": {
+        "cpuMs": 46.875,
+        "wallMs": 216.2411,
+        "credits": 1.06849911,
+        "queries": 1,
+        "actions": 1,
+        "modelTokens": 0
+      },
+      "businessVerified": false,
+      "retryBlocked": true,
+      "root": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch46\\native-faults-v1\\timeout-budget"
+    },
+    {
+      "name": "launch-failure",
+      "processExit": 1,
+      "state": "unknown",
+      "measured": {
+        "identifiable": false,
+        "cost": null,
+        "reason": "complete OS job lifetime unavailable",
+        "status": "unidentifiable"
+      },
+      "liability": {
+        "cpuMs": 2000,
+        "wallMs": 5000,
+        "credits": 3.5,
+        "queries": 1,
+        "actions": 1,
+        "modelTokens": 0
+      },
+      "businessVerified": false,
+      "retryBlocked": true,
+      "root": "C:\\s\\dsh-proactive\\benchmarks\\proactive\\evidence-upgrade\\phase3-batch46\\native-faults-v1\\launch-failure-budget"
+    }
+  ]
+}

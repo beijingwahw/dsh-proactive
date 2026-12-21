@@ -1,0 +1,158 @@
+{
+  "score": {
+    "version": "budgeted-series-independent-score.v1",
+    "scope": "closed synthetic file collections with prelaunch authority; costs joined once across both ledgers",
+    "series": {
+      "version": "finite-series-independent-score.v1",
+      "classification": "fixed synthetic continuation with prelaunch budget authority and genuine process costs; no continual-learning advantage claim",
+      "rows": [
+        {
+          "id": "native-admission-v1",
+          "status": "rejected",
+          "runs": [
+            {
+              "role": "baseline",
+              "goals": 2,
+              "pairs": 2,
+              "queries": 0,
+              "brier": 0.25
+            },
+            {
+              "role": "candidate",
+              "goals": 2,
+              "pairs": 2,
+              "queries": 2,
+              "brier": 0.011133390004899503
+            }
+          ],
+          "totals": {
+            "baseline": {
+              "benefit": 20,
+              "tariff": 6.049999999999999,
+              "cpuMs": 9093.75,
+              "wallMs": 24716.25475,
+              "queries": 1,
+              "actions": 3
+            },
+            "candidate": {
+              "benefit": 20,
+              "tariff": 6.85,
+              "cpuMs": 9218.75,
+              "wallMs": 31674.96425,
+              "queries": 3,
+              "actions": 3
+            }
+          },
+          "net": {
+            "baseline": 2.3846245249999996,
+            "candidate": 0.7637535749999991
+          },
+          "difference": -1.6208709500000005,
+          "actual": {
+            "cpuMs": 18312.5,
+            "wallMs": 56391.219,
+            "credits": 36.8516219,
+            "queries": 4,
+            "actions": 6,
+            "modelTokens": 0
+          }
+        }
+      ],
+      "cumulative": {
+        "cpuMs": 18312.5,
+        "wallMs": 56391.219,
+        "credits": 36.8516219,
+        "queries": 4,
+        "actions": 6,
+        "modelTokens": 0
+      },
+      "unit": "work-credit",
+      "sourceCostsOwnedOnce": true,
+      "fullSystemCostsMeasured": false,
+      "continualLearningAdvantage": null,
+      "populationConfidenceInterval": null
+    },
+    "attempts": [
+      {
+        "id": "native-admission-v1",
+        "sequence": 0,
+        "state": "closed",
+        "authorizationAt": 1796501136348,
+        "launchAt": 1796501136367,
+        "processStart": 1796501136918,
+        "registrationAt": 1796501155073,
+        "cpuMs": 18312.5,
+        "wallMs": 56391.219,
+        "tariff": 12.899999999999999
+      }
+    ],
+    "total": {
+      "cpuMs": 18312.5,
+      "wallMs": 56391.219,
+      "credits": 36.8516219,
+      "queries": 4,
+      "actions": 6,
+      "modelTokens": 0
+    },
+    "fullSystemCostsMeasured": false,
+    "continualLearningAdvantage": null
+  },
+  "rejectedSemanticForgeries": [
+    "deleted failed or completed attempt",
+    "zero process cost despite original raw counters",
+    "zero verified tool tariff",
+    "fabricated earlier authorization",
+    "changed original output root",
+    "expanded budget after observing outcomes",
+    "invented goal advantage",
+    "changed original process request",
+    "confirmed collection silently returned to unknown",
+    "reduced actual action count",
+    "original forecast replaced with post-outcome claim"
+  ],
+  "faults": [
+    {
+      "name": "nonzero",
+      "identifiable": true,
+      "processCost": 0.05530274,
+      "businessVerified": false,
+      "retainedLiability": {
+        "cpuMs": 46.875,
+        "wallMs": 84.2774,
+        "credits": 1.05530274,
+        "queries": 1,
+        "actions": 1,
+        "modelTokens": 0
+      }
+    },
+    {
+      "name": "timeout",
+      "identifiable": true,
+      "processCost": 0.06849911,
+      "businessVerified": false,
+      "retainedLiability": {
+        "cpuMs": 46.875,
+        "wallMs": 216.2411,
+        "credits": 1.06849911,
+        "queries": 1,
+        "actions": 1,
+        "modelTokens": 0
+      }
+    },
+    {
+      "name": "launch-failure",
+      "identifiable": false,
+      "processCost": null,
+      "businessVerified": false,
+      "retainedLiability": {
+        "cpuMs": 2000,
+        "wallMs": 5000,
+        "credits": 3.5,
+        "queries": 1,
+        "actions": 1,
+        "modelTokens": 0
+      }
+    }
+  ],
+  "passed": true
+}

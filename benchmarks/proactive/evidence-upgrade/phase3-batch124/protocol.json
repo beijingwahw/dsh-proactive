@@ -1,0 +1,16 @@
+{
+  "version": "paired-transfer-mechanism.v1",
+  "scope": "synthetic-only",
+  "instances": 3,
+  "model": "FileChangeDomain margin-response.v1 with one evaluation-only task per independent instance. The latent relation repeats across three same-tenant instances. No training. Hidden outcome symbols 500,1500. Fair independent first file, equal or opposite second file. Enumerate all 8 sequences under both relations, three exact final action quantiles at each step via branching or mass integration.",
+  "arms": [
+    "memory",
+    "reset",
+    "inverted",
+    "never",
+    "always"
+  ],
+  "policy": "Read unless an earlier paid, artifact-verified pair proves equality. Inverted deliberately flips relation evidence. Compare always and never under equal relation prior, same quotas, compute full logical cost and actual resource use separately. No access to verifier-only files. Promotion forbidden.",
+  "primary": "Require strictly higher exact expected logical net over tasks 2 and 3 vs reset, inverted, always and never. No production, generic or unknown-distribution claim.",
+  "budget": "Per instance one action and at most one inspection. No model tokens. Verify gross 10 and all logical costs. Do not use repeated executions of one tool operation to estimate outcomes."
+}

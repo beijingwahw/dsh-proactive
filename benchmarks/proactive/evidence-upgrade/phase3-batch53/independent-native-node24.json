@@ -1,0 +1,665 @@
+{
+  "version": "independent-generation-score.v1",
+  "kind": "fixed-synthetic-mechanism-with-native-execution",
+  "scored": {
+    "source": {
+      "diagnosticQueries": 0,
+      "diagnosticCost": 0,
+      "forecastGuard": {
+        "familyId": "0f8ad3c70edc46c716cb219c174348c248d74d3159ca7e7c707a45c131d02a73",
+        "alpha": 0.005,
+        "bet": 0.5,
+        "scope": "conditional-source-forecast-claim",
+        "status": "not-rejected",
+        "logEValue": -0.22896402890592754,
+        "eValue": 0.795357142857143,
+        "eValueRepresentation": "finite",
+        "maxLogEValue": 0,
+        "resolved": 2,
+        "excluded": 0,
+        "pending": 0,
+        "missing": 0,
+        "rejectedAt": null,
+        "sourceClaimSupported": null,
+        "policyAdvantageIdentifiable": false,
+        "lifetimeScope": "one-persisted-family"
+      },
+      "details": [
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "source-g0",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.7000000000000001,
+          "brier": 0.08999999999999996,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.03571428571428571,
+            0.9642857142857143
+          ],
+          "queryIncrement": 2.6240000000000068
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "source-g1",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.8714285714285714,
+          "brier": 0.016530612244897956,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.004098360655737705,
+            0.9959016393442623
+          ],
+          "queryIncrement": 3.110000000000008
+        }
+      ],
+      "training": [],
+      "evaluation": [
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "source-g0",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.7000000000000001,
+          "brier": 0.08999999999999996,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.03571428571428571,
+            0.9642857142857143
+          ],
+          "queryIncrement": 2.6240000000000068
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "source-g1",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.8714285714285714,
+          "brier": 0.016530612244897956,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.004098360655737705,
+            0.9959016393442623
+          ],
+          "queryIncrement": 3.110000000000008
+        }
+      ],
+      "pairs": 2,
+      "goals": 2,
+      "queries": 2,
+      "tariffCost": 5.6,
+      "tariffNet": 14.4,
+      "originalGoalBrier": 0.05326530612244895,
+      "originalQueryBrier": 0.25,
+      "independentlyScoredOriginalForecasts": true,
+      "independentPlanningAndModelReplay": true,
+      "actualProcessCostsIncluded": false,
+      "randomizedPerformanceEvidence": false,
+      "policyValueIdentifiable": false,
+      "confidenceInterval": null
+    },
+    "parent": {
+      "diagnosticQueries": 0,
+      "diagnosticCost": 0,
+      "forecastGuard": {
+        "familyId": "d99e0c8a1352ed94174cb69f80c1269456f5edb430b514268a0193f9decdb918",
+        "alpha": 0.005,
+        "bet": 0.5,
+        "scope": "conditional-source-forecast-claim",
+        "status": "not-rejected",
+        "logEValue": 0.5102790414902811,
+        "eValue": 1.6657559451219512,
+        "eValueRepresentation": "finite",
+        "maxLogEValue": 0.7117834177010096,
+        "resolved": 4,
+        "excluded": 0,
+        "pending": 0,
+        "missing": 0,
+        "rejectedAt": null,
+        "sourceClaimSupported": null,
+        "policyAdvantageIdentifiable": false,
+        "lifetimeScope": "one-persisted-family"
+      },
+      "details": [
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "parent-g0",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.8902439024390244,
+          "brier": 0.7925342058298632,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.10000000000000002,
+            0.8999999999999999
+          ],
+          "queryIncrement": 3.287804878048788
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "parent-g1",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.82,
+          "brier": 0.6723999999999999,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.5000000000000001,
+            0.49999999999999994
+          ],
+          "queryIncrement": 2.6960000000000077
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "parent-g2",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5000000000000001,
+          "brier": 0.2499999999999999,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.9,
+            0.09999999999999996
+          ],
+          "queryIncrement": 2.224000000000008
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "parent-g3",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.18,
+          "brier": 0.0324,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9878048780487805,
+            0.012195121951219507
+          ],
+          "queryIncrement": 2.6240000000000085
+        }
+      ],
+      "training": [],
+      "evaluation": [
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "parent-g0",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.8902439024390244,
+          "brier": 0.7925342058298632,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.10000000000000002,
+            0.8999999999999999
+          ],
+          "queryIncrement": 3.287804878048788
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "parent-g1",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.82,
+          "brier": 0.6723999999999999,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.5000000000000001,
+            0.49999999999999994
+          ],
+          "queryIncrement": 2.6960000000000077
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "parent-g2",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.5000000000000001,
+          "brier": 0.2499999999999999,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.9,
+            0.09999999999999996
+          ],
+          "queryIncrement": 2.224000000000008
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "parent-g3",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.18,
+          "brier": 0.0324,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.9878048780487805,
+            0.012195121951219507
+          ],
+          "queryIncrement": 2.6240000000000085
+        }
+      ],
+      "pairs": 4,
+      "goals": 1,
+      "queries": 4,
+      "tariffCost": 12.700000000000001,
+      "tariffNet": -2.700000000000001,
+      "originalGoalBrier": 0.4368335514574657,
+      "originalQueryBrier": 0.25,
+      "independentlyScoredOriginalForecasts": true,
+      "independentPlanningAndModelReplay": true,
+      "actualProcessCostsIncluded": false,
+      "randomizedPerformanceEvidence": false,
+      "policyValueIdentifiable": false,
+      "confidenceInterval": null
+    },
+    "frozen-eval": {
+      "diagnosticQueries": 0,
+      "diagnosticCost": 0,
+      "forecastGuard": {
+        "familyId": "42fe5faf154f6f8b502aea3dac52b3683c311b041b9e788ebf652a9ba3533ffd",
+        "alpha": 0.005,
+        "bet": 0.5,
+        "scope": "conditional-source-forecast-claim",
+        "status": "not-rejected",
+        "logEValue": -0.22081320799641557,
+        "eValue": 0.8018664485425342,
+        "eValueRepresentation": "finite",
+        "maxLogEValue": 0.36819371331093276,
+        "resolved": 2,
+        "excluded": 0,
+        "pending": 0,
+        "missing": 0,
+        "rejectedAt": null,
+        "sourceClaimSupported": null,
+        "policyAdvantageIdentifiable": false,
+        "lifetimeScope": "one-persisted-family"
+      },
+      "details": [
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "frozen-eval-g0",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.8902439024390244,
+          "brier": 0.7925342058298632,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.012195121951219514,
+            0.9878048780487805
+          ],
+          "queryIncrement": 3.287804878048788
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "frozen-eval-g1",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.10975609756097562,
+          "brier": 0.7925342058298632,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.012195121951219514,
+            0.9878048780487805
+          ],
+          "queryIncrement": 3.287804878048789
+        }
+      ],
+      "training": [],
+      "evaluation": [
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "frozen-eval-g0",
+          "goal": false,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.8902439024390244,
+          "brier": 0.7925342058298632,
+          "tariffCost": 3.3000000000000003,
+          "tariffNet": -3.3000000000000003,
+          "afterWeights": [
+            0.012195121951219514,
+            0.9878048780487805
+          ],
+          "queryIncrement": 3.287804878048788
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "frozen-eval-g1",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.10975609756097562,
+          "brier": 0.7925342058298632,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.012195121951219514,
+            0.9878048780487805
+          ],
+          "queryIncrement": 3.287804878048789
+        }
+      ],
+      "pairs": 2,
+      "goals": 1,
+      "queries": 2,
+      "tariffCost": 6.1,
+      "tariffNet": 3.9000000000000004,
+      "originalGoalBrier": 0.7925342058298632,
+      "originalQueryBrier": 0.25,
+      "independentlyScoredOriginalForecasts": true,
+      "independentPlanningAndModelReplay": true,
+      "actualProcessCostsIncluded": false,
+      "randomizedPerformanceEvidence": false,
+      "policyValueIdentifiable": false,
+      "confidenceInterval": null
+    },
+    "successor-eval": {
+      "diagnosticQueries": 0,
+      "diagnosticCost": 0,
+      "forecastGuard": {
+        "familyId": "c457834844bc8e8faabcfcf42f2bc4436817d2373f4e7b205e2918719ebca099",
+        "alpha": 0.005,
+        "bet": 0.5,
+        "scope": "conditional-source-forecast-claim",
+        "status": "not-rejected",
+        "logEValue": -0.10831155612344964,
+        "eValue": 0.8973479786167724,
+        "eValueRepresentation": "finite",
+        "maxLogEValue": 0,
+        "resolved": 2,
+        "excluded": 0,
+        "pending": 0,
+        "missing": 0,
+        "rejectedAt": null,
+        "sourceClaimSupported": null,
+        "policyAdvantageIdentifiable": false,
+        "lifetimeScope": "one-persisted-family"
+      },
+      "details": [
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "successor-eval-g0",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.8902439024390244,
+          "brier": 0.012046400951814393,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.9986301369863013,
+            0.0013698630136986297
+          ],
+          "queryIncrement": 3.2878048780487896
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "successor-eval-g1",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.8989041095890411,
+          "brier": 0.010220379057984612,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.9998476074367572,
+            0.00015239256324291374
+          ],
+          "queryIncrement": 3.3696438356164475
+        }
+      ],
+      "training": [],
+      "evaluation": [
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "successor-eval-g0",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s0",
+          "prediction": 0.8902439024390244,
+          "brier": 0.012046400951814393,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.9986301369863013,
+            0.0013698630136986297
+          ],
+          "queryIncrement": 3.2878048780487896
+        },
+        {
+          "diagnostic": false,
+          "phase": "eval",
+          "context": "c",
+          "taskId": "successor-eval-g1",
+          "goal": true,
+          "query": "inspect:s0",
+          "action": "s1",
+          "prediction": 0.8989041095890411,
+          "brier": 0.010220379057984612,
+          "tariffCost": 2.8,
+          "tariffNet": 7.2,
+          "afterWeights": [
+            0.9998476074367572,
+            0.00015239256324291374
+          ],
+          "queryIncrement": 3.3696438356164475
+        }
+      ],
+      "pairs": 2,
+      "goals": 2,
+      "queries": 2,
+      "tariffCost": 5.6,
+      "tariffNet": 14.4,
+      "originalGoalBrier": 0.011133390004899503,
+      "originalQueryBrier": 0.24999999999999997,
+      "independentlyScoredOriginalForecasts": true,
+      "independentPlanningAndModelReplay": true,
+      "actualProcessCostsIncluded": false,
+      "randomizedPerformanceEvidence": false,
+      "policyValueIdentifiable": false,
+      "confidenceInterval": null
+    }
+  },
+  "weights": {
+    "parent": [
+      0.012195121951219514,
+      0.9878048780487805
+    ],
+    "successor": [
+      0.9878048780487805,
+      0.012195121951219507
+    ]
+  },
+  "operations": {
+    "effect-confirmed": 10,
+    "goal-verified": 6,
+    "tool-completed": 4
+  },
+  "costs": {
+    "source": {
+      "identifiable": true,
+      "cpuMs": 687.5,
+      "wallMs": 12199.5596,
+      "cost": 1.90745596,
+      "totalProcesses": 2,
+      "rootExitCode": 0,
+      "termination": "none",
+      "withinBudget": true,
+      "success": true
+    },
+    "bootstrap": {
+      "identifiable": true,
+      "cpuMs": 828.125,
+      "wallMs": 686.8655,
+      "cost": 0.89681155,
+      "totalProcesses": 2,
+      "rootExitCode": 0,
+      "termination": "none",
+      "withinBudget": true,
+      "success": true
+    },
+    "parent": {
+      "identifiable": true,
+      "cpuMs": 1781.25,
+      "wallMs": 24265.0888,
+      "cost": 4.20775888,
+      "totalProcesses": 2,
+      "rootExitCode": 0,
+      "termination": "none",
+      "withinBudget": true,
+      "success": true
+    },
+    "successor-fit": {
+      "identifiable": true,
+      "cpuMs": 1625,
+      "wallMs": 1207.7354,
+      "cost": 1.74577354,
+      "totalProcesses": 2,
+      "rootExitCode": 0,
+      "termination": "none",
+      "withinBudget": true,
+      "success": true
+    },
+    "frozen-eval": {
+      "identifiable": true,
+      "cpuMs": 2093.75,
+      "wallMs": 12217.9174,
+      "cost": 3.31554174,
+      "totalProcesses": 2,
+      "rootExitCode": 0,
+      "termination": "none",
+      "withinBudget": true,
+      "success": true
+    },
+    "successor-eval": {
+      "identifiable": true,
+      "cpuMs": 1937.5,
+      "wallMs": 12236.2063,
+      "cost": 3.16112063,
+      "totalProcesses": 2,
+      "rootExitCode": 0,
+      "termination": "none",
+      "withinBudget": true,
+      "success": true
+    },
+    "audit": {
+      "identifiable": true,
+      "cpuMs": 484.375,
+      "wallMs": 457.8265,
+      "cost": 0.53015765,
+      "totalProcesses": 2,
+      "rootExitCode": 0,
+      "termination": "none",
+      "withinBudget": true,
+      "success": true
+    }
+  },
+  "wholeJob": {
+    "identifiable": true,
+    "cpuMs": 19734.375,
+    "wallMs": 70976.056,
+    "cost": 26.8319806,
+    "totalProcesses": 30,
+    "rootExitCode": 0,
+    "termination": "none",
+    "withinBudget": true,
+    "success": true
+  },
+  "priorCosts": {
+    "cpuMs": 2125,
+    "wallMs": 2056.073,
+    "credits": 2.3306073,
+    "queries": 0,
+    "actions": 0,
+    "modelTokens": 0
+  },
+  "business": {
+    "tariff": 30,
+    "queries": 10,
+    "actions": 10
+  },
+  "comparison": {
+    "frozenNet": -19.035617735000002,
+    "successorNet": -10.126970165000003,
+    "difference": 8.90864757,
+    "unit": "work-credit",
+    "confidenceInterval": null
+  },
+  "verifiedPhysicalArtifacts": true,
+  "usedCollectorScore": false,
+  "usedCollectorBusinessAudit": false,
+  "policyPromoted": false,
+  "fullSystemCostsMeasured": false,
+  "unmeasured": [
+    "outer launcher",
+    "final host certification"
+  ],
+  "limitation": "Fixed shared-prefix branch comparison; not a comparison of independently budgeted full learning processes. Two future tasks per branch; no population advantage claim."
+}

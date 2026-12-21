@@ -1,0 +1,260 @@
+{
+  "version": "file-outcome-delivery-validation.v1",
+  "status": "operational-outcome-delivery-and-consumer-recovery-verified",
+  "sourceChecks": 11,
+  "builtNode22Checks": 11,
+  "relatedChecks": 195,
+  "typecheck": true,
+  "esmDtsBuild": true,
+  "runtimeExports": 1270,
+  "verifierRegistry": 312,
+  "fullRegistryExecuted": false,
+  "recovery": {
+    "states": 408,
+    "records": 5513,
+    "releases": 97,
+    "newQueuedEvents": 83,
+    "newAcknowledgedEvents": 234,
+    "goalGatedConsumers": 5,
+    "consumerBusinessEvents": 10,
+    "numericallyEqualAcrossNode22And24": true,
+    "fullStateEqual": true,
+    "originalBytesUnchanged": true
+  },
+  "actualEntry": "FileFiniteReleaseController explicit future-run outbox -> durable synchronous consumer -> domain acknowledgement",
+  "guarantees": {
+    "originalDecisionAndExecutedVersion": true,
+    "displayTrimmingDoesNotDropPendingDelivery": true,
+    "unknownThenResolvedWithoutActionReplay": true,
+    "consumerReplayDeduplicatedInTest": true,
+    "toolCompletionCannotPromoteGoalPolicy": true,
+    "sourceCompilationRequiresDeliveryClosure": true
+  },
+  "limits": {
+    "deliveryEnabledByDefault": false,
+    "arbitraryConsumerDurabilityProved": false,
+    "arbitraryExactlyOnce": false,
+    "fullSystemCostsMeasured": false,
+    "newNativeUtilityTrial": false,
+    "fullLearningProcessImprovementEstablished": false
+  },
+  "changedProductionFiles": [
+    "dist/index.d.mts",
+    "dist/index.mjs",
+    "scripts/verify-all.mjs",
+    "src/runtime/counterfactual-decision-ledger.ts",
+    "src/runtime/file-change-domain.ts",
+    "src/runtime/file-finite-release.ts"
+  ],
+  "files": [
+    {
+      "file": "dist/index.d.mts",
+      "sha256": "4854b16f9a2f77affb9dad39ff8244e2c00cb2796a86ed18e99a30dd4cbf0948"
+    },
+    {
+      "file": "dist/index.mjs",
+      "sha256": "33461b0fa473cc3f7a43477e291f1efb8daaf40a7f720ef89d8defdaad02f561"
+    },
+    {
+      "file": "scripts/verify-all.mjs",
+      "sha256": "859525aa726686e073da19261bd74a5d537ee8d7d73ca4a2c8b743391e1a2010"
+    },
+    {
+      "file": "src/runtime/counterfactual-decision-ledger.ts",
+      "sha256": "feea75e82e4ebf1b2a8ff71d7314aeac269be36669252aa5b89cab21df5244d9"
+    },
+    {
+      "file": "src/runtime/file-change-domain.ts",
+      "sha256": "912e92943f62731aca3adf19e7ba6bc7057e0dcd4bca821130a46e149a88da8b"
+    },
+    {
+      "file": "src/runtime/file-finite-release.ts",
+      "sha256": "647efb7e58605f682888fdb9a5f6fb8d9ef19831cacb7f89a8c389b3f687f75f"
+    },
+    {
+      "file": "docs/file-outcome-delivery.md",
+      "sha256": "bfb846969cceb5a2a25acce75af3984db0d92e20ac5dc4520d9c604d0e0a02f3"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/README.md",
+      "sha256": "339c817467a2e1c7f241c108520412288e228c3c1bb3ad2c98e0ff123ab1a09b"
+    },
+    {
+      "file": "scripts/verify-file-outcome-delivery.mjs",
+      "sha256": "90c37251040a0cb2c09c6926e775b232765bd627f62b7fca5e20100f115a2232"
+    },
+    {
+      "file": "scripts/replay-file-delivery-batch55.mjs",
+      "sha256": "9f2a3731a4abf75aa5b7dc0f0ff75a219a5c7ef9b4c52c1d487bc0d69c1f18ff"
+    },
+    {
+      "file": "scripts/replay-file-delivery-consumers-batch55.mjs",
+      "sha256": "09d61a3888a90fb752b09b68b3708e6c936afc64afbaf457eb759b20e7f0d61b"
+    },
+    {
+      "file": "scripts/finalize-file-delivery-batch55.mjs",
+      "sha256": "efa82a4e1e1f81cdda99cdce67b992355129db977b2fdbaa92eead727153d3fd"
+    },
+    {
+      "file": ".verifier-tmp/related-delivery-batch55.mjs",
+      "sha256": "062e08e2a69309c00d1e441ab6b1427d5aad5a51b96a1dd8d8ec4a1444f102e2"
+    },
+    {
+      "file": ".verifier-tmp/recovery-delivery-batch55.mjs",
+      "sha256": "af9d4cd8164271d879f7078a67f7b2684395a6bee3e5a2e5dbdb04481c2eb8a2"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/after-built-node22-v2.json",
+      "sha256": "15145ed6a11a92ea8718c72cf5be43680965831f66be263d2ec915bffcda430d"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/after-built-node22.json",
+      "sha256": "15145ed6a11a92ea8718c72cf5be43680965831f66be263d2ec915bffcda430d"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/after-source-v2.json",
+      "sha256": "0b3671ed142388fc726372166d224a6d98088a606ed5e2c4f6612f443633f5d8"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/after-source-v3.json",
+      "sha256": "15145ed6a11a92ea8718c72cf5be43680965831f66be263d2ec915bffcda430d"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/after-source-v4.json",
+      "sha256": "15145ed6a11a92ea8718c72cf5be43680965831f66be263d2ec915bffcda430d"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/after-source.json",
+      "sha256": "4a7467c67c2b9b8aa31b4e9c62ecb494ab5c882e1cdbea79b1a4d634be5a827d"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/before.json",
+      "sha256": "a2b05d324ec61623f25aec70536f0840177a616ec68a65b25cf5cb3953d8489a"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/canary-source.json",
+      "sha256": "ba58d92168cfbd688933b91b48edc5b6598333163fd26ac8c6aec0aef07c2291"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/consumer-recovery-node22.json",
+      "sha256": "405ea2db3fcbba882ff8538f5565d3f6f5b4c2a2c355758c8ff19202061418d7"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/consumer-recovery-node24.json",
+      "sha256": "2169e375f515ab7c365cdaab4dcd61102e475f5b2d0baf0f7bb2f0ebb9ffde44"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/cost-integrity-source.json",
+      "sha256": "911a4cbd020e9f27c1846244434b98eace8880d0c9894fad9acae78bf5d9a86e"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/delivery-recovery-node22.json",
+      "sha256": "d625984095d1b1513c8af6fa982b237774e4b5a52c67b69d8de1f2e8e1298a8c"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/delivery-recovery-node24-final.json",
+      "sha256": "4cc057e861d331e2dba01655550b7793ed20a8a03b54cb4f1c6a7e6b69be0609"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/delivery-recovery-node24.json",
+      "sha256": "9da708bf7a2c9e5fd742832bdc21507ff65e8e036b4d088d9af9eca1acaafd01"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/generation-recovery-node22.json",
+      "sha256": "d0730c5932dd740ddbeb4d6a3a8264651af504dbb9a85edbf7cee98e77258f13"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/generation-recovery-node24.json",
+      "sha256": "64f9a569cec110b0d4de45f65b0f367d4bc5d3a4b85d64a50a2b23b8280cc2a7"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/historical-recovery-node22.json",
+      "sha256": "8166f3d44a4d7ca2a33e8ac6caf6250c99393484c6050bd2f476af5881098c98"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/historical-recovery-node24.json",
+      "sha256": "6232e530f979005085e145d576460fc289057c25488b67b66c852239ca70f65b"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/initial-source.json",
+      "sha256": "5083f489f0f353ada1113278e7b9091f8c83dc758ead78cf0b5b8993a12bd248"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/nonexecution-recovery-node22.json",
+      "sha256": "0b6ba40b6de229a1b63e84a8d56d1a57a0b0fa795100e3c939e6eb17a58ac217"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/nonexecution-recovery-node24.json",
+      "sha256": "6ee31d0111bc14eba573c412c5885c8088b32eb1f843cb0bd4924254593efc3f"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/related-summary.json",
+      "sha256": "415725a12369308183842c225c986bbf05cdd7b29606d3545056cecd034c4fd8"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/verify-canary-evidence-related.json",
+      "sha256": "83a7e81a9f22b3d389328a51ab730d25b4a0ec981baf97d8436cd2b843c4b8db"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/verify-file-change-loop-related.json",
+      "sha256": "3f41e039da4f8ce4539822435694249633efee771ee1644d6178b59535cafaf8"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/verify-file-finite-continuation-related.json",
+      "sha256": "740b4b4ba2b9b7b91b5f863d6439c9a2938915bf480438af19b3ae19e490b389"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/verify-file-finite-controls-related.json",
+      "sha256": "9566a9770add3fd0c504c1c7f0d4bae965902f223410e1cbc82a7a3864929708"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/verify-file-finite-generations-related.json",
+      "sha256": "1b349ac4dc61f39816000c5fbf649b088a3f4f4d03ac11710b0dbf15846c9ff9"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/verify-file-finite-goal-evidence-related.json",
+      "sha256": "d80cecf95fba41b9a772ab5975acdfc9c9b5c196bd1b4da0488dac08193ded30"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/verify-file-finite-policy-related.json",
+      "sha256": "1e493ba2986c65ab87a54de904f8610f900d90116bf3e8f9cbd45f0e68628856"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/verify-file-finite-release-related.json",
+      "sha256": "260be44f824951100587f7e7c83970d3a3b8804e494b665f2f0530ee8be70303"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/verify-file-goal-policy-related.json",
+      "sha256": "0d7df380bfc8775aac74510662f746a18931e66befb8fed1af62b03fce8e94d9"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/verify-file-human-confirmation-related.json",
+      "sha256": "db47c0b801a2c9a472b3c920621259e0205891b66167461315981de95c8e226c"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/verify-file-policy-revisions-related.json",
+      "sha256": "a41c3b55f6c17ab93d14e7e229d0451c9b5184672e07679fa20dfdfb54bf915c"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/verify-file-result-reconciliation-related.json",
+      "sha256": "6c41c62464775703a949887dac60b63d6a1afe9d4a9d4d779367fde36286783e"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/verify-goal-policy-gate-related.json",
+      "sha256": "740ebaf27ae3639fce55eab5c8658918fe2dae7eb6cc8342e45c4bc484d0346c"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/verify-learning-provenance-related.json",
+      "sha256": "2cfd7b52db4c7aca32272886c1b245807b8f3e04a0eedd70b912aa79bbb022ba"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/verify-learning-recovery-related.json",
+      "sha256": "716cb4a425d920f1332eb7e5c05f4a56613129d0c65826fd19f00203041867e7"
+    },
+    {
+      "file": "benchmarks/proactive/evidence-upgrade/phase3-batch55/verify-shared-operations-related.json",
+      "sha256": "0a2c8e47200a7ed98ba14e5a7bd7fa840d92bbd8c1c3459e70c00726ba345600"
+    }
+  ],
+  "activeGoalComplete": false
+}

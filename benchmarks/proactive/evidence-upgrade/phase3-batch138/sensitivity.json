@@ -1,0 +1,8929 @@
+{
+  "seed": "b138-evaluation-sensitivity-1",
+  "trainingFixed": true,
+  "engine": "conditional simulation",
+  "robust": false,
+  "majority": false,
+  "leaveOneOut": false,
+  "primary": false,
+  "passes": false,
+  "promotion": false,
+  "transfer": {
+    "transfer": {
+      "mean": 0,
+      "win": 0,
+      "tie": 64,
+      "loss": 0,
+      "min": 0,
+      "max": 0
+    },
+    "pooled": {
+      "mean": 0,
+      "win": 0,
+      "tie": 64,
+      "loss": 0,
+      "min": 0,
+      "max": 0
+    },
+    "global": {
+      "mean": -0.59375,
+      "win": 30,
+      "tie": 2,
+      "loss": 32,
+      "min": -14,
+      "max": 13
+    },
+    "swappedPrice": {
+      "mean": -6.234375,
+      "win": 16,
+      "tie": 1,
+      "loss": 47,
+      "min": -26,
+      "max": 15
+    },
+    "fixed": {
+      "mean": -9.59375,
+      "win": 3,
+      "tie": 3,
+      "loss": 58,
+      "min": -24,
+      "max": 6
+    },
+    "reserve": {
+      "mean": -3.15625,
+      "win": 13,
+      "tie": 7,
+      "loss": 44,
+      "min": -19,
+      "max": 15
+    },
+    "adapt": {
+      "mean": 26.359375,
+      "win": 64,
+      "tie": 0,
+      "loss": 0,
+      "min": 2,
+      "max": 53
+    },
+    "masked": {
+      "mean": 5.453125,
+      "win": 49,
+      "tie": 2,
+      "loss": 13,
+      "min": -11,
+      "max": 20
+    },
+    "frozen": {
+      "mean": -23,
+      "win": 0,
+      "tie": 0,
+      "loss": 64,
+      "min": -38,
+      "max": -5
+    },
+    "reset": {
+      "mean": 186.15625,
+      "win": 64,
+      "tie": 0,
+      "loss": 0,
+      "min": 151,
+      "max": 213
+    },
+    "shuffle": {
+      "mean": 9.453125,
+      "win": 51,
+      "tie": 4,
+      "loss": 9,
+      "min": -19,
+      "max": 28
+    },
+    "static": {
+      "mean": 186.15625,
+      "win": 64,
+      "tie": 0,
+      "loss": 0,
+      "min": 151,
+      "max": 213
+    },
+    "noRead": {
+      "mean": 0.53125,
+      "win": 29,
+      "tie": 0,
+      "loss": 35,
+      "min": -25,
+      "max": 25
+    }
+  },
+  "trials": [
+    {
+      "transfer": {
+        "hits": 1772,
+        "unpaid": 1258,
+        "conditional": 1253.9999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 125,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1772,
+        "unpaid": 1258,
+        "conditional": 1253.9999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 125,
+        "over": 0
+      },
+      "global": {
+        "hits": 1781,
+        "unpaid": 1267,
+        "conditional": 1262.1000000000001,
+        "peak": 2,
+        "losses": 3,
+        "charges": 132,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1795,
+        "unpaid": 1281,
+        "conditional": 1272.9,
+        "peak": 3,
+        "losses": 4,
+        "charges": 102,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1793,
+        "unpaid": 1279,
+        "conditional": 1271.1,
+        "peak": 3,
+        "losses": 3,
+        "charges": 87,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1781,
+        "unpaid": 1267,
+        "conditional": 1262.1000000000001,
+        "peak": 3,
+        "losses": 3,
+        "charges": 108,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1750,
+        "unpaid": 1236,
+        "conditional": 1230.5999999999997,
+        "peak": 6,
+        "losses": 10,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 1777,
+        "unpaid": 1263,
+        "conditional": 1254.9,
+        "peak": 3,
+        "losses": 3,
+        "charges": 122,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1804,
+        "unpaid": 1290,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1588,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 16
+      },
+      "shuffle": {
+        "hits": 1762,
+        "unpaid": 1248,
+        "conditional": 1246.8000000000004,
+        "peak": 4,
+        "losses": 4,
+        "charges": 184,
+        "over": 0
+      },
+      "static": {
+        "hits": 1588,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 16
+      },
+      "noRead": {
+        "hits": 1668,
+        "unpaid": 1251,
+        "conditional": 1249.500000000001,
+        "peak": 2,
+        "losses": 3,
+        "charges": 136,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1777,
+        "unpaid": 1264,
+        "conditional": 1264.7999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 127,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1777,
+        "unpaid": 1264,
+        "conditional": 1264.7999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 127,
+        "over": 0
+      },
+      "global": {
+        "hits": 1776,
+        "unpaid": 1263,
+        "conditional": 1265.7,
+        "peak": 2,
+        "losses": 3,
+        "charges": 137,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1775,
+        "unpaid": 1262,
+        "conditional": 1264.7999999999995,
+        "peak": 2,
+        "losses": 3,
+        "charges": 124,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1785,
+        "unpaid": 1272,
+        "conditional": 1272.0000000000002,
+        "peak": 2,
+        "losses": 3,
+        "charges": 99,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1785,
+        "unpaid": 1272,
+        "conditional": 1271.9999999999995,
+        "peak": 2,
+        "losses": 3,
+        "charges": 116,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1762,
+        "unpaid": 1249,
+        "conditional": 1240.5,
+        "peak": 8,
+        "losses": 9,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 1766,
+        "unpaid": 1253,
+        "conditional": 1256.7,
+        "peak": 3,
+        "losses": 4,
+        "charges": 130,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1797,
+        "unpaid": 1284,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1587,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 1751,
+        "unpaid": 1238,
+        "conditional": 1252.2000000000003,
+        "peak": 3,
+        "losses": 3,
+        "charges": 183,
+        "over": 0
+      },
+      "static": {
+        "hits": 1587,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 1688,
+        "unpaid": 1266,
+        "conditional": 1268.3999999999999,
+        "peak": 2,
+        "losses": 2,
+        "charges": 120,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1748,
+        "unpaid": 1241,
+        "conditional": 1262.0999999999997,
+        "peak": 2,
+        "losses": 4,
+        "charges": 114,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1748,
+        "unpaid": 1241,
+        "conditional": 1262.0999999999997,
+        "peak": 2,
+        "losses": 4,
+        "charges": 114,
+        "over": 0
+      },
+      "global": {
+        "hits": 1750,
+        "unpaid": 1243,
+        "conditional": 1260.3,
+        "peak": 3,
+        "losses": 4,
+        "charges": 127,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1762,
+        "unpaid": 1255,
+        "conditional": 1271.1000000000001,
+        "peak": 3,
+        "losses": 4,
+        "charges": 116,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1760,
+        "unpaid": 1253,
+        "conditional": 1274.7,
+        "peak": 3,
+        "losses": 3,
+        "charges": 89,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1759,
+        "unpaid": 1252,
+        "conditional": 1264.8,
+        "peak": 3,
+        "losses": 4,
+        "charges": 104,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1730,
+        "unpaid": 1223,
+        "conditional": 1238.6999999999998,
+        "peak": 5,
+        "losses": 12,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 1751,
+        "unpaid": 1244,
+        "conditional": 1261.2000000000003,
+        "peak": 2,
+        "losses": 3,
+        "charges": 121,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1767,
+        "unpaid": 1260,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1581,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 13
+      },
+      "shuffle": {
+        "hits": 1744,
+        "unpaid": 1237,
+        "conditional": 1249.5,
+        "peak": 4,
+        "losses": 4,
+        "charges": 180,
+        "over": 0
+      },
+      "static": {
+        "hits": 1581,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 13
+      },
+      "noRead": {
+        "hits": 1660,
+        "unpaid": 1245,
+        "conditional": 1254.9000000000003,
+        "peak": 2,
+        "losses": 2,
+        "charges": 108,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1782,
+        "unpaid": 1272,
+        "conditional": 1262.9999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 116,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1782,
+        "unpaid": 1272,
+        "conditional": 1262.9999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 116,
+        "over": 0
+      },
+      "global": {
+        "hits": 1780,
+        "unpaid": 1270,
+        "conditional": 1261.1999999999996,
+        "peak": 3,
+        "losses": 3,
+        "charges": 133,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1793,
+        "unpaid": 1283,
+        "conditional": 1272.9,
+        "peak": 4,
+        "losses": 4,
+        "charges": 116,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1806,
+        "unpaid": 1296,
+        "conditional": 1284.6,
+        "peak": 3,
+        "losses": 3,
+        "charges": 86,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1788,
+        "unpaid": 1278,
+        "conditional": 1268.3999999999999,
+        "peak": 2,
+        "losses": 3,
+        "charges": 112,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1743,
+        "unpaid": 1233,
+        "conditional": 1231.4999999999998,
+        "peak": 7,
+        "losses": 11,
+        "charges": 0,
+        "over": 4
+      },
+      "masked": {
+        "hits": 1781,
+        "unpaid": 1271,
+        "conditional": 1262.1,
+        "peak": 2,
+        "losses": 2,
+        "charges": 125,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1806,
+        "unpaid": 1296,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1584,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 24,
+        "losses": 28,
+        "charges": 0,
+        "over": 21
+      },
+      "shuffle": {
+        "hits": 1759,
+        "unpaid": 1249,
+        "conditional": 1242.2999999999997,
+        "peak": 4,
+        "losses": 4,
+        "charges": 183,
+        "over": 0
+      },
+      "static": {
+        "hits": 1584,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 24,
+        "losses": 28,
+        "charges": 0,
+        "over": 21
+      },
+      "noRead": {
+        "hits": 1708,
+        "unpaid": 1281,
+        "conditional": 1271.1,
+        "peak": 2,
+        "losses": 2,
+        "charges": 120,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1794,
+        "unpaid": 1287,
+        "conditional": 1269.3,
+        "peak": 3,
+        "losses": 4,
+        "charges": 123,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1794,
+        "unpaid": 1287,
+        "conditional": 1269.3,
+        "peak": 3,
+        "losses": 4,
+        "charges": 123,
+        "over": 0
+      },
+      "global": {
+        "hits": 1789,
+        "unpaid": 1282,
+        "conditional": 1264.8000000000002,
+        "peak": 3,
+        "losses": 3,
+        "charges": 135,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1794,
+        "unpaid": 1287,
+        "conditional": 1271.1000000000001,
+        "peak": 2,
+        "losses": 3,
+        "charges": 117,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1794,
+        "unpaid": 1287,
+        "conditional": 1269.3,
+        "peak": 3,
+        "losses": 4,
+        "charges": 101,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1793,
+        "unpaid": 1286,
+        "conditional": 1266.5999999999997,
+        "peak": 2,
+        "losses": 3,
+        "charges": 114,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1771,
+        "unpaid": 1264,
+        "conditional": 1243.2,
+        "peak": 6,
+        "losses": 11,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1778,
+        "unpaid": 1271,
+        "conditional": 1258.5000000000002,
+        "peak": 3,
+        "losses": 3,
+        "charges": 126,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1809,
+        "unpaid": 1302,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1581,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 29,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 1773,
+        "unpaid": 1266,
+        "conditional": 1255.8000000000002,
+        "peak": 3,
+        "losses": 4,
+        "charges": 182,
+        "over": 0
+      },
+      "static": {
+        "hits": 1581,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 29,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 1700,
+        "unpaid": 1275,
+        "conditional": 1254.8999999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 128,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1769,
+        "unpaid": 1263,
+        "conditional": 1263.8999999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 142,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1769,
+        "unpaid": 1263,
+        "conditional": 1263.8999999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 142,
+        "over": 0
+      },
+      "global": {
+        "hits": 1776,
+        "unpaid": 1270,
+        "conditional": 1271.9999999999998,
+        "peak": 2,
+        "losses": 4,
+        "charges": 147,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1771,
+        "unpaid": 1265,
+        "conditional": 1271.1,
+        "peak": 3,
+        "losses": 4,
+        "charges": 124,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1774,
+        "unpaid": 1268,
+        "conditional": 1273.8,
+        "peak": 3,
+        "losses": 4,
+        "charges": 103,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1772,
+        "unpaid": 1266,
+        "conditional": 1266.6,
+        "peak": 2,
+        "losses": 4,
+        "charges": 123,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1742,
+        "unpaid": 1236,
+        "conditional": 1239.6000000000001,
+        "peak": 7,
+        "losses": 12,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 1757,
+        "unpaid": 1251,
+        "conditional": 1251.3000000000004,
+        "peak": 2,
+        "losses": 3,
+        "charges": 150,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1784,
+        "unpaid": 1278,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1580,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 16
+      },
+      "shuffle": {
+        "hits": 1769,
+        "unpaid": 1263,
+        "conditional": 1254.9000000000005,
+        "peak": 4,
+        "losses": 4,
+        "charges": 178,
+        "over": 0
+      },
+      "static": {
+        "hits": 1580,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 16
+      },
+      "noRead": {
+        "hits": 1652,
+        "unpaid": 1239,
+        "conditional": 1249.5000000000005,
+        "peak": 3,
+        "losses": 3,
+        "charges": 176,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1785,
+        "unpaid": 1276,
+        "conditional": 1273.7999999999995,
+        "peak": 3,
+        "losses": 3,
+        "charges": 117,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1785,
+        "unpaid": 1276,
+        "conditional": 1273.7999999999995,
+        "peak": 3,
+        "losses": 3,
+        "charges": 117,
+        "over": 0
+      },
+      "global": {
+        "hits": 1779,
+        "unpaid": 1270,
+        "conditional": 1266.6,
+        "peak": 2,
+        "losses": 3,
+        "charges": 132,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1790,
+        "unpaid": 1281,
+        "conditional": 1276.5,
+        "peak": 2,
+        "losses": 2,
+        "charges": 107,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1796,
+        "unpaid": 1287,
+        "conditional": 1281.8999999999999,
+        "peak": 2,
+        "losses": 2,
+        "charges": 83,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1778,
+        "unpaid": 1269,
+        "conditional": 1271.1000000000001,
+        "peak": 2,
+        "losses": 3,
+        "charges": 115,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1749,
+        "unpaid": 1240,
+        "conditional": 1245.0000000000002,
+        "peak": 10,
+        "losses": 10,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1779,
+        "unpaid": 1270,
+        "conditional": 1266.6000000000001,
+        "peak": 3,
+        "losses": 4,
+        "charges": 108,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1799,
+        "unpaid": 1290,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1583,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 17
+      },
+      "shuffle": {
+        "hits": 1759,
+        "unpaid": 1250,
+        "conditional": 1248.6000000000001,
+        "peak": 4,
+        "losses": 4,
+        "charges": 175,
+        "over": 0
+      },
+      "static": {
+        "hits": 1583,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 17
+      },
+      "noRead": {
+        "hits": 1684,
+        "unpaid": 1263,
+        "conditional": 1260.3000000000002,
+        "peak": 2,
+        "losses": 2,
+        "charges": 112,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1743,
+        "unpaid": 1236,
+        "conditional": 1262.9999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 123,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1743,
+        "unpaid": 1236,
+        "conditional": 1262.9999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 123,
+        "over": 0
+      },
+      "global": {
+        "hits": 1742,
+        "unpaid": 1235,
+        "conditional": 1262.1,
+        "peak": 3,
+        "losses": 4,
+        "charges": 134,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1750,
+        "unpaid": 1243,
+        "conditional": 1269.3,
+        "peak": 2,
+        "losses": 3,
+        "charges": 112,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1752,
+        "unpaid": 1245,
+        "conditional": 1267.4999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 90,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1746,
+        "unpaid": 1239,
+        "conditional": 1265.6999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 109,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1719,
+        "unpaid": 1212,
+        "conditional": 1239.6000000000001,
+        "peak": 8,
+        "losses": 13,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 1738,
+        "unpaid": 1231,
+        "conditional": 1258.5,
+        "peak": 3,
+        "losses": 4,
+        "charges": 133,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1767,
+        "unpaid": 1260,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1581,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 21,
+        "losses": 27,
+        "charges": 0,
+        "over": 16
+      },
+      "shuffle": {
+        "hits": 1723,
+        "unpaid": 1216,
+        "conditional": 1243.2000000000005,
+        "peak": 3,
+        "losses": 3,
+        "charges": 185,
+        "over": 0
+      },
+      "static": {
+        "hits": 1581,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 21,
+        "losses": 27,
+        "charges": 0,
+        "over": 16
+      },
+      "noRead": {
+        "hits": 1660,
+        "unpaid": 1245,
+        "conditional": 1271.1,
+        "peak": 2,
+        "losses": 2,
+        "charges": 112,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1743,
+        "unpaid": 1229,
+        "conditional": 1254.8999999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 135,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1743,
+        "unpaid": 1229,
+        "conditional": 1254.8999999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 135,
+        "over": 0
+      },
+      "global": {
+        "hits": 1747,
+        "unpaid": 1233,
+        "conditional": 1260.3,
+        "peak": 3,
+        "losses": 3,
+        "charges": 146,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1750,
+        "unpaid": 1236,
+        "conditional": 1263,
+        "peak": 3,
+        "losses": 3,
+        "charges": 123,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1760,
+        "unpaid": 1246,
+        "conditional": 1272,
+        "peak": 2,
+        "losses": 3,
+        "charges": 98,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1748,
+        "unpaid": 1234,
+        "conditional": 1259.3999999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 124,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1731,
+        "unpaid": 1217,
+        "conditional": 1231.4999999999998,
+        "peak": 6,
+        "losses": 7,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 1744,
+        "unpaid": 1230,
+        "conditional": 1252.2,
+        "peak": 3,
+        "losses": 3,
+        "charges": 132,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1774,
+        "unpaid": 1260,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1588,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 15
+      },
+      "shuffle": {
+        "hits": 1743,
+        "unpaid": 1229,
+        "conditional": 1254.8999999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 182,
+        "over": 0
+      },
+      "static": {
+        "hits": 1588,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 15
+      },
+      "noRead": {
+        "hits": 1648,
+        "unpaid": 1236,
+        "conditional": 1257.6000000000006,
+        "peak": 2,
+        "losses": 2,
+        "charges": 128,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1756,
+        "unpaid": 1248,
+        "conditional": 1257.6,
+        "peak": 3,
+        "losses": 3,
+        "charges": 137,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1756,
+        "unpaid": 1248,
+        "conditional": 1257.6,
+        "peak": 3,
+        "losses": 3,
+        "charges": 137,
+        "over": 0
+      },
+      "global": {
+        "hits": 1751,
+        "unpaid": 1243,
+        "conditional": 1256.7,
+        "peak": 3,
+        "losses": 4,
+        "charges": 147,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1759,
+        "unpaid": 1251,
+        "conditional": 1263.9,
+        "peak": 3,
+        "losses": 4,
+        "charges": 121,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1764,
+        "unpaid": 1256,
+        "conditional": 1266.6000000000001,
+        "peak": 2,
+        "losses": 3,
+        "charges": 98,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1756,
+        "unpaid": 1248,
+        "conditional": 1259.3999999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 121,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1715,
+        "unpaid": 1207,
+        "conditional": 1222.4999999999998,
+        "peak": 10,
+        "losses": 14,
+        "charges": 0,
+        "over": 5
+      },
+      "masked": {
+        "hits": 1747,
+        "unpaid": 1239,
+        "conditional": 1247.7000000000003,
+        "peak": 3,
+        "losses": 4,
+        "charges": 132,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1780,
+        "unpaid": 1272,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1582,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 24,
+        "losses": 28,
+        "charges": 0,
+        "over": 17
+      },
+      "shuffle": {
+        "hits": 1755,
+        "unpaid": 1247,
+        "conditional": 1251.3000000000002,
+        "peak": 3,
+        "losses": 3,
+        "charges": 183,
+        "over": 0
+      },
+      "static": {
+        "hits": 1582,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 24,
+        "losses": 28,
+        "charges": 0,
+        "over": 17
+      },
+      "noRead": {
+        "hits": 1644,
+        "unpaid": 1233,
+        "conditional": 1249.5,
+        "peak": 2,
+        "losses": 2,
+        "charges": 172,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1780,
+        "unpaid": 1268,
+        "conditional": 1257.6000000000001,
+        "peak": 3,
+        "losses": 3,
+        "charges": 129,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1780,
+        "unpaid": 1268,
+        "conditional": 1257.6000000000001,
+        "peak": 3,
+        "losses": 3,
+        "charges": 129,
+        "over": 0
+      },
+      "global": {
+        "hits": 1783,
+        "unpaid": 1271,
+        "conditional": 1260.3000000000002,
+        "peak": 4,
+        "losses": 4,
+        "charges": 142,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1789,
+        "unpaid": 1277,
+        "conditional": 1263.9,
+        "peak": 2,
+        "losses": 3,
+        "charges": 110,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1791,
+        "unpaid": 1279,
+        "conditional": 1269.2999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 92,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1779,
+        "unpaid": 1267,
+        "conditional": 1258.4999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 119,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1751,
+        "unpaid": 1239,
+        "conditional": 1236.9000000000005,
+        "peak": 7,
+        "losses": 9,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1772,
+        "unpaid": 1260,
+        "conditional": 1252.1999999999996,
+        "peak": 3,
+        "losses": 3,
+        "charges": 130,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1808,
+        "unpaid": 1296,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1586,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 29,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 1765,
+        "unpaid": 1253,
+        "conditional": 1242.3000000000004,
+        "peak": 3,
+        "losses": 3,
+        "charges": 182,
+        "over": 0
+      },
+      "static": {
+        "hits": 1586,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 29,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 1720,
+        "unpaid": 1290,
+        "conditional": 1279.1999999999996,
+        "peak": 2,
+        "losses": 2,
+        "charges": 148,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1781,
+        "unpaid": 1277,
+        "conditional": 1267.4999999999998,
+        "peak": 2,
+        "losses": 2,
+        "charges": 126,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1781,
+        "unpaid": 1277,
+        "conditional": 1267.4999999999998,
+        "peak": 2,
+        "losses": 2,
+        "charges": 126,
+        "over": 0
+      },
+      "global": {
+        "hits": 1776,
+        "unpaid": 1272,
+        "conditional": 1264.8,
+        "peak": 3,
+        "losses": 3,
+        "charges": 145,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1776,
+        "unpaid": 1272,
+        "conditional": 1266.5999999999997,
+        "peak": 2,
+        "losses": 3,
+        "charges": 123,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1781,
+        "unpaid": 1277,
+        "conditional": 1276.4999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 95,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1782,
+        "unpaid": 1278,
+        "conditional": 1264.8000000000002,
+        "peak": 3,
+        "losses": 3,
+        "charges": 124,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1733,
+        "unpaid": 1229,
+        "conditional": 1229.7,
+        "peak": 5,
+        "losses": 10,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1762,
+        "unpaid": 1258,
+        "conditional": 1250.3999999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 129,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1788,
+        "unpaid": 1284,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1578,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 27,
+        "losses": 30,
+        "charges": 0,
+        "over": 17
+      },
+      "shuffle": {
+        "hits": 1753,
+        "unpaid": 1249,
+        "conditional": 1256.6999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 179,
+        "over": 0
+      },
+      "static": {
+        "hits": 1578,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 27,
+        "losses": 30,
+        "charges": 0,
+        "over": 17
+      },
+      "noRead": {
+        "hits": 1688,
+        "unpaid": 1266,
+        "conditional": 1268.4,
+        "peak": 2,
+        "losses": 2,
+        "charges": 124,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1784,
+        "unpaid": 1278,
+        "conditional": 1261.1999999999996,
+        "peak": 3,
+        "losses": 3,
+        "charges": 125,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1784,
+        "unpaid": 1278,
+        "conditional": 1261.1999999999996,
+        "peak": 3,
+        "losses": 3,
+        "charges": 125,
+        "over": 0
+      },
+      "global": {
+        "hits": 1795,
+        "unpaid": 1289,
+        "conditional": 1263.9,
+        "peak": 3,
+        "losses": 4,
+        "charges": 136,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1804,
+        "unpaid": 1298,
+        "conditional": 1266.6,
+        "peak": 3,
+        "losses": 3,
+        "charges": 113,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1800,
+        "unpaid": 1294,
+        "conditional": 1271.9999999999998,
+        "peak": 2,
+        "losses": 3,
+        "charges": 99,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1797,
+        "unpaid": 1291,
+        "conditional": 1269.2999999999993,
+        "peak": 3,
+        "losses": 3,
+        "charges": 117,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1766,
+        "unpaid": 1260,
+        "conditional": 1239.6,
+        "peak": 7,
+        "losses": 11,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 1779,
+        "unpaid": 1273,
+        "conditional": 1254.9,
+        "peak": 2,
+        "losses": 3,
+        "charges": 127,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1802,
+        "unpaid": 1296,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1580,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 22
+      },
+      "shuffle": {
+        "hits": 1776,
+        "unpaid": 1270,
+        "conditional": 1257.6000000000004,
+        "peak": 3,
+        "losses": 3,
+        "charges": 178,
+        "over": 0
+      },
+      "static": {
+        "hits": 1580,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 22
+      },
+      "noRead": {
+        "hits": 1712,
+        "unpaid": 1284,
+        "conditional": 1268.3999999999999,
+        "peak": 2,
+        "losses": 2,
+        "charges": 112,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1800,
+        "unpaid": 1285,
+        "conditional": 1269.3,
+        "peak": 3,
+        "losses": 3,
+        "charges": 145,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1800,
+        "unpaid": 1285,
+        "conditional": 1269.3,
+        "peak": 3,
+        "losses": 3,
+        "charges": 145,
+        "over": 0
+      },
+      "global": {
+        "hits": 1792,
+        "unpaid": 1277,
+        "conditional": 1265.7,
+        "peak": 3,
+        "losses": 3,
+        "charges": 157,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1789,
+        "unpaid": 1274,
+        "conditional": 1266.5999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 127,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1801,
+        "unpaid": 1286,
+        "conditional": 1270.2000000000003,
+        "peak": 3,
+        "losses": 3,
+        "charges": 103,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1789,
+        "unpaid": 1274,
+        "conditional": 1257.6,
+        "peak": 3,
+        "losses": 3,
+        "charges": 129,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1760,
+        "unpaid": 1245,
+        "conditional": 1235.1000000000001,
+        "peak": 5,
+        "losses": 9,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 1782,
+        "unpaid": 1267,
+        "conditional": 1251.3000000000004,
+        "peak": 3,
+        "losses": 4,
+        "charges": 147,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1823,
+        "unpaid": 1308,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1589,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 28,
+        "charges": 0,
+        "over": 21
+      },
+      "shuffle": {
+        "hits": 1781,
+        "unpaid": 1266,
+        "conditional": 1252.2000000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 183,
+        "over": 0
+      },
+      "static": {
+        "hits": 1589,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 28,
+        "charges": 0,
+        "over": 21
+      },
+      "noRead": {
+        "hits": 1680,
+        "unpaid": 1260,
+        "conditional": 1246.8000000000004,
+        "peak": 3,
+        "losses": 3,
+        "charges": 152,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1764,
+        "unpaid": 1254,
+        "conditional": 1259.3999999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 115,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1764,
+        "unpaid": 1254,
+        "conditional": 1259.3999999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 115,
+        "over": 0
+      },
+      "global": {
+        "hits": 1764,
+        "unpaid": 1254,
+        "conditional": 1259.4,
+        "peak": 3,
+        "losses": 4,
+        "charges": 133,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1763,
+        "unpaid": 1253,
+        "conditional": 1262.1000000000001,
+        "peak": 3,
+        "losses": 4,
+        "charges": 116,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1764,
+        "unpaid": 1254,
+        "conditional": 1264.8000000000002,
+        "peak": 2,
+        "losses": 2,
+        "charges": 89,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1756,
+        "unpaid": 1246,
+        "conditional": 1262.9999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 117,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1737,
+        "unpaid": 1227,
+        "conditional": 1238.6999999999998,
+        "peak": 8,
+        "losses": 11,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1755,
+        "unpaid": 1245,
+        "conditional": 1256.7,
+        "peak": 3,
+        "losses": 4,
+        "charges": 123,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1776,
+        "unpaid": 1266,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1584,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 20,
+        "losses": 25,
+        "charges": 0,
+        "over": 16
+      },
+      "shuffle": {
+        "hits": 1751,
+        "unpaid": 1241,
+        "conditional": 1251.3000000000002,
+        "peak": 3,
+        "losses": 3,
+        "charges": 183,
+        "over": 0
+      },
+      "static": {
+        "hits": 1584,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 20,
+        "losses": 25,
+        "charges": 0,
+        "over": 16
+      },
+      "noRead": {
+        "hits": 1648,
+        "unpaid": 1236,
+        "conditional": 1241.3999999999999,
+        "peak": 2,
+        "losses": 2,
+        "charges": 136,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1792,
+        "unpaid": 1281,
+        "conditional": 1260.3,
+        "peak": 3,
+        "losses": 4,
+        "charges": 134,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1792,
+        "unpaid": 1281,
+        "conditional": 1260.3,
+        "peak": 3,
+        "losses": 4,
+        "charges": 134,
+        "over": 0
+      },
+      "global": {
+        "hits": 1791,
+        "unpaid": 1280,
+        "conditional": 1257.6,
+        "peak": 3,
+        "losses": 4,
+        "charges": 142,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1790,
+        "unpaid": 1279,
+        "conditional": 1258.5,
+        "peak": 3,
+        "losses": 4,
+        "charges": 124,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1807,
+        "unpaid": 1296,
+        "conditional": 1273.8000000000004,
+        "peak": 3,
+        "losses": 4,
+        "charges": 95,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1804,
+        "unpaid": 1293,
+        "conditional": 1265.6999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 110,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1765,
+        "unpaid": 1254,
+        "conditional": 1225.2000000000003,
+        "peak": 5,
+        "losses": 11,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 1791,
+        "unpaid": 1280,
+        "conditional": 1254,
+        "peak": 3,
+        "losses": 3,
+        "charges": 131,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1819,
+        "unpaid": 1308,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1585,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 1785,
+        "unpaid": 1274,
+        "conditional": 1254.0000000000002,
+        "peak": 4,
+        "losses": 4,
+        "charges": 184,
+        "over": 0
+      },
+      "static": {
+        "hits": 1585,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 1716,
+        "unpaid": 1287,
+        "conditional": 1265.6999999999998,
+        "peak": 2,
+        "losses": 3,
+        "charges": 116,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1743,
+        "unpaid": 1237,
+        "conditional": 1258.4999999999993,
+        "peak": 4,
+        "losses": 4,
+        "charges": 144,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1743,
+        "unpaid": 1237,
+        "conditional": 1258.4999999999993,
+        "peak": 4,
+        "losses": 4,
+        "charges": 144,
+        "over": 0
+      },
+      "global": {
+        "hits": 1741,
+        "unpaid": 1235,
+        "conditional": 1253.0999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 153,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1747,
+        "unpaid": 1241,
+        "conditional": 1253.1,
+        "peak": 3,
+        "losses": 4,
+        "charges": 122,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1744,
+        "unpaid": 1238,
+        "conditional": 1255.8,
+        "peak": 3,
+        "losses": 4,
+        "charges": 103,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1754,
+        "unpaid": 1248,
+        "conditional": 1264.7999999999993,
+        "peak": 4,
+        "losses": 4,
+        "charges": 124,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1716,
+        "unpaid": 1210,
+        "conditional": 1226.9999999999998,
+        "peak": 7,
+        "losses": 11,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1753,
+        "unpaid": 1247,
+        "conditional": 1265.6999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 137,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1778,
+        "unpaid": 1272,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1580,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 15
+      },
+      "shuffle": {
+        "hits": 1739,
+        "unpaid": 1233,
+        "conditional": 1249.4999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 181,
+        "over": 0
+      },
+      "static": {
+        "hits": 1580,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 15
+      },
+      "noRead": {
+        "hits": 1660,
+        "unpaid": 1245,
+        "conditional": 1249.500000000001,
+        "peak": 2,
+        "losses": 3,
+        "charges": 140,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1760,
+        "unpaid": 1253,
+        "conditional": 1262.1000000000001,
+        "peak": 2,
+        "losses": 3,
+        "charges": 125,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1760,
+        "unpaid": 1253,
+        "conditional": 1262.1000000000001,
+        "peak": 2,
+        "losses": 3,
+        "charges": 125,
+        "over": 0
+      },
+      "global": {
+        "hits": 1753,
+        "unpaid": 1246,
+        "conditional": 1255.7999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 141,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1765,
+        "unpaid": 1258,
+        "conditional": 1264.8,
+        "peak": 3,
+        "losses": 4,
+        "charges": 122,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1767,
+        "unpaid": 1260,
+        "conditional": 1268.4000000000003,
+        "peak": 2,
+        "losses": 3,
+        "charges": 100,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1760,
+        "unpaid": 1253,
+        "conditional": 1262.0999999999997,
+        "peak": 2,
+        "losses": 3,
+        "charges": 115,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1733,
+        "unpaid": 1226,
+        "conditional": 1237.7999999999997,
+        "peak": 6,
+        "losses": 8,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 1765,
+        "unpaid": 1258,
+        "conditional": 1266.6000000000001,
+        "peak": 2,
+        "losses": 3,
+        "charges": 120,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1785,
+        "unpaid": 1278,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1581,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 24,
+        "losses": 28,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 1742,
+        "unpaid": 1235,
+        "conditional": 1245.9000000000005,
+        "peak": 4,
+        "losses": 4,
+        "charges": 180,
+        "over": 0
+      },
+      "static": {
+        "hits": 1581,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 24,
+        "losses": 28,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 1648,
+        "unpaid": 1236,
+        "conditional": 1246.8000000000006,
+        "peak": 4,
+        "losses": 4,
+        "charges": 144,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1759,
+        "unpaid": 1246,
+        "conditional": 1261.1999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 124,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1759,
+        "unpaid": 1246,
+        "conditional": 1261.1999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 124,
+        "over": 0
+      },
+      "global": {
+        "hits": 1766,
+        "unpaid": 1253,
+        "conditional": 1263.8999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 133,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1769,
+        "unpaid": 1256,
+        "conditional": 1268.4,
+        "peak": 2,
+        "losses": 3,
+        "charges": 99,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1765,
+        "unpaid": 1252,
+        "conditional": 1268.4,
+        "peak": 3,
+        "losses": 4,
+        "charges": 85,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1760,
+        "unpaid": 1247,
+        "conditional": 1263.8999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 111,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1740,
+        "unpaid": 1227,
+        "conditional": 1236.8999999999996,
+        "peak": 10,
+        "losses": 11,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 1755,
+        "unpaid": 1242,
+        "conditional": 1257.6,
+        "peak": 3,
+        "losses": 3,
+        "charges": 121,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1773,
+        "unpaid": 1260,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1587,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 15
+      },
+      "shuffle": {
+        "hits": 1742,
+        "unpaid": 1229,
+        "conditional": 1253.1000000000004,
+        "peak": 3,
+        "losses": 3,
+        "charges": 179,
+        "over": 0
+      },
+      "static": {
+        "hits": 1587,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 15
+      },
+      "noRead": {
+        "hits": 1644,
+        "unpaid": 1233,
+        "conditional": 1254.9,
+        "peak": 3,
+        "losses": 3,
+        "charges": 120,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1777,
+        "unpaid": 1271,
+        "conditional": 1262.1,
+        "peak": 3,
+        "losses": 3,
+        "charges": 133,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1777,
+        "unpaid": 1271,
+        "conditional": 1262.1,
+        "peak": 3,
+        "losses": 3,
+        "charges": 133,
+        "over": 0
+      },
+      "global": {
+        "hits": 1774,
+        "unpaid": 1268,
+        "conditional": 1259.4000000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 145,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1783,
+        "unpaid": 1277,
+        "conditional": 1265.7,
+        "peak": 4,
+        "losses": 4,
+        "charges": 122,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1779,
+        "unpaid": 1273,
+        "conditional": 1260.2999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 100,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1778,
+        "unpaid": 1272,
+        "conditional": 1261.1999999999994,
+        "peak": 3,
+        "losses": 3,
+        "charges": 117,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1745,
+        "unpaid": 1239,
+        "conditional": 1231.5000000000002,
+        "peak": 8,
+        "losses": 9,
+        "charges": 0,
+        "over": 4
+      },
+      "masked": {
+        "hits": 1767,
+        "unpaid": 1261,
+        "conditional": 1247.7,
+        "peak": 3,
+        "losses": 3,
+        "charges": 125,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1808,
+        "unpaid": 1302,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1580,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 27,
+        "losses": 30,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 1769,
+        "unpaid": 1263,
+        "conditional": 1251.3000000000004,
+        "peak": 3,
+        "losses": 4,
+        "charges": 177,
+        "over": 0
+      },
+      "static": {
+        "hits": 1580,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 27,
+        "losses": 30,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 1696,
+        "unpaid": 1272,
+        "conditional": 1257.6,
+        "peak": 2,
+        "losses": 2,
+        "charges": 116,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1757,
+        "unpaid": 1253,
+        "conditional": 1254.8999999999994,
+        "peak": 3,
+        "losses": 3,
+        "charges": 119,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1757,
+        "unpaid": 1253,
+        "conditional": 1254.8999999999994,
+        "peak": 3,
+        "losses": 3,
+        "charges": 119,
+        "over": 0
+      },
+      "global": {
+        "hits": 1767,
+        "unpaid": 1263,
+        "conditional": 1258.5,
+        "peak": 2,
+        "losses": 3,
+        "charges": 133,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1783,
+        "unpaid": 1279,
+        "conditional": 1272.8999999999999,
+        "peak": 2,
+        "losses": 3,
+        "charges": 110,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1771,
+        "unpaid": 1267,
+        "conditional": 1269.3,
+        "peak": 3,
+        "losses": 3,
+        "charges": 92,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1757,
+        "unpaid": 1253,
+        "conditional": 1260.2999999999997,
+        "peak": 2,
+        "losses": 3,
+        "charges": 119,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1737,
+        "unpaid": 1233,
+        "conditional": 1231.5,
+        "peak": 6,
+        "losses": 11,
+        "charges": 0,
+        "over": 4
+      },
+      "masked": {
+        "hits": 1760,
+        "unpaid": 1256,
+        "conditional": 1259.4000000000005,
+        "peak": 3,
+        "losses": 3,
+        "charges": 124,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1782,
+        "unpaid": 1278,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1578,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 24,
+        "losses": 27,
+        "charges": 0,
+        "over": 18
+      },
+      "shuffle": {
+        "hits": 1757,
+        "unpaid": 1253,
+        "conditional": 1251.3,
+        "peak": 4,
+        "losses": 4,
+        "charges": 179,
+        "over": 0
+      },
+      "static": {
+        "hits": 1578,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 24,
+        "losses": 27,
+        "charges": 0,
+        "over": 18
+      },
+      "noRead": {
+        "hits": 1688,
+        "unpaid": 1266,
+        "conditional": 1263,
+        "peak": 2,
+        "losses": 2,
+        "charges": 108,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1757,
+        "unpaid": 1245,
+        "conditional": 1260.3,
+        "peak": 3,
+        "losses": 4,
+        "charges": 123,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1757,
+        "unpaid": 1245,
+        "conditional": 1260.3,
+        "peak": 3,
+        "losses": 4,
+        "charges": 123,
+        "over": 0
+      },
+      "global": {
+        "hits": 1758,
+        "unpaid": 1246,
+        "conditional": 1262.9999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 139,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1759,
+        "unpaid": 1247,
+        "conditional": 1258.4999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 111,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1770,
+        "unpaid": 1258,
+        "conditional": 1266.6000000000001,
+        "peak": 3,
+        "losses": 4,
+        "charges": 83,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1759,
+        "unpaid": 1247,
+        "conditional": 1262.0999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 114,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1723,
+        "unpaid": 1211,
+        "conditional": 1226.1000000000004,
+        "peak": 7,
+        "losses": 10,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1751,
+        "unpaid": 1239,
+        "conditional": 1253.1,
+        "peak": 4,
+        "losses": 4,
+        "charges": 124,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1790,
+        "unpaid": 1278,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1586,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 27,
+        "losses": 30,
+        "charges": 0,
+        "over": 14
+      },
+      "shuffle": {
+        "hits": 1754,
+        "unpaid": 1242,
+        "conditional": 1250.4000000000003,
+        "peak": 3,
+        "losses": 3,
+        "charges": 181,
+        "over": 0
+      },
+      "static": {
+        "hits": 1586,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 27,
+        "losses": 30,
+        "charges": 0,
+        "over": 14
+      },
+      "noRead": {
+        "hits": 1652,
+        "unpaid": 1239,
+        "conditional": 1249.4999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 92,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1780,
+        "unpaid": 1273,
+        "conditional": 1263.8999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 132,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1780,
+        "unpaid": 1273,
+        "conditional": 1263.8999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 132,
+        "over": 0
+      },
+      "global": {
+        "hits": 1779,
+        "unpaid": 1272,
+        "conditional": 1259.3999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 147,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1797,
+        "unpaid": 1290,
+        "conditional": 1275.6,
+        "peak": 2,
+        "losses": 3,
+        "charges": 122,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1799,
+        "unpaid": 1292,
+        "conditional": 1277.3999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 105,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1789,
+        "unpaid": 1282,
+        "conditional": 1270.1999999999994,
+        "peak": 3,
+        "losses": 3,
+        "charges": 122,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1742,
+        "unpaid": 1235,
+        "conditional": 1229.6999999999996,
+        "peak": 9,
+        "losses": 12,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 1774,
+        "unpaid": 1267,
+        "conditional": 1258.4999999999995,
+        "peak": 3,
+        "losses": 3,
+        "charges": 138,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1809,
+        "unpaid": 1302,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1581,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 27,
+        "losses": 30,
+        "charges": 0,
+        "over": 17
+      },
+      "shuffle": {
+        "hits": 1771,
+        "unpaid": 1264,
+        "conditional": 1252.2000000000007,
+        "peak": 4,
+        "losses": 4,
+        "charges": 179,
+        "over": 0
+      },
+      "static": {
+        "hits": 1581,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 27,
+        "losses": 30,
+        "charges": 0,
+        "over": 17
+      },
+      "noRead": {
+        "hits": 1696,
+        "unpaid": 1272,
+        "conditional": 1268.3999999999996,
+        "peak": 2,
+        "losses": 2,
+        "charges": 152,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1768,
+        "unpaid": 1264,
+        "conditional": 1264.7999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 129,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1768,
+        "unpaid": 1264,
+        "conditional": 1264.7999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 129,
+        "over": 0
+      },
+      "global": {
+        "hits": 1766,
+        "unpaid": 1262,
+        "conditional": 1262.9999999999995,
+        "peak": 2,
+        "losses": 4,
+        "charges": 136,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1774,
+        "unpaid": 1270,
+        "conditional": 1270.1999999999998,
+        "peak": 2,
+        "losses": 3,
+        "charges": 113,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1776,
+        "unpaid": 1272,
+        "conditional": 1271.9999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 91,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1768,
+        "unpaid": 1264,
+        "conditional": 1264.7999999999995,
+        "peak": 3,
+        "losses": 3,
+        "charges": 115,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1740,
+        "unpaid": 1236,
+        "conditional": 1237.7999999999997,
+        "peak": 4,
+        "losses": 8,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 1753,
+        "unpaid": 1249,
+        "conditional": 1247.7,
+        "peak": 3,
+        "losses": 3,
+        "charges": 135,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1782,
+        "unpaid": 1278,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1578,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 24,
+        "losses": 28,
+        "charges": 0,
+        "over": 16
+      },
+      "shuffle": {
+        "hits": 1750,
+        "unpaid": 1246,
+        "conditional": 1248.6000000000006,
+        "peak": 3,
+        "losses": 3,
+        "charges": 179,
+        "over": 0
+      },
+      "static": {
+        "hits": 1578,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 24,
+        "losses": 28,
+        "charges": 0,
+        "over": 16
+      },
+      "noRead": {
+        "hits": 1668,
+        "unpaid": 1251,
+        "conditional": 1244.1,
+        "peak": 2,
+        "losses": 3,
+        "charges": 160,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1783,
+        "unpaid": 1272,
+        "conditional": 1255.8,
+        "peak": 3,
+        "losses": 3,
+        "charges": 130,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1783,
+        "unpaid": 1272,
+        "conditional": 1255.8,
+        "peak": 3,
+        "losses": 3,
+        "charges": 130,
+        "over": 0
+      },
+      "global": {
+        "hits": 1791,
+        "unpaid": 1280,
+        "conditional": 1262.9999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 141,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1808,
+        "unpaid": 1297,
+        "conditional": 1269.3000000000002,
+        "peak": 2,
+        "losses": 3,
+        "charges": 112,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1804,
+        "unpaid": 1293,
+        "conditional": 1272.9,
+        "peak": 2,
+        "losses": 2,
+        "charges": 86,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1783,
+        "unpaid": 1272,
+        "conditional": 1263,
+        "peak": 3,
+        "losses": 3,
+        "charges": 123,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1761,
+        "unpaid": 1250,
+        "conditional": 1241.4000000000003,
+        "peak": 7,
+        "losses": 8,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 1787,
+        "unpaid": 1276,
+        "conditional": 1259.4,
+        "peak": 3,
+        "losses": 3,
+        "charges": 128,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1819,
+        "unpaid": 1308,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1585,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 18
+      },
+      "shuffle": {
+        "hits": 1778,
+        "unpaid": 1267,
+        "conditional": 1251.3000000000006,
+        "peak": 3,
+        "losses": 3,
+        "charges": 181,
+        "over": 0
+      },
+      "static": {
+        "hits": 1585,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 18
+      },
+      "noRead": {
+        "hits": 1716,
+        "unpaid": 1287,
+        "conditional": 1265.7000000000003,
+        "peak": 2,
+        "losses": 3,
+        "charges": 144,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1758,
+        "unpaid": 1252,
+        "conditional": 1262.9999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 131,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1758,
+        "unpaid": 1252,
+        "conditional": 1262.9999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 131,
+        "over": 0
+      },
+      "global": {
+        "hits": 1764,
+        "unpaid": 1258,
+        "conditional": 1268.3999999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 141,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1764,
+        "unpaid": 1258,
+        "conditional": 1264.8,
+        "peak": 2,
+        "losses": 3,
+        "charges": 126,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1772,
+        "unpaid": 1266,
+        "conditional": 1271.9999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 105,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1759,
+        "unpaid": 1253,
+        "conditional": 1262.0999999999995,
+        "peak": 2,
+        "losses": 3,
+        "charges": 120,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1742,
+        "unpaid": 1236,
+        "conditional": 1241.3999999999999,
+        "peak": 6,
+        "losses": 10,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 1763,
+        "unpaid": 1257,
+        "conditional": 1262.1,
+        "peak": 3,
+        "losses": 3,
+        "charges": 134,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1784,
+        "unpaid": 1278,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1580,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 17
+      },
+      "shuffle": {
+        "hits": 1757,
+        "unpaid": 1251,
+        "conditional": 1244.0999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 184,
+        "over": 0
+      },
+      "static": {
+        "hits": 1580,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 17
+      },
+      "noRead": {
+        "hits": 1684,
+        "unpaid": 1263,
+        "conditional": 1276.5,
+        "peak": 2,
+        "losses": 2,
+        "charges": 120,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1748,
+        "unpaid": 1241,
+        "conditional": 1260.3,
+        "peak": 3,
+        "losses": 3,
+        "charges": 131,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1748,
+        "unpaid": 1241,
+        "conditional": 1260.3,
+        "peak": 3,
+        "losses": 3,
+        "charges": 131,
+        "over": 0
+      },
+      "global": {
+        "hits": 1745,
+        "unpaid": 1238,
+        "conditional": 1259.4,
+        "peak": 4,
+        "losses": 4,
+        "charges": 141,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1749,
+        "unpaid": 1242,
+        "conditional": 1261.2,
+        "peak": 3,
+        "losses": 4,
+        "charges": 116,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1768,
+        "unpaid": 1261,
+        "conditional": 1269.2999999999997,
+        "peak": 2,
+        "losses": 3,
+        "charges": 91,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1755,
+        "unpaid": 1248,
+        "conditional": 1257.6000000000001,
+        "peak": 2,
+        "losses": 2,
+        "charges": 119,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1736,
+        "unpaid": 1229,
+        "conditional": 1226.1000000000001,
+        "peak": 7,
+        "losses": 10,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 1743,
+        "unpaid": 1236,
+        "conditional": 1253.9999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 135,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1773,
+        "unpaid": 1266,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1581,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 14
+      },
+      "shuffle": {
+        "hits": 1724,
+        "unpaid": 1217,
+        "conditional": 1233.3,
+        "peak": 4,
+        "losses": 4,
+        "charges": 181,
+        "over": 0
+      },
+      "static": {
+        "hits": 1581,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 14
+      },
+      "noRead": {
+        "hits": 1648,
+        "unpaid": 1236,
+        "conditional": 1268.4000000000003,
+        "peak": 3,
+        "losses": 3,
+        "charges": 108,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1769,
+        "unpaid": 1265,
+        "conditional": 1271.1,
+        "peak": 3,
+        "losses": 4,
+        "charges": 127,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1769,
+        "unpaid": 1265,
+        "conditional": 1271.1,
+        "peak": 3,
+        "losses": 4,
+        "charges": 127,
+        "over": 0
+      },
+      "global": {
+        "hits": 1761,
+        "unpaid": 1257,
+        "conditional": 1263.8999999999996,
+        "peak": 2,
+        "losses": 3,
+        "charges": 142,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1766,
+        "unpaid": 1262,
+        "conditional": 1271.9999999999998,
+        "peak": 2,
+        "losses": 3,
+        "charges": 117,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1771,
+        "unpaid": 1267,
+        "conditional": 1274.7,
+        "peak": 3,
+        "losses": 4,
+        "charges": 100,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1760,
+        "unpaid": 1256,
+        "conditional": 1266.6,
+        "peak": 2,
+        "losses": 2,
+        "charges": 120,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1736,
+        "unpaid": 1232,
+        "conditional": 1241.3999999999996,
+        "peak": 8,
+        "losses": 9,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1754,
+        "unpaid": 1250,
+        "conditional": 1262.9999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 132,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1782,
+        "unpaid": 1278,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1578,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 27,
+        "losses": 30,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 1750,
+        "unpaid": 1246,
+        "conditional": 1245.0000000000005,
+        "peak": 3,
+        "losses": 4,
+        "charges": 175,
+        "over": 0
+      },
+      "static": {
+        "hits": 1578,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 27,
+        "losses": 30,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 1664,
+        "unpaid": 1248,
+        "conditional": 1268.3999999999999,
+        "peak": 2,
+        "losses": 2,
+        "charges": 160,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1730,
+        "unpaid": 1225,
+        "conditional": 1253.1,
+        "peak": 2,
+        "losses": 3,
+        "charges": 134,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1730,
+        "unpaid": 1225,
+        "conditional": 1253.1,
+        "peak": 2,
+        "losses": 3,
+        "charges": 134,
+        "over": 0
+      },
+      "global": {
+        "hits": 1735,
+        "unpaid": 1230,
+        "conditional": 1261.2,
+        "peak": 2,
+        "losses": 3,
+        "charges": 141,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1744,
+        "unpaid": 1239,
+        "conditional": 1271.0999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 113,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1750,
+        "unpaid": 1245,
+        "conditional": 1274.7,
+        "peak": 2,
+        "losses": 3,
+        "charges": 89,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1732,
+        "unpaid": 1227,
+        "conditional": 1260.3,
+        "peak": 2,
+        "losses": 3,
+        "charges": 115,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1722,
+        "unpaid": 1217,
+        "conditional": 1244.0999999999997,
+        "peak": 5,
+        "losses": 8,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 1723,
+        "unpaid": 1218,
+        "conditional": 1254,
+        "peak": 3,
+        "losses": 3,
+        "charges": 131,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1753,
+        "unpaid": 1248,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1579,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 22,
+        "losses": 27,
+        "charges": 0,
+        "over": 12
+      },
+      "shuffle": {
+        "hits": 1724,
+        "unpaid": 1219,
+        "conditional": 1247.7,
+        "peak": 3,
+        "losses": 3,
+        "charges": 184,
+        "over": 0
+      },
+      "static": {
+        "hits": 1579,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 22,
+        "losses": 27,
+        "charges": 0,
+        "over": 12
+      },
+      "noRead": {
+        "hits": 1636,
+        "unpaid": 1227,
+        "conditional": 1260.3000000000004,
+        "peak": 3,
+        "losses": 3,
+        "charges": 148,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1778,
+        "unpaid": 1268,
+        "conditional": 1254.0000000000002,
+        "peak": 3,
+        "losses": 4,
+        "charges": 126,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1778,
+        "unpaid": 1268,
+        "conditional": 1254.0000000000002,
+        "peak": 3,
+        "losses": 4,
+        "charges": 126,
+        "over": 0
+      },
+      "global": {
+        "hits": 1792,
+        "unpaid": 1282,
+        "conditional": 1264.7999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 139,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1791,
+        "unpaid": 1281,
+        "conditional": 1272.8999999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 115,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1802,
+        "unpaid": 1292,
+        "conditional": 1281,
+        "peak": 2,
+        "losses": 2,
+        "charges": 86,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1778,
+        "unpaid": 1268,
+        "conditional": 1263,
+        "peak": 3,
+        "losses": 3,
+        "charges": 107,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1756,
+        "unpaid": 1246,
+        "conditional": 1235.9999999999998,
+        "peak": 7,
+        "losses": 10,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1784,
+        "unpaid": 1274,
+        "conditional": 1259.4000000000003,
+        "peak": 2,
+        "losses": 2,
+        "charges": 123,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1800,
+        "unpaid": 1290,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1584,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 1772,
+        "unpaid": 1262,
+        "conditional": 1255.8000000000009,
+        "peak": 3,
+        "losses": 3,
+        "charges": 176,
+        "over": 0
+      },
+      "static": {
+        "hits": 1584,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 1700,
+        "unpaid": 1275,
+        "conditional": 1265.7000000000003,
+        "peak": 2,
+        "losses": 2,
+        "charges": 132,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1776,
+        "unpaid": 1270,
+        "conditional": 1268.4000000000003,
+        "peak": 3,
+        "losses": 4,
+        "charges": 136,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1776,
+        "unpaid": 1270,
+        "conditional": 1268.4000000000003,
+        "peak": 3,
+        "losses": 4,
+        "charges": 136,
+        "over": 0
+      },
+      "global": {
+        "hits": 1777,
+        "unpaid": 1271,
+        "conditional": 1263.9,
+        "peak": 3,
+        "losses": 4,
+        "charges": 146,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1787,
+        "unpaid": 1281,
+        "conditional": 1267.4999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 136,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1790,
+        "unpaid": 1284,
+        "conditional": 1273.8,
+        "peak": 2,
+        "losses": 3,
+        "charges": 108,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1789,
+        "unpaid": 1283,
+        "conditional": 1271.0999999999995,
+        "peak": 2,
+        "losses": 3,
+        "charges": 121,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1751,
+        "unpaid": 1245,
+        "conditional": 1233.3,
+        "peak": 5,
+        "losses": 9,
+        "charges": 0,
+        "over": 4
+      },
+      "masked": {
+        "hits": 1772,
+        "unpaid": 1266,
+        "conditional": 1261.2000000000003,
+        "peak": 3,
+        "losses": 4,
+        "charges": 153,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1796,
+        "unpaid": 1290,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1580,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 24,
+        "losses": 27,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 1761,
+        "unpaid": 1255,
+        "conditional": 1254.8999999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 182,
+        "over": 0
+      },
+      "static": {
+        "hits": 1580,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 24,
+        "losses": 27,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 1692,
+        "unpaid": 1269,
+        "conditional": 1276.5000000000002,
+        "peak": 3,
+        "losses": 3,
+        "charges": 156,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1774,
+        "unpaid": 1271,
+        "conditional": 1263.8999999999994,
+        "peak": 2,
+        "losses": 3,
+        "charges": 128,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1774,
+        "unpaid": 1271,
+        "conditional": 1263.8999999999994,
+        "peak": 2,
+        "losses": 3,
+        "charges": 128,
+        "over": 0
+      },
+      "global": {
+        "hits": 1775,
+        "unpaid": 1272,
+        "conditional": 1261.2,
+        "peak": 2,
+        "losses": 3,
+        "charges": 144,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1783,
+        "unpaid": 1280,
+        "conditional": 1262.9999999999998,
+        "peak": 2,
+        "losses": 3,
+        "charges": 120,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1787,
+        "unpaid": 1284,
+        "conditional": 1270.1999999999998,
+        "peak": 2,
+        "losses": 2,
+        "charges": 96,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1787,
+        "unpaid": 1284,
+        "conditional": 1268.3999999999996,
+        "peak": 2,
+        "losses": 3,
+        "charges": 119,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1758,
+        "unpaid": 1255,
+        "conditional": 1235.1,
+        "peak": 5,
+        "losses": 10,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1768,
+        "unpaid": 1265,
+        "conditional": 1260.3000000000002,
+        "peak": 3,
+        "losses": 3,
+        "charges": 134,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1793,
+        "unpaid": 1290,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1577,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 17
+      },
+      "shuffle": {
+        "hits": 1774,
+        "unpaid": 1271,
+        "conditional": 1251.3,
+        "peak": 3,
+        "losses": 3,
+        "charges": 180,
+        "over": 0
+      },
+      "static": {
+        "hits": 1577,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 17
+      },
+      "noRead": {
+        "hits": 1696,
+        "unpaid": 1272,
+        "conditional": 1268.3999999999999,
+        "peak": 2,
+        "losses": 2,
+        "charges": 132,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1770,
+        "unpaid": 1268,
+        "conditional": 1268.3999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 148,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1770,
+        "unpaid": 1268,
+        "conditional": 1268.3999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 148,
+        "over": 0
+      },
+      "global": {
+        "hits": 1771,
+        "unpaid": 1269,
+        "conditional": 1263.8999999999999,
+        "peak": 4,
+        "losses": 4,
+        "charges": 163,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1774,
+        "unpaid": 1272,
+        "conditional": 1266.5999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 143,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1783,
+        "unpaid": 1281,
+        "conditional": 1276.4999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 123,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1772,
+        "unpaid": 1270,
+        "conditional": 1266.6,
+        "peak": 3,
+        "losses": 4,
+        "charges": 134,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1731,
+        "unpaid": 1229,
+        "conditional": 1226.1,
+        "peak": 6,
+        "losses": 9,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 1764,
+        "unpaid": 1262,
+        "conditional": 1257.6000000000004,
+        "peak": 2,
+        "losses": 3,
+        "charges": 150,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1792,
+        "unpaid": 1290,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1576,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 22,
+        "losses": 27,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 1742,
+        "unpaid": 1240,
+        "conditional": 1245.0000000000002,
+        "peak": 4,
+        "losses": 4,
+        "charges": 180,
+        "over": 0
+      },
+      "static": {
+        "hits": 1576,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 22,
+        "losses": 27,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 1700,
+        "unpaid": 1275,
+        "conditional": 1271.1,
+        "peak": 2,
+        "losses": 3,
+        "charges": 148,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1740,
+        "unpaid": 1233,
+        "conditional": 1256.7,
+        "peak": 3,
+        "losses": 4,
+        "charges": 133,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1740,
+        "unpaid": 1233,
+        "conditional": 1256.7,
+        "peak": 3,
+        "losses": 4,
+        "charges": 133,
+        "over": 0
+      },
+      "global": {
+        "hits": 1739,
+        "unpaid": 1232,
+        "conditional": 1255.7999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 148,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1750,
+        "unpaid": 1243,
+        "conditional": 1271.0999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 112,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1753,
+        "unpaid": 1246,
+        "conditional": 1273.8,
+        "peak": 3,
+        "losses": 4,
+        "charges": 96,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1754,
+        "unpaid": 1247,
+        "conditional": 1267.4999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 122,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1705,
+        "unpaid": 1198,
+        "conditional": 1225.2,
+        "peak": 8,
+        "losses": 12,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1738,
+        "unpaid": 1231,
+        "conditional": 1256.7,
+        "peak": 3,
+        "losses": 3,
+        "charges": 128,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1761,
+        "unpaid": 1254,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1581,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 28,
+        "charges": 0,
+        "over": 15
+      },
+      "shuffle": {
+        "hits": 1759,
+        "unpaid": 1252,
+        "conditional": 1243.2,
+        "peak": 4,
+        "losses": 4,
+        "charges": 176,
+        "over": 0
+      },
+      "static": {
+        "hits": 1581,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 28,
+        "charges": 0,
+        "over": 15
+      },
+      "noRead": {
+        "hits": 1624,
+        "unpaid": 1218,
+        "conditional": 1252.2000000000003,
+        "peak": 3,
+        "losses": 3,
+        "charges": 132,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1785,
+        "unpaid": 1279,
+        "conditional": 1267.5000000000002,
+        "peak": 2,
+        "losses": 3,
+        "charges": 112,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1785,
+        "unpaid": 1279,
+        "conditional": 1267.5000000000002,
+        "peak": 2,
+        "losses": 3,
+        "charges": 112,
+        "over": 0
+      },
+      "global": {
+        "hits": 1773,
+        "unpaid": 1267,
+        "conditional": 1258.5,
+        "peak": 3,
+        "losses": 4,
+        "charges": 128,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1778,
+        "unpaid": 1272,
+        "conditional": 1264.8000000000002,
+        "peak": 3,
+        "losses": 4,
+        "charges": 112,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1795,
+        "unpaid": 1289,
+        "conditional": 1272.9000000000003,
+        "peak": 3,
+        "losses": 3,
+        "charges": 88,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1776,
+        "unpaid": 1270,
+        "conditional": 1257.6,
+        "peak": 2,
+        "losses": 3,
+        "charges": 105,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1740,
+        "unpaid": 1234,
+        "conditional": 1221.6,
+        "peak": 10,
+        "losses": 13,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 1771,
+        "unpaid": 1265,
+        "conditional": 1254.9,
+        "peak": 3,
+        "losses": 3,
+        "charges": 124,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1802,
+        "unpaid": 1296,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1580,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 29,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 1788,
+        "unpaid": 1282,
+        "conditional": 1255.8000000000002,
+        "peak": 3,
+        "losses": 3,
+        "charges": 181,
+        "over": 0
+      },
+      "static": {
+        "hits": 1580,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 29,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 1688,
+        "unpaid": 1266,
+        "conditional": 1252.2,
+        "peak": 2,
+        "losses": 3,
+        "charges": 128,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1763,
+        "unpaid": 1255,
+        "conditional": 1269.3,
+        "peak": 3,
+        "losses": 3,
+        "charges": 126,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1763,
+        "unpaid": 1255,
+        "conditional": 1269.3,
+        "peak": 3,
+        "losses": 3,
+        "charges": 126,
+        "over": 0
+      },
+      "global": {
+        "hits": 1751,
+        "unpaid": 1243,
+        "conditional": 1263.9,
+        "peak": 3,
+        "losses": 3,
+        "charges": 143,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1754,
+        "unpaid": 1246,
+        "conditional": 1266.5999999999997,
+        "peak": 2,
+        "losses": 3,
+        "charges": 121,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1765,
+        "unpaid": 1257,
+        "conditional": 1271.1,
+        "peak": 3,
+        "losses": 3,
+        "charges": 100,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1764,
+        "unpaid": 1256,
+        "conditional": 1268.3999999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 111,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1746,
+        "unpaid": 1238,
+        "conditional": 1239.6000000000001,
+        "peak": 5,
+        "losses": 6,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 1752,
+        "unpaid": 1244,
+        "conditional": 1263.0000000000002,
+        "peak": 3,
+        "losses": 3,
+        "charges": 127,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1768,
+        "unpaid": 1260,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1582,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 1736,
+        "unpaid": 1228,
+        "conditional": 1252.1999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 184,
+        "over": 0
+      },
+      "static": {
+        "hits": 1582,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 1660,
+        "unpaid": 1245,
+        "conditional": 1271.1000000000004,
+        "peak": 2,
+        "losses": 3,
+        "charges": 124,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1789,
+        "unpaid": 1276,
+        "conditional": 1266.5999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 128,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1789,
+        "unpaid": 1276,
+        "conditional": 1266.5999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 128,
+        "over": 0
+      },
+      "global": {
+        "hits": 1788,
+        "unpaid": 1275,
+        "conditional": 1262.1,
+        "peak": 3,
+        "losses": 4,
+        "charges": 141,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1782,
+        "unpaid": 1269,
+        "conditional": 1260.3,
+        "peak": 3,
+        "losses": 3,
+        "charges": 123,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1784,
+        "unpaid": 1271,
+        "conditional": 1269.3000000000002,
+        "peak": 3,
+        "losses": 4,
+        "charges": 103,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1782,
+        "unpaid": 1269,
+        "conditional": 1263.8999999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 115,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1736,
+        "unpaid": 1223,
+        "conditional": 1222.4999999999995,
+        "peak": 7,
+        "losses": 13,
+        "charges": 0,
+        "over": 6
+      },
+      "masked": {
+        "hits": 1777,
+        "unpaid": 1264,
+        "conditional": 1257.6,
+        "peak": 3,
+        "losses": 3,
+        "charges": 125,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1809,
+        "unpaid": 1296,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1587,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 27,
+        "losses": 30,
+        "charges": 0,
+        "over": 17
+      },
+      "shuffle": {
+        "hits": 1777,
+        "unpaid": 1264,
+        "conditional": 1248.6000000000006,
+        "peak": 3,
+        "losses": 3,
+        "charges": 180,
+        "over": 0
+      },
+      "static": {
+        "hits": 1587,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 27,
+        "losses": 30,
+        "charges": 0,
+        "over": 17
+      },
+      "noRead": {
+        "hits": 1684,
+        "unpaid": 1263,
+        "conditional": 1254.8999999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 120,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1790,
+        "unpaid": 1282,
+        "conditional": 1268.3999999999994,
+        "peak": 4,
+        "losses": 4,
+        "charges": 124,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1790,
+        "unpaid": 1282,
+        "conditional": 1268.3999999999994,
+        "peak": 4,
+        "losses": 4,
+        "charges": 124,
+        "over": 0
+      },
+      "global": {
+        "hits": 1793,
+        "unpaid": 1285,
+        "conditional": 1269.2999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 145,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1793,
+        "unpaid": 1285,
+        "conditional": 1271.1000000000001,
+        "peak": 2,
+        "losses": 3,
+        "charges": 124,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1796,
+        "unpaid": 1288,
+        "conditional": 1273.8,
+        "peak": 3,
+        "losses": 4,
+        "charges": 97,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1793,
+        "unpaid": 1285,
+        "conditional": 1265.6999999999998,
+        "peak": 2,
+        "losses": 3,
+        "charges": 115,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1764,
+        "unpaid": 1256,
+        "conditional": 1237.8,
+        "peak": 6,
+        "losses": 12,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 1789,
+        "unpaid": 1281,
+        "conditional": 1267.5,
+        "peak": 3,
+        "losses": 3,
+        "charges": 125,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1804,
+        "unpaid": 1296,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1582,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 29,
+        "charges": 0,
+        "over": 18
+      },
+      "shuffle": {
+        "hits": 1771,
+        "unpaid": 1263,
+        "conditional": 1251.3,
+        "peak": 4,
+        "losses": 4,
+        "charges": 179,
+        "over": 0
+      },
+      "static": {
+        "hits": 1582,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 29,
+        "charges": 0,
+        "over": 18
+      },
+      "noRead": {
+        "hits": 1724,
+        "unpaid": 1293,
+        "conditional": 1281.8999999999996,
+        "peak": 2,
+        "losses": 2,
+        "charges": 144,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1795,
+        "unpaid": 1284,
+        "conditional": 1270.1999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 120,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1795,
+        "unpaid": 1284,
+        "conditional": 1270.1999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 120,
+        "over": 0
+      },
+      "global": {
+        "hits": 1793,
+        "unpaid": 1282,
+        "conditional": 1266.6,
+        "peak": 2,
+        "losses": 3,
+        "charges": 127,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1794,
+        "unpaid": 1283,
+        "conditional": 1272.8999999999999,
+        "peak": 2,
+        "losses": 3,
+        "charges": 115,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1796,
+        "unpaid": 1285,
+        "conditional": 1272.9,
+        "peak": 3,
+        "losses": 4,
+        "charges": 96,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1797,
+        "unpaid": 1286,
+        "conditional": 1273.8,
+        "peak": 3,
+        "losses": 3,
+        "charges": 104,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1771,
+        "unpaid": 1260,
+        "conditional": 1248.6,
+        "peak": 7,
+        "losses": 11,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1778,
+        "unpaid": 1267,
+        "conditional": 1256.6999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 123,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1807,
+        "unpaid": 1296,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1585,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 1769,
+        "unpaid": 1258,
+        "conditional": 1250.3999999999994,
+        "peak": 3,
+        "losses": 3,
+        "charges": 183,
+        "over": 0
+      },
+      "static": {
+        "hits": 1585,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 1704,
+        "unpaid": 1278,
+        "conditional": 1268.4,
+        "peak": 2,
+        "losses": 2,
+        "charges": 136,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1770,
+        "unpaid": 1256,
+        "conditional": 1257.5999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 136,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1770,
+        "unpaid": 1256,
+        "conditional": 1257.5999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 136,
+        "over": 0
+      },
+      "global": {
+        "hits": 1764,
+        "unpaid": 1250,
+        "conditional": 1252.1999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 145,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1779,
+        "unpaid": 1265,
+        "conditional": 1267.5,
+        "peak": 3,
+        "losses": 4,
+        "charges": 120,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1780,
+        "unpaid": 1266,
+        "conditional": 1264.8,
+        "peak": 3,
+        "losses": 4,
+        "charges": 100,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1763,
+        "unpaid": 1249,
+        "conditional": 1256.6999999999996,
+        "peak": 3,
+        "losses": 3,
+        "charges": 123,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1735,
+        "unpaid": 1221,
+        "conditional": 1215.3000000000002,
+        "peak": 7,
+        "losses": 12,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1764,
+        "unpaid": 1250,
+        "conditional": 1252.2,
+        "peak": 3,
+        "losses": 3,
+        "charges": 131,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1792,
+        "unpaid": 1278,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1588,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 28,
+        "charges": 0,
+        "over": 14
+      },
+      "shuffle": {
+        "hits": 1763,
+        "unpaid": 1249,
+        "conditional": 1251.3000000000006,
+        "peak": 4,
+        "losses": 4,
+        "charges": 179,
+        "over": 0
+      },
+      "static": {
+        "hits": 1588,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 28,
+        "charges": 0,
+        "over": 14
+      },
+      "noRead": {
+        "hits": 1684,
+        "unpaid": 1263,
+        "conditional": 1271.1,
+        "peak": 2,
+        "losses": 2,
+        "charges": 100,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1753,
+        "unpaid": 1241,
+        "conditional": 1253.1,
+        "peak": 3,
+        "losses": 4,
+        "charges": 135,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1753,
+        "unpaid": 1241,
+        "conditional": 1253.1,
+        "peak": 3,
+        "losses": 4,
+        "charges": 135,
+        "over": 0
+      },
+      "global": {
+        "hits": 1763,
+        "unpaid": 1251,
+        "conditional": 1256.7000000000003,
+        "peak": 3,
+        "losses": 4,
+        "charges": 140,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1769,
+        "unpaid": 1257,
+        "conditional": 1269.3,
+        "peak": 3,
+        "losses": 3,
+        "charges": 112,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1769,
+        "unpaid": 1257,
+        "conditional": 1271.1000000000004,
+        "peak": 3,
+        "losses": 3,
+        "charges": 94,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1757,
+        "unpaid": 1245,
+        "conditional": 1256.7,
+        "peak": 3,
+        "losses": 4,
+        "charges": 122,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1734,
+        "unpaid": 1222,
+        "conditional": 1227.0000000000002,
+        "peak": 5,
+        "losses": 7,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1755,
+        "unpaid": 1243,
+        "conditional": 1256.7000000000003,
+        "peak": 3,
+        "losses": 3,
+        "charges": 119,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1784,
+        "unpaid": 1272,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1586,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 27,
+        "charges": 0,
+        "over": 16
+      },
+      "shuffle": {
+        "hits": 1760,
+        "unpaid": 1248,
+        "conditional": 1250.3999999999999,
+        "peak": 4,
+        "losses": 4,
+        "charges": 183,
+        "over": 0
+      },
+      "static": {
+        "hits": 1586,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 27,
+        "charges": 0,
+        "over": 16
+      },
+      "noRead": {
+        "hits": 1660,
+        "unpaid": 1245,
+        "conditional": 1260.3000000000002,
+        "peak": 2,
+        "losses": 2,
+        "charges": 136,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1752,
+        "unpaid": 1246,
+        "conditional": 1253.9999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 139,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1752,
+        "unpaid": 1246,
+        "conditional": 1253.9999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 139,
+        "over": 0
+      },
+      "global": {
+        "hits": 1751,
+        "unpaid": 1245,
+        "conditional": 1254.9,
+        "peak": 3,
+        "losses": 3,
+        "charges": 151,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1760,
+        "unpaid": 1254,
+        "conditional": 1268.4,
+        "peak": 3,
+        "losses": 3,
+        "charges": 133,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1765,
+        "unpaid": 1259,
+        "conditional": 1269.2999999999997,
+        "peak": 4,
+        "losses": 4,
+        "charges": 114,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1758,
+        "unpaid": 1252,
+        "conditional": 1252.1999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 129,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1733,
+        "unpaid": 1227,
+        "conditional": 1236.8999999999999,
+        "peak": 6,
+        "losses": 9,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1749,
+        "unpaid": 1243,
+        "conditional": 1249.4999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 148,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1790,
+        "unpaid": 1284,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1580,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 28,
+        "losses": 30,
+        "charges": 0,
+        "over": 18
+      },
+      "shuffle": {
+        "hits": 1757,
+        "unpaid": 1251,
+        "conditional": 1253.1,
+        "peak": 4,
+        "losses": 4,
+        "charges": 178,
+        "over": 0
+      },
+      "static": {
+        "hits": 1580,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 28,
+        "losses": 30,
+        "charges": 0,
+        "over": 18
+      },
+      "noRead": {
+        "hits": 1664,
+        "unpaid": 1248,
+        "conditional": 1241.4000000000003,
+        "peak": 3,
+        "losses": 3,
+        "charges": 148,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1749,
+        "unpaid": 1243,
+        "conditional": 1263.8999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 128,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1749,
+        "unpaid": 1243,
+        "conditional": 1263.8999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 128,
+        "over": 0
+      },
+      "global": {
+        "hits": 1755,
+        "unpaid": 1249,
+        "conditional": 1265.7000000000003,
+        "peak": 2,
+        "losses": 3,
+        "charges": 138,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1761,
+        "unpaid": 1255,
+        "conditional": 1272.9,
+        "peak": 2,
+        "losses": 3,
+        "charges": 123,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1757,
+        "unpaid": 1251,
+        "conditional": 1271.1,
+        "peak": 3,
+        "losses": 4,
+        "charges": 109,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1751,
+        "unpaid": 1245,
+        "conditional": 1263.8999999999996,
+        "peak": 3,
+        "losses": 3,
+        "charges": 119,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1728,
+        "unpaid": 1222,
+        "conditional": 1241.4000000000005,
+        "peak": 6,
+        "losses": 8,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 1741,
+        "unpaid": 1235,
+        "conditional": 1254.9,
+        "peak": 3,
+        "losses": 3,
+        "charges": 130,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1772,
+        "unpaid": 1266,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1580,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 16
+      },
+      "shuffle": {
+        "hits": 1741,
+        "unpaid": 1235,
+        "conditional": 1247.7,
+        "peak": 3,
+        "losses": 3,
+        "charges": 179,
+        "over": 0
+      },
+      "static": {
+        "hits": 1580,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 16
+      },
+      "noRead": {
+        "hits": 1672,
+        "unpaid": 1254,
+        "conditional": 1263,
+        "peak": 2,
+        "losses": 2,
+        "charges": 128,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1771,
+        "unpaid": 1257,
+        "conditional": 1258.4999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 119,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1771,
+        "unpaid": 1257,
+        "conditional": 1258.4999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 119,
+        "over": 0
+      },
+      "global": {
+        "hits": 1779,
+        "unpaid": 1265,
+        "conditional": 1265.6999999999996,
+        "peak": 2,
+        "losses": 3,
+        "charges": 125,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1772,
+        "unpaid": 1258,
+        "conditional": 1261.2,
+        "peak": 2,
+        "losses": 3,
+        "charges": 117,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1777,
+        "unpaid": 1263,
+        "conditional": 1265.7,
+        "peak": 3,
+        "losses": 4,
+        "charges": 95,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1778,
+        "unpaid": 1264,
+        "conditional": 1264.7999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 105,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1753,
+        "unpaid": 1239,
+        "conditional": 1233.2999999999997,
+        "peak": 6,
+        "losses": 12,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1764,
+        "unpaid": 1250,
+        "conditional": 1254,
+        "peak": 3,
+        "losses": 3,
+        "charges": 126,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1798,
+        "unpaid": 1284,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1588,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 1757,
+        "unpaid": 1243,
+        "conditional": 1245.9000000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 178,
+        "over": 0
+      },
+      "static": {
+        "hits": 1588,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 1684,
+        "unpaid": 1263,
+        "conditional": 1265.7,
+        "peak": 2,
+        "losses": 2,
+        "charges": 120,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1768,
+        "unpaid": 1254,
+        "conditional": 1262.9999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 133,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1768,
+        "unpaid": 1254,
+        "conditional": 1262.9999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 133,
+        "over": 0
+      },
+      "global": {
+        "hits": 1770,
+        "unpaid": 1256,
+        "conditional": 1264.8,
+        "peak": 2,
+        "losses": 3,
+        "charges": 137,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1767,
+        "unpaid": 1253,
+        "conditional": 1262.1,
+        "peak": 3,
+        "losses": 3,
+        "charges": 122,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1782,
+        "unpaid": 1268,
+        "conditional": 1275.5999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 101,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1774,
+        "unpaid": 1260,
+        "conditional": 1268.3999999999999,
+        "peak": 2,
+        "losses": 4,
+        "charges": 120,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1754,
+        "unpaid": 1240,
+        "conditional": 1248.6,
+        "peak": 7,
+        "losses": 12,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 1758,
+        "unpaid": 1244,
+        "conditional": 1254,
+        "peak": 3,
+        "losses": 4,
+        "charges": 137,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1792,
+        "unpaid": 1278,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1588,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 17
+      },
+      "shuffle": {
+        "hits": 1760,
+        "unpaid": 1246,
+        "conditional": 1252.2000000000005,
+        "peak": 3,
+        "losses": 3,
+        "charges": 176,
+        "over": 0
+      },
+      "static": {
+        "hits": 1588,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 17
+      },
+      "noRead": {
+        "hits": 1676,
+        "unpaid": 1257,
+        "conditional": 1265.7000000000003,
+        "peak": 2,
+        "losses": 2,
+        "charges": 132,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1794,
+        "unpaid": 1282,
+        "conditional": 1272,
+        "peak": 3,
+        "losses": 4,
+        "charges": 129,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1794,
+        "unpaid": 1282,
+        "conditional": 1272,
+        "peak": 3,
+        "losses": 4,
+        "charges": 129,
+        "over": 0
+      },
+      "global": {
+        "hits": 1782,
+        "unpaid": 1270,
+        "conditional": 1261.2,
+        "peak": 3,
+        "losses": 3,
+        "charges": 142,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1793,
+        "unpaid": 1281,
+        "conditional": 1271.1000000000001,
+        "peak": 4,
+        "losses": 4,
+        "charges": 114,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1791,
+        "unpaid": 1279,
+        "conditional": 1269.3,
+        "peak": 3,
+        "losses": 4,
+        "charges": 92,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1789,
+        "unpaid": 1277,
+        "conditional": 1265.6999999999996,
+        "peak": 3,
+        "losses": 3,
+        "charges": 114,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1765,
+        "unpaid": 1253,
+        "conditional": 1242.3,
+        "peak": 5,
+        "losses": 7,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 1784,
+        "unpaid": 1272,
+        "conditional": 1261.2000000000003,
+        "peak": 2,
+        "losses": 3,
+        "charges": 130,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1808,
+        "unpaid": 1296,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1586,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 1770,
+        "unpaid": 1258,
+        "conditional": 1252.2000000000003,
+        "peak": 3,
+        "losses": 3,
+        "charges": 181,
+        "over": 0
+      },
+      "static": {
+        "hits": 1586,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 1696,
+        "unpaid": 1272,
+        "conditional": 1257.5999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 144,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1762,
+        "unpaid": 1249,
+        "conditional": 1260.2999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 117,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1762,
+        "unpaid": 1249,
+        "conditional": 1260.2999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 117,
+        "over": 0
+      },
+      "global": {
+        "hits": 1772,
+        "unpaid": 1259,
+        "conditional": 1269.3,
+        "peak": 3,
+        "losses": 4,
+        "charges": 129,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1776,
+        "unpaid": 1263,
+        "conditional": 1276.4999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 108,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1765,
+        "unpaid": 1252,
+        "conditional": 1266.6000000000004,
+        "peak": 3,
+        "losses": 3,
+        "charges": 92,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1765,
+        "unpaid": 1252,
+        "conditional": 1262.9999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 116,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1734,
+        "unpaid": 1221,
+        "conditional": 1236.9,
+        "peak": 6,
+        "losses": 11,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1747,
+        "unpaid": 1234,
+        "conditional": 1245,
+        "peak": 3,
+        "losses": 3,
+        "charges": 121,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1785,
+        "unpaid": 1272,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1587,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 22,
+        "losses": 27,
+        "charges": 0,
+        "over": 13
+      },
+      "shuffle": {
+        "hits": 1773,
+        "unpaid": 1260,
+        "conditional": 1253.9999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 171,
+        "over": 0
+      },
+      "static": {
+        "hits": 1587,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 22,
+        "losses": 27,
+        "charges": 0,
+        "over": 13
+      },
+      "noRead": {
+        "hits": 1668,
+        "unpaid": 1251,
+        "conditional": 1265.7000000000005,
+        "peak": 2,
+        "losses": 2,
+        "charges": 112,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1761,
+        "unpaid": 1249,
+        "conditional": 1258.4999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 124,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1761,
+        "unpaid": 1249,
+        "conditional": 1258.4999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 124,
+        "over": 0
+      },
+      "global": {
+        "hits": 1764,
+        "unpaid": 1252,
+        "conditional": 1261.1999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 133,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1769,
+        "unpaid": 1257,
+        "conditional": 1265.7,
+        "peak": 4,
+        "losses": 4,
+        "charges": 115,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1768,
+        "unpaid": 1256,
+        "conditional": 1264.8,
+        "peak": 3,
+        "losses": 4,
+        "charges": 99,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1764,
+        "unpaid": 1252,
+        "conditional": 1261.1999999999996,
+        "peak": 3,
+        "losses": 3,
+        "charges": 115,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1750,
+        "unpaid": 1238,
+        "conditional": 1244.9999999999998,
+        "peak": 4,
+        "losses": 8,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 1757,
+        "unpaid": 1245,
+        "conditional": 1254.8999999999999,
+        "peak": 3,
+        "losses": 3,
+        "charges": 117,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1790,
+        "unpaid": 1278,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1586,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 22,
+        "losses": 27,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 1749,
+        "unpaid": 1237,
+        "conditional": 1247.7,
+        "peak": 4,
+        "losses": 4,
+        "charges": 181,
+        "over": 0
+      },
+      "static": {
+        "hits": 1586,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 22,
+        "losses": 27,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 1652,
+        "unpaid": 1239,
+        "conditional": 1249.5,
+        "peak": 3,
+        "losses": 3,
+        "charges": 112,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1769,
+        "unpaid": 1260,
+        "conditional": 1273.8000000000002,
+        "peak": 2,
+        "losses": 3,
+        "charges": 121,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1769,
+        "unpaid": 1260,
+        "conditional": 1273.8000000000002,
+        "peak": 2,
+        "losses": 3,
+        "charges": 121,
+        "over": 0
+      },
+      "global": {
+        "hits": 1762,
+        "unpaid": 1253,
+        "conditional": 1271.1,
+        "peak": 2,
+        "losses": 3,
+        "charges": 135,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1762,
+        "unpaid": 1253,
+        "conditional": 1271.1,
+        "peak": 2,
+        "losses": 3,
+        "charges": 112,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1773,
+        "unpaid": 1264,
+        "conditional": 1277.3999999999999,
+        "peak": 2,
+        "losses": 3,
+        "charges": 92,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1754,
+        "unpaid": 1245,
+        "conditional": 1262.1000000000004,
+        "peak": 3,
+        "losses": 3,
+        "charges": 114,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1731,
+        "unpaid": 1222,
+        "conditional": 1243.2,
+        "peak": 6,
+        "losses": 7,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 1753,
+        "unpaid": 1244,
+        "conditional": 1257.6000000000001,
+        "peak": 3,
+        "losses": 3,
+        "charges": 125,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1781,
+        "unpaid": 1272,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1583,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 24,
+        "losses": 28,
+        "charges": 0,
+        "over": 18
+      },
+      "shuffle": {
+        "hits": 1746,
+        "unpaid": 1237,
+        "conditional": 1247.7,
+        "peak": 4,
+        "losses": 4,
+        "charges": 180,
+        "over": 0
+      },
+      "static": {
+        "hits": 1583,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 24,
+        "losses": 28,
+        "charges": 0,
+        "over": 18
+      },
+      "noRead": {
+        "hits": 1668,
+        "unpaid": 1251,
+        "conditional": 1265.6999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 132,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1778,
+        "unpaid": 1267,
+        "conditional": 1256.6999999999996,
+        "peak": 2,
+        "losses": 4,
+        "charges": 137,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1778,
+        "unpaid": 1267,
+        "conditional": 1256.6999999999996,
+        "peak": 2,
+        "losses": 4,
+        "charges": 137,
+        "over": 0
+      },
+      "global": {
+        "hits": 1778,
+        "unpaid": 1267,
+        "conditional": 1256.6999999999996,
+        "peak": 2,
+        "losses": 4,
+        "charges": 148,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1790,
+        "unpaid": 1279,
+        "conditional": 1269.2999999999997,
+        "peak": 2,
+        "losses": 3,
+        "charges": 120,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1788,
+        "unpaid": 1277,
+        "conditional": 1267.5000000000002,
+        "peak": 3,
+        "losses": 3,
+        "charges": 98,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1784,
+        "unpaid": 1273,
+        "conditional": 1262.0999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 119,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1755,
+        "unpaid": 1244,
+        "conditional": 1237.7999999999997,
+        "peak": 6,
+        "losses": 11,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 1773,
+        "unpaid": 1262,
+        "conditional": 1248.6000000000004,
+        "peak": 3,
+        "losses": 4,
+        "charges": 138,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1807,
+        "unpaid": 1296,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1585,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 29,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 1774,
+        "unpaid": 1263,
+        "conditional": 1253.1000000000001,
+        "peak": 3,
+        "losses": 3,
+        "charges": 166,
+        "over": 0
+      },
+      "static": {
+        "hits": 1585,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 29,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 1700,
+        "unpaid": 1275,
+        "conditional": 1254.9000000000003,
+        "peak": 2,
+        "losses": 3,
+        "charges": 156,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1754,
+        "unpaid": 1241,
+        "conditional": 1262.0999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 128,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1754,
+        "unpaid": 1241,
+        "conditional": 1262.0999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 128,
+        "over": 0
+      },
+      "global": {
+        "hits": 1753,
+        "unpaid": 1240,
+        "conditional": 1261.1999999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 143,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1755,
+        "unpaid": 1242,
+        "conditional": 1263,
+        "peak": 3,
+        "losses": 4,
+        "charges": 113,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1763,
+        "unpaid": 1250,
+        "conditional": 1268.4,
+        "peak": 3,
+        "losses": 4,
+        "charges": 95,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1763,
+        "unpaid": 1250,
+        "conditional": 1268.3999999999996,
+        "peak": 2,
+        "losses": 4,
+        "charges": 117,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1723,
+        "unpaid": 1210,
+        "conditional": 1221.6,
+        "peak": 7,
+        "losses": 10,
+        "charges": 0,
+        "over": 4
+      },
+      "masked": {
+        "hits": 1754,
+        "unpaid": 1241,
+        "conditional": 1262.1,
+        "peak": 3,
+        "losses": 3,
+        "charges": 133,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1779,
+        "unpaid": 1266,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1587,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 22,
+        "losses": 27,
+        "charges": 0,
+        "over": 16
+      },
+      "shuffle": {
+        "hits": 1761,
+        "unpaid": 1248,
+        "conditional": 1255.8,
+        "peak": 3,
+        "losses": 3,
+        "charges": 174,
+        "over": 0
+      },
+      "static": {
+        "hits": 1587,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 22,
+        "losses": 27,
+        "charges": 0,
+        "over": 16
+      },
+      "noRead": {
+        "hits": 1668,
+        "unpaid": 1251,
+        "conditional": 1271.1000000000006,
+        "peak": 2,
+        "losses": 3,
+        "charges": 120,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1748,
+        "unpaid": 1244,
+        "conditional": 1268.3999999999996,
+        "peak": 2,
+        "losses": 3,
+        "charges": 113,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1748,
+        "unpaid": 1244,
+        "conditional": 1268.3999999999996,
+        "peak": 2,
+        "losses": 3,
+        "charges": 113,
+        "over": 0
+      },
+      "global": {
+        "hits": 1743,
+        "unpaid": 1239,
+        "conditional": 1262.0999999999997,
+        "peak": 2,
+        "losses": 3,
+        "charges": 127,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1743,
+        "unpaid": 1239,
+        "conditional": 1260.3000000000004,
+        "peak": 3,
+        "losses": 3,
+        "charges": 111,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1760,
+        "unpaid": 1256,
+        "conditional": 1279.2,
+        "peak": 2,
+        "losses": 3,
+        "charges": 86,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1748,
+        "unpaid": 1244,
+        "conditional": 1270.1999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 107,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1732,
+        "unpaid": 1228,
+        "conditional": 1250.3999999999999,
+        "peak": 4,
+        "losses": 8,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 1740,
+        "unpaid": 1236,
+        "conditional": 1259.4000000000003,
+        "peak": 3,
+        "losses": 3,
+        "charges": 110,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1758,
+        "unpaid": 1254,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1578,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 22,
+        "losses": 27,
+        "charges": 0,
+        "over": 14
+      },
+      "shuffle": {
+        "hits": 1730,
+        "unpaid": 1226,
+        "conditional": 1245.0000000000002,
+        "peak": 4,
+        "losses": 4,
+        "charges": 178,
+        "over": 0
+      },
+      "static": {
+        "hits": 1578,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 22,
+        "losses": 27,
+        "charges": 0,
+        "over": 14
+      },
+      "noRead": {
+        "hits": 1668,
+        "unpaid": 1251,
+        "conditional": 1265.7,
+        "peak": 2,
+        "losses": 2,
+        "charges": 108,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1757,
+        "unpaid": 1248,
+        "conditional": 1261.1999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 131,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1757,
+        "unpaid": 1248,
+        "conditional": 1261.1999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 131,
+        "over": 0
+      },
+      "global": {
+        "hits": 1765,
+        "unpaid": 1256,
+        "conditional": 1268.4,
+        "peak": 2,
+        "losses": 3,
+        "charges": 137,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1766,
+        "unpaid": 1257,
+        "conditional": 1269.3,
+        "peak": 2,
+        "losses": 3,
+        "charges": 117,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1765,
+        "unpaid": 1256,
+        "conditional": 1266.6000000000001,
+        "peak": 2,
+        "losses": 3,
+        "charges": 99,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1773,
+        "unpaid": 1264,
+        "conditional": 1273.7999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 114,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1755,
+        "unpaid": 1246,
+        "conditional": 1248.6,
+        "peak": 5,
+        "losses": 11,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 1748,
+        "unpaid": 1239,
+        "conditional": 1247.7,
+        "peak": 4,
+        "losses": 4,
+        "charges": 130,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1781,
+        "unpaid": 1272,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1583,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 24,
+        "losses": 28,
+        "charges": 0,
+        "over": 16
+      },
+      "shuffle": {
+        "hits": 1765,
+        "unpaid": 1256,
+        "conditional": 1257.5999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 179,
+        "over": 0
+      },
+      "static": {
+        "hits": 1583,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 24,
+        "losses": 28,
+        "charges": 0,
+        "over": 16
+      },
+      "noRead": {
+        "hits": 1680,
+        "unpaid": 1260,
+        "conditional": 1268.4000000000005,
+        "peak": 2,
+        "losses": 3,
+        "charges": 132,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1793,
+        "unpaid": 1281,
+        "conditional": 1263.8999999999994,
+        "peak": 3,
+        "losses": 4,
+        "charges": 134,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1793,
+        "unpaid": 1281,
+        "conditional": 1263.8999999999994,
+        "peak": 3,
+        "losses": 4,
+        "charges": 134,
+        "over": 0
+      },
+      "global": {
+        "hits": 1798,
+        "unpaid": 1286,
+        "conditional": 1268.3999999999999,
+        "peak": 2,
+        "losses": 4,
+        "charges": 144,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1807,
+        "unpaid": 1295,
+        "conditional": 1276.5000000000002,
+        "peak": 2,
+        "losses": 4,
+        "charges": 128,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1796,
+        "unpaid": 1284,
+        "conditional": 1268.4,
+        "peak": 3,
+        "losses": 4,
+        "charges": 105,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1797,
+        "unpaid": 1285,
+        "conditional": 1267.4999999999998,
+        "peak": 2,
+        "losses": 4,
+        "charges": 124,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1755,
+        "unpaid": 1243,
+        "conditional": 1229.7,
+        "peak": 7,
+        "losses": 10,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1788,
+        "unpaid": 1276,
+        "conditional": 1257.6,
+        "peak": 3,
+        "losses": 3,
+        "charges": 131,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1814,
+        "unpaid": 1302,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1586,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 24,
+        "losses": 28,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 1790,
+        "unpaid": 1278,
+        "conditional": 1246.8000000000006,
+        "peak": 4,
+        "losses": 4,
+        "charges": 176,
+        "over": 0
+      },
+      "static": {
+        "hits": 1586,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 24,
+        "losses": 28,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 1716,
+        "unpaid": 1287,
+        "conditional": 1271.1000000000001,
+        "peak": 2,
+        "losses": 2,
+        "charges": 136,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1752,
+        "unpaid": 1245,
+        "conditional": 1260.2999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 147,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1752,
+        "unpaid": 1245,
+        "conditional": 1260.2999999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 147,
+        "over": 0
+      },
+      "global": {
+        "hits": 1756,
+        "unpaid": 1249,
+        "conditional": 1262.0999999999997,
+        "peak": 4,
+        "losses": 4,
+        "charges": 158,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1767,
+        "unpaid": 1260,
+        "conditional": 1266.6,
+        "peak": 4,
+        "losses": 4,
+        "charges": 131,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1763,
+        "unpaid": 1256,
+        "conditional": 1268.4,
+        "peak": 4,
+        "losses": 4,
+        "charges": 109,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1754,
+        "unpaid": 1247,
+        "conditional": 1262.1,
+        "peak": 4,
+        "losses": 4,
+        "charges": 137,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1725,
+        "unpaid": 1218,
+        "conditional": 1230.6,
+        "peak": 5,
+        "losses": 10,
+        "charges": 0,
+        "over": 4
+      },
+      "masked": {
+        "hits": 1751,
+        "unpaid": 1244,
+        "conditional": 1254.0000000000002,
+        "peak": 4,
+        "losses": 4,
+        "charges": 143,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1785,
+        "unpaid": 1278,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1581,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 1746,
+        "unpaid": 1239,
+        "conditional": 1253.1000000000006,
+        "peak": 4,
+        "losses": 4,
+        "charges": 178,
+        "over": 0
+      },
+      "static": {
+        "hits": 1581,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 1652,
+        "unpaid": 1239,
+        "conditional": 1260.3000000000004,
+        "peak": 3,
+        "losses": 3,
+        "charges": 156,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1749,
+        "unpaid": 1238,
+        "conditional": 1252.1999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 136,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1749,
+        "unpaid": 1238,
+        "conditional": 1252.1999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 136,
+        "over": 0
+      },
+      "global": {
+        "hits": 1753,
+        "unpaid": 1242,
+        "conditional": 1259.4,
+        "peak": 2,
+        "losses": 3,
+        "charges": 141,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1765,
+        "unpaid": 1254,
+        "conditional": 1268.3999999999996,
+        "peak": 2,
+        "losses": 3,
+        "charges": 125,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1768,
+        "unpaid": 1257,
+        "conditional": 1267.5000000000002,
+        "peak": 2,
+        "losses": 3,
+        "charges": 102,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1755,
+        "unpaid": 1244,
+        "conditional": 1261.1999999999996,
+        "peak": 3,
+        "losses": 3,
+        "charges": 117,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1724,
+        "unpaid": 1213,
+        "conditional": 1226.1000000000001,
+        "peak": 5,
+        "losses": 10,
+        "charges": 0,
+        "over": 1
+      },
+      "masked": {
+        "hits": 1759,
+        "unpaid": 1248,
+        "conditional": 1263.0000000000002,
+        "peak": 2,
+        "losses": 3,
+        "charges": 127,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1777,
+        "unpaid": 1266,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1585,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 28,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 1755,
+        "unpaid": 1244,
+        "conditional": 1255.8000000000002,
+        "peak": 3,
+        "losses": 3,
+        "charges": 182,
+        "over": 0
+      },
+      "static": {
+        "hits": 1585,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 28,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 1664,
+        "unpaid": 1248,
+        "conditional": 1268.4,
+        "peak": 3,
+        "losses": 3,
+        "charges": 124,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1774,
+        "unpaid": 1264,
+        "conditional": 1261.2,
+        "peak": 3,
+        "losses": 3,
+        "charges": 130,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1774,
+        "unpaid": 1264,
+        "conditional": 1261.2,
+        "peak": 3,
+        "losses": 3,
+        "charges": 130,
+        "over": 0
+      },
+      "global": {
+        "hits": 1779,
+        "unpaid": 1269,
+        "conditional": 1267.5000000000002,
+        "peak": 3,
+        "losses": 3,
+        "charges": 139,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1781,
+        "unpaid": 1271,
+        "conditional": 1271.1000000000001,
+        "peak": 2,
+        "losses": 3,
+        "charges": 106,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1781,
+        "unpaid": 1271,
+        "conditional": 1269.3,
+        "peak": 2,
+        "losses": 3,
+        "charges": 81,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1785,
+        "unpaid": 1275,
+        "conditional": 1274.6999999999996,
+        "peak": 3,
+        "losses": 3,
+        "charges": 108,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1750,
+        "unpaid": 1240,
+        "conditional": 1236.0000000000005,
+        "peak": 4,
+        "losses": 9,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 1766,
+        "unpaid": 1256,
+        "conditional": 1259.4000000000005,
+        "peak": 4,
+        "losses": 4,
+        "charges": 126,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1794,
+        "unpaid": 1284,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1584,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 29,
+        "charges": 0,
+        "over": 16
+      },
+      "shuffle": {
+        "hits": 1762,
+        "unpaid": 1252,
+        "conditional": 1248.6000000000001,
+        "peak": 3,
+        "losses": 3,
+        "charges": 181,
+        "over": 0
+      },
+      "static": {
+        "hits": 1584,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 29,
+        "charges": 0,
+        "over": 16
+      },
+      "noRead": {
+        "hits": 1672,
+        "unpaid": 1254,
+        "conditional": 1257.6000000000004,
+        "peak": 2,
+        "losses": 2,
+        "charges": 124,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1783,
+        "unpaid": 1272,
+        "conditional": 1259.3999999999996,
+        "peak": 3,
+        "losses": 3,
+        "charges": 129,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1783,
+        "unpaid": 1272,
+        "conditional": 1259.3999999999996,
+        "peak": 3,
+        "losses": 3,
+        "charges": 129,
+        "over": 0
+      },
+      "global": {
+        "hits": 1788,
+        "unpaid": 1277,
+        "conditional": 1262.0999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 147,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1803,
+        "unpaid": 1292,
+        "conditional": 1277.4,
+        "peak": 2,
+        "losses": 3,
+        "charges": 119,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1791,
+        "unpaid": 1280,
+        "conditional": 1268.4,
+        "peak": 3,
+        "losses": 3,
+        "charges": 91,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1791,
+        "unpaid": 1280,
+        "conditional": 1264.8000000000002,
+        "peak": 2,
+        "losses": 3,
+        "charges": 121,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1746,
+        "unpaid": 1235,
+        "conditional": 1224.3000000000002,
+        "peak": 7,
+        "losses": 9,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 1783,
+        "unpaid": 1272,
+        "conditional": 1259.4000000000005,
+        "peak": 2,
+        "losses": 3,
+        "charges": 123,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1813,
+        "unpaid": 1302,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1585,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 1758,
+        "unpaid": 1247,
+        "conditional": 1245.900000000001,
+        "peak": 4,
+        "losses": 4,
+        "charges": 190,
+        "over": 0
+      },
+      "static": {
+        "hits": 1585,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 1688,
+        "unpaid": 1266,
+        "conditional": 1263,
+        "peak": 2,
+        "losses": 2,
+        "charges": 132,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1765,
+        "unpaid": 1252,
+        "conditional": 1250.3999999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 140,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1765,
+        "unpaid": 1252,
+        "conditional": 1250.3999999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 140,
+        "over": 0
+      },
+      "global": {
+        "hits": 1762,
+        "unpaid": 1249,
+        "conditional": 1249.5000000000002,
+        "peak": 3,
+        "losses": 4,
+        "charges": 153,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1775,
+        "unpaid": 1262,
+        "conditional": 1257.6000000000001,
+        "peak": 3,
+        "losses": 4,
+        "charges": 124,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1783,
+        "unpaid": 1270,
+        "conditional": 1262.9999999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 104,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1770,
+        "unpaid": 1257,
+        "conditional": 1256.6999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 123,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1732,
+        "unpaid": 1219,
+        "conditional": 1222.4999999999998,
+        "peak": 6,
+        "losses": 11,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 1761,
+        "unpaid": 1248,
+        "conditional": 1245.0000000000005,
+        "peak": 4,
+        "losses": 4,
+        "charges": 134,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1803,
+        "unpaid": 1290,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1587,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 19
+      },
+      "shuffle": {
+        "hits": 1764,
+        "unpaid": 1251,
+        "conditional": 1254.9000000000005,
+        "peak": 3,
+        "losses": 4,
+        "charges": 183,
+        "over": 0
+      },
+      "static": {
+        "hits": 1587,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 19
+      },
+      "noRead": {
+        "hits": 1696,
+        "unpaid": 1272,
+        "conditional": 1263,
+        "peak": 3,
+        "losses": 3,
+        "charges": 132,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1793,
+        "unpaid": 1284,
+        "conditional": 1257.5999999999997,
+        "peak": 2,
+        "losses": 4,
+        "charges": 134,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1793,
+        "unpaid": 1284,
+        "conditional": 1257.5999999999997,
+        "peak": 2,
+        "losses": 4,
+        "charges": 134,
+        "over": 0
+      },
+      "global": {
+        "hits": 1795,
+        "unpaid": 1286,
+        "conditional": 1257.5999999999995,
+        "peak": 3,
+        "losses": 4,
+        "charges": 145,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1797,
+        "unpaid": 1288,
+        "conditional": 1259.3999999999999,
+        "peak": 4,
+        "losses": 4,
+        "charges": 119,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1803,
+        "unpaid": 1294,
+        "conditional": 1270.2,
+        "peak": 3,
+        "losses": 4,
+        "charges": 96,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1808,
+        "unpaid": 1299,
+        "conditional": 1271.1,
+        "peak": 2,
+        "losses": 3,
+        "charges": 117,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1760,
+        "unpaid": 1251,
+        "conditional": 1229.7,
+        "peak": 8,
+        "losses": 13,
+        "charges": 0,
+        "over": 3
+      },
+      "masked": {
+        "hits": 1783,
+        "unpaid": 1274,
+        "conditional": 1250.3999999999999,
+        "peak": 4,
+        "losses": 4,
+        "charges": 126,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1823,
+        "unpaid": 1314,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1583,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 29,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 1788,
+        "unpaid": 1279,
+        "conditional": 1260.3,
+        "peak": 3,
+        "losses": 3,
+        "charges": 180,
+        "over": 0
+      },
+      "static": {
+        "hits": 1583,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 26,
+        "losses": 29,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 1708,
+        "unpaid": 1281,
+        "conditional": 1254.9,
+        "peak": 2,
+        "losses": 2,
+        "charges": 136,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1775,
+        "unpaid": 1261,
+        "conditional": 1258.4999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 125,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1775,
+        "unpaid": 1261,
+        "conditional": 1258.4999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 125,
+        "over": 0
+      },
+      "global": {
+        "hits": 1788,
+        "unpaid": 1274,
+        "conditional": 1266.6,
+        "peak": 3,
+        "losses": 3,
+        "charges": 131,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1793,
+        "unpaid": 1279,
+        "conditional": 1271.0999999999997,
+        "peak": 2,
+        "losses": 3,
+        "charges": 117,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1780,
+        "unpaid": 1266,
+        "conditional": 1263,
+        "peak": 3,
+        "losses": 3,
+        "charges": 97,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1788,
+        "unpaid": 1274,
+        "conditional": 1266.5999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 112,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1753,
+        "unpaid": 1239,
+        "conditional": 1235.1,
+        "peak": 7,
+        "losses": 13,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1784,
+        "unpaid": 1270,
+        "conditional": 1263,
+        "peak": 3,
+        "losses": 3,
+        "charges": 133,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1804,
+        "unpaid": 1290,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1588,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 27,
+        "losses": 30,
+        "charges": 0,
+        "over": 17
+      },
+      "shuffle": {
+        "hits": 1770,
+        "unpaid": 1256,
+        "conditional": 1254.0000000000005,
+        "peak": 3,
+        "losses": 3,
+        "charges": 182,
+        "over": 0
+      },
+      "static": {
+        "hits": 1588,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 27,
+        "losses": 30,
+        "charges": 0,
+        "over": 17
+      },
+      "noRead": {
+        "hits": 1684,
+        "unpaid": 1263,
+        "conditional": 1260.3000000000002,
+        "peak": 2,
+        "losses": 2,
+        "charges": 152,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1768,
+        "unpaid": 1265,
+        "conditional": 1253.0999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 125,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1768,
+        "unpaid": 1265,
+        "conditional": 1253.0999999999997,
+        "peak": 3,
+        "losses": 4,
+        "charges": 125,
+        "over": 0
+      },
+      "global": {
+        "hits": 1774,
+        "unpaid": 1271,
+        "conditional": 1256.6999999999998,
+        "peak": 3,
+        "losses": 4,
+        "charges": 143,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1790,
+        "unpaid": 1287,
+        "conditional": 1272.9,
+        "peak": 3,
+        "losses": 3,
+        "charges": 127,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1791,
+        "unpaid": 1288,
+        "conditional": 1272.0000000000002,
+        "peak": 3,
+        "losses": 4,
+        "charges": 105,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1787,
+        "unpaid": 1284,
+        "conditional": 1268.3999999999999,
+        "peak": 4,
+        "losses": 4,
+        "charges": 121,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1736,
+        "unpaid": 1233,
+        "conditional": 1224.3000000000002,
+        "peak": 8,
+        "losses": 12,
+        "charges": 0,
+        "over": 5
+      },
+      "masked": {
+        "hits": 1779,
+        "unpaid": 1276,
+        "conditional": 1261.2000000000003,
+        "peak": 2,
+        "losses": 3,
+        "charges": 133,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1805,
+        "unpaid": 1302,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1577,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 27,
+        "losses": 30,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 1776,
+        "unpaid": 1273,
+        "conditional": 1251.3000000000004,
+        "peak": 3,
+        "losses": 3,
+        "charges": 179,
+        "over": 0
+      },
+      "static": {
+        "hits": 1577,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 27,
+        "losses": 30,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 1720,
+        "unpaid": 1290,
+        "conditional": 1273.8000000000002,
+        "peak": 2,
+        "losses": 3,
+        "charges": 152,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1795,
+        "unpaid": 1282,
+        "conditional": 1264.7999999999995,
+        "peak": 3,
+        "losses": 3,
+        "charges": 130,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1795,
+        "unpaid": 1282,
+        "conditional": 1264.7999999999995,
+        "peak": 3,
+        "losses": 3,
+        "charges": 130,
+        "over": 0
+      },
+      "global": {
+        "hits": 1785,
+        "unpaid": 1272,
+        "conditional": 1255.7999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 142,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1780,
+        "unpaid": 1267,
+        "conditional": 1253.1,
+        "peak": 3,
+        "losses": 3,
+        "charges": 120,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1798,
+        "unpaid": 1285,
+        "conditional": 1269.3,
+        "peak": 3,
+        "losses": 3,
+        "charges": 99,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1788,
+        "unpaid": 1275,
+        "conditional": 1262.0999999999997,
+        "peak": 3,
+        "losses": 3,
+        "charges": 118,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1771,
+        "unpaid": 1258,
+        "conditional": 1234.1999999999996,
+        "peak": 6,
+        "losses": 8,
+        "charges": 0,
+        "over": 2
+      },
+      "masked": {
+        "hits": 1782,
+        "unpaid": 1269,
+        "conditional": 1260.3000000000002,
+        "peak": 2,
+        "losses": 3,
+        "charges": 134,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1815,
+        "unpaid": 1302,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1587,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 20
+      },
+      "shuffle": {
+        "hits": 1781,
+        "unpaid": 1268,
+        "conditional": 1257.6000000000006,
+        "peak": 3,
+        "losses": 3,
+        "charges": 178,
+        "over": 0
+      },
+      "static": {
+        "hits": 1587,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 20
+      },
+      "noRead": {
+        "hits": 1700,
+        "unpaid": 1275,
+        "conditional": 1271.1,
+        "peak": 2,
+        "losses": 3,
+        "charges": 128,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 1773,
+        "unpaid": 1269,
+        "conditional": 1267.4999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 139,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 1773,
+        "unpaid": 1269,
+        "conditional": 1267.4999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 139,
+        "over": 0
+      },
+      "global": {
+        "hits": 1760,
+        "unpaid": 1256,
+        "conditional": 1259.4000000000003,
+        "peak": 3,
+        "losses": 3,
+        "charges": 149,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 1760,
+        "unpaid": 1256,
+        "conditional": 1261.2,
+        "peak": 3,
+        "losses": 4,
+        "charges": 132,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 1767,
+        "unpaid": 1263,
+        "conditional": 1263.9000000000003,
+        "peak": 3,
+        "losses": 3,
+        "charges": 111,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 1764,
+        "unpaid": 1260,
+        "conditional": 1261.1999999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 127,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 1749,
+        "unpaid": 1245,
+        "conditional": 1245.9,
+        "peak": 4,
+        "losses": 9,
+        "charges": 0,
+        "over": 0
+      },
+      "masked": {
+        "hits": 1753,
+        "unpaid": 1249,
+        "conditional": 1247.7,
+        "peak": 4,
+        "losses": 4,
+        "charges": 146,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 1794,
+        "unpaid": 1290,
+        "conditional": 1284.6,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 1578,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 21
+      },
+      "shuffle": {
+        "hits": 1769,
+        "unpaid": 1265,
+        "conditional": 1260.3,
+        "peak": 3,
+        "losses": 3,
+        "charges": 182,
+        "over": 0
+      },
+      "static": {
+        "hits": 1578,
+        "unpaid": 1074,
+        "conditional": 1074,
+        "peak": 23,
+        "losses": 28,
+        "charges": 0,
+        "over": 21
+      },
+      "noRead": {
+        "hits": 1700,
+        "unpaid": 1275,
+        "conditional": 1271.1000000000004,
+        "peak": 2,
+        "losses": 2,
+        "charges": 164,
+        "over": 0
+      }
+    }
+  ],
+  "sources": {
+    "1": {
+      "transfer": {
+        "hits": 19835,
+        "unpaid": 14305,
+        "conditional": 14352.899999999943,
+        "peak": 4,
+        "losses": 4,
+        "charges": 655,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 19835,
+        "unpaid": 14305,
+        "conditional": 14352.899999999943,
+        "peak": 4,
+        "losses": 4,
+        "charges": 655,
+        "over": 0
+      },
+      "global": {
+        "hits": 19698,
+        "unpaid": 14168,
+        "conditional": 14202.59999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 856,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 19734,
+        "unpaid": 14204,
+        "conditional": 14229.599999999951,
+        "peak": 4,
+        "losses": 4,
+        "charges": 574,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 19915,
+        "unpaid": 14385,
+        "conditional": 14423.099999999937,
+        "peak": 4,
+        "losses": 4,
+        "charges": 334,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 19750,
+        "unpaid": 14220,
+        "conditional": 14254.799999999941,
+        "peak": 4,
+        "losses": 4,
+        "charges": 741,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 19568,
+        "unpaid": 14038,
+        "conditional": 14074.799999999961,
+        "peak": 10,
+        "losses": 11,
+        "charges": 0,
+        "over": 19
+      },
+      "masked": {
+        "hits": 19748,
+        "unpaid": 14218,
+        "conditional": 14258.399999999961,
+        "peak": 4,
+        "losses": 4,
+        "charges": 810,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 20104,
+        "unpaid": 14574,
+        "conditional": 14611.199999999904,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 16858,
+        "unpaid": 11328,
+        "conditional": 11328,
+        "peak": 20,
+        "losses": 22,
+        "charges": 0,
+        "over": 255
+      },
+      "shuffle": {
+        "hits": 19288,
+        "unpaid": 13758,
+        "conditional": 13767.00000000004,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2038,
+        "over": 0
+      },
+      "static": {
+        "hits": 16858,
+        "unpaid": 11328,
+        "conditional": 11328,
+        "peak": 20,
+        "losses": 22,
+        "charges": 0,
+        "over": 255
+      },
+      "noRead": {
+        "hits": 19120,
+        "unpaid": 14340,
+        "conditional": 14400.599999999939,
+        "peak": 3,
+        "losses": 3,
+        "charges": 756,
+        "over": 0
+      }
+    },
+    "2": {
+      "transfer": {
+        "hits": 18958,
+        "unpaid": 13001,
+        "conditional": 13052.09999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 2008,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 18958,
+        "unpaid": 13001,
+        "conditional": 13052.09999999996,
+        "peak": 3,
+        "losses": 4,
+        "charges": 2008,
+        "over": 0
+      },
+      "global": {
+        "hits": 19222,
+        "unpaid": 13265,
+        "conditional": 13322.099999999964,
+        "peak": 3,
+        "losses": 3,
+        "charges": 2042,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 19256,
+        "unpaid": 13299,
+        "conditional": 13354.499999999965,
+        "peak": 3,
+        "losses": 3,
+        "charges": 2023,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 18967,
+        "unpaid": 13010,
+        "conditional": 13043.999999999984,
+        "peak": 3,
+        "losses": 4,
+        "charges": 1899,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 18852,
+        "unpaid": 12895,
+        "conditional": 12931.5,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1785,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 18418,
+        "unpaid": 12461,
+        "conditional": 12463.499999999985,
+        "peak": 10,
+        "losses": 14,
+        "charges": 0,
+        "over": 59
+      },
+      "masked": {
+        "hits": 19106,
+        "unpaid": 13149,
+        "conditional": 13185.299999999992,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1972,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 19229,
+        "unpaid": 13272,
+        "conditional": 13324.799999999994,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 18245,
+        "unpaid": 12288,
+        "conditional": 12288,
+        "peak": 11,
+        "losses": 18,
+        "charges": 0,
+        "over": 111
+      },
+      "shuffle": {
+        "hits": 19664,
+        "unpaid": 13707,
+        "conditional": 13698.299999999968,
+        "peak": 3,
+        "losses": 3,
+        "charges": 2040,
+        "over": 0
+      },
+      "static": {
+        "hits": 18245,
+        "unpaid": 12288,
+        "conditional": 12288,
+        "peak": 11,
+        "losses": 18,
+        "charges": 0,
+        "over": 111
+      },
+      "noRead": {
+        "hits": 17636,
+        "unpaid": 13227,
+        "conditional": 13268.099999999988,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1932,
+        "over": 0
+      }
+    },
+    "3": {
+      "transfer": {
+        "hits": 26218,
+        "unpaid": 19170,
+        "conditional": 19155.000000000007,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1469,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 26218,
+        "unpaid": 19170,
+        "conditional": 19155.000000000007,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1469,
+        "over": 0
+      },
+      "global": {
+        "hits": 26178,
+        "unpaid": 19130,
+        "conditional": 19108.200000000008,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1607,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 26245,
+        "unpaid": 19197,
+        "conditional": 19163.100000000024,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1305,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 26319,
+        "unpaid": 19271,
+        "conditional": 19235.10000000002,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1058,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 26326,
+        "unpaid": 19278,
+        "conditional": 19255.8,
+        "peak": 2,
+        "losses": 2,
+        "charges": 1126,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 25848,
+        "unpaid": 18800,
+        "conditional": 18798.60000000001,
+        "peak": 8,
+        "losses": 10,
+        "charges": 0,
+        "over": 30
+      },
+      "masked": {
+        "hits": 26168,
+        "unpaid": 19120,
+        "conditional": 19108.200000000008,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1462,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 26506,
+        "unpaid": 19458,
+        "conditional": 19430.400000000096,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 25096,
+        "unpaid": 18048,
+        "conditional": 18048,
+        "peak": 10,
+        "losses": 12,
+        "charges": 0,
+        "over": 182
+      },
+      "shuffle": {
+        "hits": 26287,
+        "unpaid": 19239,
+        "conditional": 19218.89999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2034,
+        "over": 0
+      },
+      "static": {
+        "hits": 25096,
+        "unpaid": 18048,
+        "conditional": 18048,
+        "peak": 10,
+        "losses": 12,
+        "charges": 0,
+        "over": 182
+      },
+      "noRead": {
+        "hits": 25432,
+        "unpaid": 19074,
+        "conditional": 19074.000000000015,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1808,
+        "over": 0
+      }
+    },
+    "4": {
+      "transfer": {
+        "hits": 15097,
+        "unpaid": 10862,
+        "conditional": 10870.199999999984,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1271,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 15097,
+        "unpaid": 10862,
+        "conditional": 10870.199999999984,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1271,
+        "over": 0
+      },
+      "global": {
+        "hits": 15118,
+        "unpaid": 10883,
+        "conditional": 10872.899999999983,
+        "peak": 2,
+        "losses": 3,
+        "charges": 1368,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 15168,
+        "unpaid": 10933,
+        "conditional": 10934.099999999973,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1054,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 15217,
+        "unpaid": 10982,
+        "conditional": 10979.999999999965,
+        "peak": 3,
+        "losses": 3,
+        "charges": 836,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 15203,
+        "unpaid": 10968,
+        "conditional": 10967.399999999976,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1231,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 14869,
+        "unpaid": 10634,
+        "conditional": 10628.999999999993,
+        "peak": 7,
+        "losses": 8,
+        "charges": 0,
+        "over": 15
+      },
+      "masked": {
+        "hits": 14939,
+        "unpaid": 10704,
+        "conditional": 10706.399999999998,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1402,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 15239,
+        "unpaid": 11004,
+        "conditional": 11001.599999999962,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 14027,
+        "unpaid": 9792,
+        "conditional": 9792,
+        "peak": 11,
+        "losses": 13,
+        "charges": 0,
+        "over": 154
+      },
+      "shuffle": {
+        "hits": 14706,
+        "unpaid": 10471,
+        "conditional": 10437.300000000032,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1865,
+        "over": 0
+      },
+      "static": {
+        "hits": 14027,
+        "unpaid": 9792,
+        "conditional": 9792,
+        "peak": 11,
+        "losses": 13,
+        "charges": 0,
+        "over": 154
+      },
+      "noRead": {
+        "hits": 14396,
+        "unpaid": 10797,
+        "conditional": 10815.299999999987,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1076,
+        "over": 0
+      }
+    },
+    "5": {
+      "transfer": {
+        "hits": 21106,
+        "unpaid": 15372,
+        "conditional": 15472.199999999935,
+        "peak": 4,
+        "losses": 4,
+        "charges": 901,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 21106,
+        "unpaid": 15372,
+        "conditional": 15472.199999999935,
+        "peak": 4,
+        "losses": 4,
+        "charges": 901,
+        "over": 0
+      },
+      "global": {
+        "hits": 21196,
+        "unpaid": 15462,
+        "conditional": 15563.999999999913,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1160,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 21240,
+        "unpaid": 15506,
+        "conditional": 15610.799999999907,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1075,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 21141,
+        "unpaid": 15407,
+        "conditional": 15521.699999999928,
+        "peak": 4,
+        "losses": 4,
+        "charges": 786,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 21184,
+        "unpaid": 15450,
+        "conditional": 15576.599999999924,
+        "peak": 3,
+        "losses": 3,
+        "charges": 710,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 21088,
+        "unpaid": 15354,
+        "conditional": 15446.99999999993,
+        "peak": 6,
+        "losses": 6,
+        "charges": 0,
+        "over": 5
+      },
+      "masked": {
+        "hits": 21033,
+        "unpaid": 15299,
+        "conditional": 15437.099999999946,
+        "peak": 3,
+        "losses": 3,
+        "charges": 817,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 21460,
+        "unpaid": 15726,
+        "conditional": 15859.199999999968,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 15718,
+        "unpaid": 9984,
+        "conditional": 9984,
+        "peak": 28,
+        "losses": 30,
+        "charges": 0,
+        "over": 256
+      },
+      "shuffle": {
+        "hits": 20841,
+        "unpaid": 15107,
+        "conditional": 15228.29999999999,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1550,
+        "over": 0
+      },
+      "static": {
+        "hits": 15718,
+        "unpaid": 9984,
+        "conditional": 9984,
+        "peak": 28,
+        "losses": 30,
+        "charges": 0,
+        "over": 256
+      },
+      "noRead": {
+        "hits": 20524,
+        "unpaid": 15393,
+        "conditional": 15516.299999999981,
+        "peak": 3,
+        "losses": 3,
+        "charges": 988,
+        "over": 0
+      }
+    },
+    "6": {
+      "transfer": {
+        "hits": 12011,
+        "unpaid": 7940,
+        "conditional": 7855.800000000005,
+        "peak": 3,
+        "losses": 4,
+        "charges": 1951,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 12011,
+        "unpaid": 7940,
+        "conditional": 7855.800000000005,
+        "peak": 3,
+        "losses": 4,
+        "charges": 1951,
+        "over": 0
+      },
+      "global": {
+        "hits": 11851,
+        "unpaid": 7780,
+        "conditional": 7691.999999999993,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1971,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 11981,
+        "unpaid": 7910,
+        "conditional": 7816.199999999987,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1555,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 12280,
+        "unpaid": 8209,
+        "conditional": 8114.099999999987,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1283,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 12112,
+        "unpaid": 8041,
+        "conditional": 7939.499999999999,
+        "peak": 3,
+        "losses": 4,
+        "charges": 1915,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 11747,
+        "unpaid": 7676,
+        "conditional": 7600.199999999989,
+        "peak": 8,
+        "losses": 10,
+        "charges": 0,
+        "over": 16
+      },
+      "masked": {
+        "hits": 11882,
+        "unpaid": 7811,
+        "conditional": 7716.299999999982,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1850,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 12159,
+        "unpaid": 8088,
+        "conditional": 7987.199999999995,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 11367,
+        "unpaid": 7296,
+        "conditional": 7296,
+        "peak": 10,
+        "losses": 15,
+        "charges": 0,
+        "over": 170
+      },
+      "shuffle": {
+        "hits": 11834,
+        "unpaid": 7763,
+        "conditional": 7698.299999999979,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1992,
+        "over": 0
+      },
+      "static": {
+        "hits": 11367,
+        "unpaid": 7296,
+        "conditional": 7296,
+        "peak": 10,
+        "losses": 15,
+        "charges": 0,
+        "over": 170
+      },
+      "noRead": {
+        "hits": 10380,
+        "unpaid": 7785,
+        "conditional": 7698.299999999986,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1920,
+        "over": 0
+      }
+    }
+  },
+  "phases": [
+    {
+      "transfer": {
+        "hits": 28667,
+        "unpaid": 20282,
+        "conditional": 20307.39999999996,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2297,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 28667,
+        "unpaid": 20282,
+        "conditional": 20307.39999999996,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2297,
+        "over": 0
+      },
+      "global": {
+        "hits": 28718,
+        "unpaid": 20333,
+        "conditional": 20346.099999999948,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2445,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 28729,
+        "unpaid": 20344,
+        "conditional": 20363.199999999968,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2230,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 28776,
+        "unpaid": 20391,
+        "conditional": 20405.49999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1965,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 28696,
+        "unpaid": 20311,
+        "conditional": 20349.699999999968,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1978,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 28097,
+        "unpaid": 19712,
+        "conditional": 19713.399999999987,
+        "peak": 10,
+        "losses": 14,
+        "charges": 0,
+        "over": 64
+      },
+      "masked": {
+        "hits": 28626,
+        "unpaid": 20241,
+        "conditional": 20275.899999999987,
+        "peak": 3,
+        "losses": 4,
+        "charges": 2183,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 29093,
+        "unpaid": 20708,
+        "conditional": 20723.200000000088,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 25537,
+        "unpaid": 17152,
+        "conditional": 17152,
+        "peak": 28,
+        "losses": 29,
+        "charges": 0,
+        "over": 302
+      },
+      "shuffle": {
+        "hits": 28649,
+        "unpaid": 20264,
+        "conditional": 20246.199999999968,
+        "peak": 3,
+        "losses": 3,
+        "charges": 3028,
+        "over": 0
+      },
+      "static": {
+        "hits": 25537,
+        "unpaid": 17152,
+        "conditional": 17152,
+        "peak": 28,
+        "losses": 29,
+        "charges": 0,
+        "over": 302
+      },
+      "noRead": {
+        "hits": 26872,
+        "unpaid": 20323,
+        "conditional": 20346.100000000013,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2120,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 28428,
+        "unpaid": 20992,
+        "conditional": 21038.99999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1860,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 28428,
+        "unpaid": 20992,
+        "conditional": 21038.99999999998,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1860,
+        "over": 0
+      },
+      "global": {
+        "hits": 28424,
+        "unpaid": 20988,
+        "conditional": 21026.40000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2038,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 28481,
+        "unpaid": 21045,
+        "conditional": 21054.30000000001,
+        "peak": 3,
+        "losses": 4,
+        "charges": 1606,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 28609,
+        "unpaid": 21173,
+        "conditional": 21167.700000000008,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1286,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 28605,
+        "unpaid": 21169,
+        "conditional": 21191.099999999955,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1643,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 28128,
+        "unpaid": 20692,
+        "conditional": 20725.799999999992,
+        "peak": 8,
+        "losses": 13,
+        "charges": 0,
+        "over": 21
+      },
+      "masked": {
+        "hits": 28331,
+        "unpaid": 20895,
+        "conditional": 20904.90000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1960,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 28646,
+        "unpaid": 21210,
+        "conditional": 21235.200000000015,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 25100,
+        "unpaid": 17664,
+        "conditional": 17664,
+        "peak": 27,
+        "losses": 30,
+        "charges": 0,
+        "over": 302
+      },
+      "shuffle": {
+        "hits": 27901,
+        "unpaid": 20465,
+        "conditional": 20435.100000000006,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2887,
+        "over": 0
+      },
+      "static": {
+        "hits": 25100,
+        "unpaid": 17664,
+        "conditional": 17664,
+        "peak": 27,
+        "losses": 30,
+        "charges": 0,
+        "over": 302
+      },
+      "noRead": {
+        "hits": 26872,
+        "unpaid": 20954,
+        "conditional": 20995.800000000003,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2120,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 27843,
+        "unpaid": 20018,
+        "conditional": 20035.999999999978,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2178,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 27843,
+        "unpaid": 20018,
+        "conditional": 20035.999999999978,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2178,
+        "over": 0
+      },
+      "global": {
+        "hits": 27972,
+        "unpaid": 20147,
+        "conditional": 20164.69999999996,
+        "peak": 3,
+        "losses": 3,
+        "charges": 2341,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 28163,
+        "unpaid": 20338,
+        "conditional": 20372.599999999966,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1975,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 28121,
+        "unpaid": 20296,
+        "conditional": 20323.99999999994,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1609,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 28007,
+        "unpaid": 20182,
+        "conditional": 20201.599999999966,
+        "peak": 3,
+        "losses": 3,
+        "charges": 1879,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 27446,
+        "unpaid": 19621,
+        "conditional": 19635.49999999999,
+        "peak": 8,
+        "losses": 9,
+        "charges": 0,
+        "over": 32
+      },
+      "masked": {
+        "hits": 27868,
+        "unpaid": 20043,
+        "conditional": 20087.299999999967,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2090,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 28525,
+        "unpaid": 20700,
+        "conditional": 20748.7999999999,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 25233,
+        "unpaid": 17408,
+        "conditional": 17408,
+        "peak": 26,
+        "losses": 28,
+        "charges": 0,
+        "over": 297
+      },
+      "shuffle": {
+        "hits": 27843,
+        "unpaid": 20018,
+        "conditional": 20034.2,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2929,
+        "over": 0
+      },
+      "static": {
+        "hits": 25233,
+        "unpaid": 17408,
+        "conditional": 17408,
+        "peak": 26,
+        "losses": 28,
+        "charges": 0,
+        "over": 297
+      },
+      "noRead": {
+        "hits": 26872,
+        "unpaid": 20171,
+        "conditional": 20242.099999999904,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2120,
+        "over": 0
+      }
+    },
+    {
+      "transfer": {
+        "hits": 28287,
+        "unpaid": 19358,
+        "conditional": 19375.799999999937,
+        "peak": 3,
+        "losses": 4,
+        "charges": 1920,
+        "over": 0
+      },
+      "pooled": {
+        "hits": 28287,
+        "unpaid": 19358,
+        "conditional": 19375.799999999937,
+        "peak": 3,
+        "losses": 4,
+        "charges": 1920,
+        "over": 0
+      },
+      "global": {
+        "hits": 28149,
+        "unpaid": 19220,
+        "conditional": 19224.599999999966,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2180,
+        "over": 0
+      },
+      "swappedPrice": {
+        "hits": 28251,
+        "unpaid": 19322,
+        "conditional": 19318.19999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1775,
+        "over": 0
+      },
+      "fixed": {
+        "hits": 28333,
+        "unpaid": 19404,
+        "conditional": 19420.799999999937,
+        "peak": 4,
+        "losses": 4,
+        "charges": 1336,
+        "over": 0
+      },
+      "reserve": {
+        "hits": 28119,
+        "unpaid": 19190,
+        "conditional": 19183.199999999986,
+        "peak": 3,
+        "losses": 4,
+        "charges": 2008,
+        "over": 0
+      },
+      "adapt": {
+        "hits": 27867,
+        "unpaid": 18938,
+        "conditional": 18938.39999999998,
+        "peak": 10,
+        "losses": 11,
+        "charges": 0,
+        "over": 27
+      },
+      "masked": {
+        "hits": 28051,
+        "unpaid": 19122,
+        "conditional": 19143.599999999973,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2080,
+        "over": 0
+      },
+      "frozen": {
+        "hits": 28433,
+        "unpaid": 19504,
+        "conditional": 19507.199999999906,
+        "peak": 0,
+        "losses": 0,
+        "charges": 0,
+        "over": 0
+      },
+      "reset": {
+        "hits": 25441,
+        "unpaid": 16512,
+        "conditional": 16512,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 227
+      },
+      "shuffle": {
+        "hits": 28227,
+        "unpaid": 19298,
+        "conditional": 19332.599999999995,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2675,
+        "over": 0
+      },
+      "static": {
+        "hits": 25441,
+        "unpaid": 16512,
+        "conditional": 16512,
+        "peak": 25,
+        "losses": 29,
+        "charges": 0,
+        "over": 227
+      },
+      "noRead": {
+        "hits": 26872,
+        "unpaid": 19168,
+        "conditional": 19188.599999999984,
+        "peak": 4,
+        "losses": 4,
+        "charges": 2120,
+        "over": 0
+      }
+    }
+  ]
+}

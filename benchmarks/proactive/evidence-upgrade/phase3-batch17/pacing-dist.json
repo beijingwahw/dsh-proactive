@@ -1,0 +1,61 @@
+{
+  "suite": "file-query-pacing",
+  "results": [
+    {
+      "name": "one query across four tasks retains explicit no-query support instead of front-loading",
+      "passed": true
+    },
+    {
+      "name": "continuation uses the remaining task count and cannot spend the same query twice",
+      "passed": true
+    },
+    {
+      "name": "48-bit threshold equality and adjacent draws have exact declared propensities",
+      "passed": true
+    },
+    {
+      "name": "last task consumes at most one remaining query and has no invented continuation",
+      "passed": true
+    },
+    {
+      "name": "zero allowance and a nonpositive predicted gain never acquire evidence",
+      "passed": true
+    },
+    {
+      "name": "invalid pacing contracts cannot silently fall back to deterministic acquisition",
+      "passed": true
+    },
+    {
+      "name": "enumerating all four-task paths preserves a one-query hard cap and spreads support",
+      "passed": true
+    },
+    {
+      "name": "real entry freezes its original draw probability timing version and task horizon",
+      "passed": true
+    },
+    {
+      "name": "task progression and restart never redraw a plan or replenish a consumed query",
+      "passed": true
+    },
+    {
+      "name": "a durable unknown last-task query consumes its allowance and cannot be redrawn on recovery",
+      "passed": true
+    },
+    {
+      "name": "restoration rejects changed timing probability draw and remaining-task receipts",
+      "passed": true
+    },
+    {
+      "name": "pacing needs a durable allowance finite horizon and supported policy",
+      "passed": true
+    },
+    {
+      "name": "lost planning checkpoint acknowledgment retains the exact lottery on retry and restart",
+      "passed": true
+    },
+    {
+      "name": "policy revisions retain the timing contract and reject an incompatible second lottery",
+      "passed": true
+    }
+  ]
+}

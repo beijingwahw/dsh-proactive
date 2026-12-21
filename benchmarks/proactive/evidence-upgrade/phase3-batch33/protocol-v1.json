@@ -1,0 +1,28 @@
+{
+  "id": "file-finite-native-v1",
+  "classification": "synthetic-finite-mechanism-native-online-learning-pilot",
+  "trainingPairs": 4,
+  "evaluationPairs": 16,
+  "queryBudget": 20,
+  "tariffBudget": 66,
+  "totalCreditCap": 111.8,
+  "maxPlanningNodes": 40000,
+  "taskBudget": {"cpuMs": 2000, "wallMs": 4000},
+  "processBudget": {"cpuMs": 45000, "wallMs": 128000},
+  "actionEntropySource": "native-finite-independent-action48.v1",
+  "feedbackEntropySource": "native-finite-independent-feedback48.v1",
+  "primary": "Full minus frozen verified evaluation goals and full-process net under the common total resource caps. Report all other controls and every failed condition; no seed replacement.",
+  "taskLaw": "Two opaque contexts and four equally weighted joint mechanisms. A fresh hidden mechanism is sampled once; source training leaves the independent target-context relation unresolved. Q is independent across pairs, and target Y matches or inverts Q with a declared 48-bit quantized 0.1 error probability.",
+  "feedbackControl": "Causal resampling with replacement from previously verified selected target labels in the same context, using an independent original draw; no prior label means no synthetic target update.",
+  "costContract": "Replace fixed reasoning and waiting proxies by OS job-tree CPU at 0.001 and elapsed milliseconds at 0.0001 work-credit. Retain action/query/verification/verified-failure fees. Include training in every condition.",
+  "caseOrdering": "Fresh random order registered before any native execution; no outcome-based reorder.",
+  "cases": [
+    {"id":"full","mode":"full","queryControl":"value"},
+    {"id":"frozen","mode":"frozen","queryControl":"value"},
+    {"id":"reset","mode":"reset","queryControl":"value"},
+    {"id":"shuffled","mode":"shuffled","queryControl":"value"},
+    {"id":"static","mode":"static","queryControl":"value"},
+    {"id":"no-query","mode":"full","queryControl":"none"}
+  ],
+  "inferenceBoundary": "One finite pilot with no population confidence interval, no OPE advantage, no natural-project transfer claim and no automatic promotion. Hidden labels and actual mechanism id remain host/verifier-only."
+}

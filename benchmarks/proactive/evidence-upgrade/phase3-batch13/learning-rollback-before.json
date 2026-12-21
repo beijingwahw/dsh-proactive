@@ -1,0 +1,66 @@
+{
+  "suite": "file-information-budget",
+  "results": [
+    {
+      "name": "one shared query has opportunity cost: reserve it when the future conditional decision is more valuable",
+      "passed": true
+    },
+    {
+      "name": "zero remaining queries removes infeasible candidates without hypothetical updates or invented probability support",
+      "passed": true
+    },
+    {
+      "name": "invalid query budgets cannot enter the planning state",
+      "passed": true
+    },
+    {
+      "name": "host configuration rejects invalid or unsupported budget declarations",
+      "passed": true
+    },
+    {
+      "name": "a zero budget still executes the business task using a real no-query receipt",
+      "passed": true
+    },
+    {
+      "name": "ordinary and prospective tasks consume one shared durable allowance and preserve original quotas",
+      "passed": true
+    },
+    {
+      "name": "unknown query result consumes its attempt through restart and never authorizes another read",
+      "passed": true
+    },
+    {
+      "name": "cancel and post-effect persistence failure retain both the consumed allowance and query fact",
+      "passed": true
+    },
+    {
+      "name": "failed reservation before any write or dispatch proves no attempt consumed the allowance",
+      "passed": true
+    },
+    {
+      "name": "lost reservation acknowledgment conservatively consumes the durable unknown attempt after restart",
+      "passed": true
+    },
+    {
+      "name": "bounded lookahead freezes the shared quota and never spends it twice across its horizon",
+      "passed": true
+    },
+    {
+      "name": "restart refuses a replenished quota or changed budget configuration",
+      "passed": true
+    },
+    {
+      "name": "closing unexecuted business work does not refund its unknown inspection",
+      "passed": true
+    },
+    {
+      "name": "a plan closed before any inspection does not consume an attempt or fabricate learning",
+      "passed": true
+    },
+    {
+      "name": "learning failure rolls back all model state while retaining query consumption and verified raw facts",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n+   lastEvidenceAt: 11000,\n-   lastEvidenceAt: null,\n    plasticity: {\n      autoWindowCount: 0,\n      chainAnchor: '0000000000000000000000000000000000000000000000000000000000000000',\n+     chainHead: '0f40d95bc9d382c9447ccc22352ab29b284d25761b3bb4e1139bdc4e51c5ce90',\n-     chainHead: '0000000000000000000000000000000000000000000000000000000000000000',\n      decisions: [\n        {\n          at: 10000,\n          behaviorProbabilities: {\n            s0: 0.9500000000000001,\n...\n      ],\n+     events: [\n+       {\n+         at: 11000,\n+         contributors: [\n+           {\n+             agentId: 'model:s0',\n+             success: true,\n+             tokens: 0\n+           }\n+         ],\n+         decisionId: 'decision.bcc0d4d2-49b3-440d-8c02-490988931665/conditional-goal/s0',\n+         evidenceKind: 'verified-goal',\n+         forecastP: 0.5,\n+         hash: '0f40d95bc9d382c9447ccc22352ab29b284d25761b3bb4e1139bdc4e51c5ce90',\n+         source: 'direct',\n+         success: true,\n+         taskContext: 'file-goal-given-change',\n+         taskId: 'decision:decision.bcc0d4d2-49b3-440d-8c02-490988931665/conditional-goal/s0'\n+       }\n+     ],\n-     events: [],\n      learner: {\n+       arms: [\n+         [\n+           'model:s0',\n+           {\n+             availabilityIncidents: 0,\n+             costN: 0,\n+             costSum: 0,\n+             evidence: {\n+               lastDecayedAt: 11000,\n+               weightedFailures: 0.5,\n+               weightedSuccesses: 1.5\n+             },\n+             lastInfraAt: 0,\n+             tokensM2: 0,\n+             tokensMean: 0,\n+             tokensN: 1\n+           }\n+         ]\n+       ],\n-       arms: [],\n        calibrator: {\n          active: false,\n          detector: {\n            bins: 10,\n            checkPeriod: 20,\n...\n              0,\n+             1,\n              0,\n              0,\n              0,\n              0,\n-             0\n            ],\n            lastWorstBucket: -1,\n            lastWorstGap: 0,\n            lastWorstZ: 0,\n            minCount: 40,\n...\n              0,\n+             0.5,\n              0,\n              0,\n              0,\n              0,\n-             0\n            ],\n            sumY: [\n              0,\n              0,\n              0,\n              0,\n              0,\n+             1,\n              0,\n              0,\n              0,\n              0,\n-             0\n            ],\n            thresholdK: 4,\n+           total: 1\n-           total: 0\n          },\n          iso: {\n+           history: [\n+             {\n+               p: 0.5,\n+               y: 1\n+             }\n+           ],\n-           history: [],\n            minPoints: 30,\n            window: 300\n          },\n          platt: {\n            a: 1,\n+           b: 0.025,\n-           b: 0,\n            lr: 0.05,\n+           steps: 1\n-           steps: 0\n          },\n          strategy: 'platt',\n          version: 1\n        }\n      },\n      randomState: 0,\n+     received: [\n+       [\n+         'decision:decision.bcc0d4d2-49b3-440d-8c02-490988931665/conditional-goal/s0',\n+         'b88b5d312eade2a9adec39a4a2e638568413df38b5d15acc0bdda57a4e8e1676'\n+       ]\n+     ],\n-     received: [],\n      rejections: 0,\n      version: 2\n    },\n    randomState: 3524153451,\n    staticArm: null,\n...\n        },\n+       events: [\n+         {\n+           observedAt: 11000,\n+           scope: 's0'\n+         },\n+         {\n+           observedAt: 11000,\n+           scope: 's1'\n+         }\n+       ],\n-       events: [],\n        schemaVersion: 'dsh.scope-hazard.v2'\n      },\n+     scopeWindows: {\n+       records: [\n+         {\n+           changes: {\n+             s0: true,\n+             s1: true\n+           },\n+           context: 'file-task/1000',\n+           id: 'decision.bcc0d4d2-49b3-440d-8c02-490988931665/window',\n+           observedAt: 11000,\n+           windowEnd: 11000,\n+           windowStart: 10000\n+         }\n+       ],\n+       version: 'scope-window.v1'\n+     },\n      stats: []\n    }\n  }\n"
+    }
+  ]
+}

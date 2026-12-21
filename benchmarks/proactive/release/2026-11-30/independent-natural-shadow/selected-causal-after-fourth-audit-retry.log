@@ -1,0 +1,126 @@
+{
+  "schemaVersion": "1.0.1",
+  "status": "PASS",
+  "verificationStatus": "PASS",
+  "failureReason": null,
+  "selection": "only",
+  "toolchain": {
+    "node": "v24.22.1",
+    "npm": "11.19.1",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "build": {
+    "label": "build",
+    "status": "PASS",
+    "exitCode": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 2408,
+    "stdoutBytes": 451,
+    "stderrBytes": 110,
+    "stdoutSha256": "4037ef56f73a2a8aef4fc61958772a3dfadcff217a07f228802e64bf3ec9b621",
+    "stderrSha256": "09781b507724ffb41fcb5ca934ee1341c3d845af61fce31bee1587d472f0c0df",
+    "failureSignalCount": 0,
+    "failureSignals": [],
+    "errorClasses": [],
+    "errorCodes": [],
+    "compilerErrorCodes": []
+  },
+  "buildInOriginalWorkspace": false,
+  "copiedDist": false,
+  "isolatedBuildInputTreeSha256": "fe05d4ddf762dbfe86a1e6348d01ea7069a9b36228ee070b4a11b9a0a5ca79ab",
+  "isolatedBuildOutputTreeSha256": "4a04edf8f62709114dbf1f8e792a2307c2e0a191e5eeb755a87ead95caafc2cc",
+  "buildWorkspaceDrift": [
+    "dist/index.d.mts",
+    "dist/index.mjs"
+  ],
+  "buildMutationWithinDist": true,
+  "isolatedDist": {
+    "fileCount": 2,
+    "totalBytes": 7138330,
+    "treeSha256": "09df88ce6f5dcbf2e14e659c65de9c4a8978003f014c8be8e9b1d31cabb6550a",
+    "files": [
+      {
+        "path": "index.d.mts",
+        "bytes": 2451287,
+        "sha256": "6c0baee191c354793768f17619906816afda786176c71d5ba494fea6be4845ee"
+      },
+      {
+        "path": "index.mjs",
+        "bytes": 4687043,
+        "sha256": "c9fbd6ac38e0ed9d820c7784283642769d339ae84268c1497788b2a684abc95d"
+      }
+    ]
+  },
+  "originalDist": {
+    "fileCount": 2,
+    "totalBytes": 7138330,
+    "treeSha256": "09df88ce6f5dcbf2e14e659c65de9c4a8978003f014c8be8e9b1d31cabb6550a",
+    "files": [
+      {
+        "path": "index.d.mts",
+        "bytes": 2451287,
+        "sha256": "6c0baee191c354793768f17619906816afda786176c71d5ba494fea6be4845ee"
+      },
+      {
+        "path": "index.mjs",
+        "bytes": 4687043,
+        "sha256": "c9fbd6ac38e0ed9d820c7784283642769d339ae84268c1497788b2a684abc95d"
+      }
+    ]
+  },
+  "freshness": {
+    "fresh": true,
+    "reason": "dist-not-stale",
+    "sourceFileCount": 174,
+    "distFileCount": 2
+  },
+  "scriptCount": 198,
+  "executedScriptCount": 1,
+  "passCount": 1,
+  "failCount": 0,
+  "timeoutCount": 0,
+  "skippedCount": 0,
+  "failedScripts": [],
+  "nodeInvocationCounts": {
+    "default": 121,
+    "tsx": 20,
+    "transform-types": 17,
+    "strip-types": 40
+  },
+  "canonicalInventorySha256": "02d5ae496e989a3495c59883f6a126cd9da56fe30019144d25ddcbe53e1b0d60",
+  "workspaceTreeSha256": "4a04edf8f62709114dbf1f8e792a2307c2e0a191e5eeb755a87ead95caafc2cc",
+  "workspaceDrift": [],
+  "tempCopyRemoved": true,
+  "rawOutputPersisted": false,
+  "fatalError": null,
+  "isolationLimitations": [
+    "Build and verifier processes run in a temporary repository copy; the original workspace and dist are not build outputs.",
+    "Verifier processes share a node_modules junction and are not network-isolated.",
+    "Filesystem/process isolation is not an OS sandbox; the junction is not enforced read-only.",
+    "Workspace hashes detect additional drift but cannot prevent out-of-copy writes.",
+    "Timing-sensitive outcomes may vary with host load; failures remain visible."
+  ],
+  "results": [
+    {
+      "file": "scripts/verify-r5-causal.mjs",
+      "nodeMode": "default",
+      "label": "scripts/verify-r5-causal.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 607,
+      "stdoutBytes": 8016,
+      "stderrBytes": 0,
+      "stdoutSha256": "f53b221d3fcab0d9aee457d57da14e58bb6feb4a009f1d2c63495b9b253f1a85",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "failureSignalCount": 0,
+      "failureSignals": [],
+      "errorClasses": [],
+      "errorCodes": [],
+      "compilerErrorCodes": []
+    }
+  ]
+}

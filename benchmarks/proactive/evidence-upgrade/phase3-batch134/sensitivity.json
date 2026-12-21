@@ -1,0 +1,8945 @@
+{
+  "seed": "b134-evaluation-sensitivity-1",
+  "trainingFixed": true,
+  "engine": "non-native",
+  "memory": false,
+  "selection": false,
+  "compression": true,
+  "promotion": false,
+  "full": {
+    "compact": {
+      "mean": 0,
+      "win": 0,
+      "tie": 64,
+      "loss": 0,
+      "min": 0,
+      "max": 0
+    },
+    "full": {
+      "mean": 0,
+      "win": 0,
+      "tie": 64,
+      "loss": 0,
+      "min": 0,
+      "max": 0
+    },
+    "aware": {
+      "mean": 1.484375,
+      "win": 35,
+      "tie": 5,
+      "loss": 24,
+      "min": -10,
+      "max": 17
+    },
+    "naive": {
+      "mean": -3.140625,
+      "win": 19,
+      "tie": 1,
+      "loss": 44,
+      "min": -15,
+      "max": 16
+    },
+    "select": {
+      "mean": 1.5,
+      "win": 40,
+      "tie": 11,
+      "loss": 13,
+      "min": -11,
+      "max": 13
+    },
+    "first": {
+      "mean": 0.75,
+      "win": 30,
+      "tie": 13,
+      "loss": 21,
+      "min": -3,
+      "max": 11
+    },
+    "next": {
+      "mean": 1.125,
+      "win": 37,
+      "tie": 10,
+      "loss": 17,
+      "min": -12,
+      "max": 10
+    },
+    "entropy": {
+      "mean": 1.484375,
+      "win": 35,
+      "tie": 5,
+      "loss": 24,
+      "min": -10,
+      "max": 17
+    },
+    "decode": {
+      "mean": 1.015625,
+      "win": 32,
+      "tie": 13,
+      "loss": 19,
+      "min": -9,
+      "max": 17
+    },
+    "frozen": {
+      "mean": 30.25,
+      "win": 64,
+      "tie": 0,
+      "loss": 0,
+      "min": 11,
+      "max": 47
+    },
+    "reset": {
+      "mean": 49.4375,
+      "win": 64,
+      "tie": 0,
+      "loss": 0,
+      "min": 34,
+      "max": 66
+    },
+    "shuffle": {
+      "mean": 36.515625,
+      "win": 64,
+      "tie": 0,
+      "loss": 0,
+      "min": 10,
+      "max": 60
+    },
+    "static": {
+      "mean": 49.4375,
+      "win": 64,
+      "tie": 0,
+      "loss": 0,
+      "min": 34,
+      "max": 66
+    },
+    "noRead": {
+      "mean": 15.8125,
+      "win": 60,
+      "tie": 1,
+      "loss": 3,
+      "min": -5,
+      "max": 49
+    }
+  },
+  "select": {
+    "compact": {
+      "mean": -1.5,
+      "win": 13,
+      "tie": 11,
+      "loss": 40,
+      "min": -13,
+      "max": 11
+    },
+    "full": {
+      "mean": -1.5,
+      "win": 13,
+      "tie": 11,
+      "loss": 40,
+      "min": -13,
+      "max": 11
+    },
+    "aware": {
+      "mean": -0.015625,
+      "win": 23,
+      "tie": 8,
+      "loss": 33,
+      "min": -10,
+      "max": 13
+    },
+    "naive": {
+      "mean": -4.640625,
+      "win": 15,
+      "tie": 4,
+      "loss": 45,
+      "min": -19,
+      "max": 10
+    },
+    "select": {
+      "mean": 0,
+      "win": 0,
+      "tie": 64,
+      "loss": 0,
+      "min": 0,
+      "max": 0
+    },
+    "first": {
+      "mean": -0.75,
+      "win": 21,
+      "tie": 6,
+      "loss": 37,
+      "min": -11,
+      "max": 11
+    },
+    "next": {
+      "mean": -0.375,
+      "win": 5,
+      "tie": 42,
+      "loss": 17,
+      "min": -5,
+      "max": 3
+    },
+    "entropy": {
+      "mean": -0.015625,
+      "win": 23,
+      "tie": 8,
+      "loss": 33,
+      "min": -10,
+      "max": 13
+    },
+    "decode": {
+      "mean": -0.484375,
+      "win": 26,
+      "tie": 7,
+      "loss": 31,
+      "min": -11,
+      "max": 14
+    },
+    "frozen": {
+      "mean": 28.75,
+      "win": 64,
+      "tie": 0,
+      "loss": 0,
+      "min": 11,
+      "max": 44
+    },
+    "reset": {
+      "mean": 47.9375,
+      "win": 64,
+      "tie": 0,
+      "loss": 0,
+      "min": 34,
+      "max": 65
+    },
+    "shuffle": {
+      "mean": 35.015625,
+      "win": 64,
+      "tie": 0,
+      "loss": 0,
+      "min": 12,
+      "max": 56
+    },
+    "static": {
+      "mean": 47.9375,
+      "win": 64,
+      "tie": 0,
+      "loss": 0,
+      "min": 34,
+      "max": 65
+    },
+    "noRead": {
+      "mean": 14.3125,
+      "win": 61,
+      "tie": 1,
+      "loss": 2,
+      "min": -7,
+      "max": 44
+    }
+  },
+  "trials": [
+    {
+      "compact": {
+        "hits": 610,
+        "unpaid": 416,
+        "conditional": 414.3999999999999,
+        "writes": 10,
+        "decoded": 96,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 610,
+        "unpaid": 416,
+        "conditional": 414.3999999999999,
+        "writes": 106,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 613,
+        "unpaid": 419,
+        "conditional": 415.29999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "naive": {
+        "hits": 622,
+        "unpaid": 428,
+        "conditional": 434.19999999999993,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 4
+      },
+      "select": {
+        "hits": 613,
+        "unpaid": 419,
+        "conditional": 415.29999999999995,
+        "writes": 39,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "first": {
+        "hits": 612,
+        "unpaid": 418,
+        "conditional": 416.19999999999993,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "next": {
+        "hits": 613,
+        "unpaid": 419,
+        "conditional": 415.29999999999995,
+        "writes": 37,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "entropy": {
+        "hits": 613,
+        "unpaid": 419,
+        "conditional": 415.29999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "decode": {
+        "hits": 616,
+        "unpaid": 422,
+        "conditional": 417.99999999999994,
+        "writes": 0,
+        "decoded": 96,
+        "over": 10,
+        "matched": 14
+      },
+      "frozen": {
+        "hits": 599,
+        "unpaid": 405,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "shuffle": {
+        "hits": 600,
+        "unpaid": 406,
+        "conditional": 396.4,
+        "writes": 106,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "noRead": {
+        "hits": 571,
+        "unpaid": 415,
+        "conditional": 415.3,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 627,
+        "unpaid": 432,
+        "conditional": 430.6,
+        "writes": 16,
+        "decoded": 95,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 627,
+        "unpaid": 432,
+        "conditional": 430.6,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 621,
+        "unpaid": 426,
+        "conditional": 425.2,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "naive": {
+        "hits": 624,
+        "unpaid": 429,
+        "conditional": 427.90000000000003,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 4
+      },
+      "select": {
+        "hits": 626,
+        "unpaid": 431,
+        "conditional": 429.70000000000005,
+        "writes": 37,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "first": {
+        "hits": 627,
+        "unpaid": 432,
+        "conditional": 430.59999999999997,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "next": {
+        "hits": 627,
+        "unpaid": 432,
+        "conditional": 430.6,
+        "writes": 31,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "entropy": {
+        "hits": 621,
+        "unpaid": 426,
+        "conditional": 425.2,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "decode": {
+        "hits": 632,
+        "unpaid": 437,
+        "conditional": 435.1,
+        "writes": 0,
+        "decoded": 95,
+        "over": 16,
+        "matched": 13
+      },
+      "frozen": {
+        "hits": 592,
+        "unpaid": 397,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 577,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 593,
+        "unpaid": 398,
+        "conditional": 403.59999999999997,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 577,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 573,
+        "unpaid": 419,
+        "conditional": 415.3,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 625,
+        "unpaid": 428,
+        "conditional": 428.8,
+        "writes": 16,
+        "decoded": 101,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 625,
+        "unpaid": 428,
+        "conditional": 428.8,
+        "writes": 117,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 626,
+        "unpaid": 429,
+        "conditional": 427.9,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "naive": {
+        "hits": 629,
+        "unpaid": 432,
+        "conditional": 430.6,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "select": {
+        "hits": 626,
+        "unpaid": 429,
+        "conditional": 427.9,
+        "writes": 41,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "first": {
+        "hits": 625,
+        "unpaid": 428,
+        "conditional": 428.79999999999995,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "next": {
+        "hits": 629,
+        "unpaid": 432,
+        "conditional": 430.6,
+        "writes": 37,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "entropy": {
+        "hits": 626,
+        "unpaid": 429,
+        "conditional": 427.9,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "decode": {
+        "hits": 634,
+        "unpaid": 437,
+        "conditional": 438.70000000000005,
+        "writes": 0,
+        "decoded": 101,
+        "over": 16,
+        "matched": 9
+      },
+      "frozen": {
+        "hits": 594,
+        "unpaid": 397,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 579,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 596,
+        "unpaid": 399,
+        "conditional": 397.29999999999995,
+        "writes": 117,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 579,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 582,
+        "unpaid": 427,
+        "conditional": 427.9,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 623,
+        "unpaid": 431,
+        "conditional": 429.70000000000005,
+        "writes": 4,
+        "decoded": 100,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 623,
+        "unpaid": 431,
+        "conditional": 429.70000000000005,
+        "writes": 104,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 617,
+        "unpaid": 425,
+        "conditional": 424.30000000000007,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "naive": {
+        "hits": 633,
+        "unpaid": 441,
+        "conditional": 436.90000000000003,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 617,
+        "unpaid": 425,
+        "conditional": 424.30000000000007,
+        "writes": 30,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "first": {
+        "hits": 623,
+        "unpaid": 431,
+        "conditional": 429.70000000000005,
+        "writes": 62,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "next": {
+        "hits": 617,
+        "unpaid": 425,
+        "conditional": 424.30000000000007,
+        "writes": 29,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "entropy": {
+        "hits": 617,
+        "unpaid": 425,
+        "conditional": 424.30000000000007,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "decode": {
+        "hits": 622,
+        "unpaid": 430,
+        "conditional": 428.8,
+        "writes": 0,
+        "decoded": 100,
+        "over": 4,
+        "matched": 15
+      },
+      "frozen": {
+        "hits": 597,
+        "unpaid": 405,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 574,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 589,
+        "unpaid": 397,
+        "conditional": 397.29999999999995,
+        "writes": 104,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 574,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 585,
+        "unpaid": 419,
+        "conditional": 413.5,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 627,
+        "unpaid": 430,
+        "conditional": 434.20000000000005,
+        "writes": 10,
+        "decoded": 99,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 627,
+        "unpaid": 430,
+        "conditional": 434.20000000000005,
+        "writes": 109,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 617,
+        "unpaid": 420,
+        "conditional": 427,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "naive": {
+        "hits": 628,
+        "unpaid": 431,
+        "conditional": 435.09999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "select": {
+        "hits": 625,
+        "unpaid": 428,
+        "conditional": 432.40000000000003,
+        "writes": 32,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "first": {
+        "hits": 627,
+        "unpaid": 430,
+        "conditional": 434.20000000000005,
+        "writes": 63,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "next": {
+        "hits": 625,
+        "unpaid": 428,
+        "conditional": 432.40000000000003,
+        "writes": 29,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "entropy": {
+        "hits": 617,
+        "unpaid": 420,
+        "conditional": 427,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "decode": {
+        "hits": 625,
+        "unpaid": 428,
+        "conditional": 432.40000000000003,
+        "writes": 0,
+        "decoded": 99,
+        "over": 10,
+        "matched": 12
+      },
+      "frozen": {
+        "hits": 590,
+        "unpaid": 393,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 579,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 585,
+        "unpaid": 388,
+        "conditional": 392.8,
+        "writes": 109,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 579,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 578,
+        "unpaid": 419,
+        "conditional": 424.30000000000007,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 645,
+        "unpaid": 448,
+        "conditional": 436.00000000000006,
+        "writes": 12,
+        "decoded": 107,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 645,
+        "unpaid": 448,
+        "conditional": 436.00000000000006,
+        "writes": 119,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 645,
+        "unpaid": 448,
+        "conditional": 435.99999999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "naive": {
+        "hits": 644,
+        "unpaid": 447,
+        "conditional": 438.7,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 644,
+        "unpaid": 447,
+        "conditional": 436.9,
+        "writes": 41,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "first": {
+        "hits": 647,
+        "unpaid": 450,
+        "conditional": 437.79999999999995,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "next": {
+        "hits": 646,
+        "unpaid": 449,
+        "conditional": 438.7,
+        "writes": 39,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "entropy": {
+        "hits": 645,
+        "unpaid": 448,
+        "conditional": 435.99999999999994,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "decode": {
+        "hits": 641,
+        "unpaid": 444,
+        "conditional": 432.4,
+        "writes": 0,
+        "decoded": 107,
+        "over": 12,
+        "matched": 10
+      },
+      "frozen": {
+        "hits": 600,
+        "unpaid": 403,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 579,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 594,
+        "unpaid": 397,
+        "conditional": 390.1,
+        "writes": 119,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 579,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 574,
+        "unpaid": 426,
+        "conditional": 418,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 636,
+        "unpaid": 438,
+        "conditional": 434.19999999999993,
+        "writes": 6,
+        "decoded": 106,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 636,
+        "unpaid": 438,
+        "conditional": 434.19999999999993,
+        "writes": 112,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 638,
+        "unpaid": 440,
+        "conditional": 435.9999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "naive": {
+        "hits": 637,
+        "unpaid": 439,
+        "conditional": 435.09999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "select": {
+        "hits": 636,
+        "unpaid": 438,
+        "conditional": 434.19999999999993,
+        "writes": 36,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "first": {
+        "hits": 638,
+        "unpaid": 440,
+        "conditional": 435.99999999999994,
+        "writes": 63,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "next": {
+        "hits": 636,
+        "unpaid": 438,
+        "conditional": 434.19999999999993,
+        "writes": 32,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "entropy": {
+        "hits": 638,
+        "unpaid": 440,
+        "conditional": 435.9999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "decode": {
+        "hits": 635,
+        "unpaid": 437,
+        "conditional": 433.29999999999995,
+        "writes": 0,
+        "decoded": 106,
+        "over": 6,
+        "matched": 14
+      },
+      "frozen": {
+        "hits": 599,
+        "unpaid": 401,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 580,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "shuffle": {
+        "hits": 583,
+        "unpaid": 385,
+        "conditional": 391.9,
+        "writes": 112,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 580,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "noRead": {
+        "hits": 580,
+        "unpaid": 431,
+        "conditional": 420.7,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 634,
+        "unpaid": 435,
+        "conditional": 436.9,
+        "writes": 4,
+        "decoded": 107,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 634,
+        "unpaid": 435,
+        "conditional": 436.9,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 630,
+        "unpaid": 431,
+        "conditional": 433.3,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "naive": {
+        "hits": 629,
+        "unpaid": 430,
+        "conditional": 430.59999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 4
+      },
+      "select": {
+        "hits": 633,
+        "unpaid": 434,
+        "conditional": 436,
+        "writes": 29,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "first": {
+        "hits": 635,
+        "unpaid": 436,
+        "conditional": 437.79999999999995,
+        "writes": 62,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "next": {
+        "hits": 633,
+        "unpaid": 434,
+        "conditional": 436,
+        "writes": 29,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "entropy": {
+        "hits": 630,
+        "unpaid": 431,
+        "conditional": 433.3,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "decode": {
+        "hits": 634,
+        "unpaid": 435,
+        "conditional": 436.90000000000003,
+        "writes": 0,
+        "decoded": 107,
+        "over": 4,
+        "matched": 12
+      },
+      "frozen": {
+        "hits": 600,
+        "unpaid": 401,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 581,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "shuffle": {
+        "hits": 592,
+        "unpaid": 393,
+        "conditional": 397.3,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 581,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "noRead": {
+        "hits": 569,
+        "unpaid": 412,
+        "conditional": 414.4,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 616,
+        "unpaid": 422,
+        "conditional": 432.4,
+        "writes": 24,
+        "decoded": 98,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 616,
+        "unpaid": 422,
+        "conditional": 432.4,
+        "writes": 122,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 614,
+        "unpaid": 420,
+        "conditional": 428.8,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 6
+      },
+      "naive": {
+        "hits": 613,
+        "unpaid": 419,
+        "conditional": 435.09999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "select": {
+        "hits": 610,
+        "unpaid": 416,
+        "conditional": 428.80000000000007,
+        "writes": 45,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "first": {
+        "hits": 615,
+        "unpaid": 421,
+        "conditional": 429.69999999999993,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "next": {
+        "hits": 611,
+        "unpaid": 417,
+        "conditional": 427.90000000000003,
+        "writes": 43,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "entropy": {
+        "hits": 614,
+        "unpaid": 420,
+        "conditional": 428.8,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 6
+      },
+      "decode": {
+        "hits": 620,
+        "unpaid": 426,
+        "conditional": 432.40000000000003,
+        "writes": 0,
+        "decoded": 98,
+        "over": 24,
+        "matched": 8
+      },
+      "frozen": {
+        "hits": 593,
+        "unpaid": 399,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 583,
+        "unpaid": 389,
+        "conditional": 391.9,
+        "writes": 122,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 559,
+        "unpaid": 396,
+        "conditional": 410.79999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 628,
+        "unpaid": 430,
+        "conditional": 434.20000000000005,
+        "writes": 4,
+        "decoded": 110,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 628,
+        "unpaid": 430,
+        "conditional": 434.20000000000005,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 626,
+        "unpaid": 428,
+        "conditional": 432.40000000000003,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "naive": {
+        "hits": 624,
+        "unpaid": 426,
+        "conditional": 432.4,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 622,
+        "unpaid": 424,
+        "conditional": 428.80000000000007,
+        "writes": 36,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "first": {
+        "hits": 626,
+        "unpaid": 428,
+        "conditional": 432.40000000000003,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "next": {
+        "hits": 622,
+        "unpaid": 424,
+        "conditional": 428.80000000000007,
+        "writes": 35,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "entropy": {
+        "hits": 626,
+        "unpaid": 428,
+        "conditional": 432.40000000000003,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "decode": {
+        "hits": 628,
+        "unpaid": 430,
+        "conditional": 434.20000000000005,
+        "writes": 0,
+        "decoded": 110,
+        "over": 4,
+        "matched": 16
+      },
+      "frozen": {
+        "hits": 599,
+        "unpaid": 401,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 580,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 598,
+        "unpaid": 400,
+        "conditional": 394.59999999999997,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 580,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 583,
+        "unpaid": 421,
+        "conditional": 422.5,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 623,
+        "unpaid": 430,
+        "conditional": 423.4,
+        "writes": 6,
+        "decoded": 103,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 623,
+        "unpaid": 430,
+        "conditional": 423.4,
+        "writes": 109,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 632,
+        "unpaid": 439,
+        "conditional": 433.3,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "naive": {
+        "hits": 635,
+        "unpaid": 442,
+        "conditional": 437.8,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 624,
+        "unpaid": 431,
+        "conditional": 424.29999999999995,
+        "writes": 35,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "first": {
+        "hits": 625,
+        "unpaid": 432,
+        "conditional": 425.2,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "next": {
+        "hits": 624,
+        "unpaid": 431,
+        "conditional": 424.29999999999995,
+        "writes": 35,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "entropy": {
+        "hits": 632,
+        "unpaid": 439,
+        "conditional": 433.3,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "decode": {
+        "hits": 624,
+        "unpaid": 431,
+        "conditional": 424.29999999999995,
+        "writes": 0,
+        "decoded": 103,
+        "over": 6,
+        "matched": 14
+      },
+      "frozen": {
+        "hits": 590,
+        "unpaid": 397,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 579,
+        "unpaid": 386,
+        "conditional": 392.80000000000007,
+        "writes": 109,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 567,
+        "unpaid": 410,
+        "conditional": 405.4,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 620,
+        "unpaid": 426,
+        "conditional": 423.4,
+        "writes": 16,
+        "decoded": 100,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 620,
+        "unpaid": 426,
+        "conditional": 423.4,
+        "writes": 116,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 626,
+        "unpaid": 432,
+        "conditional": 428.79999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "naive": {
+        "hits": 625,
+        "unpaid": 431,
+        "conditional": 427.9,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 618,
+        "unpaid": 424,
+        "conditional": 423.4,
+        "writes": 33,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "first": {
+        "hits": 620,
+        "unpaid": 426,
+        "conditional": 421.59999999999997,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "next": {
+        "hits": 618,
+        "unpaid": 424,
+        "conditional": 423.4,
+        "writes": 31,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "entropy": {
+        "hits": 626,
+        "unpaid": 432,
+        "conditional": 428.79999999999995,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "decode": {
+        "hits": 620,
+        "unpaid": 426,
+        "conditional": 423.4,
+        "writes": 0,
+        "decoded": 100,
+        "over": 16,
+        "matched": 12
+      },
+      "frozen": {
+        "hits": 599,
+        "unpaid": 405,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 578,
+        "unpaid": 384,
+        "conditional": 387.3999999999999,
+        "writes": 116,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 574,
+        "unpaid": 413,
+        "conditional": 411.7,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 638,
+        "unpaid": 440,
+        "conditional": 436,
+        "writes": 10,
+        "decoded": 108,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 638,
+        "unpaid": 440,
+        "conditional": 436,
+        "writes": 118,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 629,
+        "unpaid": 431,
+        "conditional": 426.09999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "naive": {
+        "hits": 645,
+        "unpaid": 447,
+        "conditional": 440.5,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 4
+      },
+      "select": {
+        "hits": 629,
+        "unpaid": 431,
+        "conditional": 427.90000000000003,
+        "writes": 40,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "first": {
+        "hits": 630,
+        "unpaid": 432,
+        "conditional": 428.79999999999995,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "next": {
+        "hits": 629,
+        "unpaid": 431,
+        "conditional": 427.9,
+        "writes": 37,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "entropy": {
+        "hits": 629,
+        "unpaid": 431,
+        "conditional": 426.09999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "decode": {
+        "hits": 628,
+        "unpaid": 430,
+        "conditional": 426.99999999999994,
+        "writes": 0,
+        "decoded": 108,
+        "over": 10,
+        "matched": 10
+      },
+      "frozen": {
+        "hits": 597,
+        "unpaid": 399,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 580,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "shuffle": {
+        "hits": 596,
+        "unpaid": 398,
+        "conditional": 401.8,
+        "writes": 118,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 580,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "noRead": {
+        "hits": 585,
+        "unpaid": 420,
+        "conditional": 412.59999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 641,
+        "unpaid": 444,
+        "conditional": 445,
+        "writes": 12,
+        "decoded": 101,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 641,
+        "unpaid": 444,
+        "conditional": 445,
+        "writes": 113,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 624,
+        "unpaid": 427,
+        "conditional": 431.5,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "naive": {
+        "hits": 633,
+        "unpaid": 436,
+        "conditional": 436.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 5
+      },
+      "select": {
+        "hits": 633,
+        "unpaid": 436,
+        "conditional": 439.6,
+        "writes": 34,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "first": {
+        "hits": 635,
+        "unpaid": 438,
+        "conditional": 441.4,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "next": {
+        "hits": 633,
+        "unpaid": 436,
+        "conditional": 439.6,
+        "writes": 34,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "entropy": {
+        "hits": 624,
+        "unpaid": 427,
+        "conditional": 431.5,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "decode": {
+        "hits": 638,
+        "unpaid": 441,
+        "conditional": 442.29999999999995,
+        "writes": 0,
+        "decoded": 101,
+        "over": 12,
+        "matched": 12
+      },
+      "frozen": {
+        "hits": 608,
+        "unpaid": 411,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 579,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 605,
+        "unpaid": 408,
+        "conditional": 398.1999999999999,
+        "writes": 113,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 579,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 569,
+        "unpaid": 412,
+        "conditional": 410.8,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 636,
+        "unpaid": 442,
+        "conditional": 439.59999999999997,
+        "writes": 16,
+        "decoded": 100,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 636,
+        "unpaid": 442,
+        "conditional": 439.59999999999997,
+        "writes": 116,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 636,
+        "unpaid": 442,
+        "conditional": 435.99999999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "naive": {
+        "hits": 632,
+        "unpaid": 438,
+        "conditional": 439.6,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "select": {
+        "hits": 636,
+        "unpaid": 442,
+        "conditional": 434.2,
+        "writes": 36,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "first": {
+        "hits": 635,
+        "unpaid": 441,
+        "conditional": 436.90000000000003,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "next": {
+        "hits": 636,
+        "unpaid": 442,
+        "conditional": 434.2,
+        "writes": 32,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "entropy": {
+        "hits": 636,
+        "unpaid": 442,
+        "conditional": 435.99999999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "decode": {
+        "hits": 634,
+        "unpaid": 440,
+        "conditional": 435.99999999999994,
+        "writes": 0,
+        "decoded": 100,
+        "over": 16,
+        "matched": 9
+      },
+      "frozen": {
+        "hits": 597,
+        "unpaid": 403,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "shuffle": {
+        "hits": 584,
+        "unpaid": 390,
+        "conditional": 394.6,
+        "writes": 116,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "noRead": {
+        "hits": 578,
+        "unpaid": 421,
+        "conditional": 420.7,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 624,
+        "unpaid": 428,
+        "conditional": 432.40000000000003,
+        "writes": 8,
+        "decoded": 108,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 624,
+        "unpaid": 428,
+        "conditional": 432.40000000000003,
+        "writes": 116,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 628,
+        "unpaid": 432,
+        "conditional": 435.9999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "naive": {
+        "hits": 625,
+        "unpaid": 429,
+        "conditional": 433.30000000000007,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 624,
+        "unpaid": 428,
+        "conditional": 432.40000000000003,
+        "writes": 35,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "first": {
+        "hits": 622,
+        "unpaid": 426,
+        "conditional": 430.6,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "next": {
+        "hits": 626,
+        "unpaid": 430,
+        "conditional": 434.2,
+        "writes": 33,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "entropy": {
+        "hits": 628,
+        "unpaid": 432,
+        "conditional": 435.9999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "decode": {
+        "hits": 622,
+        "unpaid": 426,
+        "conditional": 430.6000000000001,
+        "writes": 0,
+        "decoded": 108,
+        "over": 8,
+        "matched": 11
+      },
+      "frozen": {
+        "hits": 599,
+        "unpaid": 403,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 600,
+        "unpaid": 404,
+        "conditional": 392.80000000000007,
+        "writes": 116,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 570,
+        "unpaid": 421,
+        "conditional": 420.69999999999993,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 618,
+        "unpaid": 426,
+        "conditional": 430.59999999999997,
+        "writes": 14,
+        "decoded": 94,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 618,
+        "unpaid": 426,
+        "conditional": 430.59999999999997,
+        "writes": 108,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 616,
+        "unpaid": 424,
+        "conditional": 428.8,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 7
+      },
+      "naive": {
+        "hits": 629,
+        "unpaid": 437,
+        "conditional": 442.29999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 618,
+        "unpaid": 426,
+        "conditional": 430.59999999999997,
+        "writes": 35,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "first": {
+        "hits": 620,
+        "unpaid": 428,
+        "conditional": 432.4,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "next": {
+        "hits": 618,
+        "unpaid": 426,
+        "conditional": 430.59999999999997,
+        "writes": 32,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "entropy": {
+        "hits": 616,
+        "unpaid": 424,
+        "conditional": 428.8,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 7
+      },
+      "decode": {
+        "hits": 619,
+        "unpaid": 427,
+        "conditional": 431.49999999999994,
+        "writes": 0,
+        "decoded": 94,
+        "over": 14,
+        "matched": 11
+      },
+      "frozen": {
+        "hits": 591,
+        "unpaid": 399,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 574,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 592,
+        "unpaid": 400,
+        "conditional": 398.1999999999999,
+        "writes": 108,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 574,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 582,
+        "unpaid": 428,
+        "conditional": 425.20000000000005,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 627,
+        "unpaid": 431,
+        "conditional": 429.7,
+        "writes": 8,
+        "decoded": 104,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 627,
+        "unpaid": 431,
+        "conditional": 429.7,
+        "writes": 112,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 619,
+        "unpaid": 423,
+        "conditional": 422.5,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "naive": {
+        "hits": 636,
+        "unpaid": 440,
+        "conditional": 436,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 631,
+        "unpaid": 435,
+        "conditional": 433.3,
+        "writes": 43,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "first": {
+        "hits": 628,
+        "unpaid": 432,
+        "conditional": 430.59999999999997,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "next": {
+        "hits": 631,
+        "unpaid": 435,
+        "conditional": 433.3,
+        "writes": 39,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "entropy": {
+        "hits": 619,
+        "unpaid": 423,
+        "conditional": 422.5,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "decode": {
+        "hits": 620,
+        "unpaid": 424,
+        "conditional": 423.4,
+        "writes": 0,
+        "decoded": 104,
+        "over": 8,
+        "matched": 11
+      },
+      "frozen": {
+        "hits": 599,
+        "unpaid": 403,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "shuffle": {
+        "hits": 587,
+        "unpaid": 391,
+        "conditional": 386.5,
+        "writes": 112,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "noRead": {
+        "hits": 584,
+        "unpaid": 424,
+        "conditional": 418,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 620,
+        "unpaid": 424,
+        "conditional": 423.4,
+        "writes": 6,
+        "decoded": 108,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 620,
+        "unpaid": 424,
+        "conditional": 423.4,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 624,
+        "unpaid": 428,
+        "conditional": 428.79999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 7
+      },
+      "naive": {
+        "hits": 623,
+        "unpaid": 427,
+        "conditional": 427.8999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "select": {
+        "hits": 618,
+        "unpaid": 422,
+        "conditional": 421.59999999999997,
+        "writes": 34,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "first": {
+        "hits": 618,
+        "unpaid": 422,
+        "conditional": 423.4,
+        "writes": 62,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "next": {
+        "hits": 617,
+        "unpaid": 421,
+        "conditional": 420.7,
+        "writes": 32,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "entropy": {
+        "hits": 624,
+        "unpaid": 428,
+        "conditional": 428.79999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 7
+      },
+      "decode": {
+        "hits": 623,
+        "unpaid": 427,
+        "conditional": 426.09999999999997,
+        "writes": 0,
+        "decoded": 108,
+        "over": 6,
+        "matched": 12
+      },
+      "frozen": {
+        "hits": 605,
+        "unpaid": 409,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 588,
+        "unpaid": 392,
+        "conditional": 389.20000000000005,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 592,
+        "unpaid": 429,
+        "conditional": 427.90000000000003,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 621,
+        "unpaid": 425,
+        "conditional": 427.9,
+        "writes": 14,
+        "decoded": 102,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 621,
+        "unpaid": 425,
+        "conditional": 427.9,
+        "writes": 116,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 623,
+        "unpaid": 427,
+        "conditional": 429.7,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "naive": {
+        "hits": 631,
+        "unpaid": 435,
+        "conditional": 438.7,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 4
+      },
+      "select": {
+        "hits": 621,
+        "unpaid": 425,
+        "conditional": 427.9,
+        "writes": 32,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "first": {
+        "hits": 620,
+        "unpaid": 424,
+        "conditional": 428.79999999999995,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "next": {
+        "hits": 620,
+        "unpaid": 424,
+        "conditional": 426.99999999999994,
+        "writes": 30,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "entropy": {
+        "hits": 623,
+        "unpaid": 427,
+        "conditional": 429.7,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "decode": {
+        "hits": 618,
+        "unpaid": 422,
+        "conditional": 423.3999999999999,
+        "writes": 0,
+        "decoded": 102,
+        "over": 14,
+        "matched": 10
+      },
+      "frozen": {
+        "hits": 603,
+        "unpaid": 407,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 592,
+        "unpaid": 396,
+        "conditional": 396.4000000000001,
+        "writes": 116,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 549,
+        "unpaid": 394,
+        "conditional": 401.79999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 615,
+        "unpaid": 422,
+        "conditional": 430.6,
+        "writes": 14,
+        "decoded": 99,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 615,
+        "unpaid": 422,
+        "conditional": 430.6,
+        "writes": 113,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 619,
+        "unpaid": 426,
+        "conditional": 434.20000000000005,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "naive": {
+        "hits": 604,
+        "unpaid": 411,
+        "conditional": 424.29999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "select": {
+        "hits": 614,
+        "unpaid": 421,
+        "conditional": 429.7,
+        "writes": 41,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "first": {
+        "hits": 615,
+        "unpaid": 422,
+        "conditional": 430.6,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "next": {
+        "hits": 617,
+        "unpaid": 424,
+        "conditional": 432.40000000000003,
+        "writes": 39,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "entropy": {
+        "hits": 619,
+        "unpaid": 426,
+        "conditional": 434.20000000000005,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "decode": {
+        "hits": 616,
+        "unpaid": 423,
+        "conditional": 429.7,
+        "writes": 0,
+        "decoded": 99,
+        "over": 14,
+        "matched": 9
+      },
+      "frozen": {
+        "hits": 588,
+        "unpaid": 395,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 585,
+        "unpaid": 392,
+        "conditional": 400,
+        "writes": 113,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 579,
+        "unpaid": 418,
+        "conditional": 421.6,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 612,
+        "unpaid": 420,
+        "conditional": 423.4,
+        "writes": 2,
+        "decoded": 102,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 612,
+        "unpaid": 420,
+        "conditional": 423.4,
+        "writes": 104,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 614,
+        "unpaid": 422,
+        "conditional": 425.19999999999993,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "naive": {
+        "hits": 611,
+        "unpaid": 419,
+        "conditional": 424.29999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 4
+      },
+      "select": {
+        "hits": 612,
+        "unpaid": 420,
+        "conditional": 423.4,
+        "writes": 30,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "first": {
+        "hits": 612,
+        "unpaid": 420,
+        "conditional": 423.4,
+        "writes": 61,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "next": {
+        "hits": 612,
+        "unpaid": 420,
+        "conditional": 423.4,
+        "writes": 29,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "entropy": {
+        "hits": 614,
+        "unpaid": 422,
+        "conditional": 425.19999999999993,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "decode": {
+        "hits": 612,
+        "unpaid": 420,
+        "conditional": 423.4,
+        "writes": 0,
+        "decoded": 102,
+        "over": 2,
+        "matched": 16
+      },
+      "frozen": {
+        "hits": 583,
+        "unpaid": 391,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 574,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 587,
+        "unpaid": 395,
+        "conditional": 395.5,
+        "writes": 104,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 574,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 539,
+        "unpaid": 384,
+        "conditional": 392.7999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 636,
+        "unpaid": 443,
+        "conditional": 436.8999999999999,
+        "writes": 12,
+        "decoded": 99,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 636,
+        "unpaid": 443,
+        "conditional": 436.8999999999999,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 630,
+        "unpaid": 437,
+        "conditional": 431.5,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "naive": {
+        "hits": 640,
+        "unpaid": 447,
+        "conditional": 440.5,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "select": {
+        "hits": 633,
+        "unpaid": 440,
+        "conditional": 434.1999999999999,
+        "writes": 34,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "first": {
+        "hits": 636,
+        "unpaid": 443,
+        "conditional": 436.9,
+        "writes": 63,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "next": {
+        "hits": 633,
+        "unpaid": 440,
+        "conditional": 434.1999999999999,
+        "writes": 34,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "entropy": {
+        "hits": 630,
+        "unpaid": 437,
+        "conditional": 431.5,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "decode": {
+        "hits": 640,
+        "unpaid": 447,
+        "conditional": 440.49999999999994,
+        "writes": 0,
+        "decoded": 99,
+        "over": 12,
+        "matched": 12
+      },
+      "frozen": {
+        "hits": 590,
+        "unpaid": 397,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 582,
+        "unpaid": 389,
+        "conditional": 395.5,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 589,
+        "unpaid": 428,
+        "conditional": 423.3999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 633,
+        "unpaid": 438,
+        "conditional": 436,
+        "writes": 10,
+        "decoded": 101,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 633,
+        "unpaid": 438,
+        "conditional": 436,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 631,
+        "unpaid": 436,
+        "conditional": 432.40000000000003,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "naive": {
+        "hits": 635,
+        "unpaid": 440,
+        "conditional": 436.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "select": {
+        "hits": 628,
+        "unpaid": 433,
+        "conditional": 429.7,
+        "writes": 34,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "first": {
+        "hits": 634,
+        "unpaid": 439,
+        "conditional": 436.90000000000003,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "next": {
+        "hits": 632,
+        "unpaid": 437,
+        "conditional": 433.3,
+        "writes": 32,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "entropy": {
+        "hits": 631,
+        "unpaid": 436,
+        "conditional": 432.40000000000003,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "decode": {
+        "hits": 633,
+        "unpaid": 438,
+        "conditional": 436,
+        "writes": 0,
+        "decoded": 101,
+        "over": 10,
+        "matched": 12
+      },
+      "frozen": {
+        "hits": 596,
+        "unpaid": 401,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 577,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "shuffle": {
+        "hits": 590,
+        "unpaid": 395,
+        "conditional": 393.7,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 577,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "noRead": {
+        "hits": 591,
+        "unpaid": 433,
+        "conditional": 429.69999999999993,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 630,
+        "unpaid": 436,
+        "conditional": 434.2,
+        "writes": 18,
+        "decoded": 100,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 630,
+        "unpaid": 436,
+        "conditional": 434.2,
+        "writes": 118,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 632,
+        "unpaid": 438,
+        "conditional": 437.79999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "naive": {
+        "hits": 636,
+        "unpaid": 442,
+        "conditional": 439.6,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 4
+      },
+      "select": {
+        "hits": 628,
+        "unpaid": 434,
+        "conditional": 432.3999999999999,
+        "writes": 37,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "first": {
+        "hits": 633,
+        "unpaid": 439,
+        "conditional": 438.69999999999993,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "next": {
+        "hits": 628,
+        "unpaid": 434,
+        "conditional": 432.3999999999999,
+        "writes": 34,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "entropy": {
+        "hits": 632,
+        "unpaid": 438,
+        "conditional": 437.79999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "decode": {
+        "hits": 633,
+        "unpaid": 439,
+        "conditional": 436.9,
+        "writes": 0,
+        "decoded": 100,
+        "over": 18,
+        "matched": 10
+      },
+      "frozen": {
+        "hits": 601,
+        "unpaid": 407,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 580,
+        "unpaid": 386,
+        "conditional": 385.6,
+        "writes": 118,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 571,
+        "unpaid": 412,
+        "conditional": 414.39999999999986,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 619,
+        "unpaid": 423,
+        "conditional": 422.50000000000006,
+        "writes": 18,
+        "decoded": 96,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 619,
+        "unpaid": 423,
+        "conditional": 422.50000000000006,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 621,
+        "unpaid": 425,
+        "conditional": 426.1,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "naive": {
+        "hits": 628,
+        "unpaid": 432,
+        "conditional": 432.4,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 618,
+        "unpaid": 422,
+        "conditional": 421.6000000000001,
+        "writes": 38,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "first": {
+        "hits": 619,
+        "unpaid": 423,
+        "conditional": 422.50000000000006,
+        "writes": 63,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "next": {
+        "hits": 619,
+        "unpaid": 423,
+        "conditional": 422.50000000000006,
+        "writes": 36,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "entropy": {
+        "hits": 621,
+        "unpaid": 425,
+        "conditional": 426.1,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "decode": {
+        "hits": 625,
+        "unpaid": 429,
+        "conditional": 426.1000000000001,
+        "writes": 0,
+        "decoded": 96,
+        "over": 18,
+        "matched": 8
+      },
+      "frozen": {
+        "hits": 595,
+        "unpaid": 399,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 599,
+        "unpaid": 403,
+        "conditional": 400.9,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 581,
+        "unpaid": 418,
+        "conditional": 421.59999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 633,
+        "unpaid": 439,
+        "conditional": 440.49999999999994,
+        "writes": 8,
+        "decoded": 100,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 633,
+        "unpaid": 439,
+        "conditional": 440.49999999999994,
+        "writes": 108,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 635,
+        "unpaid": 441,
+        "conditional": 442.3,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "naive": {
+        "hits": 637,
+        "unpaid": 443,
+        "conditional": 444.1,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 5
+      },
+      "select": {
+        "hits": 632,
+        "unpaid": 438,
+        "conditional": 439.6,
+        "writes": 36,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "first": {
+        "hits": 633,
+        "unpaid": 439,
+        "conditional": 440.5,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "next": {
+        "hits": 633,
+        "unpaid": 439,
+        "conditional": 440.5,
+        "writes": 31,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "entropy": {
+        "hits": 635,
+        "unpaid": 441,
+        "conditional": 442.3,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "decode": {
+        "hits": 632,
+        "unpaid": 438,
+        "conditional": 439.59999999999997,
+        "writes": 0,
+        "decoded": 100,
+        "over": 8,
+        "matched": 12
+      },
+      "frozen": {
+        "hits": 589,
+        "unpaid": 395,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 593,
+        "unpaid": 399,
+        "conditional": 399.09999999999997,
+        "writes": 108,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 592,
+        "unpaid": 431,
+        "conditional": 426.09999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 617,
+        "unpaid": 421,
+        "conditional": 431.49999999999994,
+        "writes": 12,
+        "decoded": 96,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 617,
+        "unpaid": 421,
+        "conditional": 431.49999999999994,
+        "writes": 108,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 625,
+        "unpaid": 429,
+        "conditional": 436.90000000000003,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "naive": {
+        "hits": 623,
+        "unpaid": 427,
+        "conditional": 433.29999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 4
+      },
+      "select": {
+        "hits": 624,
+        "unpaid": 428,
+        "conditional": 435.99999999999994,
+        "writes": 40,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "first": {
+        "hits": 616,
+        "unpaid": 420,
+        "conditional": 430.5999999999999,
+        "writes": 63,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "next": {
+        "hits": 624,
+        "unpaid": 428,
+        "conditional": 435.99999999999994,
+        "writes": 38,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "entropy": {
+        "hits": 625,
+        "unpaid": 429,
+        "conditional": 436.90000000000003,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "decode": {
+        "hits": 614,
+        "unpaid": 418,
+        "conditional": 428.79999999999995,
+        "writes": 0,
+        "decoded": 96,
+        "over": 12,
+        "matched": 11
+      },
+      "frozen": {
+        "hits": 591,
+        "unpaid": 395,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 603,
+        "unpaid": 407,
+        "conditional": 402.7,
+        "writes": 108,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 586,
+        "unpaid": 423,
+        "conditional": 422.4999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 625,
+        "unpaid": 431,
+        "conditional": 427.90000000000003,
+        "writes": 12,
+        "decoded": 102,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 625,
+        "unpaid": 431,
+        "conditional": 427.90000000000003,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 626,
+        "unpaid": 432,
+        "conditional": 430.6,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "naive": {
+        "hits": 621,
+        "unpaid": 427,
+        "conditional": 426.0999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "select": {
+        "hits": 625,
+        "unpaid": 431,
+        "conditional": 427.90000000000003,
+        "writes": 36,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "first": {
+        "hits": 627,
+        "unpaid": 433,
+        "conditional": 427.9,
+        "writes": 63,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "next": {
+        "hits": 627,
+        "unpaid": 433,
+        "conditional": 431.50000000000006,
+        "writes": 34,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "entropy": {
+        "hits": 626,
+        "unpaid": 432,
+        "conditional": 430.6,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "decode": {
+        "hits": 624,
+        "unpaid": 430,
+        "conditional": 427.00000000000006,
+        "writes": 0,
+        "decoded": 102,
+        "over": 12,
+        "matched": 13
+      },
+      "frozen": {
+        "hits": 603,
+        "unpaid": 409,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 594,
+        "unpaid": 400,
+        "conditional": 394.6,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 585,
+        "unpaid": 422,
+        "conditional": 418,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 627,
+        "unpaid": 437,
+        "conditional": 438.7,
+        "writes": 12,
+        "decoded": 102,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 627,
+        "unpaid": 437,
+        "conditional": 438.7,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 624,
+        "unpaid": 434,
+        "conditional": 439.6,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "naive": {
+        "hits": 634,
+        "unpaid": 444,
+        "conditional": 445,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 631,
+        "unpaid": 441,
+        "conditional": 444.0999999999999,
+        "writes": 36,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "first": {
+        "hits": 627,
+        "unpaid": 437,
+        "conditional": 436.9,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "next": {
+        "hits": 631,
+        "unpaid": 441,
+        "conditional": 444.0999999999999,
+        "writes": 34,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "entropy": {
+        "hits": 624,
+        "unpaid": 434,
+        "conditional": 439.6,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "decode": {
+        "hits": 626,
+        "unpaid": 436,
+        "conditional": 439.59999999999997,
+        "writes": 0,
+        "decoded": 102,
+        "over": 12,
+        "matched": 10
+      },
+      "frozen": {
+        "hits": 597,
+        "unpaid": 407,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 572,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 582,
+        "unpaid": 392,
+        "conditional": 387.3999999999999,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 572,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 564,
+        "unpaid": 411,
+        "conditional": 418.9,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 626,
+        "unpaid": 433,
+        "conditional": 422.5,
+        "writes": 22,
+        "decoded": 97,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 626,
+        "unpaid": 433,
+        "conditional": 422.5,
+        "writes": 119,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 621,
+        "unpaid": 428,
+        "conditional": 418,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "naive": {
+        "hits": 629,
+        "unpaid": 436,
+        "conditional": 430.59999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "select": {
+        "hits": 626,
+        "unpaid": 433,
+        "conditional": 422.5,
+        "writes": 41,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "first": {
+        "hits": 625,
+        "unpaid": 432,
+        "conditional": 423.3999999999999,
+        "writes": 63,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "next": {
+        "hits": 626,
+        "unpaid": 433,
+        "conditional": 422.5,
+        "writes": 39,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "entropy": {
+        "hits": 621,
+        "unpaid": 428,
+        "conditional": 418,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "decode": {
+        "hits": 620,
+        "unpaid": 427,
+        "conditional": 420.7,
+        "writes": 0,
+        "decoded": 97,
+        "over": 22,
+        "matched": 9
+      },
+      "frozen": {
+        "hits": 596,
+        "unpaid": 403,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 584,
+        "unpaid": 391,
+        "conditional": 393.7,
+        "writes": 119,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 579,
+        "unpaid": 425,
+        "conditional": 424.29999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 612,
+        "unpaid": 421,
+        "conditional": 424.29999999999995,
+        "writes": 12,
+        "decoded": 95,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 612,
+        "unpaid": 421,
+        "conditional": 424.29999999999995,
+        "writes": 107,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 611,
+        "unpaid": 420,
+        "conditional": 423.4,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "naive": {
+        "hits": 622,
+        "unpaid": 431,
+        "conditional": 435.1,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 610,
+        "unpaid": 419,
+        "conditional": 422.5,
+        "writes": 43,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "first": {
+        "hits": 611,
+        "unpaid": 420,
+        "conditional": 423.4,
+        "writes": 62,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "next": {
+        "hits": 610,
+        "unpaid": 419,
+        "conditional": 422.5,
+        "writes": 41,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "entropy": {
+        "hits": 611,
+        "unpaid": 420,
+        "conditional": 423.4,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "decode": {
+        "hits": 615,
+        "unpaid": 424,
+        "conditional": 426.99999999999994,
+        "writes": 0,
+        "decoded": 95,
+        "over": 12,
+        "matched": 10
+      },
+      "frozen": {
+        "hits": 592,
+        "unpaid": 401,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 573,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "shuffle": {
+        "hits": 598,
+        "unpaid": 407,
+        "conditional": 404.5,
+        "writes": 107,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 573,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "noRead": {
+        "hits": 562,
+        "unpaid": 405,
+        "conditional": 406.2999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 627,
+        "unpaid": 434,
+        "conditional": 432.4,
+        "writes": 18,
+        "decoded": 103,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 627,
+        "unpaid": 434,
+        "conditional": 432.4,
+        "writes": 121,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 617,
+        "unpaid": 424,
+        "conditional": 421.59999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 7
+      },
+      "naive": {
+        "hits": 614,
+        "unpaid": 421,
+        "conditional": 422.5,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "select": {
+        "hits": 620,
+        "unpaid": 427,
+        "conditional": 426.1,
+        "writes": 42,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "first": {
+        "hits": 628,
+        "unpaid": 435,
+        "conditional": 435.1,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "next": {
+        "hits": 617,
+        "unpaid": 424,
+        "conditional": 421.6,
+        "writes": 40,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "entropy": {
+        "hits": 617,
+        "unpaid": 424,
+        "conditional": 421.59999999999997,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 7
+      },
+      "decode": {
+        "hits": 610,
+        "unpaid": 417,
+        "conditional": 415.29999999999995,
+        "writes": 0,
+        "decoded": 103,
+        "over": 18,
+        "matched": 5
+      },
+      "frozen": {
+        "hits": 594,
+        "unpaid": 401,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 602,
+        "unpaid": 409,
+        "conditional": 399.09999999999997,
+        "writes": 121,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 564,
+        "unpaid": 411,
+        "conditional": 411.69999999999993,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 629,
+        "unpaid": 436,
+        "conditional": 434.2000000000001,
+        "writes": 8,
+        "decoded": 103,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 629,
+        "unpaid": 436,
+        "conditional": 434.2000000000001,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 626,
+        "unpaid": 433,
+        "conditional": 431.50000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "naive": {
+        "hits": 633,
+        "unpaid": 440,
+        "conditional": 436.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 4
+      },
+      "select": {
+        "hits": 627,
+        "unpaid": 434,
+        "conditional": 432.4000000000001,
+        "writes": 36,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "first": {
+        "hits": 626,
+        "unpaid": 433,
+        "conditional": 431.50000000000006,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "next": {
+        "hits": 627,
+        "unpaid": 434,
+        "conditional": 432.4000000000001,
+        "writes": 34,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "entropy": {
+        "hits": 626,
+        "unpaid": 433,
+        "conditional": 431.50000000000006,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "decode": {
+        "hits": 626,
+        "unpaid": 433,
+        "conditional": 431.50000000000006,
+        "writes": 0,
+        "decoded": 103,
+        "over": 8,
+        "matched": 12
+      },
+      "frozen": {
+        "hits": 598,
+        "unpaid": 405,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 576,
+        "unpaid": 383,
+        "conditional": 388.30000000000007,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 578,
+        "unpaid": 415,
+        "conditional": 409.8999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 637,
+        "unpaid": 441,
+        "conditional": 435.09999999999997,
+        "writes": 12,
+        "decoded": 104,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 637,
+        "unpaid": 441,
+        "conditional": 435.09999999999997,
+        "writes": 116,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 633,
+        "unpaid": 437,
+        "conditional": 431.5,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "naive": {
+        "hits": 644,
+        "unpaid": 448,
+        "conditional": 439.59999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 635,
+        "unpaid": 439,
+        "conditional": 433.29999999999995,
+        "writes": 32,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "first": {
+        "hits": 637,
+        "unpaid": 441,
+        "conditional": 435.09999999999997,
+        "writes": 60,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "next": {
+        "hits": 635,
+        "unpaid": 439,
+        "conditional": 433.29999999999995,
+        "writes": 30,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "entropy": {
+        "hits": 633,
+        "unpaid": 437,
+        "conditional": 431.5,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "decode": {
+        "hits": 637,
+        "unpaid": 441,
+        "conditional": 435.1,
+        "writes": 0,
+        "decoded": 104,
+        "over": 12,
+        "matched": 10
+      },
+      "frozen": {
+        "hits": 605,
+        "unpaid": 409,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 583,
+        "unpaid": 387,
+        "conditional": 391.90000000000003,
+        "writes": 116,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 564,
+        "unpaid": 413,
+        "conditional": 404.5,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 618,
+        "unpaid": 424,
+        "conditional": 430.6000000000001,
+        "writes": 12,
+        "decoded": 102,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 618,
+        "unpaid": 424,
+        "conditional": 430.6000000000001,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 616,
+        "unpaid": 422,
+        "conditional": 425.2,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 7
+      },
+      "naive": {
+        "hits": 627,
+        "unpaid": 433,
+        "conditional": 433.29999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 4
+      },
+      "select": {
+        "hits": 629,
+        "unpaid": 435,
+        "conditional": 436.9,
+        "writes": 37,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "first": {
+        "hits": 618,
+        "unpaid": 424,
+        "conditional": 430.6,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "next": {
+        "hits": 630,
+        "unpaid": 436,
+        "conditional": 437.79999999999995,
+        "writes": 35,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "entropy": {
+        "hits": 616,
+        "unpaid": 422,
+        "conditional": 425.2,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 7
+      },
+      "decode": {
+        "hits": 618,
+        "unpaid": 424,
+        "conditional": 426.99999999999994,
+        "writes": 0,
+        "decoded": 102,
+        "over": 12,
+        "matched": 6
+      },
+      "frozen": {
+        "hits": 585,
+        "unpaid": 391,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 573,
+        "unpaid": 379,
+        "conditional": 388.30000000000007,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 570,
+        "unpaid": 415,
+        "conditional": 422.50000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 624,
+        "unpaid": 427,
+        "conditional": 424.3,
+        "writes": 10,
+        "decoded": 99,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 624,
+        "unpaid": 427,
+        "conditional": 424.3,
+        "writes": 109,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 631,
+        "unpaid": 434,
+        "conditional": 432.3999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "naive": {
+        "hits": 631,
+        "unpaid": 434,
+        "conditional": 432.4,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 622,
+        "unpaid": 425,
+        "conditional": 424.29999999999995,
+        "writes": 34,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "first": {
+        "hits": 623,
+        "unpaid": 426,
+        "conditional": 423.3999999999999,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "next": {
+        "hits": 622,
+        "unpaid": 425,
+        "conditional": 424.29999999999995,
+        "writes": 34,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "entropy": {
+        "hits": 631,
+        "unpaid": 434,
+        "conditional": 432.3999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "decode": {
+        "hits": 623,
+        "unpaid": 426,
+        "conditional": 423.4,
+        "writes": 0,
+        "decoded": 99,
+        "over": 10,
+        "matched": 11
+      },
+      "frozen": {
+        "hits": 596,
+        "unpaid": 399,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 579,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 579,
+        "unpaid": 382,
+        "conditional": 389.2,
+        "writes": 109,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 579,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 565,
+        "unpaid": 401,
+        "conditional": 402.69999999999993,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 622,
+        "unpaid": 429,
+        "conditional": 431.5,
+        "writes": 20,
+        "decoded": 95,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 622,
+        "unpaid": 429,
+        "conditional": 431.5,
+        "writes": 115,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 614,
+        "unpaid": 421,
+        "conditional": 422.49999999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "naive": {
+        "hits": 621,
+        "unpaid": 428,
+        "conditional": 427,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 621,
+        "unpaid": 428,
+        "conditional": 430.59999999999997,
+        "writes": 31,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "first": {
+        "hits": 617,
+        "unpaid": 424,
+        "conditional": 427,
+        "writes": 63,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "next": {
+        "hits": 621,
+        "unpaid": 428,
+        "conditional": 430.59999999999997,
+        "writes": 29,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "entropy": {
+        "hits": 614,
+        "unpaid": 421,
+        "conditional": 422.49999999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "decode": {
+        "hits": 607,
+        "unpaid": 414,
+        "conditional": 418,
+        "writes": 0,
+        "decoded": 95,
+        "over": 20,
+        "matched": 10
+      },
+      "frozen": {
+        "hits": 598,
+        "unpaid": 405,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "shuffle": {
+        "hits": 605,
+        "unpaid": 412,
+        "conditional": 407.2,
+        "writes": 115,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "noRead": {
+        "hits": 577,
+        "unpaid": 427,
+        "conditional": 426.09999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 619,
+        "unpaid": 424,
+        "conditional": 430.5999999999999,
+        "writes": 8,
+        "decoded": 103,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 619,
+        "unpaid": 424,
+        "conditional": 430.5999999999999,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 619,
+        "unpaid": 424,
+        "conditional": 426.99999999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "naive": {
+        "hits": 625,
+        "unpaid": 430,
+        "conditional": 432.4,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 619,
+        "unpaid": 424,
+        "conditional": 430.5999999999999,
+        "writes": 33,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "first": {
+        "hits": 621,
+        "unpaid": 426,
+        "conditional": 430.59999999999997,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "next": {
+        "hits": 617,
+        "unpaid": 422,
+        "conditional": 428.79999999999995,
+        "writes": 31,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "entropy": {
+        "hits": 619,
+        "unpaid": 424,
+        "conditional": 426.99999999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "decode": {
+        "hits": 619,
+        "unpaid": 424,
+        "conditional": 430.5999999999999,
+        "writes": 0,
+        "decoded": 103,
+        "over": 8,
+        "matched": 15
+      },
+      "frozen": {
+        "hits": 590,
+        "unpaid": 395,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 577,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "shuffle": {
+        "hits": 571,
+        "unpaid": 376,
+        "conditional": 385.6,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 577,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "noRead": {
+        "hits": 573,
+        "unpaid": 413,
+        "conditional": 422.49999999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 633,
+        "unpaid": 440,
+        "conditional": 446.80000000000007,
+        "writes": 24,
+        "decoded": 103,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 633,
+        "unpaid": 440,
+        "conditional": 446.80000000000007,
+        "writes": 127,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 623,
+        "unpaid": 430,
+        "conditional": 437.79999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "naive": {
+        "hits": 617,
+        "unpaid": 424,
+        "conditional": 430.6000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "select": {
+        "hits": 623,
+        "unpaid": 430,
+        "conditional": 437.8,
+        "writes": 38,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "first": {
+        "hits": 622,
+        "unpaid": 429,
+        "conditional": 436.9,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "next": {
+        "hits": 623,
+        "unpaid": 430,
+        "conditional": 437.8,
+        "writes": 35,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "entropy": {
+        "hits": 623,
+        "unpaid": 430,
+        "conditional": 437.79999999999995,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "decode": {
+        "hits": 623,
+        "unpaid": 430,
+        "conditional": 436.00000000000006,
+        "writes": 0,
+        "decoded": 103,
+        "over": 24,
+        "matched": 8
+      },
+      "frozen": {
+        "hits": 588,
+        "unpaid": 395,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 573,
+        "unpaid": 380,
+        "conditional": 385.6,
+        "writes": 127,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 538,
+        "unpaid": 391,
+        "conditional": 402.7,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 625,
+        "unpaid": 429,
+        "conditional": 422.5,
+        "writes": 12,
+        "decoded": 104,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 625,
+        "unpaid": 429,
+        "conditional": 422.5,
+        "writes": 116,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 621,
+        "unpaid": 425,
+        "conditional": 417.1,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "naive": {
+        "hits": 638,
+        "unpaid": 442,
+        "conditional": 437.8,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "select": {
+        "hits": 623,
+        "unpaid": 427,
+        "conditional": 418.9,
+        "writes": 35,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "first": {
+        "hits": 620,
+        "unpaid": 424,
+        "conditional": 418,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "next": {
+        "hits": 623,
+        "unpaid": 427,
+        "conditional": 418.9,
+        "writes": 33,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "entropy": {
+        "hits": 621,
+        "unpaid": 425,
+        "conditional": 417.1,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "decode": {
+        "hits": 625,
+        "unpaid": 429,
+        "conditional": 420.7,
+        "writes": 0,
+        "decoded": 104,
+        "over": 12,
+        "matched": 12
+      },
+      "frozen": {
+        "hits": 597,
+        "unpaid": 401,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 599,
+        "unpaid": 403,
+        "conditional": 399.1,
+        "writes": 116,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 580,
+        "unpaid": 420,
+        "conditional": 410.8,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 626,
+        "unpaid": 428,
+        "conditional": 423.40000000000003,
+        "writes": 8,
+        "decoded": 110,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 626,
+        "unpaid": 428,
+        "conditional": 423.40000000000003,
+        "writes": 118,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 621,
+        "unpaid": 423,
+        "conditional": 420.70000000000005,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "naive": {
+        "hits": 641,
+        "unpaid": 443,
+        "conditional": 436.90000000000003,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 623,
+        "unpaid": 425,
+        "conditional": 420.70000000000005,
+        "writes": 38,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "first": {
+        "hits": 623,
+        "unpaid": 425,
+        "conditional": 422.5,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "next": {
+        "hits": 623,
+        "unpaid": 425,
+        "conditional": 420.70000000000005,
+        "writes": 35,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "entropy": {
+        "hits": 621,
+        "unpaid": 423,
+        "conditional": 420.70000000000005,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "decode": {
+        "hits": 626,
+        "unpaid": 428,
+        "conditional": 423.40000000000003,
+        "writes": 0,
+        "decoded": 110,
+        "over": 8,
+        "matched": 13
+      },
+      "frozen": {
+        "hits": 597,
+        "unpaid": 399,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 580,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "shuffle": {
+        "hits": 598,
+        "unpaid": 400,
+        "conditional": 394.6,
+        "writes": 118,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 580,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "noRead": {
+        "hits": 566,
+        "unpaid": 408,
+        "conditional": 412.5999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 620,
+        "unpaid": 427,
+        "conditional": 426.1,
+        "writes": 6,
+        "decoded": 105,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 620,
+        "unpaid": 427,
+        "conditional": 426.1,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 617,
+        "unpaid": 424,
+        "conditional": 427,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "naive": {
+        "hits": 629,
+        "unpaid": 436,
+        "conditional": 434.2,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 615,
+        "unpaid": 422,
+        "conditional": 421.6,
+        "writes": 34,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "first": {
+        "hits": 619,
+        "unpaid": 426,
+        "conditional": 427,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "next": {
+        "hits": 615,
+        "unpaid": 422,
+        "conditional": 421.6,
+        "writes": 33,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "entropy": {
+        "hits": 617,
+        "unpaid": 424,
+        "conditional": 427,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "decode": {
+        "hits": 621,
+        "unpaid": 428,
+        "conditional": 427,
+        "writes": 0,
+        "decoded": 105,
+        "over": 6,
+        "matched": 15
+      },
+      "frozen": {
+        "hits": 594,
+        "unpaid": 401,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 600,
+        "unpaid": 407,
+        "conditional": 404.49999999999994,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 553,
+        "unpaid": 402,
+        "conditional": 407.2,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 628,
+        "unpaid": 434,
+        "conditional": 434.20000000000005,
+        "writes": 16,
+        "decoded": 98,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 628,
+        "unpaid": 434,
+        "conditional": 434.20000000000005,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 626,
+        "unpaid": 432,
+        "conditional": 434.19999999999993,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "naive": {
+        "hits": 618,
+        "unpaid": 424,
+        "conditional": 425.2,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "select": {
+        "hits": 624,
+        "unpaid": 430,
+        "conditional": 432.3999999999999,
+        "writes": 35,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "first": {
+        "hits": 627,
+        "unpaid": 433,
+        "conditional": 433.3,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "next": {
+        "hits": 624,
+        "unpaid": 430,
+        "conditional": 432.3999999999999,
+        "writes": 34,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "entropy": {
+        "hits": 626,
+        "unpaid": 432,
+        "conditional": 434.19999999999993,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "decode": {
+        "hits": 623,
+        "unpaid": 429,
+        "conditional": 431.5,
+        "writes": 0,
+        "decoded": 98,
+        "over": 16,
+        "matched": 10
+      },
+      "frozen": {
+        "hits": 585,
+        "unpaid": 391,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 580,
+        "unpaid": 386,
+        "conditional": 387.4,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 589,
+        "unpaid": 426,
+        "conditional": 425.2,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 628,
+        "unpaid": 434,
+        "conditional": 439.6,
+        "writes": 14,
+        "decoded": 102,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 628,
+        "unpaid": 434,
+        "conditional": 439.6,
+        "writes": 116,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 628,
+        "unpaid": 434,
+        "conditional": 437.8,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "naive": {
+        "hits": 633,
+        "unpaid": 439,
+        "conditional": 440.5,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 626,
+        "unpaid": 432,
+        "conditional": 436,
+        "writes": 35,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "first": {
+        "hits": 626,
+        "unpaid": 432,
+        "conditional": 436.00000000000006,
+        "writes": 63,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "next": {
+        "hits": 626,
+        "unpaid": 432,
+        "conditional": 436,
+        "writes": 32,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "entropy": {
+        "hits": 628,
+        "unpaid": 434,
+        "conditional": 437.8,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "decode": {
+        "hits": 630,
+        "unpaid": 436,
+        "conditional": 437.80000000000007,
+        "writes": 0,
+        "decoded": 102,
+        "over": 14,
+        "matched": 11
+      },
+      "frozen": {
+        "hits": 589,
+        "unpaid": 395,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 589,
+        "unpaid": 395,
+        "conditional": 395.5,
+        "writes": 116,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 576,
+        "unpaid": 418,
+        "conditional": 412.59999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 634,
+        "unpaid": 437,
+        "conditional": 431.5,
+        "writes": 16,
+        "decoded": 101,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 634,
+        "unpaid": 437,
+        "conditional": 431.5,
+        "writes": 117,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 634,
+        "unpaid": 437,
+        "conditional": 431.49999999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "naive": {
+        "hits": 642,
+        "unpaid": 445,
+        "conditional": 438.69999999999993,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "select": {
+        "hits": 632,
+        "unpaid": 435,
+        "conditional": 429.7,
+        "writes": 35,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "first": {
+        "hits": 636,
+        "unpaid": 439,
+        "conditional": 433.29999999999995,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "next": {
+        "hits": 633,
+        "unpaid": 436,
+        "conditional": 430.59999999999997,
+        "writes": 35,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "entropy": {
+        "hits": 634,
+        "unpaid": 437,
+        "conditional": 431.49999999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "decode": {
+        "hits": 633,
+        "unpaid": 436,
+        "conditional": 430.59999999999997,
+        "writes": 0,
+        "decoded": 101,
+        "over": 16,
+        "matched": 8
+      },
+      "frozen": {
+        "hits": 606,
+        "unpaid": 409,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 579,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 590,
+        "unpaid": 393,
+        "conditional": 386.50000000000006,
+        "writes": 117,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 579,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 593,
+        "unpaid": 428,
+        "conditional": 425.2,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 635,
+        "unpaid": 437,
+        "conditional": 431.49999999999994,
+        "writes": 6,
+        "decoded": 108,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 635,
+        "unpaid": 437,
+        "conditional": 431.49999999999994,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 631,
+        "unpaid": 433,
+        "conditional": 427.8999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "naive": {
+        "hits": 634,
+        "unpaid": 436,
+        "conditional": 432.4,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 636,
+        "unpaid": 438,
+        "conditional": 432.3999999999999,
+        "writes": 36,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "first": {
+        "hits": 637,
+        "unpaid": 439,
+        "conditional": 433.29999999999995,
+        "writes": 63,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "next": {
+        "hits": 636,
+        "unpaid": 438,
+        "conditional": 432.3999999999999,
+        "writes": 33,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "entropy": {
+        "hits": 631,
+        "unpaid": 433,
+        "conditional": 427.8999999999999,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "decode": {
+        "hits": 635,
+        "unpaid": 437,
+        "conditional": 431.49999999999994,
+        "writes": 0,
+        "decoded": 108,
+        "over": 6,
+        "matched": 14
+      },
+      "frozen": {
+        "hits": 599,
+        "unpaid": 401,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 580,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 595,
+        "unpaid": 397,
+        "conditional": 390.09999999999997,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 580,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 549,
+        "unpaid": 394,
+        "conditional": 394.59999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 629,
+        "unpaid": 434,
+        "conditional": 434.19999999999993,
+        "writes": 8,
+        "decoded": 103,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 629,
+        "unpaid": 434,
+        "conditional": 434.19999999999993,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 626,
+        "unpaid": 431,
+        "conditional": 431.49999999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "naive": {
+        "hits": 625,
+        "unpaid": 430,
+        "conditional": 426.99999999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "select": {
+        "hits": 621,
+        "unpaid": 426,
+        "conditional": 425.2,
+        "writes": 32,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "first": {
+        "hits": 630,
+        "unpaid": 435,
+        "conditional": 435.09999999999985,
+        "writes": 63,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "next": {
+        "hits": 623,
+        "unpaid": 428,
+        "conditional": 427,
+        "writes": 30,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "entropy": {
+        "hits": 626,
+        "unpaid": 431,
+        "conditional": 431.49999999999994,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "decode": {
+        "hits": 624,
+        "unpaid": 429,
+        "conditional": 427.9,
+        "writes": 0,
+        "decoded": 103,
+        "over": 8,
+        "matched": 11
+      },
+      "frozen": {
+        "hits": 594,
+        "unpaid": 399,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 577,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 582,
+        "unpaid": 387,
+        "conditional": 384.70000000000005,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 577,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 563,
+        "unpaid": 399,
+        "conditional": 395.50000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 638,
+        "unpaid": 442,
+        "conditional": 443.2000000000001,
+        "writes": 20,
+        "decoded": 98,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 638,
+        "unpaid": 442,
+        "conditional": 443.2000000000001,
+        "writes": 118,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 627,
+        "unpaid": 431,
+        "conditional": 429.7,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 5
+      },
+      "naive": {
+        "hits": 637,
+        "unpaid": 441,
+        "conditional": 435.1,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "select": {
+        "hits": 633,
+        "unpaid": 437,
+        "conditional": 438.7,
+        "writes": 38,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "first": {
+        "hits": 639,
+        "unpaid": 443,
+        "conditional": 444.1000000000001,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "next": {
+        "hits": 633,
+        "unpaid": 437,
+        "conditional": 438.7,
+        "writes": 37,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "entropy": {
+        "hits": 627,
+        "unpaid": 431,
+        "conditional": 429.7,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 5
+      },
+      "decode": {
+        "hits": 632,
+        "unpaid": 436,
+        "conditional": 434.2,
+        "writes": 0,
+        "decoded": 98,
+        "over": 20,
+        "matched": 6
+      },
+      "frozen": {
+        "hits": 591,
+        "unpaid": 395,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 584,
+        "unpaid": 388,
+        "conditional": 396.40000000000003,
+        "writes": 118,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 590,
+        "unpaid": 435,
+        "conditional": 427.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 627,
+        "unpaid": 433,
+        "conditional": 427.9,
+        "writes": 12,
+        "decoded": 102,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 627,
+        "unpaid": 433,
+        "conditional": 427.9,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 637,
+        "unpaid": 443,
+        "conditional": 436.90000000000003,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 6
+      },
+      "naive": {
+        "hits": 631,
+        "unpaid": 437,
+        "conditional": 436.90000000000003,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 627,
+        "unpaid": 433,
+        "conditional": 427.9,
+        "writes": 33,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "first": {
+        "hits": 625,
+        "unpaid": 431,
+        "conditional": 426.09999999999997,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "next": {
+        "hits": 627,
+        "unpaid": 433,
+        "conditional": 427.9,
+        "writes": 32,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "entropy": {
+        "hits": 637,
+        "unpaid": 443,
+        "conditional": 436.90000000000003,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 6
+      },
+      "decode": {
+        "hits": 634,
+        "unpaid": 440,
+        "conditional": 436.00000000000006,
+        "writes": 0,
+        "decoded": 102,
+        "over": 12,
+        "matched": 10
+      },
+      "frozen": {
+        "hits": 591,
+        "unpaid": 397,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 588,
+        "unpaid": 394,
+        "conditional": 396.3999999999999,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 575,
+        "unpaid": 408,
+        "conditional": 405.4,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 623,
+        "unpaid": 426,
+        "conditional": 425.2,
+        "writes": 10,
+        "decoded": 105,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 623,
+        "unpaid": 426,
+        "conditional": 425.2,
+        "writes": 115,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 619,
+        "unpaid": 422,
+        "conditional": 421.6,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "naive": {
+        "hits": 633,
+        "unpaid": 436,
+        "conditional": 436,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "select": {
+        "hits": 621,
+        "unpaid": 424,
+        "conditional": 425.2,
+        "writes": 39,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "first": {
+        "hits": 622,
+        "unpaid": 425,
+        "conditional": 424.3,
+        "writes": 62,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "next": {
+        "hits": 621,
+        "unpaid": 424,
+        "conditional": 425.2,
+        "writes": 37,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "entropy": {
+        "hits": 619,
+        "unpaid": 422,
+        "conditional": 421.6,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "decode": {
+        "hits": 623,
+        "unpaid": 426,
+        "conditional": 427,
+        "writes": 0,
+        "decoded": 105,
+        "over": 10,
+        "matched": 11
+      },
+      "frozen": {
+        "hits": 596,
+        "unpaid": 399,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 579,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 594,
+        "unpaid": 397,
+        "conditional": 399.1000000000001,
+        "writes": 115,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 579,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 576,
+        "unpaid": 419,
+        "conditional": 420.7,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 620,
+        "unpaid": 427,
+        "conditional": 426.09999999999997,
+        "writes": 12,
+        "decoded": 103,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 620,
+        "unpaid": 427,
+        "conditional": 426.09999999999997,
+        "writes": 115,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 619,
+        "unpaid": 426,
+        "conditional": 425.2,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 7
+      },
+      "naive": {
+        "hits": 623,
+        "unpaid": 430,
+        "conditional": 428.8,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "select": {
+        "hits": 618,
+        "unpaid": 425,
+        "conditional": 424.29999999999995,
+        "writes": 39,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "first": {
+        "hits": 617,
+        "unpaid": 424,
+        "conditional": 423.4,
+        "writes": 63,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "next": {
+        "hits": 617,
+        "unpaid": 424,
+        "conditional": 423.4,
+        "writes": 38,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "entropy": {
+        "hits": 619,
+        "unpaid": 426,
+        "conditional": 425.2,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 7
+      },
+      "decode": {
+        "hits": 613,
+        "unpaid": 420,
+        "conditional": 421.59999999999997,
+        "writes": 0,
+        "decoded": 103,
+        "over": 12,
+        "matched": 11
+      },
+      "frozen": {
+        "hits": 606,
+        "unpaid": 413,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 596,
+        "unpaid": 403,
+        "conditional": 395.5,
+        "writes": 115,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 575,
+        "unpaid": 418,
+        "conditional": 421.59999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 629,
+        "unpaid": 434,
+        "conditional": 436,
+        "writes": 14,
+        "decoded": 103,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 629,
+        "unpaid": 434,
+        "conditional": 436,
+        "writes": 117,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 628,
+        "unpaid": 433,
+        "conditional": 431.49999999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 6
+      },
+      "naive": {
+        "hits": 629,
+        "unpaid": 434,
+        "conditional": 436,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 628,
+        "unpaid": 433,
+        "conditional": 435.1,
+        "writes": 40,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "first": {
+        "hits": 628,
+        "unpaid": 433,
+        "conditional": 431.49999999999994,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "next": {
+        "hits": 628,
+        "unpaid": 433,
+        "conditional": 435.1,
+        "writes": 40,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "entropy": {
+        "hits": 628,
+        "unpaid": 433,
+        "conditional": 431.49999999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 6
+      },
+      "decode": {
+        "hits": 624,
+        "unpaid": 429,
+        "conditional": 431.49999999999994,
+        "writes": 0,
+        "decoded": 103,
+        "over": 14,
+        "matched": 8
+      },
+      "frozen": {
+        "hits": 596,
+        "unpaid": 401,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 577,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 588,
+        "unpaid": 393,
+        "conditional": 393.70000000000005,
+        "writes": 117,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 577,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 565,
+        "unpaid": 407,
+        "conditional": 404.49999999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 624,
+        "unpaid": 430,
+        "conditional": 428.7999999999999,
+        "writes": 10,
+        "decoded": 104,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 624,
+        "unpaid": 430,
+        "conditional": 428.7999999999999,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 630,
+        "unpaid": 436,
+        "conditional": 434.2,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "naive": {
+        "hits": 625,
+        "unpaid": 431,
+        "conditional": 429.69999999999993,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 629,
+        "unpaid": 435,
+        "conditional": 433.29999999999995,
+        "writes": 35,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "first": {
+        "hits": 627,
+        "unpaid": 433,
+        "conditional": 431.49999999999994,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "next": {
+        "hits": 629,
+        "unpaid": 435,
+        "conditional": 433.29999999999995,
+        "writes": 34,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "entropy": {
+        "hits": 630,
+        "unpaid": 436,
+        "conditional": 434.2,
+        "writes": 1,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "decode": {
+        "hits": 622,
+        "unpaid": 428,
+        "conditional": 426.99999999999983,
+        "writes": 0,
+        "decoded": 104,
+        "over": 10,
+        "matched": 12
+      },
+      "frozen": {
+        "hits": 597,
+        "unpaid": 403,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 593,
+        "unpaid": 399,
+        "conditional": 393.7,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 563,
+        "unpaid": 405,
+        "conditional": 406.2999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 641,
+        "unpaid": 446,
+        "conditional": 432.3999999999999,
+        "writes": 6,
+        "decoded": 105,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 641,
+        "unpaid": 446,
+        "conditional": 432.3999999999999,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 642,
+        "unpaid": 447,
+        "conditional": 433.29999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "naive": {
+        "hits": 635,
+        "unpaid": 440,
+        "conditional": 432.40000000000003,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "select": {
+        "hits": 639,
+        "unpaid": 444,
+        "conditional": 430.59999999999997,
+        "writes": 39,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "first": {
+        "hits": 642,
+        "unpaid": 447,
+        "conditional": 433.29999999999995,
+        "writes": 62,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "next": {
+        "hits": 639,
+        "unpaid": 444,
+        "conditional": 430.59999999999997,
+        "writes": 36,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "entropy": {
+        "hits": 642,
+        "unpaid": 447,
+        "conditional": 433.29999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "decode": {
+        "hits": 639,
+        "unpaid": 444,
+        "conditional": 430.59999999999997,
+        "writes": 0,
+        "decoded": 105,
+        "over": 6,
+        "matched": 13
+      },
+      "frozen": {
+        "hits": 602,
+        "unpaid": 407,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 577,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 597,
+        "unpaid": 402,
+        "conditional": 398.19999999999993,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 577,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 566,
+        "unpaid": 408,
+        "conditional": 401.8,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 621,
+        "unpaid": 425,
+        "conditional": 426.09999999999997,
+        "writes": 10,
+        "decoded": 106,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 621,
+        "unpaid": 425,
+        "conditional": 426.09999999999997,
+        "writes": 116,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 616,
+        "unpaid": 420,
+        "conditional": 421.59999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "naive": {
+        "hits": 636,
+        "unpaid": 440,
+        "conditional": 439.6,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 4
+      },
+      "select": {
+        "hits": 617,
+        "unpaid": 421,
+        "conditional": 422.5,
+        "writes": 36,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "first": {
+        "hits": 617,
+        "unpaid": 421,
+        "conditional": 422.5,
+        "writes": 62,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "next": {
+        "hits": 617,
+        "unpaid": 421,
+        "conditional": 422.5,
+        "writes": 34,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "entropy": {
+        "hits": 616,
+        "unpaid": 420,
+        "conditional": 421.59999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "decode": {
+        "hits": 615,
+        "unpaid": 419,
+        "conditional": 420.7,
+        "writes": 0,
+        "decoded": 106,
+        "over": 10,
+        "matched": 11
+      },
+      "frozen": {
+        "hits": 599,
+        "unpaid": 403,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 591,
+        "unpaid": 395,
+        "conditional": 393.69999999999993,
+        "writes": 116,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 565,
+        "unpaid": 408,
+        "conditional": 401.80000000000007,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 634,
+        "unpaid": 438,
+        "conditional": 436,
+        "writes": 20,
+        "decoded": 100,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 634,
+        "unpaid": 438,
+        "conditional": 436,
+        "writes": 120,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 624,
+        "unpaid": 428,
+        "conditional": 427.0000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 7
+      },
+      "naive": {
+        "hits": 646,
+        "unpaid": 450,
+        "conditional": 444.99999999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 4
+      },
+      "select": {
+        "hits": 632,
+        "unpaid": 436,
+        "conditional": 434.20000000000005,
+        "writes": 33,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "first": {
+        "hits": 626,
+        "unpaid": 430,
+        "conditional": 428.80000000000007,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "next": {
+        "hits": 633,
+        "unpaid": 437,
+        "conditional": 435.1,
+        "writes": 32,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "entropy": {
+        "hits": 624,
+        "unpaid": 428,
+        "conditional": 427.0000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 7
+      },
+      "decode": {
+        "hits": 628,
+        "unpaid": 432,
+        "conditional": 430.6,
+        "writes": 0,
+        "decoded": 100,
+        "over": 20,
+        "matched": 7
+      },
+      "frozen": {
+        "hits": 597,
+        "unpaid": 401,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 584,
+        "unpaid": 388,
+        "conditional": 390.99999999999994,
+        "writes": 120,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 587,
+        "unpaid": 426,
+        "conditional": 423.4,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 616,
+        "unpaid": 420,
+        "conditional": 430.59999999999997,
+        "writes": 14,
+        "decoded": 100,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 616,
+        "unpaid": 420,
+        "conditional": 430.59999999999997,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 624,
+        "unpaid": 428,
+        "conditional": 437.79999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "naive": {
+        "hits": 618,
+        "unpaid": 422,
+        "conditional": 428.8,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 618,
+        "unpaid": 422,
+        "conditional": 432.4,
+        "writes": 42,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "first": {
+        "hits": 615,
+        "unpaid": 419,
+        "conditional": 429.69999999999993,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "next": {
+        "hits": 619,
+        "unpaid": 423,
+        "conditional": 433.29999999999995,
+        "writes": 41,
+        "decoded": 0,
+        "over": 0,
+        "matched": 14
+      },
+      "entropy": {
+        "hits": 624,
+        "unpaid": 428,
+        "conditional": 437.79999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "decode": {
+        "hits": 625,
+        "unpaid": 429,
+        "conditional": 438.69999999999993,
+        "writes": 0,
+        "decoded": 100,
+        "over": 14,
+        "matched": 10
+      },
+      "frozen": {
+        "hits": 601,
+        "unpaid": 405,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 589,
+        "unpaid": 393,
+        "conditional": 390.1,
+        "writes": 114,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 571,
+        "unpaid": 410,
+        "conditional": 412.6,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 630,
+        "unpaid": 437,
+        "conditional": 431.49999999999994,
+        "writes": 20,
+        "decoded": 95,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 630,
+        "unpaid": 437,
+        "conditional": 431.49999999999994,
+        "writes": 115,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 614,
+        "unpaid": 421,
+        "conditional": 417.0999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "naive": {
+        "hits": 634,
+        "unpaid": 441,
+        "conditional": 433.29999999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 617,
+        "unpaid": 424,
+        "conditional": 419.79999999999995,
+        "writes": 38,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "first": {
+        "hits": 628,
+        "unpaid": 435,
+        "conditional": 429.69999999999993,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "next": {
+        "hits": 622,
+        "unpaid": 429,
+        "conditional": 424.29999999999995,
+        "writes": 33,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "entropy": {
+        "hits": 614,
+        "unpaid": 421,
+        "conditional": 417.0999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 8
+      },
+      "decode": {
+        "hits": 628,
+        "unpaid": 435,
+        "conditional": 429.69999999999993,
+        "writes": 0,
+        "decoded": 95,
+        "over": 20,
+        "matched": 10
+      },
+      "frozen": {
+        "hits": 606,
+        "unpaid": 413,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 586,
+        "unpaid": 393,
+        "conditional": 386.5,
+        "writes": 115,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 575,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 564,
+        "unpaid": 404,
+        "conditional": 399.99999999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 623,
+        "unpaid": 429,
+        "conditional": 435.1,
+        "writes": 12,
+        "decoded": 104,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 623,
+        "unpaid": 429,
+        "conditional": 435.1,
+        "writes": 116,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 622,
+        "unpaid": 428,
+        "conditional": 434.20000000000005,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "naive": {
+        "hits": 620,
+        "unpaid": 426,
+        "conditional": 430.6,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "select": {
+        "hits": 627,
+        "unpaid": 433,
+        "conditional": 438.70000000000005,
+        "writes": 39,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "first": {
+        "hits": 621,
+        "unpaid": 427,
+        "conditional": 433.30000000000007,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "next": {
+        "hits": 627,
+        "unpaid": 433,
+        "conditional": 438.70000000000005,
+        "writes": 37,
+        "decoded": 0,
+        "over": 0,
+        "matched": 10
+      },
+      "entropy": {
+        "hits": 622,
+        "unpaid": 428,
+        "conditional": 434.20000000000005,
+        "writes": 2,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "decode": {
+        "hits": 624,
+        "unpaid": 430,
+        "conditional": 436,
+        "writes": 0,
+        "decoded": 104,
+        "over": 12,
+        "matched": 12
+      },
+      "frozen": {
+        "hits": 593,
+        "unpaid": 399,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "shuffle": {
+        "hits": 587,
+        "unpaid": 393,
+        "conditional": 395.49999999999994,
+        "writes": 116,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "noRead": {
+        "hits": 574,
+        "unpaid": 416,
+        "conditional": 416.20000000000005,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 632,
+        "unpaid": 436,
+        "conditional": 432.4,
+        "writes": 20,
+        "decoded": 98,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 632,
+        "unpaid": 436,
+        "conditional": 432.4,
+        "writes": 118,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 634,
+        "unpaid": 438,
+        "conditional": 430.5999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 7
+      },
+      "naive": {
+        "hits": 636,
+        "unpaid": 440,
+        "conditional": 436,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 4
+      },
+      "select": {
+        "hits": 633,
+        "unpaid": 437,
+        "conditional": 429.7,
+        "writes": 40,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "first": {
+        "hits": 630,
+        "unpaid": 434,
+        "conditional": 428.8,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "next": {
+        "hits": 633,
+        "unpaid": 437,
+        "conditional": 429.7,
+        "writes": 38,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "entropy": {
+        "hits": 634,
+        "unpaid": 438,
+        "conditional": 430.5999999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 7
+      },
+      "decode": {
+        "hits": 632,
+        "unpaid": 436,
+        "conditional": 428.79999999999995,
+        "writes": 0,
+        "decoded": 98,
+        "over": 20,
+        "matched": 9
+      },
+      "frozen": {
+        "hits": 603,
+        "unpaid": 407,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 600,
+        "unpaid": 404,
+        "conditional": 398.2,
+        "writes": 118,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 578,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 591,
+        "unpaid": 436,
+        "conditional": 430.59999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 618,
+        "unpaid": 427,
+        "conditional": 426.09999999999997,
+        "writes": 18,
+        "decoded": 93,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 618,
+        "unpaid": 427,
+        "conditional": 426.09999999999997,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 620,
+        "unpaid": 429,
+        "conditional": 426.1,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "naive": {
+        "hits": 621,
+        "unpaid": 430,
+        "conditional": 428.8,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 3
+      },
+      "select": {
+        "hits": 619,
+        "unpaid": 428,
+        "conditional": 425.2,
+        "writes": 31,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "first": {
+        "hits": 620,
+        "unpaid": 429,
+        "conditional": 426.09999999999997,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "next": {
+        "hits": 620,
+        "unpaid": 429,
+        "conditional": 426.09999999999997,
+        "writes": 28,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "entropy": {
+        "hits": 620,
+        "unpaid": 429,
+        "conditional": 426.1,
+        "writes": 3,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "decode": {
+        "hits": 624,
+        "unpaid": 433,
+        "conditional": 431.50000000000006,
+        "writes": 0,
+        "decoded": 93,
+        "over": 18,
+        "matched": 11
+      },
+      "frozen": {
+        "hits": 584,
+        "unpaid": 393,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "reset": {
+        "hits": 573,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "shuffle": {
+        "hits": 590,
+        "unpaid": 399,
+        "conditional": 397.29999999999995,
+        "writes": 111,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 573,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 2
+      },
+      "noRead": {
+        "hits": 577,
+        "unpaid": 422,
+        "conditional": 421.59999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 618,
+        "unpaid": 424,
+        "conditional": 423.40000000000003,
+        "writes": 6,
+        "decoded": 104,
+        "over": 0,
+        "matched": 16
+      },
+      "full": {
+        "hits": 618,
+        "unpaid": 424,
+        "conditional": 423.40000000000003,
+        "writes": 110,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 624,
+        "unpaid": 430,
+        "conditional": 426.99999999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "naive": {
+        "hits": 631,
+        "unpaid": 437,
+        "conditional": 435.09999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 4
+      },
+      "select": {
+        "hits": 617,
+        "unpaid": 423,
+        "conditional": 422.5,
+        "writes": 34,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "first": {
+        "hits": 619,
+        "unpaid": 425,
+        "conditional": 424.3,
+        "writes": 64,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "next": {
+        "hits": 617,
+        "unpaid": 423,
+        "conditional": 422.5,
+        "writes": 31,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "entropy": {
+        "hits": 624,
+        "unpaid": 430,
+        "conditional": 426.99999999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "decode": {
+        "hits": 622,
+        "unpaid": 428,
+        "conditional": 425.2,
+        "writes": 0,
+        "decoded": 104,
+        "over": 6,
+        "matched": 12
+      },
+      "frozen": {
+        "hits": 591,
+        "unpaid": 397,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "shuffle": {
+        "hits": 595,
+        "unpaid": 401,
+        "conditional": 404.5,
+        "writes": 110,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 576,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 1
+      },
+      "noRead": {
+        "hits": 582,
+        "unpaid": 422,
+        "conditional": 419.8,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    {
+      "compact": {
+        "hits": 624,
+        "unpaid": 433,
+        "conditional": 435.0999999999999,
+        "writes": 18,
+        "decoded": 97,
+        "over": 4,
+        "matched": 16
+      },
+      "full": {
+        "hits": 624,
+        "unpaid": 433,
+        "conditional": 435.0999999999999,
+        "writes": 119,
+        "decoded": 0,
+        "over": 0,
+        "matched": 16
+      },
+      "aware": {
+        "hits": 625,
+        "unpaid": 434,
+        "conditional": 432.4,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "naive": {
+        "hits": 633,
+        "unpaid": 442,
+        "conditional": 439.6,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 4
+      },
+      "select": {
+        "hits": 624,
+        "unpaid": 433,
+        "conditional": 433.29999999999995,
+        "writes": 38,
+        "decoded": 0,
+        "over": 0,
+        "matched": 13
+      },
+      "first": {
+        "hits": 626,
+        "unpaid": 435,
+        "conditional": 435.09999999999997,
+        "writes": 63,
+        "decoded": 0,
+        "over": 0,
+        "matched": 11
+      },
+      "next": {
+        "hits": 624,
+        "unpaid": 433,
+        "conditional": 431.49999999999994,
+        "writes": 34,
+        "decoded": 0,
+        "over": 0,
+        "matched": 12
+      },
+      "entropy": {
+        "hits": 625,
+        "unpaid": 434,
+        "conditional": 432.4,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 9
+      },
+      "decode": {
+        "hits": 623,
+        "unpaid": 432,
+        "conditional": 434.1999999999999,
+        "writes": 0,
+        "decoded": 97,
+        "over": 22,
+        "matched": 14
+      },
+      "frozen": {
+        "hits": 600,
+        "unpaid": 409,
+        "conditional": 400.9000000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 573,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 591,
+        "unpaid": 400,
+        "conditional": 400.00000000000006,
+        "writes": 119,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 573,
+        "unpaid": 382,
+        "conditional": 382.00000000000006,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 562,
+        "unpaid": 408,
+        "conditional": 403.59999999999997,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    }
+  ],
+  "sources": {
+    "0": {
+      "compact": {
+        "hits": 14212,
+        "unpaid": 10250,
+        "conditional": 10259.199999999999,
+        "writes": 192,
+        "decoded": 1274,
+        "over": 0,
+        "matched": 256
+      },
+      "full": {
+        "hits": 14212,
+        "unpaid": 10250,
+        "conditional": 10259.199999999999,
+        "writes": 1466,
+        "decoded": 0,
+        "over": 0,
+        "matched": 256
+      },
+      "aware": {
+        "hits": 14223,
+        "unpaid": 10261,
+        "conditional": 10269.099999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 163
+      },
+      "naive": {
+        "hits": 14232,
+        "unpaid": 10270,
+        "conditional": 10270.000000000015,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 15
+      },
+      "select": {
+        "hits": 14211,
+        "unpaid": 10249,
+        "conditional": 10258.3,
+        "writes": 594,
+        "decoded": 0,
+        "over": 0,
+        "matched": 231
+      },
+      "first": {
+        "hits": 14203,
+        "unpaid": 10241,
+        "conditional": 10247.500000000002,
+        "writes": 995,
+        "decoded": 0,
+        "over": 0,
+        "matched": 246
+      },
+      "next": {
+        "hits": 14214,
+        "unpaid": 10252,
+        "conditional": 10260.999999999998,
+        "writes": 569,
+        "decoded": 0,
+        "over": 0,
+        "matched": 232
+      },
+      "entropy": {
+        "hits": 14223,
+        "unpaid": 10261,
+        "conditional": 10269.099999999999,
+        "writes": 23,
+        "decoded": 0,
+        "over": 0,
+        "matched": 163
+      },
+      "decode": {
+        "hits": 14184,
+        "unpaid": 10222,
+        "conditional": 10219.600000000004,
+        "writes": 0,
+        "decoded": 1274,
+        "over": 192,
+        "matched": 194
+      },
+      "frozen": {
+        "hits": 14170,
+        "unpaid": 10208,
+        "conditional": 10201.60000000005,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 11514,
+        "unpaid": 7552,
+        "conditional": 7552,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 12593,
+        "unpaid": 8631,
+        "conditional": 8631.10000000001,
+        "writes": 1466,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 11514,
+        "unpaid": 7552,
+        "conditional": 7552,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 12354,
+        "unpaid": 9554,
+        "conditional": 9564.400000000003,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    "1": {
+      "compact": {
+        "hits": 6258,
+        "unpaid": 3995,
+        "conditional": 3987.5000000000027,
+        "writes": 212,
+        "decoded": 1971,
+        "over": 0,
+        "matched": 256
+      },
+      "full": {
+        "hits": 6258,
+        "unpaid": 3995,
+        "conditional": 3987.5000000000027,
+        "writes": 2183,
+        "decoded": 0,
+        "over": 0,
+        "matched": 256
+      },
+      "aware": {
+        "hits": 6205,
+        "unpaid": 3942,
+        "conditional": 3918.200000000005,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 91
+      },
+      "naive": {
+        "hits": 6364,
+        "unpaid": 4101,
+        "conditional": 4072.099999999998,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "select": {
+        "hits": 6191,
+        "unpaid": 3928,
+        "conditional": 3911.000000000004,
+        "writes": 903,
+        "decoded": 0,
+        "over": 0,
+        "matched": 150
+      },
+      "first": {
+        "hits": 6230,
+        "unpaid": 3967,
+        "conditional": 3956.9000000000037,
+        "writes": 1024,
+        "decoded": 0,
+        "over": 0,
+        "matched": 137
+      },
+      "next": {
+        "hits": 6212,
+        "unpaid": 3949,
+        "conditional": 3928.1000000000054,
+        "writes": 866,
+        "decoded": 0,
+        "over": 0,
+        "matched": 149
+      },
+      "entropy": {
+        "hits": 6205,
+        "unpaid": 3942,
+        "conditional": 3918.200000000005,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 91
+      },
+      "decode": {
+        "hits": 6237,
+        "unpaid": 3974,
+        "conditional": 3963.2000000000035,
+        "writes": 0,
+        "decoded": 1971,
+        "over": 212,
+        "matched": 131
+      },
+      "frozen": {
+        "hits": 5941,
+        "unpaid": 3678,
+        "conditional": 3660.800000000016,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 6615,
+        "unpaid": 4352,
+        "conditional": 4352,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 6549,
+        "unpaid": 4286,
+        "conditional": 4263.800000000001,
+        "writes": 2183,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 6615,
+        "unpaid": 4352,
+        "conditional": 4352,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 6077,
+        "unpaid": 4150,
+        "conditional": 4128.800000000001,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    "2": {
+      "compact": {
+        "hits": 11191,
+        "unpaid": 7964,
+        "conditional": 7959.799999999996,
+        "writes": 198,
+        "decoded": 1737,
+        "over": 4,
+        "matched": 256
+      },
+      "full": {
+        "hits": 11191,
+        "unpaid": 7964,
+        "conditional": 7959.799999999996,
+        "writes": 1939,
+        "decoded": 0,
+        "over": 0,
+        "matched": 256
+      },
+      "aware": {
+        "hits": 11177,
+        "unpaid": 7950,
+        "conditional": 7945.399999999994,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 233
+      },
+      "naive": {
+        "hits": 11134,
+        "unpaid": 7907,
+        "conditional": 7904.899999999999,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 162
+      },
+      "select": {
+        "hits": 11184,
+        "unpaid": 7957,
+        "conditional": 7953.4999999999945,
+        "writes": 101,
+        "decoded": 0,
+        "over": 0,
+        "matched": 247
+      },
+      "first": {
+        "hits": 11190,
+        "unpaid": 7963,
+        "conditional": 7958.899999999995,
+        "writes": 1023,
+        "decoded": 0,
+        "over": 0,
+        "matched": 255
+      },
+      "next": {
+        "hits": 11184,
+        "unpaid": 7957,
+        "conditional": 7953.4999999999945,
+        "writes": 76,
+        "decoded": 0,
+        "over": 0,
+        "matched": 247
+      },
+      "entropy": {
+        "hits": 11177,
+        "unpaid": 7950,
+        "conditional": 7945.399999999994,
+        "writes": 2,
+        "decoded": 0,
+        "over": 0,
+        "matched": 233
+      },
+      "decode": {
+        "hits": 11185,
+        "unpaid": 7958,
+        "conditional": 7954.399999999995,
+        "writes": 0,
+        "decoded": 1737,
+        "over": 202,
+        "matched": 240
+      },
+      "frozen": {
+        "hits": 9601,
+        "unpaid": 6374,
+        "conditional": 6406.400000000014,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 27
+      },
+      "reset": {
+        "hits": 10267,
+        "unpaid": 7040,
+        "conditional": 7040,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 57
+      },
+      "shuffle": {
+        "hits": 10026,
+        "unpaid": 6799,
+        "conditional": 6815.899999999995,
+        "writes": 1939,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 10267,
+        "unpaid": 7040,
+        "conditional": 7040,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 57
+      },
+      "noRead": {
+        "hits": 10357,
+        "unpaid": 7509,
+        "conditional": 7516.099999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    },
+    "5": {
+      "compact": {
+        "hits": 8415,
+        "unpaid": 5403,
+        "conditional": 5389.699999999998,
+        "writes": 186,
+        "decoded": 1514,
+        "over": 0,
+        "matched": 256
+      },
+      "full": {
+        "hits": 8415,
+        "unpaid": 5403,
+        "conditional": 5389.699999999998,
+        "writes": 1700,
+        "decoded": 0,
+        "over": 0,
+        "matched": 256
+      },
+      "aware": {
+        "hits": 8376,
+        "unpaid": 5364,
+        "conditional": 5356.399999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 96
+      },
+      "naive": {
+        "hits": 8547,
+        "unpaid": 5535,
+        "conditional": 5539.100000000002,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "select": {
+        "hits": 8394,
+        "unpaid": 5382,
+        "conditional": 5372.599999999997,
+        "writes": 728,
+        "decoded": 0,
+        "over": 0,
+        "matched": 177
+      },
+      "first": {
+        "hits": 8405,
+        "unpaid": 5393,
+        "conditional": 5382.499999999996,
+        "writes": 1020,
+        "decoded": 0,
+        "over": 0,
+        "matched": 170
+      },
+      "next": {
+        "hits": 8394,
+        "unpaid": 5382,
+        "conditional": 5370.7999999999965,
+        "writes": 681,
+        "decoded": 0,
+        "over": 0,
+        "matched": 172
+      },
+      "entropy": {
+        "hits": 8376,
+        "unpaid": 5364,
+        "conditional": 5356.399999999995,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 96
+      },
+      "decode": {
+        "hits": 8405,
+        "unpaid": 5393,
+        "conditional": 5378.9,
+        "writes": 0,
+        "decoded": 1514,
+        "over": 186,
+        "matched": 140
+      },
+      "frozen": {
+        "hits": 8428,
+        "unpaid": 5416,
+        "conditional": 5388.800000000026,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "reset": {
+        "hits": 8516,
+        "unpaid": 5504,
+        "conditional": 5504,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "shuffle": {
+        "hits": 8571,
+        "unpaid": 5559,
+        "conditional": 5540.900000000001,
+        "writes": 1700,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "static": {
+        "hits": 8516,
+        "unpaid": 5504,
+        "conditional": 5504,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      },
+      "noRead": {
+        "hits": 7915,
+        "unpaid": 5387,
+        "conditional": 5351.9,
+        "writes": 0,
+        "decoded": 0,
+        "over": 0,
+        "matched": 0
+      }
+    }
+  }
+}

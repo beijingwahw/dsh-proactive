@@ -1,0 +1,78 @@
+{
+  "version": "phase3-batch28-progress.v1",
+  "status": "joint-goal-implementation-verified; native-collection-running",
+  "checkedAt": 1796449342413,
+  "execSession": 18920,
+  "sessionMustBePolledBeforeAssumingLiveness": true,
+  "runRoot": "benchmarks/proactive/evidence-upgrade/phase3-batch28/experiment-v1",
+  "preflight": {
+    "version": "goal-stage-preflight.v1",
+    "status": "implementation-and-semantic-controls-verified; native-benefit-not-yet-tested",
+    "checks": [
+      {
+        "file": "goal-after.json",
+        "count": 9,
+        "passed": true
+      },
+      {
+        "file": "goal-dist-final.json",
+        "count": 9,
+        "passed": true
+      },
+      {
+        "file": "goal-node22-final.json",
+        "count": 9,
+        "passed": true
+      },
+      {
+        "file": "goal-controls-final.json",
+        "count": 1,
+        "passed": true
+      },
+      {
+        "file": "previous-native-score-final.json",
+        "count": 14,
+        "passed": true
+      }
+    ],
+    "newDistinctChecks": 10,
+    "relatedChecks": 150,
+    "legacyCompatibility": {
+      "node24": 363,
+      "node22": 98,
+      "passed": true
+    },
+    "typecheck": true,
+    "esmDeclarations": true,
+    "exports": 1263,
+    "verifierRegistry": 287,
+    "fullSuiteRun": false,
+    "primary": "full minus no-goal-marginal-updates",
+    "secondary": "full minus no-query-updates",
+    "protocolHash": "0d219b7dff1eb587bc8c8b6279be2a054fdc08274450b4b2b89a7da3bf7f18c6",
+    "rollback": {
+      "path": ".verifier-tmp/evidence-upgrade-batch38",
+      "files": 10,
+      "hashesVerified": true
+    },
+    "goalComplete": false
+  },
+  "registeredSourceIntegrity": {
+    "at": 1796449342413,
+    "registeredFiles": 216,
+    "unchanged": true,
+    "changed": []
+  },
+  "populationBenefitIdentifiable": false,
+  "goalComplete": false,
+  "next": [
+    "Poll exec session 18920; do not restart merely because an observation expires.",
+    "Keep all registered source, scorer and library files frozen while collection runs; avoid CPU-heavy checks.",
+    "After all processes terminate, run score-file-goal-stage-pilot.mjs and verify-file-goal-stage-score.mjs (16 checks).",
+    "Run audit-file-goal-stage-learning.mjs (primary is no-goal-marginal-updates), support, predictions and routing; preserve null or negative effects.",
+    "Compare full versus frozen and no-query-updates as well as the registered primary; a process cost-only difference is not demonstrated decision improvement.",
+    "Run final recovery for 11 new states; expected totals Node24 374 and Node22 109, old states replayed separately.",
+    "Verify registered source integrity, finish docs and validation-summary, retain backup38 and all prior failures.",
+    "The original research goal remains active; fixed query exposure is not learned acquisition or unseen natural task transfer."
+  ]
+}

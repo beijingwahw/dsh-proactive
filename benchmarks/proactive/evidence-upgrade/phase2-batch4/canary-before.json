@@ -1,0 +1,45 @@
+{
+  "suite": "canary-evidence",
+  "results": [
+    {
+      "name": "strict live canary rejects unbound feedback rather than crediting current policy",
+      "passed": false,
+      "error": "Missing expected exception."
+    },
+    {
+      "name": "late result is attributed to its actual execution version",
+      "passed": false,
+      "error": "e.reportDecisionOutcome is not a function"
+    },
+    {
+      "name": "300 same-millisecond results survive audit trimming and independent learning acknowledgement",
+      "passed": false,
+      "error": "restored.drainPolicy is not a function"
+    },
+    {
+      "name": "tool completion alone cannot promote a live policy to verified goal value",
+      "passed": false,
+      "error": "e.reportDecisionOutcome is not a function"
+    },
+    {
+      "name": "unknown result is excluded and can later confirm once",
+      "passed": false,
+      "error": "e.reportDecisionOutcome is not a function"
+    },
+    {
+      "name": "zero measured quality is observed degradation, not missing quality",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'active'\n- 'rolled-back'\n"
+    },
+    {
+      "name": "partial canary evidence and dedup identities survive restart before delivery acknowledgement",
+      "passed": false,
+      "error": "e.reportDecisionOutcome is not a function"
+    },
+    {
+      "name": "failed canary persistence cannot acknowledge a delivered result",
+      "passed": false,
+      "error": "Cannot read properties of undefined (reading 'length')"
+    }
+  ]
+}

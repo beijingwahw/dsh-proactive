@@ -1,0 +1,67 @@
+{
+  "version": "natural-file-change.v1",
+  "lockedBeforeExternalLabelExtraction": true,
+  "objective": "Within each parent-to-child transition inspect at most one named file and write one verifier-bound artifact for a chosen file. A goal requires different underlying bytes and a valid timely artifact.",
+  "panels": [
+    {
+      "id": "local",
+      "tip": "a33b18676c149077d09860474df7a72a420d78e0",
+      "paths": [
+        "package.json",
+        "tsconfig.json"
+      ],
+      "parents": 39,
+      "train": 13,
+      "priorKnowledge": "Aggregate changes known from batch68."
+    },
+    {
+      "id": "npm",
+      "origin": "https://github.com/npm/cli.git",
+      "tip": "072253549d774893a3689341dbc660cb845ebcfe",
+      "paths": [
+        "package.json",
+        "workspaces/arborist/package.json"
+      ],
+      "parents": 63,
+      "train": 21,
+      "priorKnowledge": "Selected before reading file revisions based on public repository role and fixed release tag."
+    }
+  ],
+  "order": "first-parent oldest first, include unchanged pairs; fail on missing/nonregular/oversized blob, no substitutions",
+  "scopes": [
+    "root",
+    "secondary"
+  ],
+  "budget": "same zero-model-token actor, one business attempt per transition, at most one paid inspection, cost cap 2.6 work-credits per task, all windows 1000 logical ms. No tuning or promotion on evaluation.",
+  "arms": [
+    [
+      "full",
+      "value"
+    ],
+    [
+      "full",
+      "none"
+    ],
+    [
+      "frozen",
+      "value"
+    ],
+    [
+      "reset",
+      "value"
+    ],
+    [
+      "shuffled",
+      "value"
+    ],
+    [
+      "static",
+      "none"
+    ]
+  ],
+  "trainingInformation": "none",
+  "entropy": "draw independent cryptographic uniform 48-bit action tapes once per transition/stage, share between arms, store for replay. Deterministic acquisition propensities; no cross-policy IPS.",
+  "metrics": "all test transitions, verified goals, paid observations, pre-observation and final selected Brier, frozen forecast and expected gain, realized net work-credit and conditional actions. Compare always-first and best single file on realized bytes. Report temporal split and failures even with zero or negative gain.",
+  "gate": "A repository-level improvement requires positive realized test net over both full/no-query and static/no-query. No production or cross-task extrapolation from historical replay.",
+  "runtime": "report process wall and CPU separately; work-credits have no monetary interpretation"
+}

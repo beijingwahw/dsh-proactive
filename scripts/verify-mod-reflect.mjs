@@ -371,7 +371,14 @@ section('S4 反事实台账：实际臂 + 结果 + 备选臂估计 → OPE 数�
 
   reflector.attachCounterfactualLedger({ clock: () => clockNow });
   const signal = makeSignal(TASK, 'S4 反事实沉淀');
-  reflector.reflectOnOutcome({ signal, plan: makePlan(TASK, 'S4 目标'), result: makeResult('model-a', true, 0.9) });
+  const capturedResult = (success, quality) => {
+    const receipt = reflector.captureCounterfactualDecision({ nodeId: 'node-1', taskType: TASK, chosenModel: 'model-a', candidates: ['model-a','model-b'],
+      policyVersion: 'fixture-v1', context: { signalId: signal.id },
+      predictions: { 'model-a': 0.85, 'model-b': 0.7 }, behaviorProbabilities: { 'model-a': 0.9, 'model-b': 0.1 },
+      budget: { tokens: 100, cost: 1, wallClockMs: 1000 } });
+    const result = makeResult('model-a', success, quality); result.nodeResults[0].decisionReceiptId = receipt.id; return result;
+  };
+  reflector.reflectOnOutcome({ signal, plan: makePlan(TASK, 'S4 目标'), result: capturedResult(true, 0.9) });
 
   const records = reflector.counterfactualRecords();
   ok(records.length === 1, `沉淀落一条台账（实测 ${records.length}）`);
@@ -379,12 +386,12 @@ section('S4 反事实台账：实际臂 + 结果 + 备选臂估计 → OPE 数�
   ok(r.chosenModel === 'model-a' && r.outcome === 1, '实际臂 model-a + 成功结果（回报口径 1）');
   const chosenArm = r.arms.find((a) => a.chosen);
   const altArm = r.arms.find((a) => a.modelId === 'model-b');
-  ok(chosenArm !== undefined && chosenArm.samples >= 4 && chosenArm.estimatedProb > 0.8, `实际臂带后验估计（samples=${chosenArm?.samples}，p=${chosenArm?.estimatedProb?.toFixed(3)}）`);
-  ok(altArm !== undefined && altArm.samples >= 3 && altArm.wilsonLower > 0, `备选臂 model-b 估计入账（samples=${altArm?.samples}，wilsonLower=${altArm?.wilsonLower?.toFixed(3)}）`);
-  ok(near(r.chosenPropensity, 0.5, 1e-6), `缺省行为概率 = 1/K = 0.5（实测 ${r.chosenPropensity}）`);
+  ok(chosenArm?.estimatedProb === 0.85 && chosenArm.samples === 0, '实际臂保留行动前预测，未保存的样本量不事后补造');
+  ok(altArm?.estimatedProb === 0.7, '备选臂保留决策凭据中的预测');
+  ok(r.chosenPropensity === 0.9, '行为概率来自原始决策凭据');
 
   // 失败结果同样落账（outcome=0）
-  reflector.reflectOnOutcome({ signal, plan: makePlan(TASK, 'S4 目标 2'), result: makeResult('model-a', false, 0.4) });
+  reflector.reflectOnOutcome({ signal, plan: makePlan(TASK, 'S4 目标 2'), result: capturedResult(false, 0.4) });
   ok(reflector.counterfactualRecords()[0].outcome === 0, '失败沉淀同样入账（outcome=0）');
 
   // OPE 数据集（88.0 消费口径）
@@ -394,7 +401,7 @@ section('S4 反事实台账：实际臂 + 结果 + 备选臂估计 → OPE 数�
   const idxB = dataset.armIndexByModel['model-b'];
   ok(idxA !== idxB && idxA >= 0 && idxB >= 0, '全局臂索引：model-a / model-b 编号互异且稳定');
   ok(dataset.episodes.every((e) => e.states.length === e.actions.length + 1 && e.rewards.every((v) => v === 0 || v === 1)), 'Episode 形态合法（单步轨迹 + 0/1 回报）');
-  ok(dataset.behavior.numActions >= 2 && near(dataset.behavior.prob(0, idxA), 1, 1e-6), `行为策略 μ = 经验选择频率（全选 model-a → μ(a)=1，实测 ${dataset.behavior.prob(0, idxA)}）`);
+  ok(dataset.behavior.numActions >= 2 && dataset.behavior.prob(0, idxA) === 0.9 && dataset.rewardMetric.verifiedGoal === false, '保留逐决策行为概率；节点完成指标不代表已验证目标');
   memory.dispose();
 }
 

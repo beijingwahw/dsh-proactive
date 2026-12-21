@@ -1,0 +1,260 @@
+{
+  "version": "file-information-budget-posthoc.v1",
+  "classification": "posthoc-evidence-flow-only",
+  "fixedSuiteIdentifiable": true,
+  "rows": [
+    {
+      "caseId": "full-two",
+      "goals": 9,
+      "queries": 2,
+      "net": 52.252887009999974,
+      "inspections": [
+        {
+          "task": 0,
+          "query": "s0",
+          "action": "s0",
+          "goal": true,
+          "additionalChangedScopeLabel": false,
+          "remainingBefore": 2
+        },
+        {
+          "task": 1,
+          "query": "s0",
+          "action": "s0",
+          "goal": true,
+          "additionalChangedScopeLabel": false,
+          "remainingBefore": 1
+        }
+      ],
+      "laterUnqueriedGoals": 7,
+      "additionalChangedScopeLabels": 0
+    },
+    {
+      "caseId": "full-one",
+      "goals": 9,
+      "queries": 2,
+      "net": 52.08041756999997,
+      "inspections": [
+        {
+          "task": 0,
+          "query": "s0",
+          "action": "s0",
+          "goal": true,
+          "additionalChangedScopeLabel": false,
+          "remainingBefore": 2
+        },
+        {
+          "task": 1,
+          "query": "s0",
+          "action": "s0",
+          "goal": true,
+          "additionalChangedScopeLabel": false,
+          "remainingBefore": 1
+        }
+      ],
+      "laterUnqueriedGoals": 7,
+      "additionalChangedScopeLabels": 0
+    },
+    {
+      "caseId": "full-none",
+      "goals": 9,
+      "queries": 0,
+      "net": 53.050383879999984,
+      "inspections": [],
+      "laterUnqueriedGoals": 9,
+      "additionalChangedScopeLabels": 0
+    },
+    {
+      "caseId": "frozen-two",
+      "goals": 7,
+      "queries": 2,
+      "net": 31.077741749999973,
+      "inspections": [
+        {
+          "task": 0,
+          "query": "s0",
+          "action": "s0",
+          "goal": true,
+          "additionalChangedScopeLabel": false,
+          "remainingBefore": 2
+        },
+        {
+          "task": 1,
+          "query": "s0",
+          "action": "s0",
+          "goal": true,
+          "additionalChangedScopeLabel": false,
+          "remainingBefore": 1
+        }
+      ],
+      "laterUnqueriedGoals": 5,
+      "additionalChangedScopeLabels": 0
+    },
+    {
+      "caseId": "reset-two",
+      "goals": 7,
+      "queries": 2,
+      "net": 31.235034289999973,
+      "inspections": [
+        {
+          "task": 0,
+          "query": "s0",
+          "action": "s0",
+          "goal": true,
+          "additionalChangedScopeLabel": false,
+          "remainingBefore": 2
+        },
+        {
+          "task": 1,
+          "query": "s0",
+          "action": "s0",
+          "goal": true,
+          "additionalChangedScopeLabel": false,
+          "remainingBefore": 1
+        }
+      ],
+      "laterUnqueriedGoals": 5,
+      "additionalChangedScopeLabels": 0
+    },
+    {
+      "caseId": "shuffled-two",
+      "goals": 8,
+      "queries": 2,
+      "net": 41.51355718,
+      "inspections": [
+        {
+          "task": 0,
+          "query": "s0",
+          "action": "s0",
+          "goal": true,
+          "additionalChangedScopeLabel": false,
+          "remainingBefore": 2
+        },
+        {
+          "task": 1,
+          "query": "s1",
+          "action": "s0",
+          "goal": true,
+          "additionalChangedScopeLabel": true,
+          "remainingBefore": 1
+        }
+      ],
+      "laterUnqueriedGoals": 6,
+      "additionalChangedScopeLabels": 1
+    },
+    {
+      "caseId": "static-two",
+      "goals": 7,
+      "queries": 2,
+      "net": 31.06044797999997,
+      "inspections": [
+        {
+          "task": 0,
+          "query": "s0",
+          "action": "s0",
+          "goal": true,
+          "additionalChangedScopeLabel": false,
+          "remainingBefore": 2
+        },
+        {
+          "task": 1,
+          "query": "s0",
+          "action": "s0",
+          "goal": true,
+          "additionalChangedScopeLabel": false,
+          "remainingBefore": 1
+        }
+      ],
+      "laterUnqueriedGoals": 5,
+      "additionalChangedScopeLabels": 0
+    }
+  ],
+  "comparisons": [
+    {
+      "comparison": "full-two versus full-one",
+      "actionDifferences": [],
+      "goalDifferences": [],
+      "queryDifferences": []
+    },
+    {
+      "comparison": "full-two versus full-none",
+      "actionDifferences": [],
+      "goalDifferences": [],
+      "queryDifferences": [
+        0,
+        1
+      ]
+    },
+    {
+      "comparison": "full-two versus frozen-two",
+      "actionDifferences": [
+        12,
+        14,
+        15
+      ],
+      "goalDifferences": [
+        12,
+        15
+      ],
+      "queryDifferences": []
+    },
+    {
+      "comparison": "full-two versus reset-two",
+      "actionDifferences": [
+        12,
+        14,
+        15
+      ],
+      "goalDifferences": [
+        12,
+        15
+      ],
+      "queryDifferences": []
+    },
+    {
+      "comparison": "full-two versus shuffled-two",
+      "actionDifferences": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        15
+      ],
+      "goalDifferences": [
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        15
+      ],
+      "queryDifferences": [
+        1
+      ]
+    },
+    {
+      "comparison": "full-two versus static-two",
+      "actionDifferences": [
+        12,
+        14,
+        15
+      ],
+      "goalDifferences": [
+        12,
+        15
+      ],
+      "queryDifferences": []
+    }
+  ],
+  "limitations": [
+    "Additional observed labels do not by themselves prove improved choices or value.",
+    "Selected-action feedback exists without a paid query; matching revisions are not counted as extra evidence.",
+    "Trajectory differences are descriptive on this fixed pilot, not a population or off-policy effect."
+  ]
+}

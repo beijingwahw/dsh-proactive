@@ -1,0 +1,45 @@
+{
+  "suite": "file-window-learning",
+  "results": [
+    {
+      "name": "observed task windows include negative exposures and do not depend on idle calendar gaps",
+      "passed": true
+    },
+    {
+      "name": "future-known, mismatched-duration and unknown exposures cannot become negative training labels",
+      "passed": true
+    },
+    {
+      "name": "stable exposure identity survives recent-window trimming and restart",
+      "passed": true
+    },
+    {
+      "name": "new learner forecasts expose their actual task-window target",
+      "passed": true
+    },
+    {
+      "name": "whole-task meter includes CPU outside named phases and reports exhaustion before dispatch",
+      "passed": true
+    },
+    {
+      "name": "common training branches preserve original receipts, operation facts and identical learned state",
+      "passed": true
+    },
+    {
+      "name": "invalid world evidence restore is atomic and cannot smuggle future or duplicate labels",
+      "passed": true
+    },
+    {
+      "name": "resource failures remain charged and finishing does not extend or erase the task envelope",
+      "passed": true
+    },
+    {
+      "name": "resource budget is frozen at task entry rather than retained by mutable reference",
+      "passed": true
+    },
+    {
+      "name": "cached history remains isolated while new operation facts and negative exposures reach disk",
+      "passed": true
+    }
+  ]
+}
