@@ -7,7 +7,7 @@
 
 [双文件域研究进展](./docs/shadow-veto.md)　先前查证的结果能否改变下一批的购买建议？宿主在分配前保存六种建议，把实际执行和建议分开核算。可选研究入口，默认关闭，尚无本轮实测结论。此前的[跨步决策](./docs/downstream-query.md)与[信息导向策略](./docs/directed-query.md)仍可单独使用。
 
-[开发与复现材料](./benchmarks/README.md)　当前入口依赖的历史输入、对照结果和归档范围。
+[开发与复现材料](./benchmarks/README.md)　主分支保留开发所需的输入和对照。[历史实验归档](https://github.com/beijingwahw/dsh-proactive/releases/tag/evidence-archive-73cc13c)提供分批下载的轨迹、账本、回放源码和逐文件校验值。
 
 [前沿理论映射](./docs/frontier-research.md)　把任务导向实验设计、外部行动者风险、稳健主动观测与多源工具选择映射到当前闭环，明确尚未验证的边界。
 
