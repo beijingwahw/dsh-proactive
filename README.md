@@ -5,6 +5,8 @@
 [![Node](https://img.shields.io/badge/Node-%3E%3D22.18-339933?logo=nodedotjs&logoColor=white)](#安装)
 [![topic](https://img.shields.io/badge/topic-dsh--plugin-8250df)](https://github.com/topics/dsh-plugin)
 
+[当短期和长期预测一起出错](./docs/terminal-hull.md)　用已核验的终局判断两种预测是否都漏掉了同一规律。单独核算学到新规律和允许跳过查证各自的价值。仅供离线研究，默认关闭，尚未运行。
+
 [跨时段记忆](./docs/history-transfer.md)　先[选择带入下一段的经验](./docs/prospective-prior.md)，再[按核验结果调整权重](./docs/switching-memory.md)。还可[在付费前比较两个来源](./docs/paired-source.md)，看长期和短期预测的分歧是否值得改变查证选择。仅供离线研究，尚无实测结果。
 
 [单路径学习](./docs/single-route.md)　每批只执行一条路径，能否从已核验的结果学会何时值得提前查证？v1 基线与 v2 多时间尺度记忆分别估计整段收益和提前学习对下一步的价值。可预登记[预算不足时的停采条件](./docs/single-route.md#先判定剩余预算还有没有机会支持研究目标)。默认关闭，尚无实测结论。[双路径回放](./docs/veto-route.md)、[只记录建议](./docs/shadow-veto.md)、[跨步决策](./docs/downstream-query.md)与[信息导向策略](./docs/directed-query.md)仍可单独使用。

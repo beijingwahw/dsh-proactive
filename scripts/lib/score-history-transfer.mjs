@@ -89,7 +89,8 @@ export function createHistoryTransfer(diagnostics = false, prospective = false) 
         shuffled: candidate(shuffled) } };
   }
 
-  function accept(events, history, head, tickets, reward, selectedPolicy = 'transfer', unreviewed, paired = false) {
+  function accept(events, history, head, tickets, reward, selectedPolicy = 'transfer', unreviewed,
+    paired = false, monitored = false) {
     const index = calendars.length, panel = chronologicalPanels[index];
     const start = Date.parse(history.first), date = i => new Date(start + i * week).toISOString().slice(0, 10);
     if (!panel || history.version !== 'release-history.v1' || history.index !== index
@@ -102,9 +103,10 @@ export function createHistoryTransfer(diagnostics = false, prospective = false) 
     const select = prospective && index === 2;
     const priors = { transfer: weights, reset: uniform, frozen, shuffled };
     const installed = priors[selectedPolicy], dynamic = unreviewed !== undefined;
-    if (!installed || paired && !dynamic || dynamic && !Object.hasOwn(priors, unreviewed)
+    if (!installed || monitored && !paired || paired && !dynamic || dynamic && !Object.hasOwn(priors, unreviewed)
       || (dynamic || selectedPolicy !== 'transfer') && (!prospective || index !== 3))
       throw Error('invalid-installed-history-prior');
+    const sourceBinding = paired ? { sourceSelection: monitored ? 'paired-source.v2' : 'paired-source.v1' } : {};
     const executed = dynamic ? 'tracking' : selectedPolicy;
     const trackers = dynamic && evaluate ? {
       tracking: switchingPrefix(installed), unreviewedTracking: switchingPrefix(priors[unreviewed]),
@@ -165,7 +167,7 @@ export function createHistoryTransfer(diagnostics = false, prospective = false) 
     const next = nextPrior(prefix);
     if (evaluate || select) {
       const longitudinal = scoreHistoryPaths({ events, tickets, labels, reward, weights, frozen, shuffled,
-        selectedPolicy, switching, paired, selectionOnly: !evaluate });
+        selectedPolicy, switching, paired, monitored, selectionOnly: !evaluate });
       const summary = evaluate && summarize(rows, executed);
       const switchingLoss = dynamic && scoreSwitchingLoss(rows);
       if (switchingLoss) {
@@ -178,13 +180,13 @@ export function createHistoryTransfer(diagnostics = false, prospective = false) 
       evaluation.push({ index, panel, ...(prospective ? { selectedPolicy } : {}),
         ...(evaluate ? { ...summary, rows } : {}), longitudinal,
         ...(dynamic ? { executed, unreviewed, switchingLoss } : {}),
-        ...(paired ? { sourceSelection: 'paired-source.v1' } : {}) });
+        ...sourceBinding });
     }
     calendars.push({ panel, history: { ...history }, head, training: { first: date(2), last: date(20), count: 10 },
       evaluation: { first: date(22), last: date(62), count: 21 }, weights: [...weights], shuffledWeights: [...shuffled],
       ...(prospective ? { selectedPolicy, installedWeights: [...installed] } : {}),
       ...(dynamic ? { executed, memoryTracking: 'switching-memory.v1' } : {}),
-      ...(paired ? { sourceSelection: 'paired-source.v1' } : {}) });
+      ...sourceBinding });
     if (index === 1) frozen = next;
     weights = next;
     if (diagnostics || prospective)
@@ -194,8 +196,10 @@ export function createHistoryTransfer(diagnostics = false, prospective = false) 
   function report(registryDigest) {
     if (!diagnostics || calendars.length !== 4 || evaluation.length !== 2) throw Error('incomplete transfer history');
     const dynamic = evaluation[1].executed === 'tracking';
-    const paired = evaluation[1].sourceSelection === 'paired-source.v1';
-    return { version: paired ? 'window-transfer.v3' : dynamic ? 'window-transfer.v2' : 'window-transfer.v1',
+    const monitored = evaluation[1].sourceSelection === 'paired-source.v2';
+    const paired = monitored || evaluation[1].sourceSelection === 'paired-source.v1';
+    return { version: monitored ? 'window-transfer.v4' : paired ? 'window-transfer.v3'
+      : dynamic ? 'window-transfer.v2' : 'window-transfer.v1',
       sourceClass: 'previously-examined-release-weeks',
       files: { root: 'rollup/package.json', secondary: 'postcss/package.json' }, hazards: [...hazards],
       target: 'terminal changes in order neither, secondary only, root only, both',
@@ -215,7 +219,12 @@ export function createHistoryTransfer(diagnostics = false, prospective = false) 
           trackingNoRead: 'same tracking rule and review, no early read within calendar 4' } : {}),
         ...(paired ? { legacySource: 'same tracking and quota, original single-source guard',
           nominalSource: 'same two-source menu, maximize mixture paid net instead of minimizing maximum regret',
-          sourceScope: 'Clock, constant and unreviewed mixtures use paired source selection. Single-expert controls use the original guard.' } : {}) },
+          sourceScope: monitored
+            ? 'Clock, constant and unreviewed mixtures use the graded challenge and may skip. Single-expert controls use the original guard.'
+            : 'Clock, constant and unreviewed mixtures use paired source selection. Single-expert controls use the original guard.' } : {}),
+        ...(monitored ? { pairedOriginal: 'two-expert paired-source.v1 selection with the same tracking and quota',
+          skipOnly: 'paired-source.v1 with skip as an additional candidate',
+          alwaysChallenge: 'include skip and the full transition challenger from the first decision regardless of wealth' } : {}) },
       calendars, ...(prospective ? { selectionEvidence: evaluation[0], heldOut: evaluation[1],
         weightsScope: dynamic
           ? 'weights tracks uninterrupted transfer. On calendar 4 installedWeights initializes the slow model. Only tracking receives the actual action receipt. noRead uses uninterrupted transfer.'

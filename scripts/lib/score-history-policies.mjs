@@ -84,6 +84,7 @@ function compareAlternatives(names, left, right) {
 
 export const compareClockPlans = (replan, clock) => compareAlternatives(['clockReplan', 'clockOnly'], replan, clock);
 export const compareSourcePlans = (nominal, legacy) => compareAlternatives(['nominalSource', 'legacySource'], nominal, legacy);
+export const compareSkipPlans = (skip, paired) => compareAlternatives(['skipOnly', 'pairedOriginal'], skip, paired);
 
 export function compareHistoryPolicies(policies, actualPolicy = 'transfer') {
   const names = actualPolicy === 'tracking' ? trackingPolicyNames : policyNames;

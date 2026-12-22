@@ -807,7 +807,9 @@ export class FileChangeDomain {
           metric:FILE_CHANGE_CONTRACT.version,observationTarget:'byte-difference-from-frozen-baseline',
           predictedGain:plan.predictedGain,quotedCost:FILE_INFORMATION_COST,unit:FILE_CHANGE_CONTRACT.unit,
           resourceBudget:d.context.resourceBudget,informationAllowance:allowance,
-          assumption:window.version===ADAPTIVE_SIGNAL&&window.pairedSource
+          assumption:window.version===ADAPTIVE_SIGNAL&&window.hull?.decision
+            ?'two fixed-delay tasks, shared successor rules, verified terminal feedback, regret over skip and approved reads under renewal and transition forecasts'
+            :window.version===ADAPTIVE_SIGNAL&&window.pairedSource
             ?'two fixed-delay tasks with timely verified outcomes, shared successor rules, minimum worst regret across two current forecasts'
             :window.version===ADAPTIVE_SIGNAL&&window.releaseVersion===FORECAST_RELEASE_TRIAL
             ?'two fixed-delay tasks, verified complete feedback, successor re-solves model guard, paid timing mixture, no tail credit'

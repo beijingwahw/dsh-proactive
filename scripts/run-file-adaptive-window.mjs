@@ -175,7 +175,7 @@ async function runCalendar(args, session) {
       const { commitHistoryPrior } = await import('./lib/commit-history-prior.mjs');
       const chosen = await commitHistoryPrior(pending, { transfer: prior,
         reset: { ...prior, weights: [.25, .25, .25, .25] }, frozen: { ...prior, weights: frozen }, shuffled },
-        audit.tracking, audit.paired);
+        audit.tracking, audit.paired, audit.monitored);
       prior = chosen.windowTransfer;
       return chosen;
     }
@@ -367,6 +367,7 @@ async function runCalendar(args, session) {
             const p = row.prior.context, window = p.adaptiveWindow;
             const needed = i >= 0 && i % 2 === 0 && p.remainingTasks > 1 && p.informationAllowance.remaining > 0
               && (!timingTrial || window.guard.buy === true)
+              && !window.hull?.decision?.skip
               && (!forecast || window.releaseForecast?.allow === true);
             if (row.needed !== needed || p.signalTrial !== config.signalTrial || p.remainingTasks !== message.task.remainingTasks)
               throw Error('inconsistent declaration before assignment');

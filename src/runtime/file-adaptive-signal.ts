@@ -7,6 +7,7 @@ import { ageGuard, scheduledBucket, type ScheduledRead } from './file-age-guard.
 import { directQuery, DIRECTED_QUERY, type SignalAllocation } from './file-directed-query.js';
 import { downstreamValue, DOWNSTREAM_QUERY } from './file-downstream-query.js';
 import { FORECAST_RELEASE_TRIAL, pairedSourceDecision, releaseForecast, releaseLaw } from './file-release-forecast.js';
+import { chooseUnderStress } from './file-terminal-hull.js';
 import { advanceMemory, coldMemory, holdSourceRates, persistenceReceipt, signalProbabilities,
   type SignalMemory, type SignalPair } from './file-signal-persistence.js';
 import { ADAPTIVE_SIGNAL, actionModel, adaptivePrefix, advance, digest, predictive, risks, rowsOf,
@@ -239,7 +240,7 @@ type FutureValue = ReturnType<ReturnType<typeof continuation>>;
 export function forecastSignalWindow(input: WindowInput, history: readonly SignalHistoryRow[],
   signalLearning: SignalLearning | undefined, dispatchDelayMs: number, persistence?: SignalPersistence, guard?: SignalGuard,
   allocation?: SignalAllocation, trial?: SignalTrial) {
-  const paired = input.windowTransfer?.version === 'window-transfer.v3';
+  const paired = input.windowTransfer?.version === 'window-transfer.v3' || input.windowTransfer?.version === 'window-transfer.v4';
   if ((paired || input.windowTransfer?.version === 'window-transfer.v2') && (!isReleaseTrial(trial)
     || guard !== SIGNAL_GUARD || allocation !== undefined))
     throw Error('switching memory requires the historical release trial');
@@ -252,7 +253,7 @@ export function forecastSignalWindow(input: WindowInput, history: readonly Signa
     throw Error('guard requires source persistence');
   if (persistence !== undefined && (persistence !== RENEWING_CHANNEL || input.mode !== 'full' || signalLearning !== undefined))
     throw Error('renewing channel requires active full learning');
-  const { filter, fixed, summary } = adaptivePrefix(input);
+  const { filter, fixed, summary, hull } = adaptivePrefix(input);
   const { channel, memory, scheduled } = channelEvidence(input, signalLearning === 'fixed' ? [] : history, persistence,
     guard === AGE_GUARD ? dispatchDelayMs : undefined);
   const future = continuation(input, channel.counts, fixed, signalLearning === 'fixed')(filter, memory);
@@ -274,8 +275,9 @@ export function forecastSignalWindow(input: WindowInput, history: readonly Signa
     ? pairedSourceDecision(input.scopes, filter, memory, remainingReads, remainingTasks, dispatchDelayMs,
       response, guardDecision, trial === FORECAST_RELEASE_TRIAL)
     : undefined;
+  const decision = hull && pairedSource ? chooseUnderStress(hull, pairedSource) : undefined;
   const forecast = trial === FORECAST_RELEASE_TRIAL && funded && memory && guardDecision?.buy
-    ? pairedSource ? pairedSource.options[pairedSource.probe]!.forecast
+    ? pairedSource ? pairedSource.options[decision?.probe ?? pairedSource.probe]!.forecast
       : releaseForecast(input.scopes, filter, memory, guardDecision.probe, remainingReads, remainingTasks,
         dispatchDelayMs, response)
     : undefined;
@@ -284,6 +286,7 @@ export function forecastSignalWindow(input: WindowInput, history: readonly Signa
     ...(memory ? { persistence: persistenceReceipt(memory) } : {}),
     ...(guardDecision ? { guard: guardDecision } : {}),
     ...(pairedSource ? { pairedSource } : {}),
+    ...(hull ? { hull: { ...hull, ...(decision ? { decision } : {}) } } : {}),
     ...(allocation && memory && funded
       ? { directedAdvantages: queryAdvantages(input.scopes, filter, memory, remainingReads, remainingTasks) } : {}),
     ...(downstream ? { downstream } : {}),
@@ -301,7 +304,7 @@ export function trialOpportunity(index: number, remainingTasks: number, remainin
 export function needsTrialDraw(version: SignalTrial, index: number, window: SignalWindow) {
   return trialOpportunity(index, window.remainingTasks, window.remainingReads)
     && (version === SIGNAL_TRIAL || isReleaseTrial(version) && window.guard?.buy === true
-      && (version !== FORECAST_RELEASE_TRIAL || window.releaseForecast?.allow === true));
+      && !window.hull?.decision?.skip && (version !== FORECAST_RELEASE_TRIAL || window.releaseForecast?.allow === true));
 }
 
 /** A local transition must also match the assignment law, including skips.
@@ -442,14 +445,18 @@ export function planSignalRead(scopes: string[], window: SignalWindow, enabled: 
     || guard && (guard.version !== SIGNAL_GUARD && guard.version !== AGE_GUARD || trial && !releaseTrial || !window.persistence))
     throw Error('incompatible guarded signal program');
   const menu = window.pairedSource;
-  const paired = trial && window.windowTransfer?.version === 'window-transfer.v3' && guard?.buy
+  const monitored = window.windowTransfer?.version === 'window-transfer.v4';
+  const paired = trial && (monitored || window.windowTransfer?.version === 'window-transfer.v3') && guard?.buy
     && trialOpportunity(trial.index, window.remainingTasks, remainingReads);
-  if (!!paired !== !!menu || menu && (!releaseTrial || menu.version !== 'paired-source.v1'
+  const decision = window.hull && menu ? chooseUnderStress(window.hull, menu) : undefined;
+  const probe = decision?.probe ?? menu?.probe ?? guard?.probe ?? scopes.indexOf(nominal.probe);
+  if (monitored !== !!window.hull || !equal(decision, window.hull?.decision)
+    || !!paired !== !!menu || menu && (!releaseTrial || menu.version !== 'paired-source.v1'
     || menu.originalProbe !== guard?.probe || menu.priced !== (releaseTrial === FORECAST_RELEASE_TRIAL)
-    || menu.options[menu.probe]?.forecast.source !== scopes[menu.probe]
-    || menu.priced && !equal(window.releaseForecast, menu.options[menu.probe]?.forecast)))
+    || menu.options[probe]?.forecast.source !== scopes[probe]
+    || menu.priced && !equal(window.releaseForecast, menu.options[probe]?.forecast)))
     throw Error('unbound paired source');
-  const best = guard ? options[menu?.probe ?? guard.probe] : nominal;
+  const best = guard ? options[probe] : nominal;
   const mustForecast = trial !== undefined && releaseTrial === FORECAST_RELEASE_TRIAL && !!guard?.buy
     && trialOpportunity(trial.index, window.remainingTasks, remainingReads);
   if (mustForecast !== !!window.releaseForecast || window.releaseForecast && window.releaseForecast.source !== best.probe)
@@ -457,7 +464,7 @@ export function planSignalRead(scopes: string[], window: SignalWindow, enabled: 
   const veto = window.releaseForecast?.allow === false;
   if (window.releaseForecast && !equal(window.releaseForecast.assignmentLaw,
     veto ? { skip: 1, delayed: 0, immediate: 0 } : releaseLaw)) throw Error('invalid prior release law');
-  const buy = enabled && !veto && remainingReads > 0 && (guard ? guard.buy : best.total > 1e-12);
+  const buy = enabled && !veto && !decision?.skip && remainingReads > 0 && (guard ? guard.buy : best.total > 1e-12);
   const recommended = buy ? 'inspect:' + best.probe : 'none';
   const candidates = ['none', ...scopes.map(s => 'inspect:' + s)];
   if (trial && (!Number.isSafeInteger(trial.index) || trial.index < 0 || window.mode !== 'full'
@@ -471,6 +478,8 @@ export function planSignalRead(scopes: string[], window: SignalWindow, enabled: 
     : undefined;
   const intervention = releaseTrial && trial?.draw !== undefined
     ? assignRelease(candidates, recommended, trial.draw, trial.index, releaseTrial) : undefined;
+  if (decision && enabled && !equal(decision.assignmentLaw, intervention?.release.law ?? { skip: 1, delayed: 0, immediate: 0 }))
+    throw Error('mismatched terminal assignment law');
   const { selected, probabilities } = intervention ?? assign(candidates, recommended, trial?.draw, directed?.allocation);
   const audit = buy && guard?.version === AGE_GUARD && guard.reason === 'scheduled-audit';
   const auditIndex = audit ? scopes.indexOf(best.probe) + 1 : -1;
@@ -487,7 +496,8 @@ export function planSignalRead(scopes: string[], window: SignalWindow, enabled: 
       ...(directed ? { directed } : {}),
       horizon: window.horizon, tailTasks: window.tailTasks, reserve, immediateNet: audit ? -fee : best.immediateNet,
       learning: audit ? 0 : best.learning, total: audit ? -fee - reserve : best.total, reason: !enabled ? 'disabled' : !remainingReads ? 'exhausted'
-        : buy ? 'buy' : veto ? 'release-value' : guard ? 'guard' : best.immediateNet + best.appliedLearning <= 0 ? 'nonpositive' : 'reserve' },
+        : buy ? 'buy' : veto ? 'release-value' : decision?.skip ? 'model-risk' : guard ? 'guard'
+          : best.immediateNet + best.appliedLearning <= 0 ? 'nonpositive' : 'reserve' },
   };
 }
 

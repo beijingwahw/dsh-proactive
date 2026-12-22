@@ -14,6 +14,7 @@ import { ageRule, reconstructAgeGuard, matchesAgeGuard, sameScheduledBucket, pri
   isReleaseRule, validReleaseAssignment } from './score-age-guard.mjs';
 import { reconstructReleaseForecast, matchesReleaseForecast } from './score-release-forecast.mjs';
 import { pairedDecision, matchesPairedSource } from './score-paired-source.mjs';
+import { hullForecast, challengeDecision, matchesHull } from './score-hull-monitor.mjs';
 import { policyTags } from './score-policy-tags.mjs';
 import { extend, hazards, matchesTracking, windowPrefix } from './score-terminal-prefix.mjs';
 
@@ -28,7 +29,7 @@ const vector = (x, y) => Array.isArray(x) && x.length === y.length && y.every((v
 export function guardedEvent(event) {
   return [event.originalReceipt, event.receipt, event.queryReceipt].some(d => d && (
     policyTags(d, event.receipt.context).some(t => t === guardRule || t === ageRule) || d.context.adaptiveWindow?.guard !== undefined
-    || d.context.adaptiveWindow?.pairedSource !== undefined
+    || d.context.adaptiveWindow?.pairedSource !== undefined || d.context.adaptiveWindow?.hull !== undefined
     || d.context.windowPlan?.nominalQuery !== undefined));
 }
 
@@ -130,19 +131,24 @@ function checkPlan(event, state) {
         || guard && !age && slots > 0 && Math.abs(guard.means[i] - model.total) > 4e-9 * remaining;
     })) return 'invalid-guard-quote';
   const priced = state.release === pricedReleaseRule;
-  const paired = w.windowTransfer?.version === 'window-transfer.v3'
-    ? pairedDecision({ ...input, scopes, delay: p.dispatchDelayMs }, guard, priced) : undefined;
-  if (!matchesPairedSource(w.pairedSource, paired?.pairedSource)
-    || priced && w.pairedSource && !equal(w.releaseForecast, w.pairedSource.options[w.pairedSource.probe].forecast))
+  const hull = w.windowTransfer?.version === 'window-transfer.v4' ? hullForecast(prefix) : undefined;
+  const paired = !!hull || w.windowTransfer?.version === 'window-transfer.v3';
+  const menu = paired ? pairedDecision({ ...input, scopes, delay: p.dispatchDelayMs }, guard, priced).pairedSource : undefined;
+  const decision = hull && challengeDecision(hull, menu);
+  const probe = decision?.probe ?? menu?.probe ?? guard?.probe ?? quote.best;
+  if (!matchesPairedSource(w.pairedSource, menu)
+    || priced && w.pairedSource && !equal(w.releaseForecast, w.pairedSource.options[probe].forecast))
     return 'invalid-paired-source';
-  const probe = paired?.pairedSource?.probe ?? guard?.probe ?? quote.best;
+  if (!matchesHull(w.hull, decision ? { ...hull, decision } : hull, w.pairedSource)) return 'invalid-terminal-hull';
   const enabled = p.informationPolicy === 'value', best = quote.options[probe];
-  const forecast = paired ? paired.forecast : priced && guard.buy && memory.windows % 2 === 0 && remaining > 1 && slots > 0
-    ? reconstructReleaseForecast({ ...input, scopes, source: guard.probe, delay: p.dispatchDelayMs }) : undefined;
+  const forecast = priced && guard.buy && memory.windows % 2 === 0 && remaining > 1 && slots > 0
+    ? menu ? menu.options[probe].forecast
+      : reconstructReleaseForecast({ ...input, scopes, source: guard.probe, delay: p.dispatchDelayMs })
+    : undefined;
   if (w.releaseVersion !== (priced ? pricedReleaseRule : undefined)
     || (forecast ? !matchesReleaseForecast(w.releaseForecast, forecast) : w.releaseForecast !== undefined))
     return 'invalid-pre-draw-release-forecast';
-  const veto = forecast?.allow === false;
+  const veto = forecast?.allow === false || decision?.skip === true;
   const nominal = enabled && slots && quote.recommend >= 0 ? 'inspect:' + scopes[quote.recommend] : 'none';
   const opportunity = directed && memory.windows % 2 === 0 && remaining > 1 && slots > 0;
   // Rebuild successor choices from the settled prefix only. Neither the
@@ -173,7 +179,8 @@ function checkPlan(event, state) {
     }
   }
   const buy = directed ? nominal !== 'none' : guard.buy && !veto;
-  const reason = !enabled ? 'disabled' : !slots ? 'exhausted' : buy ? 'buy' : veto ? 'release-value' : guard ? 'guard'
+  const reason = !enabled ? 'disabled' : !slots ? 'exhausted' : buy ? 'buy'
+    : decision?.skip ? 'model-risk' : veto ? 'release-value' : guard ? 'guard'
     : best.immediateNet + best.appliedLearning <= 0 ? 'nonpositive' : 'reserve';
   const costs = 2.2 + .0001 * p.dispatchDelayMs;
   const reference = scopes.find(s => action.context.actionRandomization.numerator < p.actionDistribution.thresholds[s]);
@@ -264,7 +271,7 @@ export function checkGuardSequence({ events, operations }, checkDecisions, direc
     const version = events.find(e => e.receipt.context.phase === 'eval')?.originalReceipt?.context.signalTrial;
     const release = isReleaseRule(version) ? version : undefined;
     if (transfer !== undefined && (!release || guardVersion !== guardRule || events.length !== 31
-      || !['window-transfer.v1', 'window-transfer.v2', 'window-transfer.v3'].includes(transfer?.version)
+      || !['window-transfer.v1', 'window-transfer.v2', 'window-transfer.v3', 'window-transfer.v4'].includes(transfer?.version)
       || !Array.isArray(transfer.weights)))
       return 'unexpected-history-transfer';
     if (release && directed || release === pricedReleaseRule && guardVersion !== guardRule) return 'invalid-release-program';

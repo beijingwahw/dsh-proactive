@@ -355,6 +355,7 @@ function usesGuard(event: FileTrajectoryEvent) {
     hasSignalTag(d, SIGNAL_GUARD) || hasSignalTag(d, AGE_GUARD)
     || (d.context.adaptiveWindow as SignalWindow | undefined)?.guard !== undefined
     || (d.context.adaptiveWindow as SignalWindow | undefined)?.pairedSource !== undefined
+    || (d.context.adaptiveWindow as SignalWindow | undefined)?.hull !== undefined
     || (d.context.adaptiveWindow as SignalWindow | undefined)?.releaseVersion !== undefined
     || (d.context.adaptiveWindow as SignalWindow | undefined)?.releaseForecast !== undefined
     || (d.context.windowPlan as { release?: unknown } | undefined)?.release !== undefined

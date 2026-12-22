@@ -5,6 +5,7 @@ import { guardDecision } from './score-guard-decision.mjs';
 import { signalBranches } from './score-file-signal.mjs';
 import { reconstructReleaseForecast } from './score-release-forecast.mjs';
 import { pairedDecision } from './score-paired-source.mjs';
+import { hullForecast, challengeDecision } from './score-hull-monitor.mjs';
 import { isReleaseRule, pricedReleaseRule } from './score-age-guard.mjs';
 import { extend, hazards } from './score-terminal-prefix.mjs';
 
@@ -23,9 +24,14 @@ export function historyRule({ prefix, memory, slots, remaining, version, delay, 
   const input = { prefix, extend, hazards, slots, remaining, shift, memory };
   const guard = guardDecision(input);
   const randomized = memory.windows % 2 === 0 && remaining > 1 && slots > 0;
-  const menu = sourceMode && pairedDecision({ ...input, scopes, delay }, guard, version === pricedReleaseRule, sourceMode);
-  const probe = menu?.pairedSource?.probe ?? guard.probe;
-  const veto = menu ? menu.forecast?.allow === false : guard.buy && randomized && version === pricedReleaseRule
+  const challenge = ['adaptive', 'skipOnly', 'always'].includes(sourceMode);
+  const menu = sourceMode && pairedDecision({ ...input, scopes, delay }, guard, version === pricedReleaseRule,
+    challenge ? 'robust' : sourceMode);
+  const decision = challenge && menu.pairedSource
+    ? challengeDecision(hullForecast(prefix), menu.pairedSource, sourceMode) : undefined;
+  const probe = decision?.probe ?? menu?.pairedSource?.probe ?? guard.probe;
+  const veto = menu ? decision?.skip || menu.pairedSource?.options[probe].eligible === false
+    : guard.buy && randomized && version === pricedReleaseRule
     && !reconstructReleaseForecast({ ...input, scopes, source: guard.probe, delay }).allow;
   const recommended = guard.buy && !veto ? 'inspect:' + scopes[probe] : 'none';
   const arm = randomized && recommended !== 'none'

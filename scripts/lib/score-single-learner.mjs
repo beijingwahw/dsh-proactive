@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { isDeepStrictEqual as equal } from 'node:util';
 import { IndependentFileCalibration } from './file-evidence-learning-audit.mjs';
 import { extend, matchesTracking, windowPrefix } from './score-terminal-prefix.mjs';
+import { hullForecast, challengeDecision, matchesHull } from './score-hull-monitor.mjs';
 
 const scopes = ['root', 'secondary'];
 const context = 'file-task/1000';
@@ -16,6 +17,8 @@ function matchesForecast(event, windows, prefix, transfer) {
   // A 31-task calendar fits in the 32-window model. The entire preceding
   // prefix must already be observed before using it for this task.
   const n = windows.length, counts = [0, 0, 0, 0];
+  const monitored = transfer?.version === 'window-transfer.v4' && task.phase === 'eval';
+  const hull = monitored ? hullForecast(prefix) : undefined;
   for (const row of windows) counts[cell(row.changes)]++;
   const predictions = { root: (1 + counts[2] + counts[3]) / (n + 2),
     secondary: (1 + counts[1] + counts[3]) / (n + 2) };
@@ -23,7 +26,10 @@ function matchesForecast(event, windows, prefix, transfer) {
     maxRecent: 32, predictions, samples: { root: n, secondary: n },
     joint: { version: 'joint-pair.v1', scopes, counts, windowIds: windows.map(w => w.id) } };
   for (const { context: c } of [prior, action]) {
+    const menu = c.adaptiveWindow?.pairedSource;
+    const decision = hull && challengeDecision(hull, menu);
     if (c.parameterAt !== task.windowStart || c.worldForecastTarget !== 'baseline-change-given-file-task'
+      || !matchesHull(c.adaptiveWindow?.hull, decision ? { ...hull, decision } : hull, menu)
       || !matchesTracking(c.adaptiveWindow?.tracking, task.phase === 'train' ? undefined : prefix.tracking)
       || !equal(c.windowForecast, forecast) || !equal(c.rawPredictions, prior.predictions)) return false;
   }

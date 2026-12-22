@@ -31,8 +31,9 @@ function selection({ comparison, reads }) {
     reason: reads === 10 ? 'quota-exhausted' : selected ? 'buy' : 'no-positive-value' };
 }
 
-export function preparePriorSelection(history, registryDigest, prefixHead, nextPanelDigest, tracking = false, paired = false) {
-  if (paired && !tracking) throw Error('unbound-paired-selection');
+export function preparePriorSelection(history, registryDigest, prefixHead, nextPanelDigest,
+  tracking = false, paired = false, monitored = false) {
+  if (monitored && !paired || paired && !tracking) throw Error('unbound-paired-selection');
   const { input, priors } = history.selectionInput();
   // The third calendar starts immediately after freezing. These two rules
   // must tie in every possible completion, including after any one answer.
@@ -44,7 +45,7 @@ export function preparePriorSelection(history, registryDigest, prefixHead, nextP
   }
   const plan = { version: 'prior-selection.v1', registryDigest, prefixHead, nextPanelDigest,
     ...(tracking ? { memoryTracking: 'switching-memory.v1' } : {}),
-    ...(paired ? { sourceSelection: 'paired-source.v1' } : {}),
+    ...(paired ? { sourceSelection: monitored ? 'paired-source.v2' : 'paired-source.v1' } : {}),
     source: 'staggered-rollup-early', decisionInputDigest: hash(input), reads: input.reads,
     available: 10 - input.reads, feeTicks: fee, priors, equivalentOnSelection: [['transfer', 'frozen']],
     decision: selection(input) };
@@ -57,6 +58,8 @@ export function selectionFiles(root, digest) {
 
 function priorReceipt(plan) {
   if (plan.source !== 'staggered-rollup-early') throw Error('invalid-prior-selection-source');
+  if (plan.sourceSelection !== undefined && (plan.memoryTracking !== 'switching-memory.v1'
+    || !['paired-source.v1', 'paired-source.v2'].includes(plan.sourceSelection))) throw Error('unbound-paired-selection');
   const { selected, before } = plan.decision;
   let evidence = null;
   if (selected) {
@@ -72,7 +75,8 @@ function priorReceipt(plan) {
   const after = selected ? selected.answers[evidence.bit] : before;
   const prior = plan.priors[after.choice];
   const windowTransfer = plan.memoryTracking
-    ? { version: plan.sourceSelection ? 'window-transfer.v3' : 'window-transfer.v2',
+    ? { version: plan.sourceSelection === 'paired-source.v2' ? 'window-transfer.v4'
+      : plan.sourceSelection === 'paired-source.v1' ? 'window-transfer.v3' : 'window-transfer.v2',
       heads: prior.heads, weights: prior.weights } : prior;
   return { version: 'prior-receipt.v1', planDigest: hash(plan), evidence,
     reads: Number(!!selected), feeTicks: selected ? fee : 0, after, windowTransfer };

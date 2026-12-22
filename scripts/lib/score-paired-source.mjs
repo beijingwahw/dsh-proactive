@@ -2,6 +2,7 @@
 // can change the response to a bit or replan after the terminal label.
 import { matchesReleaseForecast, reconstructReleasePrices, scoreFrozenRelease } from './score-release-forecast.mjs';
 import { pricedReleaseRule, releaseRule } from './score-age-guard.mjs';
+import { challengeDecision, scoreHullCalendar } from './score-hull-monitor.mjs';
 
 export const pairedSourceRule = 'paired-source.v1';
 const sources = [0, 1];
@@ -88,16 +89,13 @@ export function matchesPairedSource(actual, expected) {
 // Hold the *actual* prefix, quota, action ticket and release ticket fixed.
 // A different source's bit remains unknown, including if neither possible
 // answer could have redirected the final file on this ticket.
-function localChange(event, menu, frame) {
+function localChange(event, originalProbe, oldPaid) {
   const { candidates, context } = event.originalReceipt;
-  const { probe, originalProbe, options } = menu;
-  const oldPaid = frame.bit !== null && options[originalProbe].eligible;
   const source = candidates[originalProbe];
   const originalQuery = oldPaid ? 'inspect:' + source : 'none';
   const changedQuery = originalQuery !== event.queryReceipt.chosenModel;
   const actual = event.receipt.chosenModel;
   if (!changedQuery) return { originalQuery, changedQuery, possibleFiles: [actual], file: 'same' };
-  if (probe === originalProbe || frame.bit === null) throw Error('inconsistent-source-change');
   const preferences = oldPaid
     ? event.queryReceipt.context.windowPlan.options[originalProbe].responses.map(r => r.action)
     : [context.actionDistribution.preferred];
@@ -113,16 +111,18 @@ function localChange(event, menu, frame) {
 // Only called on the independently admitted final calendar. The chosen
 // branch is scored with the original receipt, including guarded-route
 // purchases whose priced counterpart would have abstained.
-export function scorePairedSources(events, policy, pairs) {
+export function scorePairedSources(events, policy, pairs, tickets) {
   if (events.length !== 31 || ![releaseRule, pricedReleaseRule].includes(policy))
     throw Error('invalid-paired-source-calendar');
+  const monitored = events[10].originalReceipt.context.adaptiveWindow.windowTransfer.version === 'window-transfer.v4';
   const scored = events.slice(10).map((event, i) => {
     const p = event.originalReceipt.context, w = p.adaptiveWindow;
     const target = Number(event.evidence.verdict.goalAchieved);
     const paid = event.queryReceipt.chosenModel !== 'none';
     const opportunity = i % 2 === 0 && i < 20 && w.remainingReads > 0 && w.guard.buy;
     if (event.taskId !== 'window-' + (i + 11) || p.phase !== 'eval' || p.signalTrial !== policy
-      || p.dispatchDelayMs !== 500 || w.windowTransfer.version !== 'window-transfer.v3'
+      || p.dispatchDelayMs !== 500 || w.windowTransfer.version !== (monitored ? 'window-transfer.v4' : 'window-transfer.v3')
+      || !!w.hull !== monitored || !!w.hull?.decision !== (monitored && opportunity)
       || typeof event.evidence.verdict.goalAchieved !== 'boolean' || opportunity !== !!w.pairedSource
       || opportunity && (w.pairedSource.version !== pairedSourceRule || w.pairedSource.priced !== (policy === pricedReleaseRule)))
       throw Error('unbound-paired-source-calendar');
@@ -133,13 +133,14 @@ export function scorePairedSources(events, policy, pairs) {
   let assigned = 0;
   const decisions = [];
   for (const { event } of scored) {
-    const { pairedSource: menu, tracking, cells } = event.originalReceipt.context.adaptiveWindow;
+    const { pairedSource: menu, tracking, cells, hull } = event.originalReceipt.context.adaptiveWindow;
     if (!menu) continue;
-    const { options, probe, nominalProbe, originalProbe } = menu;
+    const { options, nominalProbe, originalProbe } = menu;
+    const probe = hull?.decision.probe ?? menu.probe;
     const selected = options[probe], original = options[originalProbe];
     const frame = calibration.rows[decisions.length];
     const { candidates } = event.originalReceipt, query = event.queryReceipt;
-    const source = candidates[probe], randomized = selected.eligible;
+    const source = candidates[probe], randomized = selected.eligible && !hull?.decision.skip;
     const probability = randomized ? .75 : 0;
     if (frame?.taskId !== event.taskId || randomized !== frame.randomized || selected.forecast.source !== source
       || query.context.windowPlan.probe !== source || query.behaviorProbabilities.none !== 1 - probability
@@ -172,16 +173,29 @@ export function scorePairedSources(events, policy, pairs) {
     const disagree = options.every(o => o?.eligible)
       && Math.sign(rank(options[0].slowNet) - rank(options[1].slowNet))
         * Math.sign(rank(options[0].fastNet) - rank(options[1].fastNet)) < 0;
-    const nominal = options[nominalProbe];
-    const regretReduction = nominal.regret - selected.regret;
-    const nominalCost = nominal.forecast.paidNet - selected.forecast.paidNet;
+    // These two accounting identities concern the original two-expert
+    // ranking only. A new stress scenario may reverse that ordering.
+    const nominal = options[nominalProbe], baseline = options[menu.probe];
+    const regretReduction = nominal.regret - baseline.regret;
+    const nominalCost = nominal.forecast.paidNet - baseline.forecast.paidNet;
     if (regretReduction < -1e-9 || nominalCost < -1e-9) throw Error('dominated-source-ranking');
     const paid = frame.bit !== null;
+    const ticket = tickets?.[event.taskId];
+    if (monitored && (!Number.isSafeInteger(ticket) || ticket < 0 || ticket >= 2 ** 48
+      || paid !== (randomized && ticket >= 2 ** 46))) throw Error('unbound-source-ticket');
+    const paidTicket = monitored ? ticket >= 2 ** 46 : paid;
+    const alternative = (i, skip = false) => localChange(event, i, !skip && paidTicket && options[i].eligible);
+    const skipOnly = hull && challengeDecision(hull, menu, 'skipOnly');
+    const always = hull && challengeDecision(hull, menu, 'always');
     decisions.push({ taskId: event.taskId, original: candidates[originalProbe], nominal: candidates[nominalProbe],
-      sameHistory: localChange(event, menu, frame),
+      sameHistory: alternative(originalProbe),
+      ...(hull ? { riskSkip: hull.decision.skip, strength: hull.strength,
+        nominalSource: alternative(nominalProbe), pairedOriginal: alternative(menu.probe),
+        skipOnly: alternative(skipOnly.probe, skipOnly.skip), alwaysChallenge: alternative(always.probe, always.skip),
+        preStressSource: candidates[menu.probe], stressNet: hull.decision.stressNet, regrets: hull.decision.regrets } : {}),
       source, slowShare, quotes, disagree, regretReduction, nominalCost,
-      rerouted: probe !== originalProbe, restored: randomized && !original.eligible,
-      robustOverride: probe !== nominalProbe, paid, arm: frame.arm, randomized, sourceReadProbability: probability,
+      rerouted: probe !== originalProbe && !hull?.decision.skip, restored: randomized && !original.eligible,
+      robustOverride: menu.probe !== nominalProbe, paid, arm: frame.arm, randomized, sourceReadProbability: probability,
       actualArmProbability: randomized ? frame.propensity : 1, realizedQuery: query.chosenModel });
   }
   if (assigned !== pairs.length || decisions.length !== calibration.rows.length) throw Error('missing-paired-source-decision');
@@ -193,12 +207,19 @@ export function scorePairedSources(events, policy, pairs) {
     pricedVeto: eligibleCounts.filter(n => !n).length, single: eligibleCounts.filter(n => n === 1).length,
     two: eligibleCounts.filter(n => n === 2).length, twoWithoutStrictConflict: eligibleCounts.filter(n => n === 2).length - count('disagree'),
     reroutedButSkipped: decisions.filter(r => r.rerouted && !r.paid).length,
+    ...(monitored ? { riskSkips: count('riskSkip'),
+      changedByRiskSkip: decisions.filter(r => r.riskSkip && r.pairedOriginal.changedQuery).length,
+      riskSkipsAgainstLegacy: decisions.filter(r => r.riskSkip && r.sameHistory.changedQuery).length,
+      changedByChallenge: decisions.filter(r => r.skipOnly.changedQuery).length } : {}),
     changedQueryByFile: Object.fromEntries(['same', 'changed', 'unresolved'].map(status => [status,
       decisions.filter(r => r.sameHistory.changedQuery && r.sameHistory.file === status).length])) };
   if (funnel.starts !== funnel.exhausted + funnel.guardRefused + funnel.pricedVeto + funnel.single + funnel.two
-    || count('rerouted') !== funnel.reroutedButSkipped + Object.values(funnel.changedQueryByFile).reduce((a, b) => a + b, 0))
+    || count('rerouted') + (funnel.riskSkipsAgainstLegacy ?? 0)
+      !== funnel.reroutedButSkipped + Object.values(funnel.changedQueryByFile).reduce((a, b) => a + b, 0))
     throw Error('inconsistent-source-funnel');
-  return { version: pairedSourceRule, policy, opportunities: decisions.length, paid: count('paid'),
+  return { version: monitored ? 'paired-source.v2' : pairedSourceRule, policy, opportunities: decisions.length, paid: count('paid'),
+    ...(monitored ? { terminalEvidence: scoreHullCalendar(events),
+      rankingScope: 'robustOverride, regretReduction and nominalCost describe pairedOriginal versus nominalSource before stress. On a risk skip, source indexes the retained quote only.' } : {}),
     disagreements: count('disagree'), rerouted: count('rerouted'), restored: count('restored'),
     robustOverrides: count('robustOverride'), funnel, decisions, calibration,
     scope: 'Forecast errors score only the realized arm. Unchosen sources have zero read probability at this decision.',

@@ -5,6 +5,8 @@
 [![Node](https://img.shields.io/badge/Node-%3E%3D22.18-339933?logo=nodedotjs&logoColor=white)](#installation)
 [![topic](https://img.shields.io/badge/topic-dsh--plugin-8250df)](https://github.com/topics/dsh-plugin)
 
+[When both forecasts miss the same pattern](./docs/terminal-hull.md) · Learn transitions from verified outcomes and separate their decision value from the savings of skipping a read. Optional offline protocol, with no measured results yet.
+
 [Memory across time periods](./docs/history-transfer.md) · The protocol [selects which experience to retain](./docs/prospective-prior.md), then [adjusts its weight using verified outcomes](./docs/switching-memory.md). An optional [comparison of two sources before purchase](./docs/paired-source.md) asks when disagreement between short- and long-term forecasts should change which file to inspect. Offline only, with no measured results yet.
 
 [Single-route learning](./docs/single-route.md) · An optional historical replay executes one program per calendar and learns only from its verified outcomes. v1 is the fixed baseline and v2 mixes five explicit memory horizons. The scorer separates calendar value from the effect of earlier feedback on the next task. An optional preregistered target stops collection when even the most favorable remaining assignments cannot supply enough evidence. [Paired replay](./docs/veto-route.md) remains available. Both are disabled by default. No measured improvement has been established.

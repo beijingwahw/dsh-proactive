@@ -160,15 +160,17 @@ export function scoreFrozenRelease(scored, fromMenu = false) {
   const rows = [];
   for (const [index, first] of scored.entries()) {
     const prior = first.event.originalReceipt, window = prior.context.adaptiveWindow;
-    const option = fromMenu ? window.pairedSource?.options[window.pairedSource.probe] : undefined;
+    const decision = window.hull?.decision;
+    const option = fromMenu ? window.pairedSource?.options[decision?.probe ?? window.pairedSource.probe] : undefined;
     const forecast = fromMenu ? option?.forecast : window.releaseForecast;
     if (!forecast) continue;
     const second = scored[index + 1], assignment = first.event.queryReceipt.context.windowPlan.release;
     // The guarded route does not veto an otherwise approved purchase on
     // price. A nested quote's priced law is never a behavior propensity.
-    const allowed = fromMenu ? option.eligible : forecast.allow;
-    const law = fromMenu ? { skip: .25, delayed: .25, immediate: .5 } : forecast.assignmentLaw;
+    const allowed = !decision?.skip && (fromMenu ? option.eligible : forecast.allow);
+    const law = decision?.assignmentLaw ?? (fromMenu ? { skip: .25, delayed: .25, immediate: .5 } : forecast.assignmentLaw);
     if (index % 2 || !second || allowed !== Boolean(assignment)
+      || decision && !same(law, allowed ? { skip: .25, delayed: .25, immediate: .5 } : { skip: 1, delayed: 0, immediate: 0 })
       || assignment && !same(assignment.law, law)) return null;
     // With the last read spent, both paid paths must implement the same
     // blind successor. A direct hit cannot count as learning in this pair.

@@ -5,7 +5,7 @@ import { isDeepStrictEqual as equal } from 'node:util';
 import { buildPersistence, checkPersistence, stepPersistence } from './score-channel-persistence.mjs';
 import { historyRule, historyChoices } from './score-history-intervention.mjs';
 import { rankHistoryReview } from './score-history-review.mjs';
-import { compareClockPlans, compareHistoryPolicies, compareSourcePlans, priorPolicyNames } from './score-history-policies.mjs';
+import { compareClockPlans, compareHistoryPolicies, compareSourcePlans, compareSkipPlans, priorPolicyNames } from './score-history-policies.mjs';
 import { empty, extend, matchesTracking } from './score-terminal-prefix.mjs';
 
 const limit = 10, horizon = 21;
@@ -113,7 +113,7 @@ function replay(days, prefixes, intervention) {
     }
     if (slots < 0 || full.windows !== i || visible.windows !== i) throw Error('invalid-history-path-state');
     const day = days[i], prefix = prefixes[i];
-    const sourceMode = intervention.restoreSource === i ? undefined : intervention.sourceMode;
+    const sourceMode = intervention.restoreSource === i ? intervention.restoreMode : intervention.sourceMode;
     const rule = intervention.blind ? noRead(intervention.fixed ?? files[Number(prefix.cells[1] > prefix.cells[2])])
       : historyRule({ prefix, slots, remaining: horizon - i, memory: visible,
         version: day.version, delay: 500, ticket: day.ticket, sourceMode });
@@ -213,7 +213,7 @@ function firstChanges(trace) {
 }
 
 export function scoreHistoryPaths({ events, tickets, labels, reward, weights, frozen, shuffled,
-  selectedPolicy = 'transfer', selectionOnly = false, switching, paired = false }) {
+  selectedPolicy = 'transfer', selectionOnly = false, switching, paired = false, monitored = false }) {
   if (!priorPolicyNames.includes(selectedPolicy)) throw Error('invalid-history-selected-policy');
   if (!weights || !frozen || !shuffled) throw Error('missing-history-control-prior');
   const { days, reads, realized, version } = facts(events, tickets, labels, reward);
@@ -221,9 +221,9 @@ export function scoreHistoryPaths({ events, tickets, labels, reward, weights, fr
   // even on those paths, keeping transfer bound to the unmodified history.
   const priors = { transfer: weights, reset: [.25, .25, .25, .25], frozen, shuffled };
   const dynamic = switching !== undefined;
-  if (paired && !dynamic) throw Error('missing-source-experts');
-  const sourceMode = paired ? 'robust' : undefined;
-  const contract = paired ? 'window-transfer.v3' : dynamic ? 'window-transfer.v2' : 'window-transfer.v1';
+  if (paired && !dynamic || monitored && !paired) throw Error('missing-source-experts');
+  const sourceMode = monitored ? 'adaptive' : paired ? 'robust' : undefined;
+  const contract = monitored ? 'window-transfer.v4' : paired ? 'window-transfer.v3' : dynamic ? 'window-transfer.v2' : 'window-transfer.v1';
   if (events.slice(10).some(e => {
     const transfer = e.originalReceipt.context.adaptiveWindow.windowTransfer;
     return transfer?.version !== contract || !equal(transfer.weights, priors[selectedPolicy]);
@@ -270,9 +270,11 @@ export function scoreHistoryPaths({ events, tickets, labels, reward, weights, fr
     let trackingVsClock, trackingVsClockReplan;
     const sourceTraces = {}, sourcePaths = {};
     const sourceControls = paired ? ['legacySource', 'nominalSource'] : [];
+    if (monitored) sourceControls.push('pairedOriginal', 'skipOnly', 'alwaysChallenge');
     for (const name of [...trackingControls, 'trackingNoRead', ...sourceControls]) {
       const mode = name === 'fast' || name === 'legacySource' ? undefined
-        : name === 'nominalSource' ? 'nominal' : sourceMode;
+        : name === 'nominalSource' ? 'nominal' : name === 'pairedOriginal' ? 'robust'
+        : name === 'skipOnly' ? 'skipOnly' : name === 'alwaysChallenge' ? 'always' : sourceMode;
       const paths = name === 'trackingNoRead' ? replay(days, actual, { blind: true })
         : replay(days, sourceControls.includes(name) ? actual : switching[name], { sourceMode: mode });
       const control = summarize(paths, realized);
@@ -311,19 +313,29 @@ export function scoreHistoryPaths({ events, tickets, labels, reward, weights, fr
         throw Error('inconsistent-source-path-bounds');
       // A recommendation can change on a skip ticket with no effect on
       // either history. Fork only at the first physical read difference.
-      const first = sourceTraces.legacySource.findIndex(row => row.query !== 'same');
-      let firstSourceChange = null;
-      if (first >= 0) {
-        const paths = replay(days, actual, { sourceMode, restoreSource: first });
+      function firstChange(trace, restoreMode) {
+        const first = trace.findIndex(row => row.query !== 'same');
+        if (first < 0) return null;
+        const paths = replay(days, actual, { sourceMode, restoreSource: first, restoreMode });
         const result = summarize(paths, realized, first);
-        const prefix = sourceTraces.legacySource[first];
+        const prefix = trace[first];
         if (prefix.query !== 'changed' || prefix.low !== result.atStart.low || prefix.high !== result.atStart.high
           || paths.some(path => path.steps[first].executed === days[first].executed))
           throw Error('invalid-first-source-change');
-        firstSourceChange = { taskId: days[first].taskId, actualQuery: days[first].executed,
+        return { taskId: days[first].taskId, actualQuery: days[first].executed,
           originalQuery: paths[0].steps[first].executed, ...result };
       }
+      const firstSourceChange = firstChange(sourceTraces.legacySource);
       Object.assign(trackingReport, { sourceTraces, nominalVsLegacy, firstSourceChange });
+      if (monitored) {
+        const skipVsPaired = compareSkipPlans(sourcePaths.skipOnly, sourcePaths.pairedOriginal);
+        const combined = controls.pairedOriginal.difference, learned = controls.skipOnly.difference;
+        if (ticks(combined.low) < ticks(learned.low) + ticks(skipVsPaired.low)
+          || ticks(combined.high) > ticks(learned.high) + ticks(skipVsPaired.high))
+          throw Error('inconsistent-hull-path-bounds');
+        Object.assign(trackingReport, { skipVsPaired,
+          firstChallengeChange: firstChange(sourceTraces.skipOnly, 'skipOnly') });
+      }
     }
   }
 
@@ -339,13 +351,14 @@ export function scoreHistoryPaths({ events, tickets, labels, reward, weights, fr
     return { taskId: days[index].taskId, actualArm: days[index].arm,
       change: change.skip ? 'skip-purchase' : change.arm, ...result };
   }
-  return { version: paired ? 'history-paths.v3' : dynamic ? 'history-paths.v2' : 'history-paths.v1', releasePolicy: version,
+  return { version: monitored ? 'history-paths.v4' : paired ? 'history-paths.v3' : dynamic ? 'history-paths.v2' : 'history-paths.v1', releasePolicy: version,
     tasks: horizon, allowance: limit, actual: realizedPolicy, ...trackingReport,
     controls, comparison, firstPurchase: fork(purchase, { skip: true }),
     firstPaidLottery: fork(disclosure, { arm: days[disclosure]?.arm === 'immediate' ? 'delayed' : 'immediate' }),
     direction: 'actual minus alternative in work-credits. At a fork the comparison starts at the named task.'
       + (dynamic ? ' planningOnly compares clockReplan minus clockOnly, both unexecuted.' : '')
-      + (paired ? ' nominalVsLegacy compares nominalSource minus legacySource, both unexecuted.' : ''),
+      + (paired ? ' nominalVsLegacy compares nominalSource minus legacySource, both unexecuted.' : '')
+      + (monitored ? ' skipVsPaired compares skipOnly minus pairedOriginal on shared completions. firstChallengeChange removes the transition stress for one decision only.' : ''),
     assumptions: 'Fixed calendar, version, draws, same-action delivery and non-read charges. Other deliveries bounded by terminal changes. Unknown early signals may take either value.',
     interpretation: 'Conditional path bounds only. No leaf probabilities, population inference or measured alternative CPU costs.',
     promotionAuthorized: false };

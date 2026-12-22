@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import type { ScopeWindowEvidence } from '../scope-window.js';
 import { priceActiveInformation } from './active-information-value.js';
 import { fileActionDistribution } from './file-action-sampling.js';
+import { TerminalHull } from './file-terminal-hull.js';
 import { FILE_CHANGE_CONTRACT as tariff, FILE_INFORMATION_COST as fee, type FileLearningMode } from './file-change-contract.js';
 
 export const ADAPTIVE_WINDOW = 'adaptive-window-budget.v1' as const;
@@ -153,14 +154,14 @@ function continuation(filter: Filter, mode: FileLearningMode, fixed: number | un
 }
 
 export type WindowTransfer = {
-  version: 'window-transfer.v1' | 'window-transfer.v2' | 'window-transfer.v3';
+  version: 'window-transfer.v1' | 'window-transfer.v2' | 'window-transfer.v3' | 'window-transfer.v4';
   heads: string[];
   weights: number[];
 };
 const transferGrid = 2 ** 32;
 
 export function copyWindowTransfer(value: WindowTransfer): WindowTransfer {
-  if (!value || !['window-transfer.v1', 'window-transfer.v2', 'window-transfer.v3'].includes(value.version)
+  if (!value || !['window-transfer.v1', 'window-transfer.v2', 'window-transfer.v3', 'window-transfer.v4'].includes(value.version)
     || Object.keys(value).sort().join(',') !== 'heads,version,weights'
     || !Array.isArray(value.heads) || !value.heads.length || value.heads.length > 3
     || value.version !== 'window-transfer.v1' && value.heads.length !== 3
@@ -215,6 +216,7 @@ export function adaptivePrefix(input: WindowInput) {
   const [a, b] = scopes;
   const prior = input.windowTransfer === undefined ? undefined : copyWindowTransfer(input.windowTransfer);
   let filter = cold(prior);
+  const monitor = prior?.version === 'window-transfer.v4' ? new TerminalHull() : undefined;
   const sources: [string, number, number][] = [];
   const ids = new Set<string>();
   let last = -1;
@@ -223,6 +225,7 @@ export function adaptivePrefix(input: WindowInput) {
     if (ids.has(row.id) || row.observedAt > before || row.observedAt < row.windowEnd || row.windowStart < last ||
       typeof row.changes[a] !== 'boolean' || typeof row.changes[b] !== 'boolean') throw Error('invalid adaptive window prefix');
     const y = 2 * Number(row.changes[a]) + Number(row.changes[b]);
+    if (monitor && !Array.isArray(filter)) monitor.settle(y, predictive(filter.slow), predictive(filter.fast));
     filter = advance(filter, y);
     sources.push([row.id, row.observedAt, y]);
     ids.add(row.id);
@@ -246,7 +249,8 @@ export function adaptivePrefix(input: WindowInput) {
     // No such label is different from a label with zero relevance.
     retained: tasks > sources.length ? null : sum(rows.slice(tasks).map(row => sum(row.weights))),
   }));
-  return { filter, fixed, summary: {
+  const hull = tracking && monitor?.forecast(tracking.slowCells, tracking.fastCells);
+  return { filter, fixed, hull, summary: {
     ...(prior ? { windowTransfer: prior } : {}),
     ...(tracking ? { tracking } : {}),
     mode, prefixDigest: digest([scopes, sources]), windows: sources.length,

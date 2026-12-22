@@ -1218,7 +1218,8 @@ function scoreBoundArchive(directory, { requireTrial = false, requireRenewal = f
       const transfer = proposal.windowTransfer;
       if (current.history?.index) {
         if (!(expectedTransfer?.version === 'window-transfer.v1'
-          || current.history.index === 3 && ['window-transfer.v2', 'window-transfer.v3'].includes(expectedTransfer?.version))
+          || current.history.index === 3
+            && ['window-transfer.v2', 'window-transfer.v3', 'window-transfer.v4'].includes(expectedTransfer?.version))
           || !equal(transfer, expectedTransfer)
           || transfer.heads.length !== current.history.index)
           return refusal('unbound-calendar-transfer');
@@ -1359,15 +1360,18 @@ function scoreBoundArchive(directory, { requireTrial = false, requireRenewal = f
             return refusal('early-release-inventory-mismatch', { branch, taskId: id });
           const executionAt = task.windowEnd + (task.dispatchDelayMs ?? 0);
           const attempt = exported.operations.records.find(op => op.id === e.operationId)?.attempts?.[0];
+          const window = e.originalReceipt.context.adaptiveWindow;
           const trialStart = paired && task.phase === 'eval' && (index - binding.train) % 2 === 0
             && remainingTasks > 1 && e.originalReceipt.context.informationAllowance.remaining > 0
-            && (!timingTrial || e.originalReceipt.context.adaptiveWindow.guard.buy)
-            && (!forecast || e.originalReceipt.context.adaptiveWindow.releaseForecast?.allow === true);
+            && (!timingTrial || window.guard.buy === true)
+            && !window.hull?.decision?.skip
+            && (!forecast || window.releaseForecast?.allow === true);
           if (barrier && (!declaration || !equal(declaration, {
             version: 'signal-prior.v1', taskId: id, prior: e.originalReceipt, needed: trialStart,
             actorCpu: declaration.actorCpu, hostCpu: declaration.hostCpu, wall: declaration.wall,
           }))) return refusal('unbound-pre-assignment-declaration', { branch, taskId: id });
-          if (trialStart && e.queryReceipt.context.randomization?.numerator !== tape.draws[id])
+          if (trialStart ? e.queryReceipt.context.randomization?.numerator !== tape.draws[id]
+            : barrier && e.queryReceipt.context.randomization !== undefined)
             return refusal('query-trial-draw-mismatch', { branch, taskId: id });
           if (single) {
             const evidence = inspectTrajectoryOutcome(e, exported.operations);
