@@ -9,6 +9,7 @@ import { scoreSingleArchive } from '../score-file-adaptive-window.mjs';
 import { adaptiveReleasePanel, chronologicalBinding, chronologicalPanels, firstVetoAnalysisDigest } from './adaptive-release-panel.mjs';
 import { createHistoryTransfer } from './score-history-transfer.mjs';
 import { settleHistoryReview } from './score-history-acquisition.mjs';
+import { preparePriorSelection, verifyPriorSelection } from './score-history-selection.mjs';
 import { createSingleReplay } from './score-single-memory.mjs';
 import { createSingleSupport } from './score-single-support.mjs';
 import { singleFamily, adaptiveFamily, singleFeasibility, summarizeSingleContrasts } from './score-single-contrasts.mjs';
@@ -40,7 +41,8 @@ function schedule(path, expectedDigest) {
   const manifest = JSON.parse(bytes), { runs, version: scheme, supportTarget } = manifest;
   const version = versions.get(scheme);
   const chronological = manifest.history === 'release-history.v1';
-  const optional = chronological ? { history: manifest.history }
+  const prospective = chronological && manifest.priorSelection === 'prior-selection.v1';
+  const optional = chronological ? { history: manifest.history, ...(prospective ? { priorSelection: manifest.priorSelection } : {}) }
     : Object.hasOwn(manifest, 'supportTarget') ? { supportTarget } : {};
   if (chronological) requireFact(version === 'single-route.v2' && runs?.length === chronologicalPanels.length,
     'invalid-history-schedule');
@@ -74,13 +76,14 @@ function schedule(path, expectedDigest) {
       singleRoute: version, analysis, runId, signalTrial: 'paired-query.v1', trialTapeDigest }),
     'unmatched-single-declaration');
     roots.add(root); ids.add(runId); pins.add(trialTapeDigest);
-    return { root, panel, panelDigest, runId, version, scheme, supportTarget, chronological, trialTapeDigest };
+    return { root, panel, panelDigest, runId, version, scheme, supportTarget, chronological, trialTapeDigest,
+      prospective, registryRoot };
   });
 }
 
-function readCalendar(slot, registryDigest, index, totalRuns, prefixHead, seen, history) {
+function readCalendar(slot, registryDigest, index, totalRuns, prefixHead, seen, history, commitment) {
   const { root, panelDigest, runId, panel, version } = slot;
-  const expectedTransfer = history?.expect();
+  const expectedTransfer = commitment?.receipt.windowTransfer ?? history?.expect();
   const report = scoreSingleArchive(root, { expectedPanelDigest: panelDigest, expectedTransfer });
   requireFact(report.identifiable, report.reason ?? 'rejected-single-archive');
   const { binding, trajectory, score, proposal, selection, applied, open, finish, tape, resources } = report;
@@ -104,6 +107,7 @@ function readCalendar(slot, registryDigest, index, totalRuns, prefixHead, seen, 
     returnBounds: [-51.25, 173.25] };
   requireFact(plans.context === context && equal(proposal, { version, runId, panelDigest, index, totalRuns,
     registryDigest, prefixHead, restored, trainingHead: before.at(-1).hash, changes, contract, plans,
+    ...(commitment ? { priorReceiptDigest: commitment.digest } : {}),
     ...(expectedTransfer ? { windowTransfer: proposal.windowTransfer } : {}), ...clock(proposal) }),
   'unbound-training-context');
   const { routeDraw: draw } = tape;
@@ -162,33 +166,40 @@ function readCalendar(slot, registryDigest, index, totalRuns, prefixHead, seen, 
 
 function session(slots, registryDigest, diagnostics = false) {
   const replay = createSingleReplay(slots.length, slots[0].version), seen = new Set();
-  const history = slots[0].chronological ? createHistoryTransfer(diagnostics) : null;
+  const { prospective, registryRoot } = slots[0];
+  const history = slots[0].chronological ? createHistoryTransfer(diagnostics, prospective) : null;
   const support = createSingleSupport(slots.length, slots[0].version, slots[0].supportTarget);
-  let index = 0, prefixHead = registryDigest, failed = false;
+  let index = 0, prefixHead = registryDigest, failed = false, pending, commitment;
   let bound = support?.report();
   function admit() {
     if (failed || index >= slots.length) throw Error('single registry closed');
     requireFact(!bound?.impossible, 'support-target-unreachable');
     failed = true;
-    const row = readCalendar(slots[index], registryDigest, index, slots.length, prefixHead, seen, history);
+    if (prospective && index === 3)
+      commitment = verifyPriorSelection(registryRoot, pending.plan);
+    const row = readCalendar(slots[index], registryDigest, index, slots.length, prefixHead, seen, history, commitment);
     replay.accept(row.plans, row.feedback);
     if (history) {
       const { events, calendar, tickets } = row.verifiedCalendar;
-      history.accept(events, calendar, row.feedback.head, tickets, row.feedback.reward);
+      history.accept(events, calendar, row.feedback.head, tickets, row.feedback.reward, commitment?.receipt.after.choice);
       delete row.verifiedCalendar;
     }
     support?.observe(row);
     bound = support?.report();
     prefixHead = row.head;
     index++;
+    if (prospective && index === 3)
+      pending = preparePriorSelection(history, registryDigest, prefixHead, slots[index].panelDigest);
     failed = false;
     return row;
   }
   const position = () => ({ index, prefixHead, totalRuns: slots.length, registryDigest,
+    ...(prospective && index === 3 ? { priorSelection: { ...structuredClone(pending), registryRoot } } : {}),
     ...(history && index < slots.length ? { expectedTransfer: history.expect() } : {}),
     ...(bound ? { supportBound: structuredClone(bound) } : {}) });
   return { admit, position, snapshot: replay.snapshot, checkpoint: replay.checkpoint,
-    report: () => history ? { temporalTransfer: history.report(registryDigest) } : {} };
+    report: () => history ? { temporalTransfer: history.report(registryDigest),
+      ...(commitment ? { priorSelection: commitment } : {}) } : {} };
 }
 
 function requireUnstartedSuffix(slots, stop, verifyTickets = false) {
@@ -221,7 +232,8 @@ export function recoverSinglePrefix(path, expectedDigest, directory, panelDigest
     const position = audit.position(), next = slots[position.index];
     return { ...position, feedback, terminal, windowTransfer, next, snapshot: next ? audit.checkpoint() : audit.snapshot() };
   }
-  return { ...audit.position(), snapshot: audit.snapshot(), advance, history, feasibility: singleFeasibility(slots.length) };
+  return { ...audit.position(), snapshot: audit.snapshot(), advance, history, prospective: slots[0].prospective,
+    feasibility: singleFeasibility(slots.length) };
 }
 
 function observed(rows, phase) {
@@ -246,8 +258,8 @@ function observed(rows, phase) {
   for (const k of Object.keys(goalBrier)) goalBrier[k] = rows.length ? goalBrier[k] / rows.length : null;
   return { actual, selected, outcomes, cost, taskCosts, goalBrier,
     forecastScope: 'Both forecasts score the finally selected file on the same 21 tasks of each calendar.',
-    incorporated: rows.length - unpaired,
-    excludedAtSplit: phase === 'training' ? unpaired : 0, pending: phase === 'evaluation' ? unpaired : 0,
+    ...(phase === 'training' || phase === 'evaluation' ? { incorporated: rows.length - unpaired,
+      excludedAtSplit: phase === 'training' ? unpaired : 0, pending: phase === 'evaluation' ? unpaired : 0 } : {}),
     interpretation: 'realized totals, assignment mixture can vary by context' };
 }
 
@@ -335,11 +347,56 @@ function summarize(rows, version) {
     equalTotalBudgetEstablished: false, deploymentAuthorized: false, promotionAuthorized: false };
 }
 
+// The third calendar selected a prior. Never reuse it as a held-out
+// outcome, or credit its retrospective regret reduction to calendar 4.
+function prospectiveReport(rows, { temporalTransfer: { heldOut }, priorSelection: { plan, receipt } }) {
+  const { actual, comparison } = heldOut.longitudinal;
+  const before = plan.decision.before.choice, chosen = receipt.after.choice;
+  const debited = receipt.feeTicks;
+  requireFact(rows.length === 4 && rows[2].reads === plan.reads && rows[2].reads + receipt.reads <= 10
+    && chosen === actual.policy && rows[3].feedback.reward === actual.net && rows[3].reads === actual.reads
+    && receipt.reads * 8 === debited, 'invalid-prospective-budget');
+  function difference(reference, candidate = chosen, fee = debited) {
+    // Fix both policies in the same possible world, even for a pair of
+    // unexecuted policies. Only the actual review can incur its fee.
+    const low = (0 - comparison.maximum[candidate][reference] - fee) / 20;
+    const high = (comparison.maximum[reference][candidate] - fee) / 20;
+    requireFact(low <= high && (!equal(plan.priors[candidate].weights, plan.priors[reference]?.weights)
+      || low === -fee / 20 && high === low), 'inconsistent-prior-difference');
+    return { candidate, reference, fee: fee / 20, low, high, sign: low > 0 ? 'gain' : high < 0 ? 'loss'
+      : low === 0 && high === 0 ? 'tie' : 'unresolved' };
+  }
+  const reads = rows.reduce((total, row) => total + row.reads, 0);
+  const netTicks = rows.reduce((total, row) => total + Math.round(20 * row.feedback.reward), 0);
+  const measured = rows.reduce((total, row) => total + row.cost.meteredLifetimeNet, 0);
+  return { training: observed(rows.slice(0, 2), 'training'),
+    selectionCalendar: observed(rows.slice(2, 3), 'selection'),
+    finalCalendar: observed(rows.slice(3), 'held-out'),
+    routeFeedback: 'The router incorporates calendars 3 and 4 together only after both finish. Prior selection uses calendar 3 before calendar 4.',
+    schedule: rows.map(({ panel, policy, feedback, reads, goals, cost }) => ({ panel, policy, feedback, reads, goals, cost })),
+    prospectiveValue: { executed: chosen, withoutReview: before, changedChoice: before !== chosen,
+      changedWeights: !equal(plan.priors[before].weights, receipt.windowTransfer.weights),
+      reviewCost: debited / 20, chargedFinalNet: money(actual.net - debited / 20),
+      selectionWithoutReviewVsTransfer: difference('transfer', before, 0),
+      againstUnreviewedChoice: difference(before), againstTransfer: difference('transfer'),
+      againstReset: difference('reset'), againstFrozen: difference('frozen'), againstShuffled: difference('shuffled'),
+      againstStatic: difference('static'), againstNoRead: difference('noRead'),
+      scope: 'Only calendar 4. Candidate minus reference less fee in work-credits. Same-action delivery and fixed non-read costs assumed. Never sum endpoints from different pairs.' },
+    budget: { unit: 'work-credit', allowance: 40, calendarReads: reads, reviewReads: receipt.reads,
+      totalReads: reads + receipt.reads, calendarNetExcludingTrainingAfterReview: (netTicks - debited) / 20,
+      meteredLifetimeNetAfterReview: measured - debited / 20,
+      scope: 'Reference read fee charged once. Meter includes continuous admission or prefix recovery. Startup, shutdown, interrupted runs, final admission and independent scoring are incomplete.' },
+    inference: null, reason: 'one-post-selection-calendar', promotionAuthorized: false, deploymentAuthorized: false,
+    independentRandomnessVerified: false, preregistrationTimeVerified: false, completeCostKnown: false,
+    equalTotalBudgetEstablished: false, independentTimingVerified: false, unseenTransferEstablished: false };
+}
+
 export function scoreSingleRegistry(path, expectedDigest, reviewPin) {
   let index, scheme = null;
   try {
     const slots = schedule(path, expectedDigest);
-    if (reviewPin !== undefined) requireFact(slots[0].chronological && isSha(reviewPin), 'invalid-history-review-request');
+    if (reviewPin !== undefined) requireFact(slots[0].chronological && !slots[0].prospective && isSha(reviewPin),
+      'invalid-history-review-request');
     scheme = slots[0].scheme;
     const audit = session(slots, expectedDigest, true);
     const rows = [];
@@ -356,8 +413,9 @@ export function scoreSingleRegistry(path, expectedDigest, reviewPin) {
       rows.push(audit.admit());
     }
     index = undefined;
-    const result = summarize(rows, slots[0].version);
-    const report = { valid: true, version: scheme, ...audit.position(), ...result, ...audit.report() };
+    const diagnostics = audit.report();
+    const result = slots[0].prospective ? prospectiveReport(rows, diagnostics) : summarize(rows, slots[0].version);
+    const report = { valid: true, version: scheme, ...audit.position(), ...result, ...diagnostics };
     if (reviewPin !== undefined) report.offlineReview = settleHistoryReview(
       report.temporalTransfer.reviewPlan, reviewPin, adaptiveReleasePanel);
     return report;

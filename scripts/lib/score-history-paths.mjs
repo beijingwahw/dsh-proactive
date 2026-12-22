@@ -1,10 +1,11 @@
 // Offline, following acceptance of the single-calendar archive. The only
 // dated inputs are authenticated receipts, terminal changes and bound tickets.
 // Never load a catalog or a second trajectory to fill an unobserved signal.
+import { isDeepStrictEqual as equal } from 'node:util';
 import { buildPersistence, checkPersistence, stepPersistence } from './score-channel-persistence.mjs';
 import { historyRule, historyChoices } from './score-history-intervention.mjs';
 import { rankHistoryReview } from './score-history-review.mjs';
-import { compareHistoryPolicies } from './score-history-policies.mjs';
+import { compareHistoryPolicies, priorPolicyNames } from './score-history-policies.mjs';
 import { empty, extend } from './score-terminal-prefix.mjs';
 
 const limit = 10, horizon = 21;
@@ -137,32 +138,42 @@ function summarize(paths, realized, index = 0) {
     witnesses: { low: witness(low, 'low'), high: witness(high, 'high') }, review };
 }
 
-export function scoreHistoryPaths({ events, tickets, labels, reward, weights, frozen, shuffled }) {
+export function scoreHistoryPaths({ events, tickets, labels, reward, weights, frozen, shuffled,
+  selectedPolicy = 'transfer', selectionOnly = false }) {
+  if (!priorPolicyNames.includes(selectedPolicy)) throw Error('invalid-history-selected-policy');
+  if (!weights || !frozen || !shuffled) throw Error('missing-history-control-prior');
   const { days, reads, realized, version } = facts(events, tickets, labels, reward);
-  const actual = terminalPrefixes(labels, weights);
+  // Two priors can produce the same actions. Check the installed weights
+  // even on those paths, keeping transfer bound to the unmodified history.
+  const priors = { transfer: weights, reset: [.25, .25, .25, .25], frozen, shuffled };
+  if (events.slice(10).some(e => !equal(e.originalReceipt.context.adaptiveWindow.windowTransfer?.weights,
+    priors[selectedPolicy]))) throw Error('history-factual-prior-mismatch');
+  const prefixes = Object.fromEntries(priorPolicyNames.map(name => [name, terminalPrefixes(labels, priors[name])]));
+  const actual = prefixes[selectedPolicy];
   const check = replay(days, actual, { actual: true });
   if (check.length !== 1 || check[0].low !== 0 || check[0].high !== 0 || check[0].reads !== reads)
     throw Error('history-factual-replay-failed');
 
-  const controls = {}, policies = { transfer: check };
-  for (const [name, prior] of Object.entries({ reset: undefined, frozen, shuffled })) {
-    if (name !== 'reset' && !prior) throw Error('missing-history-control-prior');
-    const prefixes = terminalPrefixes(labels, prior);
-    policies[name] = replay(days, prefixes, {});
-  }
+  const controls = {}, policies = {};
+  for (const name of priorPolicyNames)
+    policies[name] = name === selectedPolicy ? check : replay(days, prefixes[name], {});
   // These two controls have the same permission and cap but buy nothing.
   // The first updates from terminal evidence. The second freezes the
   // training-majority preference (ties go to root), preserving exploration.
   const train = labels.slice(0, 10);
   const fixed = files[Number(train.filter(y => y === 1).length > train.filter(y => y === 2).length)];
-  policies.noRead = replay(days, actual, { blind: true });
-  policies.static = replay(days, actual, { blind: true, fixed });
+  // Neither policy purchases the prior review. Keep their inputs independent
+  // of its answer even when the installed policy changed.
+  policies.noRead = replay(days, prefixes.transfer, { blind: true });
+  policies.static = replay(days, prefixes.transfer, { blind: true, fixed });
+  const comparison = compareHistoryPolicies(policies, selectedPolicy);
+  const realizedPolicy = { policy: selectedPolicy, net: reward, reads, goals: days.reduce((n, day) => n + day.goal, 0) };
+  if (selectionOnly) return { actual: realizedPolicy, comparison };
   for (const [name, paths] of Object.entries(policies))
-    if (name !== 'transfer') controls[name] = summarize(paths, realized);
-  const comparison = compareHistoryPolicies(policies);
+    if (name !== selectedPolicy) controls[name] = summarize(paths, realized);
   for (const [name, control] of Object.entries(controls)) {
-    if (credits(comparison.maximum[name].transfer) !== control.difference.high
-      || -credits(comparison.maximum.transfer[name]) !== control.difference.low)
+    if (credits(comparison.maximum[name][selectedPolicy]) !== control.difference.high
+      || -credits(comparison.maximum[selectedPolicy][name]) !== control.difference.low)
       throw Error('inconsistent-history-policy-bounds');
   }
 
@@ -179,7 +190,7 @@ export function scoreHistoryPaths({ events, tickets, labels, reward, weights, fr
       change: change.skip ? 'skip-purchase' : change.arm, ...result };
   }
   return { version: 'history-paths.v1', releasePolicy: version, tasks: horizon, allowance: limit,
-    actual: { net: reward, reads, goals: days.reduce((n, day) => n + day.goal, 0) },
+    actual: realizedPolicy,
     controls, comparison, firstPurchase: fork(purchase, { skip: true }),
     firstPaidLottery: fork(disclosure, { arm: days[disclosure]?.arm === 'immediate' ? 'delayed' : 'immediate' }),
     direction: 'actual minus alternative in work-credits. At a fork the comparison starts at the named task.',

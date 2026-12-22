@@ -58,7 +58,8 @@ export function firstVetoAnalysisDigest() {
 export function adaptiveProgramDigest() {
   const base = new URL('../../', import.meta.url);
   const files = ['scripts/lib/native-file-history-actor.mjs', 'scripts/lib/adaptive-release-panel.mjs',
-    'scripts/lib/audit-release-week-index.mjs', 'scripts/run-file-adaptive-window.mjs'];
+    'scripts/lib/audit-release-week-index.mjs', 'scripts/run-file-adaptive-window.mjs',
+    'scripts/lib/commit-history-prior.mjs'];
   const visit = prefix => {
     for (const item of readdirSync(new URL(prefix, base), { withFileTypes: true })) {
       if (item.isDirectory()) visit(prefix + item.name + '/');

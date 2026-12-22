@@ -33,7 +33,7 @@ function score(cells, y) {
     decisionLoss: brier + regret };
 }
 
-function summarize(rows) {
+function summarize(rows, selectedPolicy = 'transfer') {
   const count = rows.length;
   const scores = Object.fromEntries(models.map(model => {
     const total = field => sum(rows.map(row => row[model][field]));
@@ -43,10 +43,11 @@ function summarize(rows) {
       root, secondary: count - root, hits: total('hit'), hitRate: total('hit') / count, regret: total('regret') }];
   }));
   const cases = test => {
-    const matches = rows.filter(({ transfer, reset, decision }) => test(transfer, reset, decision));
+    const matches = rows.filter(row => test(row[selectedPolicy], row.reset, row.decision));
     return { count: matches.length, first: matches.slice(0, 3).map(({ index, taskId, date }) => ({ index, taskId, date })) };
   };
-  return { count, first: rows[0].date, last: rows.at(-1).date, scores, transferVsReset: {
+  return { count, first: rows[0].date, last: rows.at(-1).date, scores,
+    [selectedPolicy === 'transfer' ? 'transferVsReset' : 'executedVsReset']: {
     changedForecast: cases((a, b) => a.cells.some((p, i) => Math.abs(p - b.cells[i]) > 1e-12)),
     changedChoice: cases((a, b) => a.preferred !== b.preferred),
     changedRecommendation: cases((a, b, d) => d.changedRecommendation),
@@ -66,7 +67,7 @@ function summarize(rows) {
   } };
 }
 
-export function createHistoryTransfer(diagnostics = false) {
+export function createHistoryTransfer(diagnostics = false, prospective = false) {
   const calendars = [], evaluation = [];
   let weights = uniform, shuffled = uniform, frozen;
 
@@ -75,7 +76,17 @@ export function createHistoryTransfer(diagnostics = false) {
       heads: calendars.map(c => c.head), weights: [...weights] } : undefined;
   }
 
-  function accept(events, history, head, tickets, reward) {
+  function selectionInput() {
+    if (!prospective || calendars.length !== 3 || evaluation.length !== 1 || evaluation[0].index !== 2)
+      throw Error('invalid-prior-selection-boundary');
+    const { comparison, actual } = evaluation[0].longitudinal;
+    const candidate = mass => ({ ...expect(), weights: [...mass] });
+    return { input: { comparison: structuredClone(comparison), reads: actual.reads },
+      priors: { transfer: candidate(weights), reset: candidate(uniform), frozen: candidate(frozen),
+        shuffled: candidate(shuffled) } };
+  }
+
+  function accept(events, history, head, tickets, reward, selectedPolicy = 'transfer') {
     const index = calendars.length, panel = chronologicalPanels[index];
     const start = Date.parse(history.first), date = i => new Date(start + i * week).toISOString().slice(0, 10);
     if (!panel || history.version !== 'release-history.v1' || history.index !== index
@@ -85,6 +96,10 @@ export function createHistoryTransfer(diagnostics = false) {
 
     const rows = [], counts = [.5, .5, .5, .5], paid = [];
     const evaluate = diagnostics && index >= 2;
+    const select = prospective && index === 2;
+    const installed = { transfer: weights, reset: uniform, frozen, shuffled }[selectedPolicy];
+    if (!installed || selectedPolicy !== 'transfer' && (!prospective || index !== 3))
+      throw Error('invalid-installed-history-prior');
     let prefix = empty(weights), fixed = empty(frozen), reset = empty(uniform), rotated = empty(shuffled);
     for (const [i, event] of events.entries()) {
       const { task, baseline, observation: { files } } = event.evidence.raw;
@@ -98,9 +113,14 @@ export function createHistoryTransfer(diagnostics = false) {
           visible[visible.length - 1] = null;
         const decision = compareHistoryDecision(event, reset, visible, tickets[event.taskId]);
         const { cells } = event.originalReceipt.context.adaptiveWindow;
+        const predictions = { transfer: prefix.cells, frozen: fixed.cells, reset: reset.cells, shuffled: rotated.cells };
+        if (!predictions[selectedPolicy]?.every((p, j) => Math.abs(p - cells[j]) <= 1e-12))
+          throw Error('unmatched-executed-history-forecast');
+        // Only the selected rule owns the original pre-action receipt.
+        predictions[selectedPolicy] = cells;
         rows.push({ index, taskId: event.taskId, date: date(2 * (i + 1)), observedCell: y, decision,
-          transfer: score(cells, y), frozen: score(fixed.cells, y), reset: score(reset.cells, y),
-          shuffled: score(rotated.cells, y), static: score(counts.map(n => n / 12), y) });
+          ...Object.fromEntries(Object.entries(predictions).map(([k, probabilities]) => [k, score(probabilities, y)])),
+          static: score(counts.map(n => n / 12), y) });
         const read = event.evidence.raw.query?.observation;
         const source = Number(read?.scope === 'secondary');
         paid.push(read && event.evidence.raw.observation.at <= task.deadlineAt
@@ -117,14 +137,19 @@ export function createHistoryTransfer(diagnostics = false) {
     // real within-calendar prefix at every forecast origin.
     const labels = prefix.labels;
     const next = nextPrior(prefix);
-    const result = rows.length ? { index, panel, ...summarize(rows), rows,
-      longitudinal: scoreHistoryPaths({ events, tickets, labels, reward, weights, frozen, shuffled }) } : null;
+    if (evaluate || select) {
+      const longitudinal = scoreHistoryPaths({ events, tickets, labels, reward, weights, frozen, shuffled,
+        selectedPolicy, selectionOnly: !evaluate });
+      evaluation.push({ index, panel, ...(prospective ? { selectedPolicy } : {}),
+        ...(evaluate ? { ...summarize(rows, selectedPolicy), rows } : {}), longitudinal });
+    }
     calendars.push({ panel, history: { ...history }, head, training: { first: date(2), last: date(20), count: 10 },
-      evaluation: { first: date(22), last: date(62), count: 21 }, weights: [...weights], shuffledWeights: [...shuffled] });
-    if (result) evaluation.push(result);
+      evaluation: { first: date(22), last: date(62), count: 21 }, weights: [...weights], shuffledWeights: [...shuffled],
+      ...(prospective ? { selectedPolicy, installedWeights: [...installed] } : {}) });
     if (index === 1) frozen = next;
     weights = next;
-    if (diagnostics) shuffled = nextPrior([...labels.slice(15), ...labels.slice(0, 15)].reduce(extend, empty(shuffled)));
+    if (diagnostics || prospective)
+      shuffled = nextPrior([...labels.slice(15), ...labels.slice(0, 15)].reduce(extend, empty(shuffled)));
   }
 
   function report(registryDigest) {
@@ -135,14 +160,17 @@ export function createHistoryTransfer(diagnostics = false) {
       units: 'mean four-cell Brier sum and log loss in nats, pre-query greedy hits and missed singleton counts',
       decisionLoss: 'mean four-cell Brier sum plus one per missed singleton before reading, range [0,3]',
       intervention: 'reset only the calendar prior, hold observed prefix, release policy, remaining quota and both draws fixed. null action means the unobserved bit matters',
-      conditionalDifference: 'one-task transfer minus reset in work-credits, fixing terminal files, same-action execution and non-read charges. Excludes future quota effects. Not a policy return or confidence interval',
+      conditionalDifference: 'one-task ' + (prospective ? 'executed prior' : 'transfer')
+        + ' minus reset in work-credits, fixing terminal files, same-action execution and non-read charges. Excludes future quota effects. Not a policy return or confidence interval',
       controls: { frozen: 'weights after the first two calendars', reset: 'uniform starting weights',
         shuffled: 'rotate each completed calendar left by 15', static: 'first 10 labels with 0.5 per cell, fixed' },
-      calendars, evaluation, pooled: summarize(evaluation.flatMap(r => r.rows)),
-      reviewPlan: planHistoryReview(evaluation, calendars, registryDigest),
+      calendars, ...(prospective ? { selectionEvidence: evaluation[0], heldOut: evaluation[1],
+        weightsScope: 'weights tracks uninterrupted transfer. installedWeights is the actual initial prior. noRead always uses uninterrupted transfer.' }
+        : { evaluation, pooled: summarize(evaluation.flatMap(r => r.rows)),
+          reviewPlan: planHistoryReview(evaluation, calendars, registryDigest) }),
       interpretation: 'chronological forecasts and conditional path bounds, no observed alternative policy value',
       unseenTransferEstablished: false, promotionAuthorized: false };
   }
 
-  return { expect, accept, report };
+  return { expect, accept, report, selectionInput };
 }

@@ -2,7 +2,8 @@
 // Row p, column q is the largest possible advantage of q over p. A pair
 // of histories is feasible iff all shared unknown early bits agree. A
 // policy that never reads a given bit is compatible with both answers.
-export const policyNames = Object.freeze(['transfer', 'reset', 'frozen', 'shuffled', 'noRead', 'static']);
+export const priorPolicyNames = Object.freeze(['transfer', 'reset', 'frozen', 'shuffled']);
+export const policyNames = Object.freeze([...priorPolicyNames, 'noRead', 'static']);
 const matrix = () => Object.fromEntries(policyNames.map(p => [p,
   Object.fromEntries(policyNames.map(q => [q, p === q ? 0 : -Infinity]))]));
 const scopes = ['root', 'secondary'];
@@ -45,6 +46,8 @@ function combine(p, q, left, right, maximum, candidates) {
     // chose the same nonfactual action. Its unknown reward must cancel.
     let shared = 0;
     for (let m = a.uncertain & b.uncertain; m; m &= m - 1) shared += 210;
+    // Path differences are actual minus policy. Subtract in this order
+    // to obtain the column policy's maximum advantage over the row.
     const forward = a.high - b.low - shared, reverse = b.high - a.low - shared;
     maximum[p][q] = Math.max(maximum[p][q], forward);
     maximum[q][p] = Math.max(maximum[q][p], reverse);
@@ -61,11 +64,16 @@ function combine(p, q, left, right, maximum, candidates) {
   }
 }
 
-export function compareHistoryPolicies(policies) {
-  if (policyNames.some(p => !Array.isArray(policies[p]) || !policies[p].length || policies[p].length > 1024)
-    || policies.transfer.length !== 1) throw Error('invalid-history-policy-set');
+export function compareHistoryPolicies(policies, selectedPolicy = 'transfer') {
+  if (!priorPolicyNames.includes(selectedPolicy) || !policies || Reflect.ownKeys(policies).length !== policyNames.length
+    || policyNames.some(p => !Object.hasOwn(policies, p) || !Array.isArray(policies[p])
+      || !policies[p].length || policies[p].length > 1024)
+    || policies[selectedPolicy].length !== 1) throw Error('invalid-history-policy-set');
   const candidates = new Map(), maximum = matrix();
   const paths = Object.fromEntries(policyNames.map(p => [p, policies[p].map(path => encode(path, candidates))]));
+  const [actual] = paths[selectedPolicy];
+  if (actual.low !== 0 || actual.high !== 0 || actual.uncertain || actual.seen.some(Boolean))
+    throw Error('invalid-history-factual-policy');
   const queries = [...candidates.values()];
   for (const [i, p] of policyNames.entries()) for (const q of policyNames.slice(i + 1)) {
     combine(p, q, paths[p], paths[q], maximum, queries);

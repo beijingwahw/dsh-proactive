@@ -153,16 +153,30 @@ async function runCalendar(args, session) {
     // different recursions. Never install the scorer's estimate as a prior.
     const transferWindows = binding.history
       ? (await import('../src/runtime/file-adaptive-window-budget.ts')).transferWindows : undefined;
-    let prior;
+    let prior, frozen, shuffled;
     function observeCalendar({ feedback, windowTransfer, terminal }) {
       if (!equal(windowTransfer, prior)) throw Error('unmatched previous window prior');
       router.observe(feedback);
-      if (transferWindows && feedback.index + 1 < audit.totalRuns)
+      if (transferWindows && feedback.index + 1 < audit.totalRuns) {
         prior = transferWindows(prior, feedback.head, terminal);
+        if (audit.prospective) {
+          if (feedback.index === 1) frozen = prior.weights.slice();
+          shuffled = transferWindows(shuffled, feedback.head, [...terminal.slice(15), ...terminal.slice(0, 15)]);
+        }
+      }
     }
     function currentPrior(expected) {
       if (!equal(prior, expected)) throw Error('independent calendar history diverged');
       return prior;
+    }
+    async function applyPriorSelection(pending) {
+      if (!audit.prospective || !prior || prior.heads.length !== 3 || !frozen || !shuffled)
+        throw Error('invalid prior selection boundary');
+      const { commitHistoryPrior } = await import('./lib/commit-history-prior.mjs');
+      const chosen = await commitHistoryPrior(pending, { transfer: prior,
+        reset: { ...prior, weights: [.25, .25, .25, .25] }, frozen: { ...prior, weights: frozen }, shuffled });
+      prior = chosen.windowTransfer;
+      return chosen;
     }
     for (const row of audit.history) {
       const { feedback, draw, plans } = row;
@@ -174,11 +188,17 @@ async function runCalendar(args, session) {
     process.stderr.write(JSON.stringify({ event: 'single-prefix-recovered', registryDigest: audit.registryDigest,
       index: audit.index, feasibility: audit.feasibility, supportBound: audit.supportBound }) + '\n');
     session = { start, router, singleTrainingContext, index: audit.index, prefixHead: audit.prefixHead,
-      observeCalendar, currentPrior, windowTransfer: currentPrior(audit.expectedTransfer),
+      observeCalendar, currentPrior, applyPriorSelection, priorSelection: audit.priorSelection,
+      windowTransfer: currentPrior(audit.expectedTransfer),
       advance: audit.advance, totalRuns: audit.totalRuns, registryDigest: audit.registryDigest };
   }
   if (chronological && collectDeclared) {
     if (session.index !== binding.history.index) throw Error('out-of-order historical calendar');
+    if (session.priorSelection) {
+      const chosen = await session.applyPriorSelection(session.priorSelection);
+      session.windowTransfer = chosen.windowTransfer;
+      session.priorReceiptDigest = chosen.digest;
+    }
     const loaded = adaptiveReleasePanel(panelId);
     if (!equal(loaded.binding, binding)) throw Error('historical inputs differ from declaration');
     ({ tasks, scopes } = loaded);
@@ -396,6 +416,7 @@ async function runCalendar(args, session) {
         perTask: binding.taskBudget, selection: binding.taskBudget, returnBounds: [-51.25, 173.25] };
       const history = session.windowTransfer ? { windowTransfer: session.windowTransfer } : {};
       const proposal = { version: study.singleRoute, runId, panelDigest, index, totalRuns, registryDigest, prefixHead, ...history,
+        ...(session.priorReceiptDigest ? { priorReceiptDigest: session.priorReceiptDigest } : {}),
         restored, trainingHead: prefix.head, changes, contract, plans, hostCpu: process.cpuUsage(), wall: clock.wall() };
       save(join(output, 'proposal.json'), proposal);
       const tape = typeof committedTape === 'function' ? committedTape() : committedTape;
@@ -498,7 +519,7 @@ async function runCalendar(args, session) {
     if (next && throughRegistry) return {
       args: [next.panel, next.root, adaptiveRoute ? '--adaptive-route' : '--single-route', '--through-registry', '--collect-declared',
         '--panel-sha256=' + next.panelDigest, registryPath, registryPin],
-      session: { ...session, index, prefixHead, start, windowTransfer },
+      session: { ...session, index, prefixHead, start, windowTransfer, priorSelection: admission.priorSelection },
     };
     const end = stamp();
     process.stderr.write(JSON.stringify({ event: next ? 'single-calendar-admitted' : 'single-registry-collected',
