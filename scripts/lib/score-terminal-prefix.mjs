@@ -16,7 +16,8 @@ function initialPrefix(initial) {
 
 export function windowPrefix(transfer) {
   if (transfer === undefined || transfer?.version === 'window-transfer.v1') return empty(transfer?.weights);
-  if (transfer?.version !== 'window-transfer.v2' || Object.keys(transfer).sort().join(',') !== 'heads,version,weights'
+  if (!['window-transfer.v2', 'window-transfer.v3'].includes(transfer?.version)
+    || Object.keys(transfer).sort().join(',') !== 'heads,version,weights'
     || !Array.isArray(transfer.heads) || transfer.heads.length !== 3 || new Set(transfer.heads).size !== 3
     || [...transfer.heads].some(h => typeof h !== 'string' || !/^[a-f0-9]{64}$/.test(h))
     || !Array.isArray(transfer.weights)) throw Error('invalid-switching-window-transfer');

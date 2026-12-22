@@ -1218,7 +1218,7 @@ function scoreBoundArchive(directory, { requireTrial = false, requireRenewal = f
       const transfer = proposal.windowTransfer;
       if (current.history?.index) {
         if (!(expectedTransfer?.version === 'window-transfer.v1'
-          || current.history.index === 3 && expectedTransfer?.version === 'window-transfer.v2')
+          || current.history.index === 3 && ['window-transfer.v2', 'window-transfer.v3'].includes(expectedTransfer?.version))
           || !equal(transfer, expectedTransfer)
           || transfer.heads.length !== current.history.index)
           return refusal('unbound-calendar-transfer');

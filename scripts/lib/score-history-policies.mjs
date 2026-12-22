@@ -67,20 +67,23 @@ function combine(p, q, left, right, maximum, candidates) {
   }
 }
 
-// Both clocks may be unexecuted. Their extremes relative to the actual
-// path can require conflicting signals, so compare compatible leaves directly.
-export function compareClockPlans(replan, clock) {
-  const names = ['clockReplan', 'clockOnly'];
+// Unexecuted policies can require conflicting signals at their individual
+// extremes. Compare compatible leaves under the same completion directly.
+function compareAlternatives(names, left, right) {
   const maximum = matrix(names);
-  if ([replan, clock].some(rows => !Array.isArray(rows) || !rows.length || rows.length > 1024))
-    throw Error('invalid-clock-plans');
-  combine(...names, replan.map(path => encode(path)), clock.map(path => encode(path)), maximum, []);
-  const low = 0 - maximum.clockReplan.clockOnly, high = maximum.clockOnly.clockReplan;
+  if ([left, right].some(rows => !Array.isArray(rows) || !rows.length || rows.length > 1024))
+    throw Error('invalid-alternative-plans');
+  combine(...names, left.map(path => encode(path)), right.map(path => encode(path)), maximum, []);
+  const [candidate, reference] = names;
+  const low = 0 - maximum[candidate][reference], high = maximum[reference][candidate];
   if (!Number.isSafeInteger(low) || !Number.isSafeInteger(high) || low > high)
-    throw Error('invalid-clock-difference');
+    throw Error('invalid-alternative-difference');
   return { candidate: names[0], reference: names[1], low: low / 20, high: high / 20,
     sign: low > 0 ? 'gain' : high < 0 ? 'loss' : low === 0 && high === 0 ? 'tie' : 'unresolved' };
 }
+
+export const compareClockPlans = (replan, clock) => compareAlternatives(['clockReplan', 'clockOnly'], replan, clock);
+export const compareSourcePlans = (nominal, legacy) => compareAlternatives(['nominalSource', 'legacySource'], nominal, legacy);
 
 export function compareHistoryPolicies(policies, actualPolicy = 'transfer') {
   const names = actualPolicy === 'tracking' ? trackingPolicyNames : policyNames;

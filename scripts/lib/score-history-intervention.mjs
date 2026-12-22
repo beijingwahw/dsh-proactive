@@ -4,6 +4,7 @@ import { buildPersistence, checkPersistence, projectPersistence } from './score-
 import { guardDecision } from './score-guard-decision.mjs';
 import { signalBranches } from './score-file-signal.mjs';
 import { reconstructReleaseForecast } from './score-release-forecast.mjs';
+import { pairedDecision } from './score-paired-source.mjs';
 import { isReleaseRule, pricedReleaseRule } from './score-age-guard.mjs';
 import { extend, hazards } from './score-terminal-prefix.mjs';
 
@@ -15,20 +16,22 @@ const unusedCounts = scopes.map(() => scopes.map(() => [0, 0]));
 
 // This interface cannot see today's truth, its paid observation, the factual
 // plan or any future task. The same rule serves local and longitudinal audits.
-export function historyRule({ prefix, memory, slots, remaining, version, delay, ticket }) {
+export function historyRule({ prefix, memory, slots, remaining, version, delay, ticket, sourceMode }) {
   if (!isReleaseRule(version) || !Number.isSafeInteger(ticket) || ticket < 0 || ticket >= grid)
     throw Error('invalid-history-assignment');
   const blind = scopes[Number(prefix.cells[1] > prefix.cells[2])];
   const input = { prefix, extend, hazards, slots, remaining, shift, memory };
   const guard = guardDecision(input);
   const randomized = memory.windows % 2 === 0 && remaining > 1 && slots > 0;
-  const veto = guard.buy && randomized && version === pricedReleaseRule
+  const menu = sourceMode && pairedDecision({ ...input, scopes, delay }, guard, version === pricedReleaseRule, sourceMode);
+  const probe = menu?.pairedSource?.probe ?? guard.probe;
+  const veto = menu ? menu.forecast?.allow === false : guard.buy && randomized && version === pricedReleaseRule
     && !reconstructReleaseForecast({ ...input, scopes, source: guard.probe, delay }).allow;
-  const recommended = guard.buy && !veto ? 'inspect:' + scopes[guard.probe] : 'none';
+  const recommended = guard.buy && !veto ? 'inspect:' + scopes[probe] : 'none';
   const arm = randomized && recommended !== 'none'
     ? ['skip', 'delayed', 'immediate', 'immediate'][Math.floor(ticket / (grid / 4))] : null;
   const executed = arm === 'skip' ? 'none' : recommended;
-  const source = executed === 'none' ? null : guard.probe;
+  const source = executed === 'none' ? null : probe;
   // With a renewal projection the conditional response does not use counts.
   const responses = source === null ? null : signalBranches(scopes, prefix.cells, unusedCounts,
     source, projectPersistence(memory)).map(row => row.action);

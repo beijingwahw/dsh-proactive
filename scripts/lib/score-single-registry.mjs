@@ -8,6 +8,7 @@ import { isDeepStrictEqual as equal } from 'node:util';
 import { scoreSingleArchive } from '../score-file-adaptive-window.mjs';
 import { adaptiveReleasePanel, chronologicalBinding, chronologicalPanels, firstVetoAnalysisDigest } from './adaptive-release-panel.mjs';
 import { createHistoryTransfer } from './score-history-transfer.mjs';
+import { scorePairedSources } from './score-paired-source.mjs';
 import { settleHistoryReview } from './score-history-acquisition.mjs';
 import { preparePriorSelection, verifyPriorSelection } from './score-history-selection.mjs';
 import { createSingleReplay } from './score-single-memory.mjs';
@@ -43,8 +44,10 @@ function schedule(path, expectedDigest) {
   const chronological = manifest.history === 'release-history.v1';
   const prospective = chronological && manifest.priorSelection === 'prior-selection.v1';
   const tracking = prospective && manifest.memoryTracking === 'switching-memory.v1';
+  const paired = tracking && manifest.sourceSelection === 'paired-source.v1';
   const optional = chronological ? { history: manifest.history, ...(prospective ? { priorSelection: manifest.priorSelection } : {}),
-    ...(tracking ? { memoryTracking: manifest.memoryTracking } : {}) }
+    ...(tracking ? { memoryTracking: manifest.memoryTracking } : {}),
+    ...(paired ? { sourceSelection: manifest.sourceSelection } : {}) }
     : Object.hasOwn(manifest, 'supportTarget') ? { supportTarget } : {};
   if (chronological) requireFact(version === 'single-route.v2' && runs?.length === chronologicalPanels.length,
     'invalid-history-schedule');
@@ -79,7 +82,7 @@ function schedule(path, expectedDigest) {
     'unmatched-single-declaration');
     roots.add(root); ids.add(runId); pins.add(trialTapeDigest);
     return { root, panel, panelDigest, runId, version, scheme, supportTarget, chronological, trialTapeDigest,
-      prospective, tracking, registryRoot };
+      prospective, tracking, paired, registryRoot };
   });
 }
 
@@ -161,6 +164,7 @@ function readCalendar(slot, registryDigest, index, totalRuns, prefixHead, seen, 
   const terminal = history && trajectory.events.map(({ evidence: { raw: { baseline, observation } } }) =>
     2 * Number(baseline.root !== observation.files.root) + Number(baseline.secondary !== observation.files.secondary));
   return { draw, plans, feedback, head, panel, cost, goals, reads, categories: score.categories, taskCosts, forecasts,
+    ...(commitment?.plan.sourceSelection ? { sourceCalibration: scorePairedSources(trajectory.events, policy, pairs) } : {}),
     ...(history ? { terminal, windowTransfer: proposal.windowTransfer,
       verifiedCalendar: { events: trajectory.events, calendar: binding.history, tickets: tape.draws } } : {}),
     policy, release, sensitivity, trainingHead: proposal.trainingHead, changes, proposalDigest: selection.proposalDigest };
@@ -168,7 +172,7 @@ function readCalendar(slot, registryDigest, index, totalRuns, prefixHead, seen, 
 
 function session(slots, registryDigest, diagnostics = false) {
   const replay = createSingleReplay(slots.length, slots[0].version), seen = new Set();
-  const { prospective, tracking, registryRoot } = slots[0];
+  const { prospective, tracking, paired, registryRoot } = slots[0];
   const history = slots[0].chronological ? createHistoryTransfer(diagnostics, prospective) : null;
   const support = createSingleSupport(slots.length, slots[0].version, slots[0].supportTarget);
   let index = 0, prefixHead = registryDigest, failed = false, pending, commitment;
@@ -184,7 +188,7 @@ function session(slots, registryDigest, diagnostics = false) {
     if (history) {
       const { events, calendar, tickets } = row.verifiedCalendar;
       history.accept(events, calendar, row.feedback.head, tickets, row.feedback.reward, commitment?.receipt.after.choice,
-        tracking && commitment ? commitment.plan.decision.before.choice : undefined);
+        tracking && commitment ? commitment.plan.decision.before.choice : undefined, paired && index === 3);
       delete row.verifiedCalendar;
     }
     support?.observe(row);
@@ -192,7 +196,7 @@ function session(slots, registryDigest, diagnostics = false) {
     prefixHead = row.head;
     index++;
     if (prospective && index === 3)
-      pending = preparePriorSelection(history, registryDigest, prefixHead, slots[index].panelDigest, tracking);
+      pending = preparePriorSelection(history, registryDigest, prefixHead, slots[index].panelDigest, tracking, paired);
     failed = false;
     return row;
   }
@@ -236,7 +240,7 @@ export function recoverSinglePrefix(path, expectedDigest, directory, panelDigest
     return { ...position, feedback, terminal, windowTransfer, next, snapshot: next ? audit.checkpoint() : audit.snapshot() };
   }
   return { ...audit.position(), snapshot: audit.snapshot(), advance, history, prospective: slots[0].prospective,
-    tracking: slots[0].tracking,
+    tracking: slots[0].tracking, paired: slots[0].paired,
     feasibility: singleFeasibility(slots.length) };
 }
 
@@ -357,16 +361,35 @@ function prospectiveReport(rows, { temporalTransfer: { heldOut }, priorSelection
   const { actual, comparison, controls } = heldOut.longitudinal;
   const before = plan.decision.before.choice, chosen = receipt.after.choice;
   const dynamic = plan.memoryTracking === 'switching-memory.v1';
+  const paired = plan.sourceSelection === 'paired-source.v1';
   const executed = dynamic ? 'tracking' : chosen, debited = receipt.feeTicks;
   const changedWeights = !equal(plan.priors[before].weights, receipt.windowTransfer.weights);
   requireFact(rows.length === 4 && rows[2].reads === plan.reads && rows[2].reads + receipt.reads <= 10
     && executed === actual.policy && chosen === heldOut.selectedPolicy
     && (!dynamic || heldOut.executed === executed && heldOut.unreviewed === before && heldOut.switchingLoss.count === 21)
+    && heldOut.sourceSelection === plan.sourceSelection
+    && (!paired || dynamic && heldOut.longitudinal.version === 'history-paths.v3'
+      && rows[3].sourceCalibration?.version === plan.sourceSelection)
     && rows[3].feedback.reward === actual.net && rows[3].reads === actual.reads
     && receipt.reads * 8 === debited, 'invalid-prospective-budget');
+  if (paired) {
+    // Prior to the first changed physical read, both histories and quotas
+    // coincide. The frozen local comparison and the full replay must agree.
+    const local = rows[3].sourceCalibration.decisions.find(row => row.sameHistory.changedQuery);
+    const fork = heldOut.longitudinal.firstSourceChange;
+    const trace = heldOut.longitudinal.sourceTraces.legacySource;
+    requireFact(local ? fork?.taskId === local.taskId && fork.originalQuery === local.sameHistory.originalQuery
+      && fork.actualQuery === local.realizedQuery && trace.find(row => row.taskId === local.taskId)?.file === local.sameHistory.file
+      : fork === null && controls.legacySource.difference.sign === 'tie', 'inconsistent-first-source-change');
+    const override = rows[3].sourceCalibration.decisions.find(row => row.robustOverride && row.paid);
+    const first = heldOut.longitudinal.firstChanges.nominalSource.query;
+    requireFact(override ? first.firstCertain === override.taskId
+      : first.firstCertain === null && first.firstUnresolved === null && controls.nominalSource.difference.sign === 'tie',
+    'inconsistent-first-source-override');
+  }
   function difference(reference, candidate = executed, fee = debited) {
-    // The matrix also compares pairs of unexecuted fixed rules. Additional
-    // dynamic controls only have bounds against the realized trajectory.
+    // Comparisons to the executed model come from the trajectory bounds.
+    // Other fixed rules share the same completion in the comparison matrix.
     const path = candidate === 'tracking' ? controls[reference].difference : undefined;
     const low = ((path ? Math.round(20 * path.low) : 0 - comparison.maximum[candidate][reference]) - fee) / 20;
     const high = ((path ? Math.round(20 * path.high) : comparison.maximum[reference][candidate]) - fee) / 20;
@@ -383,6 +406,7 @@ function prospectiveReport(rows, { temporalTransfer: { heldOut }, priorSelection
   return { training: observed(rows.slice(0, 2), 'training'),
     selectionCalendar: observed(rows.slice(2, 3), 'selection'),
     finalCalendar: observed(rows.slice(3), 'held-out'),
+    ...(paired ? { sourceCalibration: rows[3].sourceCalibration } : {}),
     routeFeedback: 'The router incorporates calendars 3 and 4 together only after both finish. Prior selection uses calendar 3 before calendar 4.',
     schedule: rows.map(({ panel, policy, feedback, reads, goals, cost }) => ({ panel, policy, feedback, reads, goals, cost })),
     prospectiveValue: { executed, changedWeights,
@@ -390,6 +414,9 @@ function prospectiveReport(rows, { temporalTransfer: { heldOut }, priorSelection
         : { withoutReview: before, changedChoice: before !== chosen }),
       reviewCost: debited / 20, chargedFinalNet: money(actual.net - debited / 20),
       selectionWithoutReviewVsTransfer: difference('transfer', before, 0),
+      ...(paired ? { againstLegacySource: difference('legacySource', executed, 0),
+        againstNominalSource: difference('nominalSource', executed, 0),
+        nominalVsLegacy: { ...heldOut.longitudinal.nominalVsLegacy, fee: 0 } } : {}),
       ...(dynamic ? {
         slowPrior: chosen, fixedReviewVsNoReview: difference(before, chosen),
         againstSamePriorFixed: difference(chosen, executed, 0),

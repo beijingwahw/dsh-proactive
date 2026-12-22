@@ -6,7 +6,7 @@ import { guardedQuery, queryAdvantages, AGE_GUARD, SIGNAL_GUARD, type SignalGuar
 import { ageGuard, scheduledBucket, type ScheduledRead } from './file-age-guard.js';
 import { directQuery, DIRECTED_QUERY, type SignalAllocation } from './file-directed-query.js';
 import { downstreamValue, DOWNSTREAM_QUERY } from './file-downstream-query.js';
-import { FORECAST_RELEASE_TRIAL, releaseForecast, releaseLaw } from './file-release-forecast.js';
+import { FORECAST_RELEASE_TRIAL, pairedSourceDecision, releaseForecast, releaseLaw } from './file-release-forecast.js';
 import { advanceMemory, coldMemory, holdSourceRates, persistenceReceipt, signalProbabilities,
   type SignalMemory, type SignalPair } from './file-signal-persistence.js';
 import { ADAPTIVE_SIGNAL, actionModel, adaptivePrefix, advance, digest, predictive, risks, rowsOf,
@@ -239,7 +239,8 @@ type FutureValue = ReturnType<ReturnType<typeof continuation>>;
 export function forecastSignalWindow(input: WindowInput, history: readonly SignalHistoryRow[],
   signalLearning: SignalLearning | undefined, dispatchDelayMs: number, persistence?: SignalPersistence, guard?: SignalGuard,
   allocation?: SignalAllocation, trial?: SignalTrial) {
-  if (input.windowTransfer?.version === 'window-transfer.v2' && (!isReleaseTrial(trial)
+  const paired = input.windowTransfer?.version === 'window-transfer.v3';
+  if ((paired || input.windowTransfer?.version === 'window-transfer.v2') && (!isReleaseTrial(trial)
     || guard !== SIGNAL_GUARD || allocation !== undefined))
     throw Error('switching memory requires the historical release trial');
   if (trial === FORECAST_RELEASE_TRIAL && guard !== SIGNAL_GUARD)
@@ -267,15 +268,22 @@ export function forecastSignalWindow(input: WindowInput, history: readonly Signa
     : guardedQuery(input.scopes, filter, memory, remainingReads, remainingTasks) : undefined;
   const downstream = allocation === DOWNSTREAM_QUERY && memory && funded
     ? forecastDownstream(input, filter, channel, memory, future, dispatchDelayMs) : undefined;
+  const response = (cells: number[], source: number, projection: number[][]) =>
+    signalResponses(input.scopes, cells, channel.counts, source, projection).map(r => input.scopes.indexOf(r.action));
+  const pairedSource = paired && funded && memory && guardDecision?.version === SIGNAL_GUARD && guardDecision.buy
+    ? pairedSourceDecision(input.scopes, filter, memory, remainingReads, remainingTasks, dispatchDelayMs,
+      response, guardDecision, trial === FORECAST_RELEASE_TRIAL)
+    : undefined;
   const forecast = trial === FORECAST_RELEASE_TRIAL && funded && memory && guardDecision?.buy
-    ? releaseForecast(input.scopes, filter, memory, guardDecision.probe, remainingReads, remainingTasks,
-      dispatchDelayMs, (cells, source, projection) =>
-        signalResponses(input.scopes, cells, channel.counts, source, projection).map(r => input.scopes.indexOf(r.action)))
+    ? pairedSource ? pairedSource.options[pairedSource.probe]!.forecast
+      : releaseForecast(input.scopes, filter, memory, guardDecision.probe, remainingReads, remainingTasks,
+        dispatchDelayMs, response)
     : undefined;
   return { version: ADAPTIVE_SIGNAL, ...summary, channel, future, remainingTasks, remainingReads,
     ...(trial === FORECAST_RELEASE_TRIAL ? { releaseVersion: FORECAST_RELEASE_TRIAL, ...(forecast ? { releaseForecast: forecast } : {}) } : {}),
     ...(memory ? { persistence: persistenceReceipt(memory) } : {}),
     ...(guardDecision ? { guard: guardDecision } : {}),
+    ...(pairedSource ? { pairedSource } : {}),
     ...(allocation && memory && funded
       ? { directedAdvantages: queryAdvantages(input.scopes, filter, memory, remainingReads, remainingTasks) } : {}),
     ...(downstream ? { downstream } : {}),
@@ -433,7 +441,15 @@ export function planSignalRead(scopes: string[], window: SignalWindow, enabled: 
     || window.releaseVersion !== (releaseTrial === FORECAST_RELEASE_TRIAL ? releaseTrial : undefined)
     || guard && (guard.version !== SIGNAL_GUARD && guard.version !== AGE_GUARD || trial && !releaseTrial || !window.persistence))
     throw Error('incompatible guarded signal program');
-  const best = guard ? options[guard.probe] : nominal;
+  const menu = window.pairedSource;
+  const paired = trial && window.windowTransfer?.version === 'window-transfer.v3' && guard?.buy
+    && trialOpportunity(trial.index, window.remainingTasks, remainingReads);
+  if (!!paired !== !!menu || menu && (!releaseTrial || menu.version !== 'paired-source.v1'
+    || menu.originalProbe !== guard?.probe || menu.priced !== (releaseTrial === FORECAST_RELEASE_TRIAL)
+    || menu.options[menu.probe]?.forecast.source !== scopes[menu.probe]
+    || menu.priced && !equal(window.releaseForecast, menu.options[menu.probe]?.forecast)))
+    throw Error('unbound paired source');
+  const best = guard ? options[menu?.probe ?? guard.probe] : nominal;
   const mustForecast = trial !== undefined && releaseTrial === FORECAST_RELEASE_TRIAL && !!guard?.buy
     && trialOpportunity(trial.index, window.remainingTasks, remainingReads);
   if (mustForecast !== !!window.releaseForecast || window.releaseForecast && window.releaseForecast.source !== best.probe)

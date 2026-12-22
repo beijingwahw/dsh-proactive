@@ -10,7 +10,7 @@ const context = 'file-task/1000';
 const sha = text => createHash('sha256').update(text).digest('hex');
 const cell = changes => 2 * Number(changes.root) + Number(changes.secondary);
 
-function matchesForecast(event, windows, prefix) {
+function matchesForecast(event, windows, prefix, transfer) {
   const { originalReceipt: prior, receipt: action, queryReceipt: query } = event;
   const { task, query: read } = event.evidence.raw;
   // A 31-task calendar fits in the 32-window model. The entire preceding
@@ -32,7 +32,8 @@ function matchesForecast(event, windows, prefix) {
   } else {
     // The adaptive law replaces the raw marginals, but leaves the ordinary
     // window forecast above intact. Independent summation changes rounding.
-    if (prefix.tracking && (!prior.policyVersion.endsWith('/window-transfer.v2')
+    if (prefix.tracking && (!prior.policyVersion.endsWith('/' + transfer.version)
+      || !equal(prior.context.adaptiveWindow.windowTransfer, transfer)
       || action.policyVersion !== prior.policyVersion)) return false;
     const { cells } = prior.context.adaptiveWindow;
     if (!Array.isArray(cells) || cells.length !== 4
@@ -79,7 +80,7 @@ export function singleLearnerMatches(state, events) {
         || r.applied !== true || r.task.id !== event.taskId || typeof success !== 'boolean'
         || !equal(r.priorDecision, prior) || !equal(r.decision, action) || !equal(r.verdict, verdict)
         || !equal(r.observation, raw.observation) || !equal(r.baseline, baseline)
-        || !matchesForecast(event, windows, prefix)) return false;
+        || !matchesForecast(event, windows, prefix, c.windowTransfer)) return false;
       const changes = Object.fromEntries(scopes.map(s => [s, files[s] !== baseline[s]]));
       if (!equal(changes, verdict.changed)) return false;
       windows.push({ id: prior.id + '/window', context, windowStart, windowEnd, observedAt: at, changes });

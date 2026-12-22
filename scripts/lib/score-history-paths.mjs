@@ -5,7 +5,7 @@ import { isDeepStrictEqual as equal } from 'node:util';
 import { buildPersistence, checkPersistence, stepPersistence } from './score-channel-persistence.mjs';
 import { historyRule, historyChoices } from './score-history-intervention.mjs';
 import { rankHistoryReview } from './score-history-review.mjs';
-import { compareClockPlans, compareHistoryPolicies, priorPolicyNames } from './score-history-policies.mjs';
+import { compareClockPlans, compareHistoryPolicies, compareSourcePlans, priorPolicyNames } from './score-history-policies.mjs';
 import { empty, extend, matchesTracking } from './score-terminal-prefix.mjs';
 
 const limit = 10, horizon = 21;
@@ -113,11 +113,12 @@ function replay(days, prefixes, intervention) {
     }
     if (slots < 0 || full.windows !== i || visible.windows !== i) throw Error('invalid-history-path-state');
     const day = days[i], prefix = prefixes[i];
+    const sourceMode = intervention.restoreSource === i ? undefined : intervention.sourceMode;
     const rule = intervention.blind ? noRead(intervention.fixed ?? files[Number(prefix.cells[1] > prefix.cells[2])])
       : historyRule({ prefix, slots, remaining: horizon - i, memory: visible,
-        version: day.version, delay: 500, ticket: day.ticket });
+        version: day.version, delay: 500, ticket: day.ticket, sourceMode });
     const atFork = intervention.index === i;
-    const factual = intervention.actual || i <= (intervention.index ?? -1);
+    const factual = intervention.actual || i <= (intervention.index ?? -1) || i < (intervention.restoreSource ?? 0);
     if (factual && (day.slots !== slots || rule.recommended !== day.recommended
       || rule.executed !== day.executed || rule.arm !== day.arm || !checkPersistence(visible, day.persistence)))
       throw Error('history-path-replay-diverged');
@@ -212,7 +213,7 @@ function firstChanges(trace) {
 }
 
 export function scoreHistoryPaths({ events, tickets, labels, reward, weights, frozen, shuffled,
-  selectedPolicy = 'transfer', selectionOnly = false, switching }) {
+  selectedPolicy = 'transfer', selectionOnly = false, switching, paired = false }) {
   if (!priorPolicyNames.includes(selectedPolicy)) throw Error('invalid-history-selected-policy');
   if (!weights || !frozen || !shuffled) throw Error('missing-history-control-prior');
   const { days, reads, realized, version } = facts(events, tickets, labels, reward);
@@ -220,7 +221,9 @@ export function scoreHistoryPaths({ events, tickets, labels, reward, weights, fr
   // even on those paths, keeping transfer bound to the unmodified history.
   const priors = { transfer: weights, reset: [.25, .25, .25, .25], frozen, shuffled };
   const dynamic = switching !== undefined;
-  const contract = dynamic ? 'window-transfer.v2' : 'window-transfer.v1';
+  if (paired && !dynamic) throw Error('missing-source-experts');
+  const sourceMode = paired ? 'robust' : undefined;
+  const contract = paired ? 'window-transfer.v3' : dynamic ? 'window-transfer.v2' : 'window-transfer.v1';
   if (events.slice(10).some(e => {
     const transfer = e.originalReceipt.context.adaptiveWindow.windowTransfer;
     return transfer?.version !== contract || !equal(transfer.weights, priors[selectedPolicy]);
@@ -232,7 +235,7 @@ export function scoreHistoryPaths({ events, tickets, labels, reward, weights, fr
   const prefixes = Object.fromEntries(priorPolicyNames.map(name => [name, terminalPrefixes(labels, priors[name])]));
   const actualPolicy = dynamic ? 'tracking' : selectedPolicy;
   const actual = dynamic ? switching.tracking : prefixes[selectedPolicy];
-  const check = replay(days, actual, { actual: true });
+  const check = replay(days, actual, { actual: true, sourceMode });
   if (check.length !== 1 || check[0].low !== 0 || check[0].high !== 0 || check[0].reads !== reads)
     throw Error('history-factual-replay-failed');
 
@@ -265,13 +268,21 @@ export function scoreHistoryPaths({ events, tickets, labels, reward, weights, fr
     const changes = { samePriorFixed: firstChanges(trackingVsFixed) };
     const clocks = {};
     let trackingVsClock, trackingVsClockReplan;
-    for (const name of [...trackingControls, 'trackingNoRead']) {
+    const sourceTraces = {}, sourcePaths = {};
+    const sourceControls = paired ? ['legacySource', 'nominalSource'] : [];
+    for (const name of [...trackingControls, 'trackingNoRead', ...sourceControls]) {
+      const mode = name === 'fast' || name === 'legacySource' ? undefined
+        : name === 'nominalSource' ? 'nominal' : sourceMode;
       const paths = name === 'trackingNoRead' ? replay(days, actual, { blind: true })
-        : replay(days, switching[name], {});
+        : replay(days, sourceControls.includes(name) ? actual : switching[name], { sourceMode: mode });
       const control = summarize(paths, realized);
       controls[name] = control;
       const trace = cumulativeDifference(days, paths, control.difference);
       changes[name] = firstChanges(trace);
+      if (sourceControls.includes(name)) {
+        sourceTraces[name] = trace;
+        sourcePaths[name] = paths;
+      }
       if (name === 'clockOnly' || name === 'clockReplan') clocks[name] = paths;
       if (name === 'clockOnly') trackingVsClock = trace;
       if (name === 'clockReplan') {
@@ -292,13 +303,35 @@ export function scoreHistoryPaths({ events, tickets, labels, reward, weights, fr
       || ticks(total.high) > ticks(feedback.high) + ticks(planningOnly.high))
       throw Error('inconsistent-clock-path-bounds');
     trackingReport = { trackingVsFixed, trackingVsClock, trackingVsClockReplan, planningOnly, firstChanges: changes };
+    if (paired) {
+      const nominalVsLegacy = compareSourcePlans(sourcePaths.nominalSource, sourcePaths.legacySource);
+      const all = controls.legacySource.difference, ranking = controls.nominalSource.difference;
+      if (ticks(all.low) < ticks(ranking.low) + ticks(nominalVsLegacy.low)
+        || ticks(all.high) > ticks(ranking.high) + ticks(nominalVsLegacy.high))
+        throw Error('inconsistent-source-path-bounds');
+      // A recommendation can change on a skip ticket with no effect on
+      // either history. Fork only at the first physical read difference.
+      const first = sourceTraces.legacySource.findIndex(row => row.query !== 'same');
+      let firstSourceChange = null;
+      if (first >= 0) {
+        const paths = replay(days, actual, { sourceMode, restoreSource: first });
+        const result = summarize(paths, realized, first);
+        const prefix = sourceTraces.legacySource[first];
+        if (prefix.query !== 'changed' || prefix.low !== result.atStart.low || prefix.high !== result.atStart.high
+          || paths.some(path => path.steps[first].executed === days[first].executed))
+          throw Error('invalid-first-source-change');
+        firstSourceChange = { taskId: days[first].taskId, actualQuery: days[first].executed,
+          originalQuery: paths[0].steps[first].executed, ...result };
+      }
+      Object.assign(trackingReport, { sourceTraces, nominalVsLegacy, firstSourceChange });
+    }
   }
 
   const purchase = days.findIndex(d => d.executed !== 'none');
   const disclosure = days.findIndex(d => d.arm === 'immediate' || d.arm === 'delayed');
   function fork(index, change) {
     if (index < 0) return null;
-    const paths = replay(days, actual, { index, ...change });
+    const paths = replay(days, actual, { index, sourceMode, ...change });
     const result = summarize(paths, realized, index);
     if (!change.skip && (result.atStart.low !== 0 || result.atStart.high !== 0
       || days[index].slots === 1 && (result.difference.low !== 0 || result.difference.high !== 0)))
@@ -306,12 +339,13 @@ export function scoreHistoryPaths({ events, tickets, labels, reward, weights, fr
     return { taskId: days[index].taskId, actualArm: days[index].arm,
       change: change.skip ? 'skip-purchase' : change.arm, ...result };
   }
-  return { version: dynamic ? 'history-paths.v2' : 'history-paths.v1', releasePolicy: version,
+  return { version: paired ? 'history-paths.v3' : dynamic ? 'history-paths.v2' : 'history-paths.v1', releasePolicy: version,
     tasks: horizon, allowance: limit, actual: realizedPolicy, ...trackingReport,
     controls, comparison, firstPurchase: fork(purchase, { skip: true }),
     firstPaidLottery: fork(disclosure, { arm: days[disclosure]?.arm === 'immediate' ? 'delayed' : 'immediate' }),
     direction: 'actual minus alternative in work-credits. At a fork the comparison starts at the named task.'
-      + (dynamic ? ' planningOnly compares clockReplan minus clockOnly, both unexecuted.' : ''),
+      + (dynamic ? ' planningOnly compares clockReplan minus clockOnly, both unexecuted.' : '')
+      + (paired ? ' nominalVsLegacy compares nominalSource minus legacySource, both unexecuted.' : ''),
     assumptions: 'Fixed calendar, version, draws, same-action delivery and non-read charges. Other deliveries bounded by terminal changes. Unknown early signals may take either value.',
     interpretation: 'Conditional path bounds only. No leaf probabilities, population inference or measured alternative CPU costs.',
     promotionAuthorized: false };

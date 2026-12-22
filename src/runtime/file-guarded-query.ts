@@ -44,13 +44,28 @@ export function guardedQuery(scopes: string[], filter: Filter, memory: SignalMem
   return decide(memory, queryAdvantages(scopes, filter, memory, slots, remaining), slots);
 }
 
+function terminalCache() {
+  return { predictions: new Map<Filter, number[]>(), worlds: new Map<Filter, Filter[]>(),
+    calendars: new Map<Filter, number[][]>() };
+}
+
+// Every visible channel at a fixed successor date has the same terminal
+// tree. Never share channel posteriors, response rules or quota decisions.
+export function successorGuard(scopes: string[], remaining: number) {
+  const cache = terminalCache();
+  return (filter: Filter, memory: SignalMemory, slots: number) =>
+    decide(memory, evaluate(scopes, filter, memory, slots, remaining, cache), slots);
+}
+
 export function queryAdvantages(scopes: string[], filter: Filter, memory: SignalMemory, slots: number, remaining: number) {
+  return evaluate(scopes, filter, memory, slots, remaining, terminalCache());
+}
+
+function evaluate(scopes: string[], filter: Filter, memory: SignalMemory, slots: number, remaining: number,
+  { predictions, worlds, calendars }: ReturnType<typeof terminalCache>) {
   if (!slots) return scenarios.map(() => [0, 0]);
   const { uplift } = actionModel(scopes);
   const posterior = new Map<SignalMemory, SignalMemory[]>();
-  const predictions = new Map<Filter, number[]>();
-  const worlds = new Map<Filter, Filter[]>();
-  const calendars = new Map<Filter, number[][]>();
   const channels = new Map<SignalMemory, ReturnType<typeof laws>[]>();
   const weights = new Map<SignalMemory, number[]>();
   const decays: number[][] = [];

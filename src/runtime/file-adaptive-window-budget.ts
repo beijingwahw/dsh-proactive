@@ -67,7 +67,7 @@ function blend(slow: Rows, fast: Rows, joint: number[][]): SwitchingFilter {
 
 function cold(prior?: WindowTransfer): Filter {
   const slow = [{ counts: [0, 0, 0, 0], weights: prior ? [...prior.weights] : risks.map(() => 1 / risks.length) }];
-  if (prior?.version !== 'window-transfer.v2') return slow;
+  if (!prior || prior.version === 'window-transfer.v1') return slow;
   const fast = [{ counts: [0, 0, 0, 0], weights: [0, 0, 0, 1] }];
   return blend(slow, fast, [.5, .25, .25].map(p => [.75 * p, .25 * p]));
 }
@@ -152,14 +152,18 @@ function continuation(filter: Filter, mode: FileLearningMode, fixed: number | un
   return future;
 }
 
-export type WindowTransfer = { version: 'window-transfer.v1' | 'window-transfer.v2'; heads: string[]; weights: number[] };
+export type WindowTransfer = {
+  version: 'window-transfer.v1' | 'window-transfer.v2' | 'window-transfer.v3';
+  heads: string[];
+  weights: number[];
+};
 const transferGrid = 2 ** 32;
 
 export function copyWindowTransfer(value: WindowTransfer): WindowTransfer {
-  if (!value || (value.version !== 'window-transfer.v1' && value.version !== 'window-transfer.v2')
+  if (!value || !['window-transfer.v1', 'window-transfer.v2', 'window-transfer.v3'].includes(value.version)
     || Object.keys(value).sort().join(',') !== 'heads,version,weights'
     || !Array.isArray(value.heads) || !value.heads.length || value.heads.length > 3
-    || value.version === 'window-transfer.v2' && value.heads.length !== 3
+    || value.version !== 'window-transfer.v1' && value.heads.length !== 3
     || new Set(value.heads).size !== value.heads.length
     || [...value.heads].some(h => typeof h !== 'string' || !/^[a-f0-9]{64}$/.test(h))
     || !Array.isArray(value.weights) || value.weights.length !== risks.length

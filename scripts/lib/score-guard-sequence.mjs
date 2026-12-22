@@ -13,6 +13,7 @@ import { guardDecision, guardRule, matchesGuard } from './score-guard-decision.m
 import { ageRule, reconstructAgeGuard, matchesAgeGuard, sameScheduledBucket, pricedReleaseRule,
   isReleaseRule, validReleaseAssignment } from './score-age-guard.mjs';
 import { reconstructReleaseForecast, matchesReleaseForecast } from './score-release-forecast.mjs';
+import { pairedDecision, matchesPairedSource } from './score-paired-source.mjs';
 import { policyTags } from './score-policy-tags.mjs';
 import { extend, hazards, matchesTracking, windowPrefix } from './score-terminal-prefix.mjs';
 
@@ -27,6 +28,7 @@ const vector = (x, y) => Array.isArray(x) && x.length === y.length && y.every((v
 export function guardedEvent(event) {
   return [event.originalReceipt, event.receipt, event.queryReceipt].some(d => d && (
     policyTags(d, event.receipt.context).some(t => t === guardRule || t === ageRule) || d.context.adaptiveWindow?.guard !== undefined
+    || d.context.adaptiveWindow?.pairedSource !== undefined
     || d.context.windowPlan?.nominalQuery !== undefined));
 }
 
@@ -55,7 +57,7 @@ function validVersion(prior, query, train, limit, allocation, guardVersion, rele
   // A registered revision replaces the generated policy name. Its 'none'
   // setting pauses purchasing but leaves the evidence clock running.
   if (p.policyDefinitionHash !== undefined) {
-    if (transfer?.version === 'window-transfer.v2') return false;
+    if (transfer && transfer.version !== 'window-transfer.v1') return false;
     if (typeof p.policyDefinitionHash !== 'string' || !/^[0-9a-f]{64}$/.test(p.policyDefinitionHash)) return false;
     if (!prior.policyVersion.startsWith('file-change.v1/full/' + signalRule + '/')) return true;
   }
@@ -127,9 +129,15 @@ function checkPlan(event, state) {
         || !near(q.predictedGain[key], locked ? -.4 : model.immediateNet)
         || guard && !age && slots > 0 && Math.abs(guard.means[i] - model.total) > 4e-9 * remaining;
     })) return 'invalid-guard-quote';
-  const enabled = p.informationPolicy === 'value', best = quote.options[guard?.probe ?? quote.best];
   const priced = state.release === pricedReleaseRule;
-  const forecast = priced && guard.buy && memory.windows % 2 === 0 && remaining > 1 && slots > 0
+  const paired = w.windowTransfer?.version === 'window-transfer.v3'
+    ? pairedDecision({ ...input, scopes, delay: p.dispatchDelayMs }, guard, priced) : undefined;
+  if (!matchesPairedSource(w.pairedSource, paired?.pairedSource)
+    || priced && w.pairedSource && !equal(w.releaseForecast, w.pairedSource.options[w.pairedSource.probe].forecast))
+    return 'invalid-paired-source';
+  const probe = paired?.pairedSource?.probe ?? guard?.probe ?? quote.best;
+  const enabled = p.informationPolicy === 'value', best = quote.options[probe];
+  const forecast = paired ? paired.forecast : priced && guard.buy && memory.windows % 2 === 0 && remaining > 1 && slots > 0
     ? reconstructReleaseForecast({ ...input, scopes, source: guard.probe, delay: p.dispatchDelayMs }) : undefined;
   if (w.releaseVersion !== (priced ? pricedReleaseRule : undefined)
     || (forecast ? !matchesReleaseForecast(w.releaseForecast, forecast) : w.releaseForecast !== undefined))
@@ -256,7 +264,8 @@ export function checkGuardSequence({ events, operations }, checkDecisions, direc
     const version = events.find(e => e.receipt.context.phase === 'eval')?.originalReceipt?.context.signalTrial;
     const release = isReleaseRule(version) ? version : undefined;
     if (transfer !== undefined && (!release || guardVersion !== guardRule || events.length !== 31
-      || !['window-transfer.v1', 'window-transfer.v2'].includes(transfer?.version) || !Array.isArray(transfer.weights)))
+      || !['window-transfer.v1', 'window-transfer.v2', 'window-transfer.v3'].includes(transfer?.version)
+      || !Array.isArray(transfer.weights)))
       return 'unexpected-history-transfer';
     if (release && directed || release === pricedReleaseRule && guardVersion !== guardRule) return 'invalid-release-program';
     const scheduled = [], calendar = [];
@@ -280,7 +289,8 @@ export function checkGuardSequence({ events, operations }, checkDecisions, direc
         || !Number.isSafeInteger(p.dispatchDelayMs) || p.dispatchDelayMs <= 0
         || guardVersion !== ageRule && p.dispatchDelayMs !== first.context.dispatchDelayMs
         || !equal(p.adaptiveWindow?.windowTransfer, train ? undefined : transfer)
-        || transfer?.version === 'window-transfer.v2' && (train !== (index < 10) || prior.policyVersion !== action.policyVersion)
+        || transfer && transfer.version !== 'window-transfer.v1'
+          && (train !== (index < 10) || prior.policyVersion !== action.policyVersion)
         || !matchesTracking(p.adaptiveWindow?.tracking, train ? undefined : prefix.tracking)
         || !validVersion(prior, query, train, limit, allocation, guardVersion, release, transfer))
         return 'invalid-guard-policy';

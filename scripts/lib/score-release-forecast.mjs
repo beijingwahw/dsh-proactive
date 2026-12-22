@@ -31,8 +31,15 @@ function success(cells, rule, projection) {
   return goal;
 }
 
-export function reconstructReleaseForecast({ prefix, memory, scopes, slots, remaining, shift, source, delay }) {
-  if (!Array.isArray(scopes) || scopes.length !== 2 || scopes[0] === scopes[1] || !bits.includes(source)
+export function reconstructReleaseForecast(input) {
+  return reconstructReleasePrices(input, [input.source])[0].forecast;
+}
+
+// The terminal transition and the two policies that cannot see a first
+// signal are common to both probes.
+export function reconstructReleasePrices({ prefix, memory, scopes, slots, remaining, shift, delay }, sources) {
+  if (!Array.isArray(scopes) || scopes.length !== 2 || scopes[0] === scopes[1]
+    || !Array.isArray(sources) || !sources.length || [...sources].some(source => !bits.includes(source))
     || !Number.isSafeInteger(slots) || slots < 1 || slots > 128
     || !Number.isSafeInteger(remaining) || remaining < 2 || remaining > 128
     || !Number.isSafeInteger(delay) || delay < 1 || delay > 1000
@@ -42,43 +49,65 @@ export function reconstructReleaseForecast({ prefix, memory, scopes, slots, rema
     if (query < 0) return [blind(cells), blind(cells)];
     return signalBranches(scopes, cells, unusedCounts, query, projection).map(row => scopes.indexOf(row.action));
   }
-  function successor(next, visible, quota) {
-    const guard = guardDecision({ prefix: next, extend, hazards, slots: quota,
+  // The guards traverse the same terminal tree with different channel
+  // memories. Share only its immutable prefixes within this quotation.
+  const children = new Map();
+  function child(world, cell) {
+    if (!children.has(world)) children.set(world, []);
+    return children.get(world)[cell] ??= extend(world, cell);
+  }
+  function successor(next, visible, quota, projection) {
+    const guard = guardDecision({ prefix: next, extend: child, hazards, slots: quota,
       remaining: remaining - 1, shift, memory: visible });
     const query = guard.buy ? guard.probe : -1;
-    return { query, actions: actions(next.cells, query, projectPersistence(visible)) };
+    return { query, actions: actions(next.cells, query, projection) };
   }
   const prior = projectPersistence(memory);
-  const paid = actions(prefix.cells, source, prior);
   const clock = stepPersistence(memory);
   const hidden = projectPersistence(clock);
+  const paths = prefix.cells.map((weight, cell) => {
+    const next = extend(prefix, cell);
+    const delayed = successor(next, clock, slots - 1, hidden);
+    const skip = successor(next, clock, slots, hidden);
+    return { cell, weight, next, delayed, skip, skipGoal: success(next.cells, skip, hidden) };
+  });
+  return sources.map(source => priceSource({ scopes, source, delay, memory, slots, prior, paths, successor,
+    paid: actions(prefix.cells, source, prior), preferred: blind(prefix.cells) }));
+}
+
+function priceSource({ scopes, source, delay, memory, slots, prior, paths, successor, paid, preferred }) {
   const branches = [];
+  const delta = [];
   const total = () => ({ first: 0, successor: 0, reads: 0 });
   const sums = { immediate: total(), delayed: total(), skip: total() };
   let probability = 0;
-  for (const [cell, weight] of prefix.cells.entries()) {
-    const next = extend(prefix, cell);
+  for (const { cell, weight, next, delayed, skip, skipGoal } of paths) {
     const truth = truthAt(cell, source);
-    // Both rules see the same free terminal state. Only skipping preserves
-    // today's read quota. Neither rule is allowed to inspect the hidden bit.
-    const delayed = successor(next, clock, slots - 1);
-    const skip = successor(next, clock, slots);
+    const conditional = { immediate: 0, delayed: 0, skip: 0 };
     for (const bit of bits) {
-      const mass = weight * (bit ? prior[source][truth] : 1 - prior[source][truth]);
+      const likelihood = bit ? prior[source][truth] : 1 - prior[source][truth];
+      const mass = weight * likelihood;
       if (!(mass > 0 && mass <= 1)) throw RangeError('invalid release forecast mass');
       probability += mass;
       const admitted = stepPersistence(memory, { source, truth, signal: bit });
       const measured = projectPersistence(admitted);
-      const immediate = successor(next, admitted, slots - 1);
+      const immediate = successor(next, admitted, slots - 1, measured);
       branches.push({ cell, bit, mass, immediate, delayed, skip });
       // Marginalize the unused bit in the skip arm. Both paid arms face
       // the same conditional distribution even if only one learns now.
       for (const [arm, rule] of Object.entries({ immediate, delayed, skip })) {
-        sums[arm].first += mass * hit(cell, arm === 'skip' ? blind(prefix.cells) : paid[bit]);
-        sums[arm].successor += mass * success(next.cells, rule, arm === 'skip' ? hidden : measured);
-        sums[arm].reads += mass * Number(rule.query >= 0);
+        const first = hit(cell, arm === 'skip' ? preferred : paid[bit]);
+        const second = arm === 'skip' ? skipGoal : success(next.cells, rule, measured);
+        const read = Number(rule.query >= 0);
+        sums[arm].first += mass * first;
+        sums[arm].successor += mass * second;
+        sums[arm].reads += mass * read;
+        // Condition on the current cell only. The two fixed task costs
+        // cancel, but today's read and the successor's read both count.
+        conditional[arm] += likelihood * (10.5 * (first + second) - .4 * (Number(arm !== 'skip') + read));
       }
     }
+    delta.push((2 * conditional.immediate + conditional.delayed) / 3 - conditional.skip);
   }
   if (!near(probability, 1)) throw RangeError('incomplete release forecast');
   function stage(goal, read) {
@@ -97,10 +126,13 @@ export function reconstructReleaseForecast({ prefix, memory, scopes, slots, rema
   const skip = summarize(sums.skip, 0);
   const learningNet = immediate.net - delayed.net;
   const paidNet = (2 * immediate.net + delayed.net) / 3 - skip.net;
+  if (!near(paths.reduce((sum, { weight, cell }) => sum + weight * delta[cell], 0), paidNet))
+    throw RangeError('inconsistent conditional release payoff');
   const allow = Math.round(paidNet * 1e9) > 0;
-  return { version, source: scopes[source], delayMs: delay, immediate, delayed, skip,
+  const forecast = { version, source: scopes[source], delayMs: delay, immediate, delayed, skip,
     learningNet, paidNet, allow, branches,
     assignmentLaw: allow ? { skip: .25, delayed: .25, immediate: .5 } : { skip: 1, delayed: 0, immediate: 0 } };
+  return { forecast, delta };
 }
 
 // The second input comes from the independent reconstruction above. Only
@@ -124,14 +156,20 @@ export function matchesReleaseForecast(actual, expected) {
 // that the recorded second policy implements the branch announced before
 // the first lottery. Skipped/vetoed reads expose no first bit. Both possible
 // bits must imply exactly the same skip rule.
-export function scoreFrozenRelease(scored) {
+export function scoreFrozenRelease(scored, fromMenu = false) {
   const rows = [];
   for (const [index, first] of scored.entries()) {
-    const prior = first.event.originalReceipt, forecast = prior.context.adaptiveWindow.releaseForecast;
+    const prior = first.event.originalReceipt, window = prior.context.adaptiveWindow;
+    const option = fromMenu ? window.pairedSource?.options[window.pairedSource.probe] : undefined;
+    const forecast = fromMenu ? option?.forecast : window.releaseForecast;
     if (!forecast) continue;
     const second = scored[index + 1], assignment = first.event.queryReceipt.context.windowPlan.release;
-    if (index % 2 || !second || forecast.allow !== Boolean(assignment)
-      || assignment && !same(assignment.law, forecast.assignmentLaw)) return null;
+    // The guarded route does not veto an otherwise approved purchase on
+    // price. A nested quote's priced law is never a behavior propensity.
+    const allowed = fromMenu ? option.eligible : forecast.allow;
+    const law = fromMenu ? { skip: .25, delayed: .25, immediate: .5 } : forecast.assignmentLaw;
+    if (index % 2 || !second || allowed !== Boolean(assignment)
+      || assignment && !same(assignment.law, law)) return null;
     // With the last read spent, both paid paths must implement the same
     // blind successor. A direct hit cannot count as learning in this pair.
     if (prior.context.informationAllowance.remaining === 1 && (!near(forecast.learningNet, 0)
