@@ -27,9 +27,10 @@ function sealed(file, value) {
   }
 }
 
-export function commitHistoryPrior({ plan, input, registryRoot }, priors) {
+export function commitHistoryPrior({ plan, input, registryRoot }, priors, tracking = false) {
   const decision = selectHistoryPrior(input);
   if (plan.version !== 'prior-selection.v1' || !/^[0-9a-f]{64}$/.test(plan.registryDigest)
+    || plan.memoryTracking !== (tracking ? 'switching-memory.v1' : undefined)
     || !equal(plan.decision, decision) || !equal(plan.priors, priors)
     || hash(input) !== plan.decisionInputDigest || plan.source !== 'staggered-rollup-early'
     || plan.reads !== input.reads || plan.feeTicks !== 8 || plan.available !== 10 - input.reads)
@@ -52,7 +53,8 @@ export function commitHistoryPrior({ plan, input, registryRoot }, priors) {
     evidence = { input: binding.input, taskId, scope, bit: Number(row.baseline[scope] !== row.earlyFiles[scope]) };
   }
   const after = evidence ? question.answers[evidence.bit] : decision.before;
-  const windowTransfer = priors[after.choice];
+  const prior = priors[after.choice];
+  const windowTransfer = tracking ? { ...prior, version: 'window-transfer.v2' } : prior;
   const receipt = { version: 'prior-receipt.v1', planDigest: hash(plan), evidence,
     reads: evidence ? 1 : 0, feeTicks: evidence ? 8 : 0, after, windowTransfer };
   sealed(result, receipt);

@@ -174,7 +174,7 @@ async function runCalendar(args, session) {
         throw Error('invalid prior selection boundary');
       const { commitHistoryPrior } = await import('./lib/commit-history-prior.mjs');
       const chosen = await commitHistoryPrior(pending, { transfer: prior,
-        reset: { ...prior, weights: [.25, .25, .25, .25] }, frozen: { ...prior, weights: frozen }, shuffled });
+        reset: { ...prior, weights: [.25, .25, .25, .25] }, frozen: { ...prior, weights: frozen }, shuffled }, audit.tracking);
       prior = chosen.windowTransfer;
       return chosen;
     }

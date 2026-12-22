@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual as equal } from 'node:util';
 import { IndependentFileCalibration } from './file-evidence-learning-audit.mjs';
-import { empty, extend } from './score-terminal-prefix.mjs';
+import { extend, matchesTracking, windowPrefix } from './score-terminal-prefix.mjs';
 
 const scopes = ['root', 'secondary'];
 const context = 'file-task/1000';
@@ -24,6 +24,7 @@ function matchesForecast(event, windows, prefix) {
     joint: { version: 'joint-pair.v1', scopes, counts, windowIds: windows.map(w => w.id) } };
   for (const { context: c } of [prior, action]) {
     if (c.parameterAt !== task.windowStart || c.worldForecastTarget !== 'baseline-change-given-file-task'
+      || !matchesTracking(c.adaptiveWindow?.tracking, task.phase === 'train' ? undefined : prefix.tracking)
       || !equal(c.windowForecast, forecast) || !equal(c.rawPredictions, prior.predictions)) return false;
   }
   if (task.phase === 'train') {
@@ -31,6 +32,8 @@ function matchesForecast(event, windows, prefix) {
   } else {
     // The adaptive law replaces the raw marginals, but leaves the ordinary
     // window forecast above intact. Independent summation changes rounding.
+    if (prefix.tracking && (!prior.policyVersion.endsWith('/window-transfer.v2')
+      || action.policyVersion !== prior.policyVersion)) return false;
     const { cells } = prior.context.adaptiveWindow;
     if (!Array.isArray(cells) || cells.length !== 4
       || !prefix.cells.every((p, i) => Number.isFinite(cells[i]) && Math.abs(p - cells[i]) <= 1e-12)
@@ -66,7 +69,7 @@ export function singleLearnerMatches(state, events) {
       || !Array.isArray(state.records) || state.records.length !== events.length) return false;
     const windows = [], hazards = [], journal = [], received = [], decisions = [];
     const arms = new Map(), calibration = new IndependentFileCalibration();
-    let prefix = empty(c.windowTransfer?.weights), chainHead = '0'.repeat(64);
+    let prefix = windowPrefix(c.windowTransfer), chainHead = '0'.repeat(64);
     for (const [i, event] of events.entries()) {
       const { originalReceipt: prior, receipt: action, evidence: { raw, verdict } } = event;
       const { task: { phase, windowStart, windowEnd }, observation: { files, at }, baseline } = raw;

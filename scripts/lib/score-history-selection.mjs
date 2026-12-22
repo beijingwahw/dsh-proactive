@@ -31,7 +31,7 @@ function selection({ comparison, reads }) {
     reason: reads === 10 ? 'quota-exhausted' : selected ? 'buy' : 'no-positive-value' };
 }
 
-export function preparePriorSelection(history, registryDigest, prefixHead, nextPanelDigest) {
+export function preparePriorSelection(history, registryDigest, prefixHead, nextPanelDigest, tracking = false) {
   const { input, priors } = history.selectionInput();
   // The third calendar starts immediately after freezing. These two rules
   // must tie in every possible completion, including after any one answer.
@@ -42,6 +42,7 @@ export function preparePriorSelection(history, registryDigest, prefixHead, nextP
       throw Error('unmatched-frozen-selection-rule');
   }
   const plan = { version: 'prior-selection.v1', registryDigest, prefixHead, nextPanelDigest,
+    ...(tracking ? { memoryTracking: 'switching-memory.v1' } : {}),
     source: 'staggered-rollup-early', decisionInputDigest: hash(input), reads: input.reads,
     available: 10 - input.reads, feeTicks: fee, priors, equivalentOnSelection: [['transfer', 'frozen']],
     decision: selection(input) };
@@ -67,8 +68,11 @@ function priorReceipt(plan) {
     evidence = { input: binding.input, taskId, scope, bit };
   }
   const after = selected ? selected.answers[evidence.bit] : before;
+  const prior = plan.priors[after.choice];
+  const windowTransfer = plan.memoryTracking
+    ? { version: 'window-transfer.v2', heads: prior.heads, weights: prior.weights } : prior;
   return { version: 'prior-receipt.v1', planDigest: hash(plan), evidence,
-    reads: Number(!!selected), feeTicks: selected ? fee : 0, after, windowTransfer: plan.priors[after.choice] };
+    reads: Number(!!selected), feeTicks: selected ? fee : 0, after, windowTransfer };
 }
 
 function readBound(file, expected) {

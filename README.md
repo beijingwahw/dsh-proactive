@@ -5,7 +5,7 @@
 [![Node](https://img.shields.io/badge/Node-%3E%3D22.18-339933?logo=nodedotjs&logoColor=white)](#安装)
 [![topic](https://img.shields.io/badge/topic-dsh--plugin-8250df)](https://github.com/topics/dsh-plugin)
 
-[跨时段记忆](./docs/history-transfer.md)　新协议允许系统[在下一段任务前选择保留哪些经验](./docs/prospective-prior.md)，用剩余额度复核一条历史证据，再单独计算后续净收益。仅供离线研究，尚无实测结果。
+[跨时段记忆](./docs/history-transfer.md)　先[选择带入下一段的经验](./docs/prospective-prior.md)，再[按核验结果调整权重](./docs/switching-memory.md)。分别衡量时间推移、前瞻规划和保留反馈对后续任务净收益的影响。仅供离线研究，尚无实测结果。
 
 [单路径学习](./docs/single-route.md)　每批只执行一条路径，能否从已核验的结果学会何时值得提前查证？v1 基线与 v2 多时间尺度记忆分别估计整段收益和提前学习对下一步的价值。可预登记[预算不足时的停采条件](./docs/single-route.md#先判定剩余预算还有没有机会支持研究目标)。默认关闭，尚无实测结论。[双路径回放](./docs/veto-route.md)、[只记录建议](./docs/shadow-veto.md)、[跨步决策](./docs/downstream-query.md)与[信息导向策略](./docs/directed-query.md)仍可单独使用。
 

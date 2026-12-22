@@ -9,7 +9,7 @@ import { downstreamValue, DOWNSTREAM_QUERY } from './file-downstream-query.js';
 import { FORECAST_RELEASE_TRIAL, releaseForecast, releaseLaw } from './file-release-forecast.js';
 import { advanceMemory, coldMemory, holdSourceRates, persistenceReceipt, signalProbabilities,
   type SignalMemory, type SignalPair } from './file-signal-persistence.js';
-import { ADAPTIVE_SIGNAL, actionModel, adaptivePrefix, advance, digest, predictive, risks,
+import { ADAPTIVE_SIGNAL, actionModel, adaptivePrefix, advance, digest, predictive, risks, rowsOf,
   type Filter, type WindowInput } from './file-adaptive-window-budget.js';
 
 export { AGE_GUARD, SIGNAL_GUARD, type SignalGuard, DIRECTED_QUERY, DOWNSTREAM_QUERY, type SignalAllocation };
@@ -164,10 +164,11 @@ function continuation(input: WindowInput, counts: Counts, fixed: number | undefi
     const known = dates.get(f);
     if (known) return known;
     const rows = Array.from({ length: tailLength }, () => [.25, .25]);
+    const posterior = rowsOf(f);
     for (const [j, h] of risks.entries()) {
       let a = 0, b = 0;
-      for (let r = 0; r < f.length; r++) {
-        const row = f[r];
+      for (let r = 0; r < posterior.length; r++) {
+        const row = posterior[r];
         a += row.weights[j] * ((row.counts[2] + .5) / (r + 2) - .25);
         b += row.weights[j] * ((row.counts[1] + .5) / (r + 2) - .25);
       }
@@ -238,6 +239,9 @@ type FutureValue = ReturnType<ReturnType<typeof continuation>>;
 export function forecastSignalWindow(input: WindowInput, history: readonly SignalHistoryRow[],
   signalLearning: SignalLearning | undefined, dispatchDelayMs: number, persistence?: SignalPersistence, guard?: SignalGuard,
   allocation?: SignalAllocation, trial?: SignalTrial) {
+  if (input.windowTransfer?.version === 'window-transfer.v2' && (!isReleaseTrial(trial)
+    || guard !== SIGNAL_GUARD || allocation !== undefined))
+    throw Error('switching memory requires the historical release trial');
   if (trial === FORECAST_RELEASE_TRIAL && guard !== SIGNAL_GUARD)
     throw Error('release forecast requires fixed-delay model guard');
   if (allocation !== undefined && (allocation !== DIRECTED_QUERY && allocation !== DOWNSTREAM_QUERY
@@ -391,6 +395,7 @@ function priceOptions(scopes: string[], cells: number[], preferred: string,
 
 function forecastDownstream(input: WindowInput, filter: Filter, channel: ReturnType<typeof channelEvidence>['channel'],
   memory: SignalMemory, future: FutureValue, delay: number) {
+  if (!Array.isArray(filter)) throw Error('downstream allocation requires a single filter');
   const { scopes, remainingReads, remainingTasks } = input;
   const next = { ...input, remainingReads: remainingReads - 1, remainingTasks: remainingTasks - 1 };
   const tomorrow = continuation(next, channel.counts, undefined, false);

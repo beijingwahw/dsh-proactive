@@ -14,7 +14,7 @@ import { ageRule, reconstructAgeGuard, matchesAgeGuard, sameScheduledBucket, pri
   isReleaseRule, validReleaseAssignment } from './score-age-guard.mjs';
 import { reconstructReleaseForecast, matchesReleaseForecast } from './score-release-forecast.mjs';
 import { policyTags } from './score-policy-tags.mjs';
-import { empty, extend, hazards } from './score-terminal-prefix.mjs';
+import { extend, hazards, matchesTracking, windowPrefix } from './score-terminal-prefix.mjs';
 
 const grid = 2n ** 48n;
 const shift = Number(19n * grid / 20n - grid / 20n) / Number(grid);
@@ -55,13 +55,14 @@ function validVersion(prior, query, train, limit, allocation, guardVersion, rele
   // A registered revision replaces the generated policy name. Its 'none'
   // setting pauses purchasing but leaves the evidence clock running.
   if (p.policyDefinitionHash !== undefined) {
+    if (transfer?.version === 'window-transfer.v2') return false;
     if (typeof p.policyDefinitionHash !== 'string' || !/^[0-9a-f]{64}$/.test(p.policyDefinitionHash)) return false;
     if (!prior.policyVersion.startsWith('file-change.v1/full/' + signalRule + '/')) return true;
   }
   const program = allocation ? [persistenceRule, trialRule, allocation]
     : [persistenceRule, guardVersion, ...(release ? [release] : [])];
   const name = ['file-change.v1', 'full', signalRule, ...(train ? [] : program),
-    'joint-pair.v1', 'task-window.v1', ...suffix, ...(train ? ['common-training.v1'] : transfer ? ['window-transfer.v1'] : [])];
+    'joint-pair.v1', 'task-window.v1', ...suffix, ...(train ? ['common-training.v1'] : transfer ? [transfer.version] : [])];
   return (train || p.informationPolicy === 'value') && prior.policyVersion === name.join('/');
 }
 
@@ -255,13 +256,13 @@ export function checkGuardSequence({ events, operations }, checkDecisions, direc
     const version = events.find(e => e.receipt.context.phase === 'eval')?.originalReceipt?.context.signalTrial;
     const release = isReleaseRule(version) ? version : undefined;
     if (transfer !== undefined && (!release || guardVersion !== guardRule || events.length !== 31
-      || transfer?.version !== 'window-transfer.v1' || !Array.isArray(transfer.weights)))
+      || !['window-transfer.v1', 'window-transfer.v2'].includes(transfer?.version) || !Array.isArray(transfer.weights)))
       return 'unexpected-history-transfer';
     if (release && directed || release === pricedReleaseRule && guardVersion !== guardRule) return 'invalid-release-program';
     const scheduled = [], calendar = [];
     const history = [], measurements = [], counts = [[[0, 0], [0, 0]], [[0, 0], [0, 0]]];
     const revisions = new Map();
-    let prefix = empty(transfer?.weights), memory = buildPersistence(), previous, remaining, spent = 0;
+    let prefix = windowPrefix(transfer), memory = buildPersistence(), previous, remaining, spent = 0;
     for (const [index, event] of events.entries()) {
       const { originalReceipt: prior, queryReceipt: query, receipt: action, evidence } = event;
       const p = prior?.context, q = query?.context, train = action.context.phase === 'train';
@@ -279,6 +280,8 @@ export function checkGuardSequence({ events, operations }, checkDecisions, direc
         || !Number.isSafeInteger(p.dispatchDelayMs) || p.dispatchDelayMs <= 0
         || guardVersion !== ageRule && p.dispatchDelayMs !== first.context.dispatchDelayMs
         || !equal(p.adaptiveWindow?.windowTransfer, train ? undefined : transfer)
+        || transfer?.version === 'window-transfer.v2' && (train !== (index < 10) || prior.policyVersion !== action.policyVersion)
+        || !matchesTracking(p.adaptiveWindow?.tracking, train ? undefined : prefix.tracking)
         || !validVersion(prior, query, train, limit, allocation, guardVersion, release, transfer))
         return 'invalid-guard-policy';
       if (!train) {

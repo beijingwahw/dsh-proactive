@@ -42,7 +42,9 @@ function schedule(path, expectedDigest) {
   const version = versions.get(scheme);
   const chronological = manifest.history === 'release-history.v1';
   const prospective = chronological && manifest.priorSelection === 'prior-selection.v1';
-  const optional = chronological ? { history: manifest.history, ...(prospective ? { priorSelection: manifest.priorSelection } : {}) }
+  const tracking = prospective && manifest.memoryTracking === 'switching-memory.v1';
+  const optional = chronological ? { history: manifest.history, ...(prospective ? { priorSelection: manifest.priorSelection } : {}),
+    ...(tracking ? { memoryTracking: manifest.memoryTracking } : {}) }
     : Object.hasOwn(manifest, 'supportTarget') ? { supportTarget } : {};
   if (chronological) requireFact(version === 'single-route.v2' && runs?.length === chronologicalPanels.length,
     'invalid-history-schedule');
@@ -77,7 +79,7 @@ function schedule(path, expectedDigest) {
     'unmatched-single-declaration');
     roots.add(root); ids.add(runId); pins.add(trialTapeDigest);
     return { root, panel, panelDigest, runId, version, scheme, supportTarget, chronological, trialTapeDigest,
-      prospective, registryRoot };
+      prospective, tracking, registryRoot };
   });
 }
 
@@ -166,7 +168,7 @@ function readCalendar(slot, registryDigest, index, totalRuns, prefixHead, seen, 
 
 function session(slots, registryDigest, diagnostics = false) {
   const replay = createSingleReplay(slots.length, slots[0].version), seen = new Set();
-  const { prospective, registryRoot } = slots[0];
+  const { prospective, tracking, registryRoot } = slots[0];
   const history = slots[0].chronological ? createHistoryTransfer(diagnostics, prospective) : null;
   const support = createSingleSupport(slots.length, slots[0].version, slots[0].supportTarget);
   let index = 0, prefixHead = registryDigest, failed = false, pending, commitment;
@@ -181,7 +183,8 @@ function session(slots, registryDigest, diagnostics = false) {
     replay.accept(row.plans, row.feedback);
     if (history) {
       const { events, calendar, tickets } = row.verifiedCalendar;
-      history.accept(events, calendar, row.feedback.head, tickets, row.feedback.reward, commitment?.receipt.after.choice);
+      history.accept(events, calendar, row.feedback.head, tickets, row.feedback.reward, commitment?.receipt.after.choice,
+        tracking && commitment ? commitment.plan.decision.before.choice : undefined);
       delete row.verifiedCalendar;
     }
     support?.observe(row);
@@ -189,7 +192,7 @@ function session(slots, registryDigest, diagnostics = false) {
     prefixHead = row.head;
     index++;
     if (prospective && index === 3)
-      pending = preparePriorSelection(history, registryDigest, prefixHead, slots[index].panelDigest);
+      pending = preparePriorSelection(history, registryDigest, prefixHead, slots[index].panelDigest, tracking);
     failed = false;
     return row;
   }
@@ -233,6 +236,7 @@ export function recoverSinglePrefix(path, expectedDigest, directory, panelDigest
     return { ...position, feedback, terminal, windowTransfer, next, snapshot: next ? audit.checkpoint() : audit.snapshot() };
   }
   return { ...audit.position(), snapshot: audit.snapshot(), advance, history, prospective: slots[0].prospective,
+    tracking: slots[0].tracking,
     feasibility: singleFeasibility(slots.length) };
 }
 
@@ -350,18 +354,25 @@ function summarize(rows, version) {
 // The third calendar selected a prior. Never reuse it as a held-out
 // outcome, or credit its retrospective regret reduction to calendar 4.
 function prospectiveReport(rows, { temporalTransfer: { heldOut }, priorSelection: { plan, receipt } }) {
-  const { actual, comparison } = heldOut.longitudinal;
+  const { actual, comparison, controls } = heldOut.longitudinal;
   const before = plan.decision.before.choice, chosen = receipt.after.choice;
-  const debited = receipt.feeTicks;
+  const dynamic = plan.memoryTracking === 'switching-memory.v1';
+  const executed = dynamic ? 'tracking' : chosen, debited = receipt.feeTicks;
+  const changedWeights = !equal(plan.priors[before].weights, receipt.windowTransfer.weights);
   requireFact(rows.length === 4 && rows[2].reads === plan.reads && rows[2].reads + receipt.reads <= 10
-    && chosen === actual.policy && rows[3].feedback.reward === actual.net && rows[3].reads === actual.reads
+    && executed === actual.policy && chosen === heldOut.selectedPolicy
+    && (!dynamic || heldOut.executed === executed && heldOut.unreviewed === before && heldOut.switchingLoss.count === 21)
+    && rows[3].feedback.reward === actual.net && rows[3].reads === actual.reads
     && receipt.reads * 8 === debited, 'invalid-prospective-budget');
-  function difference(reference, candidate = chosen, fee = debited) {
-    // Fix both policies in the same possible world, even for a pair of
-    // unexecuted policies. Only the actual review can incur its fee.
-    const low = (0 - comparison.maximum[candidate][reference] - fee) / 20;
-    const high = (comparison.maximum[reference][candidate] - fee) / 20;
-    requireFact(low <= high && (!equal(plan.priors[candidate].weights, plan.priors[reference]?.weights)
+  function difference(reference, candidate = executed, fee = debited) {
+    // The matrix also compares pairs of unexecuted fixed rules. Additional
+    // dynamic controls only have bounds against the realized trajectory.
+    const path = candidate === 'tracking' ? controls[reference].difference : undefined;
+    const low = ((path ? Math.round(20 * path.low) : 0 - comparison.maximum[candidate][reference]) - fee) / 20;
+    const high = ((path ? Math.round(20 * path.high) : comparison.maximum[reference][candidate]) - fee) / 20;
+    const sameRule = candidate === 'tracking' ? reference === 'unreviewedTracking' && !changedWeights
+      : equal(plan.priors[candidate].weights, plan.priors[reference]?.weights);
+    requireFact(low <= high && (!sameRule
       || low === -fee / 20 && high === low), 'inconsistent-prior-difference');
     return { candidate, reference, fee: fee / 20, low, high, sign: low > 0 ? 'gain' : high < 0 ? 'loss'
       : low === 0 && high === 0 ? 'tie' : 'unresolved' };
@@ -374,11 +385,21 @@ function prospectiveReport(rows, { temporalTransfer: { heldOut }, priorSelection
     finalCalendar: observed(rows.slice(3), 'held-out'),
     routeFeedback: 'The router incorporates calendars 3 and 4 together only after both finish. Prior selection uses calendar 3 before calendar 4.',
     schedule: rows.map(({ panel, policy, feedback, reads, goals, cost }) => ({ panel, policy, feedback, reads, goals, cost })),
-    prospectiveValue: { executed: chosen, withoutReview: before, changedChoice: before !== chosen,
-      changedWeights: !equal(plan.priors[before].weights, receipt.windowTransfer.weights),
+    prospectiveValue: { executed, changedWeights,
+      ...(dynamic ? { withoutReview: 'unreviewedTracking', unreviewedSlowPrior: before, changedSlowPrior: before !== chosen }
+        : { withoutReview: before, changedChoice: before !== chosen }),
       reviewCost: debited / 20, chargedFinalNet: money(actual.net - debited / 20),
       selectionWithoutReviewVsTransfer: difference('transfer', before, 0),
-      againstUnreviewedChoice: difference(before), againstTransfer: difference('transfer'),
+      ...(dynamic ? {
+        slowPrior: chosen, fixedReviewVsNoReview: difference(before, chosen),
+        againstSamePriorFixed: difference(chosen, executed, 0),
+        againstClockOnly: difference('clockOnly', executed, 0),
+        againstClockReplan: difference('clockReplan', executed, 0),
+        planningOnly: { ...heldOut.longitudinal.planningOnly, fee: 0 },
+        againstTrackingNoRead: difference('trackingNoRead', executed, 0),
+        againstConstantMix: difference('constantMix', executed, 0), againstFast: difference('fast'),
+      } : {}),
+      againstUnreviewedChoice: difference(dynamic ? 'unreviewedTracking' : before), againstTransfer: difference('transfer'),
       againstReset: difference('reset'), againstFrozen: difference('frozen'), againstShuffled: difference('shuffled'),
       againstStatic: difference('static'), againstNoRead: difference('noRead'),
       scope: 'Only calendar 4. Candidate minus reference less fee in work-credits. Same-action delivery and fixed non-read costs assumed. Never sum endpoints from different pairs.' },

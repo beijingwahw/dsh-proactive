@@ -5,11 +5,12 @@ import { isDeepStrictEqual as equal } from 'node:util';
 import { buildPersistence, checkPersistence, stepPersistence } from './score-channel-persistence.mjs';
 import { historyRule, historyChoices } from './score-history-intervention.mjs';
 import { rankHistoryReview } from './score-history-review.mjs';
-import { compareHistoryPolicies, priorPolicyNames } from './score-history-policies.mjs';
-import { empty, extend } from './score-terminal-prefix.mjs';
+import { compareClockPlans, compareHistoryPolicies, priorPolicyNames } from './score-history-policies.mjs';
+import { empty, extend, matchesTracking } from './score-terminal-prefix.mjs';
 
 const limit = 10, horizon = 21;
 const files = ['root', 'secondary'];
+const trackingControls = ['unreviewedTracking', 'constantMix', 'clockOnly', 'clockReplan', 'fast'];
 const hit = (cell, action) => action === 'root' ? cell >> 1 : cell & 1;
 // Compute in twentieths throughout. Full net includes the fixed 500 ms
 // dispatch delay and the failure tariff. Each purchase costs another 0.4.
@@ -60,6 +61,44 @@ function terminalPrefixes(labels, weights) {
     prefix = extend(prefix, label);
   }
   return prefixes;
+}
+
+// Only terminal labels may determine these sequences. Each policy's
+// dated signal memory and remaining quota are reconstructed inside replay.
+function verifySwitching(switching, events, labels) {
+  const names = ['tracking', ...trackingControls];
+  if (!switching || typeof switching !== 'object' || Reflect.ownKeys(switching).length !== names.length
+    || names.some(name => !Object.hasOwn(switching, name) || !Array.isArray(switching[name])
+      || switching[name].length !== horizon)) throw Error('invalid-history-switching-policies');
+  // Independently advance the six joint probabilities without labels.
+  // Checking just the column totals misses wrong rates that change plans.
+  const rates = [0, 1 / 16, 1 / 4];
+  let clock = [[.375, .125], [.1875, .0625], [.1875, .0625]];
+  for (let i = 0; i < horizon; i++) {
+    const before = labels.slice(0, 10 + i);
+    for (const name of names) {
+      const prefix = switching[name][i];
+      if (!equal(prefix?.labels, before) || !Array.isArray(prefix.cells) || prefix.cells.length !== 4
+        || [...prefix.cells].some(p => !Number.isFinite(p) || p <= 0 || p >= 1)
+        || Math.abs(prefix.cells.reduce((sum, p) => sum + p, 0) - 1) > 1e-12)
+        throw Error('invalid-history-switching-prefix');
+    }
+    const { cells, windowTransfer, tracking } = events[10 + i].originalReceipt.context.adaptiveWindow;
+    if (!Array.isArray(windowTransfer.heads) || windowTransfer.heads.length !== 3
+      || !Array.isArray(cells) || cells.length !== 4
+      || !matchesTracking(tracking, switching.tracking[i].tracking)
+      || !switching.tracking[i].cells.every((p, j) => Number.isFinite(cells[j]) && Math.abs(p - cells[j]) <= 1e-12))
+      throw Error('history-factual-tracking-mismatch');
+    const plain = switching.clockOnly[i], replan = switching.clockReplan[i];
+    if (!tracking || plain.tracking !== undefined || plain.models?.mode !== 'clockOnly'
+      || replan.models?.mode !== 'tracking' || !equal(plain.cells, replan.cells)
+      || !matchesTracking(replan.tracking, { ...tracking, joint: clock }))
+      throw Error('inconsistent-replanning-clock');
+    clock = clock.map(([a, b], j) => {
+      const flow = rates[j] * (a - b);
+      return [a - flow, b + flow];
+    });
+  }
 }
 
 function replay(days, prefixes, intervention) {
@@ -138,25 +177,68 @@ function summarize(paths, realized, index = 0) {
     witnesses: { low: witness(low, 'low'), high: witness(high, 'high') }, review };
 }
 
+// A different path can attain either endpoint on each date. Accumulate
+// integer ticks along a single feasible history before comparing histories.
+function cumulativeDifference(days, paths, difference) {
+  const bounds = days.map(({ taskId }) => ({ taskId, low: Infinity, high: -Infinity,
+    recommended: new Set(), executed: new Set(), action: new Set() }));
+  for (const path of paths) {
+    let low = 0, high = 0;
+    for (const [i, step] of path.steps.entries()) {
+      const paid = step.executed !== 'none';
+      low += days[i].ticks - net(step.maxGoal, paid);
+      high += days[i].ticks - net(step.minGoal, paid);
+      bounds[i].low = Math.min(bounds[i].low, low);
+      bounds[i].high = Math.max(bounds[i].high, high);
+      for (const k of ['recommended', 'executed', 'action']) bounds[i][k].add(step[k]);
+    }
+    if (low !== path.low || high !== path.high) throw Error('inconsistent-tracking-path');
+  }
+  const result = bounds.map(({ taskId, low, high, recommended, executed, action }, i) => {
+    const compare = (choices, value) => !choices.has(value) ? 'changed' : choices.size === 1 ? 'same' : 'unresolved';
+    return { taskId, low: credits(low), high: credits(high),
+      recommendation: compare(recommended, days[i].recommended), query: compare(executed, days[i].executed),
+      file: compare(action, days[i].action) };
+  });
+  if (result.at(-1).low !== difference.low || result.at(-1).high !== difference.high)
+    throw Error('inconsistent-tracking-endpoints');
+  return result;
+}
+
+function firstChanges(trace) {
+  const first = (field, state) => trace.find(row => row[field] === state)?.taskId ?? null;
+  return Object.fromEntries(['recommendation', 'query', 'file'].map(field => [field,
+    { firstCertain: first(field, 'changed'), firstUnresolved: first(field, 'unresolved') }]));
+}
+
 export function scoreHistoryPaths({ events, tickets, labels, reward, weights, frozen, shuffled,
-  selectedPolicy = 'transfer', selectionOnly = false }) {
+  selectedPolicy = 'transfer', selectionOnly = false, switching }) {
   if (!priorPolicyNames.includes(selectedPolicy)) throw Error('invalid-history-selected-policy');
   if (!weights || !frozen || !shuffled) throw Error('missing-history-control-prior');
   const { days, reads, realized, version } = facts(events, tickets, labels, reward);
   // Two priors can produce the same actions. Check the installed weights
   // even on those paths, keeping transfer bound to the unmodified history.
   const priors = { transfer: weights, reset: [.25, .25, .25, .25], frozen, shuffled };
-  if (events.slice(10).some(e => !equal(e.originalReceipt.context.adaptiveWindow.windowTransfer?.weights,
-    priors[selectedPolicy]))) throw Error('history-factual-prior-mismatch');
+  const dynamic = switching !== undefined;
+  const contract = dynamic ? 'window-transfer.v2' : 'window-transfer.v1';
+  if (events.slice(10).some(e => {
+    const transfer = e.originalReceipt.context.adaptiveWindow.windowTransfer;
+    return transfer?.version !== contract || !equal(transfer.weights, priors[selectedPolicy]);
+  })) throw Error('history-factual-prior-mismatch');
+  if (dynamic) {
+    if (selectionOnly) throw Error('tracking-cannot-select-prior');
+    verifySwitching(switching, events, labels);
+  }
   const prefixes = Object.fromEntries(priorPolicyNames.map(name => [name, terminalPrefixes(labels, priors[name])]));
-  const actual = prefixes[selectedPolicy];
+  const actualPolicy = dynamic ? 'tracking' : selectedPolicy;
+  const actual = dynamic ? switching.tracking : prefixes[selectedPolicy];
   const check = replay(days, actual, { actual: true });
   if (check.length !== 1 || check[0].low !== 0 || check[0].high !== 0 || check[0].reads !== reads)
     throw Error('history-factual-replay-failed');
 
   const controls = {}, policies = {};
   for (const name of priorPolicyNames)
-    policies[name] = name === selectedPolicy ? check : replay(days, prefixes[name], {});
+    policies[name] = name === actualPolicy ? check : replay(days, prefixes[name], {});
   // These two controls have the same permission and cap but buy nothing.
   // The first updates from terminal evidence. The second freezes the
   // training-majority preference (ties go to root), preserving exploration.
@@ -166,15 +248,50 @@ export function scoreHistoryPaths({ events, tickets, labels, reward, weights, fr
   // of its answer even when the installed policy changed.
   policies.noRead = replay(days, prefixes.transfer, { blind: true });
   policies.static = replay(days, prefixes.transfer, { blind: true, fixed });
-  const comparison = compareHistoryPolicies(policies, selectedPolicy);
-  const realizedPolicy = { policy: selectedPolicy, net: reward, reads, goals: days.reduce((n, day) => n + day.goal, 0) };
+  if (dynamic) policies.tracking = check;
+  const comparison = compareHistoryPolicies(policies, actualPolicy);
+  const realizedPolicy = { policy: actualPolicy, net: reward, reads, goals: days.reduce((n, day) => n + day.goal, 0) };
   if (selectionOnly) return { actual: realizedPolicy, comparison };
   for (const [name, paths] of Object.entries(policies))
-    if (name !== selectedPolicy) controls[name] = summarize(paths, realized);
+    if (name !== actualPolicy) controls[name] = summarize(paths, realized);
   for (const [name, control] of Object.entries(controls)) {
-    if (credits(comparison.maximum[name][selectedPolicy]) !== control.difference.high
-      || -credits(comparison.maximum[selectedPolicy][name]) !== control.difference.low)
+    if (credits(comparison.maximum[name][actualPolicy]) !== control.difference.high
+      || -credits(comparison.maximum[actualPolicy][name]) !== control.difference.low)
       throw Error('inconsistent-history-policy-bounds');
+  }
+  let trackingReport;
+  if (dynamic) {
+    const trackingVsFixed = cumulativeDifference(days, policies[selectedPolicy], controls[selectedPolicy].difference);
+    const changes = { samePriorFixed: firstChanges(trackingVsFixed) };
+    const clocks = {};
+    let trackingVsClock, trackingVsClockReplan;
+    for (const name of [...trackingControls, 'trackingNoRead']) {
+      const paths = name === 'trackingNoRead' ? replay(days, actual, { blind: true })
+        : replay(days, switching[name], {});
+      const control = summarize(paths, realized);
+      controls[name] = control;
+      const trace = cumulativeDifference(days, paths, control.difference);
+      changes[name] = firstChanges(trace);
+      if (name === 'clockOnly' || name === 'clockReplan') clocks[name] = paths;
+      if (name === 'clockOnly') trackingVsClock = trace;
+      if (name === 'clockReplan') {
+        trackingVsClockReplan = trace;
+        const first = trace[0];
+        if (first.low !== 0 || first.high !== 0 || first.query !== 'same'
+          || first.file !== 'same' || first.recommendation !== 'same')
+          throw Error('premature-tracking-feedback');
+      }
+    }
+    const planningOnly = compareClockPlans(clocks.clockReplan, clocks.clockOnly);
+    // For each possible world, tracking minus the clock is the sum
+    // of retained feedback and planning contrasts. The converse need
+    // not hold for separately optimized endpoints.
+    const total = controls.clockOnly.difference, feedback = controls.clockReplan.difference;
+    const ticks = x => Math.round(20 * x);
+    if (ticks(total.low) < ticks(feedback.low) + ticks(planningOnly.low)
+      || ticks(total.high) > ticks(feedback.high) + ticks(planningOnly.high))
+      throw Error('inconsistent-clock-path-bounds');
+    trackingReport = { trackingVsFixed, trackingVsClock, trackingVsClockReplan, planningOnly, firstChanges: changes };
   }
 
   const purchase = days.findIndex(d => d.executed !== 'none');
@@ -189,11 +306,12 @@ export function scoreHistoryPaths({ events, tickets, labels, reward, weights, fr
     return { taskId: days[index].taskId, actualArm: days[index].arm,
       change: change.skip ? 'skip-purchase' : change.arm, ...result };
   }
-  return { version: 'history-paths.v1', releasePolicy: version, tasks: horizon, allowance: limit,
-    actual: realizedPolicy,
+  return { version: dynamic ? 'history-paths.v2' : 'history-paths.v1', releasePolicy: version,
+    tasks: horizon, allowance: limit, actual: realizedPolicy, ...trackingReport,
     controls, comparison, firstPurchase: fork(purchase, { skip: true }),
     firstPaidLottery: fork(disclosure, { arm: days[disclosure]?.arm === 'immediate' ? 'delayed' : 'immediate' }),
-    direction: 'actual minus alternative in work-credits. At a fork the comparison starts at the named task.',
+    direction: 'actual minus alternative in work-credits. At a fork the comparison starts at the named task.'
+      + (dynamic ? ' planningOnly compares clockReplan minus clockOnly, both unexecuted.' : ''),
     assumptions: 'Fixed calendar, version, draws, same-action delivery and non-read charges. Other deliveries bounded by terminal changes. Unknown early signals may take either value.',
     interpretation: 'Conditional path bounds only. No leaf probabilities, population inference or measured alternative CPU costs.',
     promotionAuthorized: false };

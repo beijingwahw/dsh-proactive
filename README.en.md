@@ -5,7 +5,7 @@
 [![Node](https://img.shields.io/badge/Node-%3E%3D22.18-339933?logo=nodedotjs&logoColor=white)](#installation)
 [![topic](https://img.shields.io/badge/topic-dsh--plugin-8250df)](https://github.com/topics/dsh-plugin)
 
-[Memory across time periods](./docs/history-transfer.md) · An optional [history selection protocol](./docs/prospective-prior.md) spends at most one unused read on prior evidence, locks the next period’s initial weights and reports later net returns separately. Offline only, with no measured results yet.
+[Memory across time periods](./docs/history-transfer.md) · An optional protocol [selects which experience to retain](./docs/prospective-prior.md), then [adjusts its weight using verified outcomes](./docs/switching-memory.md). Separate comparisons isolate the contributions of elapsed time, planning and retained feedback to later net returns. Offline only, with no measured results yet.
 
 [Single-route learning](./docs/single-route.md) · An optional historical replay executes one program per calendar and learns only from its verified outcomes. v1 is the fixed baseline and v2 mixes five explicit memory horizons. The scorer separates calendar value from the effect of earlier feedback on the next task. An optional preregistered target stops collection when even the most favorable remaining assignments cannot supply enough evidence. [Paired replay](./docs/veto-route.md) remains available. Both are disabled by default. No measured improvement has been established.
 

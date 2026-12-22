@@ -1,4 +1,4 @@
-import { actionModel, advance, predictive, risks, type Filter } from './file-adaptive-window-budget.js';
+import { actionModel, advance, predictive, risks, rowsOf, type Filter } from './file-adaptive-window-budget.js';
 import { advanceMemory, signalProbabilities, type SignalMemory, type SignalPair } from './file-signal-persistence.js';
 import { FILE_INFORMATION_COST as fee } from './file-change-contract.js';
 
@@ -100,7 +100,7 @@ export function queryAdvantages(scopes: string[], filter: Filter, memory: Signal
     if (cached) return cached;
     const rows = Array.from({ length: remaining - 2 }, () => [.25, .25]);
     for (const [j, h] of risks.entries()) {
-      const offset = [2, 1].map(y => f.reduce((sum, r, i) =>
+      const offset = [2, 1].map(y => rowsOf(f).reduce((sum, r, i) =>
         sum + r.weights[j] * ((r.counts[y] + .5) / (i + 2) - .25), 0));
       for (const row of rows) for (const i of indices) {
         row[i] += offset[i];

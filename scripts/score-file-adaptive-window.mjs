@@ -1217,7 +1217,9 @@ function scoreBoundArchive(directory, { requireTrial = false, requireRenewal = f
       proposal = read('proposal.json');
       const transfer = proposal.windowTransfer;
       if (current.history?.index) {
-        if (expectedTransfer?.version !== 'window-transfer.v1' || !equal(transfer, expectedTransfer)
+        if (!(expectedTransfer?.version === 'window-transfer.v1'
+          || current.history.index === 3 && expectedTransfer?.version === 'window-transfer.v2')
+          || !equal(transfer, expectedTransfer)
           || transfer.heads.length !== current.history.index)
           return refusal('unbound-calendar-transfer');
       } else if (transfer !== undefined || expectedTransfer !== undefined) return refusal('unexpected-calendar-transfer');

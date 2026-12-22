@@ -1,5 +1,5 @@
 import { FILE_INFORMATION_COST } from './file-change-contract.js';
-import { actionModel, advance, predictive, type Filter } from './file-adaptive-window-budget.js';
+import { actionModel, advance, predictive, rowsOf, type Rows as Filter } from './file-adaptive-window-budget.js';
 import { advanceMemory, signalProbabilities, type SignalMemory } from './file-signal-persistence.js';
 
 export const DOWNSTREAM_QUERY = 'downstream-query.v1' as const;
@@ -31,7 +31,7 @@ export function downstreamValue(scopes: string[], filter: Filter, memory: Signal
   const clock = advanceMemory(memory);
   const ignored = signalProbabilities(clock);
   const worlds = predictive(filter).map((mass, cell) => {
-    const next = advance(filter, cell), cells = predictive(next);
+    const next = rowsOf(advance(filter, cell)), cells = predictive(next);
     const blind = Number(cells[1] > cells[2]);
     const omit = replan(next, clock, cells, blind);
     return { cell, mass, cells, next, blind, omit, value: premium(omit, cells, blind, ignored, uplift) };

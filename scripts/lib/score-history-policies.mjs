@@ -4,12 +4,15 @@
 // policy that never reads a given bit is compatible with both answers.
 export const priorPolicyNames = Object.freeze(['transfer', 'reset', 'frozen', 'shuffled']);
 export const policyNames = Object.freeze([...priorPolicyNames, 'noRead', 'static']);
-const matrix = () => Object.fromEntries(policyNames.map(p => [p,
-  Object.fromEntries(policyNames.map(q => [q, p === q ? 0 : -Infinity]))]));
+// Tracking is only an executed seventh policy on the final calendar. It
+// cannot become a candidate for the preceding calendar's prior selection.
+const trackingPolicyNames = Object.freeze([...policyNames, 'tracking']);
+const matrix = names => Object.fromEntries(names.map(p => [p,
+  Object.fromEntries(names.map(q => [q, p === q ? 0 : -Infinity]))]));
 const scopes = ['root', 'secondary'];
 
 // Each scope and the shared delivery mask need only 21 distinct dates.
-function encode(path, candidates) {
+function encode(path, candidates, names) {
   if (!Array.isArray(path?.steps) || path.steps.length !== 21 || !Number.isSafeInteger(path.low)
     || !Number.isSafeInteger(path.high) || path.low > path.high)
     throw Error('invalid-policy-path');
@@ -31,8 +34,8 @@ function encode(path, candidates) {
     seen[source] |= mask;
     if (row.bit) positive[source] |= mask;
     const key = 2 * i + source;
-    if (!candidates.has(key)) candidates.set(key, { taskId: row.taskId, scope: scopes[source],
-      source, mask, answers: [matrix(), matrix()] });
+    if (candidates && !candidates.has(key)) candidates.set(key, { taskId: row.taskId, scope: scopes[source],
+      source, mask, answers: [matrix(names), matrix(names)] });
   }
   if (purchases > 10 || path.reads !== purchases) throw Error('invalid-policy-path-allowance');
   return { seen, positive, uncertain, low: path.low, high: path.high };
@@ -64,18 +67,35 @@ function combine(p, q, left, right, maximum, candidates) {
   }
 }
 
-export function compareHistoryPolicies(policies, selectedPolicy = 'transfer') {
-  if (!priorPolicyNames.includes(selectedPolicy) || !policies || Reflect.ownKeys(policies).length !== policyNames.length
-    || policyNames.some(p => !Object.hasOwn(policies, p) || !Array.isArray(policies[p])
+// Both clocks may be unexecuted. Their extremes relative to the actual
+// path can require conflicting signals, so compare compatible leaves directly.
+export function compareClockPlans(replan, clock) {
+  const names = ['clockReplan', 'clockOnly'];
+  const maximum = matrix(names);
+  if ([replan, clock].some(rows => !Array.isArray(rows) || !rows.length || rows.length > 1024))
+    throw Error('invalid-clock-plans');
+  combine(...names, replan.map(path => encode(path)), clock.map(path => encode(path)), maximum, []);
+  const low = 0 - maximum.clockReplan.clockOnly, high = maximum.clockOnly.clockReplan;
+  if (!Number.isSafeInteger(low) || !Number.isSafeInteger(high) || low > high)
+    throw Error('invalid-clock-difference');
+  return { candidate: names[0], reference: names[1], low: low / 20, high: high / 20,
+    sign: low > 0 ? 'gain' : high < 0 ? 'loss' : low === 0 && high === 0 ? 'tie' : 'unresolved' };
+}
+
+export function compareHistoryPolicies(policies, actualPolicy = 'transfer') {
+  const names = actualPolicy === 'tracking' ? trackingPolicyNames : policyNames;
+  if ((!priorPolicyNames.includes(actualPolicy) && actualPolicy !== 'tracking')
+    || !policies || Reflect.ownKeys(policies).length !== names.length
+    || names.some(p => !Object.hasOwn(policies, p) || !Array.isArray(policies[p])
       || !policies[p].length || policies[p].length > 1024)
-    || policies[selectedPolicy].length !== 1) throw Error('invalid-history-policy-set');
-  const candidates = new Map(), maximum = matrix();
-  const paths = Object.fromEntries(policyNames.map(p => [p, policies[p].map(path => encode(path, candidates))]));
-  const [actual] = paths[selectedPolicy];
+    || policies[actualPolicy].length !== 1) throw Error('invalid-history-policy-set');
+  const candidates = new Map(), maximum = matrix(names);
+  const paths = Object.fromEntries(names.map(p => [p, policies[p].map(path => encode(path, candidates, names))]));
+  const [actual] = paths[actualPolicy];
   if (actual.low !== 0 || actual.high !== 0 || actual.uncertain || actual.seen.some(Boolean))
     throw Error('invalid-history-factual-policy');
   const queries = [...candidates.values()];
-  for (const [i, p] of policyNames.entries()) for (const q of policyNames.slice(i + 1)) {
+  for (const [i, p] of names.entries()) for (const q of names.slice(i + 1)) {
     combine(p, q, paths[p], paths[q], maximum, queries);
     for (const [a, b] of [[p, q], [q, p]]) {
       const value = maximum[a][b];
