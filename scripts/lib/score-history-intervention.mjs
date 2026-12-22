@@ -4,13 +4,46 @@ import { buildPersistence, checkPersistence, projectPersistence } from './score-
 import { guardDecision } from './score-guard-decision.mjs';
 import { signalBranches } from './score-file-signal.mjs';
 import { reconstructReleaseForecast } from './score-release-forecast.mjs';
-import { pricedReleaseRule } from './score-age-guard.mjs';
+import { isReleaseRule, pricedReleaseRule } from './score-age-guard.mjs';
 import { extend, hazards } from './score-terminal-prefix.mjs';
 
 const scopes = ['root', 'secondary'];
 const grid = 2 ** 48;
 const cuts = { root: Math.floor(19 * grid / 20), secondary: Math.floor(grid / 20) };
 const shift = (cuts.root - cuts.secondary) / grid;
+const unusedCounts = scopes.map(() => scopes.map(() => [0, 0]));
+
+// This interface cannot see today's truth, its paid observation, the factual
+// plan or any future task. The same rule serves local and longitudinal audits.
+export function historyRule({ prefix, memory, slots, remaining, version, delay, ticket }) {
+  if (!isReleaseRule(version) || !Number.isSafeInteger(ticket) || ticket < 0 || ticket >= grid)
+    throw Error('invalid-history-assignment');
+  const blind = scopes[Number(prefix.cells[1] > prefix.cells[2])];
+  const input = { prefix, extend, hazards, slots, remaining, shift, memory };
+  const guard = guardDecision(input);
+  const randomized = memory.windows % 2 === 0 && remaining > 1 && slots > 0;
+  const veto = guard.buy && randomized && version === pricedReleaseRule
+    && !reconstructReleaseForecast({ ...input, scopes, source: guard.probe, delay }).allow;
+  const recommended = guard.buy && !veto ? 'inspect:' + scopes[guard.probe] : 'none';
+  const arm = randomized && recommended !== 'none'
+    ? ['skip', 'delayed', 'immediate', 'immediate'][Math.floor(ticket / (grid / 4))] : null;
+  const executed = arm === 'skip' ? 'none' : recommended;
+  const source = executed === 'none' ? null : guard.probe;
+  // With a renewal projection the conditional response does not use counts.
+  const responses = source === null ? null : signalBranches(scopes, prefix.cells, unusedCounts,
+    source, projectPersistence(memory)).map(row => row.action);
+  return { blind, recommended, arm, executed, source, responses };
+}
+
+export function historyChoices({ source, blind, responses }, draw, read) {
+  if (!Number.isSafeInteger(draw) || draw < 0 || draw >= grid) throw Error('invalid-history-action-draw');
+  const choose = preferred => scopes[Number(draw >= cuts[preferred])];
+  if (source === null) return [{ action: choose(blind), bit: null, unknown: false }];
+  const unknown = read?.scope !== scopes[source];
+  const bits = unknown ? [0, 1] : [Number(read.qualifies)];
+  // The two bits may choose the same file but train different channels.
+  return bits.map(bit => ({ bit, unknown, action: choose(responses[bit]) }));
+}
 
 // Score only after both rules' choices are fixed. If the action differs,
 // changed bytes are necessary but insufficient for a verified delivery.
@@ -30,29 +63,13 @@ export function compareHistoryDecision(event, prefix, visible, ticket) {
   const p = prior.context, plan = query.context.windowPlan;
   const slots = p.informationAllowance.remaining, remaining = p.remainingTasks;
   const memory = buildPersistence(visible);
-  if (!checkPersistence(memory, p.adaptiveWindow.persistence)
-    || !Number.isSafeInteger(ticket) || ticket < 0 || ticket >= grid)
+  if (!checkPersistence(memory, p.adaptiveWindow.persistence) || p.informationPolicy !== 'value')
     throw Error('inconsistent-history-intervention');
-  const input = { prefix, extend, hazards, slots, remaining, shift, memory };
-  const guard = guardDecision(input);
-  const randomized = memory.windows % 2 === 0 && remaining > 1 && slots > 0;
-  const veto = guard.buy && randomized && p.signalTrial === pricedReleaseRule
-    && !reconstructReleaseForecast({ ...input, scopes, source: guard.probe, delay: p.dispatchDelayMs }).allow;
-  const recommended = p.informationPolicy === 'value' && guard.buy && !veto ? 'inspect:' + scopes[guard.probe] : 'none';
-  const executed = randomized && ticket < grid / 4 ? 'none' : recommended;
-  const read = event.evidence.raw.query?.observation;
-  const unobserved = executed !== 'none' && read?.scope !== scopes[guard.probe];
-  const draw = action.context.actionRandomization.numerator;
-  const choose = preferred => scopes[Number(draw >= cuts[preferred])];
-  let possible;
-  if (executed === 'none') {
-    possible = [choose(scopes[Number(prefix.cells[1] > prefix.cells[2])])];
-  } else {
-    const branches = signalBranches(scopes, prefix.cells, p.adaptiveWindow.channel.counts,
-      guard.probe, projectPersistence(memory));
-    const bits = unobserved ? [0, 1] : [Number(read.qualifies)];
-    possible = [...new Set(bits.map(bit => choose(branches[bit].action)))];
-  }
+  const rule = historyRule({ prefix, memory, slots, remaining, version: p.signalTrial, delay: p.dispatchDelayMs, ticket });
+  const { recommended, executed } = rule;
+  const choices = historyChoices(rule, action.context.actionRandomization.numerator, event.evidence.raw.query?.observation);
+  const unobserved = choices[0].unknown;
+  const possible = [...new Set(choices.map(row => row.action))];
   const resetAction = possible.length === 1 ? possible[0] : null;
   return {
     releasePolicy: p.signalTrial,

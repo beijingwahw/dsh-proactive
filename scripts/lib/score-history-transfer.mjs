@@ -3,6 +3,8 @@
 import { chronologicalPanels } from './adaptive-release-panel.mjs';
 import { empty, extend, hazards } from './score-terminal-prefix.mjs';
 import { compareHistoryDecision } from './score-history-intervention.mjs';
+import { scoreHistoryPaths } from './score-history-paths.mjs';
+import { planHistoryReview } from './score-history-acquisition.mjs';
 
 const uniform = [.25, .25, .25, .25];
 const models = ['transfer', 'frozen', 'reset', 'shuffled', 'static'];
@@ -73,7 +75,7 @@ export function createHistoryTransfer(diagnostics = false) {
       heads: calendars.map(c => c.head), weights: [...weights] } : undefined;
   }
 
-  function accept(events, history, head, tickets) {
+  function accept(events, history, head, tickets, reward) {
     const index = calendars.length, panel = chronologicalPanels[index];
     const start = Date.parse(history.first), date = i => new Date(start + i * week).toISOString().slice(0, 10);
     if (!panel || history.version !== 'release-history.v1' || history.index !== index
@@ -115,7 +117,8 @@ export function createHistoryTransfer(diagnostics = false) {
     // real within-calendar prefix at every forecast origin.
     const labels = prefix.labels;
     const next = nextPrior(prefix);
-    const result = rows.length ? { index, panel, ...summarize(rows), rows } : null;
+    const result = rows.length ? { index, panel, ...summarize(rows), rows,
+      longitudinal: scoreHistoryPaths({ events, tickets, labels, reward, weights, frozen, shuffled }) } : null;
     calendars.push({ panel, history: { ...history }, head, training: { first: date(2), last: date(20), count: 10 },
       evaluation: { first: date(22), last: date(62), count: 21 }, weights: [...weights], shuffledWeights: [...shuffled] });
     if (result) evaluation.push(result);
@@ -124,7 +127,7 @@ export function createHistoryTransfer(diagnostics = false) {
     if (diagnostics) shuffled = nextPrior([...labels.slice(15), ...labels.slice(0, 15)].reduce(extend, empty(shuffled)));
   }
 
-  function report() {
+  function report(registryDigest) {
     if (!diagnostics || calendars.length !== 4 || evaluation.length !== 2) throw Error('incomplete transfer history');
     return { version: 'window-transfer.v1', sourceClass: 'previously-examined-release-weeks',
       files: { root: 'rollup/package.json', secondary: 'postcss/package.json' }, hazards: [...hazards],
@@ -136,7 +139,8 @@ export function createHistoryTransfer(diagnostics = false) {
       controls: { frozen: 'weights after the first two calendars', reset: 'uniform starting weights',
         shuffled: 'rotate each completed calendar left by 15', static: 'first 10 labels with 0.5 per cell, fixed' },
       calendars, evaluation, pooled: summarize(evaluation.flatMap(r => r.rows)),
-      interpretation: 'chronological forecast diagnostics only, no realized policy value',
+      reviewPlan: planHistoryReview(evaluation, calendars, registryDigest),
+      interpretation: 'chronological forecasts and conditional path bounds, no observed alternative policy value',
       unseenTransferEstablished: false, promotionAuthorized: false };
   }
 

@@ -8,6 +8,7 @@ import { isDeepStrictEqual as equal } from 'node:util';
 import { scoreSingleArchive } from '../score-file-adaptive-window.mjs';
 import { adaptiveReleasePanel, chronologicalBinding, chronologicalPanels, firstVetoAnalysisDigest } from './adaptive-release-panel.mjs';
 import { createHistoryTransfer } from './score-history-transfer.mjs';
+import { settleHistoryReview } from './score-history-acquisition.mjs';
 import { createSingleReplay } from './score-single-memory.mjs';
 import { createSingleSupport } from './score-single-support.mjs';
 import { singleFamily, adaptiveFamily, singleFeasibility, summarizeSingleContrasts } from './score-single-contrasts.mjs';
@@ -173,7 +174,7 @@ function session(slots, registryDigest, diagnostics = false) {
     replay.accept(row.plans, row.feedback);
     if (history) {
       const { events, calendar, tickets } = row.verifiedCalendar;
-      history.accept(events, calendar, row.feedback.head, tickets);
+      history.accept(events, calendar, row.feedback.head, tickets, row.feedback.reward);
       delete row.verifiedCalendar;
     }
     support?.observe(row);
@@ -187,7 +188,7 @@ function session(slots, registryDigest, diagnostics = false) {
     ...(history && index < slots.length ? { expectedTransfer: history.expect() } : {}),
     ...(bound ? { supportBound: structuredClone(bound) } : {}) });
   return { admit, position, snapshot: replay.snapshot, checkpoint: replay.checkpoint,
-    report: () => history ? { temporalTransfer: history.report() } : {} };
+    report: () => history ? { temporalTransfer: history.report(registryDigest) } : {} };
 }
 
 function requireUnstartedSuffix(slots, stop, verifyTickets = false) {
@@ -334,10 +335,11 @@ function summarize(rows, version) {
     equalTotalBudgetEstablished: false, deploymentAuthorized: false, promotionAuthorized: false };
 }
 
-export function scoreSingleRegistry(path, expectedDigest) {
+export function scoreSingleRegistry(path, expectedDigest, reviewPin) {
   let index, scheme = null;
   try {
     const slots = schedule(path, expectedDigest);
+    if (reviewPin !== undefined) requireFact(slots[0].chronological && isSha(reviewPin), 'invalid-history-review-request');
     scheme = slots[0].scheme;
     const audit = session(slots, expectedDigest, true);
     const rows = [];
@@ -355,7 +357,10 @@ export function scoreSingleRegistry(path, expectedDigest) {
     }
     index = undefined;
     const result = summarize(rows, slots[0].version);
-    return { valid: true, version: scheme, ...audit.position(), ...result, ...audit.report() };
+    const report = { valid: true, version: scheme, ...audit.position(), ...result, ...audit.report() };
+    if (reviewPin !== undefined) report.offlineReview = settleHistoryReview(
+      report.temporalTransfer.reviewPlan, reviewPin, adaptiveReleasePanel);
+    return report;
   } catch (error) {
     const message = String(error?.message);
     return { valid: false, version: scheme, index, reason: /^[a-z][a-z0-9-]{2,100}$/.test(message)
@@ -365,10 +370,11 @@ export function scoreSingleRegistry(path, expectedDigest) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
-  const [file, pin, ...extra] = process.argv.slice(2);
-  if (!file || extra.length || !/^--registry-sha256=[a-f0-9]{64}$/.test(pin))
-    throw Error('expected <registry.json> --registry-sha256=<external digest>');
-  const report = scoreSingleRegistry(file, pin.split('=')[1]);
+  const [file, pin, review, ...extra] = process.argv.slice(2);
+  if (!file || extra.length || !/^--registry-sha256=[a-f0-9]{64}$/.test(pin)
+    || review !== undefined && !/^--review-sha256=[a-f0-9]{64}$/.test(review))
+    throw Error('expected <registry.json> --registry-sha256=<external digest> [--review-sha256=<plan digest>]');
+  const report = scoreSingleRegistry(file, pin.split('=')[1], review?.split('=')[1]);
   console.log(JSON.stringify(report, null, 2));
   if (!report.valid) process.exitCode = 1;
 }

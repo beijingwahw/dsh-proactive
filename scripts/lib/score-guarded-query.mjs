@@ -106,7 +106,10 @@ export function guardAdvantages({ prefix, extend, hazards, slots, remaining, shi
       for (const i of sources) {
         const gains = prices(a, b, forecast, i, scale);
         let value = 0;
-        for (let h = 0; h < 4; h++) value += c.rates[i][h] * gains[h];
+        // Preserve the declared joint ordering before rounding a rank.
+        // Collapsing the other source analytically can flip a grid tie.
+        for (let k = 0; k < 16; k++)
+          value += (c.rates[0][k >> 2] * c.rates[1][k & 3]) * gains[indexAt(k, i)];
         const rank = ordinal(value);
         if (rank > (best?.rank ?? 0)) best = { lag, rank, i, gains };
       }
