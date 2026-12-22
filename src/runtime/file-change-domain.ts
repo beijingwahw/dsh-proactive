@@ -21,9 +21,10 @@ import { FILE_CHANGE_CONTRACT, FILE_INFORMATION_COST, fileChangeContract, fileDi
 import type {FilePairModel,LaggedPairForecast,PreviousFileWindow} from '../scope-history-pair.js';
 import type {ScopePairForecast} from '../scope-window.js';
 import { chooseFileInformation, conditionFileInspection, type FileInformationPolicy } from './file-information-policy.js';
-import { ADAPTIVE_SIGNAL, isAdaptiveWindow, forecastAdaptiveWindow, planAdaptiveRead, respondToAdaptiveRead, type AdaptiveWindow } from './file-adaptive-window-budget.js';
+import { ADAPTIVE_SIGNAL, copyWindowTransfer, isAdaptiveWindow, forecastAdaptiveWindow, planAdaptiveRead,
+  respondToAdaptiveRead, type AdaptiveWindow, type WindowTransfer } from './file-adaptive-window-budget.js';
 import { AGE_GUARD, DIRECTED_QUERY, DOWNSTREAM_QUERY, type SignalAllocation, RENEWING_CHANNEL, type SignalPersistence,
-  SIGNAL_GUARD, type SignalGuard, SIGNAL_TRIAL, FORECAST_RELEASE_TRIAL, isReleaseTrial, needsTrialDraw, type SignalTrial,
+  SIGNAL_GUARD, type SignalGuard, SIGNAL_TRIAL, FORECAST_RELEASE_TRIAL, isReleaseTrial, needsTrialDraw, type SignalTrial, type ReleaseTrial,
   forecastSignalWindow, planSignalRead, signalResponse, type SignalWindow, type SignalLearning } from './file-adaptive-signal.js';
 import {HORIZON,COVERAGE,renewalVersions,forecastsNextGroup,renews,renewalState,planHorizon,type RenewalVersion,trainingPreference as priceTraining,type FileHorizonTraining,precommits,horizonFromSkill,horizonState,validityForecast,horizonChoice,type HorizonState} from './file-evidence-horizon.js';
 import {isInvestment} from './file-evidence-investment.js';
@@ -74,6 +75,11 @@ export interface FileChangeDomainOptions {
   signalLearning?:SignalLearning;
   /** Optional research assignment on non-overlapping pairs of evaluation tasks. */
   signalTrial?:SignalTrial;
+  /** Local replay only. No evaluation may start until the shared training
+   * checkpoint has been committed to exactly one release program. */
+  pendingReleaseSelection?:true;
+  /** Already committed, verified historical prior. Only used on local replay recovery. */
+  windowTransfer?:WindowTransfer;
   /** Optional host barrier for paired evaluation. Publish a copy of the
    * complete prior before the host makes any assignment draw available. */
   beforeSignalDraw?:(prior:FileChangeRecord['decision'],needed:boolean)=>Promise<void>;
@@ -136,7 +142,7 @@ export interface FileChangeDomainOptions {
   persist?:(snapshot:FileChangeSnapshot)=>void;
 }
 export interface FileChangeSnapshot {
-  version:'file-change-domain.v1'; config:{signalPersistence?:SignalPersistence;signalGuard?:SignalGuard;signalTrial?:SignalTrial;signalAllocation?:SignalAllocation;dispatchPolicy?:FileDispatchPolicy;acquisitionRule?:FileAcquisitionRule;signalLearning?:SignalLearning;byteChangeModel?:FilePairModel;inspectionCache?:FileInspectionCacheConfig;finiteBinding?:FileFiniteRunBinding;finiteFeedbackEntropy?:Omit<FileInformationEntropy,'draw'>;finiteEvidence?:FileFinitePolicyConfig;tenantId:string;scopes:string[];seed:number;mode:FileLearningMode;objective?:FileChangeObjective;information?:FileInformationPolicy;forecast?:FileChangeForecast;trainingInformation?:FileInformationPolicy;resultQueryLimit?:number;hypotheses?:'source-local-shadow.v1'|'source-local-mixture.v1';sourceClaim?:'serial-source-forecast.v1';horizonTraining?:FileHorizonTraining;informationLookahead?:'two-task-learning.v1'|'locked-successor.v1'|typeof HORIZON|RenewalVersion;informationBudget?:number;informationDiagnostics?:'marginal-learning.v1';feedbackAblation?:FileFeedbackAblation;informationTiming?:'budget-paced.v1';informationEntropy?:Omit<FileInformationEntropy,'draw'>;conditionalMemory?:FileTaskMemoryConfig;observationLearning?:FileObservationLearning;evidencePersistence?:FileEvidencePersistenceConfig;evidenceTraining?:'query-matched-preference.v1';evidenceReview?:'half-on-nonpositive.v1';evidenceResponse?:'fixed-query-label.v1';evidenceIntervention?:FileEvidenceIntervention;evidenceMarginal?:FileEvidenceMarginal;informationLearning?:FileInformationLearning;actionSampling?:FileActionSampling;actionEntropy?:FileActionEntropyIdentity};
+  version:'file-change-domain.v1'; config:{windowTransfer?:WindowTransfer;pendingReleaseSelection?:true;signalPersistence?:SignalPersistence;signalGuard?:SignalGuard;signalTrial?:SignalTrial;signalAllocation?:SignalAllocation;dispatchPolicy?:FileDispatchPolicy;acquisitionRule?:FileAcquisitionRule;signalLearning?:SignalLearning;byteChangeModel?:FilePairModel;inspectionCache?:FileInspectionCacheConfig;finiteBinding?:FileFiniteRunBinding;finiteFeedbackEntropy?:Omit<FileInformationEntropy,'draw'>;finiteEvidence?:FileFinitePolicyConfig;tenantId:string;scopes:string[];seed:number;mode:FileLearningMode;objective?:FileChangeObjective;information?:FileInformationPolicy;forecast?:FileChangeForecast;trainingInformation?:FileInformationPolicy;resultQueryLimit?:number;hypotheses?:'source-local-shadow.v1'|'source-local-mixture.v1';sourceClaim?:'serial-source-forecast.v1';horizonTraining?:FileHorizonTraining;informationLookahead?:'two-task-learning.v1'|'locked-successor.v1'|typeof HORIZON|RenewalVersion;informationBudget?:number;informationDiagnostics?:'marginal-learning.v1';feedbackAblation?:FileFeedbackAblation;informationTiming?:'budget-paced.v1';informationEntropy?:Omit<FileInformationEntropy,'draw'>;conditionalMemory?:FileTaskMemoryConfig;observationLearning?:FileObservationLearning;evidencePersistence?:FileEvidencePersistenceConfig;evidenceTraining?:'query-matched-preference.v1';evidenceReview?:'half-on-nonpositive.v1';evidenceResponse?:'fixed-query-label.v1';evidenceIntervention?:FileEvidenceIntervention;evidenceMarginal?:FileEvidenceMarginal;informationLearning?:FileInformationLearning;actionSampling?:FileActionSampling;actionEntropy?:FileActionEntropyIdentity};
   initial:FileInventory; records:FileChangeRecord[];
   learner:ReturnType<FileChangeLearner['snapshot']>; decisions:ReturnType<CounterfactualDecisionLedger['snapshot']>;
   operations:ReturnType<OperationLedger['snapshot']>; goals:ReturnType<GoalEngine['serialize']>; prospective:string;
@@ -190,6 +196,14 @@ export class FileChangeDomain {
   private recoveryRecords:FileChangeRecord[]|undefined;
   private recoveryInformationSpent:number|undefined;
   constructor(private readonly options:FileChangeDomainOptions){
+    if(options.windowTransfer!==undefined&&(options.pendingReleaseSelection||!isReleaseTrial(options.signalTrial)
+      ||options.acquisitionRule!==ADAPTIVE_SIGNAL||options.signalGuard!==SIGNAL_GUARD
+      ||options.informationBudget!==10||options.mode!=='full'||!options.beforeSignalDraw
+      ||options.persist!==undefined))throw Error('historical window prior requires local release recovery');
+    if(options.pendingReleaseSelection!==undefined&&(options.pendingReleaseSelection!==true
+      ||options.signalTrial!==FORECAST_RELEASE_TRIAL||options.informationBudget!==10
+      ||!options.beforeSignalDraw||!options.actionEntropy||options.persist!==undefined||options.finiteBinding))
+      throw Error('release selection requires local priced training with a host barrier and ten reads');
     if(options.beforeSignalDraw!==undefined&&(!options.signalTrial||!options.informationEntropy
       ||typeof options.beforeSignalDraw!=='function'))throw Error('signal draw barrier requires a paired host trial');
     if(options.signalAllocation!==undefined&&(options.signalAllocation!==DIRECTED_QUERY&&options.signalAllocation!==DOWNSTREAM_QUERY
@@ -314,6 +328,7 @@ export class FileChangeDomain {
       ||!['full','frozen','reset','static',...(finiteV2?['shuffled']:[])].includes(options.mode)||(finiteV2?options.trainingInformation!=='value':options.trainingInformation!==undefined)||options.resultQueryLimit||options.skill||options.hypotheses||options.sourceClaim||options.informationLookahead||options.informationDiagnostics||options.feedbackAblation&&!(finiteV2&&options.mode==='shuffled')||options.informationTiming||options.informationEntropy||options.evidenceMarginal||options.evidenceIntervention||options.evidenceReview||options.evidenceResponse||options.evidenceTraining||options.informationLearning
       ||!equal(options.scopes,options.finiteEvidence.world.scopes)))throw Error('incompatible finite policy configuration');
     this.options={...options,...(options.inspectionCache?{inspectionCache:structuredClone(options.inspectionCache)}:{}),...(options.finiteBinding?{finiteBinding:structuredClone(options.finiteBinding)}:{}),...(options.finiteFeedbackEntropy?{finiteFeedbackEntropy:{...options.finiteFeedbackEntropy}}:{}),...(options.finiteEvidence?{finiteEvidence:structuredClone(options.finiteEvidence)}:{}),...(options.evidenceIntervention?{evidenceIntervention:validateFileEvidenceIntervention(options.evidenceIntervention)}:{}),...(options.evidencePersistence?{evidencePersistence:{...options.evidencePersistence}}:{}),...(options.actionEntropy?{actionEntropy:{...options.actionEntropy}}:{}),...(options.conditionalMemory?{conditionalMemory:{...options.conditionalMemory}}:{}),...(options.informationEntropy?{informationEntropy:{...options.informationEntropy}}:{}),scopes:[...options.scopes],...(options.skill?{skill:structuredClone(options.skill)}:{})};
+    if(options.windowTransfer!==undefined)this.options.windowTransfer=copyWindowTransfer(options.windowTransfer);
     if(this.options.finiteBinding)validateFileFiniteBinding(this.options.finiteBinding,this.config());
     if(this.options.finiteEvidence&&options.mode!=='adaptive')this.finiteEvidence=new FileFinitePolicy(this.options.finiteEvidence,options.mode as 'full'|'frozen'|'reset'|'static'|'shuffled');
     if(this.options.finiteEvidence?.processCostProfile?.tenantId!==undefined&&this.options.finiteEvidence.processCostProfile.tenantId!==options.tenantId)throw Error('process cost profile tenant mismatch');
@@ -351,7 +366,10 @@ export class FileChangeDomain {
       if(fs.statSync(stateFile).size>24*1024*1024)throw new Error('domain checkpoint exceeds capacity');
       const s=JSON.parse(fs.readFileSync(stateFile,'utf8')) as FileChangeSnapshot;
       this.initial=s.initial;this.restore(s);
-    }else this.initial=this.readInventory();
+    }else{
+      if(this.options.windowTransfer)throw Error('historical window prior requires a committed checkpoint');
+      this.initial=this.readInventory();
+    }
   }
   private finiteEntropyIdentity(){const e=this.options.finiteFeedbackEntropy;return e?{method:e.method,sourceId:e.sourceId}:undefined;}
   private finiteFeedbackEnabled(t:FileChangeTask){return !!this.finiteEvidence&&this.options.mode==='shuffled'&&t.phase==='eval';}
@@ -361,6 +379,8 @@ export class FileChangeDomain {
   private newActionDraw(t:FileChangeTask,stage:'prior'|'action'){return readFileActionDraw({...this.actionEntropyIdentity()??{method:'crypto-uniform-48'},stage,numerator:this.options.actionEntropy?this.options.actionEntropy.draw(t.id,stage):randomBytes(6).readUIntBE(0,6)},this.actionEntropyIdentity(),stage);}
   private entropyIdentity(){const e=this.options.informationEntropy;return e?{method:e.method,sourceId:e.sourceId}:undefined;}
   private config(){return {...(this.options.signalPersistence?{signalPersistence:this.options.signalPersistence}:{}),...(this.options.signalGuard?{signalGuard:this.options.signalGuard}:{}),...(this.options.signalTrial?{signalTrial:this.options.signalTrial}:{}),...(this.options.signalAllocation?{signalAllocation:this.options.signalAllocation}:{}),...(this.options.signalLearning?{signalLearning:this.options.signalLearning}:{}),...(this.options.dispatchPolicy?{dispatchPolicy:this.options.dispatchPolicy}:{}),...(this.options.acquisitionRule?{acquisitionRule:this.options.acquisitionRule}:{}),...(this.options.byteChangeModel?{byteChangeModel:this.options.byteChangeModel}:{}),...(this.options.inspectionCache?{inspectionCache:structuredClone(this.options.inspectionCache)}:{}),...(this.options.finiteBinding?{finiteBinding:structuredClone(this.options.finiteBinding)}:{}),...(this.options.finiteFeedbackEntropy?{finiteFeedbackEntropy:this.finiteEntropyIdentity()}:{}),...(this.options.finiteEvidence?{finiteEvidence:structuredClone(this.options.finiteEvidence)}:{}),tenantId:this.options.tenantId,scopes:[...this.options.scopes],seed:this.options.seed,mode:this.options.mode,...(this.options.objective==='valid-config'||this.nativeInspection()?{objective:this.options.objective}:{}),...(this.options.information!==undefined?{information:this.options.information}:{}),
+    ...(this.options.pendingReleaseSelection?{pendingReleaseSelection:true as const}:{}),
+    ...(this.options.windowTransfer?{windowTransfer:copyWindowTransfer(this.options.windowTransfer)}:{}),
     ...(this.options.forecast==='task-window'?{forecast:this.options.forecast}:{}),...(this.options.trainingInformation!==undefined?{trainingInformation:this.options.trainingInformation}:{}),
     ...(this.options.resultQueryLimit?{resultQueryLimit:this.options.resultQueryLimit}:{}),...(this.options.hypotheses?{hypotheses:this.options.hypotheses}:{}),...(this.options.sourceClaim?{sourceClaim:this.options.sourceClaim}:{}),...(this.options.informationLookahead?{informationLookahead:this.options.informationLookahead}:{}),...(this.options.informationBudget!==undefined?{informationBudget:this.options.informationBudget}:{}),...(this.options.informationDiagnostics?{informationDiagnostics:this.options.informationDiagnostics}:{}),...(this.options.feedbackAblation?{feedbackAblation:this.options.feedbackAblation}:{}),...(this.options.informationTiming?{informationTiming:this.options.informationTiming}:{}),...(this.options.informationEntropy?{informationEntropy:this.entropyIdentity()}: {}),...(this.options.horizonTraining?{horizonTraining:this.options.horizonTraining}:{}),...(this.options.conditionalMemory?{conditionalMemory:{...this.options.conditionalMemory}}:{}),...(this.options.evidenceMarginal?{evidenceMarginal:this.options.evidenceMarginal}:{}),...(this.options.evidenceIntervention?{evidenceIntervention:{...this.options.evidenceIntervention}}:{}),...(this.options.evidenceReview?{evidenceReview:this.options.evidenceReview}:{}),...(this.options.evidenceResponse?{evidenceResponse:this.options.evidenceResponse}:{}),...(this.options.evidenceTraining?{evidenceTraining:this.options.evidenceTraining}:{}),...(this.options.evidencePersistence?{evidencePersistence:{...this.options.evidencePersistence}}:{}),...(this.options.observationLearning?{observationLearning:this.options.observationLearning}:{}),...(this.options.informationLearning?{informationLearning:this.options.informationLearning}:{}),...(this.options.actionSampling?{actionSampling:this.options.actionSampling}:{}),...(this.options.actionEntropy?{actionEntropy:this.actionEntropyIdentity()}:{})};}
   private isEvidenceTraining(t:FileChangeTask){return t.phase==='train'&&this.options.evidenceTraining!==undefined;}
@@ -383,13 +403,13 @@ export class FileChangeDomain {
     return r.task.purpose==='observation-only'||!!this.options.dispatchPolicy && !!r.closure;
   }
   private informationFor(t:FileChangeTask){if(t.informationAccess==='unavailable')return 'none' as const;return t.phase==='train'&&this.options.trainingInformation!==undefined?this.options.trainingInformation:this.revisionFor(t)?.information??this.options.information;}
-  private defaultPolicyVersion(mode=this.options.mode,commonTraining=false){if(this.options.finiteBinding)return this.options.finiteBinding.policyId;return `${this.contract().version}/${mode}${this.options.dispatchPolicy?'/optional-file-dispatch.v1/'+this.options.dispatchPolicy:''}${this.options.acquisitionRule?'/'+this.options.acquisitionRule:''}${!commonTraining&&this.options.signalPersistence?'/'+this.options.signalPersistence:''}${!commonTraining&&this.options.signalGuard?'/'+this.options.signalGuard:''}${!commonTraining&&this.options.signalTrial?'/'+this.options.signalTrial:''}${!commonTraining&&this.options.signalAllocation?'/'+this.options.signalAllocation:''}${!commonTraining&&this.options.signalLearning?'/signal-'+this.options.signalLearning+'.v1':''}${auditVersionSuffix(this.options.acquisitionRule)}${marginVersion(this.options.acquisitionRule)}${(isAdaptiveWindow(this.options.acquisitionRule)&&!commonTraining||isJointRule(this.options.acquisitionRule)||isTemporalRule(this.options.acquisitionRule))&&this.options.information==='none'?'/no-read.v1':''}${this.options.byteChangeModel?'/'+this.options.byteChangeModel:''}${this.options.inspectionCache?'/inspection-cache/'+finiteDigest(this.options.inspectionCache):''}${this.finiteEvidence?'/'+this.options.finiteEvidence!.version+'/'+this.finiteEvidence.definitionHash:''}${this.options.forecast==='task-window'?'/task-window.v1':''}${this.options.skill?`/skill.${this.options.skill.digest}`:''}${this.options.hypotheses?`/${this.options.hypotheses}`:''}${this.options.sourceClaim?`/${this.options.sourceClaim}`:''}${precommits(this.options.informationLookahead)?'/inspection.'+this.options.information:''}${this.options.informationLookahead?`/${this.options.informationLookahead}`:''}${this.options.informationBudget===undefined?'':`/query-budget.${this.options.informationBudget}`}${this.options.informationDiagnostics?`/${this.options.informationDiagnostics}`:''}${!commonTraining&&this.options.feedbackAblation?`/${this.options.feedbackAblation}`:''}${this.options.informationTiming?`/${this.options.informationTiming}`:''}${this.options.informationEntropy?`/entropy.${this.options.informationEntropy.sourceId}`:''}${this.options.horizonTraining?'/'+this.options.horizonTraining:''}${this.options.conditionalMemory?`/${this.options.conditionalMemory.version}/half-life.${this.options.conditionalMemory.halfLifeTasks}`:''}${this.options.evidenceMarginal?'/'+this.options.evidenceMarginal:''}${!commonTraining&&this.options.evidenceIntervention?'/factorial-evidence.v1/'+createHash('sha256').update(JSON.stringify(this.options.evidenceIntervention)).digest('hex').slice(0,16):''}${!commonTraining&&this.options.evidenceReview?`/${this.options.evidenceReview}`:''}${!commonTraining&&this.options.evidenceResponse?`/${this.options.evidenceResponse}`:''}${this.options.evidenceTraining?`/${this.options.evidenceTraining}`:''}${this.options.evidencePersistence?`/${this.options.evidencePersistence.version}/lag.${this.options.evidencePersistence.maxLagMs}/minimum.${this.options.evidencePersistence.minimumPairs}`:''}${this.options.observationLearning?`/${this.options.observationLearning}`:''}${!commonTraining&&this.options.informationLearning?`/${this.options.informationLearning}`:''}${this.options.actionSampling?`/${this.options.actionSampling}`:''}${this.options.actionEntropy?`/action-entropy.${this.options.actionEntropy.sourceId}`:''}`;}
+  private defaultPolicyVersion(mode=this.options.mode,commonTraining=false){if(this.options.finiteBinding)return this.options.finiteBinding.policyId;return `${this.contract().version}/${mode}${this.options.dispatchPolicy?'/optional-file-dispatch.v1/'+this.options.dispatchPolicy:''}${this.options.acquisitionRule?'/'+this.options.acquisitionRule:''}${!commonTraining&&this.options.signalPersistence?'/'+this.options.signalPersistence:''}${!commonTraining&&this.options.signalGuard?'/'+this.options.signalGuard:''}${!commonTraining&&this.options.signalTrial?'/'+this.options.signalTrial:''}${!commonTraining&&this.options.signalAllocation?'/'+this.options.signalAllocation:''}${!commonTraining&&this.options.signalLearning?'/signal-'+this.options.signalLearning+'.v1':''}${auditVersionSuffix(this.options.acquisitionRule)}${marginVersion(this.options.acquisitionRule)}${(isAdaptiveWindow(this.options.acquisitionRule)&&!commonTraining||isJointRule(this.options.acquisitionRule)||isTemporalRule(this.options.acquisitionRule))&&this.options.information==='none'?'/no-read.v1':''}${this.options.byteChangeModel?'/'+this.options.byteChangeModel:''}${this.options.inspectionCache?'/inspection-cache/'+finiteDigest(this.options.inspectionCache):''}${this.finiteEvidence?'/'+this.options.finiteEvidence!.version+'/'+this.finiteEvidence.definitionHash:''}${this.options.forecast==='task-window'?'/task-window.v1':''}${this.options.skill?`/skill.${this.options.skill.digest}`:''}${this.options.hypotheses?`/${this.options.hypotheses}`:''}${this.options.sourceClaim?`/${this.options.sourceClaim}`:''}${precommits(this.options.informationLookahead)?'/inspection.'+this.options.information:''}${this.options.informationLookahead?`/${this.options.informationLookahead}`:''}${this.options.informationBudget===undefined?'':`/query-budget.${this.options.informationBudget}`}${this.options.informationDiagnostics?`/${this.options.informationDiagnostics}`:''}${!commonTraining&&this.options.feedbackAblation?`/${this.options.feedbackAblation}`:''}${this.options.informationTiming?`/${this.options.informationTiming}`:''}${this.options.informationEntropy?`/entropy.${this.options.informationEntropy.sourceId}`:''}${this.options.horizonTraining?'/'+this.options.horizonTraining:''}${this.options.conditionalMemory?`/${this.options.conditionalMemory.version}/half-life.${this.options.conditionalMemory.halfLifeTasks}`:''}${this.options.evidenceMarginal?'/'+this.options.evidenceMarginal:''}${!commonTraining&&this.options.evidenceIntervention?'/factorial-evidence.v1/'+createHash('sha256').update(JSON.stringify(this.options.evidenceIntervention)).digest('hex').slice(0,16):''}${!commonTraining&&this.options.evidenceReview?`/${this.options.evidenceReview}`:''}${!commonTraining&&this.options.evidenceResponse?`/${this.options.evidenceResponse}`:''}${this.options.evidenceTraining?`/${this.options.evidenceTraining}`:''}${this.options.evidencePersistence?`/${this.options.evidencePersistence.version}/lag.${this.options.evidencePersistence.maxLagMs}/minimum.${this.options.evidencePersistence.minimumPairs}`:''}${this.options.observationLearning?`/${this.options.observationLearning}`:''}${!commonTraining&&this.options.informationLearning?`/${this.options.informationLearning}`:''}${this.options.actionSampling?`/${this.options.actionSampling}`:''}${this.options.actionEntropy?`/action-entropy.${this.options.actionEntropy.sourceId}`:''}${!commonTraining&&this.options.windowTransfer?'/'+this.options.windowTransfer.version:''}`;}
   private policyVersion(t:FileChangeTask){
     const shared=isAdaptiveWindow(this.options.acquisitionRule)&&t.phase==='train';
     const id=this.revisionFor(t)?.id??this.defaultPolicyVersion(this.modeFor(t),shared||this.isEvidenceTraining(t));
     return shared?id+'/common-training.v1':id;
   }
-  private definitionHash(information:FileInformationPolicy){return createHash('sha256').update(JSON.stringify(['file-information-program.v1',this.contract(),this.options.mode,this.options.scopes,this.options.seed,this.options.forecast??'calendar',...(this.options.signalPersistence?[this.options.signalPersistence]:[]),...(this.options.signalGuard?[this.options.signalGuard]:[]),...(this.options.signalTrial?[this.options.signalTrial]:[]),...(this.options.signalAllocation?[this.options.signalAllocation]:[]),...(this.options.signalLearning?[['signal-learning.v1',this.options.signalLearning]]:[]),...(this.options.dispatchPolicy?[['optional-file-dispatch.v1',this.options.dispatchPolicy]]:[]),...(this.options.acquisitionRule?[this.options.acquisitionRule+auditVersionSuffix(this.options.acquisitionRule)+marginVersion(this.options.acquisitionRule)]:[]),...(this.options.byteChangeModel?[this.options.byteChangeModel]:[]),...(this.options.inspectionCache?[['inspectionCache',this.options.inspectionCache]]:[]),this.options.resultQueryLimit??0,information,...(this.options.skill?[this.options.skill.digest]:[]),...(this.options.hypotheses?[this.options.hypotheses]:[]),...(this.options.sourceClaim?[this.options.sourceClaim]:[]),...(this.options.informationLookahead?[this.options.informationLookahead]:[]),...(this.options.informationBudget===undefined?[]:[['query-budget.v1',this.options.informationBudget]]),...(this.options.informationDiagnostics?[this.options.informationDiagnostics]:[]),...(this.options.feedbackAblation?[this.options.feedbackAblation]:[]),...(this.options.informationTiming?[this.options.informationTiming]:[]),...(this.options.informationEntropy?[this.entropyIdentity()]:[]),...(this.options.horizonTraining?[this.options.horizonTraining]:[]),...(this.options.conditionalMemory?[this.options.conditionalMemory]:[]),...(this.options.evidenceMarginal?[this.options.evidenceMarginal]:[]),...(this.options.evidenceIntervention?[this.options.evidenceIntervention]:[]),...(this.options.evidenceReview?[this.options.evidenceReview]:[]),...(this.options.evidenceResponse?[this.options.evidenceResponse]:[]),...(this.options.evidenceTraining?[this.options.evidenceTraining]:[]),...(this.options.evidencePersistence?[this.options.evidencePersistence]:[]),...(this.options.observationLearning?[this.options.observationLearning]:[]),...(this.options.informationLearning?[this.options.informationLearning]:[]),...(this.options.actionSampling?[this.options.actionSampling]:[]),...(this.options.actionEntropy?[this.actionEntropyIdentity()]:[])])).digest('hex');}
+  private definitionHash(information:FileInformationPolicy){return createHash('sha256').update(JSON.stringify(['file-information-program.v1',this.contract(),this.options.mode,this.options.scopes,this.options.seed,this.options.forecast??'calendar',...(this.options.signalPersistence?[this.options.signalPersistence]:[]),...(this.options.signalGuard?[this.options.signalGuard]:[]),...(this.options.signalTrial?[this.options.signalTrial]:[]),...(this.options.windowTransfer?[copyWindowTransfer(this.options.windowTransfer)]:[]),...(this.options.signalAllocation?[this.options.signalAllocation]:[]),...(this.options.signalLearning?[['signal-learning.v1',this.options.signalLearning]]:[]),...(this.options.dispatchPolicy?[['optional-file-dispatch.v1',this.options.dispatchPolicy]]:[]),...(this.options.acquisitionRule?[this.options.acquisitionRule+auditVersionSuffix(this.options.acquisitionRule)+marginVersion(this.options.acquisitionRule)]:[]),...(this.options.byteChangeModel?[this.options.byteChangeModel]:[]),...(this.options.inspectionCache?[['inspectionCache',this.options.inspectionCache]]:[]),this.options.resultQueryLimit??0,information,...(this.options.skill?[this.options.skill.digest]:[]),...(this.options.hypotheses?[this.options.hypotheses]:[]),...(this.options.sourceClaim?[this.options.sourceClaim]:[]),...(this.options.informationLookahead?[this.options.informationLookahead]:[]),...(this.options.informationBudget===undefined?[]:[['query-budget.v1',this.options.informationBudget]]),...(this.options.informationDiagnostics?[this.options.informationDiagnostics]:[]),...(this.options.feedbackAblation?[this.options.feedbackAblation]:[]),...(this.options.informationTiming?[this.options.informationTiming]:[]),...(this.options.informationEntropy?[this.entropyIdentity()]:[]),...(this.options.horizonTraining?[this.options.horizonTraining]:[]),...(this.options.conditionalMemory?[this.options.conditionalMemory]:[]),...(this.options.evidenceMarginal?[this.options.evidenceMarginal]:[]),...(this.options.evidenceIntervention?[this.options.evidenceIntervention]:[]),...(this.options.evidenceReview?[this.options.evidenceReview]:[]),...(this.options.evidenceResponse?[this.options.evidenceResponse]:[]),...(this.options.evidenceTraining?[this.options.evidenceTraining]:[]),...(this.options.evidencePersistence?[this.options.evidencePersistence]:[]),...(this.options.observationLearning?[this.options.observationLearning]:[]),...(this.options.informationLearning?[this.options.informationLearning]:[]),...(this.options.actionSampling?[this.options.actionSampling]:[]),...(this.options.actionEntropy?[this.actionEntropyIdentity()]:[])])).digest('hex');}
   private blockedCoupledRevision(information:FileInformationPolicy){
     if(isAdaptiveWindow(this.options.acquisitionRule))return information!=='none'&&information!=='value';
     // Every price assumes a fixed continuation policy for this short episode.
@@ -422,6 +442,8 @@ export class FileChangeDomain {
   /** Explicit deployment port. Admission is blocked until the complete revision
    * is durable. Old task receipts and already known operations are never changed. */
   activateInformationPolicy(input:{id:string;information:FileInformationPolicy;expectedPreviousId:string}){
+    if(this.options.pendingReleaseSelection)throw Error('shared release training cannot revise its policy');
+    if(this.options.windowTransfer)throw Error('historical release replay cannot revise its policy');
     if(this.finiteEvidence)throw Error('finite policy activation requires a new declared run');
     if(input&&this.blockedCoupledRevision(input.information))throw Error('incompatible coupled policy revision');
     if(input&&this.blockedMarginRevision(input.information))throw Error('margin ablations require no paid reads');
@@ -510,6 +532,9 @@ export class FileChangeDomain {
     if(this.options.informationLookahead&&(t.phase!=='eval'||!Number.isSafeInteger(t.remainingTasks)||t.remainingTasks!<1||t.remainingTasks!>128||!Number.isSafeInteger(t.windowStart+3000)))throw new Error('learning rollout requires a finite evaluation quota');
   }
   private validateContinuation(t:FileChangeTask,previous?:FileChangeTask){
+    if(this.options.pendingReleaseSelection&&(t.phase!=='train'||t.dispatchDelayMs!==500
+      ||(this.recoveryRecordIndex??this.entries.length)>=10))
+      throw Error('select the release program after ten shared training tasks');
     if(previous&&this.options.signalGuard!==AGE_GUARD&&previous.dispatchDelayMs!==t.dispatchDelayMs)
       throw Error('measurement interval changed within a run');
     if(isAdaptiveWindow(this.options.acquisitionRule)&&t.phase==='eval'&&
@@ -582,6 +607,7 @@ export class FileChangeDomain {
       const input={
         scopes,mode:this.modeFor(t),before:t.windowStart,staticArm:choice.actionDistribution!.preferred,
         records:this.learner.windowHistory(),
+        ...(this.options.windowTransfer?{windowTransfer:this.options.windowTransfer}:{}),
         remainingTasks:t.remainingTasks!,remainingReads:this.informationAllowance()!.remaining,
       };
       const adaptiveWindow=acquisition===ADAPTIVE_SIGNAL
@@ -1564,6 +1590,42 @@ export class FileChangeDomain {
       task.windowStart+3000*(task.remainingTasks!-1)>=s.validUntil))throw Error('evidence horizon exceeds skill validity');
     if(this.options.informationLookahead&&task.remainingTasks!>1&&task.windowStart+3000>=s.validUntil)throw new Error('projected continuation exceeds skill validity');
   }
+  private requireClosedTraining(){
+    if(this.active||this.options.skill||this.policyRevisions.length||this.options.trainingInformation===undefined||!this.entries.length||this.entries.at(-1)!.task.evidencePlan||this.entries.some(r=>r.task.phase!=='train'||!(r.applied||r.task.purpose==='observation-only'&&r.observationApplied&&r.closure&&r.verdict?.goalAchieved===null))
+      ||this.operations.list().some(o=>!['tool-completed','effect-confirmed','goal-verified'].includes(o.state)))throw new Error('training branch requires closed verified training');
+  }
+  /** Single-owner historical replay. Common training receipts carry no release
+   * version. Commit only the evaluation configuration, keeping the same sealed
+   * records, learner, operation ledger, barrier and host entropy sources. */
+  selectReleaseTrial(version:ReleaseTrial,transfer?:WindowTransfer){
+    if(!this.options.pendingReleaseSelection||!isReleaseTrial(version)||this.policyCommitPending
+      ||this.suppressPersist||this.persisting)throw Error('release program selection is not pending');
+    this.requireClosedTraining();
+    if(this.entries.length!==10||this.operations.list().length!==10||this.entries.some(r=>
+      !r.applied||!r.priorDecision||!r.observation||r.verdict?.goalAchieved==null||!this.knownExecution(r)
+      ||this.operations.get(r.operationId)?.attempts.length!==1||r.information?.policy!=='none'
+      ||r.information.decision.chosenModel!=='none'||r.information.attempts!==0||r.information.observation))
+      throw Error('release selection requires ten verified training tasks without inspection');
+    // Do not replace a missing, damaged or externally changed training prefix.
+    // Compare the persisted JSON representation, including the operation ledger.
+    const file=path.join(this.root,'state.json'),stat=fs.lstatSync(file);
+    if(!stat.isFile()||stat.size>24*1024*1024
+      ||!equal(JSON.parse(fs.readFileSync(file,'utf8')),JSON.parse(JSON.stringify(this.checkpoint()))))
+      throw Error('release training checkpoint does not match the settled prefix');
+    // Even selecting v2 consumes the pending marker. The local atomic rename
+    // is the commit point. A failed write leaves the training state usable.
+    if(transfer!==undefined)this.options.windowTransfer=copyWindowTransfer(transfer);
+    this.options.signalTrial=version;
+    delete this.options.pendingReleaseSelection;
+    try{this.flush();}
+    catch(error){
+      this.options.signalTrial=FORECAST_RELEASE_TRIAL;
+      delete this.options.windowTransfer;
+      this.options.pendingReleaseSelection=true;
+      throw error;
+    }
+    return version;
+  }
   /** Research branch from completed common training only. This copies known
    * historical facts; it never reissues their operations. The host preserves the
    * parent checkpoint and gives future evaluation tasks distinct instance IDs.
@@ -1576,8 +1638,8 @@ export class FileChangeDomain {
     if(isAdaptiveWindow(this.options.acquisitionRule)&&
        (!['full','frozen','reset','shuffled','static'].includes(policy.mode)||!['value','none'].includes(policy.information)))
       throw Error('incompatible adaptive window branch');
-    if(this.active||this.options.skill||this.policyRevisions.length||this.options.trainingInformation===undefined||!this.entries.length||this.entries.at(-1)!.task.evidencePlan||this.entries.some(r=>r.task.phase!=='train'||!(r.applied||r.task.purpose==='observation-only'&&r.observationApplied&&r.closure&&r.verdict?.goalAchieved===null))
-      ||this.operations.list().some(o=>!['tool-completed','effect-confirmed','goal-verified'].includes(o.state)))throw new Error('training branch requires closed verified training');
+    if(this.options.pendingReleaseSelection)throw Error('pending release training has a single owner');
+    this.requireClosedTraining();
     if(!['full','frozen','reset','shuffled','static','adaptive','value-frozen','world-frozen'].includes(policy.mode)||!['none','value','always','randomized'].includes(policy.information))throw new Error('invalid evaluation branch');
     if((policy.informationLearning!==undefined||policy.feedbackAblation!==undefined)&&(!this.options.evidenceTraining||policy.informationLearning!==undefined&&(policy.informationLearning!=='action-only-feedback.v1'||policy.mode!=='full')||policy.feedbackAblation!==undefined&&(policy.feedbackAblation!=='observed-scope-permutation.v1'||policy.mode!=='shuffled')))throw Error('invalid evidence training branch control');
     if(policy.evidenceReview!==undefined&&(policy.evidenceReview!=='half-on-nonpositive.v1'||!this.options.evidenceTraining)||policy.evidenceResponse!==undefined&&(policy.evidenceResponse!=='fixed-query-label.v1'||!this.options.evidenceTraining||policy.mode!=='frozen'||policy.information!=='always'||policy.evidenceReview))throw Error('invalid review branch control');
@@ -1703,6 +1765,7 @@ export class FileChangeDomain {
     if(Object.keys(s.initial).length!==this.options.scopes.length)this.badRecovery();
     for(const scope of this.options.scopes)fileDigest(s.initial[scope]);
     if(s.policyRevisions!==undefined){
+      if(this.options.pendingReleaseSelection||this.options.windowTransfer)this.badRecovery();
       if(this.finiteEvidence)throw Error('finite policy checkpoint cannot contain legacy revisions');
       if(this.options.information===undefined||!Array.isArray(s.policyRevisions)||!s.policyRevisions.length||s.policyRevisions.length>256)this.badRecovery();
       let previousId=this.defaultPolicyVersion(),previousAt=0,previousIndex=0;const definitions=new Map([[previousId,this.definitionHash(this.options.information!)]]);
@@ -1719,8 +1782,17 @@ export class FileChangeDomain {
       this.policyRevisions=structuredClone(s.policyRevisions);
     }
     if(s.outcomeDelivery)this.decisions=new CounterfactualDecisionLedger({clock:()=>this.now(),maxEntries:10,deliveryEnabled:false,policyDeliveryEnabled:true});
-    this.decisions.restore(s.decisions);this.operations.restore(s.operations);this.goals.deserialize(s.goals);this.prospective.deserialize(s.prospective);
-    if(!equal(this.operations.snapshot(),(()=>{const op=new OperationLedger();op.restore(s.operations);return op.snapshot();})()))this.badRecovery();
+    // A prospective checkpoint can also restore the shared operation ledger.
+    // A conflicting copy must never replace known effects during recovery.
+    // Older snapshots without a nested ledger retain the outer one.
+    const legacyProspective=JSON.parse(s.prospective)?.version===1;
+    this.decisions.restore(s.decisions);this.goals.deserialize(s.goals);this.prospective.deserialize(s.prospective);
+    if(legacyProspective)this.operations.restore(s.operations);
+    else{
+      // Normalize interrupted attempts to unknown on both sides before comparing.
+      const outer=new OperationLedger();outer.restore(s.operations);
+      if(!equal(this.operations.snapshot(),outer.snapshot()))this.badRecovery();
+    }
     const ids=new Set<string>(),decisions=new Set<string>();let baseline=s.initial,previous:FileChangeRecord|undefined;
     this.recoveryInformationSpent=0;this.recoveryRecords=[];
     // A migrated checkpoint can have a legacy prefix only. Once the corrected

@@ -1480,6 +1480,11 @@ export function pairedSignTest(
   if (!Array.isArray(scoresA) || !Array.isArray(scoresB) || scoresA.length !== scoresB.length) {
     throw new AppError('pairedSignTest: 两组分数流须为等长数组', 'BENCHMARK_ERROR');
   }
+  if (!Number.isFinite(alpha) || alpha <= 0 || alpha >= 1
+    || scoresA.some((score) => !Number.isFinite(score))
+    || scoresB.some((score) => !Number.isFinite(score))) {
+    throw new AppError('pairedSignTest: alpha 和分数必须是有限数，alpha ∈ (0,1)', 'BENCHMARK_ERROR');
+  }
   let wins = 0;
   let losses = 0;
   let ties = 0;
@@ -1531,6 +1536,11 @@ export function bootstrapDifferenceCi(
   const iterations = Math.max(100, Math.floor(options?.iterations ?? 2000));
   const alpha = options?.alpha ?? 0.05;
   const seed = Math.floor(options?.seed ?? 20261002);
+  if (!Number.isFinite(alpha) || alpha <= 0 || alpha >= 1
+    || scoresA.some((score) => !Number.isFinite(score))
+    || scoresB.some((score) => !Number.isFinite(score))) {
+    throw new AppError('bootstrapDifferenceCi: alpha 和分数必须是有限数，alpha ∈ (0,1)', 'BENCHMARK_ERROR');
+  }
   const mean = (xs: ReadonlyArray<number>): number => xs.reduce((s, v) => s + v, 0) / xs.length;
   const observedDifference = mean(scoresA) - mean(scoresB);
   const rng = benchRng(seed);
@@ -2361,7 +2371,7 @@ export interface BenchmarkMatrixCell {
   mean?: number;
   /** 相对本场景最优的百分比（最优 = 100；无数据 undefined） */
   relativePercent?: number;
-  /** 热力值 [0,1] = mean / 场景最优（热力图数据结构——直接映射色阶） */
+  /** 热力值 [0,1]。非负分数使用 mean / 场景最优，含负值时使用场景内仿射有符号归一化。 */
   heat?: number;
   /** 本场景均值最优（并列取 models 序首个） */
   isBest: boolean;
@@ -2419,6 +2429,9 @@ export function buildBenchmarkMatrix(input: {
   if (models.length === 0 || scenarios.length === 0) {
     throw new AppError('buildBenchmarkMatrix: models / scenarios 须非空', 'BENCHMARK_ERROR');
   }
+  if (!Number.isFinite(alpha) || alpha <= 0 || alpha >= 1) {
+    throw new AppError('buildBenchmarkMatrix: alpha 必须是 (0,1) 内的有限数', 'BENCHMARK_ERROR');
+  }
   const modelSet = new Set(models);
   const scenarioSet = new Set(scenarios);
   const matrixKey = (model: string, scenario: string): string => `${model}\u0000${scenario}`;
@@ -2432,6 +2445,9 @@ export function buildBenchmarkMatrix(input: {
     }
     if (!Array.isArray(o.scores) || o.scores.length === 0) {
       throw new AppError(`buildBenchmarkMatrix: ${o.model}×${o.scenario} 分数流须非空`, 'BENCHMARK_ERROR');
+    }
+    if (o.scores.some((score) => !Number.isFinite(score))) {
+      throw new AppError(`buildBenchmarkMatrix: ${o.model}×${o.scenario} 分数流必须全部为有限数`, 'BENCHMARK_ERROR');
     }
     obsMap.set(matrixKey(o.model, o.scenario), o.scores);
   }
@@ -2479,9 +2495,18 @@ export function buildBenchmarkMatrix(input: {
       const mu = meanOf(p.scores!);
       cell.mean = Math.round(mu * 10000) / 10000;
       cell.n = p.scores!.length;
-      const ratio = bestMean !== 0 ? mu / bestMean : mu === bestMean ? 1 : 0;
-      cell.relativePercent = Math.round(ratio * 1000) / 10;
-      cell.heat = Math.max(0, Math.min(1, ratio));
+      // A ratio to the best score is meaningful when all scores are
+      // non-negative. With negative returns it reverses the ordering
+      // (for example -2 / -1 = 200%) and a clamp hides the error. Use an
+      // affine signed scale in that case. It preserves the best=100 and
+      // worst=0 convention while keeping negative-return ordering visible.
+      const worstMean = Math.min(...present.map((entry) => meanOf(entry.scores!)));
+      const span = bestMean - worstMean;
+      const normalized = bestMean >= 0 && worstMean >= 0
+        ? bestMean !== 0 ? mu / bestMean : mu === bestMean ? 1 : 0
+        : span > 0 ? (mu - worstMean) / span : 1;
+      cell.relativePercent = Math.round(normalized * 1000) / 10;
+      cell.heat = Math.max(0, Math.min(1, normalized));
       if (p.i === bestIdx) {
         cell.isBest = true;
         cell.significance = 'best';

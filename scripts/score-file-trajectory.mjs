@@ -67,7 +67,7 @@ function verifyChain(exported, options = {}) {
       || d.context.adaptiveWindow?.releaseForecast !== undefined || d.context.adaptiveWindow?.releaseVersion !== undefined
       || policyTags(d,e.receipt.context).some(isReleaseRule))))) return { ok: false, reason: 'unbound-release-trial' };
   if (directed || guarded) {
-    const reason = checkGuardSequence(exported, checkDecisions, directed, releaseMechanisms);
+    const reason = checkGuardSequence(exported, checkDecisions, directed, releaseMechanisms, options.windowTransfer);
     if (reason) return { ok: false, reason };
   } else if (exported.events.some(e => e.receipt.context.adaptiveWindow?.persistence !== undefined
     || e.originalReceipt?.context?.adaptiveWindow?.persistence !== undefined

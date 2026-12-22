@@ -5,7 +5,9 @@
 [![Node](https://img.shields.io/badge/Node-%3E%3D22.18-339933?logo=nodedotjs&logoColor=white)](#安装)
 [![topic](https://img.shields.io/badge/topic-dsh--plugin-8250df)](https://github.com/topics/dsh-plugin)
 
-[双文件域研究进展](./docs/shadow-veto.md)　先前查证的结果能否改变下一批的购买建议？宿主在分配前保存六种建议，把实际执行和建议分开核算。可选研究入口，默认关闭，尚无本轮实测结论。此前的[跨步决策](./docs/downstream-query.md)与[信息导向策略](./docs/directed-query.md)仍可单独使用。
+[跨时段记忆](./docs/history-transfer.md)　让早期发布历史影响后续查证，逐项核对预测、是否付费查证和最终文件选择。四段历史仅供离线研究，尚无实测结果。
+
+[单路径学习](./docs/single-route.md)　每批只执行一条路径，能否从已核验的结果学会何时值得提前查证？v1 基线与 v2 多时间尺度记忆分别估计整段收益和提前学习对下一步的价值。可预登记[预算不足时的停采条件](./docs/single-route.md#先判定剩余预算还有没有机会支持研究目标)。默认关闭，尚无实测结论。[双路径回放](./docs/veto-route.md)、[只记录建议](./docs/shadow-veto.md)、[跨步决策](./docs/downstream-query.md)与[信息导向策略](./docs/directed-query.md)仍可单独使用。
 
 [开发与复现材料](./benchmarks/README.md)　主分支保留开发所需的输入和对照。[历史实验归档](https://github.com/beijingwahw/dsh-proactive/releases/tag/evidence-archive-73cc13c)提供分批下载的轨迹、账本、回放源码和逐文件校验值。
 

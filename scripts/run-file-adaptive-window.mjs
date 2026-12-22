@@ -8,7 +8,8 @@ import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { exportFileTrajectory } from '../src/runtime/file-trajectory-bridge.ts';
 import { TaskResourceMeter } from '../src/runtime/task-resource-meter.ts';
-import { adaptiveProgramDigest, adaptiveReleasePanel, firstVetoAnalysisDigest } from './lib/adaptive-release-panel.mjs';
+import { adaptiveProgramDigest, adaptiveReleasePanel, chronologicalBinding, chronologicalPanels,
+  firstVetoAnalysisDigest } from './lib/adaptive-release-panel.mjs';
 
 let calendar = { args: process.argv.slice(2) };
 while (calendar) calendar = await runCalendar(calendar.args, calendar.session);
@@ -21,13 +22,18 @@ async function runCalendar(args, session) {
   const explicitTrial = flags.includes('--paired-query-trial');
   const explicitRelease = flags.includes('--signal-release-trial');
   const explicitVeto = flags.includes('--first-veto');
-  const shadowVeto = flags.includes('--shadow-veto');
+  const routed = flags.includes('--route-veto');
+  const adaptiveRoute = flags.includes('--adaptive-route');
+  const single = adaptiveRoute || flags.includes('--single-route');
+  const shadowVeto = routed || flags.includes('--shadow-veto');
+  const registered = shadowVeto || single;
   const throughRegistry = flags.includes('--through-registry');
   const firstVeto = explicitVeto || shadowVeto;
-  const registryPath = flags.find(flag => flag.startsWith('--shadow-registry='));
+  const pathFlag = single ? '--single-registry=' : '--shadow-registry=';
+  const registryPath = flags.find(flag => flag.startsWith(pathFlag));
   const registryPin = flags.find(flag => flag.startsWith('--registry-sha256='));
   const explicitForecast = flags.includes('--forecast-release');
-  const priced = explicitForecast || firstVeto;
+  const priced = explicitForecast || firstVeto || single;
   const releaseTrial = explicitRelease || priced;
   const declareOnly = flags.includes('--declare-only');
   const collectDeclared = flags.includes('--collect-declared');
@@ -40,17 +46,25 @@ async function runCalendar(args, session) {
   if (!destination || destination.startsWith('--') || declareOnly && collectDeclared
     || (declareOnly || collectDeclared) && !releaseTrial || collectDeclared !== Boolean(pin)
     || pin && !/^--panel-sha256=[a-f0-9]{64}$/.test(pin)
-    || shadowVeto && (!declareOnly && !collectDeclared || directed || explicitVeto)
-    || throughRegistry && !(shadowVeto && collectDeclared)
-    || (shadowVeto && collectDeclared) !== Boolean(registryPath)
-    || (shadowVeto && collectDeclared) !== Boolean(registryPin)
-    || registryPath && !registryPath.slice('--shadow-registry='.length).trim()
+    || registered && (!declareOnly && !collectDeclared || directed || explicitVeto)
+    || adaptiveRoute && flags.includes('--single-route')
+    || single && (shadowVeto || explicitTrial || explicitRenewal || explicitGuard || explicitForecast || explicitRelease)
+    || throughRegistry && !(registered && collectDeclared)
+    || (registered && collectDeclared) !== Boolean(registryPath)
+    || (registered && collectDeclared) !== Boolean(registryPin)
+    || registryPath && !registryPath.slice(pathFlag.length).trim()
     || registryPin && !/^--registry-sha256=[a-f0-9]{64}$/.test(registryPin)
     || flags.length !== [explicitTrial, explicitRenewal, explicitGuard, explicitDirected, downstream, explicitRelease, explicitForecast, explicitVeto,
-      shadowVeto, throughRegistry, registryPin, registryPath, declareOnly, collectDeclared, pin].filter(Boolean).length) {
-    throw Error('expected <panel-id> <destination> [--paired-query-trial] [--renewing-channel] [--guarded-query] [--directed-query] [--downstream-query] [--signal-release-trial | --forecast-release | --first-veto | --shadow-veto] [--declare-only | --collect-declared --panel-sha256=<digest> [--shadow-registry=<path> --registry-sha256=<digest> [--through-registry]]]');
+      flags.includes('--route-veto'), flags.includes('--adaptive-route'), flags.includes('--shadow-veto'),
+      flags.includes('--single-route'), throughRegistry,
+      registryPin, registryPath, declareOnly, collectDeclared, pin].filter(Boolean).length) {
+    throw Error('expected <panel-id> <destination> [--paired-query-trial] [--renewing-channel] [--guarded-query] [--directed-query] [--downstream-query] [--signal-release-trial | --forecast-release | --first-veto | --shadow-veto | --route-veto | --single-route | --adaptive-route] [--declare-only | --collect-declared --panel-sha256=<digest> [' + pathFlag + '<path> --registry-sha256=<digest> [--through-registry]]]');
   }
-  const { tasks, scopes, tenantId: historicalTenant, binding } = adaptiveReleasePanel(panelId);
+  const chronological = chronologicalPanels.includes(panelId);
+  if (chronological && !adaptiveRoute) throw Error('chronological panels require --adaptive-route');
+  const source = chronological ? { binding: chronologicalBinding(panelId) } : adaptiveReleasePanel(panelId);
+  const { tenantId: historicalTenant, binding } = source;
+  let { tasks, scopes } = source;
   const staggered = binding.study === 'staggered-release-replay.v2';
   if ((pairedTrial || renewing) && !staggered) throw Error('signal experiments require a staggered v2 panel');
   const output = resolve(destination);
@@ -72,26 +86,36 @@ async function runCalendar(args, session) {
   const downstreamAllocation = 'downstream-query.v1';
   const study = { ...binding, ...(staggered ? { earlyRelease: 'purchased-only.v1' } : {}),
     ...(renewing ? { signalPersistence } : {}), ...(guarded ? { signalGuard } : {}),
-    ...(releaseTrial ? { ageGuard, signalRelease } : {}),
+    ...(single ? { signalRelease, singleRoute: adaptiveRoute ? 'single-route.v2' : 'single-route.v1',
+      analysis: firstVetoAnalysisDigest() }
+      : releaseTrial ? { ageGuard, signalRelease } : {}),
     ...(priced ? { forecastRelease, runId } : {}),
     ...(firstVeto ? { firstVeto: 'first-veto.v1', analysis: firstVetoAnalysisDigest() } : {}),
     ...(shadowVeto ? { shadowVeto: 'first-veto-shadow.v1' } : {}),
+    ...(routed ? { routeVeto: 'veto-route.v1' } : {}),
     ...(directed ? { signalAllocation } : {}), ...(downstream ? { downstreamAllocation } : {}) };
   // Commit every evaluation draw before starting any actor, including draws
   // for tasks where the trial will ultimately have no query opportunity.
   function commitTrialTape() {
-    const ids = tasks.filter(({ task }) => task.phase === 'eval').map(({ task }) => task.id);
+    const ids = chronological ? Array.from({ length: binding.evaluation }, (_, i) => 'window-' + (binding.train + i + 1))
+      : tasks.filter(({ task }) => task.phase === 'eval').map(({ task }) => task.id);
     const file = join(output, 'trial-tape.json');
     const metadata = { version: sourceId, panel: binding.panel, program: binding.program, tenantId };
     if (collectDeclared && !equal(readdirSync(output).sort(), ['panel.json', 'trial-tape.json']))
       throw Error('collection requires a fresh declaration without any results');
     const bytes = collectDeclared ? readFileSync(file) : Buffer.from(JSON.stringify({
-      ...metadata, draws: Object.fromEntries(ids.map(id => [id, randomBytes(6).readUIntBE(0, 6)])),
+      ...metadata, ...(single ? { routeDraw: randomBytes(6).readUIntBE(0, 6) } : {}),
+      draws: Object.fromEntries(ids.map(id => [id, randomBytes(6).readUIntBE(0, 6)])),
     }));
-    const tape = JSON.parse(bytes), { draws } = tape;
-    if (!equal(tape, { ...metadata, draws }) || !equal(Object.keys(draws), ids)
-      || Object.values(draws).some(n => !Number.isSafeInteger(n) || n < 0 || n >= 2 ** 48))
-      throw Error('invalid declared release tape');
+    // In single mode bind the bytes now but decode only after saving the proposal.
+    function reveal() {
+      const tape = JSON.parse(bytes), { draws, routeDraw } = tape;
+      const numbers = Object.values(draws).concat(single ? [routeDraw] : []);
+      if (!equal(tape, { ...metadata, draws, ...(single ? { routeDraw } : {}) }) || !equal(Object.keys(draws), ids)
+        || numbers.some(n => !Number.isSafeInteger(n) || n < 0 || n >= 2 ** 48))
+        throw Error('invalid declared release tape');
+      return tape;
+    }
     const trialTapeDigest = createHash('sha256').update(bytes).digest('hex');
     const declaration = { ...study, signalTrial, trialTapeDigest };
     const panelFile = join(output, 'panel.json');
@@ -99,7 +123,7 @@ async function runCalendar(args, session) {
       const recorded = readFileSync(panelFile);
       if (createHash('sha256').update(recorded).digest('hex') !== pin.split('=')[1]
         || !equal(JSON.parse(recorded), declaration)) throw Error('release declaration does not match external pin or current program');
-      return draws;
+      return single ? reveal : reveal().draws;
     }
     writeFileSync(file, bytes, { flag: 'wx', flush: true });
     save(panelFile, declaration);
@@ -107,22 +131,84 @@ async function runCalendar(args, session) {
     // Keeping this digest in the archive alone would not detect replacement.
     const panelDigest = createHash('sha256').update(JSON.stringify(declaration)).digest('hex');
     process.stderr.write(JSON.stringify({ event: 'paired-query-declared', panel: binding.panel, panelDigest }) + '\n');
-    return draws;
+    return reveal().draws;
   }
-  const trialDraws = pairedTrial ? commitTrialTape() : null;
   const stamp = () => ({ ...process.cpuUsage(), wall: performance.now() });
+  function stopForSupport({ index, totalRuns, prefixHead, registryDigest, supportBound }, start) {
+    const end = stamp();
+    process.exitCode = 2; // Intentional incomplete registry, never a successful collection.
+    process.stderr.write(JSON.stringify({ event: 'single-collection-stopped', reason: 'support-target-unreachable',
+      index, totalRuns, prefixHead, registryDigest, supportBound, inference: null, promotionAuthorized: false,
+      stopMeter: { cpuMs: (end.user - start.user + end.system - start.system) / 1000, wallMs: end.wall - start.wall } }) + '\n');
+  }
+  if (single && collectDeclared && !session) {
+    const start = stamp();
+    const { recoverSinglePrefix } = await import('./lib/score-single-registry.mjs');
+    const { createSingleRouter, singleTrainingContext } = await import('../src/runtime/file-single-route.ts');
+    const audit = recoverSinglePrefix(registryPath.slice(pathFlag.length), registryPin.split('=')[1],
+      output, pin.split('=')[1]);
+    if (audit.supportBound?.impossible) return stopForSupport(audit, start);
+    const router = createSingleRouter(audit.totalRuns, study.singleRoute);
+    // The online update and the independent likelihood calculation use
+    // different recursions. Never install the scorer's estimate as a prior.
+    const transferWindows = binding.history
+      ? (await import('../src/runtime/file-adaptive-window-budget.ts')).transferWindows : undefined;
+    let prior;
+    function observeCalendar({ feedback, windowTransfer, terminal }) {
+      if (!equal(windowTransfer, prior)) throw Error('unmatched previous window prior');
+      router.observe(feedback);
+      if (transferWindows && feedback.index + 1 < audit.totalRuns)
+        prior = transferWindows(prior, feedback.head, terminal);
+    }
+    function currentPrior(expected) {
+      if (!equal(prior, expected)) throw Error('independent calendar history diverged');
+      return prior;
+    }
+    for (const row of audit.history) {
+      const { feedback, draw, plans } = row;
+      if (!equal(router.commit(feedback.runId, feedback.context), plans) || router.assign(draw) !== feedback.selected)
+        throw Error('recovered single-route proposal differs from the original');
+      observeCalendar(row);
+    }
+    if (!equal(router.snapshot(), audit.snapshot)) throw Error('unmatched single-route memory');
+    process.stderr.write(JSON.stringify({ event: 'single-prefix-recovered', registryDigest: audit.registryDigest,
+      index: audit.index, feasibility: audit.feasibility, supportBound: audit.supportBound }) + '\n');
+    session = { start, router, singleTrainingContext, index: audit.index, prefixHead: audit.prefixHead,
+      observeCalendar, currentPrior, windowTransfer: currentPrior(audit.expectedTransfer),
+      advance: audit.advance, totalRuns: audit.totalRuns, registryDigest: audit.registryDigest };
+  }
+  if (chronological && collectDeclared) {
+    if (session.index !== binding.history.index) throw Error('out-of-order historical calendar');
+    const loaded = adaptiveReleasePanel(panelId);
+    if (!equal(loaded.binding, binding)) throw Error('historical inputs differ from declaration');
+    ({ tasks, scopes } = loaded);
+  }
+  // A stopped prefix does not even open the next calendar's ticket file.
+  const committedTape = pairedTrial ? commitTrialTape() : null;
+  if (chronological && declareOnly) return;
+  let trialDraws = single ? null : (typeof committedTape === 'function' ? null : committedTape);
   async function restoreShadow() {
     const start = stamp();
     const { recoverShadowPrefix } = await import('./score-file-signal-release.mjs');
     const { createFirstVetoAdvisor } = await import('../src/runtime/file-first-veto-advisor.ts');
-    const { totalRuns, index, registryDigest, prefixHead, snapshot, feedback, advance, feasibility } = recoverShadowPrefix(
+    const { totalRuns, index, registryDigest, prefixHead, snapshot, feedback, advance, feasibility, routeSnapshot, routeFeedback } = recoverShadowPrefix(
       registryPath.slice('--shadow-registry='.length), registryPin.split('=')[1], output, pin.split('=')[1]);
+    if (routed !== !!routeSnapshot) throw Error('route and registry version disagree');
+    const router = routed ? (await import('../src/runtime/file-veto-router.ts')).createVetoRouter(totalRuns) : undefined;
+    if (router) {
+      for (const [i, row] of routeFeedback.entries()) {
+        router.commit(row?.priorId ?? null, row?.input ?? null);
+        router.observe(i, row);
+      }
+      if (!equal(router.snapshot(), routeSnapshot) || routeSnapshot.cursor !== index)
+        throw Error('inconsistent recovered route memory');
+    }
     const advisor = createFirstVetoAdvisor(totalRuns);
     for (const [i, row] of feedback.entries()) advisor.observe(i, row);
     const actual = advisor.snapshot();
     if (!equal(actual, snapshot) || actual.cursor !== index) throw Error('inconsistent recovered shadow state');
     process.stderr.write(JSON.stringify({ event: 'shadow-prefix-recovered', registryDigest, index, feasibility }) + '\n');
-    return { advisor, advance, totalRuns, registryDigest, index, prefixHead, start };
+    return { advisor, router, advance, totalRuns, registryDigest, index, prefixHead, start };
   }
   function prepareAdvice({ advisor, totalRuns, registryDigest, index, prefixHead, start }) {
     const state = advisor.checkpoint();
@@ -141,7 +227,8 @@ async function runCalendar(args, session) {
     };
   }
   if (shadowVeto && collectDeclared && !session) session = await restoreShadow();
-  const advise = session ? prepareAdvice(session) : undefined;
+  const restored = single && session ? { start: session.start, end: stamp() } : null;
+  const advise = shadowVeto && session ? prepareAdvice(session) : undefined;
   if (!pairedTrial) {
     save(join(output, 'panel.json'), study);
     if (renewing) {
@@ -155,8 +242,41 @@ async function runCalendar(args, session) {
     if (vetoLock) throw Error('first veto already recorded');
     if (advise && (target?.priorId !== prior?.id || (!!target !== !!prior))) throw Error('missing shadow prior');
     const suggestion = advise ? { shadow: advise(prior) } : {};
+    if (routed) {
+      // Choose a continuation program before the draw. The guarded program
+      // may still draw skip. Never replace its ticket or change its law.
+      const state = session.router.checkpoint();
+      if (state.cursor !== session.index) throw Error('unexpected route cursor');
+      const plans = session.router.commit(suggestion.shadow.priorId, suggestion.shadow.input);
+      const selected = session.index >= state.trainingRuns && plans?.full.guarded ? 'guarded' : 'priced';
+      suggestion.route = { version: study.routeVeto, state, plans, selected,
+        routeProbabilities: target ? { guarded: Number(selected === 'guarded'), priced: Number(selected === 'priced') } : null,
+        assignmentProbabilities: !target ? null : selected === 'guarded'
+          ? { immediate: .5, delayed: .25, skip: .25 } : { immediate: 0, delayed: 0, skip: 1 },
+        readProbability: !target ? null : selected === 'guarded' ? .75 : 0 };
+    }
     vetoLock = { version: study.firstVeto, runId, target, ...suggestion, hostCpu: process.cpuUsage(), wall: performance.now() };
     save(join(output, 'first-veto.json'), vetoLock);
+  }
+
+  // Publish the selected worker's receipts before the alternative can
+  // finish. A reported score is never an input to the registry.
+  function publishRoute(branch, trajectory) {
+    const selected = vetoLock.route.selected;
+    const policy = selected === 'guarded' ? signalRelease : forecastRelease;
+    if (branch !== 'full-value-' + selected + '-trial') throw Error('wrong primary route');
+    const { registryDigest, index, prefixHead } = vetoLock.shadow;
+    save(join(output, 'routed-outcome.json'), {
+      version: study.routeVeto, runId, registryDigest, index, prefixHead, selected, branch, policy,
+      lockDigest: createHash('sha256').update(JSON.stringify(vetoLock)).digest('hex'),
+      head: trajectory.head, decisions: trajectory.events.slice(binding.train).map(e => ({
+        taskId: e.taskId, priorId: e.originalReceipt.id, queryId: e.queryReceipt.id,
+        eventId: e.eventId, outcome: e.outcome, queryOperationId: e.evidence.queryOperationId ?? null,
+        queryAttempts: e.evidence.queryAttemptIds ?? [],
+        read: e.queryReceipt.chosenModel, actionId: e.receipt.id, action: e.receipt.chosenModel,
+        operationId: e.operationId, attempts: e.attemptIds,
+      })), hostCpu: process.cpuUsage(), wall: performance.now(),
+    });
   }
 
   async function collect(mode, information, variant) {
@@ -164,7 +284,7 @@ async function runCalendar(args, session) {
     const downstreamTrial = variant === 'downstream-trial';
     const allocate = downstreamTrial || variant === 'directed-trial';
     const age = variant === 'age' || variant === 'age-trial';
-    const forecast = variant === 'priced-trial';
+    let forecast = variant === 'priced-trial' || single;
     const timingTrial = variant === 'age-trial' || variant === 'guarded-trial' || forecast;
     const trial = allocate || variant === 'trial' || variant === 'renewing-trial' || timingTrial;
     const signalBarrier = priced && trial;
@@ -175,7 +295,7 @@ async function runCalendar(args, session) {
       || downstreamTrial && !downstream || allocate && !directed || guard && !guarded || renew && !renewing
       || trial && !pairedTrial || (age || timingTrial) && !releaseTrial || forecast && !priced
       || !trial && !renew && !['fixed', 'passive'].includes(variant))) throw Error('invalid signal variant');
-    const name = mode + '-' + information + (variant ? '-' + variant : '');
+    const name = single ? 'full-value-single-trial' : mode + '-' + information + (variant ? '-' + variant : '');
     const root = join(output, name);
     const workspace = join(root, 'actor');
     const input = join(workspace, 'input');
@@ -253,8 +373,53 @@ async function runCalendar(args, session) {
       worker.once('exit', stop); worker.once('error', fail); worker.on('message', receive);
       worker.send(message);
     });
+    async function chooseRelease() {
+      const start = { actorCpu, hostCpu: process.cpuUsage(), wall: clock.wall() };
+      const { index, totalRuns, registryDigest, prefixHead, router, singleTrainingContext } = session;
+      const panelDigest = pin.split('=')[1];
+      const hash = data => createHash('sha256').update(JSON.stringify(data)).digest('hex');
+      const { inspectTrajectoryOutcome } = await import('./file-trajectory-evidence.mjs');
+      const prefix = exportFileTrajectory(JSON.parse(readFileSync(join(workspace, 'state.json'))));
+      if (prefix.tenantId !== tenantId || prefix.events.length !== binding.train) throw Error('wrong training prefix');
+      const changes = prefix.events.map((e, i) => {
+        const raw = e.evidence.raw;
+        if (e.taskId !== tasks[i].task.id || raw.task.phase !== 'train' || e.queryReceipt.chosenModel !== 'none'
+          || !inspectTrajectoryOutcome(e, prefix.operations).ok
+          || !equal(raw.baseline, tasks[i].baseline) || !equal(raw.observation.files, tasks[i].files))
+          throw Error('unverified common training result');
+        return scopes.reduce((bits, scope) => 2 * bits + Number(raw.baseline[scope] !== raw.observation.files[scope]), 0);
+      });
+      const plans = router.commit(runId, singleTrainingContext(changes));
+      const contract = { candidates: { guarded: signalRelease, priced: forecastRelease },
+        metric: 'file-change.v1', evaluationTasks: binding.evaluation, actionAttemptsPerTask: binding.actionAttempts,
+        modelTokens: binding.modelTokens, remainingReads: binding.informationBudget,
+        perTask: binding.taskBudget, selection: binding.taskBudget, returnBounds: [-51.25, 173.25] };
+      const history = session.windowTransfer ? { windowTransfer: session.windowTransfer } : {};
+      const proposal = { version: study.singleRoute, runId, panelDigest, index, totalRuns, registryDigest, prefixHead, ...history,
+        restored, trainingHead: prefix.head, changes, contract, plans, hostCpu: process.cpuUsage(), wall: clock.wall() };
+      save(join(output, 'proposal.json'), proposal);
+      const tape = typeof committedTape === 'function' ? committedTape() : committedTape;
+      const { routeDraw, draws } = tape;
+      trialDraws = draws;
+      const selected = router.assign(routeDraw);
+      const propensity = selected === 'guarded' ? plans.probabilities.full : 1 - plans.probabilities.full;
+      const selection = { version: study.singleRoute, runId, panelDigest, start, proposalDigest: hash(proposal),
+        selected, propensity, routeDraw, hostCpu: process.cpuUsage(), wall: clock.wall() };
+      save(join(output, 'selection.json'), selection);
+      forecast = selected === 'priced';
+      config.signalTrial = forecast ? forecastRelease : signalRelease;
+      const result = await send({ stage: 'select-release', version: config.signalTrial, ...history });
+      if (result.selectedRelease !== config.signalTrial || !result.actorCpu
+        || !equal(result.windowTransfer, session.windowTransfer)) throw Error('unconfirmed release selection');
+      const applied = { ...result, hostCpu: process.cpuUsage(), wall: clock.wall(), lockDigest: hash(selection) };
+      save(join(output, 'selection-applied.json'), applied);
+      if (applied.wall - start.wall > binding.taskBudget.wallMs
+        || ['user', 'system'].reduce((n, k) => n + applied.actorCpu[k] - start.actorCpu[k]
+          + applied.hostCpu[k] - start.hostCpu[k], 0) / 1000 > binding.taskBudget.cpuMs)
+        throw Error('over-budget single-route selection');
+    }
     try {
-      const opened = await send({ stage: 'open', config, signalBarrier });
+      const opened = await send({ stage: 'open', config, signalBarrier, ...(single ? { singleRoute: true } : {}) });
       if (opened.opened !== true || !opened.actorCpu) throw Error('missing actor CPU baseline');
       // Record both processes before the first metered task. A combined counter
       // alone cannot distinguish process startup from the first decision.
@@ -263,6 +428,7 @@ async function runCalendar(args, session) {
         actorCpu: opened.actorCpu, hostCpu: process.cpuUsage(), wall: clock.wall(),
       });
       for (const [index, { task, draw, earlyFiles, files }] of tasks.entries()) {
+        if (single && index === binding.train) await chooseRelease();
         const meter = new TaskResourceMeter(binding.taskBudget, clock);
         const phase = (name, message) => {
           if (!meter.withinBudget()) throw Error('resource budget exhausted before ' + name);
@@ -293,6 +459,10 @@ async function runCalendar(args, session) {
           save(join(root, task.id + '-meter.json'), meter.finish());
         }
         if (!meter.withinBudget()) throw Error('over-budget task retained at ' + task.id);
+        // Pause only between tasks. If v1 was selected at the barrier, finish
+        // this v2 audit date, then publish v1 before the next v2 task starts.
+        if (routed && forecast && vetoLock?.target?.taskId === task.id && vetoLock.route.selected === 'guarded')
+          await collect('full', 'value', 'guarded-trial');
       }
       const resources = await send({ stage: 'close' });
       // The actor closes its own IPC channel in the reply's send callback.
@@ -300,18 +470,47 @@ async function runCalendar(args, session) {
       if (adaptiveProgramDigest() !== binding.program) throw Error('actor sources changed during replay');
       save(join(root, 'resources.json'), resources);
       const state = JSON.parse(readFileSync(join(workspace, 'state.json')));
-      const bytes = gzipSync(JSON.stringify(exportFileTrajectory(state)));
+      const trajectory = exportFileTrajectory(state);
+      const bytes = gzipSync(JSON.stringify(trajectory));
       writeFileSync(join(output, name + '.json.gz'), bytes, { flag: 'wx', flush: true });
+      if (routed && (forecast || variant === 'guarded-trial')) {
+        if (forecast && !vetoLock) lockVeto(null);
+        if (variant === vetoLock.route.selected + '-trial') publishRoute(name, trajectory);
+      }
     } finally {
       if (!closing && worker.connected && worker.exitCode === null) worker.disconnect();
       await exit;
     }
   }
 
+  if (single) {
+    if (declareOnly) return;
+    await collect('full', 'value', 'single-trial');
+    if (study.analysis !== firstVetoAnalysisDigest()) throw Error('analysis changed during single-route collection');
+    const start = stamp();
+    const admission = session.advance();
+    const { index, prefixHead, next, snapshot, supportBound } = admission;
+    session.observeCalendar(admission);
+    if (!equal(next ? session.router.checkpoint() : session.router.snapshot(), snapshot))
+      throw Error('single-route recovery divergence');
+    if (next && supportBound?.impossible) return stopForSupport(admission, start);
+    const windowTransfer = next ? session.currentPrior(admission.expectedTransfer) : undefined;
+    if (next && throughRegistry) return {
+      args: [next.panel, next.root, adaptiveRoute ? '--adaptive-route' : '--single-route', '--through-registry', '--collect-declared',
+        '--panel-sha256=' + next.panelDigest, registryPath, registryPin],
+      session: { ...session, index, prefixHead, start, windowTransfer },
+    };
+    const end = stamp();
+    process.stderr.write(JSON.stringify({ event: next ? 'single-calendar-admitted' : 'single-registry-collected',
+      registryDigest: session.registryDigest, index, prefixHead, supportBound, independentScoreRequired: true,
+      finalAdmission: { cpuMs: (end.user - start.user + end.system - start.system) / 1000, wallMs: end.wall - start.wall } }) + '\n');
+    return;
+  }
   if (!declareOnly) {
     if (shadowVeto) {
       await collect('full', 'value', 'priced-trial');
       if (!vetoLock) lockVeto(null);
+      if (routed && vetoLock.route.selected === 'priced') await collect('full', 'value', 'guarded-trial');
     }
     for (const mode of ['full', 'frozen', 'reset', 'shuffled', 'static']) {
       for (const information of ['none', 'value']) await collect(mode, information);
@@ -326,7 +525,7 @@ async function runCalendar(args, session) {
         await collect('full', 'value', 'priced-trial');
         if (!vetoLock) lockVeto(null);
       }
-      await collect('full', 'value', 'guarded-trial');
+      if (!routed) await collect('full', 'value', 'guarded-trial');
     }
     if (pairedTrial) await collect('full', 'value', 'trial');
     if (pairedTrial && renewing) await collect('full', 'value', 'renewing-trial');
@@ -340,19 +539,26 @@ async function runCalendar(args, session) {
     }
     if (firstVeto && study.analysis !== firstVetoAnalysisDigest()) throw Error('first-veto analysis changed during collection');
   }
-  if (throughRegistry) {
+  if (throughRegistry || routed && collectDeclared) {
     // No on-disk cache is trusted. A new invocation audits its entire
     // completed prefix. In one invocation each new archive is admitted once.
     const start = stamp();
-    const { index, prefixHead, next, feedback, checkpoint, finalSnapshot } = session.advance();
+    const { index, prefixHead, next, feedback, checkpoint, finalSnapshot,
+      routeFeedback, routeCheckpoint, finalRouteSnapshot } = session.advance();
+    if (routed) {
+      session.router.observe(session.index, routeFeedback);
+      if (!equal(session.router.checkpoint(), routeCheckpoint) || !next && !equal(session.router.snapshot(), finalRouteSnapshot))
+        throw Error('route memory differs after feedback');
+    }
     session.advisor.observe(session.index, feedback);
     if (!equal(session.advisor.checkpoint(), checkpoint) || !next && !equal(session.advisor.snapshot(), finalSnapshot))
       throw Error('shadow state differs after feedback');
-    if (next) return { args: [next.panel, next.root, '--shadow-veto', '--through-registry', '--collect-declared',
+    if (next && throughRegistry) return { args: [next.panel, next.root, routed ? '--route-veto' : '--shadow-veto', '--through-registry', '--collect-declared',
       '--panel-sha256=' + next.panelDigest, registryPath, registryPin],
       session: { ...session, index, prefixHead, start } };
     const end = stamp();
-    process.stderr.write(JSON.stringify({ event: 'shadow-registry-collected', registryDigest: session.registryDigest,
+    const event = next ? 'routed-calendar-admitted' : routed ? 'routed-registry-collected' : 'shadow-registry-collected';
+    process.stderr.write(JSON.stringify({ event, registryDigest: session.registryDigest,
       index, prefixHead, finalAdmission: { cpuMs: (end.user - start.user + end.system - start.system) / 1000,
         wallMs: end.wall - start.wall }, independentScoreRequired: true }) + '\n');
   }

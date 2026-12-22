@@ -26,6 +26,9 @@ export function shadowFeasibility(totalRuns) {
 const concentrationLimit = .2;
 const maxExperiments = 10_000;
 const maxPairsPerExperiment = 64;
+export function releaseSupportDesign() {
+  return { probabilities: { ...probabilities }, minimumEss, concentrationLimit };
+}
 const digest = x => typeof x === 'string' && /^[a-f0-9]{64}$/.test(x);
 const taskId = x => typeof x === 'string' && /^[a-zA-Z0-9._-]{1,96}$/.test(x);
 const unverified = {
@@ -70,10 +73,10 @@ function support(arm, row) {
 // two conditional means, even when future opportunities depend on history.
 // The two indicators are disjoint. After removing the constant difference
 // of centers, the score belongs to [-h,h]. Its conditional Hoeffding
-// variance proxy is h^2. Invert a two-sided normal mixture at alpha/9.
+// variance proxy is h^2. Invert a two-sided normal mixture at the assigned level.
 // The resulting intervals cover the evolving average at every eligible
 // prefix, also when the reporting date is chosen after examining outcomes.
-function contrast(rows, left, right, horizon, n) {
+function contrast(rows, left, right, horizon, n, level = perInterval) {
   const l = rows[left].bounds[horizon], r = rows[right].bounds[horizon];
   const residual = arm => horizon === 'pair'
     ? rows[arm].first + rows[arm].successor : rows[arm][horizon];
@@ -81,7 +84,7 @@ function contrast(rows, left, right, horizon, n) {
   const h = Math.max((l.upper - l.lower) / (2 * probabilities[left]),
     (r.upper - r.lower) / (2 * probabilities[right]));
   const radius = h * Math.sqrt((n + tuningPairs) *
-    (Math.log1p(n / tuningPairs) + 2 * Math.log(1 / perInterval))) / n;
+    (Math.log1p(n / tuningPairs) + 2 * Math.log(1 / level))) / n;
   const feasible = { lower: l.lower - r.upper, upper: l.upper - r.lower };
   // Keep the HT estimate untruncated. A rare out-of-range estimate must
   // not be turned into a point interval at the edge of the feasible set.
@@ -362,10 +365,23 @@ export function summarizeFirstVetoes(runs, { validateOnly = false } = {}) {
  * estimand does not compare two entire deployment policies.
  */
 export function summarizeReleaseExperiments(experiments) {
+  return releaseExperiments(experiments);
+}
+
+// Single-route archives never execute the alternate program. Each route
+// contributes only its own randomized pairs. Even for v2 use the broader
+// contract bounds, without reconstructing unexecuted paths on a hidden tape.
+export function summarizeSelectedReleases(experiments, version, level) {
+  if (![releaseRule, pricedReleaseRule].includes(version) || !(level > 0 && level <= perInterval))
+    return invalid('invalid-selected-release-design');
+  return releaseExperiments(experiments, version, level);
+}
+
+function releaseExperiments(experiments, selectedVersion, level = perInterval) {
   if (!Array.isArray(experiments) || !experiments.length || experiments.length > maxExperiments)
     return invalid('invalid-release-experiment-count');
   const panels = new Set(), heads = new Set(), runs = new Set();
-  const priced = experiments[0]?.version === pricedReleaseRule;
+  const priced = !selectedVersion && experiments[0]?.version === pricedReleaseRule;
   const scores = priced ? conditionalScores() : undefined;
   const rows = Object.fromEntries(arms.map(arm => [arm, accumulator(arm)]));
   let n = 0, emptyExperiments = 0;
@@ -375,8 +391,8 @@ export function summarizeReleaseExperiments(experiments) {
       return invalid('invalid-release-experiment', i);
     if (panels.has(run.panelDigest)) return invalid('duplicate-release-panel', i);
     if (heads.has(run.head)) return invalid('duplicate-release-head', i);
-    if (run.version !== (priced ? pricedReleaseRule : undefined)) return invalid('mixed-release-versions', i);
-    if (priced) {
+    if (run.version !== (selectedVersion ?? (priced ? pricedReleaseRule : undefined))) return invalid('mixed-release-versions', i);
+    if (priced || selectedVersion) {
       if (typeof run.runId !== 'string' || !/^[a-f0-9]{32}$/.test(run.runId) || runs.has(run.runId))
         return invalid('missing-or-duplicate-release-run', i);
       runs.add(run.runId);
@@ -420,7 +436,9 @@ export function summarizeReleaseExperiments(experiments) {
     conditionalOn: 'fresh independent assignment at every eligible start and complete preregistered ordered archives',
     minimumEss, concentrationLimit, diagnostics,
     method: 'centered Horvitz-Thompson with Hoeffding normal-mixture confidence sequences',
-    familyAlpha: alpha, perIntervalAlpha: priced ? pricedAlpha : perInterval, tuningPairs,
+    familyAlpha: selectedVersion ? level * comparisons.length * horizons.length : alpha,
+    perIntervalAlpha: priced ? pricedAlpha : level, tuningPairs,
+    ...(selectedVersion ? { version: selectedVersion, supportsDeploymentInference: false } : {}),
     ...(priced ? { method: 'fixed-tape conditional centering with Hoeffding normal-mixture confidence sequences',
       conditionalOn: 'fixed exogenous file revisions and action tapes, independent release draws, complete ordered archives',
       rho, tuningPairsAppliesTo: 'fixed-range reference only', supportsDeploymentInference: false } : {}) };
@@ -441,7 +459,7 @@ export function summarizeReleaseExperiments(experiments) {
   for (const [left, right] of comparisons) {
     const result = {};
     for (const h of horizons) {
-      const value = contrast(rows, left, right, h, n);
+      const value = contrast(rows, left, right, h, n, level);
       if (!value.interval) return refusal('empty-release-confidence-set');
       result[h] = value;
     }

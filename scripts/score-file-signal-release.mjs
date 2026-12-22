@@ -9,11 +9,14 @@ import { summarizeReleaseExperiments, summarizeFirstVetoes, shadowFeasibility } 
 import { releaseRule, pricedReleaseRule } from './lib/score-age-guard.mjs';
 import { summarizeFrozenErrors } from './lib/score-release-forecast.mjs';
 import { shadowRule, createShadowAudit, describeShadowDecisions } from './lib/score-shadow-veto.mjs';
+import { routeRule } from './lib/score-release-fork.mjs';
+import { createRouteAudit, summarizeRoutes } from './lib/score-veto-router.mjs';
 
 const legacyRegistry = 'signal-release-registry.v1';
 const pricedRegistry = 'signal-release-registry.v2';
 const forkRegistry = 'signal-release-registry.v3';
 const shadowRegistry = 'signal-release-registry.v4';
+const routeRegistry = 'signal-release-registry.v5';
 const isSha = x => typeof x === 'string' && /^[a-f0-9]{64}$/.test(x);
 const refusal = (reason, index) => ({ valid: false, reason, identifiable: false,
   inferenceReady: false, contrasts: null, promotionAuthorized: false,
@@ -51,6 +54,89 @@ function summarizePricing(reports, forecasts) {
     causalVetoEffectIdentifiable: false, promotionAuthorized: false };
 }
 
+// The policy comparisons reuse the same two executions. For research
+// expenditure count every physical program in the panel exactly once.
+function collectionCost({ results, resources }) {
+  const names = Object.keys(results).sort();
+  if (names.length !== 20 || !equal(names, Object.keys(resources).sort())) throw Error('unmatched route meters');
+  const cost = { branches: names.length, actionAttempts: 0, earlyReads: 0,
+    cpuMs: 0, wallMs: 0, contractCost: 0, simulatedWaiting: 0 };
+  for (const key of names) {
+    const score = results[key], reads = score.budget.spent;
+    if (!Number.isSafeInteger(reads) || reads < 0 || score.training.costs.information !== 0
+      || Math.abs(score.costs.information - .4 * reads) > 1e-9) throw Error('unmatched route reads');
+    cost.earlyReads += reads;
+    for (const [phase, sample] of [['train', score.training], ['eval', score]]) {
+      const { cpuMs, wallMs } = resources[key].measured[phase];
+      const { action, total, waiting } = sample.costs;
+      if (sample.samples !== (phase === 'train' ? 10 : 21) || action !== sample.samples
+        || ![cpuMs, wallMs, action, total, waiting].every(n => Number.isFinite(n) && n >= 0))
+        throw Error('invalid collection cost');
+      cost.actionAttempts += action;
+      cost.cpuMs += cpuMs;
+      cost.wallMs += wallMs;
+      cost.contractCost += total;
+      cost.simulatedWaiting += waiting;
+    }
+  }
+  return cost;
+}
+
+// The comparison scorer has already read the raw bytes and checked the
+// original query, action and operation receipts on both paths. Preserve
+// paired outcomes even when the guarded lottery produced no read.
+function routeObservation(report) {
+  const { sample: { pair }, route: record, shadow, outcome } = report.firstVeto;
+  const { rows, left, right } = report.forecastContrast;
+  const suffix = pair ? rows.slice(pair.evalIndex) : [];
+  const total = (dates, side) => dates.reduce((s, day) => s + day[side].net, 0);
+  function observed(branch, side) {
+    const score = report.results[branch];
+    const { train, eval: evaluation } = report.resources[branch].measured;
+    const goals = rows.reduce((s, day) => s + day[side].goal, 0);
+    const reads = rows.filter(day => day[side].read !== 'none').length;
+    const net = total(rows, side);
+    if (rows.length !== 21 || goals !== score.verifiedGoalCount || reads !== score.budget.spent
+      || Math.abs(net - score.realizedNet) > 1e-9) throw Error('unmatched route outcome');
+    return { goals, reads, net, measuredLifetimeNet: score.measuredLifetimeNet,
+      cpuMs: train.cpuMs + evaluation.cpuMs, wallMs: train.wallMs + evaluation.wallMs };
+  }
+  const feedback = pair ? { input: pair.policyInput, priorId: pair.priorId, decisionId: pair.decisionId,
+    index: shadow.index, estimates: {
+      allHistory: record.plans.allHistory.gain, recent: record.plans.recent.gain,
+      shuffledAllHistory: record.plans.shuffled.allHistoryGain, shuffledRecent: record.plans.shuffled.recentGain,
+    },
+    guardedNet: total(suffix, 'old'), pricedNet: total(suffix, 'current') } : null;
+  const prefix = rows.slice(0, rows.length - suffix.length);
+  if (prefix.some(({ old, current }) => old.action !== current.action || old.read !== current.read))
+    throw Error('unequal decisions before first veto');
+  if (pair && (suffix.length !== pair.policyInput.remaining || suffix[0].taskId !== pair.taskId
+    || suffix[1]?.taskId !== pair.successorId
+    || Math.abs(feedback.guardedNet - (pair.firstNet + pair.successorNet + pair.tailNet)) > 1e-9
+    || suffix[0].old.arm !== pair.arm || suffix[0].current.read !== 'none'))
+    throw Error('unmatched routed suffix');
+  const { start, end } = shadow.restore;
+  const overhead = { cpuMs: (end.user - start.user + end.system - start.system) / 1000, wallMs: end.wall - start.wall };
+  function segment(days) {
+    const result = { dates: days.length, goals: 0, reads: 0, net: 0,
+      changedActions: 0, changedQueries: 0, changedGoals: 0 };
+    for (const { old, current } of days) {
+      result.goals += old.goal - current.goal;
+      result.reads += Number(old.read !== 'none') - Number(current.read !== 'none');
+      result.net += old.net - current.net;
+      result.changedActions += Number(old.action !== current.action);
+      result.changedQueries += Number(old.read !== current.read);
+      result.changedGoals += Number(old.goal !== current.goal);
+    }
+    return result;
+  }
+  const segments = { prefix: segment(prefix), first: segment(suffix.slice(0, 1)),
+    successor: segment(suffix.slice(1, 2)), tail: segment(suffix.slice(2)) };
+  return { panel: report.binding.panel, record, feedback, arm: pair?.arm ?? null, overhead,
+    segments, collection: collectionCost(report),
+    guarded: observed(right, 'old'), priced: observed(left, 'current'), outcome };
+}
+
 export function scoreReleaseRegistry(path, expectedDigest) {
   return readRegistry(path, expectedDigest);
 }
@@ -74,7 +160,8 @@ function readRegistry(path, expectedDigest, request) {
     const registryDigest = createHash('sha256').update(bytes).digest('hex');
     if (registryDigest !== expectedDigest) return refusal('unexpected-registry-digest');
     const registry = JSON.parse(bytes), { version, runs } = registry;
-    const shadow = version === shadowRegistry;
+    const routed = version === routeRegistry;
+    const shadow = routed || version === shadowRegistry;
     const fork = shadow || version === forkRegistry;
     const priced = version === pricedRegistry || fork;
     if ((!priced && version !== legacyRegistry) || !equal(registry, { version, runs })
@@ -86,6 +173,8 @@ function readRegistry(path, expectedDigest, request) {
     const reports = [], forecasts = [], forks = [];
     const slots = [], feedback = [], heads = new Set();
     const audit = shadow ? createShadowAudit(registryDigest, runs.length) : undefined;
+    const routeAudit = routed ? createRouteAudit(runs.length) : undefined;
+    const routes = [], routeFeedback = [];
     const directories = new Set(), declarations = new Set(), tapes = new Set(), vectors = new Set();
     const runIds = new Set(), tapePins = new Set();
     let declaredContract;
@@ -110,6 +199,7 @@ function readRegistry(path, expectedDigest, request) {
         const panel = JSON.parse(bytes);
         if (createHash('sha256').update(bytes).digest('hex') !== panelDigest
           || panel.shadowVeto !== shadowRule || panel.firstVeto !== 'first-veto.v1'
+          || (routed ? panel.routeVeto !== routeRule : Object.hasOwn(panel, 'routeVeto'))
           || typeof panel.runId !== 'string' || !/^[a-f0-9]{32}$/.test(panel.runId) || runIds.has(panel.runId)
           || !['staggered-eslint-late', 'staggered-webpack-late'].includes(panel.panel)
           || !isSha(panel.input) || !isSha(panel.tape)
@@ -131,6 +221,7 @@ function readRegistry(path, expectedDigest, request) {
       const result = admit(i, root, panelDigest);
       if (result.valid === false) return result;
       if (request) feedback.push(result.feedback);
+      if (request && routed) routeFeedback.push(result.routeFeedback);
     }
 
     function admit(i, root, panelDigest) {
@@ -140,7 +231,7 @@ function readRegistry(path, expectedDigest, request) {
       if (request && (!report.programComparison.matches || report.resources[randomized].actor.node !== process.version))
         return refusal('different-shadow-recovery-runtime', i);
       const trial = report.releaseTrial;
-      if (fork !== !!report.firstVeto || shadow !== !!report.firstVeto?.shadow)
+      if (fork !== !!report.firstVeto || shadow !== !!report.firstVeto?.shadow || routed !== !!report.firstVeto?.route)
         return refusal('mixed-first-veto-archives', i);
       if (!report.panelDigestPinned || report.panelDigest !== panelDigest || !report.computeBudgetMatched
         || report.resourceEvidence !== 'verified-host-and-actor-deltas'
@@ -172,7 +263,7 @@ function readRegistry(path, expectedDigest, request) {
       const effect = report.results[randomized].modelRelease;
       if (fork) {
         const { sample, hostOrder } = report.firstVeto;
-        if (hostOrder !== (shadow ? 'priced-first' : 'priced-priors-before-other-paired-open-receipts')
+        if (hostOrder !== (routed ? 'selected-path-first' : shadow ? 'priced-first' : 'priced-priors-before-other-paired-open-receipts')
           || sample.runId !== trial.experiment.runId
           || sample.panelDigest !== panelDigest || sample.selectorHead !== trial.experiment.head
           || sample.head !== report.results['full/value/guarded-trial'].head
@@ -207,8 +298,16 @@ function readRegistry(path, expectedDigest, request) {
       histories.set(panel, { history, repetitions: (prior?.repetitions ?? 0) + 1 });
       if (!request) experiments.push(trial.experiment);
       if (shadow) {
-        try { return { feedback: audit.accept({ ...report.firstVeto.sample, shadow: report.firstVeto.shadow }) }; }
-        catch { return refusal('unmatched-shadow-learning-history', i); }
+        try {
+          const route = routed ? routeObservation(report) : undefined;
+          if (routed) {
+            routeAudit.accept(route);
+            if (!request) routes.push(route);
+          }
+          const feedback = audit.accept({ ...report.firstVeto.sample, shadow: report.firstVeto.shadow }, route);
+          return { feedback, ...(routed ? { routeFeedback: route.feedback } : {}) };
+        }
+        catch { return refusal(routed ? 'unmatched-route-learning-history' : 'unmatched-shadow-learning-history', i); }
       }
       return {};
     }
@@ -226,9 +325,12 @@ function readRegistry(path, expectedDigest, request) {
         if (result.valid === false) throw Error('shadow collection refused at ' + i + ': ' + result.reason);
         failed = false;
         return { ...audit.status(), feedback: result.feedback, checkpoint: audit.checkpoint(),
+          ...(routed ? { routeFeedback: result.routeFeedback, routeCheckpoint: routeAudit.checkpoint(),
+            ...(i + 1 === slots.length ? { finalRouteSnapshot: routeAudit.snapshot() } : {}) } : {}),
           ...(i + 1 === slots.length ? { finalSnapshot: audit.snapshot() } : {}), next: slots[i + 1] };
       }
       return { recovered: { ...audit.status(), feasibility: shadowFeasibility(runs.length),
+        ...(routed ? { routeFeedback, routeSnapshot: routeAudit.snapshot() } : {}),
         feedback, snapshot: audit.snapshot(), advance } };
     }
     const verified = audit?.status();
@@ -253,7 +355,7 @@ function readRegistry(path, expectedDigest, request) {
     }
     const approvedMechanism = { ...mechanism,
       sameDrawReplay: { evaluatorOnly: true, actionChanges, preferenceChanges } };
-    return { ...primary, registryDigest, registryVersion: version, contract, currentProgram,
+    const reference = { ...primary, registryDigest, registryVersion: version, contract, currentProgram,
       ...(fork ? { pricedStarts: { ...inference, mechanism: approvedMechanism, primary: randomized,
           interpretation: 'separate exploratory family on approved starts' },
         assignmentDeduplication: 'entire registered tape, once per date',
@@ -264,6 +366,16 @@ function readRegistry(path, expectedDigest, request) {
       histories: [...histories.values()], distinctHistories: histories.size,
       primary: fork ? 'full/value/guarded-trial' : randomized, ageReachability: reachability,
       registryPinned: true, preregistrationTimeVerified: false, unseenTransferEstablished: false };
+    if (!routed) return reference;
+    // The v1 conditional inference remains a separate research question.
+    // The route itself is deterministic and has no off-policy support for
+    // an unexecuted alternative. Both paths here were actually collected.
+    return { valid: true, primary: routeRule, registryDigest, registryVersion: version, registryPinned: true,
+      currentProgram, contract, prefixHead: verified.prefixHead, cursor: verified.index,
+      routing: summarizeRoutes(routes), reference,
+      identifiable: false, inferenceReady: false, contrasts: null, reason: 'paired-replay-only',
+      independentTimingVerified: false, preregistrationTimeVerified: false,
+      promotionAuthorized: false, unseenTransferEstablished: false };
   } catch (error) {
     return refusal(error?.code === 'ENOENT' ? 'missing-release-registration' : 'invalid-release-registration', index);
   }

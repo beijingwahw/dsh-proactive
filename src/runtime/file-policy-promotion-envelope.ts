@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
+import type { DatabaseSync } from 'node:sqlite';
+import { FilePromotionAuthority } from './file-promotion-authority.js';
 import { goalPolicyFingerprint, validateGoalEvidence, type GoalEvidenceMetric, type GoalEvidenceProvider, type GoalEvidenceVerdict } from '../policy/goal-evidence.js';
 import type { Policy } from '../policy/policy-types.js';
 import type { FileTrajectoryExport, FileTrajectoryEvent } from './file-trajectory-bridge.js';
@@ -48,6 +50,9 @@ export interface FilePolicyPromotionEnvelopeOptions {
   minimumSamples?: number;
   minimumEffectiveSampleSize?: number;
   now?: () => number;
+  /** Optional trusted durable store. Initialize once, then always resume.
+   * The host owns the connection. Mutually exclusive with persist. */
+  authority?: { db: DatabaseSync; mode: 'initialize' | 'resume' };
   persist?: (snapshot: FilePolicyPromotionEnvelopeSnapshot) => void;
 }
 
@@ -111,10 +116,12 @@ function validateTrajectory(trajectory: FileTrajectoryExport, tenantId: string, 
     if (!operation || typeof operation.id !== 'string' || !operation.id || operations.has(operation.id)) {
       throw new Error(`file promotion ${label} duplicate operation identity`);
     }
-    if (!Array.isArray(operation.attempts) || operation.attempts.some(attempt => typeof attempt.id !== 'string' || !attempt.id || attemptIds.has(attempt.id))) {
-      throw new Error(`file promotion ${label} duplicate attempt identity`);
+    if (!Array.isArray(operation.attempts)) throw new Error(`file promotion ${label} invalid attempts`);
+    for (const attempt of operation.attempts) {
+      if (typeof attempt?.id !== 'string' || !attempt.id || attemptIds.has(attempt.id))
+        throw new Error(`file promotion ${label} duplicate attempt identity`);
+      attemptIds.add(attempt.id);
     }
-    for (const attempt of operation.attempts) attemptIds.add(attempt.id);
     operations.set(operation.id, operation);
   }
   let previous = '0'.repeat(64);
@@ -145,10 +152,12 @@ function validateTrajectory(trajectory: FileTrajectoryExport, tenantId: string, 
     const queryOperationId = event.evidence?.queryOperationId;
     if (queryOperationId !== undefined) {
       const query = operations.get(queryOperationId);
-      if (!query || !Array.isArray(event.evidence.queryAttemptIds)
+      if (!query || queryOperationId === event.operationId || operationIds.has(queryOperationId)
+        || !Array.isArray(event.evidence.queryAttemptIds)
         || !same(query.attempts.map(attempt => attempt.id), event.evidence.queryAttemptIds)) {
         throw new Error(`file promotion ${label} query operation or attempt identity mismatch`);
       }
+      operationIds.add(queryOperationId);
     }
     ids.add(event.decisionId);
     eventIds.add(event.eventId);
@@ -208,6 +217,8 @@ export class FilePolicyPromotionEnvelope implements GoalEvidenceProvider {
   private readonly minimumEffectiveSampleSize: number;
   private readonly now: () => number;
   private status: FilePolicyPromotionEnvelopeSnapshot['status'] = 'pending';
+  private busy = false;
+  private readonly authority?: FilePromotionAuthority;
   private verdict?: GoalEvidenceVerdict;
   private rollbackState?: FilePolicyPromotionEnvelopeSnapshot['rollback'];
   private readonly evidenceDigest: string;
@@ -240,11 +251,25 @@ export class FilePolicyPromotionEnvelope implements GoalEvidenceProvider {
     this.now = options.now ?? (() => Date.now());
     this.evidenceDigest = digest({ tenantId: this.tenantId, candidateVersion: this.candidateVersion, baselineVersion: this.baselineVersion,
       designDigest: this.designDigest, candidate: this.candidateTrajectory, baseline: this.baselineTrajectory });
+    if (options.authority !== undefined) {
+      if (options.persist !== undefined) throw new Error('file promotion requires a single persistence owner');
+      this.authority = new FilePromotionAuthority(options.authority.db, this.snapshot(), options.authority.mode, canonical);
+      this.restore(this.authority.checkpoint());
+    }
   }
   get evidenceIdentity(): { tenantId: string; candidateVersion: string; baselineVersion: string; digest: string } {
     return { tenantId: this.tenantId, candidateVersion: this.candidateVersion, baselineVersion: this.baselineVersion, digest: this.evidenceDigest };
   }
   evaluate(candidate: Policy, baseline: Policy, phase: GoalEvidenceVerdict['phase']): GoalEvidenceVerdict {
+    return this.exclusive(() => {
+      this.authority?.requireCurrent(this.snapshot());
+      const result = this.score(candidate, baseline, phase);
+      if (this.status !== 'rolled-back') this.commit(result);
+      return clone(result);
+    });
+  }
+  // Validation and recovery must never publish a new settlement.
+  private score(candidate: Policy, baseline: Policy, phase: GoalEvidenceVerdict['phase']): GoalEvidenceVerdict {
     if (phase !== 'promotion') throw new Error('file promotion envelope only supports promotion');
     // Deployment timestamps and immutable lineage metadata may be assigned by
     // PolicyEvolver after this envelope is constructed. The policy fingerprint
@@ -252,6 +277,7 @@ export class FilePolicyPromotionEnvelope implements GoalEvidenceProvider {
     // lifecycle metadata to change.
     if (goalPolicyFingerprint(candidate) !== goalPolicyFingerprint(this.candidatePolicy)
       || goalPolicyFingerprint(baseline) !== goalPolicyFingerprint(this.baselinePolicy)) throw new Error('file promotion policy identity mismatch');
+    if (this.status === 'rolled-back') return unavailable(candidate, baseline, 'file promotion evidence rolled back', this.evidenceDigest);
     const candidateFingerprint = goalPolicyFingerprint(candidate), baselineFingerprint = goalPolicyFingerprint(baseline);
     let cs: FilePolicyTrajectoryScore, bs: FilePolicyTrajectoryScore;
     try {
@@ -259,16 +285,14 @@ export class FilePolicyPromotionEnvelope implements GoalEvidenceProvider {
       validateScore(cs, this.candidateTrajectory, this.candidateVersion, this.designDigest, 'candidate', this.minimumSamples, this.minimumEffectiveSampleSize);
       validateScore(bs, this.baselineTrajectory, this.baselineVersion, this.designDigest, 'baseline', this.minimumSamples, this.minimumEffectiveSampleSize);
     } catch (error) {
-      const result = unavailable(candidate, baseline, error instanceof Error ? error.message : String(error), this.evidenceDigest);
-      this.commit(result, 'unidentifiable'); return clone(result);
+      return unavailable(candidate, baseline, (error instanceof Error ? error.message : String(error)) || 'independent scoring failed', this.evidenceDigest);
     }
     const start = Math.max(cs.window.start, bs.window.start), end = Math.min(cs.window.end, bs.window.end);
     const lowerCandidate = cs.returnBounds.lower, upperBaseline = bs.returnBounds.upper, lowerDifference = lowerCandidate - upperBaseline;
     const upperCandidate = cs.returnBounds.upper, lowerBaseline = bs.returnBounds.lower, upperDifference = upperCandidate - lowerBaseline;
     const ids = [...cs.decisionIds, ...bs.decisionIds];
     if (end < start || cs.costs.unit !== bs.costs.unit || cs.designDigest !== bs.designDigest) {
-      const result = unavailable(candidate, baseline, 'candidate and baseline windows or cost units do not match', this.evidenceDigest);
-      this.commit(result, 'unidentifiable'); return clone(result);
+      return unavailable(candidate, baseline, 'candidate and baseline windows or cost units do not match', this.evidenceDigest);
     }
     const status = lowerDifference > this.minimumNetGain ? 'accepted' : 'rejected';
     const result: GoalEvidenceVerdict = {
@@ -280,16 +304,28 @@ export class FilePolicyPromotionEnvelope implements GoalEvidenceProvider {
       comparison: { candidate: lowerCandidate, baseline: upperBaseline, difference: lowerDifference, minimum: this.minimumNetGain },
     };
     validateGoalEvidence(result, candidate, baseline, this.metric);
-    this.commit(result, status); return clone(result);
+    return result;
   }
   revalidate(verdict: GoalEvidenceVerdict, candidate: Policy, baseline: Policy): boolean {
-    try { return same(this.evaluate(candidate, baseline, verdict.phase), verdict); } catch { return false; }
+    if (this.status === 'rolled-back') return false;
+    try {
+      return this.exclusive(() => {
+        if (this.authority && !same(verdict, this.verdict)) return false;
+        if (!same(this.score(candidate, baseline, verdict.phase), verdict)) return false;
+        this.authority?.requireCurrent(this.snapshot());
+        return true;
+      });
+    } catch { return false; }
   }
   rollback(reason: string): FilePolicyPromotionEnvelopeSnapshot {
-    const safe = text(reason, 'rollback reason', 2048);
-    const previous = this.snapshot();
-    this.status = 'rolled-back'; this.verdict = undefined; this.rollbackState = { at: this.now(), toPolicyVersion: this.baselineVersion, reason: safe };
-    try { this.persist(); return this.snapshot(); } catch (error) { this.restore(previous); throw error; }
+    return this.exclusive(() => {
+      const safe = text(reason, 'rollback reason', 2048);
+      this.authority?.requireCurrent(this.snapshot());
+      if (this.status === 'rolled-back') return this.snapshot();
+      const at = integer(this.now(), 'rollback timestamp');
+      this.commit(undefined, { at, toPolicyVersion: this.baselineVersion, reason: safe });
+      return this.snapshot();
+    });
   }
   snapshot(): FilePolicyPromotionEnvelopeSnapshot {
     return { version: 1, tenantId: this.tenantId, candidatePolicyFingerprint: goalPolicyFingerprint(this.candidatePolicy), baselinePolicyFingerprint: goalPolicyFingerprint(this.baselinePolicy),
@@ -297,6 +333,9 @@ export class FilePolicyPromotionEnvelope implements GoalEvidenceProvider {
       ...(this.verdict ? { verdict: clone(this.verdict) } : {}), ...(this.rollbackState ? { rollback: clone(this.rollbackState) } : {}) };
   }
   restore(snapshot: FilePolicyPromotionEnvelopeSnapshot): void {
+    this.exclusive(() => this.restoreChecked(clone(snapshot)));
+  }
+  private restoreChecked(snapshot: FilePolicyPromotionEnvelopeSnapshot): void {
     if (!snapshot || snapshot.version !== 1 || snapshot.tenantId !== this.tenantId || snapshot.evidenceDigest !== this.evidenceDigest
       || snapshot.candidateVersion !== this.candidateVersion || snapshot.baselineVersion !== this.baselineVersion
       || snapshot.designDigest !== this.designDigest
@@ -314,13 +353,43 @@ export class FilePolicyPromotionEnvelope implements GoalEvidenceProvider {
       || snapshot.rollback.reason.length === 0 || snapshot.rollback.reason.length > 2048)) throw new Error('file promotion invalid rollback record');
     if (snapshot.status !== 'rolled-back' && snapshot.rollback) throw new Error('file promotion rollback attached to active settlement');
     if (snapshot.status === 'rolled-back' && (!snapshot.rollback || snapshot.rollback.toPolicyVersion !== this.baselineVersion || snapshot.verdict)) throw new Error('file promotion rollback mismatch');
-    this.status = snapshot.status; this.verdict = snapshot.verdict ? clone(snapshot.verdict) : undefined; this.rollbackState = snapshot.rollback ? clone(snapshot.rollback) : undefined;
+    if (this.status === 'rolled-back' && !same(snapshot, this.snapshot()))
+      throw new Error('file promotion rollback is terminal for this evidence');
+    if ((snapshot.status === 'accepted' || snapshot.status === 'rejected')
+      && !same(snapshot.verdict, this.score(this.candidatePolicy, this.baselinePolicy, 'promotion')))
+      throw new Error('file promotion snapshot contradicts independent scoring or current thresholds');
+    this.authority?.requireCurrent(snapshot);
+    this.status = snapshot.status;
+    this.verdict = snapshot.verdict;
+    this.rollbackState = snapshot.rollback;
   }
-  private commit(verdict: GoalEvidenceVerdict, status: FilePolicyPromotionEnvelopeSnapshot['status']): void {
-    const previous = this.snapshot(); this.status = status; this.verdict = clone(verdict);
-    try { this.persist(); } catch (error) { this.restore(previous); throw error; }
+  private exclusive<T>(work: () => T): T {
+    if (this.busy) throw new Error('file promotion operation already in progress');
+    this.busy = true;
+    try { return work(); } finally { this.busy = false; }
   }
-  private persist(): void { this.options.persist?.(this.snapshot()); }
+  private commit(...change: [GoalEvidenceVerdict] | [undefined, NonNullable<FilePolicyPromotionEnvelopeSnapshot['rollback']>]): void {
+    const [verdict, rollback] = change;
+    const previous = this.snapshot();
+    this.verdict = verdict && clone(verdict);
+    this.status = verdict?.status ?? 'rolled-back';
+    this.rollbackState = rollback;
+    try {
+      if (this.authority) return this.authority.commit(this.snapshot());
+      const result: unknown = this.options.persist?.(this.snapshot());
+      if (result && typeof result === 'object' && 'then' in result) {
+        void Promise.resolve(result).catch(() => undefined);
+        throw new Error('file promotion persistence must complete synchronously');
+      }
+    } catch (error) {
+      // Restore only our own pre-write state. Public restore independently
+      // re-scores verdicts and cannot undo a committed rollback.
+      this.status = previous.status;
+      this.verdict = previous.verdict;
+      this.rollbackState = previous.rollback;
+      throw error;
+    }
+  }
 }
 
 

@@ -1,0 +1,374 @@
+// Single-execution study. Only the selected calendar is ever executed.
+// No alternative trajectory, self-reported utility or modelled outcome is
+// admissible as learning feedback. Never score an incomplete prefix.
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { isDeepStrictEqual as equal } from 'node:util';
+import { scoreSingleArchive } from '../score-file-adaptive-window.mjs';
+import { adaptiveReleasePanel, chronologicalBinding, chronologicalPanels, firstVetoAnalysisDigest } from './adaptive-release-panel.mjs';
+import { createHistoryTransfer } from './score-history-transfer.mjs';
+import { createSingleReplay } from './score-single-memory.mjs';
+import { createSingleSupport } from './score-single-support.mjs';
+import { singleFamily, adaptiveFamily, singleFeasibility, summarizeSingleContrasts } from './score-single-contrasts.mjs';
+import { summarizeRouteHorizons } from './score-route-horizons.mjs';
+import { summarizeSelectedReleases } from './score-release-inference.mjs';
+import { pricedReleaseRule, releaseRule } from './score-age-guard.mjs';
+
+const versions = new Map([['single-route-registry.v1', 'single-route.v1'], ['single-route-registry.v2', 'single-route.v2']]);
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const digest = value => sha(JSON.stringify(value));
+const isSha = x => typeof x === 'string' && /^[a-f0-9]{64}$/.test(x);
+const requireFact = (ok, code) => { if (!ok) throw Error(code); };
+const validTime = t => Number.isFinite(t) && t >= 0;
+const validCpu = t => Number.isSafeInteger(t) && t >= 0;
+const cpu = ({ user, system }) => user + system;
+const ordered = (a, b) => validTime(a.wall) && validTime(b.wall) && a.wall <= b.wall
+  && ['user', 'system'].every(k => validCpu(a.hostCpu[k]) && validCpu(b.hostCpu[k]) && a.hostCpu[k] <= b.hostCpu[k]);
+const clock = ({ hostCpu: { user, system }, wall }) => ({ hostCpu: { user, system }, wall });
+const restoredClock = ({ user, system, wall }) => ({ hostCpu: { user, system }, wall });
+const armNames = ['guarded', 'priced'];
+const tariff = (cpuMs, wallMs) => cpuMs * .001 + wallMs * .0001;
+const money = n => Math.round(20 * n) / 20;
+
+function schedule(path, expectedDigest) {
+  const file = realpathSync(path);
+  requireFact(isSha(expectedDigest) && statSync(file).size <= 4 * 1024 * 1024, 'invalid-single-registry');
+  const bytes = readFileSync(file);
+  requireFact(sha(bytes) === expectedDigest, 'unmatched-registry-digest');
+  const manifest = JSON.parse(bytes), { runs, version: scheme, supportTarget } = manifest;
+  const version = versions.get(scheme);
+  const chronological = manifest.history === 'release-history.v1';
+  const optional = chronological ? { history: manifest.history }
+    : Object.hasOwn(manifest, 'supportTarget') ? { supportTarget } : {};
+  if (chronological) requireFact(version === 'single-route.v2' && runs?.length === chronologicalPanels.length,
+    'invalid-history-schedule');
+  requireFact(version && equal(manifest, { version: scheme, runs, ...optional }) && Array.isArray(runs)
+    && runs.length > 0 && runs.length <= 10_000, 'invalid-single-schedule');
+  const roots = new Set(), ids = new Set(), pins = new Set(), panels = new Map();
+  const analysis = firstVetoAnalysisDigest();
+  return runs.map((entry, index) => {
+    const { directory, panelDigest } = entry;
+    requireFact(equal(entry, { directory, panelDigest }) && typeof directory === 'string'
+      && directory.trim() && isSha(panelDigest), 'invalid-single-registration');
+    const registryRoot = realpathSync(dirname(file));
+    requireFact(!isAbsolute(directory), 'single-registration-must-be-relative');
+    const root = realpathSync(resolve(registryRoot, directory));
+    const rel = relative(registryRoot, root);
+    requireFact(rel && rel !== '..' && !rel.startsWith('..' + sep) && !isAbsolute(rel),
+      'single-registration-outside-registry');
+    const data = readFileSync(join(root, 'panel.json'));
+    const panelData = JSON.parse(data), { runId, panel, trialTapeDigest } = panelData;
+    requireFact(chronological ? panel === chronologicalPanels[index]
+      : ['staggered-eslint-late', 'staggered-webpack-late'].includes(panel), 'unregistered-or-misordered-calendar');
+    requireFact(!roots.has(root) && !ids.has(runId) && !pins.has(trialTapeDigest) && sha(data) === panelDigest
+      && typeof runId === 'string' && /^[a-f0-9]{32}$/.test(runId) && isSha(trialTapeDigest),
+    'duplicate-or-unbound-single-calendar');
+    // Only public declarations are read for future registrations. Verify
+    // their exact protocol before spending the first task budget.
+    if (!panels.has(panel)) panels.set(panel, chronological ? chronologicalBinding(panel) : adaptiveReleasePanel(panel).binding);
+    requireFact(equal(panelData, { ...panels.get(panel), earlyRelease: 'purchased-only.v1',
+      signalPersistence: 'renewing-channel.v1', signalGuard: 'guarded-query.v1',
+      signalRelease: 'paired-signal-release.v1', forecastRelease: 'paired-signal-release.v2',
+      singleRoute: version, analysis, runId, signalTrial: 'paired-query.v1', trialTapeDigest }),
+    'unmatched-single-declaration');
+    roots.add(root); ids.add(runId); pins.add(trialTapeDigest);
+    return { root, panel, panelDigest, runId, version, scheme, supportTarget, chronological, trialTapeDigest };
+  });
+}
+
+function readCalendar(slot, registryDigest, index, totalRuns, prefixHead, seen, history) {
+  const { root, panelDigest, runId, panel, version } = slot;
+  const expectedTransfer = history?.expect();
+  const report = scoreSingleArchive(root, { expectedPanelDigest: panelDigest, expectedTransfer });
+  requireFact(report.identifiable, report.reason ?? 'rejected-single-archive');
+  const { binding, trajectory, score, proposal, selection, applied, open, finish, tape, resources } = report;
+  const { train, evaluation } = binding;
+  requireFact(resources.actor.node === process.version && train === 10 && evaluation === 21,
+    'incompatible-single-runtime');
+  const { plans, restored } = proposal;
+  const { start, end } = restored;
+  const stamp = ({ user, system, wall }) => ({ user, system, wall });
+  requireFact(equal(restored, { start: stamp(start), end: stamp(end) })
+    && ordered(restoredClock(start), restoredClock(end)) && ordered(restoredClock(end), open),
+  'invalid-single-recovery-meter');
+  const before = trajectory.events.slice(0, train);
+  const changes = before.map(({ evidence: { raw: { baseline, observation } } }) =>
+    (baseline.root === observation.files.root ? 0 : 2) + Number(baseline.secondary !== observation.files.secondary));
+  const rootOnly = changes.filter(x => x === 2).length, secondOnly = changes.filter(x => x === 1).length;
+  const context = rootOnly === secondOnly ? 'tie' : rootOnly > secondOnly ? 'root' : 'secondary';
+  const contract = { candidates: { guarded: releaseRule, priced: pricedReleaseRule },
+    metric: 'file-change.v1', evaluationTasks: 21, actionAttemptsPerTask: 1,
+    modelTokens: 0, remainingReads: 10, perTask: binding.taskBudget, selection: binding.taskBudget,
+    returnBounds: [-51.25, 173.25] };
+  requireFact(plans.context === context && equal(proposal, { version, runId, panelDigest, index, totalRuns,
+    registryDigest, prefixHead, restored, trainingHead: before.at(-1).hash, changes, contract, plans,
+    ...(expectedTransfer ? { windowTransfer: proposal.windowTransfer } : {}), ...clock(proposal) }),
+  'unbound-training-context');
+  const { routeDraw: draw } = tape;
+  // Independent integer draws may coincide. Bind identities and reject a
+  // copied calendar of query tickets, never condition on a single draw value.
+  const ticketSequence = digest(trajectory.events.slice(train).map(event => tape.draws[event.taskId]));
+  requireFact(!seen.has(ticketSequence), 'reused-single-calendar-tape');
+  seen.add(ticketSequence);
+  const p = plans.probabilities.full;
+  const selected = draw < p * 2 ** 48 ? 'guarded' : 'priced';
+  const propensity = selected === 'guarded' ? p : 1 - p;
+  requireFact(ordered(selection.start, proposal) && ordered(proposal, selection) && proposal.wall < selection.wall
+    && equal(selection, { version, runId, panelDigest,
+      start: { actorCpu: report.trainEnd.actorCpu, ...clock(selection.start) }, proposalDigest: digest(proposal),
+      selected, propensity, routeDraw: draw, ...clock(selection) }), 'unmatched-single-assignment');
+  const selectionCpuMs = (cpu(applied.hostCpu) + cpu(applied.actorCpu)
+    - cpu(selection.start.hostCpu) - cpu(selection.start.actorCpu)) / 1000;
+  const selectionWallMs = applied.wall - selection.start.wall;
+  requireFact(selectionCpuMs >= 0 && selectionCpuMs <= binding.taskBudget.cpuMs
+    && selectionWallMs <= binding.taskBudget.wallMs, 'selection-over-budget');
+  const goals = score.verifiedGoalCount, reads = score.budget.spent;
+  // Count every realized read, including ones not reflected in a success.
+  const reward = (210 * goals - 45 * evaluation - 8 * reads) / 20;
+  requireFact(score.training.costs.action === train && score.training.costs.information === 0
+    && score.costs.action === evaluation && reads >= 0 && reads <= binding.informationBudget
+    && Math.abs(score.costs.information - .4 * reads) < 1e-9
+    && Math.abs(score.realizedNet - reward) < 1e-9, 'unmatched-single-cost-or-outcome');
+  const feedback = { index, runId, context, selected, propensity, reward, head: trajectory.head };
+  const head = digest([prefixHead, panelDigest, selection, applied, feedback]);
+  const host = cpu(finish.hostCpu) - cpu(open.hostCpu), actor = cpu(finish.actorCpu) - cpu(open.actorCpu);
+  const cpuMs = (host + actor) / 1000, wallMs = finish.wall - open.wall;
+  const recoveryCpuMs = (cpu(end) - cpu(start)) / 1000, recoveryWallMs = end.wall - start.wall;
+  const machineCost = tariff(cpuMs + recoveryCpuMs, wallMs + recoveryWallMs);
+  const cost = { cpuMs, wallMs, recoveryCpuMs, recoveryWallMs, selectionCpuMs, selectionWallMs,
+    actionAttempts: train + evaluation, earlyReads: reads, machineCost,
+    trainingNet: score.training.realizedNet, evaluationNet: reward,
+    meteredLifetimeNet: score.training.realizedNet + reward + score.training.costs.waiting + score.costs.waiting - machineCost };
+  requireFact(Object.values(cost).every(Number.isFinite), 'invalid-single-meter');
+  const { pairs, mechanism, version: policy } = score.modelRelease;
+  requireFact(policy === applied.selectedRelease && policy === (selected === 'priced' ? pricedReleaseRule : releaseRule),
+    'unmatched-release-version');
+  const release = { runId, panelDigest, tenantId: trajectory.tenantId, version: policy, head: trajectory.head, pairs };
+  const sensitivity = { paid: mechanism.evaluable, queryChanges: mechanism.queryChanges,
+    possibleActionChanges: mechanism.possibleActionChanges, unchangedRules: mechanism.unchangedRules };
+  const taskCosts = { training: score.training.costs, evaluation: score.costs };
+  const forecasts = { beforeRead: score.priorBrier, afterDecision: score.brier };
+  requireFact(Object.values(forecasts).every(x => Number.isFinite(x) && x >= 0 && x <= 1),
+    'invalid-task-forecast-score');
+  const terminal = history && trajectory.events.map(({ evidence: { raw: { baseline, observation } } }) =>
+    2 * Number(baseline.root !== observation.files.root) + Number(baseline.secondary !== observation.files.secondary));
+  return { draw, plans, feedback, head, panel, cost, goals, reads, categories: score.categories, taskCosts, forecasts,
+    ...(history ? { terminal, windowTransfer: proposal.windowTransfer,
+      verifiedCalendar: { events: trajectory.events, calendar: binding.history, tickets: tape.draws } } : {}),
+    policy, release, sensitivity, trainingHead: proposal.trainingHead, changes, proposalDigest: selection.proposalDigest };
+}
+
+function session(slots, registryDigest, diagnostics = false) {
+  const replay = createSingleReplay(slots.length, slots[0].version), seen = new Set();
+  const history = slots[0].chronological ? createHistoryTransfer(diagnostics) : null;
+  const support = createSingleSupport(slots.length, slots[0].version, slots[0].supportTarget);
+  let index = 0, prefixHead = registryDigest, failed = false;
+  let bound = support?.report();
+  function admit() {
+    if (failed || index >= slots.length) throw Error('single registry closed');
+    requireFact(!bound?.impossible, 'support-target-unreachable');
+    failed = true;
+    const row = readCalendar(slots[index], registryDigest, index, slots.length, prefixHead, seen, history);
+    replay.accept(row.plans, row.feedback);
+    if (history) {
+      const { events, calendar, tickets } = row.verifiedCalendar;
+      history.accept(events, calendar, row.feedback.head, tickets);
+      delete row.verifiedCalendar;
+    }
+    support?.observe(row);
+    bound = support?.report();
+    prefixHead = row.head;
+    index++;
+    failed = false;
+    return row;
+  }
+  const position = () => ({ index, prefixHead, totalRuns: slots.length, registryDigest,
+    ...(history && index < slots.length ? { expectedTransfer: history.expect() } : {}),
+    ...(bound ? { supportBound: structuredClone(bound) } : {}) });
+  return { admit, position, snapshot: replay.snapshot, checkpoint: replay.checkpoint,
+    report: () => history ? { temporalTransfer: history.report() } : {} };
+}
+
+function requireUnstartedSuffix(slots, stop, verifyTickets = false) {
+  for (const { root, trialTapeDigest } of slots.slice(stop)) {
+    const files = readdirSync(root, { withFileTypes: true });
+    requireFact(equal(files.map(f => f.name).sort(), ['panel.json', 'trial-tape.json'])
+      && files.every(f => f.isFile()), 'partial-or-out-of-order-single-calendar');
+    if (verifyTickets) {
+      const file = join(root, 'trial-tape.json');
+      requireFact(statSync(file).size < 65536 && sha(readFileSync(file)) === trialTapeDigest,
+        'unmatched-unexecuted-ticket-digest');
+    }
+  }
+}
+
+// Recovery never reads any unexecuted arm. The initial external pin fixes
+// the total, ordering and train/evaluation boundary even for a short prefix.
+export function recoverSinglePrefix(path, expectedDigest, directory, panelDigest) {
+  const slots = schedule(path, expectedDigest);
+  const stop = slots.findIndex(s => s.panelDigest === panelDigest);
+  requireFact(stop >= 0 && slots[stop].root === realpathSync(directory), 'unregistered-single-destination');
+  requireUnstartedSuffix(slots, stop);
+  const audit = session(slots, expectedDigest), history = [];
+  for (let i = 0; i < stop; i++) {
+    const { draw, plans, feedback, terminal, windowTransfer } = audit.admit();
+    history.push({ draw, plans, feedback, terminal, windowTransfer });
+  }
+  function advance() {
+    const { feedback, terminal, windowTransfer } = audit.admit();
+    const position = audit.position(), next = slots[position.index];
+    return { ...position, feedback, terminal, windowTransfer, next, snapshot: next ? audit.checkpoint() : audit.snapshot() };
+  }
+  return { ...audit.position(), snapshot: audit.snapshot(), advance, history, feasibility: singleFeasibility(slots.length) };
+}
+
+function observed(rows, phase) {
+  const totals = () => ({ calendars: 0, goals: 0, reads: 0, net: 0 });
+  const selected = { guarded: totals(), priced: totals() };
+  const actual = totals(), cost = {}, outcomes = {}, taskCosts = { training: {}, evaluation: {} };
+  const goalBrier = { beforeRead: 0, afterDecision: 0 };
+  for (const row of rows) {
+    for (const target of [actual, selected[row.feedback.selected]]) {
+      target.calendars++;
+      target.goals += row.goals;
+      target.reads += row.reads;
+      target.net = money(target.net + row.feedback.reward);
+    }
+    for (const [k, value] of Object.entries(row.cost)) cost[k] = (cost[k] ?? 0) + value;
+    for (const [period, parts] of Object.entries(row.taskCosts))
+      for (const [k, value] of Object.entries(parts)) taskCosts[period][k] = (taskCosts[period][k] ?? 0) + value;
+    for (const k of Object.keys(goalBrier)) goalBrier[k] += row.forecasts[k];
+    for (const [k, count] of Object.entries(row.categories)) outcomes[k] = (outcomes[k] ?? 0) + count;
+  }
+  const unpaired = rows.length % 2;
+  for (const k of Object.keys(goalBrier)) goalBrier[k] = rows.length ? goalBrier[k] / rows.length : null;
+  return { actual, selected, outcomes, cost, taskCosts, goalBrier,
+    forecastScope: 'Both forecasts score the finally selected file on the same 21 tasks of each calendar.',
+    incorporated: rows.length - unpaired,
+    excludedAtSplit: phase === 'training' ? unpaired : 0, pending: phase === 'evaluation' ? unpaired : 0,
+    interpretation: 'realized totals, assignment mixture can vary by context' };
+}
+
+function informationValue(rows, policy, family) {
+  const selected = rows.filter(r => r.policy === policy);
+  if (!selected.length) return { version: policy, experiments: 0, inferenceReady: false,
+    reason: 'no-executed-calendars', contrasts: null, promotionAuthorized: false };
+  const result = summarizeSelectedReleases(selected.map(r => r.release), policy, family.perIntervalAlpha);
+  requireFact(result.valid, result.reason);
+  const sensitivity = { paid: 0, queryChanges: 0, possibleActionChanges: 0, unchangedRules: 0 };
+  for (const row of selected)
+    for (const k of Object.keys(sensitivity)) sensitivity[k] += row.sensitivity[k];
+  return { ...result, sensitivity };
+}
+
+function summarize(rows, version) {
+  const adaptive = version === 'single-route.v2', family = adaptive ? adaptiveFamily : singleFamily;
+  const cut = Math.floor(rows.length / 2), training = rows.slice(0, cut), evaluation = rows.slice(cut);
+  const logged = evaluation.map(({ plans, feedback: { index, context, selected, reward } }) =>
+    ({ index, context, selected, reward, probabilities: plans.probabilities, estimates: plans.full.estimates }));
+  const inference = summarizeSingleContrasts(logged, version);
+  requireFact(inference.valid, inference.reason);
+  const exposure = {}, earlier = new Set(training.map(row => row.panel));
+  const panelCounts = {};
+  const accuracy = {}, misses = [], schedule = [];
+  for (const row of rows) {
+    const { plans, panel, feedback, reads, goals, trainingHead, proposalDigest, changes, policy } = row;
+    const { index, context, selected, propensity, reward } = feedback;
+    const phase = index < cut ? 'training' : 'evaluation';
+    const groupCounts = panelCounts[context] ??= {};
+    const counts = groupCounts[panel] ??= { training: 0, evaluation: 0 };
+    counts[phase]++;
+    schedule.push({ ...feedback, panel, trainingHead, proposalDigest, changes, policy, reads, goals, phase,
+      eligiblePairs: row.release.pairs.length, goalBrier: row.forecasts, cost: row.cost,
+      probabilities: plans.probabilities, estimates: plans.full.estimates,
+      ...(adaptive ? { baseline: plans.full.baseline, gap: plans.full.gap, experts: plans.full.experts,
+        equalWeightGap: plans.full.equalWeightGap, legacy: plans.legacy.estimates } : { recentWeight: plans.full.recentWeight }) });
+    if (index < cut) continue;
+    const group = exposure[context] ??= { calendars: 0, selected: { guarded: 0, priced: 0 },
+      previouslyTrainedPanel: 0, insufficientHistory: 0, differentForecast: 0, differentLaw: 0, changedDraw: 0 };
+    group.calendars++;
+    group.selected[selected]++;
+    group.previouslyTrainedPanel += Number(earlier.has(panel));
+    group.insufficientHistory += Number(armNames.some(a => plans.full.counts[a] < 2));
+    group.differentForecast += Number(adaptive
+      ? Math.round(plans.full.gap * 1e9) !== Math.round(plans.full.equalWeightGap * 1e9)
+      : armNames.some(a => Math.abs(plans.full.estimates[a] - plans.full.equalWeight[a]) > 1e-9));
+    group.differentLaw += Number(plans.probabilities.full !== plans.probabilities.equalWeight);
+    group.changedDraw += Number((row.draw < plans.probabilities.equalWeight * 2 ** 48) !== (selected === 'guarded'));
+    const candidates = { full: plans.full.estimates, frozen: plans.frozen.estimates, shuffled: plans.shuffled.estimates,
+      ...(adaptive ? { legacy: plans.legacy.estimates } : {
+        recent: plans.full.recent, allHistory: plans.full.allHistory, equalWeight: plans.full.equalWeight }) };
+    for (const [rule, forecast] of Object.entries(candidates)) {
+      const error = forecast[selected] - reward;
+      const stats = accuracy[rule] ??= { absolute: 0, squared: 0, error: 0 };
+      stats.error += error; stats.absolute += Math.abs(error); stats.squared += error * error;
+    }
+    const predicted = plans.full.estimates[selected];
+    if (predicted - reward > 10.5 && misses.length < 5)
+      misses.push({ index, panel, context, selected, propensity, predicted, reward, reads, goals, head: feedback.head });
+  }
+  for (const [name, { absolute, squared, error }] of Object.entries(accuracy)) {
+    const n = evaluation.length;
+    accuracy[name] = { meanError: error / n, mae: absolute / n, rmse: Math.sqrt(squared / n) };
+  }
+  return { training: observed(training, 'training'), evaluation: observed(evaluation, 'evaluation'),
+    schedule, inference, exposure, simultaneousFamily: family, feasibility: singleFeasibility(rows.length),
+    ...(adaptive ? { routeMemory: summarizeRouteHorizons(evaluation) } : {}),
+    informationValue: { guarded: informationValue(evaluation, releaseRule, family),
+      priced: informationValue(evaluation, pricedReleaseRule, family),
+      scope: 'Randomized eligible pairs on the selected version only. Successor immediate-minus-delayed measures earlier access to paid feedback. Rule sensitivity is not a realized effect.' },
+    contextOverlap: { panelCounts,
+      contextIdentifiesPanelInRegistry: Object.values(panelCounts).every(group => Object.keys(group).length === 1),
+      evaluationOnlyPanels: [...new Set(evaluation.filter(r => !earlier.has(r.panel)).map(r => r.panel))],
+      scope: 'Repeated draws on the same historical dates are not independent task domains.' },
+    observedForecasts: { accuracy, firstOverestimatesOverOneGoal: misses,
+      scope: 'Only the executed route. Unchosen rewards are unknown. In v2 frozen fixes the gap and law, but its arm forecasts use the current full propensity.' },
+    costs: { unit: 'work-credit', perCpuMs: .001, perWallMs: .0001,
+      scope: 'training and evaluation from worker open to last task, plus host recovery or previous admission',
+      selectionIncluded: true, simulatedWaitReplacedByMeterForLifetimeOnly: true,
+      excluded: ['startup before open', 'worker shutdown', 'archive compression', 'last admission per invocation', 'independent scoring'],
+      completeCostKnown: false },
+    distinctCalendars: new Set(rows.map(r => r.panel)).size, independentRandomnessVerified: false,
+    preregistrationTimeVerified: false, independentTimingVerified: false, unseenTransferEstablished: false,
+    equalTotalBudgetEstablished: false, deploymentAuthorized: false, promotionAuthorized: false };
+}
+
+export function scoreSingleRegistry(path, expectedDigest) {
+  let index, scheme = null;
+  try {
+    const slots = schedule(path, expectedDigest);
+    scheme = slots[0].scheme;
+    const audit = session(slots, expectedDigest, true);
+    const rows = [];
+    for (index = 0; index < slots.length; index++) {
+      const position = audit.position();
+      if (position.supportBound?.impossible) {
+        requireUnstartedSuffix(slots, index, true);
+        const incurred = { actionAttempts: 0, earlyReads: 0, machineCost: 0 };
+        for (const { cost } of rows)
+          for (const k of Object.keys(incurred)) incurred[k] += cost[k];
+        return { valid: false, version: scheme, ...position, reason: 'support-target-unreachable',
+          incurred, completeCostKnown: false, inference: null, promotionAuthorized: false };
+      }
+      rows.push(audit.admit());
+    }
+    index = undefined;
+    const result = summarize(rows, slots[0].version);
+    return { valid: true, version: scheme, ...audit.position(), ...result, ...audit.report() };
+  } catch (error) {
+    const message = String(error?.message);
+    return { valid: false, version: scheme, index, reason: /^[a-z][a-z0-9-]{2,100}$/.test(message)
+      ? message : error?.code === 'ENOENT' ? 'missing-single-archive' : 'invalid-single-archive',
+      inference: null, promotionAuthorized: false };
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
+  const [file, pin, ...extra] = process.argv.slice(2);
+  if (!file || extra.length || !/^--registry-sha256=[a-f0-9]{64}$/.test(pin))
+    throw Error('expected <registry.json> --registry-sha256=<external digest>');
+  const report = scoreSingleRegistry(file, pin.split('=')[1]);
+  console.log(JSON.stringify(report, null, 2));
+  if (!report.valid) process.exitCode = 1;
+}

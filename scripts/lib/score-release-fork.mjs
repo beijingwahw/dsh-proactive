@@ -2,9 +2,11 @@
 // Select the first disagreement in eligibility using only v2's frozen priors.
 // In particular, never search forward for a veto at which v1 actually paid.
 import { isDeepStrictEqual as equal } from 'node:util';
+import { createHash } from 'node:crypto';
 import { pricedReleaseRule, releaseRule, validReleaseAssignment } from './score-age-guard.mjs';
 
 export const firstVetoRule = 'first-veto.v1';
+export const routeRule = 'veto-route.v1';
 
 function before(a, b) {
   return [a.wall, b.wall].every(x => Number.isFinite(x) && x >= 0) && a.wall < b.wall
@@ -12,10 +14,52 @@ function before(a, b) {
       && Number.isSafeInteger(b.hostCpu?.[k]) && b.hostCpu[k] >= a.hostCpu[k]);
 }
 
+// v5 keeps both complete trajectories, but the lock determines which actor
+// is allowed to finish first. Require the primary receipt before the next
+// task of the alternative and before any of the other controls open.
+function checkRoute({ lock, fork, current, legacy, declarations, pricedEnd, otherOpens },
+  { outcome, referenceOpen, referenceEnd }) {
+  const record = lock.route;
+  const guarded = record?.selected === 'guarded';
+  if (record?.version !== routeRule || !['priced', 'guarded'].includes(record.selected)
+    || record.state?.cursor !== lock.shadow.index || record.state.totalRuns !== lock.shadow.totalRuns
+    || record.state.trainingRuns !== Math.floor(lock.shadow.totalRuns / 2)
+    || record.readProbability !== (!fork ? null : guarded ? .75 : 0)
+    || !equal(record.routeProbabilities, fork ? { guarded: Number(guarded), priced: Number(!guarded) } : null)
+    || !equal(record.assignmentProbabilities, !fork ? null : guarded
+      ? { immediate: .5, delayed: .25, skip: .25 } : { immediate: 0, delayed: 0, skip: 1 })
+    || !!record.plans !== !!fork
+    || guarded !== (record.state.cursor >= record.state.trainingRuns && record.plans?.full?.guarded === true))
+    throw Error('invalid primary route');
+  if (otherOpens.some(o => !before(referenceEnd, o) || !before(outcome, o)))
+    throw Error('primary and reference must precede controls');
+  if (guarded) {
+    const last = declarations.get(fork.taskId), next = declarations.get(fork.successorId);
+    if (!before(last.end, referenceOpen) || !before(referenceEnd, outcome) || !before(outcome, next.start))
+      throw Error('guarded path did not settle between priced tasks');
+  } else if (!before(pricedEnd, outcome) || !before(lock, outcome) || !before(outcome, referenceOpen))
+    throw Error('priced path did not settle before guarded opening');
+  const chosen = guarded ? legacy : current;
+  const policy = guarded ? releaseRule : pricedReleaseRule;
+  const { registryDigest, index, prefixHead } = lock.shadow;
+  const decisions = chosen.events.filter(e => e.originalReceipt.context.phase === 'eval').map(e => ({
+    taskId: e.taskId, priorId: e.originalReceipt.id, queryId: e.queryReceipt.id, read: e.queryReceipt.chosenModel,
+    eventId: e.eventId, outcome: e.outcome, queryOperationId: e.evidence.queryOperationId ?? null,
+    queryAttempts: e.evidence.queryAttemptIds ?? [],
+    actionId: e.receipt.id, action: e.receipt.chosenModel, operationId: e.operationId, attempts: e.attemptIds,
+  }));
+  if (decisions.length !== 21 || !equal(outcome, {
+    version: routeRule, runId: lock.runId, registryDigest, index, prefixHead,
+    selected: record.selected, branch: guarded ? 'full-value-guarded-trial' : 'full-value-priced-trial',
+    policy, lockDigest: createHash('sha256').update(JSON.stringify(lock)).digest('hex'),
+    head: chosen.head, decisions, hostCpu: outcome.hostCpu, wall: outcome.wall,
+  })) throw Error('primary outcome does not match executed trajectory');
+}
+
 // Stamps are from one host clock. A mismatched order invalidates the
 // archive. A consistent order alone is not external proof of blinding.
 export function scoreFirstVeto({ tasks, scopes, current, legacy, report, legacyPairs, panelDigest, runId,
-  lock, otherOpens, pricedEnd, declarations, meter, shadowMode = false }) {
+  lock, otherOpens, pricedEnd, declarations, meter, shadowMode = false, route }) {
   const fork = bindReleaseFork(current, legacy, report.opportunities);
   const funnel = { scheduled: 0, exhausted: 0, guardRefused: 0, quoted: 0, positive: 0, vetoes: 0 };
   for (const { originalReceipt } of current.events) {
@@ -37,7 +81,9 @@ export function scoreFirstVeto({ tasks, scopes, current, legacy, report, legacyP
     head: legacy.head, selectorHead: current.head, funnel };
   if (!lock || !otherOpens.length || otherOpens.some(open => !before(pricedEnd, open) || !before(lock, open)))
     throw Error('earlier exposure to assignment tape');
+  if (route) checkRoute({ lock, fork, current, legacy, declarations, pricedEnd, otherOpens }, route);
   const stamp = { version: firstVetoRule, runId, hostCpu: lock.hostCpu, wall: lock.wall,
+    ...(route ? { route: lock.route } : {}),
     ...(shadowMode ? { shadow: lock.shadow } : {}) };
   if (!fork) {
     if (!equal(lock, { ...stamp, target: null }) || !before(pricedEnd, lock))

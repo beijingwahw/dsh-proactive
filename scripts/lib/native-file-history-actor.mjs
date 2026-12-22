@@ -34,7 +34,7 @@ const wall = performance.now();
 const cpu = process.cpuUsage();
 const reply = message => process.send(process.argv[2] === '--adaptive-window-source'
   ? { ...message, actorCpu: process.cpuUsage() } : message);
-let pending;
+let pending, single;
 function beforeSignalDraw(prior, needed) {
   assert.equal(pending, undefined);
   assert.equal(entropy.pair, undefined);
@@ -55,10 +55,26 @@ process.on('message', async m => {
       barrier.resolve();
       return;
     }
+    // Only the single-calendar protocol has this boundary. A signal grant
+    // above can resume a plan, but cannot change the chosen release program.
+    if (single) {
+      assert.equal(m.stage, single.next, 'out-of-order single-calendar request');
+      single.next = 'busy';
+    }
     if (m.stage === 'open') {
+      assert.equal(m.config.pendingReleaseSelection, undefined);
+      if (m.singleRoute === true) {
+        assert.equal(domain, undefined);
+        assert.equal(process.argv[2], '--adaptive-window-source');
+        assert.equal(m.signalBarrier, true);
+        assert.equal(m.config.informationEntropy?.sourceId, 'paired-query-tape.v1');
+        assert.equal(fs.existsSync(path.join(process.cwd(), 'state.json')), false);
+        single = { next: 'plan', completed: 0 };
+      }
       permitted = m.config.scopes;
       reads = [];
       options = {...m.config, root:process.cwd(), now:()=>now,
+        ...(single ? { pendingReleaseSelection: true } : {}),
         ...(m.signalBarrier ? { beforeSignalDraw } : {}),
         ...(m.config.informationEntropy ? {informationEntropy:{...m.config.informationEntropy,
           draw(id){ assert.equal(id,task.id); assert.ok(Number.isSafeInteger(entropy.pair)); return entropy.pair; }}} : {}),
@@ -67,9 +83,31 @@ process.on('message', async m => {
       now = 10000;
       domain = new FileChangeDomain(options);
       reply({opened:true});
+    } else if (m.stage === 'select-release') {
+      assert.equal(single?.completed, 10);
+      assert.deepEqual(Object.keys(m).sort(), ['stage', 'version', ...(m.windowTransfer ? ['windowTransfer'] : [])]);
+      permitted=[]; reads=[];
+      const selectedRelease = domain.selectReleaseTrial(m.version, m.windowTransfer);
+      options.signalTrial = selectedRelease;
+      if (m.windowTransfer) options.windowTransfer = m.windowTransfer;
+      delete options.pendingReleaseSelection;
+      // Verify the committed checkpoint with draws disabled and no file
+      // inputs released. Only the ordinary recovery path can admit evaluation.
+      restart();
+      assert.deepEqual(reads, []);
+      single.next = 'plan';
+      reply({selectedRelease, ...(m.windowTransfer ? {windowTransfer:domain.snapshot().config.windowTransfer} : {})});
     } else if (m.stage === 'plan') {
+      if (single) {
+        const i = single.completed;
+        assert.equal(m.task.id, 'window-' + (i + 1));
+        assert.equal(m.task.phase, i < 10 ? 'train' : 'eval');
+        assert.equal(m.task.remainingTasks, i < 10 ? undefined : 31 - i);
+        assert.deepEqual(Object.keys(m.entropy), ['prior']);
+      }
       task=m.task; entropy=m.entropy; now=task.windowStart; permitted=[]; reads=[];
       const r=await domain.plan(task);
+      if (single) single.next = 'prepare';
       reply({prior:r.decision,query:r.information.decision,queryOperation:r.information.operationId,operation:r.operationId,
         dispatch:r.decision.context.dispatch??null});
     } else if (m.stage === 'prepare') {
@@ -78,6 +116,7 @@ process.on('message', async m => {
       permitted=s===null?[]:[s]; reads=[]; now=task.windowEnd;
       const r=await domain.prepareAction(task.id);
       assert.deepEqual(reads,permitted);
+      if (single) single.next = 'execute';
       reply({action:r.decision,queryReads:reads,queryArtifact:s===null?null:
         JSON.parse(read(domain.artifactPath(r.information.operationId),'utf8'))});
     } else if (m.stage === 'execute') {
@@ -108,7 +147,12 @@ process.on('message', async m => {
       const op=domain.operations.get(r.operationId);
       const info=domain.operations.get(r.information.operationId);
       if(m.restart){permitted=[]; restart();}
-      reply({actionReads,verificationReads,artifact:op?JSON.parse(read(domain.artifactPath(op.id),'utf8')):null,
+      if (single) {
+        single.completed++;
+        single.next = single.completed === 10 ? 'select-release' : single.completed === 31 ? 'close' : 'plan';
+      }
+      reply({actionReads,verificationReads,...(single ? { execution: r.execution } : {}),
+        artifact:op?JSON.parse(read(domain.artifactPath(op.id),'utf8')):null,
         attempts:op?.attempts.map(a=>a.id)??[],queryAttempts:info?.attempts.map(a=>a.id)??[],dispatchSkipped:m.dispatch==='skip',
         verifiedAt:r.observation.at,observedGoal:r.verdict.goalAchieved,reportedNet:r.verdict.netValue,opportunityLoss:r.verdict.opportunityLoss,restarted:m.restart});
     } else if (m.stage === 'close') {

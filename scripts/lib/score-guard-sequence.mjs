@@ -37,7 +37,7 @@ export function directedEvent(event) {
     || d.context.adaptiveWindow?.directedAdvantages !== undefined || d.context.windowPlan?.directed !== undefined));
 }
 
-function validVersion(prior, query, train, limit, allocation, guardVersion, release) {
+function validVersion(prior, query, train, limit, allocation, guardVersion, release, transfer) {
   const p = prior.context, tags = policyTags(prior);
   const queryBase = 'file-byte-change-information.v1/' + p.informationPolicy + '/joint-pair.v1/' + signalRule + '/';
   const suffix = ['query-budget.' + limit, ...(p.informationEntropy ? ['entropy.' + p.informationEntropy.sourceId] : []),
@@ -61,7 +61,7 @@ function validVersion(prior, query, train, limit, allocation, guardVersion, rele
   const program = allocation ? [persistenceRule, trialRule, allocation]
     : [persistenceRule, guardVersion, ...(release ? [release] : [])];
   const name = ['file-change.v1', 'full', signalRule, ...(train ? [] : program),
-    'joint-pair.v1', 'task-window.v1', ...suffix, ...(train ? ['common-training.v1'] : [])];
+    'joint-pair.v1', 'task-window.v1', ...suffix, ...(train ? ['common-training.v1'] : transfer ? ['window-transfer.v1'] : [])];
   return (train || p.informationPolicy === 'value') && prior.policyVersion === name.join('/');
 }
 
@@ -238,7 +238,7 @@ function releaseMechanism(start, successor, state, calendar) {
     directFeeDelta: .4 * (Number(immediate.query !== 'none') - Number(delayed.query !== 'none')) };
 }
 
-export function checkGuardSequence({ events, operations }, checkDecisions, directed = false, mechanisms) {
+export function checkGuardSequence({ events, operations }, checkDecisions, directed = false, mechanisms, transfer) {
   try {
     const first = events[0].originalReceipt, scopes = first?.candidates;
     const limit = first?.context.informationAllowance?.limit;
@@ -254,11 +254,14 @@ export function checkGuardSequence({ events, operations }, checkDecisions, direc
     if (!directed && ![guardRule, ageRule].includes(guardVersion)) return 'invalid-guard-version';
     const version = events.find(e => e.receipt.context.phase === 'eval')?.originalReceipt?.context.signalTrial;
     const release = isReleaseRule(version) ? version : undefined;
+    if (transfer !== undefined && (!release || guardVersion !== guardRule || events.length !== 31
+      || transfer?.version !== 'window-transfer.v1' || !Array.isArray(transfer.weights)))
+      return 'unexpected-history-transfer';
     if (release && directed || release === pricedReleaseRule && guardVersion !== guardRule) return 'invalid-release-program';
     const scheduled = [], calendar = [];
     const history = [], measurements = [], counts = [[[0, 0], [0, 0]], [[0, 0], [0, 0]]];
     const revisions = new Map();
-    let prefix = empty(), memory = buildPersistence(), previous, remaining, spent = 0;
+    let prefix = empty(transfer?.weights), memory = buildPersistence(), previous, remaining, spent = 0;
     for (const [index, event] of events.entries()) {
       const { originalReceipt: prior, queryReceipt: query, receipt: action, evidence } = event;
       const p = prior?.context, q = query?.context, train = action.context.phase === 'train';
@@ -275,7 +278,8 @@ export function checkGuardSequence({ events, operations }, checkDecisions, direc
         || p.actionSampling !== 'epsilon-uniform-48.v1' || !equal(p.actionEntropy, first.context.actionEntropy)
         || !Number.isSafeInteger(p.dispatchDelayMs) || p.dispatchDelayMs <= 0
         || guardVersion !== ageRule && p.dispatchDelayMs !== first.context.dispatchDelayMs
-        || !validVersion(prior, query, train, limit, allocation, guardVersion, release))
+        || !equal(p.adaptiveWindow?.windowTransfer, train ? undefined : transfer)
+        || !validVersion(prior, query, train, limit, allocation, guardVersion, release, transfer))
         return 'invalid-guard-policy';
       if (!train) {
         const known = revisions.get(prior.policyVersion);

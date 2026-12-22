@@ -17,8 +17,11 @@ import { signalExcursions } from './lib/score-signal-excursions.mjs';
 import { guardDecision, guardRule, matchesGuard } from './lib/score-guard-decision.mjs';
 import { ageRule, releaseRule, pricedReleaseRule, isReleaseRule, coldStartReachability } from './lib/score-age-guard.mjs';
 import { summarizeReleaseExperiments, summarizeFirstVetoes } from './lib/score-release-inference.mjs';
-import { firstVetoRule, scoreFirstVeto } from './lib/score-release-fork.mjs';
+import { firstVetoRule, routeRule, scoreFirstVeto } from './lib/score-release-fork.mjs';
 import { checkShadowLock, shadowRule } from './lib/score-shadow-veto.mjs';
+import { singleDecisionsMatch } from './lib/score-single-decisions.mjs';
+import { singleLearnerMatches } from './lib/score-single-learner.mjs';
+import { singleProspectiveMatches } from './lib/score-single-prospective.mjs';
 import { scoreReleasePaths } from './lib/score-release-paths.mjs';
 import { empty, extend, hazards } from './lib/score-terminal-prefix.mjs';
 import { pairedActionLaw } from './lib/score-paired-action-law.mjs';
@@ -365,12 +368,12 @@ function rateSummary(rows) {
     policyValueIdentified: false };
 }
 
-function audit(exported, panelSignals, trialDraws, families) {
+function audit(exported, panelSignals, trialDraws, families, windowTransfer) {
   if (!Array.isArray(exported?.events) || exported.events.length > 128) return refusal('invalid-window-count');
   // Verify both phases, not just the evaluation suffix. The shared scorer
   // checks the event chain, integer draw intervals, raw evidence, ledger
   // bindings, costs and goal deadlines. No missing event is dropped.
-  const options = { minSamples: 1, minEss: 1, artifactVersions: ['file-change.v1'] };
+  const options = { minSamples: 1, minEss: 1, artifactVersions: ['file-change.v1'], windowTransfer };
   const score = scoreFileTrajectory(exported, options);
   if (!score.identifiable) return refusal(score.reason, { phase: 'eval', categories: score.categories });
   const { events } = exported;
@@ -982,6 +985,7 @@ function measuredCost(meter, budget, samples, previous, declaration) {
   // Only the first task in a legacy archive may lack the initial sample.
   // Its aggregate cost is still checked but cannot establish a matched budget.
   if (cursor && !advance(meter.start, cursor.actorCpu)) return null;
+  const start = cursor;
   let last = meter.start, planEnd;
   let phaseCpuMs = 0, phaseWallMs = 0;
   for (const [i, phase] of meter.phases.entries()) {
@@ -1004,14 +1008,150 @@ function measuredCost(meter, budget, samples, previous, declaration) {
     || !near(meter.phaseCpuMs, phaseCpuMs) || !near(meter.phaseWallMs, phaseWallMs)
     || !near(meter.outsidePhaseCpuMs, meter.cpuMs - phaseCpuMs)
     || !near(meter.outsidePhaseWallMs, meter.elapsedMs - phaseWallMs)) return null;
-  return { cpuMs: meter.cpuMs, wallMs: meter.elapsedMs, cursor, planEnd };
+  return { cpuMs: meter.cpuMs, wallMs: meter.elapsedMs, cursor, start, planEnd };
+}
+
+// Measured time replaces the simulated waiting charge. Any work between
+// tasks, including route selection, is accounted for by the registry.
+function measuredNets(score, { train, eval: evaluation }) {
+  const adjusted = (value, meter) => value.realizedNet + value.costs.waiting - .001 * meter.cpuMs - .0001 * meter.wallMs;
+  const measuredNet = adjusted(score, evaluation);
+  return { measuredNet, measuredLifetimeNet: measuredNet + adjusted(score.training, train) };
+}
+
+const singleRules = ['single-route.v1', 'single-route.v2'];
+const singleBranch = 'full-value-single-trial';
+
+function singleInventory(directory, tasks) {
+  const matches = (path, child, files) => {
+    const entries = readdirSync(path, { withFileTypes: true });
+    return equal(entries.map(e => e.name).sort(), [child, ...files].sort())
+      && entries.every(e => e.name === child ? e.isDirectory() : e.isFile());
+  };
+  return matches(directory, singleBranch, ['panel.json', 'trial-tape.json', 'proposal.json', 'selection.json',
+    'selection-applied.json', singleBranch + '.json.gz'])
+    && matches(join(directory, singleBranch), 'actor', ['open.json', 'resources.json', ...tasks.flatMap(({ task }) =>
+      ['prior', 'action', 'outcome', 'meter', ...(task.phase === 'eval' ? ['declaration'] : [])]
+        .map(suffix => task.id + '-' + suffix + '.json'))]);
+}
+
+// Compare the independent export with the records that would be reopened
+// after a crash. Require the exact on-disk effects, including paid reads.
+function singleWorkspaceMatches(directory, trajectory, release, tasks, executions, windowTransfer) {
+  const root = join(directory, singleBranch, 'actor');
+  const inventory = (dir, files, dirs = []) => {
+    const entries = readdirSync(dir, { withFileTypes: true });
+    return equal(entries.map(e => e.name).sort(), [...files, ...dirs].sort())
+      && entries.every(e => dirs.includes(e.name) ? e.isDirectory() : e.isFile());
+  };
+  const bounded = (path, bytes) => {
+    if (statSync(path).size > bytes) throw Error('oversized-single-workspace-file');
+    return readFileSync(path);
+  };
+  if (!inventory(root, ['state.json'], ['input', 'artifacts'])) return false;
+  const state = JSON.parse(bounded(join(root, 'state.json'), 24 * 1024 * 1024));
+  if (!equal(Object.keys(state).sort(), ['config', 'decisions', 'goals', 'initial', 'learner',
+    'operations', 'prospective', 'records', 'version'])) return false;
+  const prospective = JSON.parse(state.prospective);
+  const { events } = trajectory;
+  const config = { tenantId: trajectory.tenantId, scopes: ['root', 'secondary'], seed: 1, mode: 'full',
+    ...(windowTransfer ? { windowTransfer } : {}),
+    objective: 'change', forecast: 'task-window', information: 'value', trainingInformation: 'none',
+    informationBudget: 10, byteChangeModel: 'joint-pair.v1', acquisitionRule: signalRule,
+    signalPersistence: persistenceRule, signalGuard: guardRule, signalTrial: release,
+    informationEntropy: { method: 'host-uniform-48.v1', sourceId: 'paired-query-tape.v1' },
+    actionSampling: 'epsilon-uniform-48.v1', actionEntropy: { method: 'host-uniform-48.v1', sourceId: 'natural-file-action-tape.v1' } };
+  if (state.version !== 'file-change-domain.v1' || !equal(state.config, config)
+    || !equal(state.operations, trajectory.operations) || !Array.isArray(state.records)
+    || !singleProspectiveMatches(prospective, events, state.operations)
+    || !Array.isArray(state.goals) || state.goals.length !== events.length
+    || state.records.length !== events.length || !equal(state.initial, events[0].evidence.raw.baseline)
+    || !singleDecisionsMatch(state, events, executions)
+    || !singleLearnerMatches(state, events)) return false;
+  const goals = new Map(state.goals.map(goal => [goal.id, goal]));
+  const subtasks = new Set();
+  const artifacts = new Map();
+  function expect(id, content, limit) {
+    if (typeof id !== 'string' || !/^op1\.[a-f0-9]{64}$/.test(id) || artifacts.has(id)
+      || typeof content !== 'string' || !content.length) throw Error('invalid-single-effect');
+    artifacts.set(id, { content, limit });
+  }
+  for (const [i, event] of events.entries()) {
+    const r = state.records[i], { raw, verdict } = event.evidence;
+    const goal = goals.get(r.goalId), achieved = verdict.goalAchieved;
+    if (!goal || !goals.delete(r.goalId) || typeof r.goalId !== 'string' || !r.goalId
+      || typeof r.subtaskId !== 'string' || !r.subtaskId || subtasks.has(r.subtaskId)
+      || goal.insightRef !== event.taskId || goal.taskType !== event.receipt.taskType || goal.nonExecution !== undefined
+      || goal.status !== (achieved ? 'completed' : 'abandoned')
+      // A failed subtask exhausts the sole attempt before acceptance is evaluated.
+      || goal.acceptanceStatus !== (achieved ? 'met' : 'pending')
+      || !equal(goal.acceptance, { criteria: [{ metric: 'verifiedChangedFile', min: 1 }] })
+      || !equal(goal.kpis, { verifiedChangedFile: Number(achieved) })
+      || !equal(goal.outcomes, { successes: Number(achieved), failures: Number(!achieved) })
+      || !Array.isArray(goal.subtasks) || goal.subtasks.length !== 1 || goal.subtasks[0].id !== r.subtaskId
+      || goal.subtasks[0].taskType !== event.receipt.taskType
+      || goal.subtasks[0].signalId !== event.receipt.id || goal.subtasks[0].attempts !== 1
+      || goal.subtasks[0].result !== verdict.reason
+      || goal.subtasks[0].status !== (achieved ? 'done' : 'failed')) return false;
+    subtasks.add(r.subtaskId);
+    if (r.applied !== true || !equal(r.task, tasks[i].task) || r.operationId !== event.operationId
+      || r.closure !== undefined || r.observationApplied !== undefined
+      || r.resultQueries !== undefined || r.originalResult !== undefined
+      || verdict.status !== (achieved ? 'goal-achieved' : 'goal-not-achieved')
+      || !equal(verdict.changed, Object.fromEntries(config.scopes.map(s => [s, raw.baseline[s] !== raw.observation.files[s]])))
+      || r.information.policy !== (r.task.phase === 'train' ? 'none' : 'value')
+      || r.information.operationId !== 'op1.' + digest([event.tenantId, event.taskId, 'inspect-byte-change-v1'])
+      || !equal(r.baseline, raw.baseline) || !equal(r.observation, raw.observation) || !equal(r.verdict, verdict)
+      || !equal(r.decision, event.receipt) || !equal(r.priorDecision, event.originalReceipt)
+      || !equal(r.information.decision, event.queryReceipt) || !equal(r.information.observation, raw.query?.observation)
+      || r.information.attempts !== (raw.query ? 1 : 0)) return false;
+    expect(event.operationId, raw.observation.artifact, 65536);
+    if (raw.query) {
+      if (r.information.operationId !== raw.query.operationId) return false;
+      expect(raw.query.operationId, JSON.stringify(raw.query.observation), 128 * 1024);
+    }
+  }
+  const effects = join(root, 'artifacts'), inputs = join(root, 'input');
+  if (!inventory(effects, [...artifacts.keys()].map(id => id + '.json'))
+    || !inventory(inputs, ['root.txt', 'secondary.txt'])) return false;
+  for (const [id, { content, limit }] of artifacts)
+    if (!bounded(join(effects, id + '.json'), limit).equals(Buffer.from(content))) return false;
+  const final = events.at(-1).evidence.raw.observation.files;
+  return ['root', 'secondary'].every(s => bounded(join(inputs, s + '.txt'), 128 * 1024).toString('base64') === final[s]);
+}
+
+// The worker is idle until the host commits the route. Its acknowledgement
+// supplies the new actor CPU baseline for the first evaluation task.
+function validRouteTransition(trainEnd, selection, applied, windowTransfer) {
+  const { start } = selection;
+  const cpu = ({ user, system }) => ({ user, system });
+  const ordered = (a, b) => validWall(b?.wall) && a.wall <= b.wall && validCpu(b.hostCpu)
+    && cpuFields.every(k => a.hostCpu[k] <= b.hostCpu[k]);
+  return ordered(trainEnd, start) && equal(start.actorCpu, trainEnd.actorCpu)
+    && ordered(start, selection) && ordered(selection, applied) && selection.wall < applied.wall
+    && validCpu(applied.actorCpu) && cpuFields.every(k => applied.actorCpu[k] >= trainEnd.actorCpu[k])
+    && equal(applied, { selectedRelease: selection.selected === 'priced' ? pricedReleaseRule : releaseRule,
+      ...(windowTransfer ? { windowTransfer } : {}),
+      actorCpu: cpu(applied.actorCpu), hostCpu: cpu(applied.hostCpu), wall: applied.wall, lockDigest: digest(selection) });
+}
+
+/** Audit the one executed calendar. The registry independently replays the
+ * proposal and selection law using only the completed calendar prefix. */
+export function scoreSingleArchive(directory, { expectedPanelDigest, expectedTransfer } = {}) {
+  if (typeof expectedPanelDigest !== 'string' || !/^[a-f0-9]{64}$/.test(expectedPanelDigest))
+    return refusal('missing-single-panel-pin');
+  return scoreBoundArchive(directory, { expectedPanelDigest, expectedTransfer }, true);
+}
+
+export function scoreAdaptiveArchive(directory, options = {}) {
+  return scoreBoundArchive(directory, options, false);
 }
 
 /** Bind every record to the historical panel outside the actor process.
  * A self-consistent export alone cannot establish which tasks it was given. */
-export function scoreAdaptiveArchive(directory, { requireTrial = false, requireRenewal = false, requireGuard = false,
+function scoreBoundArchive(directory, { requireTrial = false, requireRenewal = false, requireGuard = false,
   requireDirected = false, requireDownstream = false, requireRelease = false, requireForecast = false,
-  requireFirstVeto = false, expectedPanelDigest } = {}) {
+  requireFirstVeto = false, expectedPanelDigest, expectedTransfer }, single) {
   try {
     const read = (...parts) => JSON.parse(readFileSync(join(directory, ...parts), 'utf8'));
     const panelBytes = readFileSync(join(directory, 'panel.json'));
@@ -1020,6 +1160,8 @@ export function scoreAdaptiveArchive(directory, { requireTrial = false, requireR
       return refusal('unexpected-panel-digest');
     const saved = JSON.parse(panelBytes);
     const { binding: current, tasks, scopes } = adaptiveReleasePanel(saved.panel);
+    if (current.history && (!single || saved.singleRoute !== 'single-route.v2'))
+      return refusal('chronological-panel-requires-adaptive-route');
     // The input, calendar, prices and random tape must still match exactly.
     // The actor may be historical. Derive its tenant in protocol field order,
     // independently of the archive's JSON key order and today's source digest.
@@ -1034,12 +1176,14 @@ export function scoreAdaptiveArchive(directory, { requireTrial = false, requireR
     const priced = saved.forecastRelease === pricedReleaseRule;
     const fork = saved.firstVeto === firstVetoRule;
     const shadow = saved.shadowVeto === shadowRule;
+    const routed = saved.routeVeto === routeRule;
+    if (routed && !shadow) return refusal('invalid-routed-veto-declaration');
     if (shadow && (!fork || directed || downstream)) return refusal('invalid-shadow-veto-declaration');
     if (requireFirstVeto && !fork || fork && !priced) return refusal('invalid-first-veto-declaration');
     if (fork && saved.analysis !== firstVetoAnalysisDigest()) return refusal('different-first-veto-analysis');
     if (requireForecast && !priced || priced && (!release || typeof saved.runId !== 'string'
       || !/^[a-f0-9]{32}$/.test(saved.runId))) return refusal('invalid-priced-release-declaration');
-    if (release && (!trial || !renewing || !guarded || saved.ageGuard !== ageRule) || requireRelease && !release)
+    if (release && (!trial || !renewing || !guarded || !single && saved.ageGuard !== ageRule) || requireRelease && !release)
       return refusal('invalid-release-declaration');
     if (downstream && !directed || requireDownstream && !downstream) return refusal('invalid-downstream-declaration');
     if (directed && (!trial || !renewing) || requireDirected && !directed) return refusal('invalid-directed-declaration');
@@ -1048,13 +1192,18 @@ export function scoreAdaptiveArchive(directory, { requireTrial = false, requireR
     if ((renewing && !isolated) || (isolated && !staggered)) return refusal('invalid-early-release-contract');
     if (requireRenewal && !renewing) return refusal('required-persistence-study-missing');
     if (requireTrial && !trial) return refusal('required-query-trial-missing');
-    const declared = { ...binding, ...(isolated ? { earlyRelease: 'purchased-only.v1' } : {}),
+    if (single && !singleRules.includes(saved.singleRoute)) return refusal('unknown-single-route-version');
+    const declared = single ? { ...current, earlyRelease: 'purchased-only.v1', signalPersistence: persistenceRule,
+      signalGuard: guardRule, signalRelease: releaseRule, forecastRelease: pricedReleaseRule, runId: saved.runId,
+      analysis: firstVetoAnalysisDigest(), singleRoute: saved.singleRoute, signalTrial: trialRule,
+      trialTapeDigest: saved.trialTapeDigest } : { ...binding, ...(isolated ? { earlyRelease: 'purchased-only.v1' } : {}),
       ...(renewing ? { signalPersistence: persistenceRule } : {}),
       ...(guarded ? { signalGuard: guardRule } : {}),
       ...(release ? { ageGuard: ageRule, signalRelease: releaseRule } : {}),
       ...(priced ? { forecastRelease: pricedReleaseRule, runId: saved.runId } : {}),
       ...(fork ? { firstVeto: firstVetoRule, analysis: saved.analysis } : {}),
       ...(shadow ? { shadowVeto: shadowRule } : {}),
+      ...(routed ? { routeVeto: routeRule } : {}),
       ...(directed ? { signalAllocation: directedRule } : {}),
       ...(downstream ? { downstreamAllocation: downstreamRule } : {}),
       ...(trial ? { signalTrial: trialRule, trialTapeDigest: saved.trialTapeDigest } : {}) };
@@ -1062,7 +1211,24 @@ export function scoreAdaptiveArchive(directory, { requireTrial = false, requireR
       || !equal(saved, declared) || (trial || renewing) && !staggered) return refusal('release-panel-binding-mismatch');
     const tenantId = 'release-replay-' + digest(priced ? [binding, saved.runId] : binding);
     const filesInArchive = readdirSync(directory);
+    let selection, applied, proposal;
+    if (single) {
+      if (!singleInventory(directory, tasks)) return refusal('unexpected-single-archive-inventory');
+      proposal = read('proposal.json');
+      const transfer = proposal.windowTransfer;
+      if (current.history?.index) {
+        if (expectedTransfer?.version !== 'window-transfer.v1' || !equal(transfer, expectedTransfer)
+          || transfer.heads.length !== current.history.index)
+          return refusal('unbound-calendar-transfer');
+      } else if (transfer !== undefined || expectedTransfer !== undefined) return refusal('unexpected-calendar-transfer');
+      selection = read('selection.json');
+      applied = read('selection-applied.json');
+      if (selection?.version !== saved.singleRoute || proposal?.version !== saved.singleRoute
+        || selection.runId !== saved.runId || selection.panelDigest !== panelDigest
+        || !['guarded', 'priced'].includes(selection.selected)) return refusal('invalid-single-selection');
+    }
     if (filesInArchive.includes('first-veto.json') !== fork) return refusal('inconsistent-first-veto-lock');
+    if (filesInArchive.includes('routed-outcome.json') !== routed) return refusal('inconsistent-route-receipt');
     if (!priced && filesInArchive.some(f => f.startsWith('full-value-priced')))
       return refusal('undeclared-priced-release-branch');
     if (!release && filesInArchive.some(f => f.startsWith('full-value-age') || f.startsWith('full-value-guarded-trial')))
@@ -1085,7 +1251,8 @@ export function scoreAdaptiveArchive(directory, { requireTrial = false, requireR
       const ids = tasks.slice(binding.train).map(({ task }) => task.id);
       if (createHash('sha256').update(bytes).digest('hex') !== saved.trialTapeDigest
         || !equal(tape, { version: 'paired-query-tape.v1', panel: binding.panel, program: binding.program,
-          tenantId, draws: tape.draws })
+          tenantId, draws: tape.draws, ...(single ? { routeDraw: tape.routeDraw } : {}) })
+        || single && (!Number.isSafeInteger(tape.routeDraw) || tape.routeDraw < 0 || tape.routeDraw >= Number(grid))
         || !equal(Object.keys(tape.draws).sort(), ids.sort())
         || Object.values(tape.draws).some(x => !Number.isSafeInteger(x) || x < 0 || x >= Number(grid)))
         return refusal('invalid-query-trial-tape');
@@ -1097,16 +1264,19 @@ export function scoreAdaptiveArchive(directory, { requireTrial = false, requireR
     const trials = new Map();
     const releaseRuns = new Map();
     const otherOpens = [], declarations = new Map();
-    let pricedEnd, pricedOpen;
-    const programs = matrix(staggered, renewing, guarded);
-    if (trial) programs.push({ mode: 'full', information: 'value', paired: true });
-    if (trial && renewing) programs.push({ mode: 'full', information: 'value', control: 'renewing', paired: true });
-    if (directed) programs.push({ mode: 'full', information: 'value', control: 'directed', paired: true });
-    if (downstream) programs.push({ mode: 'full', information: 'value', control: 'downstream', paired: true });
-    if (release) for (const paired of [false, true])
-      programs.push({ mode: 'full', information: 'value', control: 'age', paired });
-    if (release) programs.push({ mode: 'full', information: 'value', control: 'guarded', paired: true });
-    if (priced) programs.push({ mode: 'full', information: 'value', control: 'priced', paired: true });
+    let pricedEnd, pricedOpen, referenceOpen, referenceEnd;
+    const programs = single ? [{ mode: 'full', information: 'value', control: selection.selected, paired: true }]
+      : matrix(staggered, renewing, guarded);
+    if (!single) {
+      if (trial) programs.push({ mode: 'full', information: 'value', paired: true });
+      if (trial && renewing) programs.push({ mode: 'full', information: 'value', control: 'renewing', paired: true });
+      if (directed) programs.push({ mode: 'full', information: 'value', control: 'directed', paired: true });
+      if (downstream) programs.push({ mode: 'full', information: 'value', control: 'downstream', paired: true });
+      if (release) for (const paired of [false, true])
+        programs.push({ mode: 'full', information: 'value', control: 'age', paired });
+      if (release) programs.push({ mode: 'full', information: 'value', control: 'guarded', paired: true });
+      if (priced) programs.push({ mode: 'full', information: 'value', control: 'priced', paired: true });
+    }
     for (const { mode, information, control, paired } of programs) {
         const allocation = control === 'directed' ? directedRule : control === 'downstream' ? downstreamRule : undefined;
         const age = control === 'age';
@@ -1114,7 +1284,7 @@ export function scoreAdaptiveArchive(directory, { requireTrial = false, requireR
         const timingTrial = paired && (age || control === 'guarded' || forecast);
         const renew = age || control === 'renewing' || control === 'guarded' || forecast || allocation !== undefined;
         const key = armKey(mode, information, paired ? control ? control + '-trial' : 'trial' : control);
-        const branch = key.replaceAll('/', '-');
+        const branch = single ? singleBranch : key.replaceAll('/', '-');
         const exported = JSON.parse(gunzipSync(readFileSync(join(directory, branch + '.json.gz')), { maxOutputLength: 64 * 1024 * 1024 }));
         const first = exported.events[binding.train].receipt.context;
         if (exported.tenantId !== tenantId || exported.events.length !== tasks.length
@@ -1143,10 +1313,12 @@ export function scoreAdaptiveArchive(directory, { requireTrial = false, requireR
         hasBaseline ??= open !== undefined;
         if (hasBaseline !== (open !== undefined))
           return refusal('inconsistent-resource-baselines', { branch, computeBudgetMatched: false, programComparison });
-        let previous = open;
-        if (fork && (shadow || paired) && !forecast) otherOpens.push(open);
+        let previous = open, trainEnd, evalStart;
+        const routeReference = routed && paired && control === 'guarded';
+        if (routeReference) referenceOpen = open;
+        else if (fork && (shadow || paired) && !forecast) otherOpens.push(open);
         if (fork && forecast) pricedOpen = open;
-        const evaluationMeter = [];
+        const evaluationMeter = [], executions = [];
         for (const [index, { task, draw, earlyFiles, files, baseline }] of tasks.entries()) {
           const e = exported.events[index], raw = e.evidence.raw;
           const external = suffix => read(branch, task.id + '-' + suffix + '.json');
@@ -1154,9 +1326,21 @@ export function scoreAdaptiveArchive(directory, { requireTrial = false, requireR
           const meter = external('meter');
           const barrier = priced && paired && task.phase === 'eval';
           const declaration = barrier ? external('declaration') : undefined;
+          if (single && index === binding.train) {
+            trainEnd = previous;
+            if (!validRouteTransition(trainEnd, selection, applied, proposal.windowTransfer)) return refusal('invalid-single-transition');
+            previous = applied;
+          }
           const cost = measuredCost(meter, binding.taskBudget, [before, prepared, after], previous, declaration);
           if (!cost) return refusal('invalid-or-exceeded-resource-budget', { branch, taskId: task.id });
-          if (fork && forecast && barrier) declarations.set(task.id, { declaration, planEnd: cost.planEnd });
+          if (single && index === binding.train) {
+            evalStart = cost.start;
+            if (evalStart.wall <= applied.wall || !equal(evalStart.actorCpu, applied.actorCpu))
+              return refusal('invalid-single-evaluation-start');
+          }
+          if (fork && forecast && barrier) declarations.set(task.id, {
+            declaration, planEnd: cost.planEnd, start: cost.start, end: cost.cursor,
+          });
           measured[task.phase].cpuMs += cost.cpuMs;
           measured[task.phase].wallMs += cost.wallMs;
           if (task.phase === 'eval') evaluationMeter.push({ cpuMs: cost.cpuMs, wallMs: cost.wallMs });
@@ -1183,6 +1367,28 @@ export function scoreAdaptiveArchive(directory, { requireTrial = false, requireR
           }))) return refusal('unbound-pre-assignment-declaration', { branch, taskId: id });
           if (trialStart && e.queryReceipt.context.randomization?.numerator !== tape.draws[id])
             return refusal('query-trial-draw-mismatch', { branch, taskId: id });
+          if (single) {
+            const evidence = inspectTrajectoryOutcome(e, exported.operations);
+            if (!equal(Object.keys(before).sort(), ['actorCpu', 'dispatch', 'operation', 'prior', 'query', 'queryOperation'])
+              || !equal(Object.keys(prepared).sort(), ['action', 'actorCpu', 'earlyRelease', 'queryArtifact', 'queryReads'])
+              || !equal(Object.keys(after).sort(), ['actionReads', 'actorCpu', 'artifact', 'attempts', 'dispatchSkipped',
+                'execution', 'observedGoal', 'queryAttempts', 'reportedNet', 'restarted', 'verificationReads', 'verifiedAt']))
+              return refusal('unexpected-single-receipt-fields', { branch, taskId: id });
+            // The execution clock is in the worker reply and durable domain
+            // record. It is not a field of a v1 trajectory settlement.
+            const execution = after.execution;
+            if (before.queryOperation !== 'op1.' + digest([tenantId, id, 'inspect-byte-change-v1'])
+              || execution?.at !== executionAt || !Number.isFinite(execution.elapsedMs) || execution.elapsedMs < 0
+              || execution.elapsedMs > meter.phases[2].elapsedMs + 1e-6)
+              return refusal('single-execution-mismatch', { branch, taskId: id });
+            executions.push(execution);
+            if (!evidence.ok || before.dispatch !== null || after.dispatchSkipped !== false || after.restarted !== false
+              || after.opportunityLoss !== undefined || e.evidence.verdict.opportunityLoss !== undefined
+              || e.evidence.verdict.reason !== (evidence.goal ? 'verified-changed-content' : 'unchanged-file')
+              || after.observedGoal !== Boolean(evidence.goal) || !near(after.reportedNet, evidence.net)
+              || e.evidence.verdict.goalAchieved !== after.observedGoal || !near(e.evidence.verdict.netValue, evidence.net))
+              return refusal('single-outcome-mismatch', { branch, taskId: id });
+          }
           if (e.taskId !== id || !equal(raw.task, timing) || !equal(raw.baseline, baseline)
             || !equal(raw.observation.files, files) || !equal(e.receipt.candidates, scopes)
             || e.originalReceipt.context.remainingTasks !== remainingTasks
@@ -1209,7 +1415,20 @@ export function scoreAdaptiveArchive(directory, { requireTrial = false, requireR
         runtime ??= node;
         if (runtime !== node) return refusal('different-node-runtime', { branch });
         resources[key] = { actor: { cpuMs, wallMs, node }, ...(open ? { measured, evaluationMeter } : {}) };
+        if (single) {
+          const score = audit(exported, undefined, undefined, undefined, expectedTransfer);
+          if (!score.identifiable || score.training?.samples !== binding.train || score.samples !== binding.evaluation
+            || score.signalGuard !== guardRule || score.signalTrial !== applied.selectedRelease)
+            return refusal(score.reason ?? 'invalid-single-trajectory', { branch });
+          if (!singleWorkspaceMatches(directory, exported, applied.selectedRelease, tasks, executions, proposal.windowTransfer))
+            return refusal('inconsistent-single-workspace', { branch });
+          return { identifiable: true, binding: declared, panelDigest, tenantId, programComparison,
+            score: { ...score, head: exported.head, ...measuredNets(score, measured) },
+            trajectory: exported, resources: resources[key], open, trainEnd, evalStart, finish: previous,
+            proposal, selection, applied, tape, independentTimingVerified: false, promotionAuthorized: false };
+        }
         if (fork && forecast) pricedEnd = previous;
+        if (routeReference) referenceEnd = previous;
         if (age || timingTrial) releaseRuns.set(key, exported);
         else if (paired) trials.set(key, exported);
         else exports.push(exported);
@@ -1265,12 +1484,14 @@ export function scoreAdaptiveArchive(directory, { requireTrial = false, requireR
           return refusal('inconsistent-priced-release-delta');
         result.forecastContrast = { left: primary, right: legacy, ...replay.report };
         if (fork) {
-          let sample, lock;
+          let sample, lock, outcome;
           try {
             lock = read('first-veto.json');
+            if (routed) outcome = read('routed-outcome.json');
             sample = scoreFirstVeto({ tasks, scopes, current: releaseRuns.get(primary), legacy: releaseRuns.get(legacy),
               report: replay.report, legacyPairs: result.results[legacy].modelRelease.pairs,
               meter: resources[legacy].evaluationMeter,
+              route: routed ? { outcome, referenceOpen, referenceEnd } : undefined,
               panelDigest, runId: saved.runId, lock, shadowMode: shadow, otherOpens, pricedEnd, declarations });
             if (shadow) checkShadowLock(lock.shadow, sample.pair, pricedOpen);
           } catch (error) {
@@ -1280,8 +1501,10 @@ export function scoreAdaptiveArchive(directory, { requireTrial = false, requireR
           if (!forkInference.valid) return refusal(forkInference.reason);
           result.firstVeto = { sample, inference: shadow ? null : forkInference, independentTimingVerified: false,
             ...(shadow ? { shadow: lock.shadow, learningStatus: 'requires-pinned-registry' } : {}),
-            primary: legacy, selectorBranch: primary,
-            hostOrder: shadow ? 'priced-first' : 'priced-priors-before-other-paired-open-receipts', promotionAuthorized: false };
+            ...(routed ? { route: lock.route, outcome, randomizedReference: legacy } : {}),
+            primary: routed && lock.route.selected === 'priced' ? primary : legacy, selectorBranch: primary,
+            hostOrder: routed ? 'selected-path-first' : shadow ? 'priced-first' : 'priced-priors-before-other-paired-open-receipts',
+            promotionAuthorized: false };
         }
       }
       result.releaseTrial = { version: priced ? pricedReleaseRule : releaseRule, primary, control: randomized,
@@ -1344,13 +1567,8 @@ export function scoreAdaptiveArchive(directory, { requireTrial = false, requireR
       programComparison, resources, permissionScope: 'local-two-file-replay',
       computeBudgetMatched: hasBaseline, unseenTransferEstablished: false, promotionAuthorized: false };
     if (!hasBaseline) return { ...result, ...provenance, resourceEvidence: 'missing-open-baseline' };
-    // Alternative tariff replaces the simulated waiting charge, avoiding
-    // double billing. Keep measured and contract net values separate.
     for (const [key, score] of Object.entries(result.results)) {
-      const { train, eval: evaluation } = resources[key].measured;
-      const adjusted = (value, meter) => value.realizedNet + value.costs.waiting - .001 * meter.cpuMs - .0001 * meter.wallMs;
-      score.measuredNet = adjusted(score, evaluation);
-      score.measuredLifetimeNet = score.measuredNet + adjusted(score.training, train);
+      Object.assign(score, measuredNets(score, resources[key].measured));
     }
     const recordedTrials = [...(result.ageContrasts ?? []), result.forecastContrast, result.signalTrialContrast, result.allocationContrast,
       result.downstreamContrast, result.downstreamVsDirected].filter(Boolean);

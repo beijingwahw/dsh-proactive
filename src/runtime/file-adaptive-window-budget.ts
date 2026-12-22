@@ -11,7 +11,8 @@ export function isAdaptiveWindow(rule: unknown): rule is typeof ADAPTIVE_WINDOW 
 }
 const risks = [0, 1 / 64, 1 / 8, 1 / 2] as const;
 const cells = [0, 1, 2, 3] as const; // 00, 01, 10, 11 in the registered scope order
-const cold = () => [{ counts: [0, 0, 0, 0], weights: risks.map(() => 1 / risks.length) }];
+const cold = (prior?: WindowTransfer) => [{ counts: [0, 0, 0, 0],
+  weights: prior ? [...prior.weights] : risks.map(() => 1 / risks.length) }];
 type Filter = ReturnType<typeof cold>;
 const sum = (values: number[]) => values.reduce((x, y) => x + y, 0);
 const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -110,7 +111,44 @@ function continuation(filter: Filter, mode: FileLearningMode, fixed: number | un
   return future;
 }
 
+export type WindowTransfer = { version: 'window-transfer.v1'; heads: string[]; weights: number[] };
+const transferGrid = 2 ** 32;
+
+export function copyWindowTransfer(value: WindowTransfer): WindowTransfer {
+  if (!value || value.version !== 'window-transfer.v1' || Object.keys(value).sort().join(',') !== 'heads,version,weights'
+    || !Array.isArray(value.heads) || !value.heads.length || value.heads.length > 3
+    || new Set(value.heads).size !== value.heads.length
+    || [...value.heads].some(h => typeof h !== 'string' || !/^[a-f0-9]{64}$/.test(h))
+    || !Array.isArray(value.weights) || value.weights.length !== risks.length
+    || [...value.weights].some(w => !Number.isSafeInteger(w * transferGrid) || typeof w !== 'number'
+      || w < 1 / 16 || w > 13 / 16)
+    || sum(value.weights) !== 1) throw Error('invalid historical window prior');
+  return { version: value.version, heads: [...value.heads], weights: [...value.weights] };
+}
+
+// Only the owner of the ordered registry may admit a complete verified
+// calendar. Forget its run length, file identities and cell counts. Retain
+// part of the evidence for how often the latent environment changes.
+export function transferWindows(previous: WindowTransfer | undefined, head: string, labels: readonly number[]): WindowTransfer {
+  const prior = previous === undefined ? undefined : copyWindowTransfer(previous);
+  if (!Array.isArray(labels) || labels.length !== 31) throw Error('incomplete historical calendar');
+  let filter = cold(prior);
+  for (const cell of labels) {
+    if (!Number.isInteger(cell) || cell < 0 || cell > 3) throw Error('invalid historical outcome');
+    filter = advance(filter, cell);
+  }
+  const posterior = risks.map((_, i) => sum(filter.map(row => row.weights[i])));
+  // Commit on a binary grid. Assign the rounding remainder to the largest
+  // component, breaking ties in risk order, so the total is exactly one.
+  const ticks = posterior.map(p => Math.round((1 / 16 + .75 * p) * transferGrid));
+  const largest = ticks.indexOf(Math.max(...ticks));
+  ticks[largest] += transferGrid - sum(ticks);
+  return copyWindowTransfer({ version: 'window-transfer.v1', heads: [...(prior?.heads ?? []), head],
+    weights: ticks.map(t => t / transferGrid) });
+}
+
 interface WindowInput {
+  windowTransfer?: WindowTransfer;
   scopes: string[];
   records: readonly ScopeWindowEvidence[];
   before: number;
@@ -127,7 +165,8 @@ export function adaptivePrefix(input: WindowInput) {
     || !Number.isSafeInteger(remainingReads) || remainingReads < 0 || remainingReads > 128
     || !['full', 'static', 'reset', 'frozen', 'shuffled'].includes(mode)) throw Error('invalid adaptive window');
   const [a, b] = scopes;
-  let filter = cold();
+  const prior = input.windowTransfer === undefined ? undefined : copyWindowTransfer(input.windowTransfer);
+  let filter = cold(prior);
   const sources: [string, number, number][] = [];
   const ids = new Set<string>();
   let last = -1;
@@ -153,6 +192,7 @@ export function adaptivePrefix(input: WindowInput) {
     retained: tasks > sources.length ? null : sum(filter.slice(tasks).map(row => sum(row.weights))),
   }));
   return { filter, fixed, summary: {
+    ...(prior ? { windowTransfer: prior } : {}),
     mode, prefixDigest: digest([scopes, sources]), windows: sources.length,
     rates, survival, cells: p, preferred: scopes[best], predictions: { [a]: p[2] + p[3], [b]: p[1] + p[3] },
   } };

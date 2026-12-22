@@ -2,8 +2,14 @@
 // segment using prefix likelihoods. No online run-length state is imported.
 export const hazards = [0, 1 / 64, 1 / 8, 1 / 2];
 const sum = numbers => numbers.reduce((a, b) => a + b, 0);
-export const empty = () => ({ labels: [], evidence: [[1, 1, 1, 1]], cells: [.25, .25, .25, .25],
-  singletons: hazards.map(() => [.25, .25]), retained: [null, null, null] });
+export function empty(prior = undefined) {
+  if (prior !== undefined && (!Array.isArray(prior) || prior.length !== hazards.length
+    || [...prior].some(p => !Number.isFinite(p) || p < 1 / 16 || p > 13 / 16)
+    || Math.abs(sum(prior) - 1) > 1e-12)) throw Error('invalid-window-transfer-weights');
+  const initial = prior === undefined ? [1, 1, 1, 1] : prior.map(p => p * 4);
+  return { labels: [], evidence: [initial], cells: [.25, .25, .25, .25],
+    singletons: initial.map(p => [p / 4, p / 4]), retained: [null, null, null] };
+}
 export function extend(prefix, y) {
   const labels = [...prefix.labels, y];
   const weights = [0, 0, 0, 0], counts = [0, 0, 0, 0], joint = [0, 0, 0, 0];

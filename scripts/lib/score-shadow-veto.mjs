@@ -44,12 +44,14 @@ export function createShadowAudit(registryDigest, totalRuns) {
     wallMs += end.wall - start.wall;
   });
   let index = 0;
-  function accept(run) {
+  function accept(run, routeBinding) {
     replay.accept(run);
     const { pair, panelDigest, runId, selectorHead, head } = run;
     const row = pair === null ? null : { input: pair.policyInput, arm: pair.arm,
       reward: pair.firstNet + pair.successorNet + pair.tailNet, priorId: pair.priorId, decisionId: pair.decisionId };
-    prefixHead = digest([prefixHead, index, panelDigest, runId, selectorHead, head, row]);
+    const anchor = [prefixHead, index, panelDigest, runId, selectorHead, head, row];
+    if (routeBinding !== undefined) anchor.push(routeBinding);
+    prefixHead = digest(anchor);
     index++;
     return row;
   }
